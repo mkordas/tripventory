@@ -1719,40 +1719,40 @@ These are extracted implementation slices, not new product scope. Their consumer
 **PLANNED** · Advanced · S · P0 · Depends: none · Lanes: docs/boarding-pass
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** rights and permission dossier.
-- **Spec:** Determine allowed BCBP decoder/spec use, OCR platform options, local processing, data minimization, source/rights and dependencies. No purchase or raw boarding pass storage. TV-711 production gate.
-- **Accept:** Exact source/version/rights, malformed fixtures, no real PII, platform permission review.
+- **Spec:** Review BCBP rights, local OCR and platform permissions; record candidates, bounded processing and privacy contracts in [dossier](status/TV-707.md). No purchase or raw boarding pass storage. Gate A (rights/adoption) precedes real integration; gate B (production) follows UI/device evidence.
+- **Accept:** Source/version evidence and explicit unresolved rights, synthetic failure cases, no real PII, platform permissions and independent gate A/B requirements.
 - **Verify:** Reviewed dossier.
 
 ### TV-708 - Build strict local boarding-pass decoder
 **PLANNED** · Advanced · M · P1 · Depends: TV-707 · Lanes: shared-domain/bcbp
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** local decoder and synthetic fixtures.
-- **Spec:** Parse licensed/approved standard subset with strict bounds, no raw retention, typed proposals, no invented dates/airports, no passenger-name persistence. No external dependency until approved; TV-710 review UI.
-- **Accept:** Malformed/fuzz, multileg, date ambiguity, missing passenger, no auto-completion, no logging.
+- **Spec:** Implement typed proposals and bounded parser contracts per [dossier](status/TV-707.md). Real BCBP mapping only after gate A; otherwise test-only invented grammar and disabled production adapter, with actual mapping explicitly outstanding under TV-711. No raw retention, fabricated dates/airports or passenger-name persistence.
+- **Accept:** Malformed/fuzz, limits, atomic multileg rejection, date ambiguity, missing passenger, no auto-completion or raw logging; fake grammar cannot ship or count as real BCBP support.
 - **Verify:** scripts/check.sh shared '*BoardingPass*'
 
 ### TV-709 - Prepare local boarding-pass OCR adapter
 **PLANNED** · Advanced · M · P1 · Depends: TV-707 · Lanes: compose-ui/imports/ocr
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** platform adapter interface and synthetic image fixtures.
-- **Spec:** Local OCR where feasible, explicit photo permission, bounded input, no remote transfer or stored image, editable extracted fields; fake adapters if dependency/rights pending. TV-710 staging UI.
-- **Accept:** Permission denied, ambiguous text, cancellation, memory cap, no photo/PII logging.
+- **Spec:** Local OCR/barcode adapter per [dossier](status/TV-707.md); single-image picker, bounded input, no raw transfer/retention, per-field provenance, session/account isolation and late-callback rejection. Real SDK integration only after gate A; otherwise test-only fakes with actual integration explicitly outstanding under TV-711.
+- **Accept:** Permission denied, offline/provider failure, ambiguity, caps, cancellation/timeout/account-switch races, safe native-resource lifetime, no photo/PII logging.
 - **Verify:** scripts/check.sh composeApp '*BoardingPass*'
 
 ### TV-710 - Review and confirm scanned boarding-pass proposals
 **PLANNED** · Standard · M · P1 · Depends: TV-708, TV-709, TV-263 · Lanes: compose-ui/imports/boarding-pass
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing proposal review and permission UI.
-- **Spec:** Scan barcode/photo, show unresolved fields, editable canonical staging, existing passenger policy, explicit confirmation; ticket TV-711 gates release.
-- **Accept:** No completed flight inferred solely from pass, unknown date, duplicate, deny permission, discard raw content, accessibility.
+- **Spec:** Barcode-first with cleared OCR fallback, explicit selection for competing passes, field-level conflicts/provenance, editable canonical staging, existing passenger policy and explicit confirmation per [dossier](status/TV-707.md). Integrate via fakes in tests if gate A pending; TV-711 gates release.
+- **Accept:** No completed flight inferred solely from pass; unknown dates, duplicates, competing symbols, conflicting fields, denied permission, session invalidation, discard raw content, accessibility; no fake scanner in production.
 - **Verify:** scripts/check.sh composeApp '*Import*'
 
 ### TV-711 - Clear boarding-pass rights and production scanning
 **EXTERNAL CONFIG REQUIRED** · Advanced · S · P1 · Depends: TV-707, TV-710 · Lanes: ops/boarding-pass
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed standards/licence, platform permissions and release flags.
-- **Spec:** Verify actual rights, dependencies, privacy and platform disclosures; enable only approved local paths. No remote OCR without separate approval.
-- **Accept:** Actual rights review, permissions and privacy check, default off until cleared.
+- **Spec:** Start gate A external evidence collection once TV-707 merges, in parallel with TV-708–710 (dependency on TV-710 applies to final gate B closure only). Record approved mapping/SDK before real integration; finish outstanding real adapters after gate A if needed. Gate B verifies release artifacts, device/privacy/egress evidence and owner approval per [dossier](status/TV-707.md); enable only cleared local paths. No remote OCR without separate approval.
+- **Accept:** Separate per-path A/B evidence; actual integrated functionality and device tests, rights, permissions, privacy disclosures, diagnostics acceptance, default off until cleared; keep uncleared paths explicitly disabled and outstanding.
 - **Verify:** External approval evidence.
 
 ### TV-712 - Implement private notes and future-self capsules lifecycle
