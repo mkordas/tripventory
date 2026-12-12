@@ -634,7 +634,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 
 ## E8 - Motion Engine, video Wrapped and AI-directed editorial stories
 
-Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGINE.md) and [Motion Studio](../product/MOTION_ENGINE.md). Independent Motion Engine epic reserved in the TV-500–599 range; this initial tranche TV-500–524 is ordered by dependencies. Preserve the existing TV-2xx roadmap and dispatch priorities. Cross-epic dependencies refer to the unchanged core IDs. TV-501 is an approval/feasibility gate for export only; common preview can proceed without an encoder. TV-510 plans the story before TV-511 preview; TV-512 reconstructs authoritative private facts before TV-513 jobs. TV-515 is first MP4; TV-517 editorial; TV-518 core release gate; TV-524 advanced release gate. TV-507/TV-508/TV-509 are independent Standard scene-family slices after the Advanced registry, intended for cheaper implementation models; TV-511 assembles their contributions and the map. Split M-sized work into claim-safe PRs if needed; preserve existing PNG/ZIP exports.
+Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGINE.md) and [Motion Studio](../product/MOTION_ENGINE.md). Independent Motion Engine epic reserved in the TV-500–599 range; the initial tranche TV-500–524 is ordered by dependencies; TV-525–533 extend it with external script authoring, compositional vector scenes and an independent creator release gate. Preserve the existing TV-2xx roadmap and dispatch priorities. Cross-epic dependencies refer to the unchanged core IDs. TV-501 is an approval/feasibility gate for export only; common preview can proceed without an encoder. TV-510 plans the story before TV-511 preview; TV-512 reconstructs authoritative private facts before TV-513 jobs. TV-515 is first MP4; TV-517 editorial; TV-518 core release gate; TV-524 advanced release gate; TV-529 external script import; TV-531 creator release gate (after Motion Doctor TV-532–533). TV-507/TV-508/TV-509 are independent Standard scene-family slices after the Advanced registry, intended for cheaper implementation models; TV-511 assembles their contributions and the map. Split M-sized work into claim-safe PRs if needed; preserve existing PNG/ZIP exports.
 
 ### TV-500 - Design Motion Engine and video roadmap
 **IMPLEMENTED** · Advanced · S · Depends: none
@@ -810,6 +810,69 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Spec:** Final release gate for contextual videos, AI director, optional audio and external tool adapter; deterministic Wrapped remains usable with all advanced flags off.
 - **Acceptance:** Verify end-to-end source/redaction and consent, provider budget and bounded retries, audio rights and captions, external delegated identity and explicit export confirmation, privacy/account deletion, audit without PII, rollback independent of base export. Record real cost/latency/quota and rollout cohort; provider/codec/MCP/storage approval required before activation, otherwise external config required.
 - **Verify:** scripts/check.sh backend '*Motion*'; scripts/check.sh composeApp '*Motion*'; full Playwright matrix and mobile export smoke; fake-provider and external-tool abuse tests. UI TV-519/TV-521/TV-522.
+
+### TV-525 - Design the external prompt-to-motion creator contract
+**IMPLEMENTED** · Advanced · S · Depends: TV-500
+- **Touch:** docs/architecture/MOTION_CREATOR_CONTRACT.md, Motion Engine/product references, E8 roadmap and digest.
+- **Spec:** Define a vector-first compositional authoring workflow that extends v1 and can be used from external AI without an internal provider or MCP.
+- **Acceptance:** Reference fixture, typed composition, portable script import, canonical facts, source approval, shared rendering and creator release gate specified; no runtime claim.
+- **Verify:** Inspect contract and dependency graph; UI TV-529.
+
+### TV-526 - Define compositional MotionScript v2 and authoring pack
+**PLANNED** · Advanced · M · Depends: TV-525, TV-502
+- **Touch:** shared/.../domain/motion/, docs/api/ motion schema and authoring examples.
+- **Spec:** Implement additive typed scene graph, groups/layout, text spans, asset/fact slots, typed animation tracks and bounded keyframes per creator contract. Preserve strict v1 decoder and migrate only explicitly; lower to common frame model. Generate discoverable JSON Schema/capabilities and compact external AI prompt/example pack from actual supported types; never advertise unimplemented components.
+- **Acceptance:** Canonical round-trip/hash, integer timing, semantic layout constraints, typed property validation, cumulative resource budgets, explicit diagnostics, deterministic seek, unknown version rejection, backwards-compatible v1 fixtures. Draft schema and runtime capability version distinguish implemented rendering. No arbitrary code, SVG, remote assets, expressions or private literals bypass.
+- **Verify:** scripts/check.sh shared '*Motion*'; schema/examples conformance, malformed/oversized input, random seek; UI TV-529.
+
+### TV-527 - Draw compositional vector scenes with the shared frame renderer
+**PLANNED** · Advanced · M · Depends: TV-526, TV-511, TV-503
+- **Touch:** composeApp/.../motion/ composition/layout/drawing, shared frame compiler as needed.
+- **Spec:** One frame evaluator and vector canvas path for live UI and headless worker. Implement layout, text spans, clip/mask, shapes, transforms, layering, tracks, supported transitions and accessible reduced motion; reuse map, card and design tokens, no per-frame images or video fetch.
+- **Acceptance:** Random-order seek parity, 9:16/4:5 reflow, stable safe zones, cached geometry/fonts, bounded draw cost, semantic transcript, no Wrapped PNG regression; registry explicitly reports supported nodes/tracks. Test headless JVM parity before claiming export.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; platform preview and pinned JVM goldens; UI TV-529.
+
+### TV-528 - Build reusable travel and editorial motion components
+**PLANNED** · Standard · M · Depends: TV-527, TV-505, TV-508, TV-509
+- **Touch:** composeApp/.../motion/components/, shared typed component contracts and pack examples.
+- **Spec:** Add composable boarding pass, airline/airport card, phone/message bubbles, fictional payment-card silhouette, warnings/stamps, highlights, timeline, icon row, travel/collector/map/chart adapters and CTA; split into disjoint claim-safe leaf PRs if needed. Use approved local assets, semantic design tokens and source-backed facts.
+- **Acceptance:** Build synthetic airline-awareness and geographic stories using JSON only, no fixture-specific Kotlin; timed row reveals, highlight spans, phone notifications, stamp overlay and shared background. Seven locales, format reflow, reduced motion and unknown asset fallback; fictional identities, no live contact URLs or real private fields. Registry/pack examples match runtime.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; schema fixture validation and frame goldens; UI TV-529.
+
+### TV-529 - Import external AI scripts and preview/export without a provider
+**PLANNED** · Advanced · M · Depends: TV-526, TV-527, TV-528, TV-517, TV-514
+- **Touch:** existing role-gated editorial Studio, motion project/validation/catalogue services, API and authoring-pack docs, 7 locale packs.
+- **Spec:** Download current authoring pack; paste/import bounded .motion.json, dry-run with field errors, resolve approved catalogue facts and reviewed public claim drafts, preview live vectors, revise/re-export script and explicitly export MP4/poster/caption/credits. Reuse TV-513/515/516/517 authority and job flow, extend worker for same v2 registry. No TV-520/521/523 dependency, no paid AI or MCP required.
+- **Acceptance:** Fresh external chat with pack can produce usable new film without repo changes, import cannot execute code/fetch arbitrary URLs, citation provenance inert and approval required, editor-only authorization, no personal data mixing, authoritative revision/hash re-preview and explicit render. v1 still works, no video download to play in app, no new consumer route. Pack capability discovery matches assembled preview AND worker; unsupported export explicitly disabled.
+- **Verify:** scripts/check.sh backend '*Motion*'; scripts/check.sh composeApp '*Motion*'; smoke E2E for file/paste, malformed scripts, source approval, role isolation, preview/export and exact revision.
+
+### TV-530 - Enable external tool-directed compositional creation
+**PLANNED** · Advanced · S · Depends: TV-529, TV-523
+- **Touch:** existing motion tool adapter, docs/api/MOTION_TOOLS.md.
+- **Spec:** Expose v2 capabilities/pack, approved public fact query, claim draft, validate/import/preview/revise/status; reuse same role, limits and explicit export confirmation; MCP transport separately gated.
+- **Acceptance:** Fake external client completes topic-to-draft with validated v2 script; cannot read private data from editorial context, approve its own claims, execute code, or render/publish autonomously. Paste/file always usable independently.
+- **Verify:** scripts/check.sh backend '*MotionTools*'; auth, capability mismatch, malformed input, idempotency and abuse fixtures; UI TV-529.
+
+### TV-531 - Qualify the prompt-to-vector-to-video creator workflow
+**PLANNED** · Advanced · M · Depends: TV-529, TV-518, TV-533
+- **Touch:** motion verification fixtures, e2eTest, approved worker/runbook.
+- **Spec:** Independent creator release gate (optional TV-530 adapter has its own gate). Test new topic with only authoring pack plus approved public facts and external assistant; synthetic airline-awareness 55–60s, geographic reel and v1 private Wrapped; record correction count and actual performance; include Motion Doctor report-to-AI-to-repair round trip and authoritative gate.
+- **Acceptance:** One script import/review/confirmed export, no per-topic code, vector playback without MP4, 9:16 MP4 and poster/caption, seek and export frame parity, seven locales, 4:5 reflow, reduced motion, safety/rights/approval, cancellation/expiry, v1 regression. Benchmark 30/60s duration, memory, seek/first-frame, preflight latency/coverage and size; approvals remain required; creator flag independent of base.
+- **Verify:** scripts/check.sh shared '*Motion*'; scripts/check.sh composeApp '*Motion*'; scripts/check.sh backend '*Motion*'; full Playwright/device smoke and approved ffprobe/worker measurements.
+
+### TV-532 - Implement Motion Doctor deterministic preflight
+**PLANNED** · Advanced · M · Depends: TV-526, TV-527, TV-528 · Lanes: shared-domain, compose-ui
+- **Touch:** shared/.../domain/motion/doctor/, composeApp/.../motion/ layout/frame diagnostics, docs/api/MOTION_DOCTOR.md.
+- **Spec:** Implement versioned rule registry and bounded static/full preflight against exact resolved frame/layout model; reuse existing validation and policy diagnostics. Check actual mandatory glyph/label visibility, safe areas, unintended occlusion, contrast where measurable, pacing, motion safety, capability and render complexity. Report stable codes, severity, field paths, scene/node IDs, frame ranges, coverage, measurements and safe repair suggestions; advisory heuristics never masquerade as proof.
+- **Acceptance:** All mandatory output frames or proven equivalent interval checks, deterministic advisory sampling, cancellation and explicit incomplete coverage, cache keyed by manifest/profile/rules/assets/renderer versions. No OCR/encoding/LLM/network; no private text in exported diagnostics. Intentional overlap/entry clips legal, long locales and format variants, mid-animation collision, valid fixture false-positive checks, reduced motion and resource limits. Generate report schema/examples for authoring pack; no UI until TV-533.
+- **Verify:** scripts/check.sh shared '*MotionDoctor*'; scripts/check.sh composeApp '*MotionDoctor*'; deterministic report/coverage and frame fixtures.
+
+### TV-533 - Integrate Motion Doctor report, repair and export quality gate
+**PLANNED** · Advanced · M · Depends: TV-532, TV-529 · Lanes: shared-domain, compose-ui, backend-core
+- **Touch:** editorial Studio, motion validation/project API and export gate, 7 locale packs, authoring pack.
+- **Spec:** Inline preflight status, issues list, seek/highlight, optional debug overlay, explicit public-only Copy report/Download JSON, re-import corrected script or bounded typed repair patch; preview diff, apply/undo as new revision and recheck. Authoritative server gate on exact resolved v2 manifest; no provider/MCP dependency. Reuse existing project auth, privacy, approvals and render job flow.
+- **Acceptance:** Errors/incomplete mandatory coverage block v2 export; warnings visible and explicitly acknowledged for exact revision/profile; no client-supplied PASS or stale report, no silent repair or changed approved claims. Public-only external diagnostics; private reports owner-scoped. Preserve v1 Wrapped; test stale/unauthorized repairs, cancellation, correct frame seek, redaction, seven locales, one report-to-AI-to-corrected-script round trip and successful export of exact approved revision. Optional external adapter uses same policies when available.
+- **Verify:** scripts/check.sh backend '*MotionDoctor*'; scripts/check.sh composeApp '*MotionDoctor*'; smoke E2E import/diagnostics/repair/undo/export gate; record preflight budget.
 
 ## Legacy backlog disposition (TV-020..TV-109)
 
