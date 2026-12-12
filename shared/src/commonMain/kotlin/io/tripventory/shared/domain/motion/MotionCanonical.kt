@@ -16,7 +16,7 @@ object MotionCanonical {
 
     fun hash(script: MotionScript): String = Sha256.hex(toCanonicalJson(script).encodeToByteArray())
 
-    private fun render(e: JsonElement): String = StringBuilder().also { append(it, e) }.toString()
+    internal fun render(e: JsonElement): String = StringBuilder().also { append(it, e) }.toString()
 
     private fun append(sb: StringBuilder, e: JsonElement) {
         when (e) {
