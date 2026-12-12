@@ -21,7 +21,8 @@ class MotionOutputProfileTest {
         assertEquals(2160 to 3840, a.width to a.height)
         assertEquals(2160 to 2700, b.width to b.height)
         assertTrue(a.fps == 60 && a.silent && a.maxFrames == 3600 && a.minFrames == 600)
-        assertEquals(MotionOutputProfile.NATIVE_STORY_9_16.pinHash(), a.pinHash())
+        assertEquals("32d99b4f38e81608157815cafab35420edfbd107dd07b6fa8957c8b0e7f59a30", a.pinHash())
+        assertEquals("77f8421976b661fa19a38dcc31ca754b698694f3ee3c2fac11ed553e9f985f49", b.pinHash())
         assertNotEquals(a.pinHash(), b.pinHash())
         assertNotEquals(a.pinHash(), a.copy(version = 2).pinHash())
         assertEquals(1080, MotionOutputProfile.legacy(MotionFormat.STORY_9_16).width)
@@ -54,6 +55,7 @@ class MotionOutputProfileTest {
             assertEquals(authored.map { it.opacityPermille }, aligned.map { it.opacityPermille })
         }
         assertTrue(MotionLegacyResampler.at(t, base, 600).isEmpty())
+        assertTrue(MotionLegacyResampler.at(t, base, -1).isEmpty())
     }
 
     @Test
@@ -64,6 +66,8 @@ class MotionOutputProfileTest {
         val mid = MotionLegacyResampler.at(t, base, 21).single()
         assertEquals(p0 + (p1 - p0) / 2, mid.progressPermille)
         assertEquals(10, mid.localSourceFrame)
+        val fadeOut = (260..299).map { MotionLegacyResampler.at(t, base, it).first { r -> r.timelineScene.scene.id == "a" }.opacityPermille }
+        assertTrue(fadeOut.zipWithNext().all { (x, y) -> y <= x } && fadeOut.first() > fadeOut.last())
         // last frame of scene a ends mid-fade: held, not blended with a frame it does not occupy
         val lastOut = MotionLegacyResampler.at(t, base, 2 * 149 + 1).first { it.timelineScene.scene.id == "a" }
         assertEquals(t.activeAt(149).first { it.timelineScene.scene.id == "a" }.progressPermille, lastOut.progressPermille)
@@ -97,12 +101,13 @@ class MotionOutputProfileTest {
 
     @Test
     fun nativeScriptResolvesWithoutDisclosureAndPinsHash() {
-        val s = legacy(scene("a", 600)).copy(fps = 60)
+        val s = legacy(scene("a", 600)).copy(fps = 60, schemaVersion = 2)
         val r = MotionProfileResolver.resolve(s)
         assertIs<MotionProfileResolution.Resolved>(r)
         assertEquals(MotionExportMode.NATIVE, r.mode)
         assertTrue(r.claimsNativeCadence)
         assertNull(r.disclosure)
+        assertEquals(MotionProfileIssue.UNSUPPORTED_SCHEMA, (MotionProfileResolver.resolve(s.copy(schemaVersion = 9)) as MotionProfileResolution.Unsupported).issue)
         val other = MotionProfileResolver.resolve(s.copy(format = MotionFormat.PORTRAIT_4_5)) as MotionProfileResolution.Resolved
         assertNotEquals(r.manifestHash, other.manifestHash)
         assertEquals(2700, other.profile.height)

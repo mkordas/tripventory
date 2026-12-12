@@ -53,7 +53,7 @@ data class MotionOutputProfile(
     }
 }
 
-/** Exact rational timebase between source frames (script fps) and output frames (profile fps). */
+/** Integer timebase between source and output frames: whole frames are exact; the fraction is truncated to permille (exact for 30 to 60). */
 class MotionTimebase(val sourceFps: Int, val outputFps: Int) {
     init { require(sourceFps > 0 && outputFps > 0) }
 
@@ -65,6 +65,7 @@ class MotionTimebase(val sourceFps: Int, val outputFps: Int) {
 
     /** Source position of output frame [n]: whole source frame plus the exact remainder in permille. */
     fun sample(n: Int): TimebaseSample {
+        require(n >= 0) { "output frame must be >= 0" }
         val num = n.toLong() * sourceFps
         return TimebaseSample((num / outputFps).toInt(), ((num % outputFps) * 1000 / outputFps).toInt(), num % outputFps == 0L)
     }
@@ -83,6 +84,7 @@ data class ResampledScene(val timelineScene: TimelineScene, val localSourceFrame
  */
 object MotionLegacyResampler {
     fun at(timeline: MotionTimeline, base: MotionTimebase, outputFrame: Int): List<ResampledScene> {
+        if (outputFrame < 0) return emptyList()
         val s = base.sample(outputFrame)
         val here = timeline.activeAt(s.sourceFrame)
         if (s.aligned || s.fractionPermille == 0) return here.map(::plain)
@@ -98,12 +100,13 @@ object MotionLegacyResampler {
     }
 
     private fun plain(a: ActiveScene) = ResampledScene(a.timelineScene, a.localFrame, a.progressPermille, a.opacityPermille)
-    private fun lerp(a: Int, b: Int, permille: Int): Int = a + ((b - a).toLong() * permille / 1000).toInt()
+    private fun floorDiv1000(x: Long): Long = if (x >= 0) x / 1000 else -((-x + 999) / 1000)
+    private fun lerp(a: Int, b: Int, permille: Int): Int = a + floorDiv1000((b - a).toLong() * permille).toInt()
 }
 
 enum class MotionExportMode { NATIVE, LEGACY_RESAMPLED }
 
-enum class MotionProfileIssue { UNSUPPORTED_LEGACY_FPS, UNSUPPORTED_SCHEMA, NON_INTEGRAL_FRAME_COUNT, FRAME_COUNT_OUT_OF_RANGE, FORMAT_MISMATCH }
+enum class MotionProfileIssue { UNSUPPORTED_LEGACY_FPS, UNSUPPORTED_SCHEMA, NON_INTEGRAL_FRAME_COUNT, FRAME_COUNT_OUT_OF_RANGE }
 
 sealed class MotionProfileResolution {
     /**
@@ -130,11 +133,15 @@ sealed class MotionProfileResolution {
 object MotionProfileResolver {
     const val LEGACY_DISCLOSURE = "LEGACY_30_FPS_INTERPOLATED_TO_60: authored at 30 fps; cuts exact, continuous motion interpolated, not native 60 fps"
 
+    /** Native scripts use the reserved v2 schema (TV-526). Callers must pass scripts that already passed the decoder/validator. */
+    const val NATIVE_SCHEMA_VERSION = 2
+
     /** Never downgrades: a script that cannot meet the native profile is refused or needs [acceptLegacyResample]. */
     fun resolve(script: MotionScript, acceptLegacyResample: Boolean = false): MotionProfileResolution {
         val profile = MotionOutputProfile.native(script.format)
         val total = MotionTimelineCompiler.totalFrames(script.scenes)
         val native = script.fps == profile.fps
+        if (native && script.schemaVersion != NATIVE_SCHEMA_VERSION) return MotionProfileResolution.Unsupported(MotionProfileIssue.UNSUPPORTED_SCHEMA, "${script.schemaVersion}")
         if (!native) {
             if (script.fps != MotionLimits.FPS) return MotionProfileResolution.Unsupported(MotionProfileIssue.UNSUPPORTED_LEGACY_FPS, "${script.fps}")
             if (script.schemaVersion != MotionLimits.SCHEMA_VERSION) return MotionProfileResolution.Unsupported(MotionProfileIssue.UNSUPPORTED_SCHEMA, "${script.schemaVersion}")
