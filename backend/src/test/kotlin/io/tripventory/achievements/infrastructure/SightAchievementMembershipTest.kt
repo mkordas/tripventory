@@ -20,6 +20,8 @@ class SightAchievementMembershipTest {
         override fun countActiveEntries(collectionCode: String): Int = 0
         override fun findVisitedGeoEntityIds(userId: UUID, collectionCode: String): List<UUID> =
             visitedByCode[collectionCode].orEmpty()
+        override fun findCollectionMembers(placeIds: Set<UUID>, collectionCodes: List<String>): Map<String, Set<UUID>> =
+            collectionCodes.associateWith { code -> visitedByCode[code].orEmpty().filterTo(linkedSetOf()) { it in placeIds } }
         override fun findCatalogItems(userId: UUID, collectionCode: String, language: LanguagePreferences): List<SightCatalogItemDto> =
             emptyList()
         override fun syncCatalog(catalog: CuratedSightCatalog) = Unit
@@ -29,7 +31,7 @@ class SightAchievementMembershipTest {
     @Test
     fun `world icons come only from the world icons collection`() {
         val sets = membership(mapOf("WORLD_ICONS_250" to listOf(machuPicchu), "WORLD_PEAKS_VOLCANOES" to listOf(everest)))
-            .collectedBySet(userId)
+            .let { it.collectedBySet(it.load(userId)) }
 
         assertEquals(setOf(machuPicchu.toString()), sets.getValue("WORLD_ICONS_250"))
     }
@@ -42,7 +44,7 @@ class SightAchievementMembershipTest {
                 "WORLD_NATIONAL_PARKS" to listOf(yellowstone, everest),
                 "WORLD_ICONS_250" to listOf(machuPicchu),
             ),
-        ).collectedBySet(userId)
+        ).let { it.collectedBySet(it.load(userId)) }
 
         assertEquals(setOf(everest.toString(), yellowstone.toString()), sets.getValue("ISLANDS_AND_NATURE"))
     }

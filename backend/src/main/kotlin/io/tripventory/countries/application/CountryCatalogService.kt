@@ -110,6 +110,15 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
         return repository.countVisitedCountries(userId, includedCodes, loadCountingOptions(userId))
     }
 
+    /** The IDs of the countries the user has visited under the saved counting options (the cabinet's country input). */
+    @Transactional(readOnly = true)
+    fun visitedCountryIds(userId: UUID): Set<UUID> =
+        progress(userId, null).countries.filterTo(mutableListOf()) { it.visited }.mapTo(linkedSetOf()) { it.geoEntityId }
+
+    /** Category codes and visitor estimates for these country IDs, in one indexed lookup. */
+    @Transactional(readOnly = true)
+    fun countryMembers(ids: Set<UUID>): List<CountryMemberFact> = if (ids.isEmpty()) emptyList() else repository.findCountryMembers(ids)
+
     @Transactional(readOnly = true)
     fun progress(userId: UUID, acceptLanguage: String?): CountryProgress {
         val options = loadCountingOptions(userId)

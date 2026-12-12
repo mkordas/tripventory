@@ -1,9 +1,9 @@
 package io.tripventory.achievements.infrastructure
 
+import io.tripventory.achievements.application.AchievementInputs
 import io.tripventory.achievements.application.AchievementMembershipSource
 import io.tripventory.achievements.application.FlightAchievementMembership
 import io.tripventory.achievements.application.ResolvedMembership
-import io.tripventory.countries.application.CountryItem
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.sights.application.SightCatalogRepository
 import io.tripventory.shared.domain.CountryRarity
@@ -38,23 +38,18 @@ class AchievementConfiguration {
 class CountryAchievementMembership(
     private val countries: CountryCatalogService,
 ) {
-    private fun visited(userId: UUID) = countries.progress(userId, null).countries.filter { it.visited }
+    fun load(userId: UUID): Set<UUID> = countries.visitedCountryIds(userId)
 
-    fun resolve(userId: UUID): ResolvedMembership {
-        val visited = visited(userId)
-        return ResolvedMembership(collectedBySet(visited), tpEntities(visited))
+    fun resolve(countryIds: Set<UUID>): ResolvedMembership {
+        val members = countries.countryMembers(countryIds) // one lookup per request
+        fun ids(category: String) = members.filter { category in it.categoryCodes }.mapTo(linkedSetOf()) { it.geoEntityId.toString() }
+        return ResolvedMembership(
+            collected = mapOf(UN_SET to ids("UN_MEMBER_STATE"), ISO_SET to ids("ISO_3166_1_ENTITY")),
+            tpEntities = members.filter { "ISO_3166_1_ENTITY" in it.categoryCodes }.mapNotNull { item ->
+                CountryRarity.of(item.annualVisitors)?.let { CanonicalTpEntity(item.geoEntityId.toString(), it.tier) }
+            },
+        )
     }
-
-    private fun collectedBySet(visited: List<CountryItem>): Map<String, Set<String>> {
-        fun ids(category: String) = visited.filter { category in it.categoryCodes }.mapTo(linkedSetOf()) { it.geoEntityId.toString() }
-        return mapOf(UN_SET to ids("UN_MEMBER_STATE"), ISO_SET to ids("ISO_3166_1_ENTITY"))
-    }
-
-    private fun tpEntities(visited: List<CountryItem>): List<CanonicalTpEntity> = visited
-        .filter { "ISO_3166_1_ENTITY" in it.categoryCodes }
-        .mapNotNull { item ->
-            CountryRarity.of(item.annualVisitors)?.let { CanonicalTpEntity(item.geoEntityId.toString(), it.tier) }
-        }
 
     fun resolvedSets(): Set<String> = setOf(UN_SET, ISO_SET)
 
@@ -67,20 +62,22 @@ class CountryAchievementMembership(
 /**
  * Membership for the World Set-backed Achievement sets (TV-292): `WORLD_ICONS_250` is the curated icon collection,
  * `ISLANDS_AND_NATURE` is the union of the island, national-park, peak/volcano and waterfall/cave/desert collections.
- * Each read is the indexed per-collection visited query (`O(U)`), so a set member counts only when the user has
- * visited it. These sets earn no entity TP yet: sight tiers are not catalogued, and TP is never guessed (Tier E).
+ * [load] reads the user's visited places once per collection (`O(U)`); [collectedBySet] then resolves any supplied places
+ * by ID. These sets earn no entity TP yet: sight tiers are not catalogued, and TP is never guessed (Tier E).
  */
 @Component
 class SightAchievementMembership(
     private val sights: SightCatalogRepository,
 ) {
-    fun collectedBySet(userId: UUID): Map<String, Set<String>> {
-        fun visitedIn(codes: List<String>) = codes.flatMapTo(linkedSetOf()) { code ->
-            sights.findVisitedGeoEntityIds(userId, code).map(UUID::toString)
-        }
+    fun load(userId: UUID): Set<UUID> =
+        (listOf(WORLD_ICONS_COLLECTION) + NATURE_COLLECTIONS).flatMapTo(linkedSetOf()) { sights.findVisitedGeoEntityIds(userId, it) }
+
+    fun collectedBySet(placeIds: Set<UUID>): Map<String, Set<String>> {
+        val byCollection = sights.findCollectionMembers(placeIds, listOf(WORLD_ICONS_COLLECTION) + NATURE_COLLECTIONS)
+        fun idsIn(codes: List<String>) = codes.flatMapTo(linkedSetOf()) { byCollection[it].orEmpty().map(UUID::toString) }
         return mapOf(
-            WORLD_ICONS_SET to visitedIn(listOf(WORLD_ICONS_COLLECTION)),
-            ISLANDS_AND_NATURE_SET to visitedIn(NATURE_COLLECTIONS),
+            WORLD_ICONS_SET to idsIn(listOf(WORLD_ICONS_COLLECTION)),
+            ISLANDS_AND_NATURE_SET to idsIn(NATURE_COLLECTIONS),
         )
     }
 
@@ -106,10 +103,17 @@ class CompositeAchievementMembership(
     private val flights: FlightAchievementMembership,
     private val sights: SightAchievementMembership,
 ) : AchievementMembershipSource {
-    override fun resolve(userId: UUID): ResolvedMembership {
-        val c = countries.resolve(userId)
-        val f = flights.resolve(userId)
-        return ResolvedMembership(c.collected + f.collected + sights.collectedBySet(userId), c.tpEntities + f.tpEntities)
+    override fun load(userId: UUID): AchievementInputs {
+        val flightInputs = flights.load(userId)
+        return flightInputs.copy(countryIds = countries.load(userId), placeIds = sights.load(userId))
+    }
+
+    override fun resolve(userId: UUID): ResolvedMembership = resolve(load(userId))
+
+    override fun resolve(inputs: AchievementInputs): ResolvedMembership {
+        val c = countries.resolve(inputs.countryIds)
+        val f = flights.resolve(inputs)
+        return ResolvedMembership(c.collected + f.collected + sights.collectedBySet(inputs.placeIds), c.tpEntities + f.tpEntities)
     }
 
     override fun collectedBySet(userId: UUID): Map<String, Set<String>> = resolve(userId).collected

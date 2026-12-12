@@ -12,6 +12,8 @@ interface CountryCatalogRepository {
     fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview
     /** Eligible endpoint contacts of landed flights (`TV-340`); one read, no history scan beyond the user's flights. */
     fun findAirportContacts(userId: UUID, thresholdMinutes: Int): List<AirportContactRead>
+    /** Category codes and visitor estimate of the given country entities only, by ID (`O(touched)`, no user read). */
+    fun findCountryMembers(ids: Set<UUID>): List<CountryMemberFact>
     fun findCategoryDefinitions(): List<CountryCategoryDefinition>
     fun findCategoryPreferences(userId: UUID): Map<String, Boolean>
     fun countVisitedCountries(userId: UUID, includedCodes: List<String>, options: CountryCountingOptions): Int
@@ -71,3 +73,6 @@ data class TimedFlightRead(
 )
 
 data class OverviewCountryCatalog(val totalCount: Int, val countries: List<CountryItem>)
+
+/** What an Achievement set needs to know about one country entity (`TV-330`). */
+data class CountryMemberFact(val geoEntityId: UUID, val categoryCodes: List<String>, val annualVisitors: Long?)

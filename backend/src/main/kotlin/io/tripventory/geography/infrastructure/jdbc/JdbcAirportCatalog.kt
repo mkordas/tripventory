@@ -80,7 +80,20 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
     }
 
     override fun listIataAirports(): List<Airport> = jdbc.query(
-        """SELECT e.id, a.current_iata_code, a.current_icao_code, e.canonical_name AS canonical_name,
+        facetSelectSql() + """
+            WHERE btrim(coalesce(a.current_iata_code, '')) <> ''
+            ORDER BY a.current_iata_code, e.id""".trimIndent()
+    ) { rs, _ -> mapFacets(rs) }
+
+    override fun findByIds(ids: Set<UUID>): List<Airport> = if (ids.isEmpty()) emptyList() else jdbc.query(
+        facetSelectSql() + """
+            WHERE e.id = ANY(?::uuid[])
+            ORDER BY a.current_iata_code, e.id""".trimIndent(),
+        { rs, _ -> mapFacets(rs) },
+        ids.toTypedArray()
+    )
+
+    private fun facetSelectSql() = """SELECT e.id, a.current_iata_code, a.current_icao_code, e.canonical_name AS canonical_name,
                   city.canonical_name AS city_name, country.canonical_name AS country_name,
                   a.latitude, a.longitude, e.lifecycle_status, a.timezone_id,
                   a.source_ident, a.website_url, a.wikipedia_url, a.annual_passengers, a.passengers_year,
@@ -90,21 +103,19 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
              JOIN geo_entity e ON e.id = a.geo_entity_id
              LEFT JOIN geo_entity city ON city.id = a.city_geo_entity_id
              LEFT JOIN geo_entity country ON country.id = a.country_geo_entity_id
-            WHERE btrim(coalesce(a.current_iata_code, '')) <> ''
-            ORDER BY a.current_iata_code, e.id""".trimIndent()
-    ) { rs, _ ->
-        mapAirport(rs).copy(
-            annualPassengers = rs.getObject("annual_passengers", Long::class.javaObjectType),
-            passengersYear = rs.getObject("passengers_year", Int::class.javaObjectType),
-            scheduledService = rs.getObject("scheduled_service", Boolean::class.javaObjectType),
-            elevationMeters = rs.getObject("elevation_meters", Int::class.javaObjectType),
-            shortestCommercialRunwayMeters = rs.getObject("shortest_commercial_runway_meters", Int::class.javaObjectType),
-            unusualSurfaceCode = rs.getString("unusual_surface_code"),
-            within150kmMajorHub = rs.getObject("within_150km_major_hub", Boolean::class.javaObjectType),
-            specialApproachCode = rs.getString("special_approach_code"),
-            vaultedHistoricTier = rs.getString("vaulted_historic_tier")
-        )
-    }
+""".trimIndent() + "\n"
+
+    private fun mapFacets(rs: java.sql.ResultSet) = mapAirport(rs).copy(
+        annualPassengers = rs.getObject("annual_passengers", Long::class.javaObjectType),
+        passengersYear = rs.getObject("passengers_year", Int::class.javaObjectType),
+        scheduledService = rs.getObject("scheduled_service", Boolean::class.javaObjectType),
+        elevationMeters = rs.getObject("elevation_meters", Int::class.javaObjectType),
+        shortestCommercialRunwayMeters = rs.getObject("shortest_commercial_runway_meters", Int::class.javaObjectType),
+        unusualSurfaceCode = rs.getString("unusual_surface_code"),
+        within150kmMajorHub = rs.getObject("within_150km_major_hub", Boolean::class.javaObjectType),
+        specialApproachCode = rs.getString("special_approach_code"),
+        vaultedHistoricTier = rs.getString("vaulted_historic_tier")
+    )
 
     private fun languageParams(language: LanguagePreferences): Array<Any> = arrayOf(
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,
