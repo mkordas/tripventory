@@ -35,7 +35,8 @@ class MarginaliaCatalogueTest {
 
     @Test fun everyTemplateExistsInSevenLocalesWithTheSamePlaceholders() {
         val keys = MarginaliaEngine.SPEC.map { "marginalia.${it.first}" } +
-            listOf("marginalia.MOON_WAY.moon", "marginalia.MOON_WAY.moonback", "marginalia.LONGER_THAN_EARTH.pct", "marginalia.note.timedShare") +
+            listOf("marginalia.MOON_WAY.moon", "marginalia.MOON_WAY.moonback", "marginalia.LONGER_THAN_EARTH.pct", "marginalia.note.timedShare", "marginalia.note.distanceShare") +
+            listOf("DATE_LINE", "EQUATOR_CROSSINGS", "VANISHED_AIRPORTS", "CHANGED_PLANES_ONLY", "DIVERSIONS", "PROPELLERS").map { "marginalia.$it.one" } +
             (1..7).map { "marginalia.weekday.$it" } + (1..12).map { "marginalia.month.$it" }
         val placeholder = Regex("\\{[A-Za-z]+}")
         val english = templates("en")
@@ -83,6 +84,8 @@ class MarginaliaCatalogueTest {
         val ids = computed.map { it.id }.toSet()
         val variants = listOf(
             computed.first { it.id == "MOON_WAY" }.copy(variant = "moon"), computed.first { it.id == "MOON_WAY" }.copy(variant = "moonback"),
+            MarginFact("DATE_LINE", MarginGroup.TIME, mapOf("n" to MarginValue.Number(1.0)), emptyList(), "one"),
+            MarginFact("EARTH_LAPS", MarginGroup.DISTANCE, mapOf("km" to MarginValue.Distance(1.0), "laps" to MarginValue.Number(1.0)), emptyList(), notes = listOf(MarginNote("distanceShare", 1, 2))),
             MarginFact("LONGER_THAN_EARTH", MarginGroup.DISTANCE, mapOf("route" to MarginValue.Text("A–B"), "pct" to MarginValue.Number(61.0)), emptyList(), "pct"),
         )
         // The fixture lights up every fact except the transit-only one (it needs a country map the fixture does not model).
@@ -118,5 +121,11 @@ class MarginaliaCatalogueTest {
         val ms = start.elapsedNow().inWholeMilliseconds
         assertTrue(result.isNotEmpty())
         assertTrue(ms < 150, "10,000 flights took $ms ms")
+    }
+
+    @Test fun valuesAreSubstitutedInOnePassSoBracesInNamesStayText() {
+        val fact = MarginFact("GHOST_CODE", MarginGroup.VAULT, mapOf("year" to MarginValue.Text("2012"), "code" to MarginValue.Text("XYZ"), "oldName" to MarginValue.Text("Odd {code} Field")), emptyList())
+        assertEquals("Your 2012 flight to XYZ landed at Odd {code} Field, not today's XYZ.", MarginaliaFormatter.render(fact, templates("en"), "en"))
+        assertEquals(null, MarginaliaFormatter.render(fact.copy(values = fact.values - "oldName"), templates("en"), "en"))
     }
 }

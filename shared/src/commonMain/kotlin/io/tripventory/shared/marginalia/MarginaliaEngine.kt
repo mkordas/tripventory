@@ -13,14 +13,14 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.pow
-import kotlin.math.round
 import kotlin.math.sin
 
 /**
  * The 23 Marginalia facts of `TV-383` (manifest `catalogue/marginalia.json`), computed purely from [JourneyFacts] plus
  * [MarginaliaCatalogueValues]. A fact appears only when its `showWhen` holds and every input is known; nothing is estimated.
  * Timed-only facts (time aloft, watch shift, night share) ignore `DATE_ONLY` flights and carry a `timedShare` note saying so.
- * Order: manifest position inside its group, then the larger ratio to its threshold first, then manifest order.
+ * Order (the "surprise" rank): position inside its manifest group first, so every group's lead fact comes before any group's second;
+ * ties go to the larger ratio to the threshold, then manifest order. Groups therefore interleave; consumers take the top N.
  */
 object MarginaliaEngine {
     /** Manifest order; the group of each fact is part of the manifest and checked against it by a test. */
@@ -73,6 +73,8 @@ object MarginaliaEngine {
         private fun fact(id: String, values: Map<String, MarginValue>, evidence: List<MarginEvidence>, ratio: Double, variant: String? = null, notes: List<MarginNote> = emptyList()) =
             MarginFact(id, SPEC.first { it.first == id }.second, values, evidence.distinct().take(3), variant, notes, ratio)
 
+        /** Sentences about a count have a `.one` template for exactly one, so no language says "1 times". */
+        private fun oneIf(n: Int): String? = if (n == 1) "one" else null
         private fun flightEv(list: List<JourneyFlight>) = list.take(3).map { MarginEvidence(EvidenceKind.FLIGHT, it.segmentId) }
         private fun airportEv(list: List<JourneyAirport>) = list.take(3).map { MarginEvidence(EvidenceKind.AIRPORT, it.airportId) }
         private fun code(a: JourneyAirport) = a.iataOnDate ?: a.currentIata ?: a.ident ?: a.airportId
@@ -82,21 +84,22 @@ object MarginaliaEngine {
         fun earthLaps(): MarginFact? {
             val laps = totalKm / EARTH_CIRCUMFERENCE_KM
             if (laps < 0.25) return null
-            return fact("EARTH_LAPS", mapOf("km" to MarginValue.Distance(totalKm), "laps" to MarginValue.Number(rnd(laps, 1), 1)), flightEv(longestFirst(measured)), laps / 0.25)
+            return fact("EARTH_LAPS", mapOf("km" to MarginValue.Distance(totalKm), "laps" to MarginValue.Number(rnd(laps, 1), 1)), distanceEv(), laps / 0.25, notes = distanceNotes())
         }
 
         fun moonWay(): MarginFact? {
             val pct = totalKm / MOON_KM * 100
             if (pct < 10) return null
-            val variant = when { pct >= 200 -> "moonback"; pct >= 100 -> "moon"; else -> null }
-            return fact("MOON_WAY", mapOf("pct" to MarginValue.Number(round(pct))), flightEv(longestFirst(measured)), pct / 10, variant)
+            val shown = half(pct)
+            val variant = when { shown >= 200 -> "moonback"; shown >= 100 -> "moon"; else -> null }
+            return fact("MOON_WAY", mapOf("pct" to MarginValue.Number(shown)), distanceEv(), pct / 10, variant, distanceNotes())
         }
 
         fun lightSeconds(): MarginFact? {
             if (totalKm < 10_000) return null
             val s = totalKm / LIGHT_KM_PER_S
             val decimals = if (s < 1) 3 else 2
-            return fact("LIGHT_SECONDS", mapOf("s" to MarginValue.Number(rnd(s, decimals), decimals)), flightEv(longestFirst(measured)), totalKm / 10_000)
+            return fact("LIGHT_SECONDS", mapOf("s" to MarginValue.Number(rnd(s, decimals), decimals)), distanceEv(), totalKm / 10_000, notes = distanceNotes())
         }
 
         private data class Block(val flight: JourneyFlight, val ms: Long)
@@ -107,6 +110,8 @@ object MarginaliaEngine {
             if (a > d) Block(f, a - d) else null
         }
 
+        private fun distanceNotes() = if (measured.size < flights.size) listOf(MarginNote("distanceShare", measured.size, flights.size)) else emptyList()
+        private fun distanceEv() = flightEv(longestFirst(measured))
         private fun share(used: Int) = listOf(MarginNote("timedShare", used, flights.size))
 
         fun timeAloft(): MarginFact? {
@@ -134,7 +139,7 @@ object MarginaliaEngine {
         fun dateLine(): MarginFact? {
             val crossing = measured.filter { crossesAntimeridian(it) }
             if (crossing.isEmpty()) return null
-            return fact("DATE_LINE", mapOf("n" to num(crossing.size)), flightEv(crossing), crossing.size.toDouble())
+            return fact("DATE_LINE", mapOf("n" to num(crossing.size)), flightEv(crossing), crossing.size.toDouble(), oneIf(crossing.size))
         }
 
         fun equator(): MarginFact? {
@@ -144,7 +149,7 @@ object MarginaliaEngine {
                 (a > 0 && b < 0) || (a < 0 && b > 0)
             }
             if (crossing.isEmpty()) return null
-            return fact("EQUATOR_CROSSINGS", mapOf("n" to num(crossing.size)), flightEv(crossing), crossing.size.toDouble())
+            return fact("EQUATOR_CROSSINGS", mapOf("n" to num(crossing.size)), flightEv(crossing), crossing.size.toDouble(), oneIf(crossing.size))
         }
 
         fun takeoffRhythm(): MarginFact? {
@@ -167,7 +172,7 @@ object MarginaliaEngine {
             if (km < 6_000) return null
             val wide = km > EARTH_DIAMETER_KM
             val values = mutableMapOf<String, MarginValue>("route" to MarginValue.Text(route(f)))
-            if (!wide) values["pct"] = MarginValue.Number(round(km / EARTH_DIAMETER_KM * 100))
+            if (!wide) values["pct"] = MarginValue.Number(half(km / EARTH_DIAMETER_KM * 100))
             return fact("LONGER_THAN_EARTH", values, flightEv(listOf(f)), km / 6_000, if (wide) null else "pct")
         }
 
@@ -188,7 +193,7 @@ object MarginaliaEngine {
             val night = timed.filter { it.second >= 22 || it.second < 5 }
             val pct = night.size * 100.0 / timed.size
             if (pct < 20) return null
-            return fact("NIGHT_SHARE", mapOf("pct" to MarginValue.Number(round(pct))), flightEv(night.map { it.first }), pct / 20, notes = share(timed.size))
+            return fact("NIGHT_SHARE", mapOf("pct" to MarginValue.Number(half(pct))), flightEv(night.map { it.first }), pct / 20, notes = share(timed.size))
         }
 
         fun favouriteWeekday(): MarginFact? {
@@ -202,7 +207,7 @@ object MarginaliaEngine {
             val pct = top * 100.0 / n
             if (pct < 25) return null
             return fact(
-                "FAVOURITE_WEEKDAY", mapOf("weekday" to MarginValue.Weekday(day), "pct" to MarginValue.Number(round(pct))),
+                "FAVOURITE_WEEKDAY", mapOf("weekday" to MarginValue.Weekday(day), "pct" to MarginValue.Number(half(pct))),
                 flightEv(flights.filter { it.departure.localDate.dayOfWeek.isoDayNumber == day }), pct / 25,
             )
         }
@@ -230,7 +235,7 @@ object MarginaliaEngine {
         fun propellers(): MarginFact? {
             val props = flights.filter { it.aircraft?.propulsion?.uppercase() in setOf("TURBOPROP", "PISTON") }
             if (props.isEmpty()) return null
-            return fact("PROPELLERS", mapOf("n" to num(props.size)), flightEv(props), props.size.toDouble())
+            return fact("PROPELLERS", mapOf("n" to num(props.size)), flightEv(props), props.size.toDouble(), oneIf(props.size))
         }
 
         fun manufacturers(): MarginFact? {
@@ -247,7 +252,7 @@ object MarginaliaEngine {
                 if (closed <= v.today && date < closed && airport.airportId !in gone) gone[airport.airportId] = airport
             }
             if (gone.isEmpty()) return null
-            return fact("VANISHED_AIRPORTS", mapOf("n" to num(gone.size)), airportEv(gone.values.toList()), gone.size.toDouble())
+            return fact("VANISHED_AIRPORTS", mapOf("n" to num(gone.size)), airportEv(gone.values.toList()), gone.size.toDouble(), oneIf(gone.size))
         }
 
         fun ghostCode(): MarginFact? {
@@ -283,13 +288,13 @@ object MarginaliaEngine {
                 if (country !in counted) countries += country
             }
             if (countries.isEmpty()) return null
-            return fact("CHANGED_PLANES_ONLY", mapOf("n" to num(countries.size)), countries.sorted().take(3).map { MarginEvidence(EvidenceKind.COUNTRY, it) }, countries.size.toDouble())
+            return fact("CHANGED_PLANES_ONLY", mapOf("n" to num(countries.size)), countries.sorted().take(3).map { MarginEvidence(EvidenceKind.COUNTRY, it) }, countries.size.toDouble(), oneIf(countries.size))
         }
 
         fun diversions(): MarginFact? {
             val d = flights.filter { it.diverted }
             if (d.isEmpty()) return null
-            return fact("DIVERSIONS", mapOf("n" to num(d.size)), flightEv(d), d.size.toDouble())
+            return fact("DIVERSIONS", mapOf("n" to num(d.size)), flightEv(d), d.size.toDouble(), oneIf(d.size))
         }
 
         fun alphabet(): MarginFact? {
@@ -324,7 +329,8 @@ object MarginaliaEngine {
 
     private fun num(n: Int) = MarginValue.Number(n.toDouble())
     private fun num(n: Long) = MarginValue.Number(n.toDouble())
-    private fun rnd(x: Double, decimals: Int): Double = 10.0.pow(decimals).let { round(x * it) / it }
+    private fun rnd(x: Double, decimals: Int): Double = 10.0.pow(decimals).let { floor(x * it + 0.5) / it }
+    private fun half(x: Double): Double = floor(x + 0.5)
 
     /** Two significant figures: "about 38,000 passengers", never a falsely precise figure. */
     private fun twoSignificant(n: Long): Long {

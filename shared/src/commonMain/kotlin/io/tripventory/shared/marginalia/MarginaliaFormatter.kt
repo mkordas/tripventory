@@ -2,7 +2,7 @@ package io.tripventory.shared.marginalia
 
 import kotlin.math.abs
 import kotlin.math.pow
-import kotlin.math.round
+import kotlin.math.floor
 
 /**
  * Renders a [MarginFact] into a sentence in the user's locale and distance unit (`TV-383`). Templates and the weekday/month
@@ -15,11 +15,14 @@ object MarginaliaFormatter {
 
     /** The sentence, or null when the template is missing or a placeholder has no value (never a half-filled sentence). */
     fun render(fact: MarginFact, templates: Map<String, String>, locale: String, unit: DistanceUnit = DistanceUnit.KILOMETERS): String? {
-        var text = templates[fact.templateKey] ?: return null
-        for ((key, value) in fact.values) {
-            text = text.replace("{$key}", format(value, templates, locale, unit) ?: return null)
+        val template = templates[fact.templateKey] ?: return null
+        var missing = false
+        // One pass over the template: a value that itself contains "{x}" is never re-scanned.
+        val text = PLACEHOLDER.replace(template) { match ->
+            val value = fact.values[match.value.drop(1).dropLast(1)]
+            (value?.let { format(it, templates, locale, unit) }) ?: run { missing = true; "" }
         }
-        return text.takeUnless { PLACEHOLDER.containsMatchIn(it) }
+        return text.takeUnless { missing }
     }
 
     /** The one-line caveat shown with the evidence (`marginalia.note.<key>` with `{used}` and `{total}`). */
@@ -31,8 +34,8 @@ object MarginaliaFormatter {
     private fun format(value: MarginValue, templates: Map<String, String>, locale: String, unit: DistanceUnit): String? = when (value) {
         is MarginValue.Number -> number(value.value, value.decimals, locale)
         is MarginValue.Distance -> when (unit) {
-            DistanceUnit.KILOMETERS -> number(round(value.km * 10) / 10, if (value.km < 100) 1 else 0, locale) + " km"
-            DistanceUnit.MILES -> (value.km / KM_PER_MILE).let { number(round(it * 10) / 10, if (it < 100) 1 else 0, locale) + " mi" }
+            DistanceUnit.KILOMETERS -> number(floor(value.km * 10 + 0.5) / 10, if (value.km < 100) 1 else 0, locale) + " km"
+            DistanceUnit.MILES -> (value.km / KM_PER_MILE).let { number(floor(it * 10 + 0.5) / 10, if (it < 100) 1 else 0, locale) + " mi" }
         }
         is MarginValue.Meters -> number(value.value.toDouble(), 0, locale) + " m"
         is MarginValue.Text -> value.value
@@ -49,7 +52,7 @@ object MarginaliaFormatter {
             "de", "es", "it", "pt" -> "." to ","
             else -> "," to "."
         }
-        val scaled = round(abs(x) * 10.0.pow(decimals)).toLong()
+        val scaled = floor(abs(x) * 10.0.pow(decimals) + 0.5).toLong()
         val divisor = 10.0.pow(decimals).toLong()
         val whole = (scaled / divisor).toString()
         // Spanish and Polish group only from five digits.

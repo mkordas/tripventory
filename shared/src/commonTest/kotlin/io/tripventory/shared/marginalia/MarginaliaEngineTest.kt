@@ -244,4 +244,23 @@ class MarginaliaEngineTest {
         // Position 0 of each group comes before any position 1: EARTH_LAPS (DISTANCE#0) precedes MOON_WAY (DISTANCE#1).
         assertTrue(ids.indexOf("EARTH_LAPS") < ids.indexOf("MOON_WAY"))
     }
+
+    @Test fun countFactsUseTheSingularVariantForExactlyOne() {
+        val b = ap("B", lon = 1.0)
+        assertEquals("one", run(listOf(fl("a", o, b, diverted = true)))["DIVERSIONS"]!!.variant)
+        assertNull(run(listOf(fl("a", o, b, diverted = true), fl("b", o, b, diverted = true)))["DIVERSIONS"]!!.variant)
+    }
+
+    @Test fun distanceFactsSayHowManyFlightsHadKnownPositions() {
+        val unknown = ap("U", lat = 0.0, lon = 0.0).copy(latitude = null, longitude = null)
+        val f = run(listOf(fl("a", o, ap("C", lon = 91.0)), fl("b", o, unknown)))["EARTH_LAPS"]!!
+        assertEquals(listOf(MarginNote("distanceShare", 1, 2)), f.notes)
+        assertTrue(run(listOf(fl("a", o, ap("C", lon = 91.0))))["EARTH_LAPS"]!!.notes.isEmpty())
+    }
+
+    @Test fun moonVariantFollowsTheShownPercentage() {
+        val far = ap("F", lon = 170.0)
+        val atLimit = MarginaliaEngine.facts(fx.facts(repeat(20, o, far)), MarginaliaCatalogueValues(today)).first { it.id == "MOON_WAY" }
+        assertEquals(98.0, num(atLimit, "pct")); assertNull(atLimit.variant)
+    }
 }
