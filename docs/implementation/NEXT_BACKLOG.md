@@ -1952,15 +1952,15 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh backend '*PlaceSnapshot*'` && `scripts/check.sh shared '*PlaceOffline*'` && `scripts/check.sh shared '*Explore*'`
 
 ### TV-806 - Store private Want and serve the Explore state
-**PLANNED** · High · S · P0 · Depends: none · Lanes: backend-places/want, file/personal-archive
+**PLANNED** · High · M · P0 · Depends: none · Lanes: backend-places/want, file/personal-archive
 - **Contract:** [Want](../architecture/EXPLORE_ARCHITECTURE.md#want) · [Explore state](../architecture/EXPLORE_ARCHITECTURE.md#explore-state)
 - **Touch:** Flyway `V806__place_want.sql`; new `backend/.../explore/{api,application,infrastructure/jdbc}`; archive export/import and account erasure; `shared/.../api/ExploreStateModels.kt`; `docs/api/EXPLORE_STATE.md`.
-- **Spec:** Implement private Want intent episodes and revisioned explicit set/clear/fulfilment-link/history-delete actions; return active evidence summaries and edition/revision through existing footprint, not ingestion time. Canonical merges, archive/erase and idempotency per pinned contract.
+- **Spec:** Implement private Want intent episodes and revisioned explicit set/clear/fulfilment-link/history-delete actions; return bounded current evidence summaries, revision-bound paged history and edition/revision through existing footprint, not ingestion time. Canonical merges, archive/erase and idempotency per pinned contract.
 - **Accept:** Historical import cannot fulfil newer Want; ambiguous same-day/undated stays open, explicit link valid only to active qualifying evidence, repeat visit fulfils Go again, delete/correct/restore recompute; stale toggle cannot overwrite newer intent; cross-account, archive, erase and unchanged TP.
 - **Verify:** `scripts/check.sh backend '*Explore*'` && `scripts/check.sh backend '*Account*'`
 
 ### TV-807 - Keep Want working offline
-**PLANNED** · High · S · P0 · Depends: TV-805, TV-806 · Lanes: shared-domain/offline-want, file/sync-mutation-service
+**PLANNED** · High · M · P0 · Depends: TV-805, TV-806 · Lanes: shared-domain/offline-want, file/sync-mutation-service
 - **Contract:** [Want, Offline](../architecture/EXPLORE_ARCHITECTURE.md#want) · [client `ExploreState`](../architecture/EXPLORE_ARCHITECTURE.md#explore-state)
 - **Touch:** `shared/.../offline/OfflineMutationStreams.kt`, `backend/.../sync/SyncMutationService`, new `composeApp/.../ExploreStateStore.kt`, `TravelDataApi`.
 - **Spec:** Extend existing causal outbox with revisioned intent operations and account-scoped evidence overlay, explicit conflict handling; merge pending visit/stop/create/edit/delete/restore without losing surviving evidence. Atomic edition/revision refresh and stale label.
@@ -2036,7 +2036,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** [Quality gates](../architecture/EXPLORE_ARCHITECTURE.md#quality-gates)
 - **Touch:** `:composeApp:placeArt` (`validate`, `sheet`), `scripts/place-art.sh`, new `catalogue-art/REVIEW.md` (reviewer procedure for G3/G4).
 - **Spec:** Implement G1 and G2 (rasterised 32×32 silhouette IoU against the whole edition, `sibling_of` exemptions), per-shard and `--final` modes, contact-sheet PNGs, and a recognition-test generator that emits for each place the ICON render plus five shuffled candidate names and records the reviewer's answer in the registry. Add a CI job that runs `validate` on changed shards.
-- **Accept:** Fixtures: a near-duplicate pair fails G2; a thin-feature drawing fails G1; an incomplete other shard does not fail a shard run; `--final` fails on any non-`REVIEWED` row; sheets are deterministic; the recognition candidates never leak the answer by order or filename.
+- **Accept:** Fixtures: an unreviewed near-duplicate pair blocks G2; a visually illegible essential silhouette fails G1; an incomplete other shard does not fail a shard run; `--final` fails on any non-`REVIEWED` row; sheets are deterministic; the recognition candidates never leak the answer by order or filename.
 - **Verify:** `scripts/place-art.sh validate --shard fixtures/01` && `scripts/check.sh composeApp '*PlaceArt*'`
 
 ### TV-869 - Run the three-direction art pilot
@@ -2082,7 +2082,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 ### TV-817 - Audit the finished art and gate release on full coverage
 **PLANNED** · High · S · P0 · Depends: TV-837, TV-838, TV-839, TV-840, TV-841, TV-842, TV-843, TV-844, TV-845, TV-846, TV-847, TV-848, TV-849, TV-850, TV-851, TV-852, TV-853, TV-854, TV-855, TV-856, TV-857, TV-858, TV-859, TV-860, TV-861, TV-862, TV-863, TV-864, TV-865, TV-866, TV-867, TV-868, TV-872, TV-873, TV-874, TV-875, TV-876, TV-877, TV-878, TV-879 · Lanes: catalogue-art/coverage
 - **Contract:** [Quality gates](../architecture/EXPLORE_ARCHITECTURE.md#quality-gates)
-- **Touch:** `catalogue-art/registry.tsv`, CI workflow (final validation job), status file with the audit.
+- **Touch:** `catalogue-art/registry/<shard>.tsv` aggregate read, CI workflow (final validation job), status file with the audit.
 - **Spec:** Run `--final` over the whole edition; resolve cross-shard near-duplicates and `REJECTED` places (redraw or escalate); make the final validation a required CI check so any later catalogue addition without `REVIEWED` art fails the build.
 - **Accept:** 100 % of active canonical attractions `REVIEWED`, actual total reported; zero placeholder emblems in a full-catalogue render; full contact sheets linked; removal/merge of a place updates the registry in the same PR.
 - **Verify:** `scripts/place-art.sh validate --final` && `./gradlew -q verifyStaticDataPolicy`
@@ -2090,7 +2090,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 ### TV-819 - Curate automatic-visit profiles for places
 **PLANNED** · High · M · P0 · Depends: none · Lanes: catalogue-data/gps-visit-profiles, file/place-snapshot-service
 - **Contract:** [Profiles](../architecture/EXPLORE_ARCHITECTURE.md#profiles)
-- **Touch:** New `catalogue/gps-visit-classes.tsv`, `catalogue/gps-visit-profiles.tsv`, `scripts/generate-gps-visit-profiles.py` (+ test), loader in `shared/.../explore/autovisit/VisitProfile.kt`; `PlaceSnapshotService` exports `autoVisit`.
+- **Touch:** New `catalogue/gps-visit-classes.tsv`, sharded `catalogue/gps-visit-profiles/` resources, `scripts/generate-gps-visit-profiles.py` (+ test), loader in `shared/.../explore/autovisit/VisitProfile.kt`; `PlaceSnapshotService` exports `autoVisit`.
 - **Spec:** Versioned reviewed visit-zone polygons/multipolygons or defensible circles, exclusion zones, dwell/accuracy/motion, source rights and point role; explicit compatible overlap pairs, safe suggestion zones, default SUGGEST only where reviewed safe, otherwise OFF. Sync profile bundle/version; no auto from representative pins or unreviewed classes.
 - **Accept:** Road/hotel overlap, adjacent and nested attractions, antimeridian, invalid/excluded geometry, unsafe/closed, transboundary/peak/cave/serial review only, profile invalidation and no AUTO without individually reviewed safe zone.
 - **Verify:** `python3 scripts/generate-gps-visit-profiles.py --check` && `scripts/check.sh shared '*AutoVisit*'` && `scripts/check.sh backend '*PlaceSnapshot*'`
