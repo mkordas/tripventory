@@ -12,7 +12,7 @@ object NameMatchPolicy {
         "àáâãäåāăą" to "a", "çćĉċč" to "c", "ďđ" to "d", "èéêëēĕėęě" to "e", "ĝğġģ" to "g", "ĥħ" to "h",
         "ìíîïĩīĭįı" to "i", "ĵ" to "j", "ķ" to "k", "ĺļľŀł" to "l", "ñńņň" to "n", "òóôõöøōŏő" to "o",
         "ŕŗř" to "r", "śŝşš" to "s", "ţťŧ" to "t", "ùúûüũūŭůűų" to "u", "ŵ" to "w", "ýŷÿ" to "y", "źżž" to "z",
-        "æ" to "ae", "œ" to "oe", "ß" to "ss",
+        "æ" to "ae", "œ" to "oe", "ß" to "ss", "ð" to "d", "þ" to "th", "ə" to "e",
     )
     private val folded: Map<Char, String> = buildMap {
         for ((chars, replacement) in foldGroups) for (c in chars) put(c, replacement)
@@ -20,14 +20,20 @@ object NameMatchPolicy {
 
     /**
      * Lowercased, accent-folded words. Any non-letter separates words (so "Jean-Luc" is two words).
-     * Combining marks from decomposed input are dropped rather than splitting the word.
+     * Combining marks and invisible format characters (soft hyphen, zero-width, BOM) are dropped
+     * rather than splitting the word.
      */
+    private fun isDroppedMark(c: Char): Boolean =
+        c in '̀'..'ͯ' || c in '᪰'..'᫿' || c in '᷀'..'᷿' ||
+            c in '⃐'..'⃿' || c in '︠'..'︯' ||
+            c == '­' || c in '​'..'‍' || c == '﻿'
+
     private fun words(text: String): List<String> {
         val out = ArrayList<String>()
         val current = StringBuilder()
         for (c in text.lowercase()) {
             when {
-                c in '̀'..'ͯ' -> Unit
+                isDroppedMark(c) -> Unit
                 c.isLetter() -> current.append(folded[c] ?: c.toString())
                 current.isNotEmpty() -> {
                     out.add(current.toString())

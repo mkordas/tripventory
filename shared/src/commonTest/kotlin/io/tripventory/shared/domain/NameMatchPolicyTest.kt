@@ -32,6 +32,18 @@ class NameMatchPolicyTest {
         assertEquals(NameMatchVerdict.MATCH, verdict("Ana", "Maria Ana Lopez"))
     }
 
+    @Test fun invisibleAndCombiningCharactersDoNotSplitWords() {
+        assertEquals(NameMatchVerdict.MATCH, verdict("Anna", "An­na Kowalska"))
+        assertEquals(NameMatchVerdict.MATCH, verdict("Anna", "An​na Kowalska"))
+        assertEquals(NameMatchVerdict.MATCH, verdict("Anna", "﻿Anna Kowalska"))
+        assertEquals(NameMatchVerdict.MATCH, verdict("Anna", "A᷀nna Kowalska"))
+    }
+
+    @Test fun extraLettersFold() {
+        assertEquals(NameMatchVerdict.MATCH, verdict("Thor", "Þor Synthetic"))
+        assertEquals(NameMatchVerdict.MATCH, verdict("Guðrún", "GUDRUN Test"))
+    }
+
     @Test fun hyphenAndApostropheSplitWords() {
         assertEquals(NameMatchVerdict.MATCH, verdict("Luc", "Jean-Luc Synthetic"))
         assertEquals(NameMatchVerdict.MATCH, verdict("Brien", "Sean O'Brien"))
