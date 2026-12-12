@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
@@ -103,16 +106,18 @@ internal fun entityTypeIcon(entityType: String): ImageVector = when (entityType)
 
 /** A set membership pill: localized set name plus its rank as a small accent badge. */
 @Composable
-internal fun SetPill(name: String, rank: Int?) {
+internal fun SetPill(name: String, rank: Int?, progress: String? = null, onClick: (() -> Unit)? = null, description: String? = null) {
     val accent = MaterialTheme.colorScheme.tertiary
     Surface(
         shape = RoundedCornerShape(50),
         color = accent.copy(alpha = 0.12f),
         border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
-        modifier = Modifier.testTag("entity-set"),
+        modifier = Modifier.testTag("entity-set").let { m -> if (onClick != null) m.clickable(onClick = onClick) else m }
+            .let { m -> if (description != null) m.semantics { contentDescription = description } else m },
     ) {
         Row(Modifier.padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(name, style = MaterialTheme.typography.labelLarge)
+            progress?.let { Text(it, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-set-progress")) }
             rank?.let {
                 Surface(shape = RoundedCornerShape(50), color = accent) {
                     Text("#$it", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onTertiary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
