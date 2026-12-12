@@ -75,7 +75,7 @@ internal fun EntitySetsSection(
             SetPill(
                 name, set.rank, counts,
                 onClick = id?.let { { openId = if (openId == it) null else it } },
-                description = strings.text(UiTextEntity.SET_OPEN, name),
+                description = id?.let { strings.text(UiTextEntity.SET_OPEN, name) },
             )
         }
     }
@@ -108,22 +108,22 @@ private fun SetMembersPanel(
     var expanded by remember(collectionId) { mutableStateOf(false) }
     var loadMore by remember(collectionId) { mutableStateOf(0) }
     var loaded by remember(collectionId) { mutableStateOf(false) }
-    val edition = progress?.editionToken
+    var restart by remember(collectionId) { mutableStateOf(0) }
 
-    // First page: reloads when the filter, the set's edition or a check-in changes.
-    LaunchedEffect(collectionId, filter, edition, reloadKey) {
-        failed = false
+    // First page: reloads when the filter or a check-in changes, or when a stale cursor forces a restart. The old list never stays under a new filter.
+    LaunchedEffect(collectionId, filter, reloadKey, restart) {
+        failed = false; loaded = false; members.clear(); next = null; expanded = false
         try {
             val page = api.setMembersPage(collectionId, filter.name, null, SET_TILE_PREVIEW)
-            members.clear(); members.addAll(page.items); next = page.nextCursor; expanded = false; loaded = true
+            members.addAll(page.items); next = page.nextCursor; loaded = true
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             failed = true
         }
     }
-    // Further pages. A stale cursor (edition moved) is a failure here; the first-page effect above re-runs on the new edition.
-    LaunchedEffect(loadMore) {
+    // Further pages. Keyed on the filter so a response for another filter is cancelled; a rejected cursor (edition moved) restarts from page 1.
+    LaunchedEffect(collectionId, filter, loadMore) {
         val cursor = next
         if (loadMore == 0 || cursor == null) return@LaunchedEffect
         try {
@@ -132,7 +132,7 @@ private fun SetMembersPanel(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            failed = true
+            restart++
         }
     }
 
@@ -159,7 +159,7 @@ private fun SetMembersPanel(
                 else -> {
                     val shown = if (expanded) members.toList() else members.take(SET_TILE_PREVIEW)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        shown.forEach { m -> MemberTile(m, onOpenEntity) }
+                        shown.forEach { m -> MemberTile(m, strings.text(if (m.visited) UiTextEntity.SET_FILTER_COLLECTED else UiTextEntity.SET_FILTER_MISSING), onOpenEntity) }
                     }
                     if (next != null) {
                         val remaining = progress?.matching(filter)?.let { remainingMembers(it, shown.size) }
@@ -181,14 +181,14 @@ private const val PAGE_SIZE = 24
 
 /** A member tile; wraps so large text grows the tile instead of clipping it. */
 @Composable
-private fun MemberTile(member: SetMemberDto, onOpenEntity: (String) -> Unit) {
+private fun MemberTile(member: SetMemberDto, stateLabel: String, onOpenEntity: (String) -> Unit) {
     val accent = if (member.visited) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = accent.copy(alpha = if (member.visited) 0.14f else 0.05f),
         border = BorderStroke(1.dp, accent.copy(alpha = 0.4f)),
         modifier = Modifier.heightIn(min = 48.dp).clickable { onOpenEntity(member.geoEntityId) }.testTag(if (member.visited) "entity-set-member-collected" else "entity-set-member-missing")
-            .semantics { contentDescription = member.name },
+            .semantics { contentDescription = "${member.name}, $stateLabel" },
     ) {
         Text(member.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
     }

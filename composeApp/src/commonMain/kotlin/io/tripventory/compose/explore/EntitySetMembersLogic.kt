@@ -21,6 +21,3 @@ internal fun SetProgressDto.matching(filter: SetMemberFilter): Int? {
 
 /** Members not yet on screen: the filter's total minus what is shown, never negative. */
 internal fun remainingMembers(matching: Int?, shown: Int): Int = ((matching ?: shown) - shown).coerceAtLeast(0)
-
-/** A set is empty when progress says AVAILABLE with zero places, or EMPTY. */
-internal fun SetProgressDto.isEmptySet(): Boolean = state == "EMPTY" || (state == "AVAILABLE" && total == 0)
