@@ -83,7 +83,7 @@ class MotionDesktopQualificationTest {
         val report = StringBuilder("# TV-540 run\n- runner: ${runner.label}\n- JVM ${System.getProperty("java.version")} on ${System.getProperty("os.name")} ${System.getProperty("os.arch")}, ${Runtime.getRuntime().availableProcessors()} cpus\n")
         try {
             val h = QualHarness(runner, scratch)
-            report.append("- ffmpeg: ${h.run(listOf("ffmpeg", "-version")).lineSequence().first()}\n")
+            report.append("- encoder build: ${h.run(listOf("ffmpeg", "-version"), isolated = true).lineSequence().first()}\n- probe/decode analysis uses host ffmpeg/ffprobe: ${h.run(listOf("ffmpeg", "-version")).lineSequence().first()}\n")
             listOf(QUAL_STORY, QUAL_PORTRAIT).forEach { p ->
                 val frames = p.frames(seconds)
                 val video = File(scratch, "${p.width}x${p.height}.mp4")
@@ -110,20 +110,24 @@ class MotionDesktopQualificationTest {
                     }
                 }
                 val budgetKiB = 4L * 1024 * 1024
-                assertTrue(run.jvmPeakKiB + run.encoderPeakKiB < budgetKiB, "bounded memory: ${run.jvmPeakKiB + run.encoderPeakKiB} KiB")
-                report.append("- ${p.name} ${p.width}x${p.height}@60 ${seconds}s: ${frames} frames, wall ${run.renderEncodeWall}, JVM peak ${run.jvmPeakKiB / 1024} MiB, " +
-                    "encoder peak ${run.encoderPeakKiB / 1024} MiB, MP4 ${run.fileBytes} bytes (${run.fileBytes / 1024 / 1024} MiB scratch), thermal: ${thermalSummary()}\n")
+                if (run.encoderPeakKiB >= 0) assertTrue(run.jvmPeakKiB + run.encoderPeakKiB < budgetKiB, "bounded memory: ${run.jvmPeakKiB + run.encoderPeakKiB} KiB")
+                report.append("- ${p.name} ${p.width}x${p.height}@60 ${seconds}s: ${frames} frames, wall ${run.renderEncodeWall}, JVM RSS peak ${run.jvmPeakKiB / 1024} MiB, " +
+                    "encoder peak ${if (run.encoderPeakKiB < 0) "n/a (container-limited)" else "${run.encoderPeakKiB / 1024} MiB"}, MP4 ${run.fileBytes} bytes (${run.fileBytes / 1024 / 1024} MiB scratch), thermal: ${thermalSummary()}\n")
             }
             // Cancellation: abort mid-stream; encoder must exit promptly and leave no partial artifact accepted.
             val cancelled = File(scratch, "cancel.mp4")
             val c = h.encode(QUAL_STORY, QUAL_STORY.frames(seconds), cancelled, cancelAfter = 30)
             assertTrue(c.renderEncodeWall.inWholeSeconds < 60, "cancellation prompt")
+            val partial = !cancelled.exists() || runCatching {
+                probeViolations(parseProbe(h.run(QualArgs.probe(cancelled.path))), QUAL_STORY, QUAL_STORY.frames(seconds))
+            }.map { it.isNotEmpty() }.getOrDefault(true)
+            assertTrue(partial, "cancelled output must be absent or rejected by the probe")
             report.append("- cancellation after 30 frames: exit ${c.exitCode}, ${c.renderEncodeWall} total\n")
         } finally {
             println(report)
             File(System.getProperty("java.io.tmpdir"), "tv540-report.md").writeText(report.toString())
             scratch.deleteRecursively()
-            assertTrue(!scratch.exists(), "scratch removed")
         }
+        assertTrue(!scratch.exists(), "scratch removed")
     }
 }

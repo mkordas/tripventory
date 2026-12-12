@@ -53,7 +53,7 @@ internal object QualArgs {
     fun dockerPrefix(r: QualRunner.Docker): List<String> = listOf(
         "docker", "run", "--rm", "--pull=never", "-i", "--network=none", "--read-only", "--cap-drop=ALL",
         "--security-opt=no-new-privileges", "--user=65532:65532", "--memory=${r.memoryMiB}m", "--memory-swap=${r.memoryMiB}m",
-        "--cpus=4", "--pids-limit=64", "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=${r.scratchMiB}m", "--", r.image
+        "--cpus=4", "--pids-limit=64", "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=${r.scratchMiB}m", "--entrypoint=/bin/sh", "--", r.image
     )
 }
 
@@ -78,7 +78,7 @@ internal fun probeViolations(r: ProbeResult, p: QualProfile, frames: Int): List<
     if (r.streams != 1) out += "streams: expected exactly 1 (no audio), got ${r.streams}"
     expect("codec_type", "video"); expect("codec_name", "h264"); expect("width", "${p.width}"); expect("height", "${p.height}")
     expect("pix_fmt", "yuv420p"); expect("r_frame_rate", "${p.fps}/1"); expect("nb_read_frames", "$frames")
-    expect("color_space", "bt709"); expect("color_range", "tv"); expect("color_primaries", "bt709")
+    expect("color_transfer", "iec61966-2-1"); expect("color_space", "bt709"); expect("color_range", "tv"); expect("color_primaries", "bt709")
     val duration = f["duration"]?.toDoubleOrNull()
     val want = frames.toDouble() / p.fps
     if (duration == null || abs(duration - want) > .001) out += "duration: expected $want, got $duration"
@@ -102,15 +102,15 @@ internal fun rgbaToRgb(rgba: ByteArray): ByteArray {
     return rgb
 }
 
-/** Polls VmHWM of a process tree-less single process; returns peak KiB observed (0 when unobservable). */
-internal class PeakRss(private val pid: Long) {
+/** Polls one /proc status field (VmHWM for children, VmRSS for this JVM); peak KiB observed, 0 when unobservable. */
+internal class PeakRss(private val pid: Long, private val key: String = "VmHWM:") {
     @Volatile var peakKiB = 0L
         private set
     private val thread = Thread {
         val status = File("/proc/$pid/status")
         while (!Thread.currentThread().isInterrupted) {
             runCatching {
-                status.useLines { l -> l.firstOrNull { it.startsWith("VmHWM:") } }
+                status.useLines { l -> l.firstOrNull { it.startsWith(key) } }
                     ?.substringAfter(':')?.trim()?.substringBefore(' ')?.toLongOrNull()?.let { if (it > peakKiB) peakKiB = it }
             }
             try { Thread.sleep(100) } catch (_: InterruptedException) { break }
@@ -120,10 +120,6 @@ internal class PeakRss(private val pid: Long) {
     fun stop(): Long { thread.interrupt(); thread.join(500); return peakKiB }
 }
 
-internal fun selfPeakKiB(): Long = runCatching {
-    File("/proc/self/status").useLines { l -> l.first { it.startsWith("VmHWM:") } }.substringAfter(':').trim().substringBefore(' ').toLong()
-}.getOrDefault(0)
-
 internal fun thermalSummary(): String {
     val zones = File("/sys/class/thermal").listFiles { f -> f.name.startsWith("thermal_zone") }.orEmpty()
     val temps = zones.mapNotNull { runCatching { File(it, "temp").readText().trim().toLong() / 1000 }.getOrNull() }
@@ -131,7 +127,7 @@ internal fun thermalSummary(): String {
 }
 
 internal data class EncodeRun(
-    val frames: Int, val renderEncodeWall: Duration, val jvmPeakKiB: Long, val encoderPeakKiB: Long,
+    val frames: Int, val renderEncodeWall: Duration, val jvmPeakKiB: Long, /** -1 = unobservable (containerised) */ val encoderPeakKiB: Long,
     val fileBytes: Long, val exitCode: Int
 )
 
@@ -139,7 +135,7 @@ internal class QualHarness(val runner: QualRunner, val scratch: File) {
     private fun launch(args: List<String>, redirectOut: File? = null, redirectErr: File? = null, isolated: Boolean = true): Process {
         val argv = when {
             !isolated -> args
-            runner is QualRunner.Docker -> QualArgs.dockerPrefix(runner) + listOf("/bin/sh", "-c", "exec \"\$@\"", "sh") + args
+            runner is QualRunner.Docker -> QualArgs.dockerPrefix(runner) + listOf("-c", "exec \"\$@\"", "sh") + args
             else -> args
         }
         val b = ProcessBuilder(argv)
@@ -156,7 +152,12 @@ internal class QualHarness(val runner: QualRunner, val scratch: File) {
         val inner = QualArgs.encode(p, frames, target)
         val args = if (runner is QualRunner.Docker) listOf("/bin/sh", "-c", "${inner.joinToString(" ") { sh(it) }} && cat /tmp/clip.mp4") else inner
         val process = launch(if (runner is QualRunner.Docker) args else inner, if (runner is QualRunner.Docker) out else null)
-        val rss = PeakRss(process.pid())
+        // Docker: process.pid() is the docker client, so the container is bounded by --memory and an OOM kill shows as a non-zero exit.
+        val rss = PeakRss(process.pid()).takeIf { runner == QualRunner.Host }
+        val jvmRss = PeakRss(ProcessHandle.current().pid(), "VmRSS:")
+        val watchdog = Thread {
+            try { Thread.sleep(1_800_000); process.destroyForcibly() } catch (_: InterruptedException) { }
+        }.apply { isDaemon = true; start() }
         var cancelled = false
         try {
             MotionFrameRaster(fixture).use { raster ->
@@ -168,21 +169,22 @@ internal class QualHarness(val runner: QualRunner, val scratch: File) {
                     }
                     if (!cancelled) sink.close()
                 } catch (e: java.io.IOException) {
-                    if (!cancelled) throw e
+                    if (!cancelled) throw java.io.IOException("encoder died: ${File(scratch, "err.log").readText()}", e)
                 }
             }
             val done = process.waitFor(if (cancelled) 10 else 1800, TimeUnit.SECONDS)
             check(done) { "encoder did not exit" }
         } finally {
+            watchdog.interrupt()
             process.destroyForcibly()
         }
-        return EncodeRun(frames, start.elapsedNow(), selfPeakKiB(), rss.stop(), out.length(), process.exitValue())
+        return EncodeRun(frames, start.elapsedNow(), jvmRss.stop(), rss?.stop() ?: -1L, out.length(), process.exitValue())
     }
 
     /** Analysis of our own inert output (probe/decode) runs on the host; only the encoder is the isolation subject. */
-    fun run(args: List<String>): String {
+    fun run(args: List<String>, isolated: Boolean = false): String {
         val outFile = File.createTempFile("qual", ".out", scratch)
-        val p = launch(args, outFile, isolated = false)
+        val p = launch(args, outFile, isolated = isolated)
         check(p.waitFor(300, TimeUnit.SECONDS)) { "tool timeout" }
         check(p.exitValue() == 0) { File(scratch, "err.log").readText() }
         return outFile.readText()
