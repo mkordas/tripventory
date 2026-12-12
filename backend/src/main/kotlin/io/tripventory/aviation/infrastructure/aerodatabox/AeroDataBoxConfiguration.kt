@@ -65,18 +65,17 @@ class AeroDataBoxConfiguration {
             setConnectTimeout(properties.connectTimeout)
             setReadTimeout(properties.readTimeout)
         }
-        val client = RestClient.builder()
+        val builder = RestClient.builder()
             .baseUrl(base.toString().trimEnd('/'))
             .requestFactory(requestFactory)
-            .apply {
-                if (properties.rapidApi) {
-                    require(base.host == "aerodatabox.p.rapidapi.com") { "RapidAPI requires the official AeroDataBox host" }
-                    defaultHeader("X-RapidAPI-Key", properties.apiKey)
-                    defaultHeader("X-RapidAPI-Host", base.host)
-                } else {
-                    defaultHeader("X-Api-Key", properties.apiKey)
-                }
-            }
+        if (properties.rapidApi) {
+            require(base.host == "aerodatabox.p.rapidapi.com") { "RapidAPI requires the official AeroDataBox host" }
+            builder.defaultHeader("X-RapidAPI-Key", properties.apiKey)
+            builder.defaultHeader("X-RapidAPI-Host", base.host)
+        } else {
+            builder.defaultHeader("X-Api-Key", properties.apiKey)
+        }
+        val client = builder
             .defaultHeader("Accept", "application/json")
             .defaultStatusHandler({ it.is3xxRedirection }) { _, _ ->
                 throw AeroDataBoxRedirectException()
