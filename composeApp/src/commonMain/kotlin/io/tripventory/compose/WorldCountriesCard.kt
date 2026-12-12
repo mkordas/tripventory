@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import io.tripventory.compose.common.LoadingState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -232,7 +233,7 @@ internal fun WorldCountriesCard(
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(strings.text(UiTextWorld.COUNTRY_LOG), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             if (loading && progress == null) {
-                Text(strings.text(UiText.WORKING), style = MaterialTheme.typography.bodyMedium)
+                LoadingState()
             } else {
                 Row(
                     verticalAlignment = Alignment.Bottom,
