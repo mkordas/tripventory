@@ -1,7 +1,7 @@
 {
   "status": "OWNER_APPROVED_EXPANDED_2026-12-12_NOT_YET_RUNTIME",
   "edition": "2026-12-11",
-  "membershipPolicy": "Frozen ISO-249 catalogue keys; owner decision 2026-12-11: publish resolved groups, points by member-count tier. Pre-publication corrections reviewed 2026-12-12; no sovereignty or visit-rule changes. Owner-requested pre-publication expansion on 2026-12-12 adds 12 resolved country groups; unchanged scoring.",
+  "membershipPolicy": "Frozen ISO-249 catalogue keys; owner decision 2026-12-11: publish resolved groups, points by member-count tier. Pre-publication corrections reviewed 2026-12-12; no sovereignty or visit-rule changes. Owner-requested pre-publication expansion on 2026-12-12 adds 12 resolved country groups; unchanged scoring. Owner-requested Language Worlds expansion adds 16 national-language groups, plus existing Lusophone World as an alias in the language chapter; no duplicate grant.",
   "sources": {
     "S0": {
       "description": "UN M49 geographical reference; editorial subsets explicitly defined in this proposal, not official M49 memberships unless labelled",
@@ -138,6 +138,70 @@
     "S33": {
       "description": "Frozen official 56 independent members including Gabon and Togo; not the Commonwealth realms or the former British Empire. No live membership changes.",
       "url": "https://thecommonwealth.org/our-member-countries"
+    },
+    "S34": {
+      "description": "Frozen 57-state reference roster: national official/co-official language including recognized federal use, plus four predominant national-language cases (ATG AUS GBR USA). Excludes working-language-only entries including BRN, MUS, MYS, TLS, and non-sovereign territories. Not the Commonwealth or a claim that everyone speaks English.",
+      "url": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_English_is_an_official_language"
+    },
+    "S35": {
+      "description": "26 national official/co-official states. Mali, Burkina Faso and Niger changed French to a working language (2023–2025); exclude them and wider OIF members without official French. Not a speaker prevalence threshold.",
+      "url": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_French_is_an_official_language"
+    },
+    "S36": {
+      "description": "20 sovereign states where Spanish has national official or established predominant national status; includes Equatorial Guinea and de facto national Spanish in e.g. Mexico. Puerto Rico is a separately collectible territory outside this sovereign edition.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S37": {
+      "description": "Six states with nationwide official, co-official or statutory administrative German; German regional status in Italy does not qualify. Distinct from DACH.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S38": {
+      "description": "Three sovereign states with official Dutch; Afrikaans is a distinct language, Caribbean constituent countries belong to a future separate territorial lens.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S39": {
+      "description": "Italian official national language or statutory state administrative language (Vatican City). Vatican City is not the Holy See's Latin language regime. Excludes regional-only Italian elsewhere.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S40": {
+      "description": "22 UN members plus PSE with Arabic national official status. Chad qualifies despite not being an Arab League member. Exclude special-status Arabic in Israel and non-state territories; no ethnic or political inference.",
+      "url": "https://www.nationsonline.org/oneworld/countries_by_languages.htm"
+    },
+    "S41": {
+      "description": "Four states with Russian national/state official status or constitutionally equal official use in state institutions (Kazakhstan). Tajikistan's interethnic communication status is a different legal category and is excluded; disputed units and widespread second-language use excluded.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S42": {
+      "description": "Three states with official Malay (Bahasa Melayu/Malaysia); Indonesian is a separate standardized language, future language-family collection may include Indonesia.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S43": {
+      "description": "Four states with national official/co-official Swahili. DRC has Swahili as a national language but French as official; Comorian is distinct; regional lingua franca use alone excluded.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S44": {
+      "description": "Two sovereign states with constitutional official Greek.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S45": {
+      "description": "Turkish is constitutionally official in Cyprus and official in Türkiye; actual distribution and political situation differ; country membership does not assert travel to a particular part.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S46": {
+      "description": "Two states with Korean as national official language; no encouragement to visit restricted areas.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S47": {
+      "description": "Two states with Romanian as national official language; Moldova's legal language name Romanian, not a separate invented language.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S48": {
+      "description": "Two states with Swedish official national status; Finland's Swedish is co-national, not a regional-only language. Åland is a separate territory outside this sovereign edition.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S49": {
+      "description": "Two states with Tamil national official status. India has Tamil as a scheduled language and regional official language, not a Union-level official language; excluded from this narrow edition.",
+      "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
     }
   },
   "groups": [
@@ -1309,6 +1373,360 @@
       "source": "S33",
       "motif": "A ring of linked compass points",
       "icon": "commonwealth-ring"
+    },
+    {
+      "id": "anglophone_world",
+      "region": "World",
+      "en": "Anglophone World",
+      "pl": "Świat anglojęzyczny",
+      "members": [
+        "ATG",
+        "AUS",
+        "BDI",
+        "BHS",
+        "BLZ",
+        "BRB",
+        "BWA",
+        "CAN",
+        "CMR",
+        "DMA",
+        "FJI",
+        "FSM",
+        "GBR",
+        "GHA",
+        "GMB",
+        "GRD",
+        "GUY",
+        "IND",
+        "IRL",
+        "JAM",
+        "KEN",
+        "KIR",
+        "KNA",
+        "LBR",
+        "LCA",
+        "LSO",
+        "MHL",
+        "MLT",
+        "MWI",
+        "NAM",
+        "NGA",
+        "NRU",
+        "NZL",
+        "PAK",
+        "PHL",
+        "PLW",
+        "PNG",
+        "RWA",
+        "SDN",
+        "SGP",
+        "SLB",
+        "SLE",
+        "SSD",
+        "SWZ",
+        "SYC",
+        "TON",
+        "TTO",
+        "TUV",
+        "TZA",
+        "UGA",
+        "USA",
+        "VCT",
+        "VUT",
+        "WSM",
+        "ZAF",
+        "ZMB",
+        "ZWE"
+      ],
+      "scope": "language",
+      "source": "S34",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "anglophone-world"
+    },
+    {
+      "id": "francophone_world",
+      "region": "World",
+      "en": "Francophone World",
+      "pl": "Świat francuskojęzyczny",
+      "members": [
+        "BEL",
+        "BEN",
+        "BDI",
+        "CAF",
+        "CAN",
+        "CHE",
+        "CIV",
+        "CMR",
+        "COD",
+        "COG",
+        "COM",
+        "DJI",
+        "FRA",
+        "GAB",
+        "GIN",
+        "GNQ",
+        "HTI",
+        "LUX",
+        "MDG",
+        "MCO",
+        "RWA",
+        "SEN",
+        "SYC",
+        "TCD",
+        "TGO",
+        "VUT"
+      ],
+      "scope": "language",
+      "source": "S35",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "francophone-world"
+    },
+    {
+      "id": "hispanophone_world",
+      "region": "World",
+      "en": "Hispanic World",
+      "pl": "Świat hiszpańskojęzyczny",
+      "members": [
+        "ARG",
+        "BOL",
+        "CHL",
+        "COL",
+        "CRI",
+        "CUB",
+        "DOM",
+        "ECU",
+        "ESP",
+        "GNQ",
+        "GTM",
+        "HND",
+        "MEX",
+        "NIC",
+        "PAN",
+        "PER",
+        "PRY",
+        "SLV",
+        "URY",
+        "VEN"
+      ],
+      "scope": "language",
+      "source": "S36",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "hispanophone-world"
+    },
+    {
+      "id": "germanophone_world",
+      "region": "World",
+      "en": "German Six",
+      "pl": "Niemieckojęzyczna szóstka",
+      "members": [
+        "AUT",
+        "BEL",
+        "CHE",
+        "DEU",
+        "LIE",
+        "LUX"
+      ],
+      "scope": "language",
+      "source": "S37",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "germanophone-world"
+    },
+    {
+      "id": "dutch_world",
+      "region": "World",
+      "en": "Dutch Trio",
+      "pl": "Niderlandzka trójka",
+      "members": [
+        "BEL",
+        "NLD",
+        "SUR"
+      ],
+      "scope": "language",
+      "source": "S38",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "dutch-world"
+    },
+    {
+      "id": "italian_world",
+      "region": "World",
+      "en": "Italian Four",
+      "pl": "Włoskojęzyczna czwórka",
+      "members": [
+        "CHE",
+        "ITA",
+        "SMR",
+        "VAT"
+      ],
+      "scope": "language",
+      "source": "S39",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "italian-world"
+    },
+    {
+      "id": "arabophone_world",
+      "region": "World",
+      "en": "Arabic World",
+      "pl": "Świat arabskojęzyczny",
+      "members": [
+        "ARE",
+        "BHR",
+        "COM",
+        "DJI",
+        "DZA",
+        "EGY",
+        "IRQ",
+        "JOR",
+        "KWT",
+        "LBN",
+        "LBY",
+        "MAR",
+        "MRT",
+        "OMN",
+        "PSE",
+        "QAT",
+        "SAU",
+        "SDN",
+        "SOM",
+        "SYR",
+        "TCD",
+        "TUN",
+        "YEM"
+      ],
+      "scope": "language",
+      "source": "S40",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "arabophone-world"
+    },
+    {
+      "id": "russophone_world",
+      "region": "World",
+      "en": "Russian Four",
+      "pl": "Rosyjskojęzyczna czwórka",
+      "members": [
+        "BLR",
+        "KAZ",
+        "KGZ",
+        "RUS"
+      ],
+      "scope": "language",
+      "source": "S41",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "russophone-world"
+    },
+    {
+      "id": "malay_world",
+      "region": "World",
+      "en": "Malay Trio",
+      "pl": "Malajska trójka",
+      "members": [
+        "BRN",
+        "MYS",
+        "SGP"
+      ],
+      "scope": "language",
+      "source": "S42",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "malay-world"
+    },
+    {
+      "id": "swahili_world",
+      "region": "World",
+      "en": "Swahili Four",
+      "pl": "Czwórka suahili",
+      "members": [
+        "KEN",
+        "RWA",
+        "TZA",
+        "UGA"
+      ],
+      "scope": "language",
+      "source": "S43",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "swahili-world"
+    },
+    {
+      "id": "greek_world",
+      "region": "World",
+      "en": "Greek Duo",
+      "pl": "Grecki duet",
+      "members": [
+        "CYP",
+        "GRC"
+      ],
+      "scope": "language",
+      "source": "S44",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "greek-world"
+    },
+    {
+      "id": "turkish_world",
+      "region": "World",
+      "en": "Turkish Duo",
+      "pl": "Turecki duet",
+      "members": [
+        "CYP",
+        "TUR"
+      ],
+      "scope": "language",
+      "source": "S45",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "turkish-world"
+    },
+    {
+      "id": "korean_world",
+      "region": "World",
+      "en": "Korean Duo",
+      "pl": "Koreański duet",
+      "members": [
+        "KOR",
+        "PRK"
+      ],
+      "scope": "language",
+      "source": "S46",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "korean-world"
+    },
+    {
+      "id": "romanian_world",
+      "region": "World",
+      "en": "Romanian Duo",
+      "pl": "Rumuński duet",
+      "members": [
+        "MDA",
+        "ROU"
+      ],
+      "scope": "language",
+      "source": "S47",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "romanian-world"
+    },
+    {
+      "id": "swedish_world",
+      "region": "World",
+      "en": "Swedish Duo",
+      "pl": "Szwedzki duet",
+      "members": [
+        "FIN",
+        "SWE"
+      ],
+      "scope": "language",
+      "source": "S48",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "swedish-world"
+    },
+    {
+      "id": "tamil_world",
+      "region": "World",
+      "en": "Tamil Duo",
+      "pl": "Tamilski duet",
+      "members": [
+        "LKA",
+        "SGP"
+      ],
+      "scope": "language",
+      "source": "S49",
+      "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
+      "icon": "tamil-world"
     }
   ]
 }

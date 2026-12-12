@@ -61,3 +61,19 @@
 | schengen | Passport to Schengen | Paszport do Schengen | Schengen-Pass | Pasaporte a Schengen | Passeport pour Schengen | Passaporto per Schengen | Passaporte para Schengen |
 | lusophone_world | Lusophone World | Świat luzofoński | Lusophone Welt | Mundo lusófono | Monde lusophone | Mondo lusofono | Mundo lusófono |
 | commonwealth | Commonwealth Quest | Misja Commonwealth | Commonwealth-Mission | Misión Commonwealth | Mission Commonwealth | Missione Commonwealth | Missão Commonwealth |
+| anglophone_world | Anglophone World | Świat anglojęzyczny | Englischsprachige Welt | Mundo anglófono | Monde anglophone | Mondo anglofono | Mundo anglófono |
+| francophone_world | Francophone World | Świat francuskojęzyczny | Frankophone Welt | Mundo francófono | Monde francophone | Mondo francofono | Mundo francófono |
+| hispanophone_world | Hispanic World | Świat hiszpańskojęzyczny | Spanischsprachige Welt | Mundo hispanohablante | Monde hispanophone | Mondo ispanofono | Mundo hispanófono |
+| germanophone_world | German Six | Niemieckojęzyczna szóstka | Deutschsprachige Sechs | Seis de habla alemana | Les six germanophones | I sei germanofoni | Seis germanófonos |
+| dutch_world | Dutch Trio | Niderlandzka trójka | Niederländisches Trio | Trío neerlandófono | Trio néerlandophone | Trio neerlandofono | Trio neerlandófono |
+| italian_world | Italian Four | Włoskojęzyczna czwórka | Italienische Vier | Cuatro de habla italiana | Les quatre italophones | I quattro italofoni | Quatro italófonos |
+| arabophone_world | Arabic World | Świat arabskojęzyczny | Arabischsprachige Welt | Mundo arabófono | Monde arabophone | Mondo arabofono | Mundo arabófono |
+| russophone_world | Russian Four | Rosyjskojęzyczna czwórka | Russischsprachige Vier | Cuatro de habla rusa | Les quatre russophones | I quattro russofoni | Quatro russófonos |
+| malay_world | Malay Trio | Malajska trójka | Malaiisches Trio | Trío malayo | Trio malais | Trio malese | Trio malaio |
+| swahili_world | Swahili Four | Czwórka suahili | Swahili-Vier | Cuatro del suajili | Les quatre du swahili | I quattro dello swahili | Quatro do suaíli |
+| greek_world | Greek Duo | Grecki duet | Griechisches Duo | Dúo helenófono | Duo hellénophone | Duo ellenofono | Dueto helenófono |
+| turkish_world | Turkish Duo | Turecki duet | Türkisches Duo | Dúo turcófono | Duo turcophone | Duo turcofono | Dueto turcófono |
+| korean_world | Korean Duo | Koreański duet | Koreanisches Duo | Dúo coreano | Duo coréen | Duo coreano | Dueto coreano |
+| romanian_world | Romanian Duo | Rumuński duet | Rumänisches Duo | Dúo rumano | Duo roumanophone | Duo rumeno | Dueto romeno |
+| swedish_world | Swedish Duo | Szwedzki duet | Schwedisches Duo | Dúo sueco | Duo suédophone | Duo svedese | Dueto sueco |
+| tamil_world | Tamil Duo | Tamilski duet | Tamilisches Duo | Dúo tamil | Duo tamoul | Duo tamil | Dueto tâmil |

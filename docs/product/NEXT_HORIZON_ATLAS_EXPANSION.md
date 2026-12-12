@@ -1,6 +1,6 @@
 # Atlas expansion: Country Seals and geographical collections
 
-Owner request 2026-12-12: include all proposed ideas in the PR as either current definitions or future development specifications. This document is a **non-runtime proposal**, not an award catalogue. The original backlog's 45-group count is superseded by this owner-requested pre-publication expansion; the publication and scoring contract is unchanged. The 57 resolved country groups live in [the manifest](country-seals-proposal.json); TV-349 publishes those only. No scope below may enter runtime by accident. Names are editorial drafts, not hard constraints.
+Owner request 2026-12-12: include all proposed ideas in the PR as either current definitions or future development specifications. This document is a **non-runtime proposal**, not an award catalogue. The original backlog's 45-group count is superseded by this owner-requested pre-publication expansion; the publication and scoring contract is unchanged. The 73 resolved country groups live in [the manifest](country-seals-proposal.json); TV-349 publishes those only. No scope below may enter runtime by accident. Names are editorial drafts, not hard constraints.
 
 ## Product model
 
@@ -25,6 +25,8 @@ Owner request 2026-12-12: include all proposed ideas in the PR as either current
 | Passport to Schengen | Paszport do Schengen | 29 | Frozen 29-member Schengen roster. |
 | Lusophone World | Świat luzofoński | 9 | Nine CPLP members, not a language-prevalence claim. |
 | Commonwealth Quest | Misja Commonwealth | 56 | Frozen Commonwealth member roster. |
+
+The separate [Language Worlds specification](NEXT_HORIZON_LANGUAGE_WORLDS.md) adds 16 resolved seals and documents additional linguistic candidates.
 
 ## B. Additional country seals: future candidates
 
@@ -105,6 +107,7 @@ Working title **The Atlas of Everything**; existing Explore route, shared collec
 | Chapter | Content |
 |---|---|
 | Country Seals | All frozen country sets, regional and thematic filters. |
+| Language Worlds | National-language country seals and the existing Lusophone World; same stable IDs and awards. See [Language Worlds](NEXT_HORIZON_LANGUAGE_WORLDS.md). |
 | Island Worlds | Divided Isles, Borderless Worlds, volcanic islands. |
 | Earth's Oddities | Enclaves, split cities, tripoints, continental bridges. |
 | Latitude Legends | Lines, extremities, World's Edge. |
@@ -115,7 +118,7 @@ Use stable chapter keys, seven-locale labels and original emblem design consiste
 
 ## F. Delivery order and acceptance
 
-1. TV-349: publish the 57 resolved country definitions, add missing 17 emblems, seven labels, fixed catalogue-key lookup, no new runtime identity; maintain same tier and one-shot award contract. Test historical import, transit, restore, withdrawal, overlap and lens invariance, including PSE and shared-island country vs actual side.
+1. TV-349: publish the 73 resolved country definitions, add missing 33 emblems, seven labels, fixed catalogue-key lookup, no new runtime identity; maintain same tier and one-shot award contract. Test historical import, transit, restore, withdrawal, overlap and lens invariance, including PSE and shared-island country vs actual side.
 2. First future data review: Divided Isles (three to six accessible, unambiguous islands), then remaining reviewed rows; audit existing place IDs, source rights and side criteria. Confirm owner scope and whether visual-only or rewards.
 3. Reuse the same collection projection for three curated 5–12 member Atlas Series (e.g. Great Shortcuts may have fewer, Earth's Chokepoints, Split Cities). Add only missing data and explicit manual feat definitions. Prove no false propagation with negative fixtures.
 4. Add remaining country candidates after fixed scope review; exact duplicate Curiosities use an alias, not a second award. No dynamic rosters, no new country lenses without owner decision.

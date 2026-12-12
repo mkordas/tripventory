@@ -1,7 +1,7 @@
 {
   "edition": "2026-12-11",
   "reviewedOn": "2026-12-12",
-  "policy": "Frozen independently transcribed membership checklist. Regional editorial definitions rely on existing approved scope; source links are not fetched by tests. OK means approved scope and membership checklist agree; native-language review and runtime UUID linkage belong to publication. Additional rosters reviewed 2026-12-12; further physical-geography and unsettled-scope candidates are not publication rows.",
+  "policy": "Frozen independently transcribed membership checklist. Regional editorial definitions rely on existing approved scope; source links are not fetched by tests. OK means approved scope and membership checklist agree; native-language review and runtime UUID linkage belong to publication. Additional rosters reviewed 2026-12-12; further physical-geography and unsettled-scope candidates are not publication rows. Language groups use dated national legal or explicitly documented predominant/official institutional status, not proficiency, ancestry, regional-only language or organization membership.",
   "groups": [
     {
       "slug": "baltics",
@@ -1330,6 +1330,425 @@
       "sourceUrl": "https://thecommonwealth.org/our-member-countries",
       "reviewedOn": "2026-12-12",
       "corroboratingUrls": []
+    },
+    {
+      "slug": "anglophone_world",
+      "source": "S34",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "ATG",
+        "AUS",
+        "BDI",
+        "BHS",
+        "BLZ",
+        "BRB",
+        "BWA",
+        "CAN",
+        "CMR",
+        "DMA",
+        "FJI",
+        "FSM",
+        "GBR",
+        "GHA",
+        "GMB",
+        "GRD",
+        "GUY",
+        "IND",
+        "IRL",
+        "JAM",
+        "KEN",
+        "KIR",
+        "KNA",
+        "LBR",
+        "LCA",
+        "LSO",
+        "MHL",
+        "MLT",
+        "MWI",
+        "NAM",
+        "NGA",
+        "NRU",
+        "NZL",
+        "PAK",
+        "PHL",
+        "PLW",
+        "PNG",
+        "RWA",
+        "SDN",
+        "SGP",
+        "SLB",
+        "SLE",
+        "SSD",
+        "SWZ",
+        "SYC",
+        "TON",
+        "TTO",
+        "TUV",
+        "TZA",
+        "UGA",
+        "USA",
+        "VCT",
+        "VUT",
+        "WSM",
+        "ZAF",
+        "ZMB",
+        "ZWE"
+      ],
+      "note": "Frozen 57-state reference roster: national official/co-official language including recognized federal use, plus four predominant national-language cases (ATG AUS GBR USA). Excludes working-language-only entries including BRN, MUS, MYS, TLS, and non-sovereign territories. Not the Commonwealth or a claim that everyone speaks English.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_English_is_an_official_language",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://www.linguaforum.eu/en/countries-with-english-as-official-language/"
+      ]
+    },
+    {
+      "slug": "francophone_world",
+      "source": "S35",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BDI",
+        "BEL",
+        "BEN",
+        "CAF",
+        "CAN",
+        "CHE",
+        "CIV",
+        "CMR",
+        "COD",
+        "COG",
+        "COM",
+        "DJI",
+        "FRA",
+        "GAB",
+        "GIN",
+        "GNQ",
+        "HTI",
+        "LUX",
+        "MCO",
+        "MDG",
+        "RWA",
+        "SEN",
+        "SYC",
+        "TCD",
+        "TGO",
+        "VUT"
+      ],
+      "note": "26 national official/co-official states. Mali, Burkina Faso and Niger changed French to a working language (2023–2025); exclude them and wider OIF members without official French. Not a speaker prevalence threshold.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_French_is_an_official_language",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://countries.world/french-speaking-countries/",
+        "https://blog.rosettastone.com/the-complete-list-of-all-74-french-speaking-countries/"
+      ]
+    },
+    {
+      "slug": "hispanophone_world",
+      "source": "S36",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "ARG",
+        "BOL",
+        "CHL",
+        "COL",
+        "CRI",
+        "CUB",
+        "DOM",
+        "ECU",
+        "ESP",
+        "GNQ",
+        "GTM",
+        "HND",
+        "MEX",
+        "NIC",
+        "PAN",
+        "PER",
+        "PRY",
+        "SLV",
+        "URY",
+        "VEN"
+      ],
+      "note": "20 sovereign states where Spanish has national official or established predominant national status; includes Equatorial Guinea and de facto national Spanish in e.g. Mexico. Puerto Rico is a separately collectible territory outside this sovereign edition.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "germanophone_world",
+      "source": "S37",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "AUT",
+        "BEL",
+        "CHE",
+        "DEU",
+        "LIE",
+        "LUX"
+      ],
+      "note": "Six states with nationwide official, co-official or statutory administrative German; German regional status in Italy does not qualify. Distinct from DACH.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "dutch_world",
+      "source": "S38",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BEL",
+        "NLD",
+        "SUR"
+      ],
+      "note": "Three sovereign states with official Dutch; Afrikaans is a distinct language, Caribbean constituent countries belong to a future separate territorial lens.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "italian_world",
+      "source": "S39",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "CHE",
+        "ITA",
+        "SMR",
+        "VAT"
+      ],
+      "note": "Italian official national language or statutory state administrative language (Vatican City). Vatican City is not the Holy See's Latin language regime. Excludes regional-only Italian elsewhere.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "arabophone_world",
+      "source": "S40",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "ARE",
+        "BHR",
+        "COM",
+        "DJI",
+        "DZA",
+        "EGY",
+        "IRQ",
+        "JOR",
+        "KWT",
+        "LBN",
+        "LBY",
+        "MAR",
+        "MRT",
+        "OMN",
+        "PSE",
+        "QAT",
+        "SAU",
+        "SDN",
+        "SOM",
+        "SYR",
+        "TCD",
+        "TUN",
+        "YEM"
+      ],
+      "note": "22 UN members plus PSE with Arabic national official status. Chad qualifies despite not being an Arab League member. Exclude special-status Arabic in Israel and non-state territories; no ethnic or political inference.",
+      "sourceUrl": "https://www.nationsonline.org/oneworld/countries_by_languages.htm",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_Arabic_is_an_official_language"
+      ]
+    },
+    {
+      "slug": "russophone_world",
+      "source": "S41",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BLR",
+        "KAZ",
+        "KGZ",
+        "RUS"
+      ],
+      "note": "Four states with Russian national/state official status or constitutionally equal official use in state institutions (Kazakhstan). Tajikistan's interethnic communication status is a different legal category and is excluded; disputed units and widespread second-language use excluded.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "malay_world",
+      "source": "S42",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BRN",
+        "MYS",
+        "SGP"
+      ],
+      "note": "Three states with official Malay (Bahasa Melayu/Malaysia); Indonesian is a separate standardized language, future language-family collection may include Indonesia.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "swahili_world",
+      "source": "S43",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "KEN",
+        "RWA",
+        "TZA",
+        "UGA"
+      ],
+      "note": "Four states with national official/co-official Swahili. DRC has Swahili as a national language but French as official; Comorian is distinct; regional lingua franca use alone excluded.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "greek_world",
+      "source": "S44",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "CYP",
+        "GRC"
+      ],
+      "note": "Two sovereign states with constitutional official Greek.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "turkish_world",
+      "source": "S45",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "CYP",
+        "TUR"
+      ],
+      "note": "Turkish is constitutionally official in Cyprus and official in Türkiye; actual distribution and political situation differ; country membership does not assert travel to a particular part.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "korean_world",
+      "source": "S46",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "KOR",
+        "PRK"
+      ],
+      "note": "Two states with Korean as national official language; no encouragement to visit restricted areas.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "romanian_world",
+      "source": "S47",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "MDA",
+        "ROU"
+      ],
+      "note": "Two states with Romanian as national official language; Moldova's legal language name Romanian, not a separate invented language.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "swedish_world",
+      "source": "S48",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "FIN",
+        "SWE"
+      ],
+      "note": "Two states with Swedish official national status; Finland's Swedish is co-national, not a regional-only language. Åland is a separate territory outside this sovereign edition.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "tamil_world",
+      "source": "S49",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "LKA",
+        "SGP"
+      ],
+      "note": "Two states with Tamil national official status. India has Tamil as a scheduled language and regional official language, not a Union-level official language; excluded from this narrow edition.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
     }
   ]
 }

@@ -25,3 +25,7 @@ Twelve additional seals requested by the owner are included before first publica
 ## Collector naming pass
 
 All 57 EN/PL titles and seven-locale compact labels reviewed together on 2026-12-12. Manifest and compact label table match; existing member lists, source evidence, IDs, motifs and award tiers unchanged. Future series have EN/PL working titles in the expansion spec. Native-language review remains required.
+
+## Language Worlds expansion
+
+Owner requested 16 additional language groups on 2026-12-12. The current edition now has 73 groups. See [Language Worlds](NEXT_HORIZON_LANGUAGE_WORLDS.md) for exact status conventions and source limitations. Lusophone World is the existing CPLP seal and is not duplicated. Country-language memberships are explicitly dated, not a statement of proficiency or ethnicity.

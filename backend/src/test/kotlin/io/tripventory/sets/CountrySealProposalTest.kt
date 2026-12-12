@@ -49,7 +49,7 @@ class CountrySealProposalTest {
         assertEquals("2026-12-11", proposal.field("edition"))
         assertEquals(proposal.field("edition"), evidence.field("edition"))
         assertTrue(LocalDate.parse(evidence.field("reviewedOn")) >= LocalDate.parse(proposal.field("edition")))
-        assertEquals(57, groups.size)
+        assertEquals(73, groups.size)
         assertEquals(uniqueIndex(groups, "id").keys, reviews.keys)
         uniqueIndex(territories, "isoAlpha2")
         uniqueIndex(territories, "mapKey")

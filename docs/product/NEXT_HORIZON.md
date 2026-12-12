@@ -67,7 +67,7 @@ These three systems are Tripventory's signature. Each is content in a manifest o
 | Table Mountain | visited; reached the summit plateau |
 | Mount Fuji | visited/seen under approved policy; reached summit |
 
-**Atlas Series:** start with three reviewed sets of 5–12 existing IDs; source, stable membership version, localized names; no new entity type. Country Seals has 57 separate proposed definitions in its manifest.
+**Atlas Series:** start with three reviewed sets of 5–12 existing IDs; source, stable membership version, localized names; no new entity type. Country Seals has 73 separate proposed definitions in its manifest.
 
 | Name | Theme | Candidate examples |
 |---|---|---|
@@ -168,7 +168,7 @@ Use [the canonical E9 tickets](../implementation/NEXT_BACKLOG.md#e9---next-horiz
 | NH-07, NH-12 | Promoted TV-327/334–336/365. Use selected domain/edition, exact missing IDs. Optional watchlist deferred pending a demonstrated need for stored set preferences. |
 | NH-08, NH-09 | Promoted TV-325/337–339/369. Single plan first, then selected union. Projected equipment, records, TP/rank deferred for insufficient stable inputs or scoring mandate. |
 | NH-10 | TV-238 implemented manual feat confirmation, 34 published entries, parent-only credit and undo. Reuse matching criteria including Matterhorn, Badwater Basin, Grand Canyon and Fuji. Other candidate subplaces require approved canonical parent, criterion, rights and seven locales before adding rows through that loader. |
-| NH-11 | TV-348 resolves 57 candidate groups (original 45 plus 12 owner-requested pre-publication additions on 2026-12-12). TV-349 publishes every group resolved without exception and awards seal points by member-count tier (owner decision 2026-12-11). Other Atlas Series and future Country Seals are specified in [Atlas expansion](NEXT_HORIZON_ATLAS_EXPANSION.md); promote only after authoritative existing IDs and reviewed scope; start with three 5–12 member editions, reuse system-set sync. |
+| NH-11 | TV-348 resolves 73 candidate groups (original 45 plus 12 geographical/organization additions and 16 Language Worlds additions on 2026-12-12). TV-349 publishes every group resolved without exception and awards seal points by member-count tier (owner decision 2026-12-11). [Language Worlds](NEXT_HORIZON_LANGUAGE_WORLDS.md) is a themed country-seal chapter. Other Atlas Series and future Country Seals are specified in [Atlas expansion](NEXT_HORIZON_ATLAS_EXPANSION.md); promote only after authoritative existing IDs and reviewed scope; start with three 5–12 member editions, reuse system-set sync. |
 | NH-13, NH-14 | Existing airport/fleet statistics are the factual layer (a separate facet screen dropped as duplicate stats). Approved `dna-v1.0` (19 proposed + 22 new labels) ships in TV-360 (flight labels), TV-382 (places, stays, years) and TV-379 (classified places); labels without data stay hidden. Era comparison and named-DNA export deferred until a signed, version-comparable rubric exists. |
 | NH-15, NH-16 | TV-220/222/223 shipped vaulted facts/code lineage. TV-347 adds qualified historical shelf. Non-airport PI-06 epochs deferred for curation. |
 | NH-17, NH-18 | TV-278 shipped cumulative atlas; TV-350 adds paired eras. MotionScript v1 shipped in TV-502. Video is covered by the [Motion Engine roadmap](../architecture/MOTION_ENGINE.md) through TV-501/505/510/511/515. An era clip consumes verified comparable aggregates once those prerequisites ship. |

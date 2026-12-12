@@ -28,6 +28,9 @@ baltics	CURIOSITY	DOUBLY_LOCKED	DISJOINT
 baltics	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
 benelux	SEAL	landlocked_world	OVERLAP	LUX
 benelux	SEAL	schengen	SUBSET	BEL,LUX,NLD
+benelux	SEAL	francophone_world	OVERLAP	BEL,LUX
+benelux	SEAL	germanophone_world	OVERLAP	BEL,LUX
+benelux	SEAL	dutch_world	OVERLAP	BEL,NLD
 benelux	WORLD_SET	microstates	DISJOINT	
 benelux	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 benelux	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -57,6 +60,7 @@ scandinavia	SEAL	nb8	SUBSET	DNK,NOR,SWE
 scandinavia	SEAL	arctic_eight	SUBSET	DNK,NOR,SWE
 scandinavia	SEAL	baltic_shores	OVERLAP	DNK,SWE
 scandinavia	SEAL	schengen	SUBSET	DNK,NOR,SWE
+scandinavia	SEAL	swedish_world	OVERLAP	SWE
 scandinavia	WORLD_SET	microstates	DISJOINT	
 scandinavia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 scandinavia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -87,6 +91,7 @@ nordics	SEAL	island_nations	OVERLAP	ISL
 nordics	SEAL	arctic_eight	SUBSET	DNK,FIN,ISL,NOR,SWE
 nordics	SEAL	baltic_shores	OVERLAP	DNK,FIN,SWE
 nordics	SEAL	schengen	SUBSET	DNK,FIN,ISL,NOR,SWE
+nordics	SEAL	swedish_world	SUPERSET	FIN,SWE
 nordics	WORLD_SET	microstates	DISJOINT	
 nordics	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 nordics	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -118,6 +123,7 @@ nb8	SEAL	island_nations	OVERLAP	ISL
 nb8	SEAL	arctic_eight	OVERLAP	DNK,FIN,ISL,NOR,SWE
 nb8	SEAL	baltic_shores	OVERLAP	DNK,EST,FIN,LTU,LVA,SWE
 nb8	SEAL	schengen	SUBSET	DNK,EST,FIN,ISL,LTU,LVA,NOR,SWE
+nb8	SEAL	swedish_world	SUPERSET	FIN,SWE
 nb8	WORLD_SET	microstates	DISJOINT	
 nb8	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 nb8	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -175,6 +181,9 @@ dach	SEAL	landlocked_world	OVERLAP	AUT,CHE
 dach	SEAL	baltic_shores	OVERLAP	DEU
 dach	SEAL	danube_ten	OVERLAP	AUT,DEU
 dach	SEAL	schengen	SUBSET	AUT,CHE,DEU
+dach	SEAL	francophone_world	OVERLAP	CHE
+dach	SEAL	germanophone_world	SUBSET	AUT,CHE,DEU
+dach	SEAL	italian_world	OVERLAP	CHE
 dach	WORLD_SET	microstates	DISJOINT	
 dach	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 dach	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -205,6 +214,7 @@ iberia	SEAL	landlocked_world	OVERLAP	AND
 iberia	SEAL	mediterranean_odyssey	OVERLAP	ESP
 iberia	SEAL	schengen	OVERLAP	ESP,PRT
 iberia	SEAL	lusophone_world	OVERLAP	PRT
+iberia	SEAL	hispanophone_world	OVERLAP	ESP
 iberia	WORLD_SET	microstates	OVERLAP	AND
 iberia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 iberia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -237,6 +247,10 @@ europe_microstates	SEAL	mediterranean_odyssey	OVERLAP	MCO,MLT
 europe_microstates	SEAL	tiny_ten	OVERLAP	LIE,MCO,MLT,SMR,VAT
 europe_microstates	SEAL	schengen	OVERLAP	LIE,MLT
 europe_microstates	SEAL	commonwealth	OVERLAP	MLT
+europe_microstates	SEAL	anglophone_world	OVERLAP	MLT
+europe_microstates	SEAL	francophone_world	OVERLAP	MCO
+europe_microstates	SEAL	germanophone_world	OVERLAP	LIE
+europe_microstates	SEAL	italian_world	OVERLAP	SMR,VAT
 europe_microstates	WORLD_SET	microstates	SUBSET	AND,LIE,MCO,MLT,SMR,VAT
 europe_microstates	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 europe_microstates	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -270,6 +284,9 @@ alpine	SEAL	tiny_ten	OVERLAP	LIE,MCO
 alpine	SEAL	baltic_shores	OVERLAP	DEU
 alpine	SEAL	danube_ten	OVERLAP	AUT,DEU
 alpine	SEAL	schengen	OVERLAP	AUT,CHE,DEU,FRA,ITA,LIE,SVN
+alpine	SEAL	francophone_world	OVERLAP	CHE,FRA,MCO
+alpine	SEAL	germanophone_world	OVERLAP	AUT,CHE,DEU,LIE
+alpine	SEAL	italian_world	OVERLAP	CHE,ITA
 alpine	WORLD_SET	microstates	OVERLAP	LIE,MCO
 alpine	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 alpine	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -325,6 +342,7 @@ central_asia	SEAL	giants	OVERLAP	KAZ
 central_asia	SEAL	landlocked_world	SUBSET	KAZ,KGZ,TJK,TKM,UZB
 central_asia	SEAL	seven_stans	SUBSET	KAZ,KGZ,TJK,TKM,UZB
 central_asia	SEAL	caspian_five	OVERLAP	KAZ,TKM
+central_asia	SEAL	russophone_world	OVERLAP	KAZ,KGZ
 central_asia	WORLD_SET	microstates	DISJOINT	
 central_asia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 central_asia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -358,6 +376,9 @@ asean	SEAL	island_nations	OVERLAP	BRN,IDN,PHL,SGP,TLS
 asean	SEAL	shared_island_nations	OVERLAP	BRN,IDN,TLS
 asean	SEAL	lusophone_world	OVERLAP	TLS
 asean	SEAL	commonwealth	OVERLAP	BRN,MYS,SGP
+asean	SEAL	anglophone_world	OVERLAP	PHL,SGP
+asean	SEAL	malay_world	SUPERSET	BRN,MYS,SGP
+asean	SEAL	tamil_world	OVERLAP	SGP
 asean	WORLD_SET	microstates	OVERLAP	SGP
 asean	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 asean	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -415,6 +436,9 @@ maritime_se_asia	SEAL	island_nations	OVERLAP	BRN,IDN,PHL,SGP,TLS
 maritime_se_asia	SEAL	shared_island_nations	OVERLAP	BRN,IDN,TLS
 maritime_se_asia	SEAL	lusophone_world	OVERLAP	TLS
 maritime_se_asia	SEAL	commonwealth	OVERLAP	BRN,MYS,SGP
+maritime_se_asia	SEAL	anglophone_world	OVERLAP	PHL,SGP
+maritime_se_asia	SEAL	malay_world	SUPERSET	BRN,MYS,SGP
+maritime_se_asia	SEAL	tamil_world	OVERLAP	SGP
 maritime_se_asia	WORLD_SET	microstates	OVERLAP	SGP
 maritime_se_asia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 maritime_se_asia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -440,6 +464,7 @@ maritime_se_asia	CURIOSITY	INSIDE_OUT	DISJOINT
 maritime_se_asia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 maritime_se_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
 gcc	SEAL	island_nations	OVERLAP	BHR
+gcc	SEAL	arabophone_world	SUBSET	ARE,BHR,KWT,OMN,QAT,SAU
 gcc	WORLD_SET	microstates	OVERLAP	BHR
 gcc	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 gcc	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -471,6 +496,8 @@ saarc	SEAL	island_nations	OVERLAP	LKA,MDV
 saarc	SEAL	seven_stans	OVERLAP	AFG,PAK
 saarc	SEAL	tiny_ten	OVERLAP	MDV
 saarc	SEAL	commonwealth	OVERLAP	BGD,IND,LKA,MDV,PAK
+saarc	SEAL	anglophone_world	OVERLAP	IND,PAK
+saarc	SEAL	tamil_world	OVERLAP	LKA
 saarc	WORLD_SET	microstates	OVERLAP	MDV
 saarc	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 saarc	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -502,6 +529,8 @@ bimstec	SEAL	giants	OVERLAP	IND
 bimstec	SEAL	landlocked_world	OVERLAP	BTN,NPL
 bimstec	SEAL	island_nations	OVERLAP	LKA
 bimstec	SEAL	commonwealth	OVERLAP	BGD,IND,LKA
+bimstec	SEAL	anglophone_world	OVERLAP	IND
+bimstec	SEAL	tamil_world	OVERLAP	LKA
 bimstec	WORLD_SET	microstates	DISJOINT	
 bimstec	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 bimstec	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -529,6 +558,7 @@ bimstec	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT
 east_asia	SEAL	giants	OVERLAP	CHN
 east_asia	SEAL	landlocked_world	OVERLAP	MNG
 east_asia	SEAL	island_nations	OVERLAP	JPN
+east_asia	SEAL	korean_world	SUPERSET	KOR,PRK
 east_asia	WORLD_SET	microstates	DISJOINT	
 east_asia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 east_asia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -557,6 +587,7 @@ maghreb	SEAL	north_africa	OVERLAP	DZA,LBY,MAR,TUN
 maghreb	SEAL	greenwich_line	OVERLAP	DZA
 maghreb	SEAL	giants	OVERLAP	DZA
 maghreb	SEAL	mediterranean_odyssey	OVERLAP	DZA,LBY,MAR,TUN
+maghreb	SEAL	arabophone_world	SUBSET	DZA,LBY,MAR,MRT,TUN
 maghreb	WORLD_SET	microstates	DISJOINT	
 maghreb	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 maghreb	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -583,6 +614,8 @@ maghreb	CURIOSITY	DOUBLY_LOCKED	DISJOINT
 maghreb	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
 horn	SEAL	equator_line	OVERLAP	SOM
 horn	SEAL	landlocked_world	OVERLAP	ETH
+horn	SEAL	francophone_world	OVERLAP	DJI
+horn	SEAL	arabophone_world	OVERLAP	DJI,SOM
 horn	WORLD_SET	microstates	DISJOINT	
 horn	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 horn	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -609,6 +642,7 @@ horn	CURIOSITY	DOUBLY_LOCKED	DISJOINT
 horn	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
 sacu	SEAL	landlocked_world	OVERLAP	BWA,LSO,SWZ
 sacu	SEAL	commonwealth	SUBSET	BWA,LSO,NAM,SWZ,ZAF
+sacu	SEAL	anglophone_world	SUBSET	BWA,LSO,NAM,SWZ,ZAF
 sacu	WORLD_SET	microstates	OVERLAP	LSO
 sacu	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 sacu	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -634,6 +668,8 @@ sacu	CURIOSITY	INSIDE_OUT	OVERLAP	LSO
 sacu	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 sacu	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
 mano	SEAL	commonwealth	OVERLAP	SLE
+mano	SEAL	anglophone_world	OVERLAP	LBR,SLE
+mano	SEAL	francophone_world	OVERLAP	CIV,GIN
 mano	WORLD_SET	microstates	DISJOINT	
 mano	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 mano	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -659,6 +695,8 @@ mano	CURIOSITY	INSIDE_OUT	DISJOINT
 mano	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 mano	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
 senegambia	SEAL	commonwealth	OVERLAP	GMB
+senegambia	SEAL	anglophone_world	OVERLAP	GMB
+senegambia	SEAL	francophone_world	OVERLAP	SEN
 senegambia	WORLD_SET	microstates	DISJOINT	
 senegambia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 senegambia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -686,6 +724,8 @@ senegambia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT
 lake_victoria	SEAL	equator_line	OVERLAP	KEN,UGA
 lake_victoria	SEAL	landlocked_world	OVERLAP	UGA
 lake_victoria	SEAL	commonwealth	SUBSET	KEN,TZA,UGA
+lake_victoria	SEAL	anglophone_world	SUBSET	KEN,TZA,UGA
+lake_victoria	SEAL	swahili_world	SUBSET	KEN,TZA,UGA
 lake_victoria	WORLD_SET	microstates	DISJOINT	
 lake_victoria	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 lake_victoria	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -712,6 +752,9 @@ lake_victoria	CURIOSITY	DOUBLY_LOCKED	DISJOINT
 lake_victoria	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
 indian_ocean_africa	SEAL	island_nations	SUBSET	COM,MDG,MUS,SYC
 indian_ocean_africa	SEAL	commonwealth	OVERLAP	MUS,SYC
+indian_ocean_africa	SEAL	anglophone_world	OVERLAP	SYC
+indian_ocean_africa	SEAL	francophone_world	OVERLAP	COM,MDG,SYC
+indian_ocean_africa	SEAL	arabophone_world	OVERLAP	COM
 indian_ocean_africa	WORLD_SET	microstates	DISJOINT	
 indian_ocean_africa	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 indian_ocean_africa	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -740,6 +783,8 @@ north_africa	SEAL	maghreb	OVERLAP	DZA,LBY,MAR,TUN
 north_africa	SEAL	greenwich_line	OVERLAP	DZA
 north_africa	SEAL	giants	OVERLAP	DZA
 north_africa	SEAL	mediterranean_odyssey	OVERLAP	DZA,EGY,LBY,MAR,TUN
+north_africa	SEAL	anglophone_world	OVERLAP	SDN
+north_africa	SEAL	arabophone_world	SUBSET	DZA,EGY,LBY,MAR,SDN,TUN
 north_africa	WORLD_SET	microstates	DISJOINT	
 north_africa	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 north_africa	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -766,6 +811,8 @@ north_africa	CURIOSITY	DOUBLY_LOCKED	DISJOINT
 north_africa	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
 central_america	SEAL	mainland_caricom	OVERLAP	BLZ
 central_america	SEAL	commonwealth	OVERLAP	BLZ
+central_america	SEAL	anglophone_world	OVERLAP	BLZ
+central_america	SEAL	hispanophone_world	OVERLAP	CRI,GTM,HND,NIC,PAN,SLV
 central_america	WORLD_SET	microstates	DISJOINT	
 central_america	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 central_america	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -793,6 +840,7 @@ central_america	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT
 andean	SEAL	mercosur	OVERLAP	BOL
 andean	SEAL	equator_line	OVERLAP	COL,ECU
 andean	SEAL	landlocked_world	OVERLAP	BOL
+andean	SEAL	hispanophone_world	SUBSET	BOL,COL,ECU,PER
 andean	WORLD_SET	microstates	DISJOINT	
 andean	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 andean	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -823,6 +871,7 @@ mercosur	SEAL	equator_line	OVERLAP	BRA
 mercosur	SEAL	giants	OVERLAP	ARG,BRA
 mercosur	SEAL	landlocked_world	OVERLAP	BOL,PRY
 mercosur	SEAL	lusophone_world	OVERLAP	BRA
+mercosur	SEAL	hispanophone_world	OVERLAP	ARG,BOL,PRY,URY
 mercosur	WORLD_SET	microstates	DISJOINT	
 mercosur	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 mercosur	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -849,6 +898,7 @@ mercosur	CURIOSITY	DOUBLY_LOCKED	DISJOINT
 mercosur	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
 southern_cone	SEAL	mercosur	OVERLAP	ARG,URY
 southern_cone	SEAL	giants	OVERLAP	ARG
+southern_cone	SEAL	hispanophone_world	SUBSET	ARG,CHL,URY
 southern_cone	WORLD_SET	microstates	DISJOINT	
 southern_cone	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 southern_cone	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -877,6 +927,7 @@ oecs	SEAL	windward	SUPERSET	DMA,GRD,LCA,VCT
 oecs	SEAL	island_nations	SUBSET	ATG,DMA,GRD,KNA,LCA,VCT
 oecs	SEAL	tiny_ten	OVERLAP	KNA
 oecs	SEAL	commonwealth	SUBSET	ATG,DMA,GRD,KNA,LCA,VCT
+oecs	SEAL	anglophone_world	SUBSET	ATG,DMA,GRD,KNA,LCA,VCT
 oecs	WORLD_SET	microstates	OVERLAP	ATG,KNA
 oecs	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 oecs	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -904,6 +955,8 @@ oecs	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT
 mainland_caricom	SEAL	central_america	OVERLAP	BLZ
 mainland_caricom	SEAL	guianas	SUPERSET	GUY,SUR
 mainland_caricom	SEAL	commonwealth	OVERLAP	BLZ,GUY
+mainland_caricom	SEAL	anglophone_world	OVERLAP	BLZ,GUY
+mainland_caricom	SEAL	dutch_world	OVERLAP	SUR
 mainland_caricom	WORLD_SET	microstates	DISJOINT	
 mainland_caricom	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 mainland_caricom	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -930,6 +983,8 @@ mainland_caricom	CURIOSITY	DOUBLY_LOCKED	DISJOINT
 mainland_caricom	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
 guianas	SEAL	mainland_caricom	SUBSET	GUY,SUR
 guianas	SEAL	commonwealth	OVERLAP	GUY
+guianas	SEAL	anglophone_world	OVERLAP	GUY
+guianas	SEAL	dutch_world	OVERLAP	SUR
 guianas	WORLD_SET	microstates	DISJOINT	
 guianas	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 guianas	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -957,6 +1012,9 @@ guianas	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT
 greater_antilles	SEAL	island_nations	SUBSET	CUB,DOM,HTI,JAM
 greater_antilles	SEAL	shared_island_nations	OVERLAP	DOM,HTI
 greater_antilles	SEAL	commonwealth	OVERLAP	JAM
+greater_antilles	SEAL	anglophone_world	OVERLAP	JAM
+greater_antilles	SEAL	francophone_world	OVERLAP	HTI
+greater_antilles	SEAL	hispanophone_world	OVERLAP	CUB,DOM
 greater_antilles	WORLD_SET	microstates	DISJOINT	
 greater_antilles	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 greater_antilles	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -984,6 +1042,7 @@ greater_antilles	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT
 windward	SEAL	oecs	SUBSET	DMA,GRD,LCA,VCT
 windward	SEAL	island_nations	SUBSET	DMA,GRD,LCA,VCT
 windward	SEAL	commonwealth	SUBSET	DMA,GRD,LCA,VCT
+windward	SEAL	anglophone_world	SUBSET	DMA,GRD,LCA,VCT
 windward	WORLD_SET	microstates	DISJOINT	
 windward	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 windward	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1011,6 +1070,7 @@ windward	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT
 australasia	SEAL	giants	OVERLAP	AUS
 australasia	SEAL	island_nations	OVERLAP	NZL
 australasia	SEAL	commonwealth	SUBSET	AUS,NZL
+australasia	SEAL	anglophone_world	SUBSET	AUS,NZL
 australasia	WORLD_SET	microstates	DISJOINT	
 australasia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 australasia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1038,6 +1098,8 @@ australasia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT
 melanesia	SEAL	island_nations	SUBSET	FJI,PNG,SLB,VUT
 melanesia	SEAL	shared_island_nations	OVERLAP	PNG
 melanesia	SEAL	commonwealth	SUBSET	FJI,PNG,SLB,VUT
+melanesia	SEAL	anglophone_world	SUBSET	FJI,PNG,SLB,VUT
+melanesia	SEAL	francophone_world	OVERLAP	VUT
 melanesia	WORLD_SET	microstates	DISJOINT	
 melanesia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 melanesia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1065,6 +1127,7 @@ melanesia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT
 micronesia	SEAL	island_nations	SUBSET	FSM,KIR,MHL,NRU,PLW
 micronesia	SEAL	tiny_ten	OVERLAP	MHL,NRU
 micronesia	SEAL	commonwealth	OVERLAP	KIR,NRU
+micronesia	SEAL	anglophone_world	SUBSET	FSM,KIR,MHL,NRU,PLW
 micronesia	WORLD_SET	microstates	OVERLAP	MHL,NRU,PLW
 micronesia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 micronesia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1092,6 +1155,7 @@ micronesia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT
 polynesia	SEAL	island_nations	SUBSET	TON,TUV,WSM
 polynesia	SEAL	tiny_ten	OVERLAP	TUV
 polynesia	SEAL	commonwealth	SUBSET	TON,TUV,WSM
+polynesia	SEAL	anglophone_world	SUBSET	TON,TUV,WSM
 polynesia	WORLD_SET	microstates	OVERLAP	TUV
 polynesia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 polynesia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1128,6 +1192,11 @@ equator_line	SEAL	island_nations	OVERLAP	IDN,STP
 equator_line	SEAL	shared_island_nations	OVERLAP	IDN
 equator_line	SEAL	lusophone_world	OVERLAP	BRA,STP
 equator_line	SEAL	commonwealth	OVERLAP	GAB,KEN,UGA
+equator_line	SEAL	anglophone_world	OVERLAP	KEN,UGA
+equator_line	SEAL	francophone_world	OVERLAP	COD,COG,GAB
+equator_line	SEAL	hispanophone_world	OVERLAP	COL,ECU
+equator_line	SEAL	arabophone_world	OVERLAP	SOM
+equator_line	SEAL	swahili_world	OVERLAP	KEN,UGA
 equator_line	WORLD_SET	microstates	DISJOINT	
 equator_line	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 equator_line	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1163,6 +1232,10 @@ greenwich_line	SEAL	shared_island_nations	OVERLAP	GBR
 greenwich_line	SEAL	mediterranean_odyssey	OVERLAP	DZA,ESP,FRA
 greenwich_line	SEAL	schengen	OVERLAP	ESP,FRA
 greenwich_line	SEAL	commonwealth	OVERLAP	GBR,GHA,TGO
+greenwich_line	SEAL	anglophone_world	OVERLAP	GBR,GHA
+greenwich_line	SEAL	francophone_world	OVERLAP	FRA,TGO
+greenwich_line	SEAL	hispanophone_world	OVERLAP	ESP
+greenwich_line	SEAL	arabophone_world	OVERLAP	DZA
 greenwich_line	WORLD_SET	microstates	DISJOINT	
 greenwich_line	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 greenwich_line	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1207,6 +1280,11 @@ giants	SEAL	mediterranean_odyssey	OVERLAP	DZA
 giants	SEAL	baltic_shores	OVERLAP	RUS
 giants	SEAL	lusophone_world	OVERLAP	BRA
 giants	SEAL	commonwealth	OVERLAP	AUS,CAN,IND
+giants	SEAL	anglophone_world	OVERLAP	AUS,CAN,IND,USA
+giants	SEAL	francophone_world	OVERLAP	CAN
+giants	SEAL	hispanophone_world	OVERLAP	ARG
+giants	SEAL	arabophone_world	OVERLAP	DZA
+giants	SEAL	russophone_world	OVERLAP	KAZ,RUS
 giants	WORLD_SET	microstates	DISJOINT	
 giants	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 giants	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1258,6 +1336,15 @@ landlocked_world	SEAL	tiny_ten	OVERLAP	LIE,SMR,VAT
 landlocked_world	SEAL	danube_ten	OVERLAP	AUT,HUN,MDA,SRB,SVK
 landlocked_world	SEAL	schengen	OVERLAP	AUT,CHE,CZE,HUN,LIE,LUX,SVK
 landlocked_world	SEAL	commonwealth	OVERLAP	BWA,LSO,MWI,RWA,SWZ,UGA,ZMB
+landlocked_world	SEAL	anglophone_world	OVERLAP	BDI,BWA,LSO,MWI,RWA,SSD,SWZ,UGA,ZMB,ZWE
+landlocked_world	SEAL	francophone_world	OVERLAP	BDI,CAF,CHE,LUX,RWA,TCD
+landlocked_world	SEAL	hispanophone_world	OVERLAP	BOL,PRY
+landlocked_world	SEAL	germanophone_world	OVERLAP	AUT,CHE,LIE,LUX
+landlocked_world	SEAL	italian_world	OVERLAP	CHE,SMR,VAT
+landlocked_world	SEAL	arabophone_world	OVERLAP	TCD
+landlocked_world	SEAL	russophone_world	OVERLAP	BLR,KAZ,KGZ
+landlocked_world	SEAL	swahili_world	OVERLAP	RWA,UGA
+landlocked_world	SEAL	romanian_world	OVERLAP	MDA
 landlocked_world	WORLD_SET	microstates	OVERLAP	AND,LIE,LSO,SMR,VAT
 landlocked_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 landlocked_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1308,6 +1395,14 @@ island_nations	SEAL	tiny_ten	OVERLAP	KNA,MDV,MHL,MLT,NRU,TUV
 island_nations	SEAL	schengen	OVERLAP	ISL,MLT
 island_nations	SEAL	lusophone_world	OVERLAP	CPV,STP,TLS
 island_nations	SEAL	commonwealth	OVERLAP	ATG,BHS,BRB,BRN,CYP,DMA,FJI,GBR,GRD,JAM,KIR,KNA,LCA,LKA,MDV,MLT,MUS,NRU,NZL,PNG,SGP,SLB,SYC,TON,TTO,TUV,VCT,VUT,WSM
+island_nations	SEAL	anglophone_world	OVERLAP	ATG,BHS,BRB,DMA,FJI,FSM,GBR,GRD,IRL,JAM,KIR,KNA,LCA,MHL,MLT,NRU,NZL,PHL,PLW,PNG,SGP,SLB,SYC,TON,TTO,TUV,VCT,VUT,WSM
+island_nations	SEAL	francophone_world	OVERLAP	COM,HTI,MDG,SYC,VUT
+island_nations	SEAL	hispanophone_world	OVERLAP	CUB,DOM
+island_nations	SEAL	arabophone_world	OVERLAP	BHR,COM
+island_nations	SEAL	malay_world	OVERLAP	BRN,SGP
+island_nations	SEAL	greek_world	OVERLAP	CYP
+island_nations	SEAL	turkish_world	OVERLAP	CYP
+island_nations	SEAL	tamil_world	SUPERSET	LKA,SGP
 island_nations	WORLD_SET	microstates	OVERLAP	ATG,BHR,KNA,MDV,MHL,MLT,NRU,PLW,SGP,TUV
 island_nations	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 island_nations	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1341,6 +1436,10 @@ shared_island_nations	SEAL	greenwich_line	OVERLAP	GBR
 shared_island_nations	SEAL	island_nations	SUBSET	BRN,DOM,GBR,HTI,IDN,IRL,PNG,TLS
 shared_island_nations	SEAL	lusophone_world	OVERLAP	TLS
 shared_island_nations	SEAL	commonwealth	OVERLAP	BRN,GBR,PNG
+shared_island_nations	SEAL	anglophone_world	OVERLAP	GBR,IRL,PNG
+shared_island_nations	SEAL	francophone_world	OVERLAP	HTI
+shared_island_nations	SEAL	hispanophone_world	OVERLAP	DOM
+shared_island_nations	SEAL	malay_world	OVERLAP	BRN
 shared_island_nations	WORLD_SET	microstates	DISJOINT	
 shared_island_nations	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 shared_island_nations	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1371,6 +1470,8 @@ seven_stans	SEAL	giants	OVERLAP	KAZ
 seven_stans	SEAL	landlocked_world	OVERLAP	AFG,KAZ,KGZ,TJK,TKM,UZB
 seven_stans	SEAL	caspian_five	OVERLAP	KAZ,TKM
 seven_stans	SEAL	commonwealth	OVERLAP	PAK
+seven_stans	SEAL	anglophone_world	OVERLAP	PAK
+seven_stans	SEAL	russophone_world	OVERLAP	KAZ,KGZ
 seven_stans	WORLD_SET	microstates	DISJOINT	
 seven_stans	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 seven_stans	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1403,6 +1504,7 @@ caspian_five	SEAL	seven_stans	OVERLAP	KAZ,TKM
 caspian_five	SEAL	arctic_eight	OVERLAP	RUS
 caspian_five	SEAL	black_sea_six	OVERLAP	RUS
 caspian_five	SEAL	baltic_shores	OVERLAP	RUS
+caspian_five	SEAL	russophone_world	OVERLAP	KAZ,RUS
 caspian_five	WORLD_SET	microstates	DISJOINT	
 caspian_five	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 caspian_five	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1437,6 +1539,10 @@ arctic_eight	SEAL	black_sea_six	OVERLAP	RUS
 arctic_eight	SEAL	baltic_shores	OVERLAP	DNK,FIN,RUS,SWE
 arctic_eight	SEAL	schengen	OVERLAP	DNK,FIN,ISL,NOR,SWE
 arctic_eight	SEAL	commonwealth	OVERLAP	CAN
+arctic_eight	SEAL	anglophone_world	OVERLAP	CAN,USA
+arctic_eight	SEAL	francophone_world	OVERLAP	CAN
+arctic_eight	SEAL	russophone_world	OVERLAP	RUS
+arctic_eight	SEAL	swedish_world	SUPERSET	FIN,SWE
 arctic_eight	WORLD_SET	microstates	DISJOINT	
 arctic_eight	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 arctic_eight	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1469,6 +1575,9 @@ black_sea_six	SEAL	mediterranean_odyssey	OVERLAP	TUR
 black_sea_six	SEAL	baltic_shores	OVERLAP	RUS
 black_sea_six	SEAL	danube_ten	OVERLAP	BGR,ROU,UKR
 black_sea_six	SEAL	schengen	OVERLAP	BGR,ROU
+black_sea_six	SEAL	russophone_world	OVERLAP	RUS
+black_sea_six	SEAL	turkish_world	OVERLAP	TUR
+black_sea_six	SEAL	romanian_world	OVERLAP	ROU
 black_sea_six	WORLD_SET	microstates	DISJOINT	
 black_sea_six	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 black_sea_six	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1506,6 +1615,13 @@ mediterranean_odyssey	SEAL	tiny_ten	OVERLAP	MCO,MLT
 mediterranean_odyssey	SEAL	danube_ten	OVERLAP	HRV
 mediterranean_odyssey	SEAL	schengen	OVERLAP	ESP,FRA,GRC,HRV,ITA,MLT,SVN
 mediterranean_odyssey	SEAL	commonwealth	OVERLAP	CYP,MLT
+mediterranean_odyssey	SEAL	anglophone_world	OVERLAP	MLT
+mediterranean_odyssey	SEAL	francophone_world	OVERLAP	FRA,MCO
+mediterranean_odyssey	SEAL	hispanophone_world	OVERLAP	ESP
+mediterranean_odyssey	SEAL	italian_world	OVERLAP	ITA
+mediterranean_odyssey	SEAL	arabophone_world	OVERLAP	DZA,EGY,LBN,LBY,MAR,PSE,SYR,TUN
+mediterranean_odyssey	SEAL	greek_world	SUPERSET	CYP,GRC
+mediterranean_odyssey	SEAL	turkish_world	SUPERSET	CYP,TUR
 mediterranean_odyssey	WORLD_SET	microstates	OVERLAP	MCO,MLT
 mediterranean_odyssey	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 mediterranean_odyssey	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1541,6 +1657,10 @@ tiny_ten	SEAL	island_nations	OVERLAP	KNA,MDV,MHL,MLT,NRU,TUV
 tiny_ten	SEAL	mediterranean_odyssey	OVERLAP	MCO,MLT
 tiny_ten	SEAL	schengen	OVERLAP	LIE,MLT
 tiny_ten	SEAL	commonwealth	OVERLAP	KNA,MDV,MLT,NRU,TUV
+tiny_ten	SEAL	anglophone_world	OVERLAP	KNA,MHL,MLT,NRU,TUV
+tiny_ten	SEAL	francophone_world	OVERLAP	MCO
+tiny_ten	SEAL	germanophone_world	OVERLAP	LIE
+tiny_ten	SEAL	italian_world	OVERLAP	SMR,VAT
 tiny_ten	WORLD_SET	microstates	SUBSET	KNA,LIE,MCO,MDV,MHL,MLT,NRU,SMR,TUV,VAT
 tiny_ten	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 tiny_ten	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1578,6 +1698,9 @@ baltic_shores	SEAL	arctic_eight	OVERLAP	DNK,FIN,RUS,SWE
 baltic_shores	SEAL	black_sea_six	OVERLAP	RUS
 baltic_shores	SEAL	danube_ten	OVERLAP	DEU
 baltic_shores	SEAL	schengen	OVERLAP	DEU,DNK,EST,FIN,LTU,LVA,POL,SWE
+baltic_shores	SEAL	germanophone_world	OVERLAP	DEU
+baltic_shores	SEAL	russophone_world	OVERLAP	RUS
+baltic_shores	SEAL	swedish_world	SUPERSET	FIN,SWE
 baltic_shores	WORLD_SET	microstates	DISJOINT	
 baltic_shores	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 baltic_shores	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1610,6 +1733,8 @@ danube_ten	SEAL	black_sea_six	OVERLAP	BGR,ROU,UKR
 danube_ten	SEAL	mediterranean_odyssey	OVERLAP	HRV
 danube_ten	SEAL	baltic_shores	OVERLAP	DEU
 danube_ten	SEAL	schengen	OVERLAP	AUT,BGR,DEU,HRV,HUN,ROU,SVK
+danube_ten	SEAL	germanophone_world	OVERLAP	AUT,DEU
+danube_ten	SEAL	romanian_world	SUPERSET	MDA,ROU
 danube_ten	WORLD_SET	microstates	DISJOINT	
 danube_ten	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 danube_ten	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1655,6 +1780,15 @@ schengen	SEAL	baltic_shores	OVERLAP	DEU,DNK,EST,FIN,LTU,LVA,POL,SWE
 schengen	SEAL	danube_ten	OVERLAP	AUT,BGR,DEU,HRV,HUN,ROU,SVK
 schengen	SEAL	lusophone_world	OVERLAP	PRT
 schengen	SEAL	commonwealth	OVERLAP	MLT
+schengen	SEAL	anglophone_world	OVERLAP	MLT
+schengen	SEAL	francophone_world	OVERLAP	BEL,CHE,FRA,LUX
+schengen	SEAL	hispanophone_world	OVERLAP	ESP
+schengen	SEAL	germanophone_world	SUPERSET	AUT,BEL,CHE,DEU,LIE,LUX
+schengen	SEAL	dutch_world	OVERLAP	BEL,NLD
+schengen	SEAL	italian_world	OVERLAP	CHE,ITA
+schengen	SEAL	greek_world	OVERLAP	GRC
+schengen	SEAL	romanian_world	OVERLAP	ROU
+schengen	SEAL	swedish_world	SUPERSET	FIN,SWE
 schengen	WORLD_SET	microstates	OVERLAP	LIE,MLT
 schengen	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 schengen	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1689,6 +1823,8 @@ lusophone_world	SEAL	island_nations	OVERLAP	CPV,STP,TLS
 lusophone_world	SEAL	shared_island_nations	OVERLAP	TLS
 lusophone_world	SEAL	schengen	OVERLAP	PRT
 lusophone_world	SEAL	commonwealth	OVERLAP	MOZ
+lusophone_world	SEAL	francophone_world	OVERLAP	GNQ
+lusophone_world	SEAL	hispanophone_world	OVERLAP	GNQ
 lusophone_world	WORLD_SET	microstates	DISJOINT	
 lusophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 lusophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1745,6 +1881,13 @@ commonwealth	SEAL	mediterranean_odyssey	OVERLAP	CYP,MLT
 commonwealth	SEAL	tiny_ten	OVERLAP	KNA,MDV,MLT,NRU,TUV
 commonwealth	SEAL	schengen	OVERLAP	MLT
 commonwealth	SEAL	lusophone_world	OVERLAP	MOZ
+commonwealth	SEAL	anglophone_world	OVERLAP	ATG,AUS,BHS,BLZ,BRB,BWA,CAN,CMR,DMA,FJI,GBR,GHA,GMB,GRD,GUY,IND,JAM,KEN,KIR,KNA,LCA,LSO,MLT,MWI,NAM,NGA,NRU,NZL,PAK,PNG,RWA,SGP,SLB,SLE,SWZ,SYC,TON,TTO,TUV,TZA,UGA,VCT,VUT,WSM,ZAF,ZMB
+commonwealth	SEAL	francophone_world	OVERLAP	CAN,CMR,GAB,RWA,SYC,TGO,VUT
+commonwealth	SEAL	malay_world	SUPERSET	BRN,MYS,SGP
+commonwealth	SEAL	swahili_world	SUPERSET	KEN,RWA,TZA,UGA
+commonwealth	SEAL	greek_world	OVERLAP	CYP
+commonwealth	SEAL	turkish_world	OVERLAP	CYP
+commonwealth	SEAL	tamil_world	SUPERSET	LKA,SGP
 commonwealth	WORLD_SET	microstates	OVERLAP	ATG,KNA,LSO,MDV,MLT,NRU,SGP,TUV
 commonwealth	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
 commonwealth	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
@@ -1769,3 +1912,560 @@ commonwealth	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION
 commonwealth	CURIOSITY	INSIDE_OUT	OVERLAP	LSO
 commonwealth	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 commonwealth	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+anglophone_world	SEAL	europe_microstates	OVERLAP	MLT
+anglophone_world	SEAL	asean	OVERLAP	PHL,SGP
+anglophone_world	SEAL	maritime_se_asia	OVERLAP	PHL,SGP
+anglophone_world	SEAL	saarc	OVERLAP	IND,PAK
+anglophone_world	SEAL	bimstec	OVERLAP	IND
+anglophone_world	SEAL	sacu	SUPERSET	BWA,LSO,NAM,SWZ,ZAF
+anglophone_world	SEAL	mano	OVERLAP	LBR,SLE
+anglophone_world	SEAL	senegambia	OVERLAP	GMB
+anglophone_world	SEAL	lake_victoria	SUPERSET	KEN,TZA,UGA
+anglophone_world	SEAL	indian_ocean_africa	OVERLAP	SYC
+anglophone_world	SEAL	north_africa	OVERLAP	SDN
+anglophone_world	SEAL	central_america	OVERLAP	BLZ
+anglophone_world	SEAL	oecs	SUPERSET	ATG,DMA,GRD,KNA,LCA,VCT
+anglophone_world	SEAL	mainland_caricom	OVERLAP	BLZ,GUY
+anglophone_world	SEAL	guianas	OVERLAP	GUY
+anglophone_world	SEAL	greater_antilles	OVERLAP	JAM
+anglophone_world	SEAL	windward	SUPERSET	DMA,GRD,LCA,VCT
+anglophone_world	SEAL	australasia	SUPERSET	AUS,NZL
+anglophone_world	SEAL	melanesia	SUPERSET	FJI,PNG,SLB,VUT
+anglophone_world	SEAL	micronesia	SUPERSET	FSM,KIR,MHL,NRU,PLW
+anglophone_world	SEAL	polynesia	SUPERSET	TON,TUV,WSM
+anglophone_world	SEAL	equator_line	OVERLAP	KEN,UGA
+anglophone_world	SEAL	greenwich_line	OVERLAP	GBR,GHA
+anglophone_world	SEAL	giants	OVERLAP	AUS,CAN,IND,USA
+anglophone_world	SEAL	landlocked_world	OVERLAP	BDI,BWA,LSO,MWI,RWA,SSD,SWZ,UGA,ZMB,ZWE
+anglophone_world	SEAL	island_nations	OVERLAP	ATG,BHS,BRB,DMA,FJI,FSM,GBR,GRD,IRL,JAM,KIR,KNA,LCA,MHL,MLT,NRU,NZL,PHL,PLW,PNG,SGP,SLB,SYC,TON,TTO,TUV,VCT,VUT,WSM
+anglophone_world	SEAL	shared_island_nations	OVERLAP	GBR,IRL,PNG
+anglophone_world	SEAL	seven_stans	OVERLAP	PAK
+anglophone_world	SEAL	arctic_eight	OVERLAP	CAN,USA
+anglophone_world	SEAL	mediterranean_odyssey	OVERLAP	MLT
+anglophone_world	SEAL	tiny_ten	OVERLAP	KNA,MHL,MLT,NRU,TUV
+anglophone_world	SEAL	schengen	OVERLAP	MLT
+anglophone_world	SEAL	commonwealth	OVERLAP	ATG,AUS,BHS,BLZ,BRB,BWA,CAN,CMR,DMA,FJI,GBR,GHA,GMB,GRD,GUY,IND,JAM,KEN,KIR,KNA,LCA,LSO,MLT,MWI,NAM,NGA,NRU,NZL,PAK,PNG,RWA,SGP,SLB,SLE,SWZ,SYC,TON,TTO,TUV,TZA,UGA,VCT,VUT,WSM,ZAF,ZMB
+anglophone_world	SEAL	francophone_world	OVERLAP	BDI,CAN,CMR,RWA,SYC,VUT
+anglophone_world	SEAL	arabophone_world	OVERLAP	SDN
+anglophone_world	SEAL	malay_world	OVERLAP	SGP
+anglophone_world	SEAL	swahili_world	SUPERSET	KEN,RWA,TZA,UGA
+anglophone_world	SEAL	tamil_world	OVERLAP	SGP
+anglophone_world	WORLD_SET	microstates	OVERLAP	ATG,KNA,LSO,MHL,MLT,NRU,PLW,SGP,TUV
+anglophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+anglophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+anglophone_world	ACHIEVEMENT	un193	SUBSET	ATG,AUS,BDI,BHS,BLZ,BRB,BWA,CAN,CMR,DMA,FJI,FSM,GBR,GHA,GMB,GRD,GUY,IND,IRL,JAM,KEN,KIR,KNA,LBR,LCA,LSO,MHL,MLT,MWI,NAM,NGA,NRU,NZL,PAK,PHL,PLW,PNG,RWA,SDN,SGP,SLB,SLE,SSD,SWZ,SYC,TON,TTO,TUV,TZA,UGA,USA,VCT,VUT,WSM,ZAF,ZMB,ZWE
+anglophone_world	ACHIEVEMENT	iso249	SUBSET	ATG,AUS,BDI,BHS,BLZ,BRB,BWA,CAN,CMR,DMA,FJI,FSM,GBR,GHA,GMB,GRD,GUY,IND,IRL,JAM,KEN,KIR,KNA,LBR,LCA,LSO,MHL,MLT,MWI,NAM,NGA,NRU,NZL,PAK,PHL,PLW,PNG,RWA,SDN,SGP,SLB,SLE,SSD,SWZ,SYC,TON,TTO,TUV,TZA,UGA,USA,VCT,VUT,WSM,ZAF,ZMB,ZWE
+anglophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+anglophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+anglophone_world	CURIOSITY	INSIDE_OUT	OVERLAP	LSO
+anglophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+anglophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+francophone_world	SEAL	benelux	OVERLAP	BEL,LUX
+francophone_world	SEAL	dach	OVERLAP	CHE
+francophone_world	SEAL	europe_microstates	OVERLAP	MCO
+francophone_world	SEAL	alpine	OVERLAP	CHE,FRA,MCO
+francophone_world	SEAL	horn	OVERLAP	DJI
+francophone_world	SEAL	mano	OVERLAP	CIV,GIN
+francophone_world	SEAL	senegambia	OVERLAP	SEN
+francophone_world	SEAL	indian_ocean_africa	OVERLAP	COM,MDG,SYC
+francophone_world	SEAL	greater_antilles	OVERLAP	HTI
+francophone_world	SEAL	melanesia	OVERLAP	VUT
+francophone_world	SEAL	equator_line	OVERLAP	COD,COG,GAB
+francophone_world	SEAL	greenwich_line	OVERLAP	FRA,TGO
+francophone_world	SEAL	giants	OVERLAP	CAN
+francophone_world	SEAL	landlocked_world	OVERLAP	BDI,CAF,CHE,LUX,RWA,TCD
+francophone_world	SEAL	island_nations	OVERLAP	COM,HTI,MDG,SYC,VUT
+francophone_world	SEAL	shared_island_nations	OVERLAP	HTI
+francophone_world	SEAL	arctic_eight	OVERLAP	CAN
+francophone_world	SEAL	mediterranean_odyssey	OVERLAP	FRA,MCO
+francophone_world	SEAL	tiny_ten	OVERLAP	MCO
+francophone_world	SEAL	schengen	OVERLAP	BEL,CHE,FRA,LUX
+francophone_world	SEAL	lusophone_world	OVERLAP	GNQ
+francophone_world	SEAL	commonwealth	OVERLAP	CAN,CMR,GAB,RWA,SYC,TGO,VUT
+francophone_world	SEAL	anglophone_world	OVERLAP	BDI,CAN,CMR,RWA,SYC,VUT
+francophone_world	SEAL	hispanophone_world	OVERLAP	GNQ
+francophone_world	SEAL	germanophone_world	OVERLAP	BEL,CHE,LUX
+francophone_world	SEAL	dutch_world	OVERLAP	BEL
+francophone_world	SEAL	italian_world	OVERLAP	CHE
+francophone_world	SEAL	arabophone_world	OVERLAP	COM,DJI,TCD
+francophone_world	SEAL	swahili_world	OVERLAP	RWA
+francophone_world	WORLD_SET	microstates	OVERLAP	MCO
+francophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+francophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+francophone_world	ACHIEVEMENT	un193	SUBSET	BDI,BEL,BEN,CAF,CAN,CHE,CIV,CMR,COD,COG,COM,DJI,FRA,GAB,GIN,GNQ,HTI,LUX,MCO,MDG,RWA,SEN,SYC,TCD,TGO,VUT
+francophone_world	ACHIEVEMENT	iso249	SUBSET	BDI,BEL,BEN,CAF,CAN,CHE,CIV,CMR,COD,COG,COM,DJI,FRA,GAB,GIN,GNQ,HTI,LUX,MCO,MDG,RWA,SEN,SYC,TCD,TGO,VUT
+francophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+francophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+francophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+francophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+francophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	MCO
+hispanophone_world	SEAL	iberia	OVERLAP	ESP
+hispanophone_world	SEAL	central_america	OVERLAP	CRI,GTM,HND,NIC,PAN,SLV
+hispanophone_world	SEAL	andean	SUPERSET	BOL,COL,ECU,PER
+hispanophone_world	SEAL	mercosur	OVERLAP	ARG,BOL,PRY,URY
+hispanophone_world	SEAL	southern_cone	SUPERSET	ARG,CHL,URY
+hispanophone_world	SEAL	greater_antilles	OVERLAP	CUB,DOM
+hispanophone_world	SEAL	equator_line	OVERLAP	COL,ECU
+hispanophone_world	SEAL	greenwich_line	OVERLAP	ESP
+hispanophone_world	SEAL	giants	OVERLAP	ARG
+hispanophone_world	SEAL	landlocked_world	OVERLAP	BOL,PRY
+hispanophone_world	SEAL	island_nations	OVERLAP	CUB,DOM
+hispanophone_world	SEAL	shared_island_nations	OVERLAP	DOM
+hispanophone_world	SEAL	mediterranean_odyssey	OVERLAP	ESP
+hispanophone_world	SEAL	schengen	OVERLAP	ESP
+hispanophone_world	SEAL	lusophone_world	OVERLAP	GNQ
+hispanophone_world	SEAL	francophone_world	OVERLAP	GNQ
+hispanophone_world	WORLD_SET	microstates	DISJOINT	
+hispanophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+hispanophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+hispanophone_world	ACHIEVEMENT	un193	SUBSET	ARG,BOL,CHL,COL,CRI,CUB,DOM,ECU,ESP,GNQ,GTM,HND,MEX,NIC,PAN,PER,PRY,SLV,URY,VEN
+hispanophone_world	ACHIEVEMENT	iso249	SUBSET	ARG,BOL,CHL,COL,CRI,CUB,DOM,ECU,ESP,GNQ,GTM,HND,MEX,NIC,PAN,PER,PRY,SLV,URY,VEN
+hispanophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+hispanophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+hispanophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+hispanophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+hispanophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+germanophone_world	SEAL	benelux	OVERLAP	BEL,LUX
+germanophone_world	SEAL	dach	SUPERSET	AUT,CHE,DEU
+germanophone_world	SEAL	europe_microstates	OVERLAP	LIE
+germanophone_world	SEAL	alpine	OVERLAP	AUT,CHE,DEU,LIE
+germanophone_world	SEAL	landlocked_world	OVERLAP	AUT,CHE,LIE,LUX
+germanophone_world	SEAL	tiny_ten	OVERLAP	LIE
+germanophone_world	SEAL	baltic_shores	OVERLAP	DEU
+germanophone_world	SEAL	danube_ten	OVERLAP	AUT,DEU
+germanophone_world	SEAL	schengen	SUBSET	AUT,BEL,CHE,DEU,LIE,LUX
+germanophone_world	SEAL	francophone_world	OVERLAP	BEL,CHE,LUX
+germanophone_world	SEAL	dutch_world	OVERLAP	BEL
+germanophone_world	SEAL	italian_world	OVERLAP	CHE
+germanophone_world	WORLD_SET	microstates	OVERLAP	LIE
+germanophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+germanophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+germanophone_world	ACHIEVEMENT	un193	SUBSET	AUT,BEL,CHE,DEU,LIE,LUX
+germanophone_world	ACHIEVEMENT	iso249	SUBSET	AUT,BEL,CHE,DEU,LIE,LUX
+germanophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+germanophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+germanophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+germanophone_world	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
+germanophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE
+dutch_world	SEAL	benelux	OVERLAP	BEL,NLD
+dutch_world	SEAL	mainland_caricom	OVERLAP	SUR
+dutch_world	SEAL	guianas	OVERLAP	SUR
+dutch_world	SEAL	schengen	OVERLAP	BEL,NLD
+dutch_world	SEAL	francophone_world	OVERLAP	BEL
+dutch_world	SEAL	germanophone_world	OVERLAP	BEL
+dutch_world	WORLD_SET	microstates	DISJOINT	
+dutch_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+dutch_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+dutch_world	ACHIEVEMENT	un193	SUBSET	BEL,NLD,SUR
+dutch_world	ACHIEVEMENT	iso249	SUBSET	BEL,NLD,SUR
+dutch_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+dutch_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+dutch_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+dutch_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+dutch_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+italian_world	SEAL	dach	OVERLAP	CHE
+italian_world	SEAL	europe_microstates	OVERLAP	SMR,VAT
+italian_world	SEAL	alpine	OVERLAP	CHE,ITA
+italian_world	SEAL	landlocked_world	OVERLAP	CHE,SMR,VAT
+italian_world	SEAL	mediterranean_odyssey	OVERLAP	ITA
+italian_world	SEAL	tiny_ten	OVERLAP	SMR,VAT
+italian_world	SEAL	schengen	OVERLAP	CHE,ITA
+italian_world	SEAL	francophone_world	OVERLAP	CHE
+italian_world	SEAL	germanophone_world	OVERLAP	CHE
+italian_world	WORLD_SET	microstates	OVERLAP	SMR,VAT
+italian_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+italian_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+italian_world	ACHIEVEMENT	un193	OVERLAP	CHE,ITA,SMR
+italian_world	ACHIEVEMENT	iso249	SUBSET	CHE,ITA,SMR,VAT
+italian_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+italian_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+italian_world	CURIOSITY	INSIDE_OUT	OVERLAP	SMR,VAT
+italian_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+italian_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	SMR,VAT
+arabophone_world	SEAL	gcc	SUPERSET	ARE,BHR,KWT,OMN,QAT,SAU
+arabophone_world	SEAL	maghreb	SUPERSET	DZA,LBY,MAR,MRT,TUN
+arabophone_world	SEAL	horn	OVERLAP	DJI,SOM
+arabophone_world	SEAL	indian_ocean_africa	OVERLAP	COM
+arabophone_world	SEAL	north_africa	SUPERSET	DZA,EGY,LBY,MAR,SDN,TUN
+arabophone_world	SEAL	equator_line	OVERLAP	SOM
+arabophone_world	SEAL	greenwich_line	OVERLAP	DZA
+arabophone_world	SEAL	giants	OVERLAP	DZA
+arabophone_world	SEAL	landlocked_world	OVERLAP	TCD
+arabophone_world	SEAL	island_nations	OVERLAP	BHR,COM
+arabophone_world	SEAL	mediterranean_odyssey	OVERLAP	DZA,EGY,LBN,LBY,MAR,PSE,SYR,TUN
+arabophone_world	SEAL	anglophone_world	OVERLAP	SDN
+arabophone_world	SEAL	francophone_world	OVERLAP	COM,DJI,TCD
+arabophone_world	WORLD_SET	microstates	OVERLAP	BHR
+arabophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+arabophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+arabophone_world	ACHIEVEMENT	un193	OVERLAP	ARE,BHR,COM,DJI,DZA,EGY,IRQ,JOR,KWT,LBN,LBY,MAR,MRT,OMN,QAT,SAU,SDN,SOM,SYR,TCD,TUN,YEM
+arabophone_world	ACHIEVEMENT	iso249	SUBSET	ARE,BHR,COM,DJI,DZA,EGY,IRQ,JOR,KWT,LBN,LBY,MAR,MRT,OMN,PSE,QAT,SAU,SDN,SOM,SYR,TCD,TUN,YEM
+arabophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+arabophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+arabophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+arabophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+arabophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+russophone_world	SEAL	central_asia	OVERLAP	KAZ,KGZ
+russophone_world	SEAL	giants	OVERLAP	KAZ,RUS
+russophone_world	SEAL	landlocked_world	OVERLAP	BLR,KAZ,KGZ
+russophone_world	SEAL	seven_stans	OVERLAP	KAZ,KGZ
+russophone_world	SEAL	caspian_five	OVERLAP	KAZ,RUS
+russophone_world	SEAL	arctic_eight	OVERLAP	RUS
+russophone_world	SEAL	black_sea_six	OVERLAP	RUS
+russophone_world	SEAL	baltic_shores	OVERLAP	RUS
+russophone_world	WORLD_SET	microstates	DISJOINT	
+russophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+russophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+russophone_world	ACHIEVEMENT	un193	SUBSET	BLR,KAZ,KGZ,RUS
+russophone_world	ACHIEVEMENT	iso249	SUBSET	BLR,KAZ,KGZ,RUS
+russophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+russophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+russophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+russophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+russophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+malay_world	SEAL	asean	SUBSET	BRN,MYS,SGP
+malay_world	SEAL	maritime_se_asia	SUBSET	BRN,MYS,SGP
+malay_world	SEAL	island_nations	OVERLAP	BRN,SGP
+malay_world	SEAL	shared_island_nations	OVERLAP	BRN
+malay_world	SEAL	commonwealth	SUBSET	BRN,MYS,SGP
+malay_world	SEAL	anglophone_world	OVERLAP	SGP
+malay_world	SEAL	tamil_world	OVERLAP	SGP
+malay_world	WORLD_SET	microstates	OVERLAP	SGP
+malay_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+malay_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+malay_world	ACHIEVEMENT	un193	SUBSET	BRN,MYS,SGP
+malay_world	ACHIEVEMENT	iso249	SUBSET	BRN,MYS,SGP
+malay_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+malay_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+malay_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+malay_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+malay_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+swahili_world	SEAL	lake_victoria	SUPERSET	KEN,TZA,UGA
+swahili_world	SEAL	equator_line	OVERLAP	KEN,UGA
+swahili_world	SEAL	landlocked_world	OVERLAP	RWA,UGA
+swahili_world	SEAL	commonwealth	SUBSET	KEN,RWA,TZA,UGA
+swahili_world	SEAL	anglophone_world	SUBSET	KEN,RWA,TZA,UGA
+swahili_world	SEAL	francophone_world	OVERLAP	RWA
+swahili_world	WORLD_SET	microstates	DISJOINT	
+swahili_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+swahili_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+swahili_world	ACHIEVEMENT	un193	SUBSET	KEN,RWA,TZA,UGA
+swahili_world	ACHIEVEMENT	iso249	SUBSET	KEN,RWA,TZA,UGA
+swahili_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+swahili_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+swahili_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+swahili_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+swahili_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+greek_world	SEAL	island_nations	OVERLAP	CYP
+greek_world	SEAL	mediterranean_odyssey	SUBSET	CYP,GRC
+greek_world	SEAL	schengen	OVERLAP	GRC
+greek_world	SEAL	commonwealth	OVERLAP	CYP
+greek_world	SEAL	turkish_world	OVERLAP	CYP
+greek_world	WORLD_SET	microstates	DISJOINT	
+greek_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+greek_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+greek_world	ACHIEVEMENT	un193	SUBSET	CYP,GRC
+greek_world	ACHIEVEMENT	iso249	SUBSET	CYP,GRC
+greek_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+greek_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+greek_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+greek_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+greek_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+turkish_world	SEAL	island_nations	OVERLAP	CYP
+turkish_world	SEAL	black_sea_six	OVERLAP	TUR
+turkish_world	SEAL	mediterranean_odyssey	SUBSET	CYP,TUR
+turkish_world	SEAL	commonwealth	OVERLAP	CYP
+turkish_world	SEAL	greek_world	OVERLAP	CYP
+turkish_world	WORLD_SET	microstates	DISJOINT	
+turkish_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+turkish_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+turkish_world	ACHIEVEMENT	un193	SUBSET	CYP,TUR
+turkish_world	ACHIEVEMENT	iso249	SUBSET	CYP,TUR
+turkish_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+turkish_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+turkish_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+turkish_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+turkish_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+korean_world	SEAL	east_asia	SUBSET	KOR,PRK
+korean_world	WORLD_SET	microstates	DISJOINT	
+korean_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+korean_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+korean_world	ACHIEVEMENT	un193	SUBSET	KOR,PRK
+korean_world	ACHIEVEMENT	iso249	SUBSET	KOR,PRK
+korean_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+korean_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+korean_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+korean_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+korean_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+romanian_world	SEAL	landlocked_world	OVERLAP	MDA
+romanian_world	SEAL	black_sea_six	OVERLAP	ROU
+romanian_world	SEAL	danube_ten	SUBSET	MDA,ROU
+romanian_world	SEAL	schengen	OVERLAP	ROU
+romanian_world	WORLD_SET	microstates	DISJOINT	
+romanian_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+romanian_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+romanian_world	ACHIEVEMENT	un193	SUBSET	MDA,ROU
+romanian_world	ACHIEVEMENT	iso249	SUBSET	MDA,ROU
+romanian_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+romanian_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+romanian_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+romanian_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+romanian_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+swedish_world	SEAL	scandinavia	OVERLAP	SWE
+swedish_world	SEAL	nordics	SUBSET	FIN,SWE
+swedish_world	SEAL	nb8	SUBSET	FIN,SWE
+swedish_world	SEAL	arctic_eight	SUBSET	FIN,SWE
+swedish_world	SEAL	baltic_shores	SUBSET	FIN,SWE
+swedish_world	SEAL	schengen	SUBSET	FIN,SWE
+swedish_world	WORLD_SET	microstates	DISJOINT	
+swedish_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+swedish_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+swedish_world	ACHIEVEMENT	un193	SUBSET	FIN,SWE
+swedish_world	ACHIEVEMENT	iso249	SUBSET	FIN,SWE
+swedish_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+swedish_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+swedish_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+swedish_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+swedish_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+tamil_world	SEAL	asean	OVERLAP	SGP
+tamil_world	SEAL	maritime_se_asia	OVERLAP	SGP
+tamil_world	SEAL	saarc	OVERLAP	LKA
+tamil_world	SEAL	bimstec	OVERLAP	LKA
+tamil_world	SEAL	island_nations	SUBSET	LKA,SGP
+tamil_world	SEAL	commonwealth	SUBSET	LKA,SGP
+tamil_world	SEAL	anglophone_world	OVERLAP	SGP
+tamil_world	SEAL	malay_world	OVERLAP	SGP
+tamil_world	WORLD_SET	microstates	OVERLAP	SGP
+tamil_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+tamil_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+tamil_world	ACHIEVEMENT	un193	SUBSET	LKA,SGP
+tamil_world	ACHIEVEMENT	iso249	SUBSET	LKA,SGP
+tamil_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+tamil_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+tamil_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+tamil_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+tamil_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
