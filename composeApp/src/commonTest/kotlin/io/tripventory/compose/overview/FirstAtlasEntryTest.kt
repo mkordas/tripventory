@@ -54,6 +54,12 @@ class FirstAtlasEntryTest {
     }
 
     @Test
+    fun refreshErrorOnAnEmptyAtlasHidesTheEntry() {
+        val state = DashboardUiState(summary = summary(), errorMessage = "offline")
+        assertFalse(firstAtlasEntryVisible(state, dismissed = false))
+    }
+
+    @Test
     fun sessionDismissalHidesTheEntry() {
         assertFalse(firstAtlasEntryVisible(DashboardUiState(summary = summary()), dismissed = true))
     }
