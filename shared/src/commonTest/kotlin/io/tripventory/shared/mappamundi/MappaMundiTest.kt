@@ -77,15 +77,29 @@ class MappaMundiTest {
     fun isolatedCountriesKeepTheirCentroids() {
         val input = listOf(
             MappaMundiCountry("AA", 0.0, 0.0, 1),
-            MappaMundiCountry("BB", 1.5, 0.75, 1),
+            MappaMundiCountry("BB", 1.5, 0.65, 1),
         )
         val result = verify(input)
         val radius = sqrt(0.25 / PI)
         assertEquals(radius, result[0].x, 1e-12)
         assertEquals(radius, result[0].y, 1e-12)
         assertEquals(1.5, result[1].x, 1e-12)
-        assertEquals(0.75, result[1].y, 1e-12)
+        assertEquals(0.65, result[1].y, 1e-12)
         assertEquals(radius, result[1].radius, 1e-12)
+    }
+
+    @Test
+    fun isolatedCountriesAtBottomAndRightEdgesAreClampedLocally() {
+        val result = verify(listOf(
+            MappaMundiCountry("AA", 0.0, 0.0, 1),
+            MappaMundiCountry("BB", 2.0, 1.0, 1),
+        ))
+        val radius = sqrt(0.25 / PI)
+        assertEquals(radius, result[0].x, 1e-12)
+        assertEquals(radius, result[0].y, 1e-12)
+        assertEquals(2.0 - radius, result[1].x, 1e-12)
+        assertEquals(1.0 - radius, result[1].y, 1e-12)
+        result.forEach { assertEquals(radius, it.radius, 1e-12) }
     }
 
     @Test
