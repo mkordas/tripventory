@@ -95,7 +95,7 @@ object MotionFactLimits {
     const val MAX_COUNT = 1_000_000_000L
     /** Locale-catalogue keys only: `motion.` prefix, so no free text can pose as a key. */
     val keyPattern = Regex("motion(\\.[A-Za-z][A-Za-z0-9]*){1,5}")
-    val units: Set<String> = setOf("km", "mi", "count", "pct")
+    val units: Set<String> = setOf("km", "mi", "m", "count", "pct")
     val versionPattern = Regex("(catalogue-[0-9]{4}\\.[0-9]{2}|synthetic-[0-9]{1,3})")
     val idPattern = Regex("f[0-9a-f]{20}")
 }
