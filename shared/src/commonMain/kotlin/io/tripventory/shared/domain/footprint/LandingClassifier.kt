@@ -1,0 +1,75 @@
+package io.tripventory.shared.domain.footprint
+
+/** Outcome of [LandingClassifier.decide]: the class plus the same-airport stay it was based on, when timed. */
+data class LandingDecision(val landingClass: LandingClass, val stayMillis: Long? = null)
+
+/**
+ * The one pure landing classifier (`TV-371`, `RV-02`, `FP-02`), shared by the footprint, country reader/count, scenarios and offline.
+ *
+ * `COUNT`/`TRANSIT` override first. A timed landing at X looks at the user's chronologically next departure from any airport
+ * (order: local date, UTC instant, ID) leaving at or after the arrival; none, or one from elsewhere, is a `STAY`; one from X
+ * compares the stay with the threshold. If the landing or that onward flight has no instant, any other departure from X on
+ * the arrival's local date is `TRANSIT`, otherwise `STAY`. Nothing is fabricated for missing times.
+ *
+ * Build once over the onward candidates (callers pass only eligible flights); each decision is then `O(log n)` plus a scan of
+ * same-date departures.
+ */
+class LandingClassifier(candidates: List<FlightSegmentFact>, private val transitThresholdMinutes: Int) {
+    private val sorted = candidates.sortedWith(onwardOrder)
+
+    fun classify(f: FlightSegmentFact): LandingClass = decide(f).landingClass
+
+    /** The class (override first) plus the measured same-airport stay, which is kept even when an override decides the class. */
+    fun decide(f: FlightSegmentFact): LandingDecision {
+        val natural = naturalDecision(f)
+        return when (f.landingOverride) {
+            LandingOverride.COUNT -> natural.copy(landingClass = LandingClass.STAY)
+            LandingOverride.TRANSIT -> natural.copy(landingClass = LandingClass.TRANSIT)
+            null -> natural
+        }
+    }
+
+    private fun naturalDecision(f: FlightSegmentFact): LandingDecision {
+        val start = firstOnOrAfter(f.arriveLocalDate)
+        val onward = (start until sorted.size).asSequence().map { sorted[it] }
+            .firstOrNull { it.id != f.id && !leavesBefore(it, f) } ?: return LandingDecision(LandingClass.STAY)
+        val arrive = f.arriveInstant()
+        val depart = onward.departInstant()
+        if (arrive != null && depart != null) {
+            if (onward.departureAirportId != f.arrivalAirportId) return LandingDecision(LandingClass.STAY)
+            val stay = depart - arrive
+            val cls = if (stay >= transitThresholdMinutes * MILLIS_PER_MINUTE) LandingClass.STAY else LandingClass.TRANSIT
+            return LandingDecision(cls, stay)
+        }
+        var i = start
+        while (i < sorted.size && sorted[i].departLocalDate == f.arriveLocalDate) {
+            val g = sorted[i++]
+            if (g.id != f.id && g.departureAirportId == f.arrivalAirportId && !leavesBefore(g, f)) return LandingDecision(LandingClass.TRANSIT)
+        }
+        return LandingDecision(LandingClass.STAY)
+    }
+
+    private fun firstOnOrAfter(date: kotlinx.datetime.LocalDate): Int {
+        var lo = 0
+        var hi = sorted.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (sorted[mid].departLocalDate < date) lo = mid + 1 else hi = mid
+        }
+        return lo
+    }
+
+    private fun leavesBefore(g: FlightSegmentFact, f: FlightSegmentFact): Boolean {
+        val d = g.departInstant()
+        val a = f.arriveInstant()
+        return d != null && a != null && d < a
+    }
+
+    private fun FlightSegmentFact.departInstant() = departUtcMs
+    private fun FlightSegmentFact.arriveInstant() = arriveUtcMs
+
+    companion object {
+        private const val MILLIS_PER_MINUTE = 60_000L
+        private val onwardOrder = compareBy<FlightSegmentFact>({ it.departLocalDate }, { it.departUtcMs ?: Long.MAX_VALUE }, { it.id })
+    }
+}
