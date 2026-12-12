@@ -120,3 +120,14 @@ compose.resources {
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }
+
+if (!webOnly && !iosSimOnly) {
+    // Local Motion Studio export host (TV-542): ./gradlew :composeApp:runMotionHost --args="--handoff h.json --script s.json --out out --authorize --fake-encoder"
+    val jvmMain = kotlin.targets.getByName("jvm").compilations.getByName("main")
+    tasks.register<JavaExec>("runMotionHost") {
+        group = "application"
+        description = "Runs the local Motion export host (synthetic fake encoder until TV-514)."
+        mainClass.set("io.tripventory.compose.motion.host.MotionHostMainKt")
+        classpath = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
+    }
+}
