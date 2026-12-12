@@ -147,6 +147,16 @@ run_bl '' --release-ready TV-110
 [[ "$(run_bl '' --next advanced | head -n1)" == '### TV-110 - Independent contract' ]]
 run_bl '' --wave advanced | grep -q '^TV-110 '
 run_bl 'branch tv-108-renderer-spike' --doctor | grep -q 'stale branch reservations ignored=TV-108'
+# Multi-module legacy fallback reserves both UI and backend writes.
+cat >>"$tmp/backlog.md" <<'EOF'
+
+### TV-113 - Multi-surface legacy ticket
+**PLANNED** · Standard · S · Depends: TV-100
+- **Touch:** composeApp/Example.kt, backend/imports/ImportService.kt.
+EOF
+unavailable 4 '#10 shell (TV-108)' --claimable TV-113
+unavailable 4 '#10 import view (TV-105)' --claimable TV-113
+run_bl '#90 fix(data): untracked' --doctor | grep -q 'warning open PRs without known ticket lanes (inspect changed paths): #90'
 # Hard cycles and missing references fail CI, informational/release refs do not block dispatch.
 cat >>"$tmp/backlog.md" <<'EOF'
 

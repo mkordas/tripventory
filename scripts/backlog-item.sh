@@ -197,30 +197,35 @@ def is_implemented(tid):
     ov = status_from_file(tid)
     return bool(ov and ov.startswith("IMPLEMENTED"))
 
-def infer_lane(it):
+def infer_lanes(it):
+    # Legacy fallback only. Multi-module writes reserve every identifiable surface.
     t = it["touch"].lower()
-    if "composeapp" in t or "approute" in t or "e2etest" in t:
-        if "rarityfilterbar" in t or "collectibleemblems" in t:
-            return "compose-leaf"
-        return "compose-ui"
+    lanes = []
+    ui = "composeapp" in t or "approute" in t or "e2etest" in t
+    if ui:
+        lanes.append("compose-leaf" if "rarityfilterbar" in t or "collectibleemblems" in t else "compose-ui")
     if "deploy/" in t or "workflows/" in t:
-        return "ops"
-    if "footprint" in t or "overviewstats" in t or "collectionservice" in t or "visitcontroller" in t:
-        return "backend-footprint"
-    if "airport" in t:
-        return "backend-airports"
-    if "aircraft" in t or "airline" in t or "manualflight" in t:
-        return "backend-aviation"
-    if "import" in t or "csv" in t or "ics" in t or "gpx" in t or "proposal" in t:
-        return "backend-imports"
-    if "place" in t or "unesco" in t or "worldset" in t or "sets/" in t:
-        return "backend-places"
-    if t.startswith("- **touch:** new `shared/") or ("shared/" in t and "backend" not in t):
-        return "shared-domain"
-    return "backend-core"
+        lanes.append("ops")
+    if "shared/" in t:
+        lanes.append("shared-domain")
+    if "backend" in t or not lanes:
+        backend_lanes = []
+        rules = [
+            ("backend-footprint", ("footprint", "overviewstats", "collectionservice", "visitcontroller")),
+            ("backend-airports", ("airport",)),
+            ("backend-aviation", ("aircraft", "airline", "manualflight")),
+            ("backend-imports", ("import", "csv", "ics", "gpx", "proposal")),
+            ("backend-places", ("place", "unesco", "worldset", "sets/")),
+        ]
+        for lane, words in rules:
+            if any(word in t for word in words):
+                backend_lanes.append(lane)
+        lanes.extend(backend_lanes or ["backend-core"])
+    return lanes
 
 for it in items:
-    it["lanes"] = it["lanes"] or [infer_lane(it)]
+    it["explicit_lanes"] = bool(it["lanes"])
+    it["lanes"] = it["lanes"] or infer_lanes(it)
     it["lane"] = ",".join(it["lanes"])
 
 def ticket_ids(line):
@@ -243,8 +248,11 @@ busy_lanes = set()
 stale_branches = set()
 branch_only = set()
 pr_claims = set()
+untracked_prs = []
 for line in open_prs_text.splitlines():
     ids = ticket_ids(line)
+    if line.startswith("#") and not ids & by_id.keys():
+        untracked_prs.append(line.split(" ", 1)[0])
     for tid in ids & by_id.keys():
         # Only runnable/actively claimed tickets reserve a branch-only lane. An open PR still owns it.
         if line.startswith("branch ") and by_id[tid]["status"] not in ("PLANNED", "IN_PROGRESS"):
@@ -363,12 +371,16 @@ def doctor():
     print(f"mixed wave={len(wave_items())}; stale branch reservations ignored={','.join(sorted(stale_branches)) or 'none'}")
     if branch_only - pr_claims:
         print("warning branch-only claims (inspect; never expire automatically): " + ",".join(sorted(branch_only - pr_claims)))
+    if untracked_prs:
+        print("warning open PRs without known ticket lanes (inspect changed paths): " + ",".join(untracked_prs))
     for it in sorted(planned, key=lambda it: -len(descendants(it["id"])))[:10]:
         print(f"blocker {it['id']}: {len(descendants(it['id']))} downstream")
     for it in planned:
         redundant = [d for d in it["depends"] if any(d in ancestors(e) for e in it["depends"] if e != d)]
         if redundant:
             print(f"warning {it['id']}: redundant hard edges {','.join(redundant)}")
+        if not it["explicit_lanes"]:
+            print(f"warning {it['id']}: inferred legacy lanes; declare explicit write surfaces")
         if any(lane in ("compose-ui", "shared-domain", "backend-core", "backend-places") for lane in it["lanes"]):
             print(f"warning {it['id']}: broad write lane {it['lane']}")
         blocked_release = [d for d in it["release"] if not is_implemented(d)]
