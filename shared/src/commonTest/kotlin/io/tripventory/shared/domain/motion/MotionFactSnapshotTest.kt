@@ -74,7 +74,7 @@ class MotionFactSnapshotTest {
         assertEquals(id, MotionFactIds.derive("s", "country:BE"))
         assertNotEquals(id, MotionFactIds.derive("t", "country:BE"))
         assertTrue(MotionLimits.refPattern.matches(id))
-        assertFalse(id.contains("BE", ignoreCase = false) && id.contains("country"))
+        assertTrue(MotionFactLimits.idPattern.matches(id))
     }
 
     @Test
@@ -103,6 +103,14 @@ class MotionFactSnapshotTest {
     fun noPrivateLiteralLeaksIntoSerializedSnapshot() {
         val json = MotionFactValidator.canonicalJson(MotionFactFixtures.privateSnapshot)
         assertFalse(json.contains(MotionFactFixtures.PRIVATE_SENTINEL))
+        // the sentinel in any text-carrying field is rejected before it can serialize
+        val f = MotionFactFixtures.privateSnapshot.facts[0]
+        val sn = MotionFactFixtures.PRIVATE_SENTINEL
+        for (bad in listOf(f.copy(labelKey = sn), f.copy(methodKey = sn), f.copy(label = sn), f.copy(id = sn),
+            f.copy(provenance = MotionFactProvenance(MotionFactSource.SYNTHETIC, sn)),
+            f.copy(value = MotionFactValue.Measure(1, sn)))) {
+            assertTrue(codes(MotionFactFixtures.privateSnapshot.copy(facts = listOf(bad))).isNotEmpty(), "$bad")
+        }
         assertFalse(json.contains("label\":"))
         assertFalse(json.contains("evidenceUrl"))
     }
@@ -112,12 +120,12 @@ class MotionFactSnapshotTest {
         val s = MotionFactFixtures.privateSnapshot
         val f = s.facts[0]
         assertTrue(MotionErrorCode.DUPLICATE_ID in codes(s.copy(facts = listOf(f, f))))
-        assertTrue(MotionErrorCode.UNSAFE_REFERENCE in codes(s.copy(facts = listOf(f.copy(id = "Paris, France")))))
-        assertTrue(MotionErrorCode.INVALID_HEADLINE_KEY in codes(s.copy(facts = listOf(f.copy(methodKey = "Hello world")))))
+        assertTrue(MotionErrorCode.UNSAFE_REFERENCE in codes(s.copy(facts = listOf(f.copy(id = "Paris")))))
+        assertTrue(MotionErrorCode.INVALID_HEADLINE_KEY in codes(s.copy(facts = listOf(f.copy(methodKey = "trip.ParisHotel")))))
         assertTrue(MotionErrorCode.INVALID_CONTEXT in codes(s.copy(facts = listOf(f.copy(scope = MotionFactScope(MotionFactScopeKind.LIFETIME, 2026))))))
         assertTrue(MotionErrorCode.OUT_OF_RANGE in codes(s.copy(facts = listOf(f.copy(value = MotionFactValue.Count(-1))))))
         assertTrue(MotionErrorCode.OUT_OF_RANGE in codes(s.copy(facts = listOf(f.copy(value = MotionFactValue.Count(5, of = 3))))))
-        val many = (0..MotionFactLimits.MAX_FACTS).map { f.copy(id = "f$it") }
+        val many = (0..MotionFactLimits.MAX_FACTS).map { f.copy(id = MotionFactIds.derive("x", "$it")) }
         assertTrue(MotionErrorCode.TOO_MANY in codes(s.copy(facts = many)))
         assertTrue(MotionErrorCode.UNSAFE_REFERENCE in codes(MotionFactFixtures.publicSnapshot.let {
             it.copy(facts = listOf(it.facts[0].copy(evidenceUrl = "javascript:alert(1)")))
@@ -125,10 +133,28 @@ class MotionFactSnapshotTest {
     }
 
     @Test
+    fun kindAndProvenanceMustFitTheValueAndPurpose() {
+        val s = MotionFactFixtures.privateSnapshot
+        val f = s.facts[0]
+        assertTrue(MotionErrorCode.INVALID_CONTEXT in codes(s.copy(facts = listOf(f.copy(kind = MotionFactKind.DISTANCE)))))
+        assertTrue(MotionErrorCode.INVALID_CONTEXT in codes(s.copy(facts = listOf(f.copy(kind = MotionFactKind.SET_PROGRESS)))))
+        val p = MotionFactFixtures.publicSnapshot
+        val userFact = p.facts[0].copy(provenance = MotionFactProvenance(MotionFactSource.USER_CONFIRMED, "catalogue-2026.12"))
+        assertTrue(MotionErrorCode.PRIVACY_VIOLATION in codes(p.copy(facts = listOf(userFact))))
+        val catalogueOnPersonal = f.copy(provenance = MotionFactProvenance(MotionFactSource.PUBLIC_CATALOGUE, "catalogue-2026.12"))
+        assertTrue(MotionErrorCode.PRIVACY_VIOLATION in codes(s.copy(facts = listOf(catalogueOnPersonal))))
+    }
+
+    @Test
     fun snapshotIdsFeedScriptValidation() {
-        val ids = MotionFactFixtures.publicSnapshot.factIds
-        assertEquals(2, ids.size)
-        val failure = MotionFixtures.errorsOf(MotionFixtures.editorialJson, known = ids)
-        assertTrue(failure.all { it.code == MotionErrorCode.UNKNOWN_FACT_REF })
+        val ids = MotionFactFixtures.publicSnapshot.factIds.toList()
+        val (a, b) = ids
+        fun script(vararg refs: String) = MotionFixtures.editorialJson
+            .replace("\"be\",\"nl\",\"lu\"", refs.joinToString(",") { "\"$it\"" })
+            .replace("\"benelux_membership\"", "\"$b\"")
+        val ok = MotionFixtures.decodeOk(script(a, b), known = ids.toSet())
+        assertEquals(MotionPurpose.EDITORIAL_PUBLIC, ok.script.purpose)
+        val bad = MotionFixtures.errorsOf(script(a, "fffffffffffffffffffff"), known = ids.toSet())
+        assertTrue(bad.isNotEmpty() && bad.all { it.code == MotionErrorCode.UNKNOWN_FACT_REF })
     }
 }

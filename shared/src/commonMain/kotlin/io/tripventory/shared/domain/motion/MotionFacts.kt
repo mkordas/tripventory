@@ -93,9 +93,11 @@ object MotionFactLimits {
     const val MAX_LABEL_CHARS = 80
     const val MAX_URL_CHARS = 200
     const val MAX_COUNT = 1_000_000_000L
-    val keyPattern = Regex("[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9]+){1,6}")
-    val unitPattern = Regex("[a-z]{1,8}")
-    val versionPattern = Regex("[A-Za-z0-9][A-Za-z0-9_.-]{0,31}")
+    /** Locale-catalogue keys only: `motion.` prefix, so no free text can pose as a key. */
+    val keyPattern = Regex("motion(\\.[A-Za-z][A-Za-z0-9]*){1,5}")
+    val units: Set<String> = setOf("km", "mi", "count", "pct")
+    val versionPattern = Regex("(catalogue-[0-9]{4}\\.[0-9]{2}|synthetic-[0-9]{1,3})")
+    val idPattern = Regex("f[0-9a-f]{20}")
 }
 
 /** Deterministic opaque ids: same canonical key and salt give the same id; the id reveals nothing. */
@@ -121,7 +123,7 @@ object MotionFactValidator {
         s.facts.take(MotionFactLimits.MAX_FACTS).forEachIndexed { i, f ->
             val b = "$.facts[$i]"
             when {
-                !MotionLimits.refPattern.matches(f.id) -> err("$b.id", MotionErrorCode.UNSAFE_REFERENCE, "opaque id expected")
+                !MotionFactLimits.idPattern.matches(f.id) -> err("$b.id", MotionErrorCode.UNSAFE_REFERENCE, "derived opaque id expected")
                 !seen.add(f.id) -> err("$b.id", MotionErrorCode.DUPLICATE_ID, f.id)
             }
             if (!MotionFactLimits.keyPattern.matches(f.methodKey)) err("$b.methodKey", MotionErrorCode.INVALID_HEADLINE_KEY)
@@ -144,7 +146,7 @@ object MotionFactValidator {
                 }
                 is MotionFactValue.Measure -> {
                     if (v.amount !in 0..MotionFactLimits.MAX_COUNT) err("$b.value.amount", MotionErrorCode.OUT_OF_RANGE)
-                    if (!MotionFactLimits.unitPattern.matches(v.unit)) err("$b.value.unit", MotionErrorCode.INVALID_ENUM)
+                    if (v.unit !in MotionFactLimits.units) err("$b.value.unit", MotionErrorCode.INVALID_ENUM)
                 }
                 MotionFactValue.Present, MotionFactValue.Unknown -> Unit
             }
@@ -165,9 +167,24 @@ object MotionFactValidator {
                         err("$b.evidenceUrl", MotionErrorCode.UNSAFE_REFERENCE)
                 }
             }
-            if (personal && f.provenance.source == MotionFactSource.PUBLIC_CATALOGUE && f.kind == MotionFactKind.MEMBERSHIP) {
-                err("$b.kind", MotionErrorCode.PRIVACY_VIOLATION, "editorial-only kind")
+            val source = f.provenance.source
+            val sourceOk = when (source) {
+                MotionFactSource.SYNTHETIC -> true // fixtures only; adapters never emit it
+                MotionFactSource.PUBLIC_CATALOGUE -> !personal
+                else -> personal // user-derived facts never enter public editorial snapshots
             }
+            if (!sourceOk) err("$b.provenance.source", MotionErrorCode.PRIVACY_VIOLATION, "$source not allowed for ${s.purpose}")
+
+            val value = f.value
+            val shapeOk = value is MotionFactValue.Unknown || when (f.kind) {
+                MotionFactKind.COUNT -> value is MotionFactValue.Count && value.of == null
+                MotionFactKind.SET_PROGRESS -> value is MotionFactValue.Count && value.of != null
+                MotionFactKind.MEMBERSHIP -> value is MotionFactValue.Count && value.of != null || value is MotionFactValue.Present
+                MotionFactKind.DISTANCE -> value is MotionFactValue.Measure
+                MotionFactKind.ENTITY -> value is MotionFactValue.Present
+                MotionFactKind.RECORD -> value is MotionFactValue.Measure || value is MotionFactValue.Count
+            }
+            if (!shapeOk) err("$b.value", MotionErrorCode.INVALID_CONTEXT, "${f.kind} cannot hold this value")
         }
         return errors
     }
