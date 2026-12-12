@@ -7,8 +7,11 @@ import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.wrapped.WrappedCountry
+import io.tripventory.shared.domain.wrapped.WrappedCountryDefinition
 import io.tripventory.shared.domain.wrapped.WrappedInput
+import io.tripventory.shared.domain.wrapped.WrappedMotionCoverage
 import io.tripventory.shared.domain.wrapped.WrappedPlace
+import io.tripventory.shared.domain.wrapped.WrappedReadCoverage
 import io.tripventory.shared.domain.wrapped.WrappedScore
 import io.tripventory.shared.domain.wrapped.WrappedSetProgress
 import io.tripventory.shared.domain.wrapped.WrappedSight
@@ -20,7 +23,11 @@ import kotlinx.serialization.builtins.ListSerializer
 /** Every world set with its progress, whether or not a trophy is unlocked yet. Unresolved sets are unknown, so they are left out. */
 internal fun achievementsToProgress(dto: AchievementsDto): List<WrappedSetProgress> = dto.families.filter { it.resolved }.mapNotNull { f ->
     val total = f.total ?: return@mapNotNull null
-    WrappedSetProgress(f.familyId, f.titleKey, f.collected ?: 0, total, f.tiers.filter { it.unlocked }.maxByOrNull { it.tier.ordinal }?.tier)
+    WrappedSetProgress(
+        f.familyId, f.titleKey, f.collected ?: 0, total,
+        f.tiers.filter { it.unlocked }.maxByOrNull { it.tier.ordinal }?.tier,
+        collectedKnown = f.collected != null
+    )
 }
 
 private fun yearOf(date: String?): Int? = date?.take(4)?.toIntOrNull()?.takeIf { it in 1900..2200 }
@@ -63,6 +70,13 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache): W
         countries = countries, countriesTotal = listed.size.takeIf { it > 0 }, places = places, sights = sights, trips = trips,
         setProgress = achievementsToProgress(dto),
         trophies = dto.families.filter { it.resolved }.sumOf { f -> f.tiers.count { it.unlocked } }.takeIf { dto.families.any { it.resolved } },
-        score = dto.totalTp.takeIf { it.total > 0 }?.let { WrappedScore(it.entityTp, it.trophyTp, it.total) }
+        score = dto.totalTp.takeIf { it.total > 0 }?.let { WrappedScore(it.entityTp, it.trophyTp, it.total) },
+        motionCoverage = if (progress == null) WrappedMotionCoverage() else WrappedMotionCoverage(
+            countries = WrappedReadCoverage.CACHED,
+            countryDefinition = WrappedCountryDefinition(
+                included, progress.countWesternSaharaCityVisits, progress.countIntegralOverseasInSovereign,
+                progress.transitThresholdMinutes, progress.allowManualCountryMarking
+            )
+        )
     )
 }

@@ -10,6 +10,7 @@ import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.wrapped.WrappedAirport
 import io.tripventory.shared.domain.wrapped.WrappedFlight
 import io.tripventory.shared.domain.wrapped.WrappedInput
+import io.tripventory.shared.domain.wrapped.WrappedReadCoverage
 import io.tripventory.shared.domain.wrapped.WrappedSetProgress
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
@@ -28,9 +29,11 @@ internal suspend fun loadWrappedInput(
 ): WrappedInput {
     val airports = catalogue?.all().orEmpty()
     val byIata = airports.associateBy { it.iataCode }
+    val ambiguousIata = airports.groupingBy { it.iataCode }.eachCount().filterValues { it > 1 }.keys
     val tiers = runCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         .mapNotNull { t -> AircraftRarity.of(t.produced, t.classic)?.tier?.let { t.icao to it } }.toMap()
-    val flown = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
+    val cachedFlights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
+    val flown = cachedFlights.orEmpty()
         .filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
     val flights = flown.mapNotNull { a ->
         val destination = a.actualDestinationIata ?: a.flight.destinationIata
@@ -44,7 +47,8 @@ internal suspend fun loadWrappedInput(
             flightNumber = a.flight.flightNumber, registration = a.actualAircraftRegistration,
             airline = a.flight.marketingCarrierCode ?: a.flight.operatingCarrierCode,
             aircraftType = a.flight.aircraftTypeCode, aircraftTier = a.flight.aircraftTypeCode?.let(tiers::get),
-            distanceKm = if (from != null && to != null) FlightDistanceCalculator.greatCircleKm(from, to) else null
+            distanceKm = if (from != null && to != null) FlightDistanceCalculator.greatCircleKm(from, to) else null,
+            distanceHasAmbiguousEndpoints = a.flight.originIata in ambiguousIata || destination in ambiguousIata
         )
     }
     val flownCodes = flights.flatMap { listOf(it.originCode, it.destinationCode) }.toSet()
@@ -55,5 +59,13 @@ internal suspend fun loadWrappedInput(
         )
     }
     val more = loadMoreInput(dto, readCache)
-    return more.copy(flights = flights, airports = wrappedAirports, sets = achievementsToSets(dto))
+    val flightCoverage = if (cachedFlights != null && flights.size == flown.size) {
+        WrappedReadCoverage.CACHED
+    } else {
+        WrappedReadCoverage.UNAVAILABLE
+    }
+    return more.copy(
+        flights = flights, airports = wrappedAirports, sets = achievementsToSets(dto),
+        motionCoverage = more.motionCoverage.copy(timedFlights = flightCoverage)
+    )
 }
