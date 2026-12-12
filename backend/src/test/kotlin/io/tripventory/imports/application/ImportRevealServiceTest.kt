@@ -1,6 +1,16 @@
 package io.tripventory.imports.application
 
+import io.tripventory.achievements.application.AchievementInputs
+import io.tripventory.achievements.application.AchievementMembershipSource
+import io.tripventory.achievements.application.ResolvedMembership
 import io.tripventory.aviation.application.AircraftTypeService
+import io.tripventory.collections.application.SetProgress
+import io.tripventory.collections.application.SetState
+import io.tripventory.countries.application.TouristArrivals
+import io.tripventory.geography.application.AirportSnapshotService
+import io.tripventory.shared.domain.AircraftRarity
+import io.tripventory.shared.domain.CountryRarity
+import io.tripventory.shared.domain.achievements.CanonicalTpEntity
 import io.tripventory.footprint.application.SourceLabel
 import io.tripventory.footprint.application.UserFootprintFacts
 import io.tripventory.footprint.application.NonFlightFootprintFacts
@@ -31,8 +41,8 @@ class ImportRevealServiceTest {
 
     @Test
     fun `computes newly unlocked countries, excluded short-transit hubs, rare and vaulted airports, fleet, world sets, and trophies`() {
-        val cPl = "c-pl"; val cDe = "c-de"; val cAe = "c-ae"; val cJp = "c-jp"
-        val cBt = "c-bt"; val cFr = "c-fr"; val cHk = "c-hk"
+        val cPl = cid(1); val cDe = cid(2); val cAe = cid(3); val cJp = cid(4)
+        val cBt = cid(5); val cFr = cid(6); val cHk = cid(7)
 
         val aWaw = UUID.fromString("00000000-0000-4000-8000-000000000001")
         val aFra = UUID.fromString("00000000-0000-4000-8000-000000000002")
@@ -117,27 +127,16 @@ class ImportRevealServiceTest {
             )
         )
 
-        val worldSets = listOf(
-            SystemSetSnapshot(
-                collectionId = "set-iconic",
-                systemCode = "ICONIC_AIRPORTS",
-                name = "Iconic Airports",
-                nameKey = null,
-                memberIds = setOf(aFra.toString(), aPbh.toString(), aKaitak.toString())
-            ),
-            SystemSetSnapshot(
-                collectionId = "set-unchanged",
-                systemCode = "UNCHANGED_SET",
-                name = "Unchanged Set",
-                nameKey = null,
-                memberIds = setOf(aWaw.toString())
-            )
-        )
+        val iconic = SetProgressFixture(UUID.fromString("00000000-0000-4000-8000-0000000000a1"), "ICONIC_AIRPORTS", "Iconic Airports",
+            setOf(aFra, aPbh, aKaitak))
+        val unchanged = SetProgressFixture(UUID.fromString("00000000-0000-4000-8000-0000000000a2"), "UNCHANGED_SET", "Unchanged Set", setOf(aWaw))
+        val worldSets = listOf(iconic, unchanged)
 
         val service = ImportRevealService(
             footprintRepository = FakeFootprintRepo(UserFootprintFacts(preFlights, emptyList(), emptyList(), 360), nodes),
             revealRepository = FakeRevealRepo(batchFlights, listOf(FlownAircraft("A319", null)), countries, airports, worldSets),
             manifest = manifest,
+            membership = FakeMembership(countries, airports),
             aircraftTypeService = aircraftTypes
         )
 
@@ -180,7 +179,7 @@ class ImportRevealServiceTest {
 
     @Test
     fun `returns empty delta when imported flights add no new countries, airports, sets, or trophies`() {
-        val cPl = "c-pl"; val cDe = "c-de"
+        val cPl = cid(1); val cDe = cid(2)
         val aWaw = UUID.fromString("00000000-0000-4000-8000-000000000011")
         val aFra = UUID.fromString("00000000-0000-4000-8000-000000000012")
         val nodes = mapOf(
@@ -192,22 +191,19 @@ class ImportRevealServiceTest {
         val pre = listOf(FlightSegmentFact("pre-1", aWaw.toString(), aFra.toString(), FlightPrecision.DATE_ONLY, LocalDate(2023, 1, 1), LocalDate(2023, 1, 1)))
         val batch = listOf(BatchFlightFact(FlightSegmentFact("b-1", aWaw.toString(), aFra.toString(), FlightPrecision.DATE_ONLY, LocalDate(2024, 1, 1), LocalDate(2024, 1, 1))))
 
+        val countries = mapOf(
+            cPl to RevealCountryMeta(cPl, "Poland", "PL", "POL", "PL", "🇵🇱", "pl", setOf("UN_MEMBER_STATE")),
+            cDe to RevealCountryMeta(cDe, "Germany", "DE", "DEU", "DE", "🇩🇪", "de", setOf("UN_MEMBER_STATE"))
+        )
+        val airports = mapOf(
+            aWaw.toString() to airport(aWaw, "WAW", "Warsaw Chopin", "Warsaw", "Poland", annualPassengers = 18_000_000),
+            aFra.toString() to airport(aFra, "FRA", "Frankfurt", "Frankfurt", "Germany", annualPassengers = 60_000_000)
+        )
         val service = ImportRevealService(
             footprintRepository = FakeFootprintRepo(UserFootprintFacts(pre, emptyList(), emptyList(), 360), nodes),
-            revealRepository = FakeRevealRepo(
-                batchFlights = batch,
-                preAircraft = emptyList(),
-                countries = mapOf(
-                    cPl to RevealCountryMeta(cPl, "Poland", "PL", "POL", "PL", "🇵🇱", "pl", setOf("UN_MEMBER_STATE")),
-                    cDe to RevealCountryMeta(cDe, "Germany", "DE", "DEU", "DE", "🇩🇪", "de", setOf("UN_MEMBER_STATE"))
-                ),
-                airports = mapOf(
-                    aWaw.toString() to airport(aWaw, "WAW", "Warsaw Chopin", "Warsaw", "Poland", annualPassengers = 18_000_000),
-                    aFra.toString() to airport(aFra, "FRA", "Frankfurt", "Frankfurt", "Germany", annualPassengers = 60_000_000)
-                ),
-                sets = emptyList()
-            ),
+            revealRepository = FakeRevealRepo(batch, emptyList(), countries, airports, emptyList()),
             manifest = manifest,
+            membership = FakeMembership(countries, airports),
             aircraftTypeService = aircraftTypes
         )
 
@@ -252,6 +248,40 @@ class ImportRevealServiceTest {
         vaultedHistoricTier = vaultedHistoricTier
     )
 
+    private fun cid(n: Int) = UUID.fromString("00000000-0000-4000-8000-00000000c0%02d".format(n)).toString()
+
+    private class SetProgressFixture(val id: UUID, val code: String, val name: String, val members: Set<UUID>)
+
+    /** Mirrors the cabinet membership rules for the supplied inputs (UN/ISO sets, rare/vaulted airports, rare aircraft). */
+    private inner class FakeMembership(
+        private val countries: Map<String, RevealCountryMeta>,
+        private val airports: Map<String, Airport>
+    ) : AchievementMembershipSource {
+        override fun collectedBySet(userId: UUID) = throw UnsupportedOperationException()
+        override fun tpEntities(userId: UUID) = throw UnsupportedOperationException()
+        override fun resolvedSets() = emptySet<String>()
+        override fun resolve(inputs: AchievementInputs): ResolvedMembership {
+            val meta = inputs.countryIds.mapNotNull { countries[it.toString()] }
+            val assessed = inputs.airportIds.mapNotNull { id -> airports[id.toString()]?.let { id to AirportSnapshotService.assess(it) } }
+            val types = aircraftTypes.all().associateBy { it.icao.uppercase() }
+            val aircraft = inputs.aircraftTypeIds.mapNotNull { code -> types[code]?.let { code to AircraftRarity.of(it.produced, it.classic)?.tier } }
+            val entities = buildList {
+                meta.forEach { m -> CountryRarity.of(TouristArrivals.of(m.isoAlpha2, m.mapKey))?.let { add(CanonicalTpEntity(m.geoEntityId, it.tier)) } }
+                assessed.forEach { (id, a) -> if (!a.isVaulted) a.tier?.let { add(CanonicalTpEntity(id.toString(), it)) } }
+                aircraft.forEach { (code, tier) -> tier?.let { add(CanonicalTpEntity("aircraft:$code", it)) } }
+            }
+            return ResolvedMembership(
+                collected = mapOf(
+                    "UN_193_COUNTRIES" to meta.filter { "UN_MEMBER_STATE" in it.categoryCodes }.mapTo(linkedSetOf()) { it.geoEntityId },
+                    "AIRPORTS_RARE_OR_BETTER" to assessed.filter { !it.second.isVaulted && (it.second.tier ?: RarityTier.COMMON) >= RarityTier.RARE }.mapTo(linkedSetOf()) { it.first.toString() },
+                    "AIRPORTS_VAULTED" to assessed.filter { it.second.isVaulted }.mapTo(linkedSetOf()) { it.first.toString() },
+                    "AIRCRAFT_RARE_OR_BETTER" to aircraft.filter { (it.second ?: RarityTier.COMMON) >= RarityTier.RARE }.mapTo(linkedSetOf()) { it.first }
+                ),
+                tpEntities = entities
+            )
+        }
+    }
+
     private class FakeFootprintRepo(
         private val facts: UserFootprintFacts,
         private val nodes: Map<String, GeoNode>
@@ -269,12 +299,18 @@ class ImportRevealServiceTest {
         private val preAircraft: List<FlownAircraft>,
         private val countries: Map<String, RevealCountryMeta>,
         private val airports: Map<String, Airport>,
-        private val sets: List<SystemSetSnapshot>
+        private val sets: List<SetProgressFixture>
     ) : ImportRevealRepository {
         override fun loadBatchFlights(userId: UUID, batchId: UUID) = batchFlights
         override fun loadPreExistingAircraft(userId: UUID, excludeActivityIds: Set<String>) = preAircraft
         override fun loadCountryMeta(geoEntityIds: Set<String>, languageTag: String) = countries.filterKeys { it in geoEntityIds }
         override fun loadAirports(geoEntityIds: Set<String>, languageTag: String) = airports.filterKeys { it in geoEntityIds }
-        override fun loadSystemSets() = sets
+        override fun loadSetProgress(collectedIds: Set<UUID>, collectionIds: Collection<UUID>?) =
+            sets.filter { collectionIds == null || it.id in collectionIds }
+                .filter { collectionIds != null || it.members.any { m -> m in collectedIds } }
+                .map { SetProgress(it.id, it.code, 1L, it.members.size, it.members.count { m -> m in collectedIds }, SetState.AVAILABLE) }
+
+        override fun loadSystemSetLabels(collectionIds: Set<UUID>) =
+            sets.filter { it.id in collectionIds }.associate { it.id to SystemSetLabel(it.id, it.code, it.name, null) }
     }
 }
