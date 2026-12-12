@@ -1,0 +1,58 @@
+name: Release pipeline checks
+
+# This workflow cannot access a release environment or invoke deployment.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/release*.yml'
+      - 'scripts/*release-plan.sh'
+      - '**/*.gradle.kts'
+      - 'gradle/**'
+      - 'gradlew'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release*.yml'
+      - 'scripts/*release-plan.sh'
+      - '**/*.gradle.kts'
+      - 'gradle/**'
+      - 'gradlew'
+
+permissions:
+  contents: read
+
+jobs:
+  release-check:
+    name: Release workflow lint and dry-run contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install pinned actionlint
+        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+      - name: Lint release workflows and shell scripts
+        run: |
+          "$(go env GOPATH)/bin/actionlint" .github/workflows/release.yml .github/workflows/release-check.yml
+          bash -n scripts/release-plan.sh
+          bash -n scripts/test-release-plan.sh
+          shellcheck scripts/release-plan.sh scripts/test-release-plan.sh
+      - name: Test release plan and fail-closed configuration with synthetic values
+        run: bash scripts/test-release-plan.sh
+      - uses: actions/setup-java@v5
+        with:
+          java-version: "21"
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
+      - name: Install pinned Android SDK
+        run: sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
+      - name: Validate real Gradle release graph (no task execution)
+        env:
+          RELEASE_TARGET: staging
+        run: bash scripts/release-plan.sh plan
