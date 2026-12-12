@@ -19,14 +19,12 @@ class AirportPassengerReconciler(
     private val jdbc: JdbcTemplate,
     private val snapshots: io.tripventory.geography.application.AirportSnapshotService
 ) {
-    private val log = org.slf4j.LoggerFactory.getLogger(AirportPassengerReconciler::class.java)
-
     @Transactional
     fun reconcile() {
         val text = ClassPathResource("catalogue/airport-passengers.tsv").inputStream.use { String(it.readBytes(), Charsets.UTF_8) }
         val seeded = mutableListOf<UUID>()
         val figures = AirportPassengerCatalog.parse(text)
-        if (figures.isEmpty()) log.warn("airport-passengers.tsv has no data rows: every airport passenger figure is cleared and the unvisited-airports page stays empty")
+        require(figures.isNotEmpty()) { "Refusing to reconcile an empty airport passenger catalogue" }
         figures.forEach { f ->
             val id = jdbc.query(
                 """SELECT a.geo_entity_id FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id

@@ -19,6 +19,8 @@ class AircraftCatalogReconciler(private val jdbc: JdbcTemplate) {
     @Transactional
     fun reconcile() {
         val types = AircraftCatalog.parse(read("catalogue/aircraft-types.tsv"))
+        val airlines = AirlineCatalog.parse(read("catalogue/airlines.tsv"))
+        require(types.isNotEmpty() && airlines.isNotEmpty()) { "Refusing to reconcile empty aviation catalogues" }
         types.forEach { t ->
             jdbc.update(
                 """INSERT INTO aircraft_type (icao_code, manufacturer, family, model, propulsion, produced_count, production_status, classic, source)
@@ -35,7 +37,6 @@ class AircraftCatalogReconciler(private val jdbc: JdbcTemplate) {
         }
         jdbc.update("DELETE FROM aircraft_type WHERE icao_code <> ALL (?::varchar[])", types.map { it.icao }.toTypedArray())
 
-        val airlines = AirlineCatalog.parse(read("catalogue/airlines.tsv"))
         airlines.forEach { a ->
             jdbc.update(
                 """INSERT INTO airline (id, icao_code, iata_code, name, country_code, active_from, active_to, source)

@@ -3,6 +3,7 @@ package io.tripventory.countries.application
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
 class TravelSafetyRatingsTest {
     @Test
@@ -12,11 +13,13 @@ class TravelSafetyRatingsTest {
     }
 
     @Test
-    fun tiersSpanTheWholeScaleAndFallBackToTheDefault() {
+    fun tiersSpanTheWholeScaleAndUnratedCountriesStayUnknown() {
         assertEquals(1, TravelSafetyRatings.of("IS", null))
         assertEquals(7, TravelSafetyRatings.of("AF", null))
-        assertEquals(2, TravelSafetyRatings.of("ZZ", null))
-        assertEquals((1..7).toSet(), (TravelSafetyRatings.keys().map { TravelSafetyRatings.of(it, null) } + 2).toSet())
+        assertNull(TravelSafetyRatings.of("ZZ", null))
+        assertNull(TravelSafetyRatings.of(null, null))
+        assertEquals(2, TravelSafetyRatings.of("HK", null))
+        assertEquals((1..7).toSet(), TravelSafetyRatings.keys().mapNotNull { TravelSafetyRatings.of(it, null) }.toSet())
     }
 }
 
