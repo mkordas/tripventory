@@ -62,7 +62,7 @@ class TravelProposalController(
     }
 
     @GetMapping
-    fun list() = toDtos(proposals.listForReview(currentUser.requireUserId()))
+    fun list() = toDtos(proposals.listForReview(currentUser.requireUserId()).filter { it.proposal.source != ProposalSource.COUNTRY_HISTORY })
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
