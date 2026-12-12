@@ -1936,7 +1936,7 @@ Owner-directed 2026-12-12 expansion; [product and technical contract](../product
 - **Verify:** TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh
 
 ### TV-804 - Query a bounded canonical attraction viewport
-**PLANNED** · Advanced · M · P0 · Depends: TV-293, TV-294, TV-327 · Lanes: backend-places/explore-spatial, shared-api/explore
+**PLANNED** · Advanced · M · P0 · Depends: TV-293, TV-294, TV-327, TV-806 · Lanes: backend-places/explore-spatial, shared-api/explore
 - **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
 - **Spec:** Indexed PostGIS viewport query over active canonical ATTRACTION union of curated sights and UNESCO; dedupe by ID, component geometry and country membership, status/category/rarity/set filters; stable cursor and public catalogue version. Exact distinct count across wrapped bbox, no full graph; optional curated cities and airports through separate filters. TV-808 UI.
 - **Accept:** World/empty/tiny/antimeridian, serial/transboundary, overlap, retired, private set access, cursor invalidation, 1,500+ fixture and query budget; TV-291/273 methodology.
@@ -2006,25 +2006,25 @@ Owner-directed 2026-12-12 expansion; [product and technical contract](../product
 - **Verify:** ./gradlew -q verifyStaticDataPolicy && scripts/check.sh composeApp '*PlaceArt*'
 
 ### TV-814 - Produce individual icons for curated non-UNESCO attractions
-**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/non-unesco
+**PLANNED** · Standard · M · P0 · Depends: TV-837, TV-838, TV-839, TV-840, TV-841, TV-842, TV-843, TV-844 · Lanes: catalogue-art/non-unesco
 - **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author all non-UNESCO manifest entries in independently reviewable small batches; use real distinctive architecture, skyline, peak profile, natural feature or site motif; no generic repeated template. Commit generated vector assets and verified source/rights records only.
-- **Accept:** 100% shard assets, contact sheets reviewed for visual fidelity, distinct silhouettes and tiny-size readability; split implementation into claimed batches below LOC limits, completion requires all batches.
-- **Verify:** Catalogue art validator and human contact-sheet review
+- **Spec:** Review and reconcile every curated non-UNESCO art shard TV-837–TV-844 against the pinned registry; resolve any cross-shard near-duplicates and missing or retired IDs; no parallel duplicate authoring.
+- **Accept:** Exact 100% approved group coverage and consistent art direction, asset rights and contact sheets. No generic symbols counted.
+- **Verify:** Catalogue art validator and group contact-sheet review
 
 ### TV-815 - Produce individual icons for UNESCO cultural and mixed properties
-**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural
+**PLANNED** · Standard · M · P0 · Depends: TV-845, TV-846, TV-847, TV-848, TV-849, TV-850, TV-851, TV-852, TV-853, TV-854, TV-855, TV-856, TV-857, TV-858, TV-859, TV-860, TV-861, TV-862 · Lanes: catalogue-art/unesco-cultural
 - **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author every cultural and mixed canonical UNESCO property in manifest shards, including serial properties with defensible composite/representative motif; cross-list aliases reuse the same art. Use original vector illustrations, no official UNESCO emblem or unlicensed derivative.
-- **Accept:** 100% assigned assets, visual/rights review, per-shard contact sheets, no repeated generic architecture or false national symbols; independently claimed sub-batches.
-- **Verify:** Catalogue art validator and human contact-sheet review
+- **Spec:** Review and reconcile every UNESCO cultural/mixed art shard TV-845–TV-862 against the pinned registry; resolve any cross-shard near-duplicates and missing or retired IDs; no parallel duplicate authoring.
+- **Accept:** Exact 100% approved group coverage and consistent art direction, asset rights and contact sheets. No generic symbols counted.
+- **Verify:** Catalogue art validator and group contact-sheet review
 
 ### TV-816 - Produce individual icons for UNESCO natural properties
-**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-natural
+**PLANNED** · Standard · M · P0 · Depends: TV-863, TV-864, TV-865, TV-866, TV-867, TV-868 · Lanes: catalogue-art/unesco-natural
 - **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author all natural UNESCO properties in manifest shards; site-specific terrain, wildlife or landscape motifs only when factual and defensible; distinguish similar sites using actual characteristic features.
-- **Accept:** 100% assigned assets, rights/fidelity/contact-sheet checks and tiny-size tests; independently claimed sub-batches.
-- **Verify:** Catalogue art validator and human contact-sheet review
+- **Spec:** Review and reconcile every UNESCO natural art shard TV-863–TV-868 against the pinned registry; resolve any cross-shard near-duplicates and missing or retired IDs; no parallel duplicate authoring.
+- **Accept:** Exact 100% approved group coverage and consistent art direction, asset rights and contact sheets. No generic symbols counted.
+- **Verify:** Catalogue art validator and group contact-sheet review
 
 ### TV-817 - Gate catalogue publication on individual vector coverage
 **PLANNED** · Advanced · S · P0 · Depends: TV-814, TV-815, TV-816 · Lanes: catalogue-art/coverage, tests/catalogue-art
@@ -2034,8 +2034,7 @@ Owner-directed 2026-12-12 expansion; [product and technical contract](../product
 - **Verify:** ./gradlew -q verifyStaticDataPolicy && full catalogue art validation
 
 ### TV-818 - Render distinctive place icons throughout the collector experience
-**PLANNED** · Advanced · M · P0 · Depends: TV-813, TV-811 · Lanes: compose-ui/explore-art/consumers, file/collectible-emblems
-- **ReleaseRequires:** TV-817
+**PLANNED** · Advanced · M · P0 · Depends: TV-813, TV-811 · ReleaseRequires: TV-817 · Lanes: compose-ui/explore-art/consumers, file/collectible-emblems
 - **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
 - **Spec:** Use individual art on map pins, compact list, entity detail, sets and Want; retain TV-207 category emblems as filter/cluster symbols. Status/rareness separately legible, declutter and lazy-load; add reusable art hooks for Studio/reveal without duplicating render engines. ReleaseRequires TV-817.
 - **Accept:** Selected/been/want/revisit, 1,500+ symbols under clustering, theme/contrast and screen reader, no wrong icon or image networking; actual coverage enforced before release.
@@ -2166,3 +2165,231 @@ Owner-directed 2026-12-12 expansion; [product and technical contract](../product
 - **Spec:** Full catalogue, seven locales, list/marker parity, gestures, low-memory, offline/error fallbacks, accessibility, provider attribution/privacy, benchmarks on reference devices and PostGIS. Gate core map release on individual vector coverage; GPS release independently gated by TV-825; P1 extensions separately flagged until ready.
 - **Accept:** Documented p95 budgets with real dataset, 1,500+ and larger stress fixtures, 100% icons, Android/iOS/Web smoke, account isolation and no broken old routes. No release without qualified tiles and all required approvals.
 - **Verify:** scripts/check-changed.sh && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh
+
+### Individual place vector production shards
+
+TV-837–868 are disjoint, high-priority authoring batches. TV-812 assigns every active canonical ID exactly once to the relevant category partition, sorts stable IDs and divides each group into the stated number of contiguous balanced shards (pin the edition; never rebalance claimed work). New additions before publication are allocated explicitly and checked by TV-817. Group gates TV-814–816 depend on all their shards; TV-817/836 gate full release.
+
+### TV-837 - Author curated non-UNESCO vectors, shard 01/8
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/non-unesco/shard-01
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 01/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 01) and human contact-sheet review
+
+### TV-838 - Author curated non-UNESCO vectors, shard 02/8
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/non-unesco/shard-02
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 02/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 02) and human contact-sheet review
+
+### TV-839 - Author curated non-UNESCO vectors, shard 03/8
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/non-unesco/shard-03
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 03/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 03) and human contact-sheet review
+
+### TV-840 - Author curated non-UNESCO vectors, shard 04/8
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/non-unesco/shard-04
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 04/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 04) and human contact-sheet review
+
+### TV-841 - Author curated non-UNESCO vectors, shard 05/8
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/non-unesco/shard-05
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 05/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 05) and human contact-sheet review
+
+### TV-842 - Author curated non-UNESCO vectors, shard 06/8
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/non-unesco/shard-06
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 06/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 06) and human contact-sheet review
+
+### TV-843 - Author curated non-UNESCO vectors, shard 07/8
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/non-unesco/shard-07
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 07/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 07) and human contact-sheet review
+
+### TV-844 - Author curated non-UNESCO vectors, shard 08/8
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/non-unesco/shard-08
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 08/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 08) and human contact-sheet review
+
+### TV-845 - Author UNESCO cultural/mixed vectors, shard 01/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-01
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 01/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 01) and human contact-sheet review
+
+### TV-846 - Author UNESCO cultural/mixed vectors, shard 02/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-02
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 02/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 02) and human contact-sheet review
+
+### TV-847 - Author UNESCO cultural/mixed vectors, shard 03/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-03
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 03/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 03) and human contact-sheet review
+
+### TV-848 - Author UNESCO cultural/mixed vectors, shard 04/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-04
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 04/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 04) and human contact-sheet review
+
+### TV-849 - Author UNESCO cultural/mixed vectors, shard 05/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-05
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 05/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 05) and human contact-sheet review
+
+### TV-850 - Author UNESCO cultural/mixed vectors, shard 06/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-06
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 06/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 06) and human contact-sheet review
+
+### TV-851 - Author UNESCO cultural/mixed vectors, shard 07/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-07
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 07/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 07) and human contact-sheet review
+
+### TV-852 - Author UNESCO cultural/mixed vectors, shard 08/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-08
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 08/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 08) and human contact-sheet review
+
+### TV-853 - Author UNESCO cultural/mixed vectors, shard 09/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-09
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 09/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 09) and human contact-sheet review
+
+### TV-854 - Author UNESCO cultural/mixed vectors, shard 10/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-10
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 10/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 10) and human contact-sheet review
+
+### TV-855 - Author UNESCO cultural/mixed vectors, shard 11/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-11
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 11/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 11) and human contact-sheet review
+
+### TV-856 - Author UNESCO cultural/mixed vectors, shard 12/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-12
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 12/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 12) and human contact-sheet review
+
+### TV-857 - Author UNESCO cultural/mixed vectors, shard 13/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-13
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 13/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 13) and human contact-sheet review
+
+### TV-858 - Author UNESCO cultural/mixed vectors, shard 14/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-14
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 14/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 14) and human contact-sheet review
+
+### TV-859 - Author UNESCO cultural/mixed vectors, shard 15/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-15
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 15/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 15) and human contact-sheet review
+
+### TV-860 - Author UNESCO cultural/mixed vectors, shard 16/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-16
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 16/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 16) and human contact-sheet review
+
+### TV-861 - Author UNESCO cultural/mixed vectors, shard 17/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-17
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 17/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 17) and human contact-sheet review
+
+### TV-862 - Author UNESCO cultural/mixed vectors, shard 18/18
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural/shard-18
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 18/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 18) and human contact-sheet review
+
+### TV-863 - Author UNESCO natural vectors, shard 01/6
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-natural/shard-01
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 01/6 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 01) and human contact-sheet review
+
+### TV-864 - Author UNESCO natural vectors, shard 02/6
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-natural/shard-02
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 02/6 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 02) and human contact-sheet review
+
+### TV-865 - Author UNESCO natural vectors, shard 03/6
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-natural/shard-03
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 03/6 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 03) and human contact-sheet review
+
+### TV-866 - Author UNESCO natural vectors, shard 04/6
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-natural/shard-04
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 04/6 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 04) and human contact-sheet review
+
+### TV-867 - Author UNESCO natural vectors, shard 05/6
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-natural/shard-05
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 05/6 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 05) and human contact-sheet review
+
+### TV-868 - Author UNESCO natural vectors, shard 06/6
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-natural/shard-06
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 06/6 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. No other shard edits, generic recolors or runtime image generation.
+- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
+- **Verify:** Catalogue art validator (shard 06) and human contact-sheet review
