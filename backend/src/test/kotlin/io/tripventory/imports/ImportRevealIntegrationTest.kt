@@ -51,7 +51,17 @@ class ImportRevealIntegrationTest {
         val committed = csvImports.commit(userId, preview.batchId)
         assertEquals(1, committed.rows.count { it.state == "COMMITTED" })
 
+        // TV-372: committed CSV rows start UNCONFIRMED, so the saved summary must not count them as flown.
+        val unconfirmed = revealService.reveal(userId, preview.batchId, "en")
+        assertEquals(0, unconfirmed.importedFlightsCount)
+        assertEquals(0, unconfirmed.newlyUnlockedAirportsCount)
+        assertTrue(unconfirmed.newlyUnlockedCountries.isEmpty())
+
+        jdbc.update("UPDATE flight_activity SET flight_status = 'COMPLETED' WHERE user_id = ?", userId)
+        jdbc.update("UPDATE activity SET status = 'COMPLETED' WHERE user_id = ?", userId)
+
         val reveal = revealService.reveal(userId, preview.batchId, "en")
+        assertEquals(reveal, revealService.reveal(userId, preview.batchId, "en"))
         assertEquals(preview.batchId.toString(), reveal.batchId)
         assertEquals(1, reveal.importedFlightsCount)
         assertEquals(2, reveal.newlyUnlockedAirportsCount)
