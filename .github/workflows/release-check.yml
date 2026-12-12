@@ -35,7 +35,8 @@ jobs:
       - name: Lint release workflows and shell scripts
         run: |
           "$(go env GOPATH)/bin/actionlint" .github/workflows/release.yml .github/workflows/release-check.yml
-          bash -n scripts/release-plan.sh scripts/test-release-plan.sh
+          bash -n scripts/release-plan.sh
+          bash -n scripts/test-release-plan.sh
           shellcheck scripts/release-plan.sh scripts/test-release-plan.sh
       - name: Test release plan and fail-closed configuration with synthetic values
         run: bash scripts/test-release-plan.sh

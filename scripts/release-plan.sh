@@ -2,12 +2,12 @@
 # No deployment/signing commands are permitted here until TV-275 is approved.
 set -euo pipefail
 
-case "${{RELEASE_TARGET:-}" in
+case "${RELEASE_TARGET:-}" in
   staging|production) ;;
   *) echo "::error::Invalid release target"; exit 2 ;;
 esac
 
-case "${{1:-}" in
+case "${1:-}" in
   plan)
     # Gradle configuration may download dependencies; no task actions are executed.
     ./gradlew --dry-run --stacktrace verifyJvm :backend:bootJar \
@@ -15,11 +15,11 @@ case "${{1:-}" in
     {
       printf '## Release dry-run plan\n'
       printf -- '- Target: %s\n' "$RELEASE_TARGET"
-      printf -- '- Commit: %s\n' "${{GITHUB_SHA:-local}"
+      printf -- '- Commit: %s\n' "${GITHUB_SHA:-local}"
       printf -- '- Graph checked: JVM verification, backend JAR, production Web/Wasm webpack, Android release bundle.\n'
       printf -- '- iOS archive, signing, packaging, publication and deployment: placeholders, not executed or graph-validated.\n'
       printf -- '- Deploy: none. TV-275 remains blocked.\n'
-    } | tee -a "${{GITHUB_STEP_SUMMARY:-/dev/null}"
+    } | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
     ;;
   preflight)
     # Provisional manual signing contract; presence only, never inspect or print values.
@@ -28,8 +28,8 @@ case "${{1:-}" in
       IOS_PROVISIONING_PROFILE_B64 GCP_WORKLOAD_IDENTITY_PROVIDER
       GCP_RELEASE_SERVICE_ACCOUNT RELEASE_HEALTH_URL)
     missing=0
-    for name in "${{required[@]}"; do
-      if [[ ! "${{!name:-}" =~ [^[:space:]] ]]; then
+    for name in "${required[@]}"; do
+      if [[ ! "${!name:-}" =~ [^[:space:]] ]]; then
         printf '::error::Missing required configuration: %s\n' "$name"
         missing=1
       fi
