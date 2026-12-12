@@ -161,6 +161,7 @@ def audit(root, as_of):
     record("COORDINATE_VERIFICATION", states.get("VERIFIED", 0) == len(places),
            f"{len(places) - states.get('VERIFIED', 0)} coordinates lack final verification", review=True)
     metrics["unreviewed_elevations"] = sum(bool(r.get("elevationMeters")) and not r.get("elevationSource") for r in provenance.values())
+    record("ELEVATION_PROVENANCE", not metrics["unreviewed_elevations"], f"{metrics['unreviewed_elevations']} elevations lack a source", review=True)
 
     subs = tsv(cat / "attraction-achievements.tsv")
     keys = unique(subs, lambda r: (r["parent_slug"], r["achievement_slug"]), "SUB_ACHIEVEMENT_ID")
