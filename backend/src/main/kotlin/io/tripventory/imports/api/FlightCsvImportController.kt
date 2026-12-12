@@ -3,6 +3,8 @@ package io.tripventory.imports.api
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.imports.application.CsvReviewDecision
 import io.tripventory.imports.application.FlightCsvImportService
+import io.tripventory.imports.application.FlightImportViews
+import io.tripventory.imports.application.importViewIsCompact
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotEmpty
 import jakarta.validation.constraints.Size
@@ -12,29 +14,64 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/imports/flights/csv")
-class FlightCsvImportController(private val imports: FlightCsvImportService, private val currentUser: CurrentUserProvider) {
+class FlightCsvImportController(
+    private val imports: FlightCsvImportService,
+    private val views: FlightImportViews,
+    private val currentUser: CurrentUserProvider
+) {
+    /** `?view=compact` returns batch status and row counts only (`TV-326`). */
     @PostMapping("/preview")
     @ResponseStatus(HttpStatus.CREATED)
-    fun preview(@Valid @RequestBody request: CsvPreviewRequest) = imports.preview(currentUser.requireUserId(), request.csvText)
+    fun preview(@Valid @RequestBody request: CsvPreviewRequest, @RequestParam(required = false) view: String?): Any {
+        val userId = currentUser.requireUserId()
+        if (!importViewIsCompact(view)) return imports.preview(userId, request.csvText)
+        val staged = imports.stagePreview(userId, request.csvText)
+        return views.compact(userId, staged.batchId, staged.reused)
+    }
 
     @GetMapping("/{batchId}")
     fun get(@PathVariable batchId: UUID) = imports.readPreview(currentUser.requireUserId(), batchId)
 
+    /** Pages rows by row number: `?state=&cursor=&limit=` (default 30, max 100) (`TV-326`). */
+    @GetMapping("/{batchId}/rows")
+    fun rows(
+        @PathVariable batchId: UUID,
+        @RequestParam(required = false) state: String?,
+        @RequestParam(required = false) cursor: Int?,
+        @RequestParam(required = false) limit: Int?
+    ) = views.rows(currentUser.requireUserId(), batchId, state, cursor, limit)
+
     @PostMapping("/{batchId}/review")
-    fun review(@PathVariable batchId: UUID, @Valid @RequestBody request: CsvReviewRequest) =
-        imports.review(currentUser.requireUserId(), batchId, request.decisions.map { CsvReviewDecision(it.rowNumber, it.keep) })
+    fun review(@PathVariable batchId: UUID, @Valid @RequestBody request: CsvReviewRequest, @RequestParam(required = false) view: String?): Any {
+        val userId = currentUser.requireUserId()
+        val decisions = request.decisions.map { CsvReviewDecision(it.rowNumber, it.keep) }
+        if (!importViewIsCompact(view)) return imports.review(userId, batchId, decisions)
+        imports.applyReview(userId, batchId, decisions)
+        return views.compact(userId, batchId)
+    }
 
     @PostMapping("/{batchId}/reset-review")
-    fun resetReview(@PathVariable batchId: UUID) = imports.resetReview(currentUser.requireUserId(), batchId)
+    fun resetReview(@PathVariable batchId: UUID, @RequestParam(required = false) view: String?): Any {
+        val userId = currentUser.requireUserId()
+        if (!importViewIsCompact(view)) return imports.resetReview(userId, batchId)
+        imports.applyResetReview(userId, batchId)
+        return views.compact(userId, batchId)
+    }
 
     @PostMapping("/{batchId}/commit")
-    fun commit(@PathVariable batchId: UUID) = imports.commit(currentUser.requireUserId(), batchId)
+    fun commit(@PathVariable batchId: UUID, @RequestParam(required = false) view: String?): Any {
+        val userId = currentUser.requireUserId()
+        if (!importViewIsCompact(view)) return imports.commit(userId, batchId)
+        imports.applyCommit(userId, batchId)
+        return views.compact(userId, batchId)
+    }
 }
 
 data class CsvPreviewRequest(@field:NotEmpty @field:Size(max = 5_000_000) val csvText: String)

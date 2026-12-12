@@ -44,6 +44,13 @@ class FlightIcsImportService(
 ) {
     @Transactional
     fun preview(userId: UUID, icsText: String): CsvImportPreview {
+        val staged = stagePreview(userId, icsText)
+        return csvImports.readPreview(userId, staged.batchId).copy(reused = staged.reused)
+    }
+
+    /** Stages the calendar without loading its rows; backs the compact view (`TV-326`). */
+    @Transactional
+    fun stagePreview(userId: UUID, icsText: String): StagedBatch {
         require(icsText.isNotBlank()) { "Calendar (.ics) content is empty" }
         require(icsText.length <= 5_000_000) { "Calendar (.ics) content exceeds the 5 MB limit" }
         flightRepository.lockUserTimeline(userId)
@@ -55,7 +62,7 @@ class FlightIcsImportService(
             userId, digest
         ).firstOrNull()
         if (existingBatch != null && existingBatch.second != "COMMITTED") {
-            return csvImports.readPreview(userId, existingBatch.first).copy(reused = true)
+            return StagedBatch(existingBatch.first, reused = true)
         }
 
         val extracted = IcsFlightExtractor.extract(icsText)
@@ -207,11 +214,18 @@ class FlightIcsImportService(
             ps.setObject(20, row.validated.arrivalDate.takeIf { row.validated.dateOnly })
             ps.setString(21, row.passengerHint)
         }
-        return csvImports.readPreview(userId, batchId)
+        return StagedBatch(batchId)
     }
 
     @Transactional
     fun confirmPassenger(userId: UUID, batchId: UUID, confirmed: Boolean, passengerName: String?): CsvImportPreview {
+        applyConfirmPassenger(userId, batchId, confirmed, passengerName)
+        return csvImports.readPreview(userId, batchId)
+    }
+
+    /** Records the passenger decision without loading rows; backs the compact commit view (`TV-326`). */
+    @Transactional
+    fun applyConfirmPassenger(userId: UUID, batchId: UUID, confirmed: Boolean, passengerName: String?) {
         val status = jdbc.query(
             "SELECT status FROM csv_import_batch WHERE id = ? AND user_id = ? FOR UPDATE",
             { rs, _ -> rs.getString(1) }, batchId, userId
@@ -226,15 +240,21 @@ class FlightIcsImportService(
                WHERE id = ? AND user_id = ?""".trimIndent(),
             confirmed, confirmed, confirmed, cleanName, batchId, userId
         )
-        return csvImports.readPreview(userId, batchId)
     }
 
     @Transactional
     fun commit(userId: UUID, batchId: UUID, passengerConfirmed: Boolean, passengerName: String?): CsvImportPreview {
+        applyCommit(userId, batchId, passengerConfirmed, passengerName)
+        return csvImports.readPreview(userId, batchId)
+    }
+
+    /** Commits without loading rows; backs the compact view (`TV-326`). The passenger gate still applies. */
+    @Transactional
+    fun applyCommit(userId: UUID, batchId: UUID, passengerConfirmed: Boolean, passengerName: String?) {
         if (passengerConfirmed) {
-            confirmPassenger(userId, batchId, true, passengerName)
+            applyConfirmPassenger(userId, batchId, true, passengerName)
         }
-        return csvImports.commit(userId, batchId)
+        csvImports.applyCommit(userId, batchId)
     }
 
     private fun validateEvent(
