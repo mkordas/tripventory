@@ -1,53 +1,943 @@
 {
   "status": "OWNER_APPROVED_2026-12-11_NOT_YET_RUNTIME",
   "edition": "2026-12-11",
-  "membershipPolicy": "Explicit frozen candidate groups resolved by TV-348; owner decision 2026-12-11: publish resolved groups, seal points by member-count tier",
-  "sources": {"S0":{"description":"UN M49 geographical reference; editorial subsets explicitly defined in this proposal, not official M49 memberships unless labelled","url":"https://unstats.un.org/unsd/methodology/m49/overview/"},"S1":{"description":"Nordic co-operation; five states, autonomous territories not included; Danish MFA identifies Baltic three and Nordic five","url":"https://um.dk/en/foreign-policy/nordic-baltic-cooperation/"},"S2":{"description":"Benelux official membership","url":"https://www.benelux.int/en/post/benelux-day-2026-where-the-benelux-flag-flies-borders-disappear/"},"S3":{"description":"Lithuanian MFA NB8 format","url":"https://www.mfa.lt/en/lithuania-in-the-region-and-the-world/regional-cooperation/nordic-baltic-cooperation-nb8/1004"},"S4":{"description":"Polish MFA Visegrad Group","url":"https://www.gov.pl/web/diplomacy/visegrad-group"},"S5":{"description":"Alpine Convention eight state parties; EU excluded as non-country","url":"https://www.alpconv.org/en/home/organisation/contracting-parties/"},"S6":{"description":"ASEAN official members; Timor-Leste joined 26 October 2025","url":"https://asean.org/about-asean/"},"S7":{"description":"GCC official member states","url":"https://www.gcc-sg.org/en/AboutUs/MemberStates/Pages/default.aspx"},"S8":{"description":"SAARC official eight members","url":"https://www.saarc-sec.org/"},"S9":{"description":"BIMSTEC official history; seven states","url":"https://www.bimstec.org/history"},"S10":{"description":"Arab Maghreb Union five members","url":"https://maghrebarabe.org/en/pays-membres/"},"S11":{"description":"SACU five member governments; Swaziland is now Eswatini (SWZ)","url":"https://www.sars.gov.za/legal-counsel/international-treaties-agreements/trade-agreements/sacu/"},"S12":{"description":"Mano River Union official history","url":"https://www.mru.int/overview-history/"},"S13":{"description":"Eurostat Andean Community four members","url":"https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary%3AAndean_Community_%28CAN%29"},"S14":{"description":"MERCOSUR official states parties, Bolivia included, Venezuela suspended; active subset only","url":"https://www.mercosur.int/en/about-mercosur/countries"},"S15":{"description":"OECS protocol members; six independent states, excludes Montserrat and associates","url":"https://pressroom.oecs.int/oecs-guadeloupe-international-ambition-for-guadeloupean-youth"},"S16":{"description":"CARICOM official mainland exception: Belize, Guyana, Suriname","url":"https://caricom.org/our-community/who-we-are/"},"S17":{"description":"Countries whose land the Equator or the Prime Meridian crosses (geographic fact; TV-348 confirms each against the catalogue polygons)","url":"https://en.wikipedia.org/wiki/Equator"},"S18":{"description":"CIA World Factbook geography fields: total area ranking, landlocked, island country (TV-348 records any disagreement as an exception)","url":"https://www.cia.gov/the-world-factbook/field/area/country-comparison/"}},
+  "membershipPolicy": "Frozen ISO-249 catalogue keys; owner decision 2026-12-11: publish resolved groups, points by member-count tier. Pre-publication corrections reviewed 2026-12-12; no sovereignty or visit-rule changes.",
+  "sources": {
+    "S0": {
+      "description": "UN M49 geographical reference; editorial subsets explicitly defined in this proposal, not official M49 memberships unless labelled",
+      "url": "https://unstats.un.org/unsd/methodology/m49/overview/"
+    },
+    "S1": {
+      "description": "Nordic co-operation; five states, autonomous territories not included; Danish MFA identifies Baltic three and Nordic five",
+      "url": "https://um.dk/en/foreign-policy/nordic-baltic-cooperation/"
+    },
+    "S2": {
+      "description": "Benelux official membership",
+      "url": "https://www.benelux.int/en/post/benelux-day-2026-where-the-benelux-flag-flies-borders-disappear/"
+    },
+    "S3": {
+      "description": "Lithuanian MFA NB8 format",
+      "url": "https://www.mfa.lt/en/lithuania-in-the-region-and-the-world/regional-cooperation/nordic-baltic-cooperation-nb8/1004"
+    },
+    "S4": {
+      "description": "Polish MFA Visegrad Group",
+      "url": "https://www.gov.pl/web/diplomacy/visegrad-group"
+    },
+    "S5": {
+      "description": "Alpine Convention eight state parties; EU excluded as non-country",
+      "url": "https://www.alpconv.org/en/home/organisation/contracting-parties/"
+    },
+    "S6": {
+      "description": "ASEAN official members; Timor-Leste joined 26 October 2025",
+      "url": "https://asean.org/forging-a-new-era-timor-leste-admitted-into-asean"
+    },
+    "S7": {
+      "description": "GCC official member states",
+      "url": "https://www.gcc-sg.org/en/AboutUs/MemberStates/Pages/default.aspx"
+    },
+    "S8": {
+      "description": "SAARC official eight members",
+      "url": "https://www.saarc-sec.org/"
+    },
+    "S9": {
+      "description": "BIMSTEC official history; seven states",
+      "url": "https://www.bimstec.org/history"
+    },
+    "S10": {
+      "description": "Arab Maghreb Union five members",
+      "url": "https://maghrebarabe.org/en/pays-membres/"
+    },
+    "S11": {
+      "description": "SACU five member governments; Swaziland is now Eswatini (SWZ)",
+      "url": "https://www.sars.gov.za/legal-counsel/international-treaties-agreements/trade-agreements/sacu/"
+    },
+    "S12": {
+      "description": "Mano River Union official history",
+      "url": "https://www.mru.int/overview-history/"
+    },
+    "S13": {
+      "description": "Eurostat Andean Community four members",
+      "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary%3AAndean_Community_%28CAN%29"
+    },
+    "S14": {
+      "description": "Active states parties; Bolivia deposited ratification July 2024 (month precision); Venezuela suspended",
+      "url": "https://www.mercosur.int/en/about-mercosur/countries"
+    },
+    "S15": {
+      "description": "OECS protocol members; six independent states, excludes Montserrat and associates",
+      "url": "https://pressroom.oecs.int/oecs-guadeloupe-international-ambition-for-guadeloupean-youth"
+    },
+    "S16": {
+      "description": "CARICOM official mainland exception: Belize, Guyana, Suriname",
+      "url": "https://caricom.org/our-community/who-we-are/"
+    },
+    "S17": {
+      "description": "Equator land crossings; generalized polygon check plus independent Ilheu das Rolas evidence; no maritime zones",
+      "url": "https://geographypin.com/countries-on-the-equator-map/"
+    },
+    "S18": {
+      "description": "Total surface area ranking; top ten sovereign states",
+      "url": "https://www.worldometers.info/geography/largest-countries-in-the-world/"
+    },
+    "S19": {
+      "description": "Prime Meridian land crossings, Royal Museums Greenwich",
+      "url": "https://www.rmg.co.uk/stories/time/what-prime-meridian-why-it-greenwich"
+    },
+    "S20": {
+      "description": "44 landlocked states: UN members plus Vatican City; Caspian inland",
+      "url": "https://www.geographygames.net/geography-facts/landlocked-countries"
+    },
+    "S21": {
+      "description": "46 UN member states entirely on islands, including Brunei; Australia excluded",
+      "url": "https://geographypin.com/island-countries/"
+    }
+  },
   "groups": [
-    {"id":"baltics","region":"Europe","en":"Baltics","pl":"Kraje bałtyckie","members":["EST","LVA","LTU"],"scope":"geographic","source":"S1","motif":"Three pine trees above amber sea","icon":"pines"},
-    {"id":"benelux","region":"Europe","en":"Benelux","pl":"Beneluks","members":["BEL","NLD","LUX"],"scope":"organization","source":"S2","motif":"Canal houses and stepped gables","icon":"canal"},
-    {"id":"scandinavia","region":"Europe","en":"Scandinavia","pl":"Skandynawia","members":["DNK","NOR","SWE"],"scope":"editorial","source":"S1","motif":"Fjord with three mountain ridges","icon":"fjord"},
-    {"id":"nordics","region":"Europe","en":"Nordic Five","pl":"Kraje nordyckie","members":["DNK","FIN","ISL","NOR","SWE"],"scope":"sovereign subset","source":"S1","motif":"Aurora over a snowy peak","icon":"aurora"},
-    {"id":"nb8","region":"Europe","en":"Nordic–Baltic Eight","pl":"Nordycko-bałtycka ósemka","members":["DNK","EST","FIN","ISL","LVA","LTU","NOR","SWE"],"scope":"organization","source":"S3","motif":"Eight stars above a northern wave","icon":"stars"},
-    {"id":"visegrad","region":"Europe","en":"Visegrád Four","pl":"Grupa Wyszehradzka","members":["CZE","HUN","POL","SVK"],"scope":"organization","source":"S4","motif":"Four linked stone archways","icon":"arches"},
-    {"id":"dach","region":"Europe","en":"DACH","pl":"Kraje DACH","members":["DEU","AUT","CHE"],"scope":"editorial","source":"S0","motif":"Three alpine rooflines","icon":"roofs"},
-    {"id":"iberia","region":"Europe","en":"Iberian Trio","pl":"Trójka iberyjska","members":["AND","ESP","PRT"],"scope":"editorial","source":"S0","motif":"Terracotta sun over tiled hills","icon":"suntiles"},
-    {"id":"europe_microstates","region":"Europe","en":"Europe’s Microstates","pl":"Mikropaństwa Europy","members":["AND","LIE","MLT","MCO","SMR","VAT"],"scope":"editorial","source":"S0","motif":"Tiny castle with a jewel","icon":"castle"},
-    {"id":"alpine","region":"Europe","en":"Alpine Eight","pl":"Osiem państw alpejskich","members":["AUT","CHE","DEU","FRA","ITA","LIE","MCO","SVN"],"scope":"organization","source":"S5","motif":"Layered snowcapped Alpine peaks","icon":"alps"},
-    {"id":"south_caucasus","region":"Asia","en":"South Caucasus","pl":"Kaukaz Południowy","members":["ARM","AZE","GEO"],"scope":"editorial","source":"S0","motif":"Jagged Caucasus ridge and sun","icon":"ridge"},
-    {"id":"central_asia","region":"Asia","en":"Central Asia","pl":"Azja Centralna","members":["KAZ","KGZ","TJK","TKM","UZB"],"scope":"geographic","source":"S0","motif":"Yurt beneath a mountain horizon","icon":"yurt"},
-    {"id":"asean","region":"Asia","en":"ASEAN","pl":"ASEAN","members":["BRN","KHM","IDN","LAO","MYS","MMR","PHL","SGP","THA","TLS","VNM"],"scope":"organization","source":"S6","motif":"Interlocking tropical islands and bridge","icon":"islands"},
-    {"id":"mainland_se_asia","region":"Asia","en":"Mainland Southeast Asia Five","pl":"Piątka lądowej Azji Południowo-Wschodniej","members":["KHM","LAO","MMR","THA","VNM"],"scope":"editorial","source":"S0","motif":"Meandering river between green hills","icon":"river"},
-    {"id":"maritime_se_asia","region":"Asia","en":"Maritime Southeast Asia Six","pl":"Morska Azja Południowo-Wschodnia","members":["BRN","IDN","MYS","PHL","SGP","TLS"],"scope":"editorial","source":"S0","motif":"Sail above a chain of islands","icon":"sail"},
-    {"id":"gcc","region":"Asia","en":"Gulf Six","pl":"Państwa Zatoki (GCC)","members":["BHR","KWT","OMN","QAT","SAU","ARE"],"scope":"organization","source":"S7","motif":"Dunes and a pearl","icon":"pearl"},
-    {"id":"saarc","region":"Asia","en":"SAARC","pl":"SAARC","members":["AFG","BGD","BTN","IND","MDV","NPL","PAK","LKA"],"scope":"organization","source":"S8","motif":"Himalayan ridge and ocean arc","icon":"himalaya"},
-    {"id":"bimstec","region":"Asia","en":"Bay of Bengal Seven","pl":"Siódemka Zatoki Bengalskiej","members":["BGD","BTN","IND","MMR","NPL","LKA","THA"],"scope":"organization","source":"S9","motif":"Bay waves and seven sun rays","icon":"bay"},
-    {"id":"east_asia","region":"Asia","en":"East Asia Five","pl":"Azja Wschodnia (5 państw ONZ)","members":["CHN","JPN","MNG","PRK","KOR"],"scope":"sovereign subset","source":"S0","motif":"Sun rising behind layered hills","icon":"sunrise"},
-    {"id":"maghreb","region":"Africa","en":"Maghreb Five","pl":"Maghreb","members":["DZA","LBY","MRT","MAR","TUN"],"scope":"organization","source":"S10","motif":"Desert arch and Atlas mountains","icon":"desertarch"},
-    {"id":"horn","region":"Africa","en":"Horn of Africa Four","pl":"Róg Afryki (4 państwa)","members":["DJI","ERI","ETH","SOM"],"scope":"editorial","source":"S0","motif":"Angular headland and acacia silhouette","icon":"horn"},
-    {"id":"sacu","region":"Africa","en":"Southern African Five (SACU)","pl":"Piątka Afryki Południowej (SACU)","members":["BWA","SWZ","LSO","NAM","ZAF"],"scope":"organization","source":"S11","motif":"Table-shaped mountain and dry plain","icon":"tablemountain"},
-    {"id":"mano","region":"Africa","en":"Mano River Union","pl":"Unia Rzeki Mano","members":["CIV","GIN","LBR","SLE"],"scope":"organization","source":"S12","motif":"Four leaves around a river bend","icon":"leaves"},
-    {"id":"senegambia","region":"Africa","en":"Senegambia","pl":"Senegambia","members":["SEN","GMB"],"scope":"editorial","source":"S0","motif":"Two riverbanks around a winding river","icon":"banks"},
-    {"id":"lake_victoria","region":"Africa","en":"Lake Victoria Trio","pl":"Państwa Jeziora Wiktorii","members":["KEN","TZA","UGA"],"scope":"editorial","source":"S0","motif":"Lake with three ripples","icon":"lake"},
-    {"id":"indian_ocean_africa","region":"Africa","en":"African Indian Ocean Islands","pl":"Wyspiarskie państwa Afryki na Oceanie Indyjskim","members":["COM","MDG","MUS","SYC"],"scope":"editorial","source":"S0","motif":"Tropical leaf and four islands","icon":"tropical"},
-    {"id":"north_africa","region":"Africa","en":"Northern Africa Six","pl":"Afryka Północna (6 państw ONZ)","members":["DZA","EGY","LBY","MAR","SDN","TUN"],"scope":"sovereign subset","source":"S0","motif":"Dunes under a golden sun","icon":"dunes"},
-    {"id":"central_america","region":"Americas","en":"Central American Seven","pl":"Ameryka Środkowa (7 państw)","members":["BLZ","CRI","SLV","GTM","HND","NIC","PAN"],"scope":"editorial","source":"S0","motif":"Volcanic chain between two seas","icon":"isthmus"},
-    {"id":"andean","region":"Americas","en":"Andean Community","pl":"Wspólnota Andyjska","members":["BOL","COL","ECU","PER"],"scope":"organization","source":"S13","motif":"Four stepped Andean peaks","icon":"andes"},
-    {"id":"mercosur","region":"Americas","en":"Mercosur Active Five","pl":"Mercosur (5 aktywnych państw)","members":["ARG","BOL","BRA","PRY","URY"],"scope":"organization","source":"S14","motif":"Five river-fed fields","icon":"fields"},
-    {"id":"southern_cone","region":"Americas","en":"Southern Cone Trio","pl":"Południowy Stożek (3 państwa)","members":["ARG","CHL","URY"],"scope":"editorial","source":"S0","motif":"Patagonian mountain and wind","icon":"wind"},
-    {"id":"oecs","region":"Americas","en":"Eastern Caribbean Six (OECS)","pl":"Wschodnie Karaiby (6 państw OECS)","members":["ATG","DMA","GRD","KNA","LCA","VCT"],"scope":"sovereign subset","source":"S15","motif":"Six pearls in a turquoise arc","icon":"pearls"},
-    {"id":"mainland_caricom","region":"Americas","en":"Mainland CARICOM Trio","pl":"Lądowa trójka CARICOM","members":["BLZ","GUY","SUR"],"scope":"sovereign subset","source":"S16","motif":"Three rainforest leaves above water","icon":"rainforest"},
-    {"id":"guianas","region":"Americas","en":"Guianas Duo","pl":"Gujany (2 państwa)","members":["GUY","SUR"],"scope":"sovereign subset","source":"S0","motif":"Twin waterfalls over a forest","icon":"falls"},
-    {"id":"greater_antilles","region":"Americas","en":"Greater Antilles Four","pl":"Wielkie Antyle (4 państwa)","members":["CUB","HTI","DOM","JAM"],"scope":"sovereign subset","source":"S0","motif":"Four island shapes under a sun","icon":"antilles"},
-    {"id":"windward","region":"Americas","en":"Windward Islands Four","pl":"Wyspy Nawietrzne (4 państwa)","members":["DMA","GRD","LCA","VCT"],"scope":"editorial","source":"S0","motif":"Four green volcanic islands and wind","icon":"windward"},
-    {"id":"australasia","region":"Oceania","en":"Australia & New Zealand","pl":"Australia i Nowa Zelandia","members":["AUS","NZL"],"scope":"geographic","source":"S0","motif":"Twin shores and southern stars","icon":"southern"},
-    {"id":"melanesia","region":"Oceania","en":"Melanesia Four","pl":"Melanezja (4 państwa)","members":["FJI","PNG","SLB","VUT"],"scope":"sovereign subset","source":"S0","motif":"Volcano rising from four island dots","icon":"volcano"},
-    {"id":"micronesia","region":"Oceania","en":"Micronesia Five","pl":"Mikronezja (5 państw)","members":["FSM","KIR","MHL","NRU","PLW"],"scope":"sovereign subset","source":"S0","motif":"Five coral atoll rings","icon":"atolls"},
-    {"id":"polynesia","region":"Oceania","en":"Polynesia Three","pl":"Polinezja (3 państwa ONZ)","members":["WSM","TON","TUV"],"scope":"sovereign subset","source":"S0","motif":"Three stars over an ocean canoe","icon":"canoe"},
-    {"id":"equator_line","region":"World","en":"The Equator Line","pl":"Linia równika","members":["ECU","COL","BRA","STP","GAB","COG","COD","UGA","KEN","SOM","MDV","IDN","KIR"],"scope":"geographic","source":"S17","motif":"A single gold line around a globe","icon":"equator"},
-    {"id":"greenwich_line","region":"World","en":"The Greenwich Line","pl":"Linia Greenwich","members":["GBR","FRA","ESP","DZA","MLI","BFA","TGO","GHA"],"scope":"geographic","source":"S17","motif":"Brass meridian strip under a clock face","icon":"meridian"},
-    {"id":"giants","region":"World","en":"The Ten Giants","pl":"Dziesięć olbrzymów","members":["RUS","CAN","CHN","USA","BRA","AUS","IND","ARG","KAZ","DZA"],"scope":"geographic","source":"S18","motif":"Ten overlapping continental silhouettes","icon":"giant"},
-    {"id":"landlocked_world","region":"World","en":"Landlocked World","pl":"Świat bez morza","members":["BWA","BFA","BDI","CAF","TCD","SWZ","ETH","LSO","MWI","MLI","NER","RWA","SSD","UGA","ZMB","ZWE","AFG","BTN","KAZ","KGZ","LAO","MNG","NPL","TJK","TKM","UZB","ARM","AZE","AND","AUT","BLR","CZE","HUN","LIE","LUX","MDA","MKD","SMR","SRB","SVK","CHE","VAT","BOL","PRY"],"scope":"geographic","source":"S18","motif":"A compass rose with no blue in it","icon":"no-sea"},
-    {"id":"island_nations","region":"World","en":"Island Nations","pl":"Państwa wyspiarskie","members":["ATG","BHS","BHR","BRB","CPV","COM","CUB","CYP","DMA","DOM","FJI","GRD","HTI","ISL","IDN","IRL","JAM","JPN","KIR","MDG","MDV","MLT","MHL","MUS","FSM","NRU","NZL","PLW","PNG","PHL","KNA","LCA","VCT","WSM","STP","SYC","SGP","SLB","LKA","TLS","TON","TTO","TUV","GBR","VUT"],"scope":"geographic","source":"S18","motif":"An archipelago of stamped dots","icon":"archipelago"}
+    {
+      "id": "baltics",
+      "region": "Europe",
+      "en": "Baltics",
+      "pl": "Kraje bałtyckie",
+      "members": [
+        "EST",
+        "LVA",
+        "LTU"
+      ],
+      "scope": "geographic",
+      "source": "S1",
+      "motif": "Three pine trees above amber sea",
+      "icon": "pines"
+    },
+    {
+      "id": "benelux",
+      "region": "Europe",
+      "en": "Benelux",
+      "pl": "Beneluks",
+      "members": [
+        "BEL",
+        "NLD",
+        "LUX"
+      ],
+      "scope": "organization",
+      "source": "S2",
+      "motif": "Canal houses and stepped gables",
+      "icon": "canal"
+    },
+    {
+      "id": "scandinavia",
+      "region": "Europe",
+      "en": "Scandinavia",
+      "pl": "Skandynawia",
+      "members": [
+        "DNK",
+        "NOR",
+        "SWE"
+      ],
+      "scope": "editorial",
+      "source": "S1",
+      "motif": "Fjord with three mountain ridges",
+      "icon": "fjord"
+    },
+    {
+      "id": "nordics",
+      "region": "Europe",
+      "en": "Nordic Five",
+      "pl": "Kraje nordyckie",
+      "members": [
+        "DNK",
+        "FIN",
+        "ISL",
+        "NOR",
+        "SWE"
+      ],
+      "scope": "sovereign subset",
+      "source": "S1",
+      "motif": "Aurora over a snowy peak",
+      "icon": "aurora"
+    },
+    {
+      "id": "nb8",
+      "region": "Europe",
+      "en": "Nordic–Baltic Eight",
+      "pl": "Nordycko-bałtycka ósemka",
+      "members": [
+        "DNK",
+        "EST",
+        "FIN",
+        "ISL",
+        "LVA",
+        "LTU",
+        "NOR",
+        "SWE"
+      ],
+      "scope": "organization",
+      "source": "S3",
+      "motif": "Eight stars above a northern wave",
+      "icon": "stars"
+    },
+    {
+      "id": "visegrad",
+      "region": "Europe",
+      "en": "Visegrád Four",
+      "pl": "Grupa Wyszehradzka",
+      "members": [
+        "CZE",
+        "HUN",
+        "POL",
+        "SVK"
+      ],
+      "scope": "organization",
+      "source": "S4",
+      "motif": "Four linked stone archways",
+      "icon": "arches"
+    },
+    {
+      "id": "dach",
+      "region": "Europe",
+      "en": "DACH",
+      "pl": "Kraje DACH",
+      "members": [
+        "DEU",
+        "AUT",
+        "CHE"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Three alpine rooflines",
+      "icon": "roofs"
+    },
+    {
+      "id": "iberia",
+      "region": "Europe",
+      "en": "Iberian Trio",
+      "pl": "Trójka iberyjska",
+      "members": [
+        "AND",
+        "ESP",
+        "PRT"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Terracotta sun over tiled hills",
+      "icon": "suntiles"
+    },
+    {
+      "id": "europe_microstates",
+      "region": "Europe",
+      "en": "Europe’s Microstates",
+      "pl": "Mikropaństwa Europy",
+      "members": [
+        "AND",
+        "LIE",
+        "MLT",
+        "MCO",
+        "SMR",
+        "VAT"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Tiny castle with a jewel",
+      "icon": "castle"
+    },
+    {
+      "id": "alpine",
+      "region": "Europe",
+      "en": "Alpine Eight",
+      "pl": "Osiem państw alpejskich",
+      "members": [
+        "AUT",
+        "CHE",
+        "DEU",
+        "FRA",
+        "ITA",
+        "LIE",
+        "MCO",
+        "SVN"
+      ],
+      "scope": "organization",
+      "source": "S5",
+      "motif": "Layered snowcapped Alpine peaks",
+      "icon": "alps"
+    },
+    {
+      "id": "south_caucasus",
+      "region": "Asia",
+      "en": "South Caucasus",
+      "pl": "Kaukaz Południowy",
+      "members": [
+        "ARM",
+        "AZE",
+        "GEO"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Jagged Caucasus ridge and sun",
+      "icon": "ridge"
+    },
+    {
+      "id": "central_asia",
+      "region": "Asia",
+      "en": "Central Asia",
+      "pl": "Azja Centralna",
+      "members": [
+        "KAZ",
+        "KGZ",
+        "TJK",
+        "TKM",
+        "UZB"
+      ],
+      "scope": "geographic",
+      "source": "S0",
+      "motif": "Yurt beneath a mountain horizon",
+      "icon": "yurt"
+    },
+    {
+      "id": "asean",
+      "region": "Asia",
+      "en": "ASEAN",
+      "pl": "ASEAN",
+      "members": [
+        "BRN",
+        "KHM",
+        "IDN",
+        "LAO",
+        "MYS",
+        "MMR",
+        "PHL",
+        "SGP",
+        "THA",
+        "TLS",
+        "VNM"
+      ],
+      "scope": "organization",
+      "source": "S6",
+      "motif": "Interlocking tropical islands and bridge",
+      "icon": "islands"
+    },
+    {
+      "id": "mainland_se_asia",
+      "region": "Asia",
+      "en": "Mainland Southeast Asia Five",
+      "pl": "Piątka lądowej Azji Południowo-Wschodniej",
+      "members": [
+        "KHM",
+        "LAO",
+        "MMR",
+        "THA",
+        "VNM"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Meandering river between green hills",
+      "icon": "river"
+    },
+    {
+      "id": "maritime_se_asia",
+      "region": "Asia",
+      "en": "Maritime Southeast Asia Six",
+      "pl": "Morska Azja Południowo-Wschodnia",
+      "members": [
+        "BRN",
+        "IDN",
+        "MYS",
+        "PHL",
+        "SGP",
+        "TLS"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Sail above a chain of islands",
+      "icon": "sail"
+    },
+    {
+      "id": "gcc",
+      "region": "Asia",
+      "en": "Gulf Six",
+      "pl": "Państwa Zatoki (GCC)",
+      "members": [
+        "BHR",
+        "KWT",
+        "OMN",
+        "QAT",
+        "SAU",
+        "ARE"
+      ],
+      "scope": "organization",
+      "source": "S7",
+      "motif": "Dunes and a pearl",
+      "icon": "pearl"
+    },
+    {
+      "id": "saarc",
+      "region": "Asia",
+      "en": "SAARC",
+      "pl": "SAARC",
+      "members": [
+        "AFG",
+        "BGD",
+        "BTN",
+        "IND",
+        "MDV",
+        "NPL",
+        "PAK",
+        "LKA"
+      ],
+      "scope": "organization",
+      "source": "S8",
+      "motif": "Himalayan ridge and ocean arc",
+      "icon": "himalaya"
+    },
+    {
+      "id": "bimstec",
+      "region": "Asia",
+      "en": "Bay of Bengal Seven",
+      "pl": "Siódemka Zatoki Bengalskiej",
+      "members": [
+        "BGD",
+        "BTN",
+        "IND",
+        "MMR",
+        "NPL",
+        "LKA",
+        "THA"
+      ],
+      "scope": "organization",
+      "source": "S9",
+      "motif": "Bay waves and seven sun rays",
+      "icon": "bay"
+    },
+    {
+      "id": "east_asia",
+      "region": "Asia",
+      "en": "East Asia Five",
+      "pl": "Azja Wschodnia (5 państw ONZ)",
+      "members": [
+        "CHN",
+        "JPN",
+        "MNG",
+        "PRK",
+        "KOR"
+      ],
+      "scope": "sovereign subset",
+      "source": "S0",
+      "motif": "Sun rising behind layered hills",
+      "icon": "sunrise"
+    },
+    {
+      "id": "maghreb",
+      "region": "Africa",
+      "en": "Maghreb Five",
+      "pl": "Maghreb",
+      "members": [
+        "DZA",
+        "LBY",
+        "MRT",
+        "MAR",
+        "TUN"
+      ],
+      "scope": "organization",
+      "source": "S10",
+      "motif": "Desert arch and Atlas mountains",
+      "icon": "desertarch"
+    },
+    {
+      "id": "horn",
+      "region": "Africa",
+      "en": "Horn of Africa Four",
+      "pl": "Róg Afryki (4 państwa)",
+      "members": [
+        "DJI",
+        "ERI",
+        "ETH",
+        "SOM"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Angular headland and acacia silhouette",
+      "icon": "horn"
+    },
+    {
+      "id": "sacu",
+      "region": "Africa",
+      "en": "Southern African Five (SACU)",
+      "pl": "Piątka Afryki Południowej (SACU)",
+      "members": [
+        "BWA",
+        "SWZ",
+        "LSO",
+        "NAM",
+        "ZAF"
+      ],
+      "scope": "organization",
+      "source": "S11",
+      "motif": "Table-shaped mountain and dry plain",
+      "icon": "tablemountain"
+    },
+    {
+      "id": "mano",
+      "region": "Africa",
+      "en": "Mano River Union",
+      "pl": "Unia Rzeki Mano",
+      "members": [
+        "CIV",
+        "GIN",
+        "LBR",
+        "SLE"
+      ],
+      "scope": "organization",
+      "source": "S12",
+      "motif": "Four leaves around a river bend",
+      "icon": "leaves"
+    },
+    {
+      "id": "senegambia",
+      "region": "Africa",
+      "en": "Senegambia",
+      "pl": "Senegambia",
+      "members": [
+        "SEN",
+        "GMB"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Two riverbanks around a winding river",
+      "icon": "banks"
+    },
+    {
+      "id": "lake_victoria",
+      "region": "Africa",
+      "en": "Lake Victoria Trio",
+      "pl": "Państwa Jeziora Wiktorii",
+      "members": [
+        "KEN",
+        "TZA",
+        "UGA"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Lake with three ripples",
+      "icon": "lake"
+    },
+    {
+      "id": "indian_ocean_africa",
+      "region": "Africa",
+      "en": "African Indian Ocean Islands",
+      "pl": "Wyspiarskie państwa Afryki na Oceanie Indyjskim",
+      "members": [
+        "COM",
+        "MDG",
+        "MUS",
+        "SYC"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Tropical leaf and four islands",
+      "icon": "tropical"
+    },
+    {
+      "id": "north_africa",
+      "region": "Africa",
+      "en": "Northern Africa Six",
+      "pl": "Afryka Północna (6 państw ONZ)",
+      "members": [
+        "DZA",
+        "EGY",
+        "LBY",
+        "MAR",
+        "SDN",
+        "TUN"
+      ],
+      "scope": "sovereign subset",
+      "source": "S0",
+      "motif": "Dunes under a golden sun",
+      "icon": "dunes"
+    },
+    {
+      "id": "central_america",
+      "region": "Americas",
+      "en": "Central American Seven",
+      "pl": "Ameryka Środkowa (7 państw)",
+      "members": [
+        "BLZ",
+        "CRI",
+        "SLV",
+        "GTM",
+        "HND",
+        "NIC",
+        "PAN"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Volcanic chain between two seas",
+      "icon": "isthmus"
+    },
+    {
+      "id": "andean",
+      "region": "Americas",
+      "en": "Andean Community",
+      "pl": "Wspólnota Andyjska",
+      "members": [
+        "BOL",
+        "COL",
+        "ECU",
+        "PER"
+      ],
+      "scope": "organization",
+      "source": "S13",
+      "motif": "Four stepped Andean peaks",
+      "icon": "andes"
+    },
+    {
+      "id": "mercosur",
+      "region": "Americas",
+      "en": "Mercosur Active Five",
+      "pl": "Mercosur (5 aktywnych państw)",
+      "members": [
+        "ARG",
+        "BOL",
+        "BRA",
+        "PRY",
+        "URY"
+      ],
+      "scope": "organization",
+      "source": "S14",
+      "motif": "Five river-fed fields",
+      "icon": "fields"
+    },
+    {
+      "id": "southern_cone",
+      "region": "Americas",
+      "en": "Southern Cone Trio",
+      "pl": "Południowy Stożek (3 państwa)",
+      "members": [
+        "ARG",
+        "CHL",
+        "URY"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Patagonian mountain and wind",
+      "icon": "wind"
+    },
+    {
+      "id": "oecs",
+      "region": "Americas",
+      "en": "Eastern Caribbean Six (OECS)",
+      "pl": "Wschodnie Karaiby (6 państw OECS)",
+      "members": [
+        "ATG",
+        "DMA",
+        "GRD",
+        "KNA",
+        "LCA",
+        "VCT"
+      ],
+      "scope": "sovereign subset",
+      "source": "S15",
+      "motif": "Six pearls in a turquoise arc",
+      "icon": "pearls"
+    },
+    {
+      "id": "mainland_caricom",
+      "region": "Americas",
+      "en": "Mainland CARICOM Trio",
+      "pl": "Lądowa trójka CARICOM",
+      "members": [
+        "BLZ",
+        "GUY",
+        "SUR"
+      ],
+      "scope": "sovereign subset",
+      "source": "S16",
+      "motif": "Three rainforest leaves above water",
+      "icon": "rainforest"
+    },
+    {
+      "id": "guianas",
+      "region": "Americas",
+      "en": "Guianas Duo",
+      "pl": "Gujany (2 państwa)",
+      "members": [
+        "GUY",
+        "SUR"
+      ],
+      "scope": "sovereign subset",
+      "source": "S0",
+      "motif": "Twin waterfalls over a forest",
+      "icon": "falls"
+    },
+    {
+      "id": "greater_antilles",
+      "region": "Americas",
+      "en": "Greater Antilles Four",
+      "pl": "Wielkie Antyle (4 państwa)",
+      "members": [
+        "CUB",
+        "HTI",
+        "DOM",
+        "JAM"
+      ],
+      "scope": "sovereign subset",
+      "source": "S0",
+      "motif": "Four island shapes under a sun",
+      "icon": "antilles"
+    },
+    {
+      "id": "windward",
+      "region": "Americas",
+      "en": "Windward Islands Four",
+      "pl": "Wyspy Nawietrzne (4 państwa)",
+      "members": [
+        "DMA",
+        "GRD",
+        "LCA",
+        "VCT"
+      ],
+      "scope": "editorial",
+      "source": "S0",
+      "motif": "Four green volcanic islands and wind",
+      "icon": "windward"
+    },
+    {
+      "id": "australasia",
+      "region": "Oceania",
+      "en": "Australia & New Zealand",
+      "pl": "Australia i Nowa Zelandia",
+      "members": [
+        "AUS",
+        "NZL"
+      ],
+      "scope": "geographic",
+      "source": "S0",
+      "motif": "Twin shores and southern stars",
+      "icon": "southern"
+    },
+    {
+      "id": "melanesia",
+      "region": "Oceania",
+      "en": "Melanesia Four",
+      "pl": "Melanezja (4 państwa)",
+      "members": [
+        "FJI",
+        "PNG",
+        "SLB",
+        "VUT"
+      ],
+      "scope": "sovereign subset",
+      "source": "S0",
+      "motif": "Volcano rising from four island dots",
+      "icon": "volcano"
+    },
+    {
+      "id": "micronesia",
+      "region": "Oceania",
+      "en": "Micronesia Five",
+      "pl": "Mikronezja (5 państw)",
+      "members": [
+        "FSM",
+        "KIR",
+        "MHL",
+        "NRU",
+        "PLW"
+      ],
+      "scope": "sovereign subset",
+      "source": "S0",
+      "motif": "Five coral atoll rings",
+      "icon": "atolls"
+    },
+    {
+      "id": "polynesia",
+      "region": "Oceania",
+      "en": "Polynesia Three",
+      "pl": "Polinezja (3 państwa ONZ)",
+      "members": [
+        "WSM",
+        "TON",
+        "TUV"
+      ],
+      "scope": "sovereign subset",
+      "source": "S0",
+      "motif": "Three stars over an ocean canoe",
+      "icon": "canoe"
+    },
+    {
+      "id": "equator_line",
+      "region": "World",
+      "en": "The Equator Line",
+      "pl": "Linia równika",
+      "members": [
+        "ECU",
+        "COL",
+        "BRA",
+        "STP",
+        "GAB",
+        "COG",
+        "COD",
+        "UGA",
+        "KEN",
+        "SOM",
+        "IDN"
+      ],
+      "scope": "geographic",
+      "source": "S17",
+      "motif": "A single gold line around a globe",
+      "icon": "equator"
+    },
+    {
+      "id": "greenwich_line",
+      "region": "World",
+      "en": "The Greenwich Line",
+      "pl": "Linia Greenwich",
+      "members": [
+        "GBR",
+        "FRA",
+        "ESP",
+        "DZA",
+        "MLI",
+        "BFA",
+        "TGO",
+        "GHA"
+      ],
+      "scope": "geographic",
+      "source": "S19",
+      "motif": "Brass meridian strip under a clock face",
+      "icon": "meridian"
+    },
+    {
+      "id": "giants",
+      "region": "World",
+      "en": "The Ten Giants",
+      "pl": "Dziesięć olbrzymów",
+      "members": [
+        "RUS",
+        "CAN",
+        "CHN",
+        "USA",
+        "BRA",
+        "AUS",
+        "IND",
+        "ARG",
+        "KAZ",
+        "DZA"
+      ],
+      "scope": "geographic",
+      "source": "S18",
+      "motif": "Ten overlapping continental silhouettes",
+      "icon": "giant"
+    },
+    {
+      "id": "landlocked_world",
+      "region": "World",
+      "en": "Landlocked World",
+      "pl": "Świat bez morza",
+      "members": [
+        "BWA",
+        "BFA",
+        "BDI",
+        "CAF",
+        "TCD",
+        "SWZ",
+        "ETH",
+        "LSO",
+        "MWI",
+        "MLI",
+        "NER",
+        "RWA",
+        "SSD",
+        "UGA",
+        "ZMB",
+        "ZWE",
+        "AFG",
+        "BTN",
+        "KAZ",
+        "KGZ",
+        "LAO",
+        "MNG",
+        "NPL",
+        "TJK",
+        "TKM",
+        "UZB",
+        "ARM",
+        "AZE",
+        "AND",
+        "AUT",
+        "BLR",
+        "CZE",
+        "HUN",
+        "LIE",
+        "LUX",
+        "MDA",
+        "MKD",
+        "SMR",
+        "SRB",
+        "SVK",
+        "CHE",
+        "VAT",
+        "BOL",
+        "PRY"
+      ],
+      "scope": "geographic",
+      "source": "S20",
+      "motif": "A compass rose with no blue in it",
+      "icon": "no-sea"
+    },
+    {
+      "id": "island_nations",
+      "region": "World",
+      "en": "Island Nations",
+      "pl": "Państwa wyspiarskie",
+      "members": [
+        "ATG",
+        "BHS",
+        "BHR",
+        "BRB",
+        "BRN",
+        "CPV",
+        "COM",
+        "CUB",
+        "CYP",
+        "DMA",
+        "DOM",
+        "FJI",
+        "GRD",
+        "HTI",
+        "ISL",
+        "IDN",
+        "IRL",
+        "JAM",
+        "JPN",
+        "KIR",
+        "MDG",
+        "MDV",
+        "MLT",
+        "MHL",
+        "MUS",
+        "FSM",
+        "NRU",
+        "NZL",
+        "PLW",
+        "PNG",
+        "PHL",
+        "KNA",
+        "LCA",
+        "VCT",
+        "WSM",
+        "STP",
+        "SYC",
+        "SGP",
+        "SLB",
+        "LKA",
+        "TLS",
+        "TON",
+        "TTO",
+        "TUV",
+        "GBR",
+        "VUT"
+      ],
+      "scope": "geographic",
+      "source": "S21",
+      "motif": "An archipelago of stamped dots",
+      "icon": "archipelago"
+    }
   ]
 }

@@ -12,7 +12,7 @@
 | visegrad | Visegrád Four | Wyszehrad | Visegrád-Vier | Grupo de Visegrado | Groupe de Visegrád | Gruppo di Visegrád | Grupo de Visegrado |
 | dach | DACH | DACH | DACH | DACH | DACH | DACH | DACH |
 | iberia | Iberian Trio | Iberia (3) | Iberisches Trio | Trío ibérico | Trio ibérique | Trio iberico | Trio ibérico |
-| europe_microstates | Microstates | Mikropaństwa | Mikrostaaten | Microestados | Micro-États | Microstati | Microestados |
+| europe_microstates | European Microstates | Mikropaństwa Europy | Mikrostaaten | Microestados | Micro-États | Microstati | Microestados |
 | alpine | Alpine Eight | Alpejska ósemka | Alpenländer (8) | Ocho alpinos | Huit pays alpins | Otto paesi alpini | Oito países alpinos |
 | south_caucasus | South Caucasus | Kaukaz Płd. | Südkaukasus | Cáucaso Sur | Caucase du Sud | Caucaso meridionale | Cáucaso do Sul |
 | central_asia | Central Asia | Azja Centralna | Zentralasien | Asia Central | Asie centrale | Asia centrale | Ásia Central |
@@ -21,11 +21,11 @@
 | maritime_se_asia | Maritime SE Asia | Morska Azja Płd.-Wsch. | Maritimes Südostasien | Sudeste asiático marítimo | Asie du Sud-Est maritime | Sud-est asiatico marittimo | Sudeste Asiático marítimo |
 | gcc | Gulf Six | Państwa Zatoki | Golfstaaten (6) | Seis del Golfo | Six pays du Golfe | Sei paesi del Golfo | Seis países do Golfo |
 | saarc | SAARC | SAARC | SAARC | SAARC | SAARC | SAARC | SAARC |
-| bimstec | Bay of Bengal 7 | Zatoka Bengalska | Bengalische Bucht (7) | Golfo de Bengala (7) | Golfe du Bengale (7) | Golfo del Bengala (7) | Baía de Bengala (7) |
+| bimstec | Bay of Bengal Seven | Zatoka Bengalska (7) | Bengalische Bucht (7) | Golfo de Bengala (7) | Golfe du Bengale (7) | Golfo del Bengala (7) | Baía de Bengala (7) |
 | east_asia | East Asia (5) | Azja Wschodnia | Ostasien (5) | Asia Oriental (5) | Asie de l’Est (5) | Asia orientale (5) | Ásia Oriental (5) |
 | maghreb | Maghreb | Maghreb | Maghreb | Magreb | Maghreb | Maghreb | Magrebe |
 | horn | Horn of Africa | Róg Afryki | Horn von Afrika | Cuerno de África | Corne de l’Afrique | Corno d’Africa | Corno de África |
-| sacu | SACU Five | SACU (5) | SACU (5) | SACU (5) | SACU (5) | SACU (5) | SACU (5) |
+| sacu | Southern Africa Five | Południowa Afryka (5) | Südliches Afrika (5) | África austral (5) | Afrique australe (5) | Africa australe (5) | África Austral (5) |
 | mano | Mano River Union | Unia Rzeki Mano | Mano-Fluss-Union | Unión del Río Mano | Union du fleuve Mano | Unione del fiume Mano | União do Rio Mano |
 | senegambia | Senegambia | Senegambia | Senegambia | Senegambia | Sénégambie | Senegambia | Senegâmbia |
 | lake_victoria | Lake Victoria | Jezioro Wiktorii | Victoriasee | Lago Victoria | Lac Victoria | Lago Vittoria | Lago Vitória |
@@ -34,10 +34,10 @@
 | central_america | Central America | Ameryka Środkowa | Mittelamerika | Centroamérica | Amérique centrale | America centrale | América Central |
 | andean | Andean Community | Wspólnota Andyjska | Andengemeinschaft | Comunidad Andina | Communauté andine | Comunità andina | Comunidade Andina |
 | mercosur | Mercosur (5) | Mercosur (5) | Mercosur (5) | Mercosur (5) | Mercosur (5) | Mercosur (5) | Mercosul (5) |
-| southern_cone | Southern Cone | Południowy Stożek | Südkegel | Cono Sur | Cône Sud | Cono Sud | Cone Sul |
-| oecs | Caribbean Six | Karaibska szóstka | Karibik (6) | Seis caribeños | Caraïbes (6) | Caraibi (6) | Caraíbas (6) |
+| southern_cone | Southern Cone | Stożek Południowy | Südkegel | Cono Sur | Cône Sud | Cono Sud | Cone Sul |
+| oecs | Eastern Caribbean Six | Wschodnie Karaiby (6) | Östliche Karibik (6) | Caribe oriental (6) | Caraïbes orientales (6) | Caraibi orientali (6) | Caraíbas Orientais (6) |
 | mainland_caricom | Mainland CARICOM | Lądowy CARICOM | CARICOM-Festland | CARICOM continental | CARICOM continental | CARICOM continentale | CARICOM continental |
-| guianas | Guianas Duo | Gujany (2) | Guayanas (2) | Guayanas (2) | Guyanes (2) | Guiane (2) | Guianas (2) |
+| guianas | The Two Guianas | Gujany (2) | Guayanas (2) | Guayanas (2) | Guyanes (2) | Guiane (2) | Guianas (2) |
 | greater_antilles | Greater Antilles | Wielkie Antyle | Große Antillen | Antillas Mayores | Grandes Antilles | Grandi Antille | Grandes Antilhas |
 | windward | Windward Islands | Wyspy Nawietrzne | Inseln über dem Winde | Islas de Barlovento | Îles du Vent | Isole Sopravento | Ilhas de Barlavento |
 | australasia | Australia & NZ | Australia i NZ | Australien & NZ | Australia y NZ | Australie et NZ | Australia e NZ | Austrália e NZ |

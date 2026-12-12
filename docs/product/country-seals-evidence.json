@@ -1,0 +1,808 @@
+{
+  "edition": "2026-12-11",
+  "reviewedOn": "2026-12-12",
+  "policy": "Frozen independently transcribed membership checklist. Regional editorial definitions rely on existing approved scope; source links are not fetched by tests. OK means approved scope and membership checklist agree; native-language review and runtime UUID linkage belong to publication.",
+  "groups": [
+    {
+      "slug": "baltics",
+      "source": "S1",
+      "scope": "geographic",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "EST",
+        "LVA",
+        "LTU"
+      ],
+      "note": "Frozen Baltics membership under approved geographic scope; see source S1."
+    },
+    {
+      "slug": "benelux",
+      "source": "S2",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BEL",
+        "NLD",
+        "LUX"
+      ],
+      "note": "Frozen Benelux membership under approved organization scope; see source S2."
+    },
+    {
+      "slug": "scandinavia",
+      "source": "S1",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "DNK",
+        "NOR",
+        "SWE"
+      ],
+      "note": "Narrow three; overlapping Nordic Five and NB8 intentionally award independently (TV-349)."
+    },
+    {
+      "slug": "nordics",
+      "source": "S1",
+      "scope": "sovereign subset",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "DNK",
+        "FIN",
+        "ISL",
+        "NOR",
+        "SWE"
+      ],
+      "note": "Five sovereign Nordic states; no autonomous territories."
+    },
+    {
+      "slug": "nb8",
+      "source": "S3",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "DNK",
+        "EST",
+        "FIN",
+        "ISL",
+        "LVA",
+        "LTU",
+        "NOR",
+        "SWE"
+      ],
+      "note": "Eight-state cooperation format, intentional union of Nordic and Baltic groups."
+    },
+    {
+      "slug": "visegrad",
+      "source": "S4",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "CZE",
+        "HUN",
+        "POL",
+        "SVK"
+      ],
+      "note": "Frozen Visegrád Four membership under approved organization scope; see source S4."
+    },
+    {
+      "slug": "dach",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "AUT",
+        "CHE",
+        "DEU"
+      ],
+      "note": "Frozen DACH membership under approved editorial scope; see source S0."
+    },
+    {
+      "slug": "iberia",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "AND",
+        "ESP",
+        "PRT"
+      ],
+      "note": "Frozen Iberian Trio membership under approved editorial scope; see source S0."
+    },
+    {
+      "slug": "europe_microstates",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "AND",
+        "LIE",
+        "MLT",
+        "MCO",
+        "SMR",
+        "VAT"
+      ],
+      "note": "Editorial six; VAT included; proper subset of TV-231 microstates/enclaves, not an alias."
+    },
+    {
+      "slug": "alpine",
+      "source": "S5",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "AUT",
+        "CHE",
+        "DEU",
+        "FRA",
+        "ITA",
+        "LIE",
+        "MCO",
+        "SVN"
+      ],
+      "note": "Eight state parties to Alpine Convention; EU excluded; country visits not physical Alps visits."
+    },
+    {
+      "slug": "south_caucasus",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "ARM",
+        "AZE",
+        "GEO"
+      ],
+      "note": "Frozen South Caucasus membership under approved editorial scope; see source S0."
+    },
+    {
+      "slug": "central_asia",
+      "source": "S0",
+      "scope": "geographic",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "KAZ",
+        "KGZ",
+        "TJK",
+        "TKM",
+        "UZB"
+      ],
+      "note": "Frozen Central Asia membership under approved geographic scope; see source S0."
+    },
+    {
+      "slug": "asean",
+      "source": "S6",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BRN",
+        "KHM",
+        "IDN",
+        "LAO",
+        "MYS",
+        "MMR",
+        "PHL",
+        "SGP",
+        "THA",
+        "TLS",
+        "VNM"
+      ],
+      "note": "Timor-Leste admitted 2025-10-26; eleven members."
+    },
+    {
+      "slug": "mainland_se_asia",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "KHM",
+        "LAO",
+        "MMR",
+        "THA",
+        "VNM"
+      ],
+      "note": "Editorial five, Malaysia assigned to maritime edition despite peninsula."
+    },
+    {
+      "slug": "maritime_se_asia",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "BRN",
+        "IDN",
+        "MYS",
+        "PHL",
+        "SGP",
+        "TLS"
+      ],
+      "note": "Editorial six includes Malaysia; partition of ASEAN eleven."
+    },
+    {
+      "slug": "gcc",
+      "source": "S7",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BHR",
+        "KWT",
+        "OMN",
+        "QAT",
+        "SAU",
+        "ARE"
+      ],
+      "note": "Frozen Gulf Six membership under approved organization scope; see source S7."
+    },
+    {
+      "slug": "saarc",
+      "source": "S8",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "AFG",
+        "BGD",
+        "BTN",
+        "IND",
+        "MDV",
+        "NPL",
+        "PAK",
+        "LKA"
+      ],
+      "note": "Frozen SAARC membership under approved organization scope; see source S8."
+    },
+    {
+      "slug": "bimstec",
+      "source": "S9",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BGD",
+        "BTN",
+        "IND",
+        "MMR",
+        "NPL",
+        "LKA",
+        "THA"
+      ],
+      "note": "Frozen Bay of Bengal Seven membership under approved organization scope; see source S9."
+    },
+    {
+      "slug": "east_asia",
+      "source": "S0",
+      "scope": "sovereign subset",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "CHN",
+        "JPN",
+        "MNG",
+        "PRK",
+        "KOR"
+      ],
+      "note": "Five UN members; Taiwan remains canonical but outside this edition."
+    },
+    {
+      "slug": "maghreb",
+      "source": "S10",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "DZA",
+        "LBY",
+        "MRT",
+        "MAR",
+        "TUN"
+      ],
+      "note": "Frozen Maghreb Five membership under approved organization scope; see source S10."
+    },
+    {
+      "slug": "horn",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "DJI",
+        "ERI",
+        "ETH",
+        "SOM"
+      ],
+      "note": "Frozen Horn of Africa Four membership under approved editorial scope; see source S0."
+    },
+    {
+      "slug": "sacu",
+      "source": "S11",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BWA",
+        "SWZ",
+        "LSO",
+        "NAM",
+        "ZAF"
+      ],
+      "note": "Frozen Southern African Five (SACU) membership under approved organization scope; see source S11."
+    },
+    {
+      "slug": "mano",
+      "source": "S12",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "CIV",
+        "GIN",
+        "LBR",
+        "SLE"
+      ],
+      "note": "Frozen Mano River Union membership under approved organization scope; see source S12."
+    },
+    {
+      "slug": "senegambia",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "SEN",
+        "GMB"
+      ],
+      "note": "Frozen Senegambia membership under approved editorial scope; see source S0."
+    },
+    {
+      "slug": "lake_victoria",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "KEN",
+        "TZA",
+        "UGA"
+      ],
+      "note": "Frozen Lake Victoria Trio membership under approved editorial scope; see source S0."
+    },
+    {
+      "slug": "indian_ocean_africa",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "COM",
+        "MDG",
+        "MUS",
+        "SYC"
+      ],
+      "note": "Four selected sovereign island states; no overseas units."
+    },
+    {
+      "slug": "north_africa",
+      "source": "S0",
+      "scope": "sovereign subset",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "DZA",
+        "EGY",
+        "LBY",
+        "MAR",
+        "SDN",
+        "TUN"
+      ],
+      "note": "Six UN members; Western Sahara outside scope."
+    },
+    {
+      "slug": "central_america",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "BLZ",
+        "CRI",
+        "SLV",
+        "GTM",
+        "HND",
+        "NIC",
+        "PAN"
+      ],
+      "note": "Seven-state editorial definition, excludes Mexico (not M49)."
+    },
+    {
+      "slug": "andean",
+      "source": "S13",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BOL",
+        "COL",
+        "ECU",
+        "PER"
+      ],
+      "note": "Frozen Andean Community membership under approved organization scope; see source S13."
+    },
+    {
+      "slug": "mercosur",
+      "source": "S14",
+      "scope": "organization",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "ARG",
+        "BOL",
+        "BRA",
+        "PRY",
+        "URY"
+      ],
+      "note": "Bolivia ratification deposited 2024-07 (month precision); Venezuela suspended."
+    },
+    {
+      "slug": "southern_cone",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "ARG",
+        "CHL",
+        "URY"
+      ],
+      "note": "Frozen Southern Cone Trio membership under approved editorial scope; see source S0."
+    },
+    {
+      "slug": "oecs",
+      "source": "S15",
+      "scope": "sovereign subset",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "ATG",
+        "DMA",
+        "GRD",
+        "KNA",
+        "LCA",
+        "VCT"
+      ],
+      "note": "Six independent protocol members; Montserrat and associates excluded."
+    },
+    {
+      "slug": "mainland_caricom",
+      "source": "S16",
+      "scope": "sovereign subset",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BLZ",
+        "GUY",
+        "SUR"
+      ],
+      "note": "Frozen Mainland CARICOM Trio membership under approved sovereign subset scope; see source S16."
+    },
+    {
+      "slug": "guianas",
+      "source": "S0",
+      "scope": "sovereign subset",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "GUY",
+        "SUR"
+      ],
+      "note": "Two independent countries; French Guiana outside scope."
+    },
+    {
+      "slug": "greater_antilles",
+      "source": "S0",
+      "scope": "sovereign subset",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "CUB",
+        "HTI",
+        "DOM",
+        "JAM"
+      ],
+      "note": "Four sovereign members, Puerto Rico outside scope."
+    },
+    {
+      "slug": "windward",
+      "source": "S0",
+      "scope": "editorial",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "DMA",
+        "GRD",
+        "LCA",
+        "VCT"
+      ],
+      "note": "Editorial four includes Dominica; no dependencies."
+    },
+    {
+      "slug": "australasia",
+      "source": "S0",
+      "scope": "geographic",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "AUS",
+        "NZL"
+      ],
+      "note": "Frozen Australia & New Zealand membership under approved geographic scope; see source S0."
+    },
+    {
+      "slug": "melanesia",
+      "source": "S0",
+      "scope": "sovereign subset",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "FJI",
+        "PNG",
+        "SLB",
+        "VUT"
+      ],
+      "note": "Frozen Melanesia Four membership under approved sovereign subset scope; see source S0."
+    },
+    {
+      "slug": "micronesia",
+      "source": "S0",
+      "scope": "sovereign subset",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "FSM",
+        "KIR",
+        "MHL",
+        "NRU",
+        "PLW"
+      ],
+      "note": "Frozen Micronesia Five membership under approved sovereign subset scope; see source S0."
+    },
+    {
+      "slug": "polynesia",
+      "source": "S0",
+      "scope": "sovereign subset",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "WSM",
+        "TON",
+        "TUV"
+      ],
+      "note": "UN-member M49 subset; Cook Islands and Niue outside scope; NZ in Australia/New Zealand M49."
+    },
+    {
+      "slug": "equator_line",
+      "source": "S17",
+      "scope": "geographic",
+      "status": "OK",
+      "exception": "",
+      "basis": "GEOMETRY_AND_REFERENCE",
+      "members": [
+        "ECU",
+        "COL",
+        "BRA",
+        "STP",
+        "GAB",
+        "COG",
+        "COD",
+        "UGA",
+        "KEN",
+        "SOM",
+        "IDN"
+      ],
+      "note": "Land only: 11; Maldives and Kiribati excluded. Generalized polygon result plus independently documented Ilheu das Rolas (STP)."
+    },
+    {
+      "slug": "greenwich_line",
+      "source": "S19",
+      "scope": "geographic",
+      "status": "OK",
+      "exception": "",
+      "basis": "GEOMETRY_AND_REFERENCE",
+      "members": [
+        "GBR",
+        "FRA",
+        "ESP",
+        "DZA",
+        "MLI",
+        "BFA",
+        "TGO",
+        "GHA"
+      ],
+      "note": "Eight land crossings; Antarctica excluded; modern zero longitude, not a requirement to visit the physical line."
+    },
+    {
+      "slug": "giants",
+      "source": "S18",
+      "scope": "geographic",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "RUS",
+        "CAN",
+        "USA",
+        "CHN",
+        "BRA",
+        "AUS",
+        "IND",
+        "ARG",
+        "KAZ",
+        "DZA"
+      ],
+      "note": "Top ten sovereign states by total surface area; US/China order differs by water conventions but membership does not."
+    },
+    {
+      "slug": "landlocked_world",
+      "source": "S20",
+      "scope": "geographic",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BWA",
+        "BFA",
+        "BDI",
+        "CAF",
+        "TCD",
+        "SWZ",
+        "ETH",
+        "LSO",
+        "MWI",
+        "MLI",
+        "NER",
+        "RWA",
+        "SSD",
+        "UGA",
+        "ZMB",
+        "ZWE",
+        "AFG",
+        "BTN",
+        "KAZ",
+        "KGZ",
+        "LAO",
+        "MNG",
+        "NPL",
+        "TJK",
+        "TKM",
+        "UZB",
+        "ARM",
+        "AZE",
+        "AND",
+        "AUT",
+        "BLR",
+        "CZE",
+        "HUN",
+        "LIE",
+        "LUX",
+        "MDA",
+        "MKD",
+        "SMR",
+        "SRB",
+        "SVK",
+        "CHE",
+        "VAT",
+        "BOL",
+        "PRY"
+      ],
+      "note": "43 UN members plus Vatican City; no ocean coast; Caspian inland; Kosovo excluded by scope, not an identity decision."
+    },
+    {
+      "slug": "island_nations",
+      "source": "S21",
+      "scope": "geographic",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "ATG",
+        "BHS",
+        "BHR",
+        "BRB",
+        "BRN",
+        "CPV",
+        "COM",
+        "CUB",
+        "CYP",
+        "DMA",
+        "DOM",
+        "FJI",
+        "GRD",
+        "HTI",
+        "ISL",
+        "IDN",
+        "IRL",
+        "JAM",
+        "JPN",
+        "KIR",
+        "MDG",
+        "MDV",
+        "MLT",
+        "MHL",
+        "MUS",
+        "FSM",
+        "NRU",
+        "NZL",
+        "PLW",
+        "PNG",
+        "PHL",
+        "KNA",
+        "LCA",
+        "VCT",
+        "WSM",
+        "STP",
+        "SYC",
+        "SGP",
+        "SLB",
+        "LKA",
+        "TLS",
+        "TON",
+        "TTO",
+        "TUV",
+        "GBR",
+        "VUT"
+      ],
+      "note": "46 UN members entirely on islands, including Brunei and shared islands; Australia continental; Taiwan, Cook Islands, Niue and dependencies outside this edition."
+    }
+  ]
+}

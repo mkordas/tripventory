@@ -67,7 +67,7 @@ These three systems are Tripventory's signature. Each is content in a manifest o
 | Table Mountain | visited; reached the summit plateau |
 | Mount Fuji | visited/seen under approved policy; reached summit |
 
-**Atlas Series:** start with three reviewed sets of 5–12 existing IDs; source, stable membership version, localized names; no new entity type. Country Seals has 40 separate proposed definitions in its manifest.
+**Atlas Series:** start with three reviewed sets of 5–12 existing IDs; source, stable membership version, localized names; no new entity type. Country Seals has 45 separate proposed definitions in its manifest.
 
 | Name | Theme | Candidate examples |
 |---|---|---|
