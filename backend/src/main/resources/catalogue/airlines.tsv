@@ -46,7 +46,7 @@ ITY	AZ	ITA Airways	IT	2021		curated-public-record-approx-2026
 SAS	SK	Scandinavian Airlines	SE	1946		curated-public-record-approx-2026
 FIN	AY	Finnair	FI	1923		curated-public-record-approx-2026
 LOT	LO	LOT Polish Airlines	PL	1929		curated-public-record-approx-2026
-CSA	OK	Czech Airlines	CZ	1923		curated-public-record-approx-2026
+CSA	OK	Czech Airlines	CZ	1923	2024	https://centreforaviation.com/data/profiles/airlines/csa-czech-airlines-ok
 AEE	A3	Aegean Airlines	GR	1999		curated-public-record-approx-2026
 THY	TK	Turkish Airlines	TR	1933		curated-public-record-approx-2026
 AFL	SU	Aeroflot	RU	1923		curated-public-record-approx-2026
@@ -74,3 +74,11 @@ PAL	PR	Philippine Airlines	PH	1941		curated-public-record-approx-2026
 QFA	QF	Qantas	AU	1920		curated-public-record-approx-2026
 ANZ	NZ	Air New Zealand	NZ	1940		curated-public-record-approx-2026
 AAA	AN	Ansett Australia	AU	1936	2002	curated-public-record-approx-2026
+WZZ	W6	Wizz Air	HU	2004		https://centreforaviation.com/data/profiles/airlines/wizz-air-w6
+WMT	W4	Wizz Air Malta	MT	2022		https://centreforaviation.com/data/profiles/airlines/wizz-air-malta-w4
+BTI	BT	airBaltic	LV	1995		https://centreforaviation.com/data/profiles/airlines/airbaltic-bt
+AXM	AK	AirAsia	MY	1996		https://pmc.ncbi.nlm.nih.gov/articles/PMC7149895/
+FJI	FJ	Fiji Airways	FJ	1951		https://mtca.gov.fj/fiji-airways-75-years-of-connecting-fiji-to-the-world/
+GRL	GL	Air Greenland	GL	1960		https://www.airgreenland.com/about-us/
+WIA	WM	Winair	SX	1962		https://www.planespotters.net/airline/Winair
+DRK	KB	Drukair	BT	1983		https://www.planespotters.net/airline/Druk-Air-Royal-Bhutan-Airlines

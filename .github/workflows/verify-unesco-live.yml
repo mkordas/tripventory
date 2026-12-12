@@ -1,0 +1,27 @@
+name: Verify live UNESCO coverage
+
+on:
+  pull_request:
+    paths:
+      - 'backend/src/main/resources/catalogue/sets/unesco-sites.tsv'
+      - 'scripts/sync-unesco-from-whc.py'
+      - 'scripts/generate-unesco-manifest.py'
+      - '.github/workflows/verify-unesco-live.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Compare exact property IDs against UNESCO DataHub
+        run: python3 -I scripts/generate-unesco-manifest.py --verify-only

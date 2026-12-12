@@ -1,5 +1,7 @@
 package io.tripventory.geography.application
 
+import java.time.LocalDate
+
 /** One curated annual passenger figure for an airport, keyed by IATA code. */
 data class AirportPassengerFigure(val iataCode: String, val passengers: Long, val year: Int, val source: String)
 
@@ -8,6 +10,16 @@ data class AirportPassengerFigure(val iataCode: String, val passengers: Long, va
  * Invalid rows fail loudly: a silently skipped figure would change the ranking without anyone noticing.
  */
 object AirportPassengerCatalog {
+    /** Annual figures may only be attached to a known dated holding when it covers the entire calendar year. */
+    fun unambiguousHolding(figure: AirportPassengerFigure, holdings: List<HistoricalIataCode>): HistoricalIataCode? {
+        val first = LocalDate.of(figure.year, 1, 1)
+        val last = LocalDate.of(figure.year, 12, 31)
+        val overlapping = holdings.filter { it.iata == figure.iataCode &&
+            (it.validFrom == null || !it.validFrom.isAfter(last)) &&
+            (it.validTo == null || !it.validTo.isBefore(first)) }
+        return overlapping.singleOrNull()?.takeIf { it.covers(first) && it.covers(last) }
+    }
+
     fun parse(text: String): List<AirportPassengerFigure> {
         val lines = text.lineSequence().mapIndexed { i, line -> (i + 1) to line.trimEnd('\r') }
             .filter { it.second.isNotBlank() && !it.second.startsWith("#") }.toList() // keep the real file line numbers for messages

@@ -8,7 +8,7 @@
       "id": "6b2eb524-d481-5217-8eac-863b0fd7f45e",
       "file": "sets/world-icons-250.tsv",
       "keyPrefix": "set.WORLD_ICONS_250",
-      "expectedCount": 125
+      "expectedCount": 250
     },
     {
       "code": "WORLD_ISLANDS",
@@ -29,7 +29,7 @@
       "id": "3ad4f6e1-08fd-5d57-9029-f40f009357a0",
       "file": "sets/peaks-volcanoes.tsv",
       "keyPrefix": "set.WORLD_PEAKS_VOLCANOES",
-      "expectedCount": 48
+      "expectedCount": 53
     },
     {
       "code": "WORLD_WATERFALLS_CAVES_DESERTS",

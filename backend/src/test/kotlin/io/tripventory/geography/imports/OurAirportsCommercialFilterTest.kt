@@ -47,6 +47,17 @@ class OurAirportsCommercialFilterTest {
     }
 
     @Test
+    fun keepsOnlyCuratedClosedAirportsForHistoricalFlights() {
+        val csv = listOf(
+            header,
+            "1,VHHX,closed,Kai Tak Airport,22.3,114.2,no,HKG",
+            "2,VHHH,large_airport,Hong Kong International Airport,22.3,113.9,yes,HKG",
+            "3,OLD,closed,Unknown airfield,1.0,1.0,no,"
+        ).joinToString("\n")
+        assertEquals(listOf("VHHX", "VHHH"), idents(OurAirportsCommercialFilter.commercialAirportsCsv(csv)))
+    }
+
+    @Test
     fun failsClearlyWhenNothingCommercialIsLeft() {
         val csv = listOf(header, "6,\"HELI\",\"heliport\",\"Heli\",1.0,1.0,\"yes\",\"\"").joinToString("\n")
         assertFailsWith<IllegalArgumentException> { OurAirportsCommercialFilter.commercialAirportsCsv(csv) }

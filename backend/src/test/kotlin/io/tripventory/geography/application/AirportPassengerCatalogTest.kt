@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.nio.charset.StandardCharsets
+import java.time.LocalDate
 
 class AirportPassengerCatalogTest {
     private val header = "iata\tpassengers\tyear\tsource\n"
@@ -33,6 +34,19 @@ class AirportPassengerCatalogTest {
         val text = "# source: synthetic\n\n" + header + "# note\nATL\t5\t2023\ts\nBAD\t0\t2023\ts\n"
         val error = assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(text) }
         assertTrue(error.message!!.contains("row 6"), error.message)
+    }
+
+    @Test
+    fun annualFiguresCannotBeAssignedAcrossAnIataCodeCutover() {
+        val cutover = LocalDate.of(2019, 4, 6)
+        val old = HistoricalIataCode("IST", "LTBA", "Old airport", "ANY", null, cutover, "test")
+        val current = HistoricalIataCode("IST", "LTFM", "New airport", "ACTIVE", cutover, null, "test")
+        val rows = listOf(old, current)
+        fun figure(year: Int) = AirportPassengerFigure("IST", 1_000_000, year, "test")
+        assertEquals(old, AirportPassengerCatalog.unambiguousHolding(figure(2018), rows))
+        assertEquals(null, AirportPassengerCatalog.unambiguousHolding(figure(2019), rows))
+        assertEquals(current, AirportPassengerCatalog.unambiguousHolding(figure(2020), rows))
+        assertEquals(null, AirportPassengerCatalog.unambiguousHolding(figure(2018), listOf(current)))
     }
 
     @Test

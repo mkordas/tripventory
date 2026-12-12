@@ -19,6 +19,7 @@ class WorldSetCatalogTest {
         assertEquals(WorldSetCatalogLoader.CAPITAL_COUNT, catalog.capitals.size)
         assertEquals(catalog.capitals.size, catalog.capitals.map { it.iso3 }.toSet().size, "one capital per country")
         assertTrue(catalog.capitals.all { it.name.isNotBlank() })
+        assertEquals("Ciudad de la Paz", catalog.capitals.single { it.iso3 == "GNQ" }.name)
     }
 
     @Test
@@ -36,7 +37,7 @@ class WorldSetCatalogTest {
     @Test
     fun `microstates and enclaves reference known countries and their parents`() {
         assertTrue(catalog.microstates.all { it.iso3 in territories })
-        val enclaves = catalog.microstates.filter { it.kind == MicrostateKind.ENCLAVE }
+        val enclaves = catalog.microstates.filter { it.kind != MicrostateKind.MICROSTATE }
         assertTrue(enclaves.isNotEmpty())
         assertTrue(enclaves.all { it.enclaveOf != null && it.enclaveOf in territories })
         assertTrue(catalog.microstates.filter { it.kind == MicrostateKind.MICROSTATE }.all { it.enclaveOf == null })
@@ -44,9 +45,12 @@ class WorldSetCatalogTest {
     }
 
     @Test
-    fun `the vatican is an enclave of italy and lesotho of south africa`() {
+    fun `san marino and vatican are both microstates and enclaves while lesotho is an enclave`() {
         val byIso = catalog.microstates.associateBy { it.iso3 }
         assertEquals("ITA", byIso.getValue("VAT").enclaveOf)
+        assertEquals("ITA", byIso.getValue("SMR").enclaveOf)
+        assertEquals(MicrostateKind.MICROSTATE_ENCLAVE, byIso.getValue("VAT").kind)
+        assertEquals(MicrostateKind.MICROSTATE_ENCLAVE, byIso.getValue("SMR").kind)
         assertEquals("ZAF", byIso.getValue("LSO").enclaveOf)
     }
 

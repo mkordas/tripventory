@@ -86,17 +86,27 @@ class UnescoManifestTest {
     }
 
     @Test
-    fun countryCodesAreKnownCurrentIsoAlpha3Codes() {
+    fun countryCodesAreKnownIsoAlpha3OrExplicitCuratedGeographicKeys() {
         assertTrue(iso3Codes.isNotEmpty(), "ISO territory catalogue could not be read")
         val codes = sites.flatMap { it[4].split('|').filter(String::isNotEmpty) }
-        assertTrue(codes.all { Regex("[A-Z]{3}").matches(it) }, "country codes must be ISO alpha-3")
-        val unknown = codes.filterNot { it in iso3Codes }.distinct().sorted()
+        assertTrue(codes.all { Regex("[A-Z]{3}").matches(it) || it == "KOSOVO" }, "country codes must be ISO alpha-3 or an explicit curated geographic key")
+        val unknown = codes.filterNot { it in iso3Codes || it == "KOSOVO" }.distinct().sorted()
         assertTrue(unknown.isEmpty(), "unknown ISO alpha-3 codes: $unknown")
         assertTrue("DDR" !in codes && "SUN" !in codes, "historical country codes must be normalized")
         assertTrue(sites.count { it[4].contains('|') } >= 45, "transboundary properties missing")
         assertTrue(sites.all { it[4].isNotEmpty() }, "every UNESCO property must have a geographic country")
         assertEquals("PSE", sites.single { it[0] == "148" }[4], "Old City of Jerusalem must use its geographic country")
-        assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
+        val overrides = sourceMetadata.getValue("geographic_country_overrides").split(',').associate {
+            it.substringBefore(':') to it.substringAfter(':')
+        }
+        overrides.forEach { (ref, expected) ->
+            assertEquals(expected, sites.single { it[0] == ref }[4], "geographic attribution for UNESCO $ref")
+        }
+        assertEquals("CUW", overrides["819"])
+        assertEquals("GRL", overrides["1149"])
+        assertEquals("KOSOVO", overrides["724"])
+        assertEquals("AUS|NFK", overrides["1306"])
+        assertEquals("USA|UMI", overrides["1326"])
         assertEquals("es:58,pt:92", sourceMetadata["locale_capitalization_overrides"])
         assertEquals("DEU", sites.single { it[0] == "534" }[4], "Dessau-Wörlitz must use current Germany code")
         assertEquals("UZB", sites.single { it[0] == "602" }[4], "Bukhara must use current Uzbekistan code")
@@ -515,7 +525,8 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
         assertEquals("pl:672,de:288,es:44,fr:21,it:9,pt:549", sourceMetadata["curated_locale_overrides"])
         assertEquals("pl:63,de:68,es:65,fr:1,it:31,pt:167", sourceMetadata["reviewed_title_overrides"])
-        assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
+        // The geographic registry is validated against every site in countryCodesAreKnownIsoAlpha3OrExplicitCuratedGeographicKeys.
+        assertTrue(sourceMetadata.getValue("geographic_country_overrides").split(',').contains("148:PSE"))
     }
 
     @Test

@@ -24,8 +24,11 @@ class UnescoCatalogLoaderTest {
     @Test
     fun serialAndTransboundaryPropertiesKeepComponentsOnOneSite() {
         assertEquals(6472, sites.sumOf { it.components.size })
-        assertEquals(51, sites.count { it.countryCodes.size > 1 })
+        assertEquals(53, sites.count { it.countryCodes.size > 1 })
         assertEquals(listOf("PSE"), sites.first { it.unescoRef == "148" }.countryCodes)
+        assertEquals(listOf("KOSOVO"), sites.first { it.unescoRef == "724" }.countryCodes)
+        assertEquals(listOf("AUS", "NFK"), sites.first { it.unescoRef == "1306" }.countryCodes)
+        assertEquals(listOf("USA", "UMI"), sites.first { it.unescoRef == "1326" }.countryCodes)
     }
 
     @Test

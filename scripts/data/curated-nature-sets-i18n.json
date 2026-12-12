@@ -1,4 +1,24 @@
 {
+  "abu-simbel": {
+    "description": {
+      "de": "Felsentempel Ramses' II. am Nassersee.",
+      "es": "Templos rupestres de Ramsés II junto al lago Nasser.",
+      "fr": "Temples rupestres de Ramsès II près du lac Nasser.",
+      "it": "Templi rupestri di Ramses II vicino al lago Nasser.",
+      "pl": "Skalne świątynie Ramzesa II nad Jeziorem Nasera.",
+      "pt": "Templos rupestres de Ramsés II junto ao lago Nasser."
+    }
+  },
+  "aconcagua": {
+    "description": {
+      "de": "Höchster Gipfel Amerikas und der Südhalbkugel.",
+      "es": "Mayor cumbre de América y del hemisferio sur.",
+      "fr": "Plus haut sommet des Amériques et de l'hémisphère Sud.",
+      "it": "Vetta più alta delle Americhe e dell'emisfero australe.",
+      "pl": "Najwyższy szczyt obu Ameryk i półkuli południowej.",
+      "pt": "Pico mais alto das Américas e do hemisfério sul."
+    }
+  },
   "acropolis": {
     "description": {
       "de": "Antike Zitadelle mit dem Parthenon hoch über Athen.",
@@ -17,6 +37,66 @@
       "it": "Acropoli di Atene",
       "pl": "Akropol",
       "pt": "Acrópole de Atenas"
+    }
+  },
+  "ajanta-caves": {
+    "description": {
+      "de": "Buddhistische Felsentempel mit alten Wandmalereien.",
+      "es": "Templos budistas excavados en roca con pinturas antiguas.",
+      "fr": "Temples bouddhiques creusés dans la roche avec des peintures anciennes.",
+      "it": "Templi buddhisti scavati nella roccia con pitture antiche.",
+      "pl": "Buddyjskie świątynie wykute w skałach, ozdobione dawnymi malowidłami.",
+      "pt": "Templos budistas escavados na rocha com pinturas antigas."
+    }
+  },
+  "alcatraz": {
+    "description": {
+      "de": "Ehemaliges Inselgefängnis in der Bucht von San Francisco.",
+      "es": "Antigua prisión insular en la bahía de San Francisco.",
+      "fr": "Ancienne prison insulaire dans la baie de San Francisco.",
+      "it": "Ex carcere insulare nella baia di San Francisco.",
+      "pl": "Dawne więzienie na wyspie w zatoce San Francisco.",
+      "pt": "Antiga prisão insular na baía de São Francisco."
+    }
+  },
+  "alhambra": {
+    "description": {
+      "de": "Maurische Palastfestung oberhalb von Granada.",
+      "es": "Palacio fortificado nazarí sobre Granada.",
+      "fr": "Palais fortifié mauresque dominant Grenade.",
+      "it": "Palazzo-fortezza moresco sopra Granada.",
+      "pl": "Mauretański pałac i twierdza górujące nad Grenadą.",
+      "pt": "Palácio-fortaleza mourisco sobre Granada."
+    }
+  },
+  "amber-fort": {
+    "description": {
+      "de": "Rajputen-Palastfestung auf einem Hügel bei Jaipur.",
+      "es": "Palacio fortificado rajput en una colina cerca de Jaipur.",
+      "fr": "Palais fortifié rajput sur une colline près de Jaipur.",
+      "it": "Palazzo-fortezza rajput su una collina vicino a Jaipur.",
+      "pl": "Radźpucki pałac i twierdza na wzgórzu niedaleko Dźajpuru.",
+      "pt": "Palácio-fortaleza rajput numa colina perto de Jaipur."
+    }
+  },
+  "amboseli": {
+    "description": {
+      "de": "Elefanten vor der Kulisse des Kilimandscharo.",
+      "es": "Elefantes con el Kilimanjaro de fondo.",
+      "fr": "Éléphants avec le Kilimandjaro en toile de fond.",
+      "it": "Elefanti con il Kilimangiaro sullo sfondo.",
+      "pl": "Stada słoni u stóp ośnieżonego Kilimandżaro.",
+      "pt": "Elefantes com o Kilimanjaro como pano de fundo."
+    }
+  },
+  "angel-falls": {
+    "description": {
+      "de": "Höchster ununterbrochener Wasserfall der Welt.",
+      "es": "Cascada ininterrumpida más alta del mundo.",
+      "fr": "Plus haute cascade ininterrompue du monde.",
+      "it": "Cascata ininterrotta più alta del mondo.",
+      "pl": "Najwyższy nieprzerwany wodospad świata.",
+      "pt": "Queda de água ininterrupta mais alta do mundo."
     }
   },
   "angkor-wat": {
@@ -39,6 +119,423 @@
       "pt": "Angkor Wat"
     }
   },
+  "annapurna": {
+    "description": {
+      "de": "Erster bestiegener Achttausender.",
+      "es": "Primer ochomil ascendido.",
+      "fr": "Premier sommet de plus de huit mille mètres gravi.",
+      "it": "Primo ottomila conquistato.",
+      "pl": "Pierwszy zdobyty ośmiotysięcznik, w środkowym Nepalu.",
+      "pt": "Primeiro pico de oito mil metros conquistado."
+    }
+  },
+  "antarctic-polar-desert": {
+    "description": {
+      "de": "Größte Wüste der Welt, ein gefrorener Kontinent.",
+      "es": "Mayor desierto del mundo, un continente helado.",
+      "fr": "Plus grand désert du monde, un continent gelé.",
+      "it": "Il più grande deserto del mondo, un continente ghiacciato.",
+      "pl": "Największa pustynia świata, zamarznięty kontynent.",
+      "pt": "Maior deserto do mundo, um continente gelado."
+    }
+  },
+  "arabian-rub-al-khali": {
+    "description": {
+      "de": "Leeres Viertel, eine riesige zusammenhängende Sandwüste.",
+      "es": "Cuarto Vacío, una inmensa extensión continua de arena.",
+      "fr": "Quart vide, immense étendue de sable continue.",
+      "it": "Quarto vuoto, una vasta distesa continua di sabbia.",
+      "pl": "Pusta Ćwiartka, ogromna zwarta pustynia piaszczysta.",
+      "pt": "Quarto Vazio, uma vasta extensão contínua de areia."
+    }
+  },
+  "arches": {
+    "description": {
+      "de": "Über 2.000 natürliche Sandsteinbögen in Utah.",
+      "es": "Más de dos mil arcos naturales de arenisca en Utah.",
+      "fr": "Plus de deux mille arches naturelles de grès dans l'Utah.",
+      "it": "Oltre duemila archi naturali di arenaria nello Utah.",
+      "pl": "Ponad dwa tysiące naturalnych łuków skalnych w Utah.",
+      "pt": "Mais de dois mil arcos naturais de arenito no Utah."
+    }
+  },
+  "atacama": {
+    "description": {
+      "de": "Trockenste nichtpolare Wüste mit Salzflächen und Sternenhimmel.",
+      "es": "Desierto no polar más seco, de salares y cielos estrellados.",
+      "fr": "Désert non polaire le plus aride, aux salines et ciels étoilés.",
+      "it": "Deserto non polare più arido, con saline e cieli stellati.",
+      "pl": "Najsuchsza pustynia niepolarna, z solniskami i rozgwieżdżonym niebem.",
+      "pt": "Deserto não polar mais árido, de salares e céus estrelados."
+    }
+  },
+  "auschwitz-birkenau": {
+    "description": {
+      "de": "Gedenkstätte und Museum am Ort des deutschen NS-Konzentrations- und Vernichtungslagers.",
+      "es": "Memorial y museo en el lugar del campo de concentración y exterminio nazi alemán.",
+      "fr": "Mémorial et musée sur le site du camp de concentration et d'extermination nazi allemand.",
+      "it": "Memoriale e museo sul luogo del campo di concentramento e sterminio nazista tedesco.",
+      "pl": "Miejsce pamięci i muzeum na terenie niemieckiego nazistowskiego obozu.",
+      "pt": "Memorial e museu no local do campo de concentração e extermínio nazi alemão."
+    }
+  },
+  "azores-sao-miguel": {
+    "description": {
+      "de": "Grüne Vulkaninsel mit Kraterseen und heißen Quellen.",
+      "es": "Isla volcánica verde con lagos de cráter y aguas termales.",
+      "fr": "Île volcanique verdoyante aux lacs de cratère et sources chaudes.",
+      "it": "Isola vulcanica verde con laghi craterici e sorgenti termali.",
+      "pl": "Zielona wulkaniczna wyspa z jeziorami kraterowymi i gorącymi źródłami.",
+      "pt": "Ilha vulcânica verde com lagoas de cratera e fontes termais."
+    }
+  },
+  "bagan-temples": {
+    "description": {
+      "de": "Ebene mit Tausenden antiken Pagoden.",
+      "es": "Llanura salpicada de miles de pagodas antiguas.",
+      "fr": "Plaine parsemée de milliers de pagodes anciennes.",
+      "it": "Pianura disseminata di migliaia di antiche pagode.",
+      "pl": "Równina usiana tysiącami zabytkowych pagód.",
+      "pt": "Planície pontilhada de milhares de pagodes antigos."
+    }
+  },
+  "bali": {
+    "description": {
+      "de": "Reisterrassen, Tempel und Surfstrände in Indonesien.",
+      "es": "Isla indonesia de terrazas de arroz, templos y surf.",
+      "fr": "Île indonésienne aux rizières en terrasses, temples et plages de surf.",
+      "it": "Isola indonesiana di risaie a terrazza, templi e surf.",
+      "pl": "Indonezyjska wyspa tarasów ryżowych, świątyń i fal dla surferów.",
+      "pt": "Ilha indonésia de arrozais em socalcos, templos e surf."
+    }
+  },
+  "banff": {
+    "description": {
+      "de": "Kanadas ältester Nationalpark in den Rocky Mountains.",
+      "es": "Parque nacional más antiguo de Canadá, en las Montañas Rocosas.",
+      "fr": "Plus ancien parc national canadien, dans les Rocheuses.",
+      "it": "Il più antico parco nazionale canadese, nelle Montagne Rocciose.",
+      "pl": "Najstarszy park narodowy Kanady w Górach Skalistych.",
+      "pt": "Parque nacional mais antigo do Canadá, nas Montanhas Rochosas."
+    }
+  },
+  "belem-tower": {
+    "description": {
+      "de": "Befestigter Turm im manuelinischen Stil an der Tejomündung.",
+      "es": "Torre fortificada de estilo manuelino en el estuario del Tajo.",
+      "fr": "Tour fortifiée de style manuélin à l'estuaire du Tage.",
+      "it": "Torre fortificata in stile manuelino presso l'estuario del Tago.",
+      "pl": "Manuelińska wieża obronna u ujścia Tagu.",
+      "pt": "Torre fortificada de estilo manuelino no estuário do Tejo."
+    }
+  },
+  "ben-nevis": {
+    "description": {
+      "de": "Höchster Berg der Britischen Inseln.",
+      "es": "Mayor montaña de las islas británicas.",
+      "fr": "Plus haute montagne des îles Britanniques.",
+      "it": "La montagna più alta delle isole britanniche.",
+      "pl": "Najwyższa góra Wysp Brytyjskich.",
+      "pt": "Montanha mais alta das ilhas Britânicas."
+    }
+  },
+  "bialowieza": {
+    "description": {
+      "de": "Urwald mit dem Europäischen Wisent.",
+      "es": "Bosque primigenio con bisontes europeos.",
+      "fr": "Forêt primaire abritant le bison d'Europe.",
+      "it": "Foresta primaria con bisonti europei.",
+      "pl": "Puszcza pierwotna i ostoja żubra europejskiego.",
+      "pt": "Floresta primária com bisontes-europeus."
+    }
+  },
+  "big-ben": {
+    "description": {
+      "de": "Westminster-Palast und Elizabeth Tower mit der berühmten Glocke Big Ben.",
+      "es": "Palacio de Westminster y torre de Isabel, que alberga la campana Big Ben.",
+      "fr": "Palais de Westminster et tour Elizabeth, qui abrite la cloche Big Ben.",
+      "it": "Palazzo di Westminster e torre Elizabeth, che ospita la campana Big Ben.",
+      "pl": "Pałac Westminsterski i jego wieża Elżbiety, w której znajduje się słynny dzwon Big Ben.",
+      "pt": "Palácio de Westminster e Torre Elizabeth, que alberga o sino Big Ben."
+    }
+  },
+  "blue-grotto": {
+    "description": {
+      "de": "Meereshöhle mit saphirblauem Licht.",
+      "es": "Cueva marina iluminada por un resplandor azul zafiro.",
+      "fr": "Grotte marine baignée d'une lumière bleu saphir.",
+      "it": "Grotta marina immersa in una luce blu zaffiro.",
+      "pl": "Morska jaskinia wypełniona niezwykłym szafirowym światłem.",
+      "pt": "Gruta marinha banhada por uma luz azul-safira."
+    }
+  },
+  "blue-mosque": {
+    "description": {
+      "de": "Osmanische Moschee mit sechs Minaretten und blauen İznik-Fliesen.",
+      "es": "Mezquita otomana de seis minaretes y azulejos azules de İznik.",
+      "fr": "Mosquée ottomane à six minarets et aux faïences bleues d'İznik.",
+      "it": "Moschea ottomana con sei minareti e piastrelle blu di İznik.",
+      "pl": "Osmański meczet z sześcioma minaretami i błękitnymi płytkami z İzniku.",
+      "pt": "Mesquita otomana de seis minaretes e azulejos azuis de İznik."
+    }
+  },
+  "blue-nile-falls": {
+    "description": {
+      "de": "Rauchendes Wasser am Blauen Nil in Äthiopien.",
+      "es": "Agua humeante del Nilo Azul en Etiopía.",
+      "fr": "Eau fumante du Nil Bleu en Éthiopie.",
+      "it": "Acqua fumante del Nilo Azzurro in Etiopia.",
+      "pl": "Dymiąca Woda, słynny wodospad na Nilu Błękitnym w Etiopii.",
+      "pt": "Água fumegante do Nilo Azul na Etiópia."
+    }
+  },
+  "bora-bora": {
+    "description": {
+      "de": "Vulkaninsel mit Lagune und Korallenriff.",
+      "es": "Isla volcánica rodeada de laguna y arrecife de coral.",
+      "fr": "Île volcanique entourée d'un lagon et d'un récif corallien.",
+      "it": "Isola vulcanica circondata da laguna e barriera corallina.",
+      "pl": "Wulkaniczna wyspa otoczona laguną i rafą koralową.",
+      "pt": "Ilha vulcânica rodeada por lagoa e recife de coral."
+    },
+    "name": {
+      "de": "Bora Bora",
+      "es": "Bora Bora",
+      "fr": "Bora Bora",
+      "it": "Bora Bora",
+      "pl": "Bora Bora",
+      "pt": "Bora Bora"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "borneo": {
+    "description": {
+      "de": "Regenwaldinsel in drei Staaten, Heimat der Orang-Utans.",
+      "es": "Isla selvática compartida por tres países, hogar de orangutanes.",
+      "fr": "Île forestière partagée entre trois pays, habitat des orangs-outans.",
+      "it": "Isola di foreste pluviali condivisa da tre paesi, habitat degli oranghi.",
+      "pl": "Wyspa lasów deszczowych dzielona przez trzy państwa, ojczyzna orangutanów.",
+      "pt": "Ilha florestal partilhada por três países, habitat dos orangotangos."
+    }
+  },
+  "borobudur": {
+    "description": {
+      "de": "Buddhistisches Tempelmandala aus dem 9. Jahrhundert auf Java.",
+      "es": "Templo budista del siglo IX en forma de mandala en Java.",
+      "fr": "Temple bouddhique du IXe siècle en forme de mandala à Java.",
+      "it": "Tempio buddhista del IX secolo a forma di mandala a Giava.",
+      "pl": "Buddyjska świątynia w formie mandali z IX wieku na środkowej Jawie.",
+      "pt": "Templo budista do século IX em forma de mandala em Java."
+    },
+    "name": {
+      "de": "Borobudur",
+      "es": "Borobudur",
+      "fr": "Borobudur",
+      "it": "Borobudur",
+      "pl": "Borobudur",
+      "pt": "Borobudur"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "brandenburg-gate": {
+    "description": {
+      "de": "Klassizistisches Triumphtor und Wahrzeichen Berlins.",
+      "es": "Arco triunfal neoclásico y símbolo de Berlín.",
+      "fr": "Arc de triomphe néoclassique et symbole de Berlin.",
+      "it": "Arco trionfale neoclassico e simbolo di Berlino.",
+      "pl": "Neoklasycystyczny łuk triumfalny i symbol Berlina.",
+      "pt": "Arco triunfal neoclássico e símbolo de Berlim."
+    }
+  },
+  "broad-peak": {
+    "description": {
+      "de": "Achttausender im Karakorum mit langem Gipfelgrat.",
+      "es": "Ochomil del Karakórum con una larga arista cimera.",
+      "fr": "Sommet de plus de huit mille mètres du Karakoram à la longue arête sommitale.",
+      "it": "Ottomila del Karakorum con una lunga cresta sommitale.",
+      "pl": "Ośmiotysięcznik Karakorum o rozległej grani szczytowej.",
+      "pt": "Pico de oito mil metros do Caracórum com uma longa crista no cume."
+    }
+  },
+  "buda-castle": {
+    "description": {
+      "de": "Historische königliche Palastanlage über der Donau.",
+      "es": "Complejo palaciego real histórico sobre el Danubio.",
+      "fr": "Ensemble palatial historique dominant le Danube.",
+      "it": "Storico complesso di palazzi reali affacciato sul Danubio.",
+      "pl": "Historyczny kompleks pałacowy górujący nad Dunajem.",
+      "pt": "Complexo palaciano real histórico sobre o Danúbio."
+    }
+  },
+  "bund-shanghai": {
+    "description": {
+      "de": "Historische Uferpromenade gegenüber der Skyline von Pudong.",
+      "es": "Paseo marítimo histórico frente al perfil urbano de Pudong.",
+      "fr": "Quais historiques face aux gratte-ciel de Pudong.",
+      "it": "Lungofiume storico di fronte ai grattacieli di Pudong.",
+      "pl": "Historyczne nabrzeże z epoki kolonialnej naprzeciw wieżowców Pudongu.",
+      "pt": "Marginal histórica em frente aos arranha-céus de Pudong."
+    }
+  },
+  "burj-khalifa": {
+    "description": {
+      "de": "Das höchste Gebäude der Welt in Dubai.",
+      "es": "El edificio más alto del mundo, en Dubái.",
+      "fr": "Plus haut édifice du monde, à Dubaï.",
+      "it": "L'edificio più alto del mondo, a Dubai.",
+      "pl": "Wieżowiec górujący nad Dubajem, najwyższy budynek świata.",
+      "pt": "O edifício mais alto do mundo, no Dubai."
+    },
+    "name": {
+      "de": "Burj Khalifa",
+      "es": "Burj Khalifa",
+      "fr": "Burj Khalifa",
+      "it": "Burj Khalifa",
+      "pl": "Burj Khalifa",
+      "pt": "Burj Khalifa"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "bwindi": {
+    "description": {
+      "de": "Uralter Regenwald mit Berggorillas.",
+      "es": "Selva antigua con gorilas de montaña.",
+      "fr": "Forêt ancienne abritant des gorilles de montagne.",
+      "it": "Antica foresta pluviale dei gorilla di montagna.",
+      "pl": "Prastary las deszczowy będący ostoją goryli górskich.",
+      "pt": "Floresta tropical antiga com gorilas-da-montanha."
+    }
+  },
+  "cappadocia-fairy-chimneys": {
+    "description": {
+      "de": "Tuffsteinsäulen und Höhlenwohnungen bei Göreme.",
+      "es": "Pináculos de toba y viviendas excavadas cerca de Göreme.",
+      "fr": "Cheminées de fée et habitations troglodytes près de Göreme.",
+      "it": "Camini di fata e abitazioni rupestri vicino a Göreme.",
+      "pl": "Tufowe iglice skalne i wykute w skale domy w dolinie Göreme.",
+      "pt": "Chaminés de fada e habitações escavadas na rocha perto de Göreme."
+    }
+  },
+  "carlsbad-caverns": {
+    "description": {
+      "de": "Riesige Tropfsteinkammern in New Mexico.",
+      "es": "Enormes cámaras con estalactitas en Nuevo México.",
+      "fr": "Immenses salles à stalactites du Nouveau-Mexique.",
+      "it": "Enormi camere con stalattiti nel Nuovo Messico.",
+      "pl": "Ogromne komory zdobione stalaktytami w Nowym Meksyku.",
+      "pt": "Enormes câmaras com estalactites no Novo México."
+    }
+  },
+  "cartagena-old-town": {
+    "description": {
+      "de": "Farbenfrohe koloniale Hafenstadt hinter mächtigen Steinmauern.",
+      "es": "Puerto colonial colorido tras sólidas murallas de piedra.",
+      "fr": "Port colonial coloré derrière de puissants remparts.",
+      "it": "Porto coloniale colorato dietro massicce mura di pietra.",
+      "pl": "Kolorowy kolonialny port za masywnymi kamiennymi murami.",
+      "pt": "Porto colonial colorido atrás de muralhas de pedra."
+    }
+  },
+  "carthage": {
+    "description": {
+      "de": "Punische und römische Ruinen am Golf von Tunis.",
+      "es": "Ruinas púnicas y romanas junto al golfo de Túnez.",
+      "fr": "Ruines puniques et romaines au bord du golfe de Tunis.",
+      "it": "Rovine puniche e romane presso il golfo di Tunisi.",
+      "pl": "Punickie i rzymskie ruiny nad Zatoką Tuniską.",
+      "pt": "Ruínas púnicas e romanas junto ao golfo de Tunes."
+    }
+  },
+  "cave-of-crystals": {
+    "description": {
+      "de": "Bergwerkshöhle mit riesigen Selenitkristallen.",
+      "es": "Cueva minera con gigantescos cristales de selenita.",
+      "fr": "Cavité minière aux gigantesques cristaux de sélénite.",
+      "it": "Cavità mineraria con giganteschi cristalli di selenite.",
+      "pl": "Jaskinia górnicza wypełniona gigantycznymi kryształami selenitu.",
+      "pt": "Cavidade mineira com gigantescos cristais de selenite."
+    }
+  },
+  "charles-bridge": {
+    "description": {
+      "de": "Mittelalterliche Steinbrücke mit Statuen über der Moldau.",
+      "es": "Puente medieval de piedra adornado con estatuas sobre el Moldava.",
+      "fr": "Pont médiéval en pierre orné de statues sur la Vltava.",
+      "it": "Ponte medievale in pietra sulla Moldava, ornato di statue.",
+      "pl": "Średniowieczny kamienny most nad Wełtawą ozdobiony rzeźbami.",
+      "pt": "Ponte medieval de pedra sobre o Moldava, ornamentada com estátuas."
+    }
+  },
+  "chichen-itza": {
+    "description": {
+      "de": "Maya-Stadt mit der Stufenpyramide des Kukulcán.",
+      "es": "Ciudad maya con la pirámide escalonada de Kukulcán.",
+      "fr": "Cité maya avec la pyramide à degrés de Kukulcán.",
+      "it": "Città maya con la piramide a gradoni di Kukulcán.",
+      "pl": "Miasto Majów ze schodkową piramidą Kukulkana.",
+      "pt": "Cidade maia com a pirâmide escalonada de Kukulcán."
+    }
+  },
+  "chitwan": {
+    "description": {
+      "de": "Nashörner, Elefanten und Bengalische Tiger in Nepal.",
+      "es": "Rinocerontes, elefantes y tigres de Bengala en Nepal.",
+      "fr": "Rhinocéros, éléphants et tigres du Bengale au Népal.",
+      "it": "Rinoceronti, elefanti e tigri del Bengala in Nepal.",
+      "pl": "Nepalska dżungla, dom nosorożców, słoni i tygrysów bengalskich.",
+      "pt": "Rinocerontes, elefantes e tigres-de-bengala no Nepal."
+    }
+  },
+  "cho-oyu": {
+    "description": {
+      "de": "Sechsthöchster Berg, auch Türkisgöttin genannt.",
+      "es": "Sexta montaña más alta, llamada diosa turquesa.",
+      "fr": "Sixième plus haute montagne, dite déesse turquoise.",
+      "it": "Sesta montagna più alta, detta dea turchese.",
+      "pl": "Szósty najwyższy szczyt świata, zwany Turkusową Boginią.",
+      "pt": "Sexta montanha mais alta, chamada deusa turquesa."
+    }
+  },
+  "chobe": {
+    "description": {
+      "de": "Elefantenherden am Chobe-Fluss in Botswana.",
+      "es": "Manadas de elefantes junto al río Chobe en Botsuana.",
+      "fr": "Troupeaux d'éléphants le long du fleuve Chobe au Botswana.",
+      "it": "Branchi di elefanti lungo il fiume Chobe in Botswana.",
+      "pl": "Park w Botswanie ze stadami słoni nad rzeką Chobe.",
+      "pt": "Manadas de elefantes junto ao rio Chobe, no Botsuana."
+    }
+  },
+  "christ-the-redeemer": {
+    "description": {
+      "de": "Christusstatue im Art-déco-Stil über Rio de Janeiro.",
+      "es": "Estatua de Cristo de estilo art déco sobre Río de Janeiro.",
+      "fr": "Statue du Christ de style Art déco dominant Rio de Janeiro.",
+      "it": "Statua di Cristo in stile Art déco sopra Rio de Janeiro.",
+      "pl": "Statua Chrystusa w stylu art déco górująca nad Rio de Janeiro.",
+      "pt": "Estátua de Cristo em estilo art déco sobre o Rio de Janeiro."
+    }
+  },
+  "cn-tower": {
+    "description": {
+      "de": "Markanter Fernsehturm in Toronto.",
+      "es": "Torre de telecomunicaciones emblemática de Toronto.",
+      "fr": "Tour de télécommunication emblématique de Toronto.",
+      "it": "Torre di telecomunicazioni simbolo di Toronto.",
+      "pl": "Smukła wieża telekomunikacyjna dominująca nad Toronto.",
+      "pt": "Torre de telecomunicações emblemática de Toronto."
+    }
+  },
+  "cologne-cathedral": {
+    "description": {
+      "de": "Gotischer Dom mit zwei Türmen am Rhein.",
+      "es": "Catedral gótica de dos torres junto al Rin.",
+      "fr": "Cathédrale gothique à deux flèches sur les rives du Rhin.",
+      "it": "Cattedrale gotica con due torri sulle rive del Reno.",
+      "pl": "Gotycka katedra o dwóch wieżach dominująca nad panoramą Renu.",
+      "pt": "Catedral gótica de duas torres junto ao Reno."
+    }
+  },
   "colosseum": {
     "description": {
       "de": "Römisches Amphitheater der Flavier im Zentrum Roms.",
@@ -59,6 +556,503 @@
       "pt": "Coliseu"
     }
   },
+  "corsica": {
+    "description": {
+      "de": "Gebirgige Mittelmeerinsel mit wilder Küste.",
+      "es": "Isla montañosa mediterránea de costa salvaje.",
+      "fr": "Île méditerranéenne montagneuse aux côtes sauvages.",
+      "it": "Isola montuosa del Mediterraneo dalle coste selvagge.",
+      "pl": "Górzysta śródziemnomorska wyspa o dzikim wybrzeżu.",
+      "pt": "Ilha montanhosa mediterrânica de costa selvagem."
+    }
+  },
+  "cotopaxi": {
+    "description": {
+      "de": "Aktiver Kegelvulkan in den ecuadorianischen Anden.",
+      "es": "Volcán activo de cono perfecto en los Andes ecuatorianos.",
+      "fr": "Volcan actif au cône régulier dans les Andes équatoriennes.",
+      "it": "Vulcano attivo dal cono regolare nelle Ande ecuadoriane.",
+      "pl": "Aktywny wulkan o niemal idealnym stożku w Andach Ekwadoru.",
+      "pt": "Vulcão ativo de cone regular nos Andes equatorianos."
+    }
+  },
+  "crete": {
+    "description": {
+      "de": "Größte griechische Insel und Wiege der minoischen Kultur.",
+      "es": "Mayor isla griega y cuna de la civilización minoica.",
+      "fr": "Plus grande île grecque et berceau de la civilisation minoenne.",
+      "it": "La più grande isola greca, culla della civiltà minoica.",
+      "pl": "Największa wyspa Grecji i kolebka cywilizacji minojskiej.",
+      "pt": "Maior ilha grega e berço da civilização minoica."
+    }
+  },
+  "cuba": {
+    "description": {
+      "de": "Größte Karibikinsel mit Kolonialstädten und Tabaktälern.",
+      "es": "Mayor isla caribeña, con ciudades coloniales y valles de tabaco.",
+      "fr": "Plus grande île des Caraïbes aux villes coloniales et vallées du tabac.",
+      "it": "La più grande isola caraibica, con città coloniali e valli del tabacco.",
+      "pl": "Największa wyspa Karaibów z kolonialnymi miastami i dolinami tytoniowymi.",
+      "pt": "Maior ilha das Caraíbas, com cidades coloniais e vales do tabaco."
+    },
+    "name": {
+      "de": "Kuba",
+      "es": "Cuba",
+      "fr": "Cuba",
+      "it": "Cuba",
+      "pl": "Kuba",
+      "pt": "Cuba"
+    },
+    "nameReview": "LOCALIZED_EXONYM"
+  },
+  "cyprus": {
+    "description": {
+      "de": "Östliche Mittelmeerinsel mit antiken Ruinen und Stränden.",
+      "es": "Isla del Mediterráneo oriental con ruinas antiguas y playas.",
+      "fr": "Île de Méditerranée orientale aux ruines antiques et plages.",
+      "it": "Isola del Mediterraneo orientale con antiche rovine e spiagge.",
+      "pl": "Wyspa wschodniej części Morza Śródziemnego z ruinami i plażami.",
+      "pt": "Ilha do Mediterrâneo oriental com ruínas antigas e praias."
+    }
+  },
+  "dachstein-ice-cave": {
+    "description": {
+      "de": "Eiskammern im Dachsteinmassiv.",
+      "es": "Cavernas heladas del macizo del Dachstein.",
+      "fr": "Cavernes glacées du massif du Dachstein.",
+      "it": "Caverne di ghiaccio nel massiccio del Dachstein.",
+      "pl": "Lodowe jaskinie pod masywem Dachstein.",
+      "pt": "Cavernas geladas do maciço de Dachstein."
+    }
+  },
+  "danakil": {
+    "description": {
+      "de": "Bunte heiße Quellen und Salzflächen in der Afar-Region.",
+      "es": "Fuentes termales de colores y salares de la región de Afar.",
+      "fr": "Sources chaudes colorées et étendues de sel de l'Afar.",
+      "it": "Sorgenti termali colorate e distese di sale nella regione dell'Afar.",
+      "pl": "Barwne gorące źródła i solniska w regionie Afar.",
+      "pt": "Fontes termais coloridas e extensões de sal da região de Afar."
+    }
+  },
+  "dead-sea": {
+    "description": {
+      "de": "Extrem salzhaltiger See, dessen Ufer weit unter dem Meeresspiegel liegen.",
+      "es": "Lago hipersalino cuyas orillas están muy por debajo del nivel del mar.",
+      "fr": "Lac hypersalé dont les rives sont bien en dessous du niveau marin.",
+      "it": "Lago ipersalino le cui rive si trovano molto sotto il livello del mare.",
+      "pl": "Silnie zasolone jezioro, którego brzegi leżą głęboko poniżej poziomu morza.",
+      "pt": "Lago hipersalino cujas margens ficam muito abaixo do nível do mar."
+    }
+  },
+  "death-valley": {
+    "description": {
+      "de": "Heißester, trockenster und tiefster Nationalpark Nordamerikas.",
+      "es": "Parque nacional más cálido, seco y bajo de Norteamérica.",
+      "fr": "Parc national le plus chaud, sec et bas d'Amérique du Nord.",
+      "it": "Parco nazionale più caldo, arido e basso del Nordamerica.",
+      "pl": "Najgorętszy, najsuchszy i najniżej położony park narodowy Ameryki Północnej.",
+      "pt": "Parque nacional mais quente, seco e baixo da América do Norte."
+    }
+  },
+  "denali": {
+    "description": {
+      "de": "Höchster Berg Nordamerikas, auch Mount McKinley genannt.",
+      "es": "Mayor montaña de Norteamérica, también llamada monte McKinley.",
+      "fr": "Plus haute montagne d'Amérique du Nord, aussi appelée mont McKinley.",
+      "it": "La montagna più alta del Nordamerica, chiamata anche monte McKinley.",
+      "pl": "Najwyższy szczyt Ameryki Północnej, znany także jako Mount McKinley.",
+      "pt": "Montanha mais alta da América do Norte, também chamada monte McKinley."
+    }
+  },
+  "denali-national-park": {
+    "description": {
+      "de": "Alaskische Wildnis um Nordamerikas höchsten Berg.",
+      "es": "Naturaleza salvaje de Alaska alrededor del mayor pico de Norteamérica.",
+      "fr": "Nature sauvage de l'Alaska autour du plus haut sommet nord-américain.",
+      "it": "Natura selvaggia dell'Alaska intorno alla vetta più alta del Nordamerica.",
+      "pl": "Ogromne obszary dzikiej Alaski wokół najwyższego szczytu Ameryki Północnej.",
+      "pt": "Natureza selvagem do Alasca em torno do pico mais alto da América do Norte."
+    }
+  },
+  "detian-falls": {
+    "description": {
+      "de": "Grenzüberschreitende Kaskaden zwischen China und Vietnam.",
+      "es": "Cascadas escalonadas entre China y Vietnam.",
+      "fr": "Cascades étagées entre la Chine et le Vietnam.",
+      "it": "Cascate terrazzate tra Cina e Vietnam.",
+      "pl": "Tarasowe wodospady na granicy Chin i Wietnamu.",
+      "pt": "Cascatas em socalcos entre a China e o Vietname."
+    }
+  },
+  "dhaulagiri": {
+    "description": {
+      "de": "Siebthöchster Berg der Welt im nepalesischen Dhaulagiri Himal.",
+      "es": "Séptima montaña más alta del mundo, en el Dhaulagiri Himal de Nepal.",
+      "fr": "Septième plus haute montagne du monde, dans le Dhaulagiri Himal au Népal.",
+      "it": "Settima montagna più alta del mondo, nel Dhaulagiri Himal in Nepal.",
+      "pl": "Siódmy najwyższy szczyt świata w masywie Dhaulagiri w Nepalu.",
+      "pt": "Sétima montanha mais alta do mundo, no Dhaulagiri Himal do Nepal."
+    }
+  },
+  "doges-palace": {
+    "description": {
+      "de": "Gotischer Dogenpalast am Markusplatz in Venedig.",
+      "es": "Palacio gótico veneciano junto a la plaza de San Marcos.",
+      "fr": "Palais gothique vénitien près de la place Saint-Marc.",
+      "it": "Palazzo gotico veneziano accanto a piazza San Marco.",
+      "pl": "Wenecki gotycki pałac przy placu św. Marka.",
+      "pt": "Palácio gótico veneziano junto à praça de São Marcos."
+    }
+  },
+  "dubrovnik-old-town": {
+    "description": {
+      "de": "Ummauerte Hafenstadt an der Adria mit roten Ziegeldächern.",
+      "es": "Puerto amurallado del Adriático con tejados de terracota.",
+      "fr": "Port fortifié de l'Adriatique aux toits de terre cuite.",
+      "it": "Porto fortificato dell'Adriatico con tetti di terracotta.",
+      "pl": "Otoczone murami adriatyckie miasto z dachami z terakoty.",
+      "pt": "Porto amuralhado do Adriático com telhados de terracota."
+    }
+  },
+  "duomo-florence": {
+    "description": {
+      "de": "Kathedrale von Florenz mit der roten Kuppel Brunelleschis.",
+      "es": "Catedral florentina con la cúpula roja de Brunelleschi.",
+      "fr": "Cathédrale de Florence avec la coupole rouge de Brunelleschi.",
+      "it": "Cattedrale fiorentina con la cupola rossa del Brunelleschi.",
+      "pl": "Florentyńska katedra z czerwoną kopułą Brunelleschiego.",
+      "pt": "Catedral florentina com a cúpula vermelha de Brunelleschi."
+    }
+  },
+  "easter-island": {
+    "description": {
+      "de": "Abgelegene Pazifikinsel der Rapa Nui und ihrer Moai.",
+      "es": "Remota isla del Pacífico de los rapanui y sus moáis.",
+      "fr": "Île isolée du Pacifique des Rapa Nui et de leurs moaï.",
+      "it": "Remota isola del Pacifico dei rapanui e dei loro moai.",
+      "pl": "Odległa wyspa Pacyfiku, ojczyzna Rapa Nui i posągów moai.",
+      "pt": "Ilha remota do Pacífico dos rapanuis e dos seus moais."
+    }
+  },
+  "easter-island-moai": {
+    "description": {
+      "de": "Monumentale Steinfiguren der Rapa Nui.",
+      "es": "Estatuas monumentales de piedra de los rapanui.",
+      "fr": "Statues monumentales de pierre du peuple rapanui.",
+      "it": "Statue monumentali di pietra del popolo rapanui.",
+      "pl": "Monumentalne kamienne posągi ludu Rapa Nui.",
+      "pt": "Estátuas monumentais de pedra do povo rapanui."
+    }
+  },
+  "eiffel-tower": {
+    "description": {
+      "de": "Schmiedeeiserner Fachwerkturm auf dem Marsfeld in Paris.",
+      "es": "Torre de hierro forjado en el Campo de Marte de París.",
+      "fr": "Tour en fer forgé sur le Champ-de-Mars à Paris.",
+      "it": "Torre in ferro battuto sul Campo di Marte a Parigi.",
+      "pl": "Żelazna wieża o ażurowej konstrukcji na paryskim Polu Marsowym.",
+      "pt": "Torre de ferro forjado no Campo de Marte, em Paris."
+    }
+  },
+  "eiger": {
+    "description": {
+      "de": "Berner Alpengipfel mit berühmter Nordwand.",
+      "es": "Gigante de los Alpes berneses con una famosa cara norte.",
+      "fr": "Géant des Alpes bernoises à la célèbre face nord.",
+      "it": "Gigante delle Alpi bernesi dalla famosa parete nord.",
+      "pl": "Olbrzym Alp Berneńskich słynący z północnej ściany.",
+      "pt": "Gigante dos Alpes Berneses com uma célebre face norte."
+    }
+  },
+  "eisriesenwelt": {
+    "description": {
+      "de": "Größte Eishöhle der Welt in den österreichischen Alpen.",
+      "es": "Mayor cueva de hielo del mundo, en los Alpes austríacos.",
+      "fr": "Plus grande grotte de glace du monde dans les Alpes autrichiennes.",
+      "it": "La più grande grotta di ghiaccio del mondo, nelle Alpi austriache.",
+      "pl": "Największa jaskinia lodowa świata, w austriackich Alpach.",
+      "pt": "Maior gruta de gelo do mundo, nos Alpes austríacos."
+    }
+  },
+  "elbrus": {
+    "description": {
+      "de": "Höchster Berg Europas, ein ruhender Vulkan im Kaukasus.",
+      "es": "Mayor montaña de Europa, volcán inactivo del Cáucaso.",
+      "fr": "Plus haute montagne d'Europe, volcan endormi du Caucase.",
+      "it": "La montagna più alta d'Europa, vulcano dormiente del Caucaso.",
+      "pl": "Najwyższy szczyt Europy, uśpiony wulkan na Kaukazie.",
+      "pt": "Montanha mais alta da Europa, vulcão adormecido do Cáucaso."
+    }
+  },
+  "ephesus": {
+    "description": {
+      "de": "Ruinen einer griechischen und römischen Hafenstadt.",
+      "es": "Ruinas de una antigua ciudad portuaria griega y romana.",
+      "fr": "Ruines d'une ancienne cité portuaire grecque et romaine.",
+      "it": "Rovine di un'antica città portuale greca e romana.",
+      "pl": "Ruiny wielkiego greckiego i rzymskiego miasta portowego.",
+      "pt": "Ruínas de uma antiga cidade portuária grega e romana."
+    }
+  },
+  "etosha": {
+    "description": {
+      "de": "Salzpfanne in Namibia mit Wildtieren an Wasserstellen.",
+      "es": "Salina namibia con fauna que acude a los abrevaderos.",
+      "fr": "Dépression saline namibienne et faune autour des points d'eau.",
+      "it": "Depressione salina della Namibia con animali presso le pozze d'acqua.",
+      "pl": "Namibijski park wokół olbrzymiego solniska, ze zwierzętami przy wodopojach.",
+      "pt": "Depressão salina da Namíbia com animais junto aos pontos de água."
+    }
+  },
+  "everest": {
+    "description": {
+      "de": "Höchster Berg der Erde über dem Meeresspiegel.",
+      "es": "Montaña más alta de la Tierra sobre el nivel del mar.",
+      "fr": "Plus haute montagne du monde au-dessus du niveau marin.",
+      "it": "La montagna più alta della Terra sul livello del mare.",
+      "pl": "Najwyższy szczyt świata nad poziomem morza.",
+      "pt": "Montanha mais alta da Terra acima do nível do mar."
+    }
+  },
+  "everglades": {
+    "description": {
+      "de": "Subtropische Feuchtgebiete mit Alligatoren und Mangroven.",
+      "es": "Humedales subtropicales con caimanes y manglares.",
+      "fr": "Zones humides subtropicales aux alligators et mangroves.",
+      "it": "Zone umide subtropicali con alligatori e mangrovie.",
+      "pl": "Subtropikalne mokradła z aligatorami i namorzynami.",
+      "pt": "Zonas húmidas subtropicais com aligátores e mangais."
+    }
+  },
+  "eyjafjallajokull": {
+    "description": {
+      "de": "Isländischer Gletschervulkan, dessen Ausbruch 2010 den Flugverkehr beeinträchtigte.",
+      "es": "Volcán glaciar islandés cuya erupción de 2010 afectó al tráfico aéreo.",
+      "fr": "Volcan sous-glaciaire islandais dont l'éruption de 2010 perturba le trafic aérien.",
+      "it": "Vulcano glaciale islandese la cui eruzione del 2010 perturbò il traffico aereo.",
+      "pl": "Islandzki wulkan pod lodowcem, którego erupcja w 2010 roku zakłóciła ruch lotniczy.",
+      "pt": "Vulcão glaciar islandês cuja erupção de 2010 perturbou o tráfego aéreo."
+    }
+  },
+  "faroe-islands": {
+    "description": {
+      "de": "Windgepeitschter Nordatlantikarchipel mit Grasdachhäusern.",
+      "es": "Archipiélago del Atlántico norte de casas con tejados de hierba.",
+      "fr": "Archipel venteux de l'Atlantique nord aux maisons à toit végétal.",
+      "it": "Arcipelago ventoso dell'Atlantico settentrionale con tetti erbosi.",
+      "pl": "Wietrzny północnoatlantycki archipelag z domami o trawiastych dachach.",
+      "pt": "Arquipélago ventoso do Atlântico Norte com telhados de erva."
+    }
+  },
+  "fatehpur-sikri": {
+    "description": {
+      "de": "Mogul-Hauptstadt aus rotem Sandstein, nach wenigen Jahren aufgegeben.",
+      "es": "Capital mogola de arenisca roja abandonada pocos años después.",
+      "fr": "Capitale moghole en grès rouge abandonnée après quelques années.",
+      "it": "Capitale moghul in arenaria rossa abbandonata dopo pochi anni.",
+      "pl": "Mogolska stolica z czerwonego piaskowca, opuszczona po krótkim okresie świetności.",
+      "pt": "Capital mogol de arenito vermelho abandonada após poucos anos."
+    }
+  },
+  "fiji-viti-levu": {
+    "description": {
+      "de": "Hauptinsel Fidschis mit Hochland und Korallenküste.",
+      "es": "Isla principal de Fiyi con tierras altas y costa coralina.",
+      "fr": "Île principale des Fidji aux hautes terres et côtes coralliennes.",
+      "it": "Isola principale delle Figi con altopiani e coste coralline.",
+      "pl": "Główna wyspa Fidżi z górami i koralowym wybrzeżem.",
+      "pt": "Ilha principal das Fiji com planaltos e costa coralina."
+    },
+    "name": {
+      "de": "Viti Levu",
+      "es": "Viti Levu",
+      "fr": "Viti Levu",
+      "it": "Viti Levu",
+      "pl": "Viti Levu",
+      "pt": "Viti Levu"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "fingal-cave": {
+    "description": {
+      "de": "Meereshöhle mit Basaltsäulen auf Staffa.",
+      "es": "Cueva marina de columnas basálticas en Staffa.",
+      "fr": "Grotte marine à colonnes basaltiques sur Staffa.",
+      "it": "Grotta marina con colonne basaltiche sull'isola di Staffa.",
+      "pl": "Morska jaskinia wśród bazaltowych kolumn na wyspie Staffa.",
+      "pt": "Gruta marinha de colunas basálticas na ilha de Staffa."
+    }
+  },
+  "fiordland": {
+    "description": {
+      "de": "Von Gletschern geformte Fjorde und Regenwälder Neuseelands.",
+      "es": "Fiordos glaciares y bosques lluviosos de Nueva Zelanda.",
+      "fr": "Fjords glaciaires et forêts pluviales de Nouvelle-Zélande.",
+      "it": "Fiordi glaciali e foreste pluviali della Nuova Zelanda.",
+      "pl": "Fiordy wyrzeźbione przez lodowce i lasy deszczowe Nowej Zelandii.",
+      "pt": "Fiordes glaciares e florestas pluviais da Nova Zelândia."
+    }
+  },
+  "fitz-roy": {
+    "description": {
+      "de": "Granitnadel in Patagonien.",
+      "es": "Aguja granítica de la Patagonia.",
+      "fr": "Aiguille granitique de Patagonie.",
+      "it": "Guglia di granito della Patagonia.",
+      "pl": "Granitowa iglica w Patagonii.",
+      "pt": "Agulha granítica da Patagónia."
+    }
+  },
+  "forbidden-city": {
+    "description": {
+      "de": "Kaiserliche Palastanlage im Herzen Pekings.",
+      "es": "Complejo palaciego imperial en Pekín.",
+      "fr": "Ensemble palatial impérial au cœur de Pékin.",
+      "it": "Complesso del palazzo imperiale nel cuore di Pechino.",
+      "pl": "Cesarski kompleks pałacowy w centrum Pekinu.",
+      "pt": "Complexo palaciano imperial no centro de Pequim."
+    }
+  },
+  "fuji": {
+    "description": {
+      "de": "Heiliger japanischer Vulkan mit symmetrischem Kegel.",
+      "es": "Volcán sagrado japonés de cono simétrico.",
+      "fr": "Volcan sacré japonais au cône symétrique.",
+      "it": "Vulcano sacro giapponese dal cono simmetrico.",
+      "pl": "Święty japoński wulkan o symetrycznym stożku.",
+      "pt": "Vulcão sagrado japonês de cone simétrico."
+    }
+  },
+  "fushimi-inari": {
+    "description": {
+      "de": "Tausende zinnoberrote Torii-Tore an einem heiligen Hügel.",
+      "es": "Miles de puertas torii bermellón en una colina sagrada.",
+      "fr": "Des milliers de portiques torii vermillon sur une colline sacrée.",
+      "it": "Migliaia di portali torii vermigli lungo una collina sacra.",
+      "pl": "Tysiące cynobrowych bram torii wijących się po zboczu świętego wzgórza.",
+      "pt": "Milhares de portais torii vermelhos numa colina sagrada."
+    }
+  },
+  "galapagos-santa-cruz": {
+    "description": {
+      "de": "Vulkanarchipel mit Darwinfinken und Riesenschildkröten.",
+      "es": "Archipiélago volcánico de pinzones de Darwin y tortugas gigantes.",
+      "fr": "Archipel volcanique des pinsons de Darwin et des tortues géantes.",
+      "it": "Arcipelago vulcanico dei fringuelli di Darwin e delle tartarughe giganti.",
+      "pl": "Wulkaniczny archipelag zięb Darwina i olbrzymich żółwi.",
+      "pt": "Arquipélago vulcânico dos tentilhões de Darwin e das tartarugas gigantes."
+    }
+  },
+  "gardens-by-the-bay": {
+    "description": {
+      "de": "Futuristische Supertrees und Gewächshäuser in Singapur.",
+      "es": "Superárboles futuristas e invernaderos en Singapur.",
+      "fr": "Supertrees futuristes et serres à Singapour.",
+      "it": "Supertree futuristici e serre a Singapore.",
+      "pl": "Futurystyczne superdrzewa i szklarnie w Singapurze.",
+      "pt": "Superárvores futuristas e estufas em Singapura."
+    }
+  },
+  "gasherbrum-i": {
+    "description": {
+      "de": "Achttausender im Karakorum, auch Hidden Peak genannt.",
+      "es": "Ochomil del Karakórum, también llamado Hidden Peak.",
+      "fr": "Sommet de plus de huit mille mètres du Karakoram, aussi appelé Hidden Peak.",
+      "it": "Ottomila del Karakorum, chiamato anche Hidden Peak.",
+      "pl": "Ośmiotysięcznik Karakorum, znany także jako Hidden Peak.",
+      "pt": "Pico de oito mil metros do Caracórum, também chamado Hidden Peak."
+    }
+  },
+  "gasherbrum-ii": {
+    "description": {
+      "de": "Achttausender im Gasherbrum-Massiv des Karakorum.",
+      "es": "Ochomil del Karakórum en el macizo Gasherbrum.",
+      "fr": "Sommet de plus de huit mille mètres du massif du Gasherbrum, au Karakoram.",
+      "it": "Ottomila del Karakorum nel massiccio del Gasherbrum.",
+      "pl": "Ośmiotysięcznik Karakorum w masywie Gaszerbrum.",
+      "pt": "Pico de oito mil metros do Caracórum no maciço Gasherbrum."
+    }
+  },
+  "gerlach": {
+    "description": {
+      "de": "Höchster Gipfel der Tatra und der Karpaten.",
+      "es": "Mayor cumbre de los Tatras y los Cárpatos.",
+      "fr": "Plus haut sommet des Tatras et des Carpates.",
+      "it": "Vetta più alta dei Tatra e dei Carpazi.",
+      "pl": "Najwyższy szczyt Tatr i całych Karpat.",
+      "pt": "Pico mais alto dos Tatras e dos Cárpatos."
+    }
+  },
+  "glacier-national-park": {
+    "description": {
+      "de": "Alpine Gipfel und Seen an der Grenze Montanas zu Kanada.",
+      "es": "Cumbres alpinas y lagos en la frontera de Montana con Canadá.",
+      "fr": "Sommets alpins et lacs à la frontière du Montana avec le Canada.",
+      "it": "Cime alpine e laghi al confine tra il Montana e il Canada.",
+      "pl": "Górskie szczyty i jeziora Montany przy granicy z Kanadą.",
+      "pt": "Picos alpinos e lagos na fronteira de Montana com o Canadá."
+    }
+  },
+  "gobi": {
+    "description": {
+      "de": "Kalte Wüstensteppe der Mongolei und Nordchinas.",
+      "es": "Estepa desértica fría de Mongolia y el norte de China.",
+      "fr": "Steppe désertique froide de Mongolie et du nord chinois.",
+      "it": "Steppa desertica fredda della Mongolia e della Cina settentrionale.",
+      "pl": "Chłodna pustynia stepowa Mongolii i północnych Chin.",
+      "pt": "Estepe desértica fria da Mongólia e do norte da China."
+    }
+  },
+  "gocta": {
+    "description": {
+      "de": "Wasserfall im peruanischen Nebelwald.",
+      "es": "Cascada del bosque nuboso peruano.",
+      "fr": "Cascade de la forêt de nuages péruvienne.",
+      "it": "Cascata della foresta nebulare peruviana.",
+      "pl": "Wodospad w peruwiańskim lesie mglistym, długo mało znany poza regionem.",
+      "pt": "Cascata da floresta nublada peruana."
+    }
+  },
+  "golden-gate-bridge": {
+    "description": {
+      "de": "Orangefarbene Hängebrücke über die Golden-Gate-Meerenge.",
+      "es": "Puente colgante naranja sobre el estrecho de Golden Gate.",
+      "fr": "Pont suspendu orange sur le détroit du Golden Gate.",
+      "it": "Ponte sospeso arancione sullo stretto del Golden Gate.",
+      "pl": "Pomarańczowy most wiszący nad cieśniną Golden Gate w San Francisco.",
+      "pt": "Ponte suspensa alaranjada sobre o estreito de Golden Gate."
+    }
+  },
+  "golden-temple-amritsar": {
+    "description": {
+      "de": "Vergoldeter Sikh-Tempel an einem heiligen Wasserbecken.",
+      "es": "Templo sij dorado junto a un estanque sagrado.",
+      "fr": "Temple sikh doré au bord d'un bassin sacré.",
+      "it": "Tempio sikh dorato accanto a una vasca sacra.",
+      "pl": "Pozłacana świątynia sikhijska otoczona świętym zbiornikiem wodnym.",
+      "pt": "Templo sique dourado junto a um tanque sagrado."
+    }
+  },
+  "gotland": {
+    "description": {
+      "de": "Hansestadt Visby und Kalksteinfelsen.",
+      "es": "Ciudad hanseática de Visby y acantilados calcáreos.",
+      "fr": "Ville hanséatique de Visby et falaises calcaires.",
+      "it": "Città anseatica di Visby e scogliere calcaree.",
+      "pl": "Hanzeatyckie Visby i wapienne klify na bałtyckiej wyspie.",
+      "pt": "Cidade hanseática de Visby e falésias calcárias."
+    },
+    "name": {
+      "de": "Gotland",
+      "es": "Gotland",
+      "fr": "Gotland",
+      "it": "Gotland",
+      "pl": "Gotland",
+      "pt": "Gotland"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
   "grand-canyon": {
     "description": {
       "de": "Steile Schlucht, die der Colorado River in Nordarizona geformt hat.",
@@ -77,6 +1071,46 @@
       "it": "Grand Canyon",
       "pl": "Wielki Kanion Kolorado",
       "pt": "Grand Canyon"
+    }
+  },
+  "grand-palace-bangkok": {
+    "description": {
+      "de": "Vergoldete Palastanlage am Chao Phraya.",
+      "es": "Complejo palaciego dorado junto al Chao Phraya.",
+      "fr": "Ensemble palatial doré au bord du Chao Phraya.",
+      "it": "Complesso reale dorato sulle rive del Chao Phraya.",
+      "pl": "Złocony kompleks królewski nad rzeką Menam.",
+      "pt": "Complexo palaciano dourado junto ao Chao Phraya."
+    }
+  },
+  "great-barrier-reef": {
+    "description": {
+      "de": "Größtes Korallenriffsystem der Welt vor Queensland.",
+      "es": "Mayor sistema de arrecifes de coral del mundo frente a Queensland.",
+      "fr": "Plus vaste système de récifs coralliens du monde au large du Queensland.",
+      "it": "Il più grande sistema di barriere coralline al mondo al largo del Queensland.",
+      "pl": "Największy na świecie system raf koralowych u wybrzeży Queenslandu.",
+      "pt": "Maior sistema de recifes de coral do mundo ao largo de Queensland."
+    }
+  },
+  "great-mosque-djenne": {
+    "description": {
+      "de": "Monumentale Lehmziegelmoschee in Mali.",
+      "es": "Gran mezquita de adobe en Malí.",
+      "fr": "Grande mosquée en briques de terre au Mali.",
+      "it": "Grande moschea in mattoni di terra cruda in Mali.",
+      "pl": "Wielki meczet z suszonej cegły w Mali.",
+      "pt": "Grande mesquita de tijolos de terra crua no Mali."
+    }
+  },
+  "great-victoria-desert": {
+    "description": {
+      "de": "Abgelegene Wüste im Süden Australiens.",
+      "es": "Desierto remoto del sur de Australia.",
+      "fr": "Désert isolé du sud de l'Australie.",
+      "it": "Deserto remoto dell'Australia meridionale.",
+      "pl": "Odległa pustynia południowej Australii.",
+      "pt": "Deserto remoto do sul da Austrália."
     }
   },
   "great-wall": {
@@ -99,6 +1133,46 @@
       "pt": "Grande Muralha da China"
     }
   },
+  "greenland": {
+    "description": {
+      "de": "Größte Insel der Welt, größtenteils von einem Eisschild bedeckt.",
+      "es": "Mayor isla del mundo, cubierta en gran parte por hielo.",
+      "fr": "Plus grande île du monde, largement couverte de glace.",
+      "it": "La più grande isola del mondo, in gran parte coperta di ghiaccio.",
+      "pl": "Największa wyspa świata, w większości pokryta lądolodem.",
+      "pt": "Maior ilha do mundo, em grande parte coberta por gelo."
+    }
+  },
+  "grossglockner": {
+    "description": {
+      "de": "Höchster Berg Österreichs.",
+      "es": "Mayor montaña de Austria.",
+      "fr": "Plus haute montagne d'Autriche.",
+      "it": "La montagna più alta dell'Austria.",
+      "pl": "Najwyższy szczyt Austrii.",
+      "pt": "Montanha mais alta da Áustria."
+    }
+  },
+  "gullfoss": {
+    "description": {
+      "de": "Zweistufiger goldener Wasserfall am Golden Circle Islands.",
+      "es": "Cascada dorada de dos niveles en el Círculo Dorado islandés.",
+      "fr": "Cascade dorée à deux niveaux du Cercle d'or islandais.",
+      "it": "Cascata dorata a due livelli nel Circolo d'Oro islandese.",
+      "pl": "Dwupoziomowy Złoty Wodospad na islandzkim Złotym Kręgu.",
+      "pt": "Cascata dourada de dois níveis no Círculo Dourado islandês."
+    }
+  },
+  "gyeongbokgung": {
+    "description": {
+      "de": "Königspalast der Joseon-Dynastie in Seoul.",
+      "es": "Palacio real de la dinastía Joseon en Seúl.",
+      "fr": "Palais royal de la dynastie Joseon à Séoul.",
+      "it": "Palazzo reale della dinastia Joseon a Seul.",
+      "pl": "Wielki pałac królewski dynastii Joseon w Seulu.",
+      "pt": "Palácio real da dinastia Joseon em Seul."
+    }
+  },
   "ha-long-bay": {
     "description": {
       "de": "Smaragdgrüne Bucht mit Tausenden steiler Kalksteinfelsen und Inseln.",
@@ -117,6 +1191,135 @@
       "it": "Baia di Ha Long",
       "pl": "Zatoka Ha Long",
       "pt": "Baía de Ha Long"
+    }
+  },
+  "hagia-sophia": {
+    "description": {
+      "de": "Byzantinischer Kuppelbau in Istanbul, heute eine Moschee.",
+      "es": "Monumento bizantino con cúpula, hoy mezquita en Estambul.",
+      "fr": "Monument byzantin à coupole, aujourd'hui mosquée à Istanbul.",
+      "it": "Monumento bizantino a cupola, oggi moschea a Istanbul.",
+      "pl": "Bizantyjska budowla z wielką kopułą, obecnie meczet w Stambule.",
+      "pt": "Monumento bizantino com cúpula, hoje mesquita em Istambul."
+    }
+  },
+  "hassan-ii-mosque": {
+    "description": {
+      "de": "Moschee am Atlantik in Casablanca mit hohem Minarett und marokkanischer Handwerkskunst.",
+      "es": "Mezquita frente al Atlántico en Casablanca, con alto minarete y artesanía marroquí.",
+      "fr": "Mosquée de Casablanca en bord d'Atlantique, au haut minaret et à l'artisanat marocain remarquable.",
+      "it": "Moschea sull'Atlantico a Casablanca con alto minareto e artigianato marocchino.",
+      "pl": "Meczet nad oceanem w Casablance, słynący z wysokiego minaretu i marokańskiego rzemiosła.",
+      "pt": "Mesquita junto ao Atlântico em Casablanca, com alto minarete e artesanato marroquino."
+    }
+  },
+  "hawaii-big-island": {
+    "description": {
+      "de": "Vulkaninsel mit Mauna Kea und Kīlauea.",
+      "es": "Isla volcánica de Mauna Kea y Kīlauea.",
+      "fr": "Île volcanique du Mauna Kea et du Kīlauea.",
+      "it": "Isola vulcanica di Mauna Kea e Kīlauea.",
+      "pl": "Wulkaniczna Wielka Wyspa z Mauna Kea i Kīlaueą.",
+      "pt": "Ilha vulcânica de Mauna Kea e Kīlauea."
+    }
+  },
+  "hekla": {
+    "description": {
+      "de": "Isländischer Vulkan, auch Tor zur Hölle genannt.",
+      "es": "Volcán islandés conocido como puerta del infierno.",
+      "fr": "Volcan islandais surnommé porte de l'enfer.",
+      "it": "Vulcano islandese soprannominato porta dell'inferno.",
+      "pl": "Słynny czynny wulkan Islandii, zwany Wrotami Piekieł.",
+      "pt": "Vulcão islandês conhecido como porta do inferno."
+    }
+  },
+  "hermitage-winter-palace": {
+    "description": {
+      "de": "Barocker Zarenpalast mit einer umfangreichen Kunstsammlung.",
+      "es": "Palacio barroco de los zares con una gran colección de arte.",
+      "fr": "Palais baroque des tsars abritant une vaste collection d'art.",
+      "it": "Palazzo barocco degli zar con una vasta collezione d'arte.",
+      "pl": "Barokowy pałac carów, dziś część wielkiego muzeum sztuki.",
+      "pt": "Palácio barroco dos czares com uma vasta coleção de arte."
+    }
+  },
+  "himeji-castle": {
+    "description": {
+      "de": "Strahlend weiße Feudalburg, ein Meisterwerk japanischer Festungsbaukunst.",
+      "es": "Castillo feudal blanco, obra maestra de la fortificación japonesa.",
+      "fr": "Château féodal blanc, chef-d'œuvre de fortification japonaise.",
+      "it": "Castello feudale bianco, capolavoro delle fortificazioni giapponesi.",
+      "pl": "Lśniący biały zamek feudalny, arcydzieło japońskiej architektury obronnej.",
+      "pt": "Castelo feudal branco, obra-prima das fortificações japonesas."
+    }
+  },
+  "hobbiton": {
+    "description": {
+      "de": "Ländliches Filmdorf aus den Mittelerde-Filmen.",
+      "es": "Aldea rural construida para las películas de la Tierra Media.",
+      "fr": "Village de campagne construit pour les films de la Terre du Milieu.",
+      "it": "Villaggio rurale costruito per i film della Terra di Mezzo.",
+      "pl": "Filmowa wioska Śródziemia pośród zielonych wzgórz.",
+      "pt": "Aldeia rural criada para os filmes da Terra Média."
+    },
+    "name": {
+      "de": "Hobbiton Movie Set",
+      "es": "Hobbiton Movie Set",
+      "fr": "Hobbiton Movie Set",
+      "it": "Hobbiton Movie Set",
+      "pl": "Hobbiton Movie Set",
+      "pt": "Hobbiton Movie Set"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "hokkaido": {
+    "description": {
+      "de": "Nordjapanische Insel mit Pulverschnee und Vulkanparks.",
+      "es": "Isla del norte japonés de nieve en polvo y parques volcánicos.",
+      "fr": "Île du nord du Japon aux neiges poudreuses et parcs volcaniques.",
+      "it": "Isola settentrionale del Giappone con neve farinosa e parchi vulcanici.",
+      "pl": "Północna wyspa Japonii z puszystym śniegiem i parkami wulkanicznymi.",
+      "pt": "Ilha setentrional japonesa de neve em pó e parques vulcânicos."
+    }
+  },
+  "hollywood-sign": {
+    "description": {
+      "de": "Riesige weiße Buchstaben am Mount Lee über Los Angeles.",
+      "es": "Letras blancas gigantes sobre Los Ángeles, en el monte Lee.",
+      "fr": "Lettres blanches géantes sur le mont Lee à Los Angeles.",
+      "it": "Gigantesche lettere bianche sul monte Lee sopra Los Angeles.",
+      "pl": "Gigantyczne białe litery na Mount Lee nad Los Angeles.",
+      "pt": "Letras brancas gigantes no monte Lee, sobre Los Angeles."
+    }
+  },
+  "huayna-picchu": {
+    "description": {
+      "de": "Steiler Berg hinter Machu Picchu.",
+      "es": "Pico escarpado sobre Machu Picchu.",
+      "fr": "Pic escarpé dominant Machu Picchu.",
+      "it": "Vetta scoscesa sopra Machu Picchu.",
+      "pl": "Stromy szczyt wznoszący się nad Machu Picchu.",
+      "pt": "Pico escarpado sobre Machu Picchu."
+    }
+  },
+  "hungarian-parliament": {
+    "description": {
+      "de": "Neugotisches Parlamentsgebäude am Donauufer.",
+      "es": "Parlamento neogótico a orillas del Danubio.",
+      "fr": "Parlement néogothique sur les rives du Danube.",
+      "it": "Parlamento neogotico sulle rive del Danubio.",
+      "pl": "Neogotycki gmach parlamentu nad brzegiem Dunaju.",
+      "pt": "Parlamento neogótico nas margens do Danúbio."
+    }
+  },
+  "iceland": {
+    "description": {
+      "de": "Insel der Gletscher, Geysire und Polarlichter.",
+      "es": "Isla de glaciares, géiseres y auroras boreales.",
+      "fr": "Île des glaciers, des geysers et des aurores boréales.",
+      "it": "Isola di ghiacciai, geyser e aurore boreali.",
+      "pl": "Wulkaniczna wyspa lodowców, gejzerów i zorzy polarnej.",
+      "pt": "Ilha de glaciares, géiseres e auroras boreais."
     }
   },
   "iguazu-falls": {
@@ -139,6 +1342,334 @@
       "pt": "Cataratas do Iguaçu"
     }
   },
+  "itsukushima-shrine": {
+    "description": {
+      "de": "Schrein mit einem scheinbar schwimmenden Torii vor Miyajima.",
+      "es": "Santuario con un torii que parece flotar frente a Miyajima.",
+      "fr": "Sanctuaire au torii semblant flotter devant Miyajima.",
+      "it": "Santuario con un torii che sembra galleggiare davanti a Miyajima.",
+      "pl": "Świątynia na Miyajimie ze słynną bramą torii stojącą w wodzie.",
+      "pt": "Santuário com um torii que parece flutuar diante de Miyajima."
+    }
+  },
+  "jamaica": {
+    "description": {
+      "de": "Karibikinsel mit Reggae, Blue Mountains und Wasserfällen.",
+      "es": "Isla caribeña del reggae, las Montañas Azules y las cascadas.",
+      "fr": "Île caribéenne du reggae, des Blue Mountains et des cascades.",
+      "it": "Isola caraibica del reggae, delle Blue Mountains e delle cascate.",
+      "pl": "Karaibska wyspa reggae, Gór Błękitnych i wodospadów.",
+      "pt": "Ilha caribenha do reggae, das Blue Mountains e das cascatas."
+    }
+  },
+  "jasper": {
+    "description": {
+      "de": "Gletscher und Wildtiere in den kanadischen Rocky Mountains.",
+      "es": "Glaciares y fauna en las Rocosas canadienses.",
+      "fr": "Glaciers et faune sauvage des Rocheuses canadiennes.",
+      "it": "Ghiacciai e fauna delle Montagne Rocciose canadesi.",
+      "pl": "Park w Górach Skalistych z lodowcami i bogatą dziką przyrodą.",
+      "pt": "Glaciares e fauna selvagem das Montanhas Rochosas canadianas."
+    }
+  },
+  "jeju": {
+    "description": {
+      "de": "Vulkaninsel mit Hallasan und Lavaröhren.",
+      "es": "Isla volcánica con Hallasan y tubos de lava.",
+      "fr": "Île volcanique du Hallasan et des tunnels de lave.",
+      "it": "Isola vulcanica dell'Hallasan e dei tunnel di lava.",
+      "pl": "Koreańska wyspa wulkaniczna z górą Hallasan i tunelami lawowymi.",
+      "pt": "Ilha vulcânica do Hallasan e de túneis de lava."
+    },
+    "name": {
+      "de": "Jeju",
+      "es": "Jeju",
+      "fr": "Jeju",
+      "it": "Jeju",
+      "pl": "Jeju",
+      "pt": "Jeju"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "jemaa-el-fnaa": {
+    "description": {
+      "de": "Lebhafter Platz und Nachtmarkt in Marrakesch.",
+      "es": "Plaza animada y mercado nocturno de Marrakech.",
+      "fr": "Place animée et marché nocturne de Marrakech.",
+      "it": "Piazza animata e mercato notturno di Marrakech.",
+      "pl": "Tętniący życiem główny plac Marrakeszu i nocny targ.",
+      "pt": "Praça animada e mercado noturno de Marraquexe."
+    }
+  },
+  "jim-corbett": {
+    "description": {
+      "de": "Indiens ältester Nationalpark am Fuß des Himalaya.",
+      "es": "Parque nacional más antiguo de la India al pie del Himalaya.",
+      "fr": "Plus ancien parc national indien au pied de l'Himalaya.",
+      "it": "Il più antico parco nazionale indiano ai piedi dell'Himalaya.",
+      "pl": "Najstarszy park narodowy Indii u podnóża Himalajów.",
+      "pt": "Parque nacional mais antigo da Índia, no sopé dos Himalaias."
+    }
+  },
+  "jog-falls": {
+    "description": {
+      "de": "Hohe Wasserfälle des Sharavathi.",
+      "es": "Altas cascadas del río Sharavathi.",
+      "fr": "Hautes chutes de la rivière Sharavathi.",
+      "it": "Alte cascate del fiume Sharavathi.",
+      "pl": "Wysokie wodospady na rzece Sharavathi.",
+      "pt": "Altas cascatas do rio Sharavathi."
+    }
+  },
+  "jungfrau": {
+    "description": {
+      "de": "Alpengipfel oberhalb von Europas höchstgelegenem Bahnhof.",
+      "es": "Cumbre alpina sobre la estación ferroviaria más alta de Europa.",
+      "fr": "Sommet alpin dominant la plus haute gare ferroviaire d'Europe.",
+      "it": "Vetta alpina sopra la stazione ferroviaria più alta d'Europa.",
+      "pl": "Alpejski szczyt nad najwyżej położoną stacją kolejową Europy.",
+      "pt": "Pico alpino acima da estação ferroviária mais alta da Europa."
+    }
+  },
+  "k2": {
+    "description": {
+      "de": "Zweithöchster Berg der Welt mit anspruchsvollen Aufstiegsrouten.",
+      "es": "Segunda montaña más alta del mundo y de difícil ascenso.",
+      "fr": "Deuxième plus haute montagne du monde, à l'ascension difficile.",
+      "it": "Seconda montagna più alta del mondo, di difficile ascensione.",
+      "pl": "Drugi najwyższy szczyt świata, słynący z wyjątkowo trudnej wspinaczki.",
+      "pt": "Segunda montanha mais alta do mundo, de difícil ascensão."
+    }
+  },
+  "kaieteur-falls": {
+    "description": {
+      "de": "Gewaltiger Wasserfall mit einer Fallstufe im Regenwald Guyanas.",
+      "es": "Enorme caída de agua de un solo salto en la selva de Guyana.",
+      "fr": "Immense chute d'un seul jet dans la forêt du Guyana.",
+      "it": "Enorme cascata a salto unico nella foresta della Guyana.",
+      "pl": "Potężny wodospad o jednym progu w lasach deszczowych Gujany.",
+      "pt": "Enorme queda de água de um só salto na floresta da Guiana."
+    }
+  },
+  "kakadu": {
+    "description": {
+      "de": "Tropische Feuchtgebiete und Felskunst der Aborigines in Nordaustralien.",
+      "es": "Humedales tropicales y arte rupestre aborigen en el norte australiano.",
+      "fr": "Zones humides tropicales et art rupestre aborigène du nord australien.",
+      "it": "Zone umide tropicali e arte rupestre aborigena dell'Australia settentrionale.",
+      "pl": "Tropikalne mokradła i sztuka naskalna Aborygenów na północy Australii.",
+      "pt": "Zonas húmidas tropicais e arte rupestre aborígene no norte australiano."
+    }
+  },
+  "kalahari": {
+    "description": {
+      "de": "Halbtrockenes Sandbecken im südlichen Afrika.",
+      "es": "Cuenca arenosa semiárida del sur de África.",
+      "fr": "Bassin sableux semi-aride du sud de l'Afrique.",
+      "it": "Bacino sabbioso semiarido dell'Africa australe.",
+      "pl": "Półpustynne piaszczyste obniżenie w południowej Afryce.",
+      "pt": "Bacia arenosa semiárida da África Austral."
+    }
+  },
+  "kangchenjunga": {
+    "description": {
+      "de": "Dritthöchster Berg der Erde an der nepalesisch-indischen Grenze.",
+      "es": "Tercera montaña más alta, en la frontera entre Nepal y la India.",
+      "fr": "Troisième plus haute montagne du monde, entre Népal et Inde.",
+      "it": "Terza montagna più alta del mondo, tra Nepal e India.",
+      "pl": "Trzeci najwyższy szczyt świata na granicy Nepalu i Indii.",
+      "pt": "Terceira montanha mais alta do mundo, entre o Nepal e a Índia."
+    }
+  },
+  "karnak-luxor": {
+    "description": {
+      "de": "Tempelanlagen am Nil im antiken Theben.",
+      "es": "Complejos de templos del Nilo en la antigua Tebas.",
+      "fr": "Ensembles de temples du Nil dans l'ancienne Thèbes.",
+      "it": "Complessi templari sul Nilo nell'antica Tebe.",
+      "pl": "Rozległy kompleks świątyń nad Nilem w starożytnych Tebach.",
+      "pt": "Complexos de templos do Nilo na antiga Tebas."
+    }
+  },
+  "kilauea": {
+    "description": {
+      "de": "Einer der aktivsten Schildvulkane der Welt.",
+      "es": "Uno de los volcanes en escudo más activos del mundo.",
+      "fr": "Un des volcans boucliers les plus actifs du monde.",
+      "it": "Uno dei vulcani a scudo più attivi del mondo.",
+      "pl": "Jeden z najbardziej aktywnych wulkanów tarczowych świata.",
+      "pt": "Um dos vulcões em escudo mais ativos do mundo."
+    }
+  },
+  "kilimanjaro": {
+    "description": {
+      "de": "Höchster Berg Afrikas, ein ruhender Vulkan.",
+      "es": "Mayor montaña africana, un volcán inactivo.",
+      "fr": "Plus haute montagne d'Afrique, un volcan endormi.",
+      "it": "La montagna più alta dell'Africa, un vulcano dormiente.",
+      "pl": "Najwyższa góra Afryki, wolnostojący uśpiony wulkan.",
+      "pt": "Montanha mais alta de África, um vulcão adormecido."
+    }
+  },
+  "kinkaku-ji": {
+    "description": {
+      "de": "Vergoldeter Zen-Tempel, der sich in einem Teich in Kyoto spiegelt.",
+      "es": "Templo zen cubierto de pan de oro reflejado en un estanque de Kioto.",
+      "fr": "Temple zen couvert de feuilles d'or se reflétant dans un étang à Kyoto.",
+      "it": "Tempio zen rivestito d'oro riflesso in uno stagno di Kyoto.",
+      "pl": "Pozłacana świątynia zen odbijająca się w stawie w Kioto.",
+      "pt": "Templo zen revestido de ouro refletido num lago de Quioto."
+    }
+  },
+  "koh-phi-phi": {
+    "description": {
+      "de": "Kalksteininseln mit Lagunen und steilen Felswänden.",
+      "es": "Islas calcáreas con lagunas y paredes rocosas.",
+      "fr": "Îles calcaires aux lagons et falaises abruptes.",
+      "it": "Isole calcaree con lagune e pareti rocciose.",
+      "pl": "Wapienne wyspy z lagunami i stromymi klifami.",
+      "pt": "Ilhas calcárias de lagoas e escarpas."
+    }
+  },
+  "komodo": {
+    "description": {
+      "de": "Heimat des Komodowarans.",
+      "es": "Hogar del dragón de Komodo.",
+      "fr": "Habitat du dragon de Komodo.",
+      "it": "Habitat del drago di Komodo.",
+      "pl": "Ojczyzna warana z Komodo.",
+      "pt": "Habitat do dragão-de-komodo."
+    }
+  },
+  "krakatoa": {
+    "description": {
+      "de": "Vulkaninsel, bekannt für den Ausbruch von 1883.",
+      "es": "Isla volcánica famosa por la erupción de 1883.",
+      "fr": "Île volcanique célèbre pour son éruption de 1883.",
+      "it": "Isola vulcanica celebre per l'eruzione del 1883.",
+      "pl": "Wyspa wulkaniczna słynąca z potężnej erupcji w 1883 roku.",
+      "pt": "Ilha vulcânica famosa pela erupção de 1883."
+    }
+  },
+  "kremlin-red-square": {
+    "description": {
+      "de": "Moskauer Platz mit Basilius-Kathedrale und Kreml.",
+      "es": "Plaza moscovita con la catedral de San Basilio y el Kremlin.",
+      "fr": "Place moscovite bordée du Kremlin et de la cathédrale Saint-Basile.",
+      "it": "Piazza di Mosca con la cattedrale di San Basilio e il Cremlino.",
+      "pl": "Centralny plac Moskwy z soborem Wasyla Błogosławionego i Kremlem.",
+      "pt": "Praça de Moscovo com a Catedral de São Basílio e o Kremlin."
+    }
+  },
+  "krka-falls": {
+    "description": {
+      "de": "Travertinkaskaden im Krka-Nationalpark.",
+      "es": "Cascadas de travertino en el parque Krka.",
+      "fr": "Cascades de travertin du parc de la Krka.",
+      "it": "Cascate di travertino nel parco della Krka.",
+      "pl": "Trawertynowe kaskady na rzece Krka.",
+      "pt": "Cascatas de travertino no parque de Krka."
+    }
+  },
+  "kruger": {
+    "description": {
+      "de": "Südafrikanischer Nationalpark mit den Big Five.",
+      "es": "Parque sudafricano de los cinco grandes.",
+      "fr": "Parc sud-africain des cinq grands mammifères.",
+      "it": "Parco sudafricano dei Big Five.",
+      "pl": "Słynny południowoafrykański park safari z wielką piątką.",
+      "pt": "Parque sul-africano dos cinco grandes mamíferos."
+    }
+  },
+  "kuang-si": {
+    "description": {
+      "de": "Türkisfarbene Becken bei Luang Prabang.",
+      "es": "Pozas turquesas cerca de Luang Prabang.",
+      "fr": "Bassins turquoise près de Luang Prabang.",
+      "it": "Pozze turchesi vicino a Luang Prabang.",
+      "pl": "Turkusowe baseny na kolejnych progach skalnych niedaleko Luang Prabang.",
+      "pt": "Piscinas turquesa perto de Luang Prabang."
+    }
+  },
+  "lake-titicaca": {
+    "description": {
+      "de": "Hochgebirgssee zwischen Peru und Bolivien.",
+      "es": "Lago de gran altitud entre Perú y Bolivia.",
+      "fr": "Lac de haute altitude entre le Pérou et la Bolivie.",
+      "it": "Lago d'alta quota tra Perù e Bolivia.",
+      "pl": "Wysokogórskie jezioro na granicy Peru i Boliwii.",
+      "pt": "Lago de grande altitude entre o Peru e a Bolívia."
+    }
+  },
+  "lalibela": {
+    "description": {
+      "de": "Mittelalterliche Kirchen, aus Vulkangestein gehauen.",
+      "es": "Iglesias medievales excavadas en roca volcánica.",
+      "fr": "Églises médiévales taillées dans la roche volcanique.",
+      "it": "Chiese medievali scavate nella roccia vulcanica.",
+      "pl": "Średniowieczne kościoły wykute w litej skale wulkanicznej.",
+      "pt": "Igrejas medievais escavadas em rocha vulcânica."
+    }
+  },
+  "leaning-tower-pisa": {
+    "description": {
+      "de": "Freistehender Glockenturm, berühmt für seine Schräglage.",
+      "es": "Campanario independiente famoso por su inclinación.",
+      "fr": "Campanile indépendant célèbre pour son inclinaison.",
+      "it": "Campanile indipendente celebre per la sua inclinazione.",
+      "pl": "Wolnostojąca dzwonnica słynąca ze swojego przechyłu.",
+      "pt": "Campanário independente famoso pela sua inclinação."
+    }
+  },
+  "lhotse": {
+    "description": {
+      "de": "Vierthöchster Berg der Erde neben dem Everest.",
+      "es": "Cuarta montaña más alta del mundo, junto al Everest.",
+      "fr": "Quatrième plus haute montagne du monde, voisine de l'Everest.",
+      "it": "Quarta montagna più alta del mondo, accanto all'Everest.",
+      "pl": "Czwarty najwyższy szczyt świata, sąsiadujący z Everestem.",
+      "pt": "Quarta montanha mais alta do mundo, junto ao Evereste."
+    }
+  },
+  "lincoln-memorial": {
+    "description": {
+      "de": "Klassizistische Gedenkstätte an der National Mall.",
+      "es": "Monumento neoclásico en el National Mall.",
+      "fr": "Mémorial néoclassique sur le National Mall.",
+      "it": "Memoriale neoclassico sul National Mall.",
+      "pl": "Neoklasycystyczny pomnik na krańcu alei National Mall.",
+      "pt": "Memorial neoclássico no National Mall."
+    }
+  },
+  "lofoten": {
+    "description": {
+      "de": "Arktischer Archipel mit schroffen Gipfeln und roten Fischerhütten.",
+      "es": "Archipiélago ártico de cumbres escarpadas y cabañas rojas de pescadores.",
+      "fr": "Archipel arctique aux sommets déchiquetés et cabanes rouges de pêcheurs.",
+      "it": "Arcipelago artico di cime frastagliate e capanne rosse di pescatori.",
+      "pl": "Arktyczny archipelag postrzępionych szczytów i czerwonych rybackich domków.",
+      "pt": "Arquipélago ártico de picos recortados e cabanas vermelhas de pescadores."
+    },
+    "name": {
+      "de": "Lofoten",
+      "es": "Lofoten",
+      "fr": "Lofoten",
+      "it": "Lofoten",
+      "pl": "Lofoten",
+      "pt": "Lofoten"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "louvre": {
+    "description": {
+      "de": "Ehemaliger Königspalast mit einem der bedeutendsten Kunstmuseen der Welt.",
+      "es": "Antiguo palacio real que alberga uno de los grandes museos de arte del mundo.",
+      "fr": "Ancien palais royal abritant un des grands musées d'art du monde.",
+      "it": "Antico palazzo reale che ospita uno dei grandi musei d'arte del mondo.",
+      "pl": "Dawny pałac królewski, dziś siedziba jednego z najważniejszych muzeów sztuki na świecie.",
+      "pt": "Antigo palácio real que alberga um dos grandes museus de arte do mundo."
+    }
+  },
   "machu-picchu": {
     "description": {
       "de": "Inka-Zitadelle aus dem 15. Jahrhundert hoch auf einem Bergrücken der Anden.",
@@ -157,6 +1688,143 @@
       "it": "Machu Picchu",
       "pl": "Machu Picchu",
       "pt": "Machu Picchu"
+    }
+  },
+  "madagascar": {
+    "description": {
+      "de": "Viertgrößte Insel der Welt mit vielen endemischen Arten.",
+      "es": "Cuarta isla más grande del mundo, con especies endémicas.",
+      "fr": "Quatrième plus grande île du monde, riche en espèces endémiques.",
+      "it": "Quarta isola più grande del mondo, ricca di specie endemiche.",
+      "pl": "Czwarta co do wielkości wyspa świata, z licznymi gatunkami endemicznymi.",
+      "pt": "Quarta maior ilha do mundo, rica em espécies endémicas."
+    }
+  },
+  "madeira": {
+    "description": {
+      "de": "Subtropische Atlantikinsel mit Levadas und Gärten.",
+      "es": "Isla subtropical atlántica de levadas y jardines.",
+      "fr": "Île subtropicale de l'Atlantique aux levadas et jardins.",
+      "it": "Isola subtropicale atlantica di levadas e giardini.",
+      "pl": "Subtropikalna wyspa Atlantyku pełna lewad i kwiatowych ogrodów.",
+      "pt": "Ilha subtropical atlântica de levadas e jardins."
+    }
+  },
+  "makalu": {
+    "description": {
+      "de": "Pyramidenförmiger fünfthöchster Berg der Erde.",
+      "es": "Quinta montaña más alta, de forma piramidal.",
+      "fr": "Cinquième plus haute montagne du monde, de forme pyramidale.",
+      "it": "Quinta montagna più alta del mondo, a forma di piramide.",
+      "pl": "Piramidalny piąty najwyższy szczyt świata.",
+      "pt": "Quinta montanha mais alta do mundo, de forma piramidal."
+    }
+  },
+  "maldives-male-atoll": {
+    "description": {
+      "de": "Kette niedriger Korallenatolle mit Wasservillen im Indischen Ozean.",
+      "es": "Cadena de atolones coralinos bajos y villas sobre el agua en el Índico.",
+      "fr": "Chapelet d'atolls coralliens bas et de villas sur l'eau dans l'océan Indien.",
+      "it": "Catena di bassi atolli corallini e ville sull'acqua nell'oceano Indiano.",
+      "pl": "Łańcuch niskich atoli koralowych i domków na wodzie na Oceanie Indyjskim.",
+      "pt": "Cadeia de baixos atóis de coral e villas sobre a água no oceano Índico."
+    }
+  },
+  "mallorca": {
+    "description": {
+      "de": "Größte Baleareninsel mit Buchten und dem Tramuntana-Gebirge.",
+      "es": "Mayor isla balear, con calas y la sierra de Tramuntana.",
+      "fr": "Plus grande île des Baléares, avec des criques et la Tramuntana.",
+      "it": "La più grande isola delle Baleari, con cale e la Serra de Tramuntana.",
+      "pl": "Największa z Balearów, pełna zatoczek i szczytów pasma Tramuntana.",
+      "pt": "Maior ilha das Baleares, com enseadas e a serra de Tramuntana."
+    }
+  },
+  "malta": {
+    "description": {
+      "de": "Kalksteinarchipel mit befestigten Häfen und Tempeln.",
+      "es": "Archipiélago calcáreo con puertos fortificados y templos.",
+      "fr": "Archipel calcaire aux ports fortifiés et temples.",
+      "it": "Arcipelago calcareo con porti fortificati e templi.",
+      "pl": "Wapienny archipelag z ufortyfikowanymi portami i dawnymi świątyniami.",
+      "pt": "Arquipélago calcário com portos fortificados e templos."
+    },
+    "name": {
+      "de": "Malta",
+      "es": "Malta",
+      "fr": "Malta",
+      "it": "Malta",
+      "pl": "Malta",
+      "pt": "Malta"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "mammoth-cave": {
+    "description": {
+      "de": "Längstes bekanntes Höhlensystem der Welt in Kentucky.",
+      "es": "Mayor sistema de cuevas conocido por su longitud, en Kentucky.",
+      "fr": "Plus long réseau de grottes connu au monde, dans le Kentucky.",
+      "it": "Sistema di grotte conosciuto più lungo del mondo, nel Kentucky.",
+      "pl": "Najdłuższy znany system jaskiniowy świata, w Kentucky.",
+      "pt": "Sistema de grutas conhecido mais longo do mundo, no Kentucky."
+    }
+  },
+  "manaslu": {
+    "description": {
+      "de": "Achthöchster Berg der Erde, auch Berg des Geistes genannt.",
+      "es": "Octava montaña más alta, llamada montaña del espíritu.",
+      "fr": "Huitième plus haute montagne, dite montagne de l'esprit.",
+      "it": "Ottava montagna più alta, detta montagna dello spirito.",
+      "pl": "Ósmy najwyższy szczyt świata, zwany Górą Ducha.",
+      "pt": "Oitava montanha mais alta, chamada montanha do espírito."
+    }
+  },
+  "marina-bay-sands": {
+    "description": {
+      "de": "Hotelkomplex mit schiffsförmiger Dachterrasse in Singapur.",
+      "es": "Complejo hotelero con terraza en forma de barco en Singapur.",
+      "fr": "Complexe hôtelier à terrasse en forme de navire à Singapour.",
+      "it": "Complesso alberghiero con terrazza a forma di nave a Singapore.",
+      "pl": "Kompleks hotelowy nad zatoką Singapuru z tarasem w kształcie statku.",
+      "pt": "Complexo hoteleiro com terraço em forma de navio em Singapura."
+    },
+    "name": {
+      "de": "Marina Bay Sands",
+      "es": "Marina Bay Sands",
+      "fr": "Marina Bay Sands",
+      "it": "Marina Bay Sands",
+      "pl": "Marina Bay Sands",
+      "pt": "Marina Bay Sands"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "masada": {
+    "description": {
+      "de": "Bergfestung über dem Toten Meer.",
+      "es": "Fortaleza en la cima de una montaña sobre el mar Muerto.",
+      "fr": "Forteresse sur un sommet dominant la mer Morte.",
+      "it": "Fortezza sulla cima di una montagna sopra il Mar Morto.",
+      "pl": "Twierdza na skalnym płaskowyżu nad Morzem Martwym.",
+      "pt": "Fortaleza no cimo de uma montanha sobre o mar Morto."
+    },
+    "name": {
+      "de": "Masada",
+      "es": "Masada",
+      "fr": "Masada",
+      "it": "Masada",
+      "pl": "Masada",
+      "pt": "Masada"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "masai-mara": {
+    "description": {
+      "de": "Kenianische Savanne mit Löwen und Flussüberquerungen der Gnus.",
+      "es": "Sabana keniana de leones y cruces fluviales de ñus.",
+      "fr": "Savane kenyane aux lions et traversées fluviales des gnous.",
+      "it": "Savana keniota con leoni e attraversamenti fluviali degli gnu.",
+      "pl": "Kenijski rezerwat sawanny z lwami i przeprawami przez rzekę Mara.",
+      "pt": "Savana queniana de leões e travessias fluviais de gnus."
     }
   },
   "matterhorn": {
@@ -179,6 +1847,420 @@
       "pt": "Matterhorn"
     }
   },
+  "mauna-kea": {
+    "description": {
+      "de": "Hawaiianischer Vulkan, vom Meeresboden aus gemessen besonders hoch.",
+      "es": "Volcán hawaiano de gran altura medida desde el fondo marino.",
+      "fr": "Volcan hawaïen particulièrement haut depuis le fond marin.",
+      "it": "Vulcano hawaiano particolarmente alto se misurato dal fondo marino.",
+      "pl": "Hawajski wulkan o imponującej wysokości mierzonej od dna oceanu.",
+      "pt": "Vulcão havaiano particularmente alto quando medido desde o fundo marinho."
+    }
+  },
+  "mauritius": {
+    "description": {
+      "de": "Insel im Indischen Ozean mit Lagunen und Vulkangipfeln.",
+      "es": "Isla del Índico de lagunas y cumbres volcánicas.",
+      "fr": "Île de l'océan Indien aux lagons et sommets volcaniques.",
+      "it": "Isola dell'oceano Indiano con lagune e cime vulcaniche.",
+      "pl": "Wyspa Oceanu Indyjskiego z lagunami i wulkanicznymi szczytami.",
+      "pt": "Ilha do Índico de lagoas e picos vulcânicos."
+    }
+  },
+  "meteora": {
+    "description": {
+      "de": "Klöster auf hohen Sandsteinsäulen.",
+      "es": "Monasterios sobre elevadas columnas de arenisca.",
+      "fr": "Monastères perchés sur de hauts piliers de grès.",
+      "it": "Monasteri sulla sommità di alti pilastri di arenaria.",
+      "pl": "Klasztory wzniesione na wysokich piaskowcowych filarach.",
+      "pt": "Mosteiros no topo de altas colunas de arenito."
+    }
+  },
+  "mezquita-cordoba": {
+    "description": {
+      "de": "Ehemalige große Moschee mit zahlreichen Hufeisenbögen.",
+      "es": "Antigua gran mezquita con numerosos arcos de herradura.",
+      "fr": "Ancienne grande mosquée aux nombreux arcs outrepassés.",
+      "it": "Antica grande moschea con numerosi archi a ferro di cavallo.",
+      "pl": "Dawny wielki meczet słynący z lasu podkowiastych łuków.",
+      "pt": "Antiga grande mesquita com numerosos arcos em ferradura."
+    }
+  },
+  "milford-sound": {
+    "description": {
+      "de": "Fjord mit steilen Felswänden und Wasserfällen im Fiordland.",
+      "es": "Fiordo de acantilados y cascadas en Fiordland.",
+      "fr": "Fjord aux falaises abruptes et cascades dans le Fiordland.",
+      "it": "Fiordo con pareti a picco e cascate nel Fiordland.",
+      "pl": "Fiord otoczony stromymi klifami i wodospadami w regionie Fiordland.",
+      "pt": "Fiorde com falésias e cascatas no Fiordland."
+    },
+    "name": {
+      "de": "Milford Sound",
+      "es": "Fiordo de Milford",
+      "fr": "Fjord de Milford",
+      "it": "Fiordo di Milford",
+      "pl": "Milford Sound",
+      "pt": "Fiorde de Milford"
+    },
+    "nameReview": "LOCALIZED_EXONYM"
+  },
+  "mojave": {
+    "description": {
+      "de": "Josuabäume und Death Valley im Südwesten der USA.",
+      "es": "Yucas y el Valle de la Muerte en el suroeste estadounidense.",
+      "fr": "Arbres de Josué et vallée de la Mort dans le sud-ouest américain.",
+      "it": "Alberi di Joshua e Valle della Morte nel sudovest degli Stati Uniti.",
+      "pl": "Pustynia południowo-zachodnich Stanów Zjednoczonych, z jukkami i Doliną Śmierci.",
+      "pt": "Árvores-de-josué e Vale da Morte no sudoeste dos Estados Unidos."
+    }
+  },
+  "mont-blanc": {
+    "description": {
+      "de": "Höchster Gipfel der Alpen und Westeuropas.",
+      "es": "Mayor cumbre de los Alpes y de Europa occidental.",
+      "fr": "Plus haut sommet des Alpes et de l'Europe occidentale.",
+      "it": "Vetta più alta delle Alpi e dell'Europa occidentale.",
+      "pl": "Najwyższy szczyt Alp i Europy Zachodniej.",
+      "pt": "Pico mais alto dos Alpes e da Europa Ocidental."
+    }
+  },
+  "mont-saint-michel": {
+    "description": {
+      "de": "Abtei auf einer Gezeiteninsel vor der Küste der Normandie.",
+      "es": "Abadía en una isla de marea frente a Normandía.",
+      "fr": "Abbaye sur un îlot soumis aux marées au large de la Normandie.",
+      "it": "Abbazia su un'isola tidale al largo della Normandia.",
+      "pl": "Opactwo na wyspie pływowej u wybrzeży Normandii.",
+      "pt": "Abadia numa ilha de maré ao largo da Normandia."
+    },
+    "name": {
+      "de": "Mont-Saint-Michel",
+      "es": "Mont-Saint-Michel",
+      "fr": "Mont-Saint-Michel",
+      "it": "Mont-Saint-Michel",
+      "pl": "Mont-Saint-Michel",
+      "pt": "Mont-Saint-Michel"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "mount-ararat": {
+    "description": {
+      "de": "Schneebedeckter Vulkan, traditioneller Landeort der Arche Noah.",
+      "es": "Volcán nevado donde según la tradición reposó el arca de Noé.",
+      "fr": "Volcan enneigé, lieu traditionnel du repos de l'arche de Noé.",
+      "it": "Vulcano innevato, tradizionale approdo dell'arca di Noè.",
+      "pl": "Ośnieżony wulkan, według tradycji miejsce spoczynku arki Noego.",
+      "pt": "Vulcão nevado onde, segundo a tradição, repousou a arca de Noé."
+    }
+  },
+  "mount-bromo": {
+    "description": {
+      "de": "Rauchender Krater in einem Sandmeer auf Java.",
+      "es": "Cráter humeante en un mar de arena de Java.",
+      "fr": "Cratère fumant dans une mer de sable à Java.",
+      "it": "Cratere fumante in un mare di sabbia a Giava.",
+      "pl": "Dymiący krater wśród morza piasku na wschodniej Jawie.",
+      "pt": "Cratera fumegante num mar de areia em Java."
+    }
+  },
+  "mount-cook": {
+    "description": {
+      "de": "Höchster Berg Neuseelands in den Südalpen.",
+      "es": "Mayor montaña neozelandesa en los Alpes del Sur.",
+      "fr": "Plus haute montagne de Nouvelle-Zélande, dans les Alpes du Sud.",
+      "it": "La montagna più alta della Nuova Zelanda, nelle Alpi meridionali.",
+      "pl": "Najwyższa góra Nowej Zelandii w Alpach Południowych.",
+      "pt": "Montanha mais alta da Nova Zelândia, nos Alpes do Sul."
+    }
+  },
+  "mount-damavand": {
+    "description": {
+      "de": "Schneebedeckter ruhender Vulkan im Iran, höchster Berg des Nahen Ostens.",
+      "es": "Volcán inactivo nevado de Irán, mayor montaña de Oriente Medio.",
+      "fr": "Volcan endormi enneigé d'Iran, plus haut sommet du Moyen-Orient.",
+      "it": "Vulcano dormiente innevato dell'Iran, la montagna più alta del Medio Oriente.",
+      "pl": "Ośnieżony wulkan w Iranie, najwyższy szczyt Bliskiego Wschodu.",
+      "pt": "Vulcão adormecido nevado do Irão, a maior montanha do Médio Oriente."
+    }
+  },
+  "mount-erebus": {
+    "description": {
+      "de": "Südlichster aktiver Vulkan der Erde mit einem Lavasee.",
+      "es": "Volcán activo más austral del mundo, con un lago de lava.",
+      "fr": "Volcan actif le plus austral du monde, avec un lac de lave.",
+      "it": "Vulcano attivo più meridionale del mondo, con un lago di lava.",
+      "pl": "Najbardziej na południe położony czynny wulkan z jeziorem lawy.",
+      "pt": "Vulcão ativo mais austral do mundo, com um lago de lava."
+    }
+  },
+  "mount-etna": {
+    "description": {
+      "de": "Aktiver Vulkan über der Ostküste Siziliens.",
+      "es": "Volcán activo que domina la costa oriental de Sicilia.",
+      "fr": "Volcan actif dominant la côte orientale de Sicile.",
+      "it": "Vulcano attivo che domina la costa orientale della Sicilia.",
+      "pl": "Czynny wulkan górujący nad wschodnim wybrzeżem Sycylii.",
+      "pt": "Vulcão ativo que domina a costa oriental da Sicília."
+    }
+  },
+  "mount-kenya": {
+    "description": {
+      "de": "Erloschener Vulkan und zweithöchster Berg Afrikas.",
+      "es": "Volcán extinto y segunda montaña más alta de África.",
+      "fr": "Volcan éteint et deuxième plus haute montagne d'Afrique.",
+      "it": "Vulcano estinto e seconda montagna più alta dell'Africa.",
+      "pl": "Wygasły wulkan i drugi najwyższy szczyt Afryki.",
+      "pt": "Vulcão extinto e segunda montanha mais alta de África."
+    }
+  },
+  "mount-kosciuszko": {
+    "description": {
+      "de": "Höchster Berg des australischen Festlands.",
+      "es": "Mayor pico de Australia continental.",
+      "fr": "Plus haut sommet de l'Australie continentale.",
+      "it": "Vetta più alta dell'Australia continentale.",
+      "pl": "Najwyższy szczyt kontynentalnej Australii.",
+      "pt": "Pico mais alto da Austrália continental."
+    }
+  },
+  "mount-olympus": {
+    "description": {
+      "de": "Höchster Berg Griechenlands und mythischer Sitz der Götter.",
+      "es": "Mayor montaña griega y morada mítica de los dioses.",
+      "fr": "Plus haute montagne grecque et demeure mythique des dieux.",
+      "it": "La montagna più alta della Grecia e dimora mitica degli dei.",
+      "pl": "Mityczna siedziba greckich bogów i najwyższy szczyt Grecji.",
+      "pt": "Montanha mais alta da Grécia e morada mítica dos deuses."
+    }
+  },
+  "mount-roraima": {
+    "description": {
+      "de": "Tafelberg mit 400 Meter hohen Wänden, bekannt als verlorene Welt.",
+      "es": "Tepuy de paredes de 400 metros asociado al mundo perdido.",
+      "fr": "Tepuy aux falaises de 400 mètres associé au Monde perdu.",
+      "it": "Tepui con pareti di 400 metri associato al Mondo perduto.",
+      "pl": "Góra stołowa o czterystumetrowych klifach, kojarzona z Zaginionym Światem.",
+      "pt": "Tepui de escarpas de 400 metros associado ao Mundo Perdido."
+    }
+  },
+  "mount-rushmore": {
+    "description": {
+      "de": "Präsidentenporträts im Granit der Black Hills.",
+      "es": "Retratos presidenciales tallados en el granito de las Black Hills.",
+      "fr": "Portraits présidentiels sculptés dans le granite des Black Hills.",
+      "it": "Ritratti presidenziali scolpiti nel granito delle Black Hills.",
+      "pl": "Portrety prezydentów wykute w granicie gór Black Hills.",
+      "pt": "Retratos presidenciais esculpidos no granito das Black Hills."
+    }
+  },
+  "mount-sinai": {
+    "description": {
+      "de": "Heiliger Berg in der biblischen Überlieferung Ägyptens.",
+      "es": "Montaña sagrada de la tradición bíblica en Egipto.",
+      "fr": "Montagne sacrée de la tradition biblique en Égypte.",
+      "it": "Montagna sacra della tradizione biblica in Egitto.",
+      "pl": "Święta góra Egiptu związana z tradycją biblijną.",
+      "pt": "Montanha sagrada da tradição bíblica no Egito."
+    }
+  },
+  "mount-st-helens": {
+    "description": {
+      "de": "Vulkan im US-Bundesstaat Washington, 1980 ausgebrochen.",
+      "es": "Volcán del estado de Washington que entró en erupción en 1980.",
+      "fr": "Volcan de l'État de Washington entré en éruption en 1980.",
+      "it": "Vulcano dello Stato di Washington eruttato nel 1980.",
+      "pl": "Wulkan w stanie Waszyngton, który gwałtownie wybuchł w 1980 roku.",
+      "pt": "Vulcão do estado de Washington que entrou em erupção em 1980."
+    }
+  },
+  "namib": {
+    "description": {
+      "de": "Küstenwüste mit roten Dünen und Sossusvlei.",
+      "es": "Desierto costero de dunas rojas y Sossusvlei.",
+      "fr": "Désert côtier aux dunes rouges et à Sossusvlei.",
+      "it": "Deserto costiero di dune rosse e Sossusvlei.",
+      "pl": "Nadmorska pustynia wysokich czerwonych wydm i solnisk Sossusvlei.",
+      "pt": "Deserto costeiro de dunas vermelhas e Sossusvlei."
+    }
+  },
+  "nanga-parbat": {
+    "description": {
+      "de": "Gefürchteter Achttausender über dem Indus.",
+      "es": "Temible ochomil sobre el Indo.",
+      "fr": "Redoutable sommet de plus de huit mille mètres dominant l'Indus.",
+      "it": "Temibile ottomila sopra l'Indo.",
+      "pl": "Potężny ośmiotysięcznik nad doliną Indusu, zwany Górą Zabójcą.",
+      "pt": "Temível pico de oito mil metros sobre o Indo."
+    }
+  },
+  "nazca-lines": {
+    "description": {
+      "de": "Riesige Bodenzeichnungen in der peruanischen Wüste.",
+      "es": "Enormes geoglifos trazados en el desierto peruano.",
+      "fr": "Immenses géoglyphes tracés dans le désert péruvien.",
+      "it": "Enormi geoglifi tracciati nel deserto peruviano.",
+      "pl": "Gigantyczne geoglify na powierzchni peruwiańskiej pustyni.",
+      "pt": "Enormes geoglifos traçados no deserto peruano."
+    }
+  },
+  "neuschwanstein": {
+    "description": {
+      "de": "Märchenschloss aus dem 19. Jahrhundert in den Bayerischen Alpen.",
+      "es": "Castillo de cuento del siglo XIX en los Alpes bávaros.",
+      "fr": "Château féerique du XIXe siècle dans les Alpes bavaroises.",
+      "it": "Castello fiabesco del XIX secolo nelle Alpi bavaresi.",
+      "pl": "Baśniowy XIX-wieczny zamek w Alpach Bawarskich.",
+      "pt": "Castelo de conto de fadas do século XIX nos Alpes bávaros."
+    }
+  },
+  "newfoundland": {
+    "description": {
+      "de": "Raue Nordatlantikinsel mit Eisbergen und Wikingerspuren.",
+      "es": "Isla agreste del Atlántico norte con icebergs y vestigios vikingos.",
+      "fr": "Île sauvage de l'Atlantique nord aux icebergs et vestiges vikings.",
+      "it": "Isola selvaggia dell'Atlantico settentrionale con iceberg e vestigia vichinghe.",
+      "pl": "Surowa wyspa północnego Atlantyku, słynąca z gór lodowych i śladów wikingów.",
+      "pt": "Ilha selvagem do Atlântico Norte com icebergues e vestígios vikings."
+    }
+  },
+  "ngorongoro": {
+    "description": {
+      "de": "Vulkankrater mit außergewöhnlicher Tierwelt.",
+      "es": "Caldera volcánica con una fauna extraordinaria.",
+      "fr": "Caldeira volcanique à la faune exceptionnelle.",
+      "it": "Caldera vulcanica dalla fauna eccezionale.",
+      "pl": "Wulkaniczna kaldera pełna dzikich zwierząt.",
+      "pt": "Caldeira vulcânica com fauna extraordinária."
+    }
+  },
+  "niagara-falls": {
+    "description": {
+      "de": "Drei Wasserfälle an der Grenze zwischen Kanada und den USA.",
+      "es": "Tres cascadas en la frontera entre Canadá y Estados Unidos.",
+      "fr": "Trois chutes à la frontière du Canada et des États-Unis.",
+      "it": "Tre cascate al confine tra Canada e Stati Uniti.",
+      "pl": "Trzy wielkie wodospady na granicy USA i Kanady.",
+      "pt": "Três quedas de água na fronteira entre o Canadá e os Estados Unidos."
+    }
+  },
+  "notre-dame-paris": {
+    "description": {
+      "de": "Mittelalterliche gotische Kathedrale auf der Île de la Cité.",
+      "es": "Catedral gótica medieval en la Île de la Cité.",
+      "fr": "Cathédrale gothique médiévale sur l'île de la Cité.",
+      "it": "Cattedrale gotica medievale sull'Île de la Cité.",
+      "pl": "Średniowieczna gotycka katedra na wyspie Île de la Cité.",
+      "pt": "Catedral gótica medieval na Île de la Cité."
+    }
+  },
+  "oahu": {
+    "description": {
+      "de": "Hawaii-Insel mit Honolulu und Waikīkī.",
+      "es": "Isla hawaiana de Honolulu y Waikīkī.",
+      "fr": "Île hawaïenne d'Honolulu et de Waikīkī.",
+      "it": "Isola hawaiana di Honolulu e Waikīkī.",
+      "pl": "Hawajska wyspa z Honolulu i plażą Waikīkī.",
+      "pt": "Ilha havaiana de Honolulu e Waikīkī."
+    },
+    "name": {
+      "de": "Oʻahu",
+      "es": "Oʻahu",
+      "fr": "Oʻahu",
+      "it": "Oʻahu",
+      "pl": "Oʻahu",
+      "pt": "Oʻahu"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "okavango-delta": {
+    "description": {
+      "de": "Binnenflussdelta, das bei Hochwasser zur Wildtieroase wird.",
+      "es": "Delta interior que se inunda y se convierte en oasis de fauna.",
+      "fr": "Delta intérieur devenant une oasis pour la faune lors des crues.",
+      "it": "Delta interno che durante le piene diventa un'oasi per la fauna.",
+      "pl": "Śródlądowa delta zamieniająca się podczas wezbrań w oazę przyrody.",
+      "pt": "Delta interior que se torna um oásis para a fauna durante as cheias."
+    }
+  },
+  "okinawa": {
+    "description": {
+      "de": "Subtropische Ryūkyū-Insel mit Riffen und Burgen.",
+      "es": "Isla subtropical de las Ryūkyū con arrecifes y castillos.",
+      "fr": "Île subtropicale des Ryūkyū aux récifs et châteaux.",
+      "it": "Isola subtropicale delle Ryūkyū con barriere coralline e castelli.",
+      "pl": "Subtropikalna wyspa Riukiu z rafami koralowymi i zamkami.",
+      "pt": "Ilha subtropical das Ryūkyū com recifes e castelos."
+    },
+    "name": {
+      "de": "Okinawa",
+      "es": "Okinawa",
+      "fr": "Okinawa",
+      "it": "Okinawa",
+      "pl": "Okinawa",
+      "pt": "Okinawa"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "palawan": {
+    "description": {
+      "de": "Philippinische Insel mit verborgenen Lagunen und unterirdischem Fluss.",
+      "es": "Isla filipina de lagunas ocultas y un río subterráneo.",
+      "fr": "Île philippine aux lagons cachés et rivière souterraine.",
+      "it": "Isola filippina con lagune nascoste e un fiume sotterraneo.",
+      "pl": "Filipińska wyspa z ukrytymi lagunami i podziemną rzeką.",
+      "pt": "Ilha filipina de lagoas escondidas e um rio subterrâneo."
+    },
+    "name": {
+      "de": "Palawan",
+      "es": "Palawan",
+      "fr": "Palawan",
+      "it": "Palawan",
+      "pl": "Palawan",
+      "pt": "Palawan"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "park-guell": {
+    "description": {
+      "de": "Gaudís Gartenanlage mit Mosaiken auf einem Hügel Barcelonas.",
+      "es": "Jardines de Gaudí con mosaicos en una colina de Barcelona.",
+      "fr": "Jardins de Gaudí ornés de mosaïques sur une colline de Barcelone.",
+      "it": "Giardini di Gaudí con mosaici su una collina di Barcellona.",
+      "pl": "Ogród Gaudíego na wzgórzu, pełen barwnych mozaik.",
+      "pt": "Jardins de Gaudí com mosaicos numa colina de Barcelona."
+    },
+    "name": {
+      "de": "Park Güell",
+      "es": "Park Güell",
+      "fr": "Park Güell",
+      "it": "Park Güell",
+      "pl": "Park Güell",
+      "pt": "Park Güell"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "pena-palace": {
+    "description": {
+      "de": "Farbenfroher Palast der Romantik oberhalb von Sintra.",
+      "es": "Colorido palacio romántico sobre Sintra.",
+      "fr": "Palais romantique multicolore dominant Sintra.",
+      "it": "Palazzo romantico multicolore sopra Sintra.",
+      "pl": "Kolorowy pałac romantyczny na wzgórzu nad Sintrą.",
+      "pt": "Palácio romântico multicolorido acima de Sintra."
+    }
+  },
+  "persepolis": {
+    "description": {
+      "de": "Zeremonielle Hauptstadt des Achämenidenreichs.",
+      "es": "Capital ceremonial del Imperio aqueménida.",
+      "fr": "Capitale cérémonielle de l'Empire achéménide.",
+      "it": "Capitale cerimoniale dell'impero achemenide.",
+      "pl": "Ceremonialna stolica perskiego imperium Achemenidów.",
+      "pt": "Capital cerimonial do Império Aqueménida."
+    }
+  },
   "petra": {
     "description": {
       "de": "Nabatäische Felsenstadt, direkt in rosafarbenen Sandstein geschlagen.",
@@ -197,6 +2279,124 @@
       "it": "Petra",
       "pl": "Petra",
       "pt": "Petra"
+    }
+  },
+  "petronas-towers": {
+    "description": {
+      "de": "Zwillingstürme mit einer Verbindungsbrücke in Kuala Lumpur.",
+      "es": "Torres gemelas unidas por un puente elevado en Kuala Lumpur.",
+      "fr": "Tours jumelles reliées par une passerelle aérienne à Kuala Lumpur.",
+      "it": "Torri gemelle unite da un ponte sospeso a Kuala Lumpur.",
+      "pl": "Bliźniacze wieżowce w Kuala Lumpur połączone podniebnym mostem.",
+      "pt": "Torres gémeas ligadas por uma ponte aérea em Kuala Lumpur."
+    }
+  },
+  "phuket": {
+    "description": {
+      "de": "Thailands größte Insel an der Andamanensee.",
+      "es": "Mayor isla tailandesa, con playas del mar de Andamán.",
+      "fr": "Plus grande île de Thaïlande, sur la mer d'Andaman.",
+      "it": "La più grande isola thailandese, sul mare delle Andamane.",
+      "pl": "Największa wyspa Tajlandii z plażami i zatokami Morza Andamańskiego.",
+      "pt": "Maior ilha tailandesa, no mar de Andamão."
+    },
+    "name": {
+      "de": "Phuket",
+      "es": "Phuket",
+      "fr": "Phuket",
+      "it": "Phuket",
+      "pl": "Phuket",
+      "pt": "Phuket"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "plitvice-lakes": {
+    "description": {
+      "de": "16 terrassenförmig angeordnete Seen und Wasserfälle.",
+      "es": "Dieciséis lagos escalonados con cascadas.",
+      "fr": "Seize lacs en terrasses reliés par des cascades.",
+      "it": "Sedici laghi terrazzati collegati da cascate.",
+      "pl": "Szesnaście tarasowo położonych jezior połączonych wodospadami.",
+      "pt": "Dezasseis lagos em socalcos ligados por cascatas."
+    }
+  },
+  "pompeii": {
+    "description": {
+      "de": "Römische Stadt, unter der Asche des Vesuvs erhalten.",
+      "es": "Ciudad romana conservada bajo las cenizas del Vesubio.",
+      "fr": "Cité romaine préservée sous les cendres du Vésuve.",
+      "it": "Città romana conservata sotto le ceneri del Vesuvio.",
+      "pl": "Rzymskie miasto zachowane pod popiołami Wezuwiusza.",
+      "pt": "Cidade romana preservada sob as cinzas do Vesúvio."
+    }
+  },
+  "popocatepetl": {
+    "description": {
+      "de": "Rauchender Vulkan unweit von Mexiko-Stadt.",
+      "es": "Gigante humeante cerca de Ciudad de México.",
+      "fr": "Géant fumant près de Mexico.",
+      "it": "Gigante fumante vicino a Città del Messico.",
+      "pl": "Dymiący olbrzym górujący nad okolicami Meksyku.",
+      "pt": "Gigante fumegante perto da Cidade do México."
+    }
+  },
+  "postojna": {
+    "description": {
+      "de": "Slowenische Karsthöhle mit unterirdischer Bahn.",
+      "es": "Cueva kárstica eslovena con tren subterráneo.",
+      "fr": "Grotte karstique slovène avec un train souterrain.",
+      "it": "Grotta carsica slovena con una ferrovia sotterranea.",
+      "pl": "Słoweński system jaskiń krasowych z podziemną kolejką.",
+      "pt": "Gruta cársica eslovena com comboio subterrâneo."
+    }
+  },
+  "potala-palace": {
+    "description": {
+      "de": "Tibetische Palastfestung oberhalb von Lhasa.",
+      "es": "Palacio fortificado tibetano sobre Lhasa.",
+      "fr": "Palais fortifié tibétain dominant Lhassa.",
+      "it": "Palazzo-fortezza tibetano sopra Lhasa.",
+      "pl": "Tybetański pałac i twierdza górujące nad Lhasą.",
+      "pt": "Palácio-fortaleza tibetano sobre Lassa."
+    }
+  },
+  "prague-castle": {
+    "description": {
+      "de": "Historische Burganlage über der Moldau.",
+      "es": "Complejo histórico de castillo sobre el río Moldava.",
+      "fr": "Ensemble castral historique dominant la Vltava.",
+      "it": "Complesso storico del castello sopra la Moldava.",
+      "pl": "Historyczny kompleks zamkowy górujący nad Wełtawą.",
+      "pt": "Complexo histórico de castelo sobre o rio Moldava."
+    }
+  },
+  "prambanan": {
+    "description": {
+      "de": "Hohe hinduistische Tempeltürme bei Yogyakarta.",
+      "es": "Complejo de templos hindúes cerca de Yogyakarta.",
+      "fr": "Hauts temples hindous près de Yogyakarta.",
+      "it": "Alti templi induisti vicino a Yogyakarta.",
+      "pl": "Strzelisty kompleks hinduistycznych świątyń w pobliżu Yogyakarty.",
+      "pt": "Altos templos hindus perto de Yogyakarta."
+    },
+    "name": {
+      "de": "Prambanan",
+      "es": "Prambanan",
+      "fr": "Prambanan",
+      "it": "Prambanan",
+      "pl": "Prambanan",
+      "pt": "Prambanan"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "puncak-jaya": {
+    "description": {
+      "de": "Höchster Gipfel Ozeaniens im Carstensz-Gebirge auf Neuguinea.",
+      "es": "Mayor pico de Oceanía en la cordillera Carstensz de Nueva Guinea.",
+      "fr": "Plus haut sommet d'Océanie, dans le massif Carstensz en Nouvelle-Guinée.",
+      "it": "Vetta più alta dell'Oceania, nella catena Carstensz in Nuova Guinea.",
+      "pl": "Najwyższy szczyt Oceanii, w paśmie Sudirman na Nowej Gwinei.",
+      "pt": "Pico mais alto da Oceânia, na cordilheira Carstensz da Nova Guiné."
     }
   },
   "pyramids-giza": {
@@ -219,6 +2419,96 @@
       "pt": "Pirâmides de Gizé"
     }
   },
+  "pyramids-of-meroe": {
+    "description": {
+      "de": "Schmale nubische Pyramiden der Könige von Kusch.",
+      "es": "Pirámides nubias de los reyes de Kush.",
+      "fr": "Pyramides nubiennes des rois de Koush.",
+      "it": "Piramidi nubiane dei re di Kush.",
+      "pl": "Smukłe nubijskie piramidy królów Kusz.",
+      "pt": "Pirâmides núbias dos reis de Cuxe."
+    }
+  },
+  "ranthambore": {
+    "description": {
+      "de": "Indisches Tigerreservat rund um eine Festungsruine.",
+      "es": "Reserva india de tigres alrededor de una fortaleza en ruinas.",
+      "fr": "Réserve indienne de tigres autour d'un fort en ruines.",
+      "it": "Riserva indiana di tigri intorno a un forte in rovina.",
+      "pl": "Indyjski rezerwat tygrysów wokół ruin dawnej twierdzy.",
+      "pt": "Reserva indiana de tigres em torno de um forte em ruínas."
+    }
+  },
+  "reed-flute-cave": {
+    "description": {
+      "de": "Beleuchtete Kalksteinhöhle in Guilin.",
+      "es": "Cueva calcárea iluminada en Guilin.",
+      "fr": "Grotte calcaire illuminée à Guilin.",
+      "it": "Grotta calcarea illuminata a Guilin.",
+      "pl": "Podświetlana wapienna jaskinia w Guilin.",
+      "pt": "Gruta calcária iluminada em Guilin."
+    }
+  },
+  "registan-samarkand": {
+    "description": {
+      "de": "Platz mit drei reich gefliesten Medresen.",
+      "es": "Plaza rodeada de tres madrasas revestidas de azulejos.",
+      "fr": "Place entourée de trois médersas revêtues de faïences.",
+      "it": "Piazza circondata da tre madrase rivestite di piastrelle.",
+      "pl": "Plac otoczony trzema medresami o barwnych okładzinach ceramicznych.",
+      "pt": "Praça rodeada por três madraças revestidas de azulejos."
+    }
+  },
+  "rhine-falls": {
+    "description": {
+      "de": "Rheinfall bei Schaffhausen.",
+      "es": "Cataratas del Rin cerca de Schaffhausen.",
+      "fr": "Chutes du Rhin près de Schaffhouse.",
+      "it": "Cascate del Reno vicino a Sciaffusa.",
+      "pl": "Wielki wodospad na Renie w pobliżu Szafuzy.",
+      "pt": "Cataratas do Reno perto de Schaffhausen."
+    }
+  },
+  "robben-island": {
+    "description": {
+      "de": "Gefängnisinsel, auf der Nelson Mandela inhaftiert war.",
+      "es": "Isla prisión donde estuvo encarcelado Nelson Mandela.",
+      "fr": "Île-prison où Nelson Mandela fut détenu.",
+      "it": "Isola-prigione dove fu detenuto Nelson Mandela.",
+      "pl": "Wyspa więzienna, na której przetrzymywano Nelsona Mandelę.",
+      "pt": "Ilha-prisão onde Nelson Mandela esteve detido."
+    }
+  },
+  "rugen": {
+    "description": {
+      "de": "Deutschlands größte Insel mit Kreidefelsen und Seebädern.",
+      "es": "Mayor isla alemana con acantilados de creta y balnearios.",
+      "fr": "Plus grande île allemande, aux falaises de craie et stations balnéaires.",
+      "it": "La più grande isola tedesca, con scogliere di gesso e località balneari.",
+      "pl": "Największa wyspa Niemiec z kredowymi klifami i nadmorskimi kurortami.",
+      "pt": "Maior ilha alemã, com falésias de giz e estâncias balneares."
+    }
+  },
+  "rysy": {
+    "description": {
+      "de": "Dreigipfliger Berg mit Polens höchstem Punkt an der slowakischen Grenze.",
+      "es": "Montaña de tres cumbres con el punto más alto de Polonia.",
+      "fr": "Montagne à trois sommets comprenant le point culminant de la Pologne.",
+      "it": "Montagna con tre cime che comprende il punto più alto della Polonia.",
+      "pl": "Góra o trzech wierzchołkach, w tym najwyższy punkt Polski na granicy ze Słowacją.",
+      "pt": "Montanha de três cumes que inclui o ponto mais alto da Polónia."
+    }
+  },
+  "sagarmatha": {
+    "description": {
+      "de": "Everest und Sherpa-Dörfer im Himalaya.",
+      "es": "Everest y aldeas sherpas del Himalaya.",
+      "fr": "Everest et villages sherpas de l'Himalaya.",
+      "it": "Everest e villaggi sherpa dell'Himalaya.",
+      "pl": "Himalajski park wokół Everestu i wiosek Szerpów.",
+      "pt": "Evereste e aldeias sherpas dos Himalaias."
+    }
+  },
   "sagrada-familia": {
     "description": {
       "de": "Antoni Gaudís berühmte modernistische Basilika im Herzen Barcelonas.",
@@ -237,6 +2527,375 @@
       "it": "Sagrada Família",
       "pl": "Sagrada Família",
       "pt": "Sagrada Família"
+    }
+  },
+  "sahara": {
+    "description": {
+      "de": "Größte heiße Wüste der Welt in Nordafrika.",
+      "es": "Mayor desierto cálido del mundo, en el norte de África.",
+      "fr": "Plus grand désert chaud du monde en Afrique du Nord.",
+      "it": "Il più grande deserto caldo del mondo, nell'Africa settentrionale.",
+      "pl": "Największa gorąca pustynia świata, rozciągająca się przez Afrykę Północną.",
+      "pt": "Maior deserto quente do mundo, no norte de África."
+    }
+  },
+  "saint-lucia": {
+    "description": {
+      "de": "Vulkaninsel mit den beiden Pitons.",
+      "es": "Isla volcánica de los dos Pitons.",
+      "fr": "Île volcanique des deux Pitons.",
+      "it": "Isola vulcanica dei due Pitons.",
+      "pl": "Wulkaniczna wyspa z bliźniaczymi szczytami Pitons.",
+      "pt": "Ilha vulcânica dos dois Pitons."
+    }
+  },
+  "salar-de-uyuni": {
+    "description": {
+      "de": "Größte Salzwüste der Welt, in der Regenzeit ein natürlicher Spiegel.",
+      "es": "Mayor salar del mundo, convertido en espejo durante las lluvias.",
+      "fr": "Plus vaste désert de sel du monde, miroir naturel à la saison des pluies.",
+      "it": "Il più grande deserto di sale del mondo, uno specchio nella stagione delle piogge.",
+      "pl": "Największe solnisko świata, w porze deszczowej przypominające lustro.",
+      "pt": "Maior deserto de sal do mundo, um espelho na estação das chuvas."
+    }
+  },
+  "santorini": {
+    "description": {
+      "de": "Vulkaninsel in der Ägäis mit überfluteter Caldera.",
+      "es": "Isla volcánica del Egeo con una caldera inundada.",
+      "fr": "Île volcanique de la mer Égée à la caldeira inondée.",
+      "it": "Isola vulcanica dell'Egeo con caldera sommersa.",
+      "pl": "Wulkaniczna wyspa na Morzu Egejskim przy zalanej wodą kalderze.",
+      "pt": "Ilha vulcânica do Egeu com uma caldeira inundada."
+    }
+  },
+  "santorini-oia": {
+    "description": {
+      "de": "Weiß getünchtes Dorf auf den Klippen über der Caldera.",
+      "es": "Pueblo blanco en los acantilados sobre la caldera.",
+      "fr": "Village blanc au sommet des falaises surplombant la caldeira.",
+      "it": "Villaggio bianco in cima alle scogliere sopra la caldera.",
+      "pl": "Bielona wioska na klifie nad kalderą.",
+      "pt": "Aldeia branca no topo de falésias sobre a caldeira."
+    }
+  },
+  "sardinia": {
+    "description": {
+      "de": "Granitbuchten, Nuraghen und türkisfarbene Strände.",
+      "es": "Calas de granito, nuragas y playas turquesas.",
+      "fr": "Criques granitiques, nuraghes et plages turquoise.",
+      "it": "Cale di granito, nuraghi e spiagge turchesi.",
+      "pl": "Granitowe zatoczki, nuragi i turkusowe plaże.",
+      "pt": "Enseadas graníticas, nuragues e praias turquesa."
+    }
+  },
+  "schonbrunn": {
+    "description": {
+      "de": "Sommerresidenz der Habsburger mit barocken Gärten in Wien.",
+      "es": "Residencia estival de los Habsburgo con jardines barrocos en Viena.",
+      "fr": "Résidence d'été des Habsbourg et jardins baroques à Vienne.",
+      "it": "Residenza estiva degli Asburgo con giardini barocchi a Vienna.",
+      "pl": "Letnia rezydencja Habsburgów z barokowymi ogrodami w Wiedniu.",
+      "pt": "Residência de verão dos Habsburgos com jardins barrocos em Viena."
+    }
+  },
+  "senso-ji": {
+    "description": {
+      "de": "Tokios ältester Tempel mit dem Kaminarimon-Tor.",
+      "es": "Templo más antiguo de Tokio, con la puerta Kaminarimon.",
+      "fr": "Plus ancien temple de Tokyo, avec la porte Kaminarimon.",
+      "it": "Il più antico tempio di Tokyo, con la porta Kaminarimon.",
+      "pl": "Najstarsza świątynia Tokio, do której prowadzi brama Kaminarimon.",
+      "pt": "Templo mais antigo de Tóquio, com o portal Kaminarimon."
+    }
+  },
+  "serengeti": {
+    "description": {
+      "de": "Endlose Ebenen mit der großen Gnu-Wanderung.",
+      "es": "Llanuras de la gran migración de ñus.",
+      "fr": "Plaines de la grande migration des gnous.",
+      "it": "Pianure della grande migrazione degli gnu.",
+      "pl": "Rozległe równiny słynące z wielkiej migracji gnu.",
+      "pt": "Planícies da grande migração dos gnus."
+    }
+  },
+  "seychelles-la-digue": {
+    "description": {
+      "de": "Granitfelsen und rosafarbener Sand.",
+      "es": "Rocas de granito y playas de arena rosada.",
+      "fr": "Rochers de granite et plages de sable rose.",
+      "it": "Massi di granito e spiagge di sabbia rosa.",
+      "pl": "Granitowe głazy i plaże o różowawym piasku.",
+      "pt": "Rochedos de granito e praias de areia rosada."
+    }
+  },
+  "sheikh-zayed-mosque": {
+    "description": {
+      "de": "Moschee aus weißem Marmor mit über 80 Kuppeln in Abu Dhabi.",
+      "es": "Mezquita de mármol blanco con más de ochenta cúpulas en Abu Dabi.",
+      "fr": "Mosquée de marbre blanc aux plus de quatre-vingts coupoles à Abou Dabi.",
+      "it": "Moschea di marmo bianco con oltre ottanta cupole ad Abu Dhabi.",
+      "pl": "Meczet z białego marmuru i ponad osiemdziesięcioma kopułami w Abu Zabi.",
+      "pt": "Mesquita de mármore branco com mais de oitenta cúpulas em Abu Dhabi."
+    }
+  },
+  "shishapangma": {
+    "description": {
+      "de": "Niedrigster der klassischen vierzehn Achttausender, vollständig in Tibet.",
+      "es": "El más bajo de los catorce ochomiles clásicos, íntegramente en el Tíbet.",
+      "fr": "Le moins élevé des quatorze sommets classiques de plus de huit mille mètres, entièrement au Tibet.",
+      "it": "Il più basso dei quattordici ottomila classici, interamente in Tibet.",
+      "pl": "Najniższy z klasycznych czternastu ośmiotysięczników, położony w całości w Tybecie.",
+      "pt": "O mais baixo dos catorze picos clássicos de oito mil metros, inteiramente no Tibete."
+    }
+  },
+  "shwedagon-pagoda": {
+    "description": {
+      "de": "Goldene Stupa über Yangon.",
+      "es": "Estupa dorada que domina Rangún.",
+      "fr": "Stûpa doré dominant Rangoun.",
+      "it": "Stupa dorato che domina Yangon.",
+      "pl": "Złota stupa dominująca nad panoramą Rangunu.",
+      "pt": "Estupa dourada que domina Rangum."
+    }
+  },
+  "sicily": {
+    "description": {
+      "de": "Größte Mittelmeerinsel mit Ätna und griechischen Tempeln.",
+      "es": "Mayor isla mediterránea, con el Etna y templos griegos.",
+      "fr": "Plus grande île méditerranéenne, avec l'Etna et des temples grecs.",
+      "it": "La più grande isola del Mediterraneo, con l'Etna e templi greci.",
+      "pl": "Największa wyspa Morza Śródziemnego z Etną i greckimi świątyniami.",
+      "pt": "Maior ilha do Mediterrâneo, com o Etna e templos gregos."
+    }
+  },
+  "sigiriya": {
+    "description": {
+      "de": "Felsenfestung aus dem 5. Jahrhundert im Dschungel Sri Lankas.",
+      "es": "Fortaleza rocosa del siglo V entre la selva de Sri Lanka.",
+      "fr": "Forteresse rupestre du Ve siècle dans la jungle du Sri Lanka.",
+      "it": "Fortezza rupestre del V secolo nella giungla dello Sri Lanka.",
+      "pl": "Twierdza skalna z V wieku wyrastająca z lankijskiej dżungli.",
+      "pt": "Fortaleza rochosa do século V na floresta do Sri Lanka."
+    }
+  },
+  "skocjan-caves": {
+    "description": {
+      "de": "Unterirdische Schlucht des Flusses Reka.",
+      "es": "Cañón subterráneo del río Reka.",
+      "fr": "Canyon souterrain de la rivière Reka.",
+      "it": "Canyon sotterraneo del fiume Reka.",
+      "pl": "Ogromny podziemny kanion rzeki Reka.",
+      "pt": "Desfiladeiro subterrâneo do rio Reka."
+    }
+  },
+  "skogafoss": {
+    "description": {
+      "de": "Breiter Wasserfall, häufig mit Regenbogen.",
+      "es": "Ancha cascada islandesa donde aparecen arcoíris.",
+      "fr": "Large cascade islandaise où apparaissent des arcs-en-ciel.",
+      "it": "Ampia cascata islandese dove compaiono arcobaleni.",
+      "pl": "Szeroki islandzki wodospad, przy którym często widać tęczę.",
+      "pt": "Cascata larga islandesa onde surgem arco-íris."
+    }
+  },
+  "skye": {
+    "description": {
+      "de": "Schottische Insel mit den Cuillin-Bergen und Fairy Pools.",
+      "es": "Isla escocesa de las montañas Cuillin y las Fairy Pools.",
+      "fr": "Île écossaise des montagnes Cuillin et des Fairy Pools.",
+      "it": "Isola scozzese dei monti Cuillin e delle Fairy Pools.",
+      "pl": "Szkocka wyspa gór Cuillin i wodnych kaskad Fairy Pools.",
+      "pt": "Ilha escocesa das montanhas Cuillin e das Fairy Pools."
+    }
+  },
+  "son-doong": {
+    "description": {
+      "de": "Eine der größten Höhlen der Welt mit eigenem Dschungel.",
+      "es": "Una de las mayores cuevas del mundo, con su propia selva.",
+      "fr": "Une des plus grandes grottes du monde, avec sa propre jungle.",
+      "it": "Una delle grotte più grandi del mondo, con una propria giungla.",
+      "pl": "Jedna z największych jaskiń świata, z własną dżunglą.",
+      "pt": "Uma das maiores grutas do mundo, com a sua própria floresta."
+    }
+  },
+  "sonoran": {
+    "description": {
+      "de": "Wüste in Arizona und Mexiko mit Saguaro-Kakteen.",
+      "es": "Desierto de Arizona y México con cactus saguaro.",
+      "fr": "Désert d'Arizona et du Mexique aux cactus saguaros.",
+      "it": "Deserto di Arizona e Messico con cactus saguaro.",
+      "pl": "Pustynia Arizony i Meksyku porośnięta kaktusami saguaro.",
+      "pt": "Deserto do Arizona e do México com cactos saguaro."
+    }
+  },
+  "sossusvlei": {
+    "description": {
+      "de": "Rostrote Dünen über einer weißen Tonpfanne.",
+      "es": "Dunas rojizas sobre una depresión de arcilla blanca.",
+      "fr": "Dunes rousses au-dessus d'une dépression d'argile blanche.",
+      "it": "Dune rosso ruggine sopra una depressione di argilla bianca.",
+      "pl": "Rdzawe wydmy wznoszące się nad białym gliniastym obniżeniem.",
+      "pt": "Dunas avermelhadas acima de uma depressão de argila branca."
+    }
+  },
+  "south-island-nz": {
+    "description": {
+      "de": "Südalpen, Gletscher und Fjorde Neuseelands.",
+      "es": "Alpes del Sur, glaciares y fiordos de Nueva Zelanda.",
+      "fr": "Alpes du Sud, glaciers et fjords de Nouvelle-Zélande.",
+      "it": "Alpi meridionali, ghiacciai e fiordi della Nuova Zelanda.",
+      "pl": "Alpy Południowe, lodowce i fiordy Nowej Zelandii.",
+      "pt": "Alpes do Sul, glaciares e fiordes da Nova Zelândia."
+    }
+  },
+  "space-needle": {
+    "description": {
+      "de": "Aussichtsturm und Wahrzeichen Seattles.",
+      "es": "Torre mirador y símbolo de Seattle.",
+      "fr": "Tour d'observation et symbole de Seattle.",
+      "it": "Torre panoramica e simbolo di Seattle.",
+      "pl": "Wieża widokowa i symbol Seattle.",
+      "pt": "Torre panorâmica e símbolo de Seattle."
+    }
+  },
+  "sri-lanka": {
+    "description": {
+      "de": "Tränenförmige Insel mit Teebergen, Ruinen und Stränden.",
+      "es": "Isla en forma de lágrima con colinas de té, ruinas y playas.",
+      "fr": "Île en forme de larme aux collines de théiers, ruines et plages.",
+      "it": "Isola a forma di lacrima con colline del tè, rovine e spiagge.",
+      "pl": "Wyspa w kształcie łzy, z herbacianymi wzgórzami, ruinami i plażami.",
+      "pt": "Ilha em forma de lágrima com colinas de chá, ruínas e praias."
+    }
+  },
+  "st-peters-basilica": {
+    "description": {
+      "de": "Renaissancebasilika im Herzen des Vatikans.",
+      "es": "Basílica renacentista en el corazón del Vaticano.",
+      "fr": "Basilique Renaissance au cœur du Vatican.",
+      "it": "Basilica rinascimentale nel cuore del Vaticano.",
+      "pl": "Renesansowa bazylika w sercu Watykanu.",
+      "pt": "Basílica renascentista no coração do Vaticano."
+    }
+  },
+  "statue-of-liberty": {
+    "description": {
+      "de": "Kupferstatue am Eingang zum Hafen von New York.",
+      "es": "Estatua de cobre a la entrada del puerto de Nueva York.",
+      "fr": "Statue de cuivre à l'entrée du port de New York.",
+      "it": "Statua in rame all'ingresso del porto di New York.",
+      "pl": "Miedziana statua witająca przypływających do nowojorskiego portu.",
+      "pt": "Estátua de cobre à entrada do porto de Nova Iorque."
+    }
+  },
+  "stonehenge": {
+    "description": {
+      "de": "Prähistorischer Steinkreis in der Ebene von Salisbury.",
+      "es": "Círculo prehistórico de piedras en la llanura de Salisbury.",
+      "fr": "Cercle préhistorique de pierres dressées dans la plaine de Salisbury.",
+      "it": "Cerchio preistorico di pietre erette nella piana di Salisbury.",
+      "pl": "Prehistoryczny krąg megalitów na równinie Salisbury.",
+      "pt": "Círculo pré-histórico de pedras na planície de Salisbury."
+    },
+    "name": {
+      "de": "Stonehenge",
+      "es": "Stonehenge",
+      "fr": "Stonehenge",
+      "it": "Stonehenge",
+      "pl": "Stonehenge",
+      "pt": "Stonehenge"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "stromboli": {
+    "description": {
+      "de": "Inselvulkan mit nahezu kontinuierlicher Aktivität.",
+      "es": "Volcán insular de actividad casi continua.",
+      "fr": "Volcan insulaire à l'activité presque continue.",
+      "it": "Vulcano insulare dall'attività quasi continua.",
+      "pl": "Wyspiarski wulkan słynący z niemal nieustannej aktywności.",
+      "pt": "Vulcão insular de atividade quase contínua."
+    }
+  },
+  "sugarloaf-mountain": {
+    "description": {
+      "de": "Granitberg mit Seilbahn an der Guanabara-Bucht.",
+      "es": "Montaña de granito con teleférico sobre la bahía de Guanabara.",
+      "fr": "Mont de granite desservi par un téléphérique au-dessus de la baie de Guanabara.",
+      "it": "Montagna di granito con funivia sulla baia di Guanabara.",
+      "pl": "Granitowy szczyt z kolejką linową nad zatoką Guanabara.",
+      "pt": "Montanha de granito com teleférico sobre a baía de Guanabara."
+    }
+  },
+  "sutherland-falls": {
+    "description": {
+      "de": "Wasserfall im Fiordland am Milford Track.",
+      "es": "Cascada de Fiordland en la ruta Milford Track.",
+      "fr": "Cascade du Fiordland sur le Milford Track.",
+      "it": "Cascata del Fiordland lungo il Milford Track.",
+      "pl": "Wodospad w Fiordland dostępny ze szlaku Milford Track.",
+      "pt": "Cascata do Fiordland no percurso Milford Track."
+    }
+  },
+  "svalbard": {
+    "description": {
+      "de": "Arktische Inselgruppe mit Gletschern, Eisbären und Mitternachtssonne.",
+      "es": "Archipiélago ártico de glaciares, osos polares y sol de medianoche.",
+      "fr": "Archipel arctique de glaciers, d'ours polaires et de soleil de minuit.",
+      "it": "Arcipelago artico con ghiacciai, orsi polari e sole di mezzanotte.",
+      "pl": "Arktyczny archipelag lodowców, niedźwiedzi polarnych i dnia polarnego.",
+      "pt": "Arquipélago ártico de glaciares, ursos-polares e sol da meia-noite."
+    }
+  },
+  "swiss-national-park": {
+    "description": {
+      "de": "Wildnisreservat in den Schweizer Alpen.",
+      "es": "Reserva de naturaleza salvaje en los Alpes suizos.",
+      "fr": "Réserve sauvage des Alpes suisses.",
+      "it": "Riserva di natura selvaggia nelle Alpi svizzere.",
+      "pl": "Szwajcarski park narodowy chroniący dziką przyrodę Alp.",
+      "pt": "Reserva de natureza selvagem nos Alpes suíços."
+    }
+  },
+  "sydney-harbour-bridge": {
+    "description": {
+      "de": "Stählerne Bogenbrücke mit dem Spitznamen Kleiderbügel.",
+      "es": "Puente de arco de acero apodado la percha.",
+      "fr": "Pont en arc d'acier surnommé le cintre.",
+      "it": "Ponte ad arco in acciaio soprannominato l'attaccapanni.",
+      "pl": "Stalowy most łukowy nazywany wieszakiem na ubrania.",
+      "pt": "Ponte de arco em aço apelidada de cabide."
+    }
+  },
+  "sydney-opera-house": {
+    "description": {
+      "de": "Opernhaus mit segelförmigen Dächern am Hafen von Sydney.",
+      "es": "Teatro con cubiertas en forma de velas en el puerto de Sídney.",
+      "fr": "Opéra aux toitures en forme de voiles dans le port de Sydney.",
+      "it": "Teatro dalle coperture a vela nel porto di Sydney.",
+      "pl": "Centrum sztuk widowiskowych z dachem przypominającym żagle nad portem w Sydney.",
+      "pt": "Teatro com coberturas em forma de velas no porto de Sydney."
+    }
+  },
+  "table-mountain": {
+    "description": {
+      "de": "Tafelberg oberhalb von Kapstadt.",
+      "es": "Montaña de cima plana sobre Ciudad del Cabo.",
+      "fr": "Montagne à sommet plat dominant Le Cap.",
+      "it": "Montagna dalla cima piatta sopra Città del Capo.",
+      "pl": "Góra o płaskim wierzchołku górująca nad Kapsztadem.",
+      "pt": "Montanha de cume plano sobre a Cidade do Cabo."
+    }
+  },
+  "tahiti": {
+    "description": {
+      "de": "Größte Insel Französisch-Polynesiens.",
+      "es": "Mayor isla de la Polinesia Francesa.",
+      "fr": "Plus grande île de Polynésie française.",
+      "it": "La più grande isola della Polinesia francese.",
+      "pl": "Największa wyspa Polinezji Francuskiej.",
+      "pt": "Maior ilha da Polinésia Francesa."
     }
   },
   "taj-mahal": {
@@ -259,6 +2918,155 @@
       "pt": "Taj Mahal"
     }
   },
+  "taklamakan": {
+    "description": {
+      "de": "Dünenmeer im Tarimbecken an der Seidenstraße.",
+      "es": "Mar de dunas de la cuenca del Tarim, en la Ruta de la Seda.",
+      "fr": "Mer de dunes du bassin du Tarim sur la route de la soie.",
+      "it": "Mare di dune del bacino del Tarim sulla Via della Seta.",
+      "pl": "Morze wydm w Kotlinie Kaszgarskiej, przy dawnym Jedwabnym Szlaku.",
+      "pt": "Mar de dunas da bacia do Tarim, na Rota da Seda."
+    }
+  },
+  "tasmania": {
+    "description": {
+      "de": "Wildnis, Cradle Mountain und Bruny Island.",
+      "es": "Naturaleza salvaje, Cradle Mountain y la isla Bruny.",
+      "fr": "Nature sauvage, Cradle Mountain et île Bruny.",
+      "it": "Natura selvaggia, Cradle Mountain e isola di Bruny.",
+      "pl": "Australijska wyspa dzikiej przyrody, Cradle Mountain i Bruny.",
+      "pt": "Natureza selvagem, Cradle Mountain e ilha de Bruny."
+    }
+  },
+  "tatra": {
+    "description": {
+      "de": "Höchster Teil der Karpaten zwischen Polen und der Slowakei.",
+      "es": "Cordillera más alta de los Cárpatos entre Polonia y Eslovaquia.",
+      "fr": "Plus haut massif des Carpates entre Pologne et Slovaquie.",
+      "it": "La catena più alta dei Carpazi tra Polonia e Slovacchia.",
+      "pl": "Najwyższe pasmo Karpat, dzielone przez Polskę i Słowację.",
+      "pt": "Cordilheira mais alta dos Cárpatos entre a Polónia e a Eslováquia."
+    }
+  },
+  "teide": {
+    "description": {
+      "de": "Höchster Berg Spaniens auf Teneriffa.",
+      "es": "Mayor pico de España, en Tenerife.",
+      "fr": "Point culminant de l'Espagne, sur Tenerife.",
+      "it": "Vetta più alta della Spagna, a Tenerife.",
+      "pl": "Najwyższy szczyt Hiszpanii, wulkan na Teneryfie.",
+      "pt": "Pico mais alto de Espanha, em Tenerife."
+    }
+  },
+  "tenerife": {
+    "description": {
+      "de": "Kanarische Insel mit dem Vulkan Teide.",
+      "es": "Isla canaria coronada por el Teide.",
+      "fr": "Île des Canaries dominée par le Teide.",
+      "it": "Isola delle Canarie dominata dal Teide.",
+      "pl": "Wyspa Kanaryjska z wulkanem Teide.",
+      "pt": "Ilha das Canárias dominada pelo Teide."
+    }
+  },
+  "teotihuacan": {
+    "description": {
+      "de": "Antike Stadt mit Sonnen- und Mondpyramide.",
+      "es": "Ciudad antigua de las pirámides del Sol y la Luna.",
+      "fr": "Cité antique des pyramides du Soleil et de la Lune.",
+      "it": "Città antica delle piramidi del Sole e della Luna.",
+      "pl": "Starożytne miasto piramid Słońca i Księżyca.",
+      "pt": "Cidade antiga das pirâmides do Sol e da Lua."
+    }
+  },
+  "terracotta-army": {
+    "description": {
+      "de": "Lebensgroße Tonkrieger am Grab des ersten Kaisers Chinas.",
+      "es": "Guerreros de terracota a tamaño natural del primer emperador chino.",
+      "fr": "Guerriers en terre cuite grandeur nature du premier empereur de Chine.",
+      "it": "Guerrieri di terracotta a grandezza naturale del primo imperatore cinese.",
+      "pl": "Tysiące naturalnej wielkości glinianych wojowników strzegących grobowca pierwszego cesarza.",
+      "pt": "Guerreiros de terracota em tamanho natural do primeiro imperador chinês."
+    }
+  },
+  "thar": {
+    "description": {
+      "de": "Große indische Wüste mit Dünen und Wüstenfestungen.",
+      "es": "Gran desierto indio de dunas y fortalezas.",
+      "fr": "Grand désert indien aux dunes et forts.",
+      "it": "Grande deserto indiano di dune e fortezze.",
+      "pl": "Wielka Pustynia Indyjska pełna wydm i pustynnych fortów.",
+      "pt": "Grande deserto indiano de dunas e fortalezas."
+    }
+  },
+  "tierra-del-fuego": {
+    "description": {
+      "de": "Südlich gelegene bewohnte Inselgruppe Amerikas.",
+      "es": "Archipiélago habitado del extremo sur de América.",
+      "fr": "Archipel habité à l'extrémité australe des Amériques.",
+      "it": "Arcipelago abitato all'estremo sud delle Americhe.",
+      "pl": "Zamieszkany archipelag na południowym krańcu obu Ameryk.",
+      "pt": "Arquipélago habitado no extremo sul das Américas."
+    }
+  },
+  "tiger-nest-monastery": {
+    "description": {
+      "de": "Buddhistisches Kloster an einer Felswand über dem Parotal.",
+      "es": "Monasterio budista junto a un acantilado sobre el valle de Paro.",
+      "fr": "Monastère bouddhique accroché à une falaise au-dessus de la vallée de Paro.",
+      "it": "Monastero buddhista aggrappato a una parete sopra la valle di Paro.",
+      "pl": "Buddyjski klasztor na klifie nad doliną Paro.",
+      "pt": "Mosteiro budista numa escarpa sobre o vale de Paro."
+    }
+  },
+  "tikal": {
+    "description": {
+      "de": "Maya-Tempelpyramiden im guatemaltekischen Regenwald.",
+      "es": "Pirámides mayas en la selva de Guatemala.",
+      "fr": "Pyramides mayas dans la forêt tropicale du Guatemala.",
+      "it": "Piramidi maya nella foresta pluviale del Guatemala.",
+      "pl": "Piramidy świątynne Majów wyrastające z gwatemalskiej dżungli.",
+      "pt": "Pirâmides maias na floresta tropical da Guatemala."
+    }
+  },
+  "times-square": {
+    "description": {
+      "de": "Neonbeleuchtete Straßenkreuzung in Manhattan.",
+      "es": "Cruce de Manhattan iluminado por neones.",
+      "fr": "Carrefour de Manhattan illuminé de néons.",
+      "it": "Incrocio di Manhattan illuminato dai neon.",
+      "pl": "Skrzyżowanie na Manhattanie rozświetlone neonami.",
+      "pt": "Cruzamento de Manhattan iluminado por néones."
+    }
+  },
+  "tonga-tongatapu": {
+    "description": {
+      "de": "Flache Koralleninsel im Herzen des Königreichs Tonga.",
+      "es": "Isla coralina baja en el corazón del reino de Tonga.",
+      "fr": "Île corallienne basse au cœur du royaume des Tonga.",
+      "it": "Isola corallina bassa nel cuore del regno di Tonga.",
+      "pl": "Niska wyspa koralowa, serce królestwa Tonga.",
+      "pt": "Ilha coralina baixa no coração do reino de Tonga."
+    },
+    "name": {
+      "de": "Tongatapu",
+      "es": "Tongatapu",
+      "fr": "Tongatapu",
+      "it": "Tongatapu",
+      "pl": "Tongatapu",
+      "pt": "Tongatapu"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "tongariro": {
+    "description": {
+      "de": "Vulkanlandschaft mit Ngauruhoe und smaragdgrünen Seen.",
+      "es": "Paisaje volcánico de Ngauruhoe y lagos esmeralda.",
+      "fr": "Paysage volcanique du Ngauruhoe et lacs émeraude.",
+      "it": "Paesaggio vulcanico del Ngauruhoe e laghi color smeraldo.",
+      "pl": "Wulkaniczny krajobraz góry Ngauruhoe i szmaragdowych jezior.",
+      "pt": "Paisagem vulcânica de Ngauruhoe e lagos esmeralda."
+    }
+  },
   "torres-del-paine": {
     "description": {
       "de": "Granittürme, Gletscherseen und patagonische Steppe im Süden Chiles.",
@@ -277,6 +3085,96 @@
       "it": "Torres del Paine",
       "pl": "Torres del Paine",
       "pt": "Torres del Paine"
+    }
+  },
+  "tower-of-london": {
+    "description": {
+      "de": "Normannische Festung an der Themse mit den britischen Kronjuwelen.",
+      "es": "Fortaleza normanda junto al Támesis que guarda las joyas de la Corona.",
+      "fr": "Forteresse normande au bord de la Tamise abritant les joyaux de la Couronne.",
+      "it": "Fortezza normanna sul Tamigi che custodisce i gioielli della Corona.",
+      "pl": "Normańska twierdza nad Tamizą, w której przechowywane są klejnoty koronne.",
+      "pt": "Fortaleza normanda junto ao Tâmisa que guarda as joias da Coroa."
+    }
+  },
+  "trevi-fountain": {
+    "description": {
+      "de": "Barockbrunnen, in den Besucher Münzen über die Schulter werfen.",
+      "es": "Fuente barroca donde los visitantes lanzan monedas por encima del hombro.",
+      "fr": "Fontaine baroque où les visiteurs jettent des pièces par-dessus leur épaule.",
+      "it": "Fontana barocca in cui i visitatori lanciano monete dietro le spalle.",
+      "pl": "Barokowa fontanna, do której odwiedzający wrzucają monety przez ramię.",
+      "pt": "Fonte barroca onde os visitantes lançam moedas por cima do ombro."
+    }
+  },
+  "triglav": {
+    "description": {
+      "de": "Slowenischer Nationalpark in den Julischen Alpen.",
+      "es": "Parque esloveno de los Alpes Julianos.",
+      "fr": "Parc slovène des Alpes juliennes.",
+      "it": "Parco sloveno delle Alpi Giulie.",
+      "pl": "Park w słoweńskich Alpach Julijskich wokół Triglavu.",
+      "pt": "Parque esloveno dos Alpes Julianos."
+    }
+  },
+  "uluru": {
+    "description": {
+      "de": "Heiliger roter Sandsteinmonolith im Zentrum Australiens.",
+      "es": "Monolito sagrado de arenisca roja en el centro de Australia.",
+      "fr": "Monolithe sacré de grès rouge au centre de l'Australie.",
+      "it": "Monolite sacro di arenaria rossa nel centro dell'Australia.",
+      "pl": "Święty czerwony monolit z piaskowca w sercu Australii.",
+      "pt": "Monólito sagrado de arenito vermelho no centro da Austrália."
+    }
+  },
+  "valley-of-the-kings": {
+    "description": {
+      "de": "Königsgräber der Pharaonen des Neuen Reichs.",
+      "es": "Tumbas reales de los faraones del Imperio Nuevo.",
+      "fr": "Tombeaux royaux des pharaons du Nouvel Empire.",
+      "it": "Tombe reali dei faraoni del Nuovo Regno.",
+      "pl": "Królewskie grobowce faraonów Nowego Państwa.",
+      "pt": "Túmulos reais dos faraós do Novo Império."
+    }
+  },
+  "varanasi-ghats": {
+    "description": {
+      "de": "Stufen am Ganges in einer der ältesten Städte der Welt.",
+      "es": "Escalinatas a orillas del Ganges en una de las ciudades más antiguas del mundo.",
+      "fr": "Escaliers au bord du Gange dans une des plus anciennes villes du monde.",
+      "it": "Scalinate sul Gange in una delle città più antiche del mondo.",
+      "pl": "Kamienne schody nad Gangesem w jednym z najstarszych miast świata.",
+      "pt": "Escadarias junto ao Ganges numa das cidades mais antigas do mundo."
+    }
+  },
+  "vatnajokull": {
+    "description": {
+      "de": "Isländischer Nationalpark mit Europas volumenreichster Eiskappe und Vulkanen.",
+      "es": "Parque islandés con el casquete de hielo más voluminoso de Europa y volcanes.",
+      "fr": "Parc islandais avec la plus volumineuse calotte glaciaire d'Europe et des volcans.",
+      "it": "Parco islandese con la calotta glaciale più voluminosa d'Europa e vulcani.",
+      "pl": "Islandzki park narodowy z największą objętościowo czapą lodową Europy i otaczającymi wulkanami.",
+      "pt": "Parque islandês com a calota glaciar mais volumosa da Europa e vulcões."
+    }
+  },
+  "versailles": {
+    "description": {
+      "de": "Prunkvoller Königspalast mit weitläufigen Gärten.",
+      "es": "Suntuoso palacio real con jardines.",
+      "fr": "Somptueux palais royal entouré de jardins.",
+      "it": "Sontuosa reggia circondata da giardini.",
+      "pl": "Imponujący pałac królewski i ogrody francuskiego dworu.",
+      "pt": "Sumptuoso palácio real rodeado de jardins."
+    }
+  },
+  "vesuvius": {
+    "description": {
+      "de": "Vulkan, der Pompeji im Jahr 79 verschüttete.",
+      "es": "Volcán que sepultó Pompeya en el año 79.",
+      "fr": "Volcan qui ensevelit Pompéi en l'an 79.",
+      "it": "Vulcano che seppellì Pompei nel 79.",
+      "pl": "Wulkan, który w 79 roku pogrzebał Pompeje.",
+      "pt": "Vulcão que soterrou Pompeia no ano 79."
     }
   },
   "victoria-falls": {
@@ -299,268 +3197,182 @@
       "pt": "Cataratas Vitória"
     }
   },
-  "stonehenge": {
-    "name": {
-      "pl": "Stonehenge",
-      "de": "Stonehenge",
-      "es": "Stonehenge",
-      "fr": "Stonehenge",
-      "it": "Stonehenge",
-      "pt": "Stonehenge"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "vinson-massif": {
+    "description": {
+      "de": "Höchster Berg der Antarktis.",
+      "es": "Mayor montaña de la Antártida.",
+      "fr": "Plus haute montagne de l'Antarctique.",
+      "it": "La montagna più alta dell'Antartide.",
+      "pl": "Najwyższa góra Antarktydy.",
+      "pt": "Montanha mais alta da Antártida."
+    }
   },
-  "mont-saint-michel": {
-    "name": {
-      "pl": "Mont-Saint-Michel",
-      "de": "Mont-Saint-Michel",
-      "es": "Mont-Saint-Michel",
-      "fr": "Mont-Saint-Michel",
-      "it": "Mont-Saint-Michel",
-      "pt": "Mont-Saint-Michel"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "virunga": {
+    "description": {
+      "de": "Afrikas ältester Nationalpark mit Gorillas und Vulkanen.",
+      "es": "Parque nacional más antiguo de África, con gorilas y volcanes.",
+      "fr": "Plus ancien parc national d'Afrique, avec gorilles et volcans.",
+      "it": "Il più antico parco nazionale africano, con gorilla e vulcani.",
+      "pl": "Najstarszy park narodowy Afryki, z gorylami górskimi i wulkanami.",
+      "pt": "Parque nacional mais antigo de África, com gorilas e vulcões."
+    }
   },
-  "park-guell": {
-    "name": {
-      "pl": "Park Güell",
-      "de": "Park Güell",
-      "es": "Park Güell",
-      "fr": "Park Güell",
-      "it": "Park Güell",
-      "pt": "Park Güell"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "wadi-rum": {
+    "description": {
+      "de": "Wüstental aus Sandstein und Granit, auch Mondtal genannt.",
+      "es": "Valle desértico de arenisca y granito, llamado Valle de la Luna.",
+      "fr": "Vallée désertique de grès et de granite, dite vallée de la Lune.",
+      "it": "Valle desertica di arenaria e granito, detta Valle della Luna.",
+      "pl": "Pustynna dolina piaskowców i granitów, zwana Doliną Księżycową.",
+      "pt": "Vale desértico de arenito e granito, chamado Vale da Lua."
+    }
   },
-  "masada": {
-    "name": {
-      "pl": "Masada",
-      "de": "Masada",
-      "es": "Masada",
-      "fr": "Masada",
-      "it": "Masada",
-      "pt": "Masada"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "wahiba-sands": {
+    "description": {
+      "de": "Orangefarbene, vom Wind geformte Dünen im Oman.",
+      "es": "Dunas naranjas moldeadas por el viento en Omán.",
+      "fr": "Dunes orange sculptées par le vent à Oman.",
+      "it": "Dune arancioni modellate dal vento in Oman.",
+      "pl": "Pomarańczowe wydmy Omanu kształtowane przez wiatr.",
+      "pt": "Dunas alaranjadas moldadas pelo vento em Omã."
+    }
   },
-  "burj-khalifa": {
-    "name": {
-      "pl": "Burj Khalifa",
-      "de": "Burj Khalifa",
-      "es": "Burj Khalifa",
-      "fr": "Burj Khalifa",
-      "it": "Burj Khalifa",
-      "pt": "Burj Khalifa"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
-  },
-  "marina-bay-sands": {
-    "name": {
-      "pl": "Marina Bay Sands",
-      "de": "Marina Bay Sands",
-      "es": "Marina Bay Sands",
-      "fr": "Marina Bay Sands",
-      "it": "Marina Bay Sands",
-      "pt": "Marina Bay Sands"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "waitomo": {
+    "description": {
+      "de": "Kalksteinhöhlen mit leuchtenden Glühwürmchen.",
+      "es": "Cuevas calcáreas iluminadas por larvas bioluminiscentes.",
+      "fr": "Grottes calcaires illuminées par des larves bioluminescentes.",
+      "it": "Grotte calcaree illuminate da larve bioluminescenti.",
+      "pl": "Wapienne jaskinie rozświetlone tysiącami świecących larw.",
+      "pt": "Grutas calcárias iluminadas por larvas bioluminescentes."
+    }
   },
   "wat-arun": {
+    "description": {
+      "de": "Tempel der Morgenröte mit einem reich verzierten Turm.",
+      "es": "Templo del Amanecer con una torre revestida de porcelana.",
+      "fr": "Temple de l'Aube avec une tour ornée de porcelaine.",
+      "it": "Tempio dell'Alba con una torre rivestita di porcellana.",
+      "pl": "Nadrzeczna Świątynia Świtu z wieżą ozdobioną porcelaną.",
+      "pt": "Templo do Amanhecer com torre ornamentada de porcelana."
+    },
     "name": {
-      "pl": "Wat Arun",
       "de": "Wat Arun",
       "es": "Wat Arun",
       "fr": "Wat Arun",
       "it": "Wat Arun",
+      "pl": "Wat Arun",
       "pt": "Wat Arun"
     },
     "nameReview": "UNCHANGED_PROPER_NAME"
   },
-  "borobudur": {
-    "name": {
-      "pl": "Borobudur",
-      "de": "Borobudur",
-      "es": "Borobudur",
-      "fr": "Borobudur",
-      "it": "Borobudur",
-      "pt": "Borobudur"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "wawel-castle": {
+    "description": {
+      "de": "Königsschloss und Kathedrale auf dem Wawelhügel in Krakau.",
+      "es": "Castillo real y catedral en la colina de Wawel, Cracovia.",
+      "fr": "Château royal et cathédrale sur la colline du Wawel à Cracovie.",
+      "it": "Castello reale e cattedrale sulla collina del Wawel a Cracovia.",
+      "pl": "Królewski zamek i katedra na krakowskim wzgórzu.",
+      "pt": "Castelo real e catedral na colina de Wawel, em Cracóvia."
+    }
   },
-  "prambanan": {
-    "name": {
-      "pl": "Prambanan",
-      "de": "Prambanan",
-      "es": "Prambanan",
-      "fr": "Prambanan",
-      "it": "Prambanan",
-      "pt": "Prambanan"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "western-wall-jerusalem": {
+    "description": {
+      "de": "Heilige Stätte in der ummauerten Altstadt Jerusalems.",
+      "es": "Lugar sagrado en la ciudad antigua amurallada de Jerusalén.",
+      "fr": "Lieu saint dans la vieille ville fortifiée de Jérusalem.",
+      "it": "Luogo sacro nella città vecchia fortificata di Gerusalemme.",
+      "pl": "Święte miejsce w obrębie murów Starego Miasta w Jerozolimie.",
+      "pt": "Lugar sagrado na cidade antiga amuralhada de Jerusalém."
+    }
   },
-  "hobbiton": {
-    "name": {
-      "pl": "Hobbiton Movie Set",
-      "de": "Hobbiton Movie Set",
-      "es": "Hobbiton Movie Set",
-      "fr": "Hobbiton Movie Set",
-      "it": "Hobbiton Movie Set",
-      "pt": "Hobbiton Movie Set"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "white-desert": {
+    "description": {
+      "de": "Kreideformationen in Form von Pilzen und Eisbergen.",
+      "es": "Formaciones de creta con formas de setas e icebergs.",
+      "fr": "Formations crayeuses évoquant des champignons et des icebergs.",
+      "it": "Formazioni di gesso simili a funghi e iceberg.",
+      "pl": "Kredowe formacje skalne przypominające grzyby i góry lodowe.",
+      "pt": "Formações de giz que lembram cogumelos e icebergues."
+    }
   },
-  "malta": {
-    "name": {
-      "pl": "Malta",
-      "de": "Malta",
-      "es": "Malta",
-      "fr": "Malta",
-      "it": "Malta",
-      "pt": "Malta"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "white-house": {
+    "description": {
+      "de": "Offizieller Amtssitz des US-Präsidenten in Washington, D.C.",
+      "es": "Residencia oficial del presidente estadounidense en Washington D. C.",
+      "fr": "Résidence officielle du président américain à Washington.",
+      "it": "Residenza ufficiale del presidente degli Stati Uniti a Washington.",
+      "pl": "Oficjalna rezydencja prezydenta USA w Waszyngtonie.",
+      "pt": "Residência oficial do presidente dos Estados Unidos em Washington."
+    }
   },
-  "lofoten": {
-    "name": {
-      "pl": "Lofoten",
-      "de": "Lofoten",
-      "es": "Lofoten",
-      "fr": "Lofoten",
-      "it": "Lofoten",
-      "pt": "Lofoten"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "wieliczka-salt-mine": {
+    "description": {
+      "de": "Jahrhundertealtes Salzbergwerk mit unterirdischen Kapellen.",
+      "es": "Mina de sal centenaria con capillas subterráneas talladas.",
+      "fr": "Mine de sel séculaire aux chapelles souterraines sculptées.",
+      "it": "Miniera di sale secolare con cappelle sotterranee scolpite.",
+      "pl": "Wielowiekowa kopalnia soli z podziemnymi kaplicami wykutymi w soli.",
+      "pt": "Mina de sal secular com capelas subterrâneas esculpidas."
+    }
   },
-  "gotland": {
-    "name": {
-      "pl": "Gotland",
-      "de": "Gotland",
-      "es": "Gotland",
-      "fr": "Gotland",
-      "it": "Gotland",
-      "pt": "Gotland"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "yellowstone": {
+    "description": {
+      "de": "Erster Nationalpark der Welt mit Geysiren, heißen Quellen und Bisons.",
+      "es": "Primer parque nacional del mundo, con géiseres, fuentes termales y bisontes.",
+      "fr": "Premier parc national du monde, aux geysers, sources chaudes et bisons.",
+      "it": "Primo parco nazionale del mondo, con geyser, sorgenti calde e bisonti.",
+      "pl": "Pierwszy park narodowy świata, pełen gejzerów, gorących źródeł i bizonów.",
+      "pt": "Primeiro parque nacional do mundo, com géiseres, fontes termais e bisontes."
+    }
   },
-  "phuket": {
-    "name": {
-      "pl": "Phuket",
-      "de": "Phuket",
-      "es": "Phuket",
-      "fr": "Phuket",
-      "it": "Phuket",
-      "pt": "Phuket"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "yosemite": {
+    "description": {
+      "de": "Granitwände, Mammutbäume und Wasserfälle in der Sierra Nevada.",
+      "es": "Acantilados de granito, secuoyas y cascadas en Sierra Nevada.",
+      "fr": "Falaises de granite, séquoias géants et cascades de la Sierra Nevada.",
+      "it": "Pareti di granito, sequoie e cascate della Sierra Nevada.",
+      "pl": "Granitowe ściany, olbrzymie sekwoje i wodospady w Sierra Nevada.",
+      "pt": "Falésias de granito, sequoias e cascatas da Sierra Nevada."
+    }
   },
-  "palawan": {
-    "name": {
-      "pl": "Palawan",
-      "de": "Palawan",
-      "es": "Palawan",
-      "fr": "Palawan",
-      "it": "Palawan",
-      "pt": "Palawan"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
+  "yosemite-falls": {
+    "description": {
+      "de": "Dreistufiger Wasserfall im Yosemite-Tal.",
+      "es": "Cascada de tres niveles del valle de Yosemite.",
+      "fr": "Cascade à trois niveaux dans la vallée de Yosemite.",
+      "it": "Cascata a tre livelli nella valle di Yosemite.",
+      "pl": "Trzystopniowy wodospad w dolinie Yosemite.",
+      "pt": "Cascata de três níveis no vale de Yosemite."
+    }
   },
   "zanzibar": {
+    "description": {
+      "de": "Gewürzinsel mit Stone Town und weißen Stränden.",
+      "es": "Isla de las especias con Stone Town y playas blancas.",
+      "fr": "Île aux épices, avec Stone Town et plages blanches.",
+      "it": "Isola delle spezie con Stone Town e spiagge bianche.",
+      "pl": "Wyspa przypraw ze Stone Town i białymi plażami.",
+      "pt": "Ilha das especiarias com Stone Town e praias brancas."
+    },
     "name": {
-      "pl": "Zanzibar",
       "de": "Zanzibar",
       "es": "Zanzibar",
       "fr": "Zanzibar",
       "it": "Zanzibar",
+      "pl": "Zanzibar",
       "pt": "Zanzibar"
     },
     "nameReview": "UNCHANGED_PROPER_NAME"
   },
-  "bora-bora": {
-    "name": {
-      "pl": "Bora Bora",
-      "de": "Bora Bora",
-      "es": "Bora Bora",
-      "fr": "Bora Bora",
-      "it": "Bora Bora",
-      "pt": "Bora Bora"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
-  },
-  "oahu": {
-    "name": {
-      "pl": "Oʻahu",
-      "de": "Oʻahu",
-      "es": "Oʻahu",
-      "fr": "Oʻahu",
-      "it": "Oʻahu",
-      "pt": "Oʻahu"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
-  },
-  "okinawa": {
-    "name": {
-      "pl": "Okinawa",
-      "de": "Okinawa",
-      "es": "Okinawa",
-      "fr": "Okinawa",
-      "it": "Okinawa",
-      "pt": "Okinawa"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
-  },
-  "tonga-tongatapu": {
-    "name": {
-      "pl": "Tongatapu",
-      "de": "Tongatapu",
-      "es": "Tongatapu",
-      "fr": "Tongatapu",
-      "it": "Tongatapu",
-      "pt": "Tongatapu"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
-  },
-  "milford-sound": {
-    "name": {
-      "pl": "Milford Sound",
-      "de": "Milford Sound",
-      "es": "Fiordo de Milford",
-      "fr": "Fjord de Milford",
-      "it": "Fiordo di Milford",
-      "pt": "Fiorde de Milford"
-    },
-    "nameReview": "LOCALIZED_EXONYM"
-  },
-  "jeju": {
-    "name": {
-      "pl": "Jeju",
-      "de": "Jeju",
-      "es": "Jeju",
-      "fr": "Jeju",
-      "it": "Jeju",
-      "pt": "Jeju"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
-  },
-  "fiji-viti-levu": {
-    "name": {
-      "pl": "Viti Levu",
-      "de": "Viti Levu",
-      "es": "Viti Levu",
-      "fr": "Viti Levu",
-      "it": "Viti Levu",
-      "pt": "Viti Levu"
-    },
-    "nameReview": "UNCHANGED_PROPER_NAME"
-  },
-  "cuba": {
-    "name": {
-      "pl": "Kuba",
-      "de": "Kuba",
-      "es": "Cuba",
-      "fr": "Cuba",
-      "it": "Cuba",
-      "pt": "Cuba"
-    },
-    "nameReview": "LOCALIZED_EXONYM"
+  "zion": {
+    "description": {
+      "de": "Sandsteinschlucht mit Angels Landing und den Narrows.",
+      "es": "Cañón de arenisca con Angels Landing y The Narrows.",
+      "fr": "Canyon de grès avec Angels Landing et The Narrows.",
+      "it": "Canyon di arenaria con Angels Landing e The Narrows.",
+      "pl": "Piaskowcowy kanion ze szlakami Angels Landing i The Narrows.",
+      "pt": "Desfiladeiro de arenito com Angels Landing e The Narrows."
+    }
   }
 }

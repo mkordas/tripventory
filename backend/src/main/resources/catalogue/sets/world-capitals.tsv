@@ -1,6 +1,8 @@
 # World Capitals set (TV-231, OD-11). One national capital per row: ISO 3166-1 alpha-3 country code, then the English capital name.
 # Covers the 193 UN member states plus the Holy See and the State of Palestine (195 rows).
 # Each row is linked at sync time to the GeoNames CITY entity of the same name inside that country (never to a row copied here).
+# GNQ: Decree-Law 1/2026, 2026-01-02; GeoNames 12226438 (formerly Oyala/Djibloho).
+# https://www.guineaecuatorialpress.com/noticias/decreto_ley_por_el_que_se_declara_la_ciudad_de_la_paz_djibloho_capital_de_la_republica_de_guinea_ecuatorial
 # Tab-separated, UTF-8. Lines starting with '#' are comments.
 iso3	capital
 AFG	Kabul
@@ -56,7 +58,7 @@ DOM	Santo Domingo
 ECU	Quito
 EGY	Cairo
 SLV	San Salvador
-GNQ	Malabo
+GNQ	Ciudad de la Paz
 ERI	Asmara
 EST	Tallinn
 SWZ	Mbabane

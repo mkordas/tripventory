@@ -54,10 +54,10 @@ matterhorn|PEAK|CHE,ITA|45.9766|7.6585|4478|Matterhorn|Pyramid-shaped Alpine pea
 torres-del-paine|PARK|CHL|-50.9423|-73.4068||Torres del Paine|Granite towers, glaciers and lakes in Chilean Patagonia.
 ha-long-bay|LANDMARK|VNM|20.9101|107.1839||Ha Long Bay|Emerald bay dotted with thousands of limestone karst islands.
 eiffel-tower|LANDMARK|FRA|48.8584|2.2945||Eiffel Tower|Wrought-iron lattice tower on the Champ de Mars in Paris.|pl=Wieża Eiffla;de=Eiffelturm;es=Torre Eiffel;fr=Tour Eiffel;it=Torre Eiffel;pt=Torre Eiffel
-big-ben|LANDMARK|GBR|51.5007|-0.1246||Big Ben and Palace of Westminster|Clock tower and Gothic Revival seat of the UK Parliament.|pl=Big Ben i Pałac Westminsterski;de=Big Ben und Westminster-Palast;es=Big Ben y Palacio de Westminster;fr=Big Ben et palais de Westminster;it=Big Ben e Palazzo di Westminster;pt=Big Ben e Palácio de Westminster
+big-ben|LANDMARK|GBR|51.5007|-0.1246||Big Ben and Palace of Westminster|The Palace of Westminster and its Elizabeth Tower, home of the famous Big Ben bell.|pl=Big Ben i Pałac Westminsterski;de=Big Ben und Westminster-Palast;es=Big Ben y Palacio de Westminster;fr=Big Ben et palais de Westminster;it=Big Ben e Palazzo di Westminster;pt=Big Ben e Palácio de Westminster
 tower-of-london|LANDMARK|GBR|51.5081|-0.0759||Tower of London|Norman fortress on the Thames that houses the Crown Jewels.|pl=Tower Londyński;de=Tower von London;es=Torre de Londres;fr=Tour de Londres;it=Torre di Londra;pt=Torre de Londres
 stonehenge|LANDMARK|GBR|51.1789|-1.8262||Stonehenge|Prehistoric ring of standing stones on Salisbury Plain.
-louvre|LANDMARK|FRA|48.8606|2.3376||Louvre Museum|Former royal palace and the world's most visited art museum.|pl=Luwr;de=Louvre;es=Museo del Louvre;fr=Musée du Louvre;it=Museo del Louvre;pt=Museu do Louvre
+louvre|LANDMARK|FRA|48.8606|2.3376||Louvre Museum|Former royal palace housing one of the world's great art museums.|pl=Luwr;de=Louvre;es=Museo del Louvre;fr=Musée du Louvre;it=Museo del Louvre;pt=Museu do Louvre
 notre-dame-paris|LANDMARK|FRA|48.853|2.3499||Notre-Dame de Paris|Medieval Gothic cathedral on the Île de la Cité.|pl=Katedra Notre-Dame w Paryżu;de=Notre-Dame de Paris;es=Catedral de Notre Dame de París;fr=Cathédrale Notre-Dame de Paris;it=Cattedrale di Notre-Dame di Parigi;pt=Catedral de Notre-Dame de Paris
 mont-saint-michel|LANDMARK|FRA|48.636|-1.5115||Mont-Saint-Michel|Tidal-island abbey rising from the bay on the Normandy coast.
 versailles|LANDMARK|FRA|48.8049|2.1204||Palace of Versailles|Opulent royal palace and gardens of the French court.|pl=Pałac wersalski;de=Schloss Versailles;es=Palacio de Versalles;fr=Château de Versailles;it=Reggia di Versailles;pt=Palácio de Versalhes
@@ -81,7 +81,7 @@ ephesus|LANDMARK|TUR|37.9395|27.3417||Ephesus|Ruins of a great Greek and Roman p
 cappadocia-fairy-chimneys|LANDMARK|TUR|38.6431|34.8289||Cappadocia Fairy Chimneys|Tufa spires and cave dwellings above the Göreme valley.|pl=Kominy wróżek w Kapadocji;de=Feenkamine Kappadokiens;es=Chimeneas de hadas de Capadocia;fr=Cheminées de fées de Cappadoce;it=Camini delle fate della Cappadocia;pt=Chaminés de fadas da Capadócia
 kremlin-red-square|LANDMARK|RUS|55.7539|37.6208||Red Square and the Kremlin|Moscow's central square with St. Basil's Cathedral and the Kremlin.|pl=Plac Czerwony i Kreml;de=Roter Platz und Kreml;es=Plaza Roja y Kremlin;fr=Place Rouge et Kremlin;it=Piazza Rossa e Cremlino;pt=Praça Vermelha e Kremlin
 hermitage-winter-palace|LANDMARK|RUS|59.9398|30.3146||Winter Palace and Hermitage|Baroque palace of the tsars housing a vast art museum.|pl=Pałac Zimowy i Ermitaż;de=Winterpalais und Eremitage;es=Palacio de Invierno y Ermitage;fr=Palais d'Hiver et Ermitage;it=Palazzo d'Inverno e Ermitage;pt=Palácio de Inverno e Hermitage
-prague-castle|LANDMARK|CZE|50.0911|14.4016||Prague Castle|Largest ancient castle complex in the world above the Vltava.|pl=Zamek Praski;de=Prager Burg;es=Castillo de Praga;fr=Château de Prague;it=Castello di Praga;pt=Castelo de Praga
+prague-castle|LANDMARK|CZE|50.0911|14.4016||Prague Castle|Historic castle complex overlooking the Vltava River.|pl=Zamek Praski;de=Prager Burg;es=Castillo de Praga;fr=Château de Prague;it=Castello di Praga;pt=Castelo de Praga
 charles-bridge|LANDMARK|CZE|50.0865|14.4114||Charles Bridge|Statue-lined medieval stone bridge across the Vltava.|pl=Most Karola;de=Karlsbrücke;es=Puente de Carlos;fr=Pont Charles;it=Ponte Carlo;pt=Ponte Carlos
 wawel-castle|LANDMARK|POL|50.054|19.9354||Wawel Castle|Royal hilltop castle and cathedral in Kraków.|pl=Zamek Królewski na Wawelu;de=Wawel;es=Castillo de Wawel;fr=Château du Wawel;it=Castello del Wawel;pt=Castelo de Wawel
 wieliczka-salt-mine|LANDMARK|POL|49.9833|20.0561||Wieliczka Salt Mine|Centuries-old salt mine with carved chapels underground.|pl=Kopalnia soli w Wieliczce;de=Salzbergwerk Wieliczka;es=Mina de sal de Wieliczka;fr=Mine de sel de Wieliczka;it=Miniera di sale di Wieliczka;pt=Mina de sal de Wieliczka
@@ -115,7 +115,7 @@ bund-shanghai|LANDMARK|CHN|31.2400|121.4900||The Bund, Shanghai|Colonial-era wat
 fushimi-inari|LANDMARK|JPN|34.9671|135.7727||Fushimi Inari Shrine|Thousands of vermilion torii gates winding up a sacred hill.|pl=Sanktuarium Fushimi Inari;de=Fushimi-Inari-Schrein;es=Santuario Fushimi Inari;fr=Sanctuaire Fushimi Inari;it=Santuario Fushimi Inari;pt=Santuário Fushimi Inari
 kinkaku-ji|LANDMARK|JPN|35.0394|135.7292||Kinkaku-ji, Golden Pavilion|Gold-leafed Zen temple mirrored in a pond in Kyoto.|pl=Kinkaku-ji, Złoty Pawilon;de=Kinkaku-ji, Goldener Pavillon;es=Kinkaku-ji, Pabellón Dorado;fr=Kinkaku-ji, Pavillon d'or;it=Kinkaku-ji, Padiglione d'oro;pt=Kinkaku-ji, Pavilhão Dourado
 itsukushima-shrine|LANDMARK|JPN|34.2959|132.3198||Itsukushima Shrine|Shrine with a floating torii gate off Miyajima island.|pl=Sanktuarium Itsukushima;de=Itsukushima-Schrein;es=Santuario de Itsukushima;fr=Sanctuaire d'Itsukushima;it=Santuario di Itsukushima;pt=Santuário de Itsukushima
-himeji-castle|LANDMARK|JPN|34.8394|134.6939||Himeji Castle|Brilliant white feudal castle, Japan's finest.|pl=Zamek Himeji;de=Burg Himeji;es=Castillo de Himeji;fr=Château de Himeji;it=Castello di Himeji;pt=Castelo de Himeji
+himeji-castle|LANDMARK|JPN|34.8394|134.6939||Himeji Castle|Brilliant white feudal castle and a masterpiece of Japanese fortification.|pl=Zamek Himeji;de=Burg Himeji;es=Castillo de Himeji;fr=Château de Himeji;it=Castello di Himeji;pt=Castelo de Himeji
 senso-ji|LANDMARK|JPN|35.7148|139.7967||Sensō-ji|Tokyo's oldest temple, entered through the Kaminarimon gate.|pl=Sensō-ji;de=Sensō-ji;es=Sensō-ji;fr=Sensō-ji;it=Sensō-ji;pt=Sensō-ji
 gyeongbokgung|LANDMARK|KOR|37.5796|126.9770||Gyeongbokgung Palace|Grand Joseon royal palace in Seoul.|pl=Pałac Gyeongbokgung;de=Gyeongbokgung-Palast;es=Palacio Gyeongbokgung;fr=Palais Gyeongbokgung;it=Palazzo Gyeongbokgung;pt=Palácio Gyeongbokgung
 sydney-opera-house|LANDMARK|AUS|-33.8568|151.2153||Sydney Opera House|Sail-roofed performing arts centre on Sydney Harbour.|pl=Opera w Sydney;de=Sydney Opera House;es=Ópera de Sídney;fr=Opéra de Sydney;it=Opera House di Sydney;pt=Ópera de Sydney
@@ -149,7 +149,7 @@ lalibela|LANDMARK|ETH|12.0319|39.0472||Lalibela Rock Churches|Medieval churches 
 great-mosque-djenne|LANDMARK|MLI|13.9054|-4.5556||Great Mosque of Djenné|Largest mud-brick building on Earth.|pl=Wielki Meczet w Djenné;de=Große Moschee von Djenné;es=Gran Mezquita de Yenné;fr=Grande Mosquée de Djenné;it=Grande Moschea di Djenné;pt=Grande Mesquita de Djenné
 table-mountain|PEAK|ZAF|-33.9628|18.4098|1086|Table Mountain|Flat-topped mountain overlooking Cape Town.|pl=Góra Stołowa;de=Tafelberg;es=Montaña de la Mesa;fr=Montagne de la Table;it=Montagna della Tavola;pt=Montanha da Mesa
 robben-island|LANDMARK|ZAF|-33.8067|18.3667||Robben Island|Prison island where Nelson Mandela was held.|pl=Wyspa Robben;de=Robben Island;es=Isla Robben;fr=Robben Island;it=Robben Island;pt=Ilha Robben
-hassan-ii-mosque|LANDMARK|MAR|33.6086|-7.6327||Hassan II Mosque|Seaside mosque with the world's tallest minaret in Casablanca.|pl=Meczet Hasana II;de=Hassan-II.-Moschee;es=Mezquita Hassan II;fr=Mosquée Hassan II;it=Moschea di Hassan II;pt=Mesquita Hassan II
+hassan-ii-mosque|LANDMARK|MAR|33.6086|-7.6327||Hassan II Mosque|Oceanfront mosque in Casablanca with a soaring minaret and Moroccan craftsmanship.|pl=Meczet Hasana II;de=Hassan-II.-Moschee;es=Mezquita Hassan II;fr=Mosquée Hassan II;it=Moschea di Hassan II;pt=Mesquita Hassan II
 jemaa-el-fnaa|LANDMARK|MAR|31.6258|-7.9891||Jemaa el-Fnaa|Marrakesh's bustling main square and night market.|pl=Plac Dżamaa al-Fina;de=Djemaa el-Fna;es=Plaza Jemaa el-Fna;fr=Place Jemaa el-Fna;it=Piazza Jemaa el-Fna;pt=Praça Jemaa el-Fna
 carthage|LANDMARK|TUN|36.8528|10.3233||Ruins of Carthage|Punic and Roman remains beside the Gulf of Tunis.|pl=Ruiny Kartaginy;de=Ruinen von Karthago;es=Ruinas de Cartago;fr=Ruines de Carthage;it=Rovine di Cartagine;pt=Ruínas de Cartago
 fatehpur-sikri|LANDMARK|IND|27.0940|77.6679||Fatehpur Sikri|Red sandstone Mughal capital abandoned after a few years.|pl=Fatehpur Sikri;de=Fatehpur Sikri;es=Fatehpur Sikri;fr=Fatehpur Sikri;it=Fatehpur Sikri;pt=Fatehpur Sikri
@@ -160,7 +160,7 @@ sigiriya|LANDMARK|LKA|7.957|80.7603|370|Sigiriya|Fifth-century rock fortress ris
 tiger-nest-monastery|LANDMARK|BTN|27.4917|89.3636|3120|Tiger's Nest Monastery|Cliffside Buddhist monastery above the Paro valley.|pl=Klasztor Tygrysie Gniazdo;de=Tigernest-Kloster;es=Monasterio del Nido del Tigre;fr=Monastère du Nid du Tigre;it=Monastero del Nido della Tigre;pt=Mosteiro do Ninho do Tigre
 registan-samarkand|LANDMARK|UZB|39.6547|66.9758||Registan, Samarkand|Plaza framed by three tile-covered madrasas.|pl=Registan w Samarkandzie;de=Registan in Samarkand;es=Plaza Registán de Samarcanda;fr=Place du Registan de Samarcande;it=Registan di Samarcanda;pt=Praça Registan de Samarcanda
 persepolis|LANDMARK|IRN|29.9352|52.8916||Persepolis|Ceremonial capital of the Achaemenid Persian Empire.|pl=Persepolis;de=Persepolis;es=Persépolis;fr=Persépolis;it=Persepoli;pt=Persépolis
-dead-sea|LANDMARK|JOR,ISR,PSE|31.559|35.4732|-430|Dead Sea|Hypersaline lake, the lowest dry land on Earth.|pl=Morze Martwe;de=Totes Meer;es=Mar Muerto;fr=Mer Morte;it=Mar Morto;pt=Mar Morto
+dead-sea|LANDMARK|JOR,ISR,PSE|31.559|35.4732|-430|Dead Sea|Hypersaline lake whose shores lie far below sea level.|pl=Morze Martwe;de=Totes Meer;es=Mar Muerto;fr=Mer Morte;it=Mar Morto;pt=Mar Morto
 wadi-rum|LANDMARK|JOR|29.5764|35.4209||Wadi Rum|Sandstone and granite desert valley known as the Valley of the Moon.|pl=Wadi Rum;de=Wadi Rum;es=Wadi Rum;fr=Wadi Rum;it=Wadi Rum;pt=Wadi Rum
 ajanta-caves|LANDMARK|IND|20.5519|75.7033||Ajanta Caves|Rock-cut Buddhist cave temples with ancient murals.|pl=Jaskinie Adźanty;de=Ajanta-Höhlen;es=Cuevas de Ajanta;fr=Grottes d'Ajanta;it=Grotte di Ajanta;pt=Cavernas de Ajanta
 """.strip().splitlines()
@@ -192,7 +192,7 @@ koh-phi-phi|ISLAND|THA|7.7407|98.7784||Phi Phi Islands|Limestone islands with la
 palawan|ISLAND|PHL|9.8349|118.7384||Palawan|Philippine island of hidden lagoons and underground river.
 borneo|ISLAND|IDN,MYS,BRN|0.9619|114.5548||Borneo|Rainforest island shared by three countries, home of orangutans.|pl=Borneo;de=Borneo;es=Borneo;fr=Bornéo;it=Borneo;pt=Bornéu
 sri-lanka|ISLAND|LKA|7.8731|80.7718||Sri Lanka|Teardrop island of tea hills, ruins and coastal beaches.|pl=Sri Lanka;de=Sri Lanka;es=Sri Lanka;fr=Sri Lanka;it=Sri Lanka;pt=Sri Lanka
-maldives-male-atoll|ISLAND|MDV|4.1755|73.5093||Maldives|Chain of low coral atolls and overwater villas.|pl=Malediwy;de=Malediven;es=Maldivas;fr=Maldives;it=Maldive;pt=Maldivas
+maldives-male-atoll|ISLAND|MDV|4.1755|73.5093||Maldives|Chain of low coral atolls and overwater villas in the Indian Ocean.|pl=Malediwy;de=Malediven;es=Maldivas;fr=Maldives;it=Maldive;pt=Maldivas
 zanzibar|ISLAND|TZA|-6.1659|39.2026||Zanzibar|Spice island with Stone Town and white-sand beaches.
 madagascar|ISLAND|MDG|-18.7669|46.8691||Madagascar|Fourth-largest island, with species found nowhere else.|pl=Madagaskar;de=Madagaskar;es=Madagascar;fr=Madagascar;it=Madagascar;pt=Madagáscar
 mauritius|ISLAND|MUS|-20.3484|57.5522||Mauritius|Indian Ocean island of lagoons and volcanic peaks.|pl=Mauritius;de=Mauritius;es=Mauricio;fr=Maurice;it=Mauritius;pt=Maurício
@@ -249,7 +249,7 @@ triglav|PARK|SVN|46.3833|13.8333||Triglav National Park|Slovenia's Julian Alps p
 tatra|PARK|POL,SVK|49.2333|19.9833||Tatra National Park|Highest range of the Carpathians shared by Poland and Slovakia.|pl=Tatrzański Park Narodowy;de=Tatra-Nationalpark;es=Parque nacional de los Tatras;fr=Parc national des Tatras;it=Parco nazionale dei Tatra;pt=Parque Nacional dos Tatras
 bialowieza|PARK|POL,BLR|52.7|23.8667||Białowieża Forest|Primeval lowland forest and home of the European bison.|pl=Puszcza Białowieska;de=Białowieża-Urwald;es=Bosque de Białowieża;fr=Forêt de Białowieża;it=Foresta di Białowieża;pt=Floresta de Białowieża
 swiss-national-park|PARK|CHE|46.6667|10.15||Swiss National Park|Switzerland's only national park, a wild Alpine reserve.|pl=Szwajcarski Park Narodowy;de=Schweizerischer Nationalpark;es=Parque nacional suizo;fr=Parc national suisse;it=Parco nazionale svizzero;pt=Parque Nacional Suíço
-vatnajokull|PARK|ISL|64.4|-16.8||Vatnajökull National Park|Europe's largest glacier and surrounding volcanoes.|pl=Park Narodowy Vatnajökull;de=Vatnajökull-Nationalpark;es=Parque nacional de Vatnajökull;fr=Parc national du Vatnajökull;it=Parco nazionale del Vatnajökull;pt=Parque Nacional de Vatnajökull
+vatnajokull|PARK|ISL|64.4|-16.8||Vatnajökull National Park|Icelandic national park with Europe's largest ice cap by volume and surrounding volcanoes.|pl=Park Narodowy Vatnajökull;de=Vatnajökull-Nationalpark;es=Parque nacional de Vatnajökull;fr=Parc national du Vatnajökull;it=Parco nazionale del Vatnajökull;pt=Parque Nacional de Vatnajökull
 """.strip().splitlines()
 
 PEAKS = """
@@ -265,7 +265,7 @@ nanga-parbat|PEAK|PAK|35.2372|74.5894|8126|Nanga Parbat|The "Killer Mountain" ri
 kilimanjaro|VOLCANO|TZA|-3.0674|37.3556|5895|Mount Kilimanjaro|Africa's highest mountain, a free-standing dormant volcano.|pl=Kilimandżaro;de=Kilimandscharo;es=Kilimanjaro;fr=Kilimandjaro;it=Kilimangiaro;pt=Quilimanjaro
 mount-kenya|PEAK|KEN|-0.1521|37.3084|5199|Mount Kenya|Extinct volcano and Africa's second-highest peak.|pl=Góra Kenia;de=Mount Kenya;es=Monte Kenia;fr=Mont Kenya;it=Monte Kenya;pt=Monte Quénia
 aconcagua|PEAK|ARG|-32.6532|-70.0109|6961|Aconcagua|Highest peak in the Americas and the Southern Hemisphere.|pl=Aconcagua;de=Aconcagua;es=Aconcagua;fr=Aconcagua;it=Aconcagua;pt=Aconcágua
-denali|PEAK|USA|63.0692|-151.0070|6190|Denali|North America's highest peak, formerly Mount McKinley.|pl=Denali;de=Denali;es=Denali;fr=Denali;it=Denali;pt=Denali
+denali|PEAK|USA|63.0692|-151.0070|6190|Denali|North America's highest peak, also known as Mount McKinley.|pl=Denali;de=Denali;es=Denali;fr=Denali;it=Denali;pt=Denali
 mont-blanc|PEAK|FRA,ITA|45.8326|6.8652|4806|Mont Blanc|Highest peak in the Alps and Western Europe.|pl=Mont Blanc;de=Montblanc;es=Mont Blanc;fr=Mont Blanc;it=Monte Bianco;pt=Monte Branco
 elbrus|PEAK|RUS|43.3518|42.4528|5642|Mount Elbrus|Highest peak in Europe, a dormant Caucasus volcano.|pl=Elbrus;de=Elbrus;es=Elbrús;fr=Elbrouz;it=Elbrus;pt=Elbrus
 vinson-massif|PEAK|ATA|-78.5254|-85.6161|4892|Vinson Massif|Highest mountain in Antarctica.|pl=Masyw Vinsona;de=Mount Vinson;es=Macizo Vinson;fr=Massif Vinson;it=Massiccio Vinson;pt=Maciço Vinson
@@ -280,7 +280,7 @@ rysy|PEAK|POL,SVK|49.1794|20.088|2503|Rysy|Mountain with three summits, includin
 mount-olympus|PEAK|GRC|40.0856|22.3584|2918|Mount Olympus|Mythical home of the Greek gods and Greece's highest peak.|pl=Olimp;de=Olymp;es=Monte Olimpo;fr=Mont Olympe;it=Monte Olimpo;pt=Monte Olimpo
 ben-nevis|PEAK|GBR|56.7969|-5.0036|1345|Ben Nevis|Highest mountain in the British Isles.|pl=Ben Nevis;de=Ben Nevis;es=Ben Nevis;fr=Ben Nevis;it=Ben Nevis;pt=Ben Nevis
 fuji|VOLCANO|JPN|35.3606|138.7274|3776|Mount Fuji|Japan's sacred, symmetrical volcano.|pl=Fudżi;de=Fuji;es=Monte Fuji;fr=Mont Fuji;it=Monte Fuji;pt=Monte Fuji
-mount-etna|VOLCANO|ITA|37.751|14.9934|3357|Mount Etna|Europe's tallest active volcano, on Sicily.|pl=Etna;de=Ätna;es=Etna;fr=Etna;it=Etna;pt=Etna
+mount-etna|VOLCANO|ITA|37.751|14.9934|3357|Mount Etna|Active volcano towering over the east coast of Sicily.|pl=Etna;de=Ätna;es=Etna;fr=Etna;it=Etna;pt=Etna
 vesuvius|VOLCANO|ITA|40.8213|14.4263|1281|Mount Vesuvius|Volcano that buried Pompeii in 79 CE.|pl=Wezuwiusz;de=Vesuv;es=Vesubio;fr=Vésuve;it=Vesuvio;pt=Vesúvio
 stromboli|VOLCANO|ITA|38.7893|15.2131|924|Stromboli|Almost continuously erupting island volcano.|pl=Stromboli;de=Stromboli;es=Estrómboli;fr=Stromboli;it=Stromboli;pt=Estrômboli
 teide|VOLCANO|ESP|28.2723|-16.6425|3715|Teide|Spain's highest peak, a volcano on Tenerife.|pl=Teide;de=Teide;es=Teide;fr=Teide;it=Teide;pt=Teide
@@ -301,6 +301,11 @@ huayna-picchu|PEAK|PER|-13.1583|-72.5458|2720|Huayna Picchu|Steep peak rising be
 fitz-roy|PEAK|ARG,CHL|-49.2715|-73.0431|3405|Fitz Roy|Granite needle of Patagonia's Southern Ice Field.|pl=Fitz Roy;de=Fitz Roy;es=Monte Fitz Roy;fr=Mont Fitz Roy;it=Monte Fitz Roy;pt=Monte Fitz Roy
 mount-kosciuszko|PEAK|AUS|-36.4559|148.2636|2228|Mount Kosciuszko|Mainland Australia's highest peak.|pl=Góra Kościuszki;de=Mount Kosciuszko;es=Monte Kosciuszko;fr=Mont Kosciuszko;it=Monte Kosciuszko;pt=Monte Kosciuszko
 mount-damavand|VOLCANO|IRN|35.9558|52.1097|5610|Mount Damavand|Iran's snow-capped dormant volcano, the highest peak in the Middle East.|pl=Demawend;de=Damavand;es=Damavand;fr=Damavand;it=Damavand;pt=Damavand
+dhaulagiri|PEAK|NPL|28.6967|83.4942|8167|Dhaulagiri I|Seventh-highest mountain in the world, in Nepal's Dhaulagiri Himal.|pl=Dhaulagiri I;de=Dhaulagiri I;es=Dhaulagiri I;fr=Dhaulagiri I;it=Dhaulagiri I;pt=Dhaulagiri I
+gasherbrum-i|PEAK|PAK,CHN|35.7242|76.6967|8080|Gasherbrum I|Karakoram eight-thousander also known as Hidden Peak.|pl=Gaszerbrum I;de=Gasherbrum I;es=Gasherbrum I;fr=Gasherbrum I;it=Gasherbrum I;pt=Gasherbrum I
+broad-peak|PEAK|PAK,CHN|35.8108|76.5683|8051|Broad Peak|Karakoram eight-thousander with a long summit ridge.|pl=Broad Peak;de=Broad Peak;es=Broad Peak;fr=Broad Peak;it=Broad Peak;pt=Broad Peak
+gasherbrum-ii|PEAK|PAK,CHN|35.7575|76.6542|8034|Gasherbrum II|Karakoram eight-thousander in the Gasherbrum massif.|pl=Gaszerbrum II;de=Gasherbrum II;es=Gasherbrum II;fr=Gasherbrum II;it=Gasherbrum II;pt=Gasherbrum II
+shishapangma|PEAK|CHN|28.3525|85.7792|8027|Shishapangma|Lowest of the classic fourteen eight-thousanders, entirely in Tibet.|pl=Sziszapangma;de=Shishapangma;es=Shishapangma;fr=Shishapangma;it=Shishapangma;pt=Shishapangma
 """.strip().splitlines()
 
 WCD = """
@@ -373,6 +378,49 @@ SET_TEXT = {  # set title/description translations (en is the SETS table)
         "it": "Cascate, grotte e deserti", "pt": "Cachoeiras, cavernas e desertos"},
 }
 
+SET_DESCRIPTIONS = {
+    "WORLD_ICONS_250": {
+        "pl": "Miejsca, które zna cały świat: zabytki, świątynie, pałace i cuda natury.",
+        "de": "Weltbekannte Sehenswürdigkeiten: Denkmäler, Tempel, Paläste und Naturwunder.",
+        "es": "Lugares conocidos en todo el mundo: monumentos, templos, palacios y maravillas naturales.",
+        "fr": "Des sites connus dans le monde entier : monuments, temples, palais et merveilles naturelles.",
+        "it": "Luoghi conosciuti in tutto il mondo: monumenti, templi, palazzi e meraviglie naturali.",
+        "pt": "Lugares conhecidos em todo o mundo: monumentos, templos, palácios e maravilhas naturais."
+    },
+    "WORLD_ISLANDS": {
+        "pl": "Słynne wyspy i archipelagi, od tropikalnych atoli po polarne krańce świata.",
+        "de": "Berühmte Inseln und Archipele, von tropischen Atollen bis in die Polarregionen.",
+        "es": "Islas y archipiélagos emblemáticos, desde atolones tropicales hasta regiones polares.",
+        "fr": "Des îles et archipels emblématiques, des atolls tropicaux aux régions polaires.",
+        "it": "Isole e arcipelaghi iconici, dagli atolli tropicali alle regioni polari.",
+        "pt": "Ilhas e arquipélagos emblemáticos, dos atóis tropicais às regiões polares."
+    },
+    "WORLD_NATIONAL_PARKS": {
+        "pl": "Chronione krajobrazy i rezerwaty dzikiej przyrody warte podróży.",
+        "de": "Geschützte Landschaften und Wildtierreservate, die eine Reise wert sind.",
+        "es": "Paisajes protegidos y reservas de fauna que merecen un viaje.",
+        "fr": "Des paysages protégés et des réserves de faune qui méritent le voyage.",
+        "it": "Paesaggi protetti e riserve faunistiche che meritano un viaggio.",
+        "pt": "Paisagens protegidas e reservas de vida selvagem que valem a viagem."
+    },
+    "WORLD_PEAKS_VOLCANOES": {
+        "pl": "Słynne szczyty i wulkany, od Korony Ziemi po aktywne kratery.",
+        "de": "Berühmte Gipfel und Vulkane, von den Seven Summits bis zu aktiven Kratern.",
+        "es": "Cumbres y volcanes famosos, desde las Siete Cumbres hasta cráteres activos.",
+        "fr": "Des sommets et volcans célèbres, des Sept Sommets aux cratères actifs.",
+        "it": "Vette e vulcani famosi, dalle Seven Summits ai crateri attivi.",
+        "pt": "Picos e vulcões famosos, dos Sete Cumes às crateras ativas."
+    },
+    "WORLD_WATERFALLS_CAVES_DESERTS": {
+        "pl": "Huczące wodospady, podziemne cuda i wielkie pustynie świata.",
+        "de": "Tosende Wasserfälle, unterirdische Wunder und die großen Wüsten der Erde.",
+        "es": "Cascadas estruendosas, maravillas subterráneas y los grandes desiertos del mundo.",
+        "fr": "Des cascades grondantes, des merveilles souterraines et les grands déserts du monde.",
+        "it": "Cascate fragorose, meraviglie sotterranee e i grandi deserti del mondo.",
+        "pt": "Cascatas estrondosas, maravilhas subterrâneas e os grandes desertos do mundo."
+    }
+}
+
 # Slugs that already have bundled illustrations (the retired 15-item stub); every other place has none yet.
 LEGACY_ILLUSTRATED = {"machu-picchu", "petra", "taj-mahal", "angkor-wat", "colosseum", "iguazu-falls", "victoria-falls",
                       "grand-canyon", "great-wall", "sagrada-familia", "acropolis", "pyramids-giza", "matterhorn",
@@ -380,6 +428,137 @@ LEGACY_ILLUSTRATED = {"machu-picchu", "petra", "taj-mahal", "angkor-wat", "colos
 
 CATEGORIES = {"LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT",
               "CANYON", "CAPE"}
+
+
+# Editorial World Icons expansion: select existing canonical places, never create duplicate entities.
+# Keep this order stable; existing 125 ranks and all canonical slugs are preserved.
+WORLD_ICON_NATURE_MEMBERS = (
+    "santorini",
+    "crete",
+    "sicily",
+    "sardinia",
+    "corsica",
+    "mallorca",
+    "tenerife",
+    "madeira",
+    "azores-sao-miguel",
+    "faroe-islands",
+    "lofoten",
+    "svalbard",
+    "greenland",
+    "skye",
+    "bali",
+    "komodo",
+    "phuket",
+    "koh-phi-phi",
+    "palawan",
+    "borneo",
+    "maldives-male-atoll",
+    "zanzibar",
+    "madagascar",
+    "seychelles-la-digue",
+    "bora-bora",
+    "tahiti",
+    "hawaii-big-island",
+    "oahu",
+    "galapagos-santa-cruz",
+    "easter-island",
+    "tierra-del-fuego",
+    "hokkaido",
+    "jeju",
+    "tasmania",
+    "south-island-nz",
+    "yellowstone",
+    "yosemite",
+    "zion",
+    "glacier-national-park",
+    "everglades",
+    "denali-national-park",
+    "arches",
+    "banff",
+    "jasper",
+    "serengeti",
+    "ngorongoro",
+    "masai-mara",
+    "kruger",
+    "etosha",
+    "chobe",
+    "okavango-delta",
+    "virunga",
+    "bwindi",
+    "amboseli",
+    "sagarmatha",
+    "kakadu",
+    "fiordland",
+    "tongariro",
+    "plitvice-lakes",
+    "triglav",
+    "tatra",
+    "bialowieza",
+    "vatnajokull",
+    "everest",
+    "k2",
+    "kangchenjunga",
+    "annapurna",
+    "kilimanjaro",
+    "mount-kenya",
+    "aconcagua",
+    "denali",
+    "mont-blanc",
+    "elbrus",
+    "vinson-massif",
+    "puncak-jaya",
+    "mount-cook",
+    "eiger",
+    "jungfrau",
+    "grossglockner",
+    "mount-olympus",
+    "fuji",
+    "mount-etna",
+    "vesuvius",
+    "stromboli",
+    "teide",
+    "eyjafjallajokull",
+    "mount-st-helens",
+    "mauna-kea",
+    "kilauea",
+    "cotopaxi",
+    "mount-bromo",
+    "mount-roraima",
+    "fitz-roy",
+    "niagara-falls",
+    "angel-falls",
+    "gullfoss",
+    "skogafoss",
+    "detian-falls",
+    "kuang-si",
+    "jog-falls",
+    "sutherland-falls",
+    "yosemite-falls",
+    "kaieteur-falls",
+    "rhine-falls",
+    "krka-falls",
+    "gocta",
+    "blue-nile-falls",
+    "fingal-cave",
+    "blue-grotto",
+    "postojna",
+    "waitomo",
+    "son-doong",
+    "carlsbad-caverns",
+    "mammoth-cave",
+    "cave-of-crystals",
+    "reed-flute-cave",
+    "eisriesenwelt",
+    "skocjan-caves",
+    "sahara",
+    "namib",
+    "atacama",
+    "gobi",
+    "death-valley",
+    "danakil",
+    "sossusvlei",
+)
 
 
 def set_id(code: str) -> str:
@@ -443,6 +622,24 @@ def main():
             "expectedCount": len(rows),
         })
 
+    # Append membership only after building the original canonical dictionary. This preserves
+    # the locale generation order and the exact coordinates, categories and identifiers.
+    icons_file = sets_dir / "world-icons-250.tsv"
+    icon_rows = icons_file.read_text(encoding="utf8").splitlines()
+    icon_slugs = {line.split("\t")[0] for line in icon_rows[1:]}
+    for slug in WORLD_ICON_NATURE_MEMBERS:
+        if slug not in places or slug in icon_slugs:
+            raise ValueError(f"Unknown or duplicate World Icons member: {slug}")
+        r = places[slug]
+        icon_rows.append("\t".join([slug, str(len(icon_rows)), r["cat"], r["countries"].replace(",", "|"),
+                                    r["lat"], r["lon"], r["elev"],
+                                    f"sight-{slug}" if slug in LEGACY_ILLUSTRATED else ""]))
+        icon_slugs.add(slug)
+    if len(icon_slugs) != 250:
+        raise ValueError(f"World Icons must contain exactly 250 distinct members, found {len(icon_slugs)}")
+    icons_file.write_text("\n".join(icon_rows) + "\n", encoding="utf8")
+    next(item for item in manifest if item["code"] == "WORLD_ICONS_250")["expectedCount"] = len(icon_slugs)
+
     orphaned_overrides = sorted(set(overrides) - set(places))
     if orphaned_overrides:
         raise ValueError(f"Translation overrides reference unknown or removed slugs: {orphaned_overrides}")
@@ -458,13 +655,13 @@ def main():
 
     for lang in LANGS:
         out = [f"# Tripventory World Sets localized copy ({lang}); parsed by Utf8Properties.parseStrict.",
-               "# Set titles and place names exist for every locale; descriptions fall back to English.", ""]
+               "# Every set title, place name and description is localized.", ""]
         out.append("# --- sets ---")
         for stem, code, title, description in SETS:
             t = title if lang == "en" else SET_TEXT[code][lang]
             out.append(f"set.{code}.name={t}")
-            if lang == "en":
-                out.append(f"set.{code}.description={description}")
+            localized_description = description if lang == "en" else SET_DESCRIPTIONS[code][lang]
+            out.append(f"set.{code}.description={localized_description}")
         out += ["", "# --- places ---"]
         for slug, r in places.items():
             ov = overrides.get(slug, {})
@@ -475,8 +672,9 @@ def main():
                 )
             out.append(f"{slug}.name={name}")
             desc = ov.get("description", {}).get(lang) or (r["desc"] if lang == "en" else None)
-            if desc:
-                out.append(f"{slug}.description={desc}")
+            if not desc:
+                raise ValueError(f"Missing {lang} description for {slug}")
+            out.append(f"{slug}.description={desc}")
         # Preserve only explicitly declared sibling-generator keys. Never carry removed place keys
         # forward: doing so hides stale records and makes generated output non-reproducible.
         preserved_prefixes = (

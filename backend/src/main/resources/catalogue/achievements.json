@@ -29,8 +29,8 @@
     },
     {
       "id": "UNESCO_SITES",
-      "description": "UNESCO World Heritage sites (~1,200 canonical baseline)",
-      "total": 1200
+      "description": "UNESCO World Heritage sites (official catalogue snapshot; trophy thresholds remain independent)",
+      "total": 1273
     },
     {
       "id": "NATIONAL_CAPITALS",
@@ -56,7 +56,7 @@
     },
     {
       "id": "WORLD_ICONS_250",
-      "description": "Curated World Icons 250 landmarks",
+      "description": "Curated World Icons 250 landmarks and natural wonders",
       "total": 250
     },
     {

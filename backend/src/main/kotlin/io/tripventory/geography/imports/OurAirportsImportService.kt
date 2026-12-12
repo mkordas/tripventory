@@ -45,7 +45,8 @@ class OurAirportsImportService(
             if (ident.isBlank() || name.isBlank() || latitude == null || longitude == null || latitude !in -90.0..90.0 || longitude !in -180.0..180.0) {
                 skipped++; return@forEach
             }
-            val iataCandidate = CsvRowValue(row, "iata_code").uppercase().takeIf { it.matches(Regex("[A-Z0-9]{3}")) }
+            // Closed historical airports receive dated IATA lineage, never a current code that can shadow an open airport.
+            val iataCandidate = CsvRowValue(row, "iata_code").uppercase().takeIf { !type.equals("closed", true) && it.matches(Regex("[A-Z0-9]{3}")) }
             val airportId = UUID.nameUUIDFromBytes("OURAIRPORTS:$ident".toByteArray(StandardCharsets.UTF_8))
             val duplicate = iataCandidate?.let { code ->
                 jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM airport_detail WHERE current_iata_code = ? AND geo_entity_id <> ?)", Boolean::class.java, code, airportId) ?: false

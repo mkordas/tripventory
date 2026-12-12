@@ -44,7 +44,7 @@ class HistoricalAirportLineageIntegrationTest {
         importer.import(
             """
             ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,gps_code
-            VHHX,closed,Kai Tak Airport,22.3292,114.1989,HK,Hong Kong,,VHHX
+            VHHX,closed,Kai Tak Airport,22.3292,114.1989,HK,Hong Kong,HKG,VHHX
             VHHH,large_airport,Hong Kong International Airport,22.3089,113.9146,HK,Hong Kong,HKG,VHHH
             """.trimIndent()
         )
