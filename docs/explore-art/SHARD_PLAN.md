@@ -1,0 +1,102 @@
+# Living Atlas Place-Art Registry, Briefs & Shard Plan (TV-812)
+
+Contract: [`docs/architecture/EXPLORE_ARCHITECTURE.md#registry-and-briefs`](../architecture/EXPLORE_ARCHITECTURE.md#registry-and-briefs).
+
+## Pinned Canonical Edition
+
+- **Edition SHA-256:** `31f280d850d5b57f258947635f9ab92cf1fff6af2c8ec7331c521ec222a63f6b`
+- **Generator & offline verifier:** `python3 scripts/generate-art-registry.py --check`
+- **Active canonical attractions:** **1,480**
+  - `non-unesco` (8 shards): **207** curated sights not mapped in `unesco-curated-map.tsv` (25–26 per shard)
+  - `unesco-natural` (6 shards): **240** UNESCO Natural properties, including 21 mapped curated sights (40 per shard)
+  - `unesco-cultural` (26 shards): **1,033** UNESCO Cultural (991) + Mixed (42) properties, including 73 mapped curated sights (39–40 per shard)
+- **Reviewed aliases (`catalogue-art/aliases.tsv`):** **94** (`unesco-<ref>` → `sight-<slug>` from `backend/src/main/resources/catalogue/sets/unesco-curated-map.tsv`)
+- **Preserved existing `illustration_key`s:** **15 / 15** verbatim (`sight-machu-picchu`, `sight-petra`, `sight-taj-mahal`, `sight-angkor-wat`, `sight-colosseum`, `sight-iguazu-falls`, `sight-victoria-falls`, `sight-grand-canyon`, `sight-great-wall`, `sight-sagrada-familia`, `sight-acropolis`, `sight-pyramids-giza`, `sight-matterhorn`, `sight-torres-del-paine`, `sight-ha-long-bay`)
+- **Hero rows (`hero = true`):** **106** (all 100 World Icons rank ≤ 100 plus 6 golden-set places outside rank 100)
+- **Max shard size:** **40** (target limit ≤ 45; no shard requires splitting before claim)
+
+## Identity & Alias Resolution Audit
+
+1. **Exact bijection:** Every active canonical attraction in the pinned edition appears once across `catalogue-art/registry/<group>-<nn>.tsv` and once in `catalogue-art/briefs/<group>-<nn>.tsv` in identical order.
+2. **Canonical key rule:**
+   - All 301 curated sights (207 non-UNESCO + 94 mapped in `unesco-curated-map.tsv`) use `art_key = sight-<slug>` and `canonical_id = <slug>`, matching `UnescoCatalogImporter` entity reuse and preserving all 15 existing `illustration_key`s.
+   - All 1,179 unmapped UNESCO properties use `art_key = unesco-<unesco_ref>` and `canonical_id = <unesco_ref>`.
+3. **Aliases without duplication:** The 94 mapped UNESCO IDs (`unesco-<ref>`) are recorded in `catalogue-art/aliases.tsv` pointing to their canonical `sight-<slug>` row and shard. No alias ID exists as a standalone registry row.
+4. **No silent deduplication (Tier C):** Unmapped curated sights that are components of larger UNESCO properties (e.g. `doges-palace` vs Venice `unesco-394`, `louvre` / `eiffel-tower` / `notre-dame-paris` vs Paris Seine `unesco-600`, `st-peters-basilica` vs Vatican City `unesco-286`, `iguazu-falls` spanning two separate UNESCO properties `303` and `355`) intentionally remain separate canonical entries per `unesco-curated-map.tsv` and `OWNER_DECISIONS.md`. Any future merge requires an explicit owner-reviewed update to `unesco-curated-map.tsv`.
+
+## Disjoint Ownership & Parallel-Safety
+
+Each of the 40 shard tickets (`TV-837`–`TV-868`, `TV-872`–`TV-879`) owns disjoint files with zero shared write contention:
+
+- SVG sources: `catalogue-art/places/<group>/<nn>/<art_key>.svg`
+- Registry rows: `catalogue-art/registry/<group>-<nn>.tsv` (`status`, `source_hash`, `sibling_of`)
+- Per-place briefs: `catalogue-art/briefs/<group>-<nn>.tsv` (refinements allowed in the shard PR)
+- Compiled pack chunk: `composeApp/src/commonMain/composeResources/files/art/places-<01..40>.bin` (1:1 per shard, < 512 KB)
+
+Additions in future catalogue editions must be appended to unclaimed shard capacity or assigned to explicit new shard tickets — never by moving claimed work.
+
+## Tokens, 12-Hue Atlas Palette & Golden Set
+
+- **SVG token classes (`EXPLORE_ARCHITECTURE.md#asset-format`):** `t-ink`, `t-shade`, `t-mid`, `t-light`, `t-paper`, `t-a1`, `t-a2`
+- **Fixed 12-hue atlas accent palette (mapped to `t-a1` / `t-a2`, frozen by TV-890):**
+  `ochre`, `terracotta`, `crimson`, `amber`, `olive`, `forest`, `teal`, `cobalt`, `slate`, `plum`, `copper`, `ice`
+- **Golden set (24 places, `hero = true`, confirmed in TV-871 & drawn in TV-890):**
+  `sight-eiffel-tower`, `sight-cologne-cathedral`, `sight-notre-dame-paris`, `sight-sagrada-familia`, `sight-colosseum`, `sight-acropolis`, `sight-machu-picchu`, `sight-petra`, `sight-taj-mahal`, `sight-angkor-wat`, `sight-dubrovnik-old-town`, `sight-prague-castle`, `sight-matterhorn`, `sight-fuji`, `sight-iguazu-falls`, `sight-victoria-falls`, `sight-grand-canyon`, `sight-ha-long-bay`, `sight-uluru`, `sight-skocjan-caves`, `sight-yosemite`, `sight-santorini`, `unesco-1363`, `unesco-1194`.
+
+## Source & Rights Spot Audit
+
+- **UNESCO properties (1,273 places):** every brief cites ≥ 2 open-licensed factual references:
+  - UNESCO World Heritage Centre listing (`https://whc.unesco.org/en/list/<ref>`, CC BY-SA 3.0 IGO)
+  - UNESCO DataHub `whc001` record (`https://data.unesco.org/explore/dataset/whc001/table/?q=id_no:<ref>`, CC BY-SA 4.0)
+  - Wikidata entity (`https://www.wikidata.org/wiki/<QID>`, CC0 1.0) for all 1,173 properties with a pinned QID
+- **Non-UNESCO curated sights (207 places):** every brief cites ≥ 2 open-licensed factual references:
+  - OpenStreetMap pinned coordinate link (`https://www.openstreetmap.org/?mlat=...&mlon=...`, ODbL 1.0)
+  - Wikimedia Commons factual reference search (`https://commons.wikimedia.org/w/index.php?search=...`, CC BY-SA / Public Domain per file)
+- **Originality rule:** references establish architectural/geographic facts only; no tracing, no copying of photos/logos/UNESCO emblems, no template recolours.
+
+## Shard Table (40 Disjoint Shards)
+
+Within each group, places are ordered deterministically by `UNESCO region → primary country ISO3 → English name → art_key` and cut into contiguous shards ≤ 45 places.
+
+| Shard | Ticket | Places | Heroes | Golden | Pack Chunk | Coverage |
+|---|---|---:|---:|---:|---|---|
+| `non-unesco/01` | TV-837 | 26 | 3 | 0 | `places-01.bin` | Africa, Arab States (AGO–ZAF) |
+| `non-unesco/02` | TV-838 | 26 | 3 | 0 | `places-02.bin` | Arab States, Asia and the Pacific (AUS–SAU) |
+| `non-unesco/03` | TV-839 | 26 | 7 | 0 | `places-03.bin` | Asia and the Pacific (IRN–NZL) |
+| `non-unesco/04` | TV-840 | 26 | 5 | 0 | `places-04.bin` | Asia and the Pacific, Europe and North America (AUT–VNM) |
+| `non-unesco/05` | TV-841 | 26 | 9 | 4 | `places-05.bin` | Europe and North America (CHE–GRL) |
+| `non-unesco/06` | TV-842 | 26 | 3 | 0 | `places-06.bin` | Europe and North America (HRV–SVN) |
+| `non-unesco/07` | TV-843 | 26 | 10 | 0 | `places-07.bin` | Europe and North America (SWE–VAT) |
+| `non-unesco/08` | TV-844 | 25 | 2 | 1 | `places-08.bin` | Latin America and the Caribbean, Antarctica (ARG–VEN) |
+| `unesco-natural/01` | TV-863 | 40 | 0 | 0 | `places-09.bin` | Africa (BEN–UGA) |
+| `unesco-natural/02` | TV-864 | 40 | 2 | 1 | `places-10.bin` | Africa, Arab States, Asia and the Pacific (ARE–ZWE) |
+| `unesco-natural/03` | TV-865 | 40 | 0 | 0 | `places-11.bin` | Asia and the Pacific (HMD–THA) |
+| `unesco-natural/04` | TV-866 | 40 | 1 | 1 | `places-12.bin` | Asia and the Pacific, Europe and North America (ALB–VNM) |
+| `unesco-natural/05` | TV-867 | 40 | 3 | 3 | `places-13.bin` | Europe and North America (HRV–USA) |
+| `unesco-natural/06` | TV-868 | 40 | 0 | 0 | `places-14.bin` | Latin America and the Caribbean (ARG–VEN) |
+| `unesco-cultural/01` | TV-845 | 40 | 0 | 0 | `places-15.bin` | Africa (AGO–MOZ) |
+| `unesco-cultural/02` | TV-846 | 40 | 0 | 0 | `places-16.bin` | Africa, Arab States (ARE–ZWE) |
+| `unesco-cultural/03` | TV-847 | 40 | 5 | 1 | `places-17.bin` | Arab States (DZA–MAR) |
+| `unesco-cultural/04` | TV-848 | 40 | 0 | 0 | `places-18.bin` | Arab States (MAR–TUN) |
+| `unesco-cultural/05` | TV-849 | 40 | 3 | 1 | `places-19.bin` | Arab States, Asia and the Pacific (AFG–YEM) |
+| `unesco-cultural/06` | TV-850 | 40 | 5 | 1 | `places-20.bin` | Asia and the Pacific (CHN–IND) |
+| `unesco-cultural/07` | TV-851 | 40 | 1 | 1 | `places-21.bin` | Asia and the Pacific (IND–IRN) |
+| `unesco-cultural/08` | TV-852 | 40 | 4 | 1 | `places-22.bin` | Asia and the Pacific (IRN–KGZ) |
+| `unesco-cultural/09` | TV-853 | 40 | 2 | 1 | `places-23.bin` | Asia and the Pacific (KHM–MYS) |
+| `unesco-cultural/10` | TV-854 | 40 | 0 | 0 | `places-24.bin` | Asia and the Pacific (MYS–VNM) |
+| `unesco-cultural/11` | TV-855 | 40 | 2 | 1 | `places-25.bin` | Asia and the Pacific, Europe and North America (ALB–VUT) |
+| `unesco-cultural/12` | TV-856 | 40 | 0 | 0 | `places-26.bin` | Europe and North America (BGR–CZE) |
+| `unesco-cultural/13` | TV-857 | 40 | 2 | 2 | `places-27.bin` | Europe and North America (CZE–DEU) |
+| `unesco-cultural/14` | TV-858 | 40 | 2 | 0 | `places-28.bin` | Europe and North America (DEU–ESP) |
+| `unesco-cultural/15` | TV-859 | 40 | 2 | 1 | `places-29.bin` | Europe and North America (ESP–FRA) |
+| `unesco-cultural/16` | TV-860 | 40 | 3 | 0 | `places-30.bin` | Europe and North America (FRA–GBR) |
+| `unesco-cultural/17` | TV-861 | 40 | 4 | 1 | `places-31.bin` | Europe and North America (GBR–GRC) |
+| `unesco-cultural/18` | TV-862 | 40 | 3 | 1 | `places-32.bin` | Europe and North America (GRC–ITA) |
+| `unesco-cultural/19` | TV-872 | 40 | 4 | 1 | `places-33.bin` | Europe and North America (ITA–ITA) |
+| `unesco-cultural/20` | TV-873 | 39 | 1 | 0 | `places-34.bin` | Europe and North America (ITA–POL) |
+| `unesco-cultural/21` | TV-874 | 39 | 4 | 0 | `places-35.bin` | Europe and North America (POL–RUS) |
+| `unesco-cultural/22` | TV-875 | 39 | 2 | 0 | `places-36.bin` | Europe and North America (RUS–SWE) |
+| `unesco-cultural/23` | TV-876 | 39 | 4 | 0 | `places-37.bin` | Europe and North America (SWE–USA) |
+| `unesco-cultural/24` | TV-877 | 39 | 1 | 0 | `places-38.bin` | Europe and North America, Latin America and the Caribbean (ARG–VAT) |
+| `unesco-cultural/25` | TV-878 | 39 | 2 | 0 | `places-39.bin` | Latin America and the Caribbean (COL–MEX) |
+| `unesco-cultural/26` | TV-879 | 39 | 2 | 1 | `places-40.bin` | Latin America and the Caribbean (MEX–VEN) |

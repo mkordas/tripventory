@@ -1,0 +1,43 @@
+# Living Atlas place-art registry shard unesco-cultural/13 (TV-812; ticket TV-857).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+unesco-861	861	unesco-cultural/13	false	BRIEFED		
+unesco-859	859	unesco-cultural/13	false	BRIEFED		
+unesco-1078	1078	unesco-cultural/13	false	BRIEFED		
+unesco-732	732	unesco-cultural/13	false	BRIEFED		
+unesco-1589	1589	unesco-cultural/13	false	BRIEFED		
+unesco-763	763	unesco-cultural/13	false	BRIEFED		
+unesco-901	901	unesco-cultural/13	false	BRIEFED		
+unesco-690	690	unesco-cultural/13	false	BRIEFED		
+sight-prague-castle	prague-castle	unesco-cultural/13	true	BRIEFED		
+unesco-1052	1052	unesco-cultural/13	false	BRIEFED		
+unesco-1558	1558	unesco-cultural/13	false	BRIEFED		
+unesco-3	3	unesco-cultural/13	false	BRIEFED		
+unesco-515	515	unesco-cultural/13	false	BRIEFED		
+unesco-1553	1553	unesco-cultural/13	false	BRIEFED		
+unesco-729	729	unesco-cultural/13	false	BRIEFED		
+unesco-1413	1413	unesco-cultural/13	false	BRIEFED		
+unesco-1239	1239	unesco-cultural/13	false	BRIEFED		
+unesco-1447	1447	unesco-cultural/13	false	BRIEFED		
+unesco-288	288	unesco-cultural/13	false	BRIEFED		
+unesco-1527	1527	unesco-cultural/13	false	BRIEFED		
+unesco-846	846	unesco-cultural/13	false	BRIEFED		
+unesco-535	535	unesco-cultural/13	false	BRIEFED		
+sight-cologne-cathedral	cologne-cathedral	unesco-cultural/13	true	BRIEFED		
+unesco-1368	1368	unesco-cultural/13	false	BRIEFED		
+unesco-430	430	unesco-cultural/13	false	BRIEFED		
+unesco-1631	1631	unesco-cultural/13	false	BRIEFED		
+unesco-534	534	unesco-cultural/13	false	BRIEFED		
+unesco-272	272	unesco-cultural/13	false	BRIEFED		
+unesco-1067	1067	unesco-cultural/13	false	BRIEFED		
+unesco-1656	1656	unesco-cultural/13	false	BRIEFED		
+unesco-783	783	unesco-cultural/13	false	BRIEFED		
+unesco-1379	1379	unesco-cultural/13	false	BRIEFED		
+unesco-1614	1614	unesco-cultural/13	false	BRIEFED		
+unesco-546	546	unesco-cultural/13	false	BRIEFED		
+unesco-623	623	unesco-cultural/13	false	BRIEFED		
+unesco-974	974	unesco-cultural/13	false	BRIEFED		
+unesco-1468	1468	unesco-cultural/13	false	BRIEFED		
+unesco-896	896	unesco-cultural/13	false	BRIEFED		
+unesco-1127	1127	unesco-cultural/13	false	BRIEFED		
+unesco-1470	1470	unesco-cultural/13	false	BRIEFED		

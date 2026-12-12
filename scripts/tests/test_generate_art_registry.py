@@ -1,0 +1,115 @@
+import importlib.util
+import json
+import pathlib
+import shutil
+import sys
+import tempfile
+import unittest
+
+SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "generate-art-registry.py"
+SPEC = importlib.util.spec_from_file_location("generate_art_registry", SCRIPT)
+gen = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = gen
+SPEC.loader.exec_module(gen)
+
+
+class GenerateArtRegistryTest(unittest.TestCase):
+    def test_shipped_registry_passes_all_checks(self):
+        errors = gen.check_artifacts(gen.ROOT, strict_briefs=True)
+        self.assertEqual([], errors)
+
+    def test_manifest_counts_and_shard_bounds(self):
+        manifest = json.loads(gen.MANIFEST_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(1480, manifest["totalCanonicalPlaces"])
+        self.assertEqual(
+            {"non-unesco": 207, "unesco-natural": 240, "unesco-cultural": 1033},
+            manifest["countsByGroup"],
+        )
+        self.assertEqual(94, manifest["totalAliases"])
+        self.assertEqual(15, manifest["preservedIllustrationKeys"])
+        self.assertEqual(40, manifest["shardCount"])
+        self.assertEqual(45, manifest["maxShardSize"])
+        self.assertEqual(12, len(manifest["accentPalette"]))
+        self.assertEqual(24, len(manifest["goldenArtKeys"]))
+
+        total_from_shards = sum(s["count"] for s in manifest["shards"])
+        self.assertEqual(manifest["totalCanonicalPlaces"], total_from_shards)
+        for s in manifest["shards"]:
+            self.assertGreaterEqual(s["count"], 1)
+            self.assertLessEqual(s["count"], 45)
+        pack_chunks = [s["packChunk"] for s in manifest["shards"]]
+        self.assertEqual(len(pack_chunks), len(set(pack_chunks)))
+
+    def test_deterministic_regeneration(self):
+        first = gen.build_expected_artifacts(gen.ROOT, preserve_existing_lifecycle=False)
+        second = gen.build_expected_artifacts(gen.ROOT, preserve_existing_lifecycle=False)
+        self.assertEqual(first["manifest"], second["manifest"])
+        self.assertEqual(first["aliases"], second["aliases"])
+        self.assertEqual(first["registry_files"], second["registry_files"])
+        self.assertEqual(first["brief_files"], second["brief_files"])
+
+    def test_validate_brief_row_rejects_incomplete_or_invalid_entries(self):
+        valid = {
+            "art_key": "sight-test",
+            "subject": "Test Monument",
+            "viewpoint": "frontal elevation",
+            "must_show_features": "feature one|feature two",
+            "accents": "ochre|slate",
+            "references": "https://example.org/a (Source A, CC0)|https://example.org/b (Source B, CC BY-SA 4.0)",
+            "notes": "Test note.",
+        }
+        self.assertEqual([], gen.validate_brief_row(valid, "non-unesco/01"))
+
+        bad_features_short = dict(valid, must_show_features="only one")
+        self.assertTrue(any("2-4 must_show_features" in e for e in gen.validate_brief_row(bad_features_short, "non-unesco/01")))
+
+        bad_features_long = dict(valid, must_show_features="a|b|c|d|e")
+        self.assertTrue(any("2-4 must_show_features" in e for e in gen.validate_brief_row(bad_features_long, "non-unesco/01")))
+
+        bad_accent = dict(valid, accents="neon-pink")
+        self.assertTrue(any("unknown accent token" in e for e in gen.validate_brief_row(bad_accent, "non-unesco/01")))
+
+        bad_refs_count = dict(valid, references="https://example.org/a (Source A, CC0)")
+        self.assertTrue(any(">=2 references" in e for e in gen.validate_brief_row(bad_refs_count, "non-unesco/01")))
+
+        bad_refs_licence = dict(valid, references="https://example.org/a|https://example.org/b (Source B, CC0)")
+        self.assertTrue(any("missing https URL or (source, licence)" in e for e in gen.validate_brief_row(bad_refs_licence, "non-unesco/01")))
+
+    def test_lifecycle_preserved_and_drift_detected_in_isolated_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = pathlib.Path(tmp)
+            shutil.copytree(gen.ROOT / "backend/src/main/resources/catalogue", tmp_root / "backend/src/main/resources/catalogue")
+            shutil.copytree(gen.ROOT / "catalogue-art", tmp_root / "catalogue-art")
+
+            # Mutate one row to DRAWN with valid sha256 and ensure regeneration preserves lifecycle.
+            reg_file = tmp_root / "catalogue-art/registry/non-unesco-01.tsv"
+            lines = reg_file.read_text(encoding="utf-8").splitlines()
+            sample_hash = "a" * 64
+            header_idx = next(i for i, l in enumerate(lines) if l.startswith("art_key\t"))
+            cols = lines[header_idx + 1].split("\t")
+            cols[4] = "DRAWN"
+            cols[5] = sample_hash
+            lines[header_idx + 1] = "\t".join(cols)
+            reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+            self.assertEqual([], gen.check_artifacts(tmp_root))
+            gen.write_artifacts(tmp_root, overwrite_briefs=False)
+            self.assertIn(sample_hash, reg_file.read_text(encoding="utf-8"))
+
+            # Introduce an invalid status with missing hash -> must fail check.
+            cols[5] = ""
+            lines[header_idx + 1] = "\t".join(cols)
+            reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            errs = gen.check_artifacts(tmp_root)
+            self.assertTrue(any("64-char sha256" in e for e in errs))
+
+            # Introduce a missing row in briefs -> bijection mismatch must fail check.
+            brief_file = tmp_root / "catalogue-art/briefs/non-unesco-01.tsv"
+            blines = brief_file.read_text(encoding="utf-8").splitlines()
+            brief_file.write_text("\n".join(blines[:-1]) + "\n", encoding="utf-8")
+            errs = gen.check_artifacts(tmp_root)
+            self.assertTrue(any("Bijection/order mismatch" in e for e in errs))
+
+
+if __name__ == "__main__":
+    unittest.main()

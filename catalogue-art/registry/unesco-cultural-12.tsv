@@ -1,0 +1,43 @@
+# Living Atlas place-art registry shard unesco-cultural/12 (TV-812; ticket TV-856).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+unesco-217	217	unesco-cultural/12	false	BRIEFED		
+unesco-42	42	unesco-cultural/12	false	BRIEFED		
+unesco-43	43	unesco-cultural/12	false	BRIEFED		
+unesco-216	216	unesco-cultural/12	false	BRIEFED		
+unesco-45	45	unesco-cultural/12	false	BRIEFED		
+unesco-44	44	unesco-cultural/12	false	BRIEFED		
+unesco-359	359	unesco-cultural/12	false	BRIEFED		
+unesco-1260	1260	unesco-cultural/12	false	BRIEFED		
+unesco-946	946	unesco-cultural/12	false	BRIEFED		
+unesco-1504	1504	unesco-cultural/12	false	BRIEFED		
+unesco-1196	1196	unesco-cultural/12	false	BRIEFED		
+unesco-625	625	unesco-cultural/12	false	BRIEFED		
+unesco-1187	1187	unesco-cultural/12	false	BRIEFED		
+unesco-983	983	unesco-cultural/12	false	BRIEFED		
+unesco-158	158	unesco-cultural/12	false	BRIEFED		
+unesco-300	300	unesco-cultural/12	false	BRIEFED		
+unesco-1404	1404	unesco-cultural/12	false	BRIEFED		
+unesco-4	4	unesco-cultural/12	false	BRIEFED		
+unesco-741	741	unesco-cultural/12	false	BRIEFED		
+unesco-1415	1415	unesco-cultural/12	false	BRIEFED		
+unesco-1412	1412	unesco-cultural/12	false	BRIEFED		
+unesco-1221	1221	unesco-cultural/12	false	BRIEFED		
+unesco-157	157	unesco-cultural/12	false	BRIEFED		
+unesco-1564	1564	unesco-cultural/12	false	BRIEFED		
+unesco-1597	1597	unesco-cultural/12	false	BRIEFED		
+unesco-268	268	unesco-cultural/12	false	BRIEFED		
+unesco-269	269	unesco-cultural/12	false	BRIEFED		
+unesco-1302	1302	unesco-cultural/12	false	BRIEFED		
+unesco-1243	1243	unesco-cultural/12	false	BRIEFED		
+unesco-267	267	unesco-cultural/12	false	BRIEFED		
+unesco-1276	1276	unesco-cultural/12	false	BRIEFED		
+unesco-884	884	unesco-cultural/12	false	BRIEFED		
+unesco-819	819	unesco-cultural/12	false	BRIEFED		
+unesco-848	848	unesco-cultural/12	false	BRIEFED		
+unesco-351	351	unesco-cultural/12	false	BRIEFED		
+unesco-79	79	unesco-cultural/12	false	BRIEFED		
+unesco-1478	1478	unesco-cultural/12	false	BRIEFED		
+unesco-860	860	unesco-cultural/12	false	BRIEFED		
+unesco-621	621	unesco-cultural/12	false	BRIEFED		
+unesco-617	617	unesco-cultural/12	false	BRIEFED		

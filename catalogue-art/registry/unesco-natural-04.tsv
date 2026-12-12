@@ -1,0 +1,43 @@
+# Living Atlas place-art registry shard unesco-natural/04 (TV-812; ticket TV-866).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+unesco-1461	1461	unesco-natural/04	false	BRIEFED		
+unesco-591	591	unesco-natural/04	false	BRIEFED		
+unesco-1252	1252	unesco-natural/04	false	BRIEFED		
+unesco-1685	1685	unesco-natural/04	false	BRIEFED		
+sight-ha-long-bay	ha-long-bay	unesco-natural/04	true	BRIEFED		
+unesco-1133	1133	unesco-natural/04	false	BRIEFED		
+unesco-1603	1603	unesco-natural/04	false	BRIEFED		
+unesco-1584	1584	unesco-natural/04	false	BRIEFED		
+unesco-225	225	unesco-natural/04	false	BRIEFED		
+unesco-219	219	unesco-natural/04	false	BRIEFED		
+unesco-1673	1673	unesco-natural/04	false	BRIEFED		
+unesco-1686	1686	unesco-natural/04	false	BRIEFED		
+unesco-304	304	unesco-natural/04	false	BRIEFED		
+unesco-71	71	unesco-natural/04	false	BRIEFED		
+unesco-419	419	unesco-natural/04	false	BRIEFED		
+unesco-1285	1285	unesco-natural/04	false	BRIEFED		
+unesco-72	72	unesco-natural/04	false	BRIEFED		
+unesco-686	686	unesco-natural/04	false	BRIEFED		
+unesco-1497	1497	unesco-natural/04	false	BRIEFED		
+unesco-24	24	unesco-natural/04	false	BRIEFED		
+unesco-256	256	unesco-natural/04	false	BRIEFED		
+unesco-1090	1090	unesco-natural/04	false	BRIEFED		
+unesco-1037	1037	unesco-natural/04	false	BRIEFED		
+unesco-1179	1179	unesco-natural/04	false	BRIEFED		
+unesco-720	720	unesco-natural/04	false	BRIEFED		
+unesco-1314	1314	unesco-natural/04	false	BRIEFED		
+unesco-1728	1728	unesco-natural/04	false	BRIEFED		
+unesco-1416	1416	unesco-natural/04	false	BRIEFED		
+unesco-1758	1758	unesco-natural/04	false	BRIEFED		
+unesco-685	685	unesco-natural/04	false	BRIEFED		
+unesco-380	380	unesco-natural/04	false	BRIEFED		
+sight-teide	teide	unesco-natural/04	false	BRIEFED		
+unesco-898	898	unesco-natural/04	false	BRIEFED		
+unesco-1434	1434	unesco-natural/04	false	BRIEFED		
+unesco-258	258	unesco-natural/04	false	BRIEFED		
+unesco-1029	1029	unesco-natural/04	false	BRIEFED		
+unesco-369	369	unesco-natural/04	false	BRIEFED		
+unesco-1722	1722	unesco-natural/04	false	BRIEFED		
+unesco-1616	1616	unesco-natural/04	false	BRIEFED		
+unesco-1149	1149	unesco-natural/04	false	BRIEFED		
