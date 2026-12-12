@@ -34,11 +34,13 @@ interface MotionLocalEncoder {
 class FakeMotionEncoder : MotionLocalEncoder {
     override val synthetic = true
     override fun encode(width: Int, height: Int, fps: Int, frameCount: Int, frames: (Int, ByteArray) -> Unit, out: OutputStream) {
-        val buffer = ByteArray(32)
+        val buffer = ByteArray(256)
+        val md = java.security.MessageDigest.getInstance("SHA-256")
         val digest = StringBuilder()
         for (n in 0 until frameCount) {
             frames(n, buffer)
-            if (n % 60 == 0 || n == frameCount - 1) digest.append(java.security.MessageDigest.getInstance("SHA-256").digest(buffer).take(4).joinToString("") { "%02x".format(it) }).append(' ')
+            md.update(buffer)
+            if (n % 60 == 0 || n == frameCount - 1) digest.append(md.digest().take(4).joinToString("") { "%02x".format(it) }).append(' ')
         }
         out.write("FAKE-MP4 ${width}x$height fps=$fps frames=$frameCount\n$digest\n".encodeToByteArray())
     }
@@ -82,13 +84,16 @@ class MotionHostEngine(
             is MotionProfileResolution.NeedsExplicitChoice -> return MotionHostResult.Refused(MotionHostRefusal.NEEDS_LEGACY_CHOICE, r.disclosure)
             is MotionProfileResolution.Unsupported -> return MotionHostResult.Refused(MotionHostRefusal.UNSUPPORTED_PROFILE, r.issue.name)
         }
+        if (nowMs() > handoff.authorizedUntilMs) return MotionHostResult.Refused(MotionHostRefusal.AUTHORIZATION_EXPIRED)
         if (resolved.manifestHash != handoff.manifestHash) return MotionHostResult.Refused(MotionHostRefusal.STALE_MANIFEST)
 
         val timeline = MotionTimelineCompiler.compile(script)
         val base = MotionTimebase(script.fps, resolved.profile.fps)
         val native = resolved.claimsNativeCadence
         outDir.mkdirs()
-        val target = File(outDir, "motion-${handoff.revisionId}-r${handoff.revisionNumber}.mp4")
+        var target = File(outDir, "motion-${handoff.revisionId}-r${handoff.revisionNumber}.mp4")
+        var copy = 1
+        while (target.exists()) target = File(outDir, "motion-${handoff.revisionId}-r${handoff.revisionNumber}-${++copy}.mp4")
         val temp = Files.createTempFile(outDir.toPath(), ".motion-", ".part")
         return try {
             Files.newOutputStream(temp).use { out ->
@@ -99,12 +104,13 @@ class MotionHostEngine(
                     buf.fill(0); line.copyInto(buf, 0, 0, minOf(line.size, buf.size))
                 }, out)
             }
-            Files.move(temp, target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            if (nowMs() > handoff.authorizedUntilMs) {
+                Files.deleteIfExists(temp)
+                return MotionHostResult.Refused(MotionHostRefusal.AUTHORIZATION_EXPIRED)
+            }
+            Files.move(temp, target.toPath(), StandardCopyOption.ATOMIC_MOVE)
             MotionHostResult.Saved(target, resolved.manifestHash, resolved.outputFrames, resolved.disclosure)
-        } catch (e: java.io.IOException) {
-            Files.deleteIfExists(temp)
-            MotionHostResult.Refused(MotionHostRefusal.ENCODE_FAILED, e.javaClass.simpleName)
-        } catch (e: IllegalStateException) {
+        } catch (e: Exception) {
             Files.deleteIfExists(temp)
             MotionHostResult.Refused(MotionHostRefusal.ENCODE_FAILED, e.javaClass.simpleName)
         }

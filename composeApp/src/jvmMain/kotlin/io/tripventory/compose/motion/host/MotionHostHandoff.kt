@@ -23,14 +23,15 @@ data class MotionHostHandoff(
     val acceptLegacyResample: Boolean = false,
 ) {
     companion object {
+        const val INVALID = "Invalid handoff: unknown or invalid fields"
         private val strict = Json { ignoreUnknownKeys = false; isLenient = false }
 
         fun parse(text: String): Result<MotionHostHandoff> = try {
             Result.success(strict.decodeFromString(serializer(), text).also(::validate))
         } catch (e: SerializationException) {
-            Result.failure(IllegalArgumentException("Invalid handoff: ${e.message?.take(160)}"))
+            Result.failure(IllegalArgumentException(INVALID))
         } catch (e: IllegalArgumentException) {
-            Result.failure(IllegalArgumentException("Invalid handoff: ${e.message?.take(160)}"))
+            Result.failure(IllegalArgumentException(INVALID))
         }
 
         private fun validate(h: MotionHostHandoff) {

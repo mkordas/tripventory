@@ -128,6 +128,7 @@ if (!webOnly && !iosSimOnly) {
         group = "application"
         description = "Runs the local Motion export host (synthetic fake encoder until TV-514)."
         mainClass.set("io.tripventory.compose.motion.host.MotionHostMainKt")
+        javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
         classpath = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
     }
 }
