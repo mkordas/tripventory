@@ -64,7 +64,7 @@ internal object WrappedMotionMath {
     fun rankRows(rows: List<RankRow>): List<RankRow> =
         rows.take(MAX_RANK_ROWS).map { it.copy(fraction = if (it.fraction.isFinite()) it.fraction.coerceIn(0f, 1f) else 0f) }
 
-    /** Negative counts are not drawn as bars; an empty or all-zero series stays honest and has no tall bar. */
+    /** At most 24 bars (the first ones); the scenes show a window of the series, never a rescaled one. Negative counts are not drawn as bars; an empty or all-zero series stays honest and has no tall bar. */
     fun bars(rows: List<BarRow>): List<BarRow> = rows.take(MAX_BARS).map { it.copy(value = it.value.coerceAtLeast(0L)) }
 }
 
@@ -123,10 +123,11 @@ internal class WrappedScenePainter(private val scope: DrawScope, private val env
 
 /**
  * The whole Wrapped slide (title, tiles, progress, ranking, chart) as one motion card: the title block fades in,
- * then the body fades in while bars and progress fills grow. The last frame is the static Wrapped slide.
+ * then the body fades in while bars and progress fills grow. The last frame is the static Wrapped slide for up to 8 ranking rows and 24 bars (more are cut, in order).
  */
 internal class WrappedCardScene(private val env: MotionSceneEnvironment) {
-    fun draw(scope: DrawScope, model: WrappedRenderModel, frame: WrappedMotionFrame) {
+    fun draw(scope: DrawScope, rawModel: WrappedRenderModel, frame: WrappedMotionFrame) {
+        val model = rawModel.copy(rank = WrappedMotionMath.rankRows(rawModel.rank), bars = WrappedMotionMath.bars(rawModel.bars))
         val p = WrappedScenePainter(scope, env, frame)
         val full = p.layout(model)
         val head = p.header(model)

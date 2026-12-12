@@ -18,17 +18,19 @@ import io.tripventory.compose.motion.CollectorPalette
 import io.tripventory.compose.wrapped.BarRow
 import io.tripventory.compose.wrapped.RankRow
 import io.tripventory.compose.wrapped.WrappedRenderModel
+import io.tripventory.compose.wrapped.layoutWrappedSlide
+import io.tripventory.compose.motion.drawCollectorCard
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 @OptIn(InternalComposeUiApi::class)
 class WrappedMotionScenesTest {
     private val density = Density(1f, 1f)
+    private val dens get() = density
     private val env by lazy { MotionSceneEnvironment(MotionSceneTestText, TextMeasurer(createFontFamilyResolver(), density, LayoutDirection.Ltr), density, null) }
     private val palette = CollectorPalette(Color(0xFF06222E), Color(0xFF0B4A55), Color(0xFF5EEAD4))
 
@@ -89,10 +91,30 @@ class WrappedMotionScenesTest {
     }
 
     @Test
-    fun `the final frame holds the static card colours at the top and keeps opacity`() {
-        val a = render(108, 192, 1000) { WrappedCardScene(env).draw(this, model(rank = ranking), it) }
-        val b = render(108, 192, 1000) { RankedListScene(env).draw(this, model(rank = ranking), it) }
-        assertFalse(a.all { it == a[0] })
-        assertTrue(b.any { it != b[0] })
+    fun `card scene final frame equals the static slide and header is a layout prefix`() {
+        val m = model(rank = ranking.take(5), bars = series)
+        val staticSlide = render(108, 192, 1000) {
+            val layout = layoutWrappedSlide(m.copy(rank = WrappedMotionMath.rankRows(m.rank)), env.measurer, 108f, 192f, dens, LayoutDirection.Ltr, null)
+            drawCollectorCard(palette, layout)
+        }
+        assertContentEquals(staticSlide, render(108, 192, 1000) { WrappedCardScene(env).draw(this, m, it) })
+        val full = layoutWrappedSlide(m, env.measurer, 108f, 192f, density, LayoutDirection.Ltr, null)
+        val head = layoutWrappedSlide(m.copy(tiles = emptyList(), rank = emptyList(), bars = emptyList(), progress = null), env.measurer, 108f, 192f, density, LayoutDirection.Ltr, null)
+        head.shapes.forEachIndexed { i, sh -> assertTrue(sh.role == full.shapes[i].role && sh.rect == full.shapes[i].rect) }
+        head.texts.forEachIndexed { i, t -> assertTrue(t.text == full.texts[i].text && t.y == full.texts[i].y) }
+    }
+
+    @Test
+    fun `scene opacity dims the frame`() {
+        val m = model(rank = ranking)
+        fun at(opacity: Int): IntArray {
+            val bitmap = ImageBitmap(108, 192)
+            CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), Size(108f, 192f)) {
+                WrappedCardScene(env).draw(this, m, WrappedMotionFrame(600, opacity, CollectorMotion.STANDARD))
+            }
+            return IntArray(108 * 192).also { bitmap.readPixels(it) }
+        }
+        assertNotEquals(at(1000).toList(), at(400).toList())
+        assertTrue(at(0).all { it == 0 })
     }
 }
