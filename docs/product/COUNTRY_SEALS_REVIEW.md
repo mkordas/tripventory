@@ -29,3 +29,7 @@ All 57 EN/PL titles and seven-locale compact labels reviewed together on 2026-12
 ## Language Worlds expansion
 
 Owner requested 16 additional language groups on 2026-12-12. The current edition now has 73 groups. See [Language Worlds](NEXT_HORIZON_LANGUAGE_WORLDS.md) for exact status conventions and source limitations. Lusophone World is the existing CPLP seal and is not duplicated. Country-language memberships are explicitly dated, not a statement of proficiency or ethnicity.
+
+## Inhabited territorial language expansion
+
+Current pre-publication edition has 77 groups, including 21 language seals. Extended six existing language seals and added four. No new territorial identity; fixed ISO projection remains required. Source/status caveats, composite territories and regional-only exclusions are recorded in [Language Worlds](NEXT_HORIZON_LANGUAGE_WORLDS.md). [Regional Voices](NEXT_HORIZON_REGIONAL_VOICES.md) is a non-runtime candidate catalogue; no new region entities or awards. Source references for prior national rosters are not a complete primary-law audit. TV-349 must test actual visit projection for parent/territory cases and withhold any unsafe mapping.

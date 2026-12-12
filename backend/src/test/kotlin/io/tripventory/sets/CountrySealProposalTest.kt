@@ -49,7 +49,7 @@ class CountrySealProposalTest {
         assertEquals("2026-12-11", proposal.field("edition"))
         assertEquals(proposal.field("edition"), evidence.field("edition"))
         assertTrue(LocalDate.parse(evidence.field("reviewedOn")) >= LocalDate.parse(proposal.field("edition")))
-        assertEquals(73, groups.size)
+        assertEquals(77, groups.size)
         assertEquals(uniqueIndex(groups, "id").keys, reviews.keys)
         uniqueIndex(territories, "isoAlpha2")
         uniqueIndex(territories, "mapKey")
@@ -88,6 +88,21 @@ class CountrySealProposalTest {
             val exception = requireNotNull(review.get("exception")).asString()
             assertTrue(status == "OK" && exception.isEmpty() || status == "EXCEPTION" && exception.isNotBlank(), slug)
         }
+    }
+
+    @Test
+    fun languageWorldsResolveTerritoriesWithoutRegionalShortcuts() {
+        val bySlug = uniqueIndex(groups, "id")
+        fun codes(slug: String) = members(bySlug.getValue(slug)).toSet()
+        assertTrue(setOf("MAC", "PRT").all { it in codes("lusophone_world") })
+        assertTrue(setOf("PRI", "HKG", "SXM").all { it in codes("anglophone_world") })
+        assertTrue(setOf("GLP", "MAF", "FRA").all { it in codes("francophone_world") })
+        assertTrue(setOf("BES", "ABW", "CUW", "SXM").all { it in codes("dutch_world") })
+        assertTrue("ALA" in codes("swedish_world"))
+        assertTrue("PRI" in codes("hispanophone_world"))
+        assertTrue("BES" !in codes("papiamento_world") && "BES" !in codes("anglophone_world"))
+        assertTrue("ITA" !in codes("germanophone_world"))
+        assertEquals(setOf("CHN", "HKG", "MAC", "SGP", "TWN"), codes("sinitic_world"))
     }
 
     @Test

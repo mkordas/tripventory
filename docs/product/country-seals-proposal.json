@@ -1,7 +1,7 @@
 {
   "status": "OWNER_APPROVED_EXPANDED_2026-12-12_NOT_YET_RUNTIME",
   "edition": "2026-12-11",
-  "membershipPolicy": "Frozen ISO-249 catalogue keys; owner decision 2026-12-11: publish resolved groups, points by member-count tier. Pre-publication corrections reviewed 2026-12-12; no sovereignty or visit-rule changes. Owner-requested pre-publication expansion on 2026-12-12 adds 12 resolved country groups; unchanged scoring. Owner-requested Language Worlds expansion adds 16 national-language groups, plus existing Lusophone World as an alias in the language chapter; no duplicate grant.",
+  "membershipPolicy": "Frozen ISO-249 catalogue keys; owner decision 2026-12-11: publish resolved groups, points by member-count tier. Pre-publication corrections reviewed 2026-12-12; no sovereignty or visit-rule changes. Owner-requested pre-publication expansion on 2026-12-12 adds 12 resolved country groups; unchanged scoring. Owner-requested Language Worlds expansion adds 16 national-language groups, plus existing Lusophone World as an alias in the language chapter; no duplicate grant. Owner-requested inhabited ISO-territory language expansion: 6 extended seals, 4 additional language seals, unchanged fixed ISO-249 baseline. Non-ISO regional visit criteria remain separate non-publishing candidates.",
   "sources": {
     "S0": {
       "description": "UN M49 geographical reference; editorial subsets explicitly defined in this proposal, not official M49 memberships unless labelled",
@@ -132,7 +132,7 @@
       "url": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en?prefLang=pl"
     },
     "S32": {
-      "description": "Nine CPLP member states, including Equatorial Guinea; not a claim about majority language or all Portuguese-speaking territories.",
+      "description": "Original nine CPLP states are the sovereign core. Macau has official Portuguese under Basic Law art. 9 and Decree-Law 101/99/M. The previous CPLP nine are retained as a membership reference, not a second award. This is now a legal-language edition, no longer an exact CPLP roster.",
       "url": "https://www.cplp.org/estados-membros/"
     },
     "S33": {
@@ -140,15 +140,15 @@
       "url": "https://thecommonwealth.org/our-member-countries"
     },
     "S34": {
-      "description": "Frozen 57-state reference roster: national official/co-official language including recognized federal use, plus four predominant national-language cases (ATG AUS GBR USA). Excludes working-language-only entries including BRN, MUS, MYS, TLS, and non-sovereign territories. Not the Commonwealth or a claim that everyone speaks English.",
+      "description": "Original 57-state reference roster: national official/co-official language including recognized federal use, plus four predominant national-language cases (ATG AUS GBR USA). Excludes working-language-only entries including BRN, MUS, MYS and TLS. Not the Commonwealth or a claim that everyone speaks English. Territorial official or de facto public language: includes Puerto Rico and Hong Kong regardless of predominant spoken language; Cook Islands and Niue are associated states, not dependencies. Exclude uninhabited IOT, SGS and UMI. BES English status differs by island; defer English on Saba and Sint Eustatius to component-specific criteria, not automatic BES credit.",
       "url": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_English_is_an_official_language"
     },
     "S35": {
-      "description": "26 national official/co-official states. Mali, Burkina Faso and Niger changed French to a working language (2023–2025); exclude them and wider OIF members without official French. Not a speaker prevalence threshold.",
+      "description": "26 national official/co-official states in the sovereign core. Mali, Burkina Faso and Niger changed French to a working language (2023–2025); exclude them and wider OIF members without official French. Not a speaker prevalence threshold. Eleven inhabited separately coded French overseas units; French is the official public language. Exclude uninhabited ATF. Jersey and Guernsey historical/formal French status requires separate current legal review; no automatic inclusion.",
       "url": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_French_is_an_official_language"
     },
     "S36": {
-      "description": "20 sovereign states where Spanish has national official or established predominant national status; includes Equatorial Guinea and de facto national Spanish in e.g. Mexico. Puerto Rico is a separately collectible territory outside this sovereign edition.",
+      "description": "20 sovereign states in the core where Spanish has national official or established predominant national status; includes Equatorial Guinea and de facto national Spanish in e.g. Mexico. Puerto Rico has Spanish and English official status (Act 1 of 1993). Exclude unverified regional Spanish elsewhere; no general US credit for regional use.",
       "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
     },
     "S37": {
@@ -156,7 +156,7 @@
       "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
     },
     "S38": {
-      "description": "Three sovereign states with official Dutch; Afrikaans is a distinct language, Caribbean constituent countries belong to a future separate territorial lens.",
+      "description": "Three sovereign states in the core with official Dutch; Afrikaans is a distinct language, Dutch is official across all three BES islands and the three Caribbean constituent countries. BES remains one ISO slot; future expanded lens may display each island as evidence, not add award slots. Papiamento/English local rules differ.",
       "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
     },
     "S39": {
@@ -196,12 +196,28 @@
       "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
     },
     "S48": {
-      "description": "Two states with Swedish official national status; Finland's Swedish is co-national, not a regional-only language. Åland is a separate territory outside this sovereign edition.",
+      "description": "Two sovereign states in the core with Swedish official national status; Finland's Swedish is co-national, not a regional-only language. Åland has Swedish as its sole official language; its ISO key is separate from Finland. No Finland credit merely from Åland-only evidence unless existing fixed ISO projection explicitly confirms Finland independently.",
       "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
     },
     "S49": {
       "description": "Two states with Tamil national official status. India has Tamil as a scheduled language and regional official language, not a Union-level official language; excluded from this narrow edition.",
       "url": "https://en.wikipedia.org/wiki/List_of_official_languages"
+    },
+    "S50": {
+      "description": "Standard Chinese/Mandarin or legally designated Chinese, a deliberately broad language-category edition. Hong Kong and Macau use official Chinese and predominantly Cantonese; do not call this Mandarin Five. Taiwan included as existing ISO travel unit, not a sovereignty decision.",
+      "url": "https://www.basiclaw.gov.hk/en/basiclaw/chapter1.html"
+    },
+    "S51": {
+      "description": "Papiamento/Papiamentu official in Aruba and Curaçao. Bonaire is a future regional/component criterion, not automatic BES membership because Saba and Sint Eustatius do not share its language rule.",
+      "url": "https://www.government.nl/themes/government-and-democracy/caribbean-parts-of-the-kingdom/question-and-answer/what-are-the-different-parts-of-the-kingdom-of-the-netherlands"
+    },
+    "S52": {
+      "description": "Chamorro has official status in Guam and Northern Mariana Islands, alongside English (and Carolinian in MNP). Separate ISO units; no United States mainland credit.",
+      "url": "https://en.wikipedia.org/wiki/Chamorro_language"
+    },
+    "S53": {
+      "description": "Samoan official or national institutional language in Samoa and American Samoa. Separate ISO travel units.",
+      "url": "https://en.wikipedia.org/wiki/Samoan_language"
     }
   },
   "groups": [
@@ -1296,12 +1312,13 @@
         "CPV",
         "GNB",
         "GNQ",
+        "MAC",
         "MOZ",
         "PRT",
         "STP",
         "TLS"
       ],
-      "scope": "organization",
+      "scope": "language",
       "source": "S32",
       "motif": "Nine islands of ink connected by a quill",
       "icon": "lusophone-quill"
@@ -1380,26 +1397,41 @@
       "en": "Anglophone World",
       "pl": "Świat anglojęzyczny",
       "members": [
+        "AIA",
+        "ASM",
         "ATG",
         "AUS",
         "BDI",
         "BHS",
         "BLZ",
+        "BMU",
         "BRB",
         "BWA",
         "CAN",
+        "CCK",
         "CMR",
+        "COK",
+        "CUW",
+        "CXR",
+        "CYM",
         "DMA",
         "FJI",
+        "FLK",
         "FSM",
         "GBR",
+        "GGY",
         "GHA",
+        "GIB",
         "GMB",
         "GRD",
+        "GUM",
         "GUY",
+        "HKG",
+        "IMN",
         "IND",
         "IRL",
         "JAM",
+        "JEY",
         "KEN",
         "KIR",
         "KNA",
@@ -1408,23 +1440,33 @@
         "LSO",
         "MHL",
         "MLT",
+        "MNP",
+        "MSR",
         "MWI",
         "NAM",
+        "NFK",
         "NGA",
+        "NIU",
         "NRU",
         "NZL",
         "PAK",
+        "PCN",
         "PHL",
         "PLW",
         "PNG",
+        "PRI",
         "RWA",
         "SDN",
         "SGP",
+        "SHN",
         "SLB",
         "SLE",
         "SSD",
         "SWZ",
+        "SXM",
         "SYC",
+        "TCA",
+        "TKL",
         "TON",
         "TTO",
         "TUV",
@@ -1432,6 +1474,8 @@
         "UGA",
         "USA",
         "VCT",
+        "VGB",
+        "VIR",
         "VUT",
         "WSM",
         "ZAF",
@@ -1449,9 +1493,10 @@
       "en": "Francophone World",
       "pl": "Świat francuskojęzyczny",
       "members": [
+        "BDI",
         "BEL",
         "BEN",
-        "BDI",
+        "BLM",
         "CAF",
         "CAN",
         "CHE",
@@ -1464,17 +1509,27 @@
         "FRA",
         "GAB",
         "GIN",
+        "GLP",
         "GNQ",
+        "GUF",
         "HTI",
         "LUX",
-        "MDG",
+        "MAF",
         "MCO",
+        "MDG",
+        "MTQ",
+        "MYT",
+        "NCL",
+        "PYF",
+        "REU",
         "RWA",
         "SEN",
+        "SPM",
         "SYC",
         "TCD",
         "TGO",
-        "VUT"
+        "VUT",
+        "WLF"
       ],
       "scope": "language",
       "source": "S35",
@@ -1484,7 +1539,7 @@
     {
       "id": "hispanophone_world",
       "region": "World",
-      "en": "Hispanic World",
+      "en": "Hispanophone World",
       "pl": "Świat hiszpańskojęzyczny",
       "members": [
         "ARG",
@@ -1503,6 +1558,7 @@
         "NIC",
         "PAN",
         "PER",
+        "PRI",
         "PRY",
         "SLV",
         "URY",
@@ -1534,12 +1590,16 @@
     {
       "id": "dutch_world",
       "region": "World",
-      "en": "Dutch Trio",
-      "pl": "Niderlandzka trójka",
+      "en": "Dutch Seven",
+      "pl": "Niderlandzka siódemka",
       "members": [
+        "ABW",
         "BEL",
+        "BES",
+        "CUW",
         "NLD",
-        "SUR"
+        "SUR",
+        "SXM"
       ],
       "scope": "language",
       "source": "S38",
@@ -1703,9 +1763,10 @@
     {
       "id": "swedish_world",
       "region": "World",
-      "en": "Swedish Duo",
-      "pl": "Szwedzki duet",
+      "en": "Swedish Trio",
+      "pl": "Szwedzka trójka",
       "members": [
+        "ALA",
         "FIN",
         "SWE"
       ],
@@ -1727,6 +1788,65 @@
       "source": "S49",
       "motif": "Original speech ribbon with a distinctive language-specific geometric mark; no national flag or stereotype",
       "icon": "tamil-world"
+    },
+    {
+      "id": "sinitic_world",
+      "region": "World",
+      "en": "Chinese Five",
+      "pl": "Chińskojęzyczna piątka",
+      "members": [
+        "CHN",
+        "HKG",
+        "MAC",
+        "SGP",
+        "TWN"
+      ],
+      "scope": "language",
+      "source": "S50",
+      "motif": "Paired or grouped speech ribbons with a distinctive geometric pattern; no national flag or stereotype",
+      "icon": "sinitic-world"
+    },
+    {
+      "id": "papiamento_world",
+      "region": "World",
+      "en": "Papiamento Duo",
+      "pl": "Duet papiamento",
+      "members": [
+        "ABW",
+        "CUW"
+      ],
+      "scope": "language",
+      "source": "S51",
+      "motif": "Paired or grouped speech ribbons with a distinctive geometric pattern; no national flag or stereotype",
+      "icon": "papiamento-world"
+    },
+    {
+      "id": "chamorro_world",
+      "region": "World",
+      "en": "Chamorro Duo",
+      "pl": "Duet chamorro",
+      "members": [
+        "GUM",
+        "MNP"
+      ],
+      "scope": "language",
+      "source": "S52",
+      "motif": "Paired or grouped speech ribbons with a distinctive geometric pattern; no national flag or stereotype",
+      "icon": "chamorro-world"
+    },
+    {
+      "id": "samoan_world",
+      "region": "World",
+      "en": "Samoan Duo",
+      "pl": "Samoański duet",
+      "members": [
+        "ASM",
+        "WSM"
+      ],
+      "scope": "language",
+      "source": "S53",
+      "motif": "Paired or grouped speech ribbons with a distinctive geometric pattern; no national flag or stereotype",
+      "icon": "samoan-world"
     }
   ]
 }

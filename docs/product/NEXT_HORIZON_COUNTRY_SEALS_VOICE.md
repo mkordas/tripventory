@@ -63,9 +63,9 @@
 | commonwealth | Commonwealth Quest | Misja Commonwealth | Commonwealth-Mission | Misión Commonwealth | Mission Commonwealth | Missione Commonwealth | Missão Commonwealth |
 | anglophone_world | Anglophone World | Świat anglojęzyczny | Englischsprachige Welt | Mundo anglófono | Monde anglophone | Mondo anglofono | Mundo anglófono |
 | francophone_world | Francophone World | Świat francuskojęzyczny | Frankophone Welt | Mundo francófono | Monde francophone | Mondo francofono | Mundo francófono |
-| hispanophone_world | Hispanic World | Świat hiszpańskojęzyczny | Spanischsprachige Welt | Mundo hispanohablante | Monde hispanophone | Mondo ispanofono | Mundo hispanófono |
+| hispanophone_world | Hispanophone World | Świat hiszpańskojęzyczny | Spanischsprachige Welt | Mundo hispanohablante | Monde hispanophone | Mondo ispanofono | Mundo hispanófono |
 | germanophone_world | German Six | Niemieckojęzyczna szóstka | Deutschsprachige Sechs | Seis de habla alemana | Les six germanophones | I sei germanofoni | Seis germanófonos |
-| dutch_world | Dutch Trio | Niderlandzka trójka | Niederländisches Trio | Trío neerlandófono | Trio néerlandophone | Trio neerlandofono | Trio neerlandófono |
+| dutch_world | Dutch Seven | Niderlandzka siódemka | Niederländische Sieben | Siete neerlandófonos | Les sept néerlandophones | I sette neerlandofoni | Sete neerlandófonos |
 | italian_world | Italian Four | Włoskojęzyczna czwórka | Italienische Vier | Cuatro de habla italiana | Les quatre italophones | I quattro italofoni | Quatro italófonos |
 | arabophone_world | Arabic World | Świat arabskojęzyczny | Arabischsprachige Welt | Mundo arabófono | Monde arabophone | Mondo arabofono | Mundo arabófono |
 | russophone_world | Russian Four | Rosyjskojęzyczna czwórka | Russischsprachige Vier | Cuatro de habla rusa | Les quatre russophones | I quattro russofoni | Quatro russófonos |
@@ -75,5 +75,9 @@
 | turkish_world | Turkish Duo | Turecki duet | Türkisches Duo | Dúo turcófono | Duo turcophone | Duo turcofono | Dueto turcófono |
 | korean_world | Korean Duo | Koreański duet | Koreanisches Duo | Dúo coreano | Duo coréen | Duo coreano | Dueto coreano |
 | romanian_world | Romanian Duo | Rumuński duet | Rumänisches Duo | Dúo rumano | Duo roumanophone | Duo rumeno | Dueto romeno |
-| swedish_world | Swedish Duo | Szwedzki duet | Schwedisches Duo | Dúo sueco | Duo suédophone | Duo svedese | Dueto sueco |
+| swedish_world | Swedish Trio | Szwedzka trójka | Schwedisches Trio | Trío sueco | Trio suédophone | Trio svedese | Trio sueco |
 | tamil_world | Tamil Duo | Tamilski duet | Tamilisches Duo | Dúo tamil | Duo tamoul | Duo tamil | Dueto tâmil |
+| sinitic_world | Chinese Five | Chińskojęzyczna piątka | Chinesischsprachige Fünf | Cinco de habla china | Les cinq sinophones | I cinque sinofoni | Cinco sinófonos |
+| papiamento_world | Papiamento Duo | Duet papiamento | Papiamento-Duo | Dúo del papiamento | Duo du papiamento | Duo del papiamento | Dueto do papiamento |
+| chamorro_world | Chamorro Duo | Duet chamorro | Chamorro-Duo | Dúo chamorro | Duo chamorro | Duo chamorro | Dueto chamorro |
+| samoan_world | Samoan Duo | Samoański duet | Samoanisches Duo | Dúo samoano | Duo samoan | Duo samoano | Dueto samoano |

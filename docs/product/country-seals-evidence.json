@@ -1,7 +1,7 @@
 {
   "edition": "2026-12-11",
   "reviewedOn": "2026-12-12",
-  "policy": "Frozen independently transcribed membership checklist. Regional editorial definitions rely on existing approved scope; source links are not fetched by tests. OK means approved scope and membership checklist agree; native-language review and runtime UUID linkage belong to publication. Additional rosters reviewed 2026-12-12; further physical-geography and unsettled-scope candidates are not publication rows. Language groups use dated national legal or explicitly documented predominant/official institutional status, not proficiency, ancestry, regional-only language or organization membership.",
+  "policy": "Frozen independently transcribed membership checklist. Regional editorial definitions rely on existing approved scope; source links are not fetched by tests. OK means approved scope and membership checklist agree; native-language review and runtime UUID linkage belong to publication. Additional rosters reviewed 2026-12-12; further physical-geography and unsettled-scope candidates are not publication rows. Language groups use dated national legal or explicitly documented predominant/official institutional status, not proficiency, ancestry, regional-only language or organization membership. Additional language units use their own territorial legal/administrative status, not parent-state language inheritance. Composite units only qualify when all components meet the criterion; otherwise review regional evidence separately.",
   "groups": [
     {
       "slug": "baltics",
@@ -1239,7 +1239,7 @@
     {
       "slug": "lusophone_world",
       "source": "S32",
-      "scope": "organization",
+      "scope": "language",
       "status": "OK",
       "exception": "",
       "basis": "REFERENCE_MEMBERSHIP",
@@ -1249,16 +1249,19 @@
         "CPV",
         "GNB",
         "GNQ",
+        "MAC",
         "MOZ",
         "PRT",
         "STP",
         "TLS"
       ],
-      "note": "Nine CPLP member states, including Equatorial Guinea; not a claim about majority language or all Portuguese-speaking territories.",
+      "note": "Original nine CPLP states are the sovereign core. Macau has official Portuguese under Basic Law art. 9 and Decree-Law 101/99/M. The previous CPLP nine are retained as a membership reference, not a second award. This is now a legal-language edition, no longer an exact CPLP roster.",
       "sourceUrl": "https://www.cplp.org/estados-membros/",
       "reviewedOn": "2026-12-12",
       "corroboratingUrls": [
-        "https://secretariadoexecutivo.cplp.org/eventos/eventos-detalhe/?id=24233"
+        "https://secretariadoexecutivo.cplp.org/eventos/eventos-detalhe/?id=24233",
+        "https://www.al.gov.mo/pt/basic-law.html",
+        "https://www.macaotourism.gov.mo/en/article/about-macao/language"
       ]
     },
     {
@@ -1339,26 +1342,41 @@
       "exception": "",
       "basis": "REFERENCE_MEMBERSHIP",
       "members": [
+        "AIA",
+        "ASM",
         "ATG",
         "AUS",
         "BDI",
         "BHS",
         "BLZ",
+        "BMU",
         "BRB",
         "BWA",
         "CAN",
+        "CCK",
         "CMR",
+        "COK",
+        "CUW",
+        "CXR",
+        "CYM",
         "DMA",
         "FJI",
+        "FLK",
         "FSM",
         "GBR",
+        "GGY",
         "GHA",
+        "GIB",
         "GMB",
         "GRD",
+        "GUM",
         "GUY",
+        "HKG",
+        "IMN",
         "IND",
         "IRL",
         "JAM",
+        "JEY",
         "KEN",
         "KIR",
         "KNA",
@@ -1367,23 +1385,33 @@
         "LSO",
         "MHL",
         "MLT",
+        "MNP",
+        "MSR",
         "MWI",
         "NAM",
+        "NFK",
         "NGA",
+        "NIU",
         "NRU",
         "NZL",
         "PAK",
+        "PCN",
         "PHL",
         "PLW",
         "PNG",
+        "PRI",
         "RWA",
         "SDN",
         "SGP",
+        "SHN",
         "SLB",
         "SLE",
         "SSD",
         "SWZ",
+        "SXM",
         "SYC",
+        "TCA",
+        "TKL",
         "TON",
         "TTO",
         "TUV",
@@ -1391,17 +1419,23 @@
         "UGA",
         "USA",
         "VCT",
+        "VGB",
+        "VIR",
         "VUT",
         "WSM",
         "ZAF",
         "ZMB",
         "ZWE"
       ],
-      "note": "Frozen 57-state reference roster: national official/co-official language including recognized federal use, plus four predominant national-language cases (ATG AUS GBR USA). Excludes working-language-only entries including BRN, MUS, MYS, TLS, and non-sovereign territories. Not the Commonwealth or a claim that everyone speaks English.",
+      "note": "Original 57-state reference roster: national official/co-official language including recognized federal use, plus four predominant national-language cases (ATG AUS GBR USA). Excludes working-language-only entries including BRN, MUS, MYS and TLS. Not the Commonwealth or a claim that everyone speaks English. Territorial official or de facto public language: includes Puerto Rico and Hong Kong regardless of predominant spoken language; Cook Islands and Niue are associated states, not dependencies. Exclude uninhabited IOT, SGS and UMI. BES English status differs by island; defer English on Saba and Sint Eustatius to component-specific criteria, not automatic BES credit.",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_English_is_an_official_language",
       "reviewedOn": "2026-12-12",
       "corroboratingUrls": [
-        "https://www.linguaforum.eu/en/countries-with-english-as-official-language/"
+        "https://www.linguaforum.eu/en/countries-with-english-as-official-language/",
+        "https://www.basiclaw.gov.hk/en/basiclaw/chapter1.html",
+        "https://law.justia.com/codes/puerto-rico/title-one/chapter-5/59/",
+        "https://www.government.nl/themes/government-and-democracy/caribbean-parts-of-the-kingdom/question-and-answer/what-are-the-different-parts-of-the-kingdom-of-the-netherlands",
+        "https://check-performance-data.education.gov.uk/guidance/countries-english-official-language"
       ]
     },
     {
@@ -1415,6 +1449,7 @@
         "BDI",
         "BEL",
         "BEN",
+        "BLM",
         "CAF",
         "CAN",
         "CHE",
@@ -1427,24 +1462,37 @@
         "FRA",
         "GAB",
         "GIN",
+        "GLP",
         "GNQ",
+        "GUF",
         "HTI",
         "LUX",
+        "MAF",
         "MCO",
         "MDG",
+        "MTQ",
+        "MYT",
+        "NCL",
+        "PYF",
+        "REU",
         "RWA",
         "SEN",
+        "SPM",
         "SYC",
         "TCD",
         "TGO",
-        "VUT"
+        "VUT",
+        "WLF"
       ],
-      "note": "26 national official/co-official states. Mali, Burkina Faso and Niger changed French to a working language (2023–2025); exclude them and wider OIF members without official French. Not a speaker prevalence threshold.",
+      "note": "26 national official/co-official states in the sovereign core. Mali, Burkina Faso and Niger changed French to a working language (2023–2025); exclude them and wider OIF members without official French. Not a speaker prevalence threshold. Eleven inhabited separately coded French overseas units; French is the official public language. Exclude uninhabited ATF. Jersey and Guernsey historical/formal French status requires separate current legal review; no automatic inclusion.",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_French_is_an_official_language",
       "reviewedOn": "2026-12-12",
       "corroboratingUrls": [
         "https://countries.world/french-speaking-countries/",
-        "https://blog.rosettastone.com/the-complete-list-of-all-74-french-speaking-countries/"
+        "https://blog.rosettastone.com/the-complete-list-of-all-74-french-speaking-countries/",
+        "https://www.insee.fr/en/metadonnees/definition/c2316",
+        "https://www.france.fr/en/article/french-overseas-territories/",
+        "https://www.conseil-constitutionnel.fr/en/constitution-of-4-october-1958"
       ]
     },
     {
@@ -1471,16 +1519,18 @@
         "NIC",
         "PAN",
         "PER",
+        "PRI",
         "PRY",
         "SLV",
         "URY",
         "VEN"
       ],
-      "note": "20 sovereign states where Spanish has national official or established predominant national status; includes Equatorial Guinea and de facto national Spanish in e.g. Mexico. Puerto Rico is a separately collectible territory outside this sovereign edition.",
+      "note": "20 sovereign states in the core where Spanish has national official or established predominant national status; includes Equatorial Guinea and de facto national Spanish in e.g. Mexico. Puerto Rico has Spanish and English official status (Act 1 of 1993). Exclude unverified regional Spanish elsewhere; no general US credit for regional use.",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
       "reviewedOn": "2026-12-12",
       "corroboratingUrls": [
-        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory",
+        "https://law.justia.com/codes/puerto-rico/title-one/chapter-5/59/"
       ]
     },
     {
@@ -1513,15 +1563,21 @@
       "exception": "",
       "basis": "REFERENCE_MEMBERSHIP",
       "members": [
+        "ABW",
         "BEL",
+        "BES",
+        "CUW",
         "NLD",
-        "SUR"
+        "SUR",
+        "SXM"
       ],
-      "note": "Three sovereign states with official Dutch; Afrikaans is a distinct language, Caribbean constituent countries belong to a future separate territorial lens.",
+      "note": "Three sovereign states in the core with official Dutch; Afrikaans is a distinct language, Dutch is official across all three BES islands and the three Caribbean constituent countries. BES remains one ISO slot; future expanded lens may display each island as evidence, not add award slots. Papiamento/English local rules differ.",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
       "reviewedOn": "2026-12-12",
       "corroboratingUrls": [
-        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory",
+        "https://www.government.nl/themes/government-and-democracy/caribbean-parts-of-the-kingdom/question-and-answer/what-are-the-different-parts-of-the-kingdom-of-the-netherlands",
+        "https://www.cbs.nl/en-gb/longread/diversen/2025/the-dutch-caribbean-15-years-after-the-dissolution-of-the-netherlands-antilles?onepage=true"
       ]
     },
     {
@@ -1722,14 +1778,17 @@
       "exception": "",
       "basis": "REFERENCE_MEMBERSHIP",
       "members": [
+        "ALA",
         "FIN",
         "SWE"
       ],
-      "note": "Two states with Swedish official national status; Finland's Swedish is co-national, not a regional-only language. Åland is a separate territory outside this sovereign edition.",
+      "note": "Two sovereign states in the core with Swedish official national status; Finland's Swedish is co-national, not a regional-only language. Åland has Swedish as its sole official language; its ISO key is separate from Finland. No Finland credit merely from Åland-only evidence unless existing fixed ISO projection explicitly confirms Finland independently.",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
       "reviewedOn": "2026-12-12",
       "corroboratingUrls": [
-        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory",
+        "https://um.fi/sr/the-special-status-of-the-aland-islands",
+        "https://www.norden.org/en/information/about-aland"
       ]
     },
     {
@@ -1745,6 +1804,84 @@
       ],
       "note": "Two states with Tamil national official status. India has Tamil as a scheduled language and regional official language, not a Union-level official language; excluded from this narrow edition.",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_official_languages",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "sinitic_world",
+      "source": "S50",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "CHN",
+        "HKG",
+        "MAC",
+        "SGP",
+        "TWN"
+      ],
+      "note": "Standard Chinese/Mandarin or legally designated Chinese, a deliberately broad language-category edition. Hong Kong and Macau use official Chinese and predominantly Cantonese; do not call this Mandarin Five. Taiwan included as existing ISO travel unit, not a sovereignty decision.",
+      "sourceUrl": "https://www.basiclaw.gov.hk/en/basiclaw/chapter1.html",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://www.macaotourism.gov.mo/en/article/about-macao/language",
+        "https://sso.agc.gov.sg/Act/CONS1963?ProvIds=pr153A-&ViewType=Within",
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "papiamento_world",
+      "source": "S51",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "ABW",
+        "CUW"
+      ],
+      "note": "Papiamento/Papiamentu official in Aruba and Curaçao. Bonaire is a future regional/component criterion, not automatic BES membership because Saba and Sint Eustatius do not share its language rule.",
+      "sourceUrl": "https://www.government.nl/themes/government-and-democracy/caribbean-parts-of-the-kingdom/question-and-answer/what-are-the-different-parts-of-the-kingdom-of-the-netherlands",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://www.cbs.nl/en-gb/longread/diversen/2025/the-dutch-caribbean-15-years-after-the-dissolution-of-the-netherlands-antilles?onepage=true"
+      ]
+    },
+    {
+      "slug": "chamorro_world",
+      "source": "S52",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "GUM",
+        "MNP"
+      ],
+      "note": "Chamorro has official status in Guam and Northern Mariana Islands, alongside English (and Carolinian in MNP). Separate ISO units; no United States mainland credit.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Chamorro_language",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://www.refworld.org/legal/legislation/natlegbod/1977/en/102146",
+        "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+      ]
+    },
+    {
+      "slug": "samoan_world",
+      "source": "S53",
+      "scope": "language",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "ASM",
+        "WSM"
+      ],
+      "note": "Samoan official or national institutional language in Samoa and American Samoa. Separate ISO travel units.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Samoan_language",
       "reviewedOn": "2026-12-12",
       "corroboratingUrls": [
         "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
