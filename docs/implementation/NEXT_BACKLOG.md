@@ -732,7 +732,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 **PLANNED** · Advanced · M · Depends: TV-505, TV-506, TV-510, TV-285, TV-507, TV-508, TV-509 · Lanes: compose-ui/motion/preview, compose-ui/wrapped, file/wrapped-studio
 - **Touch:** composeApp/.../wrapped/WrappedStudioScreen.kt, new motion preview and controls, 7 locale packs.
 - **Spec:** Add Video tab to existing Achievements > Wrapped; deterministic 15/30s template, year/lifetime, 9:16/4:5, play/pause/scrub/replay, redaction preview and reduced motion. Existing Save slides remains intact. No AI or MP4 promise yet.
-- **Acceptance:** Extend AchievementsScreen → WrappedOpenBanner → WrappedStudioScreen; Cards default, Video adjacent; preserve five destinations, original year/lifetime/format controls, existing WrappedFilterCard/Chip and tags, back navigation, selected card and privacy state (stricter video defaults visible, no silent changes to card settings). No prompt/theme wizard. Assemble the registered map and TV-507/TV-508/TV-509 leaf scenes, use planner from TV-510 and local redacted snapshots; 15/30s presets, year/lifetime, 9:16/4:5, play/pause/scrub/replay, safe-zone toggle and accessible reduced motion, cancellation when leaving/identity switch. No data uploads or remote render. Android/iOS and Web use live vector playback; no mobile MP4 control. Preserve Cards, PNG and ZIP, handle offline/empty/no eligible scene, explain incomplete history; no MP4 button until TV-515.
+- **Acceptance:** Extend AchievementsScreen → WrappedOpenBanner → WrappedStudioScreen; Cards default, Video adjacent; preserve five destinations, original year/lifetime/format controls, existing WrappedFilterCard/Chip and tags, back navigation, selected card and privacy state (stricter video defaults visible, no silent changes to card settings). No prompt/theme wizard. Assemble the registered map and TV-507/TV-508/TV-509 leaf scenes, use planner from TV-510 and local redacted snapshots; 15/30s presets, year/lifetime, 9:16/4:5, play/pause/scrub/replay, safe-zone toggle and accessible reduced motion, cancellation when leaving/identity switch. No data uploads or remote render. Android/iOS and Web use live vector playback; no mobile MP4 control in this ticket (later TV-552). Preserve Cards, PNG and ZIP, handle offline/empty/no eligible scene, explain incomplete history; no MP4 button until TV-515.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh.
 
 ### TV-512 - Resolve authoritative redacted facts for local export
@@ -763,7 +763,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 **PLANNED** · Advanced · M · P1 · Depends: TV-511, TV-513, TV-545, TV-539 · Lanes: compose-ui/motion/export, compose-ui/wrapped, file/wrapped-studio, file/platform-bridge
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** Wrapped Studio, shared local encoder port, PlatformBridge and 7 locales.
-- **Spec:** Show local desktop capability, 4K/60 profile, expected device resource use, explicit render/cancel/retry and progress. Use exact authorized revision and local state/artifact store, OS share/download; fake adapter for UI tests. Production export visible only on qualified target with TV-547 clearance; TV-514 supplies desktop adapter. Android/iOS vector playback only; Web preview unless optional TV-546 qualifies. No remote encode or cloud artifact.
+- **Spec:** Show local desktop capability, 4K/60 profile, expected device resource use, explicit render/cancel/retry and progress. Use exact authorized revision and local state/artifact store, OS share/download; fake adapter for UI tests. Production export visible only on qualified target with TV-547 clearance; TV-514 supplies desktop adapter. Android/iOS vector playback initially; later personal Wrapped MP4 sharing TV-550–554. Web preview unless optional TV-546 qualifies. No remote encode or cloud artifact.
 - **Accept:** Honest unsupported/offline/evicted state, no cloud fallback, preserve PNG/ZIP, identity switch and deletion, no audio, no auto downgrade, 7-day managed local artifact retention and disclosure for exported copies.
 - **Verify:** scripts/check.sh composeApp '*Motion*'
 
@@ -787,7 +787,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 **PLANNED** · Advanced · M · P1 · Depends: TV-514, TV-515, TV-517, TV-547, TV-274, TV-542 · Lanes: tests/motion-release, ops/motion
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** desktop devices, local adapter, release checks and runbook.
-- **Spec:** Verify desktop exact native 4K/60 profiles and device measurements. No server render infra. Android/iOS do not export MP4 and are independently qualified by TV-541. Browser export is optional TV-546; neither is an encoder prerequisite. Ensure licences, signing, local artifact cleanup and privacy.
+- **Spec:** Verify desktop exact native 4K/60 profiles and device measurements. No server render infra. Android/iOS initial playback is independently qualified by TV-541; later optional personal Wrapped sharing TV-550–554 does not block this release. Browser export is optional TV-546; neither is an encoder prerequisite. Ensure licences, signing, local artifact cleanup and privacy.
 - **Accept:** 30/60s both formats, actual cadence, memory, thermals/battery/disk, cancel/background, 7-day lifecycle, offline/auth, no audio or upload, 7 locales/200% UI, preview parity; no silent downgrade or public video URL. Release flag off until real approvals.
 - **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh backend '*Motion*'; desktop qualification
 
@@ -886,7 +886,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 **PLANNED** · Advanced · M · P1 · Depends: TV-518, TV-549, TV-541 · Lanes: tests/motion-release
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** creator verification fixtures and device runbook.
-- **Spec:** New topic authored externally from pack/public facts; import, review, live vector playback, Motion Doctor repair, confirmed desktop 4K/60 silent export. Mobile only vector playback. No provider, cloud worker, mobile encoder or optional browser/MCP dependency.
+- **Spec:** New topic authored externally from pack/public facts; import, review, live vector playback, Motion Doctor repair, confirmed desktop 4K/60 silent export. Initial mobile scope is vector playback; later personal Wrapped sharing TV-550–554 is independent. No provider, cloud worker, mobile encoder or optional browser/MCP dependency.
 - **Accept:** 30/60s representative cases, 9:16/4:5, actual frame cadence and size, seven locales, seek, visibility, cancel, expiry, authorization, no raw history, no audio, export parity, preview on Android/iOS. Record measured results not unproven SLA.
 - **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh backend '*Motion*'; device and desktop matrix
 
@@ -1493,11 +1493,11 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Accept:** Probe exact dimensions/cadence/no audio, decoded colors/parity, cancellation, bounded memory, reproducible environment, no upload. No production or cross-OS claim.
 - **Verify:** scripts/check.sh composeApp '*MotionRenderer*'
 
-### TV-541 - Qualify mobile vector playback without video export
+### TV-541 - Qualify initial mobile vector playback independently of video export
 **PLANNED** · Standard · M · P1 · Depends: TV-511, TV-527 · Lanes: compose-ui/motion/mobile-playback
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** Android/iOS common vector player and platform lifecycle tests.
-- **Spec:** Show live vector scenes in app, responsive layout, adaptive display cadence, play/pause/scrub/replay, reduced motion and semantic transcript; no encoding, native MP4 APIs, video download or mobile export button. Verify foreground/background and account switching.
+- **Spec:** Show live vector scenes in app, responsive layout, adaptive display cadence, play/pause/scrub/replay, reduced motion and semantic transcript; no encoding, native MP4 APIs, video download or mobile export button in this ticket. TV-550–554 cover later personal Wrapped sharing. Verify foreground/background and account switching.
 - **Accept:** Android and iOS playback with representative v1/v2 scenes, no MP4 fetch, no codec dependency, correct seek/timing and memory/lifecycle; independent of desktop release.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; Android/iOS smoke
 
@@ -1835,3 +1835,46 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Spec:** The current JVM target exists for tests, not a released desktop application. Provide a runnable Kotlin/JVM local exporter host that reuses common Studio/player/renderer, accepts an explicitly authorized immutable project revision from the signed-in existing Studio (or reviewed portable editorial script), verifies server authority and uses TV-514 adapter when present. Develop against a fake encoder and manifest fixtures independently. Start with compatible Linux; Windows/macOS support requires actual qualification and lawful packaging, not an assumed Docker install. Keep secrets out of argv, URLs, logs and exported manifests. No new paid service or dependency without approval.
 - **Accept:** Run locally from documented Gradle command, explicit authorization and local save, no private data in handoff or cross-account access, offline/unavailable and stale manifest explicit, no cloud encode. Fake adapter renders only synthetic fixtures; actual 4K/60 and desktop release gated by TV-514/518/547. No Android/iOS encoder, no separate consumer destination.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; documented local JVM launcher smoke.
+
+## Later personal Wrapped mobile video sharing (P2, not a release prerequisite)
+
+### TV-550 - Qualify and implement Android local Wrapped encoder
+**PLANNED** · Advanced · M · P2 · Depends: TV-539, TV-535 · Lanes: compose-ui/motion/android-encoder
+- **Contract:** [OD-17 and local motion export](../architecture/MOTION_LOCAL_EXPORT.md#later-mobile-wrapped-sharing-tv-550554-p2).
+- **Touch:** Android-specific local encoder adapter and synthetic tests.
+- **Spec:** Evaluate existing native MediaCodec/MediaMuxer capabilities and rights; implement bounded device-local silent H.264 encoding from common frames, no dependency change without approval. Target 4K/60 on capable devices; explicitly propose any lower profiles for separate approval. Use fixture frames; TV-552 UI and TV-553 release verification. No cloud fallback, arbitrary editorial authoring or screen recording.
+- **Accept:** Probe actual dimensions/cadence/no audio, decoded frame parity, backpressure, memory/thermal/disk, lifecycle/cancel, capability detection and cleanup; unsupported devices remain preview-only.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; Android device qualification
+
+### TV-551 - Qualify and implement iOS local Wrapped encoder
+**PLANNED** · Advanced · M · P2 · Depends: TV-539, TV-535 · Lanes: compose-ui/motion/ios-encoder
+- **Contract:** [OD-17 and local motion export](../architecture/MOTION_LOCAL_EXPORT.md#later-mobile-wrapped-sharing-tv-550554-p2).
+- **Touch:** iOS-specific local encoder adapter and synthetic tests.
+- **Spec:** Evaluate native AVFoundation capabilities and rights; implement bounded device-local silent H.264 encoding from common frames, no dependency change without approval. Target 4K/60 on capable devices; explicitly propose any lower profiles for separate approval. Use fixture frames; TV-552 UI and TV-554 release verification. No cloud fallback, arbitrary editorial authoring or screen recording.
+- **Accept:** Probe actual dimensions/cadence/no audio, decoded frame parity, backpressure, memory/thermal/disk, lifecycle/cancel, capability detection and cleanup; unsupported devices remain preview-only.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; iOS device qualification
+
+### TV-552 - Add mobile Wrapped save and share controls for Instagram
+**PLANNED** · Standard · M · P2 · Depends: TV-541, TV-513, TV-545 · Lanes: compose-ui/motion/mobile-share, file/wrapped-studio, file/platform-bridge
+- **Contract:** [OD-17 and local motion export](../architecture/MOTION_LOCAL_EXPORT.md#later-mobile-wrapped-sharing-tv-550554-p2).
+- **Touch:** existing Wrapped Studio, common encoder port and platform share bridge.
+- **Spec:** Personal deterministic Wrapped only. Build capability-aware local Save video / Share video controls with fake encoders, exact redacted revision/profile, explicit confirmation, cancel/retry/progress, seven-day managed artifact lifecycle, save fallback, system share sheet (Instagram when installed). Preserve existing PNG/ZIP. No direct Instagram SDK, login, automated post, network rendering or new navigation. Per-platform activation flags stay off until TV-553/554.
+- **Accept:** Fake unsupported/qualified encoder, stale privacy/revision, identity switch, cancellation, evicted file, no Instagram available, 7 locales and accessibility. No silent downgrade, no MP4 required to play vectors.
+- **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh composeApp '*Wrapped*'
+
+### TV-553 - Release qualified Android personal Wrapped video sharing
+**PLANNED** · Advanced · S · P2 · Depends: TV-550, TV-552 · Lanes: tests/motion-android-export, ops/motion-android-export
+- **Contract:** [OD-17 and local motion export](../architecture/MOTION_LOCAL_EXPORT.md#later-mobile-wrapped-sharing-tv-550554-p2).
+- **Touch:** Android qualification matrix and per-platform flag/runbook.
+- **Spec:** Verify actual device/profile performance, rights and platform disclosures before enabling Android only. Validate OS share and save on supported devices including Instagram handoff where available. If legal or platform approval missing, mark EXTERNAL CONFIG REQUIRED. No dependency on iOS, desktop export, optional browser or MCP.
+- **Accept:** Actual silent video cadence/profile, privacy, lifecycle/cancel, seven-day TTL, share failure fallback, existing PNG/ZIP and vector player regression, feature rollback; no unapproved lower profile.
+- **Verify:** Android device matrix and documented rights/approval evidence
+
+### TV-554 - Release qualified iOS personal Wrapped video sharing
+**PLANNED** · Advanced · S · P2 · Depends: TV-551, TV-552 · Lanes: tests/motion-ios-export, ops/motion-ios-export
+- **Contract:** [OD-17 and local motion export](../architecture/MOTION_LOCAL_EXPORT.md#later-mobile-wrapped-sharing-tv-550554-p2).
+- **Touch:** iOS qualification matrix and per-platform flag/runbook.
+- **Spec:** Verify actual device/profile performance, rights and platform disclosures before enabling iOS only. Validate OS share and save on supported devices including Instagram handoff where available. If legal or platform approval missing, mark EXTERNAL CONFIG REQUIRED. No dependency on Android, desktop export, optional browser or MCP.
+- **Accept:** Actual silent video cadence/profile, privacy, lifecycle/cancel, seven-day TTL, share failure fallback, existing PNG/ZIP and vector player regression, feature rollback; no unapproved lower profile.
+- **Verify:** iOS device matrix and documented rights/approval evidence
+

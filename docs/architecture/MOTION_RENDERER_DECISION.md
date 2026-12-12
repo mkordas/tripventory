@@ -1,8 +1,8 @@
 # TV-501 Motion renderer decision
 
-> **Owner decision:** TV-501 feasibility/direction approved for local desktop, not production licence clearance. [Local motion export contract](MOTION_LOCAL_EXPORT.md) supersedes server worker proposal; TV-540 tests actual 4K/60, TV-547 gates distribution. Android/iOS vector playback only. Results below are historical 1080p/30 evidence.
+> **Owner decision:** TV-501 feasibility/direction approved for local desktop, not production licence clearance. [Local motion export contract](MOTION_LOCAL_EXPORT.md) supersedes server worker proposal; TV-540 tests actual 4K/60, TV-547 gates distribution. Android/iOS initially play vectors; later personal Wrapped sharing is independent (TV-550–554). Results below are historical 1080p/30 evidence.
 
-**Decision:** Historical feasibility passed. Owner approves isolated Debian FFmpeg/libx264 as compatible local desktop candidate. TV-540 qualifies 4K/60, TV-542 runnable host, TV-547 actual distribution/licence clearance. TV-514/515 prepare local export; Android/iOS live vector playback only.
+**Decision:** Historical feasibility passed. Owner approves isolated Debian FFmpeg/libx264 as compatible local desktop candidate. TV-540 qualifies 4K/60, TV-542 runnable host, TV-547 actual distribution/licence clearance. TV-514/515 prepare local export; Android/iOS initially play vectors; later personal Wrapped sharing is independent (TV-550–554).
 
 ## Rendering and packaging
 
