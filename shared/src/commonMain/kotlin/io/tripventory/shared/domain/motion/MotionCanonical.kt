@@ -14,6 +14,11 @@ object MotionCanonical {
     fun toCanonicalJson(script: MotionScript): String =
         render(json.encodeToJsonElement(MotionScript.serializer(), script))
 
+    fun toCanonicalJson(script: MotionComposition): String =
+        render(json.encodeToJsonElement(MotionComposition.serializer(), script))
+
+    fun hash(script: MotionComposition): String = Sha256.hex(toCanonicalJson(script).encodeToByteArray())
+
     fun hash(script: MotionScript): String = Sha256.hex(toCanonicalJson(script).encodeToByteArray())
 
     internal fun render(e: JsonElement): String = StringBuilder().also { append(it, e) }.toString()

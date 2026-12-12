@@ -1,0 +1,90 @@
+{
+    "capabilityVersion": "motion-composition-draft-1",
+    "easing": [
+        "LINEAR",
+        "EASE_IN_OUT_CUBIC"
+    ],
+    "formats": [
+        "STORY_9_16",
+        "PORTRAIT_4_5"
+    ],
+    "fps": 60,
+    "geometries": [
+        "ELLIPSE",
+        "LINE",
+        "PATH",
+        "POLYGON",
+        "RECT"
+    ],
+    "limits": {
+        "claims": 32,
+        "factSlots": 500,
+        "geometryItemsPerShape": 64,
+        "geometryUnits": 4096,
+        "groupDepth": 4,
+        "jsonDepth": 16,
+        "keyframes": 4096,
+        "keyframesPerTrack": 32,
+        "literalChars": 12000,
+        "literalCharsPerSpan": 240,
+        "maxFrames": 3600,
+        "minFrames": 600,
+        "nodes": 640,
+        "nodesPerScene": 64,
+        "scenes": 20,
+        "scriptBytes": 262144,
+        "spans": 1024,
+        "spansPerText": 16,
+        "tracksPerScene": 192,
+        "uniqueAssets": 32,
+        "weightedDrawOperations": 1000000
+    },
+    "locales": [
+        "de",
+        "en",
+        "es",
+        "fr",
+        "it",
+        "pl",
+        "pt"
+    ],
+    "nodes": [
+        "ASSET",
+        "GROUP",
+        "PROGRESS",
+        "SHAPE",
+        "TEXT"
+    ],
+    "pathCommands": [
+        "LINE_TO",
+        "QUAD_TO"
+    ],
+    "renderCapabilityVersion": null,
+    "schemaId": "urn:tripventory:motion:motion-composition-draft-1",
+    "schemaVersion": 2,
+    "spans": [
+        "EDITORIAL",
+        "FACT",
+        "KEY"
+    ],
+    "trackProperties": [
+        "OPACITY",
+        "TRANSLATION",
+        "SCALE",
+        "ROTATION",
+        "REVEAL",
+        "HIGHLIGHT",
+        "COLOR",
+        "PROGRESS",
+        "PATH_TRACE"
+    ],
+    "trackValues": [
+        "COLOR",
+        "POINT",
+        "SCALAR"
+    ],
+    "transitions": [
+        "CUT",
+        "FADE"
+    ]
+}
