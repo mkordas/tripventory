@@ -63,10 +63,18 @@ class MotionCompositionTimeline internal constructor(
         val animation = buildMap {
             for (track in scene.tracks[node.id].orEmpty()) {
                 if (reduced && track.property in spatialTracks) continue
-                put(track.property, sample(track.keyframes, frame))
+                put(track.property, if (reduced) sampleReduced(track) else sample(track.keyframes, frame))
             }
         }
         return MotionFrameNode(node.id, node.content, placed.bounds, animation, placed.children.mapNotNull { evaluate(it, scene, frame, reduced) })
+    }
+
+    private fun sampleReduced(track: MotionTrack): MotionSampledValue = when (track.property) {
+        MotionTrackProperty.OPACITY, MotionTrackProperty.REVEAL, MotionTrackProperty.PATH_TRACE,
+        MotionTrackProperty.PROGRESS -> MotionSampledValue.Scalar(
+            track.keyframes.maxOf { (it.value as MotionTrackValue.Scalar).amount },
+        )
+        else -> sample(track.keyframes, track.keyframes.last().frame)
     }
 
     private fun sample(keys: List<MotionKeyframe>, frame: Int): MotionSampledValue {
