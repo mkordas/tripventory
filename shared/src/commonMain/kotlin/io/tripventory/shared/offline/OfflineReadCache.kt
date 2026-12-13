@@ -72,7 +72,11 @@ class OfflineReadCache(
     fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
         // Encoding can fail (for example on a NaN Double); that must not escape into the caller's UI code.
         val result = runCatching { json.encodeToString(serializer, value) }.fold(
-            onSuccess = { store(key).write(it) },
+            onSuccess = { encoded ->
+                // History refreshes are common; invalidate memories only when the stored evidence changes.
+                if (key in MEMORY_HISTORY_KEYS && store(key).read() != encoded) remove(KEY_ON_THIS_DAY)
+                store(key).write(encoded)
+            },
             onFailure = { LocalWriteResult.Failed("encode") }
         )
         if (result == LocalWriteResult.Stored) bestEffort { storage.remove(legacyStorageKey(key)) }
@@ -86,6 +90,7 @@ class OfflineReadCache(
     }
 
     fun remove(key: String) {
+        if (key in MEMORY_HISTORY_KEYS) remove(KEY_ON_THIS_DAY)
         store(key).clear()
         bestEffort { storage.remove(legacyStorageKey(key)) }
     }
@@ -131,6 +136,8 @@ class OfflineReadCache(
         const val KEY_ACHIEVEMENTS_SEEN_UNLOCKS = "achievements.seen-unlocks"
         const val KEY_WRAPPED_ACHIEVEMENTS = "wrapped.achievements"
         const val KEY_WRAPPED_AIRCRAFT_TIERS = "wrapped.aircraft-tiers"
+
+        private val MEMORY_HISTORY_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ROAD_TRIPS)
 
         val ALL_KEYS = listOf(
             KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,

@@ -95,9 +95,15 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
             }
             val saved = if (isRetryableForOffline(failure) && failure !is UnsupportedOperationException)
                 readCache?.load(OfflineReadCache.KEY_ON_THIS_DAY, OnThisDayPageDto.serializer()) else null
-            if (saved?.date == today) {
-                state = OnThisDayState().withPage(saved.copy(nextCursor = null), append = false)
+            val local = if (saved?.date == today) saved.copy(nextCursor = null)
+                else if (isRetryableForOffline(failure) && failure !is UnsupportedOperationException && readCache != null)
+                    offlineAnniversaries(readCache, today) else null
+            if (local != null) {
+                state = OnThisDayState(expanded = state.expanded).withPage(local, append = false)
                 cached = true
+            } else {
+                state = OnThisDayState()
+                cached = false
             }
             failed = true
         } finally {
