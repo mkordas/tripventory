@@ -76,9 +76,12 @@ internal fun MarginNoteCard(
     modifier: Modifier = Modifier
 ) {
     var note by remember(accountNamespace) { mutableStateOf<MarginNote?>(null) }
+    var shownOn by remember(accountNamespace) { mutableStateOf<LocalDate?>(null) }
     LaunchedEffect(accountNamespace, enabled, providers) {
         note = null
-        val resolution = MarginNoteSelector.resolve(enabled, providers, today(), store.load(accountNamespace))
+        val date = today()
+        shownOn = date
+        val resolution = MarginNoteSelector.resolve(enabled, providers, date, store.load(accountNamespace))
         if (resolution.note != null || resolution.state.dismissed) store.save(accountNamespace, resolution.state)
         note = resolution.note
     }
@@ -112,9 +115,8 @@ internal fun MarginNoteCard(
                 }
                 TextButton(
                     onClick = {
-                        val state = store.load(accountNamespace).let {
-                            if (it.date == today().toString()) it else MarginNoteDayState(date = today().toString())
-                        }
+                        val day = (shownOn ?: today()).toString()
+                        val state = store.load(accountNamespace).let { if (it.date == day) it else MarginNoteDayState(date = day) }
                         store.save(accountNamespace, state.copy(dismissed = true))
                         note = null
                     },

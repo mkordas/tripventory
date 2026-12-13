@@ -74,10 +74,16 @@ internal object MarginNoteSelector {
                 candidate.load()
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Throwable) {
+            } catch (_: Exception) {
                 null
             }
-            if (note != null && note.sentence.isNotBlank()) return note.copy(providerId = candidate.id)
+            if (note != null && note.sentence.isNotBlank()) {
+                return note.copy(
+                    providerId = candidate.id,
+                    evidence = note.evidence?.takeIf { it.isNotBlank() },
+                    action = note.action?.takeIf { it.label.isNotBlank() }
+                )
+            }
         }
         return null
     }
