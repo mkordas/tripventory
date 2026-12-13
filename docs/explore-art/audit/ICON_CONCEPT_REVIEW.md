@@ -29,3 +29,5 @@ General-knowledge concept review can prioritize work before visual research. The
 ## Resolution
 
 All nine flagged concept rows were addressed in the brief data, plus Oia as a paired composition adjustment. The assessment column preserves the original review; `resolution` records editorial acceptance or refinement. These are editorial decisions only. Hollywood uses the explicit physical-lettering path exception, not SVG text. Subak's component remains unselected until supported by research.
+
+The generator defaults now preserve the ten refined motifs even during a clean regeneration. The Bali Subak component is intentionally left open pending identification of a documented terrace site; the earlier offline audit remains a snapshot of its audited revision.

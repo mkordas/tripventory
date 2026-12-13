@@ -251,6 +251,24 @@ CURATED_BRIEF_OVERRIDES: dict[str, dict[str, str]] = {
 
 # Additional place-specific drafts; factual approval still requires independent review.
 DRAFT_BRIEF_OVERRIDES = {
+    "sight-park-guell": {
+        "viewpoint": "terrace-level view of serpentine bench",
+        "must_show_features": "serpentine Gaudi mosaic bench silhouette|broken ceramic mosaic pattern",
+        "accents": "teal|amber",
+        "notes": "Editorial icon concept: 24 dp: one sinuous bench curve; 48 dp: a few mosaic fragments. The terrace or gatehouse is optional at PLATE only. Use original stylization, not a traced decorative design.",
+    },
+    "sight-santorini-oia": {
+        "viewpoint": "close-up of a blue-domed church amid white stepped houses",
+        "must_show_features": "cobalt-blue church dome|white stepped Cycladic houses",
+        "accents": "cobalt|ice",
+        "notes": "Editorial icon concept: 24 dp: dome and white stepped building silhouette; 48 dp: a little adjacent architecture. Do not duplicate the island-wide cliff view. Respect the religious site; omit sacred symbols unless verified.",
+    },
+    "sight-easter-island": {
+        "viewpoint": "wide Rapa Nui coastal landscape with foreground moai",
+        "must_show_features": "recognizable foreground moai silhouette|grassy volcanic coastline|Pacific horizon",
+        "accents": "teal|cobalt",
+        "notes": "Editorial icon concept: 24 dp: one moai dominates against a low land profile; 48 dp: add sea and headland. Keep the separately mapped moai site distinct by making the island landscape the secondary association. Treat Rapa Nui ancestral monuments respectfully; verify local cultural guidance before production.",
+    },
     "sight-bwindi": {
         "viewpoint": "forest-floor portrait",
         "must_show_features": "mountain gorilla among broad leaves|layered misty montane rainforest|tangled understory and vines",
@@ -1172,8 +1190,7 @@ def build_brief_row(p: PlaceRecord) -> dict[str, str]:
         "brief_review_status": "DRAFT",
         "signature_feature": features.split("|")[0] if override else "",
         "representative_component": (override or {}).get("representative_component", "")
-            or {"unesco-1363": "Reconstructed Alpine lake pile dwelling",
-                "unesco-1194": "Subak rice terraces and water temple"}.get(p.art_key, ""),
+            or {"unesco-1363": "Reconstructed Alpine lake pile dwelling"}.get(p.art_key, ""),
         "composition": viewpoint if override else "",
         "visual_story": "",
         "avoid": "",

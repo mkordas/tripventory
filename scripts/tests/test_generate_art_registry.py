@@ -115,6 +115,27 @@ class GenerateArtRegistryTest(unittest.TestCase):
             self.assertIn(required, features, key)
             self.assertNotIn(prohibited, features, key)
 
+    def test_refined_icon_defaults_match_curated_candidates(self):
+        keys = {"sight-matterhorn", "sight-park-guell", "sight-santorini",
+                "sight-santorini-oia", "sight-hollywood-sign", "sight-easter-island",
+                "sight-yosemite", "unesco-1194", "sight-colosseum", "sight-machu-picchu"}
+        places, _, _ = gen.load_canonical_places(gen.ROOT)
+        by_key = {p.art_key: p for p in places}
+        checked = set()
+        for path in gen.BRIEFS_DIR.glob("*.tsv"):
+            _, rows = gen.read_tsv(path)
+            for row in rows:
+                key = row["art_key"]
+                if key not in keys:
+                    continue
+                default = gen.build_brief_row(by_key[key])
+                if row["brief_review_status"] == "DRAFT":
+                    self.assertEqual(row["candidate_features"], default["candidate_features"], key)
+                if key == "unesco-1194":
+                    self.assertFalse(default["representative_component"], key)
+                checked.add(key)
+        self.assertEqual(keys, checked)
+
     def test_validate_brief_row_rejects_incomplete_or_invalid_entries(self):
         valid = {
             "art_key": "sight-test",
