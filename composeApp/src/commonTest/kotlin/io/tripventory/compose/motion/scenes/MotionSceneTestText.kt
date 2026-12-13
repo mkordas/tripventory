@@ -9,5 +9,8 @@ internal val MotionSceneTestText = MotionSceneText { key, _ ->
         "motion.fixture.stat" to "You collected",
         "motion.fixture.label" to "countries",
         "motion.fixture.end" to "Start your own inventory",
+        "motion.reveal.complete" to "Complete",
+        "motion.reveal.earned" to "Earned this year",
+        "motion.reveal.vaulted" to "Vaulted · historic icon that can no longer be visited, kept for the record " + "and so on ".repeat(8),
     )[key]
 }
