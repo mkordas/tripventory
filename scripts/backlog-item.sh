@@ -3,7 +3,7 @@
 #   scripts/backlog-item.sh TV-210            print one item spec (~130 tokens)
 #   scripts/backlog-item.sh --list            all ids and titles
 #   scripts/backlog-item.sh --open            unimplemented items: "TV-xxx - title [STATUS]"
-#   scripts/backlog-item.sh --ready [tier]   unblocked, unclaimed PLANNED items (tier: low|med|high|high+|ultra-|ultra)
+#   scripts/backlog-item.sh --ready [tier]   unblocked, unclaimed PLANNED items (tier: low|med|high|high+|expert|ultra)
 #   scripts/backlog-item.sh --next [tier]    top ready item, default med (requires all write lanes free)
 #   Legacy arguments: standard -> med, advanced -> high; medium -> med. No cross-tier fallback.
 #   scripts/backlog-item.sh --wave [tier]     parallelizable batch across disjoint conflict lanes
@@ -53,7 +53,20 @@ if [ "${1:-}" = "--claim" ]; then
   fi
   if [ "$(git branch --show-current)" != "$branch" ]; then git checkout -q -B "$branch" origin/main; fi
   mkdir -p "$STATUS_DIR"
+  # Resumed work may already have qualification evidence. Keep it when claiming.
+  if [ -f "$STATUS_DIR/$tid.md" ]; then
+    python3 -I - "$STATUS_DIR/$tid.md" "$(date -u +%Y-%m-%d)" <<'PY_STATUS'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+old = p.read_text(encoding="utf-8")
+new, n = re.subn(r"^\*\*Status:\*\*.*$", lambda m: "**Status:** IN_PROGRESS (claimed " + sys.argv[2] + ")\n\nPrevious status: " + m.group(0)[len("**Status:**"):].strip(), old, count=1, flags=re.MULTILINE)
+if n != 1:
+    raise SystemExit("Cannot preserve existing status evidence: status marker missing")
+p.write_text(new, encoding="utf-8")
+PY_STATUS
+  else
   printf '# %s status\n\n**Status:** IN_PROGRESS (claimed %s)\n' "$tid" "$(date -u +%Y-%m-%d)" > "$STATUS_DIR/$tid.md"
+  fi
   git add "$STATUS_DIR/$tid.md"
   git commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket."
   git push -q -u origin "$branch"
@@ -81,7 +94,7 @@ fi
 
 if [ -z "${OPEN_PRS_TEXT+x}" ]; then
   case "${1:-}" in
-    --ready|--next|--wave|--claimable|--doctor)
+    --ready|--next|--wave|--bundle|--claimable|--doctor)
       if [ "${SKIP_GH:-0}" != "1" ] && command -v gh >/dev/null 2>&1; then
         # REST (not `gh pr list`): GraphQL is blocked in cloud sessions, and a silent failure here hands out claimed tickets.
         if ! OPEN_PRS_TEXT="$(cd "$root" && gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
@@ -108,8 +121,8 @@ export OPEN_PRS_TEXT
 python3 -I - "$@" <<'PY'
 import os, re, sys
 
-TIERS = ("low", "med", "high", "high+", "ultra-", "ultra")
-TIER_ALIASES = {"medium": "med", "standard": "med", "advanced": "high", "high-plus": "high+", "minus-ultra": "ultra-", "-ultra": "ultra-", "ultra-low": "ultra-"}
+TIERS = ("low", "med", "high", "high+", "expert", "ultra")
+TIER_ALIASES = {"medium": "med", "standard": "med", "advanced": "high", "high-plus": "high+", "minus-ultra": "expert", "-ultra": "expert", "ultra-low": "expert", "ultra-": "expert"}
 
 def canonical_tier(value):
     value = value.lower()
@@ -286,7 +299,7 @@ def lanes_available(requested, occupied):
 def ready_items(tier=""):
     tier = canonical_tier(tier)
     if tier and tier not in TIERS:
-        sys.stderr.write(f"Unknown tier '{tier}' (use low, med, high, high+, ultra- or ultra)\n")
+        sys.stderr.write(f"Unknown tier '{tier}' (use low, med, high, high+, expert or ultra)\n")
         sys.exit(2)
     out = []
     for it in items:
@@ -425,9 +438,9 @@ def print_item(it):
 def print_dispatch(it):
     print_item(it)
     if it["bundle"]:
-        siblings = [x["id"] for x in items if x["bundle"] == it["bundle"] and x is not it and x["status"] == "PLANNED"]
+        siblings = [x["id"] for x in ready_items(it["tier"]) if x["bundle"] == it["bundle"] and x is not it and lanes_available(x["lanes"], busy_lanes) and lanes_available(x["lanes"], it["lanes"])]
         if siblings:
-            print(f"Session bundle {it['bundle']}: {' ,'.join(siblings)}. Re-check with --bundle {it['id']}; do not pre-claim.")
+            print(f"Currently independent ready siblings in {it['bundle']}: {', '.join(siblings)}. Re-check with --bundle {it['id']}; do not pre-claim.")
 
 if cmd in ("", "--list"):
     for it in items:
@@ -483,6 +496,6 @@ elif cmd.startswith("TV-"):
     if it:
         print_item(it)
 else:
-    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high|high+|ultra-|ultra] | --next [low|med|high|high+|ultra-|ultra] | --wave [low|med|high|high+|ultra-|ultra] | --bundle TV-xxx | --doctor | --release-ready TV-xxx]\n")
+    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high|high+|expert|ultra] | --next [low|med|high|high+|expert|ultra] | --wave [low|med|high|high+|expert|ultra] | --bundle TV-xxx | --doctor | --release-ready TV-xxx]\n")
     sys.exit(2)
 PY

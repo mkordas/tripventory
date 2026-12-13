@@ -220,13 +220,14 @@ cat >>"$tmp/backlog.md" <<'EOF'
 **PLANNED** · High+ · S · Depends: TV-901 · Lanes: test/bundle-dependent · Bundle: example
 
 ### TV-903 - Low effort frontier
-**PLANNED** · Ultra- · M · Depends: TV-100 · Lanes: test/ultra-low
+**PLANNED** · Expert · M · Depends: TV-100 · Lanes: test/ultra-low
 
 ### TV-904 - High effort frontier
 **PLANNED** · Ultra · M · Depends: TV-100 · Lanes: test/ultra
 EOF
 run_bl '' --next high+ | grep -q '^### TV-901 '
 run_bl '' --next high-plus | grep -q '^### TV-901 '
+run_bl '' --next expert | grep -q '^### TV-903 '
 run_bl '' --next ultra- | grep -q '^### TV-903 '
 run_bl '' --next -ultra | grep -q '^### TV-903 '
 run_bl '' --next ultra | grep -q '^### TV-904 '
@@ -235,5 +236,17 @@ printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-901.md"
 run_bl '' --bundle TV-901 | grep -q '^### TV-902 '
 unavailable 1 '#99 (TV-902)' --bundle TV-901
 unavailable 2 '' --bundle TV-903
+# A live lookup must fail closed if GitHub PR visibility fails, not dispatch a claimed sibling.
+mkdir -p "$tmp/fake-bin"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/fake-bin/gh"
+chmod +x "$tmp/fake-bin/gh"
+if (unset OPEN_PRS_TEXT; PATH="$tmp/fake-bin:$PATH" SKIP_GH=0 BACKLOG_FILE="$tmp/backlog.md" STATUS_DIR="$tmp/status" bash "$root/scripts/backlog-item.sh" --bundle TV-901) >"$tmp/bundle-error" 2>&1; then
+  echo 'FAIL bundle lookup bypassed GitHub visibility'; exit 1
+else
+  [[ "$?" == 3 ]]
+fi
+grep -q 'cannot list open PRs' "$tmp/bundle-error"
+# Explicit offline lookup remains supported for tests and manually verified claims.
+(unset OPEN_PRS_TEXT; SKIP_GH=1 BACKLOG_FILE="$tmp/backlog.md" STATUS_DIR="$tmp/status" bash "$root/scripts/backlog-item.sh" --bundle TV-901) | grep -q '^### TV-902 '
 
 echo "OK backlog-item self-test passed"
