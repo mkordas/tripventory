@@ -120,3 +120,5 @@ Cultural editorial pass 01–07: 227 further site-specific candidate scenes, 53 
 Cultural editorial pass 08–14: 242 further site-specific candidate scenes, 55 proposed representative subjects. These are drafts awaiting source and sensitivity verification. Running total: 1050 individually authored concepts; 430 research briefs remain.
 
 Cultural editorial pass 15–20: 218 further site-specific candidate scenes, 38 proposed representative subjects. These are drafts awaiting source and sensitivity verification. Running total: 1268 individually authored concepts; 212 research briefs remain.
+
+Cultural editorial pass 21–26: 212 further site-specific candidate scenes, 21 proposed representative subjects. These are drafts awaiting source and sensitivity verification. Running total: 1480 individually authored concepts; 0 research briefs remain. All 1,480 canonical places now have explicit candidate visual features. These are not verified must-show features until factual review; all remain DRAFT. No artwork is represented as production-ready.
