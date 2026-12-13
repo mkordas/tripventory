@@ -27,7 +27,7 @@ import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.SettingsCacheStorage
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
