@@ -138,3 +138,5 @@ All 40 shards now store draft visual features only in `candidate_features`; hist
 ## Icon-first concept gate
 
 See [editorial concept review](audit/ICON_CONCEPT_REVIEW.md). One primary silhouette at 24 dp, one optional distinguishing clue at 48 dp and additional context at PLATE; do not require a photographic scene. HIGH-confidence familiar associations may be editorially accepted from general knowledge, MEDIUM need refinement and LOW require research. This is separate from factual READY, SVG integrity, independent recognition and rights review. Hollywood Sign may depict its physical letter shapes as original path outlines only; SVG text, fonts and unrelated labels remain forbidden.
+
+The [complete icon concept pass](audit/ICON_REVIEW_COMPLETE.md) covers all 1,480 canonical places, with 1,109 HIGH, 352 MEDIUM and 19 LOW editorial confidence records, 53 total refined briefs, and a targeted LOW research queue. These remain draft concepts, not verified READY checklists.

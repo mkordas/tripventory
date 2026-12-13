@@ -136,6 +136,25 @@ class GenerateArtRegistryTest(unittest.TestCase):
                 checked.add(key)
         self.assertEqual(keys, checked)
 
+    def test_icon_review_index_matches_audited_catalogue(self):
+        path = gen.ROOT / "docs/explore-art/audit/ICON_REVIEW_INDEX.tsv"
+        manifest = json.loads(gen.MANIFEST_PATH.read_text(encoding="utf-8"))
+        _, rows = gen.read_tsv(path)
+        keys = [row["art_key"] for row in rows]
+        self.assertEqual(len(keys), len(set(keys)))
+        for row in rows:
+            self.assertIn(row["confidence"], {"HIGH", "MEDIUM", "LOW"})
+            self.assertTrue(row["primary_motif"].strip(), row["art_key"])
+            self.assertIn(row["decision"], {"CONCEPT_ACCEPTED", "BRIEF_REFINED", "REFINE_OR_CONFIRM", "RESEARCH_REQUIRED", "PENDING"})
+        _, queue = gen.read_tsv(path.with_name("ICON_REVIEW_LOW_QUEUE.tsv"))
+        self.assertEqual({row["art_key"] for row in rows if row["confidence"] == "LOW"},
+                         {row["art_key"] for row in queue})
+        # The audit is a snapshot; later catalogue growth must not break historical reports.
+        if manifest["catalogueEditionSha256"] in path.read_text(encoding="utf-8").splitlines()[0]:
+            places, _, _ = gen.load_canonical_places(gen.ROOT)
+            _, owners = gen.assign_shards(places)
+            self.assertEqual(owners, {row["art_key"]: row["shard"] for row in rows})
+
     def test_validate_brief_row_rejects_incomplete_or_invalid_entries(self):
         valid = {
             "art_key": "sight-test",
