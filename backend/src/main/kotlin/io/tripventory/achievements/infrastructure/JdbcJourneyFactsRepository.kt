@@ -29,7 +29,8 @@ class JdbcJourneyFactsRepository(private val jdbc: JdbcTemplate) : JourneyFactsR
                       COALESCE(f.actual_departure_offset, f.scheduled_departure_offset) AS dep_offset,
                       COALESCE(f.actual_arrival_zone, f.scheduled_arrival_zone) AS arr_zone,
                       COALESCE(f.actual_arrival_offset, f.scheduled_arrival_offset) AS arr_offset,
-                      NULLIF(btrim(f.aircraft_type_code), '') AS aircraft
+                      NULLIF(btrim(f.aircraft_type_code), '') AS aircraft,
+                      (f.flight_status = 'DIVERTED') AS diverted
                  FROM flight_activity f
                  JOIN activity a ON a.id = f.activity_id AND a.user_id = f.user_id
                 WHERE f.user_id = ? AND f.flight_status IN ('COMPLETED', 'DIVERTED')
@@ -37,7 +38,7 @@ class JdbcJourneyFactsRepository(private val jdbc: JdbcTemplate) : JourneyFactsR
             RowCallbackHandler { rs ->
                 rows[rs.getString("activity_id")] = JourneyFlightDetail(
                     rs.getString("dep_zone"), rs.getString("dep_offset"), rs.getString("arr_zone"), rs.getString("arr_offset"),
-                    rs.getString("aircraft")?.uppercase(),
+                    rs.getString("aircraft")?.uppercase(), rs.getBoolean("diverted"),
                 )
             }, userId
         )

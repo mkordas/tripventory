@@ -1151,9 +1151,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 ### TV-383 - Compute Marginalia: surprising facts from your flights
 **PLANNED** · Med · M · P1 · Depends: TV-390 · Lanes: shared-domain/marginalia
 - **Parallelization:** Pure Marginalia depends on shared facts, not the Cabinet UI or curiosity scoring.
-- **Source:** NH-20/21, LW-01..36 · [Manifest](../product/marginalia.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
+- **Source:** NH-20/21, LW-01..36 · [Manifest](../../backend/src/main/resources/catalogue/marginalia.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** move `docs/product/marginalia.json` to `catalogue/marginalia.json` (repoint docs links), new shared `marginalia/{MarginaliaEngine,MarginaliaFacts}.kt`, catalogue value readers for aircraft production and airport passengers, seven locales (`marginalia.<id>`).
-- **Spec:** Implement the pinned `MarginaliaEngine` for the 23 facts whose `ticket` is TV-383, exactly as their `metric` and `showWhen` say. Each result carries the fact id, typed values for the template, a stable "surprise" rank (manifest order within the group, then larger ratio to its threshold first) and 1–3 evidence links. Formatting uses the user's locale and existing distance unit setting. No UI here beyond tests; consumers are TV-374, TV-385, TV-388 and TV-389.
+- **Spec:** Implement the pinned `MarginaliaEngine` for the 47 facts whose `ticket` is TV-383, exactly as their `metric` and `showWhen` say. Each result carries the fact id, typed values for the template, a stable "surprise" rank (editorial impact within groups, interleaved by group position, then fixed editorial priority) and 1–3 evidence links. Formatting uses the user's locale and existing distance unit setting. Airport geography variants are bounded exact scans, distinct from TV-384 presence points; Island Hopper requires consumer wiring of verified physical island IDs (never country/archipelago IDs); Two Worlds, One City requires verified canonical served-city IDs and physical continent IDs per airport (not country-level continent). No UI here beyond tests; consumers are TV-374, TV-385, TV-388 and TV-389.
 - **Accept:** One fixture per fact at, below and above its threshold; timed-only facts ignore DATE_ONLY flights and say so in evidence; zero flights returns nothing; 10,000 flights in under 150 ms on the JVM test runner; every template renders in seven locales without missing placeholders.
 - **Verify:** `scripts/check.sh shared '*Marginalia*'`
 
@@ -1185,7 +1185,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-384 - Add Marginalia about places, people and the centre of your world
 **PLANNED** · Med · M · P1 · Depends: TV-383, TV-380 · Lanes: shared-domain/marginalia, backend-places/marginalia
-- **Source:** NH-20/21 · [Manifest](../product/marginalia.json)
+- **Source:** NH-20/21 · [Manifest](../../backend/src/main/resources/catalogue/marginalia.json)
 - **Touch:** `MarginaliaEngine`, readers for `country-population.properties` and `tourist-arrivals.properties`, new `geography/infrastructure/jdbc/NearestNamedPlaceQuery.kt` (one indexed KNN over capitals, Top Cities 250 and airports), seven locales.
 - **Spec:** Implement the 13 TV-384 facts. Centre of your world: unit-vector mean of distinct presence points (each canonical entity once), shown only when the mean vector length is at least 0.05; name the nearest named place with distance and an 8-point compass direction. Population and visitor facts use only counted UN-193 countries with a known value.
 - **Accept:** Antipodal pair (degenerate mean hidden), all points in one city, missing population values excluded from both numerator and world sum, a Christmas presence at 23.4°S vs 23.5°S; the KNN query uses its index (EXPLAIN in test) and runs once per evaluation.
@@ -1193,7 +1193,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-385 - Show Marginalia beside your records and share any of them
 **PLANNED** · Low · S · P1 · Depends: TV-383, TV-270 · Lanes: compose-ui/records, file/record-book, file/wrapped-deck
-- **Source:** NH-20/21/24 · [Manifest](../product/marginalia.json)
+- **Source:** NH-20/21/24 · [Manifest](../../backend/src/main/resources/catalogue/marginalia.json)
 - **Touch:** records screen (`records.*`), new `records/MarginaliaShelf.kt`, `wrapped/WrappedLayout` (one new single-fact card), seven locales.
 - **Spec:** Rename the screen "Records & Marginalia" / "Rekordy i Na marginesie". Below the existing records, list every shown fact as a margin note: large number or phrase first, sentence below, an evidence link. Each note has "Share" that renders one 4:5 or 9:16 card through the existing Wrapped renderer: the fact in large type, a small Worldmark-style corner mark, no dates or IDs unless the user keeps them (existing privacy toggles).
 - **Accept:** Empty state when no fact qualifies; long German strings at 200% font; share preview equals export; no network call to share.
@@ -1202,7 +1202,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 ### TV-374 - Leave one margin note on Overview each day
 **PLANNED** · Med · M · P1 · Depends: TV-335, TV-337, TV-340, TV-344, TV-347, TV-383, TV-396 · Lanes: compose-ui/margin-note
 - **Parallelization:** TV-396 owns the card, provider contract and bounded selector. Wire real providers here; missing optional TV-384/388/373 sources remain absent until implemented, not fabricated.
-- **Source:** NH-07/09/15/20/22, AW-01, LW-25/26, FS-09 · [Marginalia](../product/marginalia.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
+- **Source:** NH-07/09/15/20/22, AW-01, LW-25/26, FS-09 · [Marginalia](../../backend/src/main/resources/catalogue/marginalia.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
 - **Touch:** real provider adapters under `overview/marginnote/`, existing feature APIs and MarginaliaEngine. Reuse TV-396 card and selector.
 - **Spec:** One card "Margin note" / "Na marginesie" below the atlas: one sentence in large type, its evidence line and one action into the owning screen. Candidates in order: On This Day if it matches today (TV-344); the conditional scenario headline for the soonest own PLANNED flight within 60 days (TV-337); then a pool rotated by local day-of-year over every available flight Marginalia fact (TV-383) interleaved with Within Reach top set (TV-335), one airport-only country (TV-340), one pre-closure historic airport (TV-347); TV-406 adds the remaining producers (TV-384, TV-388, TV-373). Try at most three candidates per load, each one bounded read; the first nonempty wins and stays fixed for that account and local date. "Not today" hides it until tomorrow; a section switch turns it off. No feed, counter, streak, notification or score.
 - **Accept:** Pure selector tests for order, rotation, all-empty (card hidden), date change and account switch. Each note shows only what its producer returned; offline shows nothing rather than stale notes; overview budget unchanged when the card is off; all locales.
@@ -1218,7 +1218,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-388 - Brief every planned flight before you board
 **PLANNED** · Med · M · P1 · Depends: TV-338 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
-- **Source:** NH-08/09 · [Curiosities](../product/curiosities.json) · [Marginalia](../product/marginalia.json)
+- **Source:** NH-08/09 · [Curiosities](../product/curiosities.json) · [Marginalia](../../backend/src/main/resources/catalogue/marginalia.json)
 - **Touch:** `FlightPotentialService` (add briefing fields), `FlightPotentialCard` (rename Briefing / Odprawa), seven locales.
 - **Spec:** Extend the planned-flight card into a Briefing with, in order: great-circle distance and its share of Earth's circumference; scheduled duration; clock change ("You land 7 hours ahead"); equator or date-line crossing; destination airport rarity, annual passengers when under 1,000,000, and its special approach if any; first time on this aircraft type or in this country/airport; TV-398 adds conditional Curiosities independently. Nothing is awarded before completion.
 - **Accept:** A planned A380, Lukla, and equator-crossing fixtures; DATE_ONLY plan shows no clock change; scenario never writes; cancelled plans show no briefing; offline shows the last loaded briefing with a timestamp.
@@ -1226,7 +1226,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-389 - Turn Wrapped into Almanac, Chapter and Chronicle with their own titles
 **PLANNED** · Med · M · P1 · Depends: TV-375, TV-383, TV-363 · Lanes: compose-ui/wrapped, shared-domain/wrapped, file/wrapped-deck
-- **Source:** NH-19/24, LW-25..30 · [Titles](../product/marginalia.json) · [Voice](../product/NEXT_HORIZON_VOICE.md#tripventory-lexicon)
+- **Source:** NH-19/24, LW-25..30 · [Titles](../../backend/src/main/resources/catalogue/marginalia.json) · [Voice](../product/NEXT_HORIZON_VOICE.md#tripventory-lexicon)
 - **Touch:** `wrapped.*` strings in seven locales, `WrappedDeckBuilder` (keep < 48 KB; put titles in new `wrapped/AlmanacTitles.kt`), `WrappedStudioScreen`.
 - **Spec:** Rename the user-facing feature: a year deck is the "Almanac" ("Almanach"), a TV-375 journey deck is a "Chapter" ("Rozdział") and the lifetime deck is the "Chronicle" ("Kronika"). The cover shows a generated title chosen by `marginalia.json` `almanacTitles` (first match) over that period's facts. Add two cards after the existing ones: "Margin notes" (the top three Marginalia facts of the period) and "Curiosities" (curiosities first unlocked in the period, as lit specimen tiles; hidden when none). Route names and stored data keep their technical IDs.
 - **Accept:** Title selector fixtures for every title and the default; a period with no facts omits the margin card; old share links and stored settings keep working; all locales fit at 200% font.

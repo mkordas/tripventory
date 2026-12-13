@@ -28,7 +28,7 @@ Single-player travel intelligence: reconstruct history â†’ reveal collections â†
 | NH-17/18 | Time Machine | P2 year scrubber, optional portrait video | Below |
 | NH-19 | Worldmark and Mappa Mundi | P1 emblem with Traits; world redrawn by your travels | Above |
 | NH-20 | Record Book | P1 actual personal records | Below |
-| NH-21 | Marginalia | P1 computed personal facts | [Manifest](marginalia.json) |
+| NH-21 | Marginalia | P1 computed personal facts | [Manifest](../../backend/src/main/resources/catalogue/marginalia.json) |
 | NH-22 | On This Day | P2 anniversary from exact dates | Below |
 | NH-23 | Discovery Inbox | P1 existing proposals, context and review | PI-10, Almost World |
 | NH-24 | Collector Studio | P2 share templates | Below |
@@ -46,7 +46,7 @@ Use NH/LW/PI/AW/CS/FS as proposal-local references only; allocate TV IDs on prom
 These three systems are Tripventory's signature. Each is content in a manifest over one evaluator, so new entries are data, not code. Owner-approved 2026-12-11 ([register](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)); vocabulary in the [lexicon](NEXT_HORIZON_VOICE.md#tripventory-lexicon).
 
 - **[Curiosities](curiosities.json)** (secret trophies): 65 hidden feats in six chapters: Milestones, Chronos (time and calendar), Skyward (aircraft, record flights, legendary runways), The Vault (lost airports, ghost codes, last calls), Atlas (continents, flags in a day, enclaves, wonders, returns, elevation) and Odysseys (longitudes, antipodes, around the world, grand tours). Fourteen predicate kinds over `JourneyFacts`; one-shot OD-05 trophy bonus by tier. Shipped by TV-363/380/381; previewed before boarding by TV-388.
-- **[Marginalia](marginalia.json)**: 36 facts users would never calculate themselves (distance to the Moon, hours aloft, clock shift, ghost codes, the share of humanity in your countries, the centre of your travel world). Each appears only when its threshold holds and every input is known. Shipped by TV-383/384; shown by TV-374 (daily margin note), TV-385 (shelf and share card), TV-388 (Briefing) and TV-389 (Almanac titles and cards).
+- **[Marginalia](../../backend/src/main/resources/catalogue/marginalia.json)**: 43 facts users would rarely calculate themselves (distance to the Moon, hours aloft, clock shift, ghost codes, the share of humanity in your countries, the centre of your travel world). Each appears only when its threshold holds and every input is known. Shipped by TV-383/384; shown by TV-374 (daily margin note), TV-385 (shelf and share card), TV-388 (Briefing) and TV-389 (Almanac titles and cards).
 - **Mappa Mundi** (TV-386/387): the world redrawn by your travels. Every visited country becomes a circle sized by your visits, days or discoveries there, and placed as near its true position as the others allow. Redraw any year, compare two years, watch a new country bloom onto it, and share it. This is the screen people screenshot: "look how big Italy is in my world".
 - **World seals**: five additions to the country-seal edition: Equator Line, Greenwich Line, Ten Giants, Landlocked World and Island Nations ([seals](country-seals-proposal.json)).
 

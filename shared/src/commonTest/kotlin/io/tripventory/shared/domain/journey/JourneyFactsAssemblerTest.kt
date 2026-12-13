@@ -61,6 +61,14 @@ class JourneyFactsAssemblerTest {
         FlightSegmentFact(id, from, to, FlightPrecision.TIMED, date, date, dep, arr, contextOnly = contextOnly)
 
     @Test
+    fun `diverted flag follows the flight detail`() {
+        val flights = listOf(timed("f1", "LIS", "CDG", 0, 2 * hour))
+        val diverted = inputs(flights).copy(flightDetails = mapOf("f1" to JourneyFlightDetail(diverted = true)))
+        assertEquals(true, JourneyFactsAssembler.assemble(diverted).flights.single().diverted)
+        assertEquals(false, JourneyFactsAssembler.assemble(inputs(flights)).flights.single().diverted)
+    }
+
+    @Test
     fun `flight carries actual endpoints, dated code, aircraft and landing class`() {
         val facts = JourneyFactsAssembler.assemble(inputs(listOf(timed("f1", "LIS", "CDG", 0, 2 * hour))))
         val f = facts.flights.single()
