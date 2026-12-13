@@ -276,4 +276,44 @@ cat >>"$tmp/backlog.md" <<'EOF'
 **PLANNED** · Med · S · P1 · Depends: TV-910 · Lanes: test/downstream
 EOF
 run_bl '' --next high | grep -q '^### TV-910 '
+# Atomic claims: dependency order, all external gates and union of lanes, no partial claims.
+cat >"$tmp/backlog.md" <<'EOF'
+### TV-920 - Atomic foundation
+**PLANNED** · High+ · M · P0 · Depends: none · Lanes: test/a · Atomic: demo
+
+### TV-921 - Atomic consumer
+**PLANNED** · High+ · S · P0 · Depends: TV-920, TV-922 · Lanes: test/b · Atomic: demo
+
+### TV-922 - External prerequisite
+**PLANNED** · Med · S · Depends: none · Lanes: test/c
+
+### TV-923 - Outside conflicting work
+**PLANNED** · High · S · Depends: none · Lanes: test/b/leaf
+
+### TV-924 - Conditional follow-up
+**PLANNED** · High · S · Depends: TV-922 · Lanes: test/d · RouteIf: Med after TV-922
+EOF
+unavailable 4 '' --group-plan TV-920
+run_bl '' --next auto | grep -q 'Recommendation only: use tier high+'
+printf '**Status:** IMPLEMENTED (verified)\n' >"$tmp/status/TV-922.md"
+[[ "$(run_bl '' --group-plan TV-921)" == 'TV-920 TV-921' ]]
+run_bl '' --next high+ | grep -q 'Claim together with --claim-group TV-920'
+unavailable 4 '#10 (TV-923)' --group-plan TV-920
+unavailable 4 'branch tv-920-tv-921-demo' --group-plan TV-920
+unavailable 4 'branch tv-920-tv-921-demo' --claimable TV-923
+unavailable 3 '#20 (TV-920)' --group-plan TV-920 20
+[[ "$(run_bl '#20 (TV-920, TV-921) tv-920-tv-921-demo' --group-plan TV-920 20)" == 'TV-920 TV-921' ]]
+racing="$(printf '%s\n' '#20 (TV-923)' '#21 (TV-920, TV-921)')"
+unavailable 4 "$racing" --group-plan TV-920 21
+run_bl '' --ready high | grep -q '^TV-924 '
+[[ -z "$(run_bl '' --ready med)" ]]
+printf '\n**Routing-ready TV-924:** med | exact contract and negative fixtures\n' >>"$tmp/status/TV-922.md"
+run_bl '' --ready med | grep -q '^TV-924 '
+run_bl '' --next med | grep -q 'Effective tier: med (base high'
+printf '\n**Routing-ready TV-924:** med | duplicate marker\n' >>"$tmp/status/TV-922.md"
+run_bl '' --ready high | grep -q '^TV-924 '
+printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-920.md"
+unavailable 4 '' --group-plan TV-921
+run_bl '' --claimable TV-921
+run_bl '' --doctor | grep -q '^atomic groups: 1;'
 echo "OK backlog-item self-test passed"
