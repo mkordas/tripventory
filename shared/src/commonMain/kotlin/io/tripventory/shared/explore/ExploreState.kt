@@ -312,13 +312,7 @@ data class ExploreState(
                 }
                 if (ep.wantedOn > cutoff) continue
                 if (ep.closedOn != null && ep.closedOn <= cutoff) continue
-                if (allActiveEvidences.any {
-                        !it.isDefinitelyAfter(cutoff) &&
-                            evaluateChronology(it, ep) != EvidenceChronology.DOES_NOT_FULFIL &&
-                            (it.isUncertainAt(cutoff) || evaluateChronology(it, ep) == EvidenceChronology.INDETERMINATE)
-                    }) {
-                    uncertainFulfilment.add(placeId)
-                }
+
 
                 // If explicit fulfilment points to an evidence whose occurrence is uncertain at cutoff,
                 // record it in uncertainFulfilment rather than fabricating a historical placement.
@@ -335,13 +329,21 @@ data class ExploreState(
                     }
                 }
 
-                activeAtCutoff.add(
-                    ep.copy(
-                        closedOn = null,
-                        closedAtEpochMs = null,
-                        explicitFulfilmentEvidenceId = adjustedExplicitId,
-                    )
+                val historicalEpisode = ep.copy(
+                    closedOn = null,
+                    closedAtEpochMs = null,
+                    explicitFulfilmentEvidenceId = adjustedExplicitId,
                 )
+                if (evaluateFulfilment(historicalEpisode, definiteEvidences) !is FulfilmentStatus.Fulfilled &&
+                    allActiveEvidences.any {
+                        !it.isDefinitelyAfter(cutoff) &&
+                            evaluateChronology(it, ep) != EvidenceChronology.DOES_NOT_FULFIL &&
+                            (it.isUncertainAt(cutoff) || evaluateChronology(it, ep) == EvidenceChronology.INDETERMINATE)
+                    }
+                ) {
+                    uncertainFulfilment.add(placeId)
+                }
+                activeAtCutoff.add(historicalEpisode)
             }
             if (activeAtCutoff.isNotEmpty()) {
                 historicalWantsByPlace[placeId] = activeAtCutoff

@@ -10,7 +10,7 @@ import kotlin.time.TimeSource
  *
  * Reference mid-range Android budgets: build <= 50 ms, `query` + `nodes` <= 8 ms.
  * Assertions verify correctness on all 20,000 places and guard against algorithmic regressions
- * with CI-safe ceilings.
+ * with CI-safe ceilings. These are regression guardrails, not Android qualification.
  */
 class ExploreIndexBenchmarkTest {
 
@@ -70,6 +70,7 @@ class ExploreIndexBenchmarkTest {
 
         // Guardrail ceilings (generous for slow CI runners, while logging real timings).
         println("ExploreIndex 20k benchmark: build=${buildMs}ms, viewport(query+nodes)=${viewportMs}ms, global(query+nodes)=${globalMs}ms")
+        println("Reference budgets (not a CI assertion): build <= 50ms; viewport <= 8ms; device qualification required")
         assertTrue(buildMs < 2_000, "20k index build took ${buildMs}ms")
         assertTrue(viewportMs < 500, "20k viewport query+nodes took ${viewportMs}ms")
         assertTrue(globalMs < 500, "20k global query+nodes took ${globalMs}ms")

@@ -99,4 +99,61 @@ class ExploreRegressionTest {
         assertEquals(setOf("p"), historical.uncertainFulfilmentPlaceIds)
         assertEquals(setOf("q"), historical.uncertainWantPlaceIds)
     }
+
+    @Test
+    fun randomRenderedNodesRespectSpacingAndCoverage() {
+        val rng = kotlin.random.Random(805)
+        for (zoom in listOf(0, 3, 10, 15, 18)) {
+            val world = 256.0 * (1L shl zoom)
+            val points = List(180) { i ->
+                val x = rng.nextDouble(-180.0, 180.0)
+                val center = if (i % 2 == 0) 0.0 else 180.0
+                place("p$i", 0.0, Geodesic.normalizeLon(center + x * 360.0 / world), i)
+            }
+            val nodes = ExploreIndex(points).nodes(ExploreQuery(), ExploreState.EMPTY, zoom)
+            val covered = nodes.flatMap {
+                when (it) {
+                    is MapNode.Place -> listOf(it.id)
+                    is MapNode.Cluster -> it.memberIds
+                }
+            }
+            assertEquals(points.map { it.id }.sorted(), covered.sorted())
+            val anchors = nodes.map {
+                when (it) {
+                    is MapNode.Place -> requireNotNull(it.anchor)
+                    is MapNode.Cluster -> GeoPoint(it.lat, it.lon)
+                }
+            }
+            for (i in anchors.indices) for (j in i + 1 until anchors.size) {
+                val dx = kotlin.math.abs(Geodesic.mercatorX(anchors[i].lon) - Geodesic.mercatorX(anchors[j].lon)) * world
+                val wrapped = minOf(dx, world - dx)
+                assertTrue(wrapped >= 28.0 - 1e-6, "Overlapping rendered nodes at zoom $zoom")
+            }
+        }
+    }
+
+    @Test
+    fun evidenceCannotFulfilAnotherPlaceOrUseUnknownCloseDate() {
+        val date = LocalDate(2025, 1, 1)
+        val later = LocalDate(2025, 1, 2)
+        val want = WantEpisode("w", "p", date, wantedAtEpochMs = 100L, closedAtEpochMs = 200L)
+        val wrongPlace = PlaceEvidence("e", "q", EvidencePrecision.EXACT_DAY, later, later)
+        val correctPlace = wrongPlace.copy(placeId = "p")
+        assertEquals(EvidenceChronology.DOES_NOT_FULFIL, ExploreState.evaluateChronology(wrongPlace, want))
+        assertEquals(EvidenceChronology.INDETERMINATE, ExploreState.evaluateChronology(correctPlace, want))
+        assertFailsWith<IllegalArgumentException> { correctPlace.copy(startDate = later, endDate = date) }
+    }
+
+    @Test
+    fun indexAndStateTakeSnapshotsOfMutableInputs() {
+        val components = mutableListOf(GeoPoint(0.0, 2.0))
+        val index = ExploreIndex(listOf(place("p", 0.0, 1.0).copy(componentPoints = components)))
+        components.clear()
+        assertEquals(1, index.componentMarkersForPlace("p").size)
+        val footprint = mutableSetOf("p")
+        val state = ExploreState(footprintBeenIds = footprint)
+        footprint.clear()
+        assertEquals(InkState.INKED, state.inkStateOf("p"))
+        assertTrue(state.project("p").isBeen)
+    }
 }
