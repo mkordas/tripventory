@@ -34,10 +34,12 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.domain.wrapped.AtlasRing
 import io.tripventory.shared.domain.wrapped.AtlasRings
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import kotlinx.coroutines.delay
 
 /**
  * The small Worldmark on the Overview (TV-351). It reads the same private figures as the Wrapped Studio on this device, shows nothing
@@ -46,17 +48,29 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 @Composable
 internal fun OverviewWorldmark(
     api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String, airportCatalogue: AirportOfflineCatalogue?,
-    aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?, refreshKey: Any?, onOpen: () -> Unit
+    aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?, refreshKey: Any?, localRevision: Int = 0, onOpen: () -> Unit
 ) {
     val strings = LocalUiStrings.current
     var rings by remember(accountNamespace) { mutableStateOf<List<AtlasRing>>(emptyList()) }
-    LaunchedEffect(api, accountNamespace, readCache, airportCatalogue, aircraftTypeApi, refreshKey) {
-        // A decorative mark must never break the Overview: any failure just leaves it out.
+    var achievements by remember(accountNamespace, readCache) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer()))
+    }
+    var catalogueRevision by remember(accountNamespace) { mutableStateOf(0) }
+    // Local writes reproject the emblem, but do not cause repeated network reads.
+    LaunchedEffect(api, accountNamespace, readCache, aircraftTypeApi, refreshKey) {
+        delay(300)
+        cancellableRunCatching { api.achievements() }.getOrNull()?.let { dto ->
+            readCache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto)
+            achievements = dto
+        }
+        refreshWrappedAircraftTiers(readCache, aircraftTypeApi)
+        catalogueRevision++
+    }
+    LaunchedEffect(accountNamespace, readCache, airportCatalogue, achievements, localRevision, catalogueRevision) {
         val found = cancellableRunCatching {
-            val dto = api.achievements() ?: return@cancellableRunCatching emptyList()
-            AtlasRings.of(loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi, worldmarkOnly = true))
-        }.getOrDefault(emptyList())
-        rings = if (AtlasRings.hasAnything(found)) found else emptyList()
+            AtlasRings.of(loadWrappedInput(achievements ?: AchievementsDto(), readCache, airportCatalogue, worldmarkOnly = true))
+        }.getOrNull()
+        if (found != null) rings = if (AtlasRings.hasAnything(found)) found else emptyList()
     }
     if (rings.isEmpty()) return
     val title = strings.text(UiTextWrapped.WORLDMARK_OPEN)

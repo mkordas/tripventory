@@ -21,6 +21,8 @@ import io.tripventory.shared.domain.wrapped.WrappedSpan
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 
 /** World sets with an unlocked trophy become Collection slides. Unresolved families are unknown, so they are left out. */
 internal fun achievementsToSets(dto: AchievementsDto): List<WrappedSetProgress> = dto.families.filter { it.resolved }.mapNotNull { f ->
@@ -36,6 +38,17 @@ internal fun flightSpan(departure: String, arrival: String): WrappedSpan? {
     return WrappedSpan(minOf(dep.start, arr.start), maxOf(dep.end, arr.end))
 }
 
+private val aircraftTierSerializer = MapSerializer(String.serializer(), String.serializer())
+
+/** Preserve the last successful public aircraft catalogue projection on the account's device. */
+internal suspend fun refreshWrappedAircraftTiers(readCache: OfflineReadCache, api: AircraftTypeApi?) {
+    if (api == null) return
+    io.tripventory.compose.cancellableRunCatching { api.types() }.getOrNull()?.let { types ->
+        val tiers = types.mapNotNull { t -> AircraftRarity.of(t.produced, t.classic)?.tier?.let { t.icao to it.name } }.toMap()
+        readCache.save(OfflineReadCache.KEY_WRAPPED_AIRCRAFT_TIERS, aircraftTierSerializer, tiers)
+    }
+}
+
 /** Builds the Wrapped input from the achievements response and the flights and airports already cached on the device. */
 internal suspend fun loadWrappedInput(
     dto: AchievementsDto, readCache: OfflineReadCache, catalogue: AirportOfflineCatalogue?, aircraftTypeApi: AircraftTypeApi? = null,
@@ -44,8 +57,9 @@ internal suspend fun loadWrappedInput(
     val airports = catalogue?.all().orEmpty()
     val byIata = if (worldmarkOnly) emptyMap() else airports.associateBy { it.iataCode }
     val ambiguousIata = airports.groupingBy { it.iataCode }.eachCount().filterValues { it > 1 }.keys
-    val tiers = io.tripventory.compose.cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
-        .mapNotNull { t -> AircraftRarity.of(t.produced, t.classic)?.tier?.let { t.icao to it } }.toMap()
+    if (!worldmarkOnly) refreshWrappedAircraftTiers(readCache, aircraftTypeApi)
+    val tiers = readCache.load(OfflineReadCache.KEY_WRAPPED_AIRCRAFT_TIERS, aircraftTierSerializer).orEmpty()
+        .mapNotNull { (code, name) -> RarityTier.entries.firstOrNull { it.name == name }?.let { code to it } }.toMap()
     val cachedFlights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
     val flown = cachedFlights.orEmpty()
         .filter { it.status == "COMPLETED" || it.status == "DIVERTED" }

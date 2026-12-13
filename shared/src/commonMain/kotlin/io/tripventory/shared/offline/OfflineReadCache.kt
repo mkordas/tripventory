@@ -128,12 +128,14 @@ class OfflineReadCache(
         const val KEY_CSV_IMPORT_BATCH_ID = "csv_import_active_batch_id"
         const val KEY_ICS_IMPORT_BATCH_ID = "ics_import_active_batch_id"
         const val KEY_ACHIEVEMENTS_SEEN_UNLOCKS = "achievements.seen-unlocks"
+        const val KEY_WRAPPED_ACHIEVEMENTS = "wrapped.achievements"
+        const val KEY_WRAPPED_AIRCRAFT_TIERS = "wrapped.aircraft-tiers"
 
         val ALL_KEYS = listOf(
             KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,
             KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE,
             KEY_COLLECTIONS, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID,
-            KEY_ACHIEVEMENTS_SEEN_UNLOCKS
+            KEY_ACHIEVEMENTS_SEEN_UNLOCKS, KEY_WRAPPED_ACHIEVEMENTS, KEY_WRAPPED_AIRCRAFT_TIERS
         )
     }
 }

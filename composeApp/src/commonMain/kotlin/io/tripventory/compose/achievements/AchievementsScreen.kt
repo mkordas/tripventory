@@ -52,7 +52,9 @@ import kotlinx.serialization.builtins.serializer
 internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi? = null, journey: io.tripventory.shared.domain.wrapped.WrappedRange? = null, worldmark: Boolean = false) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    var data by remember(accountNamespace) { mutableStateOf<AchievementsDto?>(null) }
+    var data by remember(accountNamespace, readCache) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer()))
+    }
     var failed by remember(accountNamespace) { mutableStateOf(false) }
     var toasts by remember(accountNamespace) { mutableStateOf<List<Trophy>>(emptyList()) }
     var filter by remember { mutableStateOf<RarityTier?>(null) }
@@ -64,6 +66,7 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
             .onSuccess { dto ->
                 if (dto == null) { failed = true; return@onSuccess }
                 failed = false
+                readCache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto)
                 val seen = readCache.load(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()))?.toSet()
                 toasts = AchievementsLogic.newHighUnlocks(seen, dto.families)
                 // Remember what was shown so a trophy is announced once; the first load only seeds the baseline.
@@ -78,8 +81,8 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     // The link is used once: after Back, the normal Open button starts on All time again.
     var pendingJourney by remember(journey) { mutableStateOf(journey) }
     var pendingWorldmark by remember(worldmark) { mutableStateOf(worldmark) }
-    LaunchedEffect(pendingJourney, pendingWorldmark, data) {
-        val dto = data
+    LaunchedEffect(pendingJourney, pendingWorldmark, data, failed) {
+        val dto = data ?: AchievementsDto().takeIf { pendingWorldmark && failed }
         if ((pendingJourney != null || pendingWorldmark) && dto != null && wrapped == null) wrapped = loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi)
     }
     wrapped?.let {
