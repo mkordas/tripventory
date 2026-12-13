@@ -86,7 +86,9 @@ internal fun OverviewTravelCard(
     /** Store for per-account secondary Overview section visibility switches (TV-245). */
     sectionPrefsStore: OverviewSectionPrefsStore? = null,
     /** Offline place catalogue behind the pending-edit Footprint/TP hint (TV-295); null hides the hint. */
-    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    /** Opens the screen that owns a Margin Note fact (TV-396). */
+    onOpenMarginNoteRoute: (io.tripventory.shared.domain.AppRoute) -> Unit = {}
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -343,6 +345,11 @@ internal fun OverviewTravelCard(
                 }
                 OverviewStatTiles(current, rarestAirport = rarestAirport)
             }
+            io.tripventory.compose.overview.MarginNoteCard(
+                accountNamespace = accountNamespace,
+                enabled = sectionPrefs.showMarginNote,
+                onOpenRoute = onOpenMarginNoteRoute
+            )
             OverviewSectionSwitches(prefs = sectionPrefs, onToggle = ::toggleSection)
             val bandEnter = fadeIn(tween(180)) + expandVertically(tween(220))
             val bandExit = fadeOut(tween(140)) + shrinkVertically(tween(180))
