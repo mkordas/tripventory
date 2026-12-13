@@ -104,10 +104,10 @@ internal fun layoutWrappedSlide(
         // The legend is measured first, so the emblem only takes what is left (it shrinks rather than push the legend past the footer).
         val legend = model.legend?.let { put(it, 30f, muted, FontWeight.Medium, 4, pad, 0f, innerWidth) }
         val legendH = legend?.let { it.layout.size.height + 46f * s } ?: 0f
-        val room = limit - y - legendH - tileRoom - if (legend == null) 30f * s else 0f
+        val room = limit - y - legendH - tileRoom - (if (legend == null) 30f * s else 0f)
         val diameter = minOf(innerWidth, room).coerceAtLeast(0f)
         emblem = if (diameter >= 60f * s) PlacedEmblem(width / 2f, y + diameter / 2f, diameter / 2f, model.rings) else null
-        y += diameter + 30f * s
+        if (emblem != null) y += diameter + 30f * s
         legend?.let { y = move(it, pad, y).bottom() + 16f * s }
     }
 

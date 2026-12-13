@@ -42,7 +42,7 @@ internal suspend fun loadWrappedInput(
     worldmarkOnly: Boolean = false
 ): WrappedInput {
     val airports = catalogue?.all().orEmpty()
-    val byIata = airports.associateBy { it.iataCode }
+    val byIata = if (worldmarkOnly) emptyMap() else airports.associateBy { it.iataCode }
     val ambiguousIata = airports.groupingBy { it.iataCode }.eachCount().filterValues { it > 1 }.keys
     val tiers = io.tripventory.compose.cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         .mapNotNull { t -> AircraftRarity.of(t.produced, t.classic)?.tier?.let { t.icao to it } }.toMap()
@@ -63,7 +63,7 @@ internal suspend fun loadWrappedInput(
             aircraftType = a.flight.aircraftTypeCode, aircraftTier = a.flight.aircraftTypeCode?.let(tiers::get),
             distanceKm = if (from != null && to != null) FlightDistanceCalculator.greatCircleKm(from, to) else null,
             distanceHasAmbiguousEndpoints = a.flight.originIata in ambiguousIata || destination in ambiguousIata,
-            span = flightSpan(a.flight.scheduledDeparture.localDateTime, a.flight.scheduledArrival.localDateTime)
+            span = if (worldmarkOnly) null else flightSpan(a.flight.scheduledDeparture.localDateTime, a.flight.scheduledArrival.localDateTime)
         )
     }
     val flownCodes = flights.flatMap { listOf(it.originCode, it.destinationCode) }.toSet()

@@ -14,7 +14,11 @@ enum class AtlasRingDomain { COUNTRIES, AIRPORTS, PLACES, SETS, AIRCRAFT }
  * known denominator; both draw an outlined ring, which is never the same picture as a known zero (an empty track). [tier] is the
  * user's rarest item in the domain; it only picks the colour and is never printed.
  */
-data class AtlasRing(val domain: AtlasRingDomain, val collected: Int?, val total: Int?, val tier: RarityTier?) {
+data class AtlasRing(
+    val domain: AtlasRingDomain, val collected: Int?, val total: Int?, val tier: RarityTier?,
+    /** Positive evidence may exist even when an exact total cannot be established. */
+    val observed: Boolean = (collected ?: 0) > 0
+) {
     /** Collected share of the denominator, capped at 100 %; null for an outlined ring (unknown figure or denominator). */
     val fraction: Float?
         get() = if (collected == null || total == null || total <= 0) null
@@ -55,7 +59,7 @@ object AtlasRings {
             AtlasRing(AtlasRingDomain.COUNTRIES, countryCount, input.countriesTotal?.takeIf { it > 0 }, countryTier),
             input.worldmarkAirportRing ?: AtlasRing(AtlasRingDomain.AIRPORTS, airports, null, airportTier),
             AtlasRing(AtlasRingDomain.PLACES, places, sights.size.takeIf { it > 0 }, sights.filter { it.visited }.mapNotNull { it.tier }.maxOrNull()),
-            AtlasRing(AtlasRingDomain.SETS, completed.size.takeIf { setsKnown }, sets.size.takeIf { setsKnown }, completed.mapNotNull { it.tier }.maxOrNull()),
+            AtlasRing(AtlasRingDomain.SETS, completed.size.takeIf { setsKnown }, sets.size.takeIf { setsKnown }, completed.mapNotNull { it.tier }.maxOrNull(), observed = completed.isNotEmpty()),
             AtlasRing(AtlasRingDomain.AIRCRAFT, types.takeIf { it > 0 || (input.flights.isEmpty() && input.motionCoverage.timedFlights != WrappedReadCoverage.UNAVAILABLE) }, null, input.flights.mapNotNull { it.aircraftTier }.maxOrNull())
         )
     }
@@ -71,20 +75,16 @@ object AtlasRings {
         val byCode = catalogue.groupBy { it.iataCode.trim().uppercase() }
         val codes = completed.flatMap { listOf(it.originIata, it.actualDestinationIata ?: it.destinationIata) }
             .map { it.trim().uppercase() }.toSet()
-        val knownIds = catalogue.map { it.geoEntityId }.toSet()
         // Direct visit identities are already known even if a catalogue row is missing.
-        val exact = complete && codes.all { code ->
-            code.isNotEmpty() && byCode[code].orEmpty().map { it.geoEntityId }.distinct().size == 1
-        }
-        val uniqueCatalogue = catalogue.filter { row ->
-            byCode[row.iataCode.trim().uppercase()].orEmpty().map { it.geoEntityId }.distinct().size == 1
-        }
+        val uniqueCodes = byCode.filterValues { rows -> rows.map { it.geoEntityId }.distinct().size == 1 }
+        val exact = complete && codes.all { it.isNotEmpty() && it in uniqueCodes }
+        val uniqueCatalogue = uniqueCodes.values.flatten()
         val ids = VisitedAirports.ids(uniqueCatalogue, completed, groundIds)
-        val tier = catalogue.filter { it.geoEntityId in ids && it.geoEntityId in knownIds && !it.isVaulted }
+        val tier = catalogue.filter { it.geoEntityId in ids && !it.isVaulted }
             .mapNotNull { row -> RarityTier.entries.firstOrNull { it.name == row.rarityTier } }.maxOrNull()
-        return AtlasRing(AtlasRingDomain.AIRPORTS, ids.size.takeIf { exact }, null, tier)
+        return AtlasRing(AtlasRingDomain.AIRPORTS, ids.size.takeIf { exact }, null, tier, observed = completed.isNotEmpty() || groundIds.isNotEmpty())
     }
 
     /** True when at least one ring has something to show, so an empty history gets no emblem. */
-    fun hasAnything(rings: List<AtlasRing>): Boolean = rings.any { (it.collected ?: 0) > 0 }
+    fun hasAnything(rings: List<AtlasRing>): Boolean = rings.any { it.observed }
 }
