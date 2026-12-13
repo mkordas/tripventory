@@ -54,10 +54,14 @@ internal fun MemoryHuntSection(api: TravelDataApi, entityId: String, destination
     var saving by remember(entityId) { mutableStateOf(false) }
     var saveFailed by remember(entityId) { mutableStateOf<String?>(null) }
     var notice by remember(entityId) { mutableStateOf<String?>(null) }
+    // A visit created before its country-side update failed: a retry only repeats the update, never a second visit.
+    var pendingVisit by remember(entityId) { mutableStateOf<io.tripventory.shared.api.VisitEpisodeDto?>(null) }
     var generation by remember(entityId) { mutableStateOf(0) }
 
     fun loadPage(first: Boolean) {
-        if (loading) return
+        if (!first && loading) return
+        // A fresh first page supersedes any request still in flight: its (now stale) result is discarded below.
+        if (first) generation++
         val requested = generation
         scope.launch {
             loading = true; failed = false
@@ -71,15 +75,15 @@ internal fun MemoryHuntSection(api: TravelDataApi, entityId: String, destination
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                failed = true
+                if (requested == generation) failed = true
             }
-            loading = false
+            if (requested == generation) loading = false
         }
     }
 
-    LaunchedEffect(open, reloadKey) { if (open) { generation++; loadPage(first = true) } }
+    LaunchedEffect(open, reloadKey) { if (open) loadPage(first = true) }
 
-    EntitySection(strings.text(UiTextEntity.HUNT_START)) {
+    EntitySection(strings.text(UiTextEntity.HUNT_TITLE, destination)) {
         if (!open) {
             ActionPill(
                 text = strings.text(UiTextEntity.HUNT_START), icon = StatIcons.Place, filled = false,
@@ -97,7 +101,7 @@ internal fun MemoryHuntSection(api: TravelDataApi, entityId: String, destination
                     TextButton(
                         enabled = !saving && marking?.id != item.geoEntityId,
                         onClick = {
-                            focus.clearFocus(force = true); notice = null; saveFailed = null
+                            focus.clearFocus(force = true); notice = null; saveFailed = null; pendingVisit = null
                             scope.launch {
                                 try {
                                     marking = api.entityDetail(item.geoEntityId)
@@ -123,12 +127,13 @@ internal fun MemoryHuntSection(api: TravelDataApi, entityId: String, destination
                         scope.launch {
                             saving = true; saveFailed = null
                             try {
-                                val created = api.createVisit(CreateVisitRequestDto(target.id, dates.precision, dates.startsOn, dates.endsOn))
+                                val created = pendingVisit?.takeIf { it.geoEntityId == target.id }
+                                    ?: api.createVisit(CreateVisitRequestDto(target.id, dates.precision, dates.startsOn, dates.endsOn)).also { pendingVisit = it }
                                 if (countryIds.isNotEmpty()) api.updateVisit(
                                     created.id, UpdateVisitRequestDto(created.rowVersion, created.precision, created.startsOn, created.endsOn, countryGeoEntityIds = countryIds)
                                 )
                                 items = items.filter { it.geoEntityId != target.id }
-                                marking = null; notice = strings.text(UiTextEntity.HUNT_SAVED, target.name); onChanged()
+                                pendingVisit = null; marking = null; notice = strings.text(UiTextEntity.HUNT_SAVED, target.name); onChanged()
                             } catch (cancelled: CancellationException) {
                                 throw cancelled
                             } catch (error: Exception) {
