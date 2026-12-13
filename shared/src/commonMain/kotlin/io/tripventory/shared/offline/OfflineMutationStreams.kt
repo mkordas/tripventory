@@ -1,5 +1,6 @@
 package io.tripventory.shared.offline
 
+import io.tripventory.shared.api.WantAction
 import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -19,7 +20,9 @@ val OFFLINE_MUTATION_TYPES: Set<String> = setOf(
     "TRIP_HISTORICAL_UPSERT",
     "VISIT_UPDATE",
     "ACTIVITY_SOFT_DELETE",
+    "ACTIVITY_RESTORE",
     "COLLECTION_MEMBER_TOGGLE",
+    "WANT_MUTATE",
 )
 
 /**
@@ -50,8 +53,8 @@ private fun JsonObject.text(vararg path: String): String? {
 
 /**
  * Stream of [mutation]. Anything that touches the dated timeline (overlap checks) shares `TIMELINE`; GPS appends
- * are per trip; visit edits and collection toggles are per entity. An unreadable payload falls back to `TIMELINE`
- * (the strictest ordering), never to an unordered stream.
+ * are per trip; visit edits, collection toggles, and Want intents are per entity. An unreadable payload falls back
+ * to `TIMELINE` (the strictest ordering), never to an unordered stream.
  */
 fun streamOf(mutation: PendingMutation): MutationStream {
     val payload = runCatching { streamJson.parseToJsonElement(mutation.payloadJson).jsonObject }.getOrNull()
@@ -61,6 +64,7 @@ fun streamOf(mutation: PendingMutation): MutationStream {
         "ROAD_TRIP_TRACK_APPEND" -> payload.text("roadTripTrackAppend", "tripId")?.let(MutationStream::tripTrack) ?: MutationStream.TIMELINE
         "VISIT_UPDATE" -> payload.text("visitUpdate", "geoEntityId")?.let(MutationStream::entity) ?: MutationStream.TIMELINE
         "COLLECTION_MEMBER_TOGGLE" -> payload.text("collectionMember", "geoEntityId")?.let(MutationStream::entity) ?: MutationStream.TIMELINE
+        "WANT_MUTATE" -> payload.text("wantMutation", "geoEntityId")?.let(MutationStream::entity) ?: MutationStream.TIMELINE
         else -> MutationStream.TIMELINE
     }
 }
@@ -101,9 +105,42 @@ data class VisitUpdatePayload(
     val notes: String? = null,
 )
 
+/** Optional [geoEntityId]/[evidenceId] let the local Explore overlay match removed evidence without guessing. */
 @Serializable
-data class ActivitySoftDeletePayload(val activityId: String)
+data class ActivitySoftDeletePayload(
+    val activityId: String,
+    val geoEntityId: String? = null,
+    val evidenceId: String? = null,
+)
+
+/** Restores a soft-deleted activity from 30-day Trash (`ACTIVITY_RESTORE`). */
+@Serializable
+data class ActivityRestorePayload(
+    val activityId: String,
+    val geoEntityId: String? = null,
+    val evidenceId: String? = null,
+)
 
 /** Idempotent set (not a blind flip): replaying a retried mutation can never undo itself. */
 @Serializable
 data class CollectionMemberTogglePayload(val collectionId: String, val geoEntityId: String, val member: Boolean)
+
+/**
+ * Revisioned private Want intent operation (`EXPLORE_ARCHITECTURE.md#want`, TV-807).
+ *
+ * [dependsOnMutationId] links a chained offline Want edit to a still-pending predecessor on the same place
+ * so its [expectedIntentRevision] advances atomically once the predecessor applies.
+ */
+@Serializable
+data class WantMutationPayload(
+    val geoEntityId: String,
+    val expectedIntentRevision: String,
+    val action: WantAction,
+    val episodeId: String? = null,
+    val evidenceId: String? = null,
+    val clientOccurredAt: String? = null,
+    val dependsOnMutationId: String? = null,
+)
+
+@Serializable
+data class WantMutationEnvelope(val wantMutation: WantMutationPayload)

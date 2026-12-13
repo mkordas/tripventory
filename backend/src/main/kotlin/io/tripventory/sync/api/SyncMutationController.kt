@@ -32,7 +32,9 @@ class SyncMutationController(private val sync: SyncMutationService, private val 
             request.tripHistoricalUpsert,
             request.visitUpdate,
             request.activitySoftDelete,
-            request.collectionMember
+            request.activityRestore,
+            request.collectionMember,
+            request.wantMutation
         )
     )
 }
@@ -51,5 +53,7 @@ data class SyncMutationRequest(
     val tripHistoricalUpsert: io.tripventory.sync.application.SyncTripUpsertPayload? = null,
     val visitUpdate: io.tripventory.sync.application.SyncVisitUpdatePayload? = null,
     val activitySoftDelete: io.tripventory.sync.application.SyncActivitySoftDeletePayload? = null,
-    val collectionMember: io.tripventory.sync.application.SyncCollectionMemberPayload? = null
+    val activityRestore: io.tripventory.sync.application.SyncActivityRestorePayload? = null,
+    val collectionMember: io.tripventory.sync.application.SyncCollectionMemberPayload? = null,
+    val wantMutation: io.tripventory.sync.application.SyncWantMutationPayload? = null
 )
