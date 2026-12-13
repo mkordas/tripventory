@@ -50,7 +50,10 @@ data class OnThisDayEntryDto(
     val echoes: List<OnThisDayEchoDto> = emptyList(),
     val targetId: String? = null,
     /** Total earlier matching records, including those omitted from the bounded preview. */
-    val echoCount: Int = echoes.size
+    val echoCount: Int = echoes.size,
+    val artKey: String? = null,
+    val categoryCode: String? = null,
+    val countryFlags: List<String> = emptyList()
 )
 
 /** An earlier independent visit to the same place, or flight through the same airport, on the same month/day. */

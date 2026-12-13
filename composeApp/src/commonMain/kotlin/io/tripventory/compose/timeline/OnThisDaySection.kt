@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Card
@@ -31,6 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.StatIcons
+import io.tripventory.compose.TripFlagRow
+import io.tripventory.compose.art.InkState
+import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.isRetryableForOffline
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.api.OnThisDayEntryDto
@@ -203,24 +210,38 @@ private fun OnThisDayRow(entry: OnThisDayEntryDto, onOpen: (() -> Unit)?) {
     })
     val content: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column {
-                Text(entry.occurredOn.substringBefore('-'), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-                Text(strings.text(yearsAgoKey(entry.yearsAgo), entry.yearsAgo), style = MaterialTheme.typography.labelSmall)
+            Column(Modifier.width(52.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (entry.kind == "VISIT" && (entry.artKey != null || entry.categoryCode != null)) {
+                    PlaceArt(entry.artKey, CollectibleCategory.fromPlaceCode(entry.categoryCode), InkState.INKED, 40.dp, reducedMotion = true)
+                } else {
+                    Icon(when (entry.kind) {
+                        "FLIGHT" -> StatIcons.FlightTakeoff
+                        "TRIP" -> StatIcons.Navigation
+                        else -> StatIcons.Place
+                    }, contentDescription = null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
+                }
+                Text(entry.occurredOn.substringBefore('-'), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(strings.text(yearsAgoKey(entry.yearsAgo), entry.yearsAgo), style = MaterialTheme.typography.labelMedium)
                 Text(entry.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(listOfNotNull(kind, entry.subtitle).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-                val echo = entry.echoes.firstOrNull()
-                if (echo != null) {
-                    val years = entry.echoes.map { it.occurredOn.substringBefore('-') }.distinct().joinToString(", ")
-                    val wording = if (entry.kind == "FLIGHT" && echo.sharedAirports != null) {
-                        strings.text(UiTextWorld.LOGBOOK_TODAY_AIRPORT_ECHO, echo.sharedAirports, echo.occurredOn.substringBefore('-'))
-                    } else if (entry.kind == "VISIT") {
-                        strings.text(UiTextWorld.LOGBOOK_TODAY_VISIT_ECHO, years)
-                    } else {
-                        strings.text(UiTextWorld.LOGBOOK_TODAY_ECHO, echo.title, strings.text(yearsAgoKey(echo.yearsAgo), echo.yearsAgo))
+                Text(listOfNotNull(kind, entry.subtitle?.takeIf { it.isNotBlank() }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                if (entry.countryFlags.isNotEmpty()) TripFlagRow(entry.countryFlags.take(3))
+                if (entry.echoes.isNotEmpty()) {
+                    val groups = entry.echoes.groupBy { it.sharedAirports }
+                    for ((airports, echoes) in groups) {
+                        val years = echoes.map { it.occurredOn.substringBefore('-') }.distinct().joinToString(", ")
+                        val wording = when {
+                            entry.kind == "FLIGHT" && airports != null -> strings.text(UiTextWorld.LOGBOOK_TODAY_AIRPORT_ECHO, airports, years)
+                            entry.kind == "VISIT" -> strings.text(UiTextWorld.LOGBOOK_TODAY_VISIT_ECHO, years)
+                            else -> strings.text(UiTextWorld.LOGBOOK_TODAY_ECHO, echoes.first().title, strings.text(yearsAgoKey(echoes.first().yearsAgo), echoes.first().yearsAgo))
+                        }
+                        Text(wording, style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("logbook-on-this-day-echo"))
                     }
-                    Text(wording, style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("logbook-on-this-day-echo"))
+                    if (entry.echoCount > entry.echoes.size) Text(
+                        strings.text(UiTextWorld.LOGBOOK_TODAY_ECHO_REMAINING, entry.echoCount - entry.echoes.size),
+                        style = MaterialTheme.typography.labelSmall
+                    )
                 }
             }
             if (onOpen != null) Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)

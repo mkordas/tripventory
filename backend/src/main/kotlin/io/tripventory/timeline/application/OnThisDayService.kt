@@ -36,7 +36,9 @@ class OnThisDayService(private val jdbc: JdbcTemplate) {
                     OnThisDayEntry(id, kind, day, today.year - day.year, rs.getString("title"),
                         rs.getString("subtitle")?.takeIf { kind == LogbookKind.FLIGHT },
                         rs.getObject("geo_entity_id", UUID::class.java), emptyList(),
-                        rs.getObject("target_id", UUID::class.java), rs.getInt("echo_count"))
+                        rs.getObject("target_id", UUID::class.java), rs.getInt("echo_count"),
+                        rs.getString("art_key"), rs.getString("category_code"),
+                        rs.getString("flag_codes")?.split(',')?.filter { it.isNotBlank() }?.map(::flagToken).orEmpty())
                 }
                 rs.getObject("echo_id", UUID::class.java)?.let { echoId ->
                     val echoDay = rs.getObject("echo_day", LocalDate::class.java)
@@ -51,6 +53,10 @@ class OnThisDayService(private val jdbc: JdbcTemplate) {
         val next = if (ordered.size > limit) page.last().let { OnThisDayCursor(it.occurredOn.year, it.activityId).encode() } else null
         return OnThisDayPage(today, if (after == null) ordered.take(HIGHLIGHTS) else emptyList(), page, next)
     }
+
+    private fun flagToken(code: String): String = if (code.length == 2 && code.all { it in 'A'..'Z' }) {
+        code.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
+    } else "asset:$code"
 
     companion object {
         const val HIGHLIGHTS = 3
@@ -108,12 +114,59 @@ class OnThisDayService(private val jdbc: JdbcTemplate) {
               JOIN match_keys older ON older.kind = newer.kind AND older.match_id = newer.match_id AND older.day < newer.day
              GROUP BY s.id, older.id, older.day, older.title
         ), ranked_echoes AS (
-            SELECT *, count(*) OVER (PARTITION BY id)::int AS echo_count,
+            SELECT *, (count(*) OVER (PARTITION BY id))::int AS echo_count,
                    row_number() OVER (PARTITION BY id ORDER BY echo_day DESC, echo_id DESC) AS echo_rank
               FROM echo_pairs
         )
-        SELECT s.*, e.echo_id, e.echo_day, e.echo_title, e.shared_airports, COALESCE(e.echo_count, 0) AS echo_count
-          FROM selected s LEFT JOIN ranked_echoes e ON e.id = s.id AND e.echo_rank <= $MAX_ECHOES
+        , decoration AS (
+            SELECT s.id, art.illustration_asset_key AS art_key, art.category_code,
+                   (SELECT string_agg(DISTINCT flag.code, ',' ORDER BY flag.code)
+                      FROM (
+                        SELECT COALESCE(t.iso_3166_1_alpha2, NULLIF(t.flag_asset_key, ''))::text AS code
+                          FROM airport_detail a JOIN territorial_unit_detail t ON t.geo_entity_id = a.country_geo_entity_id
+                         WHERE s.kind = 'FLIGHT' AND a.geo_entity_id IN (s.airport_a, s.airport_b)
+                        UNION
+                        SELECT COALESCE(t.iso_3166_1_alpha2, NULLIF(t.flag_asset_key, ''))::text
+                          FROM territorial_unit_detail t
+                         WHERE s.kind = 'VISIT' AND t.geo_entity_id = s.geo_entity_id
+                        UNION
+                        SELECT COALESCE(t.iso_3166_1_alpha2, NULLIF(t.flag_asset_key, ''))::text
+                          FROM visit_episode v JOIN visit_episode_country_scope scope ON scope.visit_episode_id = v.id
+                          JOIN territorial_unit_detail t ON t.geo_entity_id = scope.country_geo_entity_id
+                         WHERE s.kind = 'VISIT' AND v.activity_id = s.id
+                        UNION
+                        SELECT COALESCE(t.iso_3166_1_alpha2, NULLIF(t.flag_asset_key, ''))::text
+                          FROM geo_entity_relationship rel JOIN territorial_unit_detail t ON t.geo_entity_id = rel.parent_geo_entity_id
+                         WHERE s.kind = 'VISIT' AND rel.child_geo_entity_id = s.geo_entity_id
+                           AND rel.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                           AND t.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
+                           AND NOT EXISTS (SELECT 1 FROM visit_episode v JOIN visit_episode_country_scope sc ON sc.visit_episode_id = v.id WHERE v.activity_id = s.id)
+                           AND 1 = (SELECT count(DISTINCT r.parent_geo_entity_id) FROM geo_entity_relationship r
+                                    JOIN territorial_unit_detail u ON u.geo_entity_id = r.parent_geo_entity_id
+                                    WHERE r.child_geo_entity_id = s.geo_entity_id AND r.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                                      AND u.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY'))
+                        UNION
+                        SELECT COALESCE(t.iso_3166_1_alpha2, NULLIF(t.flag_asset_key, ''))::text
+                          FROM road_trip_city_stop stop JOIN geo_entity g ON g.id = stop.city_geo_entity_id
+                          JOIN geo_entity_relationship rel ON rel.child_geo_entity_id = g.id
+                          JOIN territorial_unit_detail t ON t.geo_entity_id = rel.parent_geo_entity_id
+                         WHERE s.kind = 'TRIP' AND stop.road_trip_id = s.target_id AND NOT stop.is_transit
+                           AND g.entity_type = 'CITY' AND rel.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                           AND t.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
+                      ) flag WHERE flag.code IS NOT NULL) AS flag_codes
+              FROM selected s
+              LEFT JOIN LATERAL (
+                  SELECT entry.illustration_asset_key, entry.category_code
+                    FROM sight_catalog_entry entry
+                   WHERE entry.geo_entity_id = s.geo_entity_id AND entry.active
+                   ORDER BY (entry.illustration_asset_key IS NULL), entry.id
+                   LIMIT 1
+              ) art ON true
+        )
+        SELECT s.*, e.echo_id, e.echo_day, e.echo_title, e.shared_airports, COALESCE(e.echo_count, 0) AS echo_count,
+               d.art_key, d.category_code, d.flag_codes
+          FROM selected s JOIN decoration d ON d.id = s.id
+          LEFT JOIN ranked_echoes e ON e.id = s.id AND e.echo_rank <= $MAX_ECHOES
          ORDER BY s.day DESC, s.id DESC, e.echo_day DESC, e.echo_id DESC"""
     }
 }

@@ -18,7 +18,10 @@ data class OnThisDayEntry(
     val echoes: List<OnThisDayEcho>,
     val targetId: UUID? = null,
     /** Total matching older records; echoes contains at most twelve examples. */
-    val echoCount: Int = echoes.size
+    val echoCount: Int = echoes.size,
+    val artKey: String? = null,
+    val categoryCode: String? = null,
+    val countryFlags: List<String> = emptyList()
 )
 
 /** [highlights] are the first (up to three) entries of the newest-first list; [entries] is the keyset-paged list by (year, id). */

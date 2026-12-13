@@ -31,7 +31,7 @@ internal fun offlineAnniversaries(cache: OfflineReadCache, today: String): OnThi
         }
         for (trip in trips.orEmpty().filter { historical(it.status) }) {
             val date = trip.startsOn ?: continue
-            add(OnThisDayEntryDto(trip.activityId, "TRIP", date, 0, trip.title, targetId = trip.id))
+            add(OnThisDayEntryDto(trip.activityId, "TRIP", date, 0, trip.title, targetId = trip.id, countryFlags = trip.countryFlags))
         }
         for (visit in episodes.orEmpty()) {
             val date = visit.startsOn ?: continue

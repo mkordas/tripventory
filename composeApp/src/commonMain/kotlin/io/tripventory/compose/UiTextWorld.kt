@@ -62,6 +62,7 @@ object UiTextWorld {
     const val LOGBOOK_TODAY_MORE = "logbook.today_more"
     const val LOGBOOK_TODAY_LESS = "logbook.today_less"
     const val LOGBOOK_TODAY_AIRPORT_ECHO = "logbook.today_airport_echo"
+    const val LOGBOOK_TODAY_ECHO_REMAINING = "logbook.today_echo_remaining"
     const val LOGBOOK_TODAY_VISIT_ECHO = "logbook.today_visit_echo"
     const val LOGBOOK_TODAY_FAILED = "logbook.today_failed"
     const val LOGBOOK_TODAY_RETRY = "logbook.today_retry"
