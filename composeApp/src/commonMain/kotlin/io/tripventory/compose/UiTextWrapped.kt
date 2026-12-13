@@ -41,4 +41,8 @@ object UiTextWrapped {
     const val DISPLAY_NAME = "wrapped.display_name"
     const val WORLDMARK_OPEN = "wrapped.worldmark_open"
     const val WORLDMARK_OPEN_HINT = "wrapped.worldmark_open_hint"
+    const val WORLDMARK_UNKNOWN_COUNT = "wrapped.worldmark_unknown_count"
+    const val WORLDMARK_UNKNOWN_TOTAL = "wrapped.worldmark_unknown_total"
+    const val WORLDMARK_CHOOSE_TOTALS = "wrapped.worldmark_choose_totals"
+    const val WORLDMARK_SAVE_EMBLEM = "wrapped.worldmark_save_emblem"
 }

@@ -76,7 +76,7 @@ internal fun OverviewWorldmark(
     val title = strings.text(UiTextWrapped.WORLDMARK_OPEN)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .clickable(role = Role.Button, onClick = onOpen).semantics { contentDescription = title }.padding(12.dp).testTag("overview-worldmark"),
+            .clickable(role = Role.Button, onClick = onOpen).semantics { contentDescription = (listOf(title) + rings.map { worldmarkRingDescription(it, strings) }).joinToString(". ") }.padding(12.dp).testTag("overview-worldmark"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Canvas(Modifier.size(64.dp).background(Color(0xFF0B1B2B), RoundedCornerShape(16.dp)).padding(4.dp).testTag("overview-worldmark-rings")) {

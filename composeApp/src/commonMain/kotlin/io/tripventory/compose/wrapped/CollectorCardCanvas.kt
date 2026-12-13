@@ -13,6 +13,7 @@ import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.motion.CollectorPalette
 import io.tripventory.compose.motion.drawCollectorCard
 import io.tripventory.shared.domain.wrapped.AtlasRing
+import io.tripventory.shared.domain.wrapped.AtlasRingDomain
 import io.tripventory.shared.domain.wrapped.WrappedDomain
 import io.tripventory.shared.domain.wrapped.WrappedFormat
 import io.tripventory.shared.domain.wrapped.WrappedLine
@@ -78,7 +79,7 @@ private fun WrappedLine.tile(strings: UiStrings) = WrappedTile(
 )
 
 /** [displayName] is an optional, session-only title for the Worldmark templates; it is never part of a file name or a slide. */
-internal fun WrappedSlide.toRenderModel(strings: UiStrings, displayName: String? = null): WrappedRenderModel {
+internal fun WrappedSlide.toRenderModel(strings: UiStrings, displayName: String? = null, coverDomains: Set<AtlasRingDomain>? = null): WrappedRenderModel {
     val palette = kind.palette()
     val brand = strings.text(UiTextWrapped.BRAND)
     val badge = if (vaulted) strings.text(UiTextWrapped.CLOSED) else null
@@ -90,8 +91,8 @@ internal fun WrappedSlide.toRenderModel(strings: UiStrings, displayName: String?
             heroValue = null, heroLabel = null, tiles = lines.map { it.tile(strings) }, palette = palette, badge = badge, brand = brand
         )
         WrappedSlideKind.WORLDMARK, WrappedSlideKind.ATLAS_COVER -> WrappedRenderModel(
-            kicker = strings.text(kind.titleKey()), title = displayName?.trim()?.take(DISPLAY_NAME_MAX)?.ifEmpty { null }, titleDetail = null,
-            heroValue = null, heroLabel = null, tiles = if (kind == WrappedSlideKind.ATLAS_COVER) lines.map { it.tile(strings) } else emptyList(),
+            kicker = strings.text(kind.titleKey()), title = displayName?.trim()?.let(::limitWorldmarkName)?.ifEmpty { null }, titleDetail = null,
+            heroValue = null, heroLabel = null, tiles = if (kind == WrappedSlideKind.ATLAS_COVER) coverLines(this, coverDomains).map { it.tile(strings) } else emptyList(),
             palette = palette, badge = null, brand = brand, rings = rings,
             legend = if (kind == WrappedSlideKind.WORLDMARK) strings.text(UiTextWrapped.WORLDMARK_LEGEND) else null
         )
