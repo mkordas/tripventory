@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -43,7 +46,7 @@ import kotlin.time.Clock
 
 /** A bounded, private memory preview. Empty successful responses stay hidden. */
 @Composable
-fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache? = null, onOpen: ((AppRoute) -> Unit)? = null) {
+internal fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache? = null, onOpen: ((AppRoute) -> Unit)? = null, memory: LogbookMemoryNavigation = remember { LogbookMemoryNavigation() }) {
     var today by remember { mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -53,17 +56,18 @@ fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache? = null, onOpe
     }
     // Cancel old requests and reset state on date, API or account-cache changes.
     key(today, api, readCache) {
-        AnniversaryContent(api, today, readCache, onOpen)
+        AnniversaryContent(api, today, readCache, onOpen, memory)
     }
 }
 
 private const val PAGE_SIZE = 8
 
 @Composable
-private fun AnniversaryContent(api: LogbookApi, today: String, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?) {
+private fun AnniversaryContent(api: LogbookApi, today: String, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?, memory: LogbookMemoryNavigation) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    var state by remember { mutableStateOf(OnThisDayState()) }
+    var state by remember { mutableStateOf(if (memory.memoryDate == today) memory.memories else OnThisDayState()) }
+    LaunchedEffect(state) { memory.memoryDate = today; memory.memories = state }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var cached by remember { mutableStateOf(false) }
@@ -73,9 +77,9 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
         busy = true
         failed = false
         try {
-            val page = api.onThisDay(today, limit = PAGE_SIZE)
+            val page = api.onThisDay(today, limit = maxOf(PAGE_SIZE, state.entries.size.coerceAtMost(100)))
             if (page.date == today) {
-                state = OnThisDayState().withPage(page, append = false)
+                state = OnThisDayState(expanded = state.expanded).withPage(page, append = false)
                 readCache?.save(OfflineReadCache.KEY_ON_THIS_DAY, OnThisDayPageDto.serializer(), page)
                 cached = false
             } else {
@@ -115,10 +119,23 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
                 }
             }
             if (cached) Text(strings.text(UiTextWorld.LOGBOOK_TODAY_CACHED), style = MaterialTheme.typography.bodySmall)
-            state.shown.forEach { entry ->
-                key(entry.activityId) {
-                    val route = memoryRoute(entry)
-                    OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null)
+            if (state.expanded) {
+                LazyColumn(
+                    state = memory.memoriesScroll,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp).testTag("logbook-on-this-day-expanded"),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(state.shown, key = { it.activityId }) { entry ->
+                        val route = memoryRoute(entry)
+                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null)
+                    }
+                }
+            } else {
+                state.shown.forEach { entry ->
+                    key(entry.activityId) {
+                        val route = memoryRoute(entry)
+                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null)
+                    }
                 }
             }
             if (state.canExpand) {

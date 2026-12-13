@@ -257,10 +257,13 @@ fun App(
     var roadTripToEdit by remember { mutableStateOf<String?>(null) }
     // Airports handed over by a Discovery prompt for a trip between them (TV-289), prefilled once in the road trip editor.
     var roadTripPrefill by remember { mutableStateOf<List<PlaceDto>?>(null) }
+    val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
-    val mainListState = androidx.compose.runtime.saveable.rememberSaveable(selectedDestination, saver = LazyListState.Saver) { LazyListState() }
+    val destinationScroll = androidx.compose.runtime.saveable.rememberSaveable(selectedDestination, saver = LazyListState.Saver) { LazyListState() }
+    val mainListState = if (route == AppRoute.Logbook) logbookMemory.logbookScroll else destinationScroll
     fun navigate(target: AppRoute) {
+        logbookMemory.navigating(route, target)
         if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
         route = target
         platformSetRouteHash(AppRoutes.toHash(target))
@@ -275,6 +278,7 @@ fun App(
             val raw = platformRouteHash()
             val current = AppRoutes.parse(raw)
             if (current != route) {
+                logbookMemory.navigating(route, current)
                 if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
                 route = current
             }
@@ -448,7 +452,7 @@ fun App(
                         FlightDetailPage(
                             flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
                             airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
-                            onBack = { navigate(AppRoute.Flights) },
+                            onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.Flights)) },
                             onComplete = controller::saveFlightCorrection, onCancel = controller::cancelFlight,
                             onRemoved = {
                                 navigate(AppRoute.Flights)
@@ -617,14 +621,14 @@ fun App(
                     item {
                         RoadTripDetailPage(
                             activeRoadTripApi, detail.tripId, accountNamespace, strings,
-                            onBack = { navigate(AppRoute.RoadTrips) },
+                            onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.RoadTrips)) },
                             onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) }
                         )
                     }
                 }
                 if (route == AppRoute.Logbook) {
                     item {
-                        io.tripventory.compose.timeline.LogbookRoutePanel(activeLogbookApi, readCache, ::navigate)
+                        io.tripventory.compose.timeline.LogbookRoutePanel(activeLogbookApi, readCache, logbookMemory, ::navigate)
                     }
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route != AppRoute.Logbook) {
@@ -659,7 +663,7 @@ fun App(
                             setBrowseMemory = setBrowseMemory,
                             onBack = {
                                 val parent = setBrowseMemory.backFrom(card.entityId)
-                                navigate(parent?.let { AppRoute.EntityCard(it) } ?: AppRoute.Explore())
+                                navigate(parent?.let { AppRoute.EntityCard(it) } ?: logbookMemory.backFrom(card, AppRoute.Explore()))
                             },
                             onOpenEntity = { id ->
                                 if (id != card.entityId) {

@@ -44,20 +44,21 @@ import kotlinx.coroutines.launch
 
 /** Keep the route adapter out of App.kt and reset private state when the account cache changes. */
 @Composable
-internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, navigate: (AppRoute) -> Unit) {
+internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, memory: LogbookMemoryNavigation, navigate: (AppRoute) -> Unit) {
     key(readCache, api) {
         LifeLogbookPanel(api, onBack = { navigate(AppRoute.RoadTrips) },
             onWrapUp = { from, to -> navigate(AppRoute.WrappedJourney(from, to)) },
-            readCache = readCache, onOpenMemory = navigate)
+            readCache = readCache, onOpenMemory = navigate, memory = memory)
     }
 }
 
 /** Life Logbook (`#/trips?view=logbook`): flights, trips and visits newest first, with an Era scrubber of cumulative years. */
 @Composable
-fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: String, to: String) -> Unit)? = null, readCache: OfflineReadCache? = null, onOpenMemory: ((AppRoute) -> Unit)? = null) {
+internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: String, to: String) -> Unit)? = null, readCache: OfflineReadCache? = null, onOpenMemory: ((AppRoute) -> Unit)? = null, memory: LogbookMemoryNavigation = remember { LogbookMemoryNavigation() }) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    var state by remember { mutableStateOf(LogbookState()) }
+    var state by remember { mutableStateOf(memory.logbookState) }
+    LaunchedEffect(state) { memory.logbookState = state }
     var error by remember { mutableStateOf<UserFacingError?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
     var attempt by remember { mutableStateOf(0) }
@@ -82,7 +83,7 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: Stri
             TextButton(onClick = onBack, modifier = Modifier.testTag("logbook-back")) { Text(strings.text(UiTextWorld.LOGBOOK_BACK)) }
         }
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall)
-        OnThisDaySection(api, readCache, onOpenMemory)
+        OnThisDaySection(api, readCache, onOpenMemory, memory)
         if (onWrapUp != null) {
             var from by remember { mutableStateOf("") }
             var to by remember { mutableStateOf("") }

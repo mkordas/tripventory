@@ -40,6 +40,18 @@ class OnThisDayStateTest {
     }
 
     @Test
+    fun `memory detail back returns to logbook only for the originating detail`() {
+        val nav = LogbookMemoryNavigation()
+        val flight = io.tripventory.shared.domain.AppRoute.FlightDetail("f")
+        val trips = io.tripventory.shared.domain.AppRoute.RoadTrips
+        val logbook = io.tripventory.shared.domain.AppRoute.Logbook
+        nav.navigating(logbook, flight)
+        assertEquals(logbook, nav.backFrom(flight, trips))
+        nav.navigating(flight, trips)
+        assertEquals(trips, nav.backFrom(flight, trips))
+    }
+
+    @Test
     fun `years ago picks singular, few and many forms`() {
         assertEquals(UiTextWorld.LOGBOOK_TODAY_YEARS_ONE, yearsAgoKey(1))
         assertEquals(UiTextWorld.LOGBOOK_TODAY_YEARS_FEW, yearsAgoKey(3))
