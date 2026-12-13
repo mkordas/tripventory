@@ -118,3 +118,5 @@ Natural-property editorial pass: 214 further site-specific candidate scenes, inc
 Cultural editorial pass 01–07: 227 further site-specific candidate scenes, 53 proposed representative subjects. These are drafts awaiting source and sensitivity verification. Running total: 808 individually authored concepts; 672 research briefs remain.
 
 Cultural editorial pass 08–14: 242 further site-specific candidate scenes, 55 proposed representative subjects. These are drafts awaiting source and sensitivity verification. Running total: 1050 individually authored concepts; 430 research briefs remain.
+
+Cultural editorial pass 15–20: 218 further site-specific candidate scenes, 38 proposed representative subjects. These are drafts awaiting source and sensitivity verification. Running total: 1268 individually authored concepts; 212 research briefs remain.
