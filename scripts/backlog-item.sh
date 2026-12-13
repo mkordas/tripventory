@@ -3,7 +3,7 @@
 #   scripts/backlog-item.sh TV-210            print one item spec (~130 tokens)
 #   scripts/backlog-item.sh --list            all ids and titles
 #   scripts/backlog-item.sh --open            unimplemented items: "TV-xxx - title [STATUS]"
-#   scripts/backlog-item.sh --ready [tier]   unblocked, unclaimed PLANNED items (tier: low|med|high)
+#   scripts/backlog-item.sh --ready [tier]   unblocked, unclaimed PLANNED items (tier: low|med|high|high+|ultra-|ultra)
 #   scripts/backlog-item.sh --next [tier]    top ready item, default med (requires all write lanes free)
 #   Legacy arguments: standard -> med, advanced -> high; medium -> med. No cross-tier fallback.
 #   scripts/backlog-item.sh --wave [tier]     parallelizable batch across disjoint conflict lanes
@@ -108,8 +108,8 @@ export OPEN_PRS_TEXT
 python3 -I - "$@" <<'PY'
 import os, re, sys
 
-TIERS = ("low", "med", "high")
-TIER_ALIASES = {"medium": "med", "standard": "med", "advanced": "high"}
+TIERS = ("low", "med", "high", "high+", "ultra-", "ultra")
+TIER_ALIASES = {"medium": "med", "standard": "med", "advanced": "high", "high-plus": "high+", "minus-ultra": "ultra-", "-ultra": "ultra-", "ultra-low": "ultra-"}
 
 def canonical_tier(value):
     value = value.lower()
@@ -134,6 +134,7 @@ for line in lines:
             "title": m.group(2).strip(),
             "status": "NO STATUS",
             "tier": "",
+            "bundle": "",
             "size": "",
             "depends": [],
             "integrates": [],
@@ -163,6 +164,8 @@ for line in lines:
                         cur["legacy_tier"] = low
                 elif p in ("XS", "S", "M", "L"):
                     cur["size"] = p
+                elif low.startswith("bundle:"):
+                    cur["bundle"] = low[7:].strip()
                 elif low.startswith("lanes:"):
                     cur["lanes"] = [name.strip() for name in low[6:].split(",") if name.strip()]
                 elif low in ("p0", "p1", "p2"):
@@ -283,7 +286,7 @@ def lanes_available(requested, occupied):
 def ready_items(tier=""):
     tier = canonical_tier(tier)
     if tier and tier not in TIERS:
-        sys.stderr.write(f"Unknown tier '{tier}' (use low, med or high)\n")
+        sys.stderr.write(f"Unknown tier '{tier}' (use low, med, high, high+, ultra- or ultra)\n")
         sys.exit(2)
     out = []
     for it in items:
@@ -341,6 +344,15 @@ def doctor():
         for d in it["depends"] + it["integrates"] + it["release"]:
             if d not in by_id and not is_implemented(d):
                 errors.append(f'{it["id"]}: missing reference {d}')
+    bundles = {}
+    for it in items:
+        if it["bundle"]:
+            bundles.setdefault(it["bundle"], []).append(it)
+    for name, members in bundles.items():
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+            errors.append(f"invalid bundle name: {name}")
+        if len(members) < 2 or len({it["tier"] for it in members}) != 1:
+            errors.append(f"bundle {name}: requires at least two members of one tier")
     visiting, visited = set(), set()
     def visit(tid):
         if tid in visiting:
@@ -378,6 +390,7 @@ def doctor():
         rdy = ready_items(tier)
         available = [it for it in rdy if lanes_available(it["lanes"], busy_lanes)]
         print(f"{tier}: planned={sum(it['tier'] == tier for it in planned)} ready={len(rdy)} claimable={len(available)} wave={len(wave_items(tier))}")
+    print(f"bundles: {len(bundles)}; planned bundled tickets: {sum(bool(it['bundle']) for it in planned)}")
     print(f"mixed wave={len(wave_items())}; stale branch reservations ignored={','.join(sorted(stale_branches)) or 'none'}")
     if branch_only - pr_claims:
         print("warning branch-only claims (inspect; never expire automatically): " + ",".join(sorted(branch_only - pr_claims)))
@@ -409,6 +422,13 @@ def print_item(it):
     if it.get("status_override"):
         print(f"*(Effective status from status/{it['id']}.md: {it['status_override']})*")
 
+def print_dispatch(it):
+    print_item(it)
+    if it["bundle"]:
+        siblings = [x["id"] for x in items if x["bundle"] == it["bundle"] and x is not it and x["status"] == "PLANNED"]
+        if siblings:
+            print(f"Session bundle {it['bundle']}: {' ,'.join(siblings)}. Re-check with --bundle {it['id']}; do not pre-claim.")
+
 if cmd in ("", "--list"):
     for it in items:
         print(f"{it['id']} - {it['title']}")
@@ -432,7 +452,17 @@ elif cmd == "--next":
     if not rdy:
         sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
         sys.exit(1)
-    print_item(min(rdy, key=priority_key))
+    print_dispatch(min(rdy, key=priority_key))
+elif cmd == "--bundle":
+    anchor = by_id.get(args[1]) if len(args) == 2 else None
+    if not anchor or not anchor["bundle"]:
+        sys.stderr.write("Expected a bundled TV-xxx ticket.\n")
+        sys.exit(2)
+    rdy = [it for it in ready_items(anchor["tier"]) if it["bundle"] == anchor["bundle"] and it is not anchor and lanes_available(it["lanes"], busy_lanes)]
+    if not rdy:
+        sys.stderr.write(f"No ready unclaimed sibling for {anchor['bundle']}.\n")
+        sys.exit(1)
+    print_dispatch(min(rdy, key=priority_key))
 elif cmd == "--wave":
     for it in wave_items(args[1] if len(args) > 1 else ""):
         print(f"{it['id']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}] - {it['title']}")
@@ -453,6 +483,6 @@ elif cmd.startswith("TV-"):
     if it:
         print_item(it)
 else:
-    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx]\n")
+    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high|high+|ultra-|ultra] | --next [low|med|high|high+|ultra-|ultra] | --wave [low|med|high|high+|ultra-|ultra] | --bundle TV-xxx | --doctor | --release-ready TV-xxx]\n")
     sys.exit(2)
 PY

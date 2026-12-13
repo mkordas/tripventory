@@ -210,4 +210,30 @@ cat >>"$tmp/backlog.md" <<'EOF'
 **PLANNED** · Med · S · Depends: TV-111, TV-999
 EOF
 unavailable 2 '' --doctor
+# Six-tier dispatch and session bundles: no bypass of prerequisites or lane claims.
+cat >>"$tmp/backlog.md" <<'EOF'
+
+### TV-901 - Bundle foundation
+**PLANNED** · High+ · S · Depends: TV-100 · Lanes: test/bundle-foundation · Bundle: example
+
+### TV-902 - Bundle dependent
+**PLANNED** · High+ · S · Depends: TV-901 · Lanes: test/bundle-dependent · Bundle: example
+
+### TV-903 - Low effort frontier
+**PLANNED** · Ultra- · M · Depends: TV-100 · Lanes: test/ultra-low
+
+### TV-904 - High effort frontier
+**PLANNED** · Ultra · M · Depends: TV-100 · Lanes: test/ultra
+EOF
+run_bl '' --next high+ | grep -q '^### TV-901 '
+run_bl '' --next high-plus | grep -q '^### TV-901 '
+run_bl '' --next ultra- | grep -q '^### TV-903 '
+run_bl '' --next -ultra | grep -q '^### TV-903 '
+run_bl '' --next ultra | grep -q '^### TV-904 '
+unavailable 1 '' --bundle TV-901
+printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-901.md"
+run_bl '' --bundle TV-901 | grep -q '^### TV-902 '
+unavailable 1 '#99 (TV-902)' --bundle TV-901
+unavailable 2 '' --bundle TV-903
+
 echo "OK backlog-item self-test passed"
