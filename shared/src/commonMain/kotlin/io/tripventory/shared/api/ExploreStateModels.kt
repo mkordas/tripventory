@@ -80,3 +80,8 @@ data class WantMutationDto(
 data class WantMutationResultDto(
     val intentRevision: String,
 )
+
+sealed interface ExploreStateFetch {
+    data object NotModified : ExploreStateFetch
+    data class Updated(val state: ExploreStateDto) : ExploreStateFetch
+}

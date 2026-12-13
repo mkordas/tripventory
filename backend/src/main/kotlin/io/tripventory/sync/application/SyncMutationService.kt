@@ -1,5 +1,6 @@
 package io.tripventory.sync.application
 
+import io.tripventory.activities.application.ActivityTrashService
 import io.tripventory.aviation.api.FlightCorrectionRequest
 import io.tripventory.aviation.api.ManualFlightBody
 import io.tripventory.aviation.application.FlightCorrectionCommand
@@ -9,7 +10,10 @@ import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.common.ConflictException
 import io.tripventory.collections.application.CollectionService
 import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.explore.application.ExploreService
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
+import io.tripventory.shared.api.WantAction
+import io.tripventory.shared.api.WantMutationDto
 import io.tripventory.shared.domain.TravelMode
 import io.tripventory.visits.application.UpdateVisitCommand
 import io.tripventory.roadtrips.application.RoadTripService
@@ -42,7 +46,9 @@ data class SyncMutationCommand(
     val tripHistoricalUpsert: SyncTripUpsertPayload? = null,
     val visitUpdate: SyncVisitUpdatePayload? = null,
     val activitySoftDelete: SyncActivitySoftDeletePayload? = null,
-    val collectionMember: SyncCollectionMemberPayload? = null
+    val activityRestore: SyncActivityRestorePayload? = null,
+    val collectionMember: SyncCollectionMemberPayload? = null,
+    val wantMutation: SyncWantMutationPayload? = null
 )
 data class SyncTripUpsertPayload(
     /** null creates a trip, otherwise the historical trip is replaced. */
@@ -74,8 +80,26 @@ data class SyncVisitUpdatePayload(
     val endsOn: LocalDate? = null,
     val notes: String? = null
 )
-data class SyncActivitySoftDeletePayload(val activityId: UUID)
+data class SyncActivitySoftDeletePayload(
+    val activityId: UUID,
+    val geoEntityId: UUID? = null,
+    val evidenceId: UUID? = null
+)
+data class SyncActivityRestorePayload(
+    val activityId: UUID,
+    val geoEntityId: UUID? = null,
+    val evidenceId: UUID? = null
+)
 data class SyncCollectionMemberPayload(val collectionId: UUID, val geoEntityId: UUID, val member: Boolean)
+data class SyncWantMutationPayload(
+    val geoEntityId: UUID,
+    val expectedIntentRevision: String,
+    val action: WantAction,
+    val episodeId: UUID? = null,
+    val evidenceId: UUID? = null,
+    val clientOccurredAt: String? = null,
+    val dependsOnMutationId: String? = null
+)
 data class SyncRoadTripTrackPayload(
     val tripId: UUID,
     val points: List<SyncRoadTripTrackPoint>
@@ -118,6 +142,8 @@ class SyncMutationService(
     private val roadTrips: RoadTripService,
     private val countries: CountryCatalogService,
     private val collections: CollectionService,
+    private val activityTrash: ActivityTrashService,
+    private val explore: ExploreService,
     private val timelineLock: io.tripventory.common.UserTimelineLock,
     private val objectMapper: ObjectMapper
 ) {
@@ -138,7 +164,9 @@ class SyncMutationService(
                 "TRIP_HISTORICAL_UPSERT",
                 "VISIT_UPDATE",
                 "ACTIVITY_SOFT_DELETE",
-                "COLLECTION_MEMBER_TOGGLE"
+                "ACTIVITY_RESTORE",
+                "COLLECTION_MEMBER_TOGGLE",
+                "WANT_MUTATE"
             )
         ) { "Unsupported offline mutation type" }
         val id = UUID.randomUUID()
@@ -153,7 +181,25 @@ class SyncMutationService(
             userId, command.clientMutationId
         ).firstOrNull() ?: error("Idempotency row was not persisted")
         if (reserved.second != command.mutationType) throw ConflictException("This client mutation ID was already used for a different edit")
-        if (reserved.third.trim() != "{}") return objectMapper.readTree(reserved.third)
+        if (reserved.third.trim() != "{}") {
+            if (command.mutationType == "WANT_MUTATE") {
+                val w = command.wantMutation ?: throw IllegalArgumentException("wantMutation payload is required")
+                val result = explore.mutate(
+                    userId,
+                    w.geoEntityId,
+                    WantMutationDto(
+                        operationId = command.clientMutationId.toString(),
+                        expectedIntentRevision = w.expectedIntentRevision,
+                        action = w.action,
+                        episodeId = w.episodeId?.toString(),
+                        evidenceId = w.evidenceId?.toString(),
+                        clientOccurredAt = w.clientOccurredAt,
+                    ),
+                )
+                return objectMapper.readTree(objectMapper.writeValueAsString(mapOf("intentRevision" to result.intentRevision)))
+            }
+            return objectMapper.readTree(reserved.third)
+        }
 
         val (response, activityId) = when (command.mutationType) {
             "FLIGHT_SELECT" -> {
@@ -244,6 +290,11 @@ class SyncMutationService(
                 val owned = jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM activity WHERE id = ? AND user_id = ?)", Boolean::class.java, d.activityId, userId) ?: false
                 mapOf("activityId" to d.activityId, "deleted" to (deleted > 0)) to (if (owned) d.activityId else null)
             }
+            "ACTIVITY_RESTORE" -> {
+                val r = command.activityRestore ?: throw IllegalArgumentException("activityRestore payload is required")
+                val restored = activityTrash.restore(userId, r.activityId)
+                mapOf("activityId" to restored.activityId, "activityType" to restored.activityType) to restored.activityId
+            }
             "COLLECTION_MEMBER_TOGGLE" -> {
                 val c = command.collectionMember ?: throw IllegalArgumentException("collectionMember payload is required")
                 if (c.member) collections.addMember(userId, c.collectionId, c.geoEntityId)
@@ -257,6 +308,22 @@ class SyncMutationService(
                     if (present) collections.removeMember(userId, c.collectionId, c.geoEntityId)
                 }
                 mapOf("collectionId" to c.collectionId, "geoEntityId" to c.geoEntityId, "member" to c.member) to null
+            }
+            "WANT_MUTATE" -> {
+                val w = command.wantMutation ?: throw IllegalArgumentException("wantMutation payload is required")
+                val result = explore.mutate(
+                    userId,
+                    w.geoEntityId,
+                    WantMutationDto(
+                        operationId = command.clientMutationId.toString(),
+                        expectedIntentRevision = w.expectedIntentRevision,
+                        action = w.action,
+                        episodeId = w.episodeId?.toString(),
+                        evidenceId = w.evidenceId?.toString(),
+                        clientOccurredAt = w.clientOccurredAt,
+                    ),
+                )
+                mapOf("intentRevision" to result.intentRevision) to null
             }
             else -> throw IllegalArgumentException("Unsupported mutation type")
         }

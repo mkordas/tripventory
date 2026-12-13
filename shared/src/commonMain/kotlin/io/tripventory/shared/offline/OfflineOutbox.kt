@@ -116,6 +116,27 @@ class OfflineOutbox(
         })
     }
 
+    /**
+     * After a `WANT_MUTATE` applies and returns [newIntentRevision], advance any still-pending Want mutation
+     * that was explicitly chained onto [completedMutationId] so it sends the authoritative revision.
+     */
+    suspend fun advanceChainedWantRevision(completedMutationId: String, newIntentRevision: String) = mutex.withLock {
+        val current = read()
+        var changed = false
+        val updated = current.map { item ->
+            if (item.mutationType != "WANT_MUTATE" || item.state != MutationState.PENDING) return@map item
+            val env = runCatching { json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson) }.getOrNull()
+                ?: return@map item
+            if (env.wantMutation.dependsOnMutationId != completedMutationId) return@map item
+            changed = true
+            val next = WantMutationEnvelope(
+                env.wantMutation.copy(expectedIntentRevision = newIntentRevision, dependsOnMutationId = null)
+            )
+            item.copy(payloadJson = json.encodeToString(WantMutationEnvelope.serializer(), next))
+        }
+        if (changed) write(updated)
+    }
+
     private fun read(): List<PendingMutation> {
         val raw = settings.getStringOrNull(storageKey) ?: return emptyList()
         return decodePendingMutations(raw, json)
@@ -185,11 +206,12 @@ class OfflineSyncEngine(private val outbox: PendingMutationStore, private val tr
         for (mutation in outbox.pending()) {
             val stream = streamOf(mutation)
             if (stream in blocked) continue
-            if (mutation.state == MutationState.CONFLICT) { blocked += stream; continue }
-            when (val result = transport.send(mutation)) {
-                MutationSendResult.Applied -> { outbox.remove(mutation.clientMutationId); applied++ }
+            val current = outbox.pending().firstOrNull { it.clientMutationId == mutation.clientMutationId } ?: continue
+            if (current.state == MutationState.CONFLICT) { blocked += stream; continue }
+            when (val result = transport.send(current)) {
+                MutationSendResult.Applied -> { outbox.remove(current.clientMutationId); applied++ }
                 is MutationSendResult.Conflict -> {
-                    outbox.markConflict(mutation.clientMutationId, result.message)
+                    outbox.markConflict(current.clientMutationId, result.message)
                     conflicts++
                     blocked += stream
                 }
