@@ -24,3 +24,13 @@
 | unesco-438 | [Badaling (438-001)](https://whc.unesco.org/en/list/438/maps/) | crenellated watchtower with a wall segment rising along the ridge |
 
 The live `--icon-audit` queue remains authoritative for outstanding cases. Exact feature location, visual reference, image rights, cultural guidance and independent review remain production prerequisites.
+
+## Revised identifiers
+
+Three further choices were matched to the pinned catalogue by the published coordinate pair, rather than assuming that a revised identifier was identical to its historic ID. Both identifiers are preserved in the ledger and the coordinate match is regression-tested.
+
+| Art key | Official ID | Pinned ID |
+|---|---|---|
+| unesco-1509 | [1509bis-001](https://whc.unesco.org/en/list/1509/maps/) | 1509-001 |
+| unesco-1364 | [1364rev-004a](https://whc.unesco.org/en/list/1364/maps/) | 1364-004 |
+| sight-amber-fort | [247rev-005](https://whc.unesco.org/en/list/247/maps/) | 247-005 |

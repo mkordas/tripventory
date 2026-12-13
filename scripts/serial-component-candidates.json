@@ -124,5 +124,35 @@
     "representative_component": "Badaling (438-001)",
     "source": "https://whc.unesco.org/en/list/438/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
     "concept_note": "crenellated watchtower with a wall segment rising along the ridge"
+  },
+  "unesco-1509": {
+    "unesco_ref": "1509",
+    "component_ref": "1509-001",
+    "official_component_ref": "1509bis-001",
+    "official_latitude": 31.46972222222222,
+    "official_longitude": 110.20777777777778,
+    "representative_component": "Shennongding (1509bis-001; pinned 1509-001)",
+    "source": "https://whc.unesco.org/en/list/1509/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "golden snub-nosed monkey; confirm habitat and species depiction; current official ID cross-referenced to pinned 1509-001 by matching published coordinates"
+  },
+  "unesco-1364": {
+    "unesco_ref": "1364",
+    "component_ref": "1364-004",
+    "official_component_ref": "1364rev-004a",
+    "official_latitude": 26.240819444444444,
+    "official_longitude": 50.61331111111111,
+    "representative_component": "Bū Māhir Seashore (1364rev-004a; pinned 1364-004)",
+    "source": "https://whc.unesco.org/en/list/1364/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "pearling dhow is a symbolic historic association with the departure shore, not a surviving component building; current official ID cross-referenced to pinned 1364-004 by matching published coordinates"
+  },
+  "sight-amber-fort": {
+    "unesco_ref": "247",
+    "component_ref": "247-005",
+    "official_component_ref": "247rev-005",
+    "official_latitude": 26.984722222222224,
+    "official_longitude": 75.85194444444444,
+    "representative_component": "Amber Fort (247rev-005; pinned 247-005)",
+    "source": "https://whc.unesco.org/en/list/247/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "honey-coloured ramparts and hilltop palace; do not combine with other Rajasthan forts; current official ID cross-referenced to pinned 247-005 by matching published coordinates"
   }
 }

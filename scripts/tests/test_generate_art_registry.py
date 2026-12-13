@@ -160,6 +160,8 @@ class GenerateArtRegistryTest(unittest.TestCase):
         by_key = {p.art_key: p for p in places}
         _, components = gen.read_tsv(gen.SETS_DIR / "unesco-components.tsv")
         component_ids = {(r["unesco_ref"], r["component_ref"]) for r in components}
+        coordinates = {(r["unesco_ref"], r["component_ref"]): (float(r["latitude"]), float(r["longitude"]))
+                       for r in components}
         audit = gen.build_icon_audit(gen.ROOT)
         active = {r["art_key"]: r for r in audit["briefs"]}
         for key, candidate in gen.SERIAL_COMPONENT_CANDIDATES.items():
@@ -169,6 +171,11 @@ class GenerateArtRegistryTest(unittest.TestCase):
             self.assertEqual(str(place.unesco_ref), candidate["unesco_ref"], key)
             self.assertGreater(place.component_count, 1, key)
             self.assertIn((candidate["unesco_ref"], candidate["component_ref"]), component_ids, key)
+            if "official_component_ref" in candidate:
+                self.assertNotEqual(candidate["official_component_ref"], candidate["component_ref"], key)
+                lat, lon = coordinates[(candidate["unesco_ref"], candidate["component_ref"])]
+                self.assertAlmostEqual(lat, candidate["official_latitude"], delta=0.0000051, msg=key)
+                self.assertAlmostEqual(lon, candidate["official_longitude"], delta=0.0000051, msg=key)
             default = gen.build_brief_row(place)
             self.assertEqual(candidate["representative_component"], default["representative_component"], key)
             self.assertIn(candidate["source"], default["references"].split("|"), key)
