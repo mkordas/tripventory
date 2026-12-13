@@ -2,6 +2,7 @@
 
 ## Stack & platform
 - **Kotlin & Gradle Kotlin DSL only** across `:backend`, `:shared`, `:composeApp`, `:androidApp`, `:e2eTest`. Zero Java, TypeScript, Maven, or npm product workflows without explicit owner approval.
+- Exact qualified zero-cost dependencies under OD-38/47/49/51 may be adopted with recorded rights, privacy and compatibility evidence without a repeat vote; other changes remain subject to the owner ledger and the toolchain restrictions above.
 - Keep Kotlin, Compose Multiplatform, Gradle, AGP, and Xcode versions pinned in `gradle/libs.versions.toml` / wrapper; recheck the official KMP compatibility matrix before changing any version.
 - Android KMP libraries use `com.android.kotlin.multiplatform.library` (AGP 9 built-in Kotlin, no legacy Kotlin Android plugin) with a thin `com.android.application` host. iOS Swift code is limited to launching `ComposeApp.framework`. Shared Compose `App()` is default across Android, iOS, and Web/Wasm.
 
