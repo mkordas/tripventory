@@ -80,7 +80,8 @@ internal fun EntityDetailPage(
     entityId: String,
     onBack: () -> Unit,
     onOpenEntity: (String) -> Unit,
-    onChanged: () -> Unit = {}
+    onChanged: () -> Unit = {},
+    setBrowseMemory: SetBrowseMemory = remember { SetBrowseMemory() },
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -207,7 +208,7 @@ internal fun EntityDetailPage(
                     PlaceChips(card.children, "entity-children", onOpenEntity)
                 }
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
-                    EntitySetsSection(api, card.sets, reload, card.id, onOpenEntity)
+                    EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)
                 }
                 if (card.entityType == "ATTRACTION") {
                     // Achievements are tracked apart from visits (TV-238); observation territories are the card's own country sides and parents.

@@ -226,6 +226,7 @@ fun App(
     }
     val tokenProvider = googleAuthProvider ?: accessTokenProvider
     val accountNamespace = googleAccount?.subject ?: "local"
+    val setBrowseMemory = remember(accountNamespace) { io.tripventory.compose.explore.SetBrowseMemory() }
     val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
     val readCache = remember(accountNamespace) {
@@ -643,6 +644,7 @@ fun App(
                     item {
                         io.tripventory.compose.explore.EntityDetailPage(
                             api = activeTravelDataApi, entityId = card.entityId,
+                            setBrowseMemory = setBrowseMemory,
                             onBack = { navigate(AppRoute.Explore()) },
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }

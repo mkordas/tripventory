@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -145,12 +146,7 @@ internal fun WorldSetCard(
                 }
             }
 
-            LinearProgressIndicator(
-                progress = { summary.fraction() },
-                color = tint,
-                trackColor = tint.copy(alpha = 0.14f),
-                modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50))
-            )
+            WorldSetProgressBar(summary.fraction(), tint)
 
             if (summary.members.isNotEmpty() || (onAction != null && summary.actionLabel != null)) {
                 Row(
@@ -246,4 +242,16 @@ internal fun WorldSetCard(
             }
         }
     }
+}
+
+
+/** Shared accessible progress treatment for World Sets and the entity card. */
+@Composable
+internal fun WorldSetProgressBar(fraction: Float, tint: Color) {
+    LinearProgressIndicator(
+        progress = { fraction.coerceIn(0f, 1f) },
+        color = tint,
+        trackColor = tint.copy(alpha = 0.14f),
+        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
+    )
 }

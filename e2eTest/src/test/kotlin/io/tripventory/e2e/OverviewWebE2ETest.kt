@@ -162,6 +162,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
+        page.locator("#entity-set-world_icons_250").clickCompose()
+        page.locator("#entity-set-panel").waitFor()
+        page.locator("#entity-set-filter-missing").clickCompose()
+        page.locator("#entity-set-more").clickCompose()
+        page.locator("#entity-set-member-missing").first().waitFor()
+        page.locator("#entity-set-close").clickCompose()
 
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-sheet").waitFor()
@@ -174,6 +180,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         page.getByText("Mark another visit").waitFor()
+        page.locator("#entity-set-world_icons_250").clickCompose()
+        page.locator("#entity-set-filter-collected").clickCompose()
+        page.locator("#entity-set-member-collected").filter(Locator.FilterOptions().setHasText("Colosseum")).first().waitFor()
+        page.locator("#entity-set-close").clickCompose()
     }
 
     @Test

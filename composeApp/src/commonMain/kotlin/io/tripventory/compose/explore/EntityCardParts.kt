@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -27,12 +28,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiTextEntity
+import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.EntityRefDto
 
 /** A rounded, softly outlined container with a small accent bar before its title; every block of the Entity Card uses it. */
@@ -106,13 +110,13 @@ internal fun entityTypeIcon(entityType: String): ImageVector = when (entityType)
 
 /** A set membership pill: localized set name plus its rank as a small accent badge. */
 @Composable
-internal fun SetPill(name: String, rank: Int?, progress: String? = null, onClick: (() -> Unit)? = null, description: String? = null) {
+internal fun SetPill(name: String, rank: Int?, progress: String? = null, onClick: (() -> Unit)? = null, description: String? = null, tag: String = "entity-set", selected: Boolean = false) {
     val accent = MaterialTheme.colorScheme.tertiary
     Surface(
         shape = RoundedCornerShape(50),
-        color = accent.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
-        modifier = Modifier.testTag("entity-set").let { m -> if (onClick != null) m.clickable(onClick = onClick) else m }
+        color = accent.copy(alpha = if (selected) 0.22f else 0.12f),
+        border = BorderStroke(if (selected) 2.dp else 1.dp, accent.copy(alpha = if (selected) 1f else 0.35f)),
+        modifier = Modifier.testTag(tag).heightIn(min = 48.dp).let { m -> if (onClick != null) m.clickable(role = Role.Button, onClick = onClick).semantics { this.selected = selected } else m }
             .let { m -> if (description != null) m.semantics { contentDescription = description } else m },
     ) {
         Row(Modifier.padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -141,4 +145,15 @@ internal fun setDisplayName(code: String): String {
         else -> null
     }
     return key?.let(strings::text) ?: code.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
+
+/** The same collectible vector vocabulary as WorldSetCard; place-specific art is supplied by TV-818. */
+internal fun setEmblemCategory(code: String): CollectibleCategory = when (code) {
+    "WORLD_UNESCO" -> CollectibleCategory.UNESCO
+    "WORLD_ISLANDS" -> CollectibleCategory.ISLAND
+    "WORLD_NATIONAL_PARKS" -> CollectibleCategory.NATIONAL_PARK
+    "WORLD_PEAKS_VOLCANOES" -> CollectibleCategory.MOUNTAIN_PEAK
+    "WORLD_WATERFALLS_CAVES_DESERTS" -> CollectibleCategory.WATERFALL
+    else -> CollectibleCategory.LANDMARK
 }

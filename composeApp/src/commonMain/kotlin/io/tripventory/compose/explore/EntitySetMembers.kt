@@ -1,19 +1,19 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.key
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalFocusManager
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.StatIcons
+import io.tripventory.compose.icons.CollectibleEmblem
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import androidx.compose.foundation.clickable
@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
@@ -61,6 +62,7 @@ internal fun EntitySetsSection(
     sets: List<EntitySetDto>,
     reloadKey: Int,
     currentEntityId: String,
+    browseMemory: SetBrowseMemory,
     onOpenEntity: (String) -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -68,11 +70,12 @@ internal fun EntitySetsSection(
     val ids = remember(sets) { sets.mapNotNull { it.collectionId }.distinct() }
     var progress by remember(api, ids) { mutableStateOf<Map<String, SetProgressDto>>(emptyMap()) }
     var stale by remember(api, ids) { mutableStateOf(false) }
-    var openId by remember(api, ids, currentEntityId) { mutableStateOf<String?>(null) }
+    var openId by remember(api, ids, currentEntityId) { mutableStateOf(browseMemory.get(currentEntityId)?.collectionId?.takeIf { it in ids }) }
     var refresh by remember(api, ids) { mutableStateOf(0) }
 
     LaunchedEffect(api, ids, reloadKey, refresh) {
         if (ids.isEmpty()) return@LaunchedEffect
+        stale = progress.isNotEmpty()
         try {
             val result = api.setProgress(ids).associateBy { it.collectionId }
             currentCoroutineContext().ensureActive()
@@ -81,6 +84,7 @@ internal fun EntitySetsSection(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
+            currentCoroutineContext().ensureActive()
             stale = true // keep the last known counts, labelled
         }
     }
@@ -93,8 +97,16 @@ internal fun EntitySetsSection(
             val counts = if (p?.total != null && p.collected != null) strings.text(UiTextEntity.SET_PROGRESS, p.collected, p.total) else null
             SetPill(
                 name, set.rank, counts,
-                onClick = id?.takeUnless { p?.state == "UNAVAILABLE" }?.let { { focus.clearFocus(force = true); openId = if (openId == it) null else it } },
+                onClick = id?.takeUnless { p?.state == "UNAVAILABLE" }?.let { collectionId ->
+                    {
+                        focus.clearFocus(force = true)
+                        openId = if (openId == collectionId) null else collectionId
+                        browseMemory.put(currentEntityId, openId?.let { SetBrowseSelection(it) })
+                    }
+                },
                 description = id?.takeUnless { p?.state == "UNAVAILABLE" }?.let { strings.text(UiTextEntity.SET_OPEN, name) },
+                tag = "entity-set-${set.collectionCode.lowercase()}",
+                selected = id != null && id == openId,
             )
         }
     }
@@ -104,11 +116,11 @@ internal fun EntitySetsSection(
     }
     val open = openId
     val openSet = sets.firstOrNull { it.collectionId == open }
-    if (open != null && openSet != null) {
+    if (open != null && openSet != null && progress[open]?.state != "UNAVAILABLE") {
         SetMembersPanel(
-            api, open, setDisplayName(openSet.collectionCode), progress[open], reloadKey, currentEntityId, onOpenEntity,
+            api, open, openSet.collectionCode, setDisplayName(openSet.collectionCode), progress[open], stale, reloadKey, currentEntityId, browseMemory, onOpenEntity,
             onEditionChanged = { stale = true; refresh++ },
-            onClose = { focus.clearFocus(force = true); openId = null },
+            onClose = { focus.clearFocus(force = true); openId = null; browseMemory.put(currentEntityId, null) },
         )
     }
 }
@@ -118,17 +130,22 @@ internal fun EntitySetsSection(
 private fun SetMembersPanel(
     api: TravelDataApi,
     collectionId: String,
+    collectionCode: String,
     name: String,
     progress: SetProgressDto?,
+    stale: Boolean,
     reloadKey: Int,
     currentEntityId: String,
+    browseMemory: SetBrowseMemory,
     onOpenEntity: (String) -> Unit,
     onEditionChanged: () -> Unit,
     onClose: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
-    var filter by remember(api, collectionId) { mutableStateOf(SetMemberFilter.ALL) }
+    val saved = remember(api, collectionId, currentEntityId) { browseMemory.get(currentEntityId)?.takeIf { it.collectionId == collectionId } }
+    var filter by remember(api, collectionId, currentEntityId) { mutableStateOf(saved?.filter ?: SetMemberFilter.ALL) }
+    var restore by remember(api, collectionId, currentEntityId) { mutableStateOf(saved) }
     // A generation owns both initial and subsequent requests. Replacing it cancels any in-flight page.
     val generation = remember(api, collectionId, filter, reloadKey, progress?.editionToken) { mutableStateOf(SetMemberState()) }
     var state by generation
@@ -137,11 +154,12 @@ private fun SetMembersPanel(
         val requested = state
         val cursor = requested.next
         try {
-            val page = api.setMembersPage(collectionId, filter.name, cursor, if (cursor == null) SET_TILE_PREVIEW else PAGE_SIZE)
+            val limit = if (cursor == null) restoreSetLimit(restore?.takeIf { it.filter == filter }) else PAGE_SIZE
+            val page = api.setMembersPage(collectionId, filter.name, cursor, limit)
             currentCoroutineContext().ensureActive()
             if (!requested.accepts(page)) {
                 state = requested.restart()
-                onEditionChanged()
+                if (state.pending) onEditionChanged()
             } else {
                 state = requested.append(page)
                 if (progress?.editionToken != null && page.editionToken != progress.editionToken) onEditionChanged()
@@ -153,19 +171,20 @@ private fun SetMembersPanel(
             // TV-327 rejects a stale/invalid cursor with 400. A transport/5xx failure must preserve the list.
             if (cursor != null && error is ApiCallException && error.statusCode == 400) {
                 state = requested.restart()
-                onEditionChanged()
+                if (state.pending) onEditionChanged()
             } else {
                 state = requested.failure()
             }
         }
     }
 
-    val matchingProgress = progress?.takeIf { state.edition == null || state.edition == it.editionToken }
+    val matchingProgress = progress?.takeIf { !stale && (state.edition == null || state.edition == it.editionToken) }
 
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth().testTag("entity-set-panel")) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(name, style = MaterialTheme.typography.titleSmall)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                CollectibleEmblem(category = setEmblemCategory(collectionCode), tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(28.dp))
+                Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 TextButton(onClick = onClose, modifier = Modifier.testTag("entity-set-close")) { Text(strings.text(UiTextEntity.SET_CLOSE)) }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -175,19 +194,29 @@ private fun SetMembersPanel(
                         SetMemberFilter.COLLECTED -> UiTextEntity.SET_FILTER_COLLECTED
                         SetMemberFilter.MISSING -> UiTextEntity.SET_FILTER_MISSING
                     }
-                    FilterChip(selected = filter == f, onClick = { focus.clearFocus(force = true); filter = f }, label = { Text(strings.text(label)) }, modifier = Modifier.testTag("entity-set-filter-${f.name.lowercase()}"))
+                    FilterChip(selected = filter == f, onClick = {
+                        if (filter != f) {
+                            focus.clearFocus(force = true)
+                            restore = null
+                            browseMemory.put(currentEntityId, SetBrowseSelection(collectionId, f))
+                            filter = f
+                        }
+                    }, label = { Text(strings.text(label) + (matchingProgress?.matching(f)?.let { " · $it" } ?: "")) }, modifier = Modifier.testTag("entity-set-filter-${f.name.lowercase()}"))
                 }
             }
             val total = matchingProgress?.total
             val collected = matchingProgress?.collected
             if (total != null && total > 0 && collected != null) {
                 Text(strings.text(UiTextEntity.SET_PROGRESS, collected, total), style = MaterialTheme.typography.labelLarge)
-                Box(Modifier.fillMaxWidth().height(6.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(50))) {
-                    Box(Modifier.fillMaxWidth((collected.toFloat() / total).coerceIn(0f, 1f)).height(6.dp)
-                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(50)))
+                WorldSetProgressBar((collected.toFloat() / total).coerceIn(0f, 1f), MaterialTheme.colorScheme.tertiary)
+            }
+            if (total != null && total > 0 && collected == total) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(StatIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                    Text(strings.text(UiTextEntity.SET_COMPLETE), color = MaterialTheme.colorScheme.tertiary)
                 }
             }
-            if (state.loaded && state.members.isEmpty() && !state.failed) {
+            if (state.loaded && state.members.isEmpty() && !state.failed && !(filter == SetMemberFilter.MISSING && total != null && total > 0 && collected == total)) {
                 val emptyKey = when {
                     total == 0 || filter == SetMemberFilter.ALL -> UiTextEntity.SET_EMPTY
                     filter == SetMemberFilter.COLLECTED -> UiTextEntity.SET_NONE_COLLECTED
@@ -207,7 +236,16 @@ private fun SetMembersPanel(
                         }
                     } else {
                         // Bounded viewport inside the parent scroll: only visible rows are composed, even for UNESCO.
-                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val listState = rememberLazyListState(
+                            initialFirstVisibleItemIndex = (restore?.index ?: 0).coerceIn(0, state.members.lastIndex),
+                            initialFirstVisibleItemScrollOffset = restore?.offset ?: 0,
+                        )
+                        LaunchedEffect(listState, state.members.size) {
+                            snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.collect { (index, offset) ->
+                                browseMemory.put(currentEntityId, SetBrowseSelection(collectionId, filter, index, offset, state.members.size))
+                            }
+                        }
+                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp), state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(state.members, key = { it.geoEntityId }) { m ->
                                 MemberTile(m, strings.text(if (m.visited) UiTextEntity.SET_FILTER_COLLECTED else UiTextEntity.SET_FILTER_MISSING), m.geoEntityId == currentEntityId, openMember)
                             }
@@ -250,7 +288,7 @@ private fun MemberTile(member: SetMemberDto, stateLabel: String, current: Boolea
         shape = RoundedCornerShape(12.dp),
         color = accent.copy(alpha = if (member.visited) 0.14f else 0.05f),
         border = BorderStroke(if (current) 2.dp else 1.dp, if (current) MaterialTheme.colorScheme.tertiary else accent.copy(alpha = 0.4f)),
-        modifier = Modifier.heightIn(min = 48.dp).clickable(enabled = !current) { onOpenEntity(member.geoEntityId) }.testTag(if (member.visited) "entity-set-member-collected" else "entity-set-member-missing")
+        modifier = Modifier.heightIn(min = 48.dp).clickable(enabled = !current, role = Role.Button) { onOpenEntity(member.geoEntityId) }.testTag(if (member.visited) "entity-set-member-collected" else "entity-set-member-missing")
             .semantics { contentDescription = "${member.name}, $stateLabel" },
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

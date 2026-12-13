@@ -78,4 +78,32 @@ class EntitySetMembersLogicTest {
         assertFalse(complete.pending)
         assertEquals(complete, complete.requestMore())
     }
+
+    @Test
+    fun automaticRecoveryIsBoundedAndManualRetryRearmsIt() {
+        val first = SetMemberState().append(SetMemberPageDto(listOf(member("a")), "cursor", 4))
+        val recovered = first.restart()
+        assertTrue(recovered.recovered)
+        val again = recovered.append(SetMemberPageDto(listOf(member("b")), "cursor2", 5))
+        val failure = again.restart()
+        assertTrue(failure.failed)
+        assertFalse(failure.pending)
+        assertEquals(again.members, failure.members)
+        assertFalse(failure.requestMore().recovered)
+    }
+
+    @Test
+    fun navigationMemoryKeepsSelectionAndBoundsRestoration() {
+        val memory = SetBrowseMemory()
+        val saved = SetBrowseSelection("set", SetMemberFilter.MISSING, index = 80, offset = 12, loadedCount = 250)
+        memory.put("entity", saved)
+        assertEquals(saved, memory.get("entity"))
+        assertEquals(100, restoreSetLimit(saved))
+        assertEquals(12, restoreSetLimit(null))
+        memory.put("entity", null)
+        assertNull(memory.get("entity"))
+        repeat(30) { memory.put(it.toString(), saved) }
+        assertNull(memory.get("0"))
+        assertEquals(saved, memory.get("29"))
+    }
 }

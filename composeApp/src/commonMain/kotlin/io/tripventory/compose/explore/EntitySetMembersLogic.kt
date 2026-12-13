@@ -33,14 +33,16 @@ internal data class SetMemberState(
     val pending: Boolean = true,
     val failed: Boolean = false,
     val request: Int = 0,
+    val recovered: Boolean = false,
 ) {
     val loaded: Boolean get() = edition != null
 
     fun requestMore(): SetMemberState =
         if (pending || (!failed && next == null)) this
-        else copy(pending = true, failed = false, request = request + 1)
+        else copy(pending = true, failed = false, request = request + 1, recovered = if (failed) false else recovered)
 
-    fun restart(): SetMemberState = SetMemberState(request = request + 1)
+    /** At most one automatic restart per generation; subsequent failures require explicit retry. */
+    fun restart(): SetMemberState = if (recovered) failure() else SetMemberState(request = request + 1, recovered = true)
 
     fun failure(): SetMemberState = copy(pending = false, failed = true)
 
@@ -57,3 +59,29 @@ internal data class SetMemberState(
         )
     }
 }
+
+
+/** Only navigation preferences, never user facts or cached membership; scoped to the signed-in app session. */
+internal data class SetBrowseSelection(
+    val collectionId: String,
+    val filter: SetMemberFilter = SetMemberFilter.ALL,
+    val index: Int = 0,
+    val offset: Int = 0,
+    val loadedCount: Int = 0,
+)
+
+internal class SetBrowseMemory {
+    private val selections = linkedMapOf<String, SetBrowseSelection>()
+
+    fun get(entityId: String): SetBrowseSelection? = selections[entityId]
+
+    fun put(entityId: String, selection: SetBrowseSelection?) {
+        selections.remove(entityId)
+        if (selection != null) selections[entityId] = selection
+        while (selections.size > 24) selections.remove(selections.keys.first())
+    }
+}
+
+/** Returning to a large list restores a bounded prefix, never an unbounded fetch. */
+internal fun restoreSetLimit(selection: SetBrowseSelection?): Int =
+    (selection?.loadedCount ?: SET_TILE_PREVIEW).coerceIn(SET_TILE_PREVIEW, 100)
