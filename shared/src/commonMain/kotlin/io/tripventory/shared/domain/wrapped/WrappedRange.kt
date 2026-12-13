@@ -32,7 +32,8 @@ data class WrappedRange(val start: LocalDate, val end: LocalDate) {
 
     fun contains(span: WrappedSpan?): Boolean = span != null && span.start >= start && span.end <= end
 
-    val years: IntRange get() = start.year..end.year
+    /** True when the range crosses a New Year, so months need their year. */
+    val spansYears: Boolean get() = start.year != end.year
 
     companion object {
         /** Parses two ISO days; a blank [to] makes a one-day range. Null when [from] is blank or either date is invalid or reversed. */

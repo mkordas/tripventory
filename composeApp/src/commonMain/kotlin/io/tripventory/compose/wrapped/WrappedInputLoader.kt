@@ -24,6 +24,13 @@ internal fun achievementsToSets(dto: AchievementsDto): List<WrappedSetProgress> 
     WrappedSetProgress(f.familyId, f.titleKey, f.collected ?: 0, total, best)
 }
 
+/** Departure and arrival local days, in whichever order they fall (a westbound date-line crossing lands on an earlier date). */
+internal fun flightSpan(departure: String, arrival: String): WrappedSpan? {
+    val dep = WrappedSpan.of(departure) ?: return null
+    val arr = WrappedSpan.of(arrival) ?: return dep
+    return WrappedSpan(minOf(dep.start, arr.start), maxOf(dep.end, arr.end))
+}
+
 /** Builds the Wrapped input from the achievements response and the flights and airports already cached on the device. */
 internal suspend fun loadWrappedInput(
     dto: AchievementsDto, readCache: OfflineReadCache, catalogue: AirportOfflineCatalogue?, aircraftTypeApi: AircraftTypeApi? = null
@@ -50,8 +57,7 @@ internal suspend fun loadWrappedInput(
             aircraftType = a.flight.aircraftTypeCode, aircraftTier = a.flight.aircraftTypeCode?.let(tiers::get),
             distanceKm = if (from != null && to != null) FlightDistanceCalculator.greatCircleKm(from, to) else null,
             distanceHasAmbiguousEndpoints = a.flight.originIata in ambiguousIata || destination in ambiguousIata,
-            span = WrappedSpan.of(a.flight.scheduledDeparture.localDateTime, a.flight.scheduledArrival.localDateTime)
-                ?: WrappedSpan.of(a.flight.scheduledDeparture.localDateTime)
+            span = flightSpan(a.flight.scheduledDeparture.localDateTime, a.flight.scheduledArrival.localDateTime)
         )
     }
     val flownCodes = flights.flatMap { listOf(it.originCode, it.destinationCode) }.toSet()

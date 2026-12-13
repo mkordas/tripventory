@@ -69,7 +69,7 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit, initia
     var rangeFrom by remember { mutableStateOf(initialRange?.start?.toString().orEmpty()) }
     var rangeTo by remember { mutableStateOf(initialRange?.end?.toString().orEmpty()) }
     val range = if (rangeMode) WrappedRange.parse(rangeFrom, rangeTo) else null
-    val period = year?.toString() ?: range?.let { "${it.start}-to-${it.end}" } ?: "all-time"
+    val period = year?.toString() ?: range?.let { "${it.start}-to-${it.end}" } ?: if (rangeMode) "journey" else "all-time"
     var format by remember { mutableStateOf(WrappedFormat.STORY_9_16) }
     var redaction by remember { mutableStateOf(WrappedRedaction()) }
     var index by remember { mutableStateOf(0) }
@@ -77,7 +77,10 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit, initia
     val saveFile = rememberSaveBinaryFile()
     val saveFiles = rememberSaveBinaryFiles()
     val years = remember(input) { input.flights.map { it.year }.distinct().sortedDescending() }
-    val slides = remember(input, year, range, redaction) { WrappedDeckBuilder.build(input, year, redaction, range) }
+    val slides = remember(input, year, range, rangeMode, redaction) {
+        // Journey chip without valid dates yet: nothing to show (never the all-time deck under a Journey label).
+        if (rangeMode && range == null) emptyList() else WrappedDeckBuilder.build(input, year, redaction, range)
+    }
     val current = index.coerceIn(0, (slides.size - 1).coerceAtLeast(0))
     val focus = remember { FocusRequester() }
     // Keep the arrow keys working after a click on a period chip or a card change by taking the focus back.

@@ -221,7 +221,7 @@ object WrappedDeckBuilder {
     }
 
     private fun buildDeck(input: WrappedInput, year: Int?, redaction: WrappedRedaction, range: WrappedRange?): List<WrappedSlide> {
-        val multiYear = range != null && range.start.year != range.end.year
+        val multiYear = range?.spansYears == true
         val flights = if (year == null) input.flights else input.flights.filter { it.year == year }
         val airports = input.airports.associateBy { it.code }
         val slides = buildList {
@@ -278,7 +278,9 @@ object WrappedDeckBuilder {
         input: WrappedInput, flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>, year: Int?, range: WrappedRange? = null
     ): WrappedSlide? {
         val lifetime = year == null && range == null
-        if (flights.isEmpty() && (!lifetime || (input.countriesVisited ?: 0) == 0)) return null
+        // A journey with only trips or visits still gets its period card, so every slide of the deck says which dates it covers.
+        val otherActivity = range != null && (input.trips.isNotEmpty() || input.places.isNotEmpty())
+        if (flights.isEmpty() && !otherActivity && (!lifetime || (input.countriesVisited ?: 0) == 0)) return null
         val visited = codes(flights).toSet()
         val rarest = rarestAirport(visited, airports)
         val measured = flights.filter { it.distanceKm != null }
@@ -312,7 +314,7 @@ object WrappedDeckBuilder {
             }
             if (busiest != null && flights.size >= 2) {
                 val (y, m) = busiest.key
-                add(WrappedLine("wrapped.line.busiest_month", WrappedValue.Month(m, if (lifetime || (range != null && range.start.year != range.end.year)) y else null), WrappedLineKind.DATE, notes = listOf(counted(busiest.value, "wrapped.note.flights"))))
+                add(WrappedLine("wrapped.line.busiest_month", WrappedValue.Month(m, if (lifetime || range?.spansYears == true) y else null), WrappedLineKind.DATE, notes = listOf(counted(busiest.value, "wrapped.note.flights"))))
             }
             topBy(flights) { route(it) }?.takeIf { it.second >= 2 }?.let {
                 add(name("wrapped.line.top_route", it.first, notes = listOf(counted(it.second, "wrapped.note.flights"))))

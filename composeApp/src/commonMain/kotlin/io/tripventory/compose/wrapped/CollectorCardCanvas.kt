@@ -91,16 +91,18 @@ internal fun WrappedSlide.toRenderModel(strings: UiStrings): WrappedRenderModel 
             )
         }
         else -> {
-            val hero = lines.firstOrNull()
             // A journey deck is titled with its dates ("Your journey · 3 May – 5 May"); with dates hidden it is just "Your journey".
             val period = (lines.firstOrNull { it.value is WrappedValue.DateRange }?.value as? WrappedValue.DateRange)?.takeIf { kind == WrappedSlideKind.JOURNEY_PASSPORT }
             val kicker = period?.let { strings.text(UiTextWrapped.JOURNEY_TITLE, it.format(strings)) } ?: strings.text(kind.titleKey())
+            // The dates already sit in the title, so the hero is the first other figure.
+            val body = if (kind == WrappedSlideKind.JOURNEY_PASSPORT) lines.filter { it.value !is WrappedValue.DateRange } else lines
+            val hero = body.firstOrNull()
             val topCount = ranking.maxOfOrNull { it.count }?.coerceAtLeast(1L) ?: 1L
             val heroProgress = (hero?.value as? WrappedValue.Progress)?.let { if (it.total > 0) it.collected.toFloat() / it.total else null }
             WrappedRenderModel(
                 kicker = kicker, title = null, titleDetail = null,
                 heroValue = hero?.value?.format(strings), heroLabel = hero?.let { strings.text(it.labelKey) },
-                tiles = lines.drop(1).map { it.tile(strings) },
+                tiles = body.drop(1).map { it.tile(strings) },
                 rank = ranking.mapIndexed { i, r -> RankRow(i + 1, r.nameKey?.let(strings::text) ?: r.name, r.detail, strings.text(r.unitKey, strings.integer(r.count)), r.fraction ?: (r.count.toFloat() / topCount)) },
                 bars = chart.map { BarRow(it.label?.format(strings)?.let { l -> if (it.label is WrappedValue.Month) strings.shortMonthName((it.label as WrappedValue.Month).month) else l }, it.value) },
                 progress = heroProgress, palette = palette, badge = badge, brand = brand

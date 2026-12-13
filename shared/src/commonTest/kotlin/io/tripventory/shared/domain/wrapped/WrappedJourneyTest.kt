@@ -61,6 +61,12 @@ class WrappedJourneyTest {
         assertFalse(WrappedRange(d("2025-05-01"), d("2025-05-31")).contains(null))
     }
 
+    @Test fun tripOnlyRangeStillGetsItsPeriodCard() {
+        val data = WrappedInput(trips = listOf(WrappedTrip("Alps", "CAR", 2025, 5, 3, 400.0, span = span("2025-05-02", "2025-05-04"))))
+        val deck = journey("2025-05-01", "2025-05-05", data)
+        assertEquals(WrappedSlideKind.JOURNEY_PASSPORT, deck.first().kind)
+    }
+
     @Test fun emptyRangeIsEmpty() = assertTrue(journey("2020-01-01", "2020-01-31").isEmpty())
 
     @Test fun rangeAcrossNewYearAndOneDay() {

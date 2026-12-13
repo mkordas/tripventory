@@ -75,11 +75,13 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     LaunchedEffect(api, accountNamespace) { load() }
 
     // A journey link (#/achievements?wrapped=from..to) opens the Studio on that range as soon as the data is ready.
-    LaunchedEffect(journey, data) {
+    // The link is used once: after Back, the normal Open button starts on All time again.
+    var pendingJourney by remember(journey) { mutableStateOf(journey) }
+    LaunchedEffect(pendingJourney, data) {
         val dto = data
-        if (journey != null && dto != null && wrapped == null) wrapped = loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi)
+        if (pendingJourney != null && dto != null && wrapped == null) wrapped = loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi)
     }
-    wrapped?.let { WrappedStudioScreen(it, onBack = { wrapped = null }, initialRange = journey); return }
+    wrapped?.let { WrappedStudioScreen(it, onBack = { wrapped = null; pendingJourney = null }, initialRange = pendingJourney); return }
     Column(Modifier.fillMaxWidth().testTag("achievements-page"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(strings.text(UiTextAchievements.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         toasts.firstOrNull()?.let { trophy ->
