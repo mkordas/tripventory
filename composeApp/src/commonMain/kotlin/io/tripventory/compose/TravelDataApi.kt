@@ -19,6 +19,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AccountErasureResponseDto
+import io.tripventory.shared.api.LastMemberDto
 import io.tripventory.shared.api.ProfileDto
 import io.tripventory.shared.api.UpdateProfileRequestDto
 import io.tripventory.shared.api.AchievementObservationDto
@@ -98,6 +99,8 @@ interface TravelDataApi {
     suspend fun entityDetail(entityId: String): EntityDetailDto? = null
     /** Progress of the given system sets in one call (TV-327). */
     suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = emptyList()
+    /** Entities that would finish started, almost-complete sets (TV-335). */
+    suspend fun lastMembers(): List<LastMemberDto> = emptyList()
     /** One page of a set's members; [filter] is `ALL`, `COLLECTED` or `MISSING` (TV-327). */
     suspend fun setMembersPage(collectionId: String, filter: String, cursor: String? = null, limit: Int = 24): SetMemberPageDto = SetMemberPageDto()
     suspend fun attractionAchievements(attractionId: String): List<AttractionAchievementDto> = emptyList()
@@ -263,6 +266,10 @@ class KtorTravelDataApi(
 
     override suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = call { token ->
         http.post("$baseUrl/api/v1/collections/progress") { auth(token); contentType(ContentType.Application.Json); setBody(SetProgressRequestDto(collectionIds)) }.body()
+    }
+
+    override suspend fun lastMembers(): List<LastMemberDto> = call { token ->
+        http.get("$baseUrl/api/v1/collections/last-members") { auth(token) }.body()
     }
 
     override suspend fun setMembersPage(collectionId: String, filter: String, cursor: String?, limit: Int): SetMemberPageDto = call { token ->
