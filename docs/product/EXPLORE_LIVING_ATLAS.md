@@ -66,7 +66,7 @@ Default off. Opt-in, reversible, and explained in one screen. Raw auto-visit sam
 - **Receipt:** every automatic visit shows when, how long and how accurate, with Undo. A day recap ("Today you inked 4 places") replaces a stream of notifications and can be shared.
 - **Nearby alerts** (optional inside Travel Mode): "Belém Tower, 1.2 km — on your Dream Map".
 - Imported GPX and past tracks stay review-only (existing TV-254/279). Web has no background detection.
-- **Memory Scan** (separately approved, TV-885): pick old photos; their embedded place and date are read on the device and matched to curated places as suggestions. Nothing is uploaded, no gallery is kept, no visit is created without a tap.
+- **Memory Scan is out of scope** (OD-41, TV-885 rejected; TV-886 postponed). Do not read photo EXIF to infer travel history. Separately approved boarding-pass capture is unaffected.
 
 ## Signature art
 
@@ -97,6 +97,6 @@ Canonical `GeoEntity` identity; read-time propagation to city and country; Tiers
 
 ## Release gates
 
-- **TV-836** — map, Been/Want, art everywhere and 100 % art coverage, on Android, iOS and Web.
-- **TV-825 → TV-889** — automatic visits, per platform, after field qualification and recorded owner approval.
+- **TV-836** — map, Been/Want, art everywhere and 100 % art coverage, on Android, iOS and Web. Full release requires TV-888 qualification. If unavailable, prepare an ATLAS-only alternative for explicit owner scope approval; do not silently release reduced scope.
+- **TV-825 → TV-889** — automatic visits, per platform, after positive field/privacy qualification and recorded release evidence under OD-40.
 - P1 lenses and exports ship independently once their prerequisites are in.

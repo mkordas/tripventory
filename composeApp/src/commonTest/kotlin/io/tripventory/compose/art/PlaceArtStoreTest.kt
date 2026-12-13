@@ -1,0 +1,78 @@
+package io.tripventory.compose.art
+
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.art.PlaceArtPack
+import io.tripventory.shared.art.PlaceArtSvgSubset
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class PlaceArtStoreTest {
+    private fun drawing(key: String) = PlaceArtSvgSubset.parse(
+        key,
+        """<svg viewBox="0 0 96 96"><g id="subject"><rect x="12" y="12" width="72" height="72" class="t-ink"/></g></svg>"""
+    )
+
+    @Test
+    fun loadsChunksLazilyEvictsLruAndSupportsLowMemoryEviction() = runTest {
+        val drawings = (1..12).map { i -> drawing("sight-item-${i.toString().padStart(2, '0')}") }
+        val pack = PlaceArtPack.write(drawings, maxChunkBytes = 240)
+        assertTrue(pack.chunks.size >= 3, "Expected >= 3 chunks, got ${pack.chunks.size}")
+
+        val store = PlaceArtStore(
+            source = InMemoryPlaceArtByteSource(pack),
+            maxCachedDrawings = 3,
+            maxCachedChunks = 2
+        )
+
+        // Accessing item 1 only loads chunk 0, not all chunks.
+        assertNotNull(store.get("sight-item-01"))
+        assertEquals(1, store.chunkLoadCount)
+        assertEquals(1, store.cachedDrawingCount)
+
+        // Fill LRU cache to capacity (3), touch item-01 so item-02 becomes oldest, then insert item-04.
+        assertNotNull(store.get("sight-item-02"))
+        assertNotNull(store.get("sight-item-03"))
+        assertNotNull(store.cachedOrNull("sight-item-01"))
+        assertNotNull(store.get("sight-item-04"))
+
+        assertEquals(3, store.cachedDrawingCount)
+        assertNotNull(store.cachedOrNull("sight-item-01"), "Recently touched item should stay in cache")
+        assertNull(store.cachedOrNull("sight-item-02"), "Least recently used item should be evicted")
+
+        // Low-memory eviction drops chunk cache and trims drawings cleanly; subsequent reads reload.
+        store.onLowMemory(keepDrawings = 1)
+        assertEquals(0, store.cachedChunkCount)
+        assertEquals(1, store.cachedDrawingCount)
+
+        assertNotNull(store.get("sight-item-12"))
+        assertTrue(store.cachedChunkCount <= 2)
+    }
+
+    @Test
+    fun returnsNullCleanlyForMissingOrCorruptedPack() = runTest {
+        val emptyStore = PlaceArtStore(InMemoryPlaceArtByteSource(emptyMap()))
+        assertNull(emptyStore.get("sight-eiffel-tower"))
+        assertNull(emptyStore.getSyncOrNull("sight-eiffel-tower"))
+        assertNull(emptyStore.get(null))
+        assertNull(emptyStore.get("   "))
+    }
+
+    @Test
+    fun artLodBreakpointsMatchPinnedContract() {
+        assertEquals(ArtLod.GLYPH, ArtLod.forSize(24.dp))
+        assertEquals(ArtLod.GLYPH, ArtLod.forSize(28.dp))
+        assertEquals(ArtLod.ICON, ArtLod.forSize(29.dp))
+        assertEquals(ArtLod.ICON, ArtLod.forSize(48.dp))
+        assertEquals(ArtLod.ICON, ArtLod.forSize(72.dp))
+        assertEquals(ArtLod.PLATE, ArtLod.forSize(73.dp))
+        assertEquals(ArtLod.PLATE, ArtLod.forSize(128.dp))
+
+        assertEquals(ArtLod.GLYPH, ArtLod.forSizePx(24))
+        assertEquals(ArtLod.ICON, ArtLod.forSizePx(48))
+        assertEquals(ArtLod.PLATE, ArtLod.forSizePx(128))
+    }
+}

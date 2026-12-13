@@ -129,6 +129,52 @@ class EntityDetailApiIntegrationTest {
     }
 
     @Test
+    fun `card maps overlapping sight sets to system collection ids and both progress counts update`() {
+        val sight = entity("ATTRACTION", "Set Test Tower")
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code) VALUES (?, 'LANDMARK')", sight)
+        val ids = List(2) { UUID.randomUUID() }
+        val codes = ids.map { "TV336_TEST_$it" }
+        val legacy = UUID.randomUUID()
+        try {
+            ids.zip(codes).forEach { (id, code) ->
+                // The two tables deliberately use different IDs; the mapping must use system_code.
+                val catalogId = UUID.randomUUID()
+                jdbc.update("INSERT INTO sight_collection(id, collection_code, name_key, description_key) VALUES (?, ?, 'test.name', 'test.description')", catalogId, code)
+                jdbc.update("INSERT INTO sight_catalog_entry(id, collection_id, geo_entity_id, slug, rank, category_code) VALUES (?, ?, ?, 'test-tower', 1, 'LANDMARK')", UUID.randomUUID(), catalogId, sight)
+                jdbc.update("INSERT INTO collection(id, owner_user_id, name, collection_kind, system_code, name_key) VALUES (?, NULL, 'Test', 'SYSTEM_SET', ?, 'test.name')", id, code)
+                jdbc.update("INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)", UUID.randomUUID(), id, sight)
+            }
+            jdbc.update("INSERT INTO sight_collection(id, collection_code, name_key, description_key) VALUES (?, ?, 'test.name', 'test.description')", legacy, "TV336_LEGACY_$legacy")
+            jdbc.update("INSERT INTO sight_catalog_entry(id, collection_id, geo_entity_id, slug, rank, category_code) VALUES (?, ?, ?, 'test-tower', 1, 'LANDMARK')", UUID.randomUUID(), legacy, sight)
+            val card = mapper.readTree(call("GET", "/api/v1/entities/$sight").also { assertEquals(200, it.statusCode(), it.body()) }.body())
+            val sets = card.path("sets").values().associateBy { it.path("collectionCode").asString() }
+            ids.zip(codes).forEach { (id, code) -> assertEquals(id.toString(), sets.getValue(code).path("collectionId").asString()) }
+            val legacyId = sets.getValue("TV336_LEGACY_$legacy").path("collectionId")
+            assertTrue(legacyId.isNull || legacyId.isMissingNode)
+            val request = """{"collectionIds":["${ids[0]}","${ids[1]}"]}"""
+            val before = mapper.readTree(call("POST", "/api/v1/collections/progress", request).also { assertEquals(200, it.statusCode(), it.body()) }.body())
+            assertEquals(2, before.size())
+            assertTrue(before.values().all { it.path("total").asInt() == 1 && it.path("collected").asInt() == 0 })
+            assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$sight","precision":"UNKNOWN"}""").statusCode())
+            val after = mapper.readTree(call("POST", "/api/v1/collections/progress", request).body())
+            assertEquals(2, after.size())
+            assertTrue(after.values().all { it.path("total").asInt() == 1 && it.path("collected").asInt() == 1 })
+            val missing = mapper.readTree(call("GET", "/api/v1/collections/${ids[0]}/members?filter=MISSING&limit=12").body())
+            assertEquals(0, missing.path("items").size())
+            val collected = mapper.readTree(call("GET", "/api/v1/collections/${ids[0]}/members?filter=COLLECTED&limit=12").body())
+            assertEquals(sight.toString(), collected.path("items").values().single().path("geoEntityId").asString())
+            assertEquals(1, jdbc.queryForObject("SELECT COUNT(*)::int FROM visit_episode WHERE user_id = ?", Int::class.java, demoUser))
+        } finally {
+            ids.forEach { id ->
+                jdbc.update("DELETE FROM collection_member WHERE collection_id = ?", id)
+                jdbc.update("DELETE FROM collection WHERE id = ?", id)
+            }
+            codes.forEach { jdbc.update("DELETE FROM sight_collection WHERE collection_code = ?", it) }
+            jdbc.update("DELETE FROM sight_collection WHERE id = ?", legacy)
+        }
+    }
+
+    @Test
     fun `unknown entity is a 404`() {
         assertEquals(404, call("GET", "/api/v1/entities/${UUID.randomUUID()}").statusCode())
     }

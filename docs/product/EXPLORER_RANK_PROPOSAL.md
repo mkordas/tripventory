@@ -1,6 +1,6 @@
 # Explorer Rank — The Living Atlas (TV-407)
 
-**Status:** proposal for TV-408 owner decision; no runtime, scoring, enum or flag change. OD-25 accepts the mechanism, not the provisional OD-14 bands. Keep `tripventory.achievements.explorer-rank-enabled=false` until TV-409 and the calibration/release gates below.
+**Status:** OD-42 selects twenty-stage Atlas Odyssey; exact final names/bands pending TV-410 calibration and TV-408 owner approval; no runtime, scoring, enum or flag change. OD-25 accepts the mechanism, not the provisional OD-14 bands. Keep `tripventory.achievements.explorer-rank-enabled=false` until TV-409 and the calibration/release gates below.
 
 ## Product promise
 
@@ -16,7 +16,7 @@ Three independent concepts: **Rank** = current total TP; **Traits** = how the re
 - No changes to existing award eligibility, source resolution or privacy. Unresolved data stays unknown; never manufacture score to fill a rank. The rank is a projection of today's supported recorded collection, not an assessment of someone's entire life.
 - Reuse `ExplorerRank.of`, `AchievementService`, `TpScoreCalculator`, `AchievementsDto` and existing UI. No new endpoint, DB table, graph traversal or engine for the core.
 
-## Preferred creative candidate D — The Atlas Odyssey (20 stages)
+## Selected direction D — The Atlas Odyssey (20 stages)
 
 Natural everyday travel titles first, increasingly aspirational titles later. The owner endorsed the exact seven-stage finale (XIV–XX) and rejected Cartographer and World Chronicler; do not reintroduce them as rank titles. Earlier names remain editorial candidates; thresholds are unchanged provisional D minima, not approved scores. Five chapters, not separate levels or reward systems: **Discovery** (I–IV), **Exploration** (V–VIII), **The Wider World** (IX–XIII), **Legends** (XIV–XVII), **Beyond Legend** (XVIII–XX). Titles are metaphors, not proof of travel style, expertise, global coverage or superiority.
 
@@ -90,7 +90,7 @@ Provisional translations; native review and cross-check against Traits/Curiositi
 | ETERNAL_VOYAGER | Eternal Voyager | Wieczny podróżnik | Ewiger Reisender | Viajero eterno | Voyageur éternel | Viaggiatore eterno | Viajante eterno |
 | LIVING_ATLAS | Living Atlas | Żywy Atlas | Lebender Atlas | Atlas viviente | Atlas vivant | Atlante vivente | Atlas vivo |
 
-## Compact fallback A — The Living Atlas (10 ranks)
+## Historical alternative A — The Living Atlas (10 ranks)
 
 Visual arc: a single mark becomes a route, compass, chart, atlas and ultimately a miniature world. Four editorial chapters (not additional levels): First Pages (I–III), Beyond the Familiar (IV–VI), The Far Horizons (VII–IX), The Living Atlas (X). Codes are proposed stable API identifiers; ordinals are presentation only. All thresholds below are **candidate** thresholds pending catalogue calibration and owner approval.
 
@@ -109,14 +109,14 @@ Visual arc: a single mark becomes a route, compass, chart, atlas and ultimately 
 
 The title is metaphorical: it never certifies global coverage, distance, a specific activity or a lifetime of travel. Avoid crowns of conquest, flags as superiority, military ranks, and terms such as "World Conqueror". Render names in sentence/title case as appropriate to locale.
 
-### Alternative editions (same TP contract, distinct editorial directions)
+### Historical alternative editions (not authorized for implementation)
 
 | Edition | Sequence (inclusive minima) | Trade-off |
 |---|---|---|
 | B — Compass & Chronicle (8) | Wayfarer 1 · Pathfinder 150 · Voyager 600 · Seasoned Traveller 2,000 · Horizon Seeker 6,000 · Atlas Keeper 15,000 · Worldwalker 40,000 · Living Atlas 90,000 | Compact, fewer transitions, clean mobile presentation. |
 | C — Celestial Atlas (12) | First Light 1 · Wayfarer 75 · Pathfinder 250 · Voyager 700 · Trailblazer 1,500 · Seasoned Traveller 3,000 · Globetrotter 6,000 · Horizon Seeker 12,000 · Atlas Keeper 24,000 · Meridian Keeper 45,000 · Worldwalker 75,000 · Living Atlas 120,000 | More granular early/mid progression, more art/localization, late thresholds particularly uncertain. |
 
-D is the preferred creative candidate with owner-endorsed finale and visual direction; A is the compact fallback, not a claim that ten or twenty is objectively optimal. B is fallback for simplicity; C if testing shows users value additional steps. Retire the earlier Ledger/nautical/Compact candidates: Passport Stamper, Logkeeper, World Archivist, Deckhand, Admiral and generic Master/Paragon do not carry the same aspirational, travel-neutral identity.
+D is the only selected direction under OD-42. A/B/C are historical comparison material, not fallbacks; changing the twenty-stage edition or endorsed finale requires a new explicit owner decision. Retire the earlier Ledger/nautical/Compact candidates: Passport Stamper, Logkeeper, World Archivist, Deckhand, Admiral and generic Master/Paragon do not carry the same aspirational, travel-neutral identity.
 
 Editorial longlist for owner selection (not new ranks): First Light, First Footstep, Wayfarer, Wanderer, Roamer, Trailfinder, Pathfinder, Voyager, Waymaker, Trailblazer, Seasoned Traveller, Compass Keeper, Map Weaver, Atlas Weaver, Globetrotter, Horizon Seeker, Horizon Hunter, Far Horizons, Meridian Keeper, Meridian Walker, Atlas Keeper, Atlas Laureate, Atlas Master, Worldwalker, World Weaver, World Collector, World of Stories, Earthbound Legend, Atlas Eternal, Living Atlas. Reject confusing synonyms in neighboring levels, titles already used by Traits or Curiosities, militaristic/conquest language, overly long labels, and names implying unsupported achievements. Choose one coherent arc, not a bag of individually catchy titles.
 
@@ -143,12 +143,12 @@ Counts C/U/R/E/L/M; family values are highest unlocked tiers; all rows are arith
 
 Early promotion target: a few ordinary new collectibles, not a special trip. D starts at 1, then 50; A starts at 1, then 100; e.g. ten Common entities or four Uncommon entities reach II without trophy bonuses. Later bands should be aspirational without implying a particular collection strategy. A 100,000 ceiling candidate is not yet demonstrated attainable; no assertion that Mythic entities are required or that a specific volume of Common entities is impossible.
 
-### Required pre-approval calibration deliverable (TV-408 gate; TV-409 must not silently choose bands)
+### Required TV-410 calibration deliverable (TV-408 gate; TV-409 must not silently choose bands)
 
 Run a reproducible offline/integration audit using the real seeded catalogue and production membership and score logic at a recorded commit/catalogue version. It must not be a new user-facing runtime scan. Report:
 1. Distinct TP-eligible entity count and TP sum by canonical domain and rarity (unknown/unavailable separately; dedup across sets, country lenses, aliases and UNESCO serial components). Count actual resolver-supported families and independently eligible one-shots; report upper bounds separately for active and historical-only items. A loose sum of independently maximal awards is an upper bound, not an achievable collection.
 2. Named feasible fixtures based on actual canonical IDs/evidence via existing resolver: one local/road weekend; ordinary European holiday; non-flying rail/road explorer; UNESCO/city specialist; frequent hub flyer with transit; island/territory collector; rare airport/aircraft collector; multi-continent generalist; experienced near-UN-completion traveller; historical/vaulted specialist; long-term broad collector. Record TP breakdown, supported/unknown awards, band and next gap. No private user data or invented travel percentile. Use only logically compatible confirmed inputs; fixtures need not claim real users made those trips.
-3. For each edition measure early first promotion, rank occupancy of *fixtures* (not population distribution), skipped bands on bulk import, progress gaps relative to ordinary new collections, non-flight route to meaningful mid/high ranks and at least one plausible evidence-backed route to top rank. If no such top-rank witness exists, lower the threshold or explicitly withhold that edition for owner review. No claims of universal attainable vaulted history.
+3. For selected edition D only, measure early first promotion, rank occupancy of *fixtures* (not population distribution), skipped bands on bulk import, progress gaps relative to ordinary new collections, non-flight route to meaningful mid/high ranks and at least one plausible evidence-backed route to top rank. If no such top-rank witness exists, lower the threshold or explicitly withhold the final table for owner review. No claims of universal attainable vaulted history.
 4. Sensitivity: recompute with separately approved future one-shots/Atlas/Regional/History editions only in labelled what-if scenarios (OD-26–28); assess +10/+25/+50% TP growth, newly resolved sets, catalogue corrections and deletions. Do not grant speculative awards or silently retune after launch. Stable bands until new owner decision; display a rules-version in audit/export if available, not invented precision.
 5. Produce machine-readable fixtures and a compact summary with selected thresholds, actual evidence, unknowns, reproduction command and commit. If an environment or data source is missing, mark that part BLOCKED and keep flag false. TV-408 can approve names/art independently; final thresholds require the evidence. No survey/analytics collection or background job.
 
@@ -158,7 +158,7 @@ Run a reproducible offline/integration audit using the real seeded catalogue and
 
 Progress = (TP − currentMin)/(nextMin − currentMin), clamped, using safe numeric conversion, not TP/nextMin; text “X TP to [rank]”; exact boundary starts the new band at 0%. Example for A: 2,840 TP = Trailblazer, 91.1% of its band, 160 TP to Seasoned Traveller. Never round a non-complete band to 100%. Rank list can render future titles without disclosing any hidden Curiosities. No new milestone TP.
 
-**Emblem system:** one vector family in Compose resources, one distinct silhouette per approved rank (20 for D, 10 for A), not recolored identical icons. Use the selected edition’s motif sequence above. Consistent linework, stroke at small sizes, one accent per chapter, light/dark and monochrome variants, no reliance on hue or animation, named accessible descriptions, 200% font wrapping. A Worldmark remains personal and independent; rank is a frame/cover motif, never a competing identity. No external images/fonts or AI runtime required.
+**Emblem system:** one vector family in Compose resources, one distinct silhouette per approved rank (20 for D), not recolored identical icons. Use the selected edition’s motif sequence above. Consistent linework, stroke at small sizes, one accent per chapter, light/dark and monochrome variants, no reliance on hue or animation, named accessible descriptions, 200% font wrapping. A Worldmark remains personal and independent; rank is a frame/cover motif, never a competing identity. No external images/fonts or AI runtime required.
 
 **Collector's Moment (reuse World Reveal / TV-255 and actual score delta):** first confirmed score or genuine rank promotion after a user action can produce one quiet foreground reveal. If bulk import crosses four bands, show final title and optional compact crossed-band ribbon, not four animations. No reveal on ordinary reload, sync, catalogue reclassification, correction, removal or restoring deleted evidence; do not persist a "highest ever" rank without a separate decision. If no reliable before/after state exists, present current rank quietly. Reduced-motion static equivalent. Undo/correct may lower current rank; show neutral “Your atlas was updated” and existing evidence, never punish or shame.
 
@@ -172,7 +172,7 @@ Progress = (TP − currentMin)/(nextMin − currentMin), clamped, using safe num
 
 These integrations are proposed extensions, not promised shipped features. TV-409 owns the rank header/atlas and reusable vector art only if owner approves that scope. Map each later integration to the existing feature owner/ticket and its status before implementation; do not add overlapping backlog tasks or new TV IDs in this docs PR. If an existing feature cannot cover a needed slice, owner can promote a focused follow-up after TV-409.
 
-## Localization draft for A (seven locales)
+## Historical localization draft for A (not the TV-410 deliverable)
 
 Stable codes above; actual user-facing words can differ by locale. Gender-neutral framing where possible (“Ranga: …”); avoid mechanically translating English idioms. All entries are proposed editorial translations, not native-speaker certified. PT is pt-PT draft consistent with voice guide. Wrap rather than truncate at 200%; don't force an 18-character limit that harms natural language.
 
@@ -193,14 +193,14 @@ Review collisions with existing Traits/Curiosities in all locales and ordering/i
 
 ## Verification and release
 
-- Boundaries for every minimum m: m−1 previous (or null), m and m+1 current; negative, zero, max supported Int, unknown server code, flag off/on. Strict ascending unique minima/codes, last band unbounded; monotone rank for monotone TP. For D: generate boundary cases from all 20 table minima, including 0/1, 49/50 and 99,999/100,000; validate chapter sizes 4/4/5/4/3. For A: 0 none; 1/99 I; 100/399 II; 400/1199 III; 1200/2999 IV; 3000/6999 V; 7000/14999 VI; 15000/29999 VII; 30000/59999 VIII; 60000/99999 IX; 100000+ X.
+- Boundaries for every minimum m: m−1 previous (or null), m and m+1 current; negative, zero, max supported Int, unknown server code, flag off/on. Strict ascending unique minima/codes, last band unbounded; monotone rank for monotone TP. Generate boundary cases from all 20 final TV-408-approved D minima; validate chapter sizes 4/4/5/4/3. Provisional D minima and historical A comparisons are not runtime acceptance thresholds.
 - Convert fixture calculations to deterministic shared tests; score unchanged on rank toggles, canonical dedup, overlap, confirmed import, transit, planned, correction/deletion/restoration and unknown-source cases. Same total always same rank even with different Traits. API code not locale-dependent.
 - Compose tests: zero, error, disabled, every rank, exact boundary, near-complete rounding, top rank, multi-band import, dark/light, reduced motion, accessibility/keyboard, seven locales and unknown-code fallback. Web smoke and supported mobile rendering checks.
 - No production flag enable until TV-408 explicitly approves exact edition/codes/names/thresholds after calibration, localization review and TV-409 regression. Flag rollback must leave scoring and cabinet intact; no rank DB migration. Check changed scripts and shared rank tests plus existing backend/compose regression when runtime changes land.
 
-## Decisions for TV-408
+## Exact table decisions for TV-408 (edition D already selected)
 
-1. Confirm D's remaining early/mid titles and calibrated bands; preserve the owner-endorsed finale and Celestial Cartography direction. A/B/C remain compact alternatives only if explicitly reconsidered.
+1. Confirm D's remaining early/mid titles and calibrated bands; preserve the owner-endorsed finale and Celestial Cartography direction. A/B/C are historical only; reconsideration requires a new owner decision.
 2. Review evidence-backed calibration, choose exact thresholds, approve all stable codes and localized names.
 3. Approve core Rank Atlas/header scope and flag gate; optionally promote existing-feature integrations in dependency order (Reveal, Studio, Briefing, Chronicle).
 4. Confirm no rank persistence, additional awards, leaderboard, scoring change, telemetry or public profile. Future threshold changes require owner decision.

@@ -12,5 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Dispatcher regression tests
         run: bash scripts/test-backlog-item.sh
+      - name: Owner decision consistency and regression tests
+        run: python3 scripts/owner-decision-doctor.py --self-test
       - name: Validate backlog graph
         run: SKIP_GH=1 bash scripts/backlog-item.sh --doctor
