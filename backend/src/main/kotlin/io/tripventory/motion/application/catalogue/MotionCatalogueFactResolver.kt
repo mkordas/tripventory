@@ -6,6 +6,8 @@ import io.tripventory.shared.domain.motion.MotionFactLimits
 import io.tripventory.shared.domain.motion.MotionFactPrecision
 import io.tripventory.shared.domain.motion.MotionFactProvenance
 import io.tripventory.shared.domain.motion.MotionFactScope
+import io.tripventory.shared.domain.motion.MotionFactScopeKind
+import io.tripventory.shared.api.EntityGeometryDto
 import io.tripventory.shared.domain.motion.MotionFactSnapshot
 import io.tripventory.shared.domain.motion.MotionFactSource
 import io.tripventory.shared.domain.motion.MotionFactValidator
@@ -31,11 +33,11 @@ data class PublicFactResolution(
     val snapshot: MotionFactSnapshot,
     val attributions: List<PublicFactAttribution>,
     val excluded: List<ExcludedFact>,
+    val geometryByFactId: Map<String, EntityGeometryDto> = emptyMap(),
 )
 
 /**
- * Public-only fact resolver for editorial Motion stories (TV-516). Reads a bounded, in-memory catalogue (no personal data,
- * no database) and emits the same typed [MotionFactSnapshot] contract as the personal path, with
+ * Public-only fact resolver for editorial Motion stories (TV-516). Reads a bounded, in-memory review catalogue and reconciles it with public canonical data (no personal data) and emits the same typed [MotionFactSnapshot] contract as the personal path, with
  * [MotionPurpose.EDITORIAL_PUBLIC]. A row is used only with an allowed licence, credit, https source, a fresh as-of date
  * and, for time-sensitive claims, explicit editorial approval; anything else is excluded with a reason, never guessed.
  */
@@ -54,25 +56,30 @@ class MotionCatalogueFactResolver(
     fun resolve(request: PublicFactRequest): PublicFactResolution {
         require(request.subjects.size <= PublicFactRequest.MAX_SUBJECTS) { "At most ${PublicFactRequest.MAX_SUBJECTS} subjects" }
         require(request.locale in MotionLimits.locales) { "Unsupported locale ${request.locale}" }
+        require(request.subjects.all { it.length in 1..96 && it.none { c -> c.isISOControl() || c.isWhitespace() } }) { "Invalid subject key" }
         val today = LocalDate.now(clock)
         val excluded = ArrayList<ExcludedFact>()
         val facts = ArrayList<Pair<MotionFact, PublicFactAttribution>>()
+        val geometry = LinkedHashMap<String, EntityGeometryDto>()
         for (subject in request.subjects.sorted()) {
             val rows = bySubject[subject]
             if (rows == null) { excluded += ExcludedFact(subject, "", PublicFactExclusion.UNKNOWN_SUBJECT); continue }
             for (r in rows) {
                 val reason = reject(r, today)
                 if (reason != null) { excluded += ExcludedFact(r.subject, r.attribute, reason); continue }
-                val subject = canonical.find(r, request.locale)
-                if (subject == null) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.CANONICAL_MISMATCH); continue }
-                if (r.valueType == PublicFactValueType.UNKNOWN) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.INVALID); continue }
-                val id = MotionFactIds.derive(SALT, "${subject.key}|${r.attribute}")
+                if (r.valueType == PublicFactValueType.UNKNOWN) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.UNKNOWN_VALUE); continue }
+                if (facts.size >= MotionFactLimits.MAX_FACTS) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.LIMIT_EXCEEDED); continue }
+                val methodLabel = PublicFactLabels.get(request.locale, r.methodKey)
+                if (methodLabel == null) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.INVALID); continue }
+                val canonicalSubject = canonical.find(r, request.locale)
+                if (canonicalSubject == null) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.CANONICAL_MISMATCH); continue }
+                val id = MotionFactIds.derive(SALT, "${canonicalSubject.key}|${r.attribute}")
                 if (facts.any { it.first.id == id }) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.INVALID); continue }
                 val fact = MotionFact(
                     id = id,
                     kind = r.kind,
                     scope = MotionFactScope(r.scope),
-                    precision = MotionFactPrecision.EXACT,
+                    precision = if (r.attribute == "elevation" && r.unit == "m") MotionFactPrecision.APPROXIMATE else MotionFactPrecision.EXACT,
                     value = when (r.valueType) {
                         PublicFactValueType.COUNT -> MotionFactValue.Count(requireNotNull(r.n), r.of)
                         PublicFactValueType.MEASURE -> MotionFactValue.Measure(requireNotNull(r.n), requireNotNull(r.unit))
@@ -82,14 +89,14 @@ class MotionCatalogueFactResolver(
                     methodKey = r.methodKey,
                     provenance = MotionFactProvenance(MotionFactSource.PUBLIC_CATALOGUE, r.version),
                     labelKey = r.labelKey,
-                    label = subject.label,
+                    label = PublicFactLabels.get(request.locale, r.labelKey) ?: canonicalSubject.label,
                     evidenceUrl = r.sourceUrl,
                 )
                 // Each candidate must pass the shared contract on its own; a malformed row is excluded, never fatal.
                 val single = MotionFactSnapshot(MotionFactLimits.SCHEMA_VERSION, MotionPurpose.EDITORIAL_PUBLIC, request.locale, PRIVACY, listOf(fact))
                 if (MotionFactValidator.validate(single).isNotEmpty()) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.INVALID); continue }
-                if (facts.size >= MotionFactLimits.MAX_FACTS) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.LIMIT_EXCEEDED); continue }
-                facts += fact to PublicFactAttribution(id, r.sourceName, r.sourceUrl, r.license, r.credit, r.asOf, r.rightsEvidenceUrl, r.methodology, r.reviewReference)
+                canonicalSubject.geometry?.let { geometry[id] = it }
+                facts += fact to PublicFactAttribution(id, r.sourceName, r.sourceUrl, r.license, r.credit, r.asOf, r.rightsEvidenceUrl, r.methodology, r.reviewReference, r.rightsNotes, methodLabel)
             }
         }
         val sorted = facts.sortedBy { it.first.id }
@@ -101,7 +108,7 @@ class MotionCatalogueFactResolver(
         )
         val errors = MotionFactValidator.validate(snapshot)
         check(errors.isEmpty()) { "Resolved snapshot invalid: ${errors.take(3)}" }
-        return PublicFactResolution(snapshot, sorted.map { it.second }, excluded.sortedWith(compareBy({ it.subject }, { it.attribute })))
+        return PublicFactResolution(snapshot, sorted.map { it.second }, excluded.sortedWith(compareBy({ it.subject }, { it.attribute })), geometry.toSortedMap())
     }
 
     private fun reject(r: PublicFactRecord, today: LocalDate): PublicFactExclusion? {
@@ -115,10 +122,10 @@ class MotionCatalogueFactResolver(
             r.license in ATTRIBUTION_LICENSES && r.credit.isBlank() -> PublicFactExclusion.MISSING_CREDIT
             !safeHttps(r.sourceUrl) -> PublicFactExclusion.UNSAFE_SOURCE
             r.asOf.isAfter(today) -> PublicFactExclusion.INVALID
-            ChronoUnit.DAYS.between(r.asOf, today) > (if (r.timeSensitive || r.scope == io.tripventory.shared.domain.motion.MotionFactScopeKind.CURRENT) 365L else 3650L) -> PublicFactExclusion.STALE
-            (r.timeSensitive || r.scope == io.tripventory.shared.domain.motion.MotionFactScopeKind.CURRENT) && r.approval != PublicFactApproval.EDITORIAL_APPROVED -> PublicFactExclusion.NEEDS_EDITORIAL_APPROVAL
+            ChronoUnit.DAYS.between(r.asOf, today) > (if (r.timeSensitive || r.scope == MotionFactScopeKind.CURRENT) 365L else 3650L) -> PublicFactExclusion.STALE
+            (r.timeSensitive || r.scope == MotionFactScopeKind.CURRENT) && r.approval != PublicFactApproval.EDITORIAL_APPROVED -> PublicFactExclusion.NEEDS_EDITORIAL_APPROVAL
             r.verification != PublicFactVerification.VERIFIED || r.reviewReference.isBlank() || r.methodology.isBlank() -> PublicFactExclusion.UNVERIFIED
-            !safeHttps(r.rightsEvidenceUrl) -> PublicFactExclusion.MISSING_RIGHTS_EVIDENCE
+            !r.rightsApproved || !safeHttps(r.rightsEvidenceUrl) || (r.license == "ODbL-1.0" && r.rightsNotes.isBlank()) -> PublicFactExclusion.MISSING_RIGHTS_EVIDENCE
             else -> null
         }
     }

@@ -35,17 +35,20 @@ data class PublicFactRecord(
     val rightsEvidenceUrl: String = "",
     val methodology: String = "",
     val reviewReference: String = "",
+    val rightsApproved: Boolean = false,
+    val rightsNotes: String = "",
+    val assetSha256: String = "",
 ) {
     /** Canonical key behind the opaque fact id: stable, never a localized label. */
     val canonicalKey: String get() = "$subject|$attribute"
 }
 
 /** Why a row was left out of a story; unknown or unverifiable claims are excluded, never guessed. */
-enum class PublicFactExclusion { UNKNOWN_SUBJECT, LICENSE_NOT_ALLOWED, MISSING_CREDIT, UNSAFE_SOURCE, STALE, NEEDS_EDITORIAL_APPROVAL, UNVERIFIED, MISSING_RIGHTS_EVIDENCE, CANONICAL_MISMATCH, LIMIT_EXCEEDED, INVALID }
+enum class PublicFactExclusion { UNKNOWN_SUBJECT, LICENSE_NOT_ALLOWED, MISSING_CREDIT, UNSAFE_SOURCE, STALE, NEEDS_EDITORIAL_APPROVAL, UNVERIFIED, MISSING_RIGHTS_EVIDENCE, CANONICAL_MISMATCH, LIMIT_EXCEEDED, UNKNOWN_VALUE, INVALID }
 
 data class ExcludedFact(val subject: String, val attribute: String, val reason: PublicFactExclusion)
 
-data class PublicFactAttribution(val factId: String, val sourceName: String, val sourceUrl: String, val license: String, val credit: String, val asOf: LocalDate, val rightsEvidenceUrl: String, val methodology: String, val reviewReference: String)
+data class PublicFactAttribution(val factId: String, val sourceName: String, val sourceUrl: String, val license: String, val credit: String, val asOf: LocalDate, val rightsEvidenceUrl: String, val methodology: String, val reviewReference: String, val rightsNotes: String, val methodLabel: String)
 
 /** No unused column may silently change or disappear from a claim. */
 internal fun PublicFactRecord.hasValidValueShape(): Boolean = when (valueType) {

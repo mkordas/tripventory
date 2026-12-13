@@ -17,7 +17,7 @@ class MotionCatalogueFactResolverTest {
     private val today = LocalDate.of(2026, 12, 12)
     private val clock = Clock.fixed(Instant.parse("2026-12-12T00:00:00Z"), ZoneOffset.UTC)
     private val pending = PublicFactCatalogue.load()
-    private val shipped = pending.map { it.copy(verification = PublicFactVerification.VERIFIED, rightsEvidenceUrl = "https://example.org/rights", methodology = "Test method", reviewReference = "test-review", approval = PublicFactApproval.EDITORIAL_APPROVED) }
+    private val shipped = pending.map { it.copy(verification = PublicFactVerification.VERIFIED, rightsEvidenceUrl = "https://example.org/rights", methodology = "Test method", reviewReference = "test-review", rightsApproved = true, approval = PublicFactApproval.EDITORIAL_APPROVED) }
     private val canonical = PublicFactCanonicalLookup { r, _ -> CanonicalPublicSubject(r.subject, r.label) }
     private val resolver = MotionCatalogueFactResolver(shipped, canonical, clock)
     private val all = setOf("set:benelux", "airport:ZUDC", "airport:SLLP")
@@ -76,7 +76,7 @@ class MotionCatalogueFactResolverTest {
         val head = PublicFactCatalogue.header.joinToString("\t")
         assertThrows<IllegalArgumentException> { PublicFactCatalogue.parse("wrong\theader\nx") }
         assertThrows<IllegalArgumentException> { PublicFactCatalogue.parse("$head\nonly\tthree\tcols") }
-        val line = "set:benelux\tmembers\tMEMBERSHIP\tCOUNT\t3\t3\t\tCURRENT\tB\tmotion.a\tmotion.b\tcatalogue-2026.12\thttps://x.org\tS\t2026-12-01\tCC0\tC\ttrue\tNONE\tPENDING\t\t\t"
+        val line = "set:benelux\tmembers\tMEMBERSHIP\tCOUNT\t3\t3\t\tCURRENT\tB\tmotion.a\tmotion.b\tcatalogue-2026.12\thttps://x.org\tS\t2026-12-01\tCC0\tC\ttrue\tNONE\tPENDING\t\t\t\tfalse\t\t"
         assertEquals(1, PublicFactCatalogue.parse("$head\n$line").size)
         assertThrows<IllegalArgumentException> { PublicFactCatalogue.parse("$head\n$line\n$line") }
     }
@@ -114,5 +114,22 @@ class MotionCatalogueFactResolverTest {
     @Test fun `negative elevations are valid but negative counts are not`() {
         assertTrue(excluded(row().copy(n = -10)).isEmpty())
         assertEquals(listOf(PublicFactExclusion.INVALID), excluded(row().copy(valueType = PublicFactValueType.COUNT, n = -1, unit = null)))
+    }
+    @Test fun `all seven locales have approved fixture labels and methods`() {
+        for (locale in listOf("en", "pl", "de", "es", "fr", "it", "pt")) {
+            val result = resolver.resolve(PublicFactRequest(all, locale))
+            assertEquals(3, result.snapshot.facts.size)
+            assertTrue(result.attributions.all { it.methodLabel.isNotBlank() })
+        }
+        val en = resolver.resolve(PublicFactRequest(all, "en"))
+        val pl = resolver.resolve(PublicFactRequest(all, "pl"))
+        assertEquals(en.snapshot.factIds, pl.snapshot.factIds)
+        assertTrue(en.attributions.map { it.methodLabel } != pl.attributions.map { it.methodLabel })
+    }
+
+    @Test fun `unknown values and unapproved ODbL obligations are excluded`() {
+        assertEquals(listOf(PublicFactExclusion.UNKNOWN_VALUE), excluded(row().copy(valueType = PublicFactValueType.UNKNOWN, n = null, unit = null)))
+        assertEquals(listOf(PublicFactExclusion.MISSING_RIGHTS_EVIDENCE), excluded(row(license = "ODbL-1.0")))
+        assertEquals(listOf(PublicFactExclusion.MISSING_RIGHTS_EVIDENCE), excluded(row().copy(rightsApproved = false)))
     }
 }

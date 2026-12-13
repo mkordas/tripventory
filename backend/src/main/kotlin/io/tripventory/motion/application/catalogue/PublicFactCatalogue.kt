@@ -10,7 +10,7 @@ object PublicFactCatalogue {
     val header = listOf(
         "subject", "attribute", "kind", "valueType", "n", "of", "unit", "scope", "label", "labelKey", "methodKey", "version",
         "sourceUrl", "sourceName", "asOf", "license", "credit", "timeSensitive", "approval",
-        "verification", "rightsEvidenceUrl", "methodology", "reviewReference",
+        "verification", "rightsEvidenceUrl", "methodology", "reviewReference", "rightsApproved", "rightsNotes", "assetSha256",
     )
 
     fun parse(text: String): List<PublicFactRecord> {
@@ -48,6 +48,9 @@ object PublicFactCatalogue {
                 rightsEvidenceUrl = c[20].trim(),
                 methodology = c[21].trim(),
                 reviewReference = c[22].trim(),
+                rightsApproved = when (c[23].trim()) { "true" -> true; "false" -> false; else -> bad("bad rightsApproved") },
+                rightsNotes = c[24].trim(),
+                assetSha256 = c[25].trim(),
             )
             require('|' !in record.subject && '|' !in record.attribute) { "$FILE row $no: invalid key" }
             require(record.hasValidValueShape()) { "$FILE row $no: inconsistent value columns" }
