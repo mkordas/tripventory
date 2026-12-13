@@ -45,13 +45,13 @@ The authoritative `catalogue-art/assignments.tsv` pins ownership and row order. 
 
 ## Source & Rights Spot Audit
 
-- **UNESCO properties (1,273 places):** every brief cites ≥ 2 open-licensed factual references:
-  - UNESCO World Heritage Centre listing (`https://whc.unesco.org/en/list/<ref>`, CC BY-SA 3.0 IGO)
+- **UNESCO properties (1,273 places):** every draft lists ≥ 2 factual research leads; visual rights and relevance remain to be verified:
+  - UNESCO World Heritage Centre listing (`https://whc.unesco.org/en/list/<ref>`, visual asset licence unverified)
   - UNESCO DataHub `whc001` record (`https://data.unesco.org/explore/dataset/whc001/table/?q=id_no:<ref>`, CC BY-SA 4.0)
   - Wikidata entity (`https://www.wikidata.org/wiki/<QID>`, CC0 1.0) for all 1,173 properties with a pinned QID
-- **Non-UNESCO curated sights (207 places):** every brief cites ≥ 2 open-licensed factual references:
+- **Non-UNESCO curated sights (207 places):** every draft lists ≥ 2 factual research leads; visual rights and relevance remain to be verified:
   - OpenStreetMap pinned coordinate link (`https://www.openstreetmap.org/?mlat=...&mlon=...`, ODbL 1.0)
-  - Wikimedia Commons factual reference search (`https://commons.wikimedia.org/w/index.php?search=...`, CC BY-SA / Public Domain per file)
+  - Wikimedia Commons factual reference search (`https://commons.wikimedia.org/w/index.php?search=...`, individual file and licence must be selected)
 - **Originality rule:** references establish architectural/geographic facts only; no tracing, no copying of photos/logos/UNESCO emblems, no template recolours.
 
 ## Shard Table (40 Disjoint Shards)
@@ -100,3 +100,9 @@ Within each group, places are ordered deterministically by `UNESCO region → pr
 | `unesco-cultural/24` | TV-877 | 39 | 1 | 0 | `places-38.bin` | Europe and North America, Latin America and the Caribbean (ARG–VAT) |
 | `unesco-cultural/25` | TV-878 | 39 | 2 | 0 | `places-39.bin` | Latin America and the Caribbean (COL–MEX) |
 | `unesco-cultural/26` | TV-879 | 39 | 2 | 1 | `places-40.bin` | Latin America and the Caribbean (MEX–VEN) |
+
+## Brief readiness gate (required before drawing)
+
+All 1,480 briefs begin as **DRAFT**, including the golden set. 81 have individually authored candidate compositions; the rest retain heuristic clues in `candidate_features`, never as mandatory visual facts. The drawing owner must research the actual subject, select two specific and rights-checked references, name the representative component for serial properties, complete the signature/composition/story/avoid/lookalike/distinction/sensitivity fields and record an independent factual reviewer. Only then change `brief_review_status` to `READY`. A DRAWN or REVIEWED registry entry without a READY brief fails validation. `--check --require-ready` is the all-catalogue readiness gate; normal CI allows explicitly unfinished drafts. No claim is made that any draft's visual references have been verified.
+
+The 24-place golden set remains the owner-approved pilot scope; before production, propose an additional recognition stress set covering geoglyphs, industrial works, memorials, underwater sites, caves and serial properties. Do not silently change the approved golden set or hero identities.

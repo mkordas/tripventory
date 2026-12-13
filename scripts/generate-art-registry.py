@@ -248,6 +248,411 @@ CURATED_BRIEF_OVERRIDES: dict[str, dict[str, str]] = {
     },
 }
 
+# Additional place-specific drafts; factual approval still requires independent review.
+DRAFT_BRIEF_OVERRIDES = {
+    "sight-bwindi": {
+        "viewpoint": "forest-floor portrait",
+        "must_show_features": "mountain gorilla among broad leaves|layered misty montane rainforest|tangled understory and vines",
+        "accents": "forest|olive",
+        "notes": "No snow or alpine summit; preserve the forest habitat.",
+        "representative_component": ""
+    },
+    "sight-nazca-lines": {
+        "viewpoint": "overhead desert view",
+        "must_show_features": "continuous hummingbird geoglyph outline|long pointed beak and spread wings|pale cleared lines against desert pavement",
+        "accents": "ochre|terracotta",
+        "notes": "Use the Hummingbird geoglyph, not buildings.",
+        "representative_component": "Hummingbird geoglyph"
+    },
+    "sight-christ-the-redeemer": {
+        "viewpoint": "frontal low-angle view",
+        "must_show_features": "outstretched horizontal arms|tall Art Deco robe silhouette|pedestal on steep Corcovado ridge",
+        "accents": "ice|forest",
+        "notes": "Keep the statue's arms distinct from generic architecture.",
+        "representative_component": ""
+    },
+    "sight-louvre": {
+        "viewpoint": "courtyard three-quarter view",
+        "must_show_features": "central glass pyramid with diagonal lattice|historic palace wings behind|small flanking pyramid silhouettes",
+        "accents": "slate|ochre",
+        "notes": "Make the contrast between glass and historic stone the signature.",
+        "representative_component": ""
+    },
+    "sight-robben-island": {
+        "viewpoint": "prison courtyard view",
+        "must_show_features": "low prison cell block|barred windows|enclosed exercise yard",
+        "accents": "slate|ochre",
+        "notes": "Treat incarceration and apartheid history respectfully; no celebratory embellishment.",
+        "representative_component": "Robben Island maximum-security prison"
+    },
+    "sight-sydney-opera-house": {
+        "viewpoint": "harbour-side profile",
+        "must_show_features": "overlapping pointed shell roofs|stepped podium above harbour|contrasting open water foreground",
+        "accents": "ice|cobalt",
+        "notes": "Use asymmetrical shell rhythm, not bridge spans.",
+        "representative_component": ""
+    },
+    "sight-big-ben": {
+        "viewpoint": "Westminster Bridge viewpoint",
+        "must_show_features": "Elizabeth Tower's square clock face|tapering Gothic spire|horizontal Palace of Westminster wing",
+        "accents": "ochre|slate",
+        "notes": "Keep clock face visible at ICON size.",
+        "representative_component": "Elizabeth Tower"
+    },
+    "sight-great-wall": {
+        "viewpoint": "elevated ridge panorama",
+        "must_show_features": "crenellated wall winding along mountain ridges|square watchtowers spaced along wall|successive ridgelines",
+        "accents": "ochre|forest",
+        "notes": "Show a continuous winding wall, not an isolated castle.",
+        "representative_component": ""
+    },
+    "sight-auschwitz-birkenau": {
+        "viewpoint": "frontal Birkenau entrance",
+        "must_show_features": "brick gatehouse with central rail opening|straight converging railway tracks|low restrained barracks outline",
+        "accents": "slate|ochre",
+        "notes": "Solemn documentary treatment; no decorative spectacle, victims, or celebratory imagery.",
+        "representative_component": "Birkenau entrance gatehouse"
+    },
+    "sight-sydney-harbour-bridge": {
+        "viewpoint": "side elevation across harbour",
+        "must_show_features": "single massive steel arch|vertical hangers and flat deck|paired masonry pylons",
+        "accents": "slate|cobalt",
+        "notes": "Avoid suspension cables; contrast with Opera House shells.",
+        "representative_component": ""
+    },
+    "sight-burj-khalifa": {
+        "viewpoint": "upward skyline silhouette",
+        "must_show_features": "stepped setbacks tapering upward|three-lobed tower massing|needle-like spire",
+        "accents": "slate|ice",
+        "notes": "Distinguish from single straight skyscrapers.",
+        "representative_component": ""
+    },
+    "sight-petronas-towers": {
+        "viewpoint": "frontal twin tower view",
+        "must_show_features": "two matching tapered stainless towers|skybridge joining mid-height|paired pointed spires",
+        "accents": "slate|ice",
+        "notes": "Keep the skybridge and twin symmetry.",
+        "representative_component": ""
+    },
+    "sight-marina-bay-sands": {
+        "viewpoint": "bayfront frontal skyline",
+        "must_show_features": "three separate tall towers|continuous boat-shaped rooftop deck|open gaps beneath deck",
+        "accents": "slate|teal",
+        "notes": "Do not merge the towers into one block.",
+        "representative_component": ""
+    },
+    "sight-gardens-by-the-bay": {
+        "viewpoint": "ground-level Supertree Grove view",
+        "must_show_features": "tall branching Supertree trunks|wide lattice canopy crowns|elevated walkway between trees",
+        "accents": "forest|plum",
+        "notes": "No generic palm trees; show the engineered crown structures.",
+        "representative_component": ""
+    },
+    "sight-statue-of-liberty": {
+        "viewpoint": "frontal harbour view",
+        "must_show_features": "raised torch arm|seven-rayed crown|tablet held at side|tiered pedestal",
+        "accents": "teal|ochre",
+        "notes": "Preserve torch and crown silhouette.",
+        "representative_component": ""
+    },
+    "sight-golden-gate-bridge": {
+        "viewpoint": "oblique bay crossing",
+        "must_show_features": "two tall Art Deco bridge towers|curving main suspension cables|vertical hangers above water",
+        "accents": "terracotta|teal",
+        "notes": "Do not use steel arch geometry.",
+        "representative_component": ""
+    },
+    "sight-space-needle": {
+        "viewpoint": "low-angle profile",
+        "must_show_features": "slender tripod-like shaft|flying saucer observation deck|central antenna",
+        "accents": "slate|teal",
+        "notes": "Keep the wide circular top.",
+        "representative_component": ""
+    },
+    "sight-cn-tower": {
+        "viewpoint": "skyline profile",
+        "must_show_features": "tapered concrete shaft|circular observation pod|long thin antenna",
+        "accents": "slate|ice",
+        "notes": "Differentiate from Space Needle's broad saucer.",
+        "representative_component": ""
+    },
+    "sight-mount-rushmore": {
+        "viewpoint": "frontal mountain face",
+        "must_show_features": "four carved presidential faces in granite|uneven natural cliff edge|scattered rocky base",
+        "accents": "slate|ochre",
+        "notes": "Show carved rock, not freestanding busts.",
+        "representative_component": ""
+    },
+    "sight-hollywood-sign": {
+        "viewpoint": "hillside panorama",
+        "must_show_features": "white block-letter HOLLYWOOD sign|steep scrub-covered slope|open ridge skyline",
+        "accents": "ice|olive",
+        "notes": "Confirm lettering and rights before drawing; no unrelated branding.",
+        "representative_component": ""
+    },
+    "sight-table-mountain": {
+        "viewpoint": "coastal skyline",
+        "must_show_features": "broad flat summit plateau|steep sandstone cliff face|lower flanking peaks",
+        "accents": "slate|forest",
+        "notes": "Flat top is essential; avoid an alpine cone.",
+        "representative_component": ""
+    },
+    "sight-sossusvlei": {
+        "viewpoint": "low desert profile",
+        "must_show_features": "sharp red dune crest|curved wind-sculpted dune faces|pale clay pan",
+        "accents": "terracotta|ochre",
+        "notes": "Differentiate from generic desert by dune and pan contrast.",
+        "representative_component": ""
+    },
+    "sight-seychelles-la-digue": {
+        "viewpoint": "beach-level coastal view",
+        "must_show_features": "rounded sculpted granite boulders|pale sandy beach|turquoise shallow water",
+        "accents": "teal|slate",
+        "notes": "Representative motif: Anse Source d'Argent boulders.",
+        "representative_component": ""
+    },
+    "sight-azores-sao-miguel": {
+        "viewpoint": "caldera rim view",
+        "must_show_features": "paired Sete Cidades lakes|green volcanic caldera walls|narrow land strip between lakes",
+        "accents": "forest|teal",
+        "notes": "Use the twin lake basin, not an active volcano.",
+        "representative_component": ""
+    },
+    "sight-lofoten": {
+        "viewpoint": "fjord-side village view",
+        "must_show_features": "sharp mountain peaks rising from sea|small red fishing cabins on shore|rocky fjord foreground",
+        "accents": "crimson|slate",
+        "notes": "Representative motif: Reine coastal village.",
+        "representative_component": ""
+    },
+    "sight-salar-de-uyuni": {
+        "viewpoint": "low salt-flat horizon",
+        "must_show_features": "hexagonal salt crust pattern|vast flat white horizon|distant low mountain ridge",
+        "accents": "ice|cobalt",
+        "notes": "No dunes; preserve the enormous flat plane.",
+        "representative_component": ""
+    },
+    "sight-mount-roraima": {
+        "viewpoint": "three-quarter plateau view",
+        "must_show_features": "flat-topped tepui summit|near-vertical dark cliff walls|clouds against cliff base",
+        "accents": "slate|forest",
+        "notes": "Avoid a pointed summit.",
+        "representative_component": ""
+    },
+    "sight-torres-del-paine": {
+        "viewpoint": "lakefront mountain view",
+        "must_show_features": "three narrow granite towers|steep rock and scree bases|glacial lake foreground",
+        "accents": "slate|teal",
+        "notes": "Use the three distinct Torres rather than generic mountain ridges.",
+        "representative_component": ""
+    },
+    "sight-k2": {
+        "viewpoint": "high mountain profile",
+        "must_show_features": "steep pyramidal summit|sharp ridges|glaciated mountain flanks",
+        "accents": "slate|ice",
+        "notes": "Distinguish from Matterhorn by broader massif and ridges.",
+        "representative_component": ""
+    },
+    "sight-mount-bromo": {
+        "viewpoint": "elevated caldera view",
+        "must_show_features": "Bromo crater with pale plume|striped cone of Batok|vast flat sea of sand",
+        "accents": "slate|terracotta",
+        "notes": "Show nested volcanoes within Tengger caldera.",
+        "representative_component": ""
+    },
+    "sight-kuang-si": {
+        "viewpoint": "frontal cascade view",
+        "must_show_features": "stacked turquoise limestone pools|low travertine cascade lips|dense forest framing",
+        "accents": "teal|forest",
+        "notes": "Distinguish from tall single-drop waterfalls.",
+        "representative_component": ""
+    },
+    "sight-waitomo": {
+        "viewpoint": "interior boat-level view",
+        "must_show_features": "dark cave vault|dense pinpoints of glowworm light|quiet subterranean water",
+        "accents": "plum|teal",
+        "notes": "No stars outside the cavern.",
+        "representative_component": ""
+    },
+    "sight-cave-of-crystals": {
+        "viewpoint": "interior cavern perspective",
+        "must_show_features": "huge intersecting translucent gypsum beams|angular crystal tips|dark cavern wall",
+        "accents": "ice|plum",
+        "notes": "Show giant crystals, not stalactites.",
+        "representative_component": ""
+    },
+    "sight-fingal-cave": {
+        "viewpoint": "seaward portal view",
+        "must_show_features": "regular vertical basalt columns|high cave entrance arch|waves entering the sea cave",
+        "accents": "slate|teal",
+        "notes": "Basalt geometry rather than limestone stalactites.",
+        "representative_component": ""
+    },
+    "sight-stonehenge": {
+        "viewpoint": "three-quarter ground-level view",
+        "must_show_features": "upright sarsen stones|horizontal lintels across trilithons|open circular arrangement",
+        "accents": "slate|olive",
+        "notes": "Keep the distinctive stone-and-lintel construction.",
+        "representative_component": ""
+    },
+    "sight-leaning-tower-pisa": {
+        "viewpoint": "side elevation",
+        "must_show_features": "tilted cylindrical tower|stacked open arcaded galleries|small upper belfry",
+        "accents": "ice|ochre",
+        "notes": "Show the lean unmistakably; no generic square tower.",
+        "representative_component": ""
+    },
+    "sight-meteora": {
+        "viewpoint": "elevated rock pillar panorama",
+        "must_show_features": "steep rounded sandstone pillars|small monasteries perched on summits|deep gaps between rock towers",
+        "accents": "ochre|forest",
+        "notes": "Choose documented representative monastery, e.g. Rousanou.",
+        "representative_component": "Rousanou Monastery"
+    },
+    "sight-hagia-sophia": {
+        "viewpoint": "three-quarter skyline",
+        "must_show_features": "vast shallow central dome|stepped half-domes|slender surrounding minarets",
+        "accents": "ochre|terracotta",
+        "notes": "Differentiate from Blue Mosque by central dome mass and four minarets.",
+        "representative_component": ""
+    },
+    "sight-blue-mosque": {
+        "viewpoint": "courtyard skyline",
+        "must_show_features": "cascading central and secondary domes|six slender minarets|wide courtyard frontage",
+        "accents": "slate|cobalt",
+        "notes": "Distinguish from Hagia Sophia by six minarets.",
+        "representative_component": ""
+    },
+    "sight-fushimi-inari": {
+        "viewpoint": "axial walkway view",
+        "must_show_features": "repeating vermilion torii gates|narrow receding path|dark uprights and crossbeams",
+        "accents": "crimson|forest",
+        "notes": "Make the receding gate tunnel the signature.",
+        "representative_component": ""
+    },
+    "sight-itsukushima-shrine": {
+        "viewpoint": "tidal waterfront view",
+        "must_show_features": "freestanding vermilion torii gate|wide upper crossbeam|reflective tidal water",
+        "accents": "crimson|teal",
+        "notes": "Single waterfront gate, not a tunnel.",
+        "representative_component": "Great Torii gate"
+    },
+    "sight-terracotta-army": {
+        "viewpoint": "low gallery panorama",
+        "must_show_features": "rows of life-sized earthen soldiers|distinct armour plates|excavation trench walls",
+        "accents": "terracotta|ochre",
+        "notes": "No generic temple roof.",
+        "representative_component": ""
+    },
+    "sight-easter-island-moai": {
+        "viewpoint": "coastal three-quarter profile",
+        "must_show_features": "row of elongated stone heads and torsos|heavy brows and long noses|raised stone ahu platform",
+        "accents": "slate|ochre",
+        "notes": "Respect Rapa Nui cultural context; no caricature.",
+        "representative_component": "Ahu Tongariki"
+    },
+    "sight-great-mosque-djenne": {
+        "viewpoint": "frontal facade",
+        "must_show_features": "tapered mud-brick towers|projecting wooden toron beams|buttressed earthen walls",
+        "accents": "ochre|terracotta",
+        "notes": "Distinctive Sudano-Sahelian construction.",
+        "representative_component": ""
+    },
+    "sight-lalibela": {
+        "viewpoint": "overhead rock-cut view",
+        "must_show_features": "cross-shaped rock-hewn church|deep rectangular excavation trench|roof carved from bedrock",
+        "accents": "terracotta|ochre",
+        "notes": "Representative motif: Bete Giyorgis.",
+        "representative_component": ""
+    },
+    "sight-borobudur": {
+        "viewpoint": "elevated terrace view",
+        "must_show_features": "concentric stepped terraces|bell-shaped perforated stupas|central large stupa",
+        "accents": "slate|forest",
+        "notes": "Preserve circular terraces distinct from Prambanan.",
+        "representative_component": ""
+    },
+    "sight-prambanan": {
+        "viewpoint": "frontal temple compound",
+        "must_show_features": "tall pointed Hindu temple towers|tiered carved stone massing|smaller flanking temples",
+        "accents": "slate|ochre",
+        "notes": "Vertical spires rather than Borobudur's low terraces.",
+        "representative_component": ""
+    },
+    "sight-registan-samarkand": {
+        "viewpoint": "square frontal view",
+        "must_show_features": "three monumental madrasa facades around square|tall pointed iwans|turquoise tiled domes and minarets",
+        "accents": "cobalt|teal",
+        "notes": "Representative composition: the three Registan madrasas.",
+        "representative_component": ""
+    },
+    "sight-abu-simbel": {
+        "viewpoint": "frontal rock-cut facade",
+        "must_show_features": "four colossal seated figures|central recessed doorway|flat rock-cut temple front",
+        "accents": "ochre|terracotta",
+        "notes": "Use Great Temple facade, not generic pyramids.",
+        "representative_component": "Great Temple of Ramesses II"
+    },
+    "sight-wieliczka-salt-mine": {
+        "viewpoint": "interior chapel view",
+        "must_show_features": "vaulted rock-salt chamber|hanging chandeliers|carved relief panels",
+        "accents": "slate|amber",
+        "notes": "Representative motif: St. Kinga's Chapel.",
+        "representative_component": "St. Kinga's Chapel"
+    },
+    "sight-great-barrier-reef": {
+        "viewpoint": "aerial reef-water view",
+        "must_show_features": "branching irregular reef patches|shallow turquoise lagoons|deep blue open water boundary",
+        "accents": "teal|cobalt",
+        "notes": "Show reef geometry, not an island mountain.",
+        "representative_component": ""
+    },
+    "sight-okavango-delta": {
+        "viewpoint": "overhead wetland view",
+        "must_show_features": "branching water channels|green floodplain islands|reed-fringed waterways",
+        "accents": "teal|olive",
+        "notes": "Use branching inland delta, not a coastline.",
+        "representative_component": ""
+    },
+    "sight-ngorongoro": {
+        "viewpoint": "elevated crater rim view",
+        "must_show_features": "broad circular caldera floor|steep surrounding escarpment|shallow lake on floor",
+        "accents": "olive|teal",
+        "notes": "No active volcanic cone.",
+        "representative_component": ""
+    },
+    "sight-plitvice-lakes": {
+        "viewpoint": "elevated lake and cascade view",
+        "must_show_features": "stepped turquoise lakes|multiple travertine waterfalls|dense forest on shores",
+        "accents": "teal|forest",
+        "notes": "Show connected lakes, not a single tall fall.",
+        "representative_component": ""
+    },
+    "sight-bialowieza": {
+        "viewpoint": "forest-level view",
+        "must_show_features": "European bison silhouette|old-growth broadleaf trunks|fallen deadwood on forest floor",
+        "accents": "forest|ochre",
+        "notes": "No snow-covered alpine landscape.",
+        "representative_component": ""
+    },
+    "unesco-303": {
+        "viewpoint": "Argentine falls walkway view",
+        "must_show_features": "horseshoe-shaped Devil's Throat chasm|walkway leading toward the lip|multiple white curtains and mist",
+        "accents": "teal|forest",
+        "notes": "Use Argentine-side visitor perspective, distinguish from Brazilian panorama.",
+        "representative_component": "Devil's Throat Argentine-side walkway"
+    },
+    "unesco-355": {
+        "viewpoint": "Brazilian opposite-bank panorama",
+        "must_show_features": "wide panorama of multiple cascades|layered forested basalt escarpments|mist rising across gorge",
+        "accents": "teal|forest",
+        "notes": "Use Brazilian-side panorama; not the Argentine walkway.",
+        "representative_component": "Brazilian-side falls panorama"
+    }
+}
+
+BRIEF_EXTRA_FIELDS = ["candidate_features","brief_review_status","signature_feature","representative_component","composition","visual_story","avoid","lookalikes","distinguishing_features","cultural_sensitivity","reviewer"]
+
 # Arab States ISO3 codes per UNESCO regional classification (used to map non-UNESCO curated sights).
 UNESCO_ARAB_STATES = frozenset({
     "ARE", "BHR", "DZA", "EGY", "IRQ", "JOR", "KWT", "LBN", "LBY",
@@ -705,7 +1110,7 @@ def extract_features(p: PlaceRecord, fallback_pair: str) -> list[str]:
 def build_references(p: PlaceRecord) -> list[str]:
     refs: list[str] = []
     if p.unesco_ref is not None:
-        refs.append(f"https://whc.unesco.org/en/list/{p.unesco_ref} (UNESCO WHC, CC BY-SA 3.0 IGO)")
+        refs.append(f"https://whc.unesco.org/en/list/{p.unesco_ref} (UNESCO WHC, licence unverified for visual assets)")
         refs.append(
             f"https://data.unesco.org/explore/dataset/whc001/table/?q=id_no:{p.unesco_ref} (UNESCO DataHub whc001, CC BY-SA 4.0)"
         )
@@ -717,13 +1122,13 @@ def build_references(p: PlaceRecord) -> list[str]:
         )
         query = urllib.parse.quote_plus(p.name_en)
         refs.append(
-            f"https://commons.wikimedia.org/w/index.php?search={query} (Wikimedia Commons, CC BY-SA / Public Domain per file)"
+            f"https://commons.wikimedia.org/w/index.php?search={query} (Wikimedia Commons, licence unverified; select a specific file)"
         )
     return refs
 
 
 def build_brief_row(p: PlaceRecord) -> dict[str, str]:
-    override = CURATED_BRIEF_OVERRIDES.get(p.art_key)
+    override = CURATED_BRIEF_OVERRIDES.get(p.art_key) or DRAFT_BRIEF_OVERRIDES.get(p.art_key)
     viewpoint, fallback_pair, accents = classify_motif(p)
     refs = build_references(p)
 
@@ -758,10 +1163,23 @@ def build_brief_row(p: PlaceRecord) -> dict[str, str]:
         "art_key": p.art_key,
         "subject": subject.replace("\t", " "),
         "viewpoint": viewpoint.replace("\t", " "),
-        "must_show_features": features.replace("\t", " "),
+        "must_show_features": features.replace("\t", " ") if override else "",
         "accents": accent_str,
         "references": "|".join(refs),
         "notes": notes.replace("\t", " "),
+        "candidate_features": "" if override else features.replace("\t", " "),
+        "brief_review_status": "DRAFT",
+        "signature_feature": features.split("|")[0] if override else "",
+        "representative_component": (override or {}).get("representative_component", "")
+            or {"unesco-1363": "Reconstructed Alpine lake pile dwelling",
+                "unesco-1194": "Subak rice terraces and water temple"}.get(p.art_key, ""),
+        "composition": viewpoint if override else "",
+        "visual_story": "",
+        "avoid": "",
+        "lookalikes": "",
+        "distinguishing_features": "",
+        "cultural_sensitivity": "",
+        "reviewer": "",
     }
 
 
@@ -838,7 +1256,7 @@ def build_expected_artifacts(root: pathlib.Path, preserve_existing_lifecycle: bo
     shard_summaries: list[dict[str, object]] = []
 
     reg_header = ["art_key", "canonical_id", "shard", "hero", "status", "source_hash", "sibling_of"]
-    brief_header = ["art_key", "subject", "viewpoint", "must_show_features", "accents", "references", "notes"]
+    brief_header = ["art_key", "subject", "viewpoint", "must_show_features", "accents", "references", "notes", *BRIEF_EXTRA_FIELDS]
 
     for pack_index, (shard_key, items) in enumerate(shards.items(), start=1):
         fname = shard_filename(shard_key)
@@ -874,7 +1292,7 @@ def build_expected_artifacts(root: pathlib.Path, preserve_existing_lifecycle: bo
             brief_rows,
             [
                 f"# Living Atlas place-art briefs for shard {shard_key} (TV-812; ticket {SHARD_TICKETS[shard_key]}).",
-                "# Factual drawing checklist: 2-4 must-show features, viewpoint, 1-2 palette accents, >=2 licensed references.",
+                "# Drafts are not drawing instructions. READY requires factual review and verified visual references.",
             ],
         )
 
@@ -1005,7 +1423,10 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
         errors.append(f"{shard_key}/{art_key}: empty viewpoint")
 
     features = [f.strip() for f in row["must_show_features"].split("|") if f.strip()]
-    if not (2 <= len(features) <= 4):
+    status = row.get("brief_review_status", "LEGACY")
+    if status not in {"DRAFT", "READY", "LEGACY"}:
+        errors.append(f"{shard_key}/{art_key}: invalid brief review status")
+    if not ((0 <= len(features) <= 4) if status == "DRAFT" else (2 <= len(features) <= 4)):
         errors.append(f"{shard_key}/{art_key}: expected 2-4 must_show_features, got {len(features)}")
     elif len({f.casefold() for f in features}) != len(features):
         errors.append(f"{shard_key}/{art_key}: duplicate must_show_features")
@@ -1030,12 +1451,26 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
                                                 ("CC0", "CC BY", "Public Domain", "ODbL", "licence unverified")):
             errors.append(f"{shard_key}/{art_key}: reference missing https URL or (source, licence): {ref!r}")
 
+    if status == "READY":
+        for field in ("signature_feature", "composition", "visual_story", "avoid", "lookalikes",
+                      "distinguishing_features", "cultural_sensitivity", "reviewer"):
+            if not row.get(field, "").strip():
+                errors.append(f"{shard_key}/{art_key}: READY brief needs {field}")
+        for ref in refs:
+            if any(token in ref.lower() for token in ("licence unverified", "search=", "openstreetmap.org/",
+                                                     "wikidata.org/wiki/", "data.unesco.org/explore/")):
+                errors.append(f"{shard_key}/{art_key}: READY requires specific verified references: {ref}")
+        for feature in features:
+            if any(token in feature.casefold() for token in ("distinctive primary architectural silhouette",
+                       "characteristic facade and roof proportions", "representative motif for",
+                       "signature terrain landform silhouette", "or water framing")):
+                errors.append(f"{shard_key}/{art_key}: generic feature is not a factual checklist")
     if not row["notes"].strip():
         errors.append(f"{shard_key}/{art_key}: empty notes")
     return errors
 
 
-def check_artifacts(root: pathlib.Path, strict_briefs: bool = False) -> list[str]:
+def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_ready: bool = False) -> list[str]:
     errors: list[str] = []
     art_dir = root / "catalogue-art"
     reg_dir = art_dir / "registry"
@@ -1064,6 +1499,7 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False) -> list[str
     if actual_brief_fnames != expected_fnames:
         errors.append(f"Brief shard file mismatch: extra={sorted(actual_brief_fnames - expected_fnames)}, missing={sorted(expected_fnames - actual_brief_fnames)}")
 
+    places_by_key = {p.art_key: p for p in expected["places"]}
     seen_art_keys: set[str] = set()
     seen_canonical_ids: set[str] = set()
     alias_keys = {a.alias_key for a in expected["aliases_list"]}
@@ -1093,7 +1529,9 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False) -> list[str
             errors.append(f"catalogue-art/registry/{fname} differs from deterministic expected registry")
 
         _, reg_rows = read_tsv(reg_path)
-        _, brief_rows = read_tsv(brief_path)
+        brief_header, brief_rows = read_tsv(brief_path)
+        if brief_header != ["art_key", "subject", "viewpoint", "must_show_features", "accents", "references", "notes", *BRIEF_EXTRA_FIELDS]:
+            errors.append(f"{fname}: incorrect brief schema")
 
         if len(reg_rows) > MAX_SHARD_SIZE:
             errors.append(f"catalogue-art/registry/{fname} has {len(reg_rows)} rows (limit {MAX_SHARD_SIZE})")
@@ -1125,8 +1563,16 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False) -> list[str
 
         parts = fname[:-4].rsplit("-", 1)
         shard_key = f"{parts[0]}/{parts[1]}"
+        lifecycle_by_key = {r["art_key"]: r["status"] for r in reg_rows}
         for b in brief_rows:
             errors.extend(validate_brief_row(b, shard_key))
+            key = b["art_key"]
+            ready = b.get("brief_review_status") == "READY"
+            if (require_ready or lifecycle_by_key.get(key) in {"DRAWN", "REVIEWED"}) and not ready:
+                errors.append(f"{key}: factual brief must be READY before drawing")
+            place = places_by_key.get(key)
+            if ready and place and place.component_count > 1 and not b.get("representative_component", "").strip():
+                errors.append(f"{key}: READY serial brief needs a named representative component")
 
         if strict_briefs and brief_path.read_text(encoding="utf-8") != expected["brief_files"][fname]:
             errors.append(f"catalogue-art/briefs/{fname} differs from generated default briefs")
@@ -1160,12 +1606,17 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False) -> list[str
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate or verify the Living Atlas art registry, briefs, and shard plan.")
     parser.add_argument("--check", action="store_true", help="Verify existing registry, briefs, aliases, and manifest offline.")
+    parser.add_argument("--require-ready", action="store_true", help="Require every brief to pass the factual readiness gate.")
     parser.add_argument("--strict-briefs", action="store_true", help="With --check, also require byte-exact match with generated briefs.")
     parser.add_argument("--overwrite-briefs", action="store_true", help="Overwrite existing brief files when regenerating.")
     args = parser.parse_args(argv)
 
     if args.check:
-        errors = check_artifacts(ROOT, strict_briefs=args.strict_briefs)
+        try:
+            errors = check_artifacts(ROOT, strict_briefs=args.strict_briefs, require_ready=args.require_ready)
+        except (ValueError, OSError, KeyError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
         if errors:
             for e in errors[:40]:
                 print(f"ERROR: {e}", file=sys.stderr)

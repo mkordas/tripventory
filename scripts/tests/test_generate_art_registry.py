@@ -68,6 +68,16 @@ class GenerateArtRegistryTest(unittest.TestCase):
             _, added = gen.assign_shards([*places, extra], root)
             self.assertEqual(original, {k: v for k, v in added.items() if k != extra.art_key})
 
+    def test_drafts_do_not_pass_production_gate(self):
+        errors = gen.check_artifacts(gen.ROOT, require_ready=True)
+        self.assertTrue(any("factual brief must be READY" in e for e in errors))
+        _, rows = gen.read_tsv(gen.BRIEFS_DIR / "unesco-natural-01.tsv")
+        bwindi = next(row for row in rows if row["art_key"] == "sight-bwindi")
+        self.assertIn("gorilla", bwindi["must_show_features"])
+        self.assertNotIn("snow", bwindi["must_show_features"])
+        self.assertEqual("DRAFT", bwindi["brief_review_status"])
+        self.assertTrue(gen.validate_brief_row(dict(bwindi, brief_review_status="READY"), "unesco-natural/01"))
+
     def test_validate_brief_row_rejects_incomplete_or_invalid_entries(self):
         valid = {
             "art_key": "sight-test",
@@ -112,6 +122,17 @@ class GenerateArtRegistryTest(unittest.TestCase):
             lines[header_idx + 1] = "\t".join(cols)
             reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+            brief_file = tmp_root / "catalogue-art/briefs/non-unesco-01.tsv"
+            header, rows = gen.read_tsv(brief_file)
+            rows[0].update({
+                "brief_review_status": "READY", "must_show_features": "test ridge|test pan",
+                "signature_feature": "test ridge", "composition": "test composition",
+                "visual_story": "test story", "avoid": "test avoid", "lookalikes": "test lookalike",
+                "distinguishing_features": "test distinction", "cultural_sensitivity": "test note",
+                "reviewer": "test reviewer", "references": "https://example.org/a (Source A, CC0)|https://example.org/b (Source B, CC0)",
+            })
+            comments = brief_file.read_text(encoding="utf-8").splitlines()[:2]
+            brief_file.write_text(gen.render_tsv(header, rows, comments), encoding="utf-8")
             self.assertEqual([], gen.check_artifacts(tmp_root))
             gen.write_artifacts(tmp_root, overwrite_briefs=False)
             self.assertIn(sample_hash, reg_file.read_text(encoding="utf-8"))
