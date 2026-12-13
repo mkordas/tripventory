@@ -1,0 +1,296 @@
+package io.tripventory.shared.offline
+
+import com.russhwolf.settings.Settings
+import io.tripventory.shared.api.ExploreEvidenceDto
+import io.tripventory.shared.api.ExploreEvidenceKind
+import io.tripventory.shared.api.ExplorePlaceStateDto
+import io.tripventory.shared.api.ExplorePlaceStatus
+import io.tripventory.shared.api.ExploreStateDto
+import io.tripventory.shared.api.WantAction
+import io.tripventory.shared.api.WantEpisodeDto
+import io.tripventory.shared.explore.FulfilmentStatus
+import io.tripventory.shared.explore.InkState
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+private class InMemorySettings : Settings {
+    private val map = linkedMapOf<String, Any>()
+    override val keys: Set<String> get() = map.keys.toSet()
+    override val size: Int get() = map.size
+    override fun clear() { map.clear() }
+    override fun remove(key: String) { map.remove(key) }
+    override fun hasKey(key: String): Boolean = key in map
+    override fun putInt(key: String, value: Int) { map[key] = value }
+    override fun getInt(key: String, defaultValue: Int): Int = map[key] as? Int ?: defaultValue
+    override fun getIntOrNull(key: String): Int? = map[key] as? Int
+    override fun putLong(key: String, value: Long) { map[key] = value }
+    override fun getLong(key: String, defaultValue: Long): Long = map[key] as? Long ?: defaultValue
+    override fun getLongOrNull(key: String): Long? = map[key] as? Long
+    override fun putString(key: String, value: String) { map[key] = value }
+    override fun getString(key: String, defaultValue: String): String = map[key] as? String ?: defaultValue
+    override fun getStringOrNull(key: String): String? = map[key] as? String
+    override fun putFloat(key: String, value: Float) { map[key] = value }
+    override fun getFloat(key: String, defaultValue: Float): Float = map[key] as? Float ?: defaultValue
+    override fun getFloatOrNull(key: String): Float? = map[key] as? Float
+    override fun putDouble(key: String, value: Double) { map[key] = value }
+    override fun getDouble(key: String, defaultValue: Double): Double = map[key] as? Double ?: defaultValue
+    override fun getDoubleOrNull(key: String): Double? = map[key] as? Double
+    override fun putBoolean(key: String, value: Boolean) { map[key] = value }
+    override fun getBoolean(key: String, defaultValue: Boolean): Boolean = map[key] as? Boolean ?: defaultValue
+    override fun getBooleanOrNull(key: String): Boolean? = map[key] as? Boolean
+}
+
+class OfflineExploreOverlayTest {
+    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+    private var seq = 1
+
+    private fun nextId(): String = "123e4567-e89b-42d3-a456-426614174%03d".format(seq++)
+
+    private fun mutation(
+        type: String,
+        payloadJson: String,
+        state: MutationState = MutationState.PENDING,
+        createdAtMs: Long = 1_777_680_000_000L, // 2026-05-02T00:00:00Z
+        id: String = nextId(),
+    ) = PendingMutation(id, type, payloadJson, null, createdAtMs, state)
+
+    private fun wantMutation(
+        placeId: String,
+        action: WantAction,
+        expectedRev: String = "0",
+        clientOccurredAt: String? = "2026-05-02T10:00:00Z",
+        episodeId: String? = null,
+        evidenceId: String? = null,
+        dependsOn: String? = null,
+        state: MutationState = MutationState.PENDING,
+        id: String = nextId(),
+    ): PendingMutation {
+        val env = WantMutationEnvelope(
+            WantMutationPayload(placeId, expectedRev, action, episodeId, evidenceId, clientOccurredAt, dependsOn)
+        )
+        return mutation("WANT_MUTATE", json.encodeToString(WantMutationEnvelope.serializer(), env), state = state, id = id)
+    }
+
+    @Test
+    fun `want mutations route to per-entity stream and restore routes to timeline`() {
+        assertEquals(MutationStream.entity("p1"), streamOf(wantMutation("p1", WantAction.SET)))
+        assertEquals(MutationStream.TIMELINE, streamOf(mutation("WANT_MUTATE", "not json")))
+        assertEquals(MutationStream.TIMELINE, streamOf(mutation("ACTIVITY_RESTORE", """{"activityRestore":{"activityId":"a1"}}""")))
+    }
+
+    @Test
+    fun `offline want marks client clock uncertain and never fabricates fulfilment`() {
+        val placeId = "place-1"
+        // Even with a client clock skewed far into the past (2020), offline Want stays uncertain.
+        val setWant = wantMutation(placeId, WantAction.SET, clientOccurredAt = "2020-01-01T00:00:00Z")
+        val visit = mutation("VISIT_CREATE", """{"visit":{"geoEntityId":"$placeId","precision":"EXACT_DAY","startsOn":"2026-05-05"}}""")
+
+        val result = OfflineExploreOverlay.project(serverState = null, outbox = listOf(setWant, visit))
+        val proj = result.state.project(placeId)
+
+        assertTrue(proj.isBeen)
+        assertTrue(proj.hasOpenWant)
+        assertEquals(InkState.GO_AGAIN, proj.inkState)
+        val open = assertIs<FulfilmentStatus.Open>(proj.fulfilment)
+        assertTrue(open.hasIndeterminateEvidence, "Uncertain client clock must leave fulfilment indeterminate, never fabricated")
+        assertTrue(result.state.isStale, "Cold offline overlay without server state is stale")
+    }
+
+    @Test
+    fun `historical import before synced want leaves want open while later visit fulfils it`() {
+        val placeId = "place-hist"
+        val server = ExploreStateDto(
+            catalogueEdition = "ed-1",
+            revision = "rev-1",
+            places = listOf(
+                ExplorePlaceStateDto(
+                    geoEntityId = placeId,
+                    status = ExplorePlaceStatus.WANT,
+                    intentRevision = "1",
+                    evidenceCount = 0,
+                    evidence = emptyList(),
+                    currentIntent = WantEpisodeDto("ep-1", placeId, "2026-05-01T12:00:00Z"),
+                )
+            ),
+        )
+
+        val historicalVisit = mutation("VISIT_CREATE", """{"visit":{"geoEntityId":"$placeId","precision":"EXACT_DAY","startsOn":"2019-06-15"}}""")
+        val undatedVisit = mutation("VISIT_CREATE", """{"visit":{"geoEntityId":"$placeId","precision":"UNKNOWN"}}""")
+        val afterHistorical = OfflineExploreOverlay.project(server, listOf(historicalVisit, undatedVisit))
+        assertEquals(InkState.GO_AGAIN, afterHistorical.state.inkStateOf(placeId))
+        assertIs<FulfilmentStatus.Open>(afterHistorical.state.project(placeId).fulfilment)
+
+        val laterVisit = mutation("VISIT_CREATE", """{"visit":{"geoEntityId":"$placeId","precision":"EXACT_DAY","startsOn":"2026-05-10"}}""")
+        val afterLater = OfflineExploreOverlay.project(server, listOf(historicalVisit, laterVisit))
+        assertEquals(InkState.INKED, afterLater.state.inkStateOf(placeId))
+        assertIs<FulfilmentStatus.Fulfilled>(afterLater.state.project(placeId).fulfilment)
+    }
+
+    @Test
+    fun `deleting one of two visits keeps Been and restoring the last visit brings Been back`() {
+        val placeId = "place-two"
+        val server = ExploreStateDto(
+            catalogueEdition = "ed-1",
+            revision = "rev-1",
+            places = listOf(
+                ExplorePlaceStateDto(
+                    geoEntityId = placeId,
+                    status = ExplorePlaceStatus.INKED,
+                    intentRevision = "0",
+                    evidenceCount = 2,
+                    evidence = listOf(
+                        ExploreEvidenceDto(placeId, "v1", ExploreEvidenceKind.VISIT, "EXACT_DAY", "2024-04-01", "2024-04-01"),
+                        ExploreEvidenceDto(placeId, "v2", ExploreEvidenceKind.VISIT, "EXACT_DAY", "2025-07-02", "2025-07-02"),
+                    ),
+                )
+            ),
+        )
+        val activityMap = mapOf("act-1" to setOf("v1"), "act-2" to setOf("v2"))
+
+        val deleteFirst = mutation("ACTIVITY_SOFT_DELETE", """{"activitySoftDelete":{"activityId":"act-1"}}""")
+        val afterOneDelete = OfflineExploreOverlay.project(server, listOf(deleteFirst), knownActivityToEvidence = activityMap)
+        val projOne = afterOneDelete.state.project(placeId)
+        assertTrue(projOne.isBeen)
+        assertEquals(1, projOne.activeEvidenceCount)
+        assertEquals(InkState.INKED, projOne.inkState)
+        assertFalse(afterOneDelete.state.isPartial)
+
+        val deleteSecond = mutation("ACTIVITY_SOFT_DELETE", """{"activitySoftDelete":{"activityId":"act-2"}}""")
+        val afterBothDeleted = OfflineExploreOverlay.project(server, listOf(deleteFirst, deleteSecond), knownActivityToEvidence = activityMap)
+        assertFalse(afterBothDeleted.state.project(placeId).isBeen)
+        assertEquals(InkState.GHOST, afterBothDeleted.state.inkStateOf(placeId))
+
+        val restoreSecond = mutation("ACTIVITY_RESTORE", """{"activityRestore":{"activityId":"act-2"}}""")
+        val afterRestore = OfflineExploreOverlay.project(server, listOf(deleteFirst, deleteSecond, restoreSecond), knownActivityToEvidence = activityMap)
+        assertTrue(afterRestore.state.project(placeId).isBeen)
+        assertEquals(1, afterRestore.state.project(placeId).activeEvidenceCount)
+    }
+
+    @Test
+    fun `deleting both representative visits when server has a third marks Been uncertain instead of dropping it`() {
+        val placeId = "place-three"
+        val server = ExploreStateDto(
+            catalogueEdition = "ed-1",
+            revision = "rev-1",
+            places = listOf(
+                ExplorePlaceStateDto(
+                    geoEntityId = placeId,
+                    status = ExplorePlaceStatus.INKED,
+                    intentRevision = "0",
+                    evidenceCount = 3,
+                    evidence = listOf(
+                        ExploreEvidenceDto(placeId, "v1", ExploreEvidenceKind.VISIT, "EXACT_DAY", "2023-01-01", "2023-01-01"),
+                        ExploreEvidenceDto(placeId, "v2", ExploreEvidenceKind.VISIT, "EXACT_DAY", "2024-01-01", "2024-01-01"),
+                    ),
+                )
+            ),
+        )
+        val del1 = mutation("ACTIVITY_SOFT_DELETE", """{"activitySoftDelete":{"activityId":"v1"}}""")
+        val del2 = mutation("ACTIVITY_SOFT_DELETE", """{"activitySoftDelete":{"activityId":"v2"}}""")
+        val result = OfflineExploreOverlay.project(server, listOf(del1, del2))
+
+        assertTrue(result.state.isPartial)
+        assertTrue(placeId in result.uncertainPlaces)
+        val proj = result.state.project(placeId)
+        assertTrue(proj.isBeen, "Surviving unrepresented third visit must preserve Been")
+        assertTrue(proj.isBeenUncertain)
+    }
+
+    @Test
+    fun `visit update and trip stops recompute fulfilment without inheriting trip dates for undated stops`() {
+        val placeId = "place-edit"
+        val stopPlaceId = "place-stop"
+        val server = ExploreStateDto(
+            catalogueEdition = "ed-1",
+            revision = "rev-1",
+            places = listOf(
+                ExplorePlaceStateDto(
+                    geoEntityId = placeId,
+                    status = ExplorePlaceStatus.GO_AGAIN,
+                    intentRevision = "1",
+                    evidenceCount = 1,
+                    evidence = listOf(
+                        ExploreEvidenceDto(placeId, "v1", ExploreEvidenceKind.VISIT, "EXACT_DAY", "2025-01-01", "2025-01-01")
+                    ),
+                    currentIntent = WantEpisodeDto("ep-1", placeId, "2026-05-01T00:00:00Z"),
+                ),
+                ExplorePlaceStateDto(
+                    geoEntityId = stopPlaceId,
+                    status = ExplorePlaceStatus.WANT,
+                    intentRevision = "1",
+                    evidenceCount = 0,
+                    evidence = emptyList(),
+                    currentIntent = WantEpisodeDto("ep-2", stopPlaceId, "2026-05-01T00:00:00Z"),
+                ),
+            ),
+        )
+        val updateVisit = mutation(
+            "VISIT_UPDATE",
+            """{"visitUpdate":{"visitId":"v1","geoEntityId":"$placeId","rowVersion":1,"precision":"EXACT_DAY","startsOn":"2026-05-10","endsOn":"2026-05-10"}}"""
+        )
+        val tripStop = mutation(
+            "TRIP_HISTORICAL_UPSERT",
+            """{"tripHistoricalUpsert":{"startsOn":"2026-05-15","cityStops":[{"geoEntityId":"$stopPlaceId","transit":false},{"geoEntityId":"transit-only","transit":true}]}}"""
+        )
+
+        val result = OfflineExploreOverlay.project(server, listOf(updateVisit, tripStop))
+        assertEquals(InkState.INKED, result.state.inkStateOf(placeId), "Updated visit after Want should fulfil it")
+        assertEquals(InkState.GO_AGAIN, result.state.inkStateOf(stopPlaceId), "Undated stop must not inherit trip dates to fabricate fulfilment")
+        assertEquals(InkState.GHOST, result.state.inkStateOf("transit-only"), "Transit stop must not mark Been")
+    }
+
+    @Test
+    fun `conflicted want stream is held back while other places continue projecting`() {
+        val conflicted = wantMutation("place-a", WantAction.CLEAR, expectedRev = "0", state = MutationState.CONFLICT)
+        val healthy = wantMutation("place-b", WantAction.SET, expectedRev = "0", state = MutationState.PENDING)
+
+        val result = OfflineExploreOverlay.project(serverState = null, outbox = listOf(conflicted, healthy))
+        assertEquals(1, result.heldBack)
+        assertEquals(1, result.appliedPending)
+        assertEquals(1, result.conflicts.size)
+        assertEquals(InkState.GHOST, result.state.inkStateOf("place-a"))
+        assertEquals(InkState.WANT, result.state.inkStateOf("place-b"))
+    }
+
+    @Test
+    fun `chained offline want mutations advance expectedIntentRevision and sync in one pass`() = runTest {
+        val outbox = OfflineOutbox(InMemorySettings(), namespace = "acct-1")
+        val op1Id = nextId()
+        val op2Id = nextId()
+        val env1 = WantMutationEnvelope(WantMutationPayload("p1", "0", WantAction.SET, clientOccurredAt = "2026-05-02T10:00:00Z"))
+        val env2 = WantMutationEnvelope(
+            WantMutationPayload("p1", "pending:$op1Id", WantAction.CLEAR, clientOccurredAt = "2026-05-02T10:01:00Z", dependsOnMutationId = op1Id)
+        )
+        outbox.enqueue("WANT_MUTATE", json.encodeToString(WantMutationEnvelope.serializer(), env1), 1000L, clientMutationId = op1Id)
+        outbox.enqueue("WANT_MUTATE", json.encodeToString(WantMutationEnvelope.serializer(), env2), 1001L, clientMutationId = op2Id)
+
+        val receivedRevisions = mutableListOf<String>()
+        val engine = OfflineSyncEngine(outbox) { item ->
+            val payload = json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson).wantMutation
+            receivedRevisions += payload.expectedIntentRevision
+            if (item.clientMutationId == op1Id) {
+                outbox.advanceChainedWantRevision(op1Id, "rev-1")
+            }
+            MutationSendResult.Applied
+        }
+
+        val summary = engine.syncOnce()
+        assertEquals(2, summary.applied)
+        assertEquals(0, summary.conflicts)
+        assertEquals(0, summary.remaining)
+        assertEquals(listOf("0", "rev-1"), receivedRevisions)
+    }
+
+    @Test
+    fun `edition mismatch marks overlay stale`() {
+        val server = ExploreStateDto("edition-server-2", "rev-2", emptyList())
+        val result = OfflineExploreOverlay.project(server, emptyList(), expectedCatalogueEdition = "edition-local-1")
+        assertTrue(result.editionMismatch)
+        assertTrue(result.state.isStale)
+    }
+}

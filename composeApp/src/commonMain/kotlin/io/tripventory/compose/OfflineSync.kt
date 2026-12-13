@@ -23,15 +23,19 @@ import kotlinx.serialization.json.jsonObject
 class KtorOfflineMutationTransport(
     private val http: HttpClient,
     private val baseUrl: String,
-    private val accessTokens: AccessTokenProvider? = null
+    private val accessTokens: AccessTokenProvider? = null,
+    private val onMutationApplied: (suspend (PendingMutation, String) -> Unit)? = null,
 ) : MutationTransport {
     companion object {
-        fun create(accessTokens: AccessTokenProvider? = null): KtorOfflineMutationTransport {
+        fun create(
+            accessTokens: AccessTokenProvider? = null,
+            onMutationApplied: (suspend (PendingMutation, String) -> Unit)? = null,
+        ): KtorOfflineMutationTransport {
             val client = HttpClient {
                 expectSuccess = true
                 install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; explicitNulls = false }) }
             }
-            return KtorOfflineMutationTransport(client, platformApiBaseUrl(), accessTokens)
+            return KtorOfflineMutationTransport(client, platformApiBaseUrl(), accessTokens, onMutationApplied)
         }
     }
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
@@ -44,13 +48,14 @@ class KtorOfflineMutationTransport(
                 put("mutationType", mutation.mutationType)
                 payload.forEach { (key, value) -> put(key, value) }
             }
-            withAccessTokenRetry(accessTokens) { token ->
+            val responseBody = withAccessTokenRetry(accessTokens) { token ->
                 http.post("$baseUrl/api/v1/sync/mutations") {
                     token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
                     contentType(ContentType.Application.Json)
                     setBody(request)
-                }
+                }.bodyAsText()
             }
+            onMutationApplied?.invoke(mutation, responseBody)
             MutationSendResult.Applied
         } catch (error: ClientRequestException) {
             val body = runCatching { error.response.bodyAsText() }.getOrNull().orEmpty()
