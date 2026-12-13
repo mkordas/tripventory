@@ -82,7 +82,9 @@ internal fun layoutWrappedSlide(
 
     // ---- Title / hero figure.
     model.title?.let {
-        y = put(it, 80f, Color.White, FontWeight.ExtraBold, 3, pad, y, innerWidth).bottom() + 8f * s
+        // A display name on a Worldmark template is smaller, so the emblem and the cover tiles keep their room in 4:5.
+        y = (if (model.rings.isEmpty()) put(it, 80f, Color.White, FontWeight.ExtraBold, 3, pad, y, innerWidth)
+        else put(it, 52f, Color.White, FontWeight.ExtraBold, 2, pad, y, innerWidth)).bottom() + 8f * s
         model.titleDetail?.let { d -> y = put(d, 38f, muted, FontWeight.Medium, 2, pad, y, innerWidth).bottom() + 8f * s }
         y += 14f * s
     }
