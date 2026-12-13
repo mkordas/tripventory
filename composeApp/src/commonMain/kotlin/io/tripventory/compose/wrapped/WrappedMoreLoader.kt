@@ -47,14 +47,14 @@ internal fun visitSpan(precision: String, startsOn: String?, endsOn: String?): W
  * The parts of the Wrapped input that are not flights, read from what the app already cached on the device (visits, trips, top sights,
  * country progress) and from the achievements response. Anything not cached yet is simply empty, so those cards stay out of the deck.
  */
-internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache): WrappedInput {
+internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache, worldmarkOnly: Boolean = false): WrappedInput {
     val progress = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
     val included = progress?.categoryProgress?.filter { it.included }?.map { it.code }?.toSet().orEmpty()
     val listed = progress?.countries?.filter { it.counts(included) }.orEmpty()
     val countries = listed.filter { it.visited }.map {
         WrappedCountry(it.name, it.lastVisitedOn, it.mapLatitude, it.mapLongitude, it.annualVisitors, it.population, it.dependentOfIso != null)
     }
-    val places = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
+    val places = if (worldmarkOnly) emptyList() else readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
         .filter { it.eventType == "VISIT" && it.entityType == "ATTRACTION" && it.source != "DERIVED_PROPAGATION" }
         .map {
             val dated = it.precision != "UNKNOWN"
@@ -66,9 +66,10 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache): W
             )
         }
     val sights = readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty().map {
-        WrappedSight(it.name, it.countryName, it.rank, it.visited, it.elevationMeters, it.latitude, it.longitude)
+        WrappedSight(it.name, it.countryName, it.rank, it.visited, it.elevationMeters, it.latitude, it.longitude,
+            it.rarityTier?.let { tier -> RarityTier.entries.firstOrNull { entry -> entry.name == tier } })
     }
-    val trips = readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty()
+    val trips = if (worldmarkOnly) emptyList() else readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty()
         .filter { it.status == "COMPLETED" }
         .map {
             val days = runCatching { LocalDate.parse(it.endsOn!!).toEpochDays() - LocalDate.parse(it.startsOn!!).toEpochDays() + 1 }.getOrNull()?.takeIf { d -> d in 1..3650 }?.toInt()
@@ -80,6 +81,7 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache): W
     return WrappedInput(
         countries = countries, countriesTotal = listed.size.takeIf { it > 0 }, places = places, sights = sights, trips = trips,
         setProgress = achievementsToProgress(dto),
+        worldmarkSetsComplete = dto.families.isNotEmpty() && dto.families.all { it.resolved && it.total != null && it.collected != null },
         trophies = dto.families.filter { it.resolved }.sumOf { f -> f.tiers.count { it.unlocked } }.takeIf { dto.families.any { it.resolved } },
         score = dto.totalTp.takeIf { it.total > 0 }?.let { WrappedScore(it.entityTp, it.trophyTp, it.total) },
         motionCoverage = if (progress == null) WrappedMotionCoverage() else WrappedMotionCoverage(

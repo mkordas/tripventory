@@ -197,7 +197,9 @@ data class WrappedInput(
     val setProgress: List<WrappedSetProgress> = emptyList(),
     val trophies: Int? = null,
     val score: WrappedScore? = null,
-    val motionCoverage: WrappedMotionCoverage = WrappedMotionCoverage()
+    val motionCoverage: WrappedMotionCoverage = WrappedMotionCoverage(),
+    /** False when one or more achievement families could not be resolved. */
+    val worldmarkSetsComplete: Boolean? = null
 )
 
 /**
@@ -339,7 +341,7 @@ object WrappedDeckBuilder {
         val totals = listOfNotNull(
             total(AtlasRingDomain.COUNTRIES)?.let { fig("wrapped.line.countries", WrappedValue.Count(it.toLong())) },
             total(AtlasRingDomain.AIRPORTS)?.let { fig("wrapped.line.airports", WrappedValue.Count(it.toLong())) },
-            total(AtlasRingDomain.PLACES)?.let { fig("wrapped.line.places_found", WrappedValue.Count(it.toLong())) },
+            total(AtlasRingDomain.PLACES)?.let { fig("wrapped.line.sights_seen", WrappedValue.Count(it.toLong())) },
             total(AtlasRingDomain.SETS)?.let { fig("wrapped.line.sets_completed", WrappedValue.Count(it.toLong())) },
             total(AtlasRingDomain.AIRCRAFT)?.let { fig("wrapped.line.aircraft_types", WrappedValue.Count(it.toLong())) }
         )

@@ -29,23 +29,31 @@ object AtlasRings {
     fun radiusFraction(index: Int, count: Int = AtlasRingDomain.entries.size): Float = 1f - index * (0.62f / count.coerceAtLeast(1))
 
     fun of(input: WrappedInput): List<AtlasRing> {
-        val countryCount = input.countries.size.takeIf { it > 0 } ?: input.countriesVisited
+        val countryCount = if (input.motionCoverage.countries != WrappedReadCoverage.UNAVAILABLE || input.countries.isNotEmpty()) {
+            input.countries.size
+        } else input.countriesVisited
         val countryTier = input.countries.mapNotNull { CountryRarity.of(it.annualVisitors)?.tier }.maxOrNull()
-        val airports = input.airports.size.takeIf { it > 0 || input.flights.isNotEmpty() }
+        // Count distinct recorded endpoints, not catalogue rows (IATA codes can be reused).
+        val codes = input.flights.flatMap { listOf(it.originCode, it.destinationCode) }
+            .map { it.trim().uppercase() }.filter { it.isNotEmpty() }.toSet()
+        val airports = codes.size.takeIf { input.motionCoverage.timedFlights != WrappedReadCoverage.UNAVAILABLE || codes.isNotEmpty() }
+        val airportTier = input.airports.filter { it.code.trim().uppercase() in codes }
+            .groupBy { it.code.trim().uppercase() }.values.filter { it.size == 1 }
+            .mapNotNull { it.single().tier }.maxOrNull()
         val sights = input.sights
         val visitedSights = sights.count { it.visited }
-        val placeIds = input.places.map { it.id }.toSet().size
-        // The curated top list is the only place denominator; visits outside it are not counted against it.
-        val places = if (sights.isNotEmpty()) visitedSights else placeIds.takeIf { it > 0 }
+        // The curated list defines the entire ring, including its rarity. Never substitute arbitrary attractions.
+        val places = visitedSights.takeIf { sights.isNotEmpty() }
         val sets = input.setProgress
-        val completed = sets.filter { it.total > 0 && it.collected >= it.total }
+        val completed = sets.filter { it.collectedKnown && it.total > 0 && it.collected >= it.total }
+        val setsKnown = input.worldmarkSetsComplete != false && sets.isNotEmpty() && sets.all { it.collectedKnown && it.total > 0 }
         val types = input.flights.mapNotNull { it.aircraftType }.toSet().size
         return listOf(
             AtlasRing(AtlasRingDomain.COUNTRIES, countryCount, input.countriesTotal?.takeIf { it > 0 }, countryTier),
-            AtlasRing(AtlasRingDomain.AIRPORTS, airports, null, input.airports.mapNotNull { it.tier }.maxOrNull()),
-            AtlasRing(AtlasRingDomain.PLACES, places, sights.size.takeIf { it > 0 }, input.places.mapNotNull { it.tier }.maxOrNull()),
-            AtlasRing(AtlasRingDomain.SETS, if (sets.isEmpty()) null else completed.size, sets.size.takeIf { it > 0 }, completed.mapNotNull { it.tier }.maxOrNull()),
-            AtlasRing(AtlasRingDomain.AIRCRAFT, types.takeIf { it > 0 || input.flights.isNotEmpty() }, null, input.flights.mapNotNull { it.aircraftTier }.maxOrNull())
+            AtlasRing(AtlasRingDomain.AIRPORTS, airports, null, airportTier),
+            AtlasRing(AtlasRingDomain.PLACES, places, sights.size.takeIf { it > 0 }, sights.filter { it.visited }.mapNotNull { it.tier }.maxOrNull()),
+            AtlasRing(AtlasRingDomain.SETS, completed.size.takeIf { setsKnown }, sets.size.takeIf { setsKnown }, completed.mapNotNull { it.tier }.maxOrNull()),
+            AtlasRing(AtlasRingDomain.AIRCRAFT, types.takeIf { it > 0 || (input.flights.isEmpty() && input.motionCoverage.timedFlights != WrappedReadCoverage.UNAVAILABLE) }, null, input.flights.mapNotNull { it.aircraftTier }.maxOrNull())
         )
     }
 

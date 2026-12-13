@@ -40,7 +40,8 @@ data class WrappedSight(
     val visited: Boolean,
     val elevationMeters: Int? = null,
     val latitude: Double? = null,
-    val longitude: Double? = null
+    val longitude: Double? = null,
+    val tier: RarityTier? = null
 )
 
 /** A road, rail or sea trip. [mode] is a travel mode code (CAR, TRAIN, ...). */

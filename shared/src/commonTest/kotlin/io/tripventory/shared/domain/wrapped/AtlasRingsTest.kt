@@ -58,6 +58,37 @@ class AtlasRingsTest {
         assertEquals(2, rings[4].collected); assertEquals(RarityTier.EPIC, rings[4].tier)
     }
 
+    @Test fun missingCatalogueRowsDoNotChangeAirportCount() {
+        val missing = input.copy(airports = emptyList())
+        val duplicate = input.copy(airports = input.airports + input.airports.first())
+        assertEquals(2, ring(missing, AtlasRingDomain.AIRPORTS).collected)
+        assertEquals(2, ring(duplicate, AtlasRingDomain.AIRPORTS).collected)
+    }
+
+    @Test fun cachedEmptyCountriesAndFlightsAreKnownZero() {
+        val empty = WrappedInput(countriesTotal = 10, motionCoverage = WrappedMotionCoverage(
+            timedFlights = WrappedReadCoverage.CACHED, countries = WrappedReadCoverage.CACHED
+        ))
+        assertEquals(0f, ring(empty, AtlasRingDomain.COUNTRIES).fraction)
+        assertEquals(0, ring(empty, AtlasRingDomain.AIRPORTS).collected)
+        assertEquals(0, ring(empty, AtlasRingDomain.AIRCRAFT).collected)
+    }
+
+    @Test fun incompleteSetsNeverClaimCompletion() {
+        val partial = input.copy(worldmarkSetsComplete = false)
+        val unknown = input.copy(setProgress = listOf(WrappedSetProgress("a", "t", 3, 3, null, collectedKnown = false)))
+        assertNull(ring(partial, AtlasRingDomain.SETS).fraction)
+        assertNull(ring(unknown, AtlasRingDomain.SETS).fraction)
+    }
+
+    @Test fun placeRingUsesOnlyCuratedSightRarity() {
+        val visited = input.sights.first().copy(tier = RarityTier.RARE)
+        val more = input.copy(sights = listOf(visited) + input.sights.drop(1),
+            places = listOf(WrappedPlace("other", "Other", tier = RarityTier.EPIC)))
+        assertEquals(RarityTier.RARE, ring(more, AtlasRingDomain.PLACES).tier)
+        assertNull(ring(more.copy(sights = emptyList()), AtlasRingDomain.PLACES).collected)
+    }
+
     @Test fun emptyHistoryHasNoEmblemAndNoWorldmarkSlides() {
         assertTrue(!AtlasRings.hasAnything(AtlasRings.of(WrappedInput())))
         assertTrue(WrappedDeckBuilder.build(WrappedInput()).none { it.kind == WrappedSlideKind.WORLDMARK })
