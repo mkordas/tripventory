@@ -430,7 +430,15 @@ fun App(
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlightImport = { navigate(AppRoute.FlightImport) },
                             firstAtlasDismissed = firstAtlasDismissed,
-                            onDismissFirstAtlas = { firstAtlasDismissed = true }
+                            onDismissFirstAtlas = { firstAtlasDismissed = true },
+                            header = {
+                                io.tripventory.compose.wrapped.OverviewWorldmark(
+                                    api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
+                                    aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState.summary, pendingMutations),
+                                    localRevision = offlineCopyStatus.worldmarkRevision,
+                                    onOpen = { navigate(AppRoute.WrappedWorldmark) }
+                                )
+                            }
                         )
                     }
                     item { HomeWorldCollections(api = activeTravelDataApi, languageTag = activeLanguageTag, accountNamespace = accountNamespace) }
@@ -671,7 +679,8 @@ fun App(
                             accountNamespace = accountNamespace,
                             airportCatalogue = airportCatalogue,
                             aircraftTypeApi = activeAircraftTypeApi,
-                            journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) }
+                            journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
+                            worldmark = route == AppRoute.WrappedWorldmark
                         )
                     }
                 }

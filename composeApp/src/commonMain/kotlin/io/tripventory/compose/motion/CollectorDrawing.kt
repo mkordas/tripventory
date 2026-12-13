@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.drawText
+import io.tripventory.compose.wrapped.drawWorldmark
 
 /** Static cards and frame-index previews share the same geometry, paint and measured text. */
 internal fun DrawScope.drawCollectorCard(
@@ -49,6 +50,7 @@ internal fun DrawScope.drawCollectorCard(
             drawCollectorShape(shape, accent, s)
         }
     }
+    layout.emblem?.let { drawWorldmark(it.rings, Offset(it.centerX, it.centerY), it.radius, layout.scale) }
     if (drawTexts) layout.texts.forEach { drawText(it.layout, topLeft = Offset(it.x, it.y)) }
 }
 

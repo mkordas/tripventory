@@ -12,6 +12,8 @@ import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.motion.CollectorPalette
 import io.tripventory.compose.motion.drawCollectorCard
+import io.tripventory.shared.domain.wrapped.AtlasRing
+import io.tripventory.shared.domain.wrapped.AtlasRingDomain
 import io.tripventory.shared.domain.wrapped.WrappedDomain
 import io.tripventory.shared.domain.wrapped.WrappedFormat
 import io.tripventory.shared.domain.wrapped.WrappedLine
@@ -43,8 +45,14 @@ internal data class WrappedRenderModel(
     val progress: Float? = null,
     val palette: CollectorPalette,
     val badge: String?,
-    val brand: String
+    val brand: String,
+    /** Worldmark rings of the Worldmark and Atlas Cover templates, with the legend printed under the emblem. */
+    val rings: List<AtlasRing> = emptyList(),
+    val legend: String? = null
 )
+
+/** Longest display name printed on a Worldmark template. */
+internal const val DISPLAY_NAME_MAX = 40
 
 internal fun WrappedDomain.labelKey(): String = "wrapped.domain." + name.lowercase()
 
@@ -70,7 +78,8 @@ private fun WrappedLine.tile(strings: UiStrings) = WrappedTile(
     wide = value is WrappedValue.Text || value is WrappedValue.TextKey
 )
 
-internal fun WrappedSlide.toRenderModel(strings: UiStrings): WrappedRenderModel {
+/** [displayName] is an optional, session-only title for the Worldmark templates; it is never part of a file name or a slide. */
+internal fun WrappedSlide.toRenderModel(strings: UiStrings, displayName: String? = null, coverDomains: Set<AtlasRingDomain>? = null): WrappedRenderModel {
     val palette = kind.palette()
     val brand = strings.text(UiTextWrapped.BRAND)
     val badge = if (vaulted) strings.text(UiTextWrapped.CLOSED) else null
@@ -80,6 +89,12 @@ internal fun WrappedSlide.toRenderModel(strings: UiStrings): WrappedRenderModel 
             kicker = domain?.let { strings.text(it.labelKey()) } ?: strings.text(kind.titleKey()),
             title = subjectText ?: strings.text(kind.titleKey()), titleDetail = subject?.detail,
             heroValue = null, heroLabel = null, tiles = lines.map { it.tile(strings) }, palette = palette, badge = badge, brand = brand
+        )
+        WrappedSlideKind.WORLDMARK, WrappedSlideKind.ATLAS_COVER -> WrappedRenderModel(
+            kicker = strings.text(kind.titleKey()), title = displayName?.trim()?.let(::limitWorldmarkName)?.ifEmpty { null }, titleDetail = null,
+            heroValue = null, heroLabel = null, tiles = if (kind == WrappedSlideKind.ATLAS_COVER) coverLines(this, coverDomains).map { it.tile(strings) } else emptyList(),
+            palette = palette, badge = null, brand = brand, rings = rings,
+            legend = if (kind == WrappedSlideKind.WORLDMARK) strings.text(UiTextWrapped.WORLDMARK_LEGEND) else null
         )
         WrappedSlideKind.WORLD_SET_MILESTONE -> {
             val hero = lines.firstOrNull()

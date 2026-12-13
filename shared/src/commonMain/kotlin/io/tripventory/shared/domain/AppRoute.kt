@@ -19,6 +19,8 @@ sealed interface AppRoute {
     data object Achievements : AppRoute
     /** Travel Wrapped studio opened on a journey range (`#/achievements?wrapped=<from>..<to>`, TV-375); both ISO days, [to] may equal [from]. */
     data class WrappedJourney(val from: String, val to: String) : AppRoute
+    /** Travel Wrapped studio opened on the Worldmark template (`#/achievements?wrapped=worldmark`, TV-351). */
+    data object WrappedWorldmark : AppRoute
     /** Deleted activities kept for 30 days, each with *Restore* (TV-217). */
     data object Trash : AppRoute
 }
@@ -44,6 +46,7 @@ object AppRoutes {
         is AppRoute.EntityCard -> "#/explore/${route.entityId}"
         AppRoute.Achievements -> "#/achievements"
         is AppRoute.WrappedJourney -> "#/achievements?wrapped=${route.from}..${route.to}"
+        AppRoute.WrappedWorldmark -> "#/achievements?wrapped=worldmark"
         AppRoute.Trash -> "#/trash"
     }
 
@@ -67,7 +70,8 @@ object AppRoutes {
                 "import" -> AppRoute.FlightImport
                 else -> AppRoute.Explore(second?.takeIf { it in EXPLORE_SECTIONS })
             }
-            "achievements" -> query.split('&').firstOrNull { it.startsWith("wrapped=") }?.removePrefix("wrapped=")?.split("..")
+            "achievements" -> if ("wrapped=worldmark" in query.split('&')) AppRoute.WrappedWorldmark
+            else query.split('&').firstOrNull { it.startsWith("wrapped=") }?.removePrefix("wrapped=")?.split("..")
                 ?.takeIf { it.size == 2 && isIsoDay(it[0]) && isIsoDay(it[1]) && it[0] <= it[1] }?.let { AppRoute.WrappedJourney(it[0], it[1]) }
                 ?: AppRoute.Achievements
             "trash" -> AppRoute.Trash

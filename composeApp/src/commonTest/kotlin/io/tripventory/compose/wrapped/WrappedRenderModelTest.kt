@@ -30,6 +30,43 @@ class WrappedRenderModelTest {
     )
 
     @Test
+    fun `Worldmark customization and privacy retain stable source cards`() {
+        val domains = io.tripventory.shared.domain.wrapped.AtlasRingDomain.entries
+        val rings = domains.mapIndexed { i, d -> io.tripventory.shared.domain.wrapped.AtlasRing(d, i + 1, 10, null) }
+        val cover = WrappedSlide(WrappedSlideKind.ATLAS_COVER, lines = listOf(
+            WrappedLine("wrapped.line.lens", WrappedValue.TextKey("wrapped.lifetime"), WrappedLineKind.FIGURE)
+        ), rings = rings)
+        val chosen = domains.takeLast(3).toSet()
+        val model = cover.toRenderModel(en, "Explorer", chosen)
+        assertEquals(4, model.tiles.size)
+        assertEquals(listOf("3", "4", "5"), model.tiles.take(3).map { it.value })
+        val privateOnly = WrappedSlide(WrappedSlideKind.TOP_ROUTES, lines = listOf(
+            WrappedLine("wrapped.line.top_route", WrappedValue.Text("AAA-BBB"), WrappedLineKind.NAME)
+        ))
+        val entries = redactedEntries(listOf(privateOnly, cover), io.tripventory.shared.domain.wrapped.WrappedRedaction(numbersOnly = true))
+        assertEquals(listOf(1), entries.map { it.first })
+        assertEquals(WrappedSlideKind.ATLAS_COVER, entries.single().second.kind)
+        assertEquals("a".repeat(39) + "🧭", limitWorldmarkName("a".repeat(39) + "🧭x"))
+        assertEquals("a".repeat(39), limitWorldmarkName("a".repeat(39) + "👨‍👩‍👧‍👦"))
+        assertEquals("a".repeat(39), limitWorldmarkName("a".repeat(39) + "e\u0301"))
+        assertEquals("a".repeat(39), limitWorldmarkName("a".repeat(39) + "🇵🇱"))
+    }
+
+    @Test
+    fun `Worldmark ring descriptions are localized for all seven languages`() {
+        val d = io.tripventory.shared.domain.wrapped.AtlasRingDomain.AIRPORTS
+        UiLanguages.supported.forEach { lang ->
+            val strings = UiStrings(lang)
+            val unknown = worldmarkRingDescription(io.tripventory.shared.domain.wrapped.AtlasRing(d, null, null, null), strings)
+            val count = worldmarkRingDescription(io.tripventory.shared.domain.wrapped.AtlasRing(d, 12, null, null), strings)
+            assertFalse(unknown.contains("wrapped."), lang.code)
+            assertTrue(count.contains("12"), lang.code)
+            assertFalse(count.contains("wrapped."), lang.code)
+            assertTrue(unknown != count, lang.code)
+        }
+    }
+
+    @Test
     fun `values are formatted for the reader`() {
         assertEquals("1,234 km", WrappedValue.Kilometres(1234).format(en))
         assertEquals("2025", WrappedValue.Year(2025).format(en))
@@ -202,5 +239,20 @@ class WrappedRenderModelTest {
         assertEquals(io.tripventory.shared.domain.wrapped.WrappedSpan(d("2025-05-01"), d("2025-05-31")), visitSpan("MONTH", "2025-05-01", null))
         assertEquals(io.tripventory.shared.domain.wrapped.WrappedSpan(d("2025-05-03"), d("2025-05-03")), visitSpan("DATE_RANGE", "2025-05-03", null))
         assertNull(visitSpan("UNKNOWN", "2025-05-03", null))
+    }
+
+    @Test
+    fun `worldmark templates carry the rings, an optional name and no identifiers`() {
+        val rings = listOf(io.tripventory.shared.domain.wrapped.AtlasRing(io.tripventory.shared.domain.wrapped.AtlasRingDomain.COUNTRIES, 3, 10, null))
+        val lens = WrappedLine("wrapped.line.lens", WrappedValue.TextKey("wrapped.lifetime"), WrappedLineKind.FIGURE)
+        val mark = WrappedSlide(WrappedSlideKind.WORLDMARK, lines = listOf(lens), rings = rings).toRenderModel(en, "  Ada  ")
+        assertEquals("Ada", mark.title)
+        assertEquals(rings, mark.rings)
+        assertTrue(mark.legend!!.isNotBlank())
+        assertNull(WrappedSlide(WrappedSlideKind.WORLDMARK, lines = listOf(lens), rings = rings).toRenderModel(en, "   ").title)
+        val cover = WrappedSlide(WrappedSlideKind.ATLAS_COVER, lines = listOf(lens), rings = rings).toRenderModel(en)
+        assertNull(cover.title)
+        assertEquals(listOf("Lens"), cover.tiles.map { it.label })
+        assertEquals(listOf(en.text("wrapped.lifetime")), cover.tiles.map { it.value })
     }
 }
