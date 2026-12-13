@@ -59,7 +59,7 @@ internal fun SharedSnapshotPage(token: String, source: SharedSnapshotSource, onC
     val strings = LocalUiStrings.current
     var state by remember(token) { mutableStateOf<SharedSnapshotState>(SharedSnapshotState.Loading) }
     LaunchedEffect(token) {
-        val slide = runCatching { source.load(token) }.getOrNull()?.toSharedSlide()
+        val slide = try { source.load(token)?.toSharedSlide() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
         state = slide?.let { SharedSnapshotState.Ready(it.toRenderModel(strings)) } ?: SharedSnapshotState.Unavailable
     }
     Column(

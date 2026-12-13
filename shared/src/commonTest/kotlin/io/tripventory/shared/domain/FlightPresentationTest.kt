@@ -96,6 +96,7 @@ class FlightPresentationTest {
         assertEquals(AppRoute.Overview, AppRoutes.parse("#/nonsense"))
         assertEquals(AppRoute.Overview, AppRoutes.parse("#/s/<script>"))
         assertEquals(AppRoute.Overview, AppRoutes.parse("#/s/short"))
+        assertEquals(AppRoute.Overview, AppRoutes.parse("#/s/éééééééééééééééééé"))
         assertEquals(AppRoute.Flights, AppRoutes.parse("#/flights/<script>"))
         assertEquals(AppRoute.Flights, AppRoutes.parse("#/flights/"))
         assertEquals(AppRoute.RoadTrips, AppRoutes.parse("#/trips/<script>"))

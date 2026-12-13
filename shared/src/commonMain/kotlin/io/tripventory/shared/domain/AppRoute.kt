@@ -87,7 +87,7 @@ object AppRoutes {
 
     private fun isUuid(value: String): Boolean = value.length == 36 && value.withIndex().all { (i, c) -> if (i in intArrayOf(8, 13, 18, 23)) c == '-' else c.isDigit() || c.lowercaseChar() in 'a'..'f' }
 
-    private fun isSafeToken(value: String): Boolean = value.length in 16..160 && value.all { it.isLetterOrDigit() || it == '-' || it == '_' }
+    private fun isSafeToken(value: String): Boolean = value.length in 16..160 && value.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '-' || it == '_' }
 
     private fun isSafeId(value: String): Boolean = value.length in 8..64 && value.all { it.isLetterOrDigit() || it == '-' }
 }

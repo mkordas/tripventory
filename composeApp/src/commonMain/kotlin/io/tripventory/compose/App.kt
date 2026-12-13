@@ -117,6 +117,29 @@ fun App(
         if (changed) loadedLocaleVersion++
     }
     val uiStrings = remember(displayLanguage.code, loadedLocaleVersion) { UiStrings(displayLanguage) }
+    // A shared snapshot link (#/s/<token>, TV-376) is public: it is shown before session restore, catalogue loads and the sign-in gate, so it never touches account data.
+    var publicShare by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(250)
+            val parsed = AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot
+            if (parsed != publicShare) publicShare = parsed
+        }
+    }
+    publicShare?.let { share ->
+        CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+            TripventoryTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    io.tripventory.compose.wrapped.SharedSnapshotPage(
+                        token = share.token,
+                        source = remember { io.tripventory.compose.wrapped.KtorSharedSnapshotSource(platformApiBaseUrl()) },
+                        onCollect = { platformSetRouteHash(AppRoutes.toHash(AppRoute.Overview)); publicShare = null }
+                    )
+                }
+            }
+        }
+        return
+    }
     val activeLanguageTag = if (preferredLanguage == UiLanguages.SYSTEM) {
         UiLanguages.supportedTagOrEnglish(languageTag)
     } else displayLanguage.tag
@@ -170,29 +193,6 @@ fun App(
         googleAccount = restore.getOrNull()
         googleAuthError = restore.exceptionOrNull()?.let { latestStrings.text(UiText.AUTH_FAILED) }
         googleAuthRestoring = false
-    }
-    // A shared snapshot link (#/s/<token>, TV-376) is public: it is shown before the sign-in gate and never touches account data.
-    var publicShare by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(250)
-            val parsed = AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot
-            if (parsed != publicShare) publicShare = parsed
-        }
-    }
-    publicShare?.let { share ->
-        CompositionLocalProvider(LocalUiStrings provides uiStrings) {
-            TripventoryTheme {
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    io.tripventory.compose.wrapped.SharedSnapshotPage(
-                        token = share.token,
-                        source = remember { io.tripventory.compose.wrapped.KtorSharedSnapshotSource(platformApiBaseUrl()) },
-                        onCollect = { platformSetRouteHash(AppRoutes.toHash(AppRoute.Overview)); publicShare = null }
-                    )
-                }
-            }
-        }
-        return
     }
     if (googleAuthProvider != null && googleAccount == null) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
