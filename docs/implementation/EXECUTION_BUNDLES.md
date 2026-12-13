@@ -148,6 +148,10 @@ This pass classifies all 195 remaining planned tickets (including resumed TV-540
 | Expert | 17 | 6 |
 | Ultra | 26 | 36 |
 
+## Cost-efficient execution
+
+[Execution economics](EXECUTION_ECONOMICS.md) defines safe per-family delegation, the controlled Sonnet art-drafting pilot after golden approval, focused context reuse and inclusive cost accounting. No ticket is demoted automatically; the original assigned tier retains design, review and acceptance. All prior gates remain.
+
 ## Measurement
 
 Record fresh input, cached input, output/reasoning, retries, review cost and accepted quality per completed criterion; compare after at least 20 real sessions. No target distribution or guaranteed savings. Art sharding remains optional context reuse, never a production quota; stop after a shard if independent visual review fails or the remaining budget cannot support another full shard. Maintain all original PR size, owner approval, release and validation gates.
