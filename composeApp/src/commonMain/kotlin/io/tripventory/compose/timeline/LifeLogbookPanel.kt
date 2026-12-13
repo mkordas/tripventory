@@ -36,12 +36,14 @@ import io.tripventory.compose.common.resolveScreenState
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.api.LogbookEntryDto
+import io.tripventory.shared.domain.AppRoute
+import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** Life Logbook (`#/trips?view=logbook`): flights, trips and visits newest first, with an Era scrubber of cumulative years. */
 @Composable
-fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: String, to: String) -> Unit)? = null) {
+fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: String, to: String) -> Unit)? = null, readCache: OfflineReadCache? = null, onOpenMemory: ((AppRoute) -> Unit)? = null) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf(LogbookState()) }
@@ -69,7 +71,7 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: Stri
             TextButton(onClick = onBack, modifier = Modifier.testTag("logbook-back")) { Text(strings.text(UiTextWorld.LOGBOOK_BACK)) }
         }
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall)
-        OnThisDaySection(api)
+        OnThisDaySection(api, readCache, onOpenMemory)
         if (onWrapUp != null) {
             var from by remember { mutableStateOf("") }
             var to by remember { mutableStateOf("") }

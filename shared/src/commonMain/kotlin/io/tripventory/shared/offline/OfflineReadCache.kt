@@ -123,6 +123,7 @@ class OfflineReadCache(
         const val KEY_TOP_SIGHTS = "top_sights"
         const val KEY_VISITS = "visits"
         const val KEY_VISIT_TIMELINE = "visit_timeline"
+        const val KEY_ON_THIS_DAY = "on_this_day"
         const val KEY_COLLECTIONS = "collections"
         const val KEY_ROAD_TRIPS = "road_trips"
         const val KEY_CSV_IMPORT_BATCH_ID = "csv_import_active_batch_id"
@@ -133,7 +134,7 @@ class OfflineReadCache(
 
         val ALL_KEYS = listOf(
             KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,
-            KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE,
+            KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ON_THIS_DAY,
             KEY_COLLECTIONS, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID,
             KEY_ACHIEVEMENTS_SEEN_UNLOCKS, KEY_WRAPPED_ACHIEVEMENTS, KEY_WRAPPED_AIRCRAFT_TIERS
         )

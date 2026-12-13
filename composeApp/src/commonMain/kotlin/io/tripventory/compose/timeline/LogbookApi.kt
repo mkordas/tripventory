@@ -29,7 +29,7 @@ interface LogbookApi {
     suspend fun eras(): List<LogbookEraDto> = page(cursor = null, year = null, limit = 1).eras
 
     /** Prior-year events on [date]'s month/day (the device's local ISO date); empty when nothing matches. */
-    suspend fun onThisDay(date: String, cursor: String? = null, limit: Int = 30): OnThisDayPageDto = OnThisDayPageDto(date)
+    suspend fun onThisDay(date: String, cursor: String? = null, limit: Int = 30): OnThisDayPageDto = throw UnsupportedOperationException("On this day is not supported by this API")
 }
 
 class KtorLogbookApi(

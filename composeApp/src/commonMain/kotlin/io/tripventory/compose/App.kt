@@ -624,7 +624,7 @@ fun App(
                 }
                 if (route == AppRoute.Logbook) {
                     item {
-                        io.tripventory.compose.timeline.LifeLogbookPanel(activeLogbookApi, onBack = { navigate(AppRoute.RoadTrips) }, onWrapUp = { from, to -> navigate(AppRoute.WrappedJourney(from, to)) })
+                        androidx.compose.runtime.key(accountNamespace) { io.tripventory.compose.timeline.LifeLogbookPanel(activeLogbookApi, onBack = { navigate(AppRoute.RoadTrips) }, onWrapUp = { from, to -> navigate(AppRoute.WrappedJourney(from, to)) }, readCache = readCache, onOpenMemory = { navigate(it) }) }
                     }
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route != AppRoute.Logbook) {

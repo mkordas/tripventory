@@ -32,6 +32,14 @@ class OnThisDayStateTest {
     }
 
     @Test
+    fun `memory navigation uses correct record identifiers`() {
+        assertEquals(io.tripventory.shared.domain.AppRoute.FlightDetail("f"), memoryRoute(e("f").copy(kind = "FLIGHT")))
+        assertEquals(io.tripventory.shared.domain.AppRoute.RoadTripDetail("trip"), memoryRoute(e("t").copy(kind = "TRIP", targetId = "trip")))
+        assertEquals(io.tripventory.shared.domain.AppRoute.EntityCard("place"), memoryRoute(e("v").copy(geoEntityId = "place")))
+        assertEquals(null, memoryRoute(e("t").copy(kind = "TRIP")))
+    }
+
+    @Test
     fun `years ago picks singular, few and many forms`() {
         assertEquals(UiTextWorld.LOGBOOK_TODAY_YEARS_ONE, yearsAgoKey(1))
         assertEquals(UiTextWorld.LOGBOOK_TODAY_YEARS_FEW, yearsAgoKey(3))

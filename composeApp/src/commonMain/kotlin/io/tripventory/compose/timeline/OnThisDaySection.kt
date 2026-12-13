@@ -2,87 +2,200 @@ package io.tripventory.compose.timeline
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextWorld
-import io.tripventory.compose.rememberToday
 import io.tripventory.shared.api.OnThisDayEntryDto
+import io.tripventory.shared.api.OnThisDayPageDto
+import io.tripventory.shared.domain.AppRoute
+import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
+import kotlin.time.Clock
 
-/** Top of the Life Logbook: prior-year events on today's month/day (device local date). Hidden when empty or when the read fails. */
+/** A bounded, private memory preview. Empty successful responses stay hidden. */
 @Composable
-fun OnThisDaySection(api: LogbookApi) {
+fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache? = null, onOpen: ((AppRoute) -> Unit)? = null) {
+    var today by remember { mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            today = Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()
+            delay(15_000)
+        }
+    }
+    // Cancel old requests and reset state on date, API or account-cache changes.
+    key(today, api, readCache) {
+        AnniversaryContent(api, today, readCache, onOpen)
+    }
+}
+
+private const val PAGE_SIZE = 8
+
+@Composable
+private fun AnniversaryContent(api: LogbookApi, today: String, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?) {
     val strings = LocalUiStrings.current
-    val today = rememberToday().toString()
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf(OnThisDayState()) }
     var busy by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var cached by remember { mutableStateOf(false) }
+    var attempt by remember { mutableStateOf(0) }
 
-    LaunchedEffect(today) {
-        try { state = OnThisDayState().withPage(api.onThisDay(today), append = false) }
-        catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { state = OnThisDayState() } // a decoration, never an error banner
+    LaunchedEffect(attempt) {
+        busy = true
+        failed = false
+        try {
+            val page = api.onThisDay(today, limit = PAGE_SIZE)
+            if (page.date == today) {
+                state = OnThisDayState().withPage(page, append = false)
+                readCache?.save(OfflineReadCache.KEY_ON_THIS_DAY, OnThisDayPageDto.serializer(), page)
+                cached = false
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            val saved = readCache?.load(OfflineReadCache.KEY_ON_THIS_DAY, OnThisDayPageDto.serializer())
+            if (saved?.date == today) {
+                state = OnThisDayState().withPage(saved.copy(nextCursor = null), append = false)
+                cached = true
+            }
+            failed = true
+        } finally {
+            busy = false
+        }
     }
-    if (!state.visible) return
+    if (!state.visible && !failed) return
 
-    Column(Modifier.fillMaxWidth().testTag("logbook-on-this-day"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(strings.text(UiTextWorld.LOGBOOK_TODAY_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        state.shown.forEach { OnThisDayRow(it) }
-        if (state.canExpand) {
-            TextButton(onClick = { state = state.expand() }, modifier = Modifier.testTag("logbook-on-this-day-more")) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_MORE)) }
-        }
-        if (state.canLoadMore) {
-            TextButton(
-                enabled = !busy,
-                onClick = {
-                    val cursor = state.nextCursor ?: return@TextButton
-                    busy = true
-                    scope.launch {
-                        runCatching { api.onThisDay(today, cursor) }.onSuccess { state = state.withPage(it, append = true) }
-                        busy = false
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("logbook-on-this-day"),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.DateRange, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Column(Modifier.weight(1f)) {
+                    Text(strings.text(UiTextWorld.LOGBOOK_TODAY_TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(strings.date(today), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            if (cached) Text(strings.text(UiTextWorld.LOGBOOK_TODAY_CACHED), style = MaterialTheme.typography.bodySmall)
+            state.shown.forEach { entry ->
+                key(entry.activityId) {
+                    val route = memoryRoute(entry)
+                    OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null)
+                }
+            }
+            if (state.canExpand) {
+                TextButton(onClick = { state = state.expand() }, modifier = Modifier.testTag("logbook-on-this-day-more")) {
+                    Text(strings.text(UiTextWorld.LOGBOOK_TODAY_MORE))
+                }
+            }
+            if (state.canLoadMore && !cached) {
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        val cursor = state.nextCursor ?: return@TextButton
+                        busy = true
+                        failed = false
+                        scope.launch {
+                            try {
+                                val page = api.onThisDay(today, cursor, PAGE_SIZE)
+                                if (page.date == today && state.nextCursor == cursor) state = state.withPage(page, append = true)
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                failed = true
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    },
+                    modifier = Modifier.testTag("logbook-on-this-day-load-more")
+                ) { Text(strings.text(UiTextWorld.LOGBOOK_LOAD_MORE)) }
+            }
+            if (state.expanded) {
+                TextButton(onClick = { state = state.collapse() }) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_LESS)) }
+            }
+            if (failed) {
+                Text(strings.text(UiTextWorld.LOGBOOK_TODAY_FAILED), style = MaterialTheme.typography.bodySmall)
+                if (!state.canLoadMore || cached) {
+                    TextButton(enabled = !busy, onClick = { attempt++ }) {
+                        Text(strings.text(UiTextWorld.LOGBOOK_TODAY_RETRY))
                     }
-                },
-                modifier = Modifier.testTag("logbook-on-this-day-load-more")
-            ) { Text(strings.text(UiTextWorld.LOGBOOK_LOAD_MORE)) }
-        }
-        if (state.expanded) {
-            TextButton(onClick = { state = state.collapse() }) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_LESS)) }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun OnThisDayRow(entry: OnThisDayEntryDto) {
+private fun OnThisDayRow(entry: OnThisDayEntryDto, onOpen: (() -> Unit)?) {
     val strings = LocalUiStrings.current
-    val kind = strings.text(when (entry.kind) { "FLIGHT" -> UiTextWorld.LOGBOOK_KIND_FLIGHT; "TRIP" -> UiTextWorld.LOGBOOK_KIND_TRIP; else -> UiTextWorld.LOGBOOK_KIND_VISIT })
-    Card(Modifier.fillMaxWidth().testTag("logbook-on-this-day-entry")) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("$kind · ${entry.title}", fontWeight = FontWeight.SemiBold)
-            Text(strings.text(yearsAgoKey(entry.yearsAgo), entry.yearsAgo) + " · " + entry.occurredOn, style = MaterialTheme.typography.bodySmall)
-            entry.echoes.firstOrNull()?.let { echo ->
-                Text(
-                    strings.text(UiTextWorld.LOGBOOK_TODAY_ECHO, echo.title, strings.text(yearsAgoKey(echo.yearsAgo), echo.yearsAgo)),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.testTag("logbook-on-this-day-echo")
-                )
+    val kind = strings.text(when (entry.kind) {
+        "FLIGHT" -> UiTextWorld.LOGBOOK_KIND_FLIGHT
+        "TRIP" -> UiTextWorld.LOGBOOK_KIND_TRIP
+        else -> UiTextWorld.LOGBOOK_KIND_VISIT
+    })
+    val content: @Composable () -> Unit = {
+        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column {
+                Text(entry.occurredOn.substringBefore('-'), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                Text(strings.text(yearsAgoKey(entry.yearsAgo), entry.yearsAgo), style = MaterialTheme.typography.labelSmall)
             }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(entry.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(listOfNotNull(kind, entry.subtitle).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                val echo = entry.echoes.firstOrNull()
+                if (echo != null) {
+                    val years = entry.echoes.map { it.occurredOn.substringBefore('-') }.distinct().joinToString(", ")
+                    val wording = if (entry.kind == "FLIGHT" && echo.sharedAirports != null) {
+                        strings.text(UiTextWorld.LOGBOOK_TODAY_AIRPORT_ECHO, echo.sharedAirports, echo.occurredOn.substringBefore('-'))
+                    } else if (entry.kind == "VISIT") {
+                        strings.text(UiTextWorld.LOGBOOK_TODAY_VISIT_ECHO, years)
+                    } else {
+                        strings.text(UiTextWorld.LOGBOOK_TODAY_ECHO, echo.title, strings.text(yearsAgoKey(echo.yearsAgo), echo.yearsAgo))
+                    }
+                    Text(wording, style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("logbook-on-this-day-echo"))
+                }
+            }
+            if (onOpen != null) Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
     }
+    val modifier = Modifier.fillMaxWidth().testTag("logbook-on-this-day-entry")
+    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    if (onOpen == null) Card(modifier, colors = colors) { content() }
+    else Card(onClick = onOpen, modifier = modifier, colors = colors) { content() }
+}
+
+internal fun memoryRoute(entry: OnThisDayEntryDto): AppRoute? = when (entry.kind) {
+    "FLIGHT" -> AppRoute.FlightDetail(entry.targetId ?: entry.activityId)
+    "TRIP" -> entry.targetId?.let { AppRoute.RoadTripDetail(it) }
+    "VISIT" -> (entry.geoEntityId ?: entry.targetId)?.let { AppRoute.EntityCard(it) }
+    else -> null
 }
