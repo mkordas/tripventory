@@ -52,7 +52,7 @@ internal fun DrawScope.drawCollectorCard(
     if (drawTexts) layout.texts.forEach { drawText(it.layout, topLeft = Offset(it.x, it.y)) }
 }
 
-private fun DrawScope.drawCollectorShape(shape: PlacedShape, accent: Color, s: Float) {
+internal fun DrawScope.drawCollectorShape(shape: PlacedShape, accent: Color, s: Float) {
     val r = shape.rect
     val radius = CornerRadius(shape.radius)
     when (shape.role) {
