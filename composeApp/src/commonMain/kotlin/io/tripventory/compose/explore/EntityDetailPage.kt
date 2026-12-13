@@ -82,6 +82,7 @@ internal fun EntityDetailPage(
     onOpenEntity: (String) -> Unit,
     onChanged: () -> Unit = {},
     setBrowseMemory: SetBrowseMemory = remember { SetBrowseMemory() },
+    backLabel: String? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -115,7 +116,7 @@ internal fun EntityDetailPage(
     }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.testTag("entity-back")) { Text(strings.text(UiTextEntity.BACK)) }
+        TextButton(onClick = onBack, modifier = Modifier.testTag("entity-back")) { Text(backLabel ?: strings.text(UiTextEntity.BACK)) }
         val card = entity
         when {
             missing -> Text(strings.text(UiTextEntity.NOT_FOUND), modifier = Modifier.testTag("entity-not-found"))

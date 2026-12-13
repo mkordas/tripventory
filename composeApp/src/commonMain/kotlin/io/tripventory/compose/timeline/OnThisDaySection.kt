@@ -53,7 +53,12 @@ import kotlin.time.Clock
 
 /** A bounded, private memory preview. Empty successful responses stay hidden. */
 @Composable
-internal fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache? = null, onOpen: ((AppRoute) -> Unit)? = null, memory: LogbookMemoryNavigation = remember { LogbookMemoryNavigation() }) {
+fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache? = null, onOpen: ((AppRoute) -> Unit)? = null) {
+    OnThisDaySection(api, readCache, onOpen, remember { LogbookMemoryNavigation() })
+}
+
+@Composable
+internal fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?, memory: LogbookMemoryNavigation) {
     var today by remember { mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -186,12 +191,12 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
                 ) { Text(strings.text(UiTextWorld.LOGBOOK_LOAD_MORE)) }
             }
             if (state.expanded) {
-                TextButton(onClick = { state = state.collapse() }) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_LESS)) }
+                TextButton(onClick = { state = state.collapse() }, modifier = Modifier.testTag("logbook-on-this-day-less")) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_LESS)) }
             }
             if (failed) {
                 Text(strings.text(UiTextWorld.LOGBOOK_TODAY_FAILED), style = MaterialTheme.typography.bodySmall)
                 if (!state.canLoadMore || cached) {
-                    TextButton(enabled = !busy, onClick = { attempt++ }) {
+                    TextButton(enabled = !busy, onClick = { attempt++ }, modifier = Modifier.testTag("logbook-on-this-day-retry")) {
                         Text(strings.text(UiTextWorld.LOGBOOK_TODAY_RETRY))
                     }
                 }

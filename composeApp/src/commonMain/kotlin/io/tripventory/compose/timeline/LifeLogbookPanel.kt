@@ -57,8 +57,7 @@ internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, mem
 internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: String, to: String) -> Unit)? = null, readCache: OfflineReadCache? = null, onOpenMemory: ((AppRoute) -> Unit)? = null, memory: LogbookMemoryNavigation = remember { LogbookMemoryNavigation() }) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    var state by remember { mutableStateOf(memory.logbookState) }
-    LaunchedEffect(state) { memory.logbookState = state }
+    var state by memory::logbookState
     var error by remember { mutableStateOf<UserFacingError?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
     var attempt by remember { mutableStateOf(0) }
@@ -66,7 +65,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
     LaunchedEffect(state.year, attempt) {
         if (state.loaded) return@LaunchedEffect
         try {
-            val page = api.page(null, state.year)
+            val page = api.page(null, state.year, limit = maxOf(30, state.entries.size.coerceAtMost(100)))
             state = state.withPage(page, append = false)
             error = null
         } catch (cancelled: CancellationException) {
@@ -102,7 +101,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
             if (shown != null) Text(strings.text(UiTextWorld.LOGBOOK_ERA_TOTAL, shown.year, shown.items), style = MaterialTheme.typography.labelMedium)
         }
         // A failed first page is a retryable error, never an empty logbook (TV-403).
-        when (resolveScreenState(count = if (state.loaded) state.entries.size else null, loading = !state.loaded, error = error)) {
+        when (resolveScreenState(count = if (state.loaded || state.entries.isNotEmpty()) state.entries.size else null, loading = !state.loaded, error = error)) {
             ScreenStateKind.LOADING -> LoadingState()
             ScreenStateKind.ERROR -> error?.let { RetryState(it, onRetry = { error = null; state = state.copy(loaded = false); attempt++ }) }
             ScreenStateKind.EMPTY -> Text(strings.text(UiTextWorld.LOGBOOK_EMPTY), modifier = Modifier.testTag("logbook-empty"))

@@ -405,7 +405,7 @@ fun App(
                         ActivityTrashPage(
                             api = activeTravelDataApi, strings = strings,
                             onBack = { navigate(AppRoute.Overview) },
-                            onRestored = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) }
+                            onRestored = { readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY); controller.launchLoads(listOf(AppLoad.DASHBOARD)) }
                         )
                     }
                 }
@@ -453,9 +453,11 @@ fun App(
                             flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
                             airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
                             onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.Flights)) },
+                            backLabel = logbookMemory.backLabel(detail, strings),
                             onComplete = controller::saveFlightCorrection, onCancel = controller::cancelFlight,
                             onRemoved = {
-                                navigate(AppRoute.Flights)
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                navigate(logbookMemory.backFrom(detail, AppRoute.Flights))
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
@@ -622,6 +624,7 @@ fun App(
                         RoadTripDetailPage(
                             activeRoadTripApi, detail.tripId, accountNamespace, strings,
                             onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.RoadTrips)) },
+                            backLabel = logbookMemory.backLabel(detail, strings),
                             onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) }
                         )
                     }
@@ -661,6 +664,7 @@ fun App(
                         io.tripventory.compose.explore.EntityDetailPage(
                             api = activeTravelDataApi, entityId = card.entityId,
                             setBrowseMemory = setBrowseMemory,
+                            backLabel = logbookMemory.backLabel(card, strings),
                             onBack = {
                                 val parent = setBrowseMemory.backFrom(card.entityId)
                                 navigate(parent?.let { AppRoute.EntityCard(it) } ?: logbookMemory.backFrom(card, AppRoute.Explore()))
