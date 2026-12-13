@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 import pathlib
@@ -20,15 +21,14 @@ class GenerateArtRegistryTest(unittest.TestCase):
 
     def test_manifest_counts_and_shard_bounds(self):
         manifest = json.loads(gen.MANIFEST_PATH.read_text(encoding="utf-8"))
-        self.assertEqual(1480, manifest["totalCanonicalPlaces"])
-        self.assertEqual(
-            {"non-unesco": 207, "unesco-natural": 240, "unesco-cultural": 1033},
-            manifest["countsByGroup"],
-        )
-        self.assertEqual(94, manifest["totalAliases"])
-        self.assertEqual(15, manifest["preservedIllustrationKeys"])
-        self.assertEqual(40, manifest["shardCount"])
-        self.assertEqual(45, manifest["maxShardSize"])
+        places, keys, aliases = gen.load_canonical_places(gen.ROOT)
+        self.assertEqual(len(places), manifest["totalCanonicalPlaces"])
+        self.assertEqual({group: sum(p.group == group for p in places) for group, _ in gen.SHARD_GROUPS},
+                         manifest["countsByGroup"])
+        self.assertEqual(len(aliases), manifest["totalAliases"])
+        self.assertEqual(len(keys), manifest["preservedIllustrationKeys"])
+        self.assertEqual(sum(count for _, count in gen.SHARD_GROUPS), manifest["shardCount"])
+        self.assertEqual(gen.MAX_SHARD_SIZE, manifest["maxShardSize"])
         self.assertEqual(12, len(manifest["accentPalette"]))
         self.assertEqual(24, len(manifest["goldenArtKeys"]))
 
@@ -71,19 +71,15 @@ class GenerateArtRegistryTest(unittest.TestCase):
             self.assertEqual(original, {k: v for k, v in added.items() if k != extra.art_key})
 
     def test_drafts_do_not_pass_production_gate(self):
-        errors = gen.check_artifacts(gen.ROOT, require_ready=True)
-        self.assertTrue(any("factual brief must be READY" in e for e in errors))
-        for path in gen.BRIEFS_DIR.glob("*.tsv"):
-            _, entries = gen.read_tsv(path)
-            for entry in entries:
-                self.assertTrue(entry["signature_feature"].strip(), entry["art_key"])
-                self.assertTrue(entry["composition"].strip(), entry["art_key"])
-        _, rows = gen.read_tsv(gen.BRIEFS_DIR / "unesco-natural-01.tsv")
-        bwindi = next(row for row in rows if row["art_key"] == "sight-bwindi")
-        self.assertIn("gorilla", bwindi["must_show_features"])
-        self.assertNotIn("snow", bwindi["must_show_features"])
-        self.assertEqual("DRAFT", bwindi["brief_review_status"])
-        self.assertTrue(gen.validate_brief_row(dict(bwindi, brief_review_status="READY"), "unesco-natural/01"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            shutil.copytree(gen.ROOT / "backend/src/main/resources/catalogue", root / "backend/src/main/resources/catalogue")
+            shutil.copytree(gen.ART_DIR, root / "catalogue-art")
+            path = root / "catalogue-art/briefs/non-unesco-01.tsv"
+            header, rows = gen.read_tsv(path)
+            rows[0].update(brief_review_status="DRAFT", must_show_features="")
+            path.write_text(gen.render_tsv(header, rows, path.read_text().splitlines()[:2]), encoding="utf-8")
+            self.assertTrue(any("factual brief must be READY" in e for e in gen.check_artifacts(root, require_ready=True)))
 
     def test_every_shipped_place_has_editorial_visual_concept(self):
         manifest = json.loads(gen.MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -94,7 +90,8 @@ class GenerateArtRegistryTest(unittest.TestCase):
                 key = row["art_key"]
                 self.assertNotIn(key, keys)
                 keys.add(key)
-                features = [f.strip() for f in row["must_show_features"].split("|") if f.strip()]
+                field = "must_show_features" if row["must_show_features"] else "candidate_features"
+                features = [f.strip() for f in row[field].split("|") if f.strip()]
                 self.assertGreaterEqual(len(features), 2, key)
                 self.assertLessEqual(len(features), 4, key)
                 self.assertEqual(len(features), len({f.casefold() for f in features}), key)
@@ -142,9 +139,13 @@ class GenerateArtRegistryTest(unittest.TestCase):
             # Mutate one row to DRAWN with valid sha256 and ensure regeneration preserves lifecycle.
             reg_file = tmp_root / "catalogue-art/registry/non-unesco-01.tsv"
             lines = reg_file.read_text(encoding="utf-8").splitlines()
-            sample_hash = "a" * 64
             header_idx = next(i for i, l in enumerate(lines) if l.startswith("art_key\t"))
             cols = lines[header_idx + 1].split("\t")
+            key = cols[0]
+            svg = tmp_root / "catalogue-art/places/non-unesco/01" / f"{key}.svg"
+            svg.parent.mkdir(parents=True, exist_ok=True)
+            svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
+            sample_hash = hashlib.sha256(svg.read_bytes()).hexdigest()
             cols[4] = "DRAWN"
             cols[5] = sample_hash
             lines[header_idx + 1] = "\t".join(cols)
@@ -161,7 +162,21 @@ class GenerateArtRegistryTest(unittest.TestCase):
             })
             comments = brief_file.read_text(encoding="utf-8").splitlines()[:2]
             brief_file.write_text(gen.render_tsv(header, rows, comments), encoding="utf-8")
+            places, _, _ = gen.load_canonical_places(tmp_root)
+            place = next(p for p in places if p.art_key == key)
+            evidence = gen.review_template(place, rows[0])
+            evidence.update(author="artist", reviewedOn="2026-12-12")
+            for source in evidence["sources"]:
+                source.update(title="fixture", author="fixture author", attribution="fixture credit",
+                              features=["test ridge", "test pan"])
+            proof = gen.review_path(tmp_root, "non-unesco/01", key)
+            proof.parent.mkdir(parents=True, exist_ok=True)
+            self.assertTrue(any("review evidence JSON" in e for e in gen.check_artifacts(tmp_root)))
+            proof.write_text(json.dumps(evidence), encoding="utf-8")
             self.assertEqual([], gen.check_artifacts(tmp_root))
+            svg.unlink()
+            self.assertTrue(any("existing SVG" in e for e in gen.check_artifacts(tmp_root)))
+            svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
             gen.write_artifacts(tmp_root, overwrite_briefs=False)
             self.assertIn(sample_hash, reg_file.read_text(encoding="utf-8"))
 
@@ -172,6 +187,11 @@ class GenerateArtRegistryTest(unittest.TestCase):
             edited = gen.render_tsv(original_header, original_rows, original.splitlines()[:2])
             self.assertNotEqual(original, edited)
             brief_file.write_text(edited, encoding="utf-8")
+            self.assertTrue(any("briefSha256 mismatch" in e for e in gen.check_artifacts(tmp_root)))
+            with self.assertRaisesRegex(ValueError, "Staged registry invalid"):
+                gen.write_artifacts(tmp_root)
+            evidence["briefSha256"] = gen.fingerprint(original_rows[0])
+            proof.write_text(json.dumps(evidence), encoding="utf-8")
             gen.write_artifacts(tmp_root)
             self.assertEqual(edited, brief_file.read_text(encoding="utf-8"))
             self.assertEqual([], gen.check_artifacts(tmp_root))

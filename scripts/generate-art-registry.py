@@ -19,7 +19,8 @@ import sys
 import shutil
 import tempfile
 import urllib.parse
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from datetime import date
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CATALOGUE_DIR = ROOT / "backend/src/main/resources/catalogue"
@@ -1414,6 +1415,9 @@ def write_artifacts(root: pathlib.Path, overwrite_briefs: bool = False) -> None:
             dest = staged_art / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(content, encoding="utf-8")
+        for directory in ("reviews", "places"):
+            if (art_dir / directory).is_dir():
+                shutil.copytree(art_dir / directory, staged_art / directory)
         errors = check_artifacts(staged)
         if errors:
             raise ValueError("Staged registry invalid: " + "; ".join(errors[:20]))
@@ -1486,6 +1490,92 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
     if not row["notes"].strip():
         errors.append(f"{shard_key}/{art_key}: empty notes")
     return errors
+
+
+def fingerprint(value: object) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
+                                     separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def review_path(root: pathlib.Path, shard: str, key: str) -> pathlib.Path:
+    return root / "catalogue-art/reviews" / shard / f"{key}.json"
+
+
+def review_template(place: PlaceRecord, row: dict[str, str]) -> dict:
+    return {
+        "schemaVersion": 1, "artKey": place.art_key,
+        "placeSha256": fingerprint(asdict(place)), "briefSha256": fingerprint(row),
+        "author": "", "reviewer": row.get("reviewer", ""), "reviewedOn": "",
+        "sources": [
+            {"url": ref.split(" ", 1)[0], "title": "", "author": "",
+             "licence": ref.rsplit(", ", 1)[-1].removesuffix(")"),
+             "attribution": "", "features": [], "representativeComponent": ""}
+            for ref in row["references"].split("|") if ref.strip()
+        ],
+    }
+
+
+def validate_review(root: pathlib.Path, shard: str, place: PlaceRecord,
+                    row: dict[str, str]) -> list[str]:
+    path = review_path(root, shard, place.art_key)
+    prefix = f"{place.art_key}: "
+    if not path.is_file():
+        return [prefix + "READY requires independent review evidence JSON"]
+    try:
+        evidence = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(evidence, dict):
+            raise ValueError("review must be an object")
+        expected = review_template(place, row)
+        errors = []
+        for field in ("schemaVersion", "artKey", "placeSha256", "briefSha256", "reviewer"):
+            if evidence.get(field) != expected[field]:
+                errors.append(prefix + f"review {field} mismatch; renewed review required")
+        def nonempty(value):
+            return isinstance(value, str) and bool(value.strip())
+        author, reviewer = evidence.get("author"), evidence.get("reviewer")
+        if not nonempty(author) or not nonempty(reviewer) or author.strip().casefold() == reviewer.strip().casefold():
+            errors.append(prefix + "author and independent reviewer must be distinct declared identities")
+        try:
+            reviewed = date.fromisoformat(evidence["reviewedOn"])
+            if reviewed.isoformat() != evidence["reviewedOn"]:
+                raise ValueError("not ISO date")
+        except (ValueError, KeyError, TypeError):
+            errors.append(prefix + "reviewedOn must be an ISO calendar date")
+        sources = evidence.get("sources")
+        if not isinstance(sources, list) or not all(isinstance(item, dict) for item in sources):
+            return errors + [prefix + "sources must be a list of evidence objects"]
+        required = {f.strip() for f in row["must_show_features"].split("|") if f.strip()}
+        covered = set()
+        expected_refs = {source["url"]: source["licence"] for source in expected["sources"]}
+        seen = set()
+        component = row.get("representative_component", "").strip()
+        component_covered = False
+        for source in sources:
+            url = source.get("url")
+            if not isinstance(url, str) or url in seen or url not in expected_refs:
+                errors.append(prefix + "unknown or duplicate evidence URL")
+                continue
+            seen.add(url)
+            if source.get("licence") != expected_refs[url]:
+                errors.append(prefix + "source licence differs from brief")
+            for field in ("title", "author", "attribution"):
+                if not nonempty(source.get(field)):
+                    errors.append(prefix + f"source needs {field}: {url}")
+            features = source.get("features")
+            if not isinstance(features, list) or not features or not all(isinstance(f, str) and f in required for f in features):
+                errors.append(prefix + f"source needs exact approved feature evidence: {url}")
+            else:
+                covered.update(features)
+            component_covered |= bool(component and source.get("representativeComponent") == component)
+        if seen != set(expected_refs) or len(seen) < 2:
+            errors.append(prefix + "review must cover every specific reference (at least two)")
+        if covered != required:
+            errors.append(prefix + "approved features lack source evidence")
+        if place.component_count > 1 and not component_covered:
+            errors.append(prefix + "representative component lacks source evidence")
+        return errors
+    except (ValueError, OSError, TypeError, KeyError) as exc:
+        return [prefix + f"invalid review evidence: {exc}"]
 
 
 def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_ready: bool = False,
@@ -1579,6 +1669,12 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
                 errors.append(f"{ak}: BRIEFED row must not have source_hash")
             if (status in ("DRAWN", "REVIEWED") or shash) and not SHA256_RE.fullmatch(shash):
                 errors.append(f"{ak}: {status} row must have 64-char sha256 source_hash")
+            if status in {"DRAWN", "REVIEWED"}:
+                svg = art_dir / "places" / r["shard"] / f"{ak}.svg"
+                if not svg.is_file():
+                    errors.append(f"{ak}: {status} requires an existing SVG")
+                elif hashlib.sha256(svg.read_bytes()).hexdigest() != shash:
+                    errors.append(f"{ak}: source_hash does not match SVG bytes")
             if r["sibling_of"]:
                 sibling_links.append((ak, r["sibling_of"]))
 
@@ -1593,6 +1689,8 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
                     or lifecycle_by_key.get(key) in {"DRAWN", "REVIEWED"}) and not ready:
                 errors.append(f"{key}: factual brief must be READY before drawing")
             place = places_by_key.get(key)
+            if ready and place:
+                errors.extend(validate_review(root, shard_key, place, b))
             if ready and place and place.component_count > 1 and not b.get("representative_component", "").strip():
                 errors.append(f"{key}: READY serial brief needs a named representative component")
 
@@ -1627,6 +1725,7 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate or verify the Living Atlas art registry, briefs, and shard plan.")
+    parser.add_argument("--review-template", metavar="ART_KEY", help="Print unsigned evidence template for a prepared READY brief.")
     parser.add_argument("--check", action="store_true", help="Verify existing registry, briefs, aliases, and manifest offline.")
     parser.add_argument("--require-ready", action="store_true", help="Require every brief to pass the factual readiness gate.")
     parser.add_argument("--shard", help="Limit the --require-ready gate to one shard, e.g. non-unesco/01.")
@@ -1637,6 +1736,23 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--require-ready and --strict-briefs require --check")
     if args.shard and not args.require_ready:
         parser.error("--shard requires --require-ready")
+
+    if args.review_template:
+        if args.check or args.overwrite_briefs:
+            parser.error("--review-template cannot be combined with check or generation flags")
+        try:
+            places, _, _ = load_canonical_places(ROOT)
+            place = next(p for p in places if p.art_key == args.review_template)
+            _, owners = assign_shards(places, ROOT)
+            _, rows = read_tsv(BRIEFS_DIR / shard_filename(owners[place.art_key]))
+            row = next(r for r in rows if r["art_key"] == place.art_key)
+            if row["brief_review_status"] != "READY":
+                raise ValueError("prepare the READY row before creating its unsigned evidence template")
+            print(json.dumps(review_template(place, row), indent=2, ensure_ascii=False))
+            return 0
+        except (StopIteration, ValueError, OSError, KeyError) as exc:
+            print(f"ERROR: cannot prepare review template: {exc}", file=sys.stderr)
+            return 1
 
     if args.check:
         try:
