@@ -33,4 +33,8 @@ object UiTextWrapped {
     const val PERCENT = "wrapped.percent"
     const val KM = "wrapped.km"
     const val PROGRESS = "wrapped.progress"
+    const val JOURNEY_TITLE = "wrapped.journey_title"
+    const val RANGE_CHIP = "wrapped.range_chip"
+    const val RANGE_LABEL = "wrapped.range_label"
+    const val EMPTY_RANGE = "wrapped.empty_range"
 }

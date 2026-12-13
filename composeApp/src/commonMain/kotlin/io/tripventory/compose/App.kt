@@ -611,7 +611,7 @@ fun App(
                 }
                 if (route == AppRoute.Logbook) {
                     item {
-                        io.tripventory.compose.timeline.LifeLogbookPanel(activeLogbookApi, onBack = { navigate(AppRoute.RoadTrips) })
+                        io.tripventory.compose.timeline.LifeLogbookPanel(activeLogbookApi, onBack = { navigate(AppRoute.RoadTrips) }, onWrapUp = { from, to -> navigate(AppRoute.WrappedJourney(from, to)) })
                     }
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route != AppRoute.Logbook) {
@@ -656,7 +656,8 @@ fun App(
                             readCache = readCache,
                             accountNamespace = accountNamespace,
                             airportCatalogue = airportCatalogue,
-                            aircraftTypeApi = activeAircraftTypeApi
+                            aircraftTypeApi = activeAircraftTypeApi,
+                            journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) }
                         )
                     }
                 }

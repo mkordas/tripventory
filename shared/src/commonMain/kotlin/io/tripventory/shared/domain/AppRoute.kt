@@ -17,6 +17,8 @@ sealed interface AppRoute {
     data class EntityCard(val entityId: String) : AppRoute
     /** Achievements destination (`#/achievements`, TV-242): `TP` banner, Rarity Vault and the Trophy Cabinet. */
     data object Achievements : AppRoute
+    /** Travel Wrapped studio opened on a journey range (`#/achievements?wrapped=<from>..<to>`, TV-375); both ISO days, [to] may equal [from]. */
+    data class WrappedJourney(val from: String, val to: String) : AppRoute
     /** Deleted activities kept for 30 days, each with *Restore* (TV-217). */
     data object Trash : AppRoute
 }
@@ -41,6 +43,7 @@ object AppRoutes {
         is AppRoute.Explore -> "#/explore" + (route.section?.let { "/$it" } ?: "")
         is AppRoute.EntityCard -> "#/explore/${route.entityId}"
         AppRoute.Achievements -> "#/achievements"
+        is AppRoute.WrappedJourney -> "#/achievements?wrapped=${route.from}..${route.to}"
         AppRoute.Trash -> "#/trash"
     }
 
@@ -64,11 +67,15 @@ object AppRoutes {
                 "import" -> AppRoute.FlightImport
                 else -> AppRoute.Explore(second?.takeIf { it in EXPLORE_SECTIONS })
             }
-            "achievements" -> AppRoute.Achievements
+            "achievements" -> query.split('&').firstOrNull { it.startsWith("wrapped=") }?.removePrefix("wrapped=")?.split("..")
+                ?.takeIf { it.size == 2 && isIsoDay(it[0]) && isIsoDay(it[1]) && it[0] <= it[1] }?.let { AppRoute.WrappedJourney(it[0], it[1]) }
+                ?: AppRoute.Achievements
             "trash" -> AppRoute.Trash
             else -> DEFAULT
         }
     }
+
+    private fun isIsoDay(value: String): Boolean = runCatching { kotlinx.datetime.LocalDate.parse(value) }.isSuccess && value.length == 10
 
     private fun isUuid(value: String): Boolean = value.length == 36 && value.withIndex().all { (i, c) -> if (i in intArrayOf(8, 13, 18, 23)) c == '-' else c.isDigit() || c.lowercaseChar() in 'a'..'f' }
 

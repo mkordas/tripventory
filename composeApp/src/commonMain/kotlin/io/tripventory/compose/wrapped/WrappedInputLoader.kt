@@ -12,6 +12,7 @@ import io.tripventory.shared.domain.wrapped.WrappedFlight
 import io.tripventory.shared.domain.wrapped.WrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedReadCoverage
 import io.tripventory.shared.domain.wrapped.WrappedSetProgress
+import io.tripventory.shared.domain.wrapped.WrappedSpan
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.serialization.builtins.ListSerializer
@@ -21,6 +22,13 @@ internal fun achievementsToSets(dto: AchievementsDto): List<WrappedSetProgress> 
     val best = f.tiers.filter { it.unlocked }.maxByOrNull { it.tier.ordinal }?.tier ?: return@mapNotNull null
     val total = f.total ?: return@mapNotNull null
     WrappedSetProgress(f.familyId, f.titleKey, f.collected ?: 0, total, best)
+}
+
+/** Departure and arrival local days, in whichever order they fall (a westbound date-line crossing lands on an earlier date). */
+internal fun flightSpan(departure: String, arrival: String): WrappedSpan? {
+    val dep = WrappedSpan.of(departure) ?: return null
+    val arr = WrappedSpan.of(arrival) ?: return dep
+    return WrappedSpan(minOf(dep.start, arr.start), maxOf(dep.end, arr.end))
 }
 
 /** Builds the Wrapped input from the achievements response and the flights and airports already cached on the device. */
@@ -48,7 +56,8 @@ internal suspend fun loadWrappedInput(
             airline = a.flight.marketingCarrierCode ?: a.flight.operatingCarrierCode,
             aircraftType = a.flight.aircraftTypeCode, aircraftTier = a.flight.aircraftTypeCode?.let(tiers::get),
             distanceKm = if (from != null && to != null) FlightDistanceCalculator.greatCircleKm(from, to) else null,
-            distanceHasAmbiguousEndpoints = a.flight.originIata in ambiguousIata || destination in ambiguousIata
+            distanceHasAmbiguousEndpoints = a.flight.originIata in ambiguousIata || destination in ambiguousIata,
+            span = flightSpan(a.flight.scheduledDeparture.localDateTime, a.flight.scheduledArrival.localDateTime)
         )
     }
     val flownCodes = flights.flatMap { listOf(it.originCode, it.destinationCode) }.toSet()
