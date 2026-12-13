@@ -1,5 +1,8 @@
 package io.tripventory.shared.domain.wrapped
 
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.offline.airports.FlightEndpoints
+import io.tripventory.shared.offline.airports.VisitedAirports
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.RarityTier
 
@@ -50,11 +53,36 @@ object AtlasRings {
         val types = input.flights.mapNotNull { it.aircraftType }.toSet().size
         return listOf(
             AtlasRing(AtlasRingDomain.COUNTRIES, countryCount, input.countriesTotal?.takeIf { it > 0 }, countryTier),
-            AtlasRing(AtlasRingDomain.AIRPORTS, airports, null, airportTier),
+            input.worldmarkAirportRing ?: AtlasRing(AtlasRingDomain.AIRPORTS, airports, null, airportTier),
             AtlasRing(AtlasRingDomain.PLACES, places, sights.size.takeIf { it > 0 }, sights.filter { it.visited }.mapNotNull { it.tier }.maxOrNull()),
             AtlasRing(AtlasRingDomain.SETS, completed.size.takeIf { setsKnown }, sets.size.takeIf { setsKnown }, completed.mapNotNull { it.tier }.maxOrNull()),
             AtlasRing(AtlasRingDomain.AIRCRAFT, types.takeIf { it > 0 || (input.flights.isEmpty() && input.motionCoverage.timedFlights != WrappedReadCoverage.UNAVAILABLE) }, null, input.flights.mapNotNull { it.aircraftTier }.maxOrNull())
         )
+    }
+
+    /**
+     * Resolve recorded flight endpoints and explicit ground visits to airport identities. Missing or ambiguous
+     * historical codes cannot establish an exact identity count. Never count unrelated city/country visits.
+     */
+    fun airportRing(
+        catalogue: List<AirportSnapshotEntryDto>, flights: List<FlightEndpoints>, groundIds: Set<String>, complete: Boolean
+    ): AtlasRing {
+        val completed = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
+        val byCode = catalogue.groupBy { it.iataCode.trim().uppercase() }
+        val codes = completed.flatMap { listOf(it.originIata, it.actualDestinationIata ?: it.destinationIata) }
+            .map { it.trim().uppercase() }.toSet()
+        val knownIds = catalogue.map { it.geoEntityId }.toSet()
+        // Direct visit identities are already known even if a catalogue row is missing.
+        val exact = complete && codes.all { code ->
+            code.isNotEmpty() && byCode[code].orEmpty().map { it.geoEntityId }.distinct().size == 1
+        }
+        val uniqueCatalogue = catalogue.filter { row ->
+            byCode[row.iataCode.trim().uppercase()].orEmpty().map { it.geoEntityId }.distinct().size == 1
+        }
+        val ids = VisitedAirports.ids(uniqueCatalogue, completed, groundIds)
+        val tier = catalogue.filter { it.geoEntityId in ids && it.geoEntityId in knownIds && !it.isVaulted }
+            .mapNotNull { row -> RarityTier.entries.firstOrNull { it.name == row.rarityTier } }.maxOrNull()
+        return AtlasRing(AtlasRingDomain.AIRPORTS, ids.size.takeIf { exact }, null, tier)
     }
 
     /** True when at least one ring has something to show, so an empty history gets no emblem. */

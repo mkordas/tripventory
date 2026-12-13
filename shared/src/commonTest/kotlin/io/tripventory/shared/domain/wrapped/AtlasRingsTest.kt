@@ -1,6 +1,8 @@
 package io.tripventory.shared.domain.wrapped
 
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.offline.airports.FlightEndpoints
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -87,6 +89,19 @@ class AtlasRingsTest {
             places = listOf(WrappedPlace("other", "Other", tier = RarityTier.EPIC)))
         assertEquals(RarityTier.RARE, ring(more, AtlasRingDomain.PLACES).tier)
         assertNull(ring(more.copy(sights = emptyList()), AtlasRingDomain.PLACES).collected)
+    }
+
+    @Test fun airportIdentityCountIncludesGroundVisitsAndActualDivertedDestination() {
+        val catalog = listOf(
+            AirportSnapshotEntryDto("a", "AAA", null, "A"),
+            AirportSnapshotEntryDto("b", "BBB", null, "B"),
+            AirportSnapshotEntryDto("c", "CCC", null, "C")
+        )
+        val flights = listOf(FlightEndpoints("DIVERTED", "AAA", "ZZZ", "BBB"), FlightEndpoints("PLANNED", "AAA", "ZZZ"))
+        assertEquals(3, AtlasRings.airportRing(catalog, flights, setOf("a", "c"), true).collected)
+        assertNull(AtlasRings.airportRing(catalog, flights, setOf("c"), false).collected)
+        assertNull(AtlasRings.airportRing(catalog + AirportSnapshotEntryDto("old", "AAA", null, "Old A"), flights, emptySet(), true).collected)
+        assertNull(AtlasRings.airportRing(catalog, listOf(FlightEndpoints("COMPLETED", "AAA", "ZZZ")), emptySet(), true).collected)
     }
 
     @Test fun emptyHistoryHasNoEmblemAndNoWorldmarkSlides() {

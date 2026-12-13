@@ -32,7 +32,7 @@ internal class OfflineCopyStatus {
         when (result) {
             LocalWriteResult.Stored -> {
                 failures.remove(key)
-                if (key in setOf(OfflineReadCache.KEY_FLIGHTS, OfflineReadCache.KEY_COUNTRIES_PROGRESS,
+                if (key in setOf(OfflineReadCache.KEY_FLIGHTS, OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, OfflineReadCache.KEY_VISITS, OfflineReadCache.KEY_COUNTRIES_PROGRESS,
                         OfflineReadCache.KEY_TOP_SIGHTS, OfflineReadCache.KEY_VISIT_TIMELINE, OfflineReadCache.KEY_COLLECTIONS)) worldmarkRevision++
             }
             LocalWriteResult.QuotaExceeded, is LocalWriteResult.Failed -> failures[key] = result

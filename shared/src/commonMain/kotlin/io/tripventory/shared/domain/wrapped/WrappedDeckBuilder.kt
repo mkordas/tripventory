@@ -199,7 +199,9 @@ data class WrappedInput(
     val score: WrappedScore? = null,
     val motionCoverage: WrappedMotionCoverage = WrappedMotionCoverage(),
     /** False when one or more achievement families could not be resolved. */
-    val worldmarkSetsComplete: Boolean? = null
+    val worldmarkSetsComplete: Boolean? = null,
+    /** Airport identity count from the complete local history, including date-only and ground visits. */
+    val worldmarkAirportRing: AtlasRing? = null
 )
 
 /**

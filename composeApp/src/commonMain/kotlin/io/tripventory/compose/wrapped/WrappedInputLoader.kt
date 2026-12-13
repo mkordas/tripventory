@@ -3,6 +3,11 @@ package io.tripventory.compose.wrapped
 import io.tripventory.compose.AircraftTypeApi
 import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.api.FlightActivityDto
+import io.tripventory.shared.api.DateOnlyFlightDto
+import io.tripventory.shared.api.VisitEpisodeDto
+import io.tripventory.shared.api.VisitTimelineEntryDto
+import io.tripventory.shared.domain.wrapped.AtlasRings
+import io.tripventory.shared.offline.airports.FlightEndpoints
 import io.tripventory.shared.domain.AircraftRarity
 import io.tripventory.shared.domain.FlightDistanceCalculator
 import io.tripventory.shared.domain.GeoCoordinate
@@ -68,6 +73,20 @@ internal suspend fun loadWrappedInput(
             tier = if (it.isVaulted) null else it.rarityTier?.let { t -> RarityTier.entries.firstOrNull { e -> e.name == t } }, vaulted = it.isVaulted
         )
     }
+    // The Worldmark uses all recorded airport evidence, independently of date parsing for timed Wrapped cards.
+    val dateOnly = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()))
+    val timeline = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()))
+    val visits = if (timeline == null) readCache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())) else null
+    val knownAirportIds = airports.map { it.geoEntityId }.toSet()
+    val groundIds = if (timeline != null) {
+        timeline.filter { it.eventType == "VISIT" && it.source != "DERIVED_PROPAGATION" &&
+            (it.entityType == "AIRPORT" || (it.entityType == null && it.geoEntityId in knownAirportIds)) }.map { it.geoEntityId }.toSet()
+    } else visits.orEmpty().filter { it.geoEntityId in knownAirportIds }.map { it.geoEntityId }.toSet()
+    val endpoints = cachedFlights.orEmpty().map { FlightEndpoints(it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata) } +
+        dateOnly.orEmpty().map { FlightEndpoints(it.status, it.originIata, it.destinationIata) }
+    val airportCoverage = cachedFlights != null && dateOnly != null &&
+        (timeline != null || visits != null) && (airports.isNotEmpty() || (endpoints.isEmpty() && timeline?.all { it.entityType != null } == true))
+    val airportRing = AtlasRings.airportRing(airports, endpoints, groundIds, airportCoverage)
     val more = loadMoreInput(dto, readCache, worldmarkOnly)
     val flightCoverage = if (cachedFlights != null && flights.size == flown.size) {
         WrappedReadCoverage.CACHED
@@ -75,7 +94,7 @@ internal suspend fun loadWrappedInput(
         WrappedReadCoverage.UNAVAILABLE
     }
     return more.copy(
-        flights = flights, airports = wrappedAirports, sets = achievementsToSets(dto),
+        flights = flights, airports = wrappedAirports, sets = achievementsToSets(dto), worldmarkAirportRing = airportRing,
         motionCoverage = more.motionCoverage.copy(timedFlights = flightCoverage)
     )
 }
