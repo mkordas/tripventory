@@ -45,6 +45,8 @@ object MarginaliaEngine {
         "LEAP_DAY" to MarginGroup.TIME,
     )
 
+    private val OFFSET_FORMAT = Regex("[+-][0-9]{2}:?[0-9]{2}")
+
     const val EARTH_CIRCUMFERENCE_KM = 40_075.0
     const val EARTH_DIAMETER_KM = 12_742.0
     const val MOON_KM = 384_400.0
@@ -492,7 +494,7 @@ object MarginaliaEngine {
         val s = text?.trim() ?: return null
         if (s == "Z") return 0
         val sign = when (s.firstOrNull()) { '+' -> 1; '-' -> -1; else -> return null }
-        if (!Regex("[+-][0-9]{2}:?[0-9]{2}").matches(s)) return null
+        if (!OFFSET_FORMAT.matches(s)) return null
         val digits = s.drop(1).replace(":", "")
         if (digits.length != 4 || !digits.all { it.isDigit() }) return null
         val hours = digits.take(2).toInt()
