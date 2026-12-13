@@ -19,11 +19,11 @@ class OnThisDayService(private val jdbc: JdbcTemplate) {
         val after = cursor?.let(OnThisDayCursor::decode)
         val items = distinct(load(userId, today))
         val ordered = items.sortedWith(compareByDescending<Row> { it.on.year }.thenByDescending { it.id })
-        val entries = ordered.map { row -> toEntry(row, today, echoesOf(row, items, today)) }
-        val rest = if (after == null) entries else entries.filter { it.occurredOn.year < after.year || (it.occurredOn.year == after.year && it.activityId < after.id) }
-        val pageRows = rest.take(limit)
+        val rest = if (after == null) ordered else ordered.filter { it.on.year < after.year || (it.on.year == after.year && it.id < after.id) }
+        val pageRows = rest.take(limit).map { toEntry(it, today, echoesOf(it, items, today)) }
         val next = if (rest.size > limit) pageRows.last().let { OnThisDayCursor(it.occurredOn.year, it.activityId).encode() } else null
-        return OnThisDayPage(today, if (after == null) entries.take(HIGHLIGHTS) else emptyList(), pageRows, next)
+        val highlights = if (after == null) pageRows.take(HIGHLIGHTS) + ordered.drop(pageRows.size).take(HIGHLIGHTS - pageRows.size).map { toEntry(it, today, echoesOf(it, items, today)) } else emptyList()
+        return OnThisDayPage(today, highlights, pageRows, next)
     }
 
     private class Row(
@@ -33,7 +33,7 @@ class OnThisDayService(private val jdbc: JdbcTemplate) {
 
     /** Same place/route on the same day recorded twice is one event; the lowest id wins so the choice is stable. */
     private fun distinct(rows: List<Row>): List<Row> = rows.sortedBy { it.id }
-        .distinctBy { Triple(it.kind, it.on, it.geoEntityId ?: it.airports) }
+        .distinctBy { if (it.kind == LogbookKind.TRIP) it.id else Triple(it.kind, it.on, it.geoEntityId ?: it.airports) }
 
     private fun echoesOf(row: Row, all: List<Row>, today: LocalDate): List<OnThisDayEcho> = all.asSequence()
         .filter { it.id != row.id && it.kind == row.kind && it.on.year < row.on.year }

@@ -90,6 +90,13 @@ class OnThisDayIntegrationTest {
     }
 
     @Test
+    fun `two trips starting the same day both appear`() {
+        trip(userId, "Morning", "2022-07-14")
+        trip(userId, "Evening", "2022-07-14")
+        assertEquals(2, onThisDay.page(userId, LocalDate.parse("2025-07-14"), 30, null).entries.size)
+    }
+
+    @Test
     fun `feb 29 matches only on feb 29 and duplicate visits collapse to one event`() {
         visit(userId, cityA, "2020-02-29", "EXACT_DAY")
         visit(userId, cityA, "2020-02-29", "EXACT_DAY")
