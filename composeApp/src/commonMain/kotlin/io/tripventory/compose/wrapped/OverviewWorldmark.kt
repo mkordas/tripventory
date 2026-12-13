@@ -50,11 +50,11 @@ internal fun OverviewWorldmark(
 ) {
     val strings = LocalUiStrings.current
     var rings by remember(accountNamespace) { mutableStateOf<List<AtlasRing>>(emptyList()) }
-    LaunchedEffect(api, accountNamespace, refreshKey) {
+    LaunchedEffect(api, accountNamespace, readCache, airportCatalogue, aircraftTypeApi, refreshKey) {
         // A decorative mark must never break the Overview: any failure just leaves it out.
         val found = cancellableRunCatching {
             val dto = api.achievements() ?: return@cancellableRunCatching emptyList()
-            AtlasRings.of(loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi))
+            AtlasRings.of(loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi, worldmarkOnly = true))
         }.getOrDefault(emptyList())
         rings = if (AtlasRings.hasAnything(found)) found else emptyList()
     }

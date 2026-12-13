@@ -429,7 +429,8 @@ fun App(
                             header = {
                                 io.tripventory.compose.wrapped.OverviewWorldmark(
                                     api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
-                                    aircraftTypeApi = activeAircraftTypeApi, refreshKey = state.savedFlights.size, onOpen = { navigate(AppRoute.WrappedWorldmark) }
+                                    aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState, pendingMutations, offlineCopyStatus.worldmarkRevision),
+                                    onOpen = { navigate(AppRoute.WrappedWorldmark) }
                                 )
                             }
                         )

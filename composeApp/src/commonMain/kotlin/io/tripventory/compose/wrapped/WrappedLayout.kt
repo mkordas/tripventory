@@ -99,16 +99,19 @@ internal fun layoutWrappedSlide(
 
     // ---- Body: the Worldmark emblem (TV-351), then its legend; Atlas Cover tiles follow in the remaining space.
     var emblem: PlacedEmblem? = null
-    if (model.rings.isNotEmpty()) {
+    fun placeEmblem(tileRoom: Float) {
+        if (model.rings.isEmpty()) return
         // The legend is measured first, so the emblem only takes what is left (it shrinks rather than push the legend past the footer).
         val legend = model.legend?.let { put(it, 30f, muted, FontWeight.Medium, 4, pad, 0f, innerWidth) }
         val legendH = legend?.let { it.layout.size.height + 46f * s } ?: 0f
-        val room = limit - y - legendH - if (model.tiles.isNotEmpty()) 330f * s else 0f
+        val room = limit - y - legendH - tileRoom - if (legend == null) 30f * s else 0f
         val diameter = minOf(innerWidth, room).coerceAtLeast(0f)
         emblem = if (diameter >= 60f * s) PlacedEmblem(width / 2f, y + diameter / 2f, diameter / 2f, model.rings) else null
         y += diameter + 30f * s
         legend?.let { y = move(it, pad, y).bottom() + 16f * s }
     }
+
+    if (model.tiles.isEmpty()) placeEmblem(0f)
 
     // ---- Body: progress bar.
     model.progress?.let { p ->
@@ -230,6 +233,8 @@ internal fun layoutWrappedSlide(
             if (dry) while (texts.size > mark) texts.removeAt(texts.size - 1)
             return rows to total
         }
+        // Measure the actual rows, including localized labels, before assigning the emblem its space.
+        placeEmblem(if (model.rings.isEmpty()) 0f else layRows(1f, true).second)
         val avail = limit - y
         val k = listOf(1.9f, 1.65f, 1.45f, 1.25f, 1.1f, 1f).firstOrNull { layRows(it, true).second <= avail } ?: 1f
         val (rows, _) = layRows(k, false)

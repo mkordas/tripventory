@@ -33,12 +33,13 @@ internal fun flightSpan(departure: String, arrival: String): WrappedSpan? {
 
 /** Builds the Wrapped input from the achievements response and the flights and airports already cached on the device. */
 internal suspend fun loadWrappedInput(
-    dto: AchievementsDto, readCache: OfflineReadCache, catalogue: AirportOfflineCatalogue?, aircraftTypeApi: AircraftTypeApi? = null
+    dto: AchievementsDto, readCache: OfflineReadCache, catalogue: AirportOfflineCatalogue?, aircraftTypeApi: AircraftTypeApi? = null,
+    worldmarkOnly: Boolean = false
 ): WrappedInput {
     val airports = catalogue?.all().orEmpty()
     val byIata = airports.associateBy { it.iataCode }
     val ambiguousIata = airports.groupingBy { it.iataCode }.eachCount().filterValues { it > 1 }.keys
-    val tiers = runCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
+    val tiers = io.tripventory.compose.cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         .mapNotNull { t -> AircraftRarity.of(t.produced, t.classic)?.tier?.let { t.icao to it } }.toMap()
     val cachedFlights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
     val flown = cachedFlights.orEmpty()
@@ -48,8 +49,8 @@ internal suspend fun loadWrappedInput(
         val ym = a.flight.scheduledDeparture.localDateTime.take(7).split("-")
         val year = ym.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
         val month = ym.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..12 } ?: return@mapNotNull null
-        val from = byIata[a.flight.originIata]?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
-        val to = byIata[destination]?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
+        val from = if (worldmarkOnly) null else byIata[a.flight.originIata]?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
+        val to = if (worldmarkOnly) null else byIata[destination]?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
         WrappedFlight(
             year = year, month = month, originCode = a.flight.originIata, destinationCode = destination,
             flightNumber = a.flight.flightNumber, registration = a.actualAircraftRegistration,
@@ -67,7 +68,7 @@ internal suspend fun loadWrappedInput(
             tier = if (it.isVaulted) null else it.rarityTier?.let { t -> RarityTier.entries.firstOrNull { e -> e.name == t } }, vaulted = it.isVaulted
         )
     }
-    val more = loadMoreInput(dto, readCache)
+    val more = loadMoreInput(dto, readCache, worldmarkOnly)
     val flightCoverage = if (cachedFlights != null && flights.size == flown.size) {
         WrappedReadCoverage.CACHED
     } else {

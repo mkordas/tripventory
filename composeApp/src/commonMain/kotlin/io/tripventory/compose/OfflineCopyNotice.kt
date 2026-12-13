@@ -2,6 +2,9 @@ package io.tripventory.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -15,6 +18,8 @@ import io.tripventory.shared.offline.store.LocalWriteResult
 
 internal class OfflineCopyStatus {
     private val failures = mutableStateMapOf<String, LocalWriteResult>()
+    var worldmarkRevision by mutableIntStateOf(0)
+        private set
 
     val messageKey: String?
         get() = when {
@@ -25,7 +30,11 @@ internal class OfflineCopyStatus {
 
     fun record(key: String, result: LocalWriteResult) {
         when (result) {
-            LocalWriteResult.Stored -> failures.remove(key)
+            LocalWriteResult.Stored -> {
+                failures.remove(key)
+                if (key in setOf(OfflineReadCache.KEY_FLIGHTS, OfflineReadCache.KEY_COUNTRIES_PROGRESS,
+                        OfflineReadCache.KEY_TOP_SIGHTS, OfflineReadCache.KEY_VISIT_TIMELINE, OfflineReadCache.KEY_COLLECTIONS)) worldmarkRevision++
+            }
             LocalWriteResult.QuotaExceeded, is LocalWriteResult.Failed -> failures[key] = result
         }
     }
