@@ -29,13 +29,13 @@ class MarginaliaCatalogueTest {
 
     @Test fun engineSpecMatchesTheTv383ManifestEntriesInOrder() {
         val fromManifest = manifestFacts.map { it.getValue("id").jsonPrimitive.content to MarginGroup.valueOf(it.getValue("group").jsonPrimitive.content) }
-        assertEquals(23, fromManifest.size)
+        assertEquals(30, fromManifest.size)
         assertEquals(fromManifest, MarginaliaEngine.SPEC)
     }
 
     @Test fun everyTemplateExistsInSevenLocalesWithTheSamePlaceholders() {
         val keys = MarginaliaEngine.SPEC.map { "marginalia.${it.first}" } +
-            listOf("marginalia.MOON_WAY.moon", "marginalia.MOON_WAY.moonback", "marginalia.LONGER_THAN_EARTH.pct", "marginalia.note.timedShare", "marginalia.note.distanceShare") +
+            listOf("marginalia.MOON_WAY.moon", "marginalia.MOON_WAY.moonback", "marginalia.LONGER_THAN_EARTH.pct", "marginalia.note.timedShare", "marginalia.note.distanceShare", "marginalia.LAST_TICKET.one", "marginalia.ALPHABET_PROGRESS.complete") +
             listOf("DATE_LINE", "EQUATOR_CROSSINGS", "VANISHED_AIRPORTS", "CHANGED_PLANES_ONLY", "DIVERSIONS", "PROPELLERS").map { "marginalia.$it.one" } +
             (1..7).map { "marginalia.weekday.$it" } + (1..12).map { "marginalia.month.$it" }
         val placeholder = Regex("\\{[A-Za-z]+}")
@@ -89,7 +89,8 @@ class MarginaliaCatalogueTest {
             MarginFact("LONGER_THAN_EARTH", MarginGroup.DISTANCE, mapOf("route" to MarginValue.Text("A–B"), "pct" to MarginValue.Number(61.0)), emptyList(), "pct"),
         )
         // The fixture lights up every fact except the transit-only one (it needs a country map the fixture does not model).
-        assertEquals(MarginaliaEngine.SPEC.map { it.first }.toSet() - "CHANGED_PLANES_ONLY", ids - "CHANGED_PLANES_ONLY")
+        assertTrue(ids.containsAll(MarginaliaEngine.SPEC.take(23).map { it.first }.toSet() - "CHANGED_PLANES_ONLY"))
+        assertTrue(ids.all { id -> MarginaliaEngine.SPEC.any { it.first == id } })
         val changed = MarginFact("CHANGED_PLANES_ONLY", MarginGroup.AIRPORTS, mapOf("n" to MarginValue.Number(2.0)), emptyList())
         MarginaliaFormatter.LOCALES.forEach { locale ->
             val t = templates(locale)

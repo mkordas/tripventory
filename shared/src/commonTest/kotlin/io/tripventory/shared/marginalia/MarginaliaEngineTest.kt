@@ -218,7 +218,7 @@ class MarginaliaEngineTest {
         assertEquals(15.0, num(f, "n"))
         assertEquals("P, Q, R, S, T, U, V, W, X, Y, Z", text(f, "letters"))
         assertEquals(25.0, num(run(covering(25))["ALPHABET_PROGRESS"]!!, "n"))
-        assertNull(run(covering(26))["ALPHABET_PROGRESS"])
+        assertEquals("complete", run(covering(26))["ALPHABET_PROGRESS"]!!.variant)
     }
 
     @Test fun runwayAltitudeNeedsFifteenHundredMetres() {
@@ -237,11 +237,11 @@ class MarginaliaEngineTest {
         facts.forEach { assertTrue(it.evidence.size in 1..3, it.id) }
     }
 
-    @Test fun orderIsManifestPositionInGroupThenLargerRatio() {
+    @Test fun orderIsEditorialAndDeterministic() {
         val facts = MarginaliaEngine.facts(fx.facts(repeat(41, o, ap("F", lon = 170.0))), MarginaliaCatalogueValues(today))
         val ids = facts.map { it.id }
         assertEquals(ids, MarginaliaEngine.facts(fx.facts(repeat(41, o, ap("F", lon = 170.0))), MarginaliaCatalogueValues(today)).map { it.id })
-        // Position 0 of each group comes before any position 1: EARTH_LAPS (DISTANCE#0) precedes MOON_WAY (DISTANCE#1).
+        // The foundational distance fact precedes the second distance comparison.
         assertTrue(ids.indexOf("EARTH_LAPS") < ids.indexOf("MOON_WAY"))
     }
 
@@ -256,6 +256,52 @@ class MarginaliaEngineTest {
         val f = run(listOf(fl("a", o, ap("C", lon = 91.0)), fl("b", o, unknown)))["EARTH_LAPS"]!!
         assertEquals(listOf(MarginNote("distanceShare", 1, 2)), f.notes)
         assertTrue(run(listOf(fl("a", o, ap("C", lon = 91.0))))["EARTH_LAPS"]!!.notes.isEmpty())
+    }
+
+    @Test fun routeNetworkCountsDistinctDirectionsAndReverseFlights() {
+        val outbound = covering(5)
+        val f = run(outbound)
+        assertEquals(5.0, num(f["ONE_WAY_ROUTES"]!!, "n"))
+        assertEquals(5.0, num(f["PERSONAL_HUB"]!!, "n"))
+        assertNull(run(outbound.dropLast(1))["PERSONAL_HUB"])
+        val reverse = fl("reverse", outbound.first().arrival.airport, digitHome)
+        assertNull(run(outbound + reverse)["ONE_WAY_ROUTES"])
+        val repeated = (1..5).map { i -> fl("r$i", o, ap("B", lon = 1.0)) }
+        assertNull(run(repeated.dropLast(1))["REPEAT_ROUTE"])
+        assertEquals(5.0, num(run(repeated)["REPEAT_ROUTE"]!!, "n"))
+    }
+
+    @Test fun calendarCollectionCountsMonthDayNotYear() {
+        val b = ap("B", lon = 1.0)
+        val dates = (1..30).map { fl("c$it", o, b, LocalDate(2025, 1, it)) }
+        assertNull(run(dates.dropLast(1))["CALENDAR_COLLECTION"])
+        assertEquals(30.0, num(run(dates + fl("same", o, b, LocalDate(2024, 1, 1)))["CALENDAR_COLLECTION"]!!, "n"))
+    }
+
+    @Test fun lastTicketOnlyUsesPastClosureAndDeparture() {
+        val a = ap("OLD", closedOn = LocalDate(2025, 2, 1))
+        val b = ap("B", lon = 1.0)
+        assertNull(run(listOf(fl("a", a, b, LocalDate(2025, 1, 1))))["LAST_TICKET"])
+        assertEquals(30.0, num(run(listOf(fl("a", a, b, LocalDate(2025, 1, 2))))["LAST_TICKET"]!!, "days"))
+        assertEquals("one", run(listOf(fl("a", a, b, LocalDate(2025, 1, 31))))["LAST_TICKET"]!!.variant)
+        assertNull(run(listOf(fl("a", b, a, LocalDate(2025, 1, 31))))["LAST_TICKET"])
+    }
+
+    @Test fun rareFleetRequiresThreeDistinctKnownTypes() {
+        val b = ap("B", lon = 1.0)
+        val fleet = (1..3).map { fl("r$it", o, b, aircraft = plane("P$it", 500)) }
+        assertNull(run(fleet.dropLast(1))["RARE_FLEET"])
+        assertEquals(1500.0, num(run(fleet)["RARE_FLEET"]!!, "n"))
+        assertNull(run(fleet.dropLast(1) + fl("r4", o, b, aircraft = plane("P4", 501)))["RARE_FLEET"])
+    }
+
+    @Test fun nextDayArrivalRequiresTimedPositiveDuration() {
+        val flights = (1..3).map { i ->
+            val f = timed("n$i", 8)
+            f.copy(arrival = f.arrival.copy(localDate = LocalDate(2025, 1, 2)))
+        }
+        assertNull(run(flights.dropLast(1))["NEXT_DAY_ARRIVAL"])
+        assertEquals(3.0, num(run(flights)["NEXT_DAY_ARRIVAL"]!!, "n"))
     }
 
     @Test fun moonVariantFollowsTheShownPercentage() {

@@ -16,11 +16,10 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /**
- * The 23 Marginalia facts of `TV-383` (manifest `catalogue/marginalia.json`), computed purely from [JourneyFacts] plus
+ * The 30 Marginalia facts of `TV-383` (manifest `catalogue/marginalia.json`), computed purely from [JourneyFacts] plus
  * [MarginaliaCatalogueValues]. A fact appears only when its `showWhen` holds and every input is known; nothing is estimated.
  * Timed-only facts (time aloft, watch shift, night share) ignore `DATE_ONLY` flights and carry a `timedShare` note saying so.
- * Order (the "surprise" rank): position inside its manifest group first, so every group's lead fact comes before any group's second;
- * ties go to the larger ratio to the threshold, then manifest order. Groups therefore interleave; consumers take the top N.
+ * Order: interleave editorially ranked groups, then editorial impact and stable manifest order. Ratios remain descriptive only.
  */
 object MarginaliaEngine {
     /** Manifest order; the group of each fact is part of the manifest and checked against it by a test. */
@@ -34,6 +33,13 @@ object MarginaliaEngine {
         "VANISHED_AIRPORTS" to MarginGroup.VAULT, "GHOST_CODE" to MarginGroup.VAULT,
         "QUIETEST_RUNWAY" to MarginGroup.AIRPORTS, "CHANGED_PLANES_ONLY" to MarginGroup.AIRPORTS, "DIVERSIONS" to MarginGroup.AIRPORTS,
         "ALPHABET_PROGRESS" to MarginGroup.AIRPORTS, "RUNWAY_ALTITUDE" to MarginGroup.AIRPORTS,
+        "ONE_WAY_ROUTES" to MarginGroup.AIRPORTS,
+        "PERSONAL_HUB" to MarginGroup.AIRPORTS,
+        "CALENDAR_COLLECTION" to MarginGroup.TIME,
+        "LAST_TICKET" to MarginGroup.VAULT,
+        "RARE_FLEET" to MarginGroup.AIRCRAFT,
+        "REPEAT_ROUTE" to MarginGroup.AIRPORTS,
+        "NEXT_DAY_ARRIVAL" to MarginGroup.TIME,
     )
 
     const val EARTH_CIRCUMFERENCE_KM = 40_075.0
@@ -49,13 +55,21 @@ object MarginaliaEngine {
             c.earthLaps(), c.moonWay(), c.lightSeconds(), c.timeAloft(), c.clockShift(), c.dateLine(), c.equator(), c.takeoffRhythm(),
             c.longest(), c.shortest(), c.nightShare(), c.favouriteWeekday(), c.busiestDay(), c.rarestAirframe(), c.propellers(),
             c.manufacturers(), c.vanished(), c.ghostCode(), c.quietest(), c.changedPlanes(), c.diversions(), c.alphabet(), c.altitude(),
+            c.oneWayRoutes(), c.personalHub(), c.calendarCollection(), c.lastTicket(), c.rareFleet(), c.repeatRoute(), c.nextDayArrival(),
         )
         val position = SPEC.indices.associateBy { SPEC[it].first }
         val indexInGroup = HashMap<String, Int>()
         val counters = HashMap<MarginGroup, Int>()
-        SPEC.forEach { (id, group) -> indexInGroup[id] = counters.getOrElse(group) { 0 }.also { counters[group] = it + 1 } }
+        // Editorial impact is comparable across groups; raw threshold ratios are not.
+        val editorial = listOf("GHOST_CODE", "VANISHED_AIRPORTS", "LAST_TICKET", "RAREST_AIRFRAME",
+            "EARTH_LAPS", "SHORTER_THAN_MARATHON", "CLOCK_SHIFT", "QUIETEST_RUNWAY", "DIVERSIONS",
+            "RARE_FLEET", "MOON_WAY", "PERSONAL_HUB", "CALENDAR_COLLECTION")
+        val priority = editorial.withIndex().associate { it.value to it.index }
+        SPEC.sortedBy { priority[it.first] ?: editorial.size + position.getValue(it.first) }
+            .forEach { (id, group) -> indexInGroup[id] = counters.getOrElse(group) { 0 }.also { counters[group] = it + 1 } }
         return all.sortedWith(
-            compareBy<MarginFact> { indexInGroup.getValue(it.id) }.thenByDescending { it.ratio }.thenBy { position.getValue(it.id) }
+            compareBy<MarginFact> { indexInGroup.getValue(it.id) }
+                .thenBy { priority[it.id] ?: editorial.size + position.getValue(it.id) }
         )
     }
 
@@ -90,8 +104,8 @@ object MarginaliaEngine {
         fun moonWay(): MarginFact? {
             val pct = totalKm / MOON_KM * 100
             if (pct < 10) return null
-            val shown = half(pct)
-            val variant = when { shown >= 200 -> "moonback"; shown >= 100 -> "moon"; else -> null }
+            val shown = if (pct < 100 && pct >= 99.5) 99.0 else if (pct < 200 && pct >= 199.5) 199.0 else half(pct)
+            val variant = when { pct >= 200 -> "moonback"; pct >= 100 -> "moon"; else -> null }
             return fact("MOON_WAY", mapOf("pct" to MarginValue.Number(shown)), distanceEv(), pct / 10, variant, distanceNotes())
         }
 
@@ -139,7 +153,7 @@ object MarginaliaEngine {
         fun dateLine(): MarginFact? {
             val crossing = measured.filter { crossesAntimeridian(it) }
             if (crossing.isEmpty()) return null
-            return fact("DATE_LINE", mapOf("n" to num(crossing.size)), flightEv(crossing), crossing.size.toDouble(), oneIf(crossing.size))
+            return fact("DATE_LINE", mapOf("n" to num(crossing.size)), flightEv(crossing), crossing.size.toDouble(), oneIf(crossing.size), distanceNotes())
         }
 
         fun equator(): MarginFact? {
@@ -220,7 +234,7 @@ object MarginaliaEngine {
         }
 
         fun rarestAirframe(): MarginFact? {
-            val typed = flights.filter { it.aircraft?.produced != null }
+            val typed = flights.filter { (it.aircraft?.produced ?: 0) > 0 }
             val rarest = typed.minWithOrNull(compareBy<JourneyFlight> { it.aircraft!!.produced }.thenBy { it.aircraft!!.icao }.thenBy { it.segmentId }) ?: return null
             val type = rarest.aircraft!!
             val produced = type.produced!!
@@ -305,12 +319,93 @@ object MarginaliaEngine {
                 covered += letter
                 if (letter !in firstWithLetter) firstWithLetter[letter] = a
             }
-            if (covered.size !in 15..25) return null
+            if (covered.size < 15) return null
             val missing = ('A'..'Z').filter { it !in covered }
             return fact(
                 "ALPHABET_PROGRESS", mapOf("n" to num(covered.size), "letters" to MarginValue.Text(missing.joinToString(", "))),
-                airportEv(firstWithLetter.values.toList()), covered.size / 15.0,
+                airportEv(firstWithLetter.values.toList()), covered.size / 15.0, if (covered.size == 26) "complete" else null,
             )
+        }
+
+
+        private val distinctRoutes by lazy {
+            flights.filter { it.departure.airport.airportId != it.arrival.airport.airportId }
+                .groupBy { it.departure.airport.airportId to it.arrival.airport.airportId }
+        }
+
+        fun oneWayRoutes(): MarginFact? {
+            val unmatched = distinctRoutes.filterKeys { (a, b) -> (b to a) !in distinctRoutes }
+            if (unmatched.size < 5) return null
+            return fact("ONE_WAY_ROUTES", mapOf("n" to num(unmatched.size)),
+                flightEv(unmatched.entries.sortedWith(compareBy({ it.key.first }, { it.key.second })).take(3).map { it.value.first() }),
+                unmatched.size / 5.0)
+        }
+
+        fun personalHub(): MarginFact? {
+            val neighbors = mutableMapOf<String, MutableSet<String>>()
+            for ((a, b) in distinctRoutes.keys) {
+                neighbors.getOrPut(a) { mutableSetOf() }.add(b)
+                neighbors.getOrPut(b) { mutableSetOf() }.add(a)
+            }
+            val hub = neighbors.entries.sortedWith(compareByDescending<Map.Entry<String, MutableSet<String>>> { it.value.size }.thenBy { it.key }).firstOrNull()
+                ?: return null
+            if (hub.value.size < 5) return null
+            val a = airports.first { it.airportId == hub.key }
+            return fact("PERSONAL_HUB", mapOf("airport" to MarginValue.Text(v.airportNames[a.airportId] ?: code(a)), "n" to num(hub.value.size)),
+                airportEv(listOf(a)) + airportEv(airports.filter { it.airportId in hub.value }.sortedBy { it.airportId }.take(2)), hub.value.size / 5.0)
+        }
+
+        fun calendarCollection(): MarginFact? {
+            val days = flights.distinctBy { it.departure.localDate.monthNumber to it.departure.localDate.dayOfMonth }
+            if (days.size < 30) return null
+            return fact("CALENDAR_COLLECTION", mapOf("n" to num(days.size)), flightEv(days), days.size / 30.0)
+        }
+
+        fun lastTicket(): MarginFact? {
+            val candidates = flights.mapNotNull { f ->
+                val closed = f.departure.airport.closedOn ?: return@mapNotNull null
+                if (closed > v.today) return@mapNotNull null
+                val days = f.departure.localDate.daysUntil(closed)
+                if (days in 1..30) f to days else null
+            }
+            val (f, days) = candidates.minWithOrNull(compareBy<Pair<JourneyFlight, Int>> { it.second }.thenBy { it.first.segmentId }) ?: return null
+            val a = f.departure.airport
+            return fact("LAST_TICKET", mapOf("airport" to MarginValue.Text(v.airportNames[a.airportId] ?: code(a)), "days" to num(days)),
+                flightEv(listOf(f)) + airportEv(listOf(a)), 30.0 / days, oneIf(days))
+        }
+
+        fun rareFleet(): MarginFact? {
+            val rare = flights.filter { (it.aircraft?.produced ?: 0) > 0 }
+                .sortedWith(compareBy<JourneyFlight> { it.aircraft!!.produced }.thenBy { it.aircraft!!.icao }.thenBy { it.segmentId })
+                .distinctBy { it.aircraft!!.icao }.take(3)
+            if (rare.size != 3) return null
+            val count = rare.sumOf { it.aircraft!!.produced!!.toLong() }
+            if (count > 1500) return null
+            val types = rare.joinToString(", ") { val a = it.aircraft!!; v.aircraftNames[a.icao] ?: a.icao }
+            return fact("RARE_FLEET", mapOf("types" to MarginValue.Text(types), "n" to num(count)), flightEv(rare), 1500.0 / count)
+        }
+
+        fun repeatRoute(): MarginFact? {
+            val pairs = flights.filter { it.departure.airport.airportId != it.arrival.airport.airportId }.groupBy {
+                val a = it.departure.airport.airportId
+                val b = it.arrival.airport.airportId
+                if (a < b) a to b else b to a
+            }
+            val best = pairs.entries.sortedWith(compareByDescending<Map.Entry<Pair<String, String>, List<JourneyFlight>>> { it.value.size }
+                .thenBy { it.key.first }.thenBy { it.key.second }).firstOrNull() ?: return null
+            val n = best.value.size
+            if (n < 5) return null
+            val a = airports.first { it.airportId == best.key.first }
+            val b = airports.first { it.airportId == best.key.second }
+            return fact("REPEAT_ROUTE", mapOf("route" to MarginValue.Text("${code(a)}–${code(b)}"), "n" to num(n)),
+                flightEv(best.value), n / 5.0)
+        }
+
+        fun nextDayArrival(): MarginFact? {
+            val timed = timedBlocks().map { it.flight }
+            val next = timed.filter { it.departure.localDate.daysUntil(it.arrival.localDate) == 1 }
+            if (next.size < 3) return null
+            return fact("NEXT_DAY_ARRIVAL", mapOf("n" to num(next.size)), flightEv(next), next.size / 3.0, notes = share(timed.size))
         }
 
         fun altitude(): MarginFact? {
@@ -347,7 +442,10 @@ object MarginaliaEngine {
         val sign = when (s.firstOrNull()) { '+' -> 1; '-' -> -1; else -> return null }
         val digits = s.drop(1).replace(":", "")
         if (digits.length != 4 || !digits.all { it.isDigit() }) return null
-        return sign * (digits.take(2).toInt() * 60 + digits.drop(2).toInt())
+        val hours = digits.take(2).toInt()
+        val minutes = digits.drop(2).toInt()
+        if (hours > 18 || minutes >= 60 || (hours == 18 && minutes != 0)) return null
+        return sign * (hours * 60 + minutes)
     }
 
     /**
