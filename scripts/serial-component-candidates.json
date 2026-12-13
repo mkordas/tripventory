@@ -1,0 +1,128 @@
+{
+  "unesco-280": {
+    "unesco_ref": "280",
+    "component_ref": "280-001",
+    "representative_component": "Parc national de la Salonga Nord (280-001)",
+    "source": "https://whc.unesco.org/en/list/280/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "bonobo in rainforest; symbolic species association, confirm local habitat before READY"
+  },
+  "unesco-1746": {
+    "unesco_ref": "1746",
+    "component_ref": "1746-003",
+    "representative_component": "Gola Central (1746-003)",
+    "source": "https://whc.unesco.org/en/list/1746/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "white-necked rockfowl in forest; confirm component-specific habitat and species form"
+  },
+  "unesco-1263": {
+    "unesco_ref": "1263",
+    "component_ref": "1263-001",
+    "representative_component": "Socotra A (1263-001)",
+    "source": "https://whc.unesco.org/en/list/1263/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "umbrella-shaped dragon's blood tree; confirm grove within component"
+  },
+  "unesco-608": {
+    "unesco_ref": "608",
+    "component_ref": "608-001",
+    "representative_component": "Ujung Kulon peninsula (608-001)",
+    "source": "https://whc.unesco.org/en/list/608/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Javan rhinoceros in lowland jungle; avoid implying a guaranteed wildlife sighting"
+  },
+  "unesco-1314": {
+    "unesco_ref": "1314",
+    "component_ref": "1314-001",
+    "representative_component": "Key Planning Decision (PKB) Wadden Sea, part I (1314-001)",
+    "source": "https://whc.unesco.org/en/list/1314/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "harbour seal on intertidal sandbank; verify species and selected habitat"
+  },
+  "unesco-1657": {
+    "unesco_ref": "1657",
+    "component_ref": "1657-001",
+    "representative_component": "Massifs de la Montagne Pelée et du Mont Conil (1657-001)",
+    "source": "https://whc.unesco.org/en/list/1657/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Mount Pelée summit; verify profile from selected viewpoint"
+  },
+  "unesco-719": {
+    "unesco_ref": "719",
+    "component_ref": "719-002",
+    "representative_component": "Pechoro-Ilychskiy Nature Reserve (719-002)",
+    "source": "https://whc.unesco.org/en/list/719/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "boreal conifers; use documented forest form"
+  },
+  "sight-pyramids-giza": {
+    "unesco_ref": "86",
+    "component_ref": "86-002",
+    "representative_component": "Pyramid fields from Giza to Dahshur (86-002)",
+    "source": "https://whc.unesco.org/en/list/86/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "three Giza pyramids, not a collage of monuments across the wider field"
+  },
+  "unesco-850": {
+    "unesco_ref": "850",
+    "component_ref": "850-001",
+    "representative_component": "Ouadi Qadisha (850-001)",
+    "source": "https://whc.unesco.org/en/list/850/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "steep gorge; add a documented monastery only if visible from selected viewpoint"
+  },
+  "unesco-1472": {
+    "unesco_ref": "1472",
+    "component_ref": "1472-001",
+    "representative_component": "Jabal Umm Sinman (1472-001)",
+    "source": "https://whc.unesco.org/en/list/1472/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "sandstone panel; use only documented culturally appropriate engraving after rights review"
+  },
+  "unesco-1073": {
+    "unesco_ref": "1073",
+    "component_ref": "1073-001",
+    "representative_component": "Gebel Barkal (1073-001)",
+    "source": "https://whc.unesco.org/en/list/1073/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "flat-topped sacred mountain, preserve actual profile"
+  },
+  "sight-forbidden-city": {
+    "unesco_ref": "439",
+    "component_ref": "439-001",
+    "representative_component": "The Imperial Palace of the Ming and Qing Dynasties in Beijing (439-001)",
+    "source": "https://whc.unesco.org/en/list/439/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "red gate and imperial roof; verify actual gate, not Shenyang architecture"
+  },
+  "unesco-1113": {
+    "unesco_ref": "1113",
+    "component_ref": "1113-003",
+    "representative_component": "Gaobei Tulou Cluster (1113-003)",
+    "source": "https://whc.unesco.org/en/list/1113/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "circular tulou; select documented Chengqi Lou view, not a generic circular fortress"
+  },
+  "unesco-1305": {
+    "unesco_ref": "1305",
+    "component_ref": "1305-004",
+    "representative_component": "Songye Temple Pagoda (1305-004)",
+    "source": "https://whc.unesco.org/en/list/1305/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Songyue brick pagoda, verify many-eaved silhouette"
+  },
+  "unesco-1112": {
+    "unesco_ref": "1112",
+    "component_ref": "1112-002",
+    "representative_component": "Zili Village and the Fang Clan Watch Tower (1112-002)",
+    "source": "https://whc.unesco.org/en/list/1112/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "fortified diaolou, select one documented tower before drawing"
+  },
+  "unesco-779": {
+    "unesco_ref": "779",
+    "component_ref": "779-002",
+    "representative_component": "Leshan Giant Buddha Scenic Area (779-002)",
+    "source": "https://whc.unesco.org/en/list/779/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "colossal seated Buddha integrated into riverside cliff; respectful depiction"
+  },
+  "unesco-811": {
+    "unesco_ref": "811",
+    "component_ref": "811-001",
+    "representative_component": "Dayan Old Town (811-001)",
+    "source": "https://whc.unesco.org/en/list/811/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "canal and stone bridge; confirm selected bridge geometry"
+  },
+  "unesco-438": {
+    "unesco_ref": "438",
+    "component_ref": "438-001",
+    "representative_component": "Badaling (438-001)",
+    "source": "https://whc.unesco.org/en/list/438/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "crenellated watchtower with a wall segment rising along the ridge"
+  }
+}

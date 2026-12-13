@@ -155,6 +155,25 @@ class GenerateArtRegistryTest(unittest.TestCase):
         self.assertIn("1194rev-004", active["unesco-1194"]["representative_component"])
         self.assertIn("DE-BW-10", active["unesco-1363"]["representative_component"])
 
+    def test_serial_component_candidates_match_pinned_component_ids(self):
+        places, _, _ = gen.load_canonical_places(gen.ROOT)
+        by_key = {p.art_key: p for p in places}
+        _, components = gen.read_tsv(gen.SETS_DIR / "unesco-components.tsv")
+        component_ids = {(r["unesco_ref"], r["component_ref"]) for r in components}
+        audit = gen.build_icon_audit(gen.ROOT)
+        active = {r["art_key"]: r for r in audit["briefs"]}
+        for key, candidate in gen.SERIAL_COMPONENT_CANDIDATES.items():
+            if key not in by_key:
+                continue  # Retired places can remain in the editorial source ledger.
+            place = by_key[key]
+            self.assertEqual(str(place.unesco_ref), candidate["unesco_ref"], key)
+            self.assertGreater(place.component_count, 1, key)
+            self.assertIn((candidate["unesco_ref"], candidate["component_ref"]), component_ids, key)
+            default = gen.build_brief_row(place)
+            self.assertEqual(candidate["representative_component"], default["representative_component"], key)
+            self.assertIn(candidate["source"], default["references"].split("|"), key)
+            self.assertTrue(active[key]["representative_component"].strip(), key)
+
     def test_icon_audit_component_queue_matches_live_serial_briefs(self):
         places, _, _ = gen.load_canonical_places(gen.ROOT)
         serial = {p.art_key for p in places if p.component_count > 1}

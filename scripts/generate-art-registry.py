@@ -104,6 +104,7 @@ GOLDEN_SET = frozenset(GOLDEN_ART_KEYS)
 GOLDEN_COMPOSITIONS = json.loads((ROOT / "scripts/golden-icon-compositions.json").read_text(encoding="utf-8"))
 if set(GOLDEN_COMPOSITIONS) != GOLDEN_SET:
     raise ValueError("Golden composition defaults must cover exactly the golden set")
+SERIAL_COMPONENT_CANDIDATES = json.loads((ROOT / "scripts/serial-component-candidates.json").read_text(encoding="utf-8"))
 
 # Hand-curated brief overrides for the 24 golden places (and signature subjects).
 CURATED_BRIEF_OVERRIDES: dict[str, dict[str, str]] = {
@@ -1210,6 +1211,12 @@ def build_brief_row(p: PlaceRecord) -> dict[str, str]:
                                   "|https://whc.unesco.org/en/documents/117266/ (UNESCO WHC Jatiluwih document, licence unverified for visual assets)")
         elif p.art_key == "unesco-1363":
             row["references"] += "|https://www.new.palafittes.org/sitedetails?unescoid=DE-BW-10 (International Coordination Group UNESCO Palafittes component record, licence unverified for visual assets)"
+    component = SERIAL_COMPONENT_CANDIDATES.get(p.art_key)
+    if component and str(p.unesco_ref) == component["unesco_ref"] and p.component_count > 1:
+        row["representative_component"] = component["representative_component"]
+        row["references"] += "|" + component["source"]
+        row["notes"] += (" Component candidate: " + component["concept_note"]
+                         + ". UNESCO listing confirms component identity only; motif and rights require independent review.")
     return row
 
 
