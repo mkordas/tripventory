@@ -93,16 +93,16 @@ class AtlasRingsTest {
 
     @Test fun airportIdentityCountIncludesGroundVisitsAndActualDivertedDestination() {
         val catalog = listOf(
-            AirportSnapshotEntryDto("a", "AAA", null, "A"),
-            AirportSnapshotEntryDto("b", "BBB", null, "B"),
-            AirportSnapshotEntryDto("c", "CCC", null, "C")
+            AirportSnapshotEntryDto("a", "AAA", null, "A", lifecycleStatus = "ACTIVE"),
+            AirportSnapshotEntryDto("b", "BBB", null, "B", lifecycleStatus = "ACTIVE"),
+            AirportSnapshotEntryDto("c", "CCC", null, "C", lifecycleStatus = "ACTIVE")
         )
         val flights = listOf(FlightEndpoints("DIVERTED", "AAA", "ZZZ", "BBB"), FlightEndpoints("PLANNED", "AAA", "ZZZ"))
         assertEquals(3, AtlasRings.airportRing(catalog, flights, setOf("a", "c"), true).collected)
         val partial = AtlasRings.airportRing(catalog, flights, setOf("c"), false)
         assertNull(partial.collected)
         assertTrue(AtlasRings.hasAnything(listOf(partial)))
-        assertNull(AtlasRings.airportRing(catalog + AirportSnapshotEntryDto("old", "AAA", null, "Old A"), flights, emptySet(), true).collected)
+        assertNull(AtlasRings.airportRing(catalog + AirportSnapshotEntryDto("old", "AAA", null, "Old A", lifecycleStatus = "ACTIVE"), flights, emptySet(), true).collected)
         assertNull(AtlasRings.airportRing(catalog, listOf(FlightEndpoints("COMPLETED", "AAA", "ZZZ")), emptySet(), true).collected)
     }
 
