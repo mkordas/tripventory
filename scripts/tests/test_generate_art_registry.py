@@ -15,7 +15,7 @@ SPEC.loader.exec_module(gen)
 
 class GenerateArtRegistryTest(unittest.TestCase):
     def test_shipped_registry_passes_all_checks(self):
-        errors = gen.check_artifacts(gen.ROOT, strict_briefs=True)
+        errors = gen.check_artifacts(gen.ROOT)
         self.assertEqual([], errors)
 
     def test_manifest_counts_and_shard_bounds(self):
@@ -47,6 +47,26 @@ class GenerateArtRegistryTest(unittest.TestCase):
         self.assertEqual(first["aliases"], second["aliases"])
         self.assertEqual(first["registry_files"], second["registry_files"])
         self.assertEqual(first["brief_files"], second["brief_files"])
+
+    def test_pinned_assignments_survive_rename_and_explicit_addition(self):
+        from dataclasses import replace
+        places, _, _ = gen.load_canonical_places(gen.ROOT)
+        _, original = gen.assign_shards(places)
+        changed = replace(places[0], name_en="ZZZ renamed")
+        _, renamed = gen.assign_shards([changed, *places[1:]])
+        self.assertEqual(original, renamed)
+        extra = replace(places[0], art_key="sight-new-test", canonical_id="new-test")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "catalogue-art").mkdir()
+            ledger = root / "catalogue-art/assignments.tsv"
+            ledger.write_text((gen.ART_DIR / "assignments.tsv").read_text(encoding="utf-8"), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "explicit shard assignments"):
+                gen.assign_shards([*places, extra], root)
+            with ledger.open("a", encoding="utf-8") as handle:
+                handle.write(f"{extra.art_key}\t{original[places[0].art_key]}\n")
+            _, added = gen.assign_shards([*places, extra], root)
+            self.assertEqual(original, {k: v for k, v in added.items() if k != extra.art_key})
 
     def test_validate_brief_row_rejects_incomplete_or_invalid_entries(self):
         valid = {
@@ -95,6 +115,17 @@ class GenerateArtRegistryTest(unittest.TestCase):
             self.assertEqual([], gen.check_artifacts(tmp_root))
             gen.write_artifacts(tmp_root, overwrite_briefs=False)
             self.assertIn(sample_hash, reg_file.read_text(encoding="utf-8"))
+
+            brief_file = tmp_root / "catalogue-art/briefs/non-unesco-01.tsv"
+            original = brief_file.read_text(encoding="utf-8")
+            edited = original.replace("low desert horizon panorama", "artist-refined viewpoint", 1)
+            self.assertNotEqual(original, edited)
+            brief_file.write_text(edited, encoding="utf-8")
+            gen.write_artifacts(tmp_root)
+            self.assertEqual(edited, brief_file.read_text(encoding="utf-8"))
+            self.assertEqual([], gen.check_artifacts(tmp_root))
+            with self.assertRaisesRegex(ValueError, "overwrite edited briefs"):
+                gen.write_artifacts(tmp_root, overwrite_briefs=True)
 
             # Introduce an invalid status with missing hash -> must fail check.
             cols[5] = ""

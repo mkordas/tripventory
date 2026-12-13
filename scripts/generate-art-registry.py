@@ -16,6 +16,8 @@ import json
 import pathlib
 import re
 import sys
+import shutil
+import tempfile
 import urllib.parse
 from dataclasses import dataclass
 
@@ -318,6 +320,8 @@ def read_tsv(path: pathlib.Path) -> tuple[list[str], list[dict[str, str]]]:
     if not lines:
         raise ValueError(f"Empty TSV: {path}")
     header = lines[0].split("\t")
+    if len(header) != len(set(header)):
+        raise ValueError(f"Duplicate TSV column in {path}")
     rows: list[dict[str, str]] = []
     for idx, line in enumerate(lines[1:], start=2):
         parts = line.split("\t")
@@ -368,7 +372,9 @@ def compute_edition_hash(root: pathlib.Path) -> str:
         h.update(b"\0")
         h.update(path.read_bytes())
         h.update(b"\0")
-    return h.hexdigest()
+    regional = (sets_dir.parent / "continents-m49.json").read_bytes()
+    regional_sha = hashlib.sha1(f"blob {len(regional)}\0".encode() + regional).hexdigest()
+    return hashlib.sha256(f"{h.hexdigest()}:{regional_sha}".encode()).hexdigest()
 
 
 def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[str, str], dict[str, str]]:
@@ -429,6 +435,10 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
     _, unesco_site_rows = read_tsv(sets_dir / "unesco-sites.tsv")
     _, unesco_meta_rows = read_tsv(art_dir / "unesco-metadata.tsv")
     meta_by_ref = {r["unesco_ref"].strip(): r for r in unesco_meta_rows}
+    if len(meta_by_ref) != len(unesco_meta_rows):
+        raise ValueError("Duplicate UNESCO metadata reference")
+    if len({r["unesco_ref"].strip() for r in unesco_site_rows}) != len(unesco_site_rows):
+        raise ValueError("Duplicate UNESCO site reference")
 
     if set(r["unesco_ref"].strip() for r in unesco_site_rows) != set(meta_by_ref):
         raise ValueError("unesco-metadata.tsv does not match unesco-sites.tsv 1:1")
@@ -483,6 +493,10 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
         ref = u["unesco_ref"].strip()
         meta = meta_by_ref[ref]
         ucat = meta["category"].strip()
+        if ucat not in {"Natural", "Cultural", "Mixed"}:
+            raise ValueError(f"Unknown UNESCO category {ucat!r} for {ref}")
+        if meta["region"].strip() not in UNESCO_REGION_ORDER:
+            raise ValueError(f"Unknown UNESCO region for {ref}")
         group = "unesco-natural" if ucat == "Natural" else "unesco-cultural"
         mapped_slug = ref_to_slug.get(ref)
         if mapped_slug is not None:
@@ -540,40 +554,34 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
     return places, existing_illustration_keys, slug_to_ref
 
 
-def assign_shards(places: list[PlaceRecord]) -> tuple[dict[str, list[PlaceRecord]], dict[str, str]]:
-    """Order each group by UNESCO region -> country -> name and split into balanced contiguous shards."""
-    by_group: dict[str, list[PlaceRecord]] = {g: [] for g, _ in SHARD_GROUPS}
-    for p in places:
-        by_group[p.group].append(p)
-
-    shards: dict[str, list[PlaceRecord]] = {}
-    art_key_to_shard: dict[str, str] = {}
-    for group, count in SHARD_GROUPS:
-        items = sorted(
-            by_group[group],
-            key=lambda p: (
-                UNESCO_REGION_ORDER.get(p.unesco_region, 99),
-                p.primary_country,
-                p.name_en.casefold(),
-                p.art_key,
-            ),
-        )
-        total = len(items)
-        base, rem = divmod(total, count)
-        offset = 0
-        for idx in range(1, count + 1):
-            size = base + (1 if idx <= rem else 0)
-            if size == 0 or size > MAX_SHARD_SIZE:
-                raise ValueError(
-                    f"Shard {group}/{idx:02d} has {size} places (limit 1..{MAX_SHARD_SIZE}); split required before claim"
-                )
-            shard_key = f"{group}/{idx:02d}"
-            chunk = items[offset : offset + size]
-            offset += size
-            shards[shard_key] = chunk
-            for p in chunk:
-                art_key_to_shard[p.art_key] = shard_key
-    return shards, art_key_to_shard
+def assign_shards(places: list[PlaceRecord], root: pathlib.Path = ROOT) -> tuple[dict[str, list[PlaceRecord]], dict[str, str]]:
+    """Read pinned ownership and row order; additions require explicit assignments."""
+    _, rows = read_tsv(root / "catalogue-art/assignments.tsv")
+    by_key = {p.art_key: p for p in places}
+    if len(by_key) != len(places) or len({p.canonical_id for p in places}) != len(places):
+        raise ValueError("Duplicate canonical place identity")
+    shards = {f"{group}/{i:02d}": [] for group, count in SHARD_GROUPS for i in range(1, count + 1)}
+    ownership: dict[str, str] = {}
+    seen: set[str] = set()
+    for row in rows:
+        key, shard = row["art_key"], row["shard"]
+        if key in seen or shard not in shards:
+            raise ValueError(f"Duplicate or invalid assignment: {key} -> {shard}")
+        seen.add(key)
+        if key not in by_key:
+            continue  # Retired keys remain reserved.
+        p = by_key[key]
+        if p.group != shard.split("/")[0]:
+            raise ValueError(f"Assignment group changed for {key}; explicit migration required")
+        shards[shard].append(p)
+        ownership[key] = shard
+    missing = set(by_key) - set(ownership)
+    if missing:
+        raise ValueError(f"New places need explicit shard assignments: {sorted(missing)}")
+    for shard, items in shards.items():
+        if len(items) > MAX_SHARD_SIZE:
+            raise ValueError(f"Shard {shard} exceeds {MAX_SHARD_SIZE}; explicit new shard required")
+    return shards, ownership
 
 
 def _has_word(text: str, words: tuple[str, ...]) -> bool:
@@ -777,6 +785,8 @@ def load_existing_registry_state(path: pathlib.Path) -> dict[str, tuple[str, str
     if not path.is_file():
         return {}
     _, rows = read_tsv(path)
+    if len({r["art_key"] for r in rows}) != len(rows):
+        raise ValueError(f"Duplicate registry art key in {path}")
     return {
         r["art_key"]: (r["status"], r["source_hash"], r["sibling_of"])
         for r in rows
@@ -786,7 +796,15 @@ def load_existing_registry_state(path: pathlib.Path) -> dict[str, tuple[str, str
 def build_expected_artifacts(root: pathlib.Path, preserve_existing_lifecycle: bool = True) -> dict[str, object]:
     edition_hash = compute_edition_hash(root)
     places, existing_keys, slug_to_ref = load_canonical_places(root)
-    shards, art_key_to_shard = assign_shards(places)
+    shards, art_key_to_shard = assign_shards(places, root)
+    for path in (root / "catalogue-art/registry").glob("*.tsv"):
+        _, previous = read_tsv(path)
+        for row in previous:
+            key = row["art_key"]
+            if key in art_key_to_shard and row["shard"] != art_key_to_shard[key]:
+                raise ValueError(f"Existing art key {key} cannot move shards")
+            if key not in art_key_to_shard and row["status"] != "BRIEFED":
+                raise ValueError(f"Retiring drawn/reviewed art {key} requires explicit migration")
 
     # Verify all golden art keys exist
     all_art_keys = {p.art_key for p in places}
@@ -874,7 +892,7 @@ def build_expected_artifacts(root: pathlib.Path, preserve_existing_lifecycle: bo
                 "heroCount": sum(1 for p in items if p.hero),
                 "goldenCount": sum(1 for p in items if p.art_key in GOLDEN_SET),
                 "regions": regions,
-                "countryRange": [countries[0], countries[-1]],
+                "countryRange": [countries[0], countries[-1]] if countries else [],
             }
         )
 
@@ -933,21 +951,49 @@ def build_expected_artifacts(root: pathlib.Path, preserve_existing_lifecycle: bo
 def write_artifacts(root: pathlib.Path, overwrite_briefs: bool = False) -> None:
     expected = build_expected_artifacts(root, preserve_existing_lifecycle=True)
     art_dir = root / "catalogue-art"
-    reg_dir = art_dir / "registry"
-    briefs_dir = art_dir / "briefs"
-    reg_dir.mkdir(parents=True, exist_ok=True)
-    briefs_dir.mkdir(parents=True, exist_ok=True)
-
-    (art_dir / "manifest.json").write_text(expected["manifest"], encoding="utf-8")
-    (art_dir / "aliases.tsv").write_text(expected["aliases"], encoding="utf-8")
-
+    outputs = {"manifest.json": expected["manifest"], "aliases.tsv": expected["aliases"]}
     for fname, content in expected["registry_files"].items():
-        (reg_dir / fname).write_text(content, encoding="utf-8")
-
+        outputs[f"registry/{fname}"] = content
     for fname, content in expected["brief_files"].items():
-        target = briefs_dir / fname
-        if overwrite_briefs or not target.exists():
-            target.write_text(content, encoding="utf-8")
+        target = art_dir / "briefs" / fname
+        if target.exists():
+            old_header, old_rows = read_tsv(target)
+            old_by_key = {r["art_key"]: r for r in old_rows}
+            if len(old_by_key) != len(old_rows):
+                raise ValueError(f"Duplicate brief art key in {target}")
+            lines = content.splitlines()
+            header = lines[2].split("\t")
+            if old_header != header:
+                raise ValueError(f"Brief schema mismatch: {target}; explicit migration required")
+            new_rows = [dict(zip(header, line.split("\t"))) for line in lines[3:]]
+            if overwrite_briefs and any(old_by_key.get(r["art_key"], r) != r for r in new_rows):
+                raise ValueError(f"Refusing to overwrite edited briefs in {target}")
+            merged = [old_by_key.get(r["art_key"], r) for r in new_rows]
+            content = render_tsv(header, merged, lines[:2])
+        outputs[f"briefs/{fname}"] = content
+    with tempfile.TemporaryDirectory() as tmp:
+        staged = pathlib.Path(tmp)
+        catalogue = "backend/src/main/resources/catalogue"
+        shutil.copytree(root / catalogue, staged / catalogue)
+        staged_art = staged / "catalogue-art"
+        staged_art.mkdir()
+        for name in ("unesco-metadata.tsv", "assignments.tsv"):
+            shutil.copyfile(art_dir / name, staged_art / name)
+        for name, content in outputs.items():
+            dest = staged_art / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(content, encoding="utf-8")
+        errors = check_artifacts(staged)
+        if errors:
+            raise ValueError("Staged registry invalid: " + "; ".join(errors[:20]))
+        for name, content in outputs.items():
+            dest = art_dir / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
+                                             dir=dest.parent, delete=False) as handle:
+                handle.write(content)
+                pending = pathlib.Path(handle.name)
+            pending.replace(dest)
 
 
 def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
@@ -976,8 +1022,12 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
     refs = [r.strip() for r in row["references"].split("|") if r.strip()]
     if len(refs) < 2:
         errors.append(f"{shard_key}/{art_key}: expected >=2 references, got {len(refs)}")
+    urls = [ref.split(" ", 1)[0] for ref in refs]
+    if len(urls) != len(set(urls)):
+        errors.append(f"{shard_key}/{art_key}: duplicate reference URL")
     for ref in refs:
-        if not REFERENCE_RE.match(ref):
+        if not REFERENCE_RE.match(ref) or not any(token in ref.rsplit("(", 1)[-1] for token in
+                                                ("CC0", "CC BY", "Public Domain", "ODbL", "licence unverified")):
             errors.append(f"{shard_key}/{art_key}: reference missing https URL or (source, licence): {ref!r}")
 
     if not row["notes"].strip():
@@ -1068,7 +1118,7 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False) -> list[str
                 errors.append(f"{ak}: invalid status {status!r}")
             if status == "BRIEFED" and shash:
                 errors.append(f"{ak}: BRIEFED row must not have source_hash")
-            if status in ("DRAWN", "REVIEWED") and not SHA256_RE.match(shash):
+            if (status in ("DRAWN", "REVIEWED") or shash) and not SHA256_RE.fullmatch(shash):
                 errors.append(f"{ak}: {status} row must have 64-char sha256 source_hash")
             if r["sibling_of"]:
                 sibling_links.append((ak, r["sibling_of"]))
@@ -1086,6 +1136,17 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False) -> list[str
             errors.append(f"{ak}: sibling_of cannot reference itself")
         elif sib not in seen_art_keys:
             errors.append(f"{ak}: sibling_of references unknown art_key {sib!r}")
+
+    links = dict(sibling_links)
+    for origin in links:
+        seen: set[str] = set()
+        current = origin
+        while current in links:
+            if current in seen:
+                errors.append(f"{origin}: cyclic sibling_of chain")
+                break
+            seen.add(current)
+            current = links[current]
 
     expected_art_keys = {p.art_key for p in expected["places"]}
     if seen_art_keys != expected_art_keys:
@@ -1119,7 +1180,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
-    write_artifacts(ROOT, overwrite_briefs=args.overwrite_briefs)
+    try:
+        write_artifacts(ROOT, overwrite_briefs=args.overwrite_briefs)
+    except (ValueError, OSError, KeyError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
     errors = check_artifacts(ROOT, strict_briefs=args.overwrite_briefs)
     if errors:
         for e in errors[:20]:

@@ -4,7 +4,7 @@ Contract: [`docs/architecture/EXPLORE_ARCHITECTURE.md#registry-and-briefs`](../a
 
 ## Pinned Canonical Edition
 
-- **Edition SHA-256:** `31f280d850d5b57f258947635f9ab92cf1fff6af2c8ec7331c521ec222a63f6b`
+- **Edition SHA-256:** `ddad518d0e2f95c4ab65c3319e9b9732398cc819efe604fba7e453c9ebb25c45`
 - **Generator & offline verifier:** `python3 scripts/generate-art-registry.py --check`
 - **Active canonical attractions:** **1,480**
   - `non-unesco` (8 shards): **207** curated sights not mapped in `unesco-curated-map.tsv` (25–26 per shard)
@@ -33,7 +33,7 @@ Each of the 40 shard tickets (`TV-837`–`TV-868`, `TV-872`–`TV-879`) owns dis
 - Per-place briefs: `catalogue-art/briefs/<group>-<nn>.tsv` (refinements allowed in the shard PR)
 - Compiled pack chunk: `composeApp/src/commonMain/composeResources/files/art/places-<01..40>.bin` (1:1 per shard, < 512 KB)
 
-Additions in future catalogue editions must be appended to unclaimed shard capacity or assigned to explicit new shard tickets — never by moving claimed work.
+The authoritative `catalogue-art/assignments.tsv` pins ownership and row order. Append new keys explicitly to unclaimed capacity or create an explicit new shard ticket; retain retired keys as reservations. Regeneration refuses moved existing keys and retirement of drawn artwork, preserves hand-edited briefs and validates a staged edition before writing. The edition fingerprint includes the regional M49 input.
 
 ## Tokens, 12-Hue Atlas Palette & Golden Set
 
