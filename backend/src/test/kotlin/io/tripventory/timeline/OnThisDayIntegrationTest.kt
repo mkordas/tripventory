@@ -113,6 +113,8 @@ class OnThisDayIntegrationTest {
         val page = onThisDay.page(userId, LocalDate.parse("2025-09-09"), 30, null)
         assertEquals(listOf(newer, older), page.entries.map { it.activityId })
         assertEquals(listOf(older), page.entries[0].echoes.map { it.activityId })
+        assertNotNull(page.entries[0].echoes.single().sharedAirports)
+        assertEquals(newer, page.entries[0].targetId)
         assertTrue(onThisDay.page(userId, LocalDate.parse("2025-09-10"), 30, null).entries.isEmpty())
     }
 

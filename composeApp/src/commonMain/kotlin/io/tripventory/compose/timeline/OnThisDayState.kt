@@ -17,7 +17,7 @@ data class OnThisDayState(
     val canLoadMore: Boolean get() = expanded && nextCursor != null
 
     fun withPage(page: OnThisDayPageDto, append: Boolean): OnThisDayState {
-        val merged = if (append) entries + page.entries.filter { n -> entries.none { it.activityId == n.activityId } } else page.entries
+        val merged = if (append) (entries + page.entries).distinctBy { it.activityId } else page.entries.distinctBy { it.activityId }
         return copy(highlights = if (append) highlights else page.highlights, entries = merged, nextCursor = page.nextCursor)
     }
 

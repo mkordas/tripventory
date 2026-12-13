@@ -17,6 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -40,6 +41,16 @@ import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+
+/** Keep the route adapter out of App.kt and reset private state when the account cache changes. */
+@Composable
+internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, navigate: (AppRoute) -> Unit) {
+    key(readCache, api) {
+        LifeLogbookPanel(api, onBack = { navigate(AppRoute.RoadTrips) },
+            onWrapUp = { from, to -> navigate(AppRoute.WrappedJourney(from, to)) },
+            readCache = readCache, onOpenMemory = navigate)
+    }
+}
 
 /** Life Logbook (`#/trips?view=logbook`): flights, trips and visits newest first, with an Era scrubber of cumulative years. */
 @Composable

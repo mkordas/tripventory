@@ -26,7 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.isRetryableForOffline
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.api.OnThisDayEntryDto
 import io.tripventory.shared.api.OnThisDayPageDto
@@ -76,11 +78,19 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
                 state = OnThisDayState().withPage(page, append = false)
                 readCache?.save(OfflineReadCache.KEY_ON_THIS_DAY, OnThisDayPageDto.serializer(), page)
                 cached = false
+            } else {
+                failed = true
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
-            val saved = readCache?.load(OfflineReadCache.KEY_ON_THIS_DAY, OnThisDayPageDto.serializer())
+        } catch (failure: Exception) {
+            if (failure is ApiCallException && failure.statusCode in setOf(401, 403)) {
+                readCache?.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                state = OnThisDayState()
+                cached = false
+            }
+            val saved = if (isRetryableForOffline(failure) && failure !is UnsupportedOperationException)
+                readCache?.load(OfflineReadCache.KEY_ON_THIS_DAY, OnThisDayPageDto.serializer()) else null
             if (saved?.date == today) {
                 state = OnThisDayState().withPage(saved.copy(nextCursor = null), append = false)
                 cached = true
@@ -127,9 +137,15 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
                             try {
                                 val page = api.onThisDay(today, cursor, PAGE_SIZE)
                                 if (page.date == today && state.nextCursor == cursor) state = state.withPage(page, append = true)
+                                else failed = true
                             } catch (cancelled: CancellationException) {
                                 throw cancelled
-                            } catch (_: Exception) {
+                            } catch (failure: Exception) {
+                                if (failure is ApiCallException && failure.statusCode in setOf(401, 403)) {
+                                    readCache?.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                    state = OnThisDayState()
+                                    cached = false
+                                }
                                 failed = true
                             } finally {
                                 busy = false
