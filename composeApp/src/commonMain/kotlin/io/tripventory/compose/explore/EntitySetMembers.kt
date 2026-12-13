@@ -16,6 +16,7 @@ import io.tripventory.compose.StatIcons
 import io.tripventory.compose.icons.CollectibleEmblem
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -106,7 +107,7 @@ internal fun EntitySetsSection(
                 },
                 description = id?.takeUnless { p?.state == "UNAVAILABLE" }?.let { strings.text(UiTextEntity.SET_OPEN, name) },
                 tag = "entity-set-${set.collectionCode.lowercase()}",
-                selected = id != null && id == openId,
+                isSelected = id != null && id == openId,
             )
         }
     }
@@ -147,7 +148,7 @@ private fun SetMembersPanel(
     var filter by remember(api, collectionId, currentEntityId) { mutableStateOf(saved?.filter ?: SetMemberFilter.ALL) }
     var restore by remember(api, collectionId, currentEntityId) { mutableStateOf(saved) }
     // A generation owns both initial and subsequent requests. Replacing it cancels any in-flight page.
-    val generation = remember(api, collectionId, filter, reloadKey, progress?.editionToken) { mutableStateOf(SetMemberState()) }
+    val generation = remember(api, currentEntityId, collectionId, filter, reloadKey, progress?.editionToken) { mutableStateOf(SetMemberState()) }
     var state by generation
 
     LaunchedEffect(generation, state.request) {
@@ -160,6 +161,9 @@ private fun SetMembersPanel(
             if (!requested.accepts(page)) {
                 state = requested.restart()
                 if (state.pending) onEditionChanged()
+            } else if (cursor != null && page.nextCursor == cursor) {
+                // A server that repeats the same cursor must not trap the UI in an endless page loop.
+                state = requested.failure()
             } else {
                 state = requested.append(page)
                 if (progress?.editionToken != null && page.editionToken != progress.editionToken) onEditionChanged()
@@ -201,7 +205,7 @@ private fun SetMembersPanel(
                             browseMemory.put(currentEntityId, SetBrowseSelection(collectionId, f))
                             filter = f
                         }
-                    }, label = { Text(strings.text(label) + (matchingProgress?.matching(f)?.let { " · $it" } ?: "")) }, modifier = Modifier.testTag("entity-set-filter-${f.name.lowercase()}"))
+                    }, label = { Text(strings.text(label) + (matchingProgress?.matching(f)?.let { " · $it" } ?: "")) }, modifier = Modifier.heightIn(min = 48.dp).testTag("entity-set-filter-${f.name.lowercase()}"))
                 }
             }
             val total = matchingProgress?.total
@@ -229,6 +233,9 @@ private fun SetMembersPanel(
                 val openMember: (String) -> Unit = { id -> focus.clearFocus(force = true); onOpenEntity(id) }
                 key(generation) {
                     if (state.members.size <= SET_TILE_PREVIEW) {
+                        LaunchedEffect(state.members.size) {
+                            browseMemory.put(currentEntityId, SetBrowseSelection(collectionId, filter, loadedCount = state.members.size))
+                        }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             state.members.forEach { m ->
                                 MemberTile(m, strings.text(if (m.visited) UiTextEntity.SET_FILTER_COLLECTED else UiTextEntity.SET_FILTER_MISSING), m.geoEntityId == currentEntityId, openMember)
@@ -245,7 +252,7 @@ private fun SetMembersPanel(
                                 browseMemory.put(currentEntityId, SetBrowseSelection(collectionId, filter, index, offset, state.members.size))
                             }
                         }
-                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp), state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp).testTag("entity-set-member-list"), state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(state.members, key = { it.geoEntityId }) { m ->
                                 MemberTile(m, strings.text(if (m.visited) UiTextEntity.SET_FILTER_COLLECTED else UiTextEntity.SET_FILTER_MISSING), m.geoEntityId == currentEntityId, openMember)
                             }

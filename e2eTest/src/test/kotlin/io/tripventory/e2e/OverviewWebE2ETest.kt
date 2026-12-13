@@ -166,6 +166,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-set-panel").waitFor()
         page.locator("#entity-set-filter-missing").clickCompose()
         page.locator("#entity-set-more").clickCompose()
+        page.locator("#entity-set-member-list").waitFor()
         page.locator("#entity-set-member-missing").first().waitFor()
         page.locator("#entity-set-close").clickCompose()
 

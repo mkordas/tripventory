@@ -106,4 +106,20 @@ class EntitySetMembersLogicTest {
         assertNull(memory.get("0"))
         assertEquals(saved, memory.get("29"))
     }
+
+    @Test
+    fun memberNavigationReturnsToParentWithoutLoops() {
+        val memory = SetBrowseMemory()
+        memory.openMember("a", "b")
+        memory.openMember("b", "c")
+        assertEquals("b", memory.backFrom("c"))
+        assertEquals("a", memory.backFrom("b"))
+        assertNull(memory.backFrom("a"))
+        memory.openMember("a", "b")
+        memory.openMember("b", "a")
+        assertNull(memory.backFrom("a"))
+        memory.openMember("a", "b")
+        memory.leaveEntityCards()
+        assertNull(memory.backFrom("b"))
+    }
 }

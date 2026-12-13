@@ -261,6 +261,7 @@ fun App(
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
     val mainListState = androidx.compose.runtime.saveable.rememberSaveable(selectedDestination, saver = LazyListState.Saver) { LazyListState() }
     fun navigate(target: AppRoute) {
+        if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
         route = target
         platformSetRouteHash(AppRoutes.toHash(target))
     }
@@ -273,7 +274,10 @@ fun App(
             delay(250)
             val raw = platformRouteHash()
             val current = AppRoutes.parse(raw)
-            if (current != route) route = current
+            if (current != route) {
+                if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
+                route = current
+            }
             val canonical = AppRoutes.toHash(current)
             if (raw.isNotBlank() && raw != canonical) platformSetRouteHash(canonical)
         }
@@ -645,8 +649,16 @@ fun App(
                         io.tripventory.compose.explore.EntityDetailPage(
                             api = activeTravelDataApi, entityId = card.entityId,
                             setBrowseMemory = setBrowseMemory,
-                            onBack = { navigate(AppRoute.Explore()) },
-                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
+                            onBack = {
+                                val parent = setBrowseMemory.backFrom(card.entityId)
+                                navigate(parent?.let { AppRoute.EntityCard(it) } ?: AppRoute.Explore())
+                            },
+                            onOpenEntity = { id ->
+                                if (id != card.entityId) {
+                                    setBrowseMemory.openMember(card.entityId, id)
+                                    navigate(AppRoute.EntityCard(id))
+                                }
+                            },
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
                         )
                     }

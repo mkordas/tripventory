@@ -72,8 +72,28 @@ internal data class SetBrowseSelection(
 
 internal class SetBrowseMemory {
     private val selections = linkedMapOf<String, SetBrowseSelection>()
+    private var trail = emptyList<String>()
 
     fun get(entityId: String): SetBrowseSelection? = selections[entityId]
+
+    fun openMember(from: String, to: String) {
+        if (from == to) return
+        val fromIndex = trail.indexOf(from)
+        val parents = if (fromIndex >= 0) trail.take(fromIndex) else trail
+        val path = parents + from
+        trail = if (to in path) path.takeWhile { it != to } else path.takeLast(24)
+    }
+
+    fun backFrom(entityId: String): String? {
+        val parents = trail.takeWhile { it != entityId }
+        val parent = parents.lastOrNull()
+        trail = parents.dropLast(1)
+        return parent
+    }
+
+    fun leaveEntityCards() {
+        trail = emptyList()
+    }
 
     fun put(entityId: String, selection: SetBrowseSelection?) {
         selections.remove(entityId)

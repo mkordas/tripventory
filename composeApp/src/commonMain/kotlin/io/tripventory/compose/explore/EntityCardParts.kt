@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiTextEntity
+import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.EntityRefDto
 
@@ -110,13 +111,13 @@ internal fun entityTypeIcon(entityType: String): ImageVector = when (entityType)
 
 /** A set membership pill: localized set name plus its rank as a small accent badge. */
 @Composable
-internal fun SetPill(name: String, rank: Int?, progress: String? = null, onClick: (() -> Unit)? = null, description: String? = null, tag: String = "entity-set", selected: Boolean = false) {
+internal fun SetPill(name: String, rank: Int?, progress: String? = null, onClick: (() -> Unit)? = null, description: String? = null, tag: String = "entity-set", isSelected: Boolean = false) {
     val accent = MaterialTheme.colorScheme.tertiary
     Surface(
         shape = RoundedCornerShape(50),
-        color = accent.copy(alpha = if (selected) 0.22f else 0.12f),
-        border = BorderStroke(if (selected) 2.dp else 1.dp, accent.copy(alpha = if (selected) 1f else 0.35f)),
-        modifier = Modifier.testTag(tag).heightIn(min = 48.dp).let { m -> if (onClick != null) m.clickable(role = Role.Button, onClick = onClick).semantics { this.selected = selected } else m }
+        color = accent.copy(alpha = if (isSelected) 0.22f else 0.12f),
+        border = BorderStroke(if (isSelected) 2.dp else 1.dp, accent.copy(alpha = if (isSelected) 1f else 0.35f)),
+        modifier = Modifier.testTag(tag).heightIn(min = 48.dp).let { m -> if (onClick != null) m.clickable(role = Role.Button, onClick = onClick).semantics { this.selected = isSelected } else m }
             .let { m -> if (description != null) m.semantics { contentDescription = description } else m },
     ) {
         Row(Modifier.padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -136,6 +137,7 @@ internal fun SetPill(name: String, rank: Int?, progress: String? = null, onClick
 internal fun setDisplayName(code: String): String {
     val strings = LocalUiStrings.current
     val key = when (code) {
+        "WORLD_UNESCO" -> UiTextWorld.EXPLORE_SET_UNESCO_TITLE
         "TOP_1000_SIGHTS" -> UiTextEntity.SET_TOP_1000
         "WORLD_ICONS_250" -> UiTextEntity.SET_WORLD_ICONS
         "WORLD_ISLANDS" -> UiTextEntity.SET_WORLD_ISLANDS
