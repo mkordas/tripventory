@@ -1,6 +1,11 @@
 package io.tripventory.compose.explore
 
 import io.tripventory.shared.api.SetProgressDto
+import io.tripventory.shared.api.SetMemberDto
+import io.tripventory.shared.api.SetMemberPageDto
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.test.assertFailsWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -25,5 +30,52 @@ class EntitySetMembersLogicTest {
         assertEquals(38, remainingMembers(50, SET_TILE_PREVIEW))
         assertEquals(0, remainingMembers(5, 12))
         assertEquals(0, remainingMembers(null, 12))
+    }
+
+    private fun member(id: String) = SetMemberDto(id, "ATTRACTION", id, false)
+
+    @Test
+    fun onlyOneNextPageRequestCanBePending() {
+        val first = SetMemberState().append(SetMemberPageDto(listOf(member("a")), "cursor", 4))
+        val pending = first.requestMore()
+        assertTrue(pending.pending)
+        assertEquals(pending, pending.requestMore())
+        assertEquals("cursor", pending.next)
+        assertEquals(1, pending.request)
+    }
+
+    @Test
+    fun retryPreservesPageAndCursor() {
+        val first = SetMemberState().append(SetMemberPageDto(listOf(member("a")), "cursor", 4))
+        val failed = first.requestMore().failure()
+        assertTrue(failed.failed)
+        assertEquals(first.members, failed.members)
+        assertEquals(first.next, failed.next)
+        val retry = failed.requestMore()
+        assertFalse(retry.failed)
+        assertEquals(listOf("a", "b"), retry.append(SetMemberPageDto(listOf(member("a"), member("b")), null, 4)).members.map { it.geoEntityId })
+    }
+
+    @Test
+    fun editionChangeCannotAppendToOldPage() {
+        val first = SetMemberState().append(SetMemberPageDto(listOf(member("a")), "cursor", 4))
+        val changed = SetMemberPageDto(listOf(member("b")), null, 5)
+        assertFalse(first.accepts(changed))
+        assertFailsWith<IllegalArgumentException> { first.append(changed) }
+        val restarted = first.restart()
+        assertTrue(restarted.pending)
+        assertNull(restarted.next)
+        assertTrue(restarted.members.isEmpty())
+        assertEquals(5L, restarted.append(changed).edition)
+    }
+
+    @Test
+    fun firstPageCanBeRetriedAndFinalPageCannotBeRequestedAgain() {
+        val failed = SetMemberState().failure()
+        assertTrue(failed.requestMore().pending)
+        val complete = failed.requestMore().append(SetMemberPageDto(emptyList(), null, 1))
+        assertTrue(complete.loaded)
+        assertFalse(complete.pending)
+        assertEquals(complete, complete.requestMore())
     }
 }

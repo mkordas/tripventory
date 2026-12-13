@@ -207,7 +207,7 @@ internal fun EntityDetailPage(
                     PlaceChips(card.children, "entity-children", onOpenEntity)
                 }
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
-                    EntitySetsSection(api, card.sets, reload, onOpenEntity)
+                    EntitySetsSection(api, card.sets, reload, card.id, onOpenEntity)
                 }
                 if (card.entityType == "ATTRACTION") {
                     // Achievements are tracked apart from visits (TV-238); observation territories are the card's own country sides and parents.
