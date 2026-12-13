@@ -16,7 +16,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /**
- * The 30 Marginalia facts of `TV-383` (manifest `catalogue/marginalia.json`), computed purely from [JourneyFacts] plus
+ * The 33 Marginalia facts of `TV-383` (manifest `catalogue/marginalia.json`), computed purely from [JourneyFacts] plus
  * [MarginaliaCatalogueValues]. A fact appears only when its `showWhen` holds and every input is known; nothing is estimated.
  * Timed-only facts (time aloft, watch shift, night share) ignore `DATE_ONLY` flights and carry a `timedShare` note saying so.
  * Order: interleave editorially ranked groups, then editorial impact and stable manifest order. Ratios remain descriptive only.
@@ -40,6 +40,9 @@ object MarginaliaEngine {
         "RARE_FLEET" to MarginGroup.AIRCRAFT,
         "REPEAT_ROUTE" to MarginGroup.AIRPORTS,
         "NEXT_DAY_ARRIVAL" to MarginGroup.TIME,
+        "ALPHABET_TWINS" to MarginGroup.AIRPORTS,
+        "TIME_TRAVELLER" to MarginGroup.TIME,
+        "LEAP_DAY" to MarginGroup.TIME,
     )
 
     const val EARTH_CIRCUMFERENCE_KM = 40_075.0
@@ -56,12 +59,13 @@ object MarginaliaEngine {
             c.longest(), c.shortest(), c.nightShare(), c.favouriteWeekday(), c.busiestDay(), c.rarestAirframe(), c.propellers(),
             c.manufacturers(), c.vanished(), c.ghostCode(), c.quietest(), c.changedPlanes(), c.diversions(), c.alphabet(), c.altitude(),
             c.oneWayRoutes(), c.personalHub(), c.calendarCollection(), c.lastTicket(), c.rareFleet(), c.repeatRoute(), c.nextDayArrival(),
+            c.alphabetTwins(), c.timeTraveller(), c.leapDay(),
         )
         val position = SPEC.indices.associateBy { SPEC[it].first }
         val indexInGroup = HashMap<String, Int>()
         val counters = HashMap<MarginGroup, Int>()
         // Editorial impact is comparable across groups; raw threshold ratios are not.
-        val editorial = listOf("GHOST_CODE", "VANISHED_AIRPORTS", "LAST_TICKET", "RAREST_AIRFRAME",
+        val editorial = listOf("TIME_TRAVELLER", "ALPHABET_TWINS", "LEAP_DAY", "GHOST_CODE", "VANISHED_AIRPORTS", "LAST_TICKET", "RAREST_AIRFRAME",
             "EARTH_LAPS", "SHORTER_THAN_MARATHON", "CLOCK_SHIFT", "QUIETEST_RUNWAY", "DIVERSIONS",
             "RARE_FLEET", "MOON_WAY", "PERSONAL_HUB", "CALENDAR_COLLECTION")
         val priority = editorial.withIndex().associate { it.value to it.index }
@@ -411,6 +415,51 @@ object MarginaliaEngine {
             return fact("NEXT_DAY_ARRIVAL", mapOf("n" to num(next.size)), flightEv(next), next.size / 3.0, notes = share(timed.size))
         }
 
+        private fun earliest(candidates: List<JourneyFlight>): JourneyFlight? =
+            candidates.minWithOrNull(compareBy<JourneyFlight> { it.departure.localDate }.thenBy { it.segmentId })
+
+        fun alphabetTwins(): MarginFact? {
+            val f = earliest(flights.filter {
+                val a = it.departure.airport
+                val b = it.arrival.airport
+                val from = a.iataOnDate?.uppercase() ?: return@filter false
+                val to = b.iataOnDate?.uppercase() ?: return@filter false
+                a.airportId != b.airportId && from != to &&
+                    from.length == 3 && to.length == 3 &&
+                    from.all { ch -> ch in 'A'..'Z' } && to.all { ch -> ch in 'A'..'Z' } &&
+                    from.toList().sorted() == to.toList().sorted()
+            }) ?: return null
+            return fact("ALPHABET_TWINS", mapOf("route" to MarginValue.Text(route(f))), flightEv(listOf(f)), 1.0)
+        }
+
+        // A wall-clock instant is a UTC instant shifted by its recorded offset. Check that the
+        // resulting calendar day agrees with the recorded local date before comparing endpoints.
+        private fun wallClock(endpoint: io.tripventory.shared.domain.journey.JourneyEndpoint): Long? {
+            val utc = endpoint.utcMs ?: return null
+            val offset = offsetMinutes(endpoint.utcOffset) ?: return null
+            val wall = utc + offset * 60_000L
+            val day = floor(wall / 86_400_000.0).toLong()
+            return wall.takeIf { day == endpoint.localDate.toEpochDays().toLong() }
+        }
+
+        fun timeTraveller(): MarginFact? {
+            val f = earliest(timedBlocks().map { it.flight }.filter {
+                val from = wallClock(it.departure) ?: return@filter false
+                val to = wallClock(it.arrival) ?: return@filter false
+                to < from
+            }) ?: return null
+            return fact("TIME_TRAVELLER", mapOf("route" to MarginValue.Text(route(f))), flightEv(listOf(f)), 1.0)
+        }
+
+        fun leapDay(): MarginFact? {
+            val f = earliest(flights.filter {
+                it.departure.localDate.monthNumber == 2 && it.departure.localDate.dayOfMonth == 29
+            }) ?: return null
+            return fact("LEAP_DAY",
+                mapOf("route" to MarginValue.Text(route(f)), "year" to MarginValue.Text(f.departure.localDate.year.toString())),
+                flightEv(listOf(f)), 1.0)
+        }
+
         fun altitude(): MarginFact? {
             val known = airports.filter { it.elevationMeters != null }
             val low = known.minWithOrNull(compareBy<JourneyAirport> { it.elevationMeters }.thenBy { it.airportId }) ?: return null
@@ -443,6 +492,7 @@ object MarginaliaEngine {
         val s = text?.trim() ?: return null
         if (s == "Z") return 0
         val sign = when (s.firstOrNull()) { '+' -> 1; '-' -> -1; else -> return null }
+        if (!Regex("[+-][0-9]{2}:?[0-9]{2}").matches(s)) return null
         val digits = s.drop(1).replace(":", "")
         if (digits.length != 4 || !digits.all { it.isDigit() }) return null
         val hours = digits.take(2).toInt()

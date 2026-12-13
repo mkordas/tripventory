@@ -278,6 +278,33 @@
       "ticket": "TV-383"
     },
     {
+      "id": "ALPHABET_TWINS",
+      "group": "AIRPORTS",
+      "en": "Your flight {route} connected two airports whose IATA codes are anagrams of each other.",
+      "pl": "Twój lot {route} połączył dwa lotniska, których kody IATA są anagramami.",
+      "metric": "a completed flight between distinct airports with distinct three-letter dated IATA codes that are anagrams; earliest qualifying flight",
+      "showWhen": "exists",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "TIME_TRAVELLER",
+      "group": "TIME",
+      "en": "On {route}, you arrived before you departed, according to the local calendars and clocks.",
+      "pl": "Na trasie {route} lądowanie nastąpiło przed startem według lokalnych dat i zegarów.",
+      "metric": "a timed flight with positive elapsed UTC time, valid offsets and consistent local dates, whose arrival local date-time precedes departure local date-time; earliest qualifying flight",
+      "showWhen": "exists",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "LEAP_DAY",
+      "group": "TIME",
+      "en": "You took off on February 29, {year}: {route}.",
+      "pl": "29 lutego {year} r. wzbiłeś się w powietrze na trasie {route}.",
+      "metric": "a completed flight departing on February 29 (including DATE_ONLY); earliest qualifying flight",
+      "showWhen": "exists",
+      "ticket": "TV-383"
+    },
+    {
       "id": "SHARE_OF_HUMANITY",
       "group": "PEOPLE",
       "en": "The countries you have visited are home to {pop} people: {pct}% of humanity.",

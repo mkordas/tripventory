@@ -318,4 +318,45 @@ class MarginaliaEngineTest {
         val atLimit = MarginaliaEngine.facts(fx.facts(repeat(20, o, far)), MarginaliaCatalogueValues(today)).first { it.id == "MOON_WAY" }
         assertEquals(98.0, num(atLimit, "pct")); assertNull(atLimit.variant)
     }
+
+    @Test fun alphabetTwinsUseDistinctDatedThreeLetterCodes() {
+        val a = ap("A", iata = "ABC", iataOnDate = "LHR")
+        val b = ap("B", iata = "DEF", iataOnDate = "HRL")
+        val fact = run(listOf(fl("twins", a, b)))["ALPHABET_TWINS"]!!
+        assertEquals("LHR–HRL", text(fact, "route"))
+        assertEquals("twins", fact.evidence.single().id)
+        assertNull(run(listOf(fl("same", a, b.copy(iataOnDate = "LHR"))))["ALPHABET_TWINS"])
+        assertNull(run(listOf(fl("sameAirport", a, b.copy(airportId = "A"))))["ALPHABET_TWINS"])
+        assertNull(run(listOf(fl("unknown", a, b.copy(iataOnDate = null))))["ALPHABET_TWINS"])
+        assertNull(run(listOf(fl("other", a, b.copy(iataOnDate = "HLL"))))["ALPHABET_TWINS"])
+    }
+
+    @Test fun timeTravellerRequiresPositiveUtcDurationAndEarlierLocalDateTime() {
+        val date = LocalDate(2025, 1, 2)
+        val utc = date.toEpochDays().toLong() * 86_400_000L + 10 * 3_600_000L
+        val base = fl("paradox", o, ap("B"), date, dep = utc, arr = utc + 8 * 3_600_000L)
+        val paradox = base.copy(
+            departure = base.departure.copy(utcOffset = "+09:00"),
+            arrival = base.arrival.copy(utcOffset = "-08:00", localDate = date),
+        )
+        assertEquals("paradox", run(listOf(paradox))["TIME_TRAVELLER"]!!.evidence.single().id)
+        assertNull(run(listOf(paradox.copy(arrival = paradox.arrival.copy(utcOffset = "+09:00", localDate = LocalDate(2025, 1, 3)))))["TIME_TRAVELLER"])
+        assertNull(run(listOf(paradox.copy(arrival = paradox.arrival.copy(utcOffset = null))))["TIME_TRAVELLER"])
+        assertNull(run(listOf(paradox.copy(arrival = paradox.arrival.copy(utcOffset = "-0:8:00"))))["TIME_TRAVELLER"])
+        assertNull(run(listOf(paradox.copy(arrival = paradox.arrival.copy(utcMs = utc))))["TIME_TRAVELLER"])
+        assertNull(run(listOf(paradox.copy(arrival = paradox.arrival.copy(localDate = LocalDate(2025, 1, 1)))))["TIME_TRAVELLER"])
+        assertNull(run(listOf(paradox.copy(precision = io.tripventory.shared.domain.footprint.FlightPrecision.DATE_ONLY)))["TIME_TRAVELLER"])
+    }
+
+    @Test fun leapDayUsesDepartureDateIncludingDateOnlyAndSelectsEarliest() {
+        val b = ap("B")
+        val older = fl("old", o, b, LocalDate(2020, 2, 29), dateOnly = true)
+        val later = fl("new", o, b, LocalDate(2024, 2, 29))
+        val fact = run(listOf(later, older))["LEAP_DAY"]!!
+        assertEquals("2020", text(fact, "year"))
+        assertEquals("old", fact.evidence.single().id)
+        assertNull(run(listOf(fl("no", o, b, LocalDate(2024, 2, 28))))["LEAP_DAY"])
+        val arrivalOnly = fl("arrival", o, b, LocalDate(2024, 2, 28))
+        assertNull(run(listOf(arrivalOnly.copy(arrival = arrivalOnly.arrival.copy(localDate = LocalDate(2024, 2, 29)))))["LEAP_DAY"])
+    }
 }
