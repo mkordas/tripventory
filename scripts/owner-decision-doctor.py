@@ -32,6 +32,7 @@ def read(path):
 
 def parse_backlog(source, overrides):
     tickets = {}
+    redirects = {}
     for match in re.finditer(
         r"^### (TV-\d+)\s*-\s*[^\n]+\n(\*\*[A-Z][^\n]*)", source, re.M
     ):
@@ -40,6 +41,14 @@ def parse_backlog(source, overrides):
         dep = re.search(r"· Depends:\s*([^·\n]+)", row)
         tickets[tid] = (overrides.get(tid, state),
                         set(re.findall(r"TV-\d+", dep[1])) if dep else set())
+        if state == "CONSOLIDATED":
+            target = re.search(r"· MergedInto:\s*(TV-\d+)", row)
+            if target:
+                redirects[tid] = target[1]
+    for tid, target in redirects.items():
+        state = tickets.get(target, ("", set()))[0]
+        tickets[tid] = (state if state.startswith("IMPLEMENTED") else "CONSOLIDATED",
+                        tickets[tid][1])
     return tickets
 
 

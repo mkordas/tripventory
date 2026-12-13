@@ -210,110 +210,42 @@ cat >>"$tmp/backlog.md" <<'EOF'
 **PLANNED** · Med · S · Depends: TV-111, TV-999
 EOF
 unavailable 2 '' --doctor
-# Six-tier dispatch and session bundles: no bypass of prerequisites or lane claims.
-cat >>"$tmp/backlog.md" <<'EOF'
-
-### TV-901 - Bundle foundation
-**PLANNED** · High+ · S · Depends: TV-100 · Lanes: test/bundle-foundation · Bundle: example
-
-### TV-902 - Bundle dependent
-**PLANNED** · High+ · S · Depends: TV-901 · Lanes: test/bundle-dependent · Bundle: example
-
-### TV-903 - Low effort frontier
-**PLANNED** · Expert · M · Depends: TV-100 · Lanes: test/ultra-low
-
-### TV-904 - High effort frontier
-**PLANNED** · Ultra · M · Depends: TV-100 · Lanes: test/ultra
-EOF
-run_bl '' --next high+ | grep -q '^### TV-901 '
-run_bl '' --next high-plus | grep -q '^### TV-901 '
-run_bl '' --next expert | grep -q '^### TV-903 '
-run_bl '' --next ultra- | grep -q '^### TV-903 '
-run_bl '' --next -ultra | grep -q '^### TV-903 '
-run_bl '' --next ultra | grep -q '^### TV-904 '
-unavailable 1 '' --bundle TV-901
-printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-901.md"
-run_bl '' --bundle TV-901 | grep -q '^### TV-902 '
-unavailable 1 '#99 (TV-902)' --bundle TV-901
-unavailable 2 '' --bundle TV-903
-# A live lookup must fail closed if GitHub PR visibility fails, not dispatch a claimed sibling.
-mkdir -p "$tmp/fake-bin"
-printf '#!/bin/sh\nexit 1\n' >"$tmp/fake-bin/gh"
-chmod +x "$tmp/fake-bin/gh"
-if (unset OPEN_PRS_TEXT; PATH="$tmp/fake-bin:$PATH" SKIP_GH=0 BACKLOG_FILE="$tmp/backlog.md" STATUS_DIR="$tmp/status" bash "$root/scripts/backlog-item.sh" --bundle TV-901) >"$tmp/bundle-error" 2>&1; then
-  echo 'FAIL bundle lookup bypassed GitHub visibility'; exit 1
-else
-  [[ "$?" == 3 ]]
-fi
-grep -q 'cannot list open PRs' "$tmp/bundle-error"
-# Explicit offline lookup remains supported for tests and manually verified claims.
-(unset OPEN_PRS_TEXT; SKIP_GH=1 BACKLOG_FILE="$tmp/backlog.md" STATUS_DIR="$tmp/status" bash "$root/scripts/backlog-item.sh" --bundle TV-901) | grep -q '^### TV-902 '
-
-# Prefer reusable context only when priority and downstream impact tie.
-# Isolated fixture: no accidental dependency on earlier tests.
+# Four tiers and manual consolidation: original child ID is a nonclaimable redirect.
 cat >"$tmp/backlog.md" <<'EOF'
-### TV-910 - Independent equal-priority ticket
-**PLANNED** · High · S · P1 · Depends: none · Lanes: test/standalone
+### TV-910 - Canonical combined feature
+**PLANNED** · High · M · P0 · Depends: TV-912 · Lanes: test/a, test/b
 
-### TV-911 - Ready sibling A
-**PLANNED** · High · S · P1 · Depends: none · Lanes: test/sibling-a · Bundle: reuse
+### TV-911 - Old scope
+**CONSOLIDATED** · High · S · Depends: TV-910 · MergedInto: TV-910
 
-### TV-912 - Ready sibling B
-**PLANNED** · High · S · P1 · Depends: none · Lanes: test/sibling-b · Bundle: reuse
+### TV-912 - External prerequisite
+**PLANNED** · Ultra · S · P0 · Depends: none · Lanes: test/gate
+
+### TV-913 - Consumer of original ID
+**PLANNED** · Med · S · Depends: TV-911 · Lanes: test/c
+
+### TV-914 - Conflicting work
+**PLANNED** · Low · S · Depends: none · Lanes: test/b/leaf
 EOF
-run_bl '' --next high | grep -q '^### TV-911 '
-run_bl '#10 (TV-912)' --next high | grep -q '^### TV-910 '
-cat >>"$tmp/backlog.md" <<'EOF'
-
-### TV-913 - More important standalone
-**PLANNED** · High · S · P0 · Depends: none · Lanes: test/urgent
-EOF
-run_bl '' --next high | grep -q '^### TV-913 '
-printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-913.md"
-cat >>"$tmp/backlog.md" <<'EOF'
-
-### TV-914 - Downstream of standalone
-**PLANNED** · Med · S · P1 · Depends: TV-910 · Lanes: test/downstream
-EOF
+run_bl '' --next auto | grep -q 'Recommendation only: use tier ultra'
+run_bl '' --next ultra | grep -q '^### TV-912 '
+unavailable 4 '' --claimable TV-911
+unavailable 4 '' --claimable TV-910
+unavailable 4 '' --claimable TV-913
+printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-912.md"
+run_bl '' --claimable TV-910
 run_bl '' --next high | grep -q '^### TV-910 '
-# Atomic claims: dependency order, all external gates and union of lanes, no partial claims.
-cat >"$tmp/backlog.md" <<'EOF'
-### TV-920 - Atomic foundation
-**PLANNED** · High+ · M · P0 · Depends: none · Lanes: test/a · Atomic: demo
-
-### TV-921 - Atomic consumer
-**PLANNED** · High+ · S · P0 · Depends: TV-920, TV-922 · Lanes: test/b · Atomic: demo
-
-### TV-922 - External prerequisite
-**PLANNED** · Med · S · Depends: none · Lanes: test/c
-
-### TV-923 - Outside conflicting work
-**PLANNED** · High · S · Depends: none · Lanes: test/b/leaf
-
-### TV-924 - Conditional follow-up
-**PLANNED** · High · S · Depends: TV-922 · Lanes: test/d · RouteIf: Med after TV-922
-EOF
-unavailable 4 '' --group-plan TV-920
-run_bl '' --next auto | grep -q 'Recommendation only: use tier high+'
-printf '**Status:** IMPLEMENTED (verified)\n' >"$tmp/status/TV-922.md"
-[[ "$(run_bl '' --group-plan TV-921)" == 'TV-920 TV-921' ]]
-run_bl '' --next high+ | grep -q 'Claim together with --claim-group TV-920'
-unavailable 4 '#10 (TV-923)' --group-plan TV-920
-unavailable 4 'branch tv-920-tv-921-demo' --group-plan TV-920
-unavailable 4 'branch tv-920-tv-921-demo' --claimable TV-923
-unavailable 3 '#20 (TV-920)' --group-plan TV-920 20
-[[ "$(run_bl '#20 (TV-920, TV-921) tv-920-tv-921-demo' --group-plan TV-920 20)" == 'TV-920 TV-921' ]]
-racing="$(printf '%s\n' '#20 (TV-923)' '#21 (TV-920, TV-921)')"
-unavailable 4 "$racing" --group-plan TV-920 21
-run_bl '' --ready high | grep -q '^TV-924 '
-[[ -z "$(run_bl '' --ready med)" ]]
-printf '\n**Routing-ready TV-924:** med | exact contract and negative fixtures\n' >>"$tmp/status/TV-922.md"
-run_bl '' --ready med | grep -q '^TV-924 '
-run_bl '' --next med | grep -q 'Effective tier: med (base high'
-printf '\n**Routing-ready TV-924:** med | duplicate marker\n' >>"$tmp/status/TV-922.md"
-run_bl '' --ready high | grep -q '^TV-924 '
-printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-920.md"
-unavailable 4 '' --group-plan TV-921
-run_bl '' --claimable TV-921
-run_bl '' --doctor | grep -q '^atomic groups: 1;'
+unavailable 4 '#10 old scope (TV-911)' --claimable TV-910
+unavailable 4 'branch tv-911-legacy' --claimable TV-914
+unavailable 4 '#10 (TV-910)' --claimable TV-914
+run_bl '' TV-911 | grep -q '^### TV-910 '
+if run_bl '' --open | grep -q '^TV-911 '; then echo 'FAIL retired ID dispatched'; exit 1; fi
+printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-911.md"
+unavailable 4 '' --claimable TV-913
+printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-910.md"
+run_bl '' --claimable TV-913
+unavailable 4 '' --claimable TV-911
+run_bl '' --doctor | grep -q '^consolidated historical IDs: 1'
+sed -i 's/MergedInto: TV-910/MergedInto: TV-911/' "$tmp/backlog.md"
+unavailable 2 '' --doctor
 echo "OK backlog-item self-test passed"
