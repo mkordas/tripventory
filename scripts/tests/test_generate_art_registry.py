@@ -85,6 +85,23 @@ class GenerateArtRegistryTest(unittest.TestCase):
         self.assertEqual("DRAFT", bwindi["brief_review_status"])
         self.assertTrue(gen.validate_brief_row(dict(bwindi, brief_review_status="READY"), "unesco-natural/01"))
 
+    def test_every_shipped_place_has_editorial_visual_concept(self):
+        manifest = json.loads(gen.MANIFEST_PATH.read_text(encoding="utf-8"))
+        keys = set()
+        for shard in manifest["shards"]:
+            _, rows = gen.read_tsv(gen.ROOT / shard["briefsFile"])
+            for row in rows:
+                key = row["art_key"]
+                self.assertNotIn(key, keys)
+                keys.add(key)
+                features = [f.strip() for f in row["must_show_features"].split("|") if f.strip()]
+                self.assertGreaterEqual(len(features), 2, key)
+                self.assertLessEqual(len(features), 4, key)
+                self.assertEqual(len(features), len({f.casefold() for f in features}), key)
+                self.assertTrue(row["signature_feature"].strip(), key)
+                self.assertTrue(row["composition"].strip(), key)
+        self.assertEqual(manifest["totalCanonicalPlaces"], len(keys))
+
     def test_validate_brief_row_rejects_incomplete_or_invalid_entries(self):
         valid = {
             "art_key": "sight-test",
