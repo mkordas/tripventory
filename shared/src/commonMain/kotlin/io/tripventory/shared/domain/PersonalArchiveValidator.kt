@@ -6,6 +6,7 @@ import io.tripventory.shared.api.ArchiveValidationIssueDto
 import io.tripventory.shared.api.ArchiveValidationResultDto
 import io.tripventory.shared.api.PersonalArchiveDto
 import kotlinx.serialization.json.Json
+import kotlin.time.Instant
 
 /**
  * Pure-Kotlin round-trip validator for versioned [PersonalArchiveDto] exports (TV-272).
@@ -49,7 +50,7 @@ object PersonalArchiveValidator {
     private val allowedTravelModes = setOf(
         "CAR", "MOTORCYCLE", "CAMPER", "TRAIN", "BUS", "FERRY", "BICYCLE", "WALKING", "HIKING", "OTHER"
     )
-    private val allowedVisitPrecisions = setOf("EXACT_DAY", "DATE_RANGE", "MONTH", "YEAR", "UNDATED")
+    private val allowedVisitPrecisions = setOf("EXACT_DAY", "DATE_RANGE", "MONTH", "YEAR", "UNKNOWN", "UNDATED")
     private val allowedStayOverrideModes = setOf("COUNT", "TRANSIT")
     private val allowedRelationTypes = setOf(
         "VISIT_DURING_TRANSPORT_STOP", "STOP_DURING_TRANSPORT", "TREKKING_DURING_TRIP", "EXPLICITLY_RELATED"
@@ -105,6 +106,7 @@ object PersonalArchiveValidator {
         val totalTrackPoints = validateTrips(archive, knownActivityIds, errors)
         validateVisits(archive, knownActivityIds, errors, warnings)
         validateCollections(archive, errors)
+        validateWantEpisodes(archive, errors, warnings)
         validateOverrides(archive, flightActivityIds, errors, warnings)
         validateProvenance(archive, knownActivityIds, flightActivityIds, errors, warnings)
 
@@ -119,7 +121,8 @@ object PersonalArchiveValidator {
             flightAuditEntries = archive.provenance.flightAuditEntries.size,
             activityRelations = archive.provenance.activityRelations.size,
             importBatches = archive.provenance.importBatches.size,
-            attractionAchievements = archive.attractionAchievements.size
+            attractionAchievements = archive.attractionAchievements.size,
+            wantEpisodes = archive.wantEpisodes.size
         )
 
         if (archive.account.counts != actualCounts) {
@@ -262,6 +265,31 @@ object PersonalArchiveValidator {
             }
             if (visit.source == "DERIVED_PROPAGATION" && visit.notes.isNullOrBlank()) {
                 warnings += ArchiveValidationIssueDto("LEGACY_DERIVED_VISIT", path, "Legacy DERIVED_PROPAGATION visit without user notes will be ignored on import.")
+            }
+        }
+    }
+
+    private fun validateWantEpisodes(
+        archive: PersonalArchiveDto,
+        errors: MutableList<ArchiveValidationIssueDto>,
+        warnings: MutableList<ArchiveValidationIssueDto>,
+    ) {
+        val episodeIds = mutableSetOf<String>()
+        val openPlaces = mutableSetOf<String>()
+        val evidenceIds = archive.visits.map { it.visitId }.toSet() + archive.trips.flatMap { trip -> trip.stops.map { it.stopId } }
+        archive.wantEpisodes.forEachIndexed { index, episode ->
+            val path = "$.wantEpisodes[$index]"
+            val wanted = runCatching { Instant.parse(episode.wantedAt) }.getOrNull()
+            val closed = episode.closedAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            if (episode.episodeId.isBlank() || !episodeIds.add(episode.episodeId) ||
+                episode.geoEntityId.isBlank() || episode.rowVersion < 0 ||
+                wanted == null || (episode.closedAt != null && (closed == null || closed < wanted)) ||
+                (episode.closedAt == null && (episode.closedTimeUncertain || !openPlaces.add(episode.geoEntityId)))
+            ) {
+                errors += ArchiveValidationIssueDto("INVALID_WANT_EPISODE", path, "Want episode identity, version or period is invalid.")
+            }
+            if (episode.linkedEvidenceId != null && episode.linkedEvidenceId !in evidenceIds) {
+                warnings += ArchiveValidationIssueDto("MISSING_WANT_EVIDENCE", "$path.linkedEvidenceId", "The linked visit or stop is unavailable.")
             }
         }
     }

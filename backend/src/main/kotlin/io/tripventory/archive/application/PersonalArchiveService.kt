@@ -2,6 +2,7 @@ package io.tripventory.archive.application
 
 import io.tripventory.archive.infrastructure.jdbc.JdbcPersonalArchiveRepository
 import io.tripventory.common.UserTimelineLock
+import io.tripventory.explore.infrastructure.jdbc.JdbcExploreRepository
 import io.tripventory.shared.api.AccountErasureResponseDto
 import io.tripventory.shared.api.ArchiveAccountSummaryDto
 import io.tripventory.shared.api.ArchiveCountsDto
@@ -27,6 +28,7 @@ import java.util.zip.ZipOutputStream
 class PersonalArchiveService(
     private val repository: JdbcPersonalArchiveRepository,
     private val timelineLock: UserTimelineLock,
+    private val explore: JdbcExploreRepository,
     private val clock: Clock = Clock.systemUTC()
 ) {
     @Transactional(readOnly = true)
@@ -36,6 +38,7 @@ class PersonalArchiveService(
         val trips = repository.loadRoadTrips(userId)
         val visits = repository.loadVisits(userId)
         val attractionAchievements = repository.loadAttractionAchievements(userId)
+        val wantEpisodes = explore.episodes(userId)
         val collections = repository.loadUserCollections(userId)
         val flightStayOverrides = repository.loadFlightStayOverrides(userId)
         val countryPrefs = repository.loadCountryCategoryPreferences(userId)
@@ -55,7 +58,8 @@ class PersonalArchiveService(
             flightAuditEntries = flightAudits.size,
             activityRelations = activityRelations.size,
             importBatches = importBatches.size,
-            attractionAchievements = attractionAchievements.size
+            attractionAchievements = attractionAchievements.size,
+            wantEpisodes = wantEpisodes.size
         )
 
         return PersonalArchiveDto(
@@ -70,6 +74,7 @@ class PersonalArchiveService(
             trips = trips,
             visits = visits,
             attractionAchievements = attractionAchievements,
+            wantEpisodes = wantEpisodes,
             collections = collections,
             overrides = ArchiveOverridesDto(
                 flightStayOverrides = flightStayOverrides,
