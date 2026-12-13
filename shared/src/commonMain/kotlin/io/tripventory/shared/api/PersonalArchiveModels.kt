@@ -23,7 +23,9 @@ data class PersonalArchiveDto(
     val overrides: ArchiveOverridesDto = ArchiveOverridesDto(),
     val provenance: ArchiveProvenanceDto = ArchiveProvenanceDto(),
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val attractionAchievements: List<ArchiveAttractionAchievementDto> = emptyList()
+    val attractionAchievements: List<ArchiveAttractionAchievementDto> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val wantEpisodes: List<WantEpisodeDto> = emptyList()
 ) {
     companion object {
         const val CURRENT_SCHEMA_VERSION: Int = 1
@@ -51,7 +53,9 @@ data class ArchiveCountsDto(
     val activityRelations: Int = 0,
     val importBatches: Int = 0,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val attractionAchievements: Int = 0
+    val attractionAchievements: Int = 0,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val wantEpisodes: Int = 0
 )
 
 @Serializable

@@ -15,6 +15,7 @@ import io.tripventory.shared.domain.wrapped.WrappedReadCoverage
 import io.tripventory.shared.domain.wrapped.WrappedScore
 import io.tripventory.shared.domain.wrapped.WrappedSetProgress
 import io.tripventory.shared.domain.wrapped.WrappedSight
+import io.tripventory.shared.domain.wrapped.WrappedSpan
 import io.tripventory.shared.domain.wrapped.WrappedTrip
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.datetime.LocalDate
@@ -32,6 +33,15 @@ internal fun achievementsToProgress(dto: AchievementsDto): List<WrappedSetProgre
 
 private fun yearOf(date: String?): Int? = date?.take(4)?.toIntOrNull()?.takeIf { it in 1900..2200 }
 private fun monthOf(date: String?): Int? = date?.takeIf { it.length >= 7 }?.substring(5, 7)?.toIntOrNull()?.takeIf { it in 1..12 }
+
+/** The whole interval a visit occupies: a month-precision visit spans its month, a year-precision one its year; unknown dates give null. */
+internal fun visitSpan(precision: String, startsOn: String?, endsOn: String?): WrappedSpan? = when (precision) {
+    "EXACT_DAY" -> WrappedSpan.of(startsOn)
+    "DATE_RANGE" -> WrappedSpan.of(startsOn, endsOn ?: startsOn)
+    "MONTH" -> yearOf(startsOn)?.let { y -> monthOf(startsOn)?.let { m -> WrappedSpan.month(y, m) } }
+    "YEAR" -> yearOf(startsOn)?.let(WrappedSpan::year)
+    else -> null
+}
 
 /**
  * The parts of the Wrapped input that are not flights, read from what the app already cached on the device (visits, trips, top sights,
@@ -51,7 +61,8 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache): W
             val monthKnown = it.precision == "EXACT_DAY" || it.precision == "DATE_RANGE" || it.precision == "MONTH"
             WrappedPlace(
                 it.geoEntityId, it.placeName, if (dated) yearOf(it.startsOn) else null, if (monthKnown) monthOf(it.startsOn) else null,
-                it.latitude, it.longitude, it.elevationMeters, it.rarityTier?.let { t -> RarityTier.entries.firstOrNull { e -> e.name == t } }
+                it.latitude, it.longitude, it.elevationMeters, it.rarityTier?.let { t -> RarityTier.entries.firstOrNull { e -> e.name == t } },
+                span = visitSpan(it.precision, it.startsOn, it.endsOn)
             )
         }
     val sights = readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty().map {
@@ -63,7 +74,7 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache): W
             val days = runCatching { LocalDate.parse(it.endsOn!!).toEpochDays() - LocalDate.parse(it.startsOn!!).toEpochDays() + 1 }.getOrNull()?.takeIf { d -> d in 1..3650 }?.toInt()
             WrappedTrip(
                 it.title.takeIf { _ -> it.customTitle }, it.travelMode, yearOf(it.startsOn), monthOf(it.startsOn), days, it.distanceKm,
-                it.countriesVisited, it.firstTimeCountries.size
+                it.countriesVisited, it.firstTimeCountries.size, WrappedSpan.of(it.startsOn, it.endsOn ?: it.startsOn)
             )
         }
     return WrappedInput(

@@ -44,9 +44,10 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val ext
             language.exactTag, language.baseTag, language.exactTag, language.baseTag, id
         )
         val sets = jdbc.query(
-            """SELECT c.collection_code, s.rank FROM sight_catalog_entry s JOIN sight_collection c ON c.id = s.collection_id
+            """SELECT c.collection_code, s.rank, col.id::text FROM sight_catalog_entry s JOIN sight_collection c ON c.id = s.collection_id
+                LEFT JOIN collection col ON col.system_code = c.collection_code AND col.collection_kind = 'SYSTEM_SET'
                 WHERE s.geo_entity_id = ? AND s.active ORDER BY c.collection_code""".trimIndent(),
-            { rs, _ -> EntitySetDto(rs.getString(1), rs.getInt(2)) }, id
+            { rs, _ -> EntitySetDto(rs.getString(1), rs.getInt(2), rs.getString(3)) }, id
         )
         val visits = jdbc.query(
             """SELECT v.id, v.activity_id, v.geo_entity_id, v.date_precision, v.starts_on, v.ends_on, v.stay_group_id,

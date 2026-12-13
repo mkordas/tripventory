@@ -125,6 +125,21 @@ class WrappedRenderModelTest {
     }
 
     @Test
+    fun `a journey passport is titled with its dates and plain when dates are hidden`() {
+        val range = WrappedValue.DateRange(kotlinx.datetime.LocalDate(2025, 5, 2), kotlinx.datetime.LocalDate(2025, 5, 4))
+        val dated = WrappedSlide(
+            WrappedSlideKind.JOURNEY_PASSPORT,
+            lines = listOf(WrappedLine("wrapped.line.period", range, WrappedLineKind.DATE), WrappedLine("wrapped.line.flights", WrappedValue.Count(3), WrappedLineKind.FIGURE))
+        ).toRenderModel(en)
+        assertTrue(dated.kicker.startsWith("Your journey · "), dated.kicker)
+        assertEquals("3", dated.heroValue, "the dates are in the title, not repeated as the hero")
+        val plain = WrappedSlide(WrappedSlideKind.JOURNEY_PASSPORT, lines = listOf(WrappedLine("wrapped.line.flights", WrappedValue.Count(3), WrappedLineKind.FIGURE))).toRenderModel(en)
+        assertEquals("Your journey", plain.kicker)
+        val day = WrappedValue.DateRange(kotlinx.datetime.LocalDate(2025, 5, 2), kotlinx.datetime.LocalDate(2025, 5, 2))
+        assertFalse(day.format(en).contains("–"))
+    }
+
+    @Test
     fun `a passport shows its first line as the hero and names as wide tiles`() {
         val model = WrappedSlide(
             WrappedSlideKind.LIFETIME_PASSPORT,
@@ -178,5 +193,14 @@ class WrappedRenderModelTest {
             ))
         )
         assertEquals(setOf("un193", "unesco"), sets.map { it.familyId }.toSet())
+    }
+
+    @Test
+    fun `flight and visit spans cover whole intervals`() {
+        val d = { s: String -> kotlinx.datetime.LocalDate.parse(s) }
+        assertEquals(io.tripventory.shared.domain.wrapped.WrappedSpan(d("2024-05-01"), d("2024-05-02")), flightSpan("2024-05-02T08:00", "2024-05-01T02:00"))
+        assertEquals(io.tripventory.shared.domain.wrapped.WrappedSpan(d("2025-05-01"), d("2025-05-31")), visitSpan("MONTH", "2025-05-01", null))
+        assertEquals(io.tripventory.shared.domain.wrapped.WrappedSpan(d("2025-05-03"), d("2025-05-03")), visitSpan("DATE_RANGE", "2025-05-03", null))
+        assertNull(visitSpan("UNKNOWN", "2025-05-03", null))
     }
 }

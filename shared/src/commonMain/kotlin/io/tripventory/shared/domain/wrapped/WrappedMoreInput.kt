@@ -27,7 +27,9 @@ data class WrappedPlace(
     val longitude: Double? = null,
     val elevationMeters: Int? = null,
     /** Internal rarity; only used to choose which places are "hidden gems", never printed. */
-    val tier: RarityTier? = null
+    val tier: RarityTier? = null,
+    /** The recorded interval; null when the visit has no usable date, so a range deck never counts it. */
+    val span: WrappedSpan? = null
 )
 
 /** A sight of the curated top list. [rank] is its place in that list (1 = first). */
@@ -51,7 +53,9 @@ data class WrappedTrip(
     val distanceKm: Double? = null,
     val countries: List<String> = emptyList(),
     /** Countries this trip reached for the first time in the whole history. */
-    val firstTimeCountries: Int = 0
+    val firstTimeCountries: Int = 0,
+    /** The recorded start..end days; null when unknown. */
+    val span: WrappedSpan? = null
 )
 
 /** Explorer points split by where they came from. */

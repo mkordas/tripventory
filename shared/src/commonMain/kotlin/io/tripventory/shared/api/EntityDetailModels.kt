@@ -56,7 +56,28 @@ data class EntityGeometryDto(
 data class EntityRefDto(val id: String, val entityType: String, val name: String)
 
 @Serializable
-data class EntitySetDto(val collectionCode: String, val rank: Int? = null)
+data class EntitySetDto(val collectionCode: String, val rank: Int? = null, val collectionId: String? = null)
+
+/** One set's progress from `POST /api/v1/collections/progress` (TV-327); counts are null when [state] is `UNAVAILABLE`. */
+@Serializable
+data class SetProgressDto(
+    val collectionId: String,
+    val systemCode: String? = null,
+    val editionToken: Long? = null,
+    val total: Int? = null,
+    val collected: Int? = null,
+    val state: String = "AVAILABLE",
+)
+
+@Serializable
+data class SetProgressRequestDto(val collectionIds: List<String>)
+
+/** One keyset page of set members; [editionToken] changes when the set's membership changes. */
+@Serializable
+data class SetMemberPageDto(val items: List<SetMemberDto> = emptyList(), val nextCursor: String? = null, val editionToken: Long = 0)
+
+@Serializable
+data class SetMemberDto(val geoEntityId: String, val entityType: String, val name: String, val visited: Boolean)
 
 /** One parent a check-in would also collect. [alreadyCollected] parents are not announced as new. */
 @Serializable

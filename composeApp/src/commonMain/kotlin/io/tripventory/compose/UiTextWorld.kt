@@ -52,6 +52,8 @@ object UiTextWorld {
     const val LOGBOOK_ERA_TOTAL = "logbook.era_total"
     const val LOGBOOK_OPEN = "logbook.open"
     const val LOGBOOK_BACK = "logbook.back"
+    const val LOGBOOK_WRAP_UP = "logbook.wrap_up"
+    const val LOGBOOK_WRAP_UP_GO = "logbook.wrap_up_go"
     const val ROAD_SHARE = "road.share"
     const val ROAD_SHARE_TITLE = "road.share_title"
     const val ROAD_COPIED = "road.copied"

@@ -9,7 +9,7 @@ enum class WrappedFormat(val widthPx: Int, val heightPx: Int) {
 }
 
 enum class WrappedSlideKind {
-    YEAR_PASSPORT, LIFETIME_PASSPORT, DISTANCE, FLIGHTS_BY_MONTH, FLIGHTS_BY_YEAR, AIRPORT_COLLECTOR,
+    YEAR_PASSPORT, LIFETIME_PASSPORT, JOURNEY_PASSPORT, DISTANCE, FLIGHTS_BY_MONTH, FLIGHTS_BY_YEAR, AIRPORT_COLLECTOR,
     TOP_ROUTES, TOP_AIRPORTS, TOP_AIRLINES, TOP_AIRCRAFT, FLEET_RECAP, WORLD_SET_MILESTONE, COLLECTOR_CARD,
     YEAR_VS_LAST, MONTH_PATTERN, FLIGHT_LENGTHS, TOP_LONGEST, TOP_COUNTRIES, AROUND_THE_GLOBE, HABITS,
     COUNTRY_TALLY, RAREST_COUNTRIES, COUNTRY_EXTREMES, RECENT_COUNTRIES, POPULATION_REACH,
@@ -42,6 +42,8 @@ sealed interface WrappedValue {
     data class Decimal(val value: Double) : WrappedValue
     data class Percent(val value: Int) : WrappedValue
     data class Year(val value: Int) : WrappedValue
+    /** An inclusive local date range (a journey deck); a [DATE] line. */
+    data class DateRange(val start: kotlinx.datetime.LocalDate, val end: kotlinx.datetime.LocalDate) : WrappedValue
     /** A calendar month; [year] is set when the figure spans several years. */
     data class Month(val month: Int, val year: Int? = null) : WrappedValue
     data class Text(val value: String) : WrappedValue
@@ -135,7 +137,9 @@ data class WrappedFlight(
     val aircraftTier: RarityTier? = null,
     val distanceKm: Double? = null,
     /** A cached lookup can match multiple historical airports that used the same IATA code. */
-    val distanceHasAmbiguousEndpoints: Boolean = false
+    val distanceHasAmbiguousEndpoints: Boolean = false,
+    /** Departure to arrival local days; null when unknown (never counted by a range deck). */
+    val span: WrappedSpan? = null
 )
 
 data class WrappedAirport(
@@ -205,17 +209,28 @@ object WrappedDeckBuilder {
     val CARD_FROM = RarityTier.LEGENDARY
     private const val EARTH_CIRCUMFERENCE_KM = 40_075.0
 
-    /** [year] null builds the lifetime deck; a year builds that year's deck. */
-    fun build(input: WrappedInput, year: Int? = null, redaction: WrappedRedaction = WrappedRedaction()): List<WrappedSlide> {
+    /**
+     * [year] null builds the lifetime deck; a year builds that year's deck; a [range] builds a journey deck of what lies wholly inside it
+     * (give a year or a range, not both).
+     */
+    fun build(
+        input: WrappedInput, year: Int? = null, redaction: WrappedRedaction = WrappedRedaction(), range: WrappedRange? = null
+    ): List<WrappedSlide> {
+        require(year == null || range == null) { "a deck has a year or a range, not both" }
+        return buildDeck(if (range != null) WrappedJourney.scope(input, range) else input, year, redaction, range)
+    }
+
+    private fun buildDeck(input: WrappedInput, year: Int?, redaction: WrappedRedaction, range: WrappedRange?): List<WrappedSlide> {
+        val multiYear = range?.spansYears == true
         val flights = if (year == null) input.flights else input.flights.filter { it.year == year }
         val airports = input.airports.associateBy { it.code }
         val slides = buildList {
-            passport(input, flights, airports, year)?.let(::add)
+            passport(input, flights, airports, year, range)?.let(::add)
             distance(flights)?.let(::add)
             WrappedExtraSlides.yearVsLast(input.flights, year)?.let(::add)
             addAll(WrappedMoreSlides.early(input, year, flights))
-            (if (year == null) byYear(flights) else byMonth(flights))?.let(::add)
-            if (year == null) WrappedExtraSlides.monthPattern(flights)?.let(::add)
+            (if (year == null && (range == null || multiYear)) byYear(flights) else byMonth(flights))?.let(::add)
+            if (year == null && range == null) WrappedExtraSlides.monthPattern(flights)?.let(::add)
             WrappedExtraSlides.flightLengths(flights)?.let(::add)
             WrappedExtraSlides.topLongest(flights)?.let(::add)
             WrappedGeoSlides.compass(flights, airports)?.let(::add)
@@ -230,10 +245,10 @@ object WrappedDeckBuilder {
             WrappedExtraSlides.habits(flights)?.let(::add)
             addAll(WrappedMoreSlides.late(input, year, flights, airports))
             // Sets and collectibles carry no acquisition date (Tier E), so they only appear in the lifetime deck.
-            if (year == null) input.sets.filter { it.tier != null && it.total > 0 }
+            if (year == null && range == null) input.sets.filter { it.tier != null && it.total > 0 }
                 .sortedWith(compareByDescending<WrappedSetProgress> { it.tier!!.ordinal }.thenBy { it.familyId })
                 .forEach { add(milestone(it)) }
-            if (year == null) input.collectibles.filter { it.vaulted || (it.tier ?: RarityTier.COMMON) >= CARD_FROM }
+            if (year == null && range == null) input.collectibles.filter { it.vaulted || (it.tier ?: RarityTier.COMMON) >= CARD_FROM }
                 .sortedWith(compareByDescending<WrappedCollectible> { it.vaulted }.thenByDescending { it.tier?.ordinal ?: -1 }.thenBy { it.id })
                 .forEach { add(card(it)) }
         }
@@ -259,9 +274,13 @@ object WrappedDeckBuilder {
     private fun mostVisited(a: WrappedAirport?, code: String, visits: Int) =
         name("wrapped.line.most_visited_airport", a?.name ?: code, a?.place, listOf(counted(visits, "wrapped.note.visits")))
 
-    internal fun passport(input: WrappedInput, flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>, year: Int?): WrappedSlide? {
-        val lifetime = year == null
-        if (flights.isEmpty() && (!lifetime || (input.countriesVisited ?: 0) == 0)) return null
+    internal fun passport(
+        input: WrappedInput, flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>, year: Int?, range: WrappedRange? = null
+    ): WrappedSlide? {
+        val lifetime = year == null && range == null
+        // A journey with only trips or visits still gets its period card, so every slide of the deck says which dates it covers.
+        val otherActivity = range != null && (input.trips.isNotEmpty() || input.places.isNotEmpty())
+        if (flights.isEmpty() && !otherActivity && (!lifetime || (input.countriesVisited ?: 0) == 0)) return null
         val visited = codes(flights).toSet()
         val rarest = rarestAirport(visited, airports)
         val measured = flights.filter { it.distanceKm != null }
@@ -273,6 +292,7 @@ object WrappedDeckBuilder {
             .sortedWith(compareByDescending<Map.Entry<Pair<Int, Int>, Int>> { it.value }.thenBy { it.key.first }.thenBy { it.key.second }).firstOrNull()
         val lines = buildList {
             if (year != null) add(WrappedLine("wrapped.line.year", WrappedValue.Year(year), WrappedLineKind.DATE))
+            if (range != null) add(WrappedLine("wrapped.line.period", WrappedValue.DateRange(range.start, range.end), WrappedLineKind.DATE))
             if (flights.isNotEmpty()) add(fig("wrapped.line.flights", WrappedValue.Count(flights.size.toLong())))
             if (measured.isNotEmpty()) add(fig("wrapped.line.distance", WrappedValue.Kilometres(km.toLong())))
             if (km >= 1000) add(fig("wrapped.line.earth_laps", WrappedValue.Decimal(km / EARTH_CIRCUMFERENCE_KM)))
@@ -294,7 +314,7 @@ object WrappedDeckBuilder {
             }
             if (busiest != null && flights.size >= 2) {
                 val (y, m) = busiest.key
-                add(WrappedLine("wrapped.line.busiest_month", WrappedValue.Month(m, if (lifetime) y else null), WrappedLineKind.DATE, notes = listOf(counted(busiest.value, "wrapped.note.flights"))))
+                add(WrappedLine("wrapped.line.busiest_month", WrappedValue.Month(m, if (lifetime || range?.spansYears == true) y else null), WrappedLineKind.DATE, notes = listOf(counted(busiest.value, "wrapped.note.flights"))))
             }
             topBy(flights) { route(it) }?.takeIf { it.second >= 2 }?.let {
                 add(name("wrapped.line.top_route", it.first, notes = listOf(counted(it.second, "wrapped.note.flights"))))
@@ -304,7 +324,7 @@ object WrappedDeckBuilder {
             }
             rarest?.let { add(airportLine("wrapped.line.rarest_airport", it)) }
         }
-        return WrappedSlide(if (lifetime) WrappedSlideKind.LIFETIME_PASSPORT else WrappedSlideKind.YEAR_PASSPORT, tier = rarest?.tier, lines = lines)
+        return WrappedSlide(when { range != null -> WrappedSlideKind.JOURNEY_PASSPORT; lifetime -> WrappedSlideKind.LIFETIME_PASSPORT; else -> WrappedSlideKind.YEAR_PASSPORT }, tier = rarest?.tier, lines = lines)
     }
 
     private fun airportCollector(flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>): WrappedSlide? {

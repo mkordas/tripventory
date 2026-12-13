@@ -28,7 +28,11 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
 import io.tripventory.compose.common.ErrorBanner
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.ScreenStateKind
 import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.resolveScreenState
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.api.LogbookEntryDto
@@ -37,14 +41,15 @@ import kotlinx.coroutines.launch
 
 /** Life Logbook (`#/trips?view=logbook`): flights, trips and visits newest first, with an Era scrubber of cumulative years. */
 @Composable
-fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit) {
+fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: String, to: String) -> Unit)? = null) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf(LogbookState()) }
     var error by remember { mutableStateOf<UserFacingError?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
+    var attempt by remember { mutableStateOf(0) }
 
-    LaunchedEffect(state.year) {
+    LaunchedEffect(state.year, attempt) {
         if (state.loaded) return@LaunchedEffect
         try {
             val page = api.page(null, state.year)
@@ -64,6 +69,14 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit) {
             TextButton(onClick = onBack, modifier = Modifier.testTag("logbook-back")) { Text(strings.text(UiTextWorld.LOGBOOK_BACK)) }
         }
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall)
+        if (onWrapUp != null) {
+            var from by remember { mutableStateOf("") }
+            var to by remember { mutableStateOf("") }
+            io.tripventory.compose.StepDateRangeField(from, to, { f, t -> from = f; to = t }, strings.text(UiTextWorld.LOGBOOK_WRAP_UP), "logbook-wrap-range", Modifier.fillMaxWidth())
+            if (from.isNotBlank()) {
+                Button(onClick = { onWrapUp(from, to.ifBlank { from }) }, modifier = Modifier.testTag("logbook-wrap-go")) { Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP_GO)) }
+            }
+        }
         if (state.eras.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()).testTag("logbook-eras"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 state.eras.forEach { era ->
@@ -73,8 +86,13 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit) {
             val shown = state.year?.let { y -> state.eras.firstOrNull { it.year == y } }
             if (shown != null) Text(strings.text(UiTextWorld.LOGBOOK_ERA_TOTAL, shown.year, shown.items), style = MaterialTheme.typography.labelMedium)
         }
-        error?.let { ErrorBanner(it) }
-        if (state.loaded && state.entries.isEmpty() && error == null) Text(strings.text(UiTextWorld.LOGBOOK_EMPTY), modifier = Modifier.testTag("logbook-empty"))
+        // A failed first page is a retryable error, never an empty logbook (TV-403).
+        when (resolveScreenState(count = if (state.loaded) state.entries.size else null, loading = !state.loaded, error = error)) {
+            ScreenStateKind.LOADING -> LoadingState()
+            ScreenStateKind.ERROR -> error?.let { RetryState(it, onRetry = { error = null; state = state.copy(loaded = false); attempt++ }) }
+            ScreenStateKind.EMPTY -> Text(strings.text(UiTextWorld.LOGBOOK_EMPTY), modifier = Modifier.testTag("logbook-empty"))
+            else -> error?.let { ErrorBanner(it) }
+        }
         state.entries.forEach { entry -> LogbookRow(entry) }
         if (state.canLoadMore) {
             Button(

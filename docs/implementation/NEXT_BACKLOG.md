@@ -2091,7 +2091,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · Med · M · P0 · Depends: TV-808 · Lanes: compose-ui/explore/filters
 - **Contract:** [Finding places](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
 - **Touch:** New `composeApp/.../explore/{ExploreFilterBar,ExploreSortMenu,ExploreLayers}.kt`, `OmniSearchBar.kt`, 7 locales.
-- **Spec:** Reuse search/filter contracts, curated city layer from OD-11 snapshot separately from attraction index, public filter/camera restore; private status, personal set IDs and exact-location-derived camera never silently exported. Airport context and density TV-891. Stable local sort, no uncurated city progress.
+- **Spec:** Reuse search/filter contracts, curated city layer from OD-11 snapshot separately from attraction index, public filter/camera restore; private status, personal set IDs and exact-location-derived camera never silently exported. Airport context and density TV-891. Stable local sort, no uncurated city progress. Accept an optional canonical system-set scope and collected/missing filter from TV-828/336; preserve the scope on map/list switches without exporting personal state.
 - **Accept:** Every filter/sort has a common test through the view model; empty result offers "clear filters" and "search everywhere"; unknown dates sort last; existing Omni-Search behaviour and tests unchanged; no uncurated city shown as progress.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
@@ -2172,7 +2172,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** [Signature art, Where it appears](../product/EXPLORE_LIVING_ATLAS.md#signature-art) · [Renderer](../architecture/EXPLORE_ARCHITECTURE.md#renderer)
 - **Touch:** `composeApp/.../explore/map/MapNodeLayer.kt`, `ExplorePlaceList.kt`, `ExplorePlacePreview.kt`, `EntityDetailPage.kt`, `WorldSetCard.kt`, `map/CollectedLandmarkLayer.kt`, `achievements/TrophyCard.kt`, `DiscoveryPromptsSection.kt`.
 - **Spec:** Replace category emblems with `PlaceArt` on map pins (GLYPH), cluster rings (top member), list rows and preview (ICON), entity hero (PLATE), set and collection members, trophy member strips and Discovery Inbox suggestions. Emblems stay on filter chips. State, rarity frame and ribbon come from the renderer.
-- **Accept:** Correct canonical art and aliases, four states, no jank, labelled placeholders before release, accessible descriptions; preview and existing detail both wired; release still requires TV-817.
+- **Accept:** TV-336 member tiles use the same PlaceArt renderer and state vocabulary; correct canonical art and aliases, four states, no jank, labelled placeholders before release, accessible descriptions; preview and existing detail both wired; release still requires TV-817.
 - **Verify:** `scripts/check.sh composeApp '*PlaceArt*'` && `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-881 - Ink a place in with a dated postmark when it is collected
@@ -2315,7 +2315,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · Med · M · P1 · Depends: TV-818, TV-810 · Lanes: compose-ui/explore/album
 - **Contract:** [After the trip, Stamp album](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
 - **Touch:** New `composeApp/.../explore/album/{StampAlbumScreen,StampAlbumPage}.kt`, `AppRoute.kt` (`#/explore/album/...`), 7 locales; continent membership from `continents-m49.json` (TV-395).
-- **Spec:** Album pages for a country, a continent or a set: a grid of miniatures (ghost/want/inked with postmark dates), exact `inked k of N`, catalogue edition, tap → preview. A transboundary place appears on each of its countries' pages and once in totals. Each page exports as a 9:16 share card through the existing Studio export path.
+- **Spec:** Album pages for a country, a continent or a set: a grid of miniatures (ghost/want/inked with postmark dates), exact `inked k of N`, catalogue edition, tap → preview. A transboundary place appears on each of its countries' pages and once in totals. Each page exports as a 9:16 share card through the existing Studio export path. Collection Passport: reuse TV-336 progress/member UI, offer album and list modes, collection-scoped search, country grouping, descriptive 25/50/75/90/100% milestones (no points), a unique set cover and a completed showcase; link Map mode to TV-810 with set and collected/missing filters.
 - **Accept:** Counts equal the index for the same filter; zero-member and fully inked pages (gold seal); long pages stay smooth (lazy grid); share card has no coordinates and respects privacy settings; no new region entity, no points.
 - **Verify:** `scripts/check.sh composeApp '*Album*'`
 

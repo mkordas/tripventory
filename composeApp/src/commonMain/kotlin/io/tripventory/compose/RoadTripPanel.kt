@@ -136,6 +136,9 @@ fun RoadTripPanel(
     var trips by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty())
     }
+    // Server list load outcome: a failure is never shown as an empty list (TV-403).
+    var tripsLoaded by remember(accountNamespace) { mutableStateOf(false) }
+    var tripsLoadError by remember(accountNamespace) { mutableStateOf<UserFacingError?>(null) }
     // The past-trip form and the GPS recording each have their own transport mode, so both can be used at the same time.
     var title by remember { mutableStateOf("") }
     var travelMode by remember { mutableStateOf(TravelMode.CAR) }
@@ -224,7 +227,7 @@ fun RoadTripPanel(
         queuedTrips = QueuedPastTrips.list(offlineOutbox.pending())
         runCatching { api.list() }
             .onSuccess { loaded ->
-                trips = loaded
+                trips = loaded; tripsLoaded = true; tripsLoadError = null
                 readCache.save(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), loaded)
                 val active = loaded.firstOrNull { it.captureMode == "GPS_RECORDING" && it.status == "RECORDING" }
                 activeRecordingId = active?.id
@@ -233,7 +236,7 @@ fun RoadTripPanel(
                 val serverLastSequence = active?.lastSequenceNo ?: -1L
                 sampleSequence = maxOf(serverLastSequence, queuedLastSequence ?: -1L) + 1L
             }
-            .onFailure { if (trips.isEmpty()) errorMessage = strings.text(UiText.LOAD_TRIPS_FAILED) }
+            .onFailure { tripsLoaded = true; if (trips.isEmpty()) tripsLoadError = userFacingError(it, strings.text(UiText.LOAD_TRIPS_FAILED)) }
     }
 
     fun searchCities(query: String) {
@@ -819,6 +822,7 @@ fun RoadTripPanel(
                 }
             }
         }
+        if (listed.isEmpty() && (queuedTrips.isEmpty() || tripsLoadError != null)) RoadTripListStates(tripsLoaded, trips.size, tripsLoadError) { scope.launch { refresh() } }
     }
     }
 }

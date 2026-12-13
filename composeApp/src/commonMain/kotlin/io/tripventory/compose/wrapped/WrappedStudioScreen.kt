@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.BinaryFile
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
+import io.tripventory.compose.StepDateRangeField
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.encodePng
@@ -50,6 +51,7 @@ import io.tripventory.compose.rememberSaveBinaryFiles
 import io.tripventory.shared.domain.wrapped.WrappedDeckBuilder
 import io.tripventory.shared.domain.wrapped.WrappedFormat
 import io.tripventory.shared.domain.wrapped.WrappedInput
+import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.domain.wrapped.WrappedRedaction
 
 /**
@@ -57,11 +59,17 @@ import io.tripventory.shared.domain.wrapped.WrappedRedaction
  * arrow keys) and save or share the current one as a PNG. Slides are rebuilt from [input] on every change and never stored.
  */
 @Composable
-internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
+internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit, initialRange: WrappedRange? = null) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
     val fonts = collectorFontFamily()
     var year by remember { mutableStateOf<Int?>(null) }
+    // A journey deck (TV-375): the Journey chip shows a date-range picker; a prefilled range (from the Logbook) opens it already set.
+    var rangeMode by remember { mutableStateOf(initialRange != null) }
+    var rangeFrom by remember { mutableStateOf(initialRange?.start?.toString().orEmpty()) }
+    var rangeTo by remember { mutableStateOf(initialRange?.end?.toString().orEmpty()) }
+    val range = if (rangeMode) WrappedRange.parse(rangeFrom, rangeTo) else null
+    val period = year?.toString() ?: range?.let { "${it.start}-to-${it.end}" } ?: if (rangeMode) "journey" else "all-time"
     var format by remember { mutableStateOf(WrappedFormat.STORY_9_16) }
     var redaction by remember { mutableStateOf(WrappedRedaction()) }
     var index by remember { mutableStateOf(0) }
@@ -69,11 +77,14 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
     val saveFile = rememberSaveBinaryFile()
     val saveFiles = rememberSaveBinaryFiles()
     val years = remember(input) { input.flights.map { it.year }.distinct().sortedDescending() }
-    val slides = remember(input, year, redaction) { WrappedDeckBuilder.build(input, year, redaction) }
+    val slides = remember(input, year, range, rangeMode, redaction) {
+        // Journey chip without valid dates yet: nothing to show (never the all-time deck under a Journey label).
+        if (rangeMode && range == null) emptyList() else WrappedDeckBuilder.build(input, year, redaction, range)
+    }
     val current = index.coerceIn(0, (slides.size - 1).coerceAtLeast(0))
     val focus = remember { FocusRequester() }
     // Keep the arrow keys working after a click on a period chip or a card change by taking the focus back.
-    LaunchedEffect(year, current) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(year, rangeMode, current) { runCatching { focus.requestFocus() } }
 
     fun go(to: Int) {
         index = to.coerceIn(0, (slides.size - 1).coerceAtLeast(0))
@@ -104,8 +115,15 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
 
         WrappedFilterCard(Modifier.testTag("wrapped-controls")) {
             WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
-                WrappedChip(strings.text(UiTextWrapped.LIFETIME), StatIcons.Public, year == null, "wrapped-period-lifetime") { year = null; go(0) }
-                years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), StatIcons.CalendarMonth, year == y, "wrapped-period-$y") { year = y; go(0) } }
+                WrappedChip(strings.text(UiTextWrapped.LIFETIME), StatIcons.Public, year == null && !rangeMode, "wrapped-period-lifetime") { year = null; rangeMode = false; go(0) }
+                years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), StatIcons.CalendarMonth, year == y, "wrapped-period-$y") { year = y; rangeMode = false; go(0) } }
+                WrappedChip(strings.text(UiTextWrapped.RANGE_CHIP), StatIcons.Explore, rangeMode, "wrapped-period-range") { year = null; rangeMode = true; go(0) }
+            }
+            if (rangeMode) {
+                StepDateRangeField(
+                    from = rangeFrom, to = rangeTo, onChange = { f, t -> rangeFrom = f; rangeTo = t; go(0) },
+                    label = strings.text(UiTextWrapped.RANGE_LABEL), tag = "wrapped-range", modifier = Modifier.fillMaxWidth()
+                )
             }
             WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_FORMAT)) {
                 WrappedChip(strings.text(UiTextWrapped.FORMAT_STORY), StatIcons.Straighten, format == WrappedFormat.STORY_9_16, "wrapped-format-story") { format = WrappedFormat.STORY_9_16; message = null }
@@ -120,7 +138,7 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
         }
 
         if (slides.isEmpty()) {
-            Text(strings.text(UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))
+            Text(strings.text(if (rangeMode) UiTextWrapped.EMPTY_RANGE else UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))
         } else {
             val slide = slides[current]
             val model = remember(slides, current, strings) { slide.toRenderModel(strings) }
@@ -133,7 +151,7 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
             WrappedPreview(model, format, fonts, Modifier.widthIn(max = 420.dp).fillMaxWidth().testTag("wrapped-preview"))
             fun save(share: Boolean) {
                 val bytes = encodePng(renderWrappedBitmap(model, format, measurer, fonts))
-                val name = "tripventory-wrapped-${slide.kind.name.lowercase().replace('_', '-')}-${year ?: "all-time"}-${current + 1}-${format.widthPx}x${format.heightPx}.png"
+                val name = "tripventory-wrapped-${slide.kind.name.lowercase().replace('_', '-')}-$period-${current + 1}-${format.widthPx}x${format.heightPx}.png"
                 val ok = bytes != null && saveFile(name, "image/png", bytes, share)
                 message = if (ok) strings.text(UiTextWrapped.SAVED, name) else strings.text(UiTextWrapped.SAVE_FAILED)
             }
@@ -142,9 +160,9 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
                 val files = slides.mapIndexedNotNull { i, s ->
                     val png = encodePng(renderWrappedBitmap(s.toRenderModel(strings), format, measurer, fonts)) ?: return@mapIndexedNotNull null
                     val n = (i + 1).toString().padStart(2, '0')
-                    BinaryFile("tripventory-wrapped-$n-${s.kind.name.lowercase().replace('_', '-')}-${year ?: "all-time"}-${format.widthPx}x${format.heightPx}.png", png)
+                    BinaryFile("tripventory-wrapped-$n-${s.kind.name.lowercase().replace('_', '-')}-$period-${format.widthPx}x${format.heightPx}.png", png)
                 }
-                val archive = "tripventory-wrapped-${year ?: "all-time"}-${format.widthPx}x${format.heightPx}.zip"
+                val archive = "tripventory-wrapped-$period-${format.widthPx}x${format.heightPx}.zip"
                 val ok = files.size == slides.size && saveFiles(files, "image/png", archive)
                 message = if (ok) strings.text(UiTextWrapped.SAVED_ALL, files.size) else strings.text(UiTextWrapped.SAVE_FAILED)
             }
