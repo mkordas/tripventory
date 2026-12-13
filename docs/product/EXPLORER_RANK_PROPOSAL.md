@@ -172,7 +172,7 @@ Progress = (TP − currentMin)/(nextMin − currentMin), clamped, using safe num
 
 These integrations are proposed extensions, not promised shipped features. TV-409 owns the rank header/atlas and reusable vector art only if owner approves that scope. Map each later integration to the existing feature owner/ticket and its status before implementation; do not add overlapping backlog tasks or new TV IDs in this docs PR. If an existing feature cannot cover a needed slice, owner can promote a focused follow-up after TV-409.
 
-## Localization draft for A (seven locales)
+## Historical localization draft for A (not the TV-410 deliverable)
 
 Stable codes above; actual user-facing words can differ by locale. Gender-neutral framing where possible (“Ranga: …”); avoid mechanically translating English idioms. All entries are proposed editorial translations, not native-speaker certified. PT is pt-PT draft consistent with voice guide. Wrap rather than truncate at 200%; don't force an 18-character limit that harms natural language.
 
@@ -193,14 +193,14 @@ Review collisions with existing Traits/Curiosities in all locales and ordering/i
 
 ## Verification and release
 
-- Boundaries for every minimum m: m−1 previous (or null), m and m+1 current; negative, zero, max supported Int, unknown server code, flag off/on. Strict ascending unique minima/codes, last band unbounded; monotone rank for monotone TP. For D: generate boundary cases from all 20 table minima, including 0/1, 49/50 and 99,999/100,000; validate chapter sizes 4/4/5/4/3. For A: 0 none; 1/99 I; 100/399 II; 400/1199 III; 1200/2999 IV; 3000/6999 V; 7000/14999 VI; 15000/29999 VII; 30000/59999 VIII; 60000/99999 IX; 100000+ X.
+- Boundaries for every minimum m: m−1 previous (or null), m and m+1 current; negative, zero, max supported Int, unknown server code, flag off/on. Strict ascending unique minima/codes, last band unbounded; monotone rank for monotone TP. Generate boundary cases from all 20 final TV-408-approved D minima; validate chapter sizes 4/4/5/4/3. Provisional D minima and historical A comparisons are not runtime acceptance thresholds.
 - Convert fixture calculations to deterministic shared tests; score unchanged on rank toggles, canonical dedup, overlap, confirmed import, transit, planned, correction/deletion/restoration and unknown-source cases. Same total always same rank even with different Traits. API code not locale-dependent.
 - Compose tests: zero, error, disabled, every rank, exact boundary, near-complete rounding, top rank, multi-band import, dark/light, reduced motion, accessibility/keyboard, seven locales and unknown-code fallback. Web smoke and supported mobile rendering checks.
 - No production flag enable until TV-408 explicitly approves exact edition/codes/names/thresholds after calibration, localization review and TV-409 regression. Flag rollback must leave scoring and cabinet intact; no rank DB migration. Check changed scripts and shared rank tests plus existing backend/compose regression when runtime changes land.
 
 ## Exact table decisions for TV-408 (edition D already selected)
 
-1. Confirm D's remaining early/mid titles and calibrated bands; preserve the owner-endorsed finale and Celestial Cartography direction. A/B/C remain compact alternatives only if explicitly reconsidered.
+1. Confirm D's remaining early/mid titles and calibrated bands; preserve the owner-endorsed finale and Celestial Cartography direction. A/B/C are historical only; reconsideration requires a new owner decision.
 2. Review evidence-backed calibration, choose exact thresholds, approve all stable codes and localized names.
 3. Approve core Rank Atlas/header scope and flag gate; optionally promote existing-feature integrations in dependency order (Reveal, Studio, Briefing, Chronicle).
 4. Confirm no rank persistence, additional awards, leaderboard, scoring change, telemetry or public profile. Future threshold changes require owner decision.
