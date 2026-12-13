@@ -135,7 +135,7 @@ All 20 quiz responses are recorded below: 18 answered and two unanswered. Condit
 
 ### Gate handling for agents
 
-- Direction settled: proceed with research, tests, proposals and independent implementation under recorded conditions. Do not re-ask delegated choices. Use authorized fallback or leave capability off if a candidate fails.
+- Direction settled: proceed with research, tests, proposals and independent implementation under recorded conditions. Exact qualified zero-cost dependencies within OD-38/47/49/51 may be recorded and adopted without a repeat vote, including necessary version-catalog entries; this does not authorize a new product toolchain, stack migration or unreviewed privacy/rights exception. Do not re-ask delegated choices. Use authorized fallback or leave capability off if a candidate fails.
 - Evidence gate: keep actual rights, privacy/security qualification, device tests, configuration and rollout checks. A code review or merge alone does not satisfy them. Record exact supported capability and evidence in the ticket status; never fabricate sign-off.
 - Owner gate: ask only for a concrete missing decision (rendered art comparison, calibrated rank table, audited collection editions/scoring, real paid plan or GCP budget, unresolved rights/privacy, unapproved Gmail/telemetry changes). Keep unrelated work dispatchable.
 - Rejected scope: do not implement Memory Scan or dispatch TV-886. Keep its ID for history; a new explicit owner decision is needed to reopen.

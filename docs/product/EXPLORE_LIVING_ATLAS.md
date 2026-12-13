@@ -97,6 +97,6 @@ Canonical `GeoEntity` identity; read-time propagation to city and country; Tiers
 
 ## Release gates
 
-- **TV-836** — map, Been/Want, art everywhere and 100 % art coverage, on Android, iOS and Web.
+- **TV-836** — map, Been/Want, art everywhere and 100 % art coverage, on Android, iOS and Web. Full release requires TV-888 qualification. If unavailable, prepare an ATLAS-only alternative for explicit owner scope approval; do not silently release reduced scope.
 - **TV-825 → TV-889** — automatic visits, per platform, after positive field/privacy qualification and recorded release evidence under OD-40.
 - P1 lenses and exports ship independently once their prerequisites are in.
