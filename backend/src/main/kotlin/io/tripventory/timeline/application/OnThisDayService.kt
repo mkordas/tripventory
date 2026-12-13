@@ -36,7 +36,7 @@ class OnThisDayService(private val jdbc: JdbcTemplate) {
                     OnThisDayEntry(id, kind, day, today.year - day.year, rs.getString("title"),
                         rs.getString("subtitle")?.takeIf { kind == LogbookKind.FLIGHT },
                         rs.getObject("geo_entity_id", UUID::class.java), emptyList(),
-                        rs.getObject("target_id", UUID::class.java))
+                        rs.getObject("target_id", UUID::class.java), rs.getInt("echo_count"))
                 }
                 rs.getObject("echo_id", UUID::class.java)?.let { echoId ->
                     val echoDay = rs.getObject("echo_day", LocalDate::class.java)
@@ -54,6 +54,7 @@ class OnThisDayService(private val jdbc: JdbcTemplate) {
 
     companion object {
         const val HIGHLIGHTS = 3
+        const val MAX_ECHOES = 12
 
         // Visits with identical exact place/date collapse; independent recorded flights and trips retain their IDs.
         private const val ITEMS_CTE = """WITH items AS (
@@ -106,9 +107,13 @@ class OnThisDayService(private val jdbc: JdbcTemplate) {
               JOIN match_keys newer ON newer.id = s.id
               JOIN match_keys older ON older.kind = newer.kind AND older.match_id = newer.match_id AND older.day < newer.day
              GROUP BY s.id, older.id, older.day, older.title
+        ), ranked_echoes AS (
+            SELECT *, count(*) OVER (PARTITION BY id)::int AS echo_count,
+                   row_number() OVER (PARTITION BY id ORDER BY echo_day DESC, echo_id DESC) AS echo_rank
+              FROM echo_pairs
         )
-        SELECT s.*, e.echo_id, e.echo_day, e.echo_title, e.shared_airports
-          FROM selected s LEFT JOIN echo_pairs e ON e.id = s.id
+        SELECT s.*, e.echo_id, e.echo_day, e.echo_title, e.shared_airports, COALESCE(e.echo_count, 0) AS echo_count
+          FROM selected s LEFT JOIN ranked_echoes e ON e.id = s.id AND e.echo_rank <= $MAX_ECHOES
          ORDER BY s.day DESC, s.id DESC, e.echo_day DESC, e.echo_id DESC"""
     }
 }

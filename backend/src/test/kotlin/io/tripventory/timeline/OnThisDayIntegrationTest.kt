@@ -137,6 +137,18 @@ class OnThisDayIntegrationTest {
         assertNull(next.nextCursor)
     }
 
+    @Test
+    fun `echo examples are bounded but total is exact`() {
+        for (year in 2000..2020) visit(userId, cityA, "$year-06-15", "EXACT_DAY")
+        val page = onThisDay.page(userId, LocalDate.parse("2025-06-15"), 1, null)
+        val newest = page.entries.single()
+        assertEquals(20, newest.echoCount)
+        assertEquals(OnThisDayService.MAX_ECHOES, newest.echoes.size)
+        assertEquals("2019-06-15", newest.echoes.first().occurredOn.toString())
+        assertEquals("2008-06-15", newest.echoes.last().occurredOn.toString())
+        assertEquals(3, page.highlights.size)
+    }
+
     private fun activity(user: UUID, type: String): UUID {
         val id = UUID.randomUUID()
         jdbc.update("INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, ?, 'COMPLETED')", id, user, type)
