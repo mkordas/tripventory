@@ -270,10 +270,13 @@ object MarginaliaEngine {
         }
 
         fun ghostCode(): MarginFact? {
-            val f = flights.filter { f ->
+            val matches = flights.filter { f ->
                 val a = f.arrival.airport
                 a.iataOnDate != null && a.currentCodeHolderId != null && a.currentCodeHolderId != a.airportId
-            }.minWithOrNull(compareBy<JourneyFlight> { it.arrival.localDate }.thenBy { it.segmentId }) ?: return null
+            }.sortedWith(compareBy<JourneyFlight> { it.arrival.localDate }.thenBy { it.segmentId })
+                .distinctBy { it.arrival.airport.airportId to it.arrival.airport.iataOnDate }
+            val f = matches.firstOrNull() ?: return null
+            if (matches.size > 1) return fact("GHOST_CODE", mapOf("n" to num(matches.size)), flightEv(matches), matches.size.toDouble(), "multiple")
             val a = f.arrival.airport
             val old = v.airportNames[a.airportId] ?: a.ident ?: a.airportId
             return fact(
@@ -337,7 +340,7 @@ object MarginaliaEngine {
             val unmatched = distinctRoutes.filterKeys { (a, b) -> (b to a) !in distinctRoutes }
             if (unmatched.size < 5) return null
             return fact("ONE_WAY_ROUTES", mapOf("n" to num(unmatched.size)),
-                flightEv(unmatched.entries.sortedWith(compareBy({ it.key.first }, { it.key.second })).take(3).map { it.value.first() }),
+                flightEv(unmatched.entries.sortedWith(compareBy<Map.Entry<Pair<String, String>, List<JourneyFlight>>> { it.key.first }.thenBy { it.key.second }).take(3).map { it.value.first() }),
                 unmatched.size / 5.0)
         }
 

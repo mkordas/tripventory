@@ -36,7 +36,7 @@ data class MarginNote(val key: String, val used: Int, val total: Int)
 
 /**
  * One computed fact. [variant] selects an alternative template (`marginalia.<id>.<variant>`) when the manifest metric says the
- * wording changes with the value. [ratio] is the value over its threshold; it only orders facts.
+ * wording changes with the value. [ratio] is the value over its threshold; it describes threshold magnitude; not comparable across unrelated metrics.
  */
 data class MarginFact(
     val id: String,

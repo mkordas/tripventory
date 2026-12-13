@@ -165,7 +165,7 @@
       "group": "VAULT",
       "en": "Your {year} flight to {code} landed at {oldName}, not today's {code}.",
       "pl": "Twój lot do {code} w {year} wylądował na {oldName}, a nie na dzisiejszym {code}.",
-      "metric": "first flight whose dated code now names another airport",
+      "metric": "distinct arrival airport / dated IATA pairs whose code now belongs to another airport; earliest example for one, count and representative links for multiple",
       "showWhen": "exists",
       "ticket": "TV-383"
     },
@@ -247,7 +247,7 @@
       "en": "You departed {airport} just {days} days before it permanently closed.",
       "pl": "Twój wylot z {airport} odbył się zaledwie {days} dni przed jego trwałym zamknięciem.",
       "metric": "smallest positive gap in days between recorded departure and known permanent closure on or before today",
-      "showWhen": "2 <= days <= 30, or exactly 1 uses singular variant",
+      "showWhen": "1 <= days <= 30; singular variant at 1",
       "ticket": "TV-383"
     },
     {

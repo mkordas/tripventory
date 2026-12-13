@@ -184,6 +184,15 @@ class MarginaliaEngineTest {
         assertNull(run(listOf(fl("a", o, ap("SAME", lon = 2.0, iata = "XYZ", holder = "SAME"))))["GHOST_CODE"])
     }
 
+    @Test fun multipleGhostCodesAreDeduplicatedByHistoricAirportAndCode() {
+        val a = ap("OLD1", iata = "ABC", holder = "NEW1")
+        val b = ap("OLD2", iata = "DEF", holder = "NEW2")
+        val fact = run(listOf(fl("a", o, a), fl("duplicate", o, a), fl("b", o, b)))["GHOST_CODE"]!!
+        assertEquals("multiple", fact.variant)
+        assertEquals(2.0, num(fact, "n"))
+        assertEquals(2, fact.evidence.size)
+    }
+
     @Test fun quietestRunway() {
         val names = MarginaliaCatalogueValues(today, airportNames = mapOf("Q" to "Quiet Strip"))
         val f = run(listOf(fl("a", o, ap("Q", lon = 1.0, pax = 38_412))), names)["QUIETEST_RUNWAY"]!!

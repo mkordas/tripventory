@@ -35,7 +35,7 @@ class MarginaliaCatalogueTest {
 
     @Test fun everyTemplateExistsInSevenLocalesWithTheSamePlaceholders() {
         val keys = MarginaliaEngine.SPEC.map { "marginalia.${it.first}" } +
-            listOf("marginalia.MOON_WAY.moon", "marginalia.MOON_WAY.moonback", "marginalia.LONGER_THAN_EARTH.pct", "marginalia.note.timedShare", "marginalia.note.distanceShare", "marginalia.LAST_TICKET.one", "marginalia.ALPHABET_PROGRESS.complete") +
+            listOf("marginalia.MOON_WAY.moon", "marginalia.MOON_WAY.moonback", "marginalia.LONGER_THAN_EARTH.pct", "marginalia.note.timedShare", "marginalia.note.distanceShare", "marginalia.LAST_TICKET.one", "marginalia.ALPHABET_PROGRESS.complete", "marginalia.GHOST_CODE.multiple") +
             listOf("DATE_LINE", "EQUATOR_CROSSINGS", "VANISHED_AIRPORTS", "CHANGED_PLANES_ONLY", "DIVERSIONS", "PROPELLERS").map { "marginalia.$it.one" } +
             (1..7).map { "marginalia.weekday.$it" } + (1..12).map { "marginalia.month.$it" }
         val placeholder = Regex("\\{[A-Za-z]+}")
@@ -100,6 +100,30 @@ class MarginaliaCatalogueTest {
                 assertTrue('{' !in text && '}' !in text, text)
             }
             computed.flatMap { it.notes }.forEach { assertNotNull(MarginaliaFormatter.renderNote(it, t)) }
+        }
+    }
+
+    @Test fun creativeExpansionRendersEveryVariantInEveryLocale() {
+        val n = MarginValue.Number(5.0)
+        val a = MarginValue.Text("AAA")
+        val facts = listOf(
+            MarginFact("ONE_WAY_ROUTES", MarginGroup.AIRPORTS, mapOf("n" to n), emptyList()),
+            MarginFact("PERSONAL_HUB", MarginGroup.AIRPORTS, mapOf("airport" to a, "n" to n), emptyList()),
+            MarginFact("CALENDAR_COLLECTION", MarginGroup.TIME, mapOf("n" to n), emptyList()),
+            MarginFact("LAST_TICKET", MarginGroup.VAULT, mapOf("airport" to a, "days" to n), emptyList()),
+            MarginFact("LAST_TICKET", MarginGroup.VAULT, mapOf("airport" to a), emptyList(), "one"),
+            MarginFact("RARE_FLEET", MarginGroup.AIRCRAFT, mapOf("types" to a, "n" to n), emptyList()),
+            MarginFact("REPEAT_ROUTE", MarginGroup.AIRPORTS, mapOf("route" to a, "n" to n), emptyList()),
+            MarginFact("NEXT_DAY_ARRIVAL", MarginGroup.TIME, mapOf("n" to n), emptyList()),
+            MarginFact("ALPHABET_PROGRESS", MarginGroup.AIRPORTS, emptyMap(), emptyList(), "complete"),
+            MarginFact("GHOST_CODE", MarginGroup.VAULT, mapOf("n" to n), emptyList(), "multiple"),
+        )
+        MarginaliaFormatter.LOCALES.forEach { locale ->
+            val t = templates(locale)
+            facts.forEach { fact ->
+                val rendered = assertNotNull(MarginaliaFormatter.render(fact, t, locale), "${fact.templateKey} in $locale")
+                assertTrue('{' !in rendered && '}' !in rendered)
+            }
         }
     }
 
