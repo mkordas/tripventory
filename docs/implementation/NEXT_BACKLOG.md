@@ -3,6 +3,7 @@
 Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a time via `scripts/backlog-item.sh TV-2xx` or list open work via `scripts/backlog-item.sh --open`; do not read this entire file during routine single-ticket sessions.
 
 ## Shared execution contract (applies to every ticket)
+- **Decision vs evidence gates (2026-12-13):** Follow the [round 2 owner decisions](../architecture/OWNER_DECISIONS.md#owner-decisions--unblock-roadmap-round-2-2026-12-13). Do not re-ask delegated zero-cost compliant technical choices; keep real licence/rights, privacy/security, device, provider, configuration and release evidence gates. Unanswered or rejected scope is not approval; exact rank and collection tables and art pilot still require owner selection. `EXTERNAL CONFIG REQUIRED` does not stop unrelated work.
 - **1-call dispatch:** Run `scripts/backlog-item.sh --next <low|med|high>` (or `--ready` / `--wave`). Low = fully specified, low-risk mechanical/leaf work (Haiku Medium; Luna Medium for trivial edits). Med = ordinary features within established contracts (Hydrogen Medium; Sonnet Medium alternative). High = cross-module contracts, difficult algorithms, data correctness, security/privacy, migrations with semantic risk, or architectural decisions (Sol or Neon Medium; Opus Medium for design/review). Tier is reasoning/risk, not ticket size, priority, or model reasoning setting. Keep the same acceptance and CI gates at all tiers. Default `/next` is Med; an explicit tier never falls back to another. Escalate a misclassified ticket explicitly before coding rather than guessing; keep approval gates intact. For the full workflow, see the [shared next skill](../../.agents/skills/next/SKILL.md). Open [OWNER_DECISIONS.md](../architecture/OWNER_DECISIONS.md), [ROADMAP_ARCHITECTURE.md](../architecture/ROADMAP_ARCHITECTURE.md), [PRODUCT_VISION.md](../product/PRODUCT_VISION.md), or [PRODUCT_PRINCIPLES.md](../architecture/PRODUCT_PRINCIPLES.md) only on domain ambiguity.
 - **Zero-conflict parallel PRs (`< 350` net LOC target, `< 500` max):** Branch kebab-case (never push to `main`); commit & PR title `<type>(<scope>): <imperative summary> (TV-2xx)` (`<= 72` chars). Record completion & test notes **only** in `docs/implementation/status/TV-2xx.md` (and any dedicated `docs/api/*.md`); **do not edit** `NEXT_BACKLOG.md`, `IMPLEMENTATION_STATUS.md`, `TEST_STRATEGY.md`, or `CONTEXT_DIGEST.md` in routine feature PRs. Name new Flyway migrations `V<ticket>__<slug>.sql` (e.g., `V211__...`; `out-of-order` is enabled so parallel branches never collide).
 - **File & static-data guardrails:** Keep every product `.kt` file **`< 48 KB`** (`./gradlew -q verifyStaticDataPolicy` warns `> 52 KB`, fails `> 64 KB`); split into new feature `.kt` files rather than growing hot files. Zero datasets/i18n/polygons in `.kt` or Flyway `V*__.sql` ([STATIC_DATA_STORAGE.md](../architecture/STATIC_DATA_STORAGE.md)): use `Utf8Properties.parseStrict` for `.properties` (update all 7 UI locales `en,pl,de,es,fr,it,pt` atomically under logical section anchors, not all at EOF; never branch on `language == "pl"`), `.tsv`/`.json` (`< 512 KB`) in `backend/src/main/resources/catalogue/`, binary/vectors in `composeResources`, and reproducible scripts for large open datasets. Do not modify [libs.versions.toml](../../gradle/libs.versions.toml) or add npm/JS toolchains without owner approval.
@@ -490,7 +491,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ### TV-275 - GCP Cloud Run + Cloud SQL PostGIS deployment, mobile signing and cutover
 **EXTERNAL CONFIG REQUIRED** · High · M · Depends: TV-262, TV-272, TV-273, TV-714, TV-715, TV-720
 - **Touch:** `deploy/gcp/`, `.github/workflows/release.yml`, `docs/ops/PRODUCTION_RUNBOOK.md`.
-- **Spec:** Deploy previously prepared TV-714 Cloud Run + Cloud SQL PostGIS IaC only after budget/project approval, PII-free Micrometer metrics (`OP-02`), encrypted backup/restore drill, Android/iOS release signing & location disclosure, production OAuth/CORS & licensed AeroDataBox cutover only after approved subscription and credentials (`OP-01`), and full Chromium/Firefox/WebKit Playwright release gate.
+- **Spec:** OP-06: EUR 0 current budget; prepare full cost estimate (Cloud Run, Cloud SQL, storage, network, backups, logs, signing and provider costs) before any provisioning. Deploy TV-714 IaC only after explicit budget/project approval, PII-free Micrometer metrics, encrypted restore drill, mobile signing/location disclosure, production OAuth/CORS, licensed AeroDataBox cutover after TV-720 and full browser release gate. No production spend or deployment now.
 - **Verify:** `./gradlew -q verifyAndroidBuild` + isolated PostGIS restore drill + full Playwright matrix
 
 ### TV-276 - Opt-in traveller profiles and canonical baseline rankings
@@ -772,7 +773,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Parallelization:** Public fact resolution is independent of renderer and scene UI; TV-517 verifies end-to-end rendering.
 - **Touch:** backend/.../motion/application/catalogue/, shared/.../domain/motion/.
 - **Spec:** Typed public fact resolver for entities, curated world sets, geometry and sourced attributes; enforce license/attribution, dates, methods and honest unknowns. No personal data in editorial mode. Stable IDs, bounded lookups, deterministic editorial templates.
-- **Acceptance:** Public-only fact resolver implements same typed snapshot contract; allow canonical entities/sets and independently verified public attributes with unit, scope, source, as-of, license and credit, bounded query/asset resolution. Reuse existing Explore GeoEntity names, catalogue taxonomy, airport traits/sets and shape assets; OD-12 point/elevation role and OD-13 source hierarchy/rights required, no unverified scientific data copied. No invented set, geography or current rules; exclude unknown claims and unlicensed assets. Benelux and two sourced airport elevation facts are deterministic fixtures, with editorial approval for time-sensitive claims. No personal data dependency.
+- **Acceptance:** Public-only typed snapshot, canonical entities/sets and independently verified attributes, unit, scope, source/as-of, licence, credit, bounded assets; reuse Explore and airport taxonomy. OD-12/13/46: delegated AI research and audit, independent documented sign-off before publication; fixtures stay pending until reviewed. Unknown claims or unlicensed assets excluded; no personal data.
 - **Verify:** scripts/check.sh backend '*MotionCatalogue*'; source/rights/staleness, public-vs-private scope, unsupported claims and canonical entity tests; UI TV-517.
 
 ### TV-517 - Add product-owner-only editorial reel workflow
@@ -1537,16 +1538,16 @@ These are extracted implementation slices, not new product scope. Their consumer
 **EXTERNAL CONFIG REQUIRED** · High · S · P0 · Depends: TV-544 · Lanes: docs/motion-licensing
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** signed-off legal and distribution evidence.
-- **Spec:** Obtain actual clearance for exact production encoder/build, target distribution and H.264 usage; record compliance, notices, source and any fees. No purchase/redistribution until approval. TV-518 requires this, optional TV-546 requires applicable clearance.
-- **Accept:** Specific reviewed build and obligations satisfied; unresolved means remain EXTERNAL CONFIG REQUIRED.
-- **Verify:** Owner/legal approval evidence.
+- **Spec:** Under OD-47 qualify a free compliant encoder candidate; obtain actual exact build, patent/licence/distribution and packaging clearance, notices and source obligations. No second generic library vote for proven compliant zero-cost choice. Escalate fees or unclear rights; no purchase/redistribution until cleared.
+- **Accept:** Exact reviewed build, rights and obligations satisfied and evidence recorded; unresolved means remain gated.
+- **Verify:** Independent legal/licence evidence; owner approval for fees or unresolved rights.
 
 ### TV-548 - Activate reviewed owner-only MCP configuration
 **EXTERNAL CONFIG REQUIRED** · High · S · P2 · Depends: TV-530, TV-523 · Lanes: ops/motion-mcp
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed transport/auth configuration and runbook.
-- **Spec:** Verify provider/client compatibility, delegated identity, least privilege and revocation, actual credentials and security sign-off; no auto render/post or private history. Keep paste path independent.
-- **Accept:** Real approved connection, deny other users, revoke access, no secrets in logs; default off until ready.
+- **Spec:** OD-48 conditionally authorizes owner-only MCP; verify compatible client/transport, delegated identity, least privilege, consent and revocation, actual owner configuration and positive security review. No repeat direction vote; no auto render/post or private history. Keep paste path independent.
+- **Accept:** Real approved connection, deny other users, revoke access; default off until ready.
 - **Verify:** Security review and configured conformance.
 
 ### TV-549 - Connect owner creator and Doctor to exact local export
@@ -1568,12 +1569,20 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Accept:** Multiple coherent alternatives, overlap-free bands, no leaderboard or invented user distribution, exact threshold table and seven-locale naming plan.
 - **Verify:** Proposal and deterministic boundary examples.
 
+### TV-410 - Calibrate the chosen twenty-stage Atlas Odyssey on real TP data
+**PLANNED** · High · M · P0 · Depends: TV-407 · Lanes: docs/rank-calibration, backend-achievements/rank
+- **Contract:** [OD-42](../architecture/OWNER_DECISIONS.md) and [rank proposal](../product/EXPLORER_RANK_PROPOSAL.md).
+- **Touch:** Reviewed calibration dossier and reproducible non-runtime fixtures; final twenty-stage table in rank proposal.
+- **Spec:** Use real seeded canonical catalogue, existing resolver and trophy rules to model feasible histories, including non-flight travellers, early progression, bulk import and plausible top-rank witness. Preserve approved finale, calibrate all 19 promotion gaps, review seven locales, document distribution and uncertainty. No private user data, new scoring or production flag.
+- **Accept:** Reproducible TP calculations against actual catalogue version; no unattainable or fabricated top-rank witness; exact proposed names and inclusive thresholds with examples and locale review; owner-ready table for TV-408.
+- **Verify:** Reproducible calibration command and rank/TP fixture checks.
+
 ### TV-408 - Approve exact Explorer Rank names and thresholds
-**EXTERNAL CONFIG REQUIRED** · High · XS · P0 · Depends: TV-407 · Lanes: docs/rank-approval
+**EXTERNAL CONFIG REQUIRED** · High · XS · P0 · Depends: TV-410 · Lanes: docs/rank-approval
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** OWNER_DECISIONS approval evidence.
-- **Spec:** Owner selects exact names/bands and seven-locale policy; no implied approval of original OD-14. Keep flag false until TV-409.
-- **Accept:** Explicit recorded choice and exact thresholds.
+- **Spec:** OD-42 selects twenty-stage Atlas Odyssey and endorsed finale. Owner approves exact calibrated names/bands and seven-locale table from TV-410, not provisional OD-14 or D bands. Keep flag false until TV-409.
+- **Accept:** Explicit approval of final calibrated thresholds and names; no repeated edition vote.
 - **Verify:** Owner approval.
 
 ### TV-409 - Enable approved Explorer Rank progression
@@ -1588,7 +1597,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **PLANNED** · High · M · P1 · Depends: none · Lanes: docs/collections-605
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** non-runtime reviewed physical collections including divided islands, archipelagos and enclaves proposal.
-- **Spec:** Prepare exact candidate roster, canonical IDs, sources and rights, criteria, evidence precision, distinct awards/overlap, proposed tier and TP under OD-05; no runtime scoring or publication. Approval TV-608.
+- **Spec:** Prepare every sensible physical Atlas Series under OD-43 (divided islands, archipelagos, enclaves and other defensible collections); exact canonical roster, sources and rights, criteria, evidence precision, distinct awards/overlap, proposed tier and TP under OD-05; no runtime scoring or publication. Batch reviewed editions for TV-608.
 - **Accept:** Stable edition, unknown/ambiguous withheld, duplicate-award review, correction/restore, seven-locale labels; no fabricated facts.
 - **Verify:** Reviewed manifest and rule fixtures.
 
@@ -1612,7 +1621,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **PLANNED** · High · M · P1 · Depends: none · Lanes: docs/collections-606
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** non-runtime reviewed regional fixed criterion completion proposal.
-- **Spec:** Prepare exact candidate roster, canonical IDs, sources and rights, criteria, evidence precision, distinct awards/overlap, proposed tier and TP under OD-05; no runtime scoring or publication. Approval TV-609.
+- **Spec:** Under OD-44 prepare exact fixed-criterion Regional Voices completion trophy rules, roster, canonical IDs, sources and rights, evidence precision, overlap/revocation, proposed tier and TP under OD-05. No individual regional TP or regional entities; no runtime scoring or publication. Approval TV-609.
 - **Accept:** Stable edition, unknown/ambiguous withheld, duplicate-award review, correction/restore, seven-locale labels; no fabricated facts.
 - **Verify:** Reviewed manifest and rule fixtures.
 
@@ -1636,7 +1645,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **PLANNED** · High · M · P1 · Depends: none · Lanes: docs/collections-607
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** non-runtime reviewed historical intervals and separately confirmed experiences proposal.
-- **Spec:** Prepare exact candidate roster, canonical IDs, sources and rights, criteria, evidence precision, distinct awards/overlap, proposed tier and TP under OD-05; no runtime scoring or publication. Approval TV-610.
+- **Spec:** Under OD-45 prepare exact historical validity intervals and separately confirmed experiences, canonical IDs, sources/rights, date precision, distinct award and duplicate/overlap policy, proposed tier and TP under OD-05. No inferred historical experience or runtime scoring. Approval TV-610.
 - **Accept:** Stable edition, unknown/ambiguous withheld, duplicate-award review, correction/restore, seven-locale labels; no fabricated facts.
 - **Verify:** Reviewed manifest and rule fixtures.
 
@@ -1751,7 +1760,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-710, TV-729, TV-730 · Lanes: ops/boarding-pass/android-barcode
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** Android barcode release evidence and flag.
-- **Spec:** Gate B for Android barcode only; verify real parser, ZXing adapter, release artifacts, device/privacy/egress evidence and owner approval. Do not enable Android OCR or iOS paths.
+- **Spec:** Gate B for Android barcode only; verify real parser, ZXing adapter, release artifacts, device/privacy/egress evidence and OD-49 conditions. Do not enable Android OCR or iOS paths.
 - **Accept:** Positive Gate A and B evidence, benchmark and actual-device regression pass, rollback/default off; no other path enabled.
 - **Verify:** External approval evidence and device results.
 
@@ -1775,7 +1784,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **PLANNED** · High · M · P0 · Depends: TV-262, TV-272, TV-273 · Lanes: ops/gcp-iac
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** deploy/gcp, template variables and dry-run checks.
-- **Spec:** Prepare Cloud Run + Cloud SQL PostGIS IaC, least-privilege IAM, secret references, backup and rollback, budgets as parameters, no actual provisioning or paid resources. No motion render worker. TV-275 cutover.
+- **Spec:** Prepare Cloud Run + Cloud SQL PostGIS IaC, least-privilege IAM, secret references, backup and rollback, budgets as parameters and full monthly cost estimate including fixed/variable costs and scale scenarios under OP-06, no actual provisioning or paid resources. No motion render worker. TV-275 cutover.
 - **Accept:** Static validate/plan without cloud spend, no credentials committed, encrypted backup plan, reproducible config.
 - **Verify:** IaC validate and local checks.
 
@@ -1823,7 +1832,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **EXTERNAL CONFIG REQUIRED** · High · XS · P1 · Depends: TV-719 · Lanes: ops/aerodatabox
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** plan and license approval dossier.
-- **Spec:** Select exact commercial tier, costs, permitted use/cache/distribution and credentials with owner approval. Do not purchase automatically. TV-275 deploy gate.
+- **Spec:** OP-04: development only on a verified free/trial plan within its terms. Prepare exact production commercial tier, costs, permitted use/cache/distribution, attribution, quota and configuration for explicit owner approval. Do not purchase or activate production automatically; TV-275 cutover gate.
 - **Accept:** Explicit plan/budget/rights approval, verified credentials and disabled fallback.
 - **Verify:** External approval evidence.
 
@@ -1857,41 +1866,41 @@ These are extracted implementation slices, not new product scope. Their consumer
 **EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-bcbp
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** IATA edition, permitted subset and fixtures.
-- **Spec:** Gate A: Obtain written rights basis for exact normative mapping and standard-derived fixtures. Record exact approved source/version, permitted use/distribution, applicable notices and owner approval before adoption. If unavailable or rejected keep this gate unresolved; do not mark implemented or adopt the path.
+- **Spec:** Gate A: Obtain written rights basis for exact normative mapping and standard-derived fixtures. Record exact approved source/version, permitted use/distribution, applicable notices and independent written clearance before adoption (OD-49); escalate fees or unresolved rights. If unavailable or rejected keep this gate unresolved; do not mark implemented or adopt the path.
 - **Accept:** Positive path-specific written evidence; no purchase, no implied permission for another path.
 - **Verify:** External approval evidence.
 
 ### TV-725 - Approve Android boarding-pass barcode SDK
-**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-android-barcode
+**PLANNED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-android-barcode
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** ZXing and picker dependencies.
-- **Spec:** Gate A: Review exact resolved ZXing artifact and picker terms, notices and privacy. Record exact approved source/version, permitted use/distribution, applicable notices and owner approval before adoption. If unavailable or rejected keep this gate unresolved; do not mark implemented or adopt the path.
-- **Accept:** Positive path-specific written evidence; no purchase, no implied permission for another path.
-- **Verify:** External approval evidence.
+- **Spec:** Gate A: OD-49 conditionally approves this candidate direction. Review exact resolved ZXing artifact and picker terms, actual permitted use/distribution, privacy and notices. Record positive exact evidence before adoption. Escalate fees, unclear rights or material privacy deviations; no repeated candidate vote.
+- **Accept:** Positive path-specific licence/privacy/permission evidence; otherwise leave gate unresolved (status EXTERNAL CONFIG REQUIRED) and no adoption. No purchase or implied permission for another path.
+- **Verify:** Independent exact artifact/SDK rights and privacy review.
 
 ### TV-726 - Approve Android boarding-pass OCR SDK
-**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-android-ocr
+**PLANNED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-android-ocr
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** bundled ML Kit and picker dependencies.
-- **Spec:** Gate A: Review bundled ML Kit resolved terms, diagnostics categories/destinations, notices, owner acceptance and picker access. Record exact approved source/version, permitted use/distribution, applicable notices and owner approval before adoption. If unavailable or rejected keep this gate unresolved; do not mark implemented or adopt the path.
-- **Accept:** Positive path-specific written evidence; no purchase, no implied permission for another path.
-- **Verify:** External approval evidence.
+- **Spec:** Gate A: OD-49 conditionally approves this candidate direction. Review exact bundled local ML Kit artifact, diagnostics destinations and picker terms, actual permitted use/distribution, privacy and notices. Record positive exact evidence before adoption. Escalate fees, unclear rights or material privacy deviations; no repeated candidate vote.
+- **Accept:** Positive path-specific licence/privacy/permission evidence; otherwise leave gate unresolved (status EXTERNAL CONFIG REQUIRED) and no adoption. No purchase or implied permission for another path.
+- **Verify:** Independent exact artifact/SDK rights and privacy review.
 
 ### TV-727 - Approve iOS boarding-pass barcode SDK
-**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-ios-barcode
+**PLANNED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-ios-barcode
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** Vision barcode and Photos picker.
-- **Spec:** Gate A: Review Apple SDK terms, barcode request, minimum OS support and picker/privacy requirements. Record exact approved source/version, permitted use/distribution, applicable notices and owner approval before adoption. If unavailable or rejected keep this gate unresolved; do not mark implemented or adopt the path.
-- **Accept:** Positive path-specific written evidence; no purchase, no implied permission for another path.
-- **Verify:** External approval evidence.
+- **Spec:** Gate A: OD-49 conditionally approves this candidate direction. Review Apple Vision barcode SDK version, minimum OS and picker terms, actual permitted use/distribution, privacy and notices. Record positive exact evidence before adoption. Escalate fees, unclear rights or material privacy deviations; no repeated candidate vote.
+- **Accept:** Positive path-specific licence/privacy/permission evidence; otherwise leave gate unresolved (status EXTERNAL CONFIG REQUIRED) and no adoption. No purchase or implied permission for another path.
+- **Verify:** Independent exact artifact/SDK rights and privacy review.
 
 ### TV-728 - Approve iOS boarding-pass OCR SDK
-**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-ios-ocr
+**PLANNED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-ios-ocr
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** Vision text and Photos picker.
-- **Spec:** Gate A: Review Apple SDK terms, supported revisions/languages, minimum OS and picker/privacy requirements. Record exact approved source/version, permitted use/distribution, applicable notices and owner approval before adoption. If unavailable or rejected keep this gate unresolved; do not mark implemented or adopt the path.
-- **Accept:** Positive path-specific written evidence; no purchase, no implied permission for another path.
-- **Verify:** External approval evidence.
+- **Spec:** Gate A: OD-49 conditionally approves this candidate direction. Review Apple Vision text SDK version, supported revisions/languages, minimum OS and picker terms, actual permitted use/distribution, privacy and notices. Record positive exact evidence before adoption. Escalate fees, unclear rights or material privacy deviations; no repeated candidate vote.
+- **Accept:** Positive path-specific licence/privacy/permission evidence; otherwise leave gate unresolved (status EXTERNAL CONFIG REQUIRED) and no adoption. No purchase or implied permission for another path.
+- **Verify:** Independent exact artifact/SDK rights and privacy review.
 
 ### TV-729 - Implement approved production BCBP decoder
 **PLANNED** · High · M · P1 · Depends: TV-708, TV-724 · Lanes: shared-domain/bcbp
@@ -1937,7 +1946,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-710, TV-731 · Lanes: ops/boarding-pass/android-ocr
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** Android OCR release evidence and independent capability flag.
-- **Spec:** Gate B for Android OCR only. Verify approved real implementation, release artifacts, device benchmark, permission/privacy/egress, owner approval and rollback. Other paths remain independently gated.
+- **Spec:** Gate B for Android OCR only. Verify approved real implementation, release artifacts, device benchmark, permission/privacy/egress, OD-49 conditions and rollback. Other paths remain independently gated.
 - **Accept:** Positive applicable Gate A/B evidence, actual-device regression pass, default off and fail-closed capability; no other path enabled.
 - **Verify:** External approval evidence and device results.
 
@@ -1945,7 +1954,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-710, TV-729, TV-732 · Lanes: ops/boarding-pass/ios-barcode
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** iOS barcode release evidence and independent capability flag.
-- **Spec:** Gate B for iOS barcode only. Verify approved real implementation, release artifacts, device benchmark, permission/privacy/egress, owner approval and rollback. Other paths remain independently gated.
+- **Spec:** Gate B for iOS barcode only. Verify approved real implementation, release artifacts, device benchmark, permission/privacy/egress, OD-49 conditions and rollback. Other paths remain independently gated.
 - **Accept:** Positive applicable Gate A/B evidence, actual-device regression pass, default off and fail-closed capability; no other path enabled.
 - **Verify:** External approval evidence and device results.
 
@@ -1953,7 +1962,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-710, TV-733 · Lanes: ops/boarding-pass/ios-ocr
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** iOS OCR release evidence and independent capability flag.
-- **Spec:** Gate B for iOS OCR only. Verify approved real implementation, release artifacts, device benchmark, permission/privacy/egress, owner approval and rollback. Other paths remain independently gated.
+- **Spec:** Gate B for iOS OCR only. Verify approved real implementation, release artifacts, device benchmark, permission/privacy/egress, OD-49 conditions and rollback. Other paths remain independently gated.
 - **Accept:** Positive applicable Gate A/B evidence, actual-device regression pass, default off and fail-closed capability; no other path enabled.
 - **Verify:** External approval evidence and device results.
 
@@ -2011,7 +2020,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 
 Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVING_ATLAS.md) and [technical](../architecture/EXPLORE_ARCHITECTURE.md); every ticket links the one section it needs. P0 = map, Been/Want, signature art and automatic visits; P1 = lenses, album, exports and motion, shippable independently. Tier is reasoning risk, not priority.
 
-**Start in parallel, no prerequisites:** TV-800 (map stack), TV-805 (index), TV-806 (Want + state), TV-812 (art registry), TV-813 (art renderer), TV-819 (visit profiles). **Owner gates:** TV-888 (tiles and cost; everything except the OSM tile layer proceeds on the built-in atlas basemap), TV-871 (art direction, before any shard), TV-889 (automatic visits in production), TV-885 (Memory Scan scope). **Critical paths:** map `805 → 801/804 → 808 → 809/810 → 811 → 836`; art `812/813 → 870 → 869 → 871 → 890 → 40 shards → 817 → 836`; visits `819 → 820/821 → 822 → 823/824 → 825 → 889`.
+**Start in parallel, no prerequisites:** TV-800 (map stack), TV-805 (index), TV-806 (Want + state), TV-812 (art registry), TV-813 (art renderer), TV-819 (visit profiles). **Remaining gates:** TV-888 (qualified zero-cost tiles; everything else proceeds on ATLAS), TV-871 (actual art pilot choice before shards), TV-889 (per-platform GPS evidence and release); TV-885 rejected Memory Scan, TV-886 postponed. **Critical paths:** map `805 → 801/804 → 808 → 809/810 → 811 → 836`; art `812/813 → 870 → 869 → 871 → 890 → 40 shards → 817 → 836`; visits `819 → 820/821 → 822 → 823/824 → 825 → 889`.
 
 **Reuse, do not rebuild:** catalogue and UNESCO import (TV-230–233/293/294), place snapshot and offline store (TV-260–262), check-in and entity page (TV-235/284), Discovery Inbox (TV-256), GPX review (TV-254/279), set reads and hunts (TV-327/335/336/353), evaluator (TV-330), archive and privacy (TV-271/272), screen states (TV-391), Studio and Motion (TV-270/503/535).
 
@@ -2020,16 +2029,16 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** [Map surface, TV-800 decision rule](../architecture/EXPLORE_ARCHITECTURE.md#map-surface)
 - **Touch:** New `docs/architecture/EXPLORE_MAP_DECISION.md`; throwaway spike branches only (no product code, no `libs.versions.toml` change).
 - **Spec:** Spike candidates A and B from the decision rule on Android, iOS and Web/Wasm against the `ExploreMap` contract with 2,000 synthetic markers. Measure pan/zoom frame times, marker lock to the basemap, memory, cold start, offline behaviour, accessibility. Draft the quiet Tripventory style in the candidate's style format. Price tiles at 1k/10k/100k MAU and list licence, attribution, cache/offline and data-processing terms.
-- **Accept:** Decision record names one stack, the marker path (Compose overlay or bitmap symbols), tile source, style ownership, pinned versions, fallback matrix and the exact approval asked of the owner in TV-888. Evidence (numbers, screen recordings or screenshots) for all three platforms. Nothing merged that adds a dependency.
+- **Accept:** Decision record names qualified MapLibre or shared Compose fallback, marker path, tile source, style ownership, pinned versions, attribution/cache/privacy terms and cost scenarios. Evidence for Android, iOS and Web/Wasm. TV-888 records exact compliant zero-cost selection under OD-38; escalate only exceptions. No dependency merged in this spike.
 - **Verify:** Decision record review; `scripts/check-changed.sh`
 
-### TV-888 - Approve the OSM basemap dependency, tile provider and cost
-**EXTERNAL CONFIG REQUIRED** · High · XS · P0 · Depends: TV-800 · Lanes: docs/explore-map-approval
+### TV-888 - Record qualified zero-cost OSM stack and provider evidence
+**PLANNED** · High · XS · P0 · Depends: TV-800 · Lanes: docs/explore-map-approval
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md) (OD-35).
 - **Touch:** `OWNER_DECISIONS.md` approval evidence.
-- **Spec:** Owner accepts or amends the TV-800 recommendation: dependency, tile source, monthly cost ceiling, attribution and data-processing terms.
-- **Accept:** Explicit recorded choice. Until then Explore runs on the `ATLAS` basemap and TV-802 stays blocked.
-- **Verify:** Owner approval.
+- **Spec:** Apply OD-38 and TV-800: MapLibre only if all three platform tests pass; otherwise shared Compose. Record exact stack/version, compliant tile source, attribution, cache/offline terms, data processing and zero incremental spend. No public OSM production raster endpoint. Escalate only fees, unresolved rights/privacy or scope exceptions; no repeat stack vote.
+- **Accept:** Positive platform and provider evidence, documented zero-cost selection and no unresolved rights/privacy issue; otherwise keep ATLAS fallback and record blocker. TV-802 requires this evidence.
+- **Verify:** TV-800 qualification dossier and independent terms/privacy review.
 
 ### TV-805 - Build the pure Explore index: filter, sort, cluster and count
 **PLANNED** · High · M · P0 · Depends: none · Lanes: shared-domain/explore-index
@@ -2155,9 +2164,9 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **EXTERNAL CONFIG REQUIRED** · High · XS · P0 · Depends: TV-869 · Lanes: docs/explore-art-approval
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md) (OD-37).
 - **Touch:** `OWNER_DECISIONS.md` approval evidence.
-- **Spec:** Owner picks one of the three pilot directions (or rejects all) from the TV-869 comparison sheet and confirms the golden set.
-- **Accept:** Recorded choice. No shard starts before it.
-- **Verify:** Owner approval.
+- **Spec:** Present three actual rendered TV-869 pilot directions and proposed golden set; owner picks one or rejects all. OD-39 explicitly requires the real comparison first.
+- **Accept:** Recorded choice from the actual pilot. No shard starts before it.
+- **Verify:** Owner selection from rendered pilot.
 
 ### TV-890 - Draw the golden set and freeze the style guide
 **PLANNED** · High · M · P0 · Depends: TV-871 · Lanes: catalogue-art/golden, docs/explore-art
@@ -2244,16 +2253,16 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** [Detector](../architecture/EXPLORE_ARCHITECTURE.md#detector) · [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** New `docs/testing/AUTO_VISIT_QUALIFICATION.md`; calibrated values back into `EXPLORE_ARCHITECTURE.md` and the profile files; feature flag default off.
 - **Spec:** Calibrate with pilot ≥30 positive/60 negative labelled events, then independent held-out field qualification per platform ≥100 true visits and ≥300 non-visits spanning compact profiles, dense/sparse areas, overlaps, transport, indoor/urban canyon and OS versions. Report precision/recall with confidence intervals and misses by profile/device; no tuning on held-out set. Target zero false AUTO in mandatory adversarial/held-out fixtures and ≥80% recall on qualified supported AUTO visits (suggestions separate); if missed target narrow profile scope/retest or disable auto. Matched 24h baseline and typical travel bursts, store/privacy review incl. coordinate-free auto requests and distinct trip/tile traffic; kill switch.
-- **Accept:** Recorded per-platform field evidence with sample breakdown, zero false auto in required fixtures, target recall and incremental battery budget met, offline expiry/revocation/reset, permission/OS failure, data-flow network audit. No claim of global proof from finite sample; TV-889 remains approval gate.
+- **Accept:** Recorded per-platform field evidence with sample breakdown, zero false auto in required fixtures, target recall and incremental battery budget met, offline expiry/revocation/reset, permission/OS failure, data-flow network audit. No claim of global proof from finite sample; TV-889 remains per-platform evidence and release gate under OD-40.
 - **Verify:** `scripts/check.sh shared '*AutoVisit*'` && `scripts/check.sh backend '*AutoVisit*'`; recorded field evidence
 
 ### TV-889 - Approve automatic visits for production
 **EXTERNAL CONFIG REQUIRED** · High · XS · P0 · Depends: TV-825 · Lanes: docs/auto-visit-approval
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md) (OD-37).
 - **Touch:** `OWNER_DECISIONS.md` approval evidence; feature flag.
-- **Spec:** Explicit recorded owner approval per platform of standing foreground/background consent including until-off, coordinate-free self-asserted receipts, offline expiry/revocation, suppression reset, retention/disclosure and independent field results. No implicit approval by merging docs; flag remains off otherwise.
-- **Accept:** Recorded per-platform approval; the flag stays off until then.
-- **Verify:** Owner approval.
+- **Spec:** OD-40 approves standing foreground/background consent including until-off, coordinate-free self-asserted receipts, offline expiry/revocation and suppression reset. Verify per-platform independent field results, permission/disclosure, retention, privacy and rollback evidence from TV-825. No production enablement on policy approval alone; escalate deviations, not the accepted model.
+- **Accept:** Recorded positive evidence per platform and fail-closed configuration; flag stays off wherever evidence is incomplete.
+- **Verify:** Independent field/security/privacy evidence and release config review.
 
 ### TV-826 - Open the Dream Map of everything you want
 **PLANNED** · Med · S · P1 · Depends: TV-809, TV-810 · Lanes: compose-ui/explore/dream-map
@@ -2367,19 +2376,19 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Accept:** Permission denied, opt-in and off, expiry/revoke stops alerts, caps, local timezone/day correction, no public exact times or coordinates.
 - **Verify:** `scripts/check.sh composeApp '*AutoVisit*'`
 
-### TV-885 - Approve Memory Scan: suggest past visits from picked photos
-**EXTERNAL CONFIG REQUIRED** · High · XS · P1 · Depends: none · Lanes: docs/memory-scan-approval
+### TV-885 - Record rejected Memory Scan scope
+**IMPLEMENTED** · High · XS · P1 · Depends: none · Lanes: docs/memory-scan-approval
 - **Contract:** [Automatic visits, Memory Scan](../product/EXPLORE_LIVING_ATLAS.md#automatic-visits); [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** `OWNER_DECISIONS.md` approval evidence.
-- **Spec:** Owner decides whether reading the embedded location and date of photos the user explicitly picks — on the device, with nothing uploaded or stored, producing Tier C suggestions only — is in scope. It touches the "no photo gallery" boundary and is therefore not assumed.
-- **Accept:** Recorded yes/no. TV-886 stays blocked until yes.
-- **Verify:** Owner approval.
+- **Spec:** OD-41: owner explicitly rejects Memory Scan (photo GPS/date extraction for past visit suggestions). No implementation or production activation.
+- **Accept:** Recorded no; TV-886 postponed until a new explicit owner decision.
+- **Verify:** Owner decision OD-41, 2026-12-13.
 
-### TV-886 - Suggest past visits from the photos you pick
-**PLANNED** · High · M · P1 · Depends: TV-885, TV-809 · Lanes: compose-ui/memory-scan, shared-domain/memory-scan
+### TV-886 - Suggest past visits from the photos you pick (rejected scope)
+**POSTPONED** · High · M · P1 · Depends: TV-885, TV-809 · Lanes: compose-ui/memory-scan, shared-domain/memory-scan
 - **Contract:** [Automatic visits, Memory Scan](../product/EXPLORE_LIVING_ATLAS.md#automatic-visits) · [`ExploreIndex.within`](../architecture/EXPLORE_ARCHITECTURE.md#catalogue-index)
 - **Touch:** New `shared/.../explore/memoryscan/{PhotoPlaceMatcher,ExifLocation}.kt`, platform system photo pickers (no library permission), new `composeApp/.../explore/MemoryScanSheet.kt`, 7 locales.
-- **Spec:** The user picks photos in the system picker; read only GPS position and capture date on the device; match to places within the profile radius; group into suggestions ("14 photos at Machu Picchu, May 2019") with the date prefilled at the precision the photos support. One tap confirms through the existing check-in; nothing is recorded otherwise. No image bytes, thumbnails or positions are stored or sent.
+- **Spec:** Historical proposal only; rejected by OD-41. Do not dispatch or implement unless a new explicit owner decision reopens scope. The user picks photos in the system picker; read only GPS position and capture date on the device; match to places within the profile radius; group into suggestions ("14 photos at Machu Picchu, May 2019") with the date prefilled at the precision the photos support. One tap confirms through the existing check-in; nothing is recorded otherwise. No image bytes, thumbnails or positions are stored or sent.
 - **Accept:** Photos without position are ignored; matching is deterministic; already-Been places are not suggested; confirm creates one ordinary manual visit; cancel leaves no trace (verified: no storage write, no request); works with the picker's limited access on Android, iOS and Web.
 - **Verify:** `scripts/check.sh shared '*MemoryScan*'` && `scripts/check.sh composeApp '*MemoryScan*'`
 
