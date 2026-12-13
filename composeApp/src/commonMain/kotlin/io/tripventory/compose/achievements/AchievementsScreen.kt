@@ -81,9 +81,12 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     // The link is used once: after Back, the normal Open button starts on All time again.
     var pendingJourney by remember(journey) { mutableStateOf(journey) }
     var pendingWorldmark by remember(worldmark) { mutableStateOf(worldmark) }
-    LaunchedEffect(pendingJourney, pendingWorldmark, data, failed) {
-        val dto = data ?: AchievementsDto().takeIf { pendingWorldmark && failed }
-        if ((pendingJourney != null || pendingWorldmark) && dto != null && wrapped == null) wrapped = loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi)
+    LaunchedEffect(pendingJourney, pendingWorldmark, data) {
+        // The Worldmark deep link is a snapshot of the local history and must not wait for a network request.
+        val dto = data ?: AchievementsDto().takeIf { pendingWorldmark }
+        if ((pendingJourney != null || pendingWorldmark) && dto != null && wrapped == null) {
+            wrapped = loadWrappedInput(dto, readCache, airportCatalogue, if (pendingWorldmark) null else aircraftTypeApi)
+        }
     }
     wrapped?.let {
         WrappedStudioScreen(

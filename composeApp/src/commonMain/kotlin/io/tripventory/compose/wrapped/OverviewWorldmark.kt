@@ -42,8 +42,8 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.coroutines.delay
 
 /**
- * The small Worldmark on the Overview (TV-351). It reads the same private figures as the Wrapped Studio on this device, shows nothing
- * while they are loading, unavailable or still empty, and opens the Studio on the Worldmark template when tapped.
+ * The small Worldmark on the Overview (TV-351). Local history renders immediately, independently of network refreshes.
+ * It shows nothing when no travel evidence is available and opens the Studio on the Worldmark template when tapped.
  */
 @Composable
 internal fun OverviewWorldmark(

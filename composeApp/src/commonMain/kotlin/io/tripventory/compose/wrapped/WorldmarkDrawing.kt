@@ -37,8 +37,10 @@ internal fun DrawScope.drawWorldmark(rings: List<AtlasRing>, center: Offset, rad
         val fraction = ring.fraction
         if (fraction == null) {
             // An unknown count is dotted; a known count with no denominator is dashed.
-            val pattern = if (ring.collected == null) floatArrayOf(2f * scale, 8f * scale) else floatArrayOf(12f * scale, 8f * scale)
-            drawCircle(color.copy(alpha = 0.85f), r, center, style = Stroke(maxOf(2f * scale, stroke * 0.28f),
+            val outlineWidth = maxOf(2f * scale, stroke * 0.28f)
+            val pattern = if (ring.collected == null) floatArrayOf(outlineWidth * 0.25f, outlineWidth * 2.2f)
+                else floatArrayOf(outlineWidth * 2.7f, outlineWidth * 1.7f)
+            drawCircle(color.copy(alpha = 0.85f), r, center, style = Stroke(outlineWidth,
                 cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(pattern)))
         } else {
             drawCircle(NEUTRAL.copy(alpha = 0.28f), r, center, style = Stroke(stroke))

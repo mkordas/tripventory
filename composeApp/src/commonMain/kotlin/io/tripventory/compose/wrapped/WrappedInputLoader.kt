@@ -41,11 +41,12 @@ internal fun flightSpan(departure: String, arrival: String): WrappedSpan? {
 private val aircraftTierSerializer = MapSerializer(String.serializer(), String.serializer())
 
 /** Preserve the last successful public aircraft catalogue projection on the account's device. */
-internal suspend fun refreshWrappedAircraftTiers(readCache: OfflineReadCache, api: AircraftTypeApi?) {
-    if (api == null) return
-    io.tripventory.compose.cancellableRunCatching { api.types() }.getOrNull()?.let { types ->
+internal suspend fun refreshWrappedAircraftTiers(readCache: OfflineReadCache, api: AircraftTypeApi?): Map<String, String>? {
+    if (api == null) return null
+    return io.tripventory.compose.cancellableRunCatching { api.types() }.getOrNull()?.let { types ->
         val tiers = types.mapNotNull { t -> AircraftRarity.of(t.produced, t.classic)?.tier?.let { t.icao to it.name } }.toMap()
         readCache.save(OfflineReadCache.KEY_WRAPPED_AIRCRAFT_TIERS, aircraftTierSerializer, tiers)
+        tiers
     }
 }
 
@@ -57,8 +58,8 @@ internal suspend fun loadWrappedInput(
     val airports = catalogue?.all().orEmpty()
     val byIata = if (worldmarkOnly) emptyMap() else airports.associateBy { it.iataCode }
     val ambiguousIata = airports.groupingBy { it.iataCode }.eachCount().filterValues { it > 1 }.keys
-    if (!worldmarkOnly) refreshWrappedAircraftTiers(readCache, aircraftTypeApi)
-    val tiers = readCache.load(OfflineReadCache.KEY_WRAPPED_AIRCRAFT_TIERS, aircraftTierSerializer).orEmpty()
+    val freshTiers = if (!worldmarkOnly) refreshWrappedAircraftTiers(readCache, aircraftTypeApi) else null
+    val tiers = (freshTiers ?: readCache.load(OfflineReadCache.KEY_WRAPPED_AIRCRAFT_TIERS, aircraftTierSerializer)).orEmpty()
         .mapNotNull { (code, name) -> RarityTier.entries.firstOrNull { it.name == name }?.let { code to it } }.toMap()
     val cachedFlights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
     val flown = cachedFlights.orEmpty()
