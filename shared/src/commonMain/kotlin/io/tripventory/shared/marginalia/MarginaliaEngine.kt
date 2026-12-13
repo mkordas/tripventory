@@ -113,7 +113,7 @@ object MarginaliaEngine {
         private fun airportEv(list: List<JourneyAirport>) = list.take(3).map { MarginEvidence(EvidenceKind.AIRPORT, it.airportId) }
         private fun code(a: JourneyAirport) = a.iataOnDate ?: a.currentIata ?: a.ident ?: a.airportId
         private fun route(f: JourneyFlight) = "${code(f.departure.airport)}–${code(f.arrival.airport)}"
-        private fun longestFirst(list: List<JourneyFlight>) = list.sortedWith(compareByDescending<JourneyFlight> { km(it) }.thenBy { it.segmentId })
+        private val measuredLongestFirst by lazy { measured.sortedWith(compareByDescending<JourneyFlight> { km(it) }.thenBy { it.segmentId }) }
 
         fun earthLaps(): MarginFact? {
             val laps = totalKm / EARTH_CIRCUMFERENCE_KM
@@ -145,7 +145,7 @@ object MarginaliaEngine {
         }
 
         private fun distanceNotes() = if (measured.size < flights.size) listOf(MarginNote("distanceShare", measured.size, flights.size)) else emptyList()
-        private fun distanceEv() = flightEv(longestFirst(measured))
+        private fun distanceEv() = flightEv(measuredLongestFirst)
         private fun share(used: Int) = listOf(MarginNote("timedShare", used, flights.size))
 
         fun timeAloft(): MarginFact? {
@@ -201,7 +201,7 @@ object MarginaliaEngine {
         }
 
         fun longest(): MarginFact? {
-            val f = longestFirst(measured).firstOrNull() ?: return null
+            val f = measuredLongestFirst.firstOrNull() ?: return null
             val km = km(f)
             if (km < 6_000) return null
             val wide = km > EARTH_DIAMETER_KM
@@ -606,12 +606,17 @@ object MarginaliaEngine {
                 if (chain.size < 6) continue
                 val endpoints = listOf(chain.first().departure.airport) + chain.map { it.arrival.airport }
                 for (end in 6 until endpoints.size) {
+                    // Airports strictly between start and end, grown one step at a time as start moves back (no per-start rebuild).
+                    val between = HashSet<String>()
+                    for (i in end - 5 until end) between += endpoints[i].airportId
                     for (start in end - 6 downTo maxOf(0, end - 30)) {
-                        if (endpoints[start].airportId != endpoints[end].airportId) continue
-                        val middle = endpoints.subList(start + 1, end).map { it.airportId }.toSet() - endpoints[start].airportId
-                        if (middle.size < 5) continue
+                        if (start < end - 6) between += endpoints[start + 1].airportId
+                        val home = endpoints[start].airportId
+                        if (home != endpoints[end].airportId) continue
+                        val middle = if (home in between) between.size - 1 else between.size
+                        if (middle < 5) continue
                         val legs = chain.subList(start, end)
-                        return fact("BOOMERANG", mapOf("airport" to MarginValue.Text(code(endpoints[start])), "n" to num(middle.size)),
+                        return fact("BOOMERANG", mapOf("airport" to MarginValue.Text(code(endpoints[start])), "n" to num(middle)),
                             flightEv(listOf(legs.first(), legs[legs.size / 2], legs.last())), 1.0)
                     }
                 }
