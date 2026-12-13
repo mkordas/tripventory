@@ -39,12 +39,15 @@ internal fun DashboardOverviewPanel(
     onOpenFlightImport: () -> Unit,
     firstAtlasDismissed: Boolean,
     onDismissFirstAtlas: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Content above the states: the small Worldmark mark (TV-351), which opens the Wrapped Studio. */
+    header: @Composable () -> Unit = {}
 ) {
     Column(
         modifier = modifier.fillMaxWidth().testTag("dashboard-overview"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        header()
         when (dashboardState.displayState) {
             DashboardDisplayState.LOADING -> {
                 LoadingState(modifier = Modifier.testTag("dashboard-loading"))

@@ -49,6 +49,19 @@ class WrappedMotionLoaderTest {
         assertTrue(WrappedMotionSnapshot.build(input, 2025, "en", "catalogue-2026.12").usesCachedReads)
     }
 
+    @Test
+    fun cachedAchievementsAreAccountPartitionedAndClearedOnReset() {
+        val storage = MemoryStorage()
+        val cache = OfflineReadCache(storage, namespace = "a")
+        val other = OfflineReadCache(storage, namespace = "b")
+        val dto = AchievementsDto(explorerRank = "TEST")
+        cache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto)
+        assertEquals(dto, cache.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer()))
+        assertEquals(null, other.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer()))
+        cache.clearAll()
+        assertEquals(null, cache.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer()))
+    }
+
     private fun facts(input: WrappedInput, year: Int?) =
         WrappedMotionSnapshot.build(input, year, "en", "catalogue-2026.12").snapshot.facts
 

@@ -13,7 +13,19 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.UiStrings
+import io.tripventory.compose.wrapped.renderWorldmarkBitmap
+import io.tripventory.compose.wrapped.toRenderModel
+import io.tripventory.shared.domain.wrapped.WrappedSlide
+import io.tripventory.shared.domain.wrapped.WrappedSlideKind
+import io.tripventory.shared.domain.wrapped.WrappedLine
+import io.tripventory.shared.domain.wrapped.WrappedLineKind
+import io.tripventory.shared.domain.wrapped.WrappedValue
 import io.tripventory.compose.wrapped.WrappedRenderModel
+import io.tripventory.compose.wrapped.WrappedTile
+import io.tripventory.shared.domain.wrapped.AtlasRing
+import io.tripventory.shared.domain.wrapped.AtlasRingDomain
 import io.tripventory.compose.wrapped.layoutWrappedSlide
 import io.tripventory.compose.wrapped.renderWrappedBitmap
 import io.tripventory.shared.domain.wrapped.WrappedFormat
@@ -23,6 +35,8 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 @OptIn(InternalComposeUiApi::class)
 class CollectorMotionDrawingTest {
@@ -92,6 +106,55 @@ class CollectorMotionDrawingTest {
                 animated.pixels(),
                 format.name
             )
+        }
+    }
+
+    @Test
+    fun `Atlas Cover keeps all three statistics and the scope in both formats`() {
+        val density = Density(1f, 1f)
+        val direction = LayoutDirection.Ltr
+        val measurer = TextMeasurer(createFontFamilyResolver(), density, direction)
+        val labels = listOf("Odwiedzone kraje", "Odwiedzone lotniska", "Ukończone kolekcje", "Zakres")
+        val model = WrappedRenderModel(
+            kicker = "Okładka atlasu", title = "Aleksandra Katarzyna Podróżniczka", titleDetail = null,
+            heroValue = null, heroLabel = null,
+            tiles = labels.mapIndexed { i, label -> WrappedTile(label, if (i == 3) "Cały okres" else "123", wide = i == 3) },
+            palette = palette, badge = null, brand = "Tripventory",
+            rings = AtlasRingDomain.entries.map { AtlasRing(it, 5, 10, null) }
+        )
+        for (format in WrappedFormat.entries) {
+            val result = layoutWrappedSlide(model, measurer, format.widthPx.toFloat(), format.heightPx.toFloat(), density, direction, null)
+            assertNotNull(result.emblem, format.name)
+            assertTrue(labels.all { label -> result.texts.any { it.text == label } }, format.name)
+            assertTrue(result.texts.all { it.y + it.layout.size.height <= format.heightPx }, format.name)
+        }
+    }
+
+    @Test
+    fun `Worldmark is transparent and all seven languages keep the emblem and cover totals in both formats`() {
+        val rings = AtlasRingDomain.entries.mapIndexed { i, d -> AtlasRing(d, i + 10, 30, null) }
+        val pixels = renderWorldmarkBitmap(rings).pixels()
+        assertEquals(0, pixels.first() ushr 24)
+        assertTrue(pixels.any { (it ushr 24) > 0 })
+        val density = Density(1f, 1f)
+        val direction = LayoutDirection.Ltr
+        val measurer = TextMeasurer(createFontFamilyResolver(), density, direction)
+        val cover = WrappedSlide(WrappedSlideKind.ATLAS_COVER, lines = listOf(
+            WrappedLine("wrapped.line.lens", WrappedValue.TextKey("wrapped.lifetime"), WrappedLineKind.FIGURE)
+        ), rings = rings)
+        val worldmark = cover.copy(kind = WrappedSlideKind.WORLDMARK)
+        for (language in UiLanguages.supported) {
+            val strings = UiStrings(language)
+            for (format in WrappedFormat.entries) {
+                for (slide in listOf(cover, worldmark)) {
+                    val model = slide.toRenderModel(strings, "Aleksandra Katarzyna Podróżniczka", AtlasRingDomain.entries.take(3).toSet())
+                    val result = layoutWrappedSlide(model, measurer, format.widthPx.toFloat(), format.heightPx.toFloat(), density, direction, null)
+                    val context = "${language.code} ${format.name} ${slide.kind}"
+                    assertNotNull(result.emblem, context)
+                    assertTrue(model.tiles.all { tile -> result.texts.any { it.text == tile.label } }, context)
+                    assertTrue(result.texts.all { it.y + it.layout.size.height <= format.heightPx }, context)
+                }
+            }
         }
     }
 

@@ -49,10 +49,12 @@ import kotlinx.serialization.builtins.serializer
 
 /** Achievements (`#/achievements`): `TP` banner, Multi-Domain Rarity Vault, filterable Trophy Cabinet and the `Epic..Mythic` unlock toast. */
 @Composable
-internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi? = null, journey: io.tripventory.shared.domain.wrapped.WrappedRange? = null) {
+internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi? = null, journey: io.tripventory.shared.domain.wrapped.WrappedRange? = null, worldmark: Boolean = false) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    var data by remember(accountNamespace) { mutableStateOf<AchievementsDto?>(null) }
+    var data by remember(accountNamespace, readCache) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer()))
+    }
     var failed by remember(accountNamespace) { mutableStateOf(false) }
     var toasts by remember(accountNamespace) { mutableStateOf<List<Trophy>>(emptyList()) }
     var filter by remember { mutableStateOf<RarityTier?>(null) }
@@ -64,6 +66,7 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
             .onSuccess { dto ->
                 if (dto == null) { failed = true; return@onSuccess }
                 failed = false
+                readCache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto)
                 val seen = readCache.load(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()))?.toSet()
                 toasts = AchievementsLogic.newHighUnlocks(seen, dto.families)
                 // Remember what was shown so a trophy is announced once; the first load only seeds the baseline.
@@ -77,11 +80,21 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     // A journey link (#/achievements?wrapped=from..to) opens the Studio on that range as soon as the data is ready.
     // The link is used once: after Back, the normal Open button starts on All time again.
     var pendingJourney by remember(journey) { mutableStateOf(journey) }
-    LaunchedEffect(pendingJourney, data) {
-        val dto = data
-        if (pendingJourney != null && dto != null && wrapped == null) wrapped = loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi)
+    var pendingWorldmark by remember(worldmark) { mutableStateOf(worldmark) }
+    LaunchedEffect(pendingJourney, pendingWorldmark, data) {
+        // The Worldmark deep link is a snapshot of the local history and must not wait for a network request.
+        val dto = data ?: AchievementsDto().takeIf { pendingWorldmark }
+        if ((pendingJourney != null || pendingWorldmark) && dto != null && wrapped == null) {
+            wrapped = loadWrappedInput(dto, readCache, airportCatalogue, if (pendingWorldmark) null else aircraftTypeApi)
+        }
     }
-    wrapped?.let { WrappedStudioScreen(it, onBack = { wrapped = null; pendingJourney = null }, initialRange = pendingJourney); return }
+    wrapped?.let {
+        WrappedStudioScreen(
+            it, onBack = { wrapped = null; pendingJourney = null; pendingWorldmark = false }, initialRange = pendingJourney,
+            initialKind = if (pendingWorldmark) io.tripventory.shared.domain.wrapped.WrappedSlideKind.WORLDMARK else null
+        )
+        return
+    }
     Column(Modifier.fillMaxWidth().testTag("achievements-page"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(strings.text(UiTextAchievements.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         toasts.firstOrNull()?.let { trophy ->
