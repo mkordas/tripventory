@@ -510,6 +510,7 @@ object MarginaliaEngine {
             val result = MutableList<MarginFact?>(4) { null }
             if (points.size !in 2..512) return@lazy result
             val nearest = DoubleArray(points.size) { Double.POSITIVE_INFINITY }
+            val nearestIndex = IntArray(points.size) { -1 }
             val vectors = points.map { unit(it.lat, it.lon) }
             var bestGap = Double.POSITIVE_INFINITY
             var bestTwin = 0.0
@@ -537,15 +538,15 @@ object MarginaliaEngine {
                     bestMirror = mirror
                     result[2] = fact("MIRROR_AIRPORTS", mapOf("pair" to pairText(a, b)), pairEvidence(a, b), 1.0)
                 }
-                nearest[i] = minOf(nearest[i], km)
-                nearest[j] = minOf(nearest[j], km)
+                if (km < nearest[i]) { nearest[i] = km; nearestIndex[i] = j }
+                if (km < nearest[j]) { nearest[j] = km; nearestIndex[j] = i }
             }
             if (points.size >= 3 && points.size == airports.size) {
                 val i = nearest.indices.maxByOrNull { nearest[it] }!!
                 if (nearest[i] >= 1000.0) {
                     val a = points[i].airport
                     result[3] = fact("LONELY_AIRPORT", mapOf("airport" to MarginValue.Text(code(a)), "km" to MarginValue.Distance(nearest[i])),
-                        airportEv(listOf(a)), 1.0)
+                        airportEv(listOf(a, points[nearestIndex[i]].airport)), 1.0)
                 }
             }
             result
@@ -605,14 +606,14 @@ object MarginaliaEngine {
                 if (chain.size < 6) continue
                 val endpoints = listOf(chain.first().departure.airport) + chain.map { it.arrival.airport }
                 for (end in 6 until endpoints.size) {
-                    val start = (end - 6 downTo maxOf(0, end - 30)).firstOrNull {
-                        endpoints[it].airportId == endpoints[end].airportId
-                    } ?: continue
-                    val middle = endpoints.subList(start + 1, end).map { it.airportId }.toSet() - endpoints[start].airportId
-                    if (middle.size < 5) continue
-                    val legs = chain.subList(start, end)
-                    return fact("BOOMERANG", mapOf("airport" to MarginValue.Text(code(endpoints[start])), "n" to num(middle.size)),
-                        flightEv(listOf(legs.first(), legs[legs.size / 2], legs.last())), 1.0)
+                    for (start in end - 6 downTo maxOf(0, end - 30)) {
+                        if (endpoints[start].airportId != endpoints[end].airportId) continue
+                        val middle = endpoints.subList(start + 1, end).map { it.airportId }.toSet() - endpoints[start].airportId
+                        if (middle.size < 5) continue
+                        val legs = chain.subList(start, end)
+                        return fact("BOOMERANG", mapOf("airport" to MarginValue.Text(code(endpoints[start])), "n" to num(middle.size)),
+                            flightEv(listOf(legs.first(), legs[legs.size / 2], legs.last())), 1.0)
+                    }
                 }
             }
             return null
