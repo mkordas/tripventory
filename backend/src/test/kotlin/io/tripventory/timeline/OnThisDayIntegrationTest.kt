@@ -43,7 +43,7 @@ class OnThisDayIntegrationTest {
             jdbc.update("DELETE FROM activity WHERE user_id = ?", uid)
             jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", uid)
         }
-        val cities = jdbc.queryForList("SELECT id FROM geo_entity WHERE entity_type = 'CITY' ORDER BY canonical_name LIMIT 2", UUID::class.java)
+        val cities = jdbc.queryForList("SELECT id FROM geo_entity WHERE entity_type = 'CITY' ORDER BY canonical_name LIMIT 2", UUID::class.java).filterNotNull()
         cityA = cities[0]; cityB = cities[1]
     }
 
@@ -100,7 +100,7 @@ class OnThisDayIntegrationTest {
 
     @Test
     fun `flights use the local departure day and echo through a shared airport`() {
-        val (a, b, c) = jdbc.queryForList("SELECT geo_entity_id FROM airport_detail ORDER BY geo_entity_id LIMIT 3", UUID::class.java)
+        val (a, b, c) = jdbc.queryForList("SELECT geo_entity_id FROM airport_detail ORDER BY geo_entity_id LIMIT 3", UUID::class.java).filterNotNull()
         val older = dateOnlyFlight(userId, a, b, "2019-09-09")
         val newer = timedFlight(userId, a, c, "2022-09-09T23:50", "2022-09-10T03:10") // near midnight: stays on Sep 9
         val page = onThisDay.page(userId, LocalDate.parse("2025-09-09"), 30, null)
