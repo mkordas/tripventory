@@ -43,6 +43,28 @@ class KtorTravelDataApiTest {
     }
 
     @Test
+    fun `memory hunt pages send the cursor and decode places`() = runBlocking {
+        val engine = MockEngine { request ->
+            assertEquals("/api/v1/entities/e1/memory-hunt", request.url.encodedPath)
+            assertEquals("30", request.url.parameters["limit"])
+            assertEquals("3:abc", request.url.parameters["cursor"])
+            respond(
+                content = """{"items":[{"geoEntityId":"g1","name":"Wieża","categoryCode":"LANDMARK"}],"nextCursor":"4:def"}""",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val page = KtorTravelDataApi(client, "https://api.tripventory.test").memoryHunt("e1", "3:abc", 30)
+            assertEquals("4:def", page.nextCursor)
+            assertEquals("Wieża", page.items.single().name)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun `topSightsProgress decodes compact visited IDs payload`() = runBlocking {
         var path = ""
         val engine = MockEngine { request ->

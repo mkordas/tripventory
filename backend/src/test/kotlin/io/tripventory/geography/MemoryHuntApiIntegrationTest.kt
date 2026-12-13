@@ -1,0 +1,141 @@
+package io.tripventory.geography
+
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.testing.SharedPostgisContainer
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+import tools.jackson.databind.ObjectMapper
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import java.util.UUID
+
+/** TV-353: Memory Hunt lists only uncollected, set-member places inside one collected destination; it never writes a visit. */
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
+class MemoryHuntApiIntegrationTest {
+    @LocalServerPort private var port: Int = 0
+    @Autowired private lateinit var jdbc: JdbcTemplate
+    private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+    private val mapper = ObjectMapper()
+    private val demoUser = UUID.fromString("11111111-1111-4111-8111-111111111111")
+
+    @BeforeEach
+    fun clean() {
+        jdbc.update("DELETE FROM activity_relation WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", demoUser)
+    }
+
+    private fun entity(type: String, name: String): UUID = UUID.randomUUID().also {
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, ?, ?)", it, type, name)
+    }
+
+    private fun relate(parent: UUID, child: UUID, type: String) = jdbc.update(
+        "INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, ?, 'TEST')",
+        UUID.randomUUID(), parent, child, type
+    )
+
+    private fun country(name: String) = entity("TERRITORIAL_UNIT", name).also {
+        jdbc.update("INSERT INTO territorial_unit_detail(geo_entity_id, unit_kind) VALUES (?, 'SOVEREIGN_STATE')", it)
+    }
+
+    private fun sight(name: String, rank: Int?, inSet: Boolean = true): UUID = entity("ATTRACTION", name).also { sight ->
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code) VALUES (?, 'LANDMARK')", sight)
+        if (inSet) {
+            val catalogId = UUID.randomUUID()
+            jdbc.update("INSERT INTO sight_collection(id, collection_code, name_key, description_key) VALUES (?, ?, 'test.name', 'test.description')", catalogId, "TV353_$catalogId")
+            jdbc.update(
+                "INSERT INTO sight_catalog_entry(id, collection_id, geo_entity_id, slug, rank, category_code) VALUES (?, ?, ?, ?, ?, 'LANDMARK')",
+                UUID.randomUUID(), catalogId, sight, "tv353-${UUID.randomUUID()}", rank
+            )
+        }
+    }
+
+    private fun call(method: String, path: String, body: String? = null): HttpResponse<String> = client.send(
+        HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path")).timeout(Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(),
+        HttpResponse.BodyHandlers.ofString()
+    )
+
+    private fun visit(place: UUID) = assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$place","precision":"UNKNOWN"}""").statusCode())
+
+    @Test
+    fun `hunt lists unvisited set members of a collected country in rank order, pages, and never writes a visit`() {
+        val home = country("Huntland")
+        val foreign = country("Elsewhere")
+        val city = entity("CITY", "Huntville")
+        relate(home, city, "CONTAINS")
+        val first = sight("First Sight", 1)
+        val second = sight("Second Sight", 2)
+        val visited = sight("Visited Sight", 3)
+        val outsideCity = sight("Outside Sight", 4)
+        val notInSet = sight("Unlisted Sight", null, inSet = false)
+        val foreignSameName = sight("First Sight", 1)
+        relate(city, first, "WITHIN_CITY_BOUNDARY"); relate(city, second, "WITHIN_CITY_BOUNDARY"); relate(city, visited, "WITHIN_CITY_BOUNDARY")
+        relate(home, outsideCity, "CONTAINS"); relate(home, notInSet, "CONTAINS"); relate(foreign, foreignSameName, "CONTAINS")
+
+        // Not collected yet: nothing is offered.
+        assertEquals(404, call("GET", "/api/v1/entities/$home/memory-hunt").statusCode())
+        assertFalse(mapper.readTree(call("GET", "/api/v1/entities/$home").body()).path("memoryHunt").asBoolean())
+
+        visit(visited)
+        assertTrue(mapper.readTree(call("GET", "/api/v1/entities/$home").body()).path("memoryHunt").asBoolean())
+        val visitsBefore = jdbc.queryForObject("SELECT COUNT(*)::int FROM visit_episode WHERE user_id = ?", Int::class.java, demoUser)
+
+        val page = mapper.readTree(call("GET", "/api/v1/entities/$home/memory-hunt?limit=2").also { assertEquals(200, it.statusCode(), it.body()) }.body())
+        assertEquals(listOf(first.toString(), second.toString()), page.path("items").values().map { it.path("geoEntityId").asString() })
+        val next = page.path("nextCursor").asString()
+        val rest = mapper.readTree(call("GET", "/api/v1/entities/$home/memory-hunt?limit=2&cursor=$next").body())
+        assertEquals(listOf(outsideCity.toString()), rest.path("items").values().map { it.path("geoEntityId").asString() })
+        assertTrue(rest.path("nextCursor").isMissingNode || rest.path("nextCursor").isNull)
+
+        // Reading the hunt, however often, never creates a visit.
+        repeat(2) { call("GET", "/api/v1/entities/$home/memory-hunt") }
+        assertEquals(visitsBefore, jdbc.queryForObject("SELECT COUNT(*)::int FROM visit_episode WHERE user_id = ?", Int::class.java, demoUser))
+
+        // One confirmation through the normal check-in removes the place from the hunt.
+        visit(first)
+        val after = mapper.readTree(call("GET", "/api/v1/entities/$home/memory-hunt").body())
+        assertEquals(listOf(second.toString(), outsideCity.toString()), after.path("items").values().map { it.path("geoEntityId").asString() })
+        assertEquals(400, call("GET", "/api/v1/entities/$home/memory-hunt?cursor=garbage").statusCode())
+    }
+
+    @Test
+    fun `a non-curated city and a place are not offered`() {
+        val home = country("Huntland2")
+        val city = entity("CITY", "Nowhereville")
+        relate(home, city, "CONTAINS")
+        val sight = sight("Quiet Sight", 1)
+        relate(city, sight, "WITHIN_CITY_BOUNDARY")
+        visit(sight)
+        assertEquals(404, call("GET", "/api/v1/entities/$city/memory-hunt").statusCode())
+        assertEquals(404, call("GET", "/api/v1/entities/$sight/memory-hunt").statusCode())
+        assertFalse(mapper.readTree(call("GET", "/api/v1/entities/$city").body()).path("memoryHunt").asBoolean())
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerDatabase(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}

@@ -19,7 +19,11 @@ import java.util.UUID
  * caller's own visits, all through indexed lookups (`O(U)`, never the whole `geo_entity` graph).
  */
 @Repository
-class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val extras: JdbcEntityCardExtras) {
+class JdbcEntityDetailRepository(
+    private val jdbc: JdbcTemplate,
+    private val extras: JdbcEntityCardExtras,
+    private val memoryHunt: JdbcMemoryHuntRepository
+) {
     fun find(userId: UUID, id: UUID, language: LanguagePreferences): EntityDetailDto? {
         val base = jdbc.query(
             """SELECT e.id, e.entity_type, e.lifecycle_status, ${nameSql("e")} AS display_name,
@@ -85,15 +89,17 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val ext
             "AIRPORT" -> extras.airportRarity(id, base.lifecycle)
             else -> null
         }
+        val visited = visits.isNotEmpty() || id.toString() in collectedIds(userId, listOf(id))
         return EntityDetailDto(
             id = id.toString(), entityType = base.type, name = base.name, lifecycleStatus = base.lifecycle,
             categoryCode = base.categoryCode, latitude = base.latitude, longitude = base.longitude,
             rarityTier = rarity?.tier?.name, rarityBecause = rarity?.because, tp = rarity?.tier?.entityTp,
             geometry = extras.geometry(id),
             // Collected at read time: a direct visit, or a visit to something inside this place (RV-01, nothing stored).
-            visited = visits.isNotEmpty() || id.toString() in collectedIds(userId, listOf(id)),
+            visited = visited,
             ancestors = ancestors, children = children, sets = sets, visits = visits,
-            cascade = cascade, countrySides = if (countrySides.size > 1) countrySides else emptyList()
+            cascade = cascade, countrySides = if (countrySides.size > 1) countrySides else emptyList(),
+            memoryHunt = visited && memoryHunt.offered(id, base.type, base.canonicalName, ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.map { UUID.fromString(it.id) })
         )
     }
 
@@ -173,8 +179,8 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val ext
         }
     }
 
-    private companion object {
-        const val NO_DATA_BECAUSE = "no visitor figure or accessibility data"
+    internal companion object {
+        private const val NO_DATA_BECAUSE = "no visitor figure or accessibility data"
 
         /** Localized display name: language-tagged name first, then English, then the canonical name. Takes 4 language args. */
         fun nameSql(a: String) = """COALESCE(
