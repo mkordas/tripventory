@@ -1,6 +1,6 @@
 # Living Atlas Place-Art Registry, Briefs & Shard Plan (TV-812)
 
-**Current concept coverage: 1,480 / 1,480 individual editorial drafts across 40 shards.** The visual and factual readiness gate is separate: all remain DRAFT. 264 serial-property rows still require a named component; proposed component names in other rows still need confirmation. The historical editorial-pass counts below describe intermediate milestones, not the current remaining concept backlog.
+**Current concept coverage: 1,480 / 1,480 individual editorial drafts across 40 shards.** The visual and factual readiness gate is separate: all remain DRAFT. 278 serial-property rows still require a named component; proposed component names in other rows still need confirmation. The historical editorial-pass counts below describe intermediate milestones, not the current remaining concept backlog.
 
 Contract: [`docs/architecture/EXPLORE_ARCHITECTURE.md#registry-and-briefs`](../architecture/EXPLORE_ARCHITECTURE.md#registry-and-briefs).
 
@@ -132,3 +132,5 @@ Promote only verified features into `must_show_features`, set READY, select conc
 Normal CI uses `--check`, not `--strict-briefs` (which compares generated defaults, not curated drafts).
 
 All 40 shards now store draft visual features only in `candidate_features`; historical research clues remain in notes. Draft look-alikes are unverified motif-token research suggestions generated within production batches, not recognition-test answers; where no meaningful candidate was found, choose actual visual peers during review. At 24 dp prioritize silhouette, at 48 dp distinguishing feature, at 128 dp supporting detail. Do not invent distinctive elements.
+
+- [Per-place offline audit](../explore-art/audit/README.md) records catalogue checks and unresolved visual verification for every canonical place.
