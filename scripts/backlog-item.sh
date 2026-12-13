@@ -328,6 +328,18 @@ def descendants(tid):
 def priority_key(it):
     return (it["priority"], -len(descendants(it["id"])), items.index(it))
 
+def dispatch_key(it, candidates):
+    # Reuse context only as a tie-break; never delay a higher-priority or
+    # more-unblocking ticket, and never count claimed/blocked/conflicting work.
+    priority, downstream, order = priority_key(it)
+    siblings = sum(
+        other is not it and bool(it["bundle"]) and other["bundle"] == it["bundle"]
+        and other["tier"] == it["tier"]
+        and lanes_available(other["lanes"], it["lanes"])
+        for other in candidates
+    )
+    return (priority, downstream, -siblings, order)
+
 def wave_items(tier=""):
     candidates = [it for it in ready_items(tier) if lanes_available(it["lanes"], busy_lanes)]
     def conflicts(it):
@@ -465,7 +477,7 @@ elif cmd == "--next":
     if not rdy:
         sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
         sys.exit(1)
-    print_dispatch(min(rdy, key=priority_key))
+    print_dispatch(min(rdy, key=lambda it: dispatch_key(it, rdy)))
 elif cmd == "--bundle":
     anchor = by_id.get(args[1]) if len(args) == 2 else None
     if not anchor or not anchor["bundle"]:

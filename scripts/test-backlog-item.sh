@@ -249,4 +249,31 @@ grep -q 'cannot list open PRs' "$tmp/bundle-error"
 # Explicit offline lookup remains supported for tests and manually verified claims.
 (unset OPEN_PRS_TEXT; SKIP_GH=1 BACKLOG_FILE="$tmp/backlog.md" STATUS_DIR="$tmp/status" bash "$root/scripts/backlog-item.sh" --bundle TV-901) | grep -q '^### TV-902 '
 
+# Prefer reusable context only when priority and downstream impact tie.
+# Isolated fixture: no accidental dependency on earlier tests.
+cat >"$tmp/backlog.md" <<'EOF'
+### TV-910 - Independent equal-priority ticket
+**PLANNED** · High · S · P1 · Depends: none · Lanes: test/standalone
+
+### TV-911 - Ready sibling A
+**PLANNED** · High · S · P1 · Depends: none · Lanes: test/sibling-a · Bundle: reuse
+
+### TV-912 - Ready sibling B
+**PLANNED** · High · S · P1 · Depends: none · Lanes: test/sibling-b · Bundle: reuse
+EOF
+run_bl '' --next high | grep -q '^### TV-911 '
+run_bl '#10 (TV-912)' --next high | grep -q '^### TV-910 '
+cat >>"$tmp/backlog.md" <<'EOF'
+
+### TV-913 - More important standalone
+**PLANNED** · High · S · P0 · Depends: none · Lanes: test/urgent
+EOF
+run_bl '' --next high | grep -q '^### TV-913 '
+printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-913.md"
+cat >>"$tmp/backlog.md" <<'EOF'
+
+### TV-914 - Downstream of standalone
+**PLANNED** · Med · S · P1 · Depends: TV-910 · Lanes: test/downstream
+EOF
+run_bl '' --next high | grep -q '^### TV-910 '
 echo "OK backlog-item self-test passed"
