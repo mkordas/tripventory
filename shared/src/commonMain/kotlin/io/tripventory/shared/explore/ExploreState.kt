@@ -38,6 +38,11 @@ data class PlaceEvidence(
     /** False when soft-deleted, non-qualifying, or pending removal in the offline outbox. */
     val active: Boolean = true,
 ) {
+    init {
+        require(startDate == null || endDate == null || startDate <= endDate) { "Reversed evidence dates" }
+        require(startEpochMs == null || endEpochMs == null || startEpochMs <= endEpochMs) { "Reversed evidence timestamps" }
+    }
+
     /** Latest known civil date of the occurrence, or null when undated. */
     val latestKnownDate: LocalDate?
         get() = if (precision == EvidencePrecision.UNKNOWN) null else (endDate ?: startDate)
@@ -84,6 +89,11 @@ data class WantEpisode(
     val explicitFulfilmentEvidenceId: String? = null,
     val version: Long = 1L,
 ) {
+    init {
+        require(closedOn == null || closedOn >= wantedOn) { "Want closes before it starts" }
+        require(wantedAtEpochMs == null || closedAtEpochMs == null || wantedAtEpochMs <= closedAtEpochMs) { "Reversed Want timestamps" }
+    }
+
     val isOpen: Boolean
         get() = closedOn == null && closedAtEpochMs == null
 }
@@ -130,6 +140,8 @@ data class PlaceProjection(
     val latestInkedDate: LocalDate?,
     val openWantedOn: LocalDate?,
     val fulfilment: FulfilmentStatus,
+    /** A partial snapshot cannot establish whether a last known visit was removed. */
+    val isBeenUncertain: Boolean = false,
 )
 
 /**
@@ -144,6 +156,7 @@ data class HistoricalExploreProjection(
     val state: ExploreState,
     val uncertainBeenPlaceIds: Set<String>,
     val uncertainFulfilmentPlaceIds: Set<String>,
+    val uncertainWantPlaceIds: Set<String> = emptySet(),
 )
 
 /**
@@ -163,11 +176,15 @@ data class ExploreState(
     val isPartial: Boolean = false,
     val isStale: Boolean = false,
 ) {
+    private val footprintSnapshot = footprintBeenIds.toSet()
+    private val evidenceSnapshot = evidencesByPlace.mapValues { (_, rows) -> rows.toList() }
+    private val wantSnapshot = wantEpisodesByPlace.mapValues { (_, rows) -> rows.toList() }
+
     private val inkStateCache: Map<String, InkState> by lazy {
-        val touched = HashSet<String>(footprintBeenIds.size + evidencesByPlace.size + wantEpisodesByPlace.size)
-        touched.addAll(footprintBeenIds)
-        touched.addAll(evidencesByPlace.keys)
-        touched.addAll(wantEpisodesByPlace.keys)
+        val touched = HashSet<String>(footprintSnapshot.size + evidenceSnapshot.size + wantSnapshot.size)
+        touched.addAll(footprintSnapshot)
+        touched.addAll(evidenceSnapshot.keys)
+        touched.addAll(wantSnapshot.keys)
         if (touched.isEmpty()) {
             emptyMap()
         } else {
@@ -187,18 +204,19 @@ data class ExploreState(
 
     /** Full derived projection for [placeId]. */
     fun project(placeId: String): PlaceProjection {
-        val rawEvidences = evidencesByPlace[placeId]
-        val activeEvidences = rawEvidences?.filter { it.active } ?: emptyList()
+        val rawEvidences = evidenceSnapshot[placeId]
+        val activeEvidences = rawEvidences?.filter { it.active && it.placeId == placeId } ?: emptyList()
+        val isBeenUncertain = isPartial && rawEvidences != null && activeEvidences.isEmpty() && placeId in footprintSnapshot
         val isBeen = if (rawEvidences != null) {
             // When evidence rows are present for this place, Been holds iff at least one survives.
-            activeEvidences.isNotEmpty()
+            activeEvidences.isNotEmpty() || isBeenUncertain
         } else {
-            placeId in footprintBeenIds
+            placeId in footprintSnapshot
         }
 
-        val episodes = wantEpisodesByPlace[placeId].orEmpty()
+        val episodes = wantSnapshot[placeId].orEmpty()
         val openEpisode = episodes
-            .filter { it.isOpen }
+            .filter { it.isOpen && it.placeId == placeId }
             .maxWithOrNull(compareBy<WantEpisode> { it.wantedOn }.thenBy { it.wantedAtEpochMs ?: Long.MIN_VALUE }.thenBy { it.version }.thenBy { it.episodeId })
 
         val latestInkedDate = activeEvidences
@@ -215,6 +233,7 @@ data class ExploreState(
                 latestInkedDate = latestInkedDate,
                 openWantedOn = null,
                 fulfilment = FulfilmentStatus.None,
+                isBeenUncertain = isBeenUncertain,
             )
         }
 
@@ -236,6 +255,7 @@ data class ExploreState(
             latestInkedDate = latestInkedDate,
             openWantedOn = if (hasOpenWant && !openEpisode.wantedAtUncertain) openEpisode.wantedOn else null,
             fulfilment = fulfilment,
+            isBeenUncertain = isBeenUncertain,
         )
     }
 
@@ -249,22 +269,26 @@ data class ExploreState(
         val definiteEvidencesByPlace = HashMap<String, List<PlaceEvidence>>()
         val uncertainBeen = LinkedHashSet<String>()
         val uncertainFulfilment = LinkedHashSet<String>()
+        val uncertainWant = LinkedHashSet<String>()
 
         val allPlacesWithBeen = LinkedHashSet<String>()
-        allPlacesWithBeen.addAll(evidencesByPlace.keys)
-        allPlacesWithBeen.addAll(footprintBeenIds)
+        allPlacesWithBeen.addAll(evidenceSnapshot.keys)
+        allPlacesWithBeen.addAll(footprintSnapshot)
 
         for (placeId in allPlacesWithBeen) {
-            val raw = evidencesByPlace[placeId]
+            val raw = evidenceSnapshot[placeId]
             if (raw == null) {
                 // Footprint-only Been without dated evidence cannot be placed at a specific cutoff.
-                if (placeId in footprintBeenIds) {
+                if (placeId in footprintSnapshot) {
                     uncertainBeen.add(placeId)
                 }
                 continue
             }
-            val active = raw.filter { it.active }
-            if (active.isEmpty()) continue
+            val active = raw.filter { it.active && it.placeId == placeId }
+            if (active.isEmpty()) {
+                if (isPartial && placeId in footprintSnapshot) uncertainBeen.add(placeId)
+                continue
+            }
 
             val definite = active.filter { it.isDefinitelyOnOrBefore(cutoff) }
             if (definite.isNotEmpty()) {
@@ -275,15 +299,26 @@ data class ExploreState(
         }
 
         val historicalWantsByPlace = HashMap<String, List<WantEpisode>>()
-        for ((placeId, episodes) in wantEpisodesByPlace) {
+        for ((placeId, episodes) in wantSnapshot) {
             val activeAtCutoff = ArrayList<WantEpisode>()
-            val allActiveEvidences = evidencesByPlace[placeId]?.filter { it.active }.orEmpty()
+            val allActiveEvidences = evidenceSnapshot[placeId]?.filter { it.active && it.placeId == placeId }.orEmpty()
             val definiteEvidences = definiteEvidencesByPlace[placeId].orEmpty()
 
             for (ep in episodes) {
-                if (ep.wantedAtUncertain) continue
+                if (ep.placeId != placeId) continue
+                if (ep.wantedAtUncertain || (ep.closedOn == null && ep.closedAtEpochMs != null)) {
+                    uncertainWant.add(placeId)
+                    continue
+                }
                 if (ep.wantedOn > cutoff) continue
                 if (ep.closedOn != null && ep.closedOn <= cutoff) continue
+                if (allActiveEvidences.any {
+                        !it.isDefinitelyAfter(cutoff) &&
+                            evaluateChronology(it, ep) != EvidenceChronology.DOES_NOT_FULFIL &&
+                            (it.isUncertainAt(cutoff) || evaluateChronology(it, ep) == EvidenceChronology.INDETERMINATE)
+                    }) {
+                    uncertainFulfilment.add(placeId)
+                }
 
                 // If explicit fulfilment points to an evidence whose occurrence is uncertain at cutoff,
                 // record it in uncertainFulfilment rather than fabricating a historical placement.
@@ -326,6 +361,7 @@ data class ExploreState(
             ),
             uncertainBeenPlaceIds = uncertainBeen,
             uncertainFulfilmentPlaceIds = uncertainFulfilment,
+            uncertainWantPlaceIds = uncertainWant,
         )
     }
 
@@ -340,7 +376,7 @@ data class ExploreState(
          * - Undated, uncertain Want timestamp, same-day `EXACT_DAY`, or interval crossing boundary -> [EvidenceChronology.INDETERMINATE].
          */
         fun evaluateChronology(evidence: PlaceEvidence, want: WantEpisode): EvidenceChronology {
-            if (!evidence.active) return EvidenceChronology.DOES_NOT_FULFIL
+            if (!evidence.active || evidence.placeId != want.placeId) return EvidenceChronology.DOES_NOT_FULFIL
             if (want.wantedAtUncertain) return EvidenceChronology.INDETERMINATE
             if (evidence.precision == EvidencePrecision.UNKNOWN) return EvidenceChronology.INDETERMINATE
 
@@ -374,6 +410,8 @@ data class ExploreState(
                 val evEnd = evidence.endDate ?: evStart
                 if (evStart > want.closedOn) return EvidenceChronology.DOES_NOT_FULFIL
                 if (evEnd >= want.closedOn) return EvidenceChronology.INDETERMINATE
+            } else if (want.closedAtEpochMs != null) {
+                return EvidenceChronology.INDETERMINATE
             }
 
             return EvidenceChronology.FULFILS_AUTOMATICALLY
@@ -381,7 +419,7 @@ data class ExploreState(
 
         /** Evaluates whether [want] is fulfilled by [activeEvidences] (explicit link or automatic). */
         fun evaluateFulfilment(want: WantEpisode, activeEvidences: List<PlaceEvidence>): FulfilmentStatus {
-            val active = activeEvidences.filter { it.active }
+            val active = activeEvidences.filter { it.active && it.placeId == want.placeId }
 
             // 1. Explicit owner fulfilment link (valid only while that evidence is active and not definitely excluded).
             val explicitId = want.explicitFulfilmentEvidenceId

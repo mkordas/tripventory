@@ -2,7 +2,6 @@ package io.tripventory.shared.explore
 
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -44,12 +43,12 @@ data class GeoBounds(
         if (lat < south || lat > north) return false
         if (west <= -180.0 && east >= 180.0) return true
         val nLon = Geodesic.normalizeLon(lon)
-        return if (west <= east) {
-            nLon >= west && nLon <= east
+        fun includes(value: Double): Boolean = if (west <= east) {
+            value >= west && value <= east
         } else {
-            // Antimeridian crossing: [west, 180] U [-180, east]
-            nLon >= west || nLon <= east
+            value >= west || value <= east
         }
+        return includes(nLon) || (abs(nLon) == 180.0 && includes(-nLon))
     }
 
     fun contains(point: GeoPoint): Boolean = point.isValid && contains(point.lat, point.lon)
@@ -57,6 +56,7 @@ data class GeoBounds(
     /** True when this box intersects [other], accounting for antimeridian crossings on either side. */
     fun intersects(other: GeoBounds): Boolean {
         if (south > other.north || north < other.south) return false
+        if (contains(max(south, other.south), 180.0) && other.contains(max(south, other.south), 180.0)) return true
         val aSpans = lonSpans()
         val bSpans = other.lonSpans()
         for (a in aSpans) {
@@ -79,7 +79,7 @@ data class GeoBounds(
          * antimeridian (`west > east`) when that yields a smaller longitude span.
          */
         fun fromPoints(points: List<GeoPoint>): GeoBounds {
-            require(points.isNotEmpty()) { "Cannot build GeoBounds from an empty list of points" }
+            require(points.isNotEmpty() && points.all { it.isValid }) { "GeoBounds requires valid points" }
             var minLat = Double.POSITIVE_INFINITY
             var maxLat = Double.NEGATIVE_INFINITY
             val lons = DoubleArray(points.size)
@@ -90,7 +90,7 @@ data class GeoBounds(
                 lons[i] = Geodesic.normalizeLonHalfOpen(p.lon)
             }
             if (points.size == 1) {
-                val lon = Geodesic.normalizeLon(points[0].lon)
+                val lon = Geodesic.normalizeLonHalfOpen(points[0].lon)
                 return GeoBounds(minLat, lon, maxLat, lon)
             }
             lons.sort()
@@ -226,9 +226,7 @@ object Geodesic {
                 lat = asin(uqz.coerceIn(-1.0, 1.0)) * RAD_TO_DEG,
                 lon = atan2(uqy, uqx) * RAD_TO_DEG,
             )
-            val pDotQ = (px * uqx + py * uqy + pz * uqz).coerceIn(-1.0, 1.0)
-            val dist = acos(pDotQ) * EARTH_RADIUS_M
-            closest to dist
+            closest to distanceMeters(point, closest)
         } else {
             val dStart = distanceMeters(point, start)
             val dEnd = distanceMeters(point, end)

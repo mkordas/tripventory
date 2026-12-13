@@ -17,9 +17,9 @@ enum class ExploreStatusFilter {
 
 /** Deterministic sort orders for Explore results (unknown dates/distances always last). */
 enum class ExploreSort {
-    /** Lower [ExplorePlace.prominence] first, tie-broken by name then id. */
+    /** Lower [ExplorePlace.prominence] first, tie-broken by id. */
     PROMINENCE,
-    /** Ascending great-circle distance from [ExploreQuery.origin] (unmapped or missing origin last). */
+    /** Ascending minimum great-circle distance to eligible points from [ExploreQuery.origin] (unmapped last; prominence fallback without origin). */
     DISTANCE,
     /** Rarest first (`MYTHIC` down to `COMMON`, null rarity last). */
     RARITY,

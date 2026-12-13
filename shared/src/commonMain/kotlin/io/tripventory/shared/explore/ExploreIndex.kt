@@ -5,15 +5,14 @@ import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sqrt
 
 /**
  * Pure, client-side Explore index over the local curated place snapshot (`EXPLORE_ARCHITECTURE.md#catalogue-index`).
  *
  * - Filtering, sorting, clustering, counting, radius (`within`) and corridor (`along`) queries
  *   execute locally with zero network calls and zero duplicate evaluators.
- * - Pre-sorted by `(prominence, id)` with precomputed Web-Mercator coordinates so 20,000 places
- *   build well under 50 ms and `query` + `nodes` complete well under 8 ms.
+ * - Pre-sorted by `(prominence, id)` with precomputed Web-Mercator coordinates.
+ *   Device-specific performance budgets require measurement on reference Android.
  * - Serial properties match when their primary point or any verified component point lies inside
  *   the viewport, choosing one deterministic visible anchor for the counting node and exposing
  *   other components strictly as non-counting [ComponentMarker]s.
@@ -27,6 +26,7 @@ class ExploreIndex(
         val point: GeoPoint,
         val mx: Double,
         val my: Double,
+        val componentIndex: Int = -1,
     )
 
     private class Entry(
@@ -37,14 +37,8 @@ class ExploreIndex(
         val minLat: Double,
         val maxLat: Double,
     ) {
-        private var cachedFoldedName: String? = null
-        private var cachedNameTokens: List<String>? = null
-
-        val foldedName: String
-            get() = cachedFoldedName ?: foldAscii(place.name).also { cachedFoldedName = it }
-
-        val nameTokens: List<String>
-            get() = cachedNameTokens ?: tokenize(foldedName).also { cachedNameTokens = it }
+        val foldedName: String by lazy { foldAscii(place.name) }
+        val nameTokens: List<String> by lazy { tokenize(foldedName) }
 
         /**
          * Deterministic visible anchor for this place in [bounds] (or global scope when null).
@@ -78,12 +72,18 @@ class ExploreIndex(
     private val byId: Map<String, Entry>
 
     init {
-        require(cellSizeDp > 0.0) { "cellSizeDp must be positive" }
-        require(minMarkerSpacingDp >= 0.0) { "minMarkerSpacingDp must be non-negative" }
+        require(cellSizeDp.isFinite() && cellSizeDp >= 1.0) { "cellSizeDp must be positive" }
+        require(minMarkerSpacingDp.isFinite() && minMarkerSpacingDp >= 0.0) { "minMarkerSpacingDp must be non-negative" }
 
         val deduped = LinkedHashMap<String, ExplorePlace>(places.size * 2)
         for (p in places) {
-            deduped[p.id] = p
+            require(p.id !in deduped) { "Duplicate Explore place ID: ${p.id}" }
+            deduped[p.id] = p.copy(
+                countryIso3 = p.countryIso3.toList(),
+                setCodes = p.setCodes.toList(),
+                componentPoints = p.componentPoints.toList(),
+                continentCodes = p.continentCodes.toList(),
+            )
         }
 
         val built = ArrayList<Entry>(deduped.size)
@@ -96,9 +96,9 @@ class ExploreIndex(
                 emptyList()
             } else {
                 val list = ArrayList<IndexedPoint>(p.componentPoints.size)
-                for (cp in p.componentPoints) {
+                for ((componentIndex, cp) in p.componentPoints.withIndex()) {
                     if (cp.isValid) {
-                        list.add(IndexedPoint(cp, Geodesic.mercatorX(cp.lon), Geodesic.mercatorY(cp.lat)))
+                        list.add(IndexedPoint(cp, Geodesic.mercatorX(cp.lon), Geodesic.mercatorY(cp.lat), componentIndex))
                     }
                 }
                 list
@@ -254,7 +254,7 @@ class ExploreIndex(
         val compiledFilter = CompiledFilter(q.filter)
         val hasStatic = compiledFilter.hasStaticConstraints
         val bounds = q.bounds
-        val cells = HashMap<Long, MutableCell>()
+        val cells = HashMap<Pair<Long, Long>, MutableCell>()
 
         for (entry in entries) {
             if (!entry.mappable) continue
@@ -267,7 +267,7 @@ class ExploreIndex(
             val py = anchor.my * worldDp
             val cx = floor(px / cellSizeDp).toLong().coerceIn(0L, gridDim - 1L)
             val cy = floor(py / cellSizeDp).toLong().coerceIn(0L, gridDim - 1L)
-            val key = packCellKey(cx, cy)
+            val key = cx to cy
 
             val member = CellMember(
                 entry = entry,
@@ -280,7 +280,7 @@ class ExploreIndex(
 
             val existing = cells[key]
             if (existing == null) {
-                cells[key] = MutableCell(cx = cx, cy = cy, packedKey = key, members = mutableListOf(member))
+                cells[key] = MutableCell(cx = cx, cy = cy, members = mutableListOf(member))
             } else {
                 existing.members.add(member)
             }
@@ -288,88 +288,99 @@ class ExploreIndex(
 
         if (cells.isEmpty()) return emptyList()
 
-        // Because `entries` is already sorted by (prominence, id), every cell's `members` list
-        // is already sorted by (prominence, id) with `members[0]` as `topPlaceId`.
-        val orderedCells = ArrayList<MutableCell>(cells.values)
-        for (cell in orderedCells) {
-            cell.recomputeRepresentative()
-        }
-        orderedCells.sortWith(compareBy<MutableCell> { it.topProminence }.thenBy { it.topId })
-
-        // Merge colliding adjacent grid cells (including across the antimeridian) into the
-        // more prominent cell so markers never hide each other across a cell boundary.
-        val activeCells = HashMap<Long, MutableCell>(orderedCells.size * 2)
-        for (cell in orderedCells) {
-            activeCells[cell.packedKey] = cell
-        }
-
+        // Process cells by prominence. Collision checks use exactly the positions
+        // emitted below, not a surrogate centroid. A merged group keeps its existing
+        // top anchor, so merging cannot introduce a new collision.
+        val orderedCells = cells.values.sortedWith(
+            compareBy<MutableCell> { it.members[0].entry.place.prominence }
+                .thenBy { it.members[0].entry.place.id }
+        )
         val minSpacingSq = minMarkerSpacingDp * minMarkerSpacingDp
-        if (minSpacingSq > 0.0) {
-            for (cell in orderedCells) {
-                if (activeCells[cell.packedKey] !== cell) continue
-                for (dx in -1L..1L) {
-                    val nx = ((cell.cx + dx) % gridDim + gridDim) % gridDim
-                    for (dy in -1L..1L) {
-                        if (dx == 0L && dy == 0L) continue
-                        val ny = cell.cy + dy
-                        if (ny < 0L || ny >= gridDim) continue
-                        val neighborKey = packCellKey(nx, ny)
-                        val neighbor = activeCells[neighborKey] ?: continue
-                        if (neighbor === cell) continue
+        val binCount = if (minMarkerSpacingDp > 0.0) {
+            max(1L, (worldDp / minMarkerSpacingDp).toLong().coerceAtMost(1L shl 30))
+        } else {
+            1L
+        }
+        val binWidth = worldDp / binCount
+        val bins = HashMap<Pair<Long, Long>, MutableList<RenderMarker>>()
+        val accepted = ArrayList<MutableCell>()
 
-                        if (pixelDistanceSq(cell.repPx, cell.repPy, neighbor.repPx, neighbor.repPy, worldDp) < minSpacingSq) {
-                            cell.members.addAll(neighbor.members)
-                            cell.members.sortWith(memberComparator)
-                            cell.recomputeRepresentative()
-                            activeCells.remove(neighborKey)
+        fun bin(px: Double, py: Double): Pair<Long, Long> =
+            floor(px / binWidth).toLong().coerceIn(0L, binCount - 1) to
+                floor(py / binWidth).toLong().coerceIn(0L, binCount - 1)
+
+        fun addMarkers(cell: MutableCell) {
+            for (member in cell.renderedMembers()) {
+                bins.getOrPut(bin(member.px, member.py)) { ArrayList() }.add(RenderMarker(cell, member))
+            }
+        }
+
+        fun removeMarkers(cell: MutableCell) {
+            for (member in cell.renderedMembers()) {
+                val key = bin(member.px, member.py)
+                val markers = bins[key] ?: continue
+                markers.removeAll { it.cell === cell }
+                if (markers.isEmpty()) bins.remove(key)
+            }
+        }
+
+        for (cell in orderedCells) {
+            cell.expanded = cell.members.size == 1 ||
+                (z >= UNCLUSTER_MIN_ZOOM && allFitWithoutOverlap(cell.members, worldDp, minSpacingSq))
+            var collision: MutableCell? = null
+            if (minSpacingSq > 0.0) {
+                for (member in cell.renderedMembers()) {
+                    val (bx, by) = bin(member.px, member.py)
+                    for (dx in -1L..1L) {
+                        val nx = ((bx + dx) % binCount + binCount) % binCount
+                        for (dy in -1L..1L) {
+                            val ny = by + dy
+                            if (ny !in 0L until binCount) continue
+                            for (marker in bins[nx to ny].orEmpty()) {
+                                if (pixelDistanceSq(member.px, member.py, marker.member.px, marker.member.py, worldDp) < minSpacingSq) {
+                                    val previous = collision
+                                    if (previous == null || memberComparator.compare(marker.cell.members[0], previous.members[0]) < 0) {
+                                        collision = marker.cell
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
+            val winner = collision
+            if (winner == null) {
+                accepted.add(cell)
+                if (minSpacingSq > 0.0) addMarkers(cell)
+            } else {
+                removeMarkers(winner)
+                winner.members.addAll(cell.members)
+                winner.expanded = false
+                // The first member was processed earlier and remains the most prominent.
+                addMarkers(winner)
+            }
         }
 
-        val survivingCells = orderedCells.filter { activeCells[it.packedKey] === it }
-        val result = ArrayList<MapNode>(survivingCells.size)
-
-        for (cell in survivingCells) {
+        val result = ArrayList<MapNode>(accepted.size)
+        for (cell in accepted) {
             val members = cell.members
-            if (members.size == 1) {
-                val m = members[0]
-                result.add(MapNode.Place(id = m.entry.place.id, anchor = m.anchor))
+            if (cell.expanded) {
+                for (m in members) result.add(MapNode.Place(id = m.entry.place.id, anchor = m.anchor))
                 continue
             }
-
-            if (z >= UNCLUSTER_MIN_ZOOM && allFitWithoutOverlap(members, worldDp, minSpacingSq)) {
-                for (m in members) {
-                    result.add(MapNode.Place(id = m.entry.place.id, anchor = m.anchor))
-                }
-                continue
-            }
-
-            var been = 0
-            var want = 0
-            val points = ArrayList<GeoPoint>(members.size)
-            val memberIds = ArrayList<String>(members.size)
-            for (m in members) {
-                if (m.isBeen) been++
-                if (m.isWant) want++
-                points.add(m.anchor)
-                memberIds.add(m.entry.place.id)
-            }
-            val center = Geodesic.centroid(points)
-            val clusterBounds = GeoBounds.fromPoints(points)
+            members.sortWith(memberComparator)
             val top = members[0]
             result.add(
                 MapNode.Cluster(
                     key = "$z/${cell.cx}/${cell.cy}",
-                    lat = center.lat,
-                    lon = center.lon,
+                    lat = top.anchor.lat,
+                    lon = top.anchor.lon,
                     total = members.size,
-                    been = been,
-                    want = want,
+                    been = members.count { it.isBeen },
+                    want = members.count { it.isWant },
                     topPlaceId = top.entry.place.id,
-                    bounds = clusterBounds,
-                    memberIds = memberIds,
+                    bounds = GeoBounds.fromPoints(members.map { it.anchor }),
+                    memberIds = members.map { it.entry.place.id },
                     isOverlap = z >= UNCLUSTER_MIN_ZOOM,
                 )
             )
@@ -415,7 +426,7 @@ class ExploreIndex(
      */
     fun within(center: GeoPoint, radiusM: Double): List<Hit> {
         if (!center.isValid || !radiusM.isFinite() || radiusM < 0.0) return emptyList()
-        val latMarginDeg = (radiusM / METERS_PER_DEG_LAT) + 0.1
+        val latMarginDeg = (radiusM / Geodesic.EARTH_RADIUS_M) * 180.0 / kotlin.math.PI + 1e-9
         val minLat = (center.lat - latMarginDeg).coerceAtLeast(-90.0)
         val maxLat = (center.lat + latMarginDeg).coerceAtMost(90.0)
 
@@ -455,26 +466,16 @@ class ExploreIndex(
      * Each matching place appears at most once (closest verified point to the closest segment).
      */
     fun along(path: List<GeoPoint>, halfWidthM: Double): List<Hit> {
-        val validPath = path.filter { it.isValid }
+        // Invalid fixes must not bridge two unrelated segments into a fabricated route.
+        if (path.any { !it.isValid }) return emptyList()
+        val validPath = path
         if (validPath.isEmpty() || !halfWidthM.isFinite() || halfWidthM < 0.0) return emptyList()
         if (validPath.size == 1) return within(validPath[0], halfWidthM)
 
-        val latMarginDeg = (halfWidthM / METERS_PER_DEG_LAT) + 0.2
-        var pathMinLat = Double.POSITIVE_INFINITY
-        var pathMaxLat = Double.NEGATIVE_INFINITY
-        for (pt in validPath) {
-            if (pt.lat < pathMinLat) pathMinLat = pt.lat
-            if (pt.lat > pathMaxLat) pathMaxLat = pt.lat
-        }
-        // Great-circle arcs between points at high latitudes can bow slightly poleward,
-        // so widen the quick latitude pre-filter conservatively when span is large.
-        val southFilter = (pathMinLat - latMarginDeg - 10.0).coerceAtLeast(-90.0)
-        val northFilter = (pathMaxLat + latMarginDeg + 10.0).coerceAtMost(90.0)
-
+        // Endpoint latitudes do not bound great-circle arcs. Scan all mapped entries.
         val hits = ArrayList<Hit>()
         for (entry in entries) {
             if (!entry.mappable) continue
-            if (entry.maxLat < southFilter || entry.minLat > northFilter) continue
 
             var bestDist = Double.POSITIVE_INFINITY
             var bestPoint: GeoPoint? = null
@@ -519,7 +520,7 @@ class ExploreIndex(
             if (comp === anchor) continue
             if (comp.point == anchor.point) continue
             if (bounds != null && !bounds.contains(comp.point.lat, comp.point.lon)) continue
-            out.add(ComponentMarker(placeId = entry.place.id, componentIndex = i, point = comp.point))
+            out.add(ComponentMarker(placeId = entry.place.id, componentIndex = comp.componentIndex, point = comp.point))
         }
     }
 
@@ -542,8 +543,13 @@ class ExploreIndex(
                 } else {
                     val dists = HashMap<String, Double>(list.size * 2)
                     for (e in list) {
-                        val pt = e.visibleAnchor(bounds)?.point
-                        dists[e.place.id] = if (pt != null) Geodesic.distanceMeters(validOrigin, pt) else Double.POSITIVE_INFINITY
+                        var nearest = Double.POSITIVE_INFINITY
+                        e.forEachPoint { point ->
+                            if (bounds == null || bounds.contains(point)) {
+                                nearest = min(nearest, Geodesic.distanceMeters(validOrigin, point))
+                            }
+                        }
+                        dists[e.place.id] = nearest
                     }
                     list.sortWith(
                         compareBy<Entry> { dists[it.place.id] ?: Double.POSITIVE_INFINITY }
@@ -601,23 +607,14 @@ class ExploreIndex(
     private class MutableCell(
         val cx: Long,
         val cy: Long,
-        val packedKey: Long,
         val members: MutableList<CellMember>,
     ) {
-        var topProminence: Int = 0
-        var topId: String = ""
-        var repPx: Double = 0.0
-        var repPy: Double = 0.0
+        var expanded: Boolean = false
 
-        fun recomputeRepresentative() {
-            val top = members[0]
-            topProminence = top.entry.place.prominence
-            topId = top.entry.place.id
-            // Use the top member's pixel coordinates as the stable representative for collision checks.
-            repPx = top.px
-            repPy = top.py
-        }
+        fun renderedMembers(): List<CellMember> = if (expanded) members else listOf(members[0])
     }
+
+    private class RenderMarker(val cell: MutableCell, val member: CellMember)
 
     private fun mergeByProminence(
         a: List<Entry>,
@@ -706,7 +703,6 @@ class ExploreIndex(
         const val MAX_ZOOM: Int = 22
 
         private const val TILE_SIZE_DP: Double = 256.0
-        private const val METERS_PER_DEG_LAT: Double = 111_320.0
 
         private val entryProminenceComparator = Comparator<Entry> { a, b ->
             val pCmp = a.place.prominence.compareTo(b.place.prominence)
@@ -717,8 +713,6 @@ class ExploreIndex(
             val pCmp = a.entry.place.prominence.compareTo(b.entry.place.prominence)
             if (pCmp != 0) pCmp else a.entry.place.id.compareTo(b.entry.place.id)
         }
-
-        private fun packCellKey(cx: Long, cy: Long): Long = (cx shl 28) or cy
 
         private fun pixelDistanceSq(px1: Double, py1: Double, px2: Double, py2: Double, worldDp: Double): Double {
             val rawDx = abs(px1 - px2)
@@ -755,28 +749,43 @@ class ExploreIndex(
             null -> 6
         }
 
+        // Common KMP Latin folding, including decomposed accents and non-decomposing letters.
         private fun foldAscii(raw: String): String {
             val sb = StringBuilder(raw.length)
             for (ch in raw.lowercase()) {
-                sb.append(
-                    when (ch) {
-                        'á', 'à', 'â', 'ä', 'ã', 'å', 'ą', 'ā' -> 'a'
-                        'ć', 'č', 'ç' -> 'c'
-                        'ď', 'đ' -> 'd'
-                        'é', 'è', 'ê', 'ë', 'ę', 'ě', 'ē' -> 'e'
-                        'í', 'ì', 'î', 'ï', 'ī' -> 'i'
-                        'ł' -> 'l'
-                        'ń', 'ñ', 'ň' -> 'n'
-                        'ó', 'ò', 'ô', 'ö', 'õ', 'ø', 'ō' -> 'o'
-                        'ř' -> 'r'
-                        'ś', 'š', 'ş' -> 's'
-                        'ť' -> 't'
-                        'ú', 'ù', 'û', 'ü', 'ů', 'ū' -> 'u'
-                        'ý', 'ÿ' -> 'y'
-                        'ź', 'ż', 'ž' -> 'z'
-                        else -> ch
-                    }
-                )
+                when (ch) {
+                    in '\u0300'..'\u036f', in '\u1ab0'..'\u1aff', in '\u1dc0'..'\u1dff' -> Unit
+                    'æ' -> sb.append("ae")
+                    'œ' -> sb.append("oe")
+                    'ß' -> sb.append("ss")
+                    'þ' -> sb.append("th")
+                    'à', 'á', 'â', 'ã', 'ä', 'å', 'ā', 'ă', 'ą', 'ǎ', 'ǟ', 'ǡ', 'ǻ', 'ȁ', 'ȃ', 'ȧ', 'ḁ', 'ạ', 'ả', 'ấ', 'ầ', 'ẩ', 'ẫ', 'ậ', 'ắ', 'ằ', 'ẳ', 'ẵ', 'ặ' -> sb.append('a')
+                    'ḃ', 'ḅ', 'ḇ' -> sb.append('b')
+                    'ç', 'ć', 'ĉ', 'ċ', 'č', 'ḉ' -> sb.append('c')
+                    'ď', 'ḋ', 'ḍ', 'ḏ', 'ḑ', 'ḓ', 'đ', 'ð' -> sb.append('d')
+                    'è', 'é', 'ê', 'ë', 'ē', 'ĕ', 'ė', 'ę', 'ě', 'ȅ', 'ȇ', 'ȩ', 'ḕ', 'ḗ', 'ḙ', 'ḛ', 'ḝ', 'ẹ', 'ẻ', 'ẽ', 'ế', 'ề', 'ể', 'ễ', 'ệ' -> sb.append('e')
+                    'ḟ' -> sb.append('f')
+                    'ĝ', 'ğ', 'ġ', 'ģ', 'ǧ', 'ǵ', 'ḡ' -> sb.append('g')
+                    'ĥ', 'ȟ', 'ḣ', 'ḥ', 'ḧ', 'ḩ', 'ḫ', 'ẖ', 'ħ' -> sb.append('h')
+                    'ì', 'í', 'î', 'ï', 'ĩ', 'ī', 'ĭ', 'į', 'ǐ', 'ȉ', 'ȋ', 'ḭ', 'ḯ', 'ỉ', 'ị', 'ı' -> sb.append('i')
+                    'ĵ', 'ǰ' -> sb.append('j')
+                    'ķ', 'ǩ', 'ḱ', 'ḳ', 'ḵ' -> sb.append('k')
+                    'ĺ', 'ļ', 'ľ', 'ḷ', 'ḹ', 'ḻ', 'ḽ', 'ł' -> sb.append('l')
+                    'ḿ', 'ṁ', 'ṃ' -> sb.append('m')
+                    'ñ', 'ń', 'ņ', 'ň', 'ǹ', 'ṅ', 'ṇ', 'ṉ', 'ṋ', 'ŋ' -> sb.append('n')
+                    'ò', 'ó', 'ô', 'õ', 'ö', 'ō', 'ŏ', 'ő', 'ơ', 'ǒ', 'ǫ', 'ǭ', 'ȍ', 'ȏ', 'ȫ', 'ȭ', 'ȯ', 'ȱ', 'ṍ', 'ṏ', 'ṑ', 'ṓ', 'ọ', 'ỏ', 'ố', 'ồ', 'ổ', 'ỗ', 'ộ', 'ớ', 'ờ', 'ở', 'ỡ', 'ợ', 'ø' -> sb.append('o')
+                    'ṕ', 'ṗ' -> sb.append('p')
+                    'ŕ', 'ŗ', 'ř', 'ȑ', 'ȓ', 'ṙ', 'ṛ', 'ṝ', 'ṟ' -> sb.append('r')
+                    'ś', 'ŝ', 'ş', 'š', 'ș', 'ṡ', 'ṣ', 'ṥ', 'ṧ', 'ṩ' -> sb.append('s')
+                    'ţ', 'ť', 'ț', 'ṫ', 'ṭ', 'ṯ', 'ṱ', 'ẗ', 'ŧ' -> sb.append('t')
+                    'ù', 'ú', 'û', 'ü', 'ũ', 'ū', 'ŭ', 'ů', 'ű', 'ų', 'ư', 'ǔ', 'ǖ', 'ǘ', 'ǚ', 'ǜ', 'ȕ', 'ȗ', 'ṳ', 'ṵ', 'ṷ', 'ṹ', 'ṻ', 'ụ', 'ủ', 'ứ', 'ừ', 'ử', 'ữ', 'ự' -> sb.append('u')
+                    'ṽ', 'ṿ' -> sb.append('v')
+                    'ŵ', 'ẁ', 'ẃ', 'ẅ', 'ẇ', 'ẉ', 'ẘ' -> sb.append('w')
+                    'ẋ', 'ẍ' -> sb.append('x')
+                    'ý', 'ÿ', 'ŷ', 'ȳ', 'ẏ', 'ẙ', 'ỳ', 'ỵ', 'ỷ', 'ỹ' -> sb.append('y')
+                    'ź', 'ż', 'ž', 'ẑ', 'ẓ', 'ẕ' -> sb.append('z')
+                    else -> sb.append(ch)
+                }
             }
             return sb.toString()
         }
