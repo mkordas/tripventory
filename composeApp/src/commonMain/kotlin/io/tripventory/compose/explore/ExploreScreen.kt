@@ -263,7 +263,8 @@ private fun ExploreHubContent(
     // Separate effect: the "one away" shelf is optional and never blocks or fails the world sets (TV-335).
     LaunchedEffect(api, accountNamespace, active, setsReload, countryPrefsVersion) {
         if (!active) return@LaunchedEffect
-        // A failed refresh hides the shelf rather than showing last-piece rows that may be stale.
+        // Never present a stale recommendation as current while evidence is refreshed.
+        lastMembers = emptyList()
         cancellableRunCatching { api.lastMembers() }.onSuccess { lastMembers = it }.onFailure { lastMembers = emptyList() }
     }
 
@@ -482,6 +483,13 @@ private fun ExploreHubContent(
             }
         }
 
+        if (query.isBlank() && selectedRarities.isEmpty() && selectedCategory == OmniSearchCategory.ALL) {
+            val countryNames = remember(sights, unescoSights) {
+                (sights + unescoSights).mapNotNull { item -> item.countryName?.let { item.geoEntityId to it } }.toMap()
+            }
+            LastMemberShelf(rows = lastMembers, onOpen = onOpenEntity, countryNames = countryNames)
+        }
+
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 text = strings.text(UiTextWorld.EXPLORE_WORLD_SETS_TITLE),
@@ -518,8 +526,6 @@ private fun ExploreHubContent(
                 ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN ->
                     EmptyState(unknown = setsState == ScreenStateKind.UNKNOWN)
             }
-
-            LastMemberShelf(rows = lastMembers, onOpen = onOpenEntity)
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val twoColumns = maxWidth >= 640.dp

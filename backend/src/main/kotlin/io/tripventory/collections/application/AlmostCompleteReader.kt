@@ -6,7 +6,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 /** One contributing set of a [LastMemberRow]; clients localize with [nameKey] and fall back to [name]. */
-data class LastMemberSet(val collectionId: UUID, val name: String, val nameKey: String?)
+data class LastMemberSet(val collectionId: UUID, val name: String, val nameKey: String?, val total: Int)
 
 /**
  * One canonical entity that is the only missing member of [setCount] started system sets (TV-335).
@@ -17,7 +17,9 @@ data class LastMemberRow(
     val entityType: String,
     val name: String,
     val setCount: Int,
-    val sets: List<LastMemberSet>
+    val sets: List<LastMemberSet>,
+    val categoryCode: String?,
+    val artKey: String?
 )
 
 /**
@@ -28,11 +30,11 @@ data class LastMemberRow(
 @Component
 class AlmostCompleteReader(private val jdbc: JdbcTemplate) {
     @Transactional(readOnly = true)
-    fun lastMembers(collected: Set<UUID>, language: String, baseLanguage: String, limit: Int): List<LastMemberRow> {
+    fun lastMembers(collected: Set<UUID>, language: String, baseLanguage: String, limit: Int, userId: UUID? = null): List<LastMemberRow> {
         val ids = collected.toTypedArray()
         return jdbc.query(
             """WITH almost AS (
-                   SELECT c.id, c.name, c.name_key
+                   SELECT c.id, c.name, c.name_key, COUNT(*)::int AS total
                      FROM collection c
                      JOIN collection_member cm ON cm.collection_id = c.id AND cm.removed_at IS NULL
                     WHERE c.collection_kind = 'SYSTEM_SET'
@@ -42,7 +44,7 @@ class AlmostCompleteReader(private val jdbc: JdbcTemplate) {
                    HAVING COUNT(*) FILTER (WHERE cm.geo_entity_id = ANY (?::uuid[])) >= 1
                       AND COUNT(*) FILTER (WHERE NOT (cm.geo_entity_id = ANY (?::uuid[]))) = 1
                ), last AS (
-                   SELECT a.id AS set_id, a.name AS set_name, a.name_key, cm.geo_entity_id
+                   SELECT a.id AS set_id, a.name AS set_name, a.name_key, a.total, cm.geo_entity_id
                      FROM almost a
                      JOIN collection_member cm ON cm.collection_id = a.id AND cm.removed_at IS NULL
                     WHERE NOT (cm.geo_entity_id = ANY (?::uuid[]))
@@ -50,28 +52,40 @@ class AlmostCompleteReader(private val jdbc: JdbcTemplate) {
                    SELECT geo_entity_id, COUNT(*) AS set_count,
                           (array_agg(set_id ORDER BY set_name, set_id))[1:3] AS set_ids,
                           (array_agg(set_name ORDER BY set_name, set_id))[1:3] AS set_names,
-                          (array_agg(name_key ORDER BY set_name, set_id))[1:3] AS set_keys
+                          (array_agg(name_key ORDER BY set_name, set_id))[1:3] AS set_keys,
+                          (array_agg(total ORDER BY set_name, set_id))[1:3] AS set_totals
                      FROM last GROUP BY geo_entity_id
-                    ORDER BY COUNT(*) DESC, geo_entity_id LIMIT ?
+                    ), ranked AS (
+                   SELECT g.*, e.entity_type, e.canonical_name,
+                          EXISTS (SELECT 1 FROM place_want_episode w
+                                   WHERE w.user_id = ?::uuid AND w.geo_entity_id = g.geo_entity_id AND w.closed_at IS NULL) AS wanted
+                     FROM grouped g JOIN geo_entity e ON e.id = g.geo_entity_id
+                    ORDER BY g.set_count DESC, wanted DESC, lower(e.canonical_name), g.geo_entity_id LIMIT ?
                )
-               SELECT g.*, e.entity_type,
+               SELECT g.*, pd.category_code,
+                      COALESCE((SELECT NULLIF(s.illustration_asset_key, '') FROM sight_catalog_entry s
+                                 WHERE s.geo_entity_id = g.geo_entity_id AND s.active AND NULLIF(s.illustration_asset_key, '') IS NOT NULL
+                                 ORDER BY s.rank, s.id LIMIT 1),
+                               CASE WHEN pd.unesco_ref IS NOT NULL THEN 'unesco-' || pd.unesco_ref END) AS art_key,
                       COALESCE((SELECT n.name FROM geo_entity_name n
-                                 WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
+                                 WHERE n.geo_entity_id = g.geo_entity_id AND lower(n.language_tag) IN (?, ?, 'en')
                                  ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
-                                          n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name
-                 FROM grouped g JOIN geo_entity e ON e.id = g.geo_entity_id
-                ORDER BY g.set_count DESC, g.geo_entity_id""".trimIndent(),
+                                          n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), g.canonical_name) AS display_name
+                 FROM ranked g LEFT JOIN place_detail pd ON pd.geo_entity_id = g.geo_entity_id
+                ORDER BY g.set_count DESC, g.wanted DESC, lower(g.canonical_name), g.geo_entity_id""".trimIndent(),
             { rs, _ ->
                 val setIds = rs.getArray("set_ids").array as Array<*>
                 val names = rs.getArray("set_names").array as Array<*>
                 val keys = rs.getArray("set_keys").array as Array<*>
+                val totals = rs.getArray("set_totals").array as Array<*>
                 LastMemberRow(
                     rs.getObject("geo_entity_id", UUID::class.java), rs.getString("entity_type"), rs.getString("display_name"),
                     rs.getInt("set_count"),
-                    setIds.indices.map { LastMemberSet(setIds[it] as UUID, names[it] as String, keys[it] as String?) }
+                    setIds.indices.map { LastMemberSet(setIds[it] as UUID, names[it] as String, keys[it] as String?, (totals[it] as Number).toInt()) },
+                    rs.getString("category_code"), rs.getString("art_key")
                 )
             },
-            ids, ids, ids, ids, limit, language, baseLanguage, language, baseLanguage
+            ids, ids, ids, ids, userId, limit, language, baseLanguage, language, baseLanguage
         )
     }
 }

@@ -102,6 +102,29 @@ class CollectionSetReadsIntegrationTest {
     }
 
     @Test
+    fun `last members ranks explicit open wants before equally useful alphabetic places`() {
+        val done = member("Done")
+        val alpha = member("Alpha missing")
+        val zulu = member("Zulu missing")
+        val otherSet = UUID.randomUUID()
+        try {
+            jdbc.update("UPDATE collection_member SET removed_at = now() WHERE collection_id = ? AND geo_entity_id = ?", setId, zulu)
+            jdbc.update("INSERT INTO collection(id, name, collection_kind, system_code, name_key) VALUES (?, 'Other', 'SYSTEM_SET', ?, 'test.other')", otherSet, "TEST_" + otherSet)
+            for (id in listOf(done, zulu)) {
+                jdbc.update("INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)", UUID.randomUUID(), otherSet, id)
+            }
+            assertEquals(listOf(alpha, zulu), almostComplete.lastMembers(setOf(done), "en", "en", 20, userId).map { it.geoEntityId })
+            jdbc.update("INSERT INTO place_want_episode(id, user_id, geo_entity_id, wanted_at) VALUES (?, ?, ?, now())", UUID.randomUUID(), userId, zulu)
+            assertEquals(listOf(zulu, alpha), almostComplete.lastMembers(setOf(done), "en", "en", 20, userId).map { it.geoEntityId })
+            assertEquals(listOf(alpha, zulu), almostComplete.lastMembers(setOf(done), "en", "en", 20, OTHER_OWNER_ID).map { it.geoEntityId })
+        } finally {
+            jdbc.update("DELETE FROM place_want_episode WHERE user_id = ? AND geo_entity_id = ?", userId, zulu)
+            jdbc.update("DELETE FROM collection_member WHERE collection_id = ?", otherSet)
+            jdbc.update("DELETE FROM collection WHERE id = ?", otherSet)
+        }
+    }
+
+    @Test
     fun `last members groups one missing entity across started sets and omits others`() {
         val second = UUID.fromString("66666666-6666-4666-8666-666666666328")
         val code2 = "TEST_TV327_SET2"
@@ -119,6 +142,8 @@ class CollectionSetReadsIntegrationTest {
         val row = rows.single { it.geoEntityId == shared }
         assertEquals(2, row.setCount)
         assertEquals(setOf(setId, second), row.sets.map { it.collectionId }.toSet())
+        assertEquals(listOf(2, 2), row.sets.map { it.total })
+        assertEquals(emptyList<Any>(), almostComplete.lastMembers(collected + shared, "en", "en", 20).filter { it.geoEntityId == shared })
         // Unstarted sets never match.
         assertEquals(emptyList<Any>(), almostComplete.lastMembers(emptySet(), "en", "en", 20).filter { it.geoEntityId == shared })
         jdbc.update("DELETE FROM collection_member WHERE collection_id = ?", second)

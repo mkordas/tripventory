@@ -137,7 +137,7 @@ class CollectionService(
     @Transactional(readOnly = true)
     fun lastMembers(userId: UUID, languageTag: String = "en"): List<LastMemberRow> {
         val language = LanguagePreferences.fromAcceptLanguage(languageTag)
-        return almostComplete.lastMembers(footprint.visitedEntityIds(userId), language.exactTag, language.baseTag, MAX_LAST_MEMBERS)
+        return almostComplete.lastMembers(footprint.visitedEntityIds(userId), language.exactTag, language.baseTag, MAX_LAST_MEMBERS, userId)
     }
 
     /**
