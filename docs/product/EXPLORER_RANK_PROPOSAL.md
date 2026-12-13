@@ -1,6 +1,6 @@
 # Explorer Rank — The Living Atlas (TV-407)
 
-**Status:** proposal for TV-408 owner decision; no runtime, scoring, enum or flag change. OD-25 accepts the mechanism, not the provisional OD-14 bands. Keep `tripventory.achievements.explorer-rank-enabled=false` until TV-409 and the calibration/release gates below.
+**Status:** OD-42 selects twenty-stage Atlas Odyssey; exact final names/bands pending TV-410 calibration and TV-408 owner approval; no runtime, scoring, enum or flag change. OD-25 accepts the mechanism, not the provisional OD-14 bands. Keep `tripventory.achievements.explorer-rank-enabled=false` until TV-409 and the calibration/release gates below.
 
 ## Product promise
 
@@ -16,7 +16,7 @@ Three independent concepts: **Rank** = current total TP; **Traits** = how the re
 - No changes to existing award eligibility, source resolution or privacy. Unresolved data stays unknown; never manufacture score to fill a rank. The rank is a projection of today's supported recorded collection, not an assessment of someone's entire life.
 - Reuse `ExplorerRank.of`, `AchievementService`, `TpScoreCalculator`, `AchievementsDto` and existing UI. No new endpoint, DB table, graph traversal or engine for the core.
 
-## Preferred creative candidate D — The Atlas Odyssey (20 stages)
+## Selected direction D — The Atlas Odyssey (20 stages)
 
 Natural everyday travel titles first, increasingly aspirational titles later. The owner endorsed the exact seven-stage finale (XIV–XX) and rejected Cartographer and World Chronicler; do not reintroduce them as rank titles. Earlier names remain editorial candidates; thresholds are unchanged provisional D minima, not approved scores. Five chapters, not separate levels or reward systems: **Discovery** (I–IV), **Exploration** (V–VIII), **The Wider World** (IX–XIII), **Legends** (XIV–XVII), **Beyond Legend** (XVIII–XX). Titles are metaphors, not proof of travel style, expertise, global coverage or superiority.
 
@@ -116,7 +116,7 @@ The title is metaphorical: it never certifies global coverage, distance, a speci
 | B — Compass & Chronicle (8) | Wayfarer 1 · Pathfinder 150 · Voyager 600 · Seasoned Traveller 2,000 · Horizon Seeker 6,000 · Atlas Keeper 15,000 · Worldwalker 40,000 · Living Atlas 90,000 | Compact, fewer transitions, clean mobile presentation. |
 | C — Celestial Atlas (12) | First Light 1 · Wayfarer 75 · Pathfinder 250 · Voyager 700 · Trailblazer 1,500 · Seasoned Traveller 3,000 · Globetrotter 6,000 · Horizon Seeker 12,000 · Atlas Keeper 24,000 · Meridian Keeper 45,000 · Worldwalker 75,000 · Living Atlas 120,000 | More granular early/mid progression, more art/localization, late thresholds particularly uncertain. |
 
-D is the preferred creative candidate with owner-endorsed finale and visual direction; A is the compact fallback, not a claim that ten or twenty is objectively optimal. B is fallback for simplicity; C if testing shows users value additional steps. Retire the earlier Ledger/nautical/Compact candidates: Passport Stamper, Logkeeper, World Archivist, Deckhand, Admiral and generic Master/Paragon do not carry the same aspirational, travel-neutral identity.
+D is the selected owner direction with owner-endorsed finale; A is a historical compact alternative, not a claim that ten or twenty is objectively optimal. B is fallback for simplicity; C if testing shows users value additional steps. Retire the earlier Ledger/nautical/Compact candidates: Passport Stamper, Logkeeper, World Archivist, Deckhand, Admiral and generic Master/Paragon do not carry the same aspirational, travel-neutral identity.
 
 Editorial longlist for owner selection (not new ranks): First Light, First Footstep, Wayfarer, Wanderer, Roamer, Trailfinder, Pathfinder, Voyager, Waymaker, Trailblazer, Seasoned Traveller, Compass Keeper, Map Weaver, Atlas Weaver, Globetrotter, Horizon Seeker, Horizon Hunter, Far Horizons, Meridian Keeper, Meridian Walker, Atlas Keeper, Atlas Laureate, Atlas Master, Worldwalker, World Weaver, World Collector, World of Stories, Earthbound Legend, Atlas Eternal, Living Atlas. Reject confusing synonyms in neighboring levels, titles already used by Traits or Curiosities, militaristic/conquest language, overly long labels, and names implying unsupported achievements. Choose one coherent arc, not a bag of individually catchy titles.
 
