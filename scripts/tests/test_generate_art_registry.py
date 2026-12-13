@@ -180,6 +180,62 @@ class GenerateArtRegistryTest(unittest.TestCase):
         self.assertEqual("TOKEN_OVERLAP", by_pair[("a", "c")])
         self.assertFalse(any("d" in pair for pair in by_pair))
 
+    def test_icon_hierarchy_refinement_matches_live_briefs(self):
+        audit_dir = gen.ROOT / "docs/explore-art/audit"
+        reports = ("ICON_HIERARCHY_REFINEMENT.tsv", "ICON_HIERARCHY_MONUMENTS.tsv")
+        places, _, _ = gen.load_canonical_places(gen.ROOT)
+        _, owners = gen.assign_shards(places)
+        seen = set()
+        brief_cache = {}
+        for report in reports:
+            _, rows = gen.read_tsv(audit_dir / report)
+            for row in rows:
+                key = row["art_key"]
+                self.assertNotIn(key, seen)
+                seen.add(key)
+                if key not in owners:
+                    continue  # Retired keys remain in historical editorial reports.
+                shard = owners[key]
+                if shard not in brief_cache:
+                    _, briefs = gen.read_tsv(gen.BRIEFS_DIR / gen.shard_filename(shard))
+                    brief_cache[shard] = {brief["art_key"]: brief for brief in briefs}
+                brief = brief_cache[shard][key]
+                # Later refinements can supersede an earlier report, but must preserve
+                # an active signature and explicit glyph composition.
+                field = "must_show_features" if brief["brief_review_status"] == "READY" else "candidate_features"
+                self.assertIn(brief["signature_feature"], brief[field].split("|"), key)
+                self.assertTrue(brief["composition"].strip(), key)
+                if brief["signature_feature"] == row["new_primary"] and brief["brief_review_status"] == "DRAFT":
+                    self.assertIn("24 dp:", brief["composition"], key)
+                    self.assertIn(row["new_primary"], brief["composition"], key)
+                peers = [p for p in row["comparison_keys"].split("|") if p]
+                self.assertNotIn(key, peers)
+                self.assertEqual(len(peers), len(set(peers)))
+
+    def test_defining_icon_clues_are_primary(self):
+        required = {
+            "sight-waitomo": ("glowworm",),
+            "sight-postojna": ("train",),
+            "sight-skocjan-caves": ("footbridge", "canyon"),
+            "sight-marina-bay-sands": ("boat", "three"),
+            "sight-petronas-towers": ("skybridge", "two"),
+            "sight-stonehenge": ("lintels",),
+            "sight-statue-of-liberty": ("crown", "torch"),
+            "sight-tiger-nest-monastery": ("cliff",),
+            "sight-taj-mahal": ("dome", "minarets"),
+            "sight-brandenburg-gate": ("quadriga",),
+            "sight-mont-saint-michel": ("abbey spire",),
+        }
+        places, _, _ = gen.load_canonical_places(gen.ROOT)
+        _, owners = gen.assign_shards(places)
+        for key, clues in required.items():
+            if key not in owners:
+                continue
+            _, briefs = gen.read_tsv(gen.BRIEFS_DIR / gen.shard_filename(owners[key]))
+            brief = next(row for row in briefs if row["art_key"] == key)
+            for clue in clues:
+                self.assertIn(clue, brief["signature_feature"].casefold(), key)
+
     def test_validate_brief_row_rejects_incomplete_or_invalid_entries(self):
         valid = {
             "art_key": "sight-test",

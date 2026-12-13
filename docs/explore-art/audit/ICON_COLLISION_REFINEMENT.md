@@ -22,3 +22,7 @@ python3 scripts/generate-art-registry.py --icon-audit > /tmp/icon-audit.json
 ```
 
 The command reads every active canonical brief and checks exact ownership, uniqueness, complete coverage and signature membership. It prints current primary motifs, compositions, component choices and deterministic exact or near textual match candidates (normalized equality or Jaccard >= 0.65 with at least two shared terms). It performs no writes and never changes readiness or confidence. Review flagged pairs against actual art and compare visually at glyph size; the G2/G4 renderer and reviewer gates remain authoritative. Older review and refinement TSVs are intentionally historical snapshots.
+
+## Primary hierarchy follow-up
+
+See [35 further hierarchy refinements](ICON_HIERARCHY_REFINEMENT.md) for cases where the indispensable recognition clue had been relegated to supporting context.
