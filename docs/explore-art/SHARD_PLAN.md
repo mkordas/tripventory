@@ -116,3 +116,5 @@ A second editorial pass replaces 45 previously research-dependent concepts with 
 Natural-property editorial pass: 214 further site-specific candidate scenes, including 88 proposed representative subjects. All six natural shards now have specific candidate motifs rather than generic research prompts. Verify exact species, geological form, component identity, viewpoint and visual references before READY. Running total: 581 individually authored concepts; 899 source-grounded research briefs remain.
 
 Cultural editorial pass 01–07: 227 further site-specific candidate scenes, 53 proposed representative subjects. These are drafts awaiting source and sensitivity verification. Running total: 808 individually authored concepts; 672 research briefs remain.
+
+Cultural editorial pass 08–14: 242 further site-specific candidate scenes, 55 proposed representative subjects. These are drafts awaiting source and sensitivity verification. Running total: 1050 individually authored concepts; 430 research briefs remain.
