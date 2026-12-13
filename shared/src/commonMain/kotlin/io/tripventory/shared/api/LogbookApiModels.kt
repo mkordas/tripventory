@@ -47,9 +47,10 @@ data class OnThisDayEntryDto(
     val title: String,
     val subtitle: String? = null,
     val geoEntityId: String? = null,
-    val echoes: List<OnThisDayEchoDto> = emptyList()
+    val echoes: List<OnThisDayEchoDto> = emptyList(),
+    val targetId: String? = null
 )
 
 /** An earlier independent visit to the same place, or flight through the same airport, on the same month/day. */
 @Serializable
-data class OnThisDayEchoDto(val activityId: String, val kind: String, val occurredOn: String, val yearsAgo: Int, val title: String)
+data class OnThisDayEchoDto(val activityId: String, val kind: String, val occurredOn: String, val yearsAgo: Int, val title: String, val sharedAirports: String? = null)

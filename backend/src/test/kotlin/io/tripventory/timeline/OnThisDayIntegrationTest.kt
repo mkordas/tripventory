@@ -116,6 +116,25 @@ class OnThisDayIntegrationTest {
         assertTrue(onThisDay.page(userId, LocalDate.parse("2025-09-10"), 30, null).entries.isEmpty())
     }
 
+    @Test
+    fun `default page handles more than three memories and keeps distinct flights`() {
+        val (a, b) = jdbc.queryForList("SELECT geo_entity_id FROM airport_detail ORDER BY geo_entity_id LIMIT 2", UUID::class.java).filterNotNull()
+        val f1 = dateOnlyFlight(userId, a, b, "2020-06-01")
+        val f2 = dateOnlyFlight(userId, a, b, "2020-06-01")
+        repeat(30) { trip(userId, "Trip $it", "2020-06-01") }
+        val today = LocalDate.parse("2025-06-01")
+        val page = onThisDay.page(userId, today, 30, null)
+        assertEquals(3, page.highlights.size)
+        assertEquals(30, page.entries.size)
+        assertNotNull(page.nextCursor)
+        val next = onThisDay.page(userId, today, 30, page.nextCursor)
+        val ids = (page.entries + next.entries).map { it.activityId }
+        assertEquals(32, ids.size)
+        assertEquals(32, ids.toSet().size)
+        assertTrue(f1 in ids && f2 in ids)
+        assertNull(next.nextCursor)
+    }
+
     private fun activity(user: UUID, type: String): UUID {
         val id = UUID.randomUUID()
         jdbc.update("INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, ?, 'COMPLETED')", id, user, type)

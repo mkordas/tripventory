@@ -5,7 +5,7 @@ import java.util.Base64
 import java.util.UUID
 
 /** An earlier independent event on the same month/day at the same canonical place or airport. Labelled by whole years, never elapsed days. */
-data class OnThisDayEcho(val activityId: UUID, val kind: LogbookKind, val occurredOn: LocalDate, val yearsAgo: Int, val title: String)
+data class OnThisDayEcho(val activityId: UUID, val kind: LogbookKind, val occurredOn: LocalDate, val yearsAgo: Int, val title: String, val sharedAirports: String? = null)
 
 data class OnThisDayEntry(
     val activityId: UUID,
@@ -15,7 +15,8 @@ data class OnThisDayEntry(
     val title: String,
     val subtitle: String?,
     val geoEntityId: UUID?,
-    val echoes: List<OnThisDayEcho>
+    val echoes: List<OnThisDayEcho>,
+    val targetId: UUID? = null
 )
 
 /** [highlights] are the first (up to three) entries of the newest-first list; [entries] is the keyset-paged list by (year, id). */
