@@ -12,6 +12,7 @@ import io.tripventory.shared.domain.wrapped.WrappedFlight
 import io.tripventory.shared.domain.wrapped.WrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedReadCoverage
 import io.tripventory.shared.domain.wrapped.WrappedSetProgress
+import io.tripventory.shared.domain.wrapped.WrappedSpan
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.serialization.builtins.ListSerializer
@@ -48,7 +49,9 @@ internal suspend fun loadWrappedInput(
             airline = a.flight.marketingCarrierCode ?: a.flight.operatingCarrierCode,
             aircraftType = a.flight.aircraftTypeCode, aircraftTier = a.flight.aircraftTypeCode?.let(tiers::get),
             distanceKm = if (from != null && to != null) FlightDistanceCalculator.greatCircleKm(from, to) else null,
-            distanceHasAmbiguousEndpoints = a.flight.originIata in ambiguousIata || destination in ambiguousIata
+            distanceHasAmbiguousEndpoints = a.flight.originIata in ambiguousIata || destination in ambiguousIata,
+            span = WrappedSpan.of(a.flight.scheduledDeparture.localDateTime, a.flight.scheduledArrival.localDateTime)
+                ?: WrappedSpan.of(a.flight.scheduledDeparture.localDateTime)
         )
     }
     val flownCodes = flights.flatMap { listOf(it.originCode, it.destinationCode) }.toSet()

@@ -125,6 +125,18 @@ class WrappedRenderModelTest {
     }
 
     @Test
+    fun `a journey passport is titled with its dates and plain when dates are hidden`() {
+        val range = WrappedValue.DateRange(kotlinx.datetime.LocalDate(2025, 5, 2), kotlinx.datetime.LocalDate(2025, 5, 4))
+        val dated = WrappedSlide(WrappedSlideKind.JOURNEY_PASSPORT, lines = listOf(WrappedLine("wrapped.line.period", range, WrappedLineKind.DATE))).toRenderModel(en)
+        assertTrue(dated.kicker.startsWith("Your journey · "), dated.kicker)
+        assertEquals(range.format(en), dated.heroValue)
+        val plain = WrappedSlide(WrappedSlideKind.JOURNEY_PASSPORT, lines = listOf(WrappedLine("wrapped.line.flights", WrappedValue.Count(3), WrappedLineKind.FIGURE))).toRenderModel(en)
+        assertEquals("Your journey", plain.kicker)
+        val day = WrappedValue.DateRange(kotlinx.datetime.LocalDate(2025, 5, 2), kotlinx.datetime.LocalDate(2025, 5, 2))
+        assertFalse(day.format(en).contains("–"))
+    }
+
+    @Test
     fun `a passport shows its first line as the hero and names as wide tiles`() {
         val model = WrappedSlide(
             WrappedSlideKind.LIFETIME_PASSPORT,

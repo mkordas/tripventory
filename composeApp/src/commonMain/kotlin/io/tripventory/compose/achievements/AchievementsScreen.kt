@@ -49,7 +49,7 @@ import kotlinx.serialization.builtins.serializer
 
 /** Achievements (`#/achievements`): `TP` banner, Multi-Domain Rarity Vault, filterable Trophy Cabinet and the `Epic..Mythic` unlock toast. */
 @Composable
-internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi? = null) {
+internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi? = null, journey: io.tripventory.shared.domain.wrapped.WrappedRange? = null) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var data by remember(accountNamespace) { mutableStateOf<AchievementsDto?>(null) }
@@ -74,7 +74,12 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     }
     LaunchedEffect(api, accountNamespace) { load() }
 
-    wrapped?.let { WrappedStudioScreen(it, onBack = { wrapped = null }); return }
+    // A journey link (#/achievements?wrapped=from..to) opens the Studio on that range as soon as the data is ready.
+    LaunchedEffect(journey, data) {
+        val dto = data
+        if (journey != null && dto != null && wrapped == null) wrapped = loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi)
+    }
+    wrapped?.let { WrappedStudioScreen(it, onBack = { wrapped = null }, initialRange = journey); return }
     Column(Modifier.fillMaxWidth().testTag("achievements-page"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(strings.text(UiTextAchievements.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         toasts.firstOrNull()?.let { trophy ->

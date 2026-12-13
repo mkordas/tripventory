@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 
 /** Life Logbook (`#/trips?view=logbook`): flights, trips and visits newest first, with an Era scrubber of cumulative years. */
 @Composable
-fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit) {
+fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: String, to: String) -> Unit)? = null) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf(LogbookState()) }
@@ -64,6 +64,14 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit) {
             TextButton(onClick = onBack, modifier = Modifier.testTag("logbook-back")) { Text(strings.text(UiTextWorld.LOGBOOK_BACK)) }
         }
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall)
+        if (onWrapUp != null) {
+            var from by remember { mutableStateOf("") }
+            var to by remember { mutableStateOf("") }
+            io.tripventory.compose.StepDateRangeField(from, to, { f, t -> from = f; to = t }, strings.text(UiTextWorld.LOGBOOK_WRAP_UP), "logbook-wrap-range", Modifier.fillMaxWidth())
+            if (from.isNotBlank()) {
+                Button(onClick = { onWrapUp(from, to.ifBlank { from }) }, modifier = Modifier.testTag("logbook-wrap-go")) { Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP_GO)) }
+            }
+        }
         if (state.eras.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()).testTag("logbook-eras"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 state.eras.forEach { era ->
