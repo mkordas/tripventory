@@ -61,6 +61,7 @@ class MotionCatalogueFactResolver(
         val excluded = ArrayList<ExcludedFact>()
         val facts = ArrayList<Pair<MotionFact, PublicFactAttribution>>()
         val geometry = LinkedHashMap<String, EntityGeometryDto>()
+        var geometryPoints = 0
         for (subject in request.subjects.sorted()) {
             val rows = bySubject[subject]
             if (rows == null) { excluded += ExcludedFact(subject, "", PublicFactExclusion.UNKNOWN_SUBJECT); continue }
@@ -73,6 +74,10 @@ class MotionCatalogueFactResolver(
                 if (methodLabel == null) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.INVALID); continue }
                 val canonicalSubject = canonical.find(r, request.locale)
                 if (canonicalSubject == null) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.CANONICAL_MISMATCH); continue }
+                val asset = canonicalSubject.geometry
+                if ((r.attribute == "geometry") != (asset != null)) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.CANONICAL_MISMATCH); continue }
+                val pointCount = asset?.let { it.points.size + it.components.size + it.outlines.sumOf { ring -> ring.size } } ?: 0
+                if (geometryPoints + pointCount > MAX_GEOMETRY_POINTS) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.LIMIT_EXCEEDED); continue }
                 val id = MotionFactIds.derive(SALT, "${canonicalSubject.key}|${r.attribute}")
                 if (facts.any { it.first.id == id }) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.INVALID); continue }
                 val fact = MotionFact(
@@ -95,7 +100,7 @@ class MotionCatalogueFactResolver(
                 // Each candidate must pass the shared contract on its own; a malformed row is excluded, never fatal.
                 val single = MotionFactSnapshot(MotionFactLimits.SCHEMA_VERSION, MotionPurpose.EDITORIAL_PUBLIC, request.locale, PRIVACY, listOf(fact))
                 if (MotionFactValidator.validate(single).isNotEmpty()) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.INVALID); continue }
-                canonicalSubject.geometry?.let { geometry[id] = it }
+                asset?.let { geometry[id] = it; geometryPoints += pointCount }
                 facts += fact to PublicFactAttribution(id, r.sourceName, r.sourceUrl, r.license, r.credit, r.asOf, r.rightsEvidenceUrl, r.methodology, r.reviewReference, r.rightsNotes, methodLabel)
             }
         }
@@ -139,6 +144,7 @@ class MotionCatalogueFactResolver(
 
     companion object {
         private val PRIVACY = MotionPrivacyPolicy(preset = MotionPrivacyPreset.AGGREGATE, showNames = true)
+        private const val MAX_GEOMETRY_POINTS = 50_000
         const val SALT = "motion-public-catalogue-v1"
         /** Licences compatible with freemium/commercial distribution (OD-13); anything else, incl. unknown, is excluded. */
         val ALLOWED_LICENSES = setOf("CC0", "PD", "CC-BY-4.0", "ODbL-1.0")

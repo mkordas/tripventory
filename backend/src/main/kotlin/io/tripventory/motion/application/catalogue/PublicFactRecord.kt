@@ -52,8 +52,10 @@ data class PublicFactAttribution(val factId: String, val sourceName: String, val
 
 /** No unused column may silently change or disappear from a claim. */
 internal fun PublicFactRecord.hasValidValueShape(): Boolean = when (valueType) {
-    PublicFactValueType.COUNT -> n != null && n >= 0 && unit == null && (of == null || of >= n)
+    PublicFactValueType.COUNT -> n != null && n >= 0 && unit == null && (of == null || of >= n) &&
+        kind in setOf(MotionFactKind.COUNT, MotionFactKind.SET_PROGRESS, MotionFactKind.MEMBERSHIP, MotionFactKind.RECORD)
     PublicFactValueType.MEASURE -> n != null && of == null && unit != null &&
         (n >= 0 || (unit == "m" && kind == MotionFactKind.RECORD))
-    PublicFactValueType.PRESENT, PublicFactValueType.UNKNOWN -> n == null && of == null && unit == null
+    PublicFactValueType.PRESENT -> n == null && of == null && unit == null && kind in setOf(MotionFactKind.ENTITY, MotionFactKind.MEMBERSHIP)
+    PublicFactValueType.UNKNOWN -> n == null && of == null && unit == null
 }

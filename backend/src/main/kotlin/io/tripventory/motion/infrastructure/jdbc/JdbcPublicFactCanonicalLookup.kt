@@ -9,7 +9,9 @@ import io.tripventory.motion.application.catalogue.MotionCatalogueFactResolver
 import io.tripventory.geography.infrastructure.jdbc.JdbcEntityCardExtras
 import io.tripventory.sets.application.WorldSetCatalogLoader
 import io.tripventory.shared.api.EntityGeometryDto
-import kotlinx.serialization.json.Json
+import io.tripventory.shared.api.GeoPointDto
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 import java.security.MessageDigest
 import java.time.Clock
 import org.springframework.context.annotation.Bean
@@ -30,7 +32,7 @@ class JdbcPublicFactCanonicalLookup(
         return when {
             record.subject.startsWith("airport:") && key.matches(Regex("[A-Z0-9-]{1,16}")) -> airport(record, key, locale)
             record.subject.startsWith("entity:") -> entity(record, key, locale)
-            record.subject.startsWith("set:") && key.matches(Regex("[a-z0-9_-]{1,80}")) -> systemSet(record, key, locale)
+            record.subject.startsWith("set:") && key.matches(Regex("[A-Za-z0-9_-]{1,60}")) -> systemSet(record, key, locale)
             else -> null
         }
     }
@@ -65,9 +67,7 @@ class JdbcPublicFactCanonicalLookup(
         val geometry = entityExtras.geometry(id) ?: return null
         val points = geometry.points + geometry.components + geometry.outlines.flatten()
         if (points.size > 20_000 || points.any { it.latitude !in -90.0..90.0 || it.longitude !in -180.0..180.0 }) return null
-        val bytes = Json.encodeToString(EntityGeometryDto.serializer(), geometry).encodeToByteArray()
-        val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
-        return subject.copy(geometry = geometry).takeIf { digest == record.assetSha256 }
+        return subject.copy(geometry = geometry).takeIf { geometryDigest(geometry) == record.assetSha256 }
     }
 
     private fun systemSet(record: PublicFactRecord, key: String, locale: String): CanonicalPublicSubject? {
@@ -82,6 +82,25 @@ class JdbcPublicFactCanonicalLookup(
                 CanonicalPublicSubject("set:" + rs.getString("id"), label) to rs.getLong("members")
             }, key, key.uppercase().replace('-', '_')
         ).singleOrNull()?.takeIf { it.second == record.n }?.first
+    }
+}
+
+/** Versioned binary digest: big-endian sizes and IEEE 754 coordinates, retaining group and ring boundaries. */
+internal fun geometryDigest(geometry: EntityGeometryDto): String {
+    val bytes = ByteArrayOutputStream()
+    DataOutputStream(bytes).use { out ->
+        fun points(values: List<GeoPointDto>) {
+            out.writeInt(values.size)
+            values.forEach { p -> out.writeDouble(p.latitude); out.writeDouble(p.longitude) }
+        }
+        out.writeUTF("motion-geometry-v1")
+        points(geometry.points)
+        out.writeInt(geometry.outlines.size)
+        geometry.outlines.forEach { points(it) }
+        points(geometry.components)
+    }
+    return MessageDigest.getInstance("SHA-256").digest(bytes.toByteArray()).joinToString("") {
+        "%02x".format(it.toInt() and 0xff)
     }
 }
 

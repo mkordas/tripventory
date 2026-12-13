@@ -132,4 +132,15 @@ class MotionCatalogueFactResolverTest {
         assertEquals(listOf(PublicFactExclusion.MISSING_RIGHTS_EVIDENCE), excluded(row(license = "ODbL-1.0")))
         assertEquals(listOf(PublicFactExclusion.MISSING_RIGHTS_EVIDENCE), excluded(row().copy(rightsApproved = false)))
     }
+    @Test fun `present facts and stable capped resolution`() {
+        val present = row().copy(attribute = "presence", kind = io.tripventory.shared.domain.motion.MotionFactKind.ENTITY,
+            valueType = PublicFactValueType.PRESENT, n = null, unit = null)
+        assertTrue(excluded(present).isEmpty())
+        val many = (0..500).map { row().copy(attribute = "elevation$it") }
+        val a = MotionCatalogueFactResolver(many, canonical, clock).resolve(PublicFactRequest(setOf(row().subject)))
+        val b = MotionCatalogueFactResolver(many.reversed(), canonical, clock).resolve(PublicFactRequest(setOf(row().subject)))
+        assertEquals(a, b)
+        assertEquals(500, a.snapshot.facts.size)
+        assertEquals(PublicFactExclusion.LIMIT_EXCEEDED, a.excluded.single().reason)
+    }
 }
