@@ -131,4 +131,13 @@ if (!webOnly && !iosSimOnly) {
         javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
         classpath = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
     }
+    // Place-art pack compiler & tooling (TV-813): ./gradlew -q :composeApp:placeArt --args="pack"
+    tasks.register<JavaExec>("placeArt") {
+        group = "application"
+        description = "Compiles and validates Tripventory place-art packs (see scripts/place-art.sh)."
+        mainClass.set("io.tripventory.compose.art.PlaceArtCliMainKt")
+        workingDir = rootProject.projectDir
+        javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
+        classpath = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
+    }
 }
