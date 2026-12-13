@@ -55,6 +55,8 @@ class GenerateArtRegistryTest(unittest.TestCase):
         changed = replace(places[0], name_en="ZZZ renamed")
         _, renamed = gen.assign_shards([changed, *places[1:]])
         self.assertEqual(original, renamed)
+        _, retired = gen.assign_shards(places[1:])
+        self.assertEqual({k: v for k, v in original.items() if k != places[0].art_key}, retired)
         extra = replace(places[0], art_key="sight-new-test", canonical_id="new-test")
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
@@ -104,6 +106,10 @@ class GenerateArtRegistryTest(unittest.TestCase):
 
         bad_refs_licence = dict(valid, references="https://example.org/a|https://example.org/b (Source B, CC0)")
         self.assertTrue(any("missing https URL or (source, licence)" in e for e in gen.validate_brief_row(bad_refs_licence, "non-unesco/01")))
+        duplicate_refs = dict(valid, references="https://example.org/a (Source A, CC0)|https://example.org/a (Source B, CC0)")
+        self.assertTrue(any("duplicate reference URL" in e for e in gen.validate_brief_row(duplicate_refs, "non-unesco/01")))
+        fake_licence = dict(valid, references="https://example.org/a (Source A, not CC0)|https://example.org/b (Source B, CC0)")
+        self.assertTrue(gen.validate_brief_row(fake_licence, "non-unesco/01"))
 
     def test_lifecycle_preserved_and_drift_detected_in_isolated_copy(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -154,6 +160,12 @@ class GenerateArtRegistryTest(unittest.TestCase):
             reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
             errs = gen.check_artifacts(tmp_root)
             self.assertTrue(any("64-char sha256" in e for e in errs))
+
+            # Failed regeneration leaves the current outputs intact.
+            before = (tmp_root / "catalogue-art/manifest.json").read_bytes()
+            with self.assertRaisesRegex(ValueError, "Staged registry invalid"):
+                gen.write_artifacts(tmp_root)
+            self.assertEqual(before, (tmp_root / "catalogue-art/manifest.json").read_bytes())
 
             # Introduce a missing row in briefs -> bijection mismatch must fail check.
             brief_file = tmp_root / "catalogue-art/briefs/non-unesco-01.tsv"

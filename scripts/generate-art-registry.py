@@ -1217,6 +1217,14 @@ def build_expected_artifacts(root: pathlib.Path, preserve_existing_lifecycle: bo
     shards, art_key_to_shard = assign_shards(places, root)
     for path in (root / "catalogue-art/registry").glob("*.tsv"):
         _, previous = read_tsv(path)
+        if previous:
+            shard = previous[0]["shard"]
+            previous_active = [r["art_key"] for r in previous if r["art_key"] in art_key_to_shard]
+            assigned = [p.art_key for p in shards.get(shard, [])]
+            if assigned[:len(previous_active)] != previous_active:
+                raise ValueError(f"Existing shard order changed in {shard}; append only")
+            if len(assigned) > len(previous_active) and any(r["status"] != "BRIEFED" for r in previous):
+                raise ValueError(f"Cannot append to shard {shard} with drawing work started")
         for row in previous:
             key = row["art_key"]
             if key in art_key_to_shard and row["shard"] != art_key_to_shard[key]:
@@ -1370,6 +1378,11 @@ def write_artifacts(root: pathlib.Path, overwrite_briefs: bool = False) -> None:
     expected = build_expected_artifacts(root, preserve_existing_lifecycle=True)
     art_dir = root / "catalogue-art"
     outputs = {"manifest.json": expected["manifest"], "aliases.tsv": expected["aliases"]}
+    for folder in ("registry", "briefs"):
+        actual = {p.name for p in (art_dir / folder).glob("*.tsv")}
+        extra = actual - set(expected["brief_files" if folder == "briefs" else "registry_files"])
+        if extra:
+            raise ValueError(f"Unexpected {folder} files; explicit migration required: {sorted(extra)}")
     for fname, content in expected["registry_files"].items():
         outputs[f"registry/{fname}"] = content
     for fname, content in expected["brief_files"].items():
@@ -1424,7 +1437,7 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
 
     features = [f.strip() for f in row["must_show_features"].split("|") if f.strip()]
     status = row.get("brief_review_status", "LEGACY")
-    if status not in {"DRAFT", "READY", "LEGACY"}:
+    if status not in {"DRAFT", "READY"} and "brief_review_status" in row:
         errors.append(f"{shard_key}/{art_key}: invalid brief review status")
     if not ((0 <= len(features) <= 4) if status == "DRAFT" else (2 <= len(features) <= 4)):
         errors.append(f"{shard_key}/{art_key}: expected 2-4 must_show_features, got {len(features)}")
@@ -1447,8 +1460,13 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
     if len(urls) != len(set(urls)):
         errors.append(f"{shard_key}/{art_key}: duplicate reference URL")
     for ref in refs:
-        if not REFERENCE_RE.match(ref) or not any(token in ref.rsplit("(", 1)[-1] for token in
-                                                ("CC0", "CC BY", "Public Domain", "ODbL", "licence unverified")):
+        label = ref.rsplit("(", 1)[-1].removesuffix(")")
+        source, sep, licence = label.rpartition(", ")
+        parsed = urllib.parse.urlsplit(ref.split(" ", 1)[0])
+        licence_ok = re.fullmatch(r"(?:CC0(?: 1\.0)?|CC BY(?:-SA)? [1-4]\.0(?: IGO)?|Public Domain|ODbL 1\.0)", licence)
+        pending = status == "DRAFT" and licence.startswith("licence unverified")
+        if (not REFERENCE_RE.fullmatch(ref) or not sep or not source or not parsed.hostname
+                or parsed.scheme != "https" or parsed.username or parsed.password or not (licence_ok or pending)):
             errors.append(f"{shard_key}/{art_key}: reference missing https URL or (source, licence): {ref!r}")
 
     if status == "READY":
@@ -1470,13 +1488,16 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
     return errors
 
 
-def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_ready: bool = False) -> list[str]:
+def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_ready: bool = False,
+                    ready_shard: str | None = None) -> list[str]:
     errors: list[str] = []
     art_dir = root / "catalogue-art"
     reg_dir = art_dir / "registry"
     briefs_dir = art_dir / "briefs"
 
     expected = build_expected_artifacts(root, preserve_existing_lifecycle=True)
+    if ready_shard is not None and ready_shard not in {s["shard"] for s in expected["manifest_obj"]["shards"]}:
+        return [f"Unknown readiness shard: {ready_shard}"]
 
     manifest_path = art_dir / "manifest.json"
     if not manifest_path.is_file():
@@ -1568,7 +1589,8 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
             errors.extend(validate_brief_row(b, shard_key))
             key = b["art_key"]
             ready = b.get("brief_review_status") == "READY"
-            if (require_ready or lifecycle_by_key.get(key) in {"DRAWN", "REVIEWED"}) and not ready:
+            if ((require_ready and (ready_shard is None or ready_shard == shard_key))
+                    or lifecycle_by_key.get(key) in {"DRAWN", "REVIEWED"}) and not ready:
                 errors.append(f"{key}: factual brief must be READY before drawing")
             place = places_by_key.get(key)
             if ready and place and place.component_count > 1 and not b.get("representative_component", "").strip():
@@ -1607,13 +1629,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate or verify the Living Atlas art registry, briefs, and shard plan.")
     parser.add_argument("--check", action="store_true", help="Verify existing registry, briefs, aliases, and manifest offline.")
     parser.add_argument("--require-ready", action="store_true", help="Require every brief to pass the factual readiness gate.")
+    parser.add_argument("--shard", help="Limit the --require-ready gate to one shard, e.g. non-unesco/01.")
     parser.add_argument("--strict-briefs", action="store_true", help="With --check, also require byte-exact match with generated briefs.")
-    parser.add_argument("--overwrite-briefs", action="store_true", help="Overwrite existing brief files when regenerating.")
+    parser.add_argument("--overwrite-briefs", action="store_true", help="Require generated defaults; refuse to overwrite edited briefs.")
     args = parser.parse_args(argv)
+    if (args.require_ready or args.strict_briefs) and not args.check:
+        parser.error("--require-ready and --strict-briefs require --check")
+    if args.shard and not args.require_ready:
+        parser.error("--shard requires --require-ready")
 
     if args.check:
         try:
-            errors = check_artifacts(ROOT, strict_briefs=args.strict_briefs, require_ready=args.require_ready)
+            errors = check_artifacts(ROOT, strict_briefs=args.strict_briefs, require_ready=args.require_ready, ready_shard=args.shard)
         except (ValueError, OSError, KeyError) as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1

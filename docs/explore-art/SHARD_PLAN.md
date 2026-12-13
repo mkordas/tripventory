@@ -43,7 +43,7 @@ The authoritative `catalogue-art/assignments.tsv` pins ownership and row order. 
 - **Golden set (24 places, `hero = true`, confirmed in TV-871 & drawn in TV-890):**
   `sight-eiffel-tower`, `sight-cologne-cathedral`, `sight-notre-dame-paris`, `sight-sagrada-familia`, `sight-colosseum`, `sight-acropolis`, `sight-machu-picchu`, `sight-petra`, `sight-taj-mahal`, `sight-angkor-wat`, `sight-dubrovnik-old-town`, `sight-prague-castle`, `sight-matterhorn`, `sight-fuji`, `sight-iguazu-falls`, `sight-victoria-falls`, `sight-grand-canyon`, `sight-ha-long-bay`, `sight-uluru`, `sight-skocjan-caves`, `sight-yosemite`, `sight-santorini`, `unesco-1363`, `unesco-1194`.
 
-## Source & Rights Spot Audit
+## Research leads and rights verification
 
 - **UNESCO properties (1,273 places):** every draft lists ≥ 2 factual research leads; visual rights and relevance remain to be verified:
   - UNESCO World Heritage Centre listing (`https://whc.unesco.org/en/list/<ref>`, visual asset licence unverified)
@@ -103,6 +103,6 @@ Within each group, places are ordered deterministically by `UNESCO region → pr
 
 ## Brief readiness gate (required before drawing)
 
-All 1,480 briefs begin as **DRAFT**, including the golden set. 81 have individually authored candidate compositions; the rest retain heuristic clues in `candidate_features`, never as mandatory visual facts. The drawing owner must research the actual subject, select two specific and rights-checked references, name the representative component for serial properties, complete the signature/composition/story/avoid/lookalike/distinction/sensitivity fields and record an independent factual reviewer. Only then change `brief_review_status` to `READY`. A DRAWN or REVIEWED registry entry without a READY brief fails validation. `--check --require-ready` is the all-catalogue readiness gate; normal CI allows explicitly unfinished drafts. No claim is made that any draft's visual references have been verified.
+All 1,480 briefs begin as **DRAFT**, including the golden set. 81 have individually authored candidate compositions; the rest retain heuristic clues in `candidate_features`, never as mandatory visual facts. The drawing owner must research the actual subject, select two specific and rights-checked references, name the representative component for serial properties, complete the signature/composition/story/avoid/lookalike/distinction/sensitivity fields and record an independent factual reviewer. Only then change `brief_review_status` to `READY`. A DRAWN or REVIEWED registry entry without a READY brief fails validation. `--check --require-ready` is the all-catalogue readiness gate; normal CI allows explicitly unfinished drafts. For a single shard use `--check --require-ready --shard <group>/<nn>`. No claim is made that any draft's visual references have been verified.
 
-The 24-place golden set remains the owner-approved pilot scope; before production, propose an additional recognition stress set covering geoglyphs, industrial works, memorials, underwater sites, caves and serial properties. Do not silently change the approved golden set or hero identities.
+The 24-place golden set remains the planned pilot scope, pending TV-871 confirmation; before production, propose an additional recognition stress set covering geoglyphs, industrial works, memorials, underwater sites, caves and serial properties. Do not silently change the approved golden set or hero identities.
