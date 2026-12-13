@@ -53,3 +53,9 @@ expect fun rememberSaveBinaryFiles(): (files: List<BinaryFile>, mimeType: String
  */
 @androidx.compose.runtime.Composable
 expect fun rememberOpenMapPoint(): (latitude: Double, longitude: Double, label: String) -> Boolean
+
+/**
+ * The web origin a shared link is built on (`https://host`), or null where the app has no web address (Android and iOS until a
+ * build-config web base URL exists), in which case only the PNG share is offered (TV-376).
+ */
+expect fun platformWebBaseUrl(): String?

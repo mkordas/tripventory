@@ -171,6 +171,29 @@ fun App(
         googleAuthError = restore.exceptionOrNull()?.let { latestStrings.text(UiText.AUTH_FAILED) }
         googleAuthRestoring = false
     }
+    // A shared snapshot link (#/s/<token>, TV-376) is public: it is shown before the sign-in gate and never touches account data.
+    var publicShare by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(250)
+            val parsed = AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot
+            if (parsed != publicShare) publicShare = parsed
+        }
+    }
+    publicShare?.let { share ->
+        CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+            TripventoryTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    io.tripventory.compose.wrapped.SharedSnapshotPage(
+                        token = share.token,
+                        source = remember { io.tripventory.compose.wrapped.KtorSharedSnapshotSource(platformApiBaseUrl()) },
+                        onCollect = { platformSetRouteHash(AppRoutes.toHash(AppRoute.Overview)); publicShare = null }
+                    )
+                }
+            }
+        }
+        return
+    }
     if (googleAuthProvider != null && googleAccount == null) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
         TripventoryTheme {

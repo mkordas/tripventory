@@ -87,12 +87,15 @@ class FlightPresentationTest {
             AppRoute.Explore("collections"),
             AppRoute.EntityCard("3f2c9a52-7b1e-4c1a-9d57-0d3a1f0c6a11"),
             AppRoute.Trash,
+            AppRoute.SharedSnapshot("tvs_AbC-123_def456GHI789jkl"),
             AppRoute.FlightDetail("0a1b2c3d-4e5f"),
             AppRoute.RoadTripDetail("0a1b2c3d-4e5f")
         ).forEach { assertEquals(it, AppRoutes.parse(AppRoutes.toHash(it))) }
         assertEquals(AppRoute.Explore(), AppRoutes.parse("#/explore/something"))
         assertEquals(AppRoute.Overview, AppRoutes.parse(""))
         assertEquals(AppRoute.Overview, AppRoutes.parse("#/nonsense"))
+        assertEquals(AppRoute.Overview, AppRoutes.parse("#/s/<script>"))
+        assertEquals(AppRoute.Overview, AppRoutes.parse("#/s/short"))
         assertEquals(AppRoute.Flights, AppRoutes.parse("#/flights/<script>"))
         assertEquals(AppRoute.Flights, AppRoutes.parse("#/flights/"))
         assertEquals(AppRoute.RoadTrips, AppRoutes.parse("#/trips/<script>"))

@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextPrivacy
+import io.tripventory.compose.platformCopyText
+import io.tripventory.compose.platformWebBaseUrl
 import io.tripventory.shared.api.CreateRedactedSnapshotRequestDto
 import io.tripventory.shared.api.CreatedRedactedSnapshotDto
 import io.tripventory.shared.api.PrivacyScopeDto
@@ -53,6 +55,7 @@ fun PrivacySettingsSection(
     var busy by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var newlyCreated by remember { mutableStateOf<CreatedRedactedSnapshotDto?>(null) }
+    var linkCopied by remember(newlyCreated) { mutableStateOf(false) }
 
     fun reload() {
         scope.launch {
@@ -211,11 +214,19 @@ fun PrivacySettingsSection(
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
+                        // TV-376: on the web the link opens the read-only card page; elsewhere only the API path exists.
+                        val webLink = platformWebBaseUrl()?.let { "$it/#/s/${created.shareToken}" }
                         Text(
-                            text = created.sharePath,
+                            text = webLink ?: created.sharePath,
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.testTag("privacy-created-link-path")
                         )
+                        if (webLink != null) {
+                            OutlinedButton(
+                                onClick = { linkCopied = platformCopyText(webLink) },
+                                modifier = Modifier.testTag("privacy-copy-link")
+                            ) { Text(strings.text(if (linkCopied) UiTextPrivacy.LINK_COPIED else UiTextPrivacy.COPY_LINK)) }
+                        }
                         Text(
                             text = strings.text(UiTextPrivacy.NEW_LINK_HINT),
                             style = MaterialTheme.typography.bodySmall,

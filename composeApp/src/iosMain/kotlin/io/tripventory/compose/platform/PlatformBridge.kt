@@ -192,3 +192,5 @@ actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
         }
     }
 }
+
+actual fun platformWebBaseUrl(): String? = null
