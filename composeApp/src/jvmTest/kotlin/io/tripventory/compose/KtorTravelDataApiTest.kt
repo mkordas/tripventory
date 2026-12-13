@@ -17,6 +17,32 @@ import kotlin.test.assertTrue
 
 class KtorTravelDataApiTest {
     @Test
+    fun `set member pages send filters and cursors and decode the backend response`() = runBlocking {
+        val engine = MockEngine { request ->
+            assertEquals("/api/v1/collections/set-1/members", request.url.encodedPath)
+            assertEquals("MISSING", request.url.parameters["filter"])
+            assertEquals("24", request.url.parameters["limit"])
+            assertEquals("opaque+cursor", request.url.parameters["cursor"])
+            assertEquals("pl", request.headers[HttpHeaders.AcceptLanguage])
+            respond(
+                content = """{"items":[{"geoEntityId":"g1","entityType":"ATTRACTION","name":"Wieża","visited":false,"addedAt":"2026-01-01T00:00:00Z"}],"nextCursor":"next","editionToken":7}""",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val page = KtorTravelDataApi(client, "https://api.tripventory.test", languageTag = "pl")
+                .setMembersPage("set-1", "MISSING", "opaque+cursor", 24)
+            assertEquals(7L, page.editionToken)
+            assertEquals("next", page.nextCursor)
+            assertEquals("Wieża", page.items.single().name)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun `topSightsProgress decodes compact visited IDs payload`() = runBlocking {
         var path = ""
         val engine = MockEngine { request ->

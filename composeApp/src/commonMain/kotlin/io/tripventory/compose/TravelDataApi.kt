@@ -44,6 +44,9 @@ import io.tripventory.shared.api.ImportRevealDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.SetMemberPageDto
+import io.tripventory.shared.api.SetProgressDto
+import io.tripventory.shared.api.SetProgressRequestDto
 import io.tripventory.shared.api.TopSightsProgressDto
 import io.tripventory.shared.api.TrashedActivityDto
 import io.tripventory.shared.api.PlaceSnapshotDto
@@ -93,6 +96,10 @@ interface TravelDataApi {
     suspend fun listUnescoSights(): List<SightCatalogItemDto>
     /** Collectible Entity Card read model; null when the place does not exist. */
     suspend fun entityDetail(entityId: String): EntityDetailDto? = null
+    /** Progress of the given system sets in one call (TV-327). */
+    suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = emptyList()
+    /** One page of a set's members; [filter] is `ALL`, `COLLECTED` or `MISSING` (TV-327). */
+    suspend fun setMembersPage(collectionId: String, filter: String, cursor: String? = null, limit: Int = 24): SetMemberPageDto = SetMemberPageDto()
     suspend fun attractionAchievements(attractionId: String): List<AttractionAchievementDto> = emptyList()
     suspend fun confirmAttractionAchievement(attractionId: String, slug: String, observation: AchievementObservationDto): Unit =
         throw UnsupportedOperationException("Attraction achievements not configured")
@@ -252,6 +259,16 @@ class KtorTravelDataApi(
 
     override suspend fun listTopSights(): List<SightCatalogItemDto> = call { token ->
         http.get("$baseUrl/api/v1/sights/top-1000") { auth(token) }.body()
+    }
+
+    override suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = call { token ->
+        http.post("$baseUrl/api/v1/collections/progress") { auth(token); contentType(ContentType.Application.Json); setBody(SetProgressRequestDto(collectionIds)) }.body()
+    }
+
+    override suspend fun setMembersPage(collectionId: String, filter: String, cursor: String?, limit: Int): SetMemberPageDto = call { token ->
+        http.get("$baseUrl/api/v1/collections/$collectionId/members") {
+            auth(token); parameter("filter", filter); parameter("limit", limit); cursor?.let { parameter("cursor", it) }
+        }.body()
     }
 
     override suspend fun entityDetail(entityId: String): EntityDetailDto? = call { token ->
