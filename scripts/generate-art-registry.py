@@ -1164,11 +1164,11 @@ def build_brief_row(p: PlaceRecord) -> dict[str, str]:
         "art_key": p.art_key,
         "subject": subject.replace("\t", " "),
         "viewpoint": viewpoint.replace("\t", " "),
-        "must_show_features": features.replace("\t", " ") if override else "",
+        "must_show_features": "",
         "accents": accent_str,
         "references": "|".join(refs),
         "notes": notes.replace("\t", " "),
-        "candidate_features": "" if override else features.replace("\t", " "),
+        "candidate_features": features.replace("\t", " "),
         "brief_review_status": "DRAFT",
         "signature_feature": features.split("|")[0] if override else "",
         "representative_component": (override or {}).get("representative_component", "")
@@ -1443,7 +1443,9 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
     status = row.get("brief_review_status", "LEGACY")
     if status not in {"DRAFT", "READY"} and "brief_review_status" in row:
         errors.append(f"{shard_key}/{art_key}: invalid brief review status")
-    if not ((0 <= len(features) <= 4) if status == "DRAFT" else (2 <= len(features) <= 4)):
+    if status == "DRAFT" and features:
+        errors.append(f"{shard_key}/{art_key}: DRAFT features belong in candidate_features")
+    if not ((len(features) == 0) if status == "DRAFT" else (2 <= len(features) <= 4)):
         errors.append(f"{shard_key}/{art_key}: expected 2-4 must_show_features, got {len(features)}")
     elif len({f.casefold() for f in features}) != len(features):
         errors.append(f"{shard_key}/{art_key}: duplicate must_show_features")
@@ -1474,6 +1476,8 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
             errors.append(f"{shard_key}/{art_key}: reference missing https URL or (source, licence): {ref!r}")
 
     if status == "READY":
+        if row.get("lookalikes", "").startswith("Pending visual research") or row.get("distinguishing_features", "").startswith("Candidate comparison:"):
+            errors.append(f"{shard_key}/{art_key}: READY needs verified visual comparisons, not draft suggestions")
         for field in ("signature_feature", "composition", "visual_story", "avoid", "lookalikes",
                       "distinguishing_features", "cultural_sensitivity", "reviewer"):
             if not row.get(field, "").strip():

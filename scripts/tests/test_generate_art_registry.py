@@ -90,7 +90,9 @@ class GenerateArtRegistryTest(unittest.TestCase):
                 key = row["art_key"]
                 self.assertNotIn(key, keys)
                 keys.add(key)
-                field = "must_show_features" if row["must_show_features"] else "candidate_features"
+                field = "candidate_features" if row["brief_review_status"] == "DRAFT" else "must_show_features"
+                if row["brief_review_status"] == "DRAFT":
+                    self.assertFalse(row["must_show_features"], key)
                 features = [f.strip() for f in row[field].split("|") if f.strip()]
                 self.assertGreaterEqual(len(features), 2, key)
                 self.assertLessEqual(len(features), 4, key)
@@ -171,9 +173,20 @@ class GenerateArtRegistryTest(unittest.TestCase):
                               features=["test ridge", "test pan"])
             proof = gen.review_path(tmp_root, "non-unesco/01", key)
             proof.parent.mkdir(parents=True, exist_ok=True)
+            proof.unlink(missing_ok=True)
             self.assertTrue(any("review evidence JSON" in e for e in gen.check_artifacts(tmp_root)))
             proof.write_text(json.dumps(evidence), encoding="utf-8")
             self.assertEqual([], gen.check_artifacts(tmp_root))
+            from dataclasses import replace
+            stale_place = replace(place, name_en="changed name")
+            self.assertTrue(any("placeSha256 mismatch" in e for e in gen.validate_review(tmp_root, "non-unesco/01", stale_place, rows[0])))
+            evidence["author"] = evidence["reviewer"]
+            proof.write_text(json.dumps(evidence), encoding="utf-8")
+            self.assertTrue(any("distinct declared identities" in e for e in gen.check_artifacts(tmp_root)))
+            evidence["author"] = "artist"
+            proof.write_text(json.dumps(evidence), encoding="utf-8")
+            svg.write_text("<svg/>", encoding="utf-8")
+            self.assertTrue(any("source_hash does not match" in e for e in gen.check_artifacts(tmp_root)))
             svg.unlink()
             self.assertTrue(any("existing SVG" in e for e in gen.check_artifacts(tmp_root)))
             svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
