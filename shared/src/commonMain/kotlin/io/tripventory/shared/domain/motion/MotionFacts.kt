@@ -145,7 +145,8 @@ object MotionFactValidator {
                     err("$b.value", MotionErrorCode.OUT_OF_RANGE)
                 }
                 is MotionFactValue.Measure -> {
-                    if (v.amount !in 0..MotionFactLimits.MAX_COUNT) err("$b.value.amount", MotionErrorCode.OUT_OF_RANGE)
+                    val minimum = if (v.unit == "m" && f.kind == MotionFactKind.RECORD) -MotionFactLimits.MAX_COUNT else 0L
+                    if (v.amount !in minimum..MotionFactLimits.MAX_COUNT) err("$b.value.amount", MotionErrorCode.OUT_OF_RANGE)
                     if (v.unit !in MotionFactLimits.units) err("$b.value.unit", MotionErrorCode.INVALID_ENUM)
                 }
                 MotionFactValue.Present, MotionFactValue.Unknown -> Unit

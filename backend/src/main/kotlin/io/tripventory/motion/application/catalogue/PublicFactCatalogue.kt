@@ -10,12 +10,13 @@ object PublicFactCatalogue {
     val header = listOf(
         "subject", "attribute", "kind", "valueType", "n", "of", "unit", "scope", "label", "labelKey", "methodKey", "version",
         "sourceUrl", "sourceName", "asOf", "license", "credit", "timeSensitive", "approval",
+        "verification", "rightsEvidenceUrl", "methodology", "reviewReference",
     )
 
     fun parse(text: String): List<PublicFactRecord> {
         val lines = text.lineSequence().mapIndexed { i, l -> (i + 1) to l.trimEnd('\r') }
             .filter { it.second.isNotBlank() && !it.second.startsWith("#") }.toList()
-        if (lines.isEmpty()) return emptyList()
+        require(lines.isNotEmpty()) { "Missing $FILE header" }
         require(lines.first().second.split('\t') == header) { "Unexpected $FILE header" }
         val seen = HashSet<String>()
         return lines.drop(1).map { (no, line) ->
@@ -27,7 +28,7 @@ object PublicFactCatalogue {
                 attribute = c[1].trim().ifEmpty { bad("missing attribute") },
                 kind = runCatching { MotionFactKind.valueOf(c[2].trim()) }.getOrElse { bad("bad kind") },
                 valueType = runCatching { PublicFactValueType.valueOf(c[3].trim()) }.getOrElse { bad("bad valueType") },
-                n = c[4].trim().toLongOrNull() ?: bad("bad n"),
+                n = c[4].trim().takeIf { it.isNotEmpty() }?.let { it.toLongOrNull() ?: bad("bad n") },
                 of = c[5].trim().takeIf { it.isNotEmpty() }?.let { it.toLongOrNull() ?: bad("bad of") },
                 unit = c[6].trim().takeIf { it.isNotEmpty() },
                 scope = runCatching { MotionFactScopeKind.valueOf(c[7].trim()) }.getOrElse { bad("bad scope") }
@@ -43,7 +44,13 @@ object PublicFactCatalogue {
                 credit = c[16].trim(),
                 timeSensitive = when (c[17].trim()) { "true" -> true; "false" -> false; else -> bad("bad timeSensitive") },
                 approval = runCatching { PublicFactApproval.valueOf(c[18].trim()) }.getOrElse { bad("bad approval") },
+                verification = runCatching { PublicFactVerification.valueOf(c[19].trim()) }.getOrElse { bad("bad verification") },
+                rightsEvidenceUrl = c[20].trim(),
+                methodology = c[21].trim(),
+                reviewReference = c[22].trim(),
             )
+            require('|' !in record.subject && '|' !in record.attribute) { "$FILE row $no: invalid key" }
+            require(record.hasValidValueShape()) { "$FILE row $no: inconsistent value columns" }
             require(seen.add(record.canonicalKey)) { "$FILE row $no: duplicate ${record.canonicalKey}" }
             record
         }

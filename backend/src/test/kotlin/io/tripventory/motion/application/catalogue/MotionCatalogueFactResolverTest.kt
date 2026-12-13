@@ -4,6 +4,9 @@ import io.tripventory.shared.domain.motion.MotionFactSource
 import io.tripventory.shared.domain.motion.MotionFactValidator
 import io.tripventory.shared.domain.motion.MotionFactValue
 import io.tripventory.shared.domain.motion.MotionPurpose
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import java.time.LocalDate
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -12,8 +15,11 @@ import org.junit.jupiter.api.assertThrows
 
 class MotionCatalogueFactResolverTest {
     private val today = LocalDate.of(2026, 12, 12)
-    private val shipped = PublicFactCatalogue.load()
-    private val resolver = MotionCatalogueFactResolver(shipped)
+    private val clock = Clock.fixed(Instant.parse("2026-12-12T00:00:00Z"), ZoneOffset.UTC)
+    private val pending = PublicFactCatalogue.load()
+    private val shipped = pending.map { it.copy(verification = PublicFactVerification.VERIFIED, rightsEvidenceUrl = "https://example.org/rights", methodology = "Test method", reviewReference = "test-review", approval = PublicFactApproval.EDITORIAL_APPROVED) }
+    private val canonical = PublicFactCanonicalLookup { r, _ -> CanonicalPublicSubject(r.subject, r.label) }
+    private val resolver = MotionCatalogueFactResolver(shipped, canonical, clock)
     private val all = setOf("set:benelux", "airport:ZUDC", "airport:SLLP")
 
     private fun row(license: String = "CC0", credit: String = "Credit", url: String = "https://example.org/x", asOf: LocalDate = LocalDate.of(2026, 12, 1),
@@ -21,11 +27,11 @@ class MotionCatalogueFactResolverTest {
         .copy(license = license, credit = credit, sourceUrl = url, asOf = asOf, timeSensitive = timeSensitive, approval = approval)
 
     private fun excluded(r: PublicFactRecord) =
-        MotionCatalogueFactResolver(listOf(r)).resolve(PublicFactRequest(setOf(r.subject), today)).excluded.map { it.reason }
+        MotionCatalogueFactResolver(listOf(r), canonical, clock).resolve(PublicFactRequest(setOf(r.subject))).excluded.map { it.reason }
 
     @Test fun `resolves benelux and two airport elevations deterministically`() {
-        val a = resolver.resolve(PublicFactRequest(all, today))
-        val b = resolver.resolve(PublicFactRequest(all.reversed().toSet(), today))
+        val a = resolver.resolve(PublicFactRequest(all))
+        val b = resolver.resolve(PublicFactRequest(all.reversed().toSet()))
         assertEquals(a, b)
         assertEquals(MotionPurpose.EDITORIAL_PUBLIC, a.snapshot.purpose)
         assertEquals(3, a.snapshot.facts.size)
@@ -40,7 +46,7 @@ class MotionCatalogueFactResolverTest {
     }
 
     @Test fun `unknown subject is excluded not invented`() {
-        val r = resolver.resolve(PublicFactRequest(setOf("set:atlantis"), today))
+        val r = resolver.resolve(PublicFactRequest(setOf("set:atlantis")))
         assertTrue(r.snapshot.facts.isEmpty())
         assertEquals(PublicFactExclusion.UNKNOWN_SUBJECT, r.excluded.single().reason)
     }
@@ -61,8 +67,8 @@ class MotionCatalogueFactResolverTest {
     }
 
     @Test fun `subject bound and no personal sources`() {
-        assertThrows<IllegalArgumentException> { resolver.resolve(PublicFactRequest((1..26).map { "set:s$it" }.toSet(), today)) }
-        val snap = resolver.resolve(PublicFactRequest(all, today)).snapshot
+        assertThrows<IllegalArgumentException> { resolver.resolve(PublicFactRequest((1..26).map { "set:s$it" }.toSet())) }
+        val snap = resolver.resolve(PublicFactRequest(all)).snapshot
         assertTrue(snap.facts.none { it.provenance.source in setOf(MotionFactSource.USER_CONFIRMED, MotionFactSource.DERIVED_READ_TIME, MotionFactSource.IMPORTED) })
     }
 
@@ -70,7 +76,7 @@ class MotionCatalogueFactResolverTest {
         val head = PublicFactCatalogue.header.joinToString("\t")
         assertThrows<IllegalArgumentException> { PublicFactCatalogue.parse("wrong\theader\nx") }
         assertThrows<IllegalArgumentException> { PublicFactCatalogue.parse("$head\nonly\tthree\tcols") }
-        val line = shipped.first().let { "set:benelux\tmembers\tMEMBERSHIP\tCOUNT\t3\t3\t\tCURRENT\tB\tmotion.a\tmotion.b\tcatalogue-2026.12\thttps://x.org\tS\t2026-12-01\tCC0\tC\ttrue\tNONE" }
+        val line = "set:benelux\tmembers\tMEMBERSHIP\tCOUNT\t3\t3\t\tCURRENT\tB\tmotion.a\tmotion.b\tcatalogue-2026.12\thttps://x.org\tS\t2026-12-01\tCC0\tC\ttrue\tNONE\tPENDING\t\t\t"
         assertEquals(1, PublicFactCatalogue.parse("$head\n$line").size)
         assertThrows<IllegalArgumentException> { PublicFactCatalogue.parse("$head\n$line\n$line") }
     }
@@ -79,7 +85,34 @@ class MotionCatalogueFactResolverTest {
         val bad = row().copy(kind = io.tripventory.shared.domain.motion.MotionFactKind.COUNT, of = 5)
         assertEquals(listOf(PublicFactExclusion.INVALID), excluded(bad))
         assertEquals(listOf(PublicFactExclusion.INVALID), excluded(row().copy(n = 2_000_000_000L)))
-        assertThrows<IllegalArgumentException> { resolver.resolve(PublicFactRequest(all, today, locale = "xx")) }
-        assertThrows<IllegalArgumentException> { MotionCatalogueFactResolver(listOf(row(), row())) }
+        assertThrows<IllegalArgumentException> { resolver.resolve(PublicFactRequest(all, locale = "xx")) }
+        assertThrows<IllegalArgumentException> { MotionCatalogueFactResolver(listOf(row(), row()), canonical, clock) }
+    }
+    @Test fun `unreviewed shipped data never becomes an editorial fact`() {
+        val result = MotionCatalogueFactResolver(pending, canonical, clock).resolve(PublicFactRequest(all))
+        assertTrue(result.snapshot.facts.isEmpty())
+        assertEquals(3, result.excluded.size)
+        assertTrue(result.attributions.isEmpty())
+    }
+
+    @Test fun `invalid HTTPS and missing rights evidence fail closed`() {
+        for (url in listOf("https://", "https:///x", "https://user@host.example/x", "https://host.example:8080/x")) {
+            assertEquals(listOf(PublicFactExclusion.UNSAFE_SOURCE), excluded(row(url = url)))
+        }
+        assertEquals(listOf(PublicFactExclusion.MISSING_RIGHTS_EVIDENCE), excluded(row().copy(rightsEvidenceUrl = "")))
+        assertEquals(listOf(PublicFactExclusion.UNVERIFIED), excluded(row().copy(reviewReference = "")))
+        assertThrows<IllegalArgumentException> { PublicFactCatalogue.parse("") }
+    }
+
+    @Test fun `canonical mismatches do not leak a fact`() {
+        val result = MotionCatalogueFactResolver(shipped, PublicFactCanonicalLookup { _, _ -> null }, clock)
+            .resolve(PublicFactRequest(all))
+        assertTrue(result.snapshot.facts.isEmpty())
+        assertTrue(result.excluded.all { it.reason == PublicFactExclusion.CANONICAL_MISMATCH })
+    }
+
+    @Test fun `negative elevations are valid but negative counts are not`() {
+        assertTrue(excluded(row().copy(n = -10)).isEmpty())
+        assertEquals(listOf(PublicFactExclusion.INVALID), excluded(row().copy(valueType = PublicFactValueType.COUNT, n = -1, unit = null)))
     }
 }

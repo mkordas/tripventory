@@ -4,7 +4,9 @@ import io.tripventory.shared.domain.motion.MotionFactKind
 import io.tripventory.shared.domain.motion.MotionFactScopeKind
 import java.time.LocalDate
 
-enum class PublicFactValueType { COUNT, MEASURE }
+enum class PublicFactValueType { COUNT, MEASURE, PRESENT, UNKNOWN }
+
+enum class PublicFactVerification { PENDING, VERIFIED }
 
 enum class PublicFactApproval { NONE, EDITORIAL_APPROVED }
 
@@ -14,7 +16,7 @@ data class PublicFactRecord(
     val attribute: String,
     val kind: MotionFactKind,
     val valueType: PublicFactValueType,
-    val n: Long,
+    val n: Long?,
     val of: Long?,
     val unit: String?,
     val scope: MotionFactScopeKind,
@@ -29,14 +31,26 @@ data class PublicFactRecord(
     val credit: String,
     val timeSensitive: Boolean,
     val approval: PublicFactApproval,
+    val verification: PublicFactVerification = PublicFactVerification.PENDING,
+    val rightsEvidenceUrl: String = "",
+    val methodology: String = "",
+    val reviewReference: String = "",
 ) {
     /** Canonical key behind the opaque fact id: stable, never a localized label. */
     val canonicalKey: String get() = "$subject|$attribute"
 }
 
 /** Why a row was left out of a story; unknown or unverifiable claims are excluded, never guessed. */
-enum class PublicFactExclusion { UNKNOWN_SUBJECT, LICENSE_NOT_ALLOWED, MISSING_CREDIT, UNSAFE_SOURCE, STALE, NEEDS_EDITORIAL_APPROVAL, INVALID }
+enum class PublicFactExclusion { UNKNOWN_SUBJECT, LICENSE_NOT_ALLOWED, MISSING_CREDIT, UNSAFE_SOURCE, STALE, NEEDS_EDITORIAL_APPROVAL, UNVERIFIED, MISSING_RIGHTS_EVIDENCE, CANONICAL_MISMATCH, LIMIT_EXCEEDED, INVALID }
 
 data class ExcludedFact(val subject: String, val attribute: String, val reason: PublicFactExclusion)
 
-data class PublicFactAttribution(val factId: String, val sourceName: String, val sourceUrl: String, val license: String, val credit: String, val asOf: LocalDate)
+data class PublicFactAttribution(val factId: String, val sourceName: String, val sourceUrl: String, val license: String, val credit: String, val asOf: LocalDate, val rightsEvidenceUrl: String, val methodology: String, val reviewReference: String)
+
+/** No unused column may silently change or disappear from a claim. */
+internal fun PublicFactRecord.hasValidValueShape(): Boolean = when (valueType) {
+    PublicFactValueType.COUNT -> n != null && n >= 0 && unit == null && (of == null || of >= n)
+    PublicFactValueType.MEASURE -> n != null && of == null && unit != null &&
+        (n >= 0 || (unit == "m" && kind == MotionFactKind.RECORD))
+    PublicFactValueType.PRESENT, PublicFactValueType.UNKNOWN -> n == null && of == null && unit == null
+}
