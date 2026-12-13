@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
@@ -44,7 +45,7 @@ internal fun LastMemberShelf(rows: List<LastMemberDto>, onOpen: ((String) -> Uni
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth().testTag("explore-last-member-${row.geoEntityId}")
-                    .let { if (onOpen != null) it.clickable { onOpen(row.geoEntityId) } else it }
+                    .let { if (onOpen != null) it.clickable(role = Role.Button) { onOpen(row.geoEntityId) } else it }
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(row.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)

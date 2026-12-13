@@ -261,9 +261,10 @@ private fun ExploreHubContent(
     }
 
     // Separate effect: the "one away" shelf is optional and never blocks or fails the world sets (TV-335).
-    LaunchedEffect(api, accountNamespace, active, setsReload) {
+    LaunchedEffect(api, accountNamespace, active, setsReload, countryPrefsVersion) {
         if (!active) return@LaunchedEffect
-        cancellableRunCatching { api.lastMembers() }.onSuccess { lastMembers = it }
+        // A failed refresh hides the shelf rather than showing last-piece rows that may be stale.
+        cancellableRunCatching { api.lastMembers() }.onSuccess { lastMembers = it }.onFailure { lastMembers = emptyList() }
     }
 
     // Separate effect: the large UNESCO list must never delay the other sets.
