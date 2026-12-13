@@ -1,18 +1,20 @@
 package io.tripventory.shared.offline.places
 
+import io.tripventory.shared.api.ExploreMetadata
+import kotlinx.serialization.json.Json
 import io.tripventory.shared.api.PlaceSnapshotDto
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
 
 /**
  * Compact, deterministic text form of the place snapshot for [io.tripventory.shared.offline.store.ChunkedLocalStore].
  *
- * Line 1: `TVPL1<TAB>version<TAB>count`; then one tab-separated line per place (14 columns).
+ * Line 1: `TVPL2<TAB>version<TAB>count`; then one tab-separated line per place (15 columns, including optional Explore JSON).
  * `\N` is null; `\\`, `\t`, `\n`, and `\r` escape separators inside text. [decode] is strict and returns null
  * for anything malformed so a damaged local copy is never half-used.
  */
 object PlaceSnapshotCodec {
-    private const val MAGIC = "TVPL1"
-    private const val FIELD_COUNT = 14
+    private const val MAGIC = "TVPL2"
+    private const val FIELD_COUNT = 15
     private const val NULL = "\\N"
     private val ALLOWED_TYPES = setOf("TERRITORIAL_UNIT", "CITY", "ATTRACTION", "AIRPORT", "TRANSPORT_HUB")
 
@@ -33,7 +35,8 @@ object PlaceSnapshotCodec {
                 p.withinCityBoundaryParentId,
                 p.parentCountryIds.joinToString(","),
                 p.worldSetCodes.joinToString(","),
-                p.searchRank?.toString()
+                p.searchRank?.toString(),
+                p.explore?.encoded()
             ).joinTo(this, "\t") { it?.let(::escape) ?: NULL }
             append('\n')
         }
@@ -43,18 +46,18 @@ object PlaceSnapshotCodec {
         val lines = text.split('\n')
         if (lines.isEmpty()) return null
         val header = lines[0].split('\t')
-        if (header.size != 3 || header[0] != MAGIC) return null
+        if (header.size != 3 || header[0] !in setOf(MAGIC, "TVPL1")) return null
         val version = unescape(header[1]) ?: return null
         val count = header[2].toIntOrNull()?.takeIf { it >= 0 } ?: return null
         val rows = lines.drop(1).let { if (it.lastOrNull() == "") it.dropLast(1) else it }
         if (rows.size != count) return null
-        val places = rows.map { decodeRow(it) ?: return null }
+        val places = rows.map { decodeRow(it, header[0] == MAGIC) ?: return null }
         return PlaceSnapshotDto(version, places)
     }
 
-    private fun decodeRow(line: String): PlaceSnapshotEntryDto? {
+    private fun decodeRow(line: String, current: Boolean): PlaceSnapshotEntryDto? {
         val raw = line.split('\t')
-        if (raw.size != FIELD_COUNT) return null
+        if (raw.size != (if (current) FIELD_COUNT else 14)) return null
         val f = raw.map { if (it == NULL) null else (unescape(it) ?: return null) }
         val id = f[0]?.takeIf(String::isNotBlank) ?: return null
         val entityType = f[1]?.takeIf { it in ALLOWED_TYPES } ?: return null
@@ -77,7 +80,10 @@ object PlaceSnapshotCodec {
             withinCityBoundaryParentId = f[10],
             parentCountryIds = f[11]?.split(',')?.filter(String::isNotEmpty) ?: emptyList(),
             worldSetCodes = f[12]?.split(',')?.filter(String::isNotEmpty) ?: emptyList(),
-            searchRank = searchRank
+            searchRank = searchRank,
+            explore = f.getOrNull(14)?.let { json ->
+                try { Json.decodeFromString<ExploreMetadata>(json) } catch (_: IllegalArgumentException) { return null }
+            }
         )
     }
 

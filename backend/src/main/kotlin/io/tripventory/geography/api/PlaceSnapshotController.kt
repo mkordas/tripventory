@@ -1,5 +1,6 @@
 package io.tripventory.geography.api
 
+import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.geography.application.PlaceSnapshot
 import io.tripventory.geography.application.PlaceSnapshotService
 import org.springframework.http.CacheControl
@@ -51,7 +52,8 @@ data class PlaceSnapshotEntryResponse(
     val withinCityBoundaryParentId: UUID?,
     val parentCountryIds: List<UUID>,
     val worldSetCodes: List<String>,
-    val searchRank: Long?
+    val searchRank: Long?,
+    val explore: ExploreMetadata? = null
 )
 
 private fun PlaceSnapshot.toResponse() = PlaceSnapshotResponse(
@@ -71,7 +73,8 @@ private fun PlaceSnapshot.toResponse() = PlaceSnapshotResponse(
             withinCityBoundaryParentId = it.withinCityBoundaryParentId,
             parentCountryIds = it.parentCountryIds,
             worldSetCodes = it.worldSetCodes,
-            searchRank = it.searchRank
+            searchRank = it.searchRank,
+            explore = it.explore
         )
     }
 )

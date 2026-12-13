@@ -4,7 +4,11 @@ import io.tripventory.geography.application.AttractionSnapshotRow
 import io.tripventory.geography.application.CitySnapshotRow
 import io.tripventory.geography.application.PlaceSnapshotRepository
 import io.tripventory.geography.application.SnapshotCountryParent
+import io.tripventory.geography.unesco.UnescoCatalogLoader
+import io.tripventory.shared.api.ExploreMetadata
+import io.tripventory.shared.api.SnapshotPoint
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.RowCallbackHandler
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -16,7 +20,10 @@ import java.util.UUID
  * parents in a single batch query.
  */
 @Repository
-class JdbcPlaceSnapshotRepository(private val jdbc: JdbcTemplate) : PlaceSnapshotRepository {
+class JdbcPlaceSnapshotRepository(
+    private val jdbc: JdbcTemplate,
+    private val unesco: UnescoCatalogLoader
+) : PlaceSnapshotRepository {
     override fun loadWorldSetAttractions(): List<AttractionSnapshotRow> {
         val raw = jdbc.query(
             """SELECT e.id,
@@ -37,6 +44,21 @@ class JdbcPlaceSnapshotRepository(private val jdbc: JdbcTemplate) : PlaceSnapsho
                       pd.elevation_meters,
                       COALESCE(pd.is_roadless_island, FALSE) AS is_roadless_island,
                       pd.unesco_ref,
+                      best.prominence, best.illustration_asset_key,
+                      ARRAY(
+                        SELECT DISTINCT ON (lower(n.language_tag)) lower(n.language_tag) || ':' || n.name
+                          FROM geo_entity_name n
+                         WHERE n.geo_entity_id = e.id
+                           AND lower(n.language_tag) IN ('pl','de','es','fr','it','pt')
+                         ORDER BY lower(n.language_tag), n.is_preferred_name DESC, n.name_type, n.name
+                      ) AS translations,
+                      ARRAY(
+                        SELECT ST_Y(c.geom)::text || ':' || ST_X(c.geom)::text
+                          FROM geo_entity_geometry c
+                         WHERE c.geo_entity_id = e.id AND c.geometry_role = 'COMPONENT_POINT'
+                           AND c.source_code = 'UNESCO_WHC' AND NOT ST_IsEmpty(c.geom)
+                         ORDER BY c.id
+                      ) AS components,
                       (SELECT r.parent_geo_entity_id
                          FROM geo_entity_relationship r
                          JOIN geo_entity p ON p.id = r.parent_geo_entity_id
@@ -54,6 +76,16 @@ class JdbcPlaceSnapshotRepository(private val jdbc: JdbcTemplate) : PlaceSnapsho
                       ) AS world_set_codes
                  FROM geo_entity e
                  LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
+                 LEFT JOIN LATERAL (
+                     SELECT sce.rank + CASE sc.collection_code
+                                WHEN 'WORLD_ICONS_250' THEN 0
+                                WHEN 'WORLD_UNESCO' THEN 1000 ELSE 250 END AS prominence,
+                            sce.illustration_asset_key
+                       FROM sight_catalog_entry sce
+                       JOIN sight_collection sc ON sc.id = sce.collection_id
+                      WHERE sce.geo_entity_id = e.id AND sce.active
+                      ORDER BY prominence, sc.collection_code LIMIT 1
+                 ) best ON TRUE
                  LEFT JOIN LATERAL (
                      SELECT geom FROM geo_entity_geometry
                       WHERE geo_entity_id = e.id AND geometry_role = 'PRIMARY'
@@ -82,11 +114,35 @@ class JdbcPlaceSnapshotRepository(private val jdbc: JdbcTemplate) : PlaceSnapsho
                 unescoRef = rs.getString("unesco_ref"),
                 withinCityBoundaryParentId = rs.getObject("within_city_parent_id", UUID::class.java),
                 worldSetCodes = setArray?.mapNotNull { it?.toString() }.orEmpty(),
-                parentCountries = emptyList()
+                parentCountries = emptyList(),
+                explore = ExploreMetadata(
+                    prominence = rs.getObject("prominence") as? Int ?: Int.MAX_VALUE,
+                    artKey = rs.getString("illustration_asset_key"),
+                    localizedNames = (rs.getArray("translations").array as Array<*>).associate {
+                        it.toString().substringBefore(':') to it.toString().substringAfter(':')
+                    },
+                    componentPoints = (rs.getArray("components").array as Array<*>).map {
+                        SnapshotPoint(it.toString().substringBefore(':').toDouble(), it.toString().substringAfter(':').toDouble())
+                    }
+                )
             )
         }
         if (raw.isEmpty()) return emptyList()
 
+        // Preserve both records for search. Block map publication until the owner resolves a split identity.
+        val links = unesco.curatedLinks.associate { it.slug to it.unescoRef }
+        val holders = raw.filter { it.lifecycleStatus == "ACTIVE" && it.unescoRef != null }
+            .groupBy { it.unescoRef }
+        val conflicts = holders.values.filter { it.size > 1 }.flatten().mapTo(hashSetOf()) { it.geoEntityId }
+        jdbc.query(
+            "SELECT slug, geo_entity_id FROM sight_catalog_entry WHERE active AND slug = ANY(?)",
+            RowCallbackHandler { rs ->
+                val id = rs.getObject("geo_entity_id", UUID::class.java)
+                val owners = holders[links[rs.getString("slug")]].orEmpty()
+                if (owners.any { it.geoEntityId != id }) conflicts.add(id)
+            },
+            links.keys.toTypedArray()
+        )
         val lookupIds = buildSet {
             raw.forEach {
                 add(it.geoEntityId)
@@ -98,7 +154,10 @@ class JdbcPlaceSnapshotRepository(private val jdbc: JdbcTemplate) : PlaceSnapsho
             val direct = parentsByChild[row.geoEntityId].orEmpty()
             val viaCity = row.withinCityBoundaryParentId?.let { parentsByChild[it].orEmpty() }.orEmpty()
             val combined = (direct + viaCity).distinctBy { it.geoEntityId }
-            row.copy(parentCountries = combined)
+            row.copy(
+                parentCountries = combined,
+                explore = row.explore.copy(aliasConflict = row.geoEntityId in conflicts)
+            )
         }
     }
 

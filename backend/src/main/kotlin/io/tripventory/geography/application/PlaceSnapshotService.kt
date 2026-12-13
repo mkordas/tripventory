@@ -1,5 +1,6 @@
 package io.tripventory.geography.application
 
+import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.countries.application.TouristArrivals
 import io.tripventory.sets.application.WorldSetCatalogLoader
 import io.tripventory.shared.domain.CityRarity
@@ -40,7 +41,8 @@ data class AttractionSnapshotRow(
     val unescoRef: String?,
     val withinCityBoundaryParentId: UUID?,
     val worldSetCodes: List<String>,
-    val parentCountries: List<SnapshotCountryParent>
+    val parentCountries: List<SnapshotCountryParent>,
+    val explore: ExploreMetadata = ExploreMetadata(Int.MAX_VALUE)
 )
 
 /** Raw city row loaded from PostgreSQL. */
@@ -71,7 +73,8 @@ data class PlaceSnapshotRecord(
     val withinCityBoundaryParentId: UUID?,
     val parentCountryIds: List<UUID>,
     val worldSetCodes: List<String>,
-    val searchRank: Long?
+    val searchRank: Long?,
+    val explore: ExploreMetadata? = null
 )
 
 /** Versioned snapshot of World Set attractions, national capitals, World Top Cities 250, and top core cities. */
@@ -158,7 +161,8 @@ class PlaceSnapshotService(
             withinCityBoundaryParentId = row.withinCityBoundaryParentId,
             parentCountryIds = countries.map { it.geoEntityId }.sorted(),
             worldSetCodes = sets,
-            searchRank = null
+            searchRank = null,
+            explore = row.explore.copy(countryIso3s = countries.mapNotNull { it.iso3 }.distinct().sorted())
         )
     }
 
@@ -251,7 +255,7 @@ class PlaceSnapshotService(
                     p.geoEntityId, p.entityType, p.name, p.countryName, p.countryIso3,
                     p.lifecycleStatus, p.latitude, p.longitude, p.categoryCode, p.rarityTier?.name,
                     p.withinCityBoundaryParentId, p.parentCountryIds.joinToString(","),
-                    p.worldSetCodes.joinToString(","), p.searchRank
+                    p.worldSetCodes.joinToString(","), p.searchRank, p.explore?.encoded()
                 ).forEach { field ->
                     val encoded = field?.toString()?.let { "=${it.length}:$it" } ?: "~"
                     digest.update(encoded.toByteArray(Charsets.UTF_8))
