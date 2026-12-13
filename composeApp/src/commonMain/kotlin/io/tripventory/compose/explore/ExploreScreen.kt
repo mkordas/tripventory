@@ -52,6 +52,7 @@ import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.loadVisitedAirportIds
 import io.tripventory.compose.rarity.RarityFilterBar
 import io.tripventory.compose.rarity.toggled
+import io.tripventory.shared.api.LastMemberDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.PlaceDto
@@ -237,6 +238,7 @@ private fun ExploreHubContent(
     var setsSettled by remember(accountNamespace) { mutableStateOf(false) }
     var setsError by remember(accountNamespace) { mutableStateOf<Throwable?>(null) }
     var setsReload by remember(accountNamespace) { mutableStateOf(0) }
+    var lastMembers by remember(accountNamespace) { mutableStateOf(emptyList<LastMemberDto>()) }
 
     LaunchedEffect(api, airportCatalogue, accountNamespace, countryPrefsVersion, active, setsReload) {
         if (!active) return@LaunchedEffect
@@ -256,6 +258,14 @@ private fun ExploreHubContent(
             readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sorted)
         }.onFailure { setsError = it }
         setsSettled = true
+    }
+
+    // Separate effect: the "one away" shelf is optional and never blocks or fails the world sets (TV-335).
+    LaunchedEffect(api, accountNamespace, active, setsReload, countryPrefsVersion) {
+        if (!active) return@LaunchedEffect
+        // Never present a stale recommendation as current while evidence is refreshed.
+        lastMembers = emptyList()
+        cancellableRunCatching { api.lastMembers() }.onSuccess { lastMembers = it }.onFailure { lastMembers = emptyList() }
     }
 
     // Separate effect: the large UNESCO list must never delay the other sets.
@@ -471,6 +481,13 @@ private fun ExploreHubContent(
                     }
                 }
             }
+        }
+
+        if (query.isBlank() && selectedRarities.isEmpty() && selectedCategory == OmniSearchCategory.ALL) {
+            val countryNames = remember(sights, unescoSights) {
+                (sights + unescoSights).mapNotNull { item -> item.countryName?.let { item.geoEntityId to it } }.toMap()
+            }
+            LastMemberShelf(rows = lastMembers, onOpen = onOpenEntity, countryNames = countryNames)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
