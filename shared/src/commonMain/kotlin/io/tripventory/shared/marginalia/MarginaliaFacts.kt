@@ -60,4 +60,6 @@ data class MarginaliaCatalogueValues(
     val aircraftNames: Map<String, String> = emptyMap(),
     /** Country id of each airport (needed only by `CHANGED_PLANES_ONLY`). */
     val airportCountryIds: Map<String, String> = emptyMap(),
+    /** Verified physical island IDs, not country or archipelago IDs. Unmapped airports break an island sequence. */
+    val airportIslandIds: Map<String, String> = emptyMap(),
 )

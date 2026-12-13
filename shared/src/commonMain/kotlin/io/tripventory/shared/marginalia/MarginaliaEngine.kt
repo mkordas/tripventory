@@ -16,7 +16,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /**
- * The 33 Marginalia facts of `TV-383` (manifest `catalogue/marginalia.json`), computed purely from [JourneyFacts] plus
+ * The 44 Marginalia facts of `TV-383` (manifest `catalogue/marginalia.json`), computed purely from [JourneyFacts] plus
  * [MarginaliaCatalogueValues]. A fact appears only when its `showWhen` holds and every input is known; nothing is estimated.
  * Timed-only facts (time aloft, watch shift, night share) ignore `DATE_ONLY` flights and carry a `timedShare` note saying so.
  * Order: interleave editorially ranked groups, then editorial impact and stable manifest order. Ratios remain descriptive only.
@@ -43,6 +43,17 @@ object MarginaliaEngine {
         "ALPHABET_TWINS" to MarginGroup.AIRPORTS,
         "TIME_TRAVELLER" to MarginGroup.TIME,
         "LEAP_DAY" to MarginGroup.TIME,
+        "ALMOST_ANTIPODES" to MarginGroup.DISTANCE,
+        "FOUR_CORNERS_OF_EARTH" to MarginGroup.AIRPORTS,
+        "POLE_TO_POLE" to MarginGroup.DISTANCE,
+        "LATITUDE_TWINS" to MarginGroup.DISTANCE,
+        "MIRROR_AIRPORTS" to MarginGroup.DISTANCE,
+        "LONELY_AIRPORT" to MarginGroup.AIRPORTS,
+        "AIRPORT_SCRABBLE" to MarginGroup.AIRPORTS,
+        "ONE_LETTER_APART" to MarginGroup.AIRPORTS,
+        "AIRPORT_WORDSMITH" to MarginGroup.AIRPORTS,
+        "BOOMERANG" to MarginGroup.AIRPORTS,
+        "ISLAND_HOPPER" to MarginGroup.AIRPORTS,
     )
 
     private val OFFSET_FORMAT = Regex("[+-][0-9]{2}:?[0-9]{2}")
@@ -62,12 +73,15 @@ object MarginaliaEngine {
             c.manufacturers(), c.vanished(), c.ghostCode(), c.quietest(), c.changedPlanes(), c.diversions(), c.alphabet(), c.altitude(),
             c.oneWayRoutes(), c.personalHub(), c.calendarCollection(), c.lastTicket(), c.rareFleet(), c.repeatRoute(), c.nextDayArrival(),
             c.alphabetTwins(), c.timeTraveller(), c.leapDay(),
+            c.spatialDiscoveries().getOrNull(0), c.fourCorners(), c.poleToPole(),
+            c.spatialDiscoveries().getOrNull(1), c.spatialDiscoveries().getOrNull(2), c.spatialDiscoveries().getOrNull(3),
+            c.scrabble(), c.oneLetterApart(), c.wordsmith(), c.boomerang(), c.islandHopper(),
         )
         val position = SPEC.indices.associateBy { SPEC[it].first }
         val indexInGroup = HashMap<String, Int>()
         val counters = HashMap<MarginGroup, Int>()
         // Editorial impact is comparable across groups; raw threshold ratios are not.
-        val editorial = listOf("TIME_TRAVELLER", "ALPHABET_TWINS", "LEAP_DAY", "GHOST_CODE", "VANISHED_AIRPORTS", "LAST_TICKET", "RAREST_AIRFRAME",
+        val editorial = listOf("ALMOST_ANTIPODES", "FOUR_CORNERS_OF_EARTH", "AIRPORT_SCRABBLE", "ISLAND_HOPPER", "BOOMERANG", "TIME_TRAVELLER", "ALPHABET_TWINS", "LEAP_DAY", "GHOST_CODE", "VANISHED_AIRPORTS", "LAST_TICKET", "RAREST_AIRFRAME",
             "EARTH_LAPS", "SHORTER_THAN_MARATHON", "CLOCK_SHIFT", "QUIETEST_RUNWAY", "DIVERSIONS",
             "RARE_FLEET", "MOON_WAY", "PERSONAL_HUB", "CALENDAR_COLLECTION")
         val priority = editorial.withIndex().associate { it.value to it.index }
@@ -460,6 +474,171 @@ object MarginaliaEngine {
             return fact("LEAP_DAY",
                 mapOf("route" to MarginValue.Text(route(f)), "year" to MarginValue.Text(f.departure.localDate.year.toString())),
                 flightEv(listOf(f)), 1.0)
+        }
+
+        private data class Point(val airport: JourneyAirport, val lat: Double, val lon: Double)
+        private val points by lazy {
+            airports.mapNotNull { a ->
+                val lat = a.latitude ?: return@mapNotNull null
+                val lon = a.longitude ?: return@mapNotNull null
+                if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return@mapNotNull null
+                Point(a, lat, lon)
+            }.sortedBy { it.airport.airportId }
+        }
+
+        private fun pairText(a: Point, b: Point) = MarginValue.Text("${code(a.airport)} / ${code(b.airport)}")
+        private fun pairEvidence(a: Point, b: Point) = airportEv(listOf(a.airport, b.airport))
+
+        fun fourCorners(): MarginFact? {
+            val quadrants = points.filter { it.lat != 0.0 && abs(it.lat) < 90.0 && it.lon != 0.0 && abs(it.lon) < 180.0 }
+                .distinctBy { (it.lat > 0) to (it.lon > 0) }
+            if (quadrants.size != 4) return null
+            return fact("FOUR_CORNERS_OF_EARTH", emptyMap(), airportEv(quadrants.map { it.airport }), 1.0)
+        }
+
+        fun poleToPole(): MarginFact? {
+            val south = points.minByOrNull { it.lat } ?: return null
+            val north = points.maxByOrNull { it.lat } ?: return null
+            val span = north.lat - south.lat
+            if (span < 90.0) return null
+            return fact("POLE_TO_POLE", mapOf("degrees" to MarginValue.Number(span, 1), "pair" to pairText(north, south)),
+                pairEvidence(north, south), span / 90.0)
+        }
+
+        // One bounded exact scan over airport pairs, never over flight pairs. No sampling or fabricated nearest neighbors.
+        private val spatial by lazy {
+            val result = MutableList<MarginFact?>(4) { null }
+            if (points.size !in 2..512) return@lazy result
+            val nearest = DoubleArray(points.size) { Double.POSITIVE_INFINITY }
+            val vectors = points.map { unit(it.lat, it.lon) }
+            var bestGap = Double.POSITIVE_INFINITY
+            var bestTwin = 0.0
+            var bestMirror = Double.POSITIVE_INFINITY
+            for (i in points.indices) for (j in i + 1 until points.size) {
+                val a = points[i]
+                val b = points[j]
+                val x = vectors[i]
+                val y = vectors[j]
+                val dot = (x[0] * y[0] + x[1] * y[1] + x[2] * y[2]).coerceIn(-1.0, 1.0)
+                val km = 6371.0 * kotlin.math.acos(dot)
+                val gap = kotlin.math.PI * 6371.0 - km
+                if (gap <= 500.0 && gap < bestGap) {
+                    bestGap = gap
+                    result[0] = fact("ALMOST_ANTIPODES", mapOf("pair" to pairText(a, b), "km" to MarginValue.Distance(gap)),
+                        pairEvidence(a, b), 1.0)
+                }
+                if (abs(a.lat - b.lat) <= 0.5 && km >= 5000.0 && km > bestTwin) {
+                    bestTwin = km
+                    result[1] = fact("LATITUDE_TWINS", mapOf("pair" to pairText(a, b), "km" to MarginValue.Distance(km)),
+                        pairEvidence(a, b), 1.0)
+                }
+                val mirror = abs(a.lat + b.lat)
+                if (a.lat * b.lat < 0 && abs(a.lat) >= 10.0 && abs(b.lat) >= 10.0 && mirror <= 0.5 && mirror < bestMirror) {
+                    bestMirror = mirror
+                    result[2] = fact("MIRROR_AIRPORTS", mapOf("pair" to pairText(a, b)), pairEvidence(a, b), 1.0)
+                }
+                nearest[i] = minOf(nearest[i], km)
+                nearest[j] = minOf(nearest[j], km)
+            }
+            if (points.size >= 3 && points.size == airports.size) {
+                val i = nearest.indices.maxByOrNull { nearest[it] }!!
+                if (nearest[i] >= 1000.0) {
+                    val a = points[i].airport
+                    result[3] = fact("LONELY_AIRPORT", mapOf("airport" to MarginValue.Text(code(a)), "km" to MarginValue.Distance(nearest[i])),
+                        airportEv(listOf(a)), 1.0)
+                }
+            }
+            result
+        }
+        fun spatialDiscoveries(): List<MarginFact?> = spatial
+
+        private fun datedCode(a: JourneyAirport): String? =
+            a.iataOnDate?.uppercase()?.takeIf { it.length == 3 && it.all { ch -> ch in 'A'..'Z' } }
+
+        fun scrabble(): MarginFact? {
+            val covered = mutableSetOf<Char>()
+            val evidence = mutableListOf<JourneyAirport>()
+            for (f in flights) for (a in listOf(f.departure.airport, f.arrival.airport)) {
+                val code = datedCode(a) ?: continue
+                if (covered.addAll(code.toList())) evidence += a
+            }
+            if (covered.size != 26) return null
+            return fact("AIRPORT_SCRABBLE", emptyMap(), airportEv(evidence.distinctBy { it.airportId }), 1.0)
+        }
+
+        fun oneLetterApart(): MarginFact? {
+            val f = earliest(flights.filter {
+                val a = datedCode(it.departure.airport) ?: return@filter false
+                val b = datedCode(it.arrival.airport) ?: return@filter false
+                it.departure.airport.airportId != it.arrival.airport.airportId && a.indices.count { i -> a[i] != b[i] } == 1
+            }) ?: return null
+            return fact("ONE_LETTER_APART", mapOf("route" to MarginValue.Text(route(f))), flightEv(listOf(f)), 1.0)
+        }
+
+        fun wordsmith(): MarginFact? {
+            // Small, intentionally curated English lexicon, not a locale-dependent dictionary or acronym list.
+            val words = setOf("AIR", "ART", "BAG", "BAT", "BEE", "BOX", "BUS", "CAT", "COW", "CUP", "DAY", "DOG", "EAR", "EGG", "EYE",
+                "FAN", "FLY", "FOX", "FUN", "GEM", "HAT", "ICE", "INK", "JET", "KEY", "MAP", "OAK", "OWL", "PEN",
+                "PIE", "RED", "SEA", "SKI", "SKY", "SUN", "TEA", "TOP", "TOY", "VAN", "WAR", "WEB", "ZOO")
+            val f = earliest(flights.filter { datedCode(it.departure.airport) in words || datedCode(it.arrival.airport) in words }) ?: return null
+            val a = listOf(f.departure.airport, f.arrival.airport).first { datedCode(it) in words }
+            return fact("AIRPORT_WORDSMITH", mapOf("word" to MarginValue.Text(datedCode(a)!!)), airportEv(listOf(a)), 1.0)
+        }
+
+        // Work only with positive-duration timed flights in UTC order. Broken links, overlaps,
+        // and gaps over seven days split the recorded sequence; no invented surface transfers.
+        private val timedChains by lazy {
+            val chains = mutableListOf<MutableList<JourneyFlight>>()
+            val ordered = timedBlocks().map { it.flight }.sortedWith(compareBy<JourneyFlight> { it.departure.utcMs }.thenBy { it.segmentId })
+            for (f in ordered) {
+                val last = chains.lastOrNull()?.lastOrNull()
+                val gap = if (last == null) Long.MAX_VALUE else f.departure.utcMs!! - last.arrival.utcMs!!
+                if (last == null || last.arrival.airport.airportId != f.departure.airport.airportId || gap !in 0L..604_800_000L) {
+                    chains.add(mutableListOf(f))
+                } else chains.last().add(f)
+            }
+            chains
+        }
+
+        fun boomerang(): MarginFact? {
+            for (chain in timedChains) {
+                if (chain.size < 6) continue
+                val endpoints = listOf(chain.first().departure.airport) + chain.map { it.arrival.airport }
+                for (end in 6 until endpoints.size) {
+                    val start = (end - 6 downTo maxOf(0, end - 30)).firstOrNull {
+                        endpoints[it].airportId == endpoints[end].airportId
+                    } ?: continue
+                    val middle = endpoints.subList(start + 1, end).map { it.airportId }.toSet() - endpoints[start].airportId
+                    if (middle.size < 5) continue
+                    val legs = chain.subList(start, end)
+                    return fact("BOOMERANG", mapOf("airport" to MarginValue.Text(code(endpoints[start])), "n" to num(middle.size)),
+                        flightEv(listOf(legs.first(), legs[legs.size / 2], legs.last())), 1.0)
+                }
+            }
+            return null
+        }
+
+        fun islandHopper(): MarginFact? {
+            if (v.airportIslandIds.isEmpty()) return null
+            for (chain in timedChains) {
+                val islands = linkedSetOf<String>()
+                val evidence = mutableListOf<JourneyFlight>()
+                for (f in chain) {
+                    val a = v.airportIslandIds[f.departure.airport.airportId]?.takeIf { it.isNotBlank() }
+                    val b = v.airportIslandIds[f.arrival.airport.airportId]?.takeIf { it.isNotBlank() }
+                    if (a == null || b == null) {
+                        islands.clear()
+                        evidence.clear()
+                        continue
+                    }
+                    val newA = islands.add(a)
+                    val newB = islands.add(b)
+                    if (newA || newB) evidence.add(f)
+                    if (islands.size >= 5) return fact("ISLAND_HOPPER", mapOf("n" to num(islands.size)),
+                        flightEv(evidence.take(2) + evidence.last()), 1.0)
+                }
+            }
+            return null
         }
 
         fun altitude(): MarginFact? {

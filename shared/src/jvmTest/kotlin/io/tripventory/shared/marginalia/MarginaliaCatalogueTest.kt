@@ -29,7 +29,7 @@ class MarginaliaCatalogueTest {
 
     @Test fun engineSpecMatchesTheTv383ManifestEntriesInOrder() {
         val fromManifest = manifestFacts.map { it.getValue("id").jsonPrimitive.content to MarginGroup.valueOf(it.getValue("group").jsonPrimitive.content) }
-        assertEquals(33, fromManifest.size)
+        assertEquals(44, fromManifest.size)
         assertEquals(fromManifest, MarginaliaEngine.SPEC)
     }
 
@@ -118,6 +118,17 @@ class MarginaliaCatalogueTest {
             MarginFact("ALPHABET_TWINS", MarginGroup.AIRPORTS, mapOf("route" to a), emptyList()),
             MarginFact("TIME_TRAVELLER", MarginGroup.TIME, mapOf("route" to a), emptyList()),
             MarginFact("LEAP_DAY", MarginGroup.TIME, mapOf("route" to a, "year" to MarginValue.Text("2024")), emptyList()),
+            MarginFact("ALMOST_ANTIPODES", MarginGroup.DISTANCE, mapOf("pair" to a, "km" to MarginValue.Distance(100.0)), emptyList()),
+            MarginFact("FOUR_CORNERS_OF_EARTH", MarginGroup.AIRPORTS, emptyMap(), emptyList()),
+            MarginFact("POLE_TO_POLE", MarginGroup.DISTANCE, mapOf("pair" to a, "degrees" to n), emptyList()),
+            MarginFact("LATITUDE_TWINS", MarginGroup.DISTANCE, mapOf("pair" to a, "km" to MarginValue.Distance(5000.0)), emptyList()),
+            MarginFact("MIRROR_AIRPORTS", MarginGroup.DISTANCE, mapOf("pair" to a), emptyList()),
+            MarginFact("LONELY_AIRPORT", MarginGroup.AIRPORTS, mapOf("airport" to a, "km" to MarginValue.Distance(1000.0)), emptyList()),
+            MarginFact("AIRPORT_SCRABBLE", MarginGroup.AIRPORTS, emptyMap(), emptyList()),
+            MarginFact("ONE_LETTER_APART", MarginGroup.AIRPORTS, mapOf("route" to a), emptyList()),
+            MarginFact("AIRPORT_WORDSMITH", MarginGroup.AIRPORTS, mapOf("word" to a), emptyList()),
+            MarginFact("BOOMERANG", MarginGroup.AIRPORTS, mapOf("airport" to a, "n" to n), emptyList()),
+            MarginFact("ISLAND_HOPPER", MarginGroup.AIRPORTS, mapOf("n" to n), emptyList()),
             MarginFact("ALPHABET_PROGRESS", MarginGroup.AIRPORTS, emptyMap(), emptyList(), "complete"),
             MarginFact("GHOST_CODE", MarginGroup.VAULT, mapOf("n" to n), emptyList(), "multiple"),
         )

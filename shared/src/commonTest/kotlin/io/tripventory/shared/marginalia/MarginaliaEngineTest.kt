@@ -359,4 +359,58 @@ class MarginaliaEngineTest {
         val arrivalOnly = fl("arrival", o, b, LocalDate(2024, 2, 28))
         assertNull(run(listOf(arrivalOnly.copy(arrival = arrivalOnly.arrival.copy(localDate = LocalDate(2024, 2, 29)))))["LEAP_DAY"])
     }
+
+    @Test fun airportGeographyUsesDistinctAirportsAndValidCoordinates() {
+        val north = ap("N", lat = 60.0, lon = 20.0)
+        val south = ap("S", lat = -60.0, lon = -160.0)
+        val northwest = ap("NW", lat = 60.1, lon = -150.0)
+        val southeast = ap("SE", lat = -50.0, lon = 30.0)
+        val f = run(listOf(fl("1", north, south), fl("2", northwest, southeast)))
+        assertNotNull(f["ALMOST_ANTIPODES"])
+        assertNotNull(f["FOUR_CORNERS_OF_EARTH"])
+        assertTrue(kotlin.math.abs(120.1 - num(f["POLE_TO_POLE"]!!, "degrees")) < 0.0001)
+        assertNotNull(f["LATITUDE_TWINS"])
+        assertNotNull(f["MIRROR_AIRPORTS"])
+        assertNull(run(listOf(fl("1", north, south)))["FOUR_CORNERS_OF_EARTH"])
+        assertNull(run(listOf(fl("1", north, south.copy(latitude = null))))["ALMOST_ANTIPODES"])
+    }
+
+    @Test fun lonelyAirportRequiresCompletePositionsAndThreeDistinctAirports() {
+        val a = ap("A", lon = 0.0)
+        val b = ap("B", lon = 1.0)
+        val c = ap("C", lon = 30.0)
+        val result = run(listOf(fl("1", a, b), fl("2", b, c)))["LONELY_AIRPORT"]!!
+        assertEquals("C", text(result, "airport"))
+        assertNull(run(listOf(fl("1", a, b)))["LONELY_AIRPORT"])
+        assertNull(run(listOf(fl("1", a, b), fl("2", b, c.copy(longitude = null))))["LONELY_AIRPORT"])
+    }
+
+    @Test fun airportWordFactsUseDatedCodesAndEveryLetterNotJustInitials() {
+        val codes = listOf("ABC", "DEF", "GHI", "JKL", "MNO", "PQR", "STU", "VWX", "YZZ")
+        val flights = codes.mapIndexed { i, code -> fl("s$i", o, ap("s$i", iata = code)) }
+        assertNotNull(run(flights)["AIRPORT_SCRABBLE"])
+        assertNull(run(flights.dropLast(1))["AIRPORT_SCRABBLE"])
+        val a = ap("A", iata = "ABC")
+        val b = ap("B", iata = "ABD")
+        assertNotNull(run(listOf(fl("one", a, b)))["ONE_LETTER_APART"])
+        assertNull(run(listOf(fl("same", a, b.copy(iataOnDate = "ABC"))))["ONE_LETTER_APART"])
+        assertNull(run(listOf(fl("two", a, b.copy(iataOnDate = "AXD"))))["ONE_LETTER_APART"])
+        assertEquals("CAT", text(run(listOf(fl("word", a, b.copy(iataOnDate = "CAT"))))["AIRPORT_WORDSMITH"]!!, "word"))
+        assertNull(run(listOf(fl("word", a, b.copy(iataOnDate = null))))["AIRPORT_WORDSMITH"])
+    }
+
+    @Test fun connectedSequencesRequireRealTimedLinksAndVerifiedIslandIds() {
+        val airports = (0..5).map { ap("I$it") }
+        val endpoints = airports + airports.first()
+        val flights = endpoints.zipWithNext().mapIndexed { i, (a, b) ->
+            fl("leg$i", a, b, dep = i * 7_200_000L, arr = i * 7_200_000L + 3_600_000L)
+        }
+        assertEquals(5.0, num(run(flights)["BOOMERANG"]!!, "n"))
+        assertNull(run(flights.dropLast(1))["BOOMERANG"])
+        assertNull(run(flights.filterIndexed { i, _ -> i != 2 })["BOOMERANG"])
+        assertNull(run(flights)["ISLAND_HOPPER"])
+        val values = MarginaliaCatalogueValues(today, airportIslandIds = airports.associate { it.airportId to it.airportId })
+        assertEquals(5.0, num(run(flights, values)["ISLAND_HOPPER"]!!, "n"))
+        assertNull(run(flights, values.copy(airportIslandIds = values.airportIslandIds - airports[2].airportId - airports[4].airportId))["ISLAND_HOPPER"])
+    }
 }

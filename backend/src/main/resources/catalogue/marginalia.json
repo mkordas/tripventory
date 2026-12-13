@@ -305,6 +305,105 @@
       "ticket": "TV-383"
     },
     {
+      "id": "ALMOST_ANTIPODES",
+      "group": "DISTANCE",
+      "en": "Your airports {pair} are just {km} from being exact antipodes.",
+      "pl": "Twoje lotniska {pair} dzieli zaledwie {km} od idealnego położenia antypodalnego.",
+      "metric": "minimum distance to the antipode of another distinct airport among known positions; spherical earth; exact pair scan only up to 512 airports",
+      "showWhen": "gap <= 500 km",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "FOUR_CORNERS_OF_EARTH",
+      "group": "AIRPORTS",
+      "en": "Your airport collection reaches all four combinations of northern, southern, eastern and western hemispheres.",
+      "pl": "Twoja kolekcja lotnisk obejmuje wszystkie cztery kombinacje półkul: północnej, południowej, wschodniej i zachodniej.",
+      "metric": "at least one airport strictly in each latitude/longitude sign quadrant; equator, prime meridian, antimeridian and poles excluded",
+      "showWhen": "all 4 quadrants",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "POLE_TO_POLE",
+      "group": "DISTANCE",
+      "en": "Your northernmost and southernmost airports with known positions span {degrees}° of latitude: {pair}.",
+      "pl": "Twoje skrajne lotniska o znanych pozycjach dzieli {degrees}° szerokości geograficznej: {pair}.",
+      "metric": "max minus min valid latitude among known airport positions",
+      "showWhen": "span >= 90 degrees",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "LATITUDE_TWINS",
+      "group": "DISTANCE",
+      "en": "Your airports {pair} are {km} apart, yet lie within half a degree of the same latitude.",
+      "pl": "Twoje lotniska {pair} dzieli {km}, a ich szerokości geograficzne różnią się najwyżej o pół stopnia.",
+      "metric": "distinct airport pair at least 5000 km apart and latitude difference <= 0.5 degrees; farthest qualifying pair; scan up to 512 known airports",
+      "showWhen": "exists",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "MIRROR_AIRPORTS",
+      "group": "DISTANCE",
+      "en": "Your airports {pair} lie at nearly mirrored latitudes on opposite sides of the equator.",
+      "pl": "Twoje lotniska {pair} leżą na niemal lustrzanych szerokościach po przeciwnych stronach równika.",
+      "metric": "distinct airport pair in opposite hemispheres, absolute latitude difference <= 0.5 degrees, both at least 10 degrees from equator; best latitude match; scan up to 512 known airports",
+      "showWhen": "exists",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "LONELY_AIRPORT",
+      "group": "AIRPORTS",
+      "en": "Your airport {airport} is {km} from its nearest other airport in your collection.",
+      "pl": "Najbliższe inne lotnisko z Twojej kolekcji leży {km} od {airport}.",
+      "metric": "maximum nearest-neighbor distance among all collected airports, all positions known, at least 3 airports, scan up to 512 airports",
+      "showWhen": "nearest >= 1000 km",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "AIRPORT_SCRABBLE",
+      "group": "AIRPORTS",
+      "en": "Taken together, your recorded IATA codes contain every letter from A to Z.",
+      "pl": "Wszystkie Twoje odnotowane kody IATA razem zawierają każdą literę od A do Z.",
+      "metric": "union of letters in all valid dated three-letter IATA codes covers A-Z",
+      "showWhen": "all 26 letters",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "ONE_LETTER_APART",
+      "group": "AIRPORTS",
+      "en": "On {route}, the two IATA codes differ by just one letter in the same position.",
+      "pl": "Na trasie {route} kody IATA różnią się tylko jedną literą na tej samej pozycji.",
+      "metric": "direct flight between distinct airports with valid dated IATA codes differing at exactly one position",
+      "showWhen": "exists",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "AIRPORT_WORDSMITH",
+      "group": "AIRPORTS",
+      "en": "One of your recorded airport codes, {word}, is also an English word.",
+      "pl": "Jeden z Twoich odnotowanych kodów lotnisk, {word}, jest także angielskim słowem.",
+      "metric": "earliest airport endpoint with a dated IATA code in a curated set of common three-letter English words",
+      "showWhen": "exists",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "BOOMERANG",
+      "group": "AIRPORTS",
+      "en": "Your recorded flight sequence returned to {airport} via {n} distinct intermediate airports.",
+      "pl": "Twoja odnotowana sekwencja lotów wróciła do {airport} przez {n} różnych lotnisk pośrednich.",
+      "metric": "chronological connected positive-duration timed flight sequence with gaps <= 7 days, returning to same airport via at least five distinct intermediate airports; search up to 30 legs per cycle",
+      "showWhen": "exists",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "ISLAND_HOPPER",
+      "group": "AIRPORTS",
+      "en": "A continuous sequence of recorded flights connected {n} distinct islands without a recorded mainland stop.",
+      "pl": "Ciągła sekwencja odnotowanych lotów połączyła {n} różnych wysp bez odnotowanego postoju na kontynencie.",
+      "metric": "chronological connected positive-duration timed flights with gaps <= 7 days, all endpoints mapped to verified island identifiers, at least five distinct islands",
+      "showWhen": "exists with verified island IDs",
+      "ticket": "TV-383"
+    },
+    {
       "id": "SHARE_OF_HUMANITY",
       "group": "PEOPLE",
       "en": "The countries you have visited are home to {pop} people: {pct}% of humanity.",
