@@ -73,6 +73,11 @@ class GenerateArtRegistryTest(unittest.TestCase):
     def test_drafts_do_not_pass_production_gate(self):
         errors = gen.check_artifacts(gen.ROOT, require_ready=True)
         self.assertTrue(any("factual brief must be READY" in e for e in errors))
+        for path in gen.BRIEFS_DIR.glob("*.tsv"):
+            _, entries = gen.read_tsv(path)
+            for entry in entries:
+                self.assertTrue(entry["signature_feature"].strip(), entry["art_key"])
+                self.assertTrue(entry["composition"].strip(), entry["art_key"])
         _, rows = gen.read_tsv(gen.BRIEFS_DIR / "unesco-natural-01.tsv")
         bwindi = next(row for row in rows if row["art_key"] == "sight-bwindi")
         self.assertIn("gorilla", bwindi["must_show_features"])
@@ -145,7 +150,9 @@ class GenerateArtRegistryTest(unittest.TestCase):
 
             brief_file = tmp_root / "catalogue-art/briefs/non-unesco-01.tsv"
             original = brief_file.read_text(encoding="utf-8")
-            edited = original.replace("low desert horizon panorama", "artist-refined viewpoint", 1)
+            original_header, original_rows = gen.read_tsv(brief_file)
+            original_rows[0]["viewpoint"] = "artist-refined viewpoint"
+            edited = gen.render_tsv(original_header, original_rows, original.splitlines()[:2])
             self.assertNotEqual(original, edited)
             brief_file.write_text(edited, encoding="utf-8")
             gen.write_artifacts(tmp_root)
