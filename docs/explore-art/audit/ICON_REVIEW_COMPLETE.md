@@ -26,3 +26,7 @@ At 24 dp use one recognizable silhouette; at 48 dp add one distinguishing clue; 
 ## Snapshot policy
 
 The index records this catalogue edition, not a perpetual claim for future catalogue revisions. When the catalogue changes, add or revise the corresponding editorial records and update the audited edition. New or modified concepts can be reviewed without changing the existing factual approval requirements.
+
+## Current brief inventory
+
+For current rather than historical motifs, run the live audit described in [collision refinement](ICON_COLLISION_REFINEMENT.md).

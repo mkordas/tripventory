@@ -155,6 +155,31 @@ class GenerateArtRegistryTest(unittest.TestCase):
             _, owners = gen.assign_shards(places)
             self.assertEqual(owners, {row["art_key"]: row["shard"] for row in rows})
 
+    def test_live_icon_audit_covers_current_briefs(self):
+        audit = gen.build_icon_audit(gen.ROOT)
+        manifest = json.loads(gen.MANIFEST_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["totalCanonicalPlaces"], audit["total"])
+        self.assertEqual(manifest["catalogueEditionSha256"], audit["catalogue_edition_sha256"])
+        keys = [row["art_key"] for row in audit["briefs"]]
+        self.assertEqual(sorted(set(keys)), keys)
+        pairs = audit["potential_pairs"]
+        self.assertEqual(len(pairs), len({(p["left"], p["right"]) for p in pairs}))
+        self.assertTrue(all(p["left"] < p["right"] for p in pairs))
+
+    def test_icon_motif_pairs_are_candidate_signals_only(self):
+        rows = [
+            {"art_key": "a", "primary_motif": "Dense date palm groves"},
+            {"art_key": "b", "primary_motif": "dense DATE-palm groves"},
+            {"art_key": "c", "primary_motif": "tall date palm grove"},
+            {"art_key": "d", "primary_motif": "rock-cut tomb"},
+        ]
+        pairs = gen.icon_motif_pairs(rows)
+        self.assertEqual(pairs, gen.icon_motif_pairs(list(reversed(rows))))
+        by_pair = {(p["left"], p["right"]): p["kind"] for p in pairs}
+        self.assertEqual("EXACT_TEXT", by_pair[("a", "b")])
+        self.assertEqual("TOKEN_OVERLAP", by_pair[("a", "c")])
+        self.assertFalse(any("d" in pair for pair in by_pair))
+
     def test_validate_brief_row_rejects_incomplete_or_invalid_entries(self):
         valid = {
             "art_key": "sight-test",

@@ -19,6 +19,7 @@ import sys
 import shutil
 import tempfile
 import urllib.parse
+import unicodedata
 from dataclasses import asdict, dataclass
 from datetime import date
 
@@ -1744,8 +1745,99 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
     return errors
 
 
+# Lexical signals help prioritize actual render comparisons; they are not visual recognition scores.
+ICON_MOTIF_STOPWORDS = frozenset(
+    "a an and the of in at with on to from for by or as its their this that visible documented "
+    "distinctive large small low high wide narrow dark light ancient historic original characteristic "
+    "representative feature view exterior interior landscape surrounding background foreground detail "
+    "shape forms form primary main central stone site area natural scenic different quiet typical "
+    "traditional local scene silhouette simplified symbolic proposed actual specific near steep broad "
+    "long tall layered neutral".split()
+)
+
+
+def _normalized_icon_motif(value: str) -> str:
+    normalized = unicodedata.normalize("NFKD", value.casefold())
+    return " ".join(re.findall(r"[a-z0-9]+", "".join(c for c in normalized if not unicodedata.combining(c))))
+
+
+def _icon_motif_tokens(value: str) -> frozenset[str]:
+    return frozenset(
+        word.removesuffix("s") for word in _normalized_icon_motif(value).split()
+        if len(word) >= 3 and word.removesuffix("s") not in ICON_MOTIF_STOPWORDS
+    )
+
+
+def icon_motif_pairs(rows: list[dict[str, str]]) -> list[dict]:
+    """Deterministic exact/near textual matches, never an automatic rejection."""
+    ordered = sorted(rows, key=lambda row: row["art_key"])
+    normalized = [_normalized_icon_motif(row["primary_motif"]) for row in ordered]
+    tokens = [_icon_motif_tokens(row["primary_motif"]) for row in ordered]
+    result = []
+    for i, left in enumerate(ordered):
+        for j in range(i + 1, len(ordered)):
+            exact = bool(normalized[i]) and normalized[i] == normalized[j]
+            shared = tokens[i] & tokens[j]
+            if not exact and len(shared) < 2:
+                continue
+            union = tokens[i] | tokens[j]
+            # Integer comparison avoids threshold rounding differences.
+            if not exact and 100 * len(shared) < 65 * len(union):
+                continue
+            result.append({
+                "left": left["art_key"],
+                "right": ordered[j]["art_key"],
+                "left_motif": left["primary_motif"],
+                "right_motif": ordered[j]["primary_motif"],
+                "kind": "EXACT_TEXT" if exact else "TOKEN_OVERLAP",
+                "token_similarity": round(len(shared) / len(union), 4) if union else None,
+                "shared_terms": sorted(shared),
+            })
+    return result
+
+
+def build_icon_audit(root: pathlib.Path = ROOT) -> dict:
+    """Read live brief files, not historical editorial reports."""
+    places, _, _ = load_canonical_places(root)
+    shards, owners = assign_shards(places, root)
+    rows: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for shard in sorted(shards):
+        if not shards[shard]:
+            continue
+        _, briefs = read_tsv(root / "catalogue-art/briefs" / shard_filename(shard))
+        for brief in briefs:
+            key = brief["art_key"]
+            if key in seen or owners.get(key) != shard:
+                raise ValueError(f"Duplicate, unknown or misplaced icon brief: {key}")
+            seen.add(key)
+            status = brief["brief_review_status"]
+            field = "must_show_features" if status == "READY" else "candidate_features"
+            features = [f.strip() for f in brief[field].split("|") if f.strip()]
+            primary = brief["signature_feature"].strip()
+            if not primary or primary not in features:
+                raise ValueError(f"Primary motif is not an active feature: {key}")
+            rows.append({
+                "art_key": key, "shard": shard, "subject": brief["subject"],
+                "primary_motif": primary, "brief_review_status": status,
+                "composition": brief["composition"],
+                "representative_component": brief["representative_component"],
+            })
+    if seen != set(owners):
+        raise ValueError(f"Icon audit coverage mismatch: missing {sorted(set(owners) - seen)}")
+    rows.sort(key=lambda row: row["art_key"])
+    return {
+        "catalogue_edition_sha256": compute_edition_hash(root),
+        "total": len(rows),
+        "method": "Normalized exact text or >=0.65 Jaccard overlap with >=2 shared motif terms. Not visual evidence.",
+        "briefs": rows,
+        "potential_pairs": icon_motif_pairs(rows),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate or verify the Living Atlas art registry, briefs, and shard plan.")
+    parser.add_argument("--icon-audit", action="store_true", help="Print current motif inventory and lexical collision candidates as JSON; no file changes.")
     parser.add_argument("--review-template", metavar="ART_KEY", help="Print unsigned evidence template for a prepared READY brief.")
     parser.add_argument("--check", action="store_true", help="Verify existing registry, briefs, aliases, and manifest offline.")
     parser.add_argument("--require-ready", action="store_true", help="Require every brief to pass the factual readiness gate.")
@@ -1757,6 +1849,16 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--require-ready and --strict-briefs require --check")
     if args.shard and not args.require_ready:
         parser.error("--shard requires --require-ready")
+
+    if args.icon_audit:
+        if args.check or args.review_template or args.overwrite_briefs:
+            parser.error("--icon-audit cannot be combined with check, template or generation flags")
+        try:
+            print(json.dumps(build_icon_audit(ROOT), indent=2, ensure_ascii=False))
+            return 0
+        except (ValueError, OSError, KeyError) as exc:
+            print(f"ERROR: cannot audit icon motifs: {exc}", file=sys.stderr)
+            return 1
 
     if args.review_template:
         if args.check or args.overwrite_briefs:

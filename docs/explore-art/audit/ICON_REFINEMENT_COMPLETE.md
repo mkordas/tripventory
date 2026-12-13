@@ -23,3 +23,7 @@ All modified briefs remain DRAFT. The 19 formerly LOW concepts now have source-g
 ## Design rule
 
 At glyph size, communicate one dominant association rather than a miniature photograph. Use a single distinguishing secondary cue at 48 dp when legible. Exact site silhouette, animal anatomy, component choice, historic reconstruction and culturally sensitive imagery still require suitable evidence and review. Abstract archaeological plans and artifacts are symbolic interpretations, not literal photographs.
+
+## Collision refinement follow-up
+
+See [collision-directed refinement and live inventory](ICON_COLLISION_REFINEMENT.md).
