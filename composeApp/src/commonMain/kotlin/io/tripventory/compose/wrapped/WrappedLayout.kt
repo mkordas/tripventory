@@ -100,11 +100,14 @@ internal fun layoutWrappedSlide(
     // ---- Body: the Worldmark emblem (TV-351), then its legend; Atlas Cover tiles follow in the remaining space.
     var emblem: PlacedEmblem? = null
     if (model.rings.isNotEmpty()) {
-        val room = limit - y - if (model.tiles.isNotEmpty()) 330f * s else if (model.legend != null) 150f * s else 0f
-        val diameter = minOf(innerWidth, room).coerceAtLeast(120f * s)
-        emblem = PlacedEmblem(width / 2f, y + diameter / 2f, diameter / 2f, model.rings)
+        // The legend is measured first, so the emblem only takes what is left (it shrinks rather than push the legend past the footer).
+        val legend = model.legend?.let { put(it, 30f, muted, FontWeight.Medium, 4, pad, 0f, innerWidth) }
+        val legendH = legend?.let { it.layout.size.height + 46f * s } ?: 0f
+        val room = limit - y - legendH - if (model.tiles.isNotEmpty()) 330f * s else 0f
+        val diameter = minOf(innerWidth, room).coerceAtLeast(0f)
+        emblem = if (diameter >= 60f * s) PlacedEmblem(width / 2f, y + diameter / 2f, diameter / 2f, model.rings) else null
         y += diameter + 30f * s
-        model.legend?.let { y = put(it, 30f, muted, FontWeight.Medium, 4, pad, y, innerWidth).bottom() + 16f * s }
+        legend?.let { y = move(it, pad, y).bottom() + 16f * s }
     }
 
     // ---- Body: progress bar.

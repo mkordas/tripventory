@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -80,6 +81,7 @@ internal fun WrappedStudioScreen(
     var message by remember { mutableStateOf<String?>(null) }
     // Optional title of the Worldmark templates: lives in this session only, is never saved, and "Figures only" removes it.
     var displayName by remember { mutableStateOf("") }
+    var typing by remember { mutableStateOf(false) }
     var pendingKind by remember { mutableStateOf(initialKind) }
     val saveFile = rememberSaveBinaryFile()
     val saveFiles = rememberSaveBinaryFiles()
@@ -106,7 +108,7 @@ internal fun WrappedStudioScreen(
         // The key handler sits before (outside) focusable(), so it also sees keys while the Column itself holds the focus.
         Modifier.fillMaxWidth().testTag("wrapped-studio")
             .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown || slides.isEmpty()) return@onKeyEvent false
+                if (event.type != KeyEventType.KeyDown || slides.isEmpty() || typing) return@onKeyEvent false
                 when (event.key) {
                     Key.DirectionRight, Key.PageDown -> { go(current + 1); true }
                     Key.DirectionLeft, Key.PageUp -> { go(current - 1); true }
@@ -162,7 +164,7 @@ internal fun WrappedStudioScreen(
             if (slide.rings.isNotEmpty() && !redaction.numbersOnly) {
                 OutlinedTextField(
                     value = displayName, onValueChange = { displayName = it.take(DISPLAY_NAME_MAX); message = null }, singleLine = true,
-                    label = { Text(strings.text(UiTextWrapped.DISPLAY_NAME)) }, modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).testTag("wrapped-display-name")
+                    label = { Text(strings.text(UiTextWrapped.DISPLAY_NAME)) }, modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).onFocusChanged { typing = it.isFocused }.testTag("wrapped-display-name")
                 )
             }
             WrappedPreview(model, format, fonts, Modifier.widthIn(max = 420.dp).fillMaxWidth().testTag("wrapped-preview"))

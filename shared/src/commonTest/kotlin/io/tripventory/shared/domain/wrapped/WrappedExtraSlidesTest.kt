@@ -28,7 +28,7 @@ class WrappedExtraSlidesTest {
     private fun deck(year: Int?) = WrappedDeckBuilder.build(input, year)
     private fun WrappedSlide.line(key: String) = lines.firstOrNull { it.labelKey == key }
 
-    @Test fun thereAreTwentySlideKinds() {
+    @Test fun everySlideKindIsCounted() {
         assertEquals(53, WrappedSlideKind.entries.size)
     }
 
