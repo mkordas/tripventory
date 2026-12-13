@@ -69,6 +69,7 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: Stri
             TextButton(onClick = onBack, modifier = Modifier.testTag("logbook-back")) { Text(strings.text(UiTextWorld.LOGBOOK_BACK)) }
         }
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall)
+        OnThisDaySection(api)
         if (onWrapUp != null) {
             var from by remember { mutableStateOf("") }
             var to by remember { mutableStateOf("") }

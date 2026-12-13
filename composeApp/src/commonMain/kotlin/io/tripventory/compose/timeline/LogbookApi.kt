@@ -18,6 +18,7 @@ import io.tripventory.compose.platformLanguageTag
 import io.tripventory.compose.withAccessTokenRetry
 import io.tripventory.shared.api.LogbookEraDto
 import io.tripventory.shared.api.LogbookPageDto
+import io.tripventory.shared.api.OnThisDayPageDto
 import kotlinx.serialization.json.Json
 
 interface LogbookApi {
@@ -26,6 +27,9 @@ interface LogbookApi {
 
     /** The dated years of the user's history, oldest first (the Overview Era scrubber); the first page always carries them. */
     suspend fun eras(): List<LogbookEraDto> = page(cursor = null, year = null, limit = 1).eras
+
+    /** Prior-year events on [date]'s month/day (the device's local ISO date); empty when nothing matches. */
+    suspend fun onThisDay(date: String, cursor: String? = null, limit: Int = 30): OnThisDayPageDto = OnThisDayPageDto(date)
 }
 
 class KtorLogbookApi(
@@ -42,6 +46,16 @@ class KtorLogbookApi(
             parameter("limit", limit)
             cursor?.let { parameter("cursor", it) }
             year?.let { parameter("year", it) }
+        }.body()
+    }
+
+    override suspend fun onThisDay(date: String, cursor: String?, limit: Int): OnThisDayPageDto = call { token ->
+        http.get("$baseUrl/api/v1/logbook/on-this-day") {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            header(HttpHeaders.AcceptLanguage, languageTag)
+            parameter("date", date)
+            parameter("limit", limit)
+            cursor?.let { parameter("cursor", it) }
         }.body()
     }
 
