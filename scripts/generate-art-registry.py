@@ -128,10 +128,10 @@ CURATED_BRIEF_OVERRIDES: dict[str, dict[str, str]] = {
         "notes": "Golden set (modernist basilica spires). Perforated tapered towers must read clearly at 24 dp.",
     },
     "sight-colosseum": {
-        "viewpoint": "three-quarter exterior elevation showing broken outer wall",
-        "must_show_features": "elliptical tiered travertine arcade|four stacked arched stories|dramatic stepped break in outer ring|curved interior seating bowl hint",
+        "viewpoint": "three-quarter exterior showing the broken outer ring",
+        "must_show_features": "broken elliptical amphitheatre outer wall|three arched tiers below a solid attic level|stepped break in the outer ring",
         "accents": "ochre|terracotta",
-        "notes": "Golden set (classical ruin). Asymmetric broken outer wall is the primary silhouette cue.",
+        "notes": "Editorial icon concept: 24 dp: asymmetric elliptical wall and stepped broken edge; 48 dp: simplify three arcade bands and solid attic band. Depict surviving architecture, not invented historical scenes.",
     },
     "sight-acropolis": {
         "viewpoint": "elevated three-quarter hillside view",
@@ -140,10 +140,10 @@ CURATED_BRIEF_OVERRIDES: dict[str, dict[str, str]] = {
         "notes": "Golden set (hilltop temple ruin). Combine rock cliff base with Parthenon temple silhouette.",
     },
     "sight-machu-picchu": {
-        "viewpoint": "classic southeast saddle overlook",
-        "must_show_features": "stepped agricultural stone terraces|dry-stone Inca citadel rooftops|steep sugarloaf peak of Huayna Picchu behind|cloud-forested Andean ridge drop",
+        "viewpoint": "classic saddle overlook toward Huayna Picchu",
+        "must_show_features": "stepped Inca agricultural terraces|roofless dry-stone ruins|steep Huayna Picchu peak behind",
         "accents": "forest|olive",
-        "notes": "Golden set (mountain citadel). Pair foreground stone terraces with Huayna Picchu peak behind.",
+        "notes": "Editorial icon concept: 24 dp: Huayna Picchu peak paired with a stepped terrace base; 48 dp: add roofless walls, no invented roof cluster. Respect Inca heritage; use surviving forms rather than speculative reconstruction.",
     },
     "sight-petra": {
         "viewpoint": "narrow Siq canyon approach facing Al-Khazneh",
@@ -176,10 +176,10 @@ CURATED_BRIEF_OVERRIDES: dict[str, dict[str, str]] = {
         "notes": "Golden set (hilltop historic centre). St. Vitus spires crowning the long palace ridge define the skyline.",
     },
     "sight-matterhorn": {
-        "viewpoint": "classic northeast Zermatt profile",
-        "must_show_features": "sharp pyramidal four-faced horn|distinctive curved eastward summit hook|steep Hornli ridge crest|contrasting snowfield and dark rock faces",
+        "viewpoint": "classic Zermatt mountain profile",
+        "must_show_features": "asymmetric pointed mountain horn with sweeping ridge|steep dark rock face contrasting with snow",
         "accents": "slate|ice",
-        "notes": "Golden set (alpine peak). The slight curved hook at the apex distinguishes it from generic peaks.",
+        "notes": "Editorial icon concept: 24 dp: one asymmetric mountain horn; 48 dp: add the steep dark face and snow contrast. Keep distant ridges out. Keep the scene natural; do not imply a particular climbing route.",
     },
     "sight-fuji": {
         "viewpoint": "distant lakeside frontal silhouette",
@@ -224,16 +224,16 @@ CURATED_BRIEF_OVERRIDES: dict[str, dict[str, str]] = {
         "notes": "Golden set (limestone cave). Underground canyon arch with high span bridge creates an unmistakable silhouette.",
     },
     "sight-yosemite": {
-        "viewpoint": "classic Tunnel View valley axis",
-        "must_show_features": "sheer granite monolith of El Capitan on left|distinctive sheared crest of Half Dome in distance|Bridalveil waterfall ribbon on right|pine-forested U-shaped glacial valley floor",
+        "viewpoint": "Half Dome profile above Yosemite Valley",
+        "must_show_features": "distinctive sheared Half Dome granite silhouette|low pine-forested valley foreground",
         "accents": "slate|forest",
-        "notes": "Golden set (glacial valley park). Framing El Capitan and Half Dome together makes it instantly recognisable.",
+        "notes": "Editorial icon concept: 24 dp: Half Dome alone is the unmistakable silhouette. 48 dp: a few pine shapes below. Do not assemble multiple distant landmarks. Use the natural profile without claiming an exact photographic viewpoint.",
     },
     "sight-santorini": {
-        "viewpoint": "three-quarter caldera cliff view of Oia",
-        "must_show_features": "whitewashed cycladic cliffside cubes|cobalt-blue domed church roof|sheer dark volcanic caldera cliff drop|deep Aegean sea below",
+        "viewpoint": "wide view across volcanic caldera toward inhabited cliff",
+        "must_show_features": "steep dark volcanic caldera cliff|white settlement ribbon along the cliff rim|deep Aegean water below",
         "accents": "cobalt|terracotta",
-        "notes": "Golden set (caldera island). Blue dome perched on stepped white cliff dwellings over dark rock.",
+        "notes": "Editorial icon concept: 24 dp: sweeping cliff profile with a white settlement ribbon. 48 dp: add a sea band. Oia alone owns the prominent close-up dome motif. Use a generalized caldera landscape, not an asserted exact panorama.",
     },
     "unesco-1363": {
         "viewpoint": "low shoreline three-quarter elevation",
@@ -242,10 +242,10 @@ CURATED_BRIEF_OVERRIDES: dict[str, dict[str, str]] = {
         "notes": "Golden set (serial property motif, 111 components). Representative motif: reconstructed Alpine lake pile dwelling on wooden stilts.",
     },
     "unesco-1194": {
-        "viewpoint": "elevated terraced hillside panorama",
-        "must_show_features": "curving flooded emerald rice terraces|tiered Balinese meru water-temple shrine|stone irrigation channel steps|palm-fringed volcanic valley backdrop",
+        "viewpoint": "elevated view of a documented Subak rice-terrace component",
+        "must_show_features": "curving stepped rice terrace contours|small irrigation water channel",
         "accents": "olive|forest",
-        "notes": "Golden set (abstract cultural landscape). Representative motif: Subak curved rice terraces anchored by a tiered water temple.",
+        "notes": "Editorial icon concept: 24 dp: one layered terrace silhouette; 48 dp: emphasize water channels. A temple may only appear at PLATE if documented in the selected component and view. Respect living religious and agricultural practices; select a documented component before READY.",
     },
 }
 
@@ -385,10 +385,10 @@ DRAFT_BRIEF_OVERRIDES = {
         "representative_component": ""
     },
     "sight-hollywood-sign": {
-        "viewpoint": "hillside panorama",
-        "must_show_features": "white block-letter HOLLYWOOD sign|steep scrub-covered slope|open ridge skyline",
+        "viewpoint": "front-facing hillside sign silhouette",
+        "must_show_features": "row of tall white block-letter forms depicting the Hollywood Sign|sloping scrub-covered hillside",
         "accents": "ice|olive",
-        "notes": "Confirm lettering and rights before drawing; no unrelated branding.",
+        "notes": "Editorial icon concept: 24 dp: recognizable row of simplified block forms on a slope; 48 dp: individually hand-drawn letter outlines if legible and rights-cleared. Do not use SVG text or a font. Check applicable rights before using exact lettering; do not imply affiliation.",
         "representative_component": ""
     },
     "sight-table-mountain": {

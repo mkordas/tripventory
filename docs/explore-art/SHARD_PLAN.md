@@ -134,3 +134,7 @@ Normal CI uses `--check`, not `--strict-briefs` (which compares generated defaul
 All 40 shards now store draft visual features only in `candidate_features`; historical research clues remain in notes. Draft look-alikes are unverified motif-token research suggestions generated within production batches, not recognition-test answers; where no meaningful candidate was found, choose actual visual peers during review. At 24 dp prioritize silhouette, at 48 dp distinguishing feature, at 128 dp supporting detail. Do not invent distinctive elements.
 
 - [Per-place offline audit](../explore-art/audit/README.md) records catalogue checks and unresolved visual verification for every canonical place.
+
+## Icon-first concept gate
+
+See [editorial concept review](audit/ICON_CONCEPT_REVIEW.md). One primary silhouette at 24 dp, one optional distinguishing clue at 48 dp and additional context at PLATE; do not require a photographic scene. HIGH-confidence familiar associations may be editorially accepted from general knowledge, MEDIUM need refinement and LOW require research. This is separate from factual READY, SVG integrity, independent recognition and rights review. Hollywood Sign may depict its physical letter shapes as original path outlines only; SVG text, fonts and unrelated labels remain forbidden.

@@ -25,3 +25,7 @@ General-knowledge concept review can prioritize work before visual research. The
 - Santorini versus Oia: broad caldera profile versus close-up blue dome, respectively.
 - Yosemite: one unmistakable monolith at icon LOD, not a collage of distant landmarks.
 - Hollywood Sign: literal lettering is the subject; the no-text rule needs an explicit exception or a consciously chosen alternative. Do not silently relax the renderer contract.
+
+## Resolution
+
+All nine flagged concept rows were addressed in the brief data, plus Oia as a paired composition adjustment. The assessment column preserves the original review; `resolution` records editorial acceptance or refinement. These are editorial decisions only. Hollywood uses the explicit physical-lettering path exception, not SVG text. Subak's component remains unselected until supported by research.

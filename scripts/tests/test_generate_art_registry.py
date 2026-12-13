@@ -101,6 +101,20 @@ class GenerateArtRegistryTest(unittest.TestCase):
                 self.assertTrue(row["composition"].strip(), key)
         self.assertEqual(manifest["totalCanonicalPlaces"], len(keys))
 
+    def test_icon_concept_regressions(self):
+        cases = {
+            "unesco-cultural-19.tsv": ("sight-colosseum", "solid attic level", "four stacked arched"),
+            "unesco-cultural-26.tsv": ("sight-machu-picchu", "roofless", "citadel rooftops"),
+            "non-unesco-08.tsv": ("sight-easter-island", "moai", "small distant ahu"),
+            "unesco-natural-05.tsv": ("sight-yosemite", "Half Dome", "Bridalveil"),
+        }
+        for file, (key, required, prohibited) in cases.items():
+            _, rows = gen.read_tsv(gen.BRIEFS_DIR / file)
+            row = next(r for r in rows if r["art_key"] == key)
+            features = row["candidate_features"] if row["brief_review_status"] == "DRAFT" else row["must_show_features"]
+            self.assertIn(required, features, key)
+            self.assertNotIn(prohibited, features, key)
+
     def test_validate_brief_row_rejects_incomplete_or_invalid_entries(self):
         valid = {
             "art_key": "sight-test",
