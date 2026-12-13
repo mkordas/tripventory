@@ -404,6 +404,33 @@
       "ticket": "TV-383"
     },
     {
+      "id": "TWO_WORLDS_ONE_CITY",
+      "group": "AIRPORTS",
+      "en": "Your airport collection includes {pair}: two airports serving the same city on different continents.",
+      "pl": "Twoje lotniska {pair} obsługują to samo miasto, choć leżą na różnych kontynentach.",
+      "metric": "distinct recorded airports with the same verified canonical served-city ID and distinct verified physical continent IDs (not country-level continent); stable airport ID order",
+      "showWhen": "exists",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "LONGITUDE_TWINS",
+      "group": "DISTANCE",
+      "en": "Your airports {pair} are {km} apart, yet lie within half a degree of the same longitude.",
+      "pl": "Twoje lotniska {pair} dzieli {km}, a ich długości geograficzne różnią się najwyżej o pół stopnia.",
+      "metric": "farthest distinct airport pair at least 5000 km apart and circular longitude difference <= 0.5 degrees; exclude poles; exact scan up to 512 known positions",
+      "showWhen": "exists at >= 5000 km and <= 0.5 degrees",
+      "ticket": "TV-383"
+    },
+    {
+      "id": "DIAGONAL_EARTH",
+      "group": "DISTANCE",
+      "en": "Your flight {route} connected opposite northern/southern and eastern/western hemispheres.",
+      "pl": "Twój lot {route} połączył przeciwległe półkule: północną z południową i wschodnią z zachodnią.",
+      "metric": "completed or diverted flight between opposite strict latitude and longitude sign quadrants; exclude equator, prime meridian, antimeridian and poles; earliest qualifying flight",
+      "showWhen": "exists",
+      "ticket": "TV-383"
+    },
+    {
       "id": "SHARE_OF_HUMANITY",
       "group": "PEOPLE",
       "en": "The countries you have visited are home to {pop} people: {pct}% of humanity.",

@@ -62,4 +62,7 @@ data class MarginaliaCatalogueValues(
     val airportCountryIds: Map<String, String> = emptyMap(),
     /** Verified physical island IDs, not country or archipelago IDs. Unmapped airports break an island sequence. */
     val airportIslandIds: Map<String, String> = emptyMap(),
+    /** Verified canonical served-city IDs and physical continent IDs for each airport, never inferred from country or city name. */
+    val airportCityIds: Map<String, String> = emptyMap(),
+    val airportContinentIds: Map<String, String> = emptyMap(),
 )

@@ -29,7 +29,7 @@ class MarginaliaCatalogueTest {
 
     @Test fun engineSpecMatchesTheTv383ManifestEntriesInOrder() {
         val fromManifest = manifestFacts.map { it.getValue("id").jsonPrimitive.content to MarginGroup.valueOf(it.getValue("group").jsonPrimitive.content) }
-        assertEquals(44, fromManifest.size)
+        assertEquals(47, fromManifest.size)
         assertEquals(fromManifest, MarginaliaEngine.SPEC)
     }
 
@@ -129,6 +129,9 @@ class MarginaliaCatalogueTest {
             MarginFact("AIRPORT_WORDSMITH", MarginGroup.AIRPORTS, mapOf("word" to a), emptyList()),
             MarginFact("BOOMERANG", MarginGroup.AIRPORTS, mapOf("airport" to a, "n" to n), emptyList()),
             MarginFact("ISLAND_HOPPER", MarginGroup.AIRPORTS, mapOf("n" to n), emptyList()),
+            MarginFact("TWO_WORLDS_ONE_CITY", MarginGroup.AIRPORTS, mapOf("pair" to a), emptyList()),
+            MarginFact("LONGITUDE_TWINS", MarginGroup.DISTANCE, mapOf("pair" to a, "km" to MarginValue.Distance(5000.0)), emptyList()),
+            MarginFact("DIAGONAL_EARTH", MarginGroup.DISTANCE, mapOf("route" to a), emptyList()),
             MarginFact("ALPHABET_PROGRESS", MarginGroup.AIRPORTS, emptyMap(), emptyList(), "complete"),
             MarginFact("GHOST_CODE", MarginGroup.VAULT, mapOf("n" to n), emptyList(), "multiple"),
         )

@@ -16,7 +16,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /**
- * The 44 Marginalia facts of `TV-383` (manifest `catalogue/marginalia.json`), computed purely from [JourneyFacts] plus
+ * The 47 Marginalia facts of `TV-383` (manifest `catalogue/marginalia.json`), computed purely from [JourneyFacts] plus
  * [MarginaliaCatalogueValues]. A fact appears only when its `showWhen` holds and every input is known; nothing is estimated.
  * Timed-only facts (time aloft, watch shift, night share) ignore `DATE_ONLY` flights and carry a `timedShare` note saying so.
  * Order: interleave editorially ranked groups, then editorial impact and stable manifest order. Ratios remain descriptive only.
@@ -54,6 +54,9 @@ object MarginaliaEngine {
         "AIRPORT_WORDSMITH" to MarginGroup.AIRPORTS,
         "BOOMERANG" to MarginGroup.AIRPORTS,
         "ISLAND_HOPPER" to MarginGroup.AIRPORTS,
+        "TWO_WORLDS_ONE_CITY" to MarginGroup.AIRPORTS,
+        "LONGITUDE_TWINS" to MarginGroup.DISTANCE,
+        "DIAGONAL_EARTH" to MarginGroup.DISTANCE,
     )
 
     private val OFFSET_FORMAT = Regex("[+-][0-9]{2}:?[0-9]{2}")
@@ -76,12 +79,13 @@ object MarginaliaEngine {
             c.spatialDiscoveries().getOrNull(0), c.fourCorners(), c.poleToPole(),
             c.spatialDiscoveries().getOrNull(1), c.spatialDiscoveries().getOrNull(2), c.spatialDiscoveries().getOrNull(3),
             c.scrabble(), c.oneLetterApart(), c.wordsmith(), c.boomerang(), c.islandHopper(),
+            c.twoWorldsOneCity(), c.spatialDiscoveries().getOrNull(4), c.diagonalEarth(),
         )
         val position = SPEC.indices.associateBy { SPEC[it].first }
         val indexInGroup = HashMap<String, Int>()
         val counters = HashMap<MarginGroup, Int>()
         // Editorial impact is comparable across groups; raw threshold ratios are not.
-        val editorial = listOf("ALMOST_ANTIPODES", "FOUR_CORNERS_OF_EARTH", "AIRPORT_SCRABBLE", "ISLAND_HOPPER", "BOOMERANG", "TIME_TRAVELLER", "ALPHABET_TWINS", "LEAP_DAY", "GHOST_CODE", "VANISHED_AIRPORTS", "LAST_TICKET", "RAREST_AIRFRAME",
+        val editorial = listOf("TWO_WORLDS_ONE_CITY", "ALMOST_ANTIPODES", "LONGITUDE_TWINS", "DIAGONAL_EARTH", "FOUR_CORNERS_OF_EARTH", "AIRPORT_SCRABBLE", "ISLAND_HOPPER", "BOOMERANG", "TIME_TRAVELLER", "ALPHABET_TWINS", "LEAP_DAY", "GHOST_CODE", "VANISHED_AIRPORTS", "LAST_TICKET", "RAREST_AIRFRAME",
             "EARTH_LAPS", "SHORTER_THAN_MARATHON", "CLOCK_SHIFT", "QUIETEST_RUNWAY", "DIVERSIONS",
             "RARE_FLEET", "MOON_WAY", "PERSONAL_HUB", "CALENDAR_COLLECTION")
         val priority = editorial.withIndex().associate { it.value to it.index }
@@ -507,7 +511,7 @@ object MarginaliaEngine {
 
         // One bounded exact scan over airport pairs, never over flight pairs. No sampling or fabricated nearest neighbors.
         private val spatial by lazy {
-            val result = MutableList<MarginFact?>(4) { null }
+            val result = MutableList<MarginFact?>(5) { null }
             if (points.size !in 2..512) return@lazy result
             val nearest = DoubleArray(points.size) { Double.POSITIVE_INFINITY }
             val nearestIndex = IntArray(points.size) { -1 }
@@ -515,6 +519,7 @@ object MarginaliaEngine {
             var bestGap = Double.POSITIVE_INFINITY
             var bestTwin = 0.0
             var bestMirror = Double.POSITIVE_INFINITY
+            var bestLongitudeTwin = 0.0
             for (i in points.indices) for (j in i + 1 until points.size) {
                 val a = points[i]
                 val b = points[j]
@@ -531,6 +536,12 @@ object MarginaliaEngine {
                 if (abs(a.lat - b.lat) <= 0.5 && km >= 5000.0 && km > bestTwin) {
                     bestTwin = km
                     result[1] = fact("LATITUDE_TWINS", mapOf("pair" to pairText(a, b), "km" to MarginValue.Distance(km)),
+                        pairEvidence(a, b), 1.0)
+                }
+                val deltaLongitude = abs(a.lon - b.lon)
+                if (abs(a.lat) < 90.0 && abs(b.lat) < 90.0 && minOf(deltaLongitude, 360.0 - deltaLongitude) <= 0.5 && km >= 5000.0 && km > bestLongitudeTwin) {
+                    bestLongitudeTwin = km
+                    result[4] = fact("LONGITUDE_TWINS", mapOf("pair" to pairText(a, b), "km" to MarginValue.Distance(km)),
                         pairEvidence(a, b), 1.0)
                 }
                 val mirror = abs(a.lat + b.lat)
@@ -645,6 +656,41 @@ object MarginaliaEngine {
                 }
             }
             return null
+        }
+
+        fun twoWorldsOneCity(): MarginFact? {
+            if (v.airportCityIds.isEmpty() || v.airportContinentIds.isEmpty()) return null
+            val cities = mutableMapOf<String, Pair<String, JourneyAirport>>()
+            for (a in airports.sortedBy { it.airportId }) {
+                val city = v.airportCityIds[a.airportId]?.takeIf { it.isNotBlank() } ?: continue
+                val continent = v.airportContinentIds[a.airportId]?.takeIf { it.isNotBlank() } ?: continue
+                val first = cities[city]
+                if (first == null) {
+                    cities[city] = continent to a
+                } else if (first.first != continent) {
+                    return fact("TWO_WORLDS_ONE_CITY",
+                        mapOf("pair" to MarginValue.Text("${code(first.second)} / ${code(a)}")),
+                        airportEv(listOf(first.second, a)), 1.0)
+                }
+            }
+            return null
+        }
+
+        private fun strictQuadrant(a: JourneyAirport): Pair<Boolean, Boolean>? {
+            val lat = a.latitude ?: return null
+            val lon = a.longitude ?: return null
+            if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+            if (lat == 0.0 || lon == 0.0 || abs(lat) == 90.0 || abs(lon) == 180.0) return null
+            return (lat > 0) to (lon > 0)
+        }
+
+        fun diagonalEarth(): MarginFact? {
+            val f = earliest(flights.filter {
+                val a = strictQuadrant(it.departure.airport) ?: return@filter false
+                val b = strictQuadrant(it.arrival.airport) ?: return@filter false
+                a.first != b.first && a.second != b.second
+            }) ?: return null
+            return fact("DIAGONAL_EARTH", mapOf("route" to MarginValue.Text(route(f))), flightEv(listOf(f)), 1.0)
         }
 
         fun altitude(): MarginFact? {

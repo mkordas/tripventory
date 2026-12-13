@@ -413,4 +413,43 @@ class MarginaliaEngineTest {
         assertEquals(5.0, num(run(flights, values)["ISLAND_HOPPER"]!!, "n"))
         assertNull(run(flights, values.copy(airportIslandIds = values.airportIslandIds - airports[2].airportId - airports[4].airportId))["ISLAND_HOPPER"])
     }
+
+    @Test fun twoWorldsOneCityRequiresVerifiedCityAndPhysicalContinentIds() {
+        val a = ap("A", iata = "IST")
+        val b = ap("B", iata = "SAW")
+        val flights = listOf(fl("1", a, b))
+        val values = MarginaliaCatalogueValues(today, airportCityIds = mapOf("A" to "city", "B" to "city"),
+            airportContinentIds = mapOf("A" to "EU", "B" to "AS"))
+        val fact = run(flights, values)["TWO_WORLDS_ONE_CITY"]!!
+        assertEquals("IST / SAW", text(fact, "pair"))
+        assertEquals(listOf("A", "B"), fact.evidence.map { it.id })
+        assertNull(run(flights)["TWO_WORLDS_ONE_CITY"])
+        assertNull(run(flights, values.copy(airportCityIds = mapOf("A" to "city", "B" to "other")))["TWO_WORLDS_ONE_CITY"])
+        assertNull(run(flights, values.copy(airportContinentIds = mapOf("A" to "EU", "B" to "EU")))["TWO_WORLDS_ONE_CITY"])
+        assertNull(run(flights, values.copy(airportContinentIds = mapOf("A" to "EU")))["TWO_WORLDS_ONE_CITY"])
+    }
+
+    @Test fun longitudeTwinsUseCircularLongitudeDifferenceAndMinimumDistance() {
+        val a = ap("A", lat = 60.0, lon = 179.8)
+        val b = ap("B", lat = -60.0, lon = -179.8)
+        val fact = run(listOf(fl("1", a, b)))["LONGITUDE_TWINS"]!!
+        assertEquals("A / B", text(fact, "pair"))
+        assertTrue((fact.values.getValue("km") as MarginValue.Distance).km > 13000.0)
+        assertNull(run(listOf(fl("1", a, b.copy(longitude = -179.6))))["LONGITUDE_TWINS"])
+        assertNull(run(listOf(fl("1", a, b.copy(latitude = 59.0))))["LONGITUDE_TWINS"])
+        assertNull(run(listOf(fl("1", a, b.copy(latitude = -90.0))))["LONGITUDE_TWINS"])
+        assertNull(run(listOf(fl("1", a, b.copy(longitude = null))))["LONGITUDE_TWINS"])
+    }
+
+    @Test fun diagonalEarthRequiresBothHemisphereSignsToChange() {
+        val ne = ap("NE", lat = 20.0, lon = 30.0)
+        val sw = ap("SW", lat = -20.0, lon = -30.0)
+        assertEquals("NE–SW", text(run(listOf(fl("1", ne, sw)))["DIAGONAL_EARTH"]!!, "route"))
+        assertNotNull(run(listOf(fl("1", sw, ne, dateOnly = true)))["DIAGONAL_EARTH"])
+        assertNotNull(run(listOf(fl("1", ne.copy(longitude = -30.0), sw.copy(longitude = 30.0))))["DIAGONAL_EARTH"])
+        assertNull(run(listOf(fl("1", ne, sw.copy(longitude = 30.0))))["DIAGONAL_EARTH"])
+        assertNull(run(listOf(fl("1", ne, sw.copy(latitude = 0.0))))["DIAGONAL_EARTH"])
+        assertNull(run(listOf(fl("1", ne, sw.copy(longitude = -180.0))))["DIAGONAL_EARTH"])
+        assertNull(run(listOf(fl("1", ne, sw.copy(latitude = null))))["DIAGONAL_EARTH"])
+    }
 }
