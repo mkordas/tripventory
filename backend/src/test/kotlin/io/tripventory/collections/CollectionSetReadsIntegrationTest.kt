@@ -25,6 +25,7 @@ import java.util.UUID
 class CollectionSetReadsIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var collections: CollectionService
+    @Autowired private lateinit var almostComplete: io.tripventory.collections.application.AlmostCompleteReader
 
     private val userId: UUID = UUID.fromString("44444444-4444-4444-8444-444444444427")
     private val setId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666327")
@@ -98,5 +99,29 @@ class CollectionSetReadsIntegrationTest {
             registry.add("spring.datasource.username") { SharedPostgisContainer.username }
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }
+    }
+
+    @Test
+    fun `last members groups one missing entity across started sets and omits others`() {
+        val second = UUID.fromString("66666666-6666-4666-8666-666666666328")
+        val code2 = "TEST_TV327_SET2"
+        jdbc.update("DELETE FROM collection_member WHERE collection_id = ?", second)
+        jdbc.update("DELETE FROM collection WHERE id = ?", second)
+        jdbc.update("INSERT INTO collection(id, owner_user_id, name, collection_kind, system_code, name_key) VALUES (?, NULL, 'TV-335 other', 'SYSTEM_SET', ?, 'test.tv335')", second, code2)
+        val shared = member("Shared last")
+        val doneA = member("Done A")
+        val doneB = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'ATTRACTION', 'Done B')", doneB)
+        jdbc.update("INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)", UUID.randomUUID(), second, doneB)
+        jdbc.update("INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)", UUID.randomUUID(), second, shared)
+        val collected = setOf(doneA, doneB)
+        val rows = almostComplete.lastMembers(collected, "en", "en", 20)
+        val row = rows.single { it.geoEntityId == shared }
+        assertEquals(2, row.setCount)
+        assertEquals(setOf(setId, second), row.sets.map { it.collectionId }.toSet())
+        // Unstarted sets never match.
+        assertEquals(emptyList<Any>(), almostComplete.lastMembers(emptySet(), "en", "en", 20).filter { it.geoEntityId == shared })
+        jdbc.update("DELETE FROM collection_member WHERE collection_id = ?", second)
+        jdbc.update("DELETE FROM collection WHERE id = ?", second)
     }
 }

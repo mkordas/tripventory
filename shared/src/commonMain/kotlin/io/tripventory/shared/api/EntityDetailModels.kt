@@ -69,6 +69,20 @@ data class SetProgressDto(
     val state: String = "AVAILABLE",
 )
 
+/** One contributing set of a [LastMemberDto]; localize with [nameKey], fall back to [name]. */
+@Serializable
+data class LastMemberSetDto(val collectionId: String, val name: String, val nameKey: String? = null)
+
+/** An entity that is the only missing member of [setCount] started sets (`GET /api/v1/collections/last-members`, TV-335). */
+@Serializable
+data class LastMemberDto(
+    val geoEntityId: String,
+    val entityType: String,
+    val name: String,
+    val setCount: Int,
+    val sets: List<LastMemberSetDto> = emptyList(),
+)
+
 @Serializable
 data class SetProgressRequestDto(val collectionIds: List<String>)
 

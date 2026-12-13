@@ -51,6 +51,11 @@ class CollectionController(private val collections: CollectionService, private v
     fun progress(@Valid @RequestBody request: CollectionProgressRequest) =
         collections.progress(currentUser.requireUserId(), request.collectionIds)
 
+    /** Entities that would finish started, almost-complete system sets (TV-335). */
+    @GetMapping("/last-members")
+    fun lastMembers(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?) =
+        collections.lastMembers(currentUser.requireUserId(), acceptLanguage ?: "en")
+
     @PutMapping("/{collectionId}/members/{geoEntityId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun add(@PathVariable collectionId: UUID, @PathVariable geoEntityId: UUID) =

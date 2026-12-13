@@ -36,7 +36,8 @@ data class CollectionMemberSummary(
 class CollectionService(
     private val jdbc: JdbcTemplate,
     private val footprint: UserFootprintService,
-    private val progressReader: CollectionProgressReader
+    private val progressReader: CollectionProgressReader,
+    private val almostComplete: AlmostCompleteReader
 ) {
     @Transactional
     fun create(userId: UUID, name: String, description: String?): CollectionSummary {
@@ -132,6 +133,13 @@ class CollectionService(
         }
     }
 
+    /** The last missing member shared by started, almost-complete system sets (TV-335); at most [MAX_LAST_MEMBERS] rows. */
+    @Transactional(readOnly = true)
+    fun lastMembers(userId: UUID, languageTag: String = "en"): List<LastMemberRow> {
+        val language = LanguagePreferences.fromAcceptLanguage(languageTag)
+        return almostComplete.lastMembers(footprint.visitedEntityIds(userId), language.exactTag, language.baseTag, MAX_LAST_MEMBERS)
+    }
+
     /**
      * Keyset-paged members of a collection, used only when `filter` is supplied (TV-327). Order is
      * (canonical name, geo_entity_id). The cursor is bound to the filter and the set's edition token.
@@ -202,6 +210,7 @@ class CollectionService(
 }
 
 private const val MAX_PROGRESS_SETS = 100
+private const val MAX_LAST_MEMBERS = 20
 private const val DEFAULT_PAGE_SIZE = 50
 private const val MAX_PAGE_SIZE = 200
 
