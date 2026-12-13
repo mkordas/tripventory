@@ -35,3 +35,7 @@ The generator defaults now preserve the ten refined motifs even during a clean r
 ## Complete catalogue pass
 
 See [the full 1480-place editorial assessment](ICON_REVIEW_COMPLETE.md) for all remaining places, confidence tiers and additional motif refinements.
+
+## Golden-set follow-up
+
+The later [golden composition pass](GOLDEN_COMPOSITION_REVIEW.md) supersedes the earlier open Subak component choice and refines all 24 golden concepts.

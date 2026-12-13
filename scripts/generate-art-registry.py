@@ -101,6 +101,9 @@ GOLDEN_ART_KEYS = (
     "unesco-1194",
 )
 GOLDEN_SET = frozenset(GOLDEN_ART_KEYS)
+GOLDEN_COMPOSITIONS = json.loads((ROOT / "scripts/golden-icon-compositions.json").read_text(encoding="utf-8"))
+if set(GOLDEN_COMPOSITIONS) != GOLDEN_SET:
+    raise ValueError("Golden composition defaults must cover exactly the golden set")
 
 # Hand-curated brief overrides for the 24 golden places (and signature subjects).
 CURATED_BRIEF_OVERRIDES: dict[str, dict[str, str]] = {
@@ -1179,7 +1182,7 @@ def build_brief_row(p: PlaceRecord) -> dict[str, str]:
             note_parts.append(f"Region: {p.unesco_region} ({', '.join(p.countries)}).")
         notes = " ".join(note_parts)
 
-    return {
+    row = {
         "art_key": p.art_key,
         "subject": subject.replace("\t", " "),
         "viewpoint": viewpoint.replace("\t", " "),
@@ -1200,6 +1203,14 @@ def build_brief_row(p: PlaceRecord) -> dict[str, str]:
         "cultural_sensitivity": "",
         "reviewer": "",
     }
+    if p.art_key in GOLDEN_COMPOSITIONS:
+        row.update(GOLDEN_COMPOSITIONS[p.art_key])
+        if p.art_key == "unesco-1194":
+            row["references"] += ("|https://whc.unesco.org/en/list/1194/maps/ (UNESCO WHC component listing, licence unverified for visual assets)"
+                                  "|https://whc.unesco.org/en/documents/117266/ (UNESCO WHC Jatiluwih document, licence unverified for visual assets)")
+        elif p.art_key == "unesco-1363":
+            row["references"] += "|https://www.new.palafittes.org/sitedetails?unescoid=DE-BW-10 (International Coordination Group UNESCO Palafittes component record, licence unverified for visual assets)"
+    return row
 
 
 def shard_filename(shard_key: str) -> str:
@@ -1826,12 +1837,24 @@ def build_icon_audit(root: pathlib.Path = ROOT) -> dict:
     if seen != set(owners):
         raise ValueError(f"Icon audit coverage mismatch: missing {sorted(set(owners) - seen)}")
     rows.sort(key=lambda row: row["art_key"])
+    place_by_key = {p.art_key: p for p in places}
+    component_research_queue = []
+    for row in rows:
+        place = place_by_key[row["art_key"]]
+        if place.component_count > 1 and not row["representative_component"].strip():
+            component_research_queue.append({
+                "art_key": row["art_key"], "shard": row["shard"], "subject": row["subject"],
+                "component_count": place.component_count,
+                "component_listing": (f"https://whc.unesco.org/en/list/{place.unesco_ref}/maps/"
+                                      if place.unesco_ref else ""),
+            })
     return {
         "catalogue_edition_sha256": compute_edition_hash(root),
         "total": len(rows),
         "method": "Normalized exact text or >=0.65 Jaccard overlap with >=2 shared motif terms. Not visual evidence.",
         "briefs": rows,
         "potential_pairs": icon_motif_pairs(rows),
+        "component_research_queue": component_research_queue,
     }
 
 

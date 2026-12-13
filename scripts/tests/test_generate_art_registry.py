@@ -132,9 +132,40 @@ class GenerateArtRegistryTest(unittest.TestCase):
                 if row["brief_review_status"] == "DRAFT":
                     self.assertEqual(row["candidate_features"], default["candidate_features"], key)
                 if key == "unesco-1194":
-                    self.assertFalse(default["representative_component"], key)
+                    self.assertIn("1194rev-004", default["representative_component"], key)
                 checked.add(key)
         self.assertEqual(keys, checked)
+
+    def test_golden_compositions_cover_all_lods_and_survive_regeneration(self):
+        places, _, _ = gen.load_canonical_places(gen.ROOT)
+        by_key = {p.art_key: p for p in places}
+        audit = gen.build_icon_audit(gen.ROOT)
+        active = {r["art_key"]: r for r in audit["briefs"]}
+        self.assertEqual(set(gen.GOLDEN_ART_KEYS), set(gen.GOLDEN_COMPOSITIONS))
+        for key in gen.GOLDEN_ART_KEYS:
+            default = gen.build_brief_row(by_key[key])
+            row = active[key]
+            for label in ("24 dp:", "48 dp:", "PLATE:"):
+                self.assertIn(label, default["composition"], key)
+                self.assertIn(label, row["composition"], key)
+            self.assertIn(default["signature_feature"], default["candidate_features"].split("|"), key)
+            if row["brief_review_status"] == "DRAFT":
+                self.assertIn(row["primary_motif"], row["composition"], key)
+        self.assertIn("open base arch", active["sight-eiffel-tower"]["primary_motif"])
+        self.assertIn("1194rev-004", active["unesco-1194"]["representative_component"])
+        self.assertIn("DE-BW-10", active["unesco-1363"]["representative_component"])
+
+    def test_icon_audit_component_queue_matches_live_serial_briefs(self):
+        places, _, _ = gen.load_canonical_places(gen.ROOT)
+        serial = {p.art_key for p in places if p.component_count > 1}
+        audit = gen.build_icon_audit(gen.ROOT)
+        expected = {r["art_key"] for r in audit["briefs"]
+                    if r["art_key"] in serial and not r["representative_component"].strip()}
+        queue = audit["component_research_queue"]
+        self.assertEqual(sorted(expected), [r["art_key"] for r in queue])
+        self.assertTrue(all(r["component_count"] > 1 for r in queue))
+        self.assertNotIn("unesco-1194", expected)
+        self.assertNotIn("unesco-1363", expected)
 
     def test_icon_review_index_matches_audited_catalogue(self):
         path = gen.ROOT / "docs/explore-art/audit/ICON_REVIEW_INDEX.tsv"
