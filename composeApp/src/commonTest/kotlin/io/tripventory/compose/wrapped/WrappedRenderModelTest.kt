@@ -203,4 +203,19 @@ class WrappedRenderModelTest {
         assertEquals(io.tripventory.shared.domain.wrapped.WrappedSpan(d("2025-05-03"), d("2025-05-03")), visitSpan("DATE_RANGE", "2025-05-03", null))
         assertNull(visitSpan("UNKNOWN", "2025-05-03", null))
     }
+
+    @Test
+    fun `worldmark templates carry the rings, an optional name and no identifiers`() {
+        val rings = listOf(io.tripventory.shared.domain.wrapped.AtlasRing(io.tripventory.shared.domain.wrapped.AtlasRingDomain.COUNTRIES, 3, 10, null))
+        val lens = WrappedLine("wrapped.line.lens", WrappedValue.TextKey("wrapped.lifetime"), WrappedLineKind.FIGURE)
+        val mark = WrappedSlide(WrappedSlideKind.WORLDMARK, lines = listOf(lens), rings = rings).toRenderModel(en, "  Ada  ")
+        assertEquals("Ada", mark.title)
+        assertEquals(rings, mark.rings)
+        assertTrue(mark.legend!!.isNotBlank())
+        assertNull(WrappedSlide(WrappedSlideKind.WORLDMARK, lines = listOf(lens), rings = rings).toRenderModel(en, "   ").title)
+        val cover = WrappedSlide(WrappedSlideKind.ATLAS_COVER, lines = listOf(lens), rings = rings).toRenderModel(en)
+        assertNull(cover.title)
+        assertEquals(listOf("Lens"), cover.tiles.map { it.label })
+        assertEquals(listOf(en.text("wrapped.lifetime")), cover.tiles.map { it.value })
+    }
 }

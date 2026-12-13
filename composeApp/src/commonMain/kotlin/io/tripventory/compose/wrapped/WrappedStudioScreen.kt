@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,13 +54,16 @@ import io.tripventory.shared.domain.wrapped.WrappedFormat
 import io.tripventory.shared.domain.wrapped.WrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.domain.wrapped.WrappedRedaction
+import io.tripventory.shared.domain.wrapped.WrappedSlideKind
 
 /**
  * Travel Wrapped studio (TV-270): pick the period and the 9:16 or 4:5 format, switch redactions on, browse the cards (buttons, or the
  * arrow keys) and save or share the current one as a PNG. Slides are rebuilt from [input] on every change and never stored.
  */
 @Composable
-internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit, initialRange: WrappedRange? = null) {
+internal fun WrappedStudioScreen(
+    input: WrappedInput, onBack: () -> Unit, initialRange: WrappedRange? = null, initialKind: WrappedSlideKind? = null
+) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
     val fonts = collectorFontFamily()
@@ -74,6 +78,9 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit, initia
     var redaction by remember { mutableStateOf(WrappedRedaction()) }
     var index by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf<String?>(null) }
+    // Optional title of the Worldmark templates: lives in this session only, is never saved, and "Figures only" removes it.
+    var displayName by remember { mutableStateOf("") }
+    var pendingKind by remember { mutableStateOf(initialKind) }
     val saveFile = rememberSaveBinaryFile()
     val saveFiles = rememberSaveBinaryFiles()
     val years = remember(input) { input.flights.map { it.year }.distinct().sortedDescending() }
@@ -81,7 +88,11 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit, initia
         // Journey chip without valid dates yet: nothing to show (never the all-time deck under a Journey label).
         if (rangeMode && range == null) emptyList() else WrappedDeckBuilder.build(input, year, redaction, range)
     }
+    LaunchedEffect(slides) {
+        pendingKind?.let { kind -> slides.indexOfFirst { it.kind == kind }.takeIf { it >= 0 }?.let { index = it }; pendingKind = null }
+    }
     val current = index.coerceIn(0, (slides.size - 1).coerceAtLeast(0))
+    val shownName = displayName.takeUnless { redaction.numbersOnly }
     val focus = remember { FocusRequester() }
     // Keep the arrow keys working after a click on a period chip or a card change by taking the focus back.
     LaunchedEffect(year, rangeMode, current) { runCatching { focus.requestFocus() } }
@@ -141,13 +152,19 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit, initia
             Text(strings.text(if (rangeMode) UiTextWrapped.EMPTY_RANGE else UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))
         } else {
             val slide = slides[current]
-            val model = remember(slides, current, strings) { slide.toRenderModel(strings) }
+            val model = remember(slides, current, strings, shownName) { slide.toRenderModel(strings, shownName) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { go(current - 1) }, enabled = current > 0, modifier = Modifier.testTag("wrapped-prev")) { Text(strings.text(UiTextWrapped.PREV)) }
                 Text(strings.text(UiTextWrapped.COUNTER, current + 1, slides.size), modifier = Modifier.testTag("wrapped-counter"))
                 OutlinedButton(onClick = { go(current + 1) }, enabled = current < slides.size - 1, modifier = Modifier.testTag("wrapped-next")) { Text(strings.text(UiTextWrapped.NEXT)) }
             }
             Text(strings.text(UiTextWrapped.KEYS_HINT), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (slide.rings.isNotEmpty() && !redaction.numbersOnly) {
+                OutlinedTextField(
+                    value = displayName, onValueChange = { displayName = it.take(DISPLAY_NAME_MAX); message = null }, singleLine = true,
+                    label = { Text(strings.text(UiTextWrapped.DISPLAY_NAME)) }, modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).testTag("wrapped-display-name")
+                )
+            }
             WrappedPreview(model, format, fonts, Modifier.widthIn(max = 420.dp).fillMaxWidth().testTag("wrapped-preview"))
             fun save(share: Boolean) {
                 val bytes = encodePng(renderWrappedBitmap(model, format, measurer, fonts))
@@ -158,7 +175,7 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit, initia
             // Every slide of the current deck, rendered from the same redacted slides, in one ZIP (web) or one share sheet (Android, iOS).
             fun saveAll() {
                 val files = slides.mapIndexedNotNull { i, s ->
-                    val png = encodePng(renderWrappedBitmap(s.toRenderModel(strings), format, measurer, fonts)) ?: return@mapIndexedNotNull null
+                    val png = encodePng(renderWrappedBitmap(s.toRenderModel(strings, shownName), format, measurer, fonts)) ?: return@mapIndexedNotNull null
                     val n = (i + 1).toString().padStart(2, '0')
                     BinaryFile("tripventory-wrapped-$n-${s.kind.name.lowercase().replace('_', '-')}-$period-${format.widthPx}x${format.heightPx}.png", png)
                 }

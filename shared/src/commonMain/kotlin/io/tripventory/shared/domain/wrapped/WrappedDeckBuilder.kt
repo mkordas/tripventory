@@ -9,7 +9,7 @@ enum class WrappedFormat(val widthPx: Int, val heightPx: Int) {
 }
 
 enum class WrappedSlideKind {
-    YEAR_PASSPORT, LIFETIME_PASSPORT, JOURNEY_PASSPORT, DISTANCE, FLIGHTS_BY_MONTH, FLIGHTS_BY_YEAR, AIRPORT_COLLECTOR,
+    YEAR_PASSPORT, LIFETIME_PASSPORT, JOURNEY_PASSPORT, WORLDMARK, ATLAS_COVER, DISTANCE, FLIGHTS_BY_MONTH, FLIGHTS_BY_YEAR, AIRPORT_COLLECTOR,
     TOP_ROUTES, TOP_AIRPORTS, TOP_AIRLINES, TOP_AIRCRAFT, FLEET_RECAP, WORLD_SET_MILESTONE, COLLECTOR_CARD,
     YEAR_VS_LAST, MONTH_PATTERN, FLIGHT_LENGTHS, TOP_LONGEST, TOP_COUNTRIES, AROUND_THE_GLOBE, HABITS,
     COUNTRY_TALLY, RAREST_COUNTRIES, COUNTRY_EXTREMES, RECENT_COUNTRIES, POPULATION_REACH,
@@ -91,7 +91,9 @@ data class WrappedSlide(
     val subject: WrappedLine? = null,
     val lines: List<WrappedLine>,
     val ranking: List<WrappedRank> = emptyList(),
-    val chart: List<WrappedBar> = emptyList()
+    val chart: List<WrappedBar> = emptyList(),
+    /** The Worldmark rings of the WORLDMARK and ATLAS_COVER templates; figures only, never names or dates. */
+    val rings: List<AtlasRing> = emptyList()
 )
 
 /** Redaction switches (all off by default): *Hide dates*, *Hide flight numbers* and *Numbers only* (no names, dates or flight numbers). */
@@ -226,6 +228,7 @@ object WrappedDeckBuilder {
         val airports = input.airports.associateBy { it.code }
         val slides = buildList {
             passport(input, flights, airports, year, range)?.let(::add)
+            if (year == null && range == null) addAll(worldmark(input))
             distance(flights)?.let(::add)
             WrappedExtraSlides.yearVsLast(input.flights, year)?.let(::add)
             addAll(WrappedMoreSlides.early(input, year, flights))
@@ -325,6 +328,27 @@ object WrappedDeckBuilder {
             rarest?.let { add(airportLine("wrapped.line.rarest_airport", it)) }
         }
         return WrappedSlide(when { range != null -> WrappedSlideKind.JOURNEY_PASSPORT; lifetime -> WrappedSlideKind.LIFETIME_PASSPORT; else -> WrappedSlideKind.YEAR_PASSPORT }, tier = rarest?.tier, lines = lines)
+    }
+
+    /** The Worldmark and the Atlas Cover (TV-351): lifetime only, since sets and places carry no acquisition date. */
+    private fun worldmark(input: WrappedInput): List<WrappedSlide> {
+        val rings = AtlasRings.of(input)
+        if (!AtlasRings.hasAnything(rings)) return emptyList()
+        val rarest = rings.mapNotNull { it.tier }.maxOrNull()
+        fun total(d: AtlasRingDomain) = rings.first { it.domain == d }.collected?.takeIf { it > 0 }
+        val totals = listOfNotNull(
+            total(AtlasRingDomain.COUNTRIES)?.let { fig("wrapped.line.countries", WrappedValue.Count(it.toLong())) },
+            total(AtlasRingDomain.AIRPORTS)?.let { fig("wrapped.line.airports", WrappedValue.Count(it.toLong())) },
+            total(AtlasRingDomain.PLACES)?.let { fig("wrapped.line.places_found", WrappedValue.Count(it.toLong())) },
+            total(AtlasRingDomain.SETS)?.let { fig("wrapped.line.sets_completed", WrappedValue.Count(it.toLong())) },
+            total(AtlasRingDomain.AIRCRAFT)?.let { fig("wrapped.line.aircraft_types", WrappedValue.Count(it.toLong())) }
+        )
+        val lens = fig("wrapped.line.lens", WrappedValue.TextKey("wrapped.lifetime"))
+        return listOf(
+            WrappedSlide(WrappedSlideKind.WORLDMARK, tier = rarest, lines = listOf(lens), rings = rings),
+            // Three labelled totals: the first three domains that have one, then the lens.
+            WrappedSlide(WrappedSlideKind.ATLAS_COVER, tier = rarest, lines = totals.take(3) + lens, rings = rings)
+        )
     }
 
     private fun airportCollector(flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>): WrappedSlide? {

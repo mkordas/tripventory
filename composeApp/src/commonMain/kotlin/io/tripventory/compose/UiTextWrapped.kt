@@ -37,4 +37,8 @@ object UiTextWrapped {
     const val RANGE_CHIP = "wrapped.range_chip"
     const val RANGE_LABEL = "wrapped.range_label"
     const val EMPTY_RANGE = "wrapped.empty_range"
+    const val WORLDMARK_LEGEND = "wrapped.worldmark_legend"
+    const val DISPLAY_NAME = "wrapped.display_name"
+    const val WORLDMARK_OPEN = "wrapped.worldmark_open"
+    const val WORLDMARK_OPEN_HINT = "wrapped.worldmark_open_hint"
 }

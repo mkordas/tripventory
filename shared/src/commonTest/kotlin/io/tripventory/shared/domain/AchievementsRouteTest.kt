@@ -19,4 +19,10 @@ class AchievementsRouteTest {
         assertEquals(AppRoute.Achievements, AppRoutes.parse("#/achievements?wrapped=2025-05-05..2025-05-01"))
         assertEquals(AppRoute.Achievements, AppRoutes.parse("#/achievements?wrapped=nope"))
     }
+
+    @Test
+    fun `worldmark route round trips`() {
+        assertEquals("#/achievements?wrapped=worldmark", AppRoutes.toHash(AppRoute.WrappedWorldmark))
+        assertEquals(AppRoute.WrappedWorldmark, AppRoutes.parse("#/achievements?wrapped=worldmark"))
+    }
 }

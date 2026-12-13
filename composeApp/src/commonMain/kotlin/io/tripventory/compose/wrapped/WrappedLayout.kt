@@ -14,6 +14,7 @@ import io.tripventory.compose.motion.CollectorLayout
 import io.tripventory.compose.motion.CollectorLayoutTokens
 import io.tripventory.compose.motion.CollectorTextMeasurer
 import io.tripventory.compose.motion.CollectorTextTokens
+import io.tripventory.compose.motion.PlacedEmblem
 import io.tripventory.compose.motion.PlacedShape
 import io.tripventory.compose.motion.PlacedText
 import io.tripventory.compose.motion.ShapeRole
@@ -95,6 +96,16 @@ internal fun layoutWrappedSlide(
 
     val limit = CollectorLayoutTokens.bodyBottom(height, s)
     shapes.add(PlacedShape(ShapeRole.FOOTER, rect(width / 2f - 24f * s, height - margin - 78f * s, 48f * s, 4f * s), 2f * s))
+
+    // ---- Body: the Worldmark emblem (TV-351), then its legend; Atlas Cover tiles follow in the remaining space.
+    var emblem: PlacedEmblem? = null
+    if (model.rings.isNotEmpty()) {
+        val room = limit - y - if (model.tiles.isNotEmpty()) 330f * s else if (model.legend != null) 150f * s else 0f
+        val diameter = minOf(innerWidth, room).coerceAtLeast(120f * s)
+        emblem = PlacedEmblem(width / 2f, y + diameter / 2f, diameter / 2f, model.rings)
+        y += diameter + 30f * s
+        model.legend?.let { y = put(it, 30f, muted, FontWeight.Medium, 4, pad, y, innerWidth).bottom() + 16f * s }
+    }
 
     // ---- Body: progress bar.
     model.progress?.let { p ->
@@ -244,5 +255,5 @@ internal fun layoutWrappedSlide(
             texts.firstOrNull { it.layout === dropped.layout }?.let { texts.remove(it) }
         }
     }
-    return CollectorLayout(texts, shapes, s)
+    return CollectorLayout(texts, shapes, s, emblem)
 }

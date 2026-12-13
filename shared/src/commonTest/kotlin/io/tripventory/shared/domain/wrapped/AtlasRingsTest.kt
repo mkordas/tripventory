@@ -1,0 +1,76 @@
+package io.tripventory.shared.domain.wrapped
+
+import io.tripventory.shared.domain.RarityTier
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class AtlasRingsTest {
+    private fun flight(type: String?, tier: RarityTier? = null) = WrappedFlight(2024, 5, "LHR", "JFK", aircraftType = type, aircraftTier = tier)
+    private fun ring(input: WrappedInput, d: AtlasRingDomain) = AtlasRings.of(input).first { it.domain == d }
+
+    private val input = WrappedInput(
+        flights = listOf(flight("A388", RarityTier.EPIC), flight("B77W", RarityTier.RARE), flight("A388", RarityTier.EPIC)),
+        airports = listOf(WrappedAirport("LHR", "Heathrow", tier = RarityTier.COMMON), WrappedAirport("JFK", "JFK", tier = RarityTier.UNCOMMON)),
+        countries = listOf(WrappedCountry("Iceland", annualVisitors = 2_000_000), WrappedCountry("Tuvalu", annualVisitors = 3_000)),
+        countriesTotal = 8,
+        sights = listOf(WrappedSight("A", null, 1, true), WrappedSight("B", null, 2, false), WrappedSight("C", null, 3, false), WrappedSight("D", null, 4, false)),
+        setProgress = listOf(WrappedSetProgress("a", "t", 3, 3, RarityTier.RARE), WrappedSetProgress("b", "t", 1, 5, null))
+    )
+
+    @Test fun ringsComeInTheFixedDomainOrder() {
+        assertEquals(AtlasRingDomain.entries, AtlasRings.of(input).map { it.domain })
+    }
+
+    @Test fun sameCountsGiveIdenticalGeometryAndOneNewCountryMovesOnlyThatRing() {
+        assertEquals(AtlasRings.of(input), AtlasRings.of(input))
+        val more = input.copy(countries = input.countries + WrappedCountry("Japan"))
+        val before = AtlasRings.of(input)
+        val after = AtlasRings.of(more)
+        assertEquals(90f, before[0].sweepDegrees) // 2 of 8
+        assertEquals(135f, after[0].sweepDegrees) // 3 of 8
+        assertEquals(before.drop(1), after.drop(1))
+    }
+
+    @Test fun shareIsCappedAtOneFullTurn() {
+        val over = AtlasRing(AtlasRingDomain.COUNTRIES, 12, 10, null)
+        assertEquals(1f, over.fraction)
+        assertEquals(360f, over.sweepDegrees)
+    }
+
+    @Test fun zeroAndUnknownAreDifferentPictures() {
+        val zero = AtlasRing(AtlasRingDomain.SETS, 0, 4, null)
+        val unknownTotal = AtlasRing(AtlasRingDomain.AIRPORTS, 3, null, null)
+        val unknownCount = AtlasRing(AtlasRingDomain.COUNTRIES, null, 10, null)
+        assertEquals(0f, zero.fraction)
+        assertNull(unknownTotal.fraction)
+        assertNull(unknownCount.fraction)
+        assertEquals(0f, zero.sweepDegrees)
+    }
+
+    @Test fun domainsUseTheirExistingDenominatorsAndRarestItem() {
+        val rings = AtlasRings.of(input)
+        assertEquals(2 to 8, rings[0].collected!! to rings[0].total!!)
+        assertEquals(2, rings[1].collected); assertNull(rings[1].total); assertEquals(RarityTier.UNCOMMON, rings[1].tier)
+        assertEquals(1 to 4, rings[2].collected!! to rings[2].total!!)
+        assertEquals(1 to 2, rings[3].collected!! to rings[3].total!!); assertEquals(RarityTier.RARE, rings[3].tier)
+        assertEquals(2, rings[4].collected); assertEquals(RarityTier.EPIC, rings[4].tier)
+    }
+
+    @Test fun emptyHistoryHasNoEmblemAndNoWorldmarkSlides() {
+        assertTrue(!AtlasRings.hasAnything(AtlasRings.of(WrappedInput())))
+        assertTrue(WrappedDeckBuilder.build(WrappedInput()).none { it.kind == WrappedSlideKind.WORLDMARK })
+    }
+
+    @Test fun worldmarkTemplatesAreLifetimeOnlyAndCarryNoNamesOrDates() {
+        val lifetime = WrappedDeckBuilder.build(input)
+        val cover = lifetime.first { it.kind == WrappedSlideKind.ATLAS_COVER }
+        assertEquals(4, cover.lines.size) // three totals and the lens
+        assertEquals(WrappedValue.TextKey("wrapped.lifetime"), cover.lines.last().value)
+        assertTrue(lifetime.first { it.kind == WrappedSlideKind.WORLDMARK }.rings.size == 5)
+        assertTrue(WrappedDeckBuilder.build(input, 2024).none { it.kind == WrappedSlideKind.WORLDMARK || it.kind == WrappedSlideKind.ATLAS_COVER })
+        val hidden = WrappedDeckBuilder.build(input, redaction = WrappedRedaction(numbersOnly = true))
+        assertTrue(hidden.filter { it.rings.isNotEmpty() }.all { s -> s.lines.all { it.kind == WrappedLineKind.FIGURE } })
+    }
+}
