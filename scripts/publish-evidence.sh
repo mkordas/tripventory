@@ -10,7 +10,8 @@ repo="${REPO:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
 token="${GH_TOKEN:-$(gh auth token)}"
 title="${TITLE:-$(gh api "repos/$repo/pulls/$pr" --jq .title)}"
 sha="$(printf '%s' "${3:-$(git rev-parse HEAD)}" | cut -c1-7)"
-mapfile -t shots < <(find "$dir" -path '*/evidence/*.png' | sort)
+# One file per view name: the same PNG can appear under several artifact paths.
+mapfile -t shots < <(find "$dir" -path '*/evidence/*.png' | sort | awk -F/ '!seen[$NF]++')
 if [ "${#shots[@]}" -eq 0 ]; then echo "No evidence screenshots under $dir."; exit 0; fi
 tv="$(printf '%s' "$title" | grep -oE 'TV-[0-9]+' | head -n 1 || true)"; tv="${tv:-PR-$pr}"
 url="https://x-access-token:${token}@github.com/${repo}.git"
