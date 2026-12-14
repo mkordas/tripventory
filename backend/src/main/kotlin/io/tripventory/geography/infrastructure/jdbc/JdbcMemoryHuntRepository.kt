@@ -79,7 +79,7 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
                     WHERE a.entity_type = 'ATTRACTION' AND a.lifecycle_status = 'ACTIVE'
                       AND EXISTS (SELECT 1 FROM collection_member cm JOIN collection c ON c.id = cm.collection_id
                                    WHERE cm.geo_entity_id = a.id AND cm.removed_at IS NULL AND c.collection_kind = 'SYSTEM_SET')
-                      AND NOT (a.id = ANY (?::uuid[]))
+                      AND NOT EXISTS (SELECT 1 FROM unnest(?::uuid[]) AS seen(id) WHERE seen.id = a.id)
                )
                SELECT cand.*,
                       ARRAY(SELECT DISTINCT s.category_code FROM sight_catalog_entry s
@@ -103,7 +103,7 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
                     (rs.getObject("annual_visitors") as? Number)?.toLong(), rs.getString("visitors_source"), null,
                     (rs.getObject("nearest_hub_km") as? Number)?.toDouble(), (rs.getObject("elevation_meters") as? Number)?.toInt(),
                     rs.getBoolean("is_roadless_island")
-                )).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != "no visitor figure or accessibility data" }
+                )).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != JdbcEntityDetailRepository.NO_DATA_BECAUSE }
                 MemoryHuntItemDto(
                     rs.getString("id"), rs.getString("display_name"), category, categories,
                     ids.indices.map { LastMemberSetDto(ids[it].toString(), names[it].toString(), keys[it] as String?) },

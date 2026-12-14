@@ -189,6 +189,54 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `memory hunt on a collected country skips for now and saves one place without resetting the list`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        // Nothing is offered before the destination is collected.
+        page.locator("#entity-no-visits").waitFor()
+        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+
+        // The sight's country is now collected (read-time, nothing written for it): open its card from the parents.
+        page.locator("#entity-parents").getByText("Italy", Locator.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.locator("#memory-hunt-start").clickCompose()
+        page.locator("#memory-hunt-list").waitFor()
+        val rows = page.locator("[id^='memory-hunt-mark-']")
+        rows.first().waitFor()
+        val before = rows.count()
+        assertTrue(before >= 2, "expected several unmarked places in Italy, got $before")
+        // The place that was just marked is never offered again.
+        assertEquals(0, page.locator("#memory-hunt-name").filter(Locator.FilterOptions().setHasText("Colosseum")).count())
+
+        // Skip is only a hide: one row fewer, nothing saved.
+        page.locator("[id^='memory-hunt-skip-']").first().clickCompose()
+        page.waitForCondition { rows.count() == before - 1 }
+
+        // Saving one place opens the normal check-in inline, removes only that row and keeps the rest of the list.
+        val savedName = page.locator("#memory-hunt-name").first().innerText()
+        rows.first().clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        val sides = page.locator("[id^='checkin-side-']")
+        if (sides.count() > 0) sides.first().clickCompose()
+        page.locator("#checkin-confirm").clickCompose()
+        page.locator("#memory-hunt-notice").waitFor()
+        page.waitForCondition { rows.count() == before - 2 }
+
+        // Closing and reopening fetches again (skips are forgotten); the saved place stays gone.
+        page.locator("#memory-hunt-close").clickCompose()
+        page.locator("#memory-hunt-start").clickCompose()
+        page.locator("#memory-hunt-list").waitFor()
+        rows.first().waitFor()
+        assertEquals(0, page.locator("#memory-hunt-name").filter(Locator.FilterOptions().setHasText(savedName)).count())
+    }
+
+    @Test
+    @Tag("smoke")
     fun `a border sight can be marked visited in both countries as one visit that can be edited`() = withFailureArtifact {
         resetDemoTravelData()
         page.navigate(webBaseUrl)

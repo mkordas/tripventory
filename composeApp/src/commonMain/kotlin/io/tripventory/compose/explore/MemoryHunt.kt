@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.StatIcons
@@ -49,20 +50,16 @@ import kotlinx.datetime.LocalDate
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MemoryHuntSection(
-    api: TravelDataApi, entityId: String, destination: String, today: LocalDate, reloadKey: Int,
+    api: TravelDataApi, entityId: String, destination: String, today: LocalDate, memory: SetBrowseMemory,
     onOpenEntity: (String) -> Unit, onChanged: () -> Unit
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
-    var open by remember(entityId) { mutableStateOf(false) }
-    var items by remember(entityId) { mutableStateOf<List<MemoryHuntItemDto>>(emptyList()) }
-    var cursor by remember(entityId) { mutableStateOf<String?>(null) }
-    var loading by remember(entityId) { mutableStateOf(false) }
-    var failedFirst by remember(entityId) { mutableStateOf<Boolean?>(null) }
-    var loadedOnce by remember(entityId) { mutableStateOf(false) }
-    var skipped by remember(entityId) { mutableStateOf(setOf<String>()) }
-    var confirmed by remember(entityId) { mutableStateOf(setOf<String>()) }
+    // Open and skipped survive opening a place and coming back; the list itself is fetched again (no cached membership).
+    val restored = remember(entityId) { memory.hunt(entityId) }
+    var open by remember(entityId) { mutableStateOf(restored != null) }
+    var state by remember(entityId) { mutableStateOf(MemoryHuntState(skipped = restored?.skipped.orEmpty())) }
     var marking by remember(entityId) { mutableStateOf<EntityDetailDto?>(null) }
     var detailLoading by remember(entityId) { mutableStateOf<String?>(null) }
     var detailFailed by remember(entityId) { mutableStateOf<String?>(null) }
@@ -71,31 +68,21 @@ internal fun MemoryHuntSection(
     var notice by remember(entityId) { mutableStateOf<String?>(null) }
     var pageJob by remember(entityId) { mutableStateOf<Job?>(null) }
     var detailJob by remember(entityId) { mutableStateOf<Job?>(null) }
-    var generation by remember(entityId) { mutableStateOf(0) }
 
     fun loadPage(first: Boolean) {
-        if (!first && loading) return
-        val requestedCursor = if (first) null else cursor
+        val next = state.begin(first)
+        if (!state.started(next)) return
+        val requestedCursor = if (first) null else state.cursor
+        val requested = next.request
+        state = next
         pageJob?.cancel()
-        generation++
-        val requested = generation
-        loading = true
-        failedFirst = null
         pageJob = scope.launch {
             try {
-                val page = api.memoryHunt(entityId, requestedCursor)
-                if (requested == generation) {
-                    items = ((if (first) emptyList() else items) + page.items)
-                        .distinctBy { it.geoEntityId }.filter { it.geoEntityId !in confirmed }
-                    cursor = page.nextCursor
-                    loadedOnce = true
-                }
+                state = state.accept(requested, first, api.memoryHunt(entityId, requestedCursor))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                if (requested == generation) failedFirst = first
-            } finally {
-                if (requested == generation) loading = false
+                state = state.fail(requested, first)
             }
         }
     }
@@ -114,8 +101,7 @@ internal fun MemoryHuntSection(
                 if (detailLoading == id) {
                     if (target == null) detailFailed = id
                     else if (target.visited) {
-                        confirmed = confirmed + id
-                        items = items.filterNot { it.geoEntityId == id }
+                        state = state.confirm(id)
                         onChanged()
                     } else marking = target
                 }
@@ -129,7 +115,9 @@ internal fun MemoryHuntSection(
         }
     }
 
-    LaunchedEffect(open, reloadKey) { if (open) loadPage(first = true) }
+    // Reopening or coming back fetches page one again; saving a place never does (the list keeps its loaded pages).
+    LaunchedEffect(open) { if (open) loadPage(first = true) }
+    LaunchedEffect(open, state.skipped) { memory.putHunt(entityId, if (open) HuntNavigation(state.skipped) else null) }
 
     EntitySection(strings.text(UiTextEntity.HUNT_TITLE, destination)) {
         if (!open) {
@@ -141,7 +129,7 @@ internal fun MemoryHuntSection(
         }
         Text(strings.text(UiTextEntity.HUNT_INTRO, destination), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("memory-hunt-notice")) }
-        val shown = items.filter { it.geoEntityId !in skipped && it.geoEntityId !in confirmed }
+        val shown = state.visible
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("memory-hunt-list")) {
             shown.forEach { item -> key(item.geoEntityId) {
                 val id = item.geoEntityId
@@ -179,7 +167,7 @@ internal fun MemoryHuntSection(
                                 if (detailLoading == id) { detailLoading = null; detailJob?.cancel() }
                                 if (marking?.id == id) marking = null
                                 if (detailFailed == id) detailFailed = null
-                                skipped = skipped + id
+                                state = state.skip(id)
                             }, modifier = Modifier.testTag("memory-hunt-skip-$id")) { Text(strings.text(UiTextEntity.HUNT_SKIP)) }
                         }
                         if (detailLoading == id) Text(strings.text(UiTextEntity.HUNT_LOADING), style = MaterialTheme.typography.bodySmall)
@@ -199,16 +187,20 @@ internal fun MemoryHuntSection(
                                         try {
                                             api.createVisit(CreateVisitRequestDto(id, dates.precision, dates.startsOn, dates.endsOn,
                                                 countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }, firstVisitOnly = true))
-                                            generation++
-                                            pageJob?.cancel()
-                                            loading = false
-                                            confirmed = confirmed + id
-                                            items = items.filterNot { it.geoEntityId == id }
+                                            state = state.confirm(id)
                                             marking = null
                                             notice = strings.text(UiTextEntity.HUNT_SAVED, target.name)
                                             onChanged()
                                         } catch (cancelled: CancellationException) {
                                             throw cancelled
+                                        } catch (error: ApiCallException) {
+                                            if (error.statusCode == 409) {
+                                                // The place already has a different live visit: nothing was changed, and the user is told so.
+                                                state = state.confirm(id)
+                                                marking = null
+                                                notice = strings.text(UiTextEntity.HUNT_ALREADY, target.name)
+                                                onChanged()
+                                            } else saveFailed = strings.text(UiTextEntity.CHECKIN_FAILED)
                                         } catch (_: Exception) {
                                             saveFailed = strings.text(UiTextEntity.CHECKIN_FAILED)
                                         } finally {
@@ -223,24 +215,24 @@ internal fun MemoryHuntSection(
             } }
         }
         when {
-            loading -> Text(strings.text(UiTextEntity.HUNT_LOADING), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("memory-hunt-loading"))
-            failedFirst != null -> {
+            state.loading -> Text(strings.text(UiTextEntity.HUNT_LOADING), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("memory-hunt-loading"))
+            state.failedFirst != null -> {
                 Text(strings.text(UiTextEntity.HUNT_FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("memory-hunt-failed"))
-                TextButton(onClick = { loadPage(first = failedFirst == true) }, enabled = !saving, modifier = Modifier.testTag("memory-hunt-retry")) { Text(strings.text(UiTextEntity.HUNT_RETRY)) }
+                TextButton(onClick = { loadPage(first = state.failedFirst == true) }, enabled = !saving, modifier = Modifier.testTag("memory-hunt-retry")) { Text(strings.text(UiTextEntity.HUNT_RETRY)) }
             }
-            shown.isEmpty() && cursor == null && loadedOnce -> {
-                if (skipped.isEmpty()) Text(strings.text(UiTextEntity.HUNT_EMPTY), modifier = Modifier.testTag("memory-hunt-empty"))
-                else TextButton(onClick = { skipped = emptySet(); loadPage(first = true) }, modifier = Modifier.testTag("memory-hunt-show-skipped")) { Text(strings.text(UiTextEntity.HUNT_RETRY)) }
+            state.empty == HuntEmpty.NOTHING_LEFT -> Text(strings.text(UiTextEntity.HUNT_EMPTY), modifier = Modifier.testTag("memory-hunt-empty"))
+            state.empty == HuntEmpty.ALL_SKIPPED -> TextButton(onClick = { state = state.showSkipped() }, modifier = Modifier.testTag("memory-hunt-show-skipped")) {
+                Text(strings.text(UiTextEntity.HUNT_SHOW_SKIPPED))
             }
         }
-        if (cursor != null && !loading && failedFirst == null) TextButton(enabled = !saving, onClick = { loadPage(first = false) }, modifier = Modifier.testTag("memory-hunt-more")) {
+        if (state.canLoadMore) TextButton(enabled = !saving, onClick = { loadPage(first = false) }, modifier = Modifier.testTag("memory-hunt-more")) {
             Text(strings.text(UiTextEntity.HUNT_MORE))
         }
         TextButton(enabled = !saving, onClick = {
             focus.clearFocus(force = true)
-            generation++; pageJob?.cancel(); detailLoading = null; detailJob?.cancel()
-            loading = false; detailFailed = null; marking = null
-            skipped = emptySet(); confirmed = emptySet(); items = emptyList(); cursor = null; loadedOnce = false; notice = null; open = false
+            pageJob?.cancel(); detailLoading = null; detailJob?.cancel()
+            detailFailed = null; marking = null; notice = null
+            state = state.close(); open = false
         }, modifier = Modifier.testTag("memory-hunt-close")) {
             Text(strings.text(UiTextEntity.HUNT_CLOSE))
         }

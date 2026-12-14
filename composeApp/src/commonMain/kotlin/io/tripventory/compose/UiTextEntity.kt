@@ -63,6 +63,8 @@ object UiTextEntity {
     const val HUNT_FAILED = "entity.hunt_failed"
     const val HUNT_RETRY = "entity.hunt_retry"
     const val HUNT_SAVED = "entity.hunt_saved"
+    const val HUNT_SHOW_SKIPPED = "entity.hunt_show_skipped"
+    const val HUNT_ALREADY = "entity.hunt_already"
     const val COORDINATES = "entity.coordinates"
     const val MAP_DESCRIPTION = "entity.map_description"
 

@@ -72,7 +72,17 @@ internal data class SetBrowseSelection(
 
 internal class SetBrowseMemory {
     private val selections = linkedMapOf<String, SetBrowseSelection>()
+    private val hunts = linkedMapOf<String, HuntNavigation>()
     private var trail = emptyList<String>()
+
+    /** An open Memory Hunt (TV-353) and its session-only skips; the list itself is always fetched again. */
+    fun hunt(entityId: String): HuntNavigation? = hunts[entityId]
+
+    fun putHunt(entityId: String, navigation: HuntNavigation?) {
+        hunts.remove(entityId)
+        if (navigation != null) hunts[entityId] = navigation
+        while (hunts.size > 24) hunts.remove(hunts.keys.first())
+    }
 
     fun get(entityId: String): SetBrowseSelection? = selections[entityId]
 
@@ -93,6 +103,7 @@ internal class SetBrowseMemory {
 
     fun leaveEntityCards() {
         trail = emptyList()
+        hunts.clear()
     }
 
     fun put(entityId: String, selection: SetBrowseSelection?) {

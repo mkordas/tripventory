@@ -151,6 +151,14 @@ class MemoryHuntApiIntegrationTest {
         val retry = call("POST", "/api/v1/visits", body)
         assertEquals(201, retry.statusCode(), retry.body())
         assertEquals(mapper.readTree(first.body()).path("id"), mapper.readTree(retry.body()).path("id"))
+        // A different date or country side for a place that is already recorded is rejected, never applied or dropped silently.
+        val otherDate = """{"geoEntityId":"$falls","precision":"EXACT_DAY","startsOn":"2020-05-04","endsOn":"2020-05-04","firstVisitOnly":true,"countryGeoEntityIds":["$west"]}"""
+        assertEquals(409, call("POST", "/api/v1/visits", otherDate).statusCode())
+        val otherSide = """{"geoEntityId":"$falls","precision":"UNKNOWN","firstVisitOnly":true,"countryGeoEntityIds":["$east"]}"""
+        assertEquals(409, call("POST", "/api/v1/visits", otherSide).statusCode())
+        val stored = jdbc.queryForMap("SELECT date_precision, starts_on FROM visit_episode WHERE user_id = ?", demoUser)
+        assertEquals("UNKNOWN", stored["date_precision"])
+        assertEquals(null, stored["starts_on"])
         assertEquals(1, jdbc.queryForObject("SELECT COUNT(*)::int FROM visit_episode WHERE user_id = ?", Int::class.java, demoUser))
         assertEquals(200, call("GET", "/api/v1/entities/$west/memory-hunt").statusCode())
         assertEquals(404, call("GET", "/api/v1/entities/$east/memory-hunt").statusCode())

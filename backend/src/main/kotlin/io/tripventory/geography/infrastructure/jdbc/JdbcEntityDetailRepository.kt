@@ -1,5 +1,6 @@
 package io.tripventory.geography.infrastructure.jdbc
 
+import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.EntityCascadeDto
 import io.tripventory.shared.api.EntityDetailDto
@@ -22,7 +23,8 @@ import java.util.UUID
 class JdbcEntityDetailRepository(
     private val jdbc: JdbcTemplate,
     private val extras: JdbcEntityCardExtras,
-    private val memoryHunt: JdbcMemoryHuntRepository
+    private val memoryHunt: JdbcMemoryHuntRepository,
+    private val footprint: UserFootprintService
 ) {
     fun find(userId: UUID, id: UUID, language: LanguagePreferences): EntityDetailDto? {
         val base = jdbc.query(
@@ -73,7 +75,7 @@ class JdbcEntityDetailRepository(
             }, userId, id
         )
         // Ancestors are already limited to the city-boundary city and territorial units, exactly what a visit propagates to at read time.
-        val collected = memoryHunt.collectedIds(userId).map { it.toString() }.toSet()
+        val collected = footprint.visitedEntityIds(userId).map { it.toString() }.toSet()
         val countrySides = if (base.type == "ATTRACTION") sovereignParents(id, language) else emptyList()
         // A transboundary place does not announce its countries until the user picks a side.
         val ambiguous = countrySides.map { it.id }.takeIf { it.size > 1 }.orEmpty().toSet()
@@ -158,7 +160,7 @@ class JdbcEntityDetailRepository(
     }
 
     internal companion object {
-        private const val NO_DATA_BECAUSE = "no visitor figure or accessibility data"
+        const val NO_DATA_BECAUSE = "no visitor figure or accessibility data"
 
         /** Localized display name: language-tagged name first, then English, then the canonical name. Takes 4 language args. */
         fun nameSql(a: String) = """COALESCE(

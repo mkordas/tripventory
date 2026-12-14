@@ -192,7 +192,7 @@ internal fun EntityDetailPage(
                 card.geometry?.let { geometry ->
                     EntityGeometryMap(geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name))
                 }
-                if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, reload, onOpenEntity) { reload++; onChanged() }
+                if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }
                 if (card.ancestors.isNotEmpty()) EntitySection(strings.text(UiTextEntity.PART_OF)) {
                     PlaceChips(card.ancestors, "entity-parents", onOpenEntity)
                 }

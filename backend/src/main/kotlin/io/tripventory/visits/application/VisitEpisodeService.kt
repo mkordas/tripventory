@@ -51,8 +51,8 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
                 "Countries are counted from your flights and trips. Turn on marking countries by hand in your profile settings to add one directly."
             )
         }
-        // A Memory Hunt confirmation only adds a first visit. Serialize with ordinary visits and
-        // return an existing live direct episode on retry or concurrent confirmation; never overwrite it.
+        // A Memory Hunt confirmation only adds a first visit, serialized with ordinary visits by the lock above. An existing
+        // live direct episode is returned for an identical retry and rejected (409) for a different one; it is never overwritten.
         if (command.firstVisitOnly) {
             require(placeType == "ATTRACTION") { "First-visit confirmation requires an attraction" }
             val first = jdbc.query(
@@ -63,7 +63,14 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
                      ORDER BY v.created_at, v.id LIMIT 1""".trimIndent(),
                 { rs, _ -> mapEpisode(rs) }, userId, command.geoEntityId
             ).firstOrNull()
-            if (first != null) return first
+            if (first != null) {
+                // The same intent again (a retry, a second device) is a no-op. A different date or country side is never
+                // applied silently: the caller is told nothing was changed, so the UI cannot claim a save that did not happen.
+                val sameIntent = first.precision == command.precision && first.startsOn == start && first.endsOn == end &&
+                    (command.countryGeoEntityIds == null || countryScope(first.id) == command.countryGeoEntityIds.toSet())
+                if (sameIntent) return first
+                throw ConflictException("This place is already in your history with different details. Nothing was changed; edit the existing visit instead.")
+            }
         }
         val existing = command.stayGroupId?.let { stayGroup ->
             jdbc.query(
@@ -160,6 +167,11 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
     }
 
     /** Explicit country sides of one visit (a transboundary sight can be a multi-country visit); each must be a real canonical ancestor country of the visited place. */
+    private fun countryScope(visitId: UUID): Set<UUID> = jdbc.query(
+        "SELECT country_geo_entity_id FROM visit_episode_country_scope WHERE visit_episode_id = ?",
+        { rs, _ -> rs.getObject(1, UUID::class.java) }, visitId
+    ).toSet()
+
     private fun replaceCountryScope(visitId: UUID, visitedEntityId: UUID, countryIds: List<UUID>) {
         require(countryIds.size <= MAX_COUNTRY_SIDES) { "Select at most $MAX_COUNTRY_SIDES country sides for a visit" }
         for (countryId in countryIds) {
