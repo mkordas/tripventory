@@ -1214,6 +1214,8 @@ def build_brief_row(p: PlaceRecord) -> dict[str, str]:
     component = SERIAL_COMPONENT_CANDIDATES.get(p.art_key)
     if component and str(p.unesco_ref) == component["unesco_ref"] and p.component_count > 1:
         row["representative_component"] = component["representative_component"]
+        if "composition" in component:
+            row["composition"] = component["composition"]
         row["references"] += "|" + component["source"]
         row["notes"] += (" Component candidate: " + component["concept_note"]
                          + ". UNESCO listing confirms component identity only; motif and rights require independent review.")

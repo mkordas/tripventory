@@ -154,5 +154,69 @@
     "representative_component": "Amber Fort (247rev-005; pinned 247-005)",
     "source": "https://whc.unesco.org/en/list/247/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
     "concept_note": "honey-coloured ramparts and hilltop palace; do not combine with other Rajasthan forts; current official ID cross-referenced to pinned 247-005 by matching published coordinates"
+  },
+  "unesco-323": {
+    "unesco_ref": "323",
+    "component_ref": "323-002",
+    "representative_component": "Main royal palace area (including Ghezo and Glele) (323-002)",
+    "source": "https://whc.unesco.org/en/list/323/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "low earthen courtyard walls with a single simplified relief cue; no invented royal emblems",
+    "composition": "24 dp: low enclosed earthen palace wall and entrance. 48 dp: one simple relief cue. PLATE: documented palace courtyard and relief subject."
+  },
+  "unesco-1542": {
+    "unesco_ref": "1542",
+    "component_ref": "1542-002",
+    "representative_component": "A’ali East Burial Mound Field (1542-002)",
+    "source": "https://whc.unesco.org/en/list/1542/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "cluster of low rounded earth mounds; do not substitute a single royal tower tomb",
+    "composition": "24 dp: several low rounded burial mounds on a plain. 48 dp: vary documented mound sizes. PLATE: documented mound field context."
+  },
+  "unesco-1093": {
+    "unesco_ref": "1093",
+    "component_ref": "1093-001",
+    "representative_component": "Castrum (1093-001)",
+    "source": "https://whc.unesco.org/en/list/1093/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented mosaic floor motif from the main settlement; do not imply it is a standing building",
+    "composition": "24 dp: bounded rectangular mosaic fragment. 48 dp: a few large tessera groupings. PLATE: documented floor context, with original stylization and rights review."
+  },
+  "unesco-294": {
+    "unesco_ref": "294",
+    "component_ref": "294-001",
+    "representative_component": "Monumental sanctuary complex (294-001)",
+    "source": "https://whc.unesco.org/en/list/294/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "six surviving Jupiter temple columns with a surviving entablature cue; avoid depicting the Bacchus temple as Jupiter",
+    "composition": "24 dp: six tall columns and surviving horizontal entablature. 48 dp: simplified Corinthian capitals. PLATE: documented sanctuary viewpoint."
+  },
+  "unesco-208": {
+    "unesco_ref": "208",
+    "component_ref": "208-001",
+    "representative_component": "Bamiyan Cliff and Buddha niches (208-001)",
+    "source": "https://whc.unesco.org/en/list/208/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "empty tall Buddha niche in sandstone cliff, not a reconstruction of the destroyed sculpture",
+    "composition": "24 dp: tall empty arched niche cut into a cliff. 48 dp: smaller cave openings if legible. PLATE: documented surviving cliff and niche geometry."
+  },
+  "unesco-812": {
+    "unesco_ref": "812",
+    "component_ref": "812-001",
+    "representative_component": "Ancient City of Ping Yao (812-001)",
+    "source": "https://whc.unesco.org/en/list/812/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "grey brick city wall and traditional gate profile; verify the selected gate rather than combining multiple views",
+    "composition": "24 dp: continuous grey brick wall with one prominent gate tower. 48 dp: simple crenellations and roof tiers. PLATE: documented city-wall viewpoint."
+  },
+  "unesco-1004": {
+    "unesco_ref": "1004",
+    "component_ref": "1004-004",
+    "representative_component": "Ming Tombs (1004-004)",
+    "source": "https://whc.unesco.org/en/list/1004/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "paired stone guardian animals on the Sacred Way; use an actual documented animal pair",
+    "composition": "24 dp: two facing stone guardian animal silhouettes along a central axis. 48 dp: one simplified plinth or path cue. PLATE: documented Sacred Way view."
+  },
+  "unesco-1279": {
+    "unesco_ref": "1279",
+    "component_ref": "1279-001",
+    "representative_component": "Taihuai (1279-001)",
+    "source": "https://whc.unesco.org/en/list/1279/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "white Tibetan-style stupa in Taihuai; verify the Tayuan Temple stupa and actual silhouette before drawing",
+    "composition": "24 dp: broad white stupa body and stepped upper spire. 48 dp: simplified base tiers. PLATE: documented Taihuai temple setting."
   }
 }
