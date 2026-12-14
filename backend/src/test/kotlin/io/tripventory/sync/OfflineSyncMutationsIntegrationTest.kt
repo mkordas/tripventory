@@ -2,6 +2,12 @@ package io.tripventory.sync
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.collections.application.CollectionService
+import io.tripventory.common.ConflictException
+import io.tripventory.explore.application.ExploreService
+import io.tripventory.geography.application.PlaceSnapshotService
+import io.tripventory.shared.api.ExplorePlaceStatus
+import io.tripventory.shared.api.WantAction
+import io.tripventory.sync.application.SyncActivityRestorePayload
 import io.tripventory.sync.application.SyncActivitySoftDeletePayload
 import io.tripventory.sync.application.SyncCollectionMemberPayload
 import io.tripventory.sync.application.SyncMutationCommand
@@ -10,9 +16,11 @@ import io.tripventory.sync.application.SyncTripCityStop
 import io.tripventory.sync.application.SyncTripUpsertPayload
 import io.tripventory.sync.application.SyncVisitPayload
 import io.tripventory.sync.application.SyncVisitUpdatePayload
+import io.tripventory.sync.application.SyncWantMutationPayload
 import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.visits.domain.VisitDatePrecision
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -33,18 +41,26 @@ class OfflineSyncMutationsIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var sync: SyncMutationService
     @Autowired private lateinit var collections: CollectionService
+    @Autowired private lateinit var explore: ExploreService
+    @Autowired private lateinit var snapshots: PlaceSnapshotService
 
     private val userId: UUID = UUID.fromString("44444444-4444-4444-8444-444444444462")
+    private val otherUserId: UUID = UUID.fromString("44444444-4444-4444-8444-444444444463")
 
     @BeforeEach
     fun reset() {
-        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId)
-        jdbc.update("DELETE FROM sync_mutation WHERE user_id = ?", userId)
-        jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", userId)
-        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
-        jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
-        jdbc.update("DELETE FROM collection_member WHERE collection_id IN (SELECT id FROM collection WHERE owner_user_id = ?)", userId)
-        jdbc.update("DELETE FROM collection WHERE owner_user_id = ?", userId)
+        for (uid in listOf(userId, otherUserId)) {
+            jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", uid)
+            jdbc.update("DELETE FROM place_want_operation WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM place_want_revision WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM place_want_episode WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM sync_mutation WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM activity WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM collection_member WHERE collection_id IN (SELECT id FROM collection WHERE owner_user_id = ?)", uid)
+            jdbc.update("DELETE FROM collection WHERE owner_user_id = ?", uid)
+        }
     }
 
     private fun entity(type: String, name: String): UUID = UUID.randomUUID().also {
@@ -116,6 +132,66 @@ class OfflineSyncMutationsIntegrationTest {
         })
         assertEquals(tripId.toString(), updated["id"].asString())
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, userId))
+    }
+
+    @Test
+    fun `want sync enforces revision, idempotent retry, uncertain client clock, stale clear, and account isolation`() {
+        val place = snapshots.snapshot().places.first { it.entityType == "ATTRACTION" }.geoEntityId
+        val op1 = cmd("WANT_MUTATE") {
+            copy(wantMutation = SyncWantMutationPayload(place, "0", WantAction.SET, clientOccurredAt = "2020-01-01T00:00:00Z"))
+        }
+        val first = sync.apply(userId, op1)
+        val rev1 = first["intentRevision"].asString()
+
+        // Duplicate retry with identical payload returns the exact same revision without duplicating episodes.
+        assertEquals(rev1, sync.apply(userId, op1)["intentRevision"].asString())
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM place_want_episode WHERE user_id = ? AND geo_entity_id = ?", Int::class.java, userId, place))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, userId), "Want never writes an activity")
+
+        // Uncertain client clock is recorded on the episode and never leaks to another user.
+        val stateA = explore.state(userId).places.single { it.geoEntityId == place.toString() }
+        assertEquals(ExplorePlaceStatus.WANT, stateA.status)
+        assertTrue(checkNotNull(stateA.currentIntent).wantedTimeUncertain)
+        assertTrue(explore.state(otherUserId).places.isEmpty(), "No cross-user Want leak")
+
+        // Reusing the same clientMutationId with a different Want payload throws 409 Conflict.
+        assertThrows(ConflictException::class.java) {
+            sync.apply(userId, op1.copy(wantMutation = SyncWantMutationPayload(place, "0", WantAction.CLEAR)))
+        }
+
+        // Device B advances: CLEAR (rev1 -> rev2) then SET (rev2 -> rev3).
+        val rev2 = sync.apply(userId, cmd("WANT_MUTATE") {
+            copy(wantMutation = SyncWantMutationPayload(place, rev1, WantAction.CLEAR))
+        })["intentRevision"].asString()
+        val rev3 = sync.apply(userId, cmd("WANT_MUTATE") {
+            copy(wantMutation = SyncWantMutationPayload(place, rev2, WantAction.SET))
+        })["intentRevision"].asString()
+
+        // Device A sends a stale CLEAR against rev1 -> rejected with 409; Device B's open Want survives.
+        assertThrows(ConflictException::class.java) {
+            sync.apply(userId, cmd("WANT_MUTATE") {
+                copy(wantMutation = SyncWantMutationPayload(place, rev1, WantAction.CLEAR))
+            })
+        }
+        val afterStale = explore.state(userId).places.single { it.geoEntityId == place.toString() }
+        assertEquals(ExplorePlaceStatus.WANT, afterStale.status)
+        assertEquals(rev3, afterStale.intentRevision)
+    }
+
+    @Test
+    fun `activity soft delete followed by restore via sync restores the visit`() {
+        val place = entity("ATTRACTION", "Restorable tower")
+        val created = sync.apply(userId, cmd("VISIT_CREATE") {
+            copy(visit = SyncVisitPayload(place, VisitDatePrecision.EXACT_DAY, LocalDate.of(2025, 8, 1), LocalDate.of(2025, 8, 1)))
+        })
+        val activityId = UUID.fromString(created["activityId"].asString())
+
+        sync.apply(userId, cmd("ACTIVITY_SOFT_DELETE") { copy(activitySoftDelete = SyncActivitySoftDeletePayload(activityId)) })
+        assertEquals("SOFT_DELETED", jdbc.queryForObject("SELECT status FROM activity WHERE id = ?", String::class.java, activityId))
+
+        val restored = sync.apply(userId, cmd("ACTIVITY_RESTORE") { copy(activityRestore = SyncActivityRestorePayload(activityId)) })
+        assertEquals(activityId.toString(), restored["activityId"].asString())
+        assertEquals("COMPLETED", jdbc.queryForObject("SELECT status FROM activity WHERE id = ?", String::class.java, activityId))
     }
 
     companion object {
