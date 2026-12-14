@@ -215,6 +215,39 @@ class GenerateArtRegistryTest(unittest.TestCase):
                 if active[key]["brief_review_status"] == "DRAFT":
                     self.assertTrue(active[key]["primary_motif"].strip(), key)
 
+    def test_bosra_pinned_component_correction_survives_sync(self):
+        importer_path = gen.ROOT / "scripts/sync-unesco-from-whc.py"
+        spec = importlib.util.spec_from_file_location("sync_unesco_bosra_test", importer_path)
+        importer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(importer)
+        stale = [
+            {"ref": "22bis-001", "name": "Area 1", "latitude": 32.51694, "longitude": 36.46806},
+            {"ref": "22bis-002", "name": "Area 2", "latitude": 32.52043, "longitude": 36.49125},
+        ]
+        corrected = [
+            ("22", "22-001", "32.51917", "36.48417"),
+            ("22", "22-002", "32.52043", "36.49125"),
+        ]
+        self.assertEqual(corrected, importer.component_points({"components_list": stale}, "22", []))
+        fresh = [dict(stale[0], latitude=32.51916666666666, longitude=36.48416666666667), stale[1]]
+        self.assertEqual(corrected, importer.component_points({"components_list": fresh}, "22", []))
+        fallback = [
+            dict(unesco_ref="22", component_ref="22-001", latitude="32.51694", longitude="36.46806"),
+            dict(unesco_ref="22", component_ref="22-002", latitude="32.52043", longitude="36.49125"),
+        ]
+        self.assertEqual(corrected, importer.component_points({}, "22", fallback))
+        changed = [stale[0], dict(stale[1], longitude=36.492)]
+        self.assertEqual("36.46806", importer.component_points({"components_list": changed}, "22", [])[0][3])
+        self.assertEqual("36.46806", importer.component_points({"components_list": stale}, "23", [])[0][3])
+        _, pinned = gen.read_tsv(gen.SETS_DIR / "unesco-components.tsv")
+        self.assertEqual(corrected, [(r["unesco_ref"], r["component_ref"], r["latitude"], r["longitude"])
+                                     for r in pinned if r["unesco_ref"] == "22"])
+        candidate = gen.SERIAL_COMPONENT_CANDIDATES["unesco-22"]
+        self.assertEqual("22-001", candidate["component_ref"])
+        self.assertFalse(candidate.get("reconciliation_reason"))
+        audit = gen.build_icon_audit(gen.ROOT)
+        self.assertNotIn("unesco-22", {r["art_key"] for r in audit["component_reconciliation_queue"]})
+
     def test_icon_audit_component_queue_matches_live_serial_briefs(self):
         places, _, _ = gen.load_canonical_places(gen.ROOT)
         serial = {p.art_key for p in places if p.component_count > 1}
