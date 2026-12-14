@@ -45,7 +45,7 @@ jobs:
     environment: tripventory-preview
     permissions:
       contents: read
-      actions: read
+      actions: write
       issues: write
       pull-requests: write
     outputs:
@@ -121,9 +121,7 @@ jobs:
     if: needs.fast.result == 'success' && needs.fast.outputs.needs_build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    concurrency:
-      group: tripventory-preview-build
-      cancel-in-progress: true
+    # Stale builds check request order at both ends; a late-arriving old build must not cancel a newer one.
     permissions:
       contents: read
       actions: read
@@ -243,7 +241,7 @@ jobs:
     environment: tripventory-preview
     permissions:
       contents: read
-      actions: read
+      actions: write
     outputs:
       url: ${{ steps.deploy.outputs.url }}
       expires_at: ${{ steps.deploy.outputs.expires_at }}
@@ -292,7 +290,7 @@ jobs:
     environment: tripventory-preview
     permissions:
       contents: read
-      actions: read
+      actions: write
       issues: write
       pull-requests: write
     steps:
@@ -332,6 +330,9 @@ jobs:
       (github.event.label.name == 'preview' || github.event.label.name == 'preview-stop')
     runs-on: ubuntu-24.04
     timeout-minutes: 2
+    concurrency:
+      group: tripventory-preview-comment-${{ github.event.pull_request.number }}
+      queue: max
     permissions:
       contents: read
       actions: read

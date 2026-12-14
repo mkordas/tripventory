@@ -56,6 +56,7 @@ if [[ "$mode" == preview-stop || "$mode" == preview-expire ]]; then
     fi
     stop_managed
   fi
+  if [[ "$mode" == preview-stop ]]; then preview_cancel_older_requests || true; fi
   echo "Managed preview stop requested (or already stopped)."
   exit 0
 fi
@@ -131,4 +132,5 @@ url="$(gh codespace ports -c "$name" --json sourcePort,visibility,browseUrl |
 check_request
 # Persist lease identity outside the VM. Expiry compares the exact marker without SSH or wake-up.
 [[ "$(gh api -X PATCH "user/codespaces/$name" -f display_name="$marker" --jq .display_name)" == "$marker" ]]
+preview_cancel_older_requests || true
 printf 'url=%s\nexpires_at=%s\ncodespace=%s\nmarker=%s\n' "${url%/}$scope/" "$(( $(date +%s) + 1800 ))" "$name" "$marker" >>"$GITHUB_OUTPUT"

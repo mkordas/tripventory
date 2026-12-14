@@ -16,6 +16,19 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         val api = System.getProperty("tripventory.backend.baseUrl", "http://127.0.0.1:8081")
         var statusRequests = 0
         var eventRequests = 0
+        var syncRequests = 0
+        val oldNamespace = "preview-p234-" + "c".repeat(40) + "-" + "d".repeat(32)
+        // The two old outboxes live on the same origin; the new session must never send either.
+        page.addInitScript(
+            """
+            if (location.origin === "$originUrl") {
+              const stale = JSON.stringify([{clientMutationId:"12345678-1234-4234-8234-123456789abc",
+                mutationType:"FLIGHT_MANUAL_CREATE",payloadJson:"{}",createdAtEpochMillis:1}]);
+              localStorage.setItem("tripventory.offline.outbox.v1.local", stale);
+              localStorage.setItem("tripventory.offline.outbox.v1.$oldNamespace", stale);
+            }
+            """.trimIndent()
+        )
         var manageRequests = 0
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         context.route("$originUrl/**") { route ->
@@ -31,6 +44,10 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
                     route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody(
                         """{"branch":"PR #235","revision":"1234567890abcdef1234567890abcdef12345678","buildId":"test","liveReloadEnabled":true}"""
                     ))
+                }
+                path == "/api/v1/sync/mutations" -> {
+                    syncRequests++
+                    route.fulfill(Route.FulfillOptions().setStatus(400).setContentType("application/json").setBody("{}"))
                 }
                 path == "/api/v1/dev/events" -> {
                     eventRequests++
@@ -59,6 +76,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         assertEquals(1, statusRequests)
         assertEquals(0, eventRequests)
+        assertEquals(0, syncRequests, "An old PR/local outbox must never be synchronized into a replacement preview")
 
         page.setViewportSize(390, 844)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))

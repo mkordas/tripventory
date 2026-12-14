@@ -324,9 +324,13 @@ fun App(
         }
     }
 
-    if (previewAccountNamespace(platformApiBaseUrl()) == null) {
-        LaunchedEffect(airportCatalogue, accountNamespace) { airportCatalogue.refreshInBackground() }
-        LaunchedEffect(placeCatalogue, accountNamespace) { placeCatalogue.refreshInBackground() }
+    val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
+    val needsOfflineCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
+    LaunchedEffect(airportCatalogue, accountNamespace, needsOfflineCatalogue) {
+        if (needsOfflineCatalogue && (!previewScoped || !airportCatalogue.isAvailable())) airportCatalogue.refreshInBackground()
+    }
+    LaunchedEffect(placeCatalogue, accountNamespace, needsOfflineCatalogue) {
+        if (needsOfflineCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
 
     LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }

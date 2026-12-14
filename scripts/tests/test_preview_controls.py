@@ -43,7 +43,7 @@ if a[0] == "api":
           {"run_number":998,"run_attempt":1,"id":998,"actor":{"login":"owner"},"display_title":"Preview setup / ignored event"},
           {"run_number":latest,"run_attempt":int(os.environ.get("MOCK_ATTEMPT","1")),
            "id":123 if latest == 10 else 124,"actor":{"login":"owner"},"display_title":"TV preview request preview PR 5"},
-          {"run_number":9,"run_attempt":1,"id":122,"actor":{"login":"owner"},"display_title":"TV preview request preview PR 4"}]})
+          {"run_number":9,"run_attempt":1,"id":122,"actor":{"login":"owner"},"display_title":"TV preview request preview PR 4","status":"in_progress"}]})
     elif "/pulls/" in path:
         out({"head":{"sha":"1"*40},"base":{"sha":"6"*40},"mergeable":mode != "conflict","merge_commit_sha":"5"*40})
     elif "/git/commits/" in path:
@@ -61,6 +61,8 @@ if a[0] == "api":
             out({"artifacts":[{"expired":False,"workflow_run":{"id":43}}]})
         else:
             out({"artifacts":[]})
+    elif "/actions/runs/122/cancel" in path:
+        pass
     elif "/actions/runs/43" in path:
         out({"event":"pull_request_target","actor":{"login":"owner"},"path":".github/workflows/pr-preview.yml","display_title":"TV preview request preview PR 2"})
     elif "/actions/workflows/ci.yml/runs?" in path:
@@ -195,7 +197,8 @@ class PreviewControlsTest(unittest.TestCase):
     def test_stop_never_creates_or_builds(self):
         self.succeeded(self.run_script("preview-launch.sh", "stop", PREVIEW_MODE="preview-stop"))
         self.assertTrue(any(command[:2] == ["codespace", "stop"] for command in self.commands()))
-        self.assertFalse(any(command[:2] == ["codespace", "ssh"] or "-X" in command for command in self.commands()))
+        self.assertFalse(any(command[:2] == ["codespace", "ssh"] or ("-X" in command and any("/codespaces" in arg for arg in command)) for command in self.commands()))
+        self.assertTrue(any("repos/owner/repo/actions/runs/122/cancel" in c for c in self.commands()))
 
     def test_stop_refuses_unrelated_codespace(self):
         self.assertNotEqual(0, self.run_script("preview-launch.sh", "invalid", PREVIEW_MODE="preview-stop").returncode)
@@ -217,6 +220,7 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertIn("codespace=tv-managed", self.output.read_text())
         self.assertIn("marker="+MARKER, self.output.read_text())
         self.assertEqual(MARKER, json.loads(self.state.read_text())["display_name"])
+        self.assertTrue(any("repos/owner/repo/actions/runs/122/cancel" in c for c in self.commands()))
         transfers = [c for c in self.commands() if c[:2] == ["codespace","cp"]]
         self.assertEqual(1,len(transfers))
         self.assertTrue(any(arg.endswith("/preview-runtime.sh") for arg in transfers[0]))

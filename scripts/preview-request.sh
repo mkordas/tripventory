@@ -5,7 +5,8 @@ preview_current_request() {
   local rows newest
   [[ -n "${PREVIEW_CONTROL_TOKEN:-}" && "${GITHUB_RUN_ID:-}" =~ ^[0-9]+$ &&
      "${GITHUB_RUN_NUMBER:-}" =~ ^[0-9]+$ && "${GITHUB_RUN_ATTEMPT:-}" =~ ^[0-9]+$ ]] || return 2
-  rows="$(GH_TOKEN="$PREVIEW_CONTROL_TOKEN" gh api --paginate \
+  # A current request is among the newest runs. Bound API work; if hidden by unrelated events, fail closed.
+  rows="$(GH_TOKEN="$PREVIEW_CONTROL_TOKEN" gh api \
     "repos/$GITHUB_REPOSITORY/actions/workflows/pr-preview.yml/runs?event=pull_request_target&per_page=100" |
     jq -r --arg owner "$GITHUB_REPOSITORY_OWNER" '.workflow_runs[] | select(.actor.login == $owner and (.display_title | startswith("TV preview request "))) | [.run_number,.run_attempt,.id] | @tsv')" || return 2
   newest="$(printf '%s\n' "$rows" | sort -t $'\t' -k1,1nr -k2,2nr | sed -n '1p')"
@@ -18,6 +19,21 @@ preview_current_request() {
     if (( ${rest%%$'\t'*} > GITHUB_RUN_ATTEMPT )); then return 3; fi
   fi
   return 2
+}
+# Called only while holding the control lock, after a new lease is committed or stop succeeded.
+# Old build/timer cancellation is advisory; the marker still fences any surviving expiry.
+preview_cancel_older_requests() {
+  local rows id
+  rows="$(GH_TOKEN="$PREVIEW_CONTROL_TOKEN" gh api \
+    "repos/$GITHUB_REPOSITORY/actions/workflows/pr-preview.yml/runs?event=pull_request_target&per_page=100" |
+    jq -r --arg owner "$GITHUB_REPOSITORY_OWNER" --argjson number "$GITHUB_RUN_NUMBER" '
+      .workflow_runs[] | select(.actor.login == $owner and (.display_title | startswith("TV preview request ")) and
+        .run_number < $number and .status != "completed") | .id')" || return 1
+  while IFS= read -r id; do
+    [[ "$id" =~ ^[0-9]+$ && "$id" != "$GITHUB_RUN_ID" ]] || continue
+    GH_TOKEN="$PREVIEW_CONTROL_TOKEN" gh api --silent -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/cancel" ||
+      echo "Could not cancel obsolete run $id; its expiry is fenced." >&2
+  done <<<"$rows"
 }
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   set -euo pipefail

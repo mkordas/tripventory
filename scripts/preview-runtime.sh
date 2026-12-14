@@ -181,6 +181,7 @@ fi
 [[ "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/api/v1/flights")" == 404 ]]
 if [[ "$previous_scope" =~ ^/preview/p[0-9]+-[a-f0-9]{40}-[a-f0-9]{32}$ ]]; then
   [[ "$(curl -sS -o /dev/null -w '%{http_code}' "$origin$previous_scope/api/v1/flights")" == 404 ]]
+  [[ "$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' "$origin$previous_scope/api/v1/sync/mutations")" == 404 ]]
 fi
 printf '%s\n' "$scope" >"$state/scope"
 printf '%s\n' "$identity" >"$state/ready"

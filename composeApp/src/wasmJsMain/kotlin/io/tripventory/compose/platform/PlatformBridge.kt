@@ -107,7 +107,8 @@ private external fun browserSaveBytes(name: String, mime: String, base64: String
 
 actual fun platformRouteHash(): String = browserHash()
 
-actual fun platformWebBaseUrl(): String? = browserOrigin().takeIf { it.startsWith("http") }
+actual fun platformWebBaseUrl(): String? =
+    browserPreviewOrigin().ifEmpty { browserOrigin() }.takeIf { it.startsWith("http") }
 
 actual fun platformSetRouteHash(hash: String) = setBrowserHash(hash)
 
