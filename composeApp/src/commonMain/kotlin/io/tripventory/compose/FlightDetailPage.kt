@@ -176,7 +176,7 @@ private fun FlightHeaderCard(
                 FlightStatusPill(flight.status, strings)
             }
             countdown?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-countdown")) }
-            airline?.let { Text("${strings.text(UiTextAviation.FLIGHTD_AIRLINE)}: $it", modifier = Modifier.testTag("flight-detail-airline")) }
+            airline?.let { FlightAirlineBrandRow(flight.carrierCode, flight.flightNumber, departureLocal, "${strings.text(UiTextAviation.FLIGHTD_AIRLINE)}: $it") }
             BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 if (maxWidth < 560.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
