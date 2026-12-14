@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 
 class FlightAirlinePackTest {
     @Test
-    fun packagedIdentitiesAndActualVectorsAreUsable() = runTest {
+    fun fullBundledCatalogueAndPilotVectorsAreUsable() = runTest {
         val identities = parseFlightAirlineIdentities(readBundledResourceBytes(AIRLINE_IDENTITY_PACK).decodeToString())
         val brands = parseAirlineBrands(readBundledResourceBytes("files/catalogue/airline-brand-icons.tsv").decodeToString())
         val rasters = parseAirlineRasters(readBundledResourceBytes(AIRLINE_RASTER_PACK).decodeToString())
@@ -24,8 +24,15 @@ class FlightAirlinePackTest {
             assertNotNull(airlineBrandFor(brands, assertNotNull(identities.resolve(identity.icao, "", date)), date))
             assertEquals(brand.viewport.toFloat(), brand.vector().viewportWidth)
         }
+        assertEquals(identities.carriers.map { it.slug }.toSet(), rasters.keys)
+        assertEquals(194, rasters.values.map { it.sha }.distinct().size)
+        val lhDate = assertNotNull(airlineDepartureDate("2020-05-01"))
+        val lufthansa = assertNotNull(identities.resolve("LH", "LH1363", lhDate))
+        assertNotNull(airlineRasterFor(rasters, lufthansa, lhDate))
         rasters.values.forEach { raster ->
             assertTrue(identities.carriers.any { it.slug == raster.slug && it.markSha == raster.sha })
+        }
+        rasters.values.distinctBy { it.sha }.forEach { raster ->
             val png = readBundledResourceBytes(raster.path)
             assertTrue(png.size > 24)
             assertEquals(listOf(137, 80, 78, 71, 13, 10, 26, 10), png.take(8).map { it.toInt() and 255 })
