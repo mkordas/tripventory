@@ -28,19 +28,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.tripventory.compose.achievements.VaultDomain
-import io.tripventory.compose.achievements.VaultEntry
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.airports.AirportSetProgress
 import io.tripventory.shared.offline.airports.AirportWorldSet
@@ -277,90 +273,6 @@ private fun WorldSetMiniCard(set: AirportSetProgress, modifier: Modifier = Modif
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-            }
-        }
-    }
-}
-
-/** Secondary Overview band previewing top Epic..Mythic and VAULTED highlights from the Rarity Vault. */
-@Composable
-internal fun OverviewRarityVaultPreviewBand(
-    vault: Map<VaultDomain, List<VaultEntry>>?,
-    loaded: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val strings = LocalUiStrings.current
-    val gold = RarityTier.LEGENDARY.accent()
-    val highlights = remember(vault) {
-        VaultDomain.entries.flatMap { domain -> vault?.get(domain).orEmpty() }
-            .sortedWith(compareByDescending<VaultEntry> { it.tier.ordinal }.thenByDescending { it.vaulted })
-            .take(5)
-    }
-
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, gold.copy(alpha = 0.28f)),
-        modifier = modifier.fillMaxWidth().testTag(OverviewSection.RARITY_VAULT_PREVIEW.bandTestTag)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Brush.linearGradient(listOf(gold.copy(alpha = 0.09f), Color.Transparent)))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            BandHeader(
-                icon = TripventoryIcons.Trophy,
-                iconTint = gold,
-                title = strings.text(UiTextWorld.OVERVIEW_SECTION_RARITY_VAULT)
-            )
-            when {
-                !loaded -> BandCallout(strings.text(UiTextAchievements.LOADING))
-                vault == null -> BandCallout(strings.text(UiTextWorld.OVERVIEW_RARITY_VAULT_UNAVAILABLE))
-                highlights.isEmpty() -> BandCallout(strings.text(UiTextAchievements.VAULT_EMPTY))
-                else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    highlights.forEach { entry ->
-                        val tierAccent = entry.tier.accent()
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = tierAccent.copy(alpha = 0.08f),
-                            border = BorderStroke(1.dp, tierAccent.copy(alpha = 0.26f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RarityBadge(entry.tier)
-                                Text(
-                                    text = strings.text(entry.family.titleKey),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                if (entry.vaulted) {
-                                    val mythic = RarityTier.MYTHIC.accent()
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = mythic.copy(alpha = 0.14f)
-                                    ) {
-                                        Text(
-                                            text = strings.text(UiTextAchievements.VAULTED),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = mythic,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
     }

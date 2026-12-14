@@ -249,6 +249,8 @@ fun App(
     }
     val tokenProvider = googleAuthProvider ?: accessTokenProvider
     val accountNamespace = googleAccount?.subject ?: "local"
+    val overviewPrefsStore = remember { OverviewSectionPrefsStore() }
+    var overviewPrefs by remember(accountNamespace) { mutableStateOf(overviewPrefsStore.load(accountNamespace)) }
     val setBrowseMemory = remember(accountNamespace) { io.tripventory.compose.explore.SetBrowseMemory() }
     val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
@@ -441,6 +443,11 @@ fun App(
                             countryPrefsVersion = countryPrefsVersion,
                             onCountryPreferencesChanged = { countryPrefsVersion++ },
                             logbook = activeLogbookApi,
+                            sectionPrefs = overviewPrefs,
+                            onToggleSection = { section ->
+                                overviewPrefs = overviewPrefs.toggled(section)
+                                overviewPrefsStore.save(accountNamespace, overviewPrefs)
+                            },
                             placeCatalogue = placeCatalogue,
                             onOpenMarginNoteRoute = { navigate(it) }
                         )
@@ -466,6 +473,16 @@ fun App(
                         )
                     }
                     item { HomeWorldCollections(api = activeTravelDataApi, languageTag = activeLanguageTag, accountNamespace = accountNamespace) }
+                    if (overviewPrefs.showRarityVaultPreview) {
+                        item {
+                            OverviewRarestFindsHost(
+                                api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache,
+                                outbox = offlineOutbox, accountNamespace = accountNamespace,
+                                refreshKey = listOf(state.savedFlights, pendingMutations, dashboardState.summary, countryPrefsVersion, activeLanguageTag),
+                                onOpen = { navigate(AppRoute.EntityCard(it)) }
+                            )
+                        }
+                    }
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
