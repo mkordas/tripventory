@@ -9,7 +9,15 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class PlaceSnapshotDto(
     val version: String,
-    val places: List<PlaceSnapshotEntryDto>
+    val places: List<PlaceSnapshotEntryDto>,
+    val exploreEdition: ExploreEdition? = null
+)
+
+/** Server-declared roster expectations; independent of the returned UNESCO rows. */
+@Serializable
+data class ExploreEdition(
+    val activeAttractionCount: Int,
+    val unescoKindsByRef: Map<String, String>
 )
 
 /**
@@ -75,7 +83,8 @@ data class ExploreMetadata(
     val componentPoints: List<SnapshotPoint> = emptyList(),
     val aliasConflict: Boolean = false,
     val profileVersion: String? = null,
-    val autoVisit: String = "OFF"
+    val autoVisit: String = "OFF",
+    val unescoRef: String? = null
 ) {
     val componentCount get() = componentPoints.size
     fun encoded(): String = kotlinx.serialization.json.Json.encodeToString(serializer(), this)

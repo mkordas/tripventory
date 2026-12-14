@@ -1,6 +1,7 @@
 package io.tripventory.shared.explore
 
 import io.tripventory.shared.api.ExploreMetadata
+import io.tripventory.shared.api.ExploreEdition
 import io.tripventory.shared.api.PlaceSnapshotDto
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import io.tripventory.shared.api.SnapshotPoint
@@ -13,7 +14,7 @@ class ExploreCatalogueTest {
     private val site = PlaceSnapshotEntryDto(
         "site", "ATTRACTION", "English",
         explore = ExploreMetadata(
-            prominence = 42, countryIso3s = listOf("DEU", "POL"),
+            prominence = 42, countryIso3s = listOf("DEU", "POL"), unescoRef = "1", unescoKind = "CULTURAL",
             localizedNames = mapOf("pl" to "Łódź:\tport"),
             componentPoints = listOf(SnapshotPoint(51.0, 19.0)),
             profileVersion = "review", autoVisit = "AUTO"
@@ -23,7 +24,7 @@ class ExploreCatalogueTest {
         site, site.copy(geoEntityId = "closed", lifecycleStatus = "CLOSED"),
         site.copy(geoEntityId = "past", lifecycleStatus = "HISTORICAL"),
         PlaceSnapshotEntryDto("city", "CITY", "City")
-    ))
+    ), ExploreEdition(1, mapOf("1" to "CULTURAL")))
 
     @Test
     fun roundTripAndEligibility() {
@@ -48,10 +49,11 @@ class ExploreCatalogueTest {
                 geoEntityId = kind.name,
                 categoryCode = "LANDMARK",
                 worldSetCodes = listOf("WORLD_UNESCO", "WORLD_ICONS_250"),
-                explore = site.explore!!.copy(unescoKind = kind.name)
+                explore = site.explore!!.copy(unescoKind = kind.name, unescoRef = kind.name)
             )
-        } + site.copy(geoEntityId = "unknown")
-        val decoded = PlaceSnapshotCodec.decode(PlaceSnapshotCodec.encode(PlaceSnapshotDto("kinds", entries)))!!
+        } + site.copy(geoEntityId = "unknown", explore = site.explore!!.copy(unescoRef = null, unescoKind = null))
+        val edition = ExploreEdition(entries.size, UnescoKind.entries.associate { it.name to it.name })
+        val decoded = PlaceSnapshotCodec.decode(PlaceSnapshotCodec.encode(PlaceSnapshotDto("kinds", entries, edition)))!!
         val places = ExploreCatalogue.from(decoded, "pl")!!.places.associateBy { it.id }
         for (kind in UnescoKind.entries) {
             val place = places.getValue(kind.name)
@@ -63,6 +65,14 @@ class ExploreCatalogueTest {
     }
 
     @Test
+    fun rejectsMissingOrWrongOfficialReferencesEvenWithMatchingCounts() {
+        assertNull(ExploreCatalogue.from(snapshot.copy(places = emptyList()), "en"))
+        assertNull(ExploreCatalogue.from(snapshot.copy(exploreEdition = null), "en"))
+        assertNull(ExploreCatalogue.from(snapshot.copy(places = listOf(site.copy(explore = site.explore!!.copy(unescoRef = "2")))), "en"))
+        assertNull(ExploreCatalogue.from(snapshot.copy(places = listOf(site.copy(explore = site.explore!!.copy(unescoKind = "NATURAL")))), "en"))
+    }
+
+    @Test
     fun unresolvedAliasBlocksTheEdition() {
         val conflict = site.copy(explore = site.explore!!.copy(aliasConflict = true))
         assertNull(ExploreCatalogue.from(snapshot.copy(places = listOf(conflict)), "en"))
@@ -70,7 +80,7 @@ class ExploreCatalogueTest {
 
     @Test
     fun legacyRowsRemainSearchableUntilResync() {
-        val legacy = snapshot.copy(places = listOf(site.copy(explore = null)))
+        val legacy = snapshot.copy(places = listOf(site.copy(explore = null)), exploreEdition = null)
         val encoded = PlaceSnapshotCodec.encode(legacy).trimEnd().substringBeforeLast('\t').replaceFirst("TVPL2", "TVPL1")
         assertEquals(legacy, PlaceSnapshotCodec.decode(encoded))
         assertNull(ExploreCatalogue.from(legacy, "en"))

@@ -8,13 +8,33 @@ class ExploreCatalogue private constructor(val version: String, val places: List
     val index = ExploreIndex(places)
 
     companion object {
+        /** A complete edition has every official reference exactly once, with its exact category. */
+        fun hasCompleteEdition(snapshot: PlaceSnapshotDto): Boolean {
+            val edition = snapshot.exploreEdition ?: return false
+            if (edition.unescoKindsByRef.isEmpty() || edition.activeAttractionCount <= 0) return false
+            if (edition.unescoKindsByRef.values.any { raw -> UnescoKind.entries.none { it.name == raw } }) return false
+            val active = snapshot.places.filter { it.entityType == "ATTRACTION" && it.lifecycleStatus == "ACTIVE" }
+            if (active.size != edition.activeAttractionCount || active.map { it.geoEntityId }.toSet().size != active.size) return false
+            val actual = mutableMapOf<String, String>()
+            for (row in active) {
+                val meta = row.explore ?: return false
+                if (meta.aliasConflict) return false
+                val ref = meta.unescoRef
+                if (ref != null && ref in edition.unescoKindsByRef) {
+                    val kind = meta.unescoKind ?: return false
+                    if (actual.put(ref, kind) != null) return false
+                } else if (meta.unescoKind != null) return false
+            }
+            return actual == edition.unescoKindsByRef
+        }
+
         fun from(
             snapshot: PlaceSnapshotDto,
             locale: String,
             expectedVersion: String = snapshot.version,
             profileVersion: String? = null
         ): ExploreCatalogue? {
-            if (snapshot.version != expectedVersion) return null
+            if (snapshot.version != expectedVersion || !hasCompleteEdition(snapshot)) return null
             val language = locale.substringBefore('-').substringBefore('_').lowercase()
             val ids = mutableSetOf<String>()
             val places = snapshot.places.mapNotNull { row ->
