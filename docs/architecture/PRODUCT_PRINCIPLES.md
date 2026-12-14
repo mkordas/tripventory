@@ -1,6 +1,6 @@
 # Tripventory product and architecture principles
 
-**Updated:** 2026-12-09 · **Canonical Vision:** [Product Vision](../product/PRODUCT_VISION.md) (Architect Vision v2.0)
+**Updated:** 2026-12-14 · **Canonical Vision:** [Product Vision](../product/PRODUCT_VISION.md) (Architect Vision v2.0)
 
 ## 1. Shared Epistemic & Domain Architecture
 
@@ -13,7 +13,7 @@
 
 2. **Million-Entity `O(U)` Scaling:**
    - Never load global `geo_entity` or `geo_entity_relationship` graphs into JVM/client memory. Resolve only the user's `U` distinct touched `geo_entity_id`s (`U <= ~2,000`) + 1–2 hop ancestors in indexed SQL, then evaluate pure `:shared` `FootprintPolicy` over that `O(U)` subgraph.
-   - Keep `geo_entity.entity_type` fixed at `('TERRITORIAL_UNIT', 'CITY', 'ATTRACTION', 'AIRPORT', 'TRANSPORT_HUB')`; model rich collectible taxonomy via `place_detail.category_code`.
+   - Keep `geo_entity.entity_type` fixed at `('TERRITORIAL_UNIT', 'CITY', 'ATTRACTION', 'AIRPORT', 'TRANSPORT_HUB')`; use `place_detail.category_code` for the primary attraction type, not an exhaustive taxonomy; additional evidenced categories, designations and memberships are independent (section 4).
    - Use `pg_trgm` GIN + `lower(name) text_pattern_ops` prefix-first two-stage queries for place/airport autocomplete across 10M+ GeoNames aliases.
 
 3. **Universal 6-Tier Rarity & Canonical `TP`:**
@@ -51,3 +51,40 @@ Applies to every screen on Android, iOS and Web/Wasm, present and future. A PR t
 3. **Inline, not pop-up (Compose Web safety).** Forms that re-render after saving (visit edit, check-in, date picking) open **in place**, not in a `Dialog`: a `Dialog` costs ~2 s to appear on Web and, when it closes while a button inside still has keyboard focus, Compose Web throws `IllegalArgumentException: layouts are not part of the same hierarchy`. Any handler that removes, hides or replaces the node that was just tapped must first call `LocalFocusManager.current.clearFocus(force = true)`; never re-create a subtree with `key(...)` in the same tick. Where a legacy `AlertDialog`/`Dialog` remains, its confirm and dismiss buttons clear focus first.
 4. **Tests.** Web E2E drives dates with `Page.selectDate(tag, iso)` / `selectDay(tag, day)` in `WebE2ESupport` (locators by tag; zero typed dates); logic is covered in `CheckInPickerLogicTest` / `StepDateFieldsTest`.
 
+
+## 4. Cross-feature consistency and regression prevention (MANDATORY)
+
+Applies to all new or changed features, regardless of ticket size, platform, implementation agent or model tier. This section operationalizes the existing owner decisions; it does not change geography, scoring, privacy or collection policy. PR #217 / TV-353 is the motivating regression, not the scope of the rules.
+
+### 4.1 Canonical identity; additive facets, not mutually exclusive labels
+
+- One real collectible has one canonical entity ID, one Been state, one primary illustration and at most one entity TP award, irrespective of how many categories, designations, sets, countries or map components describe it. Never clone the entity to make a label or collection work.
+- Separate **entity type** (fixed five types), **primary attraction kind** (`place_detail.category_code`, e.g. LANDMARK or WATERFALL), **additional verified category codes**, **designations** (e.g. UNESCO cultural/natural/mixed), **active set memberships** (e.g. World Icons 250) and **rarity**. These dimensions are additive, not alternatives. UNESCO status is not a replacement for a landmark, waterfall or historic-town category. Preserve every supported value, not just the first matching category or collection.
+- Example: where the reviewed catalogue identifies the Colosseum as a landmark and a member of both UNESCO and World Icons, show all three applicable labels on its card, list, search result and hunt preview; it appears once in an unfiltered union. Where a UNESCO property is also a waterfall or national park, keep its physical kind and heritage designation. Examples are not an instruction to invent UNESCO IDs, conflate a component with a separately inscribed property or assert membership absent from the catalogue.
+- Use authoritative data: primary kind from the place record; other kinds only from supported, reviewed metadata; UNESCO designation from canonical UNESCO reconciliation/metadata and relevant active membership; system sets from active `collection_member` joined to `collection_kind = 'SYSTEM_SET'`. `sight_catalog_entry` provides editorial rank, art and catalogue metadata, not sole proof of membership. Do not infer designations from names, art, category guesses or a stale removed membership. Private lists never leak into public facets.
+- API/list/snapshot/search models must preserve applicable facets and stable IDs (backward-compatible additive fields and codec migration where needed). Reuse one mapping/label formatter, translate in all seven locales and dedupe by stable ID/code, not by translated text. Never silently flatten a rich result into a single category string. Distinguish compact designation badges from collection labels; a compact layout can summarize overflow with an accessible count and reveal all labels on demand, never discard them. Chips wrap on narrow screens. Show unknown as unknown; use the shared PlaceArt renderer and existing rarity calculation, no invented art, rarity or TP.
+- Filters are explicit: OR within a multi-select facet, AND across independent facets unless an already approved query contract specifies otherwise. Counts use the distinct canonical-ID union; membership in two selected sets must not produce two pins, two rows, two Been awards or two entity TP awards. Each set's own progress is still independent.
+
+### 4.2 Single authority for actual evidence, membership and derived state
+
+- Before introducing a predicate, aggregation, reader or write path, locate its canonical owner and reuse it. "Visited", "Been", "collected", "missing", cascade previews, eligibility, rewards and counters are different views of the same qualifying evidence, not screen-local SQL or client guesses. Use `UserFootprintService.visitedEntityIds` / `FootprintPolicy` for current presence and the pinned projections for scoped/history/forecast semantics; use `CollectionProgressReader` and active SYSTEM_SET membership for sets. Load once per request and pass results down. Use the same rule for API eligibility and the UI affordance, including lifecycle and OD-11 city visibility.
+- A bare `visit_episode` existence check is not a substitute for footprint: qualifying stay landings, completed non-transit trip stops, direct visits, applicable achievement confirmations and qualified automatic visits contribute according to their existing policies; cancelled/planned/unconfirmed/transit, airport-only city credit, legacy derived facts and soft-deleted evidence do not. Transboundary scope must honor explicit selected sides; never treat every catalogue country as visited. Removing one of multiple sources must not erase a surviving qualifying visit.
+- Keep geographic membership and evidence distinct. The graph tells where a place belongs, not where the person has been. City geographic queries use official boundary relationships, not generic administrative containment; countries use the applicable canonical links. Use bounded indexed queries and the documented edition/ranking contract. Never introduce whole-catalogue graph loads to fix consistency.
+- A read/preview/skip/search or staged suggestion never creates a visit, unlock, award or user fact. A missing/failed/unauthorized/stale read is not an empty or zero result. Account and entity scopes, lifecycle and query/edition parameters must remain consistent through pagination and cache keys.
+
+### 4.3 One user action, one durable transaction
+
+- One logical confirmation (e.g. place, actual date precision and all selected country sides) is one atomic server-side domain operation under the existing transaction and user lock. No client POST followed by a required PATCH to finish the same logical write. Validate all fields and permissions; invalid input or failure rolls back the entire operation, including scope and dependent writes. Reuse the canonical service and preserve its existing repeat-visit, trash and version semantics.
+- Design idempotency before UI wiring: stable operation identity or an explicit first-only invariant enforced under lock; duplicate, double-tap, network response loss, retry, offline replay and simultaneous devices cannot create extra history, scope or awards. First-visit-only confirmation is not a replacement for the deliberate "mark another visit" operation. A retry must not silently overwrite an existing visit with different data; resolve incompatible edits with the existing conflict/version policy. Do not mark success on a partial response.
+- Online and offline mutations use the same domain contract, validation and payload semantics; carry new fields through HTTP DTOs, sync/outbox, projection, archive/erasure and compatibility where relevant. No temporary client-only workaround that loses committed state on close, navigation or process death.
+
+### 4.4 UI state and cross-screen invalidation
+
+- Model loading, refreshing, pagination, submitting, error, empty, skipped and success separately. Disable incompatible actions while a write is in flight; prevent double submit synchronously. A failed operation has a visible, contextual retry that repeats the same operation/cursor, not a different action. Missing detail and failed detail must be distinguishable from success.
+- Scope jobs/state by account, entity and query. Cancel obsolete requests or use generation/version checks so late responses cannot resurrect a removed/visited row, overwrite a newer selection, or leak a prior account's data. Key list rows by stable entity ID; preserve or deliberately reset form state when the target changes. Clear focus before removing a tapped node (section 3).
+- On successful mutation, reconcile the originating row/list and refresh/invalidate every affected read model (entity card, cascade, sets, footprint/map, achievements/TP, history and offline cache when relevant). Use existing application refresh paths; don't invent a second truth or assume that a global refresh automatically updates local screen state. Failed writes never show saved or advance progress.
+- Distinguish skip/dismiss (session-only unless a persistent intent is explicitly approved) from collected, empty and complete. Reopen/reload behavior must match the product contract. Never manufacture completion from skipped items or an API error.
+
+### 4.5 Evidence-based merge gate
+
+Every applicable PR must identify the canonical owners, affected read/write paths, invariants, and actual test results in its description. See [testing strategy](../testing/TEST_STRATEGY.md#cross-feature-regression-gate) and [PR template](../../.github/PULL_REQUEST_TEMPLATE.md). A green pipeline alone is insufficient if the changed behavior has no regression test. Add a test at the lowest meaningful layer and a real browser interaction test for changed end-to-end user journeys; explicitly mark unexecuted tests and blockers. Do not waive applicable tests or invent results. Existing defects outside scope need a tracked follow-up; do not broaden locked owner decisions by stealth.

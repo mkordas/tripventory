@@ -174,6 +174,21 @@ A PR that changes the first Add Flight slice must pass:
 Coverage is measured with Kover. Coverage percentages are diagnostic and should not be gamed with trivial assertions. Before setting hard percentage gates, establish a stable baseline for domain/application code and exclude generated/adapter code deliberately.
 
 
+## Cross-feature regression gate
+
+Binding for every applicable PR under [Product Principles §4](../architecture/PRODUCT_PRINCIPLES.md#4-cross-feature-consistency-and-regression-prevention-mandatory). Select applicable rows before implementing; document evidence and test names in the PR. A claim of “not applicable” needs a short reason when the feature touches that concern. These are behavior tests, not coverage-percentage targets.
+
+| Concern | Required regression evidence |
+|---|---|
+| Canonical identity and multi-facet UI | One fixture with a primary kind, additional verified kind/designation and at least two active sets (e.g. Landmark + UNESCO + World Icons). Assert API/snapshot retains all applicable facets, one canonical result/pin/TP, correct per-set counts, overlapping filters, labels wrapping or accessible overflow and locale fallback. Negative: non-UNESCO lookalike; removed membership; private set; duplicate or serial-component identity. |
+| Evidence and eligibility parity | For the same facts, compare entity card affordance, API, canonical footprint and relevant set/map progress. Cover direct visit, qualifying flight stay versus transit/takeoff/airport-only city credit, completed versus transit road-trip stop, curated versus ordinary city, achievement confirmation and qualified GPS evidence where applicable, historical/closed lifecycle, unresolved/one/multiple transboundary sides, legacy derived and soft-deleted evidence, restore and alternate surviving evidence. Test actual state, not just a fixture with a direct visit. |
+| Set membership and paging | Real PostGIS fixtures populate both authoritative membership and editorial metadata; include membership without editorial rank, editorial-only orphan, inactive/removed membership, private membership, equal rank/key ties, multiple paths to same entity, empty and invalid cursor. Verify stable order, no duplicates/omissions, no cross-user leakage and no unexpected writes from GET/skip/preview. |
+| Atomic writes and retry | Real integration test forces failure of a dependent field/write (e.g. invalid country side) and verifies no partial activity/visit/scope survives. Repeat a confirmation after a lost response and with concurrent requests; verify one committed logical result, no duplicate awards, exact chosen date/side, ordinary repeat-visit behavior, conflict handling and offline replay where supported. |
+| Async and invalidation | Controlled fake/deferred responses exercise out-of-order detail and pages, duplicate click, close/skip while loading or saving, error/retry of the original request, stale response after success, switching entity/account, and skipped-all versus actual empty. Assert local list/card and all affected canonical counters refresh; failure leaves progress unchanged. |
+| Real UI journey | Changed user-visible interaction has a Compose Web Playwright regression (smoke for primary paths): open actual card/list, see multiple labels on one item, open check-in, select date/side if needed, save, verify removal and updated progress without manual reload, reopen and verify persistence; exercise relevant skip and error states. Use stable tags, no fixed sleeps, no console/page errors. Verify narrow viewport or longer translations for new layouts; shared JVM/common tests cover pure logic. |
+
+Tests should seed independent expected facts, not call the same implementation to derive expected values. Prefer existing fixture helpers, shared fake API and real PostGIS over new duplicated infrastructure. Run focused tests plus the project's normal changed-code and browser gates. A skipped Testcontainers test or unexecuted browser test is not a pass; record exact command/result and environment limitation, and require the relevant CI gate before approval. Do not weaken assertions, hide failing jobs or substitute visual mockups for browser evidence.
+
 ## Mobile and native host smoke layer
 
 ### Android

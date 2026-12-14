@@ -11,4 +11,14 @@
 scripts/check.sh <module> [filter]
 ```
 
+## Cross-feature regression evidence
+<!-- Required for applicable behavior changes, even Low-tier tickets. See docs/architecture/PRODUCT_PRINCIPLES.md §4 and docs/testing/TEST_STRATEGY.md#cross-feature-regression-gate. For N/A, give a short reason; do not tick unverified items. -->
+- Canonical owners reused (footprint, sets, rarity, art, check-in, refresh) / no competing predicates:
+- Identity and facets (multiple categories/designations/sets, one canonical row/pin/TP; localized labels):
+- Eligibility and evidence parity (API/UI, scope, lifecycle, transit, country sides, delete/restore):
+- Atomic mutation and retry (transaction, idempotency, concurrency, offline payload):
+- UI state and invalidation (stale responses, failed request retry, skip vs empty, affected local/global projections):
+- Regression tests (names, commands, actual pass/fail/skipped; browser journey for UI changes):
+- Remaining applicable gates / blockers (must be resolved before approval):
+
 ## Limitations / follow-ups
