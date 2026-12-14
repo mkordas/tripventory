@@ -56,7 +56,8 @@ internal data class WorldSetMemberPreview(
     val entityId: String? = null,
     val unescoKind: UnescoKind? = null,
     val artKey: String? = null,
-    val categoryCode: String? = null
+    val categoryCode: String? = null,
+    val worldSetCodes: List<String> = emptyList()
 )
 
 /** Summary model for a curated collectible World Set card on Explore. */
@@ -262,7 +263,10 @@ internal fun WorldSetCard(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                member.unescoKind?.let { UnescoKindLabel(it) }
+                                member.unescoKind?.let {
+                                    UnescoKindLabel(it)
+                                    UnescoAttractionMetadata(member.categoryCode, member.worldSetCodes)
+                                }
                                 member.detail?.let { d ->
                                     Text(
                                         text = d,

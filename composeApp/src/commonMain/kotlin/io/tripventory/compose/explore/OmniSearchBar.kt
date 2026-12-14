@@ -48,6 +48,8 @@ import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.accent
+import io.tripventory.compose.art.InkState
+import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblem
 import io.tripventory.compose.rarity.RarityTally
@@ -57,6 +59,7 @@ import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.explore.UnescoKind
 
 /** Unified Omni-Search categories on the Explore screen. */
 enum class OmniSearchCategory {
@@ -76,7 +79,10 @@ data class OmniSearchResult(
     val rarityTier: RarityTier? = null,
     val visited: Boolean = false,
     val emblem: CollectibleCategory? = null,
-    val unescoKind: io.tripventory.shared.explore.UnescoKind? = null
+    val unescoKind: UnescoKind? = null,
+    val attractionCategory: String? = null,
+    val worldSetCodes: List<String> = emptyList(),
+    val artKey: String? = null
 )
 
 /**
@@ -95,10 +101,13 @@ internal object OmniSearchEngine {
         countries: List<CountryItemDto>,
         sights: List<SightCatalogItemDto>,
         airports: List<AirportSnapshotEntryDto>,
-        visitedAirportIds: Set<String>
+        visitedAirportIds: Set<String>,
+        selectedUnescoKinds: Set<UnescoKind> = emptySet(),
+        selectedRarities: Set<RarityTier> = emptySet(),
+        sightLimit: Int = MAX_LOCAL_PER_CATEGORY
     ): List<OmniSearchResult> {
         val q = query.trim().lowercase()
-        if (q.length < MIN_QUERY_LENGTH) return emptyList()
+        if (q.length < MIN_QUERY_LENGTH && (q.isNotEmpty() || selectedUnescoKinds.isEmpty())) return emptyList()
 
         val countryMatches = countries.asSequence()
             .filter { country ->
@@ -124,25 +133,20 @@ internal object OmniSearchEngine {
             }
             .toList()
 
-        val sightMatches = sights.asSequence()
-            .filter { sight ->
-                sight.name.lowercase().contains(q) ||
-                    sight.countryName?.lowercase()?.contains(q) == true
-            }
-            .sortedWith(
-                compareByDescending<SightCatalogItemDto> { it.name.lowercase().startsWith(q) }
-                    .thenBy { it.rank }
-            )
-            .take(MAX_LOCAL_PER_CATEGORY)
+        val sightMatches = matchingSights(q, sights, selectedUnescoKinds, selectedRarities).asSequence()
+            .take(sightLimit)
             .map { sight ->
                 OmniSearchResult(
                     id = sight.geoEntityId,
                     title = sight.name,
                     subtitle = sight.countryName,
                     category = OmniSearchCategory.UNESCO_NATURE,
-                    rarityTier = null,
+                    rarityTier = parseRarityTier(sight.rarityTier),
                     visited = sight.visited,
                     unescoKind = unescoKind(sight.unescoKind),
+                    attractionCategory = sight.categoryCode,
+                    worldSetCodes = sight.worldSetCodes,
+                    artKey = sight.illustrationAssetKey,
                     emblem = when (sight.categoryCode) {
                         "NATURAL" -> CollectibleCategory.NATIONAL_PARK
                         "CULTURAL" -> CollectibleCategory.MONUMENT
@@ -179,7 +183,16 @@ internal object OmniSearchEngine {
             }
             .toList()
 
-        return countryMatches + sightMatches + airportMatches
+        return if (selectedUnescoKinds.isNotEmpty()) sightMatches else countryMatches + sightMatches + airportMatches
+    }
+
+    fun matchingSights(query: String, sights: List<SightCatalogItemDto>, kinds: Set<UnescoKind>, rarities: Set<RarityTier>): List<SightCatalogItemDto> {
+        val q = query.trim().lowercase()
+        return sights.filter { sight ->
+            (kinds.isEmpty() || unescoKind(sight.unescoKind) in kinds) &&
+                (rarities.isEmpty() || parseRarityTier(sight.rarityTier) in rarities) &&
+                (sight.name.lowercase().contains(q) || sight.countryName?.lowercase()?.contains(q) == true)
+        }.sortedWith(compareByDescending<SightCatalogItemDto> { it.name.lowercase().startsWith(q) }.thenBy { it.rank })
     }
 
     /**
@@ -319,7 +332,12 @@ internal fun OmniSearchBar(
     results: List<OmniSearchResult>,
     searching: Boolean,
     onResultClick: (OmniSearchResult) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    unescoCounts: Map<UnescoKind, Int> = emptyMap(),
+    selectedUnescoKinds: Set<UnescoKind> = emptySet(),
+    onUnescoKindsSelected: (Set<UnescoKind>) -> Unit = {},
+    remainingUnescoResults: Int = 0,
+    onShowMoreUnesco: () -> Unit = {}
 ) {
     val strings = LocalUiStrings.current
     val searchPlaceholder = strings.text(UiTextWorld.EXPLORE_SEARCH_LABEL)
@@ -431,6 +449,10 @@ internal fun OmniSearchBar(
             }
         }
 
+        if (selectedCategory == OmniSearchCategory.UNESCO_NATURE && unescoCounts.isNotEmpty()) {
+            UnescoKindFilterBar(unescoCounts, selectedUnescoKinds, onUnescoKindsSelected)
+        }
+
         if (searching) {
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth().height(2.dp).clip(RoundedCornerShape(50))
@@ -438,7 +460,7 @@ internal fun OmniSearchBar(
         }
 
         val trimmed = query.trim()
-        if (trimmed.length >= OmniSearchEngine.MIN_QUERY_LENGTH) {
+        if (trimmed.length >= OmniSearchEngine.MIN_QUERY_LENGTH || (trimmed.isEmpty() && selectedUnescoKinds.isNotEmpty())) {
             if (results.isEmpty() && !searching) {
                 Text(
                     text = strings.text(UiTextWorld.EXPLORE_SEARCH_EMPTY),
@@ -463,6 +485,9 @@ internal fun OmniSearchBar(
                             }
                             OmniSearchResultRow(item = item, onClick = { onResultClick(item) })
                         }
+                            if (remainingUnescoResults > 0) androidx.compose.material3.TextButton(onClick = onShowMoreUnesco) {
+                                Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, remainingUnescoResults))
+                            }
                     }
                 }
             }
@@ -494,7 +519,10 @@ internal fun OmniSearchResultRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        item.emblem?.let { emblem ->
+        if (item.unescoKind != null) {
+            PlaceArt(item.artKey, CollectibleCategory.fromPlaceCode(item.attractionCategory),
+                if (item.visited) InkState.INKED else InkState.GHOST, 48.dp)
+        } else item.emblem?.let { emblem ->
             CollectibleEmblem(category = emblem, tint = tint, modifier = Modifier.size(20.dp))
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -505,7 +533,10 @@ internal fun OmniSearchResultRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            item.unescoKind?.let { UnescoKindLabel(it) }
+            item.unescoKind?.let {
+                UnescoKindLabel(it)
+                UnescoAttractionMetadata(item.attractionCategory, item.worldSetCodes)
+            }
             val meta = listOfNotNull(
                 strings.text(item.category.labelKey()),
                 item.subtitle

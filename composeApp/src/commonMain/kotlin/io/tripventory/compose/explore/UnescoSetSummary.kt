@@ -35,7 +35,7 @@ internal object UnescoSetSummary {
         members = items.sortedBy(SightCatalogItemDto::rank).map {
             WorldSetMemberPreview(label = it.name, detail = detail(it, countries, components), visited = it.visited, entityId = it.geoEntityId,
                 unescoKind = unescoKind(it.unescoKind), artKey = it.illustrationAssetKey,
-                categoryCode = it.categoryCode)
+                categoryCode = it.categoryCode, worldSetCodes = it.worldSetCodes)
         }
     )
 }

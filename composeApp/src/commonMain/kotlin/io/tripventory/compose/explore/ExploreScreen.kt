@@ -220,6 +220,7 @@ private fun ExploreHubContent(
     var query by remember(accountNamespace) { mutableStateOf("") }
     var selectedCategory by remember(accountNamespace) { mutableStateOf(OmniSearchCategory.ALL) }
     var selectedRarities by remember(accountNamespace) { mutableStateOf<Set<RarityTier>>(emptySet()) }
+    var selectedUnescoKinds by remember(accountNamespace) { mutableStateOf<Set<io.tripventory.shared.explore.UnescoKind>>(emptySet()) }
     var remotePlaces by remember(accountNamespace) { mutableStateOf(emptyList<PlaceDto>()) }
     var searchingRemote by remember(accountNamespace) { mutableStateOf(false) }
 
@@ -304,9 +305,21 @@ private fun ExploreHubContent(
         if (included.isEmpty()) progress.countries else progress.countries.filter { it.counts(included) }
     }
 
-    val searchResults = remember(query, selectedCategory, selectedRarities, activeCountries, sights, unescoSights, airports, visitedAirportIds, remotePlaces) {
-        val local = OmniSearchEngine.searchLocal(query, activeCountries, (unescoSights + sights).distinctBy { it.geoEntityId }, airports, visitedAirportIds)
-        val merged = OmniSearchEngine.mergeRemotePlaces(local, remotePlaces)
+    val allSights = remember(unescoSights, sights) { (unescoSights + sights).distinctBy { it.geoEntityId } }
+    val unescoCounts = remember(unescoSights) {
+        unescoSights.mapNotNull { unescoKind(it.unescoKind) }.groupingBy { it }.eachCount()
+    }
+    var unescoLimit by remember(accountNamespace, query, selectedUnescoKinds, selectedRarities) {
+        mutableStateOf(OmniSearchEngine.MAX_LOCAL_PER_CATEGORY)
+    }
+    val matchingUnescoCount = remember(query, selectedUnescoKinds, selectedRarities, allSights) {
+        if (selectedUnescoKinds.isEmpty()) 0
+        else OmniSearchEngine.matchingSights(query, allSights, selectedUnescoKinds, selectedRarities).size
+    }
+    val searchResults = remember(query, selectedCategory, selectedRarities, selectedUnescoKinds, unescoLimit, activeCountries, allSights, airports, visitedAirportIds, remotePlaces) {
+        val local = OmniSearchEngine.searchLocal(query, activeCountries, allSights, airports, visitedAirportIds,
+            selectedUnescoKinds, selectedRarities, unescoLimit)
+        val merged = if (selectedUnescoKinds.isEmpty()) OmniSearchEngine.mergeRemotePlaces(local, remotePlaces) else local
         OmniSearchEngine.filterResults(merged, selectedCategory, selectedRarities)
     }
 
@@ -420,10 +433,18 @@ private fun ExploreHubContent(
             query = query,
             onQueryChange = { query = it },
             selectedCategory = selectedCategory,
-            onCategorySelected = { selectedCategory = it },
+            onCategorySelected = {
+                selectedCategory = it
+                if (it != OmniSearchCategory.UNESCO_NATURE) selectedUnescoKinds = emptySet()
+            },
             results = searchResults,
             searching = searchingRemote,
-            onResultClick = ::handleResultClick
+            onResultClick = ::handleResultClick,
+            unescoCounts = unescoCounts,
+            selectedUnescoKinds = selectedUnescoKinds,
+            onUnescoKindsSelected = { selectedUnescoKinds = it },
+            remainingUnescoResults = (matchingUnescoCount - unescoLimit).coerceAtLeast(0),
+            onShowMoreUnesco = { unescoLimit += OmniSearchEngine.MAX_LOCAL_PER_CATEGORY }
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
