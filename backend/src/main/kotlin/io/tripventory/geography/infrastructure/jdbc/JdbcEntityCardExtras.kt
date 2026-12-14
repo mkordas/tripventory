@@ -97,18 +97,27 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
      */
     fun cityRarity(id: UUID, name: String, countryIds: List<UUID>): CardRarity? {
         if (countryIds.isEmpty()) return null
-        val iso3 = jdbc.query(
-            "SELECT iso_3166_1_alpha3 FROM territorial_unit_detail WHERE geo_entity_id = ANY(?) AND iso_3166_1_alpha3 IS NOT NULL",
-            { rs, _ -> rs.getString(1).trim() }, countryIds.toTypedArray()
-        ).toSet()
-        val catalog = worldSets.catalog
-        val capital = catalog.capitals.any { it.iso3 in iso3 && it.name.equals(name, ignoreCase = true) }
-        val top = catalog.topCities.any { it.iso3 in iso3 && it.name.equals(name, ignoreCase = true) }
+        val (capital, top) = curation(name, countryIds)
         val country = countryRarityOf(countryIds)?.second?.tier
         val result = CityRarity.of(capital, top, PlaceRarityInputs(countryRarity = country)) ?: return null
         if (country == null) return null
         return CardRarity(result.tier, result.because + if (capital) " (national capital)" else " (World Top Cities 250)")
     }
+
+    /** (national capital, World Top Cities 250) for a city name inside [countryIds]; both false means the city stays internal (OD-11). */
+    private fun curation(name: String, countryIds: List<UUID>): Pair<Boolean, Boolean> {
+        val iso3 = jdbc.query(
+            "SELECT iso_3166_1_alpha3 FROM territorial_unit_detail WHERE geo_entity_id = ANY(?) AND iso_3166_1_alpha3 IS NOT NULL",
+            { rs, _ -> rs.getString(1).trim() }, countryIds.toTypedArray()
+        ).toSet()
+        val catalog = worldSets.catalog
+        return catalog.capitals.any { it.iso3 in iso3 && it.name.equals(name, ignoreCase = true) } to
+            catalog.topCities.any { it.iso3 in iso3 && it.name.equals(name, ignoreCase = true) }
+    }
+
+    /** True for a national capital or a World Top Cities 250 city: the only cities with visible progress (OD-11). */
+    fun isCuratedCity(name: String, countryIds: List<UUID>): Boolean =
+        countryIds.isNotEmpty() && curation(name, countryIds).let { it.first || it.second }
 
     /** AirportRarity v2 from the airport's own catalogue facts; null when it has no tier (general aviation, no figure, closed). */
     fun airportRarity(id: UUID, lifecycleStatus: String): CardRarity? {

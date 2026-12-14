@@ -1,4 +1,4 @@
-# UNESCO component points from whc001; Wikidata points are retained only as a fallback.
+# UNESCO component points from whc001, with documented WHC map corrections; Wikidata points are retained only as a fallback.
 unesco_ref	component_ref	latitude	longitude
 1	1-001	-0.68986	-90.50132
 2	2-001	-0.22000	-78.51208
@@ -20,7 +20,7 @@ unesco_ref	component_ref	latitude	longitude
 19	19-001	12.60791	37.46970
 20	20-001	33.51083	36.30972
 21	21-001	36.19917	37.16278
-22	22-001	32.51694	36.46806
+22	22-001	32.51917	36.48417
 22	22-002	32.52043	36.49125
 23	23-001	34.55417	38.26667
 24	24-001	61.54722	-125.58944

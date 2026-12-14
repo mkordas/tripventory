@@ -33,6 +33,15 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         ).firstOrNull() ?: FootprintPolicy.DEFAULT_TRANSIT_THRESHOLD_MINUTES
     )
 
+    override fun loadFactsAbout(userId: UUID, entityIds: Set<String>): UserFootprintFacts {
+        val subjects = entityIds.map(UUID::fromString).toTypedArray()
+        return UserFootprintFacts(
+            flights = emptyList(), stops = emptyList(),
+            visits = visits(userId, subjects), achievements = achievements(userId, subjects),
+            transitThresholdMinutes = FootprintPolicy.DEFAULT_TRANSIT_THRESHOLD_MINUTES
+        )
+    }
+
     override fun loadNonFlightFacts(userId: UUID, airportIds: Set<String>?): NonFlightFootprintFacts =
         NonFlightFootprintFacts(stops(userId), visits(userId), airportIds ?: flightAirportIds(userId))
 
@@ -90,29 +99,30 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     )
 
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
-    private fun visits(userId: UUID): List<DirectVisitFact> = jdbc.query(
+    private fun visits(userId: UUID, subjects: Array<UUID>? = null): List<DirectVisitFact> = jdbc.query(
         """SELECT v.id, v.geo_entity_id, v.starts_on,
                   ARRAY(SELECT s.country_geo_entity_id::text FROM visit_episode_country_scope s
                          WHERE s.visit_episode_id = v.id ORDER BY s.country_geo_entity_id) AS selected_units
              FROM visit_episode v
              JOIN activity a ON a.id = v.activity_id AND a.user_id = v.user_id
             WHERE v.user_id = ? AND v.source <> 'DERIVED_PROPAGATION'
-              AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'""".trimIndent(),
+              AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+              AND (?::uuid[] IS NULL OR v.geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
         { rs, _ ->
             val selected = (rs.getArray("selected_units").array as Array<*>).map { it.toString() }
             DirectVisitFact(
                 rs.getString("id"), rs.getString("geo_entity_id"), selected.firstOrNull(), rs.getDate("starts_on")?.toLocalDate()?.toKx(),
                 additionalTerritorialUnitIds = selected.drop(1)
             )
-        }, userId
+        }, userId, subjects, subjects
     )
 
-    private fun achievements(userId: UUID): List<AchievementVisitFact> = jdbc.query(
+    private fun achievements(userId: UUID, subjects: Array<UUID>? = null): List<AchievementVisitFact> = jdbc.query(
         """SELECT id, parent_geo_entity_id, observed_on
              FROM attraction_achievement_confirmation
-            WHERE user_id = ? AND revoked_at IS NULL""".trimIndent(),
+            WHERE user_id = ? AND revoked_at IS NULL AND (?::uuid[] IS NULL OR parent_geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
         { rs, _ -> AchievementVisitFact(rs.getString("id"), rs.getString("parent_geo_entity_id"), rs.getDate("observed_on")?.toLocalDate()?.toKx()) },
-        userId
+        userId, subjects, subjects
     )
 
     override fun describeSources(userId: UUID, factIds: Set<String>): Map<String, SourceLabel> {

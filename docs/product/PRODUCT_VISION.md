@@ -38,6 +38,10 @@ Five primary destinations (Material 3 NavigationBar on compact viewports, Naviga
 - **`Trips` (`#/trips`, `#/trips/<id>`):** Explicit mobile GPS recording, ordered-stop retrospective trips, GPX import/export, and the unified chronological **Life Logbook** view interleaving all activity types without a mandatory parent `Trip`.
 - **`Achievements` (`#/achievements`):** Explorer Rank & `TP`, Multi-Domain Rarity Vault, 6-Tier Trophy Cabinet, Personal Records, and Travel Wrapped / Collector Card Studio.
 
+### Visual identity and acceptance
+
+Tripventory must feel like one beautiful, modern premium travel atlas across every surface, not a generic CRUD application with decorative travel icons. The user's next action and real travel story are immediately clear; restrained brand-led styling, intentional typography and spacing, original recognizable place art, flags, maps and collector details make it distinctive. New experiences must be visually coherent with the existing product rather than introduce a feature-specific design language. Both themes, narrow/wide layouts, localized labels, accessible controls and all interaction states matter equally. Functional correctness is only half of delivery: the rendered UI must be inspected and approved against [the binding premium UI standard](../architecture/PRODUCT_PRINCIPLES.md#5-premium-coherent-ui-mandatory).
+
 ## 5. Visit, transit & propagation laws
 
 - **Airports (`FP-02`, `TV-100`):** Completed/diverted flights increment per-airport `(flownTakeoffs, qualifyingStayLandings, transitLandings)` using actual landing airport when diverted; non-flight airport visits increment `groundVisits`. `FLOWN_TRANSIT` (`stay < transit_limit`, default `6h`, or `TRANSIT` override; `DATE_ONLY` same-day onward same-airport departure defaults to `TRANSIT`) collects the **Airport** and air distance, **never** the Country or City. Take-off (`flownTakeoffs`) never counts a country by itself.

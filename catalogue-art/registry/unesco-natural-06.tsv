@@ -1,0 +1,43 @@
+# Living Atlas place-art registry shard unesco-natural/06 (TV-812; ticket TV-868).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+unesco-303	303	unesco-natural/06	false	BRIEFED		
+unesco-966	966	unesco-natural/06	false	BRIEFED		
+unesco-1526	1526	unesco-natural/06	false	BRIEFED		
+unesco-145	145	unesco-natural/06	false	BRIEFED		
+unesco-937	937	unesco-natural/06	false	BRIEFED		
+unesco-764	764	unesco-natural/06	false	BRIEFED		
+unesco-967	967	unesco-natural/06	false	BRIEFED		
+unesco-893	893	unesco-natural/06	false	BRIEFED		
+unesco-1000	1000	unesco-natural/06	false	BRIEFED		
+unesco-998	998	unesco-natural/06	false	BRIEFED		
+unesco-1035	1035	unesco-natural/06	false	BRIEFED		
+unesco-892	892	unesco-natural/06	false	BRIEFED		
+unesco-355	355	unesco-natural/06	false	BRIEFED		
+unesco-1611	1611	unesco-natural/06	false	BRIEFED		
+unesco-999	999	unesco-natural/06	false	BRIEFED		
+unesco-1747	1747	unesco-natural/06	false	BRIEFED		
+unesco-711	711	unesco-natural/06	false	BRIEFED		
+unesco-1216	1216	unesco-natural/06	false	BRIEFED		
+unesco-928	928	unesco-natural/06	false	BRIEFED		
+unesco-820	820	unesco-natural/06	false	BRIEFED		
+unesco-205	205	unesco-natural/06	false	BRIEFED		
+unesco-839	839	unesco-natural/06	false	BRIEFED		
+unesco-889	889	unesco-natural/06	false	BRIEFED		
+unesco-814	814	unesco-natural/06	false	BRIEFED		
+unesco-1	1	unesco-natural/06	false	BRIEFED		
+unesco-260	260	unesco-natural/06	false	BRIEFED		
+unesco-196	196	unesco-natural/06	false	BRIEFED		
+unesco-1161	1161	unesco-natural/06	false	BRIEFED		
+unesco-1510	1510	unesco-natural/06	false	BRIEFED		
+unesco-1410	1410	unesco-natural/06	false	BRIEFED		
+unesco-1182	1182	unesco-natural/06	false	BRIEFED		
+unesco-1290	1290	unesco-natural/06	false	BRIEFED		
+unesco-410	410	unesco-natural/06	false	BRIEFED		
+unesco-554	554	unesco-natural/06	false	BRIEFED		
+unesco-1138	1138	unesco-natural/06	false	BRIEFED		
+unesco-159	159	unesco-natural/06	false	BRIEFED		
+unesco-333	333	unesco-natural/06	false	BRIEFED		
+unesco-402	402	unesco-natural/06	false	BRIEFED		
+unesco-1017	1017	unesco-natural/06	false	BRIEFED		
+unesco-701	701	unesco-natural/06	false	BRIEFED		

@@ -18,7 +18,9 @@ data class LogbookEntry(
     val title: String,
     val subtitle: String?,
     val geoEntityId: UUID?,
-    val relations: List<LogbookRelation>
+    val relations: List<LogbookRelation>,
+    /** Record to open: the road-trip entry id for TRIP (differs from [activityId]); null for FLIGHT and VISIT, which open by activity / place id. */
+    val targetId: UUID? = null
 )
 
 data class LogbookPage(val entries: List<LogbookEntry>, val nextCursor: String?, val eras: List<LogbookEra>)

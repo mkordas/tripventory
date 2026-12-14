@@ -54,7 +54,6 @@ import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.EntityDetailDto
-import io.tripventory.shared.api.UpdateVisitRequestDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.domain.RarityTier
@@ -85,6 +84,7 @@ internal fun EntityDetailPage(
     onOpenEntity: (String) -> Unit,
     onChanged: () -> Unit = {},
     setBrowseMemory: SetBrowseMemory = remember { SetBrowseMemory() },
+    backLabel: String? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -98,8 +98,6 @@ internal fun EntityDetailPage(
     var sheetOpen by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf<String?>(null) }
-    // A visit created before its country-side update failed: a retry only repeats the update, never a second visit.
-    var pendingVisit by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var editing by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
     var deleted by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
@@ -118,7 +116,7 @@ internal fun EntityDetailPage(
     }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.testTag("entity-back")) { Text(strings.text(UiTextEntity.BACK)) }
+        TextButton(onClick = onBack, modifier = Modifier.testTag("entity-back")) { Text(backLabel ?: strings.text(UiTextEntity.BACK)) }
         val card = entity
         when {
             missing -> Text(strings.text(UiTextEntity.NOT_FOUND), modifier = Modifier.testTag("entity-not-found"))
@@ -178,7 +176,7 @@ internal fun EntityDetailPage(
                         if (!sheetOpen) ActionPill(
                             text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
                             modifier = Modifier.testTag("entity-mark-visited"),
-                            onClick = { focus.clearFocus(force = true); saveFailed = null; pendingVisit = null; sheetOpen = true },
+                            onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
                         )
                         if (sheetOpen) HumanCheckInSheet(
                             entity = card, today = today, busy = saving, failedMessage = saveFailed,
@@ -187,14 +185,8 @@ internal fun EntityDetailPage(
                                 scope.launch {
                                     saving = true; saveFailed = null
                                     try {
-                                        // One visit, however many country sides were ticked (a multi-country visit). A visit created before the
-                                        // side update failed is kept in [pendingVisit], so a retry only repeats the update, never a second visit.
-                                        val created = pendingVisit
-                                            ?: api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn)).also { pendingVisit = it }
-                                        if (countryIds.isNotEmpty()) api.updateVisit(
-                                            created.id, UpdateVisitRequestDto(created.rowVersion, created.precision, created.startsOn, created.endsOn, countryGeoEntityIds = countryIds)
-                                        )
-                                        pendingVisit = null
+                                        api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn,
+                                            countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }))
                                         sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
                                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                         throw cancelled
@@ -210,6 +202,7 @@ internal fun EntityDetailPage(
                 card.geometry?.let { geometry ->
                     EntityGeometryMap(geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name))
                 }
+                if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }
                 if (card.ancestors.isNotEmpty()) EntitySection(strings.text(UiTextEntity.PART_OF)) {
                     PlaceChips(card.ancestors, "entity-parents", onOpenEntity)
                 }

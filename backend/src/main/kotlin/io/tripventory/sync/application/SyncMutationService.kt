@@ -122,7 +122,9 @@ data class SyncVisitPayload(
     val endsOn: LocalDate? = null,
     val stayGroupId: UUID? = null,
     val parentEpisodeId: UUID? = null,
-    val notes: String? = null
+    val notes: String? = null,
+    val countryGeoEntityIds: List<UUID>? = null,
+    val firstVisitOnly: Boolean = false
 )
 data class SyncCountryPreferencesPayload(
     val includedCategoryCodes: Set<String>,
@@ -226,7 +228,8 @@ class SyncMutationService(
                 val visit = command.visit ?: throw IllegalArgumentException("visit payload is required")
                 val created = visits.create(userId, CreateVisitCommand(
                     visit.geoEntityId, visit.precision, visit.startsOn, visit.endsOn, visit.stayGroupId,
-                    visit.parentEpisodeId, visit.notes, VisitSource.MANUAL_USER
+                    visit.parentEpisodeId, visit.notes, VisitSource.MANUAL_USER,
+                    visit.countryGeoEntityIds, visit.firstVisitOnly
                 ))
                 mapOf(
                     "id" to created.id,

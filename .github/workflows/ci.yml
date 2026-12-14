@@ -34,6 +34,14 @@ jobs:
           fetch-depth: 0
       - name: Verify path-rule table test
         run: bash scripts/test-ci-changes.sh
+      - name: Protect pinned art ownership against PR base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if test -f catalogue-art/manifest.json || git cat-file -e "$BASE_SHA:catalogue-art/assignments.tsv" 2>/dev/null; then
+            python3 scripts/generate-art-registry.py --check --base-ref "$BASE_SHA"
+          fi
       - name: Compute job flags
         id: flags
         env:
@@ -324,3 +332,28 @@ jobs:
             **/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
+
+  publish-evidence:
+    name: Publish UI evidence to the PR
+    needs: [verify-browser]
+    # Same-repository pull requests only: forks get a read-only token and their artifacts are not trusted with a push.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: web-e2e-chromium
+          path: evidence-in
+      - name: Push screenshots to pr-evidence and comment on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TITLE: ${{ github.event.pull_request.title }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA"

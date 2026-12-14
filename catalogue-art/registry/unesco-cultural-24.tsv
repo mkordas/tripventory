@@ -1,0 +1,42 @@
+# Living Atlas place-art registry shard unesco-cultural/24 (TV-812; ticket TV-877).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+unesco-1496	1496	unesco-cultural/24	false	BRIEFED		
+unesco-286	286	unesco-cultural/24	false	BRIEFED		
+unesco-936	936	unesco-cultural/24	false	BRIEFED		
+unesco-1681	1681	unesco-cultural/24	false	BRIEFED		
+unesco-995	995	unesco-cultural/24	false	BRIEFED		
+unesco-275	275	unesco-cultural/24	false	BRIEFED		
+unesco-1459	1459	unesco-cultural/24	false	BRIEFED		
+unesco-1116	1116	unesco-cultural/24	false	BRIEFED		
+unesco-1321	1321	unesco-cultural/24	false	BRIEFED		
+unesco-1499	1499	unesco-cultural/24	false	BRIEFED		
+unesco-420	420	unesco-cultural/24	false	BRIEFED		
+unesco-883	883	unesco-cultural/24	false	BRIEFED		
+unesco-566	566	unesco-cultural/24	false	BRIEFED		
+unesco-529	529	unesco-cultural/24	false	BRIEFED		
+unesco-567	567	unesco-cultural/24	false	BRIEFED		
+unesco-1774	1774	unesco-cultural/24	false	BRIEFED		
+unesco-445	445	unesco-cultural/24	false	BRIEFED		
+sight-christ-the-redeemer	christ-the-redeemer	unesco-cultural/24	true	BRIEFED		
+unesco-309	309	unesco-cultural/24	false	BRIEFED		
+unesco-821	821	unesco-cultural/24	false	BRIEFED		
+unesco-890	890	unesco-cultural/24	false	BRIEFED		
+unesco-993	993	unesco-cultural/24	false	BRIEFED		
+unesco-189	189	unesco-cultural/24	false	BRIEFED		
+unesco-124	124	unesco-cultural/24	false	BRIEFED		
+unesco-1493	1493	unesco-cultural/24	false	BRIEFED		
+unesco-1308	1308	unesco-cultural/24	false	BRIEFED		
+unesco-334	334	unesco-cultural/24	false	BRIEFED		
+unesco-606	606	unesco-cultural/24	false	BRIEFED		
+unesco-1272	1272	unesco-cultural/24	false	BRIEFED		
+unesco-1620	1620	unesco-cultural/24	false	BRIEFED		
+unesco-1548	1548	unesco-cultural/24	false	BRIEFED		
+unesco-1376	1376	unesco-cultural/24	false	BRIEFED		
+unesco-971	971	unesco-cultural/24	false	BRIEFED		
+sight-easter-island-moai	easter-island-moai	unesco-cultural/24	false	BRIEFED		
+unesco-959	959	unesco-cultural/24	false	BRIEFED		
+unesco-1178	1178	unesco-cultural/24	false	BRIEFED		
+unesco-1634	1634	unesco-cultural/24	false	BRIEFED		
+unesco-1214	1214	unesco-cultural/24	false	BRIEFED		
+sight-cartagena-old-town	cartagena-old-town	unesco-cultural/24	false	BRIEFED		

@@ -1,0 +1,29 @@
+# Living Atlas place-art registry shard non-unesco/01 (TV-812; ticket TV-837).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-namib	namib	non-unesco/01	false	BRIEFED		
+sight-chobe	chobe	non-unesco/01	false	BRIEFED		
+sight-kalahari	kalahari	non-unesco/01	false	BRIEFED		
+sight-virunga	virunga	non-unesco/01	false	BRIEFED		
+sight-blue-nile-falls	blue-nile-falls	non-unesco/01	false	BRIEFED		
+sight-danakil	danakil	non-unesco/01	false	BRIEFED		
+sight-lalibela	lalibela	non-unesco/01	false	BRIEFED		
+sight-amboseli	amboseli	non-unesco/01	false	BRIEFED		
+sight-masai-mara	masai-mara	non-unesco/01	false	BRIEFED		
+sight-madagascar	madagascar	non-unesco/01	false	BRIEFED		
+sight-mauritius	mauritius	non-unesco/01	false	BRIEFED		
+sight-etosha	etosha	non-unesco/01	false	BRIEFED		
+sight-sossusvlei	sossusvlei	non-unesco/01	false	BRIEFED		
+sight-seychelles-la-digue	seychelles-la-digue	non-unesco/01	false	BRIEFED		
+sight-serengeti	serengeti	non-unesco/01	false	BRIEFED		
+sight-zanzibar	zanzibar	non-unesco/01	false	BRIEFED		
+sight-kruger	kruger	non-unesco/01	false	BRIEFED		
+sight-table-mountain	table-mountain	non-unesco/01	false	BRIEFED		
+sight-burj-khalifa	burj-khalifa	non-unesco/01	true	BRIEFED		
+sight-sheikh-zayed-mosque	sheikh-zayed-mosque	non-unesco/01	true	BRIEFED		
+sight-sahara	sahara	non-unesco/01	false	BRIEFED		
+sight-mount-sinai	mount-sinai	non-unesco/01	false	BRIEFED		
+sight-valley-of-the-kings	valley-of-the-kings	non-unesco/01	true	BRIEFED		
+sight-white-desert	white-desert	non-unesco/01	false	BRIEFED		
+sight-dead-sea	dead-sea	non-unesco/01	false	BRIEFED		
+sight-hassan-ii-mosque	hassan-ii-mosque	non-unesco/01	false	BRIEFED		

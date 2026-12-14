@@ -49,6 +49,7 @@ dependencies {
     implementation(project(":composeApp"))
     implementation(libs.androidx.activity.compose)
 
+    androidTestImplementation(project(":shared"))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)

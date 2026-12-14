@@ -1,0 +1,42 @@
+# Living Atlas place-art registry shard unesco-cultural/23 (TV-812; ticket TV-876).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+unesco-558	558	unesco-cultural/23	false	BRIEFED		
+unesco-1519	1519	unesco-cultural/23	false	BRIEFED		
+unesco-1518	1518	unesco-cultural/23	false	BRIEFED		
+unesco-849	849	unesco-cultural/23	false	BRIEFED		
+unesco-1622	1622	unesco-cultural/23	false	BRIEFED		
+unesco-1452	1452	unesco-cultural/23	false	BRIEFED		
+sight-cappadocia-fairy-chimneys	cappadocia-fairy-chimneys	unesco-cultural/23	true	BRIEFED		
+unesco-614	614	unesco-cultural/23	false	BRIEFED		
+unesco-1488	1488	unesco-cultural/23	false	BRIEFED		
+sight-ephesus	ephesus	unesco-cultural/23	true	BRIEFED		
+unesco-1669	1669	unesco-cultural/23	false	BRIEFED		
+unesco-358	358	unesco-cultural/23	false	BRIEFED		
+unesco-1572	1572	unesco-cultural/23	false	BRIEFED		
+sight-hagia-sophia	hagia-sophia	unesco-cultural/23	true	BRIEFED		
+unesco-377	377	unesco-cultural/23	false	BRIEFED		
+unesco-485	485	unesco-cultural/23	false	BRIEFED		
+unesco-448	448	unesco-cultural/23	false	BRIEFED		
+unesco-1405	1405	unesco-cultural/23	false	BRIEFED		
+unesco-1457	1457	unesco-cultural/23	false	BRIEFED		
+unesco-1731	1731	unesco-cultural/23	false	BRIEFED		
+unesco-1366	1366	unesco-cultural/23	false	BRIEFED		
+unesco-1694	1694	unesco-cultural/23	false	BRIEFED		
+unesco-484	484	unesco-cultural/23	false	BRIEFED		
+unesco-1411	1411	unesco-cultural/23	false	BRIEFED		
+unesco-527	527	unesco-cultural/23	false	BRIEFED		
+unesco-865	865	unesco-cultural/23	false	BRIEFED		
+unesco-1330	1330	unesco-cultural/23	false	BRIEFED		
+unesco-1703	1703	unesco-cultural/23	false	BRIEFED		
+unesco-198	198	unesco-cultural/23	false	BRIEFED		
+unesco-353	353	unesco-cultural/23	false	BRIEFED		
+unesco-1689	1689	unesco-cultural/23	false	BRIEFED		
+unesco-78	78	unesco-cultural/23	false	BRIEFED		
+unesco-27	27	unesco-cultural/23	false	BRIEFED		
+unesco-442	442	unesco-cultural/23	false	BRIEFED		
+unesco-1435	1435	unesco-cultural/23	false	BRIEFED		
+unesco-1326	1326	unesco-cultural/23	false	BRIEFED		
+unesco-1466	1466	unesco-cultural/23	false	BRIEFED		
+sight-statue-of-liberty	statue-of-liberty	unesco-cultural/23	true	BRIEFED		
+unesco-492	492	unesco-cultural/23	false	BRIEFED		
