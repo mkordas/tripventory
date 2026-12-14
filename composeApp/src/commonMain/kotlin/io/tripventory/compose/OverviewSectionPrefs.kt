@@ -31,6 +31,12 @@ internal enum class OverviewSection(
         labelKey = UiTextWorld.OVERVIEW_SECTION_MONTHLY_CHART,
         toggleTestTag = "overview-toggle-monthly-chart",
         bandTestTag = "overview-monthly-chart"
+    ),
+    MARGIN_NOTE(
+        storageKey = "margin_note",
+        labelKey = UiTextWorld.OVERVIEW_SECTION_MARGIN_NOTE,
+        toggleTestTag = "overview-toggle-margin-note",
+        bandTestTag = "margin-note-card"
     )
 }
 
@@ -39,18 +45,21 @@ internal enum class OverviewSection(
 internal data class OverviewSectionPrefs(
     val showActiveWorldSets: Boolean = true,
     val showRarityVaultPreview: Boolean = true,
-    val showMonthlyChart: Boolean = true
+    val showMonthlyChart: Boolean = true,
+    val showMarginNote: Boolean = true
 ) {
     fun isVisible(section: OverviewSection): Boolean = when (section) {
         OverviewSection.ACTIVE_WORLD_SETS -> showActiveWorldSets
         OverviewSection.RARITY_VAULT_PREVIEW -> showRarityVaultPreview
         OverviewSection.MONTHLY_CHART -> showMonthlyChart
+        OverviewSection.MARGIN_NOTE -> showMarginNote
     }
 
     fun setVisible(section: OverviewSection, visible: Boolean): OverviewSectionPrefs = when (section) {
         OverviewSection.ACTIVE_WORLD_SETS -> copy(showActiveWorldSets = visible)
         OverviewSection.RARITY_VAULT_PREVIEW -> copy(showRarityVaultPreview = visible)
         OverviewSection.MONTHLY_CHART -> copy(showMonthlyChart = visible)
+        OverviewSection.MARGIN_NOTE -> copy(showMarginNote = visible)
     }
 
     fun toggled(section: OverviewSection): OverviewSectionPrefs = setVisible(section, !isVisible(section))

@@ -1,5 +1,6 @@
 package io.tripventory.geography.unesco
 
+import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.shared.resources.Utf8Properties
 import org.springframework.stereotype.Component
 import java.nio.charset.StandardCharsets
@@ -14,7 +15,8 @@ data class UnescoSite(
     val longitude: Double?,
     val countryCodes: List<String>,
     val components: List<UnescoComponent>,
-    val localizedNames: Map<String, String>
+    val localizedNames: Map<String, String>,
+    val kind: UnescoKind
 ) {
     val englishName: String get() = localizedNames.getValue("en")
 }
@@ -37,6 +39,7 @@ class UnescoCatalogLoader {
     }
 
     val sites: List<UnescoSite> by lazy { load() }
+    val kindsByRef: Map<String, UnescoKind> by lazy { sites.associate { it.unescoRef to it.kind } }
 
     /** The reviewed slug-to-UNESCO-id mapping (`unesco-curated-map.tsv`); never derived from names or distances. */
     val curatedLinks: List<UnescoCuratedLink> by lazy { loadCuratedLinks(sites.mapTo(hashSetOf()) { it.unescoRef }) }
@@ -72,6 +75,16 @@ class UnescoCatalogLoader {
             require(lat in -90.0..90.0 && lon in -180.0..180.0) { "component ${cols[1]} out of range" }
             UnescoComponent(cols[1], lat, lon)
         }
+        val kindRows = rows("catalogue/sets/unesco-kinds.tsv")
+        require(kindRows.first() == listOf("unesco_ref", "unesco_kind")) { "Unexpected unesco-kinds.tsv header" }
+        val kinds = mutableMapOf<String, UnescoKind>()
+        kindRows.drop(1).forEach { cols ->
+            require(cols.size == 2) { "Malformed UNESCO category row: $cols" }
+            val kind = UnescoKind.entries.firstOrNull { it.name == cols[1] }
+                ?: error("Invalid UNESCO category for ${cols[0]}: ${cols[1]}")
+            require(kinds.put(cols[0], kind) == null) { "Duplicate UNESCO category for ${cols[0]}" }
+        }
+        require(kinds.keys == siteRows.drop(1).map { it[0] }.toSet()) { "UNESCO category coverage differs from the site manifest" }
         val seen = hashSetOf<String>()
         return siteRows.drop(1).map { cols ->
             val ref = cols[0]
@@ -88,7 +101,8 @@ class UnescoCatalogLoader {
                 longitude = lon,
                 countryCodes = cols[4].split('|').filter(String::isNotBlank).distinct(),
                 components = components[ref].orEmpty(),
-                localizedNames = localized
+                localizedNames = localized,
+                kind = kinds.getValue(ref)
             )
         }
     }

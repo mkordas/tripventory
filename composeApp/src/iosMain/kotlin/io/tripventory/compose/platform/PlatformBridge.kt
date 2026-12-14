@@ -10,6 +10,8 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSFileSize
+import platform.Foundation.NSNumber
 import platform.Foundation.NSString
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
@@ -136,10 +138,11 @@ actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, 
 @Composable
 actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
+    maxBytes: Long,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit {
     val currentOnPicked by rememberUpdatedState(onPicked)
-    return remember(acceptExtensions) {
+    return remember(acceptExtensions, maxBytes) {
         {
             val presenter = topViewController()
             if (presenter == null) {
@@ -159,6 +162,12 @@ actual fun rememberOpenTextFile(
                         val picked = url?.let { fileUrl ->
                             val accessed = fileUrl.startAccessingSecurityScopedResource()
                             try {
+                                val byteCount = fileUrl.path?.let { path ->
+                                    (NSFileManager.defaultManager.attributesOfItemAtPath(path, null)?.get(NSFileSize) as? NSNumber)?.longLongValue
+                                }
+                                if (byteCount != null && byteCount > maxBytes) {
+                                    return@let PickedTextFile(fileUrl.lastPathComponent ?: "track.gpx", "", tooLarge = true)
+                                }
                                 val content = NSString.stringWithContentsOfURL(fileUrl, NSUTF8StringEncoding, null)
                                     ?: return@let null
                                 PickedTextFile(fileUrl.lastPathComponent ?: "track.gpx", content)
@@ -192,3 +201,5 @@ actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
         }
     }
 }
+
+actual fun platformWebBaseUrl(): String? = null

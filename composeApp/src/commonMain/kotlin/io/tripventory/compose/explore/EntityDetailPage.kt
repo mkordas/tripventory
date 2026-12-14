@@ -49,6 +49,9 @@ import io.tripventory.compose.VisitEditSheet
 import io.tripventory.compose.VisitUndoRow
 import io.tripventory.compose.map.EntityGeometryMap
 import io.tripventory.compose.rarityGlow
+import io.tripventory.compose.art.InkState
+import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.UpdateVisitRequestDto
@@ -139,6 +142,12 @@ internal fun EntityDetailPage(
                                 color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                             )
                         }
+                        if (card.entityType == "ATTRACTION" && (card.artKey != null || card.unescoKind != null)) {
+                            PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
+                                if (card.visited) InkState.INKED else InkState.GHOST, 96.dp,
+                                modifier = Modifier.align(Alignment.CenterHorizontally).testTag("entity-place-art"))
+                        }
+                        unescoKind(card.unescoKind)?.let { UnescoKindLabel(it, Modifier.testTag("entity-unesco-kind")) }
                         Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
                         if (tier != null) {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -688,6 +688,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Touch:** composeApp/.../map/, new composeApp/.../motion/map/.
 - **Spec:** World/region fit, deterministic pan/zoom, sequential country fills, airport pins and route traces; reuse WorldMapData, WorldMapProjection, AntimeridianUnwrap and FlightRouteGeometry; support split territories, explicit multi-country visit sides (OD-15), islands, dateline and collision-safe labels; retain existing point-role/feature geometry semantics (OD-12). Missing geometry uses approved point or text fallback, no imaginary borders.
 - **Acceptance:** Render normalized viewport using only pinned map assets and permitted resolved geometry, deterministic label ranking, transitions and projection; tests for tiny countries, multipolygons, antimeridian, missing outline, split territories and label overflow. Personal aggregate maps may show only allowed country-level highlights; individual route traces reserved for public editorial/illustrative data. Redacted names imply no identifying geometry; no tile/network fetching.
+- **Ranked-route reel requirement:** One shared geographic composition supports fixed or keyframed camera, stable country outlines/emphasis, canonical airport anchors and collision-safe city labels/flags, dim inactive routes, independently timed concurrent great-circle traces, a portable bounded halo/stroke treatment and a directional aircraft marker sampled at the same arc-length progress as each trace. Route progress, marker position/heading and endpoint state are deterministic at arbitrary frame seeks (including dateline, reverse direction, zero-length/missing route and overlapping paths); no hardcoded Polish geography or per-topic assets. Show a clearly labelled illustrative great-circle distance, never infer flight time from animation speed.
 - **Verify:** scripts/check.sh composeApp '*MotionMap*'; scripts/check.sh shared '*FlightRouteGeometry*'; synthetic frame goldens; UI TV-511.
 
 ### TV-506 - Implement frame scene registry and basic editorial scenes
@@ -704,6 +705,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Touch:** new composeApp/.../motion/scenes/{WrappedCardScene,RankedListScene,ChartScene}.kt and matching commonTest leaf files.
 - **Spec:** Use TV-506 registry contract and TV-503 drawing adapters for existing redacted WrappedRenderModel; deterministic entry/fade of card, stagger rows and bars with fixed scale; no new analytics or duplicate formatter. No modifications to existing card export or shared registry file; supply leaf contribution for TV-511.
 - **Acceptance:** Static final frame matches Wrapped visual semantics; max 8 ranked rows, deterministic order/ties, zero/missing/empty data safe, no divide by zero, no fake count or hidden labels, long locale strings fit; reduced-motion static variant. Test frame 0/middle/end and 9:16/4:5.
+- **Ranking contract:** Keep the existing eight-row visible cap for Wrapped cards; editorial top-N may span scenes (including ten ranks) with stable rank labels, explicit tie policy and no dropped/duplicated entries. Reuse typed values and locale formatting; never derive rank from the rounded display unless the declared ranking method explicitly uses that precision.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; UI TV-511.
 
 ### TV-508 - Render flags and public visual comparisons
@@ -712,6 +714,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Touch:** new composeApp/.../motion/scenes/{FlagGridScene,ComparisonScene}.kt and matching commonTest leaf files.
 - **Spec:** Reuse canonical flag resources and localized values from allowed facts, two-card comparison and bounded staggered flag grid; scene contributions independent of other files. Do not fetch flags or compare unrelated units/definitions; no private data beyond approved facts.
 - **Acceptance:** Grid handles 1–12 entries, wrapping and small territories, falls back to localized name when flag absent; comparison labels units/method and does not infer a winner from missing/incomparable data. Preserve source/credit slot, safe-zone and reduced motion. Verify 7 locales with long names, both formats and redacted geometry/name fallback.
+- **Concurrent comparisons:** Support two independent numeric route counters on a shared timeline, independent units/precision and deterministic integer display tied to route progress; final values match approved facts. Equality/tie labels follow the approved comparison method and appear only when comparable; unknown is not zero. Test simultaneous and staggered starts, unequal durations, final holds, random seek and reduced motion.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; UI TV-511.
 
 ### TV-509 - Render collection and trophy reveal scenes
@@ -774,6 +777,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Touch:** backend/.../motion/application/catalogue/, shared/.../domain/motion/.
 - **Spec:** Typed public fact resolver for entities, curated world sets, geometry and sourced attributes; enforce license/attribution, dates, methods and honest unknowns. No personal data in editorial mode. Stable IDs, bounded lookups, deterministic editorial templates.
 - **Acceptance:** Public-only typed snapshot, canonical entities/sets and independently verified attributes, unit, scope, source/as-of, licence, credit, bounded assets; reuse Explore and airport taxonomy. OD-12/13/46: delegated AI research and audit, independent documented sign-off before publication; fixtures stay pending until reviewed. Unknown claims or unlicensed assets excluded; no personal data. Benelux and two sourced airport elevation facts remain mandatory deterministic fixtures for TV-517, with precise provenance, point/elevation role, rights and independent sign-off (including editorial approval for time-sensitive claims); pending facts must not resolve.
+- **Ranked-route editorial facts:** Resolve canonical airport endpoints, independently review distance definition, rank universe, source/as-of and tie/rounding rule; distinguish straight-line airport distance from actual flown distance. Airline, scheduled duration and operating frequency are optional reviewed public claims with explicit source/date/rights, not implied by geometry; unknown or unapproved data omitted. A synthetic fixture is not published as a real ranking.
 - **Verify:** scripts/check.sh backend '*MotionCatalogue*'; source/rights/staleness, public-vs-private scope, unsupported claims and canonical entity tests; UI TV-517.
 
 ### TV-517 - Add product-owner-only editorial reel workflow
@@ -862,10 +866,11 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; platform preview and pinned JVM goldens; UI TV-529.
 
 ### TV-528 - Build reusable travel and editorial motion components
-**PLANNED** · Med · M · Depends: TV-527, TV-505, TV-508, TV-509 · Lanes: compose-ui/motion/components
+**PLANNED** · Med · M · Depends: TV-527, TV-505, TV-507, TV-508, TV-509 · Lanes: compose-ui/motion/components
 - **Touch:** composeApp/.../motion/components/, shared typed component contracts and pack examples.
 - **Spec:** Add composable boarding pass, airline/airport card, phone/message bubbles, fictional payment-card silhouette, warnings/stamps, highlights, timeline, icon row, travel/collector/map/chart adapters and CTA; split into disjoint claim-safe leaf PRs if needed. Use approved local assets, semantic design tokens and source-backed facts.
 - **Acceptance:** Build synthetic airline-awareness and geographic stories using JSON only, no fixture-specific Kotlin; timed row reveals, highlight spans, phone notifications, stamp overlay and shared background. Seven locales, format reflow, reduced motion and unknown asset fallback; fictional identities, no live contact URLs or real private fields. Registry/pack examples match runtime.
+- **Creator release requirement:** Expose the reusable geographic/route, counter/comparison, rank badge, stat card, flag/label and shared map-background components in the v2 schema, compiler, runtime registry and generated authoring pack. Reuse TV-505/507/508 leaves or their fact/geometry logic without a duplicate renderer. Enable persistent visual continuity across adjacent scenes (same projection, framing and label placement), independently keyframed traces/aircraft and synchronized counters, an animated headline/number reveal, controlled route glow, dimming and intentional end holds. Use Tripventory collector typography, palette, symbols and original layout, not reference-app branding or assets. Supply a JSON-only synthetic ten-route ranking example with one tied pair and multiple simultaneous traces. Verify cumulative scene/node/claim/geometry/asset budgets at 60 fps; if a measured cap prevents the example, adjust only via versioned bounded schema/decoder/renderer limits with regression and resource tests. See [creator contract](../architecture/MOTION_CREATOR_CONTRACT.md#ranked-route-reel-release-fixture).
 - **Verify:** scripts/check.sh composeApp '*Motion*'; schema fixture validation and frame goldens; UI TV-529.
 
 ### TV-529 - Import external MotionScript and preview live vectors
@@ -889,6 +894,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Touch:** creator verification fixtures and device runbook.
 - **Spec:** New topic authored externally from pack/public facts; import, review, live vector playback, Motion Doctor repair, confirmed desktop 4K/60 silent export. Initial mobile scope is vector playback; later personal Wrapped sharing TV-550–554 is independent. No provider, cloud worker, mobile encoder or optional browser/MCP dependency.
 - **Accept:** 30/60s representative cases, 9:16/4:5, actual frame cadence and size, seven locales, seek, visibility, cancel, expiry, authorization, no raw history, no audio, export parity, preview on Android/iOS. Record measured results not unproven SLA.
+- **Mandatory ranked-route reel:** From current generated pack and approved synthetic facts alone, import a new 45–60 s ten-route countdown with a curiosity hook, stable map, country emphasis, two concurrent animated routes and independently synchronized counters, an explicit tie, rank/title reveals, stat cards and Tripventory outro. No application changes, screen capture, network map fetch or copied reference assets; exercise both 9:16 and 4:5 at native 60 fps, seven locales, random seek, reduced motion and Motion Doctor. Verify actual preview/raster parity and exact silent 4K/60 desktop MP4 with qualified encoder; test representative start/mid/end frames, overlap/transition boundaries, all rank entries, final numeric values, marker/trace alignment, route/label clipping and no unapproved claims. Record measured export and preflight outcomes; do not mark creator released until the fixture passes. See [creator contract](../architecture/MOTION_CREATOR_CONTRACT.md#ranked-route-reel-release-fixture).
 - **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh backend '*Motion*'; device and desktop matrix
 
 ### TV-532 - Implement Motion Doctor deterministic preflight
@@ -928,6 +934,14 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Spec:** Logbook rows open their record: FLIGHT → `AppRoute.FlightDetail(activityId)`, TRIP → `AppRoute.RoadTripDetail` (add `targetId` to `LogbookEntryDto` if the route needs the trip's own ID), VISIT → `AppRoute.EntityCard(geoEntityId)`. In flight detail the two airports, and in trip detail each stop city, open `AppRoute.EntityCard`. Back returns to the same Logbook item and year filter (stable lazy keys, saved scroll). Rows become buttons with a descriptive accessible label.
 - **Accept:** Each kind opens the right record; deleted or foreign targets show the existing not-found state; back restores position after load-more; keyboard and screen reader operate rows; no extra request per row.
 - **Verify:** `scripts/check.sh composeApp '*Logbook*'`, Trips smoke
+
+### TV-737 - Copy a shared link from the Wrapped studio and add PNG-only native share
+**PLANNED** · Med · S · P2 · Depends: TV-376 · Lanes: compose-ui/wrapped-share, file/wrapped-studio
+- **Source:** TV-376 follow-up · OD-07
+- **Touch:** `WrappedStudioScreen` share action, `PrivacySettingsSection`, `platformWebBaseUrl()` actuals (Android/iOS from build config).
+- **Spec:** TV-376 shows the `#/s/<token>` link only in Settings. From the Wrapped studio, offer *Copy link* (creates or reuses a Wrapped snapshot link only when its scope is `SHARE_LINK_SNAPSHOT`; otherwise explains it is `ONLY_ME`). Android/iOS return a web base URL from existing build config; when it is absent the studio keeps PNG share only.
+- **Accept:** `ONLY_ME` never creates a link; copied link opens the TV-376 page; no base URL → no link button.
+- **Verify:** `scripts/check.sh composeApp '*Wrapped*'`, share-link web smoke
 
 ### TV-376 - Open a shared link as a beautiful read-only card
 **PLANNED** · Med · M · P1 · Depends: TV-271, TV-270 · Lanes: compose-ui/shared-link, file/app-route, file/collector-card-canvas
@@ -1082,10 +1096,10 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Import*'`
 
 ### TV-364 - Connect existing UNESCO trophies to actual World Heritage membership
-**PLANNED** · High · S · P1 · Depends: TV-330 · Lanes: backend-achievements/scoring, file/achievement-evaluator, file/achievement-service
+**IMPLEMENTED** · High · S · P1 · Depends: TV-330 · Lanes: backend-achievements/scoring, file/achievement-evaluator, file/achievement-service
 - **Source:** NH-05/07/11, remaining TV-292 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
 - **Touch:** `AchievementConfiguration` (`SightAchievementMembership`), `catalogue/achievements.json` family `UNESCO_SITES`, collection `WORLD_UNESCO`.
-- **Spec:** Resolve family `UNESCO_SITES` from active `WORLD_UNESCO` members exactly as `WORLD_ICONS_250` is resolved today, through TV-327 and TV-330 inputs; resolved only when the collection is AVAILABLE. Keep published count thresholds even though the manifest `total` (1,200) differs from the live member count; no new family, entity tier or name matching.
+- **Spec:** Shipped with TV-804: resolve the original `UNESCO_SITES` ladder and six owner-approved one-shot milestones from the exact complete active official edition (canonical reference plus external ID and reviewed alias integrity). Preserve published ladder thresholds; add only the approved category milestones. No new entity TP or name matching. See [TV-364 status](status/TV-364.md).
 - **Accept:** Inactive, serial and cross-listed property IDs count once; TV-238 confirmation credit follows the parent. EMPTY vs UNAVAILABLE explicit. Cabinet, evidence and import result agree after undo. Bounded plan for ~1,300 members.
 - **Verify:** `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh backend '*Unesco*'`
 
@@ -2084,7 +2098,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · High · M · P0 · Depends: TV-801, TV-804, TV-807 · Lanes: compose-ui/explore/map-shell, file/explore-screen, file/app-route
 - **Contract:** [Explore layout](../product/EXPLORE_LIVING_ATLAS.md#explore-layout) · [Map](../product/EXPLORE_LIVING_ATLAS.md#map)
 - **Touch:** `composeApp/.../explore/ExploreScreen.kt` (becomes a thin switch), new `composeApp/.../explore/{ExploreMapScreen,ExplorePlaceList,ExploreCounterLine,ExploreViewModel}.kt`, `AppRoute.kt`, 7 locales.
-- **Spec:** Map view by default; the existing hub becomes the Collections view (`#/explore/collections`), all legacy routes still resolve. Phone: three-stop sheet; wide: side pane. One `ExploreViewModel` holds camera, query and selection; map settle re-queries the index; row tap centres the map; selection and camera survive a detail visit. Counter line from `Counts`. Clusters as progress rings (placeholder art until TV-818). Full list mode works with the map hidden; states via `common/ScreenStates.kt`.
+- **Spec:** Map view by default; the existing hub becomes the Collections view (`#/explore/collections`), all legacy routes still resolve. Phone: three-stop sheet; wide: side pane. One `ExploreViewModel` holds camera, query and selection; map settle re-queries the index; row tap centres the map; selection and camera survive a detail visit. Counter line from `Counts`. Accept the existing Collections `Browse in Explore` action as a preselected UNESCO facet and carry it into the map/list view without resetting filters. Load only `PlaceOfflineCatalogue.exploreCatalogue` validated editions; retain previous valid copy on refresh failure. Clusters as progress rings (placeholder art until TV-818). Full list mode works with the map hidden; states via `common/ScreenStates.kt`.
 - **Accept:** List and map counting nodes agree for all mappable IDs; unmapped separately visible in global list, component-only area, maximum zoom collision, antimeridian, offline/stale/empty fallback, selection restore, seven locales, 48dp/200% text and Web smoke.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
@@ -2100,7 +2114,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · Med · M · P0 · Depends: TV-808 · Lanes: compose-ui/explore/filters
 - **Contract:** [Finding places](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
 - **Touch:** New `composeApp/.../explore/{ExploreFilterBar,ExploreSortMenu,ExploreLayers}.kt`, `OmniSearchBar.kt`, 7 locales.
-- **Spec:** Reuse search/filter contracts, curated city layer from OD-11 snapshot separately from attraction index, public filter/camera restore; private status, personal set IDs and exact-location-derived camera never silently exported. Airport context and density TV-891. Stable local sort, no uncurated city progress. Accept an optional canonical system-set scope and collected/missing filter from TV-828/336; preserve the scope on map/list switches without exporting personal state.
+- **Spec:** Reuse search/filter contracts, `UnescoKindFacet`, `UnescoKindFilterBar` (All UNESCO explicitly selects all three; clear removes only that facet), and curated city layer from OD-11 snapshot separately from attraction index, public filter/camera restore; private status, personal set IDs and exact-location-derived camera never silently exported. Airport context and density TV-891. Stable local sort, no uncurated city progress. Accept an optional canonical system-set scope and collected/missing filter from TV-828/336; preserve the scope on map/list switches without exporting personal state.
 - **Accept:** Every filter/sort has a common test through the view model; empty result offers "clear filters" and "search everywhere"; unknown dates sort last; existing Omni-Search behaviour and tests unchanged; no uncurated city shown as progress.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
@@ -2108,7 +2122,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · Med · S · P0 · Depends: TV-809 · Lanes: compose-ui/explore/preview
 - **Contract:** [Map, Tap a marker](../product/EXPLORE_LIVING_ATLAS.md#map)
 - **Touch:** New `composeApp/.../explore/ExplorePlacePreview.kt`, `map/EntityGeometryMap.kt` (reuse), `TravelDataApi` (existing entity detail).
-- **Spec:** Compact preview card: art, name, country, rarity, up to three set names, distance when a location is known, Been/Want buttons, link to the entity page. For `componentCount > 1` load components from the existing entity detail and draw them from zoom 10; they select the parent property. No visit from proximity, no summit inference.
+- **Spec:** Compact preview card: canonical art key, name, country, rarity, official UNESCO kind independently of attraction category, up to three set names, distance when a location is known, Been/Want buttons, link to the entity page. For `componentCount > 1` load components from the existing entity detail and draw them from zoom 10; they select the parent property. No visit from proximity, no summit inference.
 - **Accept:** Serial and transboundary property; overlapping markers cycle on repeated tap; component load failure keeps the preview usable; returning from the entity page restores the preview; one row per canonical property everywhere.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`
 

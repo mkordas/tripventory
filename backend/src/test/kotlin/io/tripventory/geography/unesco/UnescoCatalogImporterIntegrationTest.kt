@@ -93,6 +93,26 @@ class UnescoCatalogImporterIntegrationTest {
     }
 
     @Test
+    fun `complete membership is proven by identity and uses canonical art key`() {
+        importer.importCatalog()
+        setSync.sync()
+        assertTrue(sightRepository.unescoEditionAvailable())
+        val ref = loader.sites.first { site -> site.unescoRef !in loader.curatedLinks.map { it.unescoRef } }.unescoRef
+        val id = jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = ?", UUID::class.java, ref)!!
+        assertEquals(mapOf(id to loader.kindsByRef.getValue(ref)), sightRepository.resolveUnescoKinds(setOf(id)))
+        val rows = sightRepository.findCatalogItems(UUID.randomUUID(), "WORLD_UNESCO", io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage("en"))
+        assertEquals("unesco-" + ref.padStart(4, '0'), rows.single { it.geoEntityId == id.toString() }.illustrationAssetKey)
+        try {
+            // The row count remains unchanged; a wrong reference must invalidate the edition.
+            jdbc.update("UPDATE place_detail SET unesco_ref = '999999' WHERE geo_entity_id = ?", id)
+            assertEquals(null, sightRepository.resolveUnescoKinds(setOf(id)))
+        } finally {
+            jdbc.update("UPDATE place_detail SET unesco_ref = ? WHERE geo_entity_id = ?", ref, id)
+        }
+        assertTrue(sightRepository.unescoEditionAvailable())
+    }
+
+    @Test
     fun `a property dropped from the snapshot is retired and leaves the set`() {
         importer.importCatalog()
         val ghost = UUID.randomUUID()

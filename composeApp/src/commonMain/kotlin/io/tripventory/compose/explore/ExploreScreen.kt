@@ -52,6 +52,7 @@ import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.loadVisitedAirportIds
 import io.tripventory.compose.rarity.RarityFilterBar
 import io.tripventory.compose.rarity.toggled
+import io.tripventory.shared.api.LastMemberDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.PlaceDto
@@ -68,6 +69,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
+import kotlin.time.Clock
+import io.tripventory.shared.explore.UnescoKind
 
 internal enum class ExploreSection(val routeSegment: String?) {
     DISCOVER(null),
@@ -208,6 +211,7 @@ private fun ExploreHubContent(
     val scope = rememberCoroutineScope()
     val countriesInView = remember { BringIntoViewRequester() }
     val collectionsInView = remember { BringIntoViewRequester() }
+    val searchInView = remember { BringIntoViewRequester() }
     LaunchedEffect(focusSegment, active) {
         if (!active) return@LaunchedEffect
         delay(300) // let the sections below compose before scrolling to them
@@ -219,6 +223,7 @@ private fun ExploreHubContent(
     var query by remember(accountNamespace) { mutableStateOf("") }
     var selectedCategory by remember(accountNamespace) { mutableStateOf(OmniSearchCategory.ALL) }
     var selectedRarities by remember(accountNamespace) { mutableStateOf<Set<RarityTier>>(emptySet()) }
+    var selectedUnescoKinds by remember(accountNamespace) { mutableStateOf<Set<io.tripventory.shared.explore.UnescoKind>>(emptySet()) }
     var remotePlaces by remember(accountNamespace) { mutableStateOf(emptyList<PlaceDto>()) }
     var searchingRemote by remember(accountNamespace) { mutableStateOf(false) }
 
@@ -230,13 +235,22 @@ private fun ExploreHubContent(
             readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
         )
     }
-    var unescoSights by remember(accountNamespace) { mutableStateOf(emptyList<SightCatalogItemDto>()) }
+    val unescoLanguage = strings.language.code
+    var unescoCache by remember(accountNamespace, unescoLanguage) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer())
+            ?.takeIf { it.isUsableFor(unescoLanguage) })
+    }
+    val unescoSights = unescoCache?.items.orEmpty()
+    var unescoLoading by remember(accountNamespace, unescoLanguage) { mutableStateOf(true) }
+    var unescoFresh by remember(accountNamespace, unescoLanguage) { mutableStateOf(false) }
+    var unescoError by remember(accountNamespace, unescoLanguage) { mutableStateOf<Throwable?>(null) }
     var airports by remember(accountNamespace) { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
     var visitedAirportIds by remember(accountNamespace) { mutableStateOf(emptySet<String>()) }
     // World-set load state (TV-401): settled once both requests finished; the last failure is kept for the shared state UI.
     var setsSettled by remember(accountNamespace) { mutableStateOf(false) }
     var setsError by remember(accountNamespace) { mutableStateOf<Throwable?>(null) }
     var setsReload by remember(accountNamespace) { mutableStateOf(0) }
+    var lastMembers by remember(accountNamespace) { mutableStateOf(emptyList<LastMemberDto>()) }
 
     LaunchedEffect(api, airportCatalogue, accountNamespace, countryPrefsVersion, active, setsReload) {
         if (!active) return@LaunchedEffect
@@ -258,15 +272,36 @@ private fun ExploreHubContent(
         setsSettled = true
     }
 
-    // Separate effect: the large UNESCO list must never delay the other sets.
-    LaunchedEffect(api, accountNamespace, active) {
+    // Separate effect: the "one away" shelf is optional and never blocks or fails the world sets (TV-335).
+    LaunchedEffect(api, accountNamespace, active, setsReload, countryPrefsVersion) {
         if (!active) return@LaunchedEffect
-        cancellableRunCatching { api.listUnescoSights() }.onSuccess { unescoSights = it }
+        // Never present a stale recommendation as current while evidence is refreshed.
+        lastMembers = emptyList()
+        cancellableRunCatching { api.lastMembers() }.onSuccess { lastMembers = it }.onFailure { lastMembers = emptyList() }
     }
 
-    LaunchedEffect(query, selectedCategory, api, placeCatalogue) {
+    // Separate effect: the large UNESCO list must never delay the other sets.
+    LaunchedEffect(api, accountNamespace, unescoLanguage, active, setsReload) {
+        if (!active) return@LaunchedEffect
+        unescoLoading = true
+        unescoFresh = false
+        unescoError = null
+        cancellableRunCatching {
+            val rows = api.listUnescoSights()
+            check(UnescoProgressCache.isCompleteRoster(rows)) { "Incomplete UNESCO collection response" }
+            UnescoProgressCache(unescoLanguage, Clock.System.now().toString(), rows)
+        }.onSuccess { fresh ->
+            unescoCache = fresh
+            unescoFresh = true
+            readCache.save(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer(), fresh)
+        }.onFailure { unescoError = it }
+        unescoLoading = false
+    }
+
+    LaunchedEffect(query, selectedCategory, selectedUnescoKinds, api, placeCatalogue, accountNamespace) {
         val trimmed = query.trim()
-        if (trimmed.length < OmniSearchEngine.MIN_QUERY_LENGTH) {
+        remotePlaces = emptyList()
+        if (trimmed.length < OmniSearchEngine.MIN_QUERY_LENGTH || selectedUnescoKinds.isNotEmpty()) {
             remotePlaces = emptyList()
             searchingRemote = false
             return@LaunchedEffect
@@ -294,18 +329,37 @@ private fun ExploreHubContent(
         if (included.isEmpty()) progress.countries else progress.countries.filter { it.counts(included) }
     }
 
-    val searchResults = remember(query, selectedCategory, selectedRarities, activeCountries, sights, airports, visitedAirportIds, remotePlaces) {
-        val local = OmniSearchEngine.searchLocal(query, activeCountries, sights, airports, visitedAirportIds)
-        val merged = OmniSearchEngine.mergeRemotePlaces(local, remotePlaces)
+    val allSights = remember(unescoSights, sights) { (unescoSights + sights).distinctBy { it.geoEntityId } }
+    val sightMetadata = remember(allSights) { allSights.associateBy { it.geoEntityId } }
+    val unescoCounts = remember(unescoSights, query, selectedRarities) {
+        if (unescoSights.none { unescoKind(it.unescoKind) != null }) emptyMap()
+        else {
+            val counts = OmniSearchEngine.matchingSights(query, unescoSights, emptySet(), selectedRarities)
+                .mapNotNull { unescoKind(it.unescoKind) }.groupingBy { it }.eachCount()
+            io.tripventory.shared.explore.UnescoKind.entries.associateWith { counts[it] ?: 0 }
+        }
+    }
+    var unescoLimit by remember(accountNamespace, query, selectedUnescoKinds, selectedRarities) {
+        mutableStateOf(OmniSearchEngine.MAX_LOCAL_PER_CATEGORY)
+    }
+    val matchingUnescoCount = remember(query, selectedUnescoKinds, selectedRarities, allSights) {
+        if (selectedUnescoKinds.isEmpty()) 0
+        else OmniSearchEngine.matchingSights(query, allSights, selectedUnescoKinds, selectedRarities).size
+    }
+    val searchResults = remember(query, selectedCategory, selectedRarities, selectedUnescoKinds, unescoLimit, activeCountries, allSights, airports, visitedAirportIds, remotePlaces) {
+        val local = OmniSearchEngine.searchLocal(query, activeCountries, allSights, airports, visitedAirportIds,
+            selectedUnescoKinds, selectedRarities, unescoLimit)
+        val merged = if (selectedUnescoKinds.isEmpty()) OmniSearchEngine.mergeRemotePlaces(local, remotePlaces, sightMetadata) else local
         OmniSearchEngine.filterResults(merged, selectedCategory, selectedRarities)
     }
 
-    val rarityTallies = remember(activeCountries, airports, visitedAirportIds, selectedCategory) {
-        OmniSearchEngine.computeRarityTallies(activeCountries, airports, visitedAirportIds, selectedCategory)
+    val rarityTallies = remember(activeCountries, airports, visitedAirportIds, selectedCategory, selectedUnescoKinds, allSights) {
+        val scopedSights = OmniSearchEngine.matchingSights("", allSights, selectedUnescoKinds, emptySet())
+        OmniSearchEngine.computeRarityTallies(activeCountries, airports, visitedAirportIds, selectedCategory, scopedSights)
     }
 
-    val rarityBrowseItems = remember(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds) {
-        OmniSearchEngine.browseByRarity(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds)
+    val rarityBrowseItems = remember(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds, allSights) {
+        OmniSearchEngine.browseByRarity(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds, sights = allSights)
     }
 
     val airportSets = remember(airports, visitedAirportIds) {
@@ -325,6 +379,15 @@ private fun ExploreHubContent(
             OmniSearchCategory.AIRPORTS -> onOpenFlights?.invoke()
             OmniSearchCategory.ALL -> Unit
         }
+    }
+
+    fun browseUnesco(kind: UnescoKind?) {
+        focusManager.clearFocus(force = true)
+        query = ""
+        selectedCategory = OmniSearchCategory.UNESCO_NATURE
+        selectedRarities = emptySet()
+        selectedUnescoKinds = kind?.let { setOf(it) } ?: UnescoKind.entries.toSet()
+        scope.launch { searchInView.bringIntoView() }
     }
 
     val worldSetEntries = remember(countryProgress, activeCountries, sights, unescoSights, airportSets, strings) {
@@ -407,13 +470,22 @@ private fun ExploreHubContent(
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         OmniSearchBar(
+            modifier = Modifier.bringIntoViewRequester(searchInView),
             query = query,
             onQueryChange = { query = it },
             selectedCategory = selectedCategory,
-            onCategorySelected = { selectedCategory = it },
+            onCategorySelected = {
+                selectedCategory = it
+                if (it != OmniSearchCategory.UNESCO_NATURE) selectedUnescoKinds = emptySet()
+            },
             results = searchResults,
             searching = searchingRemote,
-            onResultClick = ::handleResultClick
+            onResultClick = ::handleResultClick,
+            unescoCounts = unescoCounts,
+            selectedUnescoKinds = selectedUnescoKinds,
+            onUnescoKindsSelected = { selectedUnescoKinds = it },
+            remainingUnescoResults = (matchingUnescoCount - unescoLimit).coerceAtLeast(0),
+            onShowMoreUnesco = { unescoLimit += OmniSearchEngine.MAX_LOCAL_PER_CATEGORY }
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -443,7 +515,7 @@ private fun ExploreHubContent(
                 onToggle = { tier -> selectedRarities = selectedRarities.toggled(tier) },
                 testTagPrefix = "explore-rarity-filter"
             )
-            if (selectedRarities.isNotEmpty() && query.trim().length < OmniSearchEngine.MIN_QUERY_LENGTH) {
+            if (selectedRarities.isNotEmpty() && selectedUnescoKinds.isEmpty() && query.trim().length < OmniSearchEngine.MIN_QUERY_LENGTH) {
                 Text(
                     text = strings.text(UiTextWorld.EXPLORE_RARITY_RESULTS, rarityBrowseItems.size),
                     style = MaterialTheme.typography.labelSmall,
@@ -471,6 +543,13 @@ private fun ExploreHubContent(
                     }
                 }
             }
+        }
+
+        if (query.isBlank() && selectedRarities.isEmpty() && selectedCategory == OmniSearchCategory.ALL) {
+            val countryNames = remember(sights, unescoSights) {
+                (sights + unescoSights).mapNotNull { item -> item.countryName?.let { item.geoEntityId to it } }.toMap()
+            }
+            LastMemberShelf(rows = lastMembers, onOpen = onOpenEntity, countryNames = countryNames)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -510,6 +589,21 @@ private fun ExploreHubContent(
                     EmptyState(unknown = setsState == ScreenStateKind.UNKNOWN)
             }
 
+            if (!unescoFresh) {
+                val lastUpdated = unescoCache?.fetchedAt?.substringBefore('T')
+                if (unescoCache != null && lastUpdated != null) {
+                    OfflineOrStaleNotice(offline = unescoError != null && unescoError !is ApiCallException, lastUpdated = lastUpdated)
+                }
+                if (unescoLoading && unescoCache == null) LoadingState(tag = "explore-unesco-loading")
+                unescoError?.let { error ->
+                    RetryState(
+                        error = userFacingError(error, strings.text(UiTextWorld.EXPLORE_SET_UNESCO_TITLE) + ": " + strings.text(UiText.GENERIC_ERROR)),
+                        onRetry = { setsReload++ },
+                        modifier = Modifier.testTag("explore-unesco-retry")
+                    )
+                }
+            }
+
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val twoColumns = maxWidth >= 640.dp
                 if (twoColumns) {
@@ -524,6 +618,7 @@ private fun ExploreHubContent(
                                     summary = pair[0].first,
                                     onAction = pair[0].second,
                                     onOpenMember = onOpenEntity,
+                                    onBrowseUnesco = if (pair[0].first.id == "unesco-heritage") ::browseUnesco else null,
                                     modifier = Modifier.weight(1f)
                                 )
                                 if (pair.size > 1) {
@@ -531,6 +626,7 @@ private fun ExploreHubContent(
                                         summary = pair[1].first,
                                         onAction = pair[1].second,
                                         onOpenMember = onOpenEntity,
+                                        onBrowseUnesco = if (pair[1].first.id == "unesco-heritage") ::browseUnesco else null,
                                         modifier = Modifier.weight(1f)
                                     )
                                 } else {
@@ -542,7 +638,8 @@ private fun ExploreHubContent(
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         worldSetEntries.forEach { (summary, action) ->
-                            WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity)
+                            WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
+                                onBrowseUnesco = if (summary.id == "unesco-heritage") ::browseUnesco else null)
                         }
                     }
                 }

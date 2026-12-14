@@ -17,15 +17,19 @@ expect fun platformCopyText(text: String): Boolean
 expect fun rememberSaveTextFile(): (String, String, String) -> Boolean
 
 /** A text file chosen by the user through the platform's file picker. */
-data class PickedTextFile(val name: String, val content: String)
+data class PickedTextFile(val name: String, val content: String, val tooLarge: Boolean = false)
 
 /**
  * Returns the action that opens the platform file picker (HTML file input on the web, Storage Access Framework on Android,
  * UIDocumentPicker on iOS) and passes the chosen UTF-8 text file to [onPicked], or null on cancel/error.
+ *
+ * A file larger than [maxBytes] is never read: [onPicked] gets a [PickedTextFile] with `tooLarge = true` and empty content.
+ * Platforms that cannot report the size before reading (desktop) ignore [maxBytes].
  */
 @androidx.compose.runtime.Composable
 expect fun rememberOpenTextFile(
     acceptExtensions: List<String>,
+    maxBytes: Long = Long.MAX_VALUE,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit
 
@@ -53,3 +57,9 @@ expect fun rememberSaveBinaryFiles(): (files: List<BinaryFile>, mimeType: String
  */
 @androidx.compose.runtime.Composable
 expect fun rememberOpenMapPoint(): (latitude: Double, longitude: Double, label: String) -> Boolean
+
+/**
+ * The web origin a shared link is built on (`https://host`), or null where the app has no web address (Android and iOS until a
+ * build-config web base URL exists), in which case only the PNG share is offered (TV-376).
+ */
+expect fun platformWebBaseUrl(): String?

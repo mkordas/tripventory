@@ -31,6 +31,17 @@ class UnescoSetSummaryTest {
     }
 
     @Test
+    fun preservesIndependentUnescoKindAndAttractionCategory() {
+        val summary = UnescoSetSummary.summary(
+            listOf(item(1, "Machu Picchu", true).copy(unescoKind = "MIXED"), item(2, "Other")),
+            "UNESCO", "sub", { "$it c" }, { "$it k" }
+        )
+        assertEquals(io.tripventory.shared.explore.UnescoKind.MIXED, summary.members.first().unescoKind)
+        assertNull(summary.members.last().unescoKind)
+        assertEquals(1, summary.collected)
+    }
+
+    @Test
     fun summaryCountsCollectedInRankOrderAndKeepsEntityIds() {
         val summary = UnescoSetSummary.summary(
             items = listOf(item(2, "B", visited = true), item(1, "A")),

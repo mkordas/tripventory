@@ -49,6 +49,7 @@ private fun OverviewSection.icon(): ImageVector = when (this) {
     OverviewSection.ACTIVE_WORLD_SETS -> StatIcons.Public
     OverviewSection.RARITY_VAULT_PREVIEW -> TripventoryIcons.Trophy
     OverviewSection.MONTHLY_CHART -> StatIcons.CalendarMonth
+    OverviewSection.MARGIN_NOTE -> StatIcons.CalendarMonth
 }
 
 private fun AirportWorldSet.overviewTitleKey(): String = when (this) {

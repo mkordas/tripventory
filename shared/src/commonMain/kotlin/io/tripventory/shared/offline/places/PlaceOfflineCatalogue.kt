@@ -1,6 +1,7 @@
 package io.tripventory.shared.offline.places
 
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
+import io.tripventory.shared.explore.ExploreCatalogue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -35,6 +36,10 @@ class PlaceOfflineCatalogue(
     /** O(1) lookup by canonical `geoEntityId` (used for offline propagation parent lookups). */
     suspend fun findById(geoEntityId: String): PlaceSnapshotEntryDto? =
         withContext(dispatcher) { index().findById(geoEntityId) }
+
+    /** Map-ready edition, independently validated from legacy search rows. */
+    suspend fun exploreCatalogue(locale: String, profileVersion: String? = null): ExploreCatalogue? =
+        withContext(dispatcher) { store.load()?.let { ExploreCatalogue.from(it, locale, profileVersion = profileVersion) } }
 
     /** Every place in the verified local copy (empty without one). */
     suspend fun all(): List<PlaceSnapshotEntryDto> =

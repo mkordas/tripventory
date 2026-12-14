@@ -73,7 +73,9 @@ internal fun CsvFlightImportCard(
     airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
     onOpenFlight: ((String) -> Unit)? = null,
     onFlightChanged: (() -> Unit)? = null,
-    discoveryNavigation: DiscoveryNavigation? = null
+    discoveryNavigation: DiscoveryNavigation? = null,
+    pendingImport: io.tripventory.compose.imports.PendingImportText? = null,
+    onPendingImportConsumed: () -> Unit = {}
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -154,6 +156,42 @@ internal fun CsvFlightImportCard(
         errorMessage = null
         retryAction = null
         if (statusMessage != null) message = statusMessage
+    }
+
+    fun submitCsvPreview(text: String = csvText) {
+        busy = true
+        message = null
+        errorMessage = null
+        retryAction = null
+        scope.launch {
+            runCatching { api.previewFlightCsv(text) }
+                .onSuccess {
+                    filter = CsvRowFilter.ALL
+                    page = 0
+                    selectedRows = emptySet()
+                    focusedRow = it.rows.firstOrNull()?.rowNumber
+                    val nonEmpty = it.rows.isNotEmpty()
+                    val nothingNew = nonEmpty && it.rows.all { row -> row.state == "DUPLICATE" }
+                    applyPreviewUpdate(
+                        it,
+                        when {
+                            it.reused -> strings.text(UiTextImportCleanup.REUSED_PREVIEW)
+                            nothingNew -> strings.text(UiTextImportCleanup.ALL_ALREADY_IMPORTED)
+                            else -> strings.text(UiTextWorld.PREVIEW_CREATED)
+                        }
+                    )
+                    refreshQualityCount()
+                }
+                .onFailure { errorMessage = strings.text(UiTextWorld.PREVIEW_FAILED) }
+            busy = false
+        }
+    }
+
+    LaunchedEffect(pendingImport) {
+        val pending = pendingImport ?: return@LaunchedEffect
+        csvText = pending.text
+        onPendingImportConsumed()
+        submitCsvPreview(pending.text)
     }
 
     fun submitReview(batchId: String, decisions: List<CsvRowDecisionDto>, failureKey: String) {
@@ -267,34 +305,7 @@ internal fun CsvFlightImportCard(
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
-                    onClick = {
-                        busy = true
-                        message = null
-                        errorMessage = null
-                        retryAction = null
-                        scope.launch {
-                            runCatching { api.previewFlightCsv(csvText) }
-                                .onSuccess {
-                                    filter = CsvRowFilter.ALL
-                                    page = 0
-                                    selectedRows = emptySet()
-                                    focusedRow = it.rows.firstOrNull()?.rowNumber
-                                    val nonEmpty = it.rows.isNotEmpty()
-                                    val nothingNew = nonEmpty && it.rows.all { row -> row.state == "DUPLICATE" }
-                                    applyPreviewUpdate(
-                                        it,
-                                        when {
-                                            it.reused -> strings.text(UiTextImportCleanup.REUSED_PREVIEW)
-                                            nothingNew -> strings.text(UiTextImportCleanup.ALL_ALREADY_IMPORTED)
-                                            else -> strings.text(UiTextWorld.PREVIEW_CREATED)
-                                        }
-                                    )
-                                    refreshQualityCount()
-                                }
-                                .onFailure { errorMessage = strings.text(UiTextWorld.PREVIEW_FAILED) }
-                            busy = false
-                        }
-                    },
+                    onClick = { submitCsvPreview() },
                     enabled = !busy && csvText.isNotBlank(),
                     modifier = Modifier.weight(1f).testTag("flight-csv-preview")
                 ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiTextWorld.PREVIEW_CSV)) }
@@ -369,6 +380,7 @@ internal fun CsvFlightImportCard(
                         " · " + strings.text(UiTextImportCleanup.IMPORT_SCHEMA_LABEL, io.tripventory.compose.imports.displaySourceSchema(current.sourceSchema)),
                     fontWeight = FontWeight.SemiBold
                 )
+                io.tripventory.compose.imports.ImportOutcomeSummary(io.tripventory.compose.imports.importOutcomeOf(current.rows))
                 if (summary.dateOnly > 0) {
                     Text(
                         strings.text(UiTextCsvLayouts.DATE_ONLY_COUNT, summary.dateOnly),

@@ -19,6 +19,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AccountErasureResponseDto
+import io.tripventory.shared.api.LastMemberDto
 import io.tripventory.shared.api.ProfileDto
 import io.tripventory.shared.api.UpdateProfileRequestDto
 import io.tripventory.shared.api.AchievementObservationDto
@@ -56,6 +57,12 @@ import io.tripventory.shared.api.CreatedRedactedSnapshotDto
 import io.tripventory.shared.api.PrivacyScopeDto
 import io.tripventory.shared.api.PrivacySettingsResponseDto
 import io.tripventory.shared.api.UpdatePrivacyScopeRequestDto
+import io.tripventory.shared.api.ExploreHistoryDto
+import io.tripventory.shared.api.ExploreStateDto
+import io.tripventory.shared.api.ExploreStateFetch
+import io.tripventory.shared.api.WantAction
+import io.tripventory.shared.api.WantMutationDto
+import io.tripventory.shared.api.WantMutationResultDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.places.PlaceSnapshotFetch
@@ -98,6 +105,8 @@ interface TravelDataApi {
     suspend fun entityDetail(entityId: String): EntityDetailDto? = null
     /** Progress of the given system sets in one call (TV-327). */
     suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = emptyList()
+    /** Entities that would finish started, almost-complete sets (TV-335). */
+    suspend fun lastMembers(): List<LastMemberDto> = emptyList()
     /** One page of a set's members; [filter] is `ALL`, `COLLECTED` or `MISSING` (TV-327). */
     suspend fun setMembersPage(collectionId: String, filter: String, cursor: String? = null, limit: Int = 24): SetMemberPageDto = SetMemberPageDto()
     suspend fun attractionAchievements(attractionId: String): List<AttractionAchievementDto> = emptyList()
@@ -130,6 +139,14 @@ interface TravelDataApi {
         throw UnsupportedOperationException("Redacted snapshots not configured")
     suspend fun revokeRedactedSnapshot(snapshotId: String): Unit =
         throw UnsupportedOperationException("Redacted snapshots not configured")
+    /** Owner-only private Explore state with strong ETag revalidation (`GET /api/v1/explore/state`). */
+    suspend fun exploreState(knownRevision: String? = null): ExploreStateFetch = ExploreStateFetch.NotModified
+    /** Revision-bound paged Explore evidence and Want history (`GET /api/v1/explore/state/history`). */
+    suspend fun exploreHistory(revision: String, offset: Int = 0, limit: Int = 50): ExploreHistoryDto =
+        throw UnsupportedOperationException("Explore history not configured")
+    /** Revisioned private Want mutation (`PUT`/`DELETE`/`POST /api/v1/explore/want/{geoEntityId}`). */
+    suspend fun mutateWant(geoEntityId: String, command: WantMutationDto): WantMutationResultDto =
+        throw UnsupportedOperationException("Explore Want not configured")
 }
 
 class KtorTravelDataApi(
@@ -265,6 +282,10 @@ class KtorTravelDataApi(
         http.post("$baseUrl/api/v1/collections/progress") { auth(token); contentType(ContentType.Application.Json); setBody(SetProgressRequestDto(collectionIds)) }.body()
     }
 
+    override suspend fun lastMembers(): List<LastMemberDto> = call { token ->
+        http.get("$baseUrl/api/v1/collections/last-members") { auth(token) }.body()
+    }
+
     override suspend fun setMembersPage(collectionId: String, filter: String, cursor: String?, limit: Int): SetMemberPageDto = call { token ->
         http.get("$baseUrl/api/v1/collections/$collectionId/members") {
             auth(token); parameter("filter", filter); parameter("limit", limit); cursor?.let { parameter("cursor", it) }
@@ -396,6 +417,45 @@ class KtorTravelDataApi(
     override suspend fun revokeRedactedSnapshot(snapshotId: String) = call { token ->
         http.delete("$baseUrl/api/v1/privacy/snapshots/$snapshotId") { auth(token) }
         Unit
+    }
+
+    override suspend fun exploreState(knownRevision: String?): ExploreStateFetch = call { token ->
+        try {
+            val response = http.get("$baseUrl/api/v1/explore/state") {
+                auth(token)
+                knownRevision?.let { header(HttpHeaders.IfNoneMatch, "\"$it\"") }
+            }
+            if (response.status == HttpStatusCode.NotModified) ExploreStateFetch.NotModified
+            else ExploreStateFetch.Updated(response.body<ExploreStateDto>())
+        } catch (error: RedirectResponseException) {
+            if (error.response.status == HttpStatusCode.NotModified) ExploreStateFetch.NotModified else throw error
+        }
+    }
+
+    override suspend fun exploreHistory(revision: String, offset: Int, limit: Int): ExploreHistoryDto = call { token ->
+        http.get("$baseUrl/api/v1/explore/state/history") {
+            auth(token)
+            parameter("revision", revision)
+            parameter("offset", offset)
+            parameter("limit", limit)
+        }.body()
+    }
+
+    override suspend fun mutateWant(geoEntityId: String, command: WantMutationDto): WantMutationResultDto = call { token ->
+        when (command.action) {
+            WantAction.SET -> http.put("$baseUrl/api/v1/explore/want/$geoEntityId") {
+                auth(token); contentType(ContentType.Application.Json); setBody(command)
+            }.body()
+            WantAction.CLEAR -> http.delete("$baseUrl/api/v1/explore/want/$geoEntityId") {
+                auth(token); contentType(ContentType.Application.Json); setBody(command)
+            }.body()
+            WantAction.LINK, WantAction.UNLINK -> http.post("$baseUrl/api/v1/explore/want/$geoEntityId/fulfilment") {
+                auth(token); contentType(ContentType.Application.Json); setBody(command)
+            }.body()
+            WantAction.DELETE_HISTORY -> http.delete("$baseUrl/api/v1/explore/want/$geoEntityId/history") {
+                auth(token); contentType(ContentType.Application.Json); setBody(command)
+            }.body()
+        }
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.auth(token: String?) {
