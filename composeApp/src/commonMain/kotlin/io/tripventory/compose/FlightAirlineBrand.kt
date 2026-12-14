@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -30,6 +32,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -162,29 +165,47 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
     val desiredWidth = airlineBadgeWidth(ink?.aspect ?: 1f).dp
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     BoxWithConstraints {
-        val badgeWidth = minOf(desiredWidth, (maxWidth * 0.4f / fontScale).coerceAtLeast(32.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (painter != null || vector != null) {
-                Surface(
-                    color = Color.White,
-                    shape = MaterialTheme.shapes.small,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.width(badgeWidth).height(40.dp).testTag("flight-detail-airline-logo")
-                ) {
-                    val imageModifier = Modifier.fillMaxSize().padding(5.dp)
-                    if (painter != null) {
-                        Image(painter = painter, contentDescription = null, modifier = imageModifier)
-                    } else if (vector != null) {
-                        Image(imageVector = vector, contentDescription = null, modifier = imageModifier)
-                    }
-                }
+        val badgeWidth = minOf(desiredWidth, maxWidth)
+        val hasMark = painter != null || vector != null
+        // At large font sizes or very narrow widths, wrap the whole mark/name layout
+        // instead of shrinking the brand to illegibility or squeezing the name.
+        val stack = hasMark && maxWidth - badgeWidth - 10.dp < 120.dp * fontScale
+        if (stack) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                AirlineBrandBadge(painter, vector, badgeWidth)
+                AirlineBrandName(carrier.name, label)
             }
-            Text(
-                carrier.name,
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f, fill = false).testTag("flight-detail-airline")
-                    .semantics { contentDescription = label }
-            )
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (hasMark) AirlineBrandBadge(painter, vector, badgeWidth)
+                AirlineBrandName(carrier.name, label, Modifier.weight(1f, fill = false))
+            }
         }
     }
+}
+
+@Composable
+private fun AirlineBrandBadge(painter: Painter?, vector: ImageVector?, width: Dp) {
+    Surface(
+        color = Color.White,
+        shape = MaterialTheme.shapes.small,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.width(width).height(40.dp).testTag("flight-detail-airline-logo")
+    ) {
+        val modifier = Modifier.fillMaxSize().padding(5.dp)
+        if (painter != null) {
+            Image(painter = painter, contentDescription = null, modifier = modifier)
+        } else if (vector != null) {
+            Image(imageVector = vector, contentDescription = null, modifier = modifier)
+        }
+    }
+}
+
+@Composable
+private fun AirlineBrandName(name: String, label: String, modifier: Modifier = Modifier) {
+    Text(
+        name,
+        style = MaterialTheme.typography.titleSmall,
+        modifier = modifier.testTag("flight-detail-airline").semantics { contentDescription = label }
+    )
 }

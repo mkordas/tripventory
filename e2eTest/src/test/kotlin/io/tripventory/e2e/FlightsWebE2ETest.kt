@@ -99,6 +99,25 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
+    fun `wide airline wordmark remains legible on a narrow phone`() = withFailureArtifact {
+        seedManualFlight("VJ1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        openSeededFlight("VJ1363")
+        val badge = page.locator("#flight-detail-airline-logo")
+        badge.waitFor()
+        page.waitForCondition { (badge.boundingBox()?.width ?: 0.0) >= 80.0 }
+        captureEvidence("flight-detail-wordmark-wide-light")
+        page.setViewportSize(390, 844)
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
+        page.reload()
+        page.locator("#flight-detail-number").waitFor()
+        badge.waitFor()
+        page.waitForCondition { (badge.boundingBox()?.width ?: 0.0) >= 80.0 }
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        captureEvidence("flight-detail-wordmark-phone-dark")
+    }
+
+    @Test
     fun `my flights has its filters on top and no separate history timeline`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")

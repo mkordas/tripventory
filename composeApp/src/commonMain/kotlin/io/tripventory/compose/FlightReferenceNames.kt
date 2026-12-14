@@ -26,6 +26,7 @@ internal object FlightReferenceNames {
     suspend fun ensureLoaded() {
         if (loaded) return
         airlines = loadOrDefault(emptyMap()) { Utf8Properties.parseStrict(readBundledResourceBytes("files/catalogue/airlines.properties").decodeToString()) }
+        airlines = airlines + loadOrDefault(emptyMap()) { Utf8Properties.parseStrict(readBundledResourceBytes("files/catalogue/airline-icao-names.properties").decodeToString()) }
         aircraft = loadOrDefault(emptyMap()) { Utf8Properties.parseStrict(readBundledResourceBytes("files/catalogue/aircraft-types.properties").decodeToString()) }
         identities = loadOrDefault(FlightAirlineIdentities(emptyList())) { parseFlightAirlineIdentities(readBundledResourceBytes(AIRLINE_IDENTITY_PACK).decodeToString()) }
         loaded = true
