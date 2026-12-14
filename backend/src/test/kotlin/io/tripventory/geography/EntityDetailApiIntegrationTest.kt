@@ -175,6 +175,34 @@ class EntityDetailApiIntegrationTest {
     }
 
     @Test
+    fun `rarest finds contain only confirmed canonical rare entities including retired airport codes`() {
+        val airport = entity("AIRPORT", "Rarest historic test airport")
+        val unvisited = entity("AIRPORT", "Unvisited equally rare airport")
+        val common = entity("AIRPORT", "Common test airport")
+        listOf(airport, unvisited).forEach { id ->
+            jdbc.update("INSERT INTO airport_detail(geo_entity_id, scheduled_service, annual_passengers) VALUES (?, TRUE, 100)", id)
+        }
+        jdbc.update("INSERT INTO airport_detail(geo_entity_id, scheduled_service, annual_passengers) VALUES (?, TRUE, 9000000)", common)
+        assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$airport","precision":"UNKNOWN"}""").statusCode())
+        assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$common","precision":"UNKNOWN"}""").statusCode())
+        jdbc.update("UPDATE geo_entity SET lifecycle_status = 'CLOSED' WHERE id = ?", airport)
+        jdbc.update("UPDATE airport_detail SET vaulted_historic_tier = 'MYTHIC' WHERE geo_entity_id = ?", airport)
+
+        val response = call("GET", "/api/v1/dashboard/rarest-finds")
+        assertEquals(200, response.statusCode(), response.body())
+        assertTrue(response.headers().firstValue("Cache-Control").orElse("").contains("no-store"))
+        val items = mapper.readTree(response.body()).path("items").values()
+        val row = items.single { it.path("geoEntityId").asString() == airport.toString() }
+        assertEquals("MYTHIC", row.path("tier").asString())
+        assertTrue(row.path("vaulted").asBoolean())
+        assertFalse(items.any { it.path("geoEntityId").asString() in setOf(unvisited.toString(), common.toString()) })
+
+        jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id IN (SELECT activity_id FROM visit_episode WHERE user_id = ? AND geo_entity_id = ?)", demoUser, airport)
+        val after = mapper.readTree(call("GET", "/api/v1/dashboard/rarest-finds").body()).path("items").values()
+        assertFalse(after.any { it.path("geoEntityId").asString() == airport.toString() })
+    }
+
+    @Test
     fun `unknown entity is a 404`() {
         assertEquals(404, call("GET", "/api/v1/entities/${UUID.randomUUID()}").statusCode())
     }

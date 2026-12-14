@@ -93,6 +93,12 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
         ids.toTypedArray()
     )
 
+    override fun findForRarity(ids: Set<UUID>): List<Airport> = if (ids.isEmpty()) emptyList() else jdbc.query(
+        facetSelectSql() + "WHERE e.id = ANY(?::uuid[]) ORDER BY e.id",
+        { rs, _ -> mapFacets(rs) },
+        ids.toTypedArray()
+    )
+
     private fun facetSelectSql() = """SELECT e.id, a.current_iata_code, a.current_icao_code, e.canonical_name AS canonical_name,
                   city.canonical_name AS city_name, country.canonical_name AS country_name,
                   a.latitude, a.longitude, e.lifecycle_status, a.timezone_id,

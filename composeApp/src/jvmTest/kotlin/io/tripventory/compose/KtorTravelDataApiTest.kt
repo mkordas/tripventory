@@ -17,6 +17,26 @@ import kotlin.test.assertTrue
 
 class KtorTravelDataApiTest {
     @Test
+    fun `rarest finds use the owner dashboard endpoint and preserve canonical identity`() = runBlocking {
+        val engine = MockEngine { request ->
+            assertEquals("/api/v1/dashboard/rarest-finds", request.url.encodedPath)
+            assertEquals("pl-PL", request.headers[HttpHeaders.AcceptLanguage])
+            respond(
+                content = """{"items":[{"geoEntityId":"canonical-airport","kind":"AIRPORT","name":"Historic","tier":"MYTHIC","vaulted":true}]}""",
+                status = HttpStatusCode.OK, headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val row = KtorTravelDataApi(client, "https://api.tripventory.test", languageTag = "pl-PL").rarestFinds().items.single()
+            assertEquals("canonical-airport", row.geoEntityId)
+            assertTrue(row.vaulted)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun `set member pages send filters and cursors and decode the backend response`() = runBlocking {
         val engine = MockEngine { request ->
             assertEquals("/api/v1/collections/set-1/members", request.url.encodedPath)

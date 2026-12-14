@@ -252,6 +252,8 @@ fun App(
     val overviewPrefsStore = remember { OverviewSectionPrefsStore() }
     var overviewPrefs by remember(accountNamespace) { mutableStateOf(overviewPrefsStore.load(accountNamespace)) }
     var overviewVisitRevision by remember(accountNamespace) { mutableIntStateOf(0) }
+    var overviewFindReload by remember(accountNamespace) { mutableIntStateOf(0) }
+    var overviewFindRoot by remember(accountNamespace) { mutableStateOf<String?>(null) }
     val setBrowseMemory = remember(accountNamespace) { io.tripventory.compose.explore.SetBrowseMemory() }
     val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
@@ -284,15 +286,24 @@ fun App(
     // Airports handed over by a Discovery prompt for a trip between them (TV-289), prefilled once in the road trip editor.
     var roadTripPrefill by remember { mutableStateOf<List<PlaceDto>?>(null) }
     val selectedDestination = route.destination()
+    val rarestFinds = rememberRarestFinds(
+        api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
+        languageTag = activeLanguageTag,
+        enabled = selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && overviewPrefs.showRarityVaultPreview,
+        refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload)
+    )
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
     val mainListState = androidx.compose.runtime.saveable.rememberSaveable(selectedDestination, saver = LazyListState.Saver) { LazyListState() }
     fun navigate(target: AppRoute) {
-        if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
+        if (target !is AppRoute.EntityCard) {
+            setBrowseMemory.leaveEntityCards()
+            overviewFindRoot = null
+        }
         route = target
         platformSetRouteHash(AppRoutes.toHash(target))
     }
     fun navigateTo(destination: AppDestination) = navigate(destination.route())
-    LaunchedEffect(Unit) {
+    LaunchedEffect(accountNamespace) {
         // The address bar is the source of truth, so Back/Forward, a pasted link and a refresh all land on the same screen.
         val initialHash = AppRoutes.toHash(route)
         if (platformRouteHash() != initialHash) platformSetRouteHash(initialHash)
@@ -301,7 +312,10 @@ fun App(
             val raw = platformRouteHash()
             val current = AppRoutes.parse(raw)
             if (current != route) {
-                if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
+                if (current !is AppRoute.EntityCard) {
+                    setBrowseMemory.leaveEntityCards()
+                    overviewFindRoot = null
+                }
                 route = current
             }
             val canonical = AppRoutes.toHash(current)
@@ -477,11 +491,13 @@ fun App(
                     item { HomeWorldCollections(api = activeTravelDataApi, languageTag = activeLanguageTag, accountNamespace = accountNamespace) }
                     if (overviewPrefs.showRarityVaultPreview) {
                         item {
-                            OverviewRarestFindsHost(
-                                api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache,
-                                outbox = offlineOutbox, accountNamespace = accountNamespace,
-                                refreshKey = listOf(state.savedFlights, pendingMutations, dashboardState.summary, countryPrefsVersion, overviewVisitRevision, activeLanguageTag),
-                                onOpen = { navigate(AppRoute.EntityCard(it)) }
+                            OverviewRarestFindsBand(
+                                state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
+                                onRetry = { overviewFindReload++ },
+                                onOpen = { id ->
+                                    overviewFindRoot = id
+                                    navigate(AppRoute.EntityCard(id))
+                                }
                             )
                         }
                     }
@@ -702,7 +718,8 @@ fun App(
                             setBrowseMemory = setBrowseMemory,
                             onBack = {
                                 val parent = setBrowseMemory.backFrom(card.entityId)
-                                navigate(parent?.let { AppRoute.EntityCard(it) } ?: AppRoute.Explore())
+                                navigate(parent?.let { AppRoute.EntityCard(it) }
+                                    ?: if (overviewFindRoot == card.entityId) AppRoute.Overview else AppRoute.Explore())
                             },
                             onOpenEntity = { id ->
                                 if (id != card.entityId) {
