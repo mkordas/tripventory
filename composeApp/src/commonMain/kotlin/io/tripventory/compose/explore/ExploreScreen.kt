@@ -651,7 +651,7 @@ private fun ExploreHubContent(
 
         ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)
         var airportLayerOn by remember(accountNamespace) { mutableStateOf(false) }
-        var airportHatchKeys by remember(accountNamespace) { mutableStateOf(emptySet<String>()) }
+        var airportMarkedKeys by remember(accountNamespace) { mutableStateOf(emptySet<String>()) }
         AirportContactsShelf(
             api = api,
             accountNamespace = accountNamespace,
@@ -660,7 +660,7 @@ private fun ExploreHubContent(
             countries = countryProgress?.countries.orEmpty(),
             layerOn = airportLayerOn,
             onLayerChange = { airportLayerOn = it },
-            onHatchedKeys = { airportHatchKeys = it },
+            onMarkedKeys = { airportMarkedKeys = it },
             onOpenFlight = onOpenFlight
         )
         WorldCountriesCard(
@@ -672,7 +672,7 @@ private fun ExploreHubContent(
             onOpenFlights = onOpenFlights,
             onOpenFlight = onOpenFlight,
             active = active,
-            airportContactKeys = airportHatchKeys
+            airportContactKeys = airportMarkedKeys
         ) { refreshOfflineQueue() }
     }
 }

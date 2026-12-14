@@ -13,7 +13,6 @@ object UiTextAirportContacts {
     const val FLIGHT_LINK = "airportcontact.flight_link"
     const val UNRESOLVED = "airportcontact.unresolved"
     const val LAYER_ON = "airportcontact.layer_on"
-    const val LAYER_OFF = "airportcontact.layer_off"
     const val LEGEND = "airportcontact.legend"
     const val PARTIAL = "airportcontact.partial"
     const val MORE = "airportcontact.more"

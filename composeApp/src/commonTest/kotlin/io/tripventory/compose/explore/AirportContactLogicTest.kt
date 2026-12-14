@@ -68,7 +68,7 @@ class AirportContactLogicTest {
     }
 
     @Test
-    fun hatchKeysCoverExactlyLoadedIdsThatHaveAMapKey() {
+    fun markKeysCoverExactlyLoadedIdsThatHaveAMapKey() {
         val countries = listOf(
             CountryItemDto(geoEntityId = "a", name = "A", mapKey = "AAA"),
             CountryItemDto(geoEntityId = "z", name = "Z", mapKey = "ZZZ"),

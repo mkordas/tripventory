@@ -2,6 +2,17 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import io.tripventory.compose.CountryFlag
+import io.tripventory.compose.StatIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,8 +50,9 @@ import kotlinx.coroutines.launch
 
 /**
  * Factual "touched by airport only" shelf in Explore > Countries (TV-341). Read-only: it never changes counts or
- * preferences, and the optional hatched map layer is session state owned by the caller (off by default).
+ * preferences, and the optional map marks is session state owned by the caller (off by default).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AirportContactsShelf(
     api: TravelDataApi,
@@ -50,7 +62,7 @@ internal fun AirportContactsShelf(
     countries: List<CountryItemDto>,
     layerOn: Boolean,
     onLayerChange: (Boolean) -> Unit,
-    onHatchedKeys: (Set<String>) -> Unit,
+    onMarkedKeys: (Set<String>) -> Unit,
     onOpenFlight: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -72,12 +84,26 @@ internal fun AirportContactsShelf(
             .onFailure { state = state.failedKeepingRows() }
     }
 
-    val hatched = remember(state.loaded, countries) { airportContactMapKeys(state.loaded, countries) }
-    LaunchedEffect(layerOn, hatched) { onHatchedKeys(if (layerOn) hatched else emptySet()) }
+    val marked = remember(state.loaded, countries) { airportContactMapKeys(state.loaded, countries) }
+    LaunchedEffect(layerOn, marked) { onMarkedKeys(if (layerOn) marked else emptySet()) }
+    val countryById = remember(countries) { countries.associateBy { it.geoEntityId } }
 
     if (state.hidden) return
-    Column(modifier.fillMaxWidth().testTag("airport-contacts-shelf"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(strings.text(UiTextAirportContacts.TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    EntitySection(
+        title = strings.text(UiTextAirportContacts.TITLE),
+        modifier = modifier.testTag("airport-contacts-shelf"),
+        trailing = {
+            if (state.totalCount > 0) {
+                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
+                    Text(
+                        state.totalCount.toString(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
+                    )
+                }
+            }
+        }
+    ) {
         Text(strings.text(UiTextAirportContacts.SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         when {
             state.loading -> Text(strings.text(UiTextAirportContacts.LOADING), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("airport-contacts-loading"))
@@ -89,29 +115,41 @@ internal fun AirportContactsShelf(
             }
             else -> {
                 if (state.loaded.isNotEmpty()) {
-                    val layerLabel = strings.text(if (layerOn) UiTextAirportContacts.LAYER_OFF else UiTextAirportContacts.LAYER_ON)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(layerLabel, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        Switch(
-                            checked = layerOn,
-                            onCheckedChange = { focus.clearFocus(force = true); onLayerChange(it) },
-                            modifier = Modifier.testTag("airport-contacts-layer").semantics { contentDescription = layerLabel }
-                        )
-                    }
-                    if (layerOn) {
-                        Text(strings.text(UiTextAirportContacts.LEGEND), style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("airport-contacts-legend"))
-                        if (airportContactCoveragePartial(state, hatched)) {
-                            Text(
-                                strings.text(UiTextAirportContacts.PARTIAL, hatched.size, state.totalCount),
-                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.testTag("airport-contacts-partial")
-                            )
+                    val layerLabel = strings.text(UiTextAirportContacts.LAYER_ON)
+                    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+                        Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(StatIcons.Public, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                Text(layerLabel, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                Switch(
+                                    checked = layerOn,
+                                    onCheckedChange = { focus.clearFocus(force = true); onLayerChange(it) },
+                                    modifier = Modifier.testTag("airport-contacts-layer").semantics { contentDescription = layerLabel }
+                                )
+                            }
+                            if (layerOn) {
+                                Row(
+                                    Modifier.padding(bottom = 6.dp).testTag("airport-contacts-legend"),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(Modifier.size(10.dp).background(airportContactMarkColor(dark), CircleShape))
+                                    Text(strings.text(UiTextAirportContacts.LEGEND), style = MaterialTheme.typography.labelMedium)
+                                }
+                                if (airportContactCoveragePartial(state, marked)) {
+                                    Text(
+                                        strings.text(UiTextAirportContacts.PARTIAL, marked.size, state.totalCount),
+                                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(bottom = 6.dp).testTag("airport-contacts-partial")
+                                    )
+                                }
+                            }
                         }
                     }
                 }
                 state.loaded.forEach { item ->
                     AirportContactRow(
                         item = item,
+                        country = countryById[item.unitId],
                         expanded = expandedId == item.unitId,
                         onToggle = { focus.clearFocus(force = true); expandedId = if (expandedId == item.unitId) null else item.unitId },
                         onOpenFlight = onOpenFlight
@@ -148,48 +186,85 @@ internal fun AirportContactsShelf(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AirportContactRow(item: AirportContactCountryDto, expanded: Boolean, onToggle: () -> Unit, onOpenFlight: ((String) -> Unit)?) {
+private fun AirportContactRow(
+    item: AirportContactCountryDto,
+    country: CountryItemDto?,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onOpenFlight: ((String) -> Unit)?
+) {
     val strings = LocalUiStrings.current
-    val summary = item.summaryParts(strings).joinToString(" · ")
-    val a11y = strings.text(UiTextAirportContacts.ROW_A11Y, item.name, summary)
+    val tint = MaterialTheme.colorScheme.tertiary
+    val a11y = strings.text(UiTextAirportContacts.ROW_A11Y, item.name, item.summaryParts(strings).joinToString(" · "))
     Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, tint.copy(alpha = 0.3f)),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             // Only the header is the merged, tappable node; the details below keep their own semantics and tags.
-            Column(
+            Row(
                 Modifier.fillMaxWidth().testTag("airport-contact-${item.unitId}")
                     .clickable(role = Role.Button, onClick = onToggle)
                     .semantics(mergeDescendants = true) { contentDescription = a11y },
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top
             ) {
-                Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (country != null) CountryFlag(country, Modifier.size(32.dp))
+                else Icon(StatIcons.Flag, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (item.departures > 0) RoleChip(StatIcons.FlightTakeoff, strings.text(UiTextAirportContacts.DEPARTURES, item.departures), tint)
+                        if (item.transitLandings > 0) RoleChip(StatIcons.FlightLand, strings.text(UiTextAirportContacts.TRANSIT, item.transitLandings), tint)
+                        if (item.stayLandings > 0) RoleChip(StatIcons.Place, strings.text(UiTextAirportContacts.STAY, item.stayLandings), tint)
+                    }
+                }
             }
             if (expanded) {
-                Text(strings.text(UiTextAirportContacts.EXPLAIN, item.name), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("airport-contact-explain"))
-                if (item.stayLandings > 0) {
-                    Text(strings.text(UiTextAirportContacts.EXPLAIN_STAY), style = MaterialTheme.typography.bodySmall)
-                }
-                item.airports.forEach { airport ->
-                    Text(airport.label(strings), style = MaterialTheme.typography.labelMedium)
-                }
-                Text(
-                    strings.text(UiTextAirportContacts.DATES, strings.date(item.earliestOn), strings.date(item.latestOn)),
-                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (onOpenFlight != null) {
-                    item.links.forEach { link ->
-                        TextButton(onClick = { onOpenFlight(link.flightId) }, modifier = Modifier.testTag("airport-contact-flight-${link.flightId}")) {
-                            Text(strings.text(UiTextAirportContacts.FLIGHT_LINK, link.flightNumber, strings.date(link.onDate)), style = MaterialTheme.typography.bodySmall)
+                Column(
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(12.dp)).padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(strings.text(UiTextAirportContacts.EXPLAIN, item.name), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("airport-contact-explain"))
+                    if (item.stayLandings > 0) {
+                        Text(strings.text(UiTextAirportContacts.EXPLAIN_STAY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    item.airports.forEach { airport ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(StatIcons.FlightTakeoff, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+                            Text(airport.label(strings), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(StatIcons.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                        Text(
+                            strings.text(UiTextAirportContacts.DATES, strings.date(item.earliestOn), strings.date(item.latestOn)),
+                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    if (onOpenFlight != null) {
+                        item.links.forEach { link ->
+                            TextButton(onClick = { onOpenFlight(link.flightId) }, modifier = Modifier.testTag("airport-contact-flight-${link.flightId}")) {
+                                Text(strings.text(UiTextAirportContacts.FLIGHT_LINK, link.flightNumber, strings.date(link.onDate)), style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+/** Compact pill naming one contact role: a small icon plus its localized count text. */
+@Composable
+private fun RoleChip(icon: ImageVector, label: String, tint: androidx.compose.ui.graphics.Color) {
+    Surface(shape = RoundedCornerShape(50), color = tint.copy(alpha = 0.12f)) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }

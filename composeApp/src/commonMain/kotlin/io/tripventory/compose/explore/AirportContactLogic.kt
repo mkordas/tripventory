@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.ui.graphics.Color
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextAirportContacts
 import io.tripventory.shared.api.AirportContactAirportDto
@@ -53,6 +54,9 @@ internal fun airportContactMapKeys(loaded: List<AirportContactCountryDto>, count
     return loaded.mapNotNull { keyById[it.unitId] }.toSet()
 }
 
-/** True when some loaded contacts cannot be hatched (no map key) or more pages remain: coverage is partial. */
-internal fun airportContactCoveragePartial(state: AirportContactState, hatched: Set<String>): Boolean =
-    state.hasMore || hatched.size < state.loaded.size
+/** True when some loaded contacts cannot be marked (no map key) or more pages remain: coverage is partial. */
+internal fun airportContactCoveragePartial(state: AirportContactState, marked: Set<String>): Boolean =
+    state.hasMore || marked.size < state.loaded.size
+
+/** Accent for the session-only map marks and their legend swatch; distinct from visited green and selection orange. */
+internal fun airportContactMarkColor(dark: Boolean): Color = if (dark) Color(0xFFFBBF24) else Color(0xFFD97706)

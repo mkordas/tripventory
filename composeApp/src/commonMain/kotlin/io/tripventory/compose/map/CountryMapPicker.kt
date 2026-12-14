@@ -36,10 +36,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -74,7 +71,7 @@ internal fun CountryMapPicker(
     selection: CountryCategorySelection = CountryCategorySelection(emptySet()),
     flightRoutes: io.tripventory.shared.flight.FlightRouteMap? = null,
     landmarkPins: List<CollectedLandmarkPin> = emptyList(),
-    /** Session-only hatch over airport-contact-only countries (TV-341); never alters the actual fill. */
+    /** Session-only marks over airport-contact-only countries (TV-341); never alters the actual fill. */
     airportContactKeys: Set<String> = emptySet(),
     onSelect: (CountryItemDto) -> Unit
 ) {
@@ -120,7 +117,7 @@ internal fun CountryMapPicker(
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val oceanTop = if (darkTheme) Color(0xFF0E2238) else Color(0xFFD9EEFA)
     val oceanBottom = if (darkTheme) Color(0xFF0A192B) else Color(0xFFC2E2F5)
-    val hatchColor = if (darkTheme) Color(0xCCE8EEF7) else Color(0xB31E3A5F)
+    val markColor = io.tripventory.compose.explore.airportContactMarkColor(darkTheme)
     val globeFrame = if (darkTheme) Color(0xFF2B4C73) else Color(0xFF9AC5E0)
     val graticule = if (darkTheme) Color(0x2893C5FD) else Color(0x385B8FB9)
     val normalLand = if (darkTheme) Color(0xFF2D3C4E) else Color(0xFFF3F2EE)
@@ -316,12 +313,12 @@ internal fun CountryMapPicker(
                             }
                             drawPath(projected.path, fill)
                             if (projected.countryKey in airportContactKeys && !isVisited) {
-                                clipPath(projected.path) { drawHatch(size, hatchColor, invZoom) }
-                                // Small territories show no readable hatch at world scale: a contrasting outline keeps them findable.
-                                drawPath(projected.path, hatchColor, style = Stroke(width = 1.6.dp.toPx() * invZoom))
+                                drawPath(projected.path, markColor.copy(alpha = 0.35f))
+                                // Small territories are a few pixels wide at world scale: an outline and halo keep them findable.
+                                drawPath(projected.path, markColor, style = Stroke(width = 1.6.dp.toPx() * invZoom))
                                 val box = projected.path.getBounds()
                                 val halo = (maxOf(box.width, box.height) / 2f + 3.dp.toPx() * invZoom).coerceAtLeast(7.dp.toPx() * invZoom)
-                                drawCircle(hatchColor, radius = halo, center = box.center, style = Stroke(width = 1.4.dp.toPx() * invZoom))
+                                drawCircle(markColor, radius = halo, center = box.center, style = Stroke(width = 1.4.dp.toPx() * invZoom))
                             }
                             drawPath(projected.path, border, style = if (isSelected) selectedStrokeStyle else baseStrokeStyle)
                         }
@@ -345,7 +342,7 @@ internal fun CountryMapPicker(
                             drawCircle(color, radius = radius, center = point)
                             drawCircle(markerOutline, radius = radius + 0.8.dp.toPx() * invZoom, center = point, style = Stroke(width = 0.8.dp.toPx() * invZoom))
                             if (item.mapKey in airportContactKeys && !item.visited) {
-                                drawCircle(hatchColor, radius = radius + 2.4.dp.toPx() * invZoom, center = point, style = Stroke(width = 1.4.dp.toPx() * invZoom))
+                                drawCircle(markColor, radius = radius + 2.4.dp.toPx() * invZoom, center = point, style = Stroke(width = 1.4.dp.toPx() * invZoom))
                             }
                         }
 
@@ -534,15 +531,4 @@ internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Floa
         }
     }
     return ProjectedAtlas(globePath, parallels, meridians, projectedRings)
-}
-
-/** Diagonal hatch lines across the canvas; callers clip to the territory so only its outline shows them (TV-341). */
-private fun DrawScope.drawHatch(canvas: Size, color: Color, invZoom: Float) {
-    val gap = 4.dp.toPx() * invZoom
-    val stroke = 0.9.dp.toPx() * invZoom
-    var x = -canvas.height
-    while (x < canvas.width) {
-        drawLine(color, Offset(x, canvas.height), Offset(x + canvas.height, 0f), strokeWidth = stroke)
-        x += gap
-    }
 }
