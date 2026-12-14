@@ -306,8 +306,14 @@ private fun ExploreHubContent(
     }
 
     val allSights = remember(unescoSights, sights) { (unescoSights + sights).distinctBy { it.geoEntityId } }
-    val unescoCounts = remember(unescoSights) {
-        unescoSights.mapNotNull { unescoKind(it.unescoKind) }.groupingBy { it }.eachCount()
+    val sightMetadata = remember(allSights) { allSights.associateBy { it.geoEntityId } }
+    val unescoCounts = remember(unescoSights, query, selectedRarities) {
+        if (unescoSights.none { unescoKind(it.unescoKind) != null }) emptyMap()
+        else {
+            val counts = OmniSearchEngine.matchingSights(query, unescoSights, emptySet(), selectedRarities)
+                .mapNotNull { unescoKind(it.unescoKind) }.groupingBy { it }.eachCount()
+            io.tripventory.shared.explore.UnescoKind.entries.associateWith { counts[it] ?: 0 }
+        }
     }
     var unescoLimit by remember(accountNamespace, query, selectedUnescoKinds, selectedRarities) {
         mutableStateOf(OmniSearchEngine.MAX_LOCAL_PER_CATEGORY)
@@ -319,16 +325,17 @@ private fun ExploreHubContent(
     val searchResults = remember(query, selectedCategory, selectedRarities, selectedUnescoKinds, unescoLimit, activeCountries, allSights, airports, visitedAirportIds, remotePlaces) {
         val local = OmniSearchEngine.searchLocal(query, activeCountries, allSights, airports, visitedAirportIds,
             selectedUnescoKinds, selectedRarities, unescoLimit)
-        val merged = if (selectedUnescoKinds.isEmpty()) OmniSearchEngine.mergeRemotePlaces(local, remotePlaces) else local
+        val merged = if (selectedUnescoKinds.isEmpty()) OmniSearchEngine.mergeRemotePlaces(local, remotePlaces, sightMetadata) else local
         OmniSearchEngine.filterResults(merged, selectedCategory, selectedRarities)
     }
 
-    val rarityTallies = remember(activeCountries, airports, visitedAirportIds, selectedCategory) {
-        OmniSearchEngine.computeRarityTallies(activeCountries, airports, visitedAirportIds, selectedCategory)
+    val rarityTallies = remember(activeCountries, airports, visitedAirportIds, selectedCategory, selectedUnescoKinds, allSights) {
+        val scopedSights = OmniSearchEngine.matchingSights("", allSights, selectedUnescoKinds, emptySet())
+        OmniSearchEngine.computeRarityTallies(activeCountries, airports, visitedAirportIds, selectedCategory, scopedSights)
     }
 
-    val rarityBrowseItems = remember(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds) {
-        OmniSearchEngine.browseByRarity(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds)
+    val rarityBrowseItems = remember(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds, allSights) {
+        OmniSearchEngine.browseByRarity(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds, sights = allSights)
     }
 
     val airportSets = remember(airports, visitedAirportIds) {
@@ -474,7 +481,7 @@ private fun ExploreHubContent(
                 onToggle = { tier -> selectedRarities = selectedRarities.toggled(tier) },
                 testTagPrefix = "explore-rarity-filter"
             )
-            if (selectedRarities.isNotEmpty() && query.trim().length < OmniSearchEngine.MIN_QUERY_LENGTH) {
+            if (selectedRarities.isNotEmpty() && selectedUnescoKinds.isEmpty() && query.trim().length < OmniSearchEngine.MIN_QUERY_LENGTH) {
                 Text(
                     text = strings.text(UiTextWorld.EXPLORE_RARITY_RESULTS, rarityBrowseItems.size),
                     style = MaterialTheme.typography.labelSmall,

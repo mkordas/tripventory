@@ -135,25 +135,7 @@ internal object OmniSearchEngine {
 
         val sightMatches = matchingSights(q, sights, selectedUnescoKinds, selectedRarities).asSequence()
             .take(sightLimit)
-            .map { sight ->
-                OmniSearchResult(
-                    id = sight.geoEntityId,
-                    title = sight.name,
-                    subtitle = sight.countryName,
-                    category = OmniSearchCategory.UNESCO_NATURE,
-                    rarityTier = parseRarityTier(sight.rarityTier),
-                    visited = sight.visited,
-                    unescoKind = unescoKind(sight.unescoKind),
-                    attractionCategory = sight.categoryCode,
-                    worldSetCodes = sight.worldSetCodes,
-                    artKey = sight.illustrationAssetKey,
-                    emblem = when (sight.categoryCode) {
-                        "NATURAL" -> CollectibleCategory.NATIONAL_PARK
-                        "CULTURAL" -> CollectibleCategory.MONUMENT
-                        else -> CollectibleCategory.UNESCO
-                    }
-                )
-            }
+            .map(::sightResult)
             .toList()
 
         val airportMatches = airports.asSequence()
@@ -186,11 +168,29 @@ internal object OmniSearchEngine {
         return if (selectedUnescoKinds.isNotEmpty()) sightMatches else countryMatches + sightMatches + airportMatches
     }
 
+    private fun sightResult(sight: SightCatalogItemDto): OmniSearchResult = OmniSearchResult(
+        id = sight.geoEntityId,
+        title = sight.name,
+        subtitle = sight.countryName,
+        category = OmniSearchCategory.UNESCO_NATURE,
+        rarityTier = parseRarityTier(sight.rarityTier),
+        visited = sight.visited,
+        unescoKind = unescoKind(sight.unescoKind),
+        attractionCategory = sight.categoryCode,
+        worldSetCodes = sight.worldSetCodes,
+        artKey = sight.illustrationAssetKey,
+        emblem = when (sight.categoryCode) {
+            "NATURAL" -> CollectibleCategory.NATIONAL_PARK
+            "CULTURAL" -> CollectibleCategory.MONUMENT
+            else -> CollectibleCategory.UNESCO
+        }
+    )
+
     fun matchingSights(query: String, sights: List<SightCatalogItemDto>, kinds: Set<UnescoKind>, rarities: Set<RarityTier>): List<SightCatalogItemDto> {
         val q = query.trim().lowercase()
         return sights.filter { sight ->
-            (kinds.isEmpty() || unescoKind(sight.unescoKind) in kinds) &&
-                (rarities.isEmpty() || parseRarityTier(sight.rarityTier) in rarities) &&
+            (kinds.isEmpty() || unescoKind(sight.unescoKind)?.let { it in kinds } == true) &&
+                (rarities.isEmpty() || parseRarityTier(sight.rarityTier)?.let { it in rarities } == true) &&
                 (sight.name.lowercase().contains(q) || sight.countryName?.lowercase()?.contains(q) == true)
         }.sortedWith(compareByDescending<SightCatalogItemDto> { it.name.lowercase().startsWith(q) }.thenBy { it.rank })
     }
@@ -199,11 +199,16 @@ internal object OmniSearchEngine {
      * Merges server-side `GET /api/v1/places` results (Cities, Attractions, Territories, Airports) with local results.
      * Local results win on matching `geoEntityId` because they already carry rarity tiers and visited status.
      */
-    fun mergeRemotePlaces(local: List<OmniSearchResult>, remote: List<PlaceDto>): List<OmniSearchResult> {
+    fun mergeRemotePlaces(
+        local: List<OmniSearchResult>,
+        remote: List<PlaceDto>,
+        sightMetadata: Map<String, SightCatalogItemDto> = emptyMap()
+    ): List<OmniSearchResult> {
         val seenIds = local.mapTo(HashSet()) { it.id }
         val extras = remote.mapNotNull { place ->
             if (place.geoEntityId in seenIds) return@mapNotNull null
             seenIds += place.geoEntityId
+            sightMetadata[place.geoEntityId]?.let { return@mapNotNull sightResult(it) }
             val (category, emblem) = when (place.entityType) {
                 "CITY" -> OmniSearchCategory.CITIES to CollectibleCategory.CAPITAL
                 "ATTRACTION" -> OmniSearchCategory.UNESCO_NATURE to CollectibleCategory.LANDMARK
@@ -241,7 +246,8 @@ internal object OmniSearchEngine {
         countries: List<CountryItemDto>,
         airports: List<AirportSnapshotEntryDto>,
         visitedAirportIds: Set<String>,
-        limit: Int = 40
+        limit: Int = 40,
+        sights: List<SightCatalogItemDto> = emptyList()
     ): List<OmniSearchResult> {
         if (selectedRarities.isEmpty()) return emptyList()
         val items = mutableListOf<OmniSearchResult>()
@@ -277,6 +283,9 @@ internal object OmniSearchEngine {
                 }
             }
         }
+        if (category == OmniSearchCategory.ALL || category == OmniSearchCategory.UNESCO_NATURE) {
+            items += matchingSights("", sights, emptySet(), selectedRarities).map(::sightResult)
+        }
         return items.sortedWith(
             compareByDescending<OmniSearchResult> { it.visited }
                 .thenByDescending { it.rarityTier?.ordinal ?: -1 }
@@ -289,7 +298,8 @@ internal object OmniSearchEngine {
         countries: List<CountryItemDto>,
         airports: List<AirportSnapshotEntryDto>,
         visitedAirportIds: Set<String>,
-        category: OmniSearchCategory
+        category: OmniSearchCategory,
+        sights: List<SightCatalogItemDto> = emptyList()
     ): Map<RarityTier, RarityTally> {
         val collected = RarityTier.entries.associateWith { 0 }.toMutableMap()
         val total = RarityTier.entries.associateWith { 0 }.toMutableMap()
@@ -309,6 +319,13 @@ internal object OmniSearchEngine {
             }
         }
 
+        if (category == OmniSearchCategory.ALL || category == OmniSearchCategory.UNESCO_NATURE) {
+            sights.distinctBy { it.geoEntityId }.forEach { sight ->
+                val tier = parseRarityTier(sight.rarityTier) ?: return@forEach
+                total[tier] = total.getValue(tier) + 1
+                if (sight.visited) collected[tier] = collected.getValue(tier) + 1
+            }
+        }
         return RarityTier.entries.associateWith { tier ->
             RarityTally(collected = collected.getValue(tier), total = total.getValue(tier))
         }
@@ -485,9 +502,9 @@ internal fun OmniSearchBar(
                             }
                             OmniSearchResultRow(item = item, onClick = { onResultClick(item) })
                         }
-                            if (remainingUnescoResults > 0) androidx.compose.material3.TextButton(onClick = onShowMoreUnesco) {
-                                Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, remainingUnescoResults))
-                            }
+                        if (remainingUnescoResults > 0) androidx.compose.material3.TextButton(onClick = onShowMoreUnesco) {
+                            Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, remainingUnescoResults))
+                        }
                     }
                 }
             }
