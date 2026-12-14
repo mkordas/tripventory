@@ -60,6 +60,15 @@ done
 DEMO_VARIANT=demo
 if $PREVIEW_LITE; then
   [[ -z "$CITIES" && "$CITY_NAMES" == false ]] || { echo "Lite preview cannot import city catalogues." >&2; exit 2; }
+  # Never point the small isolated preview at an existing or remote database.
+  if [[ -n "${DB_URL:-}" || -n "${SPRING_DATASOURCE_URL:-}" || -n "${SPRING_APPLICATION_JSON:-}" ]]; then
+    echo "Lite preview requires its own local database; remove external Spring/database configuration." >&2
+    exit 2
+  fi
+  unset SPRING_DATASOURCE_USERNAME SPRING_DATASOURCE_PASSWORD SPRING_CONFIG_LOCATION SPRING_CONFIG_ADDITIONAL_LOCATION
+  unset TRIPVENTORY_GEMINI_API_KEY TRIPVENTORY_AERODATABOX_API_KEY
+  export TRIPVENTORY_GEMINI_ENABLED=false TRIPVENTORY_AERODATABOX_ENABLED=false
+  export TRIPVENTORY_GEONAMES_IMPORT_ENABLED=false TRIPVENTORY_OURAIRPORTS_IMPORT_ENABLED=false
   DEMO_VARIANT=preview
   WATCH=false; NO_CITIES=true; NO_AIRPORTS=true
 fi

@@ -12,13 +12,20 @@ pack() {
   [[ ${#found[@]} == 1 && -f "$web/index.html" && -f "$web/composeApp.js" ]] || {
     echo "Expected exactly one boot JAR and a complete Wasm distribution." >&2; return 1;
   }
-  stage="$(mktemp -d "$tmp/preview-pack.XXXXXX")"
-  cp "${found[0]}" "$stage/app.jar"
-  cp -R "$web" "$stage/web"
-  printf '%s\n' "$sha" >"$stage/head"
-  printf '%s\n' "$key" >"$stage/backend-key"
-  tar -I 'gzip -1' -cf "$archive" -C "$stage" .
+  stage="$(mktemp -d "$tmp/preview-pack.XXXXXX")" || return 1
+  # pack also runs as a conditional, where Bash errexit is disabled. Publish only a complete archive.
+  if cp "${found[0]}" "$stage/app.jar" &&
+     cp -R "$web" "$stage/web" &&
+     printf '%s\n' "$sha" >"$stage/head" &&
+     printf '%s\n' "$key" >"$stage/backend-key" &&
+     tar -I 'gzip -1' -cf "$archive.tmp" -C "$stage" . &&
+     mv "$archive.tmp" "$archive"; then
+    rm -rf "$stage"
+    return 0
+  fi
   rm -rf "$stage"
+  rm -f "$archive.tmp"
+  return 1
 }
 if [[ "$mode" == pack ]]; then pack "$@"; exit; fi
 [[ "$mode" == resolve ]] || exit 2
