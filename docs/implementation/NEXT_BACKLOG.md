@@ -2739,3 +2739,11 @@ Forty disjoint drawing batches, all P0 and all blocked by TV-890 (golden set, af
 - **Execution:** Use TV-882 registry and TV-892 approved poster/day-recap composition and redacted facts. Author two distinct deterministic MotionScript storyboards before coding (existing supported scenes/transitions, no new engine); pin order, durations, easing, safe zones and final hold in reusable fixtures, then implement from them. Keep undated evidence in closing bucket, reduced-motion still, actual frame parity and supported export only. HIGH independent creative/frame/redaction review.
 - **UI reference:** Masterpiece: recognizable collected miniature(s) ink in, reveal the wider album/atlas, finish on a clean collectible hero with approved count/brand. Today's Discoveries: actual dated additions in stable editorial sequence, compact recap and closing card; no invented visit date or movement. Use TV-892 visual hierarchy and existing renderer, no crowded trophy montage or copied external style. Review actual start/mid/end/transition frames in 9:16/4:5 and small/large/empty/redacted fixtures; unsupported formats labelled.
 - **Verify:** scripts/check.sh composeApp '*Motion*'
+
+### TV-894 - Show discovery questions on their road trip and GPX candidate
+**PLANNED** · Med · S · P2 · Depends: TV-352 · Lanes: backend-aviation/discovery, compose-ui/discovery, file/discovery-prompt
+- **Source:** NH-23, AW-07/08/09 · follow-up of TV-352 (flights only: prompts carry no trip or GPX source id yet)
+- **Touch:** `DiscoveryPromptDto` (optional `roadTripId`/`gpxCandidateId`), prompt producer, `RoadTripDetailPage`, `RoadTripGpxImportPanel`, `FlightDiscoveryPrompts`.
+- **Spec:** Where the producer already has an exact road-trip or GPX-candidate source id, expose it and list the open prompts on that trip or candidate with the producer's wording and actions. No new proximity scan, no match by place/date, no inferred path.
+- **Accept:** GPX suggestion cannot create a visit on render; show distance only when the producer supplies it; a dismissed prompt stays gone after reload; open-jaw uses the TV-289 airport trip.
+- **Verify:** `scripts/check.sh composeApp '*DiscoveryPrompt*'`, `scripts/check.sh backend '*Discovery*'`

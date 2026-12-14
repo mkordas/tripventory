@@ -121,4 +121,22 @@ object DiscoveryPromptLogic {
     private fun dayGap(from: String?, to: String): Int? = runCatching {
         (LocalDate.parse(to).toEpochDays() - LocalDate.parse(from ?: return null).toEpochDays()).toInt()
     }.getOrNull()
+
+    /** Whether a prompt can be answered with a button inside a flight page (stay/transit only; a sight visit needs its date sheet in the inbox). */
+    fun isActionableInFlight(prompt: DiscoveryPromptDto): Boolean = canAnswerStay(prompt)
+
+    /**
+     * The unresolved prompts that name this exact flight as source (TV-352): no matching by place or date. Answerable prompts come first,
+     * ties in stable key order. The server already omits dismissed prompts, so a dismissed one is never listed again after a reload.
+     */
+    fun forFlight(prompts: List<DiscoveryPromptDto>, flightId: String): List<DiscoveryPromptDto> =
+        prompts.filter { it.flightId == flightId || it.nextFlightId == flightId }
+            .sortedWith(compareBy({ if (isActionableInFlight(it)) 0 else 1 }, { it.key }))
+
+    /** What a connection prompt means until the user answers: the stay counts only if it was already counted, a date-only one defaults to transit. */
+    fun defaultNote(prompt: DiscoveryPromptDto): String? = when (kindOf(prompt)) {
+        DiscoveryPromptKind.BORDERLINE_LAYOVER -> UiTextDiscovery.CONTEXT_COUNTED
+        DiscoveryPromptKind.DATE_ONLY_LAYOVER -> UiTextDiscovery.CONTEXT_TRANSIT
+        else -> null
+    }
 }

@@ -97,6 +97,7 @@ internal fun FlightDetailPage(
         FlightAircraftCard(flight, strings, names)
         FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
         FlightCountryStayCard(flight, api, strings, onCountriesChanged)
+        FlightDiscoveryPrompts(flight.id, api, strings, onCountriesChanged)
         Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (flight.dateOnly) {

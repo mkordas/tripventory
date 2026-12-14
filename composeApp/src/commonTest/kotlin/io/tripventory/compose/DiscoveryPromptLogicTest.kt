@@ -150,4 +150,25 @@ class DiscoveryPromptLogicTest {
         assertEquals(listOf("", ","), chips.map { it.trailing })
         assertFalse(units.filterIsInstance<SentenceUnit.Word>().any { it.text.trim() == "," })
     }
+
+    @Test
+    fun `flight context lists only prompts naming that flight, answerable first, in stable order`() {
+        fun p(kind: String, key: String, flight: String, next: String?) = DiscoveryPromptDto(key, kind, flight, next)
+        val all = listOf(
+            p("OPEN_JAW_GAP", "z", "f1", "f2"),
+            p("NEARBY_WONDER", "y", "f9", "f8"),
+            p("DATE_ONLY_LAYOVER", "b", "f0", "f1"),
+            p("BORDERLINE_LAYOVER", "a", "f1", "f2")
+        )
+        assertEquals(listOf("a", "b", "z"), DiscoveryPromptLogic.forFlight(all, "f1").map { it.key })
+        assertEquals(listOf("a", "z"), DiscoveryPromptLogic.forFlight(all, "f2").map { it.key })
+        assertTrue(DiscoveryPromptLogic.forFlight(all, "nope").isEmpty())
+    }
+
+    @Test
+    fun `default notes keep counted stays counted and date-only connections transit`() {
+        assertEquals(UiTextDiscovery.CONTEXT_COUNTED, DiscoveryPromptLogic.defaultNote(prompt("BORDERLINE_LAYOVER")))
+        assertEquals(UiTextDiscovery.CONTEXT_TRANSIT, DiscoveryPromptLogic.defaultNote(prompt("DATE_ONLY_LAYOVER")))
+        assertEquals(null, DiscoveryPromptLogic.defaultNote(prompt("OPEN_JAW_GAP")))
+    }
 }

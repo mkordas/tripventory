@@ -1,0 +1,102 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.common.userFacingError
+import io.tripventory.shared.api.DiscoveryPromptDto
+import kotlinx.coroutines.launch
+
+/**
+ * TV-352: the open Discovery questions that name this exact flight, shown on its page with the same wording and answers as the inbox.
+ * Tier C: nothing is applied until the user taps; a stay answer goes through the existing stay override and Dismiss through the inbox's dismissal.
+ * No new scan: the list is the producer's own, filtered by source flight id.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun FlightDiscoveryPrompts(flightId: String, api: FlightApi, strings: UiStrings, onFlightChanged: () -> Unit) {
+    var prompts by remember(flightId, api) { mutableStateOf<List<DiscoveryPromptDto>>(emptyList()) }
+    var busy by remember(flightId, api) { mutableStateOf(false) }
+    var error by remember(flightId, api) { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    suspend fun reload() {
+        runCatching { api.discoveryPrompts() }
+            .onSuccess { prompts = DiscoveryPromptLogic.forFlight(it.prompts, flightId) }
+            .onFailure { error = strings.text(UiTextDiscovery.LOAD_FAILED) }
+    }
+    LaunchedEffect(flightId, api) { reload() }
+
+    fun run(action: suspend () -> Unit, changed: Boolean) {
+        busy = true
+        error = null
+        scope.launch {
+            runCatching { action() }
+                .onSuccess { if (changed) onFlightChanged() }
+                .onFailure { error = userFacingError(it, strings.text(UiText.GENERIC_ERROR)).message }
+            reload()
+            busy = false
+        }
+    }
+
+    if (prompts.isEmpty() && error == null) return
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth().testTag("flight-discovery-prompts")
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(strings.text(UiTextDiscovery.CONTEXT_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            prompts.forEach { prompt ->
+                Column(Modifier.testTag("flight-discovery-${prompt.kind.lowercase()}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(DiscoveryPromptLogic.message(strings, prompt), style = MaterialTheme.typography.bodyMedium)
+                    DiscoveryPromptLogic.defaultNote(prompt)?.let {
+                        Text(strings.text(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (DiscoveryPromptLogic.canAnswerStay(prompt)) {
+                            Button(
+                                enabled = !busy,
+                                onClick = { run({ api.setFlightStayOverride(prompt.flightId, "COUNT") }, changed = true) },
+                                modifier = Modifier.testTag("flight-discovery-count")
+                            ) { Text(strings.text(UiTextDiscovery.ACTION_STAY)) }
+                            OutlinedButton(
+                                enabled = !busy,
+                                onClick = { run({ api.setFlightStayOverride(prompt.flightId, "TRANSIT") }, changed = true) },
+                                modifier = Modifier.testTag("flight-discovery-transit")
+                            ) { Text(strings.text(UiTextDiscovery.ACTION_TRANSIT)) }
+                        }
+                        TextButton(
+                            enabled = !busy,
+                            onClick = { run({ api.dismissDiscoveryPrompt(prompt.key) }, changed = false) },
+                            modifier = Modifier.testTag("flight-discovery-dismiss")
+                        ) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
+                    }
+                }
+            }
+        }
+    }
+}
