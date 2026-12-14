@@ -68,10 +68,11 @@ internal fun FlightDetailPage(
     onCancel: (SavedFlightOption) -> Unit,
     onRemoved: () -> Unit,
     onCountriesChanged: () -> Unit,
-    airportCounters: Map<String, AirportCounters> = emptyMap()
+    airportCounters: Map<String, AirportCounters> = emptyMap(),
+    backLabel: String? = null
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.testTag("flight-detail-back")) { Text("← " + strings.text(UiTextAviation.FLIGHTD_BACK)) }
+        TextButton(onClick = onBack, modifier = Modifier.testTag("flight-detail-back")) { Text("← " + (backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK))) }
         if (flight == null) {
             Text(strings.text(UiTextAviation.FLIGHTD_NOT_FOUND), modifier = Modifier.testTag("flight-detail-not-found"))
             return@Column

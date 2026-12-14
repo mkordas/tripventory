@@ -51,7 +51,8 @@ internal fun RoadTripDetailPage(
     accountNamespace: String,
     strings: UiStrings,
     onBack: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    backLabel: String? = null
 ) {
     val scope = rememberCoroutineScope()
     val readCache = rememberOfflineReadCache(accountNamespace)
@@ -85,7 +86,7 @@ internal fun RoadTripDetailPage(
     }
 
     Column(Modifier.fillMaxWidth().testTag("road-trip-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.testTag("road-trip-detail-back")) { Text("← " + strings.text(UiTextWorld.ROAD_TITLE)) }
+        TextButton(onClick = onBack, modifier = Modifier.testTag("road-trip-detail-back")) { Text("← " + (backLabel ?: strings.text(UiTextWorld.ROAD_TITLE))) }
         val trip = trips.firstOrNull { it.id == tripId }
         if (trip == null) {
             val failure = loadError
