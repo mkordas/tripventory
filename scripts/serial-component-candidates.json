@@ -2829,21 +2829,28 @@
   },
   "unesco-22": {
     "unesco_ref": "22",
-    "component_ref": null,
+    "component_ref": "22-001",
     "official_component_ref": "22bis-001",
     "official_latitude": 32.51916666666666,
     "official_longitude": 36.48416666666667,
-    "representative_component": "Area 1 (22bis-001; internal crosswalk unresolved)",
+    "representative_component": "Area 1 (22bis-001; pinned 22-001)",
     "source": "https://whc.unesco.org/en/list/22/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
-    "concept_note": "Use a documented theatre/citadel view within the main historic area. Current Area 1 map and the 2017 boundary modification establish the official component; the pinned point differs, so internal crosswalk remains unresolved. Do not mark READY until reconciled.",
-    "composition": "24 dp: dark basalt Roman theatre within fortified outer walls. 48 dp: semicircular seating rising behind stage area. PLATE: Use a documented theatre/citadel view within the main historic area. Current Area 1 map and the 2017 boundary modification establish the official component; the pinned point differs, so internal crosswalk remains unresolved. Do not mark READY until reconciled.",
+    "concept_note": "Use a documented theatre/citadel view within the main historic area. The current WHC table and 2017 boundary map establish Area 1; the stale pinned point was corrected against the full two-component listing.",
+    "composition": "24 dp: dark basalt Roman theatre within fortified outer walls. 48 dp: semicircular seating rising behind stage area. PLATE: documented theatre/citadel view within Area 1, with accurate fortified envelope and surrounding historic fabric only where visible in the selected reference.",
     "candidate_features": "dark basalt Roman theatre within fortified outer walls|semicircular seating rising behind stage area",
     "signature_feature": "dark basalt Roman theatre within fortified outer walls",
-    "reconciliation_reason": "Current WHC Area 1 point differs from pinned 22-001; 2017 boundary modification combined former components. No exact internal identity asserted.",
     "evidence_url": "https://whc.unesco.org/document/159817",
-    "pinned_candidates": [
-      "22-001",
-      "22-002"
+    "ordered_component_points": [
+      [
+        "22bis-001",
+        32.51916666666666,
+        36.48416666666667
+      ],
+      [
+        "22bis-002",
+        32.520425,
+        36.49125
+      ]
     ]
   },
   "unesco-1246": {
