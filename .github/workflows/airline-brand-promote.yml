@@ -1,7 +1,7 @@
 name: Promote approved airline catalogue (one-time)
 on:
-  push:
-    branches: [flight-airline-brand-icons]
+  pull_request:
+    types: [synchronize]
     paths: ['.github/workflows/airline-brand-promote.yml']
 permissions: {}
 concurrency:
@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   render:
-    if: github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/flight-airline-brand-icons'
+    if: github.repository == 'mkordas/tripventory' && github.event.pull_request.number == 239 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'flight-airline-brand-icons'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -17,10 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 2
           persist-credentials: false
       - name: Confirm exact owner-authorized starting revision
-        run: test "$(git rev-parse HEAD^)" = b25d19e28ba02622998b33728ba5d47e3d9fe78c
+        run: test "$(git rev-parse HEAD^)" = 0e535666b50153a21ab825662005ea86be39a6f8
       - uses: actions/checkout@v5
         with:
           repository: soaring-symbols/soaring-symbols
@@ -94,7 +95,7 @@ jobs:
           if-no-files-found: error
   commit:
     needs: render
-    if: github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/flight-airline-brand-icons'
+    if: github.repository == 'mkordas/tripventory' && github.event.pull_request.number == 239 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'flight-airline-brand-icons'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -102,6 +103,8 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/download-artifact@v5
         with:
           name: approved-airline-handoff
