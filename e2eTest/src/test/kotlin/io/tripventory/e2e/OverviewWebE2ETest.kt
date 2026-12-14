@@ -342,12 +342,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-country-compare-other").waitFor()
         // Read only: opening the comparison leaves the saved status exactly as it was.
         assertEquals(savedBefore, page.locator("#overview-country-counted").innerText())
+        // Bring the totals into view so the evidence shows the panel itself, not only its toggle.
+        page.locator("#overview-country-compare-saved").scrollComposeIntoView()
         captureEvidence("country-compare-wide-light")
 
         // Phone width in the dark theme, the same open panel.
         page.setViewportSize(390, 844)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
-        page.locator("#overview-country-compare").waitFor()
+        page.locator("#overview-country-compare-saved").scrollComposeIntoView()
         captureEvidence("country-compare-phone-dark")
     }
 }
