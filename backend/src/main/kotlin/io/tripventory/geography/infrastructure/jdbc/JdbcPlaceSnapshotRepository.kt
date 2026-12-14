@@ -44,7 +44,7 @@ class JdbcPlaceSnapshotRepository(
                       pd.elevation_meters,
                       COALESCE(pd.is_roadless_island, FALSE) AS is_roadless_island,
                       pd.unesco_ref,
-                      best.prominence, best.illustration_asset_key,
+                      best.prominence, ${placeArtKeySql("e.id", "pd.unesco_ref")} AS illustration_asset_key,
                       ARRAY(
                         SELECT DISTINCT ON (lower(n.language_tag)) lower(n.language_tag) || ':' || n.name
                           FROM geo_entity_name n

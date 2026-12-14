@@ -1,6 +1,7 @@
 package io.tripventory.sights.infrastructure.jdbc
 
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.geography.unesco.UnescoEditionMember
 import io.tripventory.geography.unesco.validateUnescoEdition
@@ -103,10 +104,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
                   entry.geo_entity_id,
                   entry.rank,
                   entry.category_code,
-                  COALESCE(NULLIF(entry.illustration_asset_key, ''),
-                    (SELECT NULLIF(other.illustration_asset_key, '') FROM sight_catalog_entry other
-                      WHERE other.geo_entity_id = entry.geo_entity_id AND other.active AND NULLIF(other.illustration_asset_key, '') IS NOT NULL
-                      ORDER BY other.rank, other.id LIMIT 1)) AS illustration_asset_key,
+                  ${placeArtKeySql("entry.geo_entity_id", "pd.unesco_ref")} AS illustration_asset_key,
                   ARRAY(SELECT DISTINCT sc.collection_code FROM sight_catalog_entry other
                         JOIN sight_collection sc ON sc.id = other.collection_id
                         WHERE other.geo_entity_id = entry.geo_entity_id AND other.active ORDER BY sc.collection_code) AS world_set_codes,
@@ -194,7 +192,8 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
                 countryCount = rs.getInt("country_count"),
                 componentCount = rs.getInt("component_count"),
                 unescoKind = rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name },
-                worldSetCodes = (rs.getArray("world_set_codes").array as Array<*>).map { it.toString() }
+                worldSetCodes = (rs.getArray("world_set_codes").array as Array<*>).map { it.toString() },
+                unescoRef = rs.getString("unesco_ref")
             )
         },
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,
