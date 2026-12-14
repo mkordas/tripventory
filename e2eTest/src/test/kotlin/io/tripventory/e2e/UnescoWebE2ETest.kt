@@ -10,6 +10,28 @@ import org.junit.jupiter.api.Assertions.assertTrue
 class UnescoWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `curated collection shows bounded read only member rows`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        val unesco = page.locator("#collection-select-WORLD_UNESCO")
+        unesco.clickCompose()
+        val rows = page.locator("[id^=collection-member-]")
+        assertThat(rows).hasCount(30)
+        assertThat(page.locator("#collection-place-search")).hasCount(0)
+        assertThat(page.locator("#collection-edit-members")).hasCount(0)
+        assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
+        rows.first().scrollComposeIntoView()
+        captureEvidence("collections-members-wide")
+        page.setViewportSize(390, 844)
+        rows.first().scrollComposeIntoView()
+        captureEvidence("collections-members-phone")
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        page.locator("#collection-more-members").clickCompose()
+        assertThat(rows).hasCount(60)
+        assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `UNESCO category progress opens the matching Explore filter and captures responsive UI`() = withFailureArtifact {
         val artifacts = artifactsDirectory().resolve(currentTestName)
         page.navigate("$webBaseUrl/#/explore/collections")
