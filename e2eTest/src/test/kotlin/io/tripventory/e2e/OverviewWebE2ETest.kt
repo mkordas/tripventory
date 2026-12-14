@@ -342,14 +342,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-country-compare-other").waitFor()
         // Read only: opening the comparison leaves the saved status exactly as it was.
         assertEquals(savedBefore, page.locator("#overview-country-counted").innerText())
-        // Bring the panel into view so the evidence shows the panel itself, not only its toggle.
-        page.locator("#overview-country-compare-other").scrollIntoViewIfNeeded()
+        // Bring the open panel to the top of the view so the evidence shows the panel, not only its toggle. The toggle is
+        // scrolled to, not a tile: the tiles are recreated when the layout switches between side by side and stacked.
+        page.locator("#overview-country-compare-toggle").evaluate("el => el.scrollIntoView({ block: 'start' })")
         captureEvidence("country-compare-wide-light")
 
-        // Phone width in the dark theme, the same open panel.
+        // Phone width in the dark theme, the same open panel; wait for the stacked tiles to attach again before capturing.
         page.setViewportSize(390, 844)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
-        page.locator("#overview-country-compare-other").scrollIntoViewIfNeeded()
+        page.locator("#overview-country-compare-other").waitFor()
+        page.locator("#overview-country-compare-toggle").evaluate("el => el.scrollIntoView({ block: 'start' })")
         captureEvidence("country-compare-phone-dark")
     }
 }
