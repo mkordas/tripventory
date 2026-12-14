@@ -110,49 +110,49 @@ internal fun OverviewRarestFindsBand(
         modifier = Modifier.fillMaxWidth().testTag(OverviewSection.RARITY_VAULT_PREVIEW.bandTestTag),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-            Text(strings.text(UiTextWorld.OVERVIEW_SECTION_RARITY_VAULT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            if (finds.isNotEmpty()) {
-                if (!state.fresh) {
-                    state.cached?.let {
-                        Text(strings.text(UiTextWorld.OVERVIEW_RAREST_FINDS_INCOMPLETE, strings.date(it.fetchedAt)),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+        Text(strings.text(UiTextWorld.OVERVIEW_SECTION_RARITY_VAULT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        if (finds.isNotEmpty()) {
+            if (!state.fresh) {
+                state.cached?.let {
+                    Text(strings.text(UiTextWorld.OVERVIEW_RAREST_FINDS_INCOMPLETE, strings.date(it.fetchedAt)),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (pendingEdits) {
-                    Text(strings.text(UiTextWorld.OVERVIEW_RAREST_FINDS_PENDING), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (pendingEdits) {
+                Text(strings.text(UiTextWorld.OVERVIEW_RAREST_FINDS_PENDING), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val scale = LocalDensity.current.fontScale
+                val columns = when {
+                    scale > 1.3f -> 1
+                    maxWidth >= 456.dp -> 3
+                    maxWidth >= 288.dp -> 2
+                    else -> 1
                 }
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val scale = LocalDensity.current.fontScale
-                    val columns = when {
-                        scale > 1.3f -> 1
-                        maxWidth >= 456.dp -> 3
-                        maxWidth >= 288.dp -> 2
-                        else -> 1
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        finds.chunked(columns).forEach { group ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                group.forEach { find ->
-                                    RarestFindTile(find, Modifier.weight(1f), compactRow = columns == 1, onOpen = onOpen)
-                                }
-                                repeat(columns - group.size) { Spacer(Modifier.weight(1f)) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    finds.chunked(columns).forEach { group ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            group.forEach { find ->
+                                RarestFindTile(find, Modifier.weight(1f), compactRow = columns == 1, onOpen = onOpen)
                             }
+                            repeat(columns - group.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
-            } else if (state.loading) {
-                LoadingState(tag = "overview-rarest-finds-loading")
-            } else {
-                Text(strings.text(UiTextWorld.OVERVIEW_RARITY_VAULT_UNAVAILABLE), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (state.failed) {
-                TextButton(onClick = { focus.clearFocus(force = true); onRetry() },
-                    modifier = Modifier.testTag("overview-rarest-finds-retry")) {
-                    Text(strings.text(UiTextEntity.RETRY))
-                }
+        } else if (state.loading) {
+            LoadingState(tag = "overview-rarest-finds-loading")
+        } else {
+            Text(strings.text(UiTextWorld.OVERVIEW_RARITY_VAULT_UNAVAILABLE), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (state.failed) {
+            TextButton(onClick = { focus.clearFocus(force = true); onRetry() },
+                modifier = Modifier.testTag("overview-rarest-finds-retry")) {
+                Text(strings.text(UiTextEntity.RETRY))
             }
+        }
     }
 }
 
