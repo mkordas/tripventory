@@ -305,6 +305,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `selected airport lists its most frequent direct connections with separate directions`() = withFailureArtifact {
+        // The weather line calls the live Open-Meteo API from the browser; CI shares one address and gets rate-limited, so stub it.
+        page.route("https://api.open-meteo.com/**") { route ->
+            route.fulfill(
+                Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                    .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                    .setBody("""{"current":{"temperature_2m":4.0,"wind_speed_10m":12.0,"weather_code":2}}""")
+            )
+        }
         seedManualFlight("LO3001", "KRK", "FRA", "2025-03-01T08:00", "2025-03-01T09:45")
         seedManualFlight("LO3002", "FRA", "KRK", "2025-03-05T10:00", "2025-03-05T11:45")
         seedManualFlight("LO3003", "KRK", "FRA", "2025-03-09T08:00", "2025-03-09T09:45")
