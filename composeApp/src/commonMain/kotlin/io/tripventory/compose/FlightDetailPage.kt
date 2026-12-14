@@ -58,6 +58,8 @@ import io.tripventory.shared.domain.formatUtcOffset
 import io.tripventory.shared.domain.parseInstantMillis
 import io.tripventory.shared.flight.FlightRouteInput
 import io.tripventory.shared.flight.FlightRouteMapBuilder
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.time.Clock
@@ -104,13 +106,18 @@ internal fun FlightDetailPage(
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val wide = maxWidth >= 760.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+            // Measure the columns directly: weighted FlowRow children can request intrinsics
+            // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).
+            val available = if (wide) maxWidth - 17.dp else maxWidth
+            val primaryWidth = if (wide) available * 0.54f else available
+            val secondaryWidth = if (wide) available - primaryWidth else available
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 maxItemsInEachRow = if (wide) 2 else 1,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.width(primaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
                     FlightDetailPanel(title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE)) {
                         if (flight.dateOnly) {
@@ -123,7 +130,7 @@ internal fun FlightDetailPage(
                         }
                     }
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.width(secondaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     FlightCountryStayCard(flight, api, strings, onCountriesChanged)
                     FlightTimeZoneCard(flight, origin, destination, strings)
                     FlightAircraftCard(flight, strings, names)
@@ -322,13 +329,15 @@ private fun FlightWeatherCard(origin: String, destination: String, airports: Map
 @Composable
 private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, strings: UiStrings, onCountriesChanged: () -> Unit) {
     val scope = rememberCoroutineScope()
-    var landing by remember(flight.id) { mutableStateOf<FlightLandingDto?>(null) }
-    var loading by remember(flight.id) { mutableStateOf(true) }
+    var landing by remember(flight.id, flight.rowVersion) { mutableStateOf<FlightLandingDto?>(null) }
+    var loading by remember(flight.id, flight.rowVersion) { mutableStateOf(true) }
     var reload by remember(flight.id) { mutableStateOf(0) }
     if (flight.status == "CANCELLED") return
     LaunchedEffect(flight.id, flight.rowVersion, reload) {
         loading = true
-        landing = runCatching { api.flightLanding(flight.id) }.getOrNull()
+        val result = runCatching { api.flightLanding(flight.id) }.getOrNull()
+        currentCoroutineContext().ensureActive()
+        landing = result
         loading = false
     }
     fun change(mode: String) {
