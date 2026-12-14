@@ -6,7 +6,7 @@ Contract: [`docs/architecture/EXPLORE_ARCHITECTURE.md#registry-and-briefs`](../a
 
 ## Pinned Canonical Edition
 
-- **Edition SHA-256:** `ddad518d0e2f95c4ab65c3319e9b9732398cc819efe604fba7e453c9ebb25c45`
+- **Edition SHA-256:** `dc4d0c65641c9718d7aa1da9184332cff10dfd25e2abb2d521aa418a173bf94b`
 - **Generator & offline verifier:** `python3 scripts/generate-art-registry.py --check`
 - **Active canonical attractions:** **1,480**
   - `non-unesco` (8 shards): **207** curated sights not mapped in `unesco-curated-map.tsv` (25–26 per shard)
@@ -35,7 +35,7 @@ Each of the 40 shard tickets (`TV-837`–`TV-868`, `TV-872`–`TV-879`) owns dis
 - Per-place briefs: `catalogue-art/briefs/<group>-<nn>.tsv` (refinements allowed in the shard PR)
 - Compiled pack chunk: `composeApp/src/commonMain/composeResources/files/art/places-<01..40>.bin` (1:1 per shard, < 512 KB)
 
-The authoritative `catalogue-art/assignments.tsv` pins ownership and row order. Append new keys explicitly to unclaimed capacity or create an explicit new shard ticket; retain retired keys as reservations. Regeneration refuses moved existing keys and retirement of drawn artwork, preserves hand-edited briefs and validates a staged edition before writing. The edition fingerprint includes the regional M49 input.
+The authoritative `catalogue-art/assignments.tsv` pins ownership and row order. Append new keys explicitly to unclaimed capacity or create an explicit new shard ticket; retain retired keys as reservations. Regeneration refuses moved existing keys and retirement of drawn artwork, preserves hand-edited briefs and validates a staged edition before writing. The edition fingerprint includes the regional M49 input and the complete pinned UNESCO component geometry; historical audit files retain their original edition labels. CI compares stable assignments (including retired reservations), order and pack ownership against the PR base.
 
 ## Tokens, 12-Hue Atlas Palette & Golden Set
 
@@ -127,11 +127,11 @@ Cultural editorial pass 21–26: 212 further site-specific candidate scenes, 21 
 
 ## Review evidence and lifecycle integrity
 
-Promote only verified features into `must_show_features`, set READY, select concrete licensed visual references, and set the independent reviewer's identity. Generate an unsigned template with `python3 scripts/generate-art-registry.py --review-template <art_key>` and save under `catalogue-art/reviews/<group>/<nn>/<art_key>.json`. Complete author, independent reviewer, ISO review date, source title, creator, licence, attribution (including required credit/link), and exact approved features supported by each source. Serial properties must link their named component to a source. The offline validator binds the attestation to exact brief and canonical place inputs; changes require renewed review. It checks declared identities and evidence structure, not the real-world truth or independence of an attestation; a human reviewer must verify these. DRAWN and REVIEWED require the SVG and its actual SHA-256. TV-870 still owns structural SVG and visual gates G1–G4.
+Promote only verified features into `must_show_features`, set READY, select concrete licensed visual references, and set the independent reviewer's identity. Generate an unsigned template with `python3 scripts/generate-art-registry.py --review-template <art_key>` and save under `catalogue-art/reviews/<group>/<nn>/<art_key>.json`. Complete author, independent reviewer, ISO review date, source title, creator, licence, attribution (including required credit/link), and exact approved features supported by each source. Serial properties must use review schema v2: `componentSelection.scope` is `COMPONENT` with an actual pinned `componentRef`, or `PROPERTY_SYMBOLIC` with an empty `componentRef` and explicit rationale. Both require rationale and a source attesting the same scope, ID and representative motif. A symbolic property-wide motif cannot stand in for a specific unverified physical component. The offline validator binds the attestation to the exact brief and canonical place inputs (including all of that property’s component points); changes require renewed review only for affected places. It checks declared identities and evidence structure, not the real-world truth or independence of an attestation; a human reviewer must verify these. DRAWN and REVIEWED require the SVG and its actual SHA-256. REVIEWED additionally requires an artwork review JSON bound to the exact SVG, place, brief, factual review and STYLE.md hashes plus the renderer version. TV-870 still owns actual structural SVG and visual gates G1–G4 and must verify the renderer identity and independent recognition evidence before granting REVIEWED; TV-817 enforces the same gate for release.
 
 Normal CI uses `--check`, not `--strict-briefs` (which compares generated defaults, not curated drafts).
 
-All 40 shards now store draft visual features only in `candidate_features`; historical research clues remain in notes. Draft look-alikes are unverified motif-token research suggestions generated within production batches, not recognition-test answers; where no meaningful candidate was found, choose actual visual peers during review. At 24 dp prioritize silhouette, at 48 dp distinguishing feature, at 128 dp supporting detail. Do not invent distinctive elements.
+All 40 shards now store draft visual features only in `candidate_features`; historical research clues remain in notes. Draft look-alikes are unverified motif-token research suggestions generated within production batches, not recognition-test answers; where no meaningful candidate was found, choose actual visual peers during review. At 24 dp prioritize silhouette, at 48 dp distinguishing feature, at 128 dp supporting detail. `--icon-audit` resolves effective guidance for every brief using explicit size instructions where present and shared defaults based on its active primary and secondary features otherwise. The existing site-specific composition remains authoritative context. Do not invent distinctive elements.
 
 - [Per-place offline audit](../explore-art/audit/README.md) records catalogue checks and unresolved visual verification for every canonical place.
 
