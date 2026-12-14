@@ -12,6 +12,16 @@ import kotlin.test.assertTrue
 class DevLiveReloadBarTest {
 
     @Test
+    fun onlyPrivateCodespacesOriginUsesStaticPreviewBehavior() {
+        assertTrue(isCodespacesPreviewUrl("https://tv-managed-8081.app.github.dev"))
+        assertTrue(isCodespacesPreviewUrl("https://tv-managed-8081.app.github.dev/"))
+        assertFalse(isCodespacesPreviewUrl("http://127.0.0.1:8081"))
+        assertFalse(isCodespacesPreviewUrl("https://tv-managed-8080.app.github.dev"))
+        assertFalse(isCodespacesPreviewUrl("https://tv-managed-8081.app.github.dev.example.org"))
+        assertFalse(isCodespacesPreviewUrl("http://tv-managed-8081.app.github.dev"))
+    }
+
+    @Test
     fun formatsCleanAndDirtyBranchRevisionLabels() {
         val clean = DevStatusDto(branch = "main", revision = "a1b2c3d", dirty = false)
         assertEquals("main @ a1b2c3d", formatDevBuildLabel(clean))

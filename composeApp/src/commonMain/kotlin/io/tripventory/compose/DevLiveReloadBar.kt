@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +45,10 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 
 private val devStatusJson = Json { ignoreUnknownKeys = true }
+private val codespacesPreviewOrigin = Regex("https://[a-z0-9-]+-8081[.]app[.]github[.]dev")
+
+internal fun isCodespacesPreviewUrl(baseUrl: String): Boolean =
+    codespacesPreviewOrigin.matches(baseUrl.trimEnd('/'))
 
 internal fun formatDevBuildLabel(status: DevStatusDto, maxBranchLength: Int = 28): String {
     val cleanBranch = status.branch.trim().ifEmpty { "local" }
@@ -78,6 +83,8 @@ internal fun DevBuildBadge(
     if (!enabled) return
 
     val baseUrl = remember { platformApiBaseUrl().trimEnd('/') }
+    val isPreview = remember(baseUrl) { isCodespacesPreviewUrl(baseUrl) }
+    val uriHandler = LocalUriHandler.current
     val httpClient = remember {
         HttpClient {
             install(HttpTimeout) { requestTimeoutMillis = 3000 }
@@ -105,7 +112,7 @@ internal fun DevBuildBadge(
         }
     }
 
-    val liveReloadEnabled = status?.liveReloadEnabled == true
+    val liveReloadEnabled = !isPreview && status?.liveReloadEnabled == true
     DisposableEffect(baseUrl, liveReloadEnabled, reloading) {
         if (!liveReloadEnabled || reloading) {
             onDispose { }
@@ -127,7 +134,12 @@ internal fun DevBuildBadge(
     }
 
     // Keep checking status even if a stream misses the restart or the next build event.
-    LaunchedEffect(baseUrl) {
+    LaunchedEffect(baseUrl, isPreview) {
+        if (isPreview) {
+            // Static, explicitly requested preview: no retries, polling or persistent event stream.
+            fetchDevStatus(httpClient, baseUrl)?.let { status = it }
+            return@LaunchedEffect
+        }
         while (!reloading && status?.liveReloadEnabled != false) {
             val previous = status
             val polled = fetchDevStatus(httpClient, baseUrl)
@@ -144,7 +156,16 @@ internal fun DevBuildBadge(
         }
     }
 
-    val current = status ?: return
+    val current = status ?: run {
+        // Even when the backend is offline, let the owner reach the native stop control.
+        if (isPreview) {
+            TextButton(
+                onClick = { uriHandler.openUri("https://github.com/codespaces") },
+                modifier = modifier.testTag("manage-preview")
+            ) { Text("Manage / stop") }
+        }
+        return
+    }
     val isBusy = reloading || reconnecting || current.status == DevReloadState.REBUILDING
     val isError = !isBusy && current.status == DevReloadState.ERROR
     val dotColor = when {
@@ -170,8 +191,13 @@ internal fun DevBuildBadge(
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
     Surface(
-        modifier = modifier
+        modifier = Modifier.weight(1f, fill = false)
             .testTag("dev-build-badge")
             .then(
                 if (isError && !current.message.isNullOrBlank()) {
@@ -210,7 +236,7 @@ internal fun DevBuildBadge(
                 color = contentColor
             )
             Text(
-                text = formatDevBuildLabel(current),
+                text = formatDevBuildLabel(if (isPreview) current.copy(revision = current.revision.take(12)) else current),
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = FontFamily.Monospace,
                 color = contentColor,
@@ -227,6 +253,14 @@ internal fun DevBuildBadge(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+        }
+    }
+
+        if (isPreview) {
+            TextButton(
+                onClick = { uriHandler.openUri("https://github.com/codespaces") },
+                modifier = Modifier.testTag("manage-preview")
+            ) { Text("Manage / stop", style = MaterialTheme.typography.labelMedium) }
         }
     }
 

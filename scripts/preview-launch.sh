@@ -36,11 +36,17 @@ if [[ -z "$name" ]]; then
     jq -er '.machines | map(select(.cpus == 2)) | sort_by(.storage_in_bytes) | first.name // error("No 2-core machine available")')"
   name="$(gh api -X POST "repos/$repo/codespaces" -f ref="$ref" -f machine="$machine" \
     -f devcontainer_path="$config" -f display_name="$display" -f geo=EuropeWest \
-    -F idle_timeout_minutes=10 -F retention_period_minutes=4320 -F multi_repo_permissions_opt_out=true --jq .name)"
+    -F idle_timeout_minutes=5 -F retention_period_minutes=4320 -F multi_repo_permissions_opt_out=true --jq .name)"
 fi
 [[ "$name" =~ ^[a-z0-9-]+$ ]] || { echo "No valid Codespace name returned." >&2; exit 1; }
 # Fail closed on unexpected manually renamed/reconfigured Codespaces.
 validate_managed || { echo "Unexpected managed Codespace configuration." >&2; exit 1; }
+# GitHub only supports changing the idle timeout at creation. Do not silently use an older 10-minute instance.
+idle="$(gh api "user/codespaces/$name" --jq .idle_timeout_minutes)"
+[[ "$idle" == 5 ]] || {
+  echo "Managed Codespace must have a 5-minute timeout. Stop/delete the old instance in https://github.com/codespaces and request preview again." >&2
+  exit 1
+}
 trap 'rc=$?; if (( rc != 0 )); then gh codespace stop -c "$name" || true; fi; exit "$rc"' EXIT
 remote() { gh codespace ssh -c "$name" -- -o BatchMode=yes "$1"; }
 remote 'mkdir -p /home/dev/.tripventory-preview'
@@ -68,4 +74,4 @@ url="$(gh codespace ports -c "$name" --json sourcePort,visibility,browseUrl |
 [[ "$url" == "https://$name-8081.app.github.dev" || "$url" == "https://$name-8081.app.github.dev/" ]] ||
   { echo "Expected a private forwarded HTTPS URL." >&2; exit 1; }
 remote "bash $script check $args && rm -f $script"
-printf 'url=%s\n' "$url" >>"$GITHUB_OUTPUT"
+printf 'url=%s\nexpires_at=%s\n' "$url" "$(( $(date +%s) + 1800 ))" >>"$GITHUB_OUTPUT"
