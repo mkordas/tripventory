@@ -3,6 +3,7 @@ package io.tripventory.geography.application
 import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.ExploreEdition
 import io.tripventory.geography.unesco.UnescoCatalogLoader
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.countries.application.TouristArrivals
 import io.tripventory.sets.application.WorldSetCatalogLoader
 import io.tripventory.shared.domain.CityRarity
@@ -97,7 +98,8 @@ class PlaceSnapshotService(
     /** Maximum number of core cities included for offline Trip-stop/Check-In picking (curated cities are always kept). */
     @Value("\${tripventory.places.snapshot-max-cities:8000}")
     private val maxCities: Int = DEFAULT_MAX_CITIES,
-    private val unesco: UnescoCatalogLoader = UnescoCatalogLoader()
+    private val unesco: UnescoCatalogLoader = UnescoCatalogLoader(),
+    private val curatedSights: CuratedSightCatalogLoader = CuratedSightCatalogLoader()
 ) {
     private data class Cached(val snapshot: PlaceSnapshot, val builtAtNanos: Long)
 
@@ -127,7 +129,13 @@ class PlaceSnapshotService(
         val places = (attractions + cities).sortedWith(
             compareBy<PlaceSnapshotRecord>({ it.entityType }, { it.name.lowercase() }, { it.geoEntityId })
         )
-        val edition = ExploreEdition(attractions.count { it.lifecycleStatus == "ACTIVE" }, unesco.kindsByRef.mapValues { it.value.name }.toSortedMap())
+        val edition = ExploreEdition(
+            attractions.count { it.lifecycleStatus == "ACTIVE" },
+            unesco.kindsByRef.mapValues { it.value.name }.toSortedMap(),
+            curatedSights.catalogs.associate { catalog ->
+                catalog.collectionCode to catalog.entries.map { it.geoEntityId.toString() }.sorted()
+            }.toSortedMap()
+        )
         return PlaceSnapshot(versionOf(places, edition), places, edition).also { cached = Cached(it, now) }
     }
 

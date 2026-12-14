@@ -60,6 +60,7 @@ import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.explore.UnescoKind
+import io.tripventory.shared.offline.places.PlaceSearchIndex
 
 /** Unified Omni-Search categories on the Explore screen. */
 enum class OmniSearchCategory {
@@ -187,12 +188,12 @@ internal object OmniSearchEngine {
     )
 
     fun matchingSights(query: String, sights: List<SightCatalogItemDto>, kinds: Set<UnescoKind>, rarities: Set<RarityTier>): List<SightCatalogItemDto> {
-        val q = query.trim().lowercase()
+        val q = PlaceSearchIndex.fold(query.trim())
         return sights.filter { sight ->
             (kinds.isEmpty() || unescoKind(sight.unescoKind)?.let { it in kinds } == true) &&
                 (rarities.isEmpty() || parseRarityTier(sight.rarityTier)?.let { it in rarities } == true) &&
-                (sight.name.lowercase().contains(q) || sight.countryName?.lowercase()?.contains(q) == true)
-        }.sortedWith(compareByDescending<SightCatalogItemDto> { it.name.lowercase().startsWith(q) }.thenBy { it.rank })
+                (PlaceSearchIndex.fold(sight.name).contains(q) || sight.countryName?.let { PlaceSearchIndex.fold(it).contains(q) } == true)
+        }.sortedWith(compareByDescending<SightCatalogItemDto> { PlaceSearchIndex.fold(it.name).startsWith(q) }.thenBy { it.rank })
     }
 
     /**

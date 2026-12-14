@@ -17,7 +17,8 @@ data class PlaceSnapshotDto(
 @Serializable
 data class ExploreEdition(
     val activeAttractionCount: Int,
-    val unescoKindsByRef: Map<String, String>
+    val unescoKindsByRef: Map<String, String>,
+    val curatedIdsBySet: Map<String, List<String>> = emptyMap()
 ) {
     fun encoded(): String = kotlinx.serialization.json.Json.encodeToString(serializer(), this)
 }

@@ -74,6 +74,19 @@ class ExploreCatalogueTest {
     }
 
     @Test
+    fun rejectsMissingCuratedMembershipEvenWhenUnescoCoverageIsComplete() {
+        val expected = snapshot.exploreEdition!!.copy(curatedIdsBySet = mapOf("WORLD_ICONS_250" to listOf("icon")))
+        assertNull(ExploreCatalogue.from(snapshot.copy(exploreEdition = expected), "en"))
+        val icon = site.copy(geoEntityId = "icon", worldSetCodes = listOf("WORLD_ICONS_250"),
+            explore = site.explore!!.copy(unescoRef = null, unescoKind = null))
+        val valid = snapshot.copy(places = snapshot.places + icon, exploreEdition = expected.copy(activeAttractionCount = 2))
+        assertEquals(2, ExploreCatalogue.from(valid, "en")!!.places.size)
+        assertNull(ExploreCatalogue.from(valid.copy(places = valid.places.map {
+            if (it.geoEntityId == "icon") it.copy(worldSetCodes = emptyList()) else it
+        }), "en"))
+    }
+
+    @Test
     fun unresolvedAliasBlocksTheEdition() {
         val conflict = site.copy(explore = site.explore!!.copy(aliasConflict = true))
         assertNull(ExploreCatalogue.from(snapshot.copy(places = listOf(conflict)), "en"))

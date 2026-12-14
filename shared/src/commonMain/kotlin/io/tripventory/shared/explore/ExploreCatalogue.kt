@@ -15,6 +15,13 @@ class ExploreCatalogue private constructor(val version: String, val places: List
             if (edition.unescoKindsByRef.values.any { raw -> UnescoKind.entries.none { it.name == raw } }) return false
             val active = snapshot.places.filter { it.entityType == "ATTRACTION" && it.lifecycleStatus == "ACTIVE" }
             if (active.size != edition.activeAttractionCount || active.map { it.geoEntityId }.toSet().size != active.size) return false
+            val attractionRows = snapshot.places.filter { it.entityType == "ATTRACTION" }
+            if (attractionRows.map { it.geoEntityId }.toSet().size != attractionRows.size) return false
+            val byId = attractionRows.associateBy { it.geoEntityId }
+            for ((code, ids) in edition.curatedIdsBySet) {
+                if (ids.isEmpty() || ids.toSet().size != ids.size) return false
+                if (ids.any { id -> byId[id]?.let { code in it.worldSetCodes } != true }) return false
+            }
             val actual = mutableMapOf<String, String>()
             for (row in active) {
                 val meta = row.explore ?: return false
