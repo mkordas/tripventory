@@ -41,6 +41,8 @@ Read only the section(s) touched by your ticket, after the short root AGENTS.md.
 
 **Architecture & `O(U)` scale:** Modular monolith (`domain` / `application` / `infrastructure`, parameterized SQL in `infrastructure/jdbc`, stable UUID PKs). Never load full `geo_entity` graphs into memory—query only a user's `O(U)` touched entities + 1–2 hop ancestors in indexed SQL; use `pg_trgm`/prefix-first search.
 
+**Footprint scope (owner rule):** Materializing the user's complete footprint (`UserFootprintService.visitedEntityIds`/`footprint`) is allowed only for operations that inherently need all of it (collection progress, overview, achievements, import reveal). Entity-scoped and candidate-scoped operations (entity card, Memory Hunt pages, set member lists) must not materialize unrelated parts of the footprint: read only facts about the touched entities, for example `UserFootprintService.presentAmong` for attraction/hub candidates, run through the same `FootprintPolicy`. City and country presence also depends on propagation and flights, so it has no scoped path yet; do not add a parallel predicate, extend the service.
+
 ### Static data and file size
 
 **File & static-data guardrails (`docs/architecture/STATIC_DATA_STORAGE.md`):** Product `.kt` files `< 48 KB` (`verifyStaticDataPolicy` warns `52 KB`, fails `64 KB`). Zero datasets/i18n/polygons in `.kt` or Flyway `V*__.sql`: use `Utf8Properties.parseStrict` (update all 7 locales `en,pl,de,es,fr,it,pt` under section anchors, not all at EOF), `.tsv`/`.json < 512 KB` in `backend/src/main/resources/catalogue/`, vectors/binaries in `composeResources`, and pure-KMP chunked local storage (no npm/JS DB workers).

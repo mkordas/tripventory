@@ -212,6 +212,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(before >= 2, "expected several unmarked places in Italy, got $before")
         // The place that was just marked is never offered again.
         assertEquals(0, page.locator("#memory-hunt-name").filter(Locator.FilterOptions().setHasText("Colosseum")).count())
+        captureEvidence("memory-hunt-wide-light")
 
         // Skip is only a hide: one row fewer, nothing saved.
         page.locator("[id^='memory-hunt-skip-']").first().clickCompose()
@@ -233,6 +234,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#memory-hunt-list").waitFor()
         rows.first().waitFor()
         assertEquals(0, page.locator("#memory-hunt-name").filter(Locator.FilterOptions().setHasText(savedName)).count())
+
+        // Evidence for the phone layout in the dark theme, taken last so the flow above is unaffected.
+        page.setViewportSize(390, 844)
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
+        page.locator("#memory-hunt-list").waitFor()
+        rows.first().waitFor()
+        captureEvidence("memory-hunt-phone-dark")
     }
 
     @Test

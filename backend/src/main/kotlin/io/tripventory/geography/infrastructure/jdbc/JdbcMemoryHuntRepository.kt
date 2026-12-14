@@ -54,10 +54,29 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
         return Triple(row.first, row.second, parents)
     }
 
-    /** Best set rank first, then id; [cursor] is `<rank>:<id>`. Fetches one extra row to know whether another page exists. */
-    fun page(collected: Set<UUID>, rootId: UUID, cursor: String?, limit: Int, language: LanguagePreferences): MemoryHuntPageDto {
-        val (cursorRank, cursorId) = parseCursor(cursor)
-        val rows = jdbc.query(
+    /**
+     * Best set rank first, then id; [cursor] is `<rank>:<id>`. Candidates are read in keyset chunks and each chunk is checked
+     * with [UserFootprintService.presentAmong], so the user's wider footprint is never materialized for a page.
+     */
+    fun page(userId: UUID, rootId: UUID, cursor: String?, limit: Int, language: LanguagePreferences): MemoryHuntPageDto {
+        var (rank, id) = parseCursor(cursor)
+        val chunk = maxOf(limit + 1, MIN_CHUNK)
+        val kept = ArrayList<Pair<MemoryHuntItemDto, Int>>(limit + 1)
+        while (kept.size <= limit) {
+            val rows = candidates(rootId, rank, id, chunk, language)
+            if (rows.isEmpty()) break
+            val seen = footprint.presentAmong(userId, rows.map { UUID.fromString(it.first.geoEntityId) })
+            rows.filter { UUID.fromString(it.first.geoEntityId) !in seen }.forEach { if (kept.size <= limit) kept += it }
+            if (rows.size < chunk) break
+            rank = rows.last().second; id = UUID.fromString(rows.last().first.geoEntityId)
+        }
+        val pageRows = kept.take(limit)
+        val next = if (kept.size > limit) pageRows.last().let { "${it.second}:${it.first.geoEntityId}" } else null
+        return MemoryHuntPageDto(pageRows.map { it.first }, next)
+    }
+
+    private fun candidates(rootId: UUID, cursorRank: Int?, cursorId: UUID?, limit: Int, language: LanguagePreferences): List<Pair<MemoryHuntItemDto, Int>> {
+        return jdbc.query(
             """WITH RECURSIVE down(id, depth) AS (
                    SELECT ?::uuid, 0
                    UNION
@@ -79,7 +98,6 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
                     WHERE a.entity_type = 'ATTRACTION' AND a.lifecycle_status = 'ACTIVE'
                       AND EXISTS (SELECT 1 FROM collection_member cm JOIN collection c ON c.id = cm.collection_id
                                    WHERE cm.geo_entity_id = a.id AND cm.removed_at IS NULL AND c.collection_kind = 'SYSTEM_SET')
-                      AND NOT EXISTS (SELECT 1 FROM unnest(?::uuid[]) AS seen(id) WHERE seen.id = a.id)
                )
                SELECT cand.*,
                       ARRAY(SELECT DISTINCT s.category_code FROM sight_catalog_entry s
@@ -111,11 +129,8 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
                 ) to rs.getInt("best_rank")
             },
             rootId, language.exactTag, language.baseTag, language.exactTag, language.baseTag,
-            collected.toTypedArray(), cursorRank, cursorRank, cursorId, limit + 1
+            cursorRank, cursorRank, cursorId, limit
         )
-        val pageRows = rows.take(limit)
-        val next = if (rows.size > limit) pageRows.last().let { "${it.second}:${it.first.geoEntityId}" } else null
-        return MemoryHuntPageDto(pageRows.map { it.first }, next)
     }
 
     private fun parseCursor(cursor: String?): Pair<Int?, UUID?> {
@@ -128,5 +143,6 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
 
     private companion object {
         const val MAX_DEPTH = 5
+        const val MIN_CHUNK = 60
     }
 }

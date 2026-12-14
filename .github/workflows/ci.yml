@@ -324,3 +324,52 @@ jobs:
             **/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
+
+  publish-evidence:
+    name: Publish UI evidence to the PR
+    needs: [verify-browser]
+    # Same-repository pull requests only: forks get a read-only token and their artifacts are not trusted with a push.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: web-e2e-chromium
+          path: evidence-in
+      - name: Push screenshots to pr-evidence and comment on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          mapfile -t shots < <(find evidence-in -path '*/evidence/*.png' | sort)
+          if [ "${#shots[@]}" -eq 0 ]; then echo "No evidence screenshots in this run."; exit 0; fi
+          tv="$(printf '%s' "$TITLE" | grep -oE 'TV-[0-9]+' | head -n 1 || true)"; tv="${tv:-PR-$PR}"
+          sha="${HEAD_SHA::7}"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git clone -q --depth 1 --branch pr-evidence "$url" ev 2>/dev/null || {
+            git init -q -b pr-evidence ev; git -C ev remote add origin "$url"
+          }
+          mkdir -p "ev/$tv"
+          body="<!-- pr-evidence -->"$'\n'"### UI evidence for \`$sha\` (captured by CI, chromium)"$'\n'
+          for f in "${shots[@]}"; do
+            name="$(basename "$f" .png)"
+            cp "$f" "ev/$tv/$sha-$name.png"
+            body+=$'\n'"**$name**"$'\n'"![$name](https://github.com/$REPO/blob/pr-evidence/$tv/$sha-$name.png?raw=true)"$'\n'
+          done
+          git -C ev config user.name "github-actions[bot]"; git -C ev config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C ev add "$tv"; git -C ev commit -q -m "evidence($tv): $sha"
+          for attempt in 1 2 3; do
+            git -C ev push -q origin HEAD:pr-evidence && break
+            git -C ev pull -q --rebase origin pr-evidence
+          done
+          existing="$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '[.[] | select(.body | startswith("<!-- pr-evidence -->"))][0].id // empty')"
+          if [ -n "$existing" ]; then gh api -X PATCH "repos/$REPO/issues/comments/$existing" -f body="$body" >/dev/null
+          else gh api -X POST "repos/$REPO/issues/$PR/comments" -f body="$body" >/dev/null; fi

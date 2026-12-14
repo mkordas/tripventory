@@ -42,8 +42,10 @@ class EntityDetailController(
     ): MemoryHuntPageDto {
         val userId = currentUser.requireUserId()
         val (type, name, countries) = memoryHunt.describe(id) ?: throw NotFoundException("Place not found")
-        val collected = memoryHunt.collectedIds(userId)
-        if (!memoryHunt.offered(id, type, name, countries) || id !in collected) throw NotFoundException("Memory Hunt is not available here")
-        return memoryHunt.page(collected, id, cursor, limit.coerceIn(1, 100), LanguagePreferences.fromAcceptLanguage(acceptLanguage))
+        // Whether the place is collected needs the footprint's propagation and flight rules, so it is checked once, on the first page.
+        // Later pages carry a cursor into public catalogue order and only read facts about their own candidates.
+        val offered = memoryHunt.offered(id, type, name, countries) && (!cursor.isNullOrBlank() || id in memoryHunt.collectedIds(userId))
+        if (!offered) throw NotFoundException("Memory Hunt is not available here")
+        return memoryHunt.page(userId, id, cursor, limit.coerceIn(1, 100), LanguagePreferences.fromAcceptLanguage(acceptLanguage))
     }
 }
