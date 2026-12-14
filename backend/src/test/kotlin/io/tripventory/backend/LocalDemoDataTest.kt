@@ -98,7 +98,7 @@ class LocalDemoDataTest {
         val trips = LocalDemoData.previewRoadTrips()
         assertEquals(2, trips.size)
         assertTrue(trips.any { trip -> trip.cities.any { it.transit } })
-        assertTrue(trips.flatMap { it.cities }.all { stop -> places.any { it.city == stop.city } })
+        assertTrue(trips.flatMap { it.cities }.all { stop -> stop.city == "Kraków" || places.any { it.city == stop.city } })
     }
 
     @Test

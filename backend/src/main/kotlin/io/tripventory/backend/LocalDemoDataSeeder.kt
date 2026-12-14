@@ -76,7 +76,8 @@ class LocalDemoDataSeeder(
             }
         }
         val places = LocalDemoData.places()
-        val cityIds = seedPlaces(places)
+        // Kraków is provided by LocalReferenceDataSeeder rather than demo-places.tsv.
+        val cityIds = seedPlaces(if (preview) places + fixtureAirports.getValue("KRK") else places)
         seedExtraAirports()
         val flightCount = seedFlights(places, demoFlights)
         val visitCount = seedVisits(cityIds, demoVisits)

@@ -1,0 +1,176 @@
+#!/usr/bin/env bash
+# Run only prebuilt web/API artifacts on a private, reusable Codespace. No build toolchain.
+set -euo pipefail
+
+command=${1:?run, deploy, check or cached}; shift
+pr=${1:?PR number}; sha=${2:?head SHA}; key=${3:?backend fingerprint}; shift 3
+[[ "$pr" =~ ^[0-9]+$ && "$sha" =~ ^[a-f0-9]{40}$ && "$key" =~ ^[a-f0-9]{64}$ ]] || exit 2
+state=${TRIPVENTORY_PREVIEW_HOME:-"$HOME/.tripventory-preview"}
+mkdir -p "$state"
+chmod 700 "$state"
+state="$(cd "$state" && pwd)"
+identity="$pr:$sha:$key"
+bundle="$state/bundle"
+url=http://127.0.0.1:8081
+pgdata="$state/pgdata"
+export PGHOST=127.0.0.1 PGPORT=54329 PGUSER=tripventory
+
+cached() {
+  [[ -f "$bundle/app.jar" && -f "$bundle/web/index.html" && -f "$bundle/web/composeApp.js" &&
+     "$(cat "$bundle/head" 2>/dev/null)" == "$sha" &&
+     "$(cat "$bundle/backend-key" 2>/dev/null)" == "$key" ]]
+}
+ready() {
+  [[ "$(cat "$state/ready" 2>/dev/null)" == "$identity" ]] &&
+    curl -fsS --max-time 2 "$url/actuator/health/readiness" >/dev/null &&
+    curl -fsS --max-time 2 "$url/api/v1/dev/status" |
+      jq -e --arg branch "PR #$pr" --arg revision "$sha" '.branch == $branch and .revision == $revision' >/dev/null
+}
+stop_current() {
+  local pid
+  pid="$(cat "$state/pid" 2>/dev/null || true)"
+  if [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
+    # Never signal an unrelated process after PID reuse.
+    if [[ "$(ps -p "$pid" -o args=)" == *"$state/runtime.sh run "* ]]; then
+      kill -TERM "$pid"
+      for _ in {1..100}; do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.2
+      done
+      if kill -0 "$pid" 2>/dev/null; then
+        echo "Previous preview did not stop; refusing to replace its data." >&2
+        return 1
+      fi
+    fi
+  fi
+  rm -f "$state/ready" "$state/pid"
+}
+
+case "$command" in
+  cached) cached; exit ;;
+  check) ready; exit ;;
+  deploy)
+    archive=${1:--}
+    exec 8>"$state/deploy.lock"
+    flock -n 8 || { echo "Another deployment is in progress." >&2; exit 1; }
+    if ready; then
+      [[ "$archive" == "-" ]] || rm -f "$archive"
+      echo "Requested revision is already healthy; no restart."
+      exit 0
+    fi
+    if [[ "$archive" != "-" ]]; then
+      stage="$(mktemp -d "$state/stage.XXXXXX")"
+      trap 'rm -rf "$stage"' EXIT
+      tar -xzf "$archive" -C "$stage" --no-same-owner --no-same-permissions
+      [[ -f "$stage/app.jar" && -f "$stage/web/index.html" && -f "$stage/web/composeApp.js" &&
+        "$(cat "$stage/head")" == "$sha" && "$(cat "$stage/backend-key")" == "$key" ]] ||
+        { echo "Preview artifact does not match the requested revision." >&2; exit 1; }
+      stop_current
+      rm -rf "$bundle"
+      mv "$stage" "$bundle"
+      rm -f "$archive"
+    else
+      cached || { echo "No matching cached artifact." >&2; exit 1; }
+      stop_current
+    fi
+    # Run an immutable local copy after the SSH session exits.
+    cp "$0" "$state/runtime.next.sh"
+    mv "$state/runtime.next.sh" "$state/runtime.sh"
+    nohup bash "$state/runtime.sh" run "$pr" "$sha" "$key" "$bundle" \
+      >"$state/runtime.log" 2>&1 </dev/null 8>&- &
+    child=$!
+    disown "$child" 2>/dev/null || true
+    for _ in {1..180}; do
+      if ready; then tail -n 4 "$state/runtime.log"; exit 0; fi
+      kill -0 "$child" 2>/dev/null || break
+      sleep 1
+    done
+    tail -n 60 "$state/runtime.log" >&2
+    stop_current
+    exit 1 ;;
+  run) bundle=${1:?bundle directory}; smoke=${2:-} ;;
+  *) exit 2 ;;
+esac
+
+# Run in a dedicated local cluster; never point the preview at an existing app database.
+exec 9>"$state/service.lock"
+flock -n 9 || { echo "Preview service already running." >&2; exit 1; }
+printf '%s\n' "$$" >"$state/pid"
+rm -f "$state/ready"
+backend_pid=""
+pg_started=false
+cleanup() {
+  local rc=$?
+  trap - EXIT INT TERM
+  if [[ -n "$backend_pid" ]]; then
+    kill "$backend_pid" 2>/dev/null || true
+    wait "$backend_pid" 2>/dev/null || true
+  fi
+  if $pg_started; then pg_ctl -D "$pgdata" -m fast -w stop >/dev/null 2>&1 || true; fi
+  rm -f "$state/ready" "$state/pid"
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
+
+started=$SECONDS
+if [[ ! -f "$pgdata/PG_VERSION" ]]; then
+  initdb -D "$pgdata" -U tripventory --auth=trust --encoding=UTF8 --no-locale >"$state/initdb.log" 2>&1
+fi
+if ! pg_ctl -D "$pgdata" status >/dev/null 2>&1; then
+  pg_ctl -D "$pgdata" -l "$state/postgres.log" -w \
+    -o "-h 127.0.0.1 -p 54329 -c unix_socket_directories= -c shared_buffers=64MB -c max_connections=16 -c maintenance_work_mem=32MB" start >/dev/null
+fi
+pg_started=true
+db_key="$pr:$key"
+fresh=false
+if [[ "$(cat "$state/db-key" 2>/dev/null)" != "$db_key" ]] ||
+   [[ "$(psql -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname='tripventory'")" != 1 ]]; then
+  rm -f "$state/db-key"
+  dropdb --if-exists --force tripventory
+  createdb tripventory
+  fresh=true
+fi
+
+# Clear ambient credentials/configuration. Only synthetic history, no external import or live providers.
+env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 \
+  java -Xms64m -Xmx768m -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 \
+  -jar "$bundle/app.jar" --spring.profiles.active=local \
+  --server.address=127.0.0.1 --server.port=8081 --server.forward-headers-strategy=framework \
+  --spring.lifecycle.timeout-per-shutdown-phase=5s \
+  --spring.datasource.url=jdbc:postgresql://127.0.0.1:54329/tripventory \
+  --spring.datasource.username=tripventory --spring.datasource.password=preview-local-only \
+  --spring.datasource.hikari.maximum-pool-size=4 --spring.datasource.hikari.minimum-idle=0 \
+  "--spring.web.resources.static-locations=file:$bundle/web/" \
+  --spring.web.resources.cache.cachecontrol.no-store=true \
+  --tripventory.local.demo-data.enabled=true --tripventory.local.demo-data.preview=true \
+  --tripventory.local.dev.branch="PR #$pr" --tripventory.local.dev.revision="$sha" \
+  --tripventory.local.dev.dirty=false --tripventory.local.dev.live-reload-enabled=false \
+  --tripventory.intelligence.gemini.enabled=false --tripventory.flight.aerodatabox.enabled=false \
+  --tripventory.geonames.import.enabled=false --tripventory.ourairports.import.enabled=false \
+  --logging.level.io.tripventory=INFO >"$state/backend.log" 2>&1 &
+backend_pid=$!
+for _ in {1..150}; do
+  if curl -fsS --max-time 2 "$url/actuator/health/readiness" >/dev/null 2>&1; then break; fi
+  kill -0 "$backend_pid" 2>/dev/null || { tail -n 60 "$state/backend.log" >&2; exit 1; }
+  sleep 1
+done
+curl -fsS --max-time 2 "$url/actuator/health/readiness" >/dev/null
+curl -fsS "$url/" | grep -q 'composeApp.js'
+curl -fsS -o /dev/null "$url/composeApp.js"
+if $fresh; then
+  # Exact persisted counts, not merely the fixture file lengths.
+  curl -fsS "$url/api/v1/flights" | jq -e 'type == "array" and length == 10' >/dev/null
+  curl -fsS "$url/api/v1/visits" | jq -e 'type == "array" and length == 6' >/dev/null
+  curl -fsS "$url/api/v1/road-trips" | jq -e 'type == "array" and length == 2' >/dev/null
+  printf '%s\n' "$db_key" >"$state/db-key"
+fi
+printf '%s\n' "$identity" >"$state/ready"
+echo "Preview ready in $((SECONDS-started))s (fresh database: $fresh)"
+echo "Backend RSS: $(ps -o rss= -p "$backend_pid" | tr -d ' ') KiB; database disk: $(du -sh "$pgdata" | cut -f1)"
+if [[ "$smoke" == "--smoke" ]]; then
+  ready
+  exit 0
+fi
+wait "$backend_pid"
