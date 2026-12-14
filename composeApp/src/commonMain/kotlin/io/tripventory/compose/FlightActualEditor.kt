@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,8 +36,8 @@ internal fun FlightActualEditor(
     var arrivalOffset by remember(flight.id) { mutableStateOf(flight.actualArrivalOffset.orEmpty()) }
     var aircraft by remember(flight.id) { mutableStateOf(flight.actualAircraftRegistration.orEmpty()) }
     var divertedTo by remember(flight.id) { mutableStateOf(flight.actualDestinationIata.orEmpty()) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { editing = !editing }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-toggle")) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FilledTonalButton(onClick = { editing = !editing }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-toggle")) {
             Text(if (editing) strings.text(UiTextAviation.ACTUAL_DETAILS_CLOSE) else strings.text(UiTextAviation.ACTUAL_DETAILS_OPEN))
         }
         if (editing) {
@@ -54,6 +55,6 @@ internal fun FlightActualEditor(
                 modifier = Modifier.fillMaxWidth()
             ) { Text(if (divertedTo.isBlank()) strings.text(UiText.SAVE_COMPLETED) else strings.text(UiText.SAVE_DIVERTED)) }
         }
-        TextButton(onClick = { onCancel(flight) }) { Text(strings.text(UiText.MARK_CANCELLED)) }
+        TextButton(onClick = { onCancel(flight) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(strings.text(UiText.MARK_CANCELLED)) }
     }
 }
