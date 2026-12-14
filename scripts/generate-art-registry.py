@@ -1520,6 +1520,8 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
             errors.append(f"{shard_key}/{art_key}: reference missing https URL or (source, licence): {ref!r}")
 
     if status == "READY":
+        if row.get("signature_feature", "").strip() not in features:
+            errors.append(f"{shard_key}/{art_key}: READY signature must be an approved must_show_feature")
         if row.get("lookalikes", "").startswith("Pending visual research") or row.get("distinguishing_features", "").startswith("Candidate comparison:"):
             errors.append(f"{shard_key}/{art_key}: READY needs verified visual comparisons, not draft suggestions")
         for field in ("signature_feature", "composition", "visual_story", "avoid", "lookalikes",
