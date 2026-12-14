@@ -462,18 +462,19 @@ internal fun CollectionsCard(
             if (selected != null && editable) {
                 OutlinedTextField(memberQuery, { value ->
                     memberQuery = value
+                    placeOptions = emptyList()
                     if (value.trim().length >= 2) scope.launch {
                         val trimmed = value.trim()
                         cancellableRunCatching { api.searchPlaces(trimmed) }
-                            .onSuccess { if (memberQuery.trim().equals(trimmed, true)) placeOptions = it }
+                            .onSuccess { if (selectedCollection == selected.id && memberQuery.trim().equals(trimmed, true)) placeOptions = it }
                             .onFailure {
                                 val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed)
                                 if (offline != null) {
-                                    if (memberQuery.trim().equals(trimmed, true)) { placeOptions = offline; message = null }
-                                } else if (memberQuery.trim().equals(trimmed, true)) message = strings.text(UiText.GENERIC_ERROR)
+                                    if (selectedCollection == selected.id && memberQuery.trim().equals(trimmed, true)) { placeOptions = offline; message = null }
+                                } else if (selectedCollection == selected.id && memberQuery.trim().equals(trimmed, true)) message = strings.text(UiText.GENERIC_ERROR)
                             }
                     } else placeOptions = emptyList()
-                }, modifier = Modifier.fillMaxWidth().testTag("collection-place-search"), label = { Text(strings.text(UiText.ADD_PLACE)) }, singleLine = true)
+                }, modifier = Modifier.fillMaxWidth().testTag("collection-place-search"), label = { Text(strings.text(UiText.ADD_PLACE)) }, singleLine = true, enabled = !memberBusy)
                 placeOptions.forEach { place ->
                     TextButton(
                         enabled = !memberBusy,
