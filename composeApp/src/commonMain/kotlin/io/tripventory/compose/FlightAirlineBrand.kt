@@ -60,9 +60,11 @@ internal fun airlineBrandCode(carrierCode: String?, flightNumber: String): Strin
 internal fun airlineBrandFor(
     brands: Map<String, AirlineBrand>, carrierCode: String?, flightNumber: String, departureLocal: String?
 ): AirlineBrand? {
-    val year = departureLocal?.take(4)?.toIntOrNull() ?: return null
-    if (departureLocal.getOrNull(4) != '-') return null
-    return brands[airlineBrandCode(carrierCode, flightNumber)]?.takeIf { year >= it.firstYear }
+    val date = departureLocal ?: return null
+    val year = date.take(4).toIntOrNull() ?: return null
+    if (date.getOrNull(4) != '-' || year !in 1900..2200) return null
+    val code = airlineBrandCode(carrierCode, flightNumber) ?: return null
+    return brands[code]?.takeIf { year >= it.firstYear }
 }
 
 private fun AirlineBrand.vector(): ImageVector {
