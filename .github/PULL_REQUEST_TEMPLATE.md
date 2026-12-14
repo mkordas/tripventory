@@ -21,4 +21,12 @@ scripts/check.sh <module> [filter]
 - Regression tests (names, commands, actual pass/fail/skipped; browser journey for UI changes):
 - Remaining applicable gates / blockers (must be resolved before approval):
 
+## Visual quality (required for user-visible changes)
+<!-- See docs/architecture/PRODUCT_PRINCIPLES.md §5. Use N/A only for genuinely non-visual changes and explain. -->
+- Existing screen/design reference and shared components/tokens reused:
+- Actual rendered screenshots/artifact links (responsive, light/dark, relevant states, localized/long content):
+- Visual review (hierarchy, spacing/alignment, typography, theme, illustration/icons, accessibility, responsive layout, states; pass / needs work / unverified):
+- UI interaction tests and any visual regression checks (actual results):
+- Remaining visual blockers (must be resolved before approval):
+
 ## Limitations / follow-ups

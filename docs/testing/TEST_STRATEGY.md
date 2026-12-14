@@ -189,6 +189,20 @@ Binding for every applicable PR under [Product Principles §4](../architecture/P
 
 Tests should seed independent expected facts, not call the same implementation to derive expected values. Prefer existing fixture helpers, shared fake API and real PostGIS over new duplicated infrastructure. Run focused tests plus the project's normal changed-code and browser gates. A skipped Testcontainers test or unexecuted browser test is not a pass; record exact command/result and environment limitation, and require the relevant CI gate before approval. Do not weaken assertions, hide failing jobs or substitute visual mockups for browser evidence.
 
+## Visual quality gate
+
+Applies to every user-visible PR under [Product Principles §5](../architecture/PRODUCT_PRINCIPLES.md#5-premium-coherent-ui-mandatory). Use the real Compose UI and synthetic/demo fixtures; the relevant unit, browser and native checks remain mandatory.
+
+| Evidence | Acceptance |
+|---|---|
+| Reference and reuse | Name the nearest existing rendered screen and reused theme/component primitives. Compare the new UI to it in context; document intentional departures. |
+| Responsive and theme matrix | Representative 360–400 CSS px phone width and 1280–1440 px wide browser, light and dark, for new screens/major layouts; targeted component and in-context theme renders for small leaf changes with unchanged layout. Include long place names, PL/DE text, larger font scale and overlapping labels where applicable. No clipping, overlap, accidental horizontal scroll or lost action. |
+| State matrix | Relevant loading, populated, empty/skipped, error/retry, offline/partial, confirmation and success. Preserve focus, text, scroll and layout continuity as appropriate. Confirm meaningful motion and reduced-motion fallback. |
+| Visual and accessible review | Inspect screenshots for hierarchy, rhythm/alignment, typography, theme/shape consistency, art/icon identity, semantic labels, contrast, keyboard focus and touch targets. Record pass/needs work/unverified by criterion and fix visible defects. |
+| Regression | Use Playwright interaction assertions and the existing deterministic Compose renderer/layout checks where relevant. Pin fixture data/theme/viewport/locale; use stable locators and wait for actual content, never fixed sleeps. Avoid cross-platform pixel-exact expectations and do not blindly update baselines. |
+
+Link actual screenshots or CI artifacts in the PR and state what was inspected; images must not expose personal data. A mockup or a green functional test is not proof of visual quality. If rendering or a required target is unavailable, state the blocker and keep that gate pending.
+
 ## Mobile and native host smoke layer
 
 ### Android
