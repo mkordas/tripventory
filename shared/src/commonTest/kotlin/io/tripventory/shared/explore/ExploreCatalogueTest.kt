@@ -42,6 +42,27 @@ class ExploreCatalogueTest {
     }
 
     @Test
+    fun officialKindsSurviveOfflineRoundTripWithoutReplacingAttractionCategory() {
+        val entries = UnescoKind.entries.map { kind ->
+            site.copy(
+                geoEntityId = kind.name,
+                categoryCode = "LANDMARK",
+                worldSetCodes = listOf("WORLD_UNESCO", "WORLD_ICONS_250"),
+                explore = site.explore!!.copy(unescoKind = kind.name)
+            )
+        } + site.copy(geoEntityId = "unknown")
+        val decoded = PlaceSnapshotCodec.decode(PlaceSnapshotCodec.encode(PlaceSnapshotDto("kinds", entries)))!!
+        val places = ExploreCatalogue.from(decoded, "pl")!!.places.associateBy { it.id }
+        for (kind in UnescoKind.entries) {
+            val place = places.getValue(kind.name)
+            assertEquals(kind, place.unescoKind)
+            assertEquals("LANDMARK", place.categoryCode)
+            assertEquals(listOf("WORLD_UNESCO", "WORLD_ICONS_250"), place.setCodes)
+        }
+        assertNull(places.getValue("unknown").unescoKind)
+    }
+
+    @Test
     fun unresolvedAliasBlocksTheEdition() {
         val conflict = site.copy(explore = site.explore!!.copy(aliasConflict = true))
         assertNull(ExploreCatalogue.from(snapshot.copy(places = listOf(conflict)), "en"))

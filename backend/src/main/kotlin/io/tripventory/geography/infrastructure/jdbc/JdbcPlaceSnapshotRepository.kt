@@ -156,7 +156,10 @@ class JdbcPlaceSnapshotRepository(
             val combined = (direct + viaCity).distinctBy { it.geoEntityId }
             row.copy(
                 parentCountries = combined,
-                explore = row.explore.copy(aliasConflict = row.geoEntityId in conflicts)
+                explore = row.explore.copy(
+                    unescoKind = row.unescoRef?.let { unesco.kindsByRef[it]?.name },
+                    aliasConflict = row.geoEntityId in conflicts
+                )
             )
         }
     }

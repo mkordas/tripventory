@@ -2735,6 +2735,22 @@ def verify_official_coverage(records, source_count, shipped_rows):
     return len(official)
 
 
+def verify_category_coverage(records, category_rows):
+    """The separately reviewed WHC category edition must cover the exact DataHub IDs."""
+    expected = {record["id"] for record in records}
+    categories = {}
+    for row in category_rows:
+        ref = row.get("unesco_ref")
+        kind = row.get("unesco_kind")
+        if ref in categories or kind not in {"CULTURAL", "NATURAL", "MIXED"}:
+            raise ValueError(f"Invalid or duplicate UNESCO category for {ref}: {kind}")
+        categories[ref] = kind
+    if categories.keys() != expected:
+        missing = sorted(expected - categories.keys(), key=int)
+        extra = sorted(categories.keys() - expected, key=str)
+        raise ValueError(f"UNESCO category edition needs review: missing={missing}, extra={extra}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cache-dir", type=Path, help="Reuse downloaded UNESCO DataHub and mirror JSON")
@@ -2745,6 +2761,7 @@ def main():
         cache_dir.mkdir(parents=True, exist_ok=True)
 
     records, source_count = fetch_official_records(cache_dir)
+    verify_category_coverage(records, read_tsv(OUT / "unesco-kinds.tsv"))
     if args.verify_only:
         count = verify_official_coverage(records, source_count, read_tsv(OUT / "unesco-sites.tsv"))
         print(f"UNESCO exact official ID coverage: {count}/{source_count}; no missing, extra or duplicate IDs")

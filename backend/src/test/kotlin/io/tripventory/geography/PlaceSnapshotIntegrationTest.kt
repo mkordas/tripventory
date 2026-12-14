@@ -120,6 +120,21 @@ class PlaceSnapshotIntegrationTest {
                 catalogue.sumOf { it["explore"]["componentPoints"].size() }
             )
 
+            // Real UNESCO categories travel by reference, including reused curated attractions.
+            val kinds = io.tripventory.geography.unesco.UnescoCatalogLoader().kindsByRef
+            val classified = jdbc.query(
+                """SELECT pd.geo_entity_id, pd.unesco_ref FROM place_detail pd
+                   JOIN geo_entity e ON e.id = pd.geo_entity_id
+                   WHERE e.entity_type = 'ATTRACTION' AND e.lifecycle_status = 'ACTIVE' AND pd.unesco_ref IS NOT NULL"""
+            ) { rs, _ -> rs.getObject(1, UUID::class.java).toString() to rs.getString(2) }
+            assertEquals(kinds.keys, classified.map { it.second }.filter { it in kinds }.toSet())
+            classified.forEach { (id, ref) ->
+                val actual = byId.getValue(id).path("explore").path("unescoKind")
+                val expectedKind = kinds[ref]?.name
+                if (expectedKind == null) assertTrue(actual.isMissingNode || actual.isNull)
+                else assertEquals(expectedKind, actual.asString(), "UNESCO $ref")
+            }
+
             // Seeded curated sights (World Icons / Nature sets) are present
             assertTrue(entries.any { it["entityType"].asString() == "ATTRACTION" && it["worldSetCodes"].toString().contains("WORLD_ICONS_250") })
 
