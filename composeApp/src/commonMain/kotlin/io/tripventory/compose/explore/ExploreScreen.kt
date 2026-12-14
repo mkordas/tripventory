@@ -269,7 +269,7 @@ private fun ExploreHubContent(
     }
 
     // Separate effect: the large UNESCO list must never delay the other sets.
-    LaunchedEffect(api, accountNamespace, active) {
+    LaunchedEffect(api, accountNamespace, active, setsReload) {
         if (!active) return@LaunchedEffect
         cancellableRunCatching { api.listUnescoSights() }.onSuccess { unescoSights = it }
     }
@@ -304,8 +304,8 @@ private fun ExploreHubContent(
         if (included.isEmpty()) progress.countries else progress.countries.filter { it.counts(included) }
     }
 
-    val searchResults = remember(query, selectedCategory, selectedRarities, activeCountries, sights, airports, visitedAirportIds, remotePlaces) {
-        val local = OmniSearchEngine.searchLocal(query, activeCountries, sights, airports, visitedAirportIds)
+    val searchResults = remember(query, selectedCategory, selectedRarities, activeCountries, sights, unescoSights, airports, visitedAirportIds, remotePlaces) {
+        val local = OmniSearchEngine.searchLocal(query, activeCountries, (unescoSights + sights).distinctBy { it.geoEntityId }, airports, visitedAirportIds)
         val merged = OmniSearchEngine.mergeRemotePlaces(local, remotePlaces)
         OmniSearchEngine.filterResults(merged, selectedCategory, selectedRarities)
     }

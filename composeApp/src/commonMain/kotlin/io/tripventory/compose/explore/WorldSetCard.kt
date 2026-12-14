@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +43,7 @@ import io.tripventory.compose.accent
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblem
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.explore.UnescoKind
 
 /** One member preview row inside an expanded [WorldSetCard]. */
 internal data class WorldSetMemberPreview(
@@ -49,7 +51,8 @@ internal data class WorldSetMemberPreview(
     val detail: String? = null,
     val visited: Boolean = false,
     /** Canonical entity id; when set (and the card has `onOpenMember`) the row opens its entity card with 1-tap check-in. */
-    val entityId: String? = null
+    val entityId: String? = null,
+    val unescoKind: UnescoKind? = null
 )
 
 /** Summary model for a curated collectible World Set card on Explore. */
@@ -80,6 +83,11 @@ internal fun WorldSetCard(
     val strings = LocalUiStrings.current
     var expanded by remember(summary.id) { mutableStateOf(false) }
     var visibleCount by remember(summary.id) { mutableStateOf(WORLD_SET_PAGE_SIZE) }
+    var selectedKind by remember(summary.id) { mutableStateOf<UnescoKind?>(null) }
+    val classified = summary.members.any { it.unescoKind != null }
+    val filteredMembers = remember(summary.members, selectedKind) {
+        summary.members.filter { selectedKind == null || it.unescoKind == selectedKind }
+    }
     val tint = summary.accentTier?.accent() ?: MaterialTheme.colorScheme.primary
 
     Surface(
@@ -148,6 +156,36 @@ internal fun WorldSetCard(
 
             WorldSetProgressBar(summary.fraction(), tint)
 
+            if (classified) {
+                UnescoKind.entries.forEach { kind ->
+                    val members = summary.members.filter { it.unescoKind == kind }
+                    val collected = members.count { it.visited }
+                    val selected = selectedKind == kind
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (selected) kind.tint().copy(alpha = 0.12f) else Color.Transparent)
+                            .clickable { selectedKind = if (selected) null else kind; expanded = true; visibleCount = WORLD_SET_PAGE_SIZE }
+                            .padding(4.dp).testTag("unesco-filter-${kind.name.lowercase()}"),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CollectibleEmblem(category = kind.emblem(), tint = kind.tint(), modifier = Modifier.size(22.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(strings.text(kind.labelKey()), style = MaterialTheme.typography.labelMedium)
+                                Text("$collected / ${members.size}", style = MaterialTheme.typography.labelMedium)
+                            }
+                            WorldSetProgressBar(if (members.isEmpty()) 0f else collected.toFloat() / members.size, kind.tint())
+                        }
+                    }
+                }
+                val unknownCount = summary.members.count { it.unescoKind == null }
+                if (unknownCount > 0) Text("${strings.text(UiTextWorld.UNESCO_UNKNOWN)} · $unknownCount", style = MaterialTheme.typography.labelSmall)
+                if (selectedKind != null) TextButton(onClick = { selectedKind = null; visibleCount = WORLD_SET_PAGE_SIZE }) {
+                    Text(strings.text(UiTextWorld.UNESCO_ALL))
+                }
+            }
+
             if (summary.members.isNotEmpty() || (onAction != null && summary.actionLabel != null)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -190,7 +228,7 @@ internal fun WorldSetCard(
             if (expanded && summary.members.isNotEmpty()) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    summary.members.take(visibleCount).forEach { member ->
+                    filteredMembers.take(visibleCount).forEach { member ->
                         val memberId = member.entityId
                         Row(
                             modifier = Modifier.fillMaxWidth().let {
@@ -209,6 +247,7 @@ internal fun WorldSetCard(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
+                                member.unescoKind?.let { UnescoKindLabel(it) }
                                 member.detail?.let { d ->
                                     Text(
                                         text = d,
@@ -229,7 +268,7 @@ internal fun WorldSetCard(
                             }
                         }
                     }
-                    val remaining = summary.members.size - visibleCount
+                    val remaining = filteredMembers.size - visibleCount
                     if (remaining > 0) {
                         TextButton(
                             onClick = { visibleCount += WORLD_SET_PAGE_SIZE },

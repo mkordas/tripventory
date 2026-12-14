@@ -1,6 +1,7 @@
 package io.tripventory.geography.infrastructure.jdbc
 
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.shared.api.EntityCascadeDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.EntityRefDto
@@ -19,12 +20,12 @@ import java.util.UUID
  * caller's own visits, all through indexed lookups (`O(U)`, never the whole `geo_entity` graph).
  */
 @Repository
-class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val extras: JdbcEntityCardExtras) {
+class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val extras: JdbcEntityCardExtras, private val unesco: UnescoCatalogLoader) {
     fun find(userId: UUID, id: UUID, language: LanguagePreferences): EntityDetailDto? {
         val base = jdbc.query(
             """SELECT e.id, e.entity_type, e.lifecycle_status, ${nameSql("e")} AS display_name,
                       e.canonical_name, ST_X(ST_PointOnSurface(g.geom)) AS longitude, ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
-                      pd.category_code, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km, pd.elevation_meters, pd.is_roadless_island
+                      pd.category_code, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km, pd.elevation_meters, pd.is_roadless_island, pd.unesco_ref
                  FROM geo_entity e
                  LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
                  LEFT JOIN LATERAL (SELECT geom FROM geo_entity_geometry WHERE geo_entity_id = e.id AND geometry_role = 'PRIMARY' ORDER BY created_at LIMIT 1) g ON TRUE
@@ -90,6 +91,7 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val ext
             categoryCode = base.categoryCode, latitude = base.latitude, longitude = base.longitude,
             rarityTier = rarity?.tier?.name, rarityBecause = rarity?.because, tp = rarity?.tier?.entityTp,
             geometry = extras.geometry(id),
+            unescoKind = base.unescoRef?.let { unesco.kindsByRef[it]?.name },
             // Collected at read time: a direct visit, or a visit to something inside this place (RV-01, nothing stored).
             visited = visits.isNotEmpty() || id.toString() in collectedIds(userId, listOf(id)),
             ancestors = ancestors, children = children, sets = sets, visits = visits,
@@ -160,7 +162,7 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val ext
     private data class BaseRow(
         val type: String, val name: String, val canonicalName: String, val lifecycle: String, val latitude: Double?, val longitude: Double?,
         val categoryCode: String?, val annualVisitors: Long?, val visitorsSource: String?, val nearestHubKm: Double?,
-        val elevationMeters: Int?, val roadless: Boolean
+        val elevationMeters: Int?, val roadless: Boolean, val unescoRef: String?
     ) {
         companion object {
             fun of(rs: ResultSet) = BaseRow(
@@ -168,7 +170,7 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val ext
                 rs.getObject("latitude")?.let { (it as Number).toDouble() }, rs.getObject("longitude")?.let { (it as Number).toDouble() },
                 rs.getString("category_code"), rs.getObject("annual_visitors")?.let { (it as Number).toLong() }, rs.getString("visitors_source"),
                 rs.getObject("nearest_hub_km")?.let { (it as Number).toDouble() }, rs.getObject("elevation_meters")?.let { (it as Number).toInt() },
-                rs.getBoolean("is_roadless_island")
+                rs.getBoolean("is_roadless_island"), rs.getString("unesco_ref")
             )
         }
     }

@@ -1,6 +1,7 @@
 package io.tripventory.sights.infrastructure.jdbc
 
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.domain.PlaceRarity
 import io.tripventory.shared.domain.PlaceRarityBasis
@@ -14,7 +15,7 @@ import org.springframework.stereotype.Repository
 import java.util.UUID
 
 @Repository
-class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogRepository {
+class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val unesco: UnescoCatalogLoader) : SightCatalogRepository {
     override fun countActiveEntries(collectionCode: String): Int = jdbc.queryForObject(
         """SELECT COUNT(*)::int
              FROM sight_catalog_entry entry
@@ -97,6 +98,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                     LIMIT 1) AS localized_description,
                   ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
                   ST_X(ST_PointOnSurface(g.geom)) AS longitude,
+                  pd.unesco_ref,
                   pd.elevation_meters,
                   pd.annual_visitors,
                   pd.visitors_source,
@@ -146,7 +148,8 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 elevationMeters = elevation,
                 rarityTier = rarity?.tier?.name,
                 countryCount = rs.getInt("country_count"),
-                componentCount = rs.getInt("component_count")
+                componentCount = rs.getInt("component_count"),
+                unescoKind = rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }
             )
         },
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,

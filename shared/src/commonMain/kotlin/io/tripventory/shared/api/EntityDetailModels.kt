@@ -34,6 +34,7 @@ data class EntityDetailDto(
     val countrySides: List<EntityRefDto> = emptyList(),
     /** Where the place is: a point, outline(s) or serial-place components; null when the catalogue holds no geometry. */
     val geometry: EntityGeometryDto? = null,
+    val unescoKind: String? = null,
 )
 
 @Serializable

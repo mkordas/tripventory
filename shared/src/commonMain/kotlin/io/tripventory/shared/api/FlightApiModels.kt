@@ -752,7 +752,8 @@ data class SightCatalogItemDto(
     /** Number of countries a property spans (transboundary when above 1); 0 when no country link is known. */
     val countryCount: Int = 0,
     /** Number of `COMPONENT_POINT` places of a serial property; 0 or 1 for a single-site entity. */
-    val componentCount: Int = 0
+    val componentCount: Int = 0,
+    val unescoKind: String? = null
 )
 
 @Serializable

@@ -75,7 +75,8 @@ data class OmniSearchResult(
     val category: OmniSearchCategory,
     val rarityTier: RarityTier? = null,
     val visited: Boolean = false,
-    val emblem: CollectibleCategory? = null
+    val emblem: CollectibleCategory? = null,
+    val unescoKind: io.tripventory.shared.explore.UnescoKind? = null
 )
 
 /**
@@ -141,6 +142,7 @@ internal object OmniSearchEngine {
                     category = OmniSearchCategory.UNESCO_NATURE,
                     rarityTier = null,
                     visited = sight.visited,
+                    unescoKind = unescoKind(sight.unescoKind),
                     emblem = when (sight.categoryCode) {
                         "NATURAL" -> CollectibleCategory.NATIONAL_PARK
                         "CULTURAL" -> CollectibleCategory.MONUMENT
@@ -503,6 +505,7 @@ internal fun OmniSearchResultRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            item.unescoKind?.let { UnescoKindLabel(it) }
             val meta = listOfNotNull(
                 strings.text(item.category.labelKey()),
                 item.subtitle
