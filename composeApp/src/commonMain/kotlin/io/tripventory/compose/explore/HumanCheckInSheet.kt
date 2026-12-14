@@ -87,7 +87,7 @@ internal fun HumanCheckInSheet(
                     text = strings.text(UiTextEntity.CHECKIN_CONFIRM), icon = StatIcons.Check, filled = true,
                     enabled = !busy && (!needsSide || sides.isNotEmpty()), onClick = ::submit, modifier = Modifier.testTag("checkin-confirm")
                 )
-                TextButton(onClick = { focus.clearFocus(force = true); onDismiss() }, modifier = Modifier.testTag("checkin-cancel")) { Text(strings.text(UiTextEntity.CHECKIN_CANCEL)) }
+                TextButton(enabled = !busy, onClick = { focus.clearFocus(force = true); onDismiss() }, modifier = Modifier.testTag("checkin-cancel")) { Text(strings.text(UiTextEntity.CHECKIN_CANCEL)) }
             }
         }
     }

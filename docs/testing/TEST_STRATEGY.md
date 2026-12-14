@@ -174,6 +174,60 @@ A PR that changes the first Add Flight slice must pass:
 Coverage is measured with Kover. Coverage percentages are diagnostic and should not be gamed with trivial assertions. Before setting hard percentage gates, establish a stable baseline for domain/application code and exclude generated/adapter code deliberately.
 
 
+## Cross-feature regression gate
+
+[Principles §4](../architecture/PRODUCT_PRINCIPLES.md#4-cross-feature-consistency-and-regression-prevention-mandatory) are binding; test effort follows changed behavior/risk, not model tier. Inspect existing relevant tests once. Reuse their coverage and add the smallest missing regression; do not duplicate the full matrix per consumer. If changing a canonical owner, contract, schema, privacy or shared component, run the applicable broader matrix; a leaf using an unchanged owner needs a representative integration/interaction assertion, not all upstream permutations. Pure refactor: existing coverage; bug: reproducer; new behavior: positive + relevant negative/boundary tests. Existing normal CI and required smoke gates are unchanged.
+
+| Changed concern | Targeted regression evidence (broader owner changes cover all relevant cases) |
+|---|---|
+| Identity/facets | One multi-facet landmark/UNESCO/two-set fixture; preserve labels, one ID/pin/TP and independent set counts. Removed/private/orphan memberships, duplicates/components, non-UNESCO lookalike when affected. |
+| Evidence/eligibility | API/UI/footprint parity; use representative direct or derived facts. Owner changes cover stay vs transit/takeoff/airport-only, completed vs transit stop, curated city, achievement/GPS, lifecycle, explicit sides, delete/restore and surviving evidence. |
+| Membership/paging | Real PostGIS for changed queries; authoritative vs editorial-only/removed/private, equal rank, duplicate paths, cursor/account isolation; read/skip causes no writes. |
+| Writes/retry | Changed atomic operation: rollback on invalid dependent input, duplicate/retry/concurrency, preserved date/side, repeat visits, offline replay/conflict when applicable. |
+| Async/state | Changed request lifecycle: stale response, duplicate click, error/retry, entity/account switch, skipped vs empty, affected local/global refresh. |
+| User journey | New/changed interaction: extend an existing Compose Web Playwright test or add one representative path with stable tags, persistence/refresh and relevant error behavior. Pure visual leaf: existing interaction smoke + visual capture; no redundant E2E. |
+
+Use independent expected facts, existing fixture helpers, fakes and PostGIS. Run focused tests and normal changed-code/CI gates; avoid repeated full suites locally. Cite existing test names/results, not lengthy N/A checklists. Failed/skipped/unexecuted required gates remain pending.
+
+## Review and context budget
+
+Same acceptance criteria at every tier. Review scope follows changed behavior, not an arbitrary token cap. Inspect the complete changed diff, plus relevant call sites/contracts/tests; read more whenever evidence is incomplete. Never use cost to justify an unreviewed security, data-integrity or domain risk. Floor: any new write path, async UI state machine or shared API contract is reviewed at high effort, whatever the ticket tier.
+
+| Actual change risk | Review effort and scope |
+|---|---|
+| Local, fully specified leaf (copy, icon, data row, pure refactor) | Focused direct review or low/medium review effort; verify relevant invariant, existing tests and rendered result where visual. No separate heavyweight review merely because a PR exists. |
+| Ordinary feature, new API consumer or interaction | Medium or high as complexity requires; review changed diff, caller/callee contract, failure paths and targeted regression evidence. |
+| Canonical policy, schema/migration, write concurrency, privacy/security, shared design system, complex Motion/GPS, architectural/owner decision | High or extra-high/maximum as needed; independent review when available, broader dependencies/regression matrix and required owner approval. Escalate from any tier when this risk emerges. |
+
+- Keep the current ticket, changed files, selected contract sections and concrete failures in working context; avoid full backlog, entire catalogue/manifests, full raw logs and repeated repository trees. Use symbol/path search, file ranges, compact tool outputs, and deterministic validation for mechanical checks. Do not truncate needed evidence.
+- Review initial diff once with appropriate effort. After corrections review the delta and affected dependencies against previous findings; reopen full review when behavior, shared contract, scope, merge or unresolved risks materially change. A different reviewer may need the full changed diff. Never hide findings or reuse a verdict from an invalidated revision.
+- Preserve a concise revision-bound handoff: ticket, PR/head, changed contracts/paths, unresolved findings, test command/results and pending checks. On CI wake read only current head/status, new failures and relevant changed context; do not re-ingest completed investigation, images, successful logs or unchanged files. Treat code/fixtures/dependencies/config changes as invalidation of relevant evidence.
+- Use the existing quiet scripts and reuse Gradle incremental outputs; focused red/green when useful, one final changed-code gate plus required UI smoke, CI remains authoritative. Avoid duplicating an unfiltered local module run immediately before check-changed. Re-run affected checks after edits/merges; skipped, stale or unavailable checks are not passes. Do not disable mandatory jobs or reduce regression coverage.
+
+## Visual quality gate
+
+[Principles §5](../architecture/PRODUCT_PRINCIPLES.md#5-premium-coherent-ui-mandatory) apply to all visual changes. Choose the smallest sufficient risk class independently of model tier. All visual classes require actual final-state screenshots inline in the PR and inspection against the nearest existing screen. One optional before image is allowed only for a small change to an existing screen; no new capture for nonvisual commits.
+
+| Risk | Scope | Final screenshots in PR (default) |
+|---|---|---|
+| V0 | No visible change (backend, tests, internal refactor) | 0 |
+| V1 | Local visual leaf, copy, icon, spacing or color fix using existing components | 1 representative in-context view; choose the viewport/theme most affected |
+| V2 | New card/section, changed layout or interaction in existing screen | 2–3 views covering narrow/wide and light/dark, combine axes; add one relevant changed state if needed |
+| V3 | New screen, shared design component/theme, major navigation or complex UI flow | 4 representative narrow/wide × light/dark views; add changed states or motion evidence only if needed |
+
+Counts are defaults, not caps on necessary evidence. Verify changed responsive/locale/accessibility/state risks using existing checks or targeted layout/interaction tests; add captures only if they materially help diagnose/review. For V3, exercise relevant empty/error/success states, long text and reduced motion; do not screenshot every Cartesian combination. Use representative phone 360–400 CSS px and wide 1280–1440 px, PL/DE long text where relevant. Check hierarchy, alignment, typography, theme, art/icon consistency, legibility, focus/touch/keyboard, overflow and state changes; concise findings rather than scoring each criterion.
+
+Reuse the same local/CI browser run, fixture and setup for tests/captures. Pin locale, theme, viewport and revision; stable locators, no fixed sleeps. Inspect compact screenshots once as a batch (read full-resolution crop only if needed); do not feed unchanged images, videos or entire logs repeatedly into the model. Reuse valid screenshots from an unchanged UI revision; recapture only visually changed views. For animation, short clip/GIF only when motion is the feature, with inline stills when needed. Full CI artifacts supplementary. Embed real demo captures with alt text, using GitHub attachments or durable approved repo-scoped URLs; verify reviewer visibility. No temporary/signed URLs, artifact ZIP as image source, external public hosting without approval, or private data. Required unavailable captures/review remain pending (state it as `Visual gate: pending (cannot run the app here)`); no invented evidence. Storage and URL format: [Principles §5.3](../architecture/PRODUCT_PRINCIPLES.md#53-visual-acceptance-gate-independent-of-functional-ci).
+
+### How to capture screenshots
+
+Use exactly one of these two ways. Do not write ad-hoc Playwright scripts, start your own browser or hand-upload images.
+
+1. **CI capture (default, cheapest for the agent).** In the smoke E2E test for the feature, call `captureEvidence("<view>")` at the final state of each view (inherited from `WebE2ESupport`; the test sets viewport and theme first, e.g. `page.setViewportSize(390, 844)` and `page.emulateMedia(...ColorScheme.DARK)`). Push. The `publish-evidence` job in `ci.yml` runs after the chromium E2E, pushes the PNGs to `pr-evidence` and keeps one `<!-- pr-evidence -->` PR comment current (same-repository PRs only). Cost to the agent: a few lines of test code, then one look at the images. Needs no local Docker.
+2. **Local capture (when iterating on layout or CI is not yet running).** Needs Docker/PostGIS. Run `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh` (add a Gradle test filter for the one test if the script supports it), then publish with `scripts/publish-evidence.sh e2eTest/build/e2e-artifacts <pr-number>`. It uses the same `captureEvidence` files and the same PR comment, so nothing else changes.
+
+Choose with this rule: **no Docker or the UI is settled → CI; tuning spacing/states and Docker works → local, then let CI publish the final revision.** Either way: 2–4 views from the risk table, inspect them once as a batch (view each image once, no crops unless a defect is suspected), reference the comment's image URLs under the screenshots heading, and state the captured revision. Images are stale after a visual change; recapture only the changed views. If neither way can run, write `Visual gate: pending (cannot run the app here)`.
+
 ## Mobile and native host smoke layer
 
 ### Android

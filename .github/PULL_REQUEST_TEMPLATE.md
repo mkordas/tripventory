@@ -1,17 +1,16 @@
 <!-- Title: <type>(<scope>): <summary> (TV-xxx) -->
 ## What you can try
-<!-- Plain language, from the user's side, no jargon. What can I click / see / do now, and where? What changed on existing screens? What is NOT visible yet, and which TV-xxx items add the missing UI? Quick manual test steps. If nothing is user-visible, say so and name the ticket that will expose it. -->
+<!-- What/where to click; changed screens; manual steps; invisible work and the TV-xxx exposing it. Plain language. -->
+
+## Screenshots / visual preview
+<!-- Only visually changed UI. Actual final demo captures inline; label theme/viewport/state and captured revision. V1: 1 image; V2: 2–3; V3: 4 representative views. Images: capture via TEST_STRATEGY "How to capture screenshots" (CI or local script), then use the `?raw=true` links from the evidence comment. If the app cannot run, write `Visual gate: pending (cannot run the app here)`. See TEST_STRATEGY.md#visual-quality-gate. Remove section for non-visual PRs. -->
+<!-- ![Updated UI, phone, light](IMAGE_URL) -->
 
 ## Summary
+<!-- Scope + canonical owners reused where relevant; mention intentional departures. -->
 
-## Changed files / areas
-
-## UI evidence (if UI changes)
-<!-- Final rendered screenshots/frames with synthetic data; link actual artifacts and independent visual review. No before screenshots. -->
-
-## Tests
-```bash
-scripts/check.sh <module> [filter]
-```
+## Tests and quality evidence
+<!-- Actual commands/results or CI link, relevant changed invariants and test names. For UI: risk V1/V2/V3, visual reference, inspected captures and remaining checks. Cite existing coverage instead of duplicating tests. Do not list unrelated N/A items. -->
 
 ## Limitations / follow-ups
+<!-- Required unverified gates block approval; cite tracked out-of-scope work. -->

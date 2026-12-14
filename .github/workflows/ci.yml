@@ -324,3 +324,28 @@ jobs:
             **/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
+
+  publish-evidence:
+    name: Publish UI evidence to the PR
+    needs: [verify-browser]
+    # Same-repository pull requests only: forks get a read-only token and their artifacts are not trusted with a push.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: web-e2e-chromium
+          path: evidence-in
+      - name: Push screenshots to pr-evidence and comment on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TITLE: ${{ github.event.pull_request.title }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA"
