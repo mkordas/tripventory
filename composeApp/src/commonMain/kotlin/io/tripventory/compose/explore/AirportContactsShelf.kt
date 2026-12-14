@@ -157,13 +157,19 @@ private fun AirportContactRow(item: AirportContactCountryDto, expanded: Boolean,
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().testTag("airport-contact-${item.unitId}")
-            .clickable(role = Role.Button, onClick = onToggle)
-            .semantics(mergeDescendants = true) { contentDescription = a11y }
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Only the header is the merged, tappable node; the details below keep their own semantics and tags.
+            Column(
+                Modifier.fillMaxWidth().testTag("airport-contact-${item.unitId}")
+                    .clickable(role = Role.Button, onClick = onToggle)
+                    .semantics(mergeDescendants = true) { contentDescription = a11y },
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (expanded) {
                 Text(strings.text(UiTextAirportContacts.EXPLAIN, item.name), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("airport-contact-explain"))
                 if (item.stayLandings > 0) {
