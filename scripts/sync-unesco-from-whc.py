@@ -2714,7 +2714,19 @@ def component_points(record, site_id, old_components):
                 if point and component_ref and component_ref not in seen:
                     seen.add(component_ref)
                     output.append((site_id, component_ref, point[0], point[1]))
-    return sorted(output, key=lambda row: component_sort_key(row[1]))
+    output = sorted(output, key=lambda row: component_sort_key(row[1]))
+    # WHC lists Bosra as two components. Its current Area 1 point is
+    # 32°31′09″ N, 36°29′03″ E; the pinned DataHub/fallback pair contained
+    # a point about 1.53 km west of that location. Area 2 matches exactly.
+    # Replace only the documented stale pair, preserving both internal IDs;
+    # a different future source edition must not be silently overridden.
+    # Source: https://whc.unesco.org/en/list/22/maps/ (accessed 2026-12-14).
+    if site_id == "22" and output == [
+        ("22", "22-001", "32.51694", "36.46806"),
+        ("22", "22-002", "32.52043", "36.49125"),
+    ]:
+        output[0] = ("22", "22-001", "32.51917", "36.48417")
+    return output
 
 
 def component_sort_key(component_ref):
@@ -2888,7 +2900,7 @@ def main():
     (OUT / "unesco-sites.tsv").write_text("\n".join(site_lines) + "\n", encoding="utf-8")
 
     component_lines = [
-        "# UNESCO component points from whc001; Wikidata points are retained only as a fallback.",
+        "# UNESCO component points from whc001, with documented WHC map corrections; Wikidata points are retained only as a fallback.",
         "unesco_ref\tcomponent_ref\tlatitude\tlongitude",
     ]
     component_lines.extend("\t".join(row) for row in sorted(

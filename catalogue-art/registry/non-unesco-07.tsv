@@ -1,0 +1,29 @@
+# Living Atlas place-art registry shard non-unesco/07 (TV-812; ticket TV-843).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-gotland	gotland	non-unesco/07	false	BRIEFED		
+sight-blue-mosque	blue-mosque	non-unesco/07	true	BRIEFED		
+sight-mount-ararat	mount-ararat	non-unesco/07	false	BRIEFED		
+sight-alcatraz	alcatraz	non-unesco/07	true	BRIEFED		
+sight-arches	arches	non-unesco/07	false	BRIEFED		
+sight-death-valley	death-valley	non-unesco/07	false	BRIEFED		
+sight-denali	denali	non-unesco/07	false	BRIEFED		
+sight-denali-national-park	denali-national-park	non-unesco/07	false	BRIEFED		
+sight-everglades	everglades	non-unesco/07	false	BRIEFED		
+sight-golden-gate-bridge	golden-gate-bridge	non-unesco/07	true	BRIEFED		
+sight-hawaii-big-island	hawaii-big-island	non-unesco/07	false	BRIEFED		
+sight-hollywood-sign	hollywood-sign	non-unesco/07	true	BRIEFED		
+sight-lincoln-memorial	lincoln-memorial	non-unesco/07	true	BRIEFED		
+sight-mauna-kea	mauna-kea	non-unesco/07	false	BRIEFED		
+sight-mojave	mojave	non-unesco/07	false	BRIEFED		
+sight-mount-rushmore	mount-rushmore	non-unesco/07	true	BRIEFED		
+sight-mount-st-helens	mount-st-helens	non-unesco/07	false	BRIEFED		
+sight-oahu	oahu	non-unesco/07	false	BRIEFED		
+sight-sonoran	sonoran	non-unesco/07	false	BRIEFED		
+sight-space-needle	space-needle	non-unesco/07	true	BRIEFED		
+sight-white-house	white-house	non-unesco/07	true	BRIEFED		
+sight-times-square	times-square	non-unesco/07	true	BRIEFED		
+sight-yellowstone	yellowstone	non-unesco/07	false	BRIEFED		
+sight-yosemite-falls	yosemite-falls	non-unesco/07	false	BRIEFED		
+sight-zion	zion	non-unesco/07	false	BRIEFED		
+sight-st-peters-basilica	st-peters-basilica	non-unesco/07	true	BRIEFED		

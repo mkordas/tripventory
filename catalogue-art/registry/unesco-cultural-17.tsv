@@ -1,0 +1,43 @@
+# Living Atlas place-art registry shard unesco-cultural/17 (TV-812; ticket TV-861).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+unesco-496	496	unesco-cultural/17	false	BRIEFED		
+unesco-374	374	unesco-cultural/17	false	BRIEFED		
+unesco-428	428	unesco-cultural/17	false	BRIEFED		
+unesco-1215	1215	unesco-cultural/17	false	BRIEFED		
+unesco-1030	1030	unesco-cultural/17	false	BRIEFED		
+unesco-370	370	unesco-cultural/17	false	BRIEFED		
+unesco-514	514	unesco-cultural/17	false	BRIEFED		
+unesco-371	371	unesco-cultural/17	false	BRIEFED		
+unesco-1594	1594	unesco-cultural/17	false	BRIEFED		
+unesco-795	795	unesco-cultural/17	false	BRIEFED		
+unesco-429	429	unesco-cultural/17	false	BRIEFED		
+unesco-728	728	unesco-cultural/17	false	BRIEFED		
+unesco-1303	1303	unesco-cultural/17	false	BRIEFED		
+unesco-1084	1084	unesco-cultural/17	false	BRIEFED		
+unesco-1028	1028	unesco-cultural/17	false	BRIEFED		
+unesco-387	387	unesco-cultural/17	false	BRIEFED		
+sight-stonehenge	stonehenge	unesco-cultural/17	true	BRIEFED		
+unesco-372	372	unesco-cultural/17	false	BRIEFED		
+unesco-422	422	unesco-cultural/17	false	BRIEFED		
+unesco-1485	1485	unesco-cultural/17	false	BRIEFED		
+unesco-1633	1633	unesco-cultural/17	false	BRIEFED		
+sight-tower-of-london	tower-of-london	unesco-cultural/17	true	BRIEFED		
+unesco-710	710	unesco-cultural/17	false	BRIEFED		
+unesco-708	708	unesco-cultural/17	false	BRIEFED		
+unesco-709	709	unesco-cultural/17	false	BRIEFED		
+unesco-1500	1500	unesco-cultural/17	false	BRIEFED		
+sight-acropolis	acropolis	unesco-cultural/17	true	BRIEFED		
+unesco-780	780	unesco-cultural/17	false	BRIEFED		
+unesco-393	393	unesco-cultural/17	false	BRIEFED		
+unesco-511	511	unesco-cultural/17	false	BRIEFED		
+unesco-517	517	unesco-cultural/17	false	BRIEFED		
+unesco-1517	1517	unesco-cultural/17	false	BRIEFED		
+unesco-941	941	unesco-cultural/17	false	BRIEFED		
+unesco-530	530	unesco-cultural/17	false	BRIEFED		
+unesco-493	493	unesco-cultural/17	false	BRIEFED		
+sight-meteora	meteora	unesco-cultural/17	true	BRIEFED		
+unesco-1733	1733	unesco-cultural/17	false	BRIEFED		
+unesco-537	537	unesco-cultural/17	false	BRIEFED		
+unesco-454	454	unesco-cultural/17	false	BRIEFED		
+unesco-978	978	unesco-cultural/17	false	BRIEFED		

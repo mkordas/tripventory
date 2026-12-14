@@ -1,0 +1,43 @@
+# Living Atlas place-art registry shard unesco-cultural/09 (TV-812; ticket TV-853).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-angkor-wat	angkor-wat	unesco-cultural/09	true	BRIEFED		
+unesco-1748	1748	unesco-cultural/09	false	BRIEFED		
+unesco-1667	1667	unesco-cultural/09	false	BRIEFED		
+unesco-1224	1224	unesco-cultural/09	false	BRIEFED		
+unesco-1532	1532	unesco-cultural/09	false	BRIEFED		
+unesco-1477	1477	unesco-cultural/09	false	BRIEFED		
+unesco-816	816	unesco-cultural/09	false	BRIEFED		
+unesco-1666	1666	unesco-cultural/09	false	BRIEFED		
+unesco-977	977	unesco-cultural/09	false	BRIEFED		
+unesco-976	976	unesco-cultural/09	false	BRIEFED		
+unesco-737	737	unesco-cultural/09	false	BRIEFED		
+unesco-1324	1324	unesco-cultural/09	false	BRIEFED		
+unesco-817	817	unesco-cultural/09	false	BRIEFED		
+unesco-738	738	unesco-cultural/09	false	BRIEFED		
+unesco-1439	1439	unesco-cultural/09	false	BRIEFED		
+unesco-1740	1740	unesco-cultural/09	false	BRIEFED		
+unesco-1319	1319	unesco-cultural/09	false	BRIEFED		
+unesco-1562	1562	unesco-cultural/09	false	BRIEFED		
+unesco-736	736	unesco-cultural/09	false	BRIEFED		
+unesco-1498	1498	unesco-cultural/09	false	BRIEFED		
+unesco-1587	1587	unesco-cultural/09	false	BRIEFED		
+unesco-479	479	unesco-cultural/09	false	BRIEFED		
+unesco-481	481	unesco-cultural/09	false	BRIEFED		
+unesco-201	201	unesco-cultural/09	false	BRIEFED		
+unesco-451	451	unesco-cultural/09	false	BRIEFED		
+unesco-561	561	unesco-cultural/09	false	BRIEFED		
+unesco-200	200	unesco-cultural/09	false	BRIEFED		
+unesco-450	450	unesco-cultural/09	false	BRIEFED		
+sight-sigiriya	sigiriya	unesco-cultural/09	false	BRIEFED		
+unesco-1110	1110	unesco-cultural/09	false	BRIEFED		
+unesco-1339	1339	unesco-cultural/09	false	BRIEFED		
+sight-bagan-temples	bagan-temples	unesco-cultural/09	true	BRIEFED		
+unesco-1444	1444	unesco-cultural/09	false	BRIEFED		
+unesco-1621	1621	unesco-cultural/09	false	BRIEFED		
+unesco-1440	1440	unesco-cultural/09	false	BRIEFED		
+unesco-1081	1081	unesco-cultural/09	false	BRIEFED		
+unesco-1382	1382	unesco-cultural/09	false	BRIEFED		
+unesco-1759	1759	unesco-cultural/09	false	BRIEFED		
+unesco-1396	1396	unesco-cultural/09	false	BRIEFED		
+unesco-1734	1734	unesco-cultural/09	false	BRIEFED		

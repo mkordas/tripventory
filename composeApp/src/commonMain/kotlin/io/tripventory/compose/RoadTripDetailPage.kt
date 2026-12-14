@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,7 +53,8 @@ internal fun RoadTripDetailPage(
     strings: UiStrings,
     onBack: () -> Unit,
     onEdit: () -> Unit,
-    backLabel: String? = null
+    backLabel: String? = null,
+    onOpenPlace: ((String) -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
     val readCache = rememberOfflineReadCache(accountNamespace)
@@ -165,7 +167,11 @@ internal fun RoadTripDetailPage(
                             trip.cityStops.forEachIndexed { index, stop ->
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text("${index + 1}.", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
-                                    Column(Modifier.weight(1f)) {
+                                    Column(
+                                        Modifier.weight(1f).then(
+                                            if (onOpenPlace != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpenPlace(stop.geoEntityId) }.testTag("road-trip-stop-open") else Modifier
+                                        )
+                                    ) {
                                         Text(stop.cityName, fontWeight = FontWeight.SemiBold)
                                         val detail = listOfNotNull(
                                             stop.countryNames.firstOrNull(),

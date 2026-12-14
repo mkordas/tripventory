@@ -17,7 +17,9 @@ data class LogbookEntryDto(
     val title: String,
     val subtitle: String? = null,
     val geoEntityId: String? = null,
-    val relations: List<LogbookRelationDto> = emptyList()
+    val relations: List<LogbookRelationDto> = emptyList(),
+    /** Road-trip entry id for TRIP rows (not the activity id); null otherwise. */
+    val targetId: String? = null
 )
 
 @Serializable

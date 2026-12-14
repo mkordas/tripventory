@@ -52,6 +52,17 @@ class OnThisDayStateTest {
     }
 
     @Test
+    fun `place opened from a logbook detail still returns to the logbook`() {
+        val nav = LogbookMemoryNavigation()
+        val flight = io.tripventory.shared.domain.AppRoute.FlightDetail("f")
+        val place = io.tripventory.shared.domain.AppRoute.EntityCard("g")
+        val explore = io.tripventory.shared.domain.AppRoute.Explore()
+        nav.navigating(io.tripventory.shared.domain.AppRoute.Logbook, flight)
+        nav.navigating(flight, place)
+        assertEquals(io.tripventory.shared.domain.AppRoute.Logbook, nav.backFrom(place, explore))
+    }
+
+    @Test
     fun `years ago picks singular, few and many forms`() {
         assertEquals(UiTextWorld.LOGBOOK_TODAY_YEARS_ONE, yearsAgoKey(1))
         assertEquals(UiTextWorld.LOGBOOK_TODAY_YEARS_FEW, yearsAgoKey(3))

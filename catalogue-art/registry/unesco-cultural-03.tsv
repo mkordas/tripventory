@@ -1,0 +1,43 @@
+# Living Atlas place-art registry shard unesco-cultural/03 (TV-812; ticket TV-847).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+unesco-194	194	unesco-cultural/03	false	BRIEFED		
+unesco-193	193	unesco-cultural/03	false	BRIEFED		
+unesco-90	90	unesco-cultural/03	false	BRIEFED		
+sight-abu-simbel	abu-simbel	unesco-cultural/03	true	BRIEFED		
+unesco-89	89	unesco-cultural/03	false	BRIEFED		
+sight-karnak-luxor	karnak-luxor	unesco-cultural/03	true	BRIEFED		
+sight-pyramids-giza	pyramids-giza	unesco-cultural/03	true	BRIEFED		
+unesco-954	954	unesco-cultural/03	false	BRIEFED		
+unesco-1130	1130	unesco-cultural/03	false	BRIEFED		
+unesco-278	278	unesco-cultural/03	false	BRIEFED		
+unesco-1437	1437	unesco-cultural/03	false	BRIEFED		
+unesco-277	277	unesco-cultural/03	false	BRIEFED		
+unesco-276	276	unesco-cultural/03	false	BRIEFED		
+unesco-1481	1481	unesco-cultural/03	false	BRIEFED		
+sight-western-wall-jerusalem	western-wall-jerusalem	unesco-cultural/03	true	BRIEFED		
+unesco-689	689	unesco-cultural/03	false	BRIEFED		
+unesco-1446	1446	unesco-cultural/03	false	BRIEFED		
+sight-petra	petra	unesco-cultural/03	true	BRIEFED		
+unesco-327	327	unesco-cultural/03	false	BRIEFED		
+unesco-1093	1093	unesco-cultural/03	false	BRIEFED		
+unesco-1721	1721	unesco-cultural/03	false	BRIEFED		
+sight-wadi-rum	wadi-rum	unesco-cultural/03	false	BRIEFED		
+unesco-293	293	unesco-cultural/03	false	BRIEFED		
+unesco-294	294	unesco-cultural/03	false	BRIEFED		
+unesco-295	295	unesco-cultural/03	false	BRIEFED		
+unesco-1810	1810	unesco-cultural/03	false	BRIEFED		
+unesco-850	850	unesco-cultural/03	false	BRIEFED		
+unesco-1702	1702	unesco-cultural/03	false	BRIEFED		
+unesco-299	299	unesco-cultural/03	false	BRIEFED		
+unesco-190	190	unesco-cultural/03	false	BRIEFED		
+unesco-183	183	unesco-cultural/03	false	BRIEFED		
+unesco-184	184	unesco-cultural/03	false	BRIEFED		
+unesco-362	362	unesco-cultural/03	false	BRIEFED		
+unesco-287	287	unesco-cultural/03	false	BRIEFED		
+unesco-836	836	unesco-cultural/03	false	BRIEFED		
+unesco-793	793	unesco-cultural/03	false	BRIEFED		
+sight-jemaa-el-fnaa	jemaa-el-fnaa	unesco-cultural/03	false	BRIEFED		
+unesco-444	444	unesco-cultural/03	false	BRIEFED		
+unesco-753	753	unesco-cultural/03	false	BRIEFED		
+unesco-170	170	unesco-cultural/03	false	BRIEFED		
