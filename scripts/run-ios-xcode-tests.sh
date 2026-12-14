@@ -109,6 +109,7 @@ if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
   SDK_NAME="iphonesimulator${XCODE_VERSION}" \
   PLATFORM_NAME=iphonesimulator \
   ARCHS=arm64 \
+  CONFIGURATION_BUILD_DIR="$PRODUCTS_DIR" \
   TARGET_BUILD_DIR="$PRODUCTS_DIR" \
   BUILT_PRODUCTS_DIR="$PRODUCTS_DIR" \
   FRAMEWORKS_FOLDER_PATH="Tripventory.app/Frameworks" \
