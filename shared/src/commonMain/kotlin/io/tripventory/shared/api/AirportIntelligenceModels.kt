@@ -77,3 +77,46 @@ data class AirportDelayIndexDto(
     val averageDelayMinutes: Int? = null,
     val methodology: String
 )
+
+/** One other endpoint of the selected airport, with separate inbound (other → selected) and outbound (selected → other) counts. */
+@Serializable
+data class AirportConnectionDto(
+    val otherAirportId: String? = null,
+    val otherIataCode: String,
+    val outboundCount: Int,
+    val inboundCount: Int
+) {
+    val totalCount: Int get() = outboundCount + inboundCount
+}
+
+/** TV-358: the user's own actual flights at one airport, grouped by the other endpoint; [neighbors] holds the top five. */
+@Serializable
+data class AirportConnectionsDto(
+    val airportId: String,
+    val neighbors: List<AirportConnectionDto>,
+    /** Distinct other endpoints beyond [neighbors]. */
+    val remainingDistinct: Int = 0,
+    /** Eligible flights whose other endpoint could not be resolved; excluded from the ranking, never guessed. */
+    val unknownEndpointFlights: Int = 0
+)
+
+@Serializable
+data class AirportConnectionFlightDto(
+    val flightId: String,
+    val flightNumber: String?,
+    /** OUTBOUND (selected airport is the origin) or INBOUND. */
+    val direction: String,
+    val status: String,
+    val originIata: String,
+    val destinationIata: String,
+    val effectiveDepartureDateLocal: String
+)
+
+@Serializable
+data class AirportConnectionFlightsPageDto(
+    val items: List<AirportConnectionFlightDto>,
+    val page: Int,
+    val pageSize: Int,
+    val totalCount: Long,
+    val hasNext: Boolean
+)

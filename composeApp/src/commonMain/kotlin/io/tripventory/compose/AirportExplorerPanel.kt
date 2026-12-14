@@ -154,6 +154,7 @@ fun AirportExplorerPanel(
                     onOpenUrl = { url -> try { uriHandler.openUri(url) } catch (_: Throwable) {} },
                     collectorView = collectorView?.takeIf { it.first.geoEntityId == current.airport.geoEntityId }
                 )
+                AirportConnectionsSection(api, collector, current.airport.geoEntityId, current.airport.iataCode, accountNamespace)
             }
         }
     }
