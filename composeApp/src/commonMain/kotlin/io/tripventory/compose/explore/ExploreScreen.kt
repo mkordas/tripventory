@@ -69,6 +69,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
+import kotlin.time.Clock
 
 internal enum class ExploreSection(val routeSegment: String?) {
     DISCOVER(null),
@@ -232,7 +233,15 @@ private fun ExploreHubContent(
             readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
         )
     }
-    var unescoSights by remember(accountNamespace) { mutableStateOf(emptyList<SightCatalogItemDto>()) }
+    val unescoLanguage = strings.language.code
+    var unescoCache by remember(accountNamespace, unescoLanguage) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer())
+            ?.takeIf { it.isUsableFor(unescoLanguage) })
+    }
+    val unescoSights = unescoCache?.items.orEmpty()
+    var unescoLoading by remember(accountNamespace, unescoLanguage) { mutableStateOf(true) }
+    var unescoFresh by remember(accountNamespace, unescoLanguage) { mutableStateOf(false) }
+    var unescoError by remember(accountNamespace, unescoLanguage) { mutableStateOf<Throwable?>(null) }
     var airports by remember(accountNamespace) { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
     var visitedAirportIds by remember(accountNamespace) { mutableStateOf(emptySet<String>()) }
     // World-set load state (TV-401): settled once both requests finished; the last failure is kept for the shared state UI.
@@ -270,14 +279,27 @@ private fun ExploreHubContent(
     }
 
     // Separate effect: the large UNESCO list must never delay the other sets.
-    LaunchedEffect(api, accountNamespace, active, setsReload) {
+    LaunchedEffect(api, accountNamespace, unescoLanguage, active, setsReload) {
         if (!active) return@LaunchedEffect
-        cancellableRunCatching { api.listUnescoSights() }.onSuccess { unescoSights = it }
+        unescoLoading = true
+        unescoFresh = false
+        unescoError = null
+        cancellableRunCatching {
+            val rows = api.listUnescoSights()
+            check(UnescoProgressCache.isCompleteRoster(rows)) { "Incomplete UNESCO collection response" }
+            UnescoProgressCache(unescoLanguage, Clock.System.now().toString(), rows)
+        }.onSuccess { fresh ->
+            unescoCache = fresh
+            unescoFresh = true
+            readCache.save(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer(), fresh)
+        }.onFailure { unescoError = it }
+        unescoLoading = false
     }
 
-    LaunchedEffect(query, selectedCategory, api, placeCatalogue) {
+    LaunchedEffect(query, selectedCategory, selectedUnescoKinds, api, placeCatalogue, accountNamespace) {
         val trimmed = query.trim()
-        if (trimmed.length < OmniSearchEngine.MIN_QUERY_LENGTH) {
+        remotePlaces = emptyList()
+        if (trimmed.length < OmniSearchEngine.MIN_QUERY_LENGTH || selectedUnescoKinds.isNotEmpty()) {
             remotePlaces = emptyList()
             searchingRemote = false
             return@LaunchedEffect
@@ -553,6 +575,21 @@ private fun ExploreHubContent(
                 }
                 ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN ->
                     EmptyState(unknown = setsState == ScreenStateKind.UNKNOWN)
+            }
+
+            if (!unescoFresh) {
+                val lastUpdated = unescoCache?.fetchedAt?.substringBefore('T')
+                if (unescoCache != null && lastUpdated != null) {
+                    OfflineOrStaleNotice(offline = unescoError != null && unescoError !is ApiCallException, lastUpdated = lastUpdated)
+                }
+                if (unescoLoading && unescoCache == null) LoadingState(tag = "explore-unesco-loading")
+                unescoError?.let { error ->
+                    RetryState(
+                        error = userFacingError(error, strings.text(UiTextWorld.EXPLORE_SET_UNESCO_TITLE) + ": " + strings.text(UiText.GENERIC_ERROR)),
+                        onRetry = { setsReload++ },
+                        modifier = Modifier.testTag("explore-unesco-retry")
+                    )
+                }
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
