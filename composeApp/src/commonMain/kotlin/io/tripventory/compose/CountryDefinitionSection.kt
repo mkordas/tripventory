@@ -212,12 +212,11 @@ private fun CompareDifferences(
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 1.dp)
             )
         }
-        items.groupBy { it.categoryCode }.forEach { (code, group) ->
-            if (code.isNotEmpty()) {
-                Text(
-                    categoryName(code).replaceFirstChar { it.uppercase() },
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        // Several category codes can share one name (two "dependent territories" groups): merge them under that heading.
+        items.groupBy { if (it.categoryCode.isEmpty()) "" else categoryName(it.categoryCode).replaceFirstChar { c -> c.uppercase() } }
+            .forEach { (heading, group) ->
+            if (heading.isNotEmpty()) {
+                Text(heading, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 group.take(COMPARE_NAMES_PER_GROUP).forEach { country ->
