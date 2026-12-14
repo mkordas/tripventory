@@ -1,0 +1,43 @@
+# Living Atlas place-art registry shard unesco-cultural/16 (TV-812; ticket TV-860).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+unesco-1256	1256	unesco-cultural/16	false	BRIEFED		
+unesco-635	635	unesco-cultural/16	false	BRIEFED		
+unesco-770	770	unesco-cultural/16	false	BRIEFED		
+unesco-601	601	unesco-cultural/16	false	BRIEFED		
+unesco-1465	1465	unesco-cultural/16	false	BRIEFED		
+unesco-81	81	unesco-cultural/16	false	BRIEFED		
+unesco-165	165	unesco-cultural/16	false	BRIEFED		
+unesco-1625	1625	unesco-cultural/16	false	BRIEFED		
+unesco-1426	1426	unesco-cultural/16	false	BRIEFED		
+unesco-1337	1337	unesco-cultural/16	false	BRIEFED		
+unesco-1283	1283	unesco-cultural/16	false	BRIEFED		
+unesco-203	203	unesco-cultural/16	false	BRIEFED		
+unesco-228	228	unesco-cultural/16	false	BRIEFED		
+unesco-345	345	unesco-cultural/16	false	BRIEFED		
+unesco-872	872	unesco-cultural/16	false	BRIEFED		
+unesco-932	932	unesco-cultural/16	false	BRIEFED		
+unesco-1181	1181	unesco-cultural/16	false	BRIEFED		
+unesco-1725	1725	unesco-cultural/16	false	BRIEFED		
+sight-mont-saint-michel	mont-saint-michel	unesco-cultural/16	true	BRIEFED		
+unesco-1635	1635	unesco-cultural/16	false	BRIEFED		
+unesco-1360	1360	unesco-cultural/16	false	BRIEFED		
+unesco-160	160	unesco-cultural/16	false	BRIEFED		
+sight-versailles	versailles	unesco-cultural/16	true	BRIEFED		
+unesco-600	600	unesco-cultural/16	false	BRIEFED		
+unesco-229	229	unesco-cultural/16	false	BRIEFED		
+unesco-344	344	unesco-cultural/16	false	BRIEFED		
+unesco-85	85	unesco-cultural/16	false	BRIEFED		
+unesco-873	873	unesco-cultural/16	false	BRIEFED		
+unesco-163	163	unesco-cultural/16	false	BRIEFED		
+unesco-868	868	unesco-cultural/16	false	BRIEFED		
+unesco-1755	1755	unesco-cultural/16	false	BRIEFED		
+unesco-495	495	unesco-cultural/16	false	BRIEFED		
+unesco-1153	1153	unesco-cultural/16	false	BRIEFED		
+unesco-1425	1425	unesco-cultural/16	false	BRIEFED		
+unesco-933	933	unesco-cultural/16	false	BRIEFED		
+unesco-1569	1569	unesco-cultural/16	false	BRIEFED		
+unesco-84	84	unesco-cultural/16	false	BRIEFED		
+sight-big-ben	big-ben	unesco-cultural/16	true	BRIEFED		
+unesco-984	984	unesco-cultural/16	false	BRIEFED		
+unesco-425	425	unesco-cultural/16	false	BRIEFED		

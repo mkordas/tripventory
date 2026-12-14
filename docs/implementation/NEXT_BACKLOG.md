@@ -2219,8 +2219,8 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · High · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/validator
 - **Contract:** [Quality gates](../architecture/EXPLORE_ARCHITECTURE.md#quality-gates)
 - **Touch:** `:composeApp:placeArt` (`validate`, `sheet`), `scripts/place-art.sh`, new `catalogue-art/REVIEW.md` (reviewer procedure for G3/G4).
-- **Spec:** Implement G1 and G2 (rasterised 32×32 silhouette IoU against the whole edition, `sibling_of` exemptions), per-shard and `--final` modes, contact-sheet PNGs, and a recognition-test generator that emits for each place the ICON render plus five shuffled candidate names and records the reviewer's answer in the registry. Add a CI job that runs `validate` on changed shards.
-- **Accept:** Fixtures: an unreviewed near-duplicate pair blocks G2; a visually illegible essential silhouette fails G1; an incomplete other shard does not fail a shard run; `--final` fails on any non-`REVIEWED` row; sheets are deterministic; the recognition candidates never leak the answer by order or filename.
+- **Spec:** Implement G1 and G2 (rasterised 32×32 silhouette IoU against the whole edition, `sibling_of` exemptions), per-shard and `--final` modes, contact-sheet PNGs, and a recognition-test generator that emits for each place the ICON render plus five shuffled candidate names and records the independent reviewer's answer in the bound per-place artwork-review evidence before updating the registry. Verify actual renderer/direction, SVG, place, brief and factual-review bindings and G1–G4 evidence per the architecture contract. Add a CI job that runs `validate` on changed shards.
+- **Accept:** Fixtures: an unreviewed near-duplicate pair blocks G2; a visually illegible essential silhouette fails G1; an incomplete other shard does not fail a shard run; `--final` fails on any non-`REVIEWED` row or stale/missing bound evidence (including an edited SVG with updated registry hash, changed direction, brief or renderer version); sheets are deterministic; the recognition candidates never leak the answer by order or filename.
 - **Verify:** `scripts/place-art.sh validate --shard fixtures/01` && `scripts/check.sh composeApp '*PlaceArt*'`
 
 ### TV-869 - Run the three-direction art pilot
@@ -2269,7 +2269,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · High · S · P0 · Depends: TV-837, TV-838, TV-839, TV-840, TV-841, TV-842, TV-843, TV-844, TV-845, TV-846, TV-847, TV-848, TV-849, TV-850, TV-851, TV-852, TV-853, TV-854, TV-855, TV-856, TV-857, TV-858, TV-859, TV-860, TV-861, TV-862, TV-863, TV-864, TV-865, TV-866, TV-867, TV-868, TV-872, TV-873, TV-874, TV-875, TV-876, TV-877, TV-878, TV-879 · Lanes: catalogue-art/coverage
 - **Contract:** [Quality gates](../architecture/EXPLORE_ARCHITECTURE.md#quality-gates)
 - **Touch:** `catalogue-art/registry/<shard>.tsv` aggregate read, CI workflow (final validation job), status file with the audit.
-- **Spec:** Run `--final` over the whole edition; resolve cross-shard near-duplicates and `REJECTED` places (redraw or escalate); make the final validation a required CI check so any later catalogue addition without `REVIEWED` art fails the build.
+- **Spec:** Run `--final` over the whole edition; resolve cross-shard near-duplicates and `REJECTED` places (redraw or escalate); make the final validation a required CI check so any later catalogue addition without `REVIEWED` art or any stale bound G1–G4 evidence fails the build.
 - **Accept:** 100 % of active canonical attractions `REVIEWED`, actual total reported; zero placeholder emblems in a full-catalogue render; full contact sheets linked; removal/merge of a place updates the registry in the same PR.
 - **Verify:** `scripts/place-art.sh validate --final` && `./gradlew -q verifyStaticDataPolicy`
 

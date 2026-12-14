@@ -1,0 +1,150 @@
+{
+  "sight-matterhorn": {
+    "candidate_features": "asymmetric pointed mountain horn with sweeping ridge|steep dark rock face contrasting with snow",
+    "signature_feature": "asymmetric pointed mountain horn with sweeping ridge",
+    "composition": "24 dp: asymmetric pointed mountain horn with sweeping ridge; one steep asymmetric pointed mountain horn with sweeping ridge. 48 dp: steep dark rock face contrasting with snow. PLATE: documented Zermatt profile with no invented route.",
+    "avoid": "No generic symmetric triangle, invented summit hook direction or compass-dependent face claim. Also avoid generic symmetric pyramid or invented summit hook."
+  },
+  "sight-eiffel-tower": {
+    "candidate_features": "tapering iron lattice silhouette with flared legs and open base arch|simplified stepped observation platforms|needle spire at summit",
+    "signature_feature": "tapering iron lattice silhouette with flared legs and open base arch",
+    "composition": "24 dp: tapering iron lattice silhouette with flared legs and open base arch; one broad arch void and tapering lattice tower; keep flared feet distinct. 48 dp: two or three simplified platform bands and a few large lattice openings. PLATE: verified ironwork and observation decks.",
+    "avoid": "Avoid solid needle tower, closed base, dense hairline lattice."
+  },
+  "sight-notre-dame-paris": {
+    "candidate_features": "twin flat-topped square bell towers and central circular rose window|three pointed arched west portals|slender central crossing fleche",
+    "signature_feature": "twin flat-topped square bell towers and central circular rose window",
+    "composition": "24 dp: twin flat-topped square bell towers and central circular rose window; two squared tower tops flanking a central rose-window void. 48 dp: three simplified pointed portals beneath the rose window. PLATE: documented west facade details.",
+    "avoid": "Avoid pointed twin spires or a spire dominating the west facade."
+  },
+  "sight-santorini": {
+    "candidate_features": "dark volcanic caldera cliff crowned by a white settlement ribbon|deep Aegean water below",
+    "signature_feature": "dark volcanic caldera cliff crowned by a white settlement ribbon",
+    "composition": "24 dp: dark volcanic caldera cliff crowned by a white settlement ribbon; emphasize the stepped white-on-dark rim silhouette rather than a lone dome. 48 dp: one deep Aegean water band below the cliff. PLATE: documented or explicitly generalized island-wide caldera landscape.",
+    "avoid": "No isolated dominant blue dome, which belongs to the Oia companion icon; no invented eruption. Also avoid dominant close-up blue dome reserved for Oia."
+  },
+  "sight-iguazu-falls": {
+    "candidate_features": "semicircular curtain of multiple stepped cascades|dark basalt cliff ledges between drops|rising mist plume in gorge|lush subtropical rainforest canopy rim",
+    "signature_feature": "semicircular curtain of multiple stepped cascades",
+    "composition": "24 dp: semicircular curtain of multiple stepped cascades; curved multi-drop waterfall rim with separated water curtains. 48 dp: dark ledges and one gorge mist shape. PLATE: documented Devil's Throat rim panorama.",
+    "avoid": "Avoid single straight waterfall curtain."
+  },
+  "sight-victoria-falls": {
+    "candidate_features": "wide horizontal basalt chasm lip with sheer vertical water curtain|sheer vertical sheet of falling Zambezi water|billowing smoke-like spray cloud above|narrow zig-zag gorge foreground",
+    "signature_feature": "wide horizontal basalt chasm lip with sheer vertical water curtain",
+    "composition": "24 dp: wide horizontal basalt chasm lip with sheer vertical water curtain; long near-horizontal waterfall lip and sheer falling water. 48 dp: smoke-like spray and narrow gorge foreground. PLATE: documented opposite-rim view.",
+    "avoid": "Avoid curved stepped multi-drop Iguazu silhouette."
+  },
+  "sight-ha-long-bay": {
+    "candidate_features": "steep vegetated limestone karst pillars|clustered sea stacks receding in depth|calm emerald bay water|traditional junk sail silhouette scale cue",
+    "signature_feature": "steep vegetated limestone karst pillars",
+    "composition": "24 dp: steep vegetated limestone karst pillars; cluster of steep limestone sea stacks rising from a water line. 48 dp: vary pillar heights and add simple vegetated caps. PLATE: documented bay viewpoint; boat only if visible or explicitly symbolic.",
+    "avoid": "Avoid generic mountain chain or dominant boat."
+  },
+  "sight-skocjan-caves": {
+    "candidate_features": "slender high footbridge across a deep underground canyon|vaulted rock arch framing the chasm",
+    "signature_feature": "slender high footbridge across a deep underground canyon",
+    "composition": "24 dp: slender high footbridge across a deep underground canyon; slender high footbridge across a deep underground canyon. 48 dp: vaulted rock arch framing the chasm. PLATE: documented interior viewpoint and river context.",
+    "avoid": "Avoid generic stalactite cave without the bridge."
+  },
+  "sight-grand-canyon": {
+    "candidate_features": "deep terraced canyon gorge with horizontal rock strata|horizontal banded red-rock strata walls|stepped central buttes and mesas|winding Colorado River ribbon far below",
+    "signature_feature": "deep terraced canyon gorge with horizontal rock strata",
+    "composition": "24 dp: deep terraced canyon gorge with horizontal rock strata; stepped opposing canyon walls and two broad horizontal strata bands. 48 dp: one mesa and a lower river ribbon if visible. PLATE: documented South Rim viewpoint and geological layers.",
+    "avoid": "Avoid generic mountain valley or a river dominating the glyph."
+  },
+  "sight-yosemite": {
+    "candidate_features": "distinctive sheared Half Dome granite silhouette|low pine-forested valley foreground",
+    "signature_feature": "distinctive sheared Half Dome granite silhouette",
+    "composition": "24 dp: distinctive sheared Half Dome granite silhouette; Half Dome alone with its steep cut face and curved back. 48 dp: low pine-forested valley foreground. PLATE: documented Half Dome viewpoint.",
+    "avoid": "No collage of El Capitan, Bridalveil Fall and Half Dome at glyph scale. Also avoid collage of El Capitan, Bridalveil Fall and Half Dome."
+  },
+  "sight-petra": {
+    "candidate_features": "Al-Khazneh rock-cut classical facade with central tholos urn|broken pediment with central tholos urn|Corinthian columns carved into sheer cliff|framing rose-red sandstone canyon walls",
+    "signature_feature": "Al-Khazneh rock-cut classical facade with central tholos urn",
+    "composition": "24 dp: Al-Khazneh rock-cut classical facade with central tholos urn; Treasury facade and central urn silhouette framed by rock. 48 dp: simplified columns and broken pediment. PLATE: documented Siq approach and sandstone detail.",
+    "avoid": "Avoid freestanding generic temple or invented rock-cut facade."
+  },
+  "sight-uluru": {
+    "candidate_features": "massive low rounded sandstone monolith rising abruptly from flat plain|vertical weathered ribs and fissures|sparse spinifex scrub foreground",
+    "signature_feature": "massive low rounded sandstone monolith rising abruptly from flat plain",
+    "composition": "24 dp: massive low rounded sandstone monolith rising abruptly from flat plain; broad low rounded rock profile with abrupt sides on a flat horizon. 48 dp: a few broad weathered ribs and fissures. PLATE: documented publicly permitted view; follow Anangu cultural guidance.",
+    "avoid": "Avoid flat rectangular mesa, sacred restricted imagery or climbers.",
+    "cultural_sensitivity": "Follow Anangu guidance on culturally restricted imagery and viewpoints; no climbing depiction."
+  },
+  "unesco-1194": {
+    "candidate_features": "broad rolling hillside of curving stepped rice terrace contours|small irrigation water channel",
+    "signature_feature": "broad rolling hillside of curving stepped rice terrace contours",
+    "composition": "24 dp: broad rolling hillside of curving stepped rice terrace contours; use a few long sweeping terrace bands, not an anonymous staircase. 48 dp: one small documented irrigation water channel where legible. PLATE: documented Jatiluwih terrace view and irrigation setting; do not add a temple unless visible.",
+    "avoid": "No fabricated temple-and-terrace montage, unrelated shrines or generic rice-field photo tracing. Also avoid fabricated temple-and-terrace montage.",
+    "representative_component": "Subak Landscape of Catur Angga Batukaru (1194rev-004), Jatiluwih",
+    "viewpoint": "elevated view of Jatiluwih rice terraces"
+  },
+  "sight-taj-mahal": {
+    "candidate_features": "central white onion dome and four slender corner minarets forming a symmetrical mausoleum silhouette|central pointed entrance arch",
+    "signature_feature": "central white onion dome and four slender corner minarets forming a symmetrical mausoleum silhouette",
+    "composition": "24 dp: central white onion dome and four slender corner minarets forming a symmetrical mausoleum silhouette; central white onion dome and four slender corner minarets forming a symmetrical mausoleum silhouette. 48 dp: central pointed entrance arch. PLATE: documented reflecting-pool axis and subsidiary details.",
+    "avoid": "Avoid generic dome without minarets."
+  },
+  "sight-fuji": {
+    "candidate_features": "broad symmetrical volcanic stratocone with truncated summit and snowcap|scalloped snowcap boundary|calm foreground lake reflection",
+    "signature_feature": "broad symmetrical volcanic stratocone with truncated summit and snowcap",
+    "composition": "24 dp: broad symmetrical volcanic stratocone with truncated summit and snowcap; broad balanced cone with a short flat summit and snowcap division. 48 dp: scalloped snow boundary and optional lake band. PLATE: documented distant lakeside view.",
+    "avoid": "Avoid sharp Matterhorn-like horn or perfect triangular summit."
+  },
+  "sight-angkor-wat": {
+    "candidate_features": "lotus-bud towers with taller central tower above long stepped gallery|long stepped gallery base|horizontal reflecting moat line",
+    "signature_feature": "lotus-bud towers with taller central tower above long stepped gallery",
+    "composition": "24 dp: lotus-bud towers with taller central tower above long stepped gallery; tall central lotus-bud tower and visible flanking towers on a long horizontal gallery. 48 dp: stepped tower profiles and one reflection band if space allows. PLATE: verified causeway viewpoint; retain five-tower plan without forcing all towers into view.",
+    "avoid": "Avoid generic pagoda or invented five fully visible towers from every angle."
+  },
+  "unesco-1363": {
+    "candidate_features": "reconstructed thatched prehistoric timber dwelling on visible wooden piles|cluster of vertical wooden piles in lake water|timber walkway plank to shore|distant alpine mountain ridge backdrop",
+    "signature_feature": "reconstructed thatched prehistoric timber dwelling on visible wooden piles",
+    "composition": "24 dp: reconstructed thatched prehistoric timber dwelling on visible wooden piles; one thatched timber house raised on visible wooden piles. 48 dp: simple shoreline water band and documented reconstruction details. PLATE: explicitly symbolic reconstruction informed by the selected archaeological component.",
+    "avoid": "Avoid claiming standing prehistoric houses survive or that an open-air museum is the inscribed site.",
+    "representative_component": "Unteruhldingen-Stollenwiesen (DE-BW-10)"
+  },
+  "sight-prague-castle": {
+    "candidate_features": "St. Vitus Cathedral spires above long palace ridge|long horizontal palace facade below|sloping terraced hillside|foreground river bridge arch hint",
+    "signature_feature": "St. Vitus Cathedral spires above long palace ridge",
+    "composition": "24 dp: St. Vitus Cathedral spires above long palace ridge; tall cathedral spires breaking a long low palace skyline. 48 dp: terraced hillside beneath the palace. PLATE: documented riverbank viewpoint; bridge only if visible.",
+    "avoid": "Avoid isolated cathedral or arbitrary bridge silhouette."
+  },
+  "sight-cologne-cathedral": {
+    "candidate_features": "twin openwork Gothic spires|deeply recessed triple west portals|steep nave roofline|pointed lancet rose-bay window",
+    "signature_feature": "twin openwork Gothic spires",
+    "composition": "24 dp: twin openwork Gothic spires; two closely spaced pointed spires with a shared facade base. 48 dp: large lancet openings and simplified west portals. PLATE: documented Gothic facade tracery.",
+    "avoid": "Avoid flat-topped towers or excessive micro-tracery."
+  },
+  "sight-sagrada-familia": {
+    "candidate_features": "four tall perforated spindle towers of the Nativity facade|sculpted organic gabled portals|parabolic modernist finials",
+    "signature_feature": "four tall perforated spindle towers of the Nativity facade",
+    "composition": "24 dp: four tall perforated spindle towers of the Nativity facade above the sculptural base; avoid a generic pair of Gothic spires. 48 dp: one large simplified perforation rhythm and organic portal silhouette. PLATE: dated, verified Nativity facade view; do not require towers outside the inscribed component.",
+    "avoid": "Avoid generic straight Gothic spires or tiny decorative holes."
+  },
+  "sight-acropolis": {
+    "candidate_features": "Parthenon Doric colonnade and pediment atop rocky citadel outcrop|fortified retaining walls along cliff|open ruined roof profile",
+    "signature_feature": "Parthenon Doric colonnade and pediment atop rocky citadel outcrop",
+    "composition": "24 dp: Parthenon Doric colonnade and pediment atop rocky citadel outcrop; low colonnaded temple on a conspicuous rocky hill. 48 dp: simplified retaining wall and ruined pediment. PLATE: documented Acropolis viewpoint.",
+    "avoid": "Avoid intact generic temple on a flat ground line."
+  },
+  "sight-dubrovnik-old-town": {
+    "candidate_features": "thick seaside limestone fortifications enclosing pitched rooftops|circular Minceta bastion where visible|Adriatic headland meeting sea",
+    "signature_feature": "thick seaside limestone fortifications enclosing pitched rooftops",
+    "composition": "24 dp: thick seaside limestone fortifications enclosing pitched rooftops; walled coastal headland with compact pitched roof cluster. 48 dp: one recognizable bastion and a sea band. PLATE: documented coastal panorama; only include towers visible from the chosen view.",
+    "avoid": "Avoid generic castle or impossible collage of distant towers."
+  },
+  "sight-colosseum": {
+    "candidate_features": "broken elliptical amphitheatre outer wall|three arched tiers below a solid attic level|stepped break in the outer ring",
+    "signature_feature": "broken elliptical amphitheatre outer wall",
+    "composition": "24 dp: broken elliptical amphitheatre outer wall; broken elliptical wall with stepped outer-ring edge and visible arcade openings. 48 dp: three simplified arcade tiers below a solid attic band. PLATE: surviving outer ring and documented stonework.",
+    "avoid": "No fourth arched storey, generic complete stadium or reconstructed intact roof. Also avoid four arched levels or a reconstructed intact stadium."
+  },
+  "sight-machu-picchu": {
+    "candidate_features": "steep Huayna Picchu peak above stepped Inca terraces|roofless dry-stone ruins",
+    "signature_feature": "steep Huayna Picchu peak above stepped Inca terraces",
+    "composition": "24 dp: steep Huayna Picchu peak above stepped Inca terraces; one fused silhouette, neither a mountain alone nor generic terraces. 48 dp: a small roofless dry-stone ruin cluster between the peak and terraces. PLATE: documented classic saddle panorama; preserve the relative silhouettes.",
+    "avoid": "No generic roofed village, invented buildings or conflation with Huayna Picchu summit access. Also avoid roofed village or peak alone."
+  }
+}

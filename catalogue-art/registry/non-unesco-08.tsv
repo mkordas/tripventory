@@ -1,0 +1,28 @@
+# Living Atlas place-art registry shard non-unesco/08 (TV-812; ticket TV-844).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-aconcagua	aconcagua	non-unesco/08	false	BRIEFED		
+sight-fitz-roy	fitz-roy	non-unesco/08	false	BRIEFED		
+sight-iguazu-falls	iguazu-falls	non-unesco/08	true	BRIEFED		
+sight-tierra-del-fuego	tierra-del-fuego	non-unesco/08	false	BRIEFED		
+sight-salar-de-uyuni	salar-de-uyuni	non-unesco/08	false	BRIEFED		
+sight-sugarloaf-mountain	sugarloaf-mountain	non-unesco/08	false	BRIEFED		
+sight-atacama	atacama	non-unesco/08	false	BRIEFED		
+sight-easter-island	easter-island	non-unesco/08	false	BRIEFED		
+sight-torres-del-paine	torres-del-paine	non-unesco/08	true	BRIEFED		
+sight-cuba	cuba	non-unesco/08	false	BRIEFED		
+sight-cotopaxi	cotopaxi	non-unesco/08	false	BRIEFED		
+sight-galapagos-santa-cruz	galapagos-santa-cruz	non-unesco/08	false	BRIEFED		
+sight-kaieteur-falls	kaieteur-falls	non-unesco/08	false	BRIEFED		
+sight-jamaica	jamaica	non-unesco/08	false	BRIEFED		
+sight-saint-lucia	saint-lucia	non-unesco/08	false	BRIEFED		
+sight-cave-of-crystals	cave-of-crystals	non-unesco/08	false	BRIEFED		
+sight-popocatepetl	popocatepetl	non-unesco/08	false	BRIEFED		
+sight-gocta	gocta	non-unesco/08	false	BRIEFED		
+sight-huayna-picchu	huayna-picchu	non-unesco/08	false	BRIEFED		
+sight-lake-titicaca	lake-titicaca	non-unesco/08	false	BRIEFED		
+sight-angel-falls	angel-falls	non-unesco/08	false	BRIEFED		
+sight-mount-roraima	mount-roraima	non-unesco/08	false	BRIEFED		
+sight-antarctic-polar-desert	antarctic-polar-desert	non-unesco/08	false	BRIEFED		
+sight-mount-erebus	mount-erebus	non-unesco/08	false	BRIEFED		
+sight-vinson-massif	vinson-massif	non-unesco/08	false	BRIEFED		
