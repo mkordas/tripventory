@@ -71,6 +71,8 @@ internal fun CountryMapPicker(
     selection: CountryCategorySelection = CountryCategorySelection(emptySet()),
     flightRoutes: io.tripventory.shared.flight.FlightRouteMap? = null,
     landmarkPins: List<CollectedLandmarkPin> = emptyList(),
+    /** Session-only marks over airport-contact-only countries (TV-341); never alters the actual fill. */
+    airportContactKeys: Set<String> = emptySet(),
     onSelect: (CountryItemDto) -> Unit
 ) {
     val includeUkConstituents = selection.includeUkConstituents
@@ -115,6 +117,7 @@ internal fun CountryMapPicker(
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val oceanTop = if (darkTheme) Color(0xFF0E2238) else Color(0xFFD9EEFA)
     val oceanBottom = if (darkTheme) Color(0xFF0A192B) else Color(0xFFC2E2F5)
+    val markColor = io.tripventory.compose.explore.airportContactMarkColor(darkTheme)
     val globeFrame = if (darkTheme) Color(0xFF2B4C73) else Color(0xFF9AC5E0)
     val graticule = if (darkTheme) Color(0x2893C5FD) else Color(0x385B8FB9)
     val normalLand = if (darkTheme) Color(0xFF2D3C4E) else Color(0xFFF3F2EE)
@@ -309,6 +312,14 @@ internal fun CountryMapPicker(
                                 else -> normalBorder
                             }
                             drawPath(projected.path, fill)
+                            if (projected.countryKey in airportContactKeys && !isVisited) {
+                                drawPath(projected.path, markColor.copy(alpha = 0.35f))
+                                // Small territories are a few pixels wide at world scale: an outline and halo keep them findable.
+                                drawPath(projected.path, markColor, style = Stroke(width = 1.6.dp.toPx() * invZoom))
+                                val box = projected.path.getBounds()
+                                val halo = (maxOf(box.width, box.height) / 2f + 3.dp.toPx() * invZoom).coerceAtLeast(7.dp.toPx() * invZoom)
+                                drawCircle(markColor, radius = halo, center = box.center, style = Stroke(width = 1.4.dp.toPx() * invZoom))
+                            }
                             drawPath(projected.path, border, style = if (isSelected) selectedStrokeStyle else baseStrokeStyle)
                         }
 
@@ -330,6 +341,9 @@ internal fun CountryMapPicker(
                             val radius = (3.4.dp.toPx() * invZoom).coerceAtLeast(1.4.dp.toPx() * invZoom)
                             drawCircle(color, radius = radius, center = point)
                             drawCircle(markerOutline, radius = radius + 0.8.dp.toPx() * invZoom, center = point, style = Stroke(width = 0.8.dp.toPx() * invZoom))
+                            if (item.mapKey in airportContactKeys && !item.visited) {
+                                drawCircle(markColor, radius = radius + 2.4.dp.toPx() * invZoom, center = point, style = Stroke(width = 1.4.dp.toPx() * invZoom))
+                            }
                         }
 
                         // Collected landmarks: emblem pins above the tap-assist markers, so they are never hidden by them
