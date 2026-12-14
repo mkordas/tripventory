@@ -132,4 +132,30 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.locator("#country-visit-when-year-2026").clickCompose()
         assertTrue(saveVisit("Add another visit").contains("\"precision\":\"UNKNOWN\""))
     }
+
+    @Test
+    @Tag("smoke")
+    fun `airport only contact shelf explains uncounted countries and toggles a session-only map layer`() = withFailureArtifact {
+        seedManualFlight("QR100", "KRK", "DOH", "2026-03-10T08:00:00", "2026-03-10T15:00:00")
+        seedManualFlight("QR200", "DOH", "BKK", "2026-03-10T18:00:00", "2026-03-11T06:00:00")
+        page.navigate("$webBaseUrl/#/explore")
+        val shelf = page.locator("#airport-contacts-shelf")
+        shelf.waitFor()
+        shelf.scrollIntoViewIfNeeded()
+        val rows = page.locator("[id^='airport-contact-']:not([id^='airport-contact-flight-']):not([id='airport-contact-explain'])")
+        rows.first().waitFor()
+        assertTrue(rows.count() >= 1, "expected at least one airport-only country")
+        rows.first().clickCompose()
+        page.locator("#airport-contact-explain").waitFor()
+        assertEquals(0, page.locator("#airport-contacts-legend").count(), "layer is off by default")
+        page.locator("#airport-contacts-layer").clickCompose()
+        page.locator("#airport-contacts-legend").waitFor()
+        captureEvidence("airport-contacts-wide-light")
+
+        page.setViewportSize(390, 844)
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
+        shelf.scrollIntoViewIfNeeded()
+        page.locator("#airport-contact-explain").waitFor()
+        captureEvidence("airport-contacts-phone-dark")
+    }
 }
