@@ -46,7 +46,7 @@ class RarestFindsService(
             )
         }
         val ids = footprint.visitedEntityIds(userId)
-        val airportFinds = airports.findForRarity(ids).mapNotNull { airport ->
+        val airportFinds = airports.findForRarity(ids, acceptLanguage ?: "en").mapNotNull { airport ->
             val rarity = AirportSnapshotService.assess(airport)
             val tier = rarity.tier ?: return@mapNotNull null
             RarestFindDto(

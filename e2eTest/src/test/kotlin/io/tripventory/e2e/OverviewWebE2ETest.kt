@@ -12,6 +12,52 @@ import java.util.regex.Pattern
 class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `rarest finds use actual lifetime visits and preserve overview history navigation`() = withFailureArtifact {
+        seedManualFlight("FJ280", "INU", "FUN", "2020-05-01T08:00", "2020-05-01T10:00")
+        seedManualFlight("FJ281", "FUN", "INU", "2021-05-03T08:00", "2021-05-03T10:00")
+        page.navigate(webBaseUrl)
+        page.getByText("Your travel in numbers").waitFor()
+        val rows = page.locator("[id^='overview-rarest-find-']")
+        // The lifetime shelf is the last lazy-list item. Bring it into the composition via canvas wheel events.
+        val first = page.locator("[id^='overview-rarest-find-']").first()
+        fun revealShelf() {
+            for (step in 1..35) {
+                if (first.count() > 0) break
+                val size = page.viewportSize()
+                page.mouse().move(size.width / 2.0, size.height / 2.0)
+                page.mouse().wheel(0.0, 1000.0)
+                runCatching { first.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(600.0)) }
+            }
+            first.waitFor()
+            first.scrollComposeIntoView()
+        }
+        revealShelf()
+        val band = page.locator("#overview-band-rarity-vault")
+        band.waitFor()
+        val ids = rows.evaluateAll("nodes => nodes.map(n => n.id)").toString()
+        assertTrue(rows.count() in 1..3)
+        val id = first.getAttribute("id").removePrefix("overview-rarest-find-")
+        captureEvidence("rarest-finds-wide-light")
+        first.clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
+        page.locator("#entity-back").waitFor()
+        page.goBack()
+        page.waitForCondition { page.url().endsWith("#/overview") }
+        revealShelf()
+        assertEquals(ids, rows.evaluateAll("nodes => nodes.map(n => n.id)").toString())
+        page.goForward()
+        page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
+        assertTrue(page.locator("#entity-back").innerText().contains("Overview"))
+        page.locator("#entity-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/overview") }
+        page.setViewportSize(390, 844)
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
+        revealShelf()
+        captureEvidence("rarest-finds-phone-dark")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Your travel in numbers").waitFor()

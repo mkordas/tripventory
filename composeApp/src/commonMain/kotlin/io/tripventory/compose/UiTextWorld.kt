@@ -436,6 +436,7 @@ object UiTextWorld {
     const val OVERVIEW_RAREST_FINDS_INCOMPLETE = "overview.rarest_finds_incomplete"
     const val OVERVIEW_RAREST_FINDS_PENDING = "overview.rarest_finds_pending"
     const val OVERVIEW_RAREST_FINDS_SIGHT_VISITORS = "overview.rarest_finds_sight_visitors"
+    const val OVERVIEW_RAREST_FINDS_COUNTRY_RARITY = "overview.rarest_finds_country_rarity"
     const val OVERVIEW_RAREST_FINDS_HUB = "overview.rarest_finds_hub"
     const val OVERVIEW_RAREST_FINDS_ALTITUDE = "overview.rarest_finds_altitude"
     const val OVERVIEW_RAREST_FINDS_ROADLESS = "overview.rarest_finds_roadless"

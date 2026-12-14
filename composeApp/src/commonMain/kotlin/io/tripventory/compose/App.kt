@@ -253,7 +253,6 @@ fun App(
     var overviewPrefs by remember(accountNamespace) { mutableStateOf(overviewPrefsStore.load(accountNamespace)) }
     var overviewVisitRevision by remember(accountNamespace) { mutableIntStateOf(0) }
     var overviewFindReload by remember(accountNamespace) { mutableIntStateOf(0) }
-    var overviewFindRoot by remember(accountNamespace) { mutableStateOf<String?>(null) }
     val setBrowseMemory = remember(accountNamespace) { io.tripventory.compose.explore.SetBrowseMemory() }
     val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
@@ -290,7 +289,7 @@ fun App(
     val rarestFinds = rememberRarestFinds(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
         languageTag = activeLanguageTag,
-        enabled = selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && overviewPrefs.showRarityVaultPreview,
+        enabled = route == AppRoute.Overview && overviewPrefs.showRarityVaultPreview,
         refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload)
     )
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
@@ -303,10 +302,7 @@ fun App(
     }
     fun navigate(target: AppRoute) {
         logbookMemory.navigating(route, target)
-        if (target !is AppRoute.EntityCard) {
-            setBrowseMemory.leaveEntityCards()
-            overviewFindRoot = null
-        }
+        if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
         route = target
         platformSetRouteHash(AppRoutes.toHash(target))
     }
@@ -321,10 +317,7 @@ fun App(
             val current = AppRoutes.parse(raw)
             if (current != route) {
                 logbookMemory.navigating(route, current)
-                if (current !is AppRoute.EntityCard) {
-                    setBrowseMemory.leaveEntityCards()
-                    overviewFindRoot = null
-                }
+                if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
                 route = current
             }
             val canonical = AppRoutes.toHash(current)
@@ -503,10 +496,7 @@ fun App(
                             OverviewRarestFindsBand(
                                 state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
                                 onRetry = { overviewFindReload++ },
-                                onOpen = { id ->
-                                    overviewFindRoot = id
-                                    navigate(AppRoute.EntityCard(id))
-                                }
+                                onOpen = { id -> navigate(AppRoute.EntityCard(id, overviewRoot = id)) }
                             )
                         }
                     }
@@ -525,7 +515,8 @@ fun App(
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
-                            airportCounters = airportCounters
+                            airportCounters = airportCounters,
+                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) }
                         )
                     }
                 }
@@ -689,7 +680,8 @@ fun App(
                             activeRoadTripApi, detail.tripId, accountNamespace, strings,
                             onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.RoadTrips)) },
                             backLabel = logbookMemory.backLabel(detail, strings),
-                            onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) }
+                            onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) },
+                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) }
                         )
                     }
                 }
@@ -728,16 +720,18 @@ fun App(
                         io.tripventory.compose.explore.EntityDetailPage(
                             api = activeTravelDataApi, entityId = card.entityId,
                             setBrowseMemory = setBrowseMemory,
-                            backLabel = if (overviewFindRoot == card.entityId) strings.text(UiText.NAV_OVERVIEW) else logbookMemory.backLabel(card, strings),
+                            backLabel = if (card.overviewRoot != null) strings.text(UiText.NAV_OVERVIEW) else logbookMemory.backLabel(card, strings),
                             onBack = {
                                 val parent = setBrowseMemory.backFrom(card.entityId)
-                                navigate(parent?.let { AppRoute.EntityCard(it) }
-                                    ?: if (overviewFindRoot == card.entityId) AppRoute.Overview else logbookMemory.backFrom(card, AppRoute.Explore()))
+                                val root = card.overviewRoot
+                                navigate(parent?.let { AppRoute.EntityCard(it, root) }
+                                    ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
+                                    ?: if (root != null) AppRoute.Overview else logbookMemory.backFrom(card, AppRoute.Explore()))
                             },
                             onOpenEntity = { id ->
                                 if (id != card.entityId) {
                                     setBrowseMemory.openMember(card.entityId, id)
-                                    navigate(AppRoute.EntityCard(id))
+                                    navigate(AppRoute.EntityCard(id, card.overviewRoot))
                                 }
                             },
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }

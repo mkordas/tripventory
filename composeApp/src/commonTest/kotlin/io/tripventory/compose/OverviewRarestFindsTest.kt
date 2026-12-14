@@ -18,6 +18,15 @@ class OverviewRarestFindsTest {
     }
 
     @Test
+    fun accessibilityIncludesCountryEvidence() {
+        val find = RarestFindDto("sight", RarestFindKind.SIGHT, "Site", RarityTier.EPIC,
+            countryRarity = RarityTier.LEGENDARY, hubDistanceKm = 500)
+        val evidence = rarityEvidence(find, UiStrings(UiLanguages.fromTag("en")))
+        assertEquals(2, evidence.size)
+        assertTrue(evidence.first().contains("Legendary", ignoreCase = true))
+    }
+
+    @Test
     fun sightEvidenceUsesLocalizedFactsInsteadOfRawEnglishReasons() {
         val find = RarestFindDto("sight", RarestFindKind.SIGHT, "Site", RarityTier.EPIC,
             hubDistanceKm = 500, elevationMeters = 3600, roadlessIsland = true)

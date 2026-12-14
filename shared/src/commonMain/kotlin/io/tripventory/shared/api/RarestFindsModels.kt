@@ -26,7 +26,9 @@ data class RarestFindDto(
     val visitorSource: String? = null,
     val hubDistanceKm: Long? = null,
     val elevationMeters: Int? = null,
-    val roadlessIsland: Boolean = false
+    val roadlessIsland: Boolean = false,
+    val countryRarity: RarityTier? = null,
+    val isUnesco: Boolean = false
 )
 
 /** Owner-only, all-time, at most three rows; no global popularity or fabricated personal counts. */
