@@ -59,6 +59,8 @@ class MemoryHuntApiIntegrationTest {
         if (inSet) {
             val catalogId = UUID.randomUUID()
             jdbc.update("INSERT INTO sight_collection(id, collection_code, name_key, description_key) VALUES (?, ?, 'test.name', 'test.description')", catalogId, "TV353_$catalogId")
+            jdbc.update("INSERT INTO collection(id, name, collection_kind, system_code, name_key) VALUES (?, 'Test sights', 'SYSTEM_SET', ?, 'test.name')", catalogId, "TV353_$catalogId")
+            jdbc.update("INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)", UUID.randomUUID(), catalogId, sight)
             jdbc.update(
                 "INSERT INTO sight_catalog_entry(id, collection_id, geo_entity_id, slug, rank, category_code) VALUES (?, ?, ?, ?, ?, 'LANDMARK')",
                 UUID.randomUUID(), catalogId, sight, "tv353-${UUID.randomUUID()}", rank

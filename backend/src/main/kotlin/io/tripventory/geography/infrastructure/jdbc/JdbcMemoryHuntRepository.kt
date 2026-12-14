@@ -1,6 +1,11 @@
 package io.tripventory.geography.infrastructure.jdbc
 
+import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.shared.api.LastMemberSetDto
+import io.tripventory.shared.domain.PlaceRarity
+import io.tripventory.shared.domain.PlaceRarityBasis
+import io.tripventory.shared.domain.PlaceRarityInputs
 import io.tripventory.shared.api.MemoryHuntItemDto
 import io.tripventory.shared.api.MemoryHuntPageDto
 import org.springframework.jdbc.core.JdbcTemplate
@@ -14,7 +19,7 @@ import java.util.UUID
  * confirms it through the normal check-in.
  */
 @Repository
-class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extras: JdbcEntityCardExtras) {
+class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extras: JdbcEntityCardExtras, private val footprint: UserFootprintService) {
     /** Whether [id] may host a hunt: a country or an OD-11 city. [ancestorCountries] are its territorial parents. */
     fun offered(id: UUID, type: String, canonicalName: String, ancestorCountries: List<UUID>): Boolean = when (type) {
         "TERRITORIAL_UNIT" -> jdbc.queryForObject(
@@ -25,21 +30,8 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
         else -> false
     }
 
-    /** Collected at read time: the user's own live visits, or visits to something inside it (at most three hops up, RV-01). */
-    fun collected(userId: UUID, id: UUID): Boolean = jdbc.queryForObject(
-        """WITH RECURSIVE up(id, depth) AS (
-               SELECT DISTINCT v.geo_entity_id, 0
-                 FROM visit_episode v JOIN activity a ON a.id = v.activity_id
-                WHERE v.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
-               UNION
-               SELECT r.parent_geo_entity_id, up.depth + 1
-                 FROM up JOIN geo_entity_relationship r ON r.child_geo_entity_id = up.id
-                 JOIN geo_entity p ON p.id = r.parent_geo_entity_id
-                WHERE up.depth < 3 AND (p.entity_type = 'TERRITORIAL_UNIT' OR r.relationship_type = 'WITHIN_CITY_BOUNDARY')
-           )
-           SELECT EXISTS(SELECT 1 FROM up WHERE id = ?)""".trimIndent(),
-        Boolean::class.java, userId, id
-    ) == true
+    /** Same authoritative presence as system-set progress, including qualifying flights and country scopes. */
+    fun collectedIds(userId: UUID): Set<UUID> = footprint.visitedEntityIds(userId)
 
     /** Entity type and canonical name plus territorial parents, or null when the place does not exist. */
     fun describe(id: UUID): Triple<String, String, List<UUID>>? {
@@ -63,7 +55,7 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
     }
 
     /** Best set rank first, then id; [cursor] is `<rank>:<id>`. Fetches one extra row to know whether another page exists. */
-    fun page(userId: UUID, rootId: UUID, cursor: String?, limit: Int, language: LanguagePreferences): MemoryHuntPageDto {
+    fun page(collected: Set<UUID>, rootId: UUID, cursor: String?, limit: Int, language: LanguagePreferences): MemoryHuntPageDto {
         val (cursorRank, cursorId) = parseCursor(cursor)
         val rows = jdbc.query(
             """WITH RECURSIVE down(id, depth) AS (
@@ -75,25 +67,55 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
                     WHERE d.depth < $MAX_DEPTH AND p.entity_type <> 'ATTRACTION'
                       AND (p.entity_type = 'TERRITORIAL_UNIT' OR r.relationship_type = 'WITHIN_CITY_BOUNDARY')
                ), cand AS (
-                   SELECT a.id, a.canonical_name, ${JdbcEntityDetailRepository.nameSql("a")} AS display_name, pd.category_code,
-                          (SELECT COALESCE(MIN(s.rank), 2147483647) FROM sight_catalog_entry s WHERE s.geo_entity_id = a.id AND s.active) AS best_rank
+                   SELECT a.id, ${JdbcEntityDetailRepository.nameSql("a")} AS display_name, pd.category_code,
+                          pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km, pd.elevation_meters, pd.is_roadless_island,
+                          COALESCE((SELECT MIN(s.rank) FROM sight_catalog_entry s WHERE s.geo_entity_id = a.id AND s.active), 2147483647) AS best_rank,
+                          COALESCE((SELECT NULLIF(s.illustration_asset_key, '') FROM sight_catalog_entry s
+                                     WHERE s.geo_entity_id = a.id AND s.active AND NULLIF(s.illustration_asset_key, '') IS NOT NULL
+                                     ORDER BY s.rank, s.id LIMIT 1),
+                                   CASE WHEN pd.unesco_ref IS NOT NULL THEN 'unesco-' || pd.unesco_ref END) AS art_key
                      FROM (SELECT DISTINCT id FROM down) d JOIN geo_entity a ON a.id = d.id
                      LEFT JOIN place_detail pd ON pd.geo_entity_id = a.id
                     WHERE a.entity_type = 'ATTRACTION' AND a.lifecycle_status = 'ACTIVE'
-                      AND EXISTS (SELECT 1 FROM sight_catalog_entry s WHERE s.geo_entity_id = a.id AND s.active)
-                      AND NOT EXISTS (SELECT 1 FROM visit_episode v JOIN activity ac ON ac.id = v.activity_id
-                                       WHERE v.user_id = ? AND v.geo_entity_id = a.id AND ac.deleted_at IS NULL AND ac.status <> 'SOFT_DELETED')
+                      AND EXISTS (SELECT 1 FROM collection_member cm JOIN collection c ON c.id = cm.collection_id
+                                   WHERE cm.geo_entity_id = a.id AND cm.removed_at IS NULL AND c.collection_kind = 'SYSTEM_SET')
+                      AND NOT (a.id = ANY (?::uuid[]))
                )
-               SELECT id, display_name, category_code, best_rank FROM cand
+               SELECT cand.*,
+                      ARRAY(SELECT DISTINCT s.category_code FROM sight_catalog_entry s
+                             WHERE s.geo_entity_id = cand.id AND s.active AND s.category_code IS NOT NULL ORDER BY s.category_code) AS categories,
+                      ARRAY(SELECT c.id::text FROM collection_member cm JOIN collection c ON c.id = cm.collection_id
+                             WHERE cm.geo_entity_id = cand.id AND cm.removed_at IS NULL AND c.collection_kind = 'SYSTEM_SET' ORDER BY c.system_code, c.id) AS set_ids,
+                      ARRAY(SELECT c.name FROM collection_member cm JOIN collection c ON c.id = cm.collection_id
+                             WHERE cm.geo_entity_id = cand.id AND cm.removed_at IS NULL AND c.collection_kind = 'SYSTEM_SET' ORDER BY c.system_code, c.id) AS set_names,
+                      ARRAY(SELECT c.name_key FROM collection_member cm JOIN collection c ON c.id = cm.collection_id
+                             WHERE cm.geo_entity_id = cand.id AND cm.removed_at IS NULL AND c.collection_kind = 'SYSTEM_SET' ORDER BY c.system_code, c.id) AS set_keys
+                 FROM cand
                 WHERE (?::int IS NULL OR (best_rank, id) > (?::int, ?::uuid))
                 ORDER BY best_rank, id LIMIT ?""".trimIndent(),
-            { rs, _ -> Triple(rs.getString("id"), rs.getString("display_name") to rs.getString("category_code"), rs.getInt("best_rank")) },
+            { rs, _ ->
+                val ids = rs.getArray("set_ids").array as Array<*>
+                val names = rs.getArray("set_names").array as Array<*>
+                val keys = rs.getArray("set_keys").array as Array<*>
+                val category = rs.getString("category_code")
+                val categories = (listOfNotNull(category) + (rs.getArray("categories").array as Array<*>).map { it.toString() }).distinct()
+                val rarity = PlaceRarity.of(PlaceRarityInputs(
+                    (rs.getObject("annual_visitors") as? Number)?.toLong(), rs.getString("visitors_source"), null,
+                    (rs.getObject("nearest_hub_km") as? Number)?.toInt(), (rs.getObject("elevation_meters") as? Number)?.toInt(),
+                    rs.getBoolean("is_roadless_island")
+                )).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != "no visitor figure or accessibility data" }
+                MemoryHuntItemDto(
+                    rs.getString("id"), rs.getString("display_name"), category, categories,
+                    ids.indices.map { LastMemberSetDto(ids[it].toString(), names[it].toString(), keys[it] as String?) },
+                    rs.getString("art_key"), rarity?.tier?.name, rarity?.tier?.entityTp
+                ) to rs.getInt("best_rank")
+            },
             rootId, language.exactTag, language.baseTag, language.exactTag, language.baseTag,
-            userId, cursorRank, cursorRank, cursorId, limit + 1
+            collected.toTypedArray(), cursorRank, cursorRank, cursorId, limit + 1
         )
         val pageRows = rows.take(limit)
-        val next = if (rows.size > limit) pageRows.last().let { "${it.third}:${it.first}" } else null
-        return MemoryHuntPageDto(pageRows.map { MemoryHuntItemDto(it.first, it.second.first, it.second.second) }, next)
+        val next = if (rows.size > limit) pageRows.last().let { "${it.second}:${it.first.geoEntityId}" } else null
+        return MemoryHuntPageDto(pageRows.map { it.first }, next)
     }
 
     private fun parseCursor(cursor: String?): Pair<Int?, UUID?> {

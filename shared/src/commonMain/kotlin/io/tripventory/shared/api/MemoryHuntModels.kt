@@ -11,4 +11,13 @@ import kotlinx.serialization.Serializable
 data class MemoryHuntPageDto(val items: List<MemoryHuntItemDto> = emptyList(), val nextCursor: String? = null)
 
 @Serializable
-data class MemoryHuntItemDto(val geoEntityId: String, val name: String, val categoryCode: String? = null)
+data class MemoryHuntItemDto(
+    val geoEntityId: String,
+    val name: String,
+    val categoryCode: String? = null,
+    val categoryCodes: List<String> = emptyList(),
+    val sets: List<LastMemberSetDto> = emptyList(),
+    val artKey: String? = null,
+    val rarityTier: String? = null,
+    val tp: Int? = null
+)

@@ -73,7 +73,7 @@ class JdbcEntityDetailRepository(
             }, userId, id
         )
         // Ancestors are already limited to the city-boundary city and territorial units, exactly what a visit propagates to at read time.
-        val collected = collectedIds(userId, ancestors.map { UUID.fromString(it.id) })
+        val collected = memoryHunt.collectedIds(userId).map { it.toString() }.toSet()
         val countrySides = if (base.type == "ATTRACTION") sovereignParents(id, language) else emptyList()
         // A transboundary place does not announce its countries until the user picks a side.
         val ambiguous = countrySides.map { it.id }.takeIf { it.size > 1 }.orEmpty().toSet()
@@ -89,7 +89,7 @@ class JdbcEntityDetailRepository(
             "AIRPORT" -> extras.airportRarity(id, base.lifecycle)
             else -> null
         }
-        val visited = visits.isNotEmpty() || id.toString() in collectedIds(userId, listOf(id))
+        val visited = id.toString() in collected
         return EntityDetailDto(
             id = id.toString(), entityType = base.type, name = base.name, lifecycleStatus = base.lifecycle,
             categoryCode = base.categoryCode, latitude = base.latitude, longitude = base.longitude,
@@ -99,7 +99,7 @@ class JdbcEntityDetailRepository(
             visited = visited,
             ancestors = ancestors, children = children, sets = sets, visits = visits,
             cascade = cascade, countrySides = if (countrySides.size > 1) countrySides else emptyList(),
-            memoryHunt = visited && memoryHunt.offered(id, base.type, base.canonicalName, ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.map { UUID.fromString(it.id) })
+            memoryHunt = base.lifecycle == "ACTIVE" && visited && memoryHunt.offered(id, base.type, base.canonicalName, ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.map { UUID.fromString(it.id) })
         )
     }
 
@@ -140,28 +140,6 @@ class JdbcEntityDetailRepository(
         { rs, _ -> EntityRefDto(rs.getString("id"), rs.getString("entity_type"), rs.getString("display_name")) },
         language.exactTag, language.baseTag, language.exactTag, language.baseTag, id
     )
-
-    /**
-     * Parents the user already holds at read time: walk up (at most three hops, the same edges a visit propagates over) from the
-     * user's own live visits, `O(U)`, and keep the parents reached. Nothing is written (RV-01).
-     */
-    private fun collectedIds(userId: UUID, parents: List<UUID>): Set<String> {
-        if (parents.isEmpty()) return emptySet()
-        return jdbc.query(
-            """WITH RECURSIVE up(id, depth) AS (
-                   SELECT DISTINCT v.geo_entity_id, 0
-                     FROM visit_episode v JOIN activity a ON a.id = v.activity_id
-                    WHERE v.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
-                   UNION
-                   SELECT r.parent_geo_entity_id, up.depth + 1
-                     FROM up JOIN geo_entity_relationship r ON r.child_geo_entity_id = up.id
-                     JOIN geo_entity p ON p.id = r.parent_geo_entity_id
-                    WHERE up.depth < 3 AND (p.entity_type = 'TERRITORIAL_UNIT' OR r.relationship_type = 'WITHIN_CITY_BOUNDARY')
-               )
-               SELECT DISTINCT id FROM up WHERE id = ANY(?)""".trimIndent(),
-            { rs, _ -> rs.getString("id") }, userId, parents.toTypedArray()
-        ).toSet()
-    }
 
     private data class BaseRow(
         val type: String, val name: String, val canonicalName: String, val lifecycle: String, val latitude: Double?, val longitude: Double?,

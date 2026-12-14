@@ -42,7 +42,8 @@ class EntityDetailController(
     ): MemoryHuntPageDto {
         val userId = currentUser.requireUserId()
         val (type, name, countries) = memoryHunt.describe(id) ?: throw NotFoundException("Place not found")
-        if (!memoryHunt.offered(id, type, name, countries) || !memoryHunt.collected(userId, id)) throw NotFoundException("Memory Hunt is not available here")
-        return memoryHunt.page(userId, id, cursor, limit.coerceIn(1, 100), LanguagePreferences.fromAcceptLanguage(acceptLanguage))
+        val collected = memoryHunt.collectedIds(userId)
+        if (!memoryHunt.offered(id, type, name, countries) || id !in collected) throw NotFoundException("Memory Hunt is not available here")
+        return memoryHunt.page(collected, id, cursor, limit.coerceIn(1, 100), LanguagePreferences.fromAcceptLanguage(acceptLanguage))
     }
 }
