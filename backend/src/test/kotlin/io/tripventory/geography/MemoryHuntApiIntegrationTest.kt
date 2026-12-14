@@ -131,6 +131,28 @@ class MemoryHuntApiIntegrationTest {
         assertFalse(mapper.readTree(call("GET", "/api/v1/entities/$city").body()).path("memoryHunt").asBoolean())
     }
 
+    @Test
+    fun `country sides are atomic and retry does not duplicate a first visit`() {
+        val west = country("Huntwest")
+        val east = country("Hunteast")
+        val falls = sight("Border falls", 1)
+        relate(west, falls, "CONTAINS")
+        relate(east, falls, "CONTAINS")
+        val body = """{"geoEntityId":"$falls","precision":"UNKNOWN","firstVisitOnly":true,"countryGeoEntityIds":["$west"]}"""
+        val first = call("POST", "/api/v1/visits", body)
+        assertEquals(201, first.statusCode(), first.body())
+        val retry = call("POST", "/api/v1/visits", body)
+        assertEquals(201, retry.statusCode(), retry.body())
+        assertEquals(mapper.readTree(first.body()).path("id"), mapper.readTree(retry.body()).path("id"))
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*)::int FROM visit_episode WHERE user_id = ?", Int::class.java, demoUser))
+        assertEquals(200, call("GET", "/api/v1/entities/$west/memory-hunt").statusCode())
+        assertEquals(404, call("GET", "/api/v1/entities/$east/memory-hunt").statusCode())
+        val invalid = sight("Invalid side", 2)
+        relate(west, invalid, "CONTAINS")
+        assertEquals(400, call("POST", "/api/v1/visits", """{"geoEntityId":"$invalid","precision":"UNKNOWN","firstVisitOnly":true,"countryGeoEntityIds":["$east"]}""").statusCode())
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*)::int FROM visit_episode WHERE user_id = ?", Int::class.java, demoUser))
+    }
+
     companion object {
         @JvmStatic
         @DynamicPropertySource

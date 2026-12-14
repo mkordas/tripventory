@@ -502,7 +502,9 @@ data class CreateVisitRequestDto(
     val endsOn: String? = null,
     val stayGroupId: String? = null,
     val parentEpisodeId: String? = null,
-    val notes: String? = null
+    val notes: String? = null,
+    val countryGeoEntityIds: List<String>? = null,
+    val firstVisitOnly: Boolean = false
 )
 
 /** `PATCH /api/v1/visits/{id}`: `notes` null keeps, blank clears; `countryGeoEntityIds` null keeps the current country side. */
