@@ -21,7 +21,11 @@ internal class LogbookMemoryNavigation {
         private set
 
     fun navigating(from: AppRoute, to: AppRoute) {
-        if (from == AppRoute.Logbook && (to is AppRoute.FlightDetail || to is AppRoute.RoadTripDetail || to is AppRoute.EntityCard)) {
+        val fromDetail = from == returnTarget && (from is AppRoute.FlightDetail || from is AppRoute.RoadTripDetail)
+        if ((from == AppRoute.Logbook && (to is AppRoute.FlightDetail || to is AppRoute.RoadTripDetail || to is AppRoute.EntityCard)) ||
+            (fromDetail && to is AppRoute.EntityCard)
+        ) {
+            // A place opened from a Logbook-opened detail page still returns to the Logbook item.
             returnTarget = to
         } else if (to == AppRoute.Logbook) {
             if (returnTarget == from) logbookState = logbookState.copy(loaded = false)

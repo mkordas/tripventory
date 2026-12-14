@@ -181,7 +181,7 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
     val hasTier = airport.displayRarity().tier != null
     // The glow is drawn outside the card, so the padding around it keeps it inside the header.
     val placeId = airport.geoEntityId
-    val open = if (onOpenPlace != null && placeId != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpenPlace(placeId) }.testTag("flight-airport-open") else Modifier
+    val open = if (onOpenPlace != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpenPlace(placeId) }.testTag("flight-airport-open") else Modifier
     AirportRarityCard(airport, modifier.padding(6.dp).then(open)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(iata, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
