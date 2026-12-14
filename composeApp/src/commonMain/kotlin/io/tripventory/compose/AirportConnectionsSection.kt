@@ -3,7 +3,6 @@ package io.tripventory.compose
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -101,12 +100,11 @@ internal fun AirportConnectionsSection(
             }
             connections?.let { current ->
                 if (current.neighbors.isEmpty()) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_EMPTY), style = MaterialTheme.typography.bodyMedium)
-                val peak = (current.neighbors.maxOfOrNull { it.totalCount } ?: 1).coerceAtLeast(1)
                 current.neighbors.forEachIndexed { index, neighbor ->
                     val canDrill = neighbor.otherAirportId != null && !fromCache
                     val opened = drill?.otherIataCode == neighbor.otherIataCode
                     ConnectionRow(
-                        rank = index + 1, neighbor = neighbor, airport = names[neighbor.otherIataCode.trim().uppercase()], peak = peak,
+                        rank = index + 1, neighbor = neighbor, airport = names[neighbor.otherIataCode.trim().uppercase()],
                         counts = strings.text(UiTextAviation.AIRPORT_CONNECTIONS_ROW, neighbor.outboundCount, neighbor.inboundCount),
                         onClick = if (canDrill) ({ drill = if (opened) null else neighbor }) else null
                     )
@@ -119,9 +117,9 @@ internal fun AirportConnectionsSection(
     }
 }
 
-/** One ranked neighbour: rank medallion, code and place, a proportional out/in bar and the total as the editorial number. */
+/** One neighbour: rank medallion, code and place, a plain from/to line and the total as the editorial number. */
 @Composable
-private fun ConnectionRow(rank: Int, neighbor: AirportConnectionDto, airport: AirportSnapshotEntryDto?, peak: Int, counts: String, onClick: (() -> Unit)?) {
+private fun ConnectionRow(rank: Int, neighbor: AirportConnectionDto, airport: AirportSnapshotEntryDto?, counts: String, onClick: (() -> Unit)?) {
     val place = listOfNotNull(airport?.cityName, airport?.countryName).distinct().joinToString(" · ")
     val label = "$rank. ${neighbor.otherIataCode}${airport?.name?.let { " $it" } ?: ""}, $counts"
     val clickable = if (onClick != null) Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick) else Modifier
@@ -134,29 +132,15 @@ private fun ConnectionRow(rank: Int, neighbor: AirportConnectionDto, airport: Ai
         Box(Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
             Text("$rank", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 listOfNotNull(neighbor.otherIataCode, airport?.name).joinToString(" · "),
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis
             )
             if (place.isNotEmpty()) Text(place, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            DirectionBar(neighbor, peak)
             Text(counts, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text("${neighbor.totalCount}", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-    }
-}
-
-/** Outbound and inbound shares of one neighbour, scaled to the busiest one; the counts beside it carry the same facts in text. */
-@Composable
-private fun DirectionBar(neighbor: AirportConnectionDto, peak: Int) {
-    val total = neighbor.totalCount.coerceAtLeast(1)
-    val filled = neighbor.totalCount.toFloat() / peak
-    Row(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant)) {
-        Row(Modifier.fillMaxWidth(filled).fillMaxHeight()) {
-            if (neighbor.outboundCount > 0) Box(Modifier.weight(neighbor.outboundCount.toFloat() / total).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
-            if (neighbor.inboundCount > 0) Box(Modifier.weight(neighbor.inboundCount.toFloat() / total).fillMaxHeight().background(MaterialTheme.colorScheme.tertiary))
-        }
     }
 }
 
