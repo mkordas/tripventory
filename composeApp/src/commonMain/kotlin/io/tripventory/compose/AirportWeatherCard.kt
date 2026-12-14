@@ -12,10 +12,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,7 +55,19 @@ internal fun AirportWeatherCard(weather: AirportWeatherDto?, latitude: Double?, 
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                IconToggleButton(
+                    checked = expanded, onCheckedChange = { expanded = it },
+                    modifier = Modifier.testTag("airport-weather-details-toggle")
+                ) {
+                    Icon(
+                        StatIcons.Info,
+                        contentDescription = strings.text(UiTextAviation.AIRPORT_WEATHER_DETAILS),
+                        tint = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             val current = reading
             if (current != null) {
                 WeatherReading(current, strings)
@@ -65,13 +77,6 @@ internal fun AirportWeatherCard(weather: AirportWeatherDto?, latitude: Double?, 
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
-            TextButton(
-                onClick = { expanded = !expanded },
-                modifier = Modifier.testTag("airport-weather-details-toggle")
-            ) {
-                Icon(StatIcons.Info, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(strings.text(UiTextAviation.AIRPORT_WEATHER_DETAILS), modifier = Modifier.padding(start = 8.dp))
             }
             if (expanded) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -90,7 +95,7 @@ internal fun AirportWeatherCard(weather: AirportWeatherDto?, latitude: Double?, 
 private fun WeatherReading(weather: AirportWeather, strings: UiStrings) {
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-weather-open-meteo")) {
         val fontScale = LocalDensity.current.fontScale
-        if (maxWidth.value / fontScale >= 264f) {
+        if (maxWidth.value / fontScale >= 300f) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CurrentCondition(weather, strings, Modifier.weight(1f))
                 WindMetric(weather, strings)
@@ -108,23 +113,21 @@ private fun WeatherReading(weather: AirportWeather, strings: UiStrings) {
 private fun CurrentCondition(weather: AirportWeather, strings: UiStrings, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val sunny = weather.conditionKey == UiTextAviation.WEATHER_CLEAR
-    Surface(
-        modifier = modifier,
-        color = if (sunny) colors.tertiaryContainer else colors.surfaceContainerHigh,
-        shape = MaterialTheme.shapes.medium
-    ) {
-        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            WeatherIllustration(weather.conditionKey)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    "${strings.decimal(weather.temperatureC, 0)}°C",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = if (sunny) colors.onTertiaryContainer else colors.onSurface,
-                    modifier = Modifier.testTag("airport-weather-temperature")
-                )
-                Text(strings.text(weather.conditionKey), style = MaterialTheme.typography.bodyMedium,
-                    color = if (sunny) colors.onTertiaryContainer else colors.onSurfaceVariant)
-            }
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Surface(
+            color = if (sunny) colors.tertiaryContainer else colors.surfaceContainerHigh,
+            shape = MaterialTheme.shapes.medium
+        ) {
+            WeatherIllustration(weather.conditionKey, Modifier.padding(8.dp))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                "${strings.decimal(weather.temperatureC, 0)}°C",
+                style = MaterialTheme.typography.headlineLarge,
+                color = colors.onSurface,
+                modifier = Modifier.testTag("airport-weather-temperature")
+            )
+            Text(strings.text(weather.conditionKey), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
     }
 }
@@ -151,9 +154,9 @@ private fun WindMetric(weather: AirportWeather, strings: UiStrings) {
 
 /** Original weather pictograms using the shared theme instead of an icon dependency. */
 @Composable
-private fun WeatherIllustration(condition: String) {
+private fun WeatherIllustration(condition: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    Canvas(Modifier.size(52.dp)) {
+    Canvas(modifier.size(48.dp)) {
         scale(size.width / 64f, size.height / 64f, pivot = Offset.Zero) {
             if (condition == UiTextAviation.WEATHER_CLEAR) {
                 drawCircle(colors.tertiary, 13f, Offset(32f, 32f))

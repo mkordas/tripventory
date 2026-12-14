@@ -90,7 +90,7 @@ Modern premium travel collector product, not generic admin UI. Aim for 9/10 owne
 
 ### 5.1 Design from the existing product, not a blank canvas
 
-- Inspect the nearest existing screen/component and reuse its design vocabulary. `TripventoryTheme.kt` owns brand blue/teal, semantic colors, light/dark, typography and 8/12/16/22/28 dp shapes. Use MaterialTheme/shared tokens; no per-feature palette, arbitrary typography, icon library or unrelated gradient. Introduce a shared component only for genuine reuse.
+- Inspect the nearest existing screen/component and reuse its design vocabulary. `TripventoryTheme.kt` owns brand blue/teal, semantic colors, the sole dark app palette, typography and 8/12/16/22/28 dp shapes. Use MaterialTheme/shared tokens; no per-feature palette, arbitrary typography, icon library or unrelated gradient. Introduce a shared component only for genuine reuse. No light app variant or theme selector; independent export palettes and offscreen artwork fixtures may remain.
 - Reuse AppChrome, ActionPill, cards, progress, StatIcons, flags, PlaceArt, rarity styles, date fields and screen states where appropriate. Rarity uses `RarityTier.accent()`; actual recognizable place art when available, honest category placeholder otherwise. Do not copy external branding or redesign unrelated screens.
 
 ### 5.2 Visual composition and interaction craft
@@ -100,7 +100,7 @@ Modern premium travel collector product, not generic admin UI. Aim for 9/10 owne
 - Clear hierarchy and primary action; editorial type for key facts, quieter metadata, aligned/tabular numbers. Deliberate 4/8 dp rhythm, breathing room and theme shapes. Avoid nested cards, excessive borders/pills, gratuitous shadows/glows/gradients, redundant headings and oversized controls.
 - Real travel imagery, maps, flags and collector progress where meaningful; independently recognizable verified facets, no excessive colored badges. No decorative destination misrepresentation.
 - Design relevant states (loading, populated, refreshing, partial/offline, empty, skipped, retry, confirmation, success), stable geometry/focus, feedback and preserved inputs. Clear affordance and hover (where supported), focus, pressed, disabled and selected feedback; generous targets, stable transitions. Purposeful restrained motion using existing patterns and, once TV-333 ships it, `rememberReducedMotion()` (until then honour the platform reduced-motion setting where available); no new per-feature animation framework.
-- Phone/wide, light/dark, seven languages (including long PL/DE text), increased text scale: no clipping, horizontal overflow or unreachable actions. Semantic roles, keyboard/focus order, non-color status cues, WCAG AA contrast target, 48 dp default touch targets. Stable keys/lazy lists, existing art LOD/caches; no per-row expensive work.
+- Phone/wide, dark-only regardless of OS/browser preference, seven languages (including long PL/DE text), increased text scale: no clipping, horizontal overflow or unreachable actions. Semantic roles, keyboard/focus order, non-color status cues, WCAG AA contrast target, 48 dp default touch targets. Stable keys/lazy lists, existing art LOD/caches; no per-row expensive work.
 
 ### 5.3 Visual acceptance gate (independent of functional CI)
 
