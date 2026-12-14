@@ -83,8 +83,9 @@ data class AirportDelayIndexDto(
 data class AirportConnectionDto(
     val otherAirportId: String? = null,
     val otherIataCode: String,
-    val outboundCount: Int,
-    val inboundCount: Int
+    // The server leaves zero-valued fields out of its JSON, so every count defaults to 0.
+    val outboundCount: Int = 0,
+    val inboundCount: Int = 0
 ) {
     val totalCount: Int get() = outboundCount + inboundCount
 }
@@ -93,7 +94,7 @@ data class AirportConnectionDto(
 @Serializable
 data class AirportConnectionsDto(
     val airportId: String,
-    val neighbors: List<AirportConnectionDto>,
+    val neighbors: List<AirportConnectionDto> = emptyList(),
     /** Distinct other endpoints beyond [neighbors]. */
     val remainingDistinct: Int = 0,
     /** Eligible flights whose other endpoint could not be resolved; excluded from the ranking, never guessed. */
@@ -114,9 +115,9 @@ data class AirportConnectionFlightDto(
 
 @Serializable
 data class AirportConnectionFlightsPageDto(
-    val items: List<AirportConnectionFlightDto>,
-    val page: Int,
-    val pageSize: Int,
-    val totalCount: Long,
-    val hasNext: Boolean
+    val items: List<AirportConnectionFlightDto> = emptyList(),
+    val page: Int = 0,
+    val pageSize: Int = 0,
+    val totalCount: Long = 0,
+    val hasNext: Boolean = false
 )

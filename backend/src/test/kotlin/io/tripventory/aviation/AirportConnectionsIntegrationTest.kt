@@ -79,8 +79,9 @@ class AirportConnectionsIntegrationTest {
         assertEquals(3, neighbors[0]["outboundCount"].asInt()); assertEquals(1, neighbors[0]["inboundCount"].asInt()) // 2 completed + the diversion landing, 1 return
         assertEquals("CDG", neighbors[1]["otherIataCode"].asString())
         assertEquals(2, neighbors[1]["outboundCount"].asInt()) // one distinct completed + the de-duplicated import
-        assertEquals(0, body["remainingDistinct"].asInt())
-        assertEquals(1, body["unknownEndpointFlights"].asInt())
+        // Zero-valued fields are omitted from the JSON; the clients default them to 0.
+        assertEquals(0, body["remainingDistinct"]?.asInt() ?: 0)
+        assertEquals(1, body["unknownEndpointFlights"]?.asInt() ?: 0)
 
         val page = mapper.readTree(get("/api/v1/airports/$waw/connections/$lhr/flights?size=2").body())
         assertEquals(4, page["totalCount"].asInt()); assertEquals(2, page["items"].size()); assertEquals(true, page["hasNext"].asBoolean())
