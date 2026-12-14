@@ -219,6 +219,15 @@ Counts are defaults, not caps on necessary evidence. Verify changed responsive/l
 
 Reuse the same local/CI browser run, fixture and setup for tests/captures. Pin locale, theme, viewport and revision; stable locators, no fixed sleeps. Inspect compact screenshots once as a batch (read full-resolution crop only if needed); do not feed unchanged images, videos or entire logs repeatedly into the model. Reuse valid screenshots from an unchanged UI revision; recapture only visually changed views. For animation, short clip/GIF only when motion is the feature, with inline stills when needed. Full CI artifacts supplementary. Embed real demo captures with alt text, using GitHub attachments or durable approved repo-scoped URLs; verify reviewer visibility. No temporary/signed URLs, artifact ZIP as image source, external public hosting without approval, or private data. Required unavailable captures/review remain pending (state it as `Visual gate: pending (cannot run the app here)`); no invented evidence. Storage and URL format: [Principles §5.3](../architecture/PRODUCT_PRINCIPLES.md#53-visual-acceptance-gate-independent-of-functional-ci).
 
+### How to capture screenshots
+
+Use exactly one of these two ways. Do not write ad-hoc Playwright scripts, start your own browser or hand-upload images.
+
+1. **CI capture (default, cheapest for the agent).** In the smoke E2E test for the feature, call `captureEvidence("<view>")` at the final state of each view (inherited from `WebE2ESupport`; the test sets viewport and theme first, e.g. `page.setViewportSize(390, 844)` and `page.emulateMedia(...ColorScheme.DARK)`). Push. The `publish-evidence` job in `ci.yml` runs after the chromium E2E, pushes the PNGs to `pr-evidence` and keeps one `<!-- pr-evidence -->` PR comment current (same-repository PRs only). Cost to the agent: a few lines of test code, then one look at the images. Needs no local Docker.
+2. **Local capture (when iterating on layout or CI is not yet running).** Needs Docker/PostGIS. Run `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh` (add a Gradle test filter for the one test if the script supports it), then publish with `scripts/publish-evidence.sh e2eTest/build/e2e-artifacts <pr-number>`. It uses the same `captureEvidence` files and the same PR comment, so nothing else changes.
+
+Choose with this rule: **no Docker or the UI is settled → CI; tuning spacing/states and Docker works → local, then let CI publish the final revision.** Either way: 2–4 views from the risk table, inspect them once as a batch (view each image once, no crops unless a defect is suspected), reference the comment's image URLs under the screenshots heading, and state the captured revision. Images are stale after a visual change; recapture only the changed views. If neither way can run, write `Visual gate: pending (cannot run the app here)`.
+
 ## Mobile and native host smoke layer
 
 ### Android
