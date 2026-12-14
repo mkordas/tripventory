@@ -43,6 +43,7 @@ Two buttons, no Favorites, no ratings, no lists to manage.
 ## Finding places
 
 - **Filters:** All · Not been · Want · Been · Go again; UNESCO cultural / natural / mixed; category; rarity; set membership; country or continent. **Sort:** prominence (default), distance from me or from map centre, rarity, name, date inked, date wanted (unknown dates last).
+- **One place, many identities in the catalogue, one collectible in the Atlas.** Physical kind (landmark, waterfall, castle, mountain...), verified designations (UNESCO cultural/natural/mixed) and curated set memberships are additive. A landmark can be UNESCO and in World Icons at once: show each applicable badge/label from real metadata, never make the collector choose one label or create a second place. Search, list, cards, hunts and map previews use the same facts. Filters can select overlapping facets; the union shows each place once, while each set keeps its own progress. Compact surfaces may wrap or expose an accessible overflow; the full card shows every applicable label. Art and TP belong to the canonical place, not to the number of badges. See [cross-feature consistency](../architecture/PRODUCT_PRINCIPLES.md#4-cross-feature-consistency-and-regression-prevention-mandatory).
 - **Omni-Search** finds a place anywhere and flies the map to it. A search never creates a visit. The UI always says whether results are "in this area" or "everywhere".
 - **Lenses** are saved filter + camera presets, each one chip:
   - **Dream Map** — open Wants, grouped by country, with the nearest and the longest-waiting.
@@ -50,6 +51,7 @@ Two buttons, no Favorites, no ratings, no lists to manage.
   - **Next Trip** — for every planned flight: the places around the destination, which of them are wanted and which finish a set. Also reachable from the flight briefing and from a journey in the Logbook.
   - **Hunts** — the existing Almost There, missing members and Memory Hunt, shown on the map.
   - **Surprise me** — flies to one uncollected place in the current filter.
+- **Memory Hunt** is a private retrospective prompt for an already collected destination, not a plan or proof that the visitor saw every place there. Show one richly labelled card per missing canonical attraction, use the existing artwork and supported rarity, and make details accessible. Skip is not Been. Saving a confirmed visit updates the list, place, sets and Atlas without a manual refresh; a failure keeps the user's input and offers retry. No silent country-side assumptions, automatic historical dates or additional visits on retry.
 - **What this unlocks** (on the preview): the Travel Points, set progress and trophies this place would add, computed by the real evaluator and labelled hypothetical.
 - **Hidden Gems** — Rare+ uncollected places using existing rarity; **Wonder Density** — exact local counts of filtered uncollected or wanted places by area, with the scale labelled. Actual journey corridor reuses Next Trip's existing-track context.
 - External handoff only ("Open in maps"); explicit local GPX/KML/GeoJSON export of Dream Map with preview. No route planning, no turn-by-turn.

@@ -1,6 +1,6 @@
 # Agent context digest (Codebase jump map)
 
-`AGENTS.md` is already in your prompt—do **not** re-read full docs unless a ticket is ambiguous (`docs/architecture/OWNER_DECISIONS.md`, `docs/architecture/ROADMAP_ARCHITECTURE.md`, `docs/product/PRODUCT_VISION.md`, `docs/architecture/PRODUCT_PRINCIPLES.md`). CI runs `scripts/check-digest.sh`.
+`AGENTS.md` is already in your prompt—do **not** re-read full docs unless a ticket is ambiguous (`docs/architecture/OWNER_DECISIONS.md`, `docs/architecture/ROADMAP_ARCHITECTURE.md`, `docs/product/PRODUCT_VISION.md`, `docs/architecture/PRODUCT_PRINCIPLES.md`). CI runs `scripts/check-digest.sh`. **Exception to the lean-read rule:** for any change to evidence, categories/designations/sets, UI state or mutations, read [Product Principles §4](../architecture/PRODUCT_PRINCIPLES.md#4-cross-feature-consistency-and-regression-prevention-mandatory) and the [regression matrix](../testing/TEST_STRATEGY.md#cross-feature-regression-gate) before coding, even for Low tickets. The PR template requires evidence, not just a green build.
 
 ## 1. Fast dispatch & verification commands
 - Run the [shared next workflow](../../.agents/skills/next/SKILL.md) with `low` (Haiku), `med` (default, Hydrogen) or `high` (Sol/Neon); all refer to task complexity, not model reasoning effort. To inspect a ready ticket without claiming it, run `scripts/backlog-item.sh --next <low|med|high>`.
