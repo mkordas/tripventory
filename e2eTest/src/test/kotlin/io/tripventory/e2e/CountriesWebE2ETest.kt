@@ -152,6 +152,12 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.locator("#airport-contacts-legend").waitFor()
         captureEvidence("airport-contacts-wide-light")
 
+        // The same session-only layer on the world map: Poland is hatched, nothing else changes.
+        val map = page.getByLabel("Tap a country on the map.", Page.GetByLabelOptions().setExact(false)).first()
+        map.waitFor()
+        map.scrollComposeIntoView()
+        captureEvidence("airport-contacts-map-hatched-wide-light")
+
         page.setViewportSize(390, 844)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         shelf.scrollIntoViewIfNeeded()
