@@ -436,7 +436,7 @@ internal fun CollectionsCard(
                                 .onFailure { message = strings.text(UiText.CREATE_COLLECTION_FAILED) }
                         } finally { memberBusy = false }
                     }
-                }, enabled = name.isNotBlank() && !memberBusy) { Text(strings.text(UiText.CREATE)) }
+                }, enabled = name.isNotBlank() && !memberBusy, modifier = Modifier.testTag("collection-create")) { Text(strings.text(UiText.CREATE)) }
             }
             collections.forEach { collection ->
                 val title = collection.nameKey?.let { key -> strings.text(key).takeIf { it != key } } ?: collection.name
@@ -477,6 +477,7 @@ internal fun CollectionsCard(
                 placeOptions.forEach { place ->
                     TextButton(
                         enabled = !memberBusy,
+                        modifier = Modifier.testTag("collection-add-${place.geoEntityId}"),
                         onClick = {
                             val collectionId = selected.id
                             focus.clearFocus(force = true)
