@@ -151,16 +151,23 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     private fun assertDarkCanvas() {
         val image = javax.imageio.ImageIO.read(page.screenshot().inputStream())
+        // The HTML startup background alone is insufficient: require the actual Compose card too.
         val background = 0x0D1220
+        val card = 0x202A3E
         var matching = 0
+        var cardMatching = 0
         var sampled = 0
         for (y in 0 until image.height step 4) {
             for (x in 0 until image.width step 4) {
-                if ((image.getRGB(x, y) and 0xFFFFFF) == background) matching++
+                when (image.getRGB(x, y) and 0xFFFFFF) {
+                    background -> matching++
+                    card -> cardMatching++
+                }
                 sampled++
             }
         }
         assertTrue(matching > sampled / 100, "Expected the dark app canvas independently of system preference")
+        assertTrue(cardMatching > sampled / 100, "Expected the rendered dark Overview card, not only the HTML background")
     }
 
     @Test

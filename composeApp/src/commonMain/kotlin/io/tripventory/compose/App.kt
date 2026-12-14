@@ -66,6 +66,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
 import io.tripventory.compose.map.TerritoryNames
@@ -803,7 +804,7 @@ fun App(
                                         selected = selectedDestination == destination,
                                         onClick = { navigateTo(destination) },
                                         icon = { AppDestinationIcon(destination) },
-                                        label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
+                                        label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                                         alwaysShowLabel = true,
                                         modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
                                     )
