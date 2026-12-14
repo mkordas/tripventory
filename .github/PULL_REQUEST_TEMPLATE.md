@@ -10,7 +10,7 @@
 <!-- Scope + canonical owners reused where relevant; mention intentional departures. -->
 
 ## Tests and quality evidence
-<!-- Actual commands/results or CI link, relevant changed invariants and test names. For UI: risk V1/V2/V3, visual reference, inspected captures and remaining checks. Cite existing coverage instead of duplicating tests. Do not list unrelated N/A items. -->
+<!-- Actual commands/results or CI link, relevant changed invariants and test names. For UI: risk V1/V2/V3, visual reference, inspected captures and remaining checks. Independent reviewer: Design verdict: pass/fail/pending + 1–2 concrete visual observations (and changed interaction evidence where relevant); separate from technical verdict. No score or generic approval. Cite existing coverage instead of duplicating tests. Do not list unrelated N/A items. -->
 
 ## Limitations / follow-ups
 <!-- Required unverified gates block approval; cite tracked out-of-scope work. -->
