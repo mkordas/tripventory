@@ -34,7 +34,7 @@ _pg_prepare_user() {
 
 local_postgis_init() {
   local root="$1"
-  HOME_DIR="$root/.local/demo"
+  HOME_DIR="$root/.local/${2:-demo}"
   MM_BIN="$HOME_DIR/bin/micromamba"
   ENV_DIR="$HOME_DIR/env"
   PGDATA="$HOME_DIR/pgdata"

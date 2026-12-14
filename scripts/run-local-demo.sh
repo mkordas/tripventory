@@ -9,6 +9,7 @@
 #   scripts/run-local-demo.sh --cities=SET  import another GeoNames list (cities15000|cities5000|cities1000|cities500) instead of the default cities500
 #   scripts/run-local-demo.sh --no-cities  skip the one-time import of ~235,000 world cities (imported by default); --city-names adds localized names
 #   scripts/run-local-demo.sh --no-airports skip the one-time import of commercial and scheduled-service airports (imported by default, after the cities)
+#   scripts/run-local-demo.sh --preview-lite  small, isolated PR demo; no catalogue downloads or watcher
 #   scripts/run-local-demo.sh --preview  serve web and API together on private loopback port 8081
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
 #
@@ -31,6 +32,7 @@ CLEAN=false
 REBUILD=false
 SMOKE=false
 PREVIEW=false
+PREVIEW_LITE=false
 WATCH=true
 CITIES=""
 NO_CITIES=false
@@ -43,6 +45,7 @@ for arg in "$@"; do
     --rebuild) REBUILD=true ;;
     --smoke) SMOKE=true ;;
     --preview) PREVIEW=true ;;
+    --preview-lite) PREVIEW=true; PREVIEW_LITE=true ;;
     --no-watch) WATCH=false ;;
     --cities) CITIES="cities500" ;;
     --no-cities) NO_CITIES=true ;;
@@ -54,12 +57,18 @@ for arg in "$@"; do
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
+DEMO_VARIANT=demo
+if $PREVIEW_LITE; then
+  [[ -z "$CITIES" && "$CITY_NAMES" == false ]] || { echo "Lite preview cannot import city catalogues." >&2; exit 2; }
+  DEMO_VARIANT=preview
+  WATCH=false; NO_CITIES=true; NO_AIRPORTS=true
+fi
 if $SMOKE; then WATCH=false; NO_AIRPORTS=true; fi
 # Almost every city of the world is searchable by default (one-time import); the CI smoke check and --no-cities skip it.
 if [[ -z "$CITIES" ]] && ! $SMOKE && ! $NO_CITIES; then CITIES="cities500"; fi
 
 if $CLEAN; then
-  DEMO_HOME="$ROOT_DIR/.local/demo"
+  DEMO_HOME="$ROOT_DIR/.local/$DEMO_VARIANT"
   if [[ -f "$DEMO_HOME/pgdata/postmaster.pid" && -x "$DEMO_HOME/env/bin/pg_ctl" ]]; then
     echo "Stopping the leftover demo database"
     "$DEMO_HOME/env/bin/pg_ctl" -D "$DEMO_HOME/pgdata" -m fast stop >/dev/null 2>&1 || true
@@ -78,7 +87,7 @@ WATCH_INTERVAL="${TRIPVENTORY_WATCH_INTERVAL:-2}"
 source "$ROOT_DIR/scripts/lib/local-postgis.sh"
 source "$ROOT_DIR/scripts/lib/geonames-offline.sh"
 source "$ROOT_DIR/scripts/lib/ourairports-offline.sh"
-local_postgis_init "$ROOT_DIR"
+local_postgis_init "$ROOT_DIR" "$DEMO_VARIANT"
 
 # Never fail silently: name the line and command that stopped the script.
 trap 'printf "\nERROR: line %s failed (exit %s): %s\n" "$LINENO" "$?" "$BASH_COMMAND" >&2' ERR
@@ -421,6 +430,7 @@ if $PREVIEW; then
     "--spring.web.resources.static-locations=file:$WEB_DIST_DIR/"
     --spring.web.resources.cache.cachecontrol.no-store=true)
 fi
+if $PREVIEW_LITE; then PREVIEW_ARGS+=(--tripventory.local.demo-data.preview=true); fi
 
 start_backend() { # build_id
   local build_id="$1" branch revision dirty
@@ -484,7 +494,11 @@ if $PREVIEW; then
 fi
 
 if $SMOKE; then
-  (( FLIGHTS >= 50 && VISITS >= 30 )) || die "Smoke check failed: only $FLIGHTS flights and $VISITS visits were loaded (see $LOG_DIR/backend.log)."
+  if $PREVIEW_LITE; then
+    (( FLIGHTS == 10 && VISITS == 6 )) || die "Lite preview needs exactly 10 flights and 6 visits; got $FLIGHTS/$VISITS."
+  else
+    (( FLIGHTS >= 50 && VISITS >= 30 )) || die "Smoke check failed: only $FLIGHTS flights and $VISITS visits were loaded (see $LOG_DIR/backend.log)."
+  fi
   DEV_STATUS_JSON="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/dev/status")"
   grep -q '"branch"' <<<"$DEV_STATUS_JSON" || die "Smoke check failed: /api/v1/dev/status did not return branch metadata ($DEV_STATUS_JSON)."
   say "Smoke check passed: $FLIGHTS flights, $VISITS visits ($(git_label))"

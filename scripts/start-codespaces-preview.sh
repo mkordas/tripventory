@@ -19,7 +19,7 @@ nohup flock -n -F "$state/preview.lock" env \
   -u SPRING_DATASOURCE_URL -u SPRING_DATASOURCE_USERNAME -u SPRING_DATASOURCE_PASSWORD \
   -u SPRING_APPLICATION_JSON -u TRIPVENTORY_GEMINI_API_KEY -u TRIPVENTORY_AERODATABOX_API_KEY \
   TRIPVENTORY_GEMINI_ENABLED=false TRIPVENTORY_AERODATABOX_ENABLED=false \
-  bash scripts/run-local-demo.sh --preview --no-watch \
+  bash scripts/run-local-demo.sh --preview-lite \
   >>"$state/preview.log" 2>&1 </dev/null &
 disown
 echo "Tripventory preview starting (or already running)."

@@ -44,11 +44,15 @@ class LocalDemoDataSeeder(
     private val e2eSupport: LocalE2eSupportController,
     private val clock: Clock,
     @Value("\${tripventory.local.user-id}") private val userId: UUID,
-    @Value("\${tripventory.local.demo-data.reset:false}") private val reset: Boolean
+    @Value("\${tripventory.local.demo-data.reset:false}") private val reset: Boolean,
+    @Value("\${tripventory.local.demo-data.preview:false}") private val preview: Boolean
 ) : ApplicationRunner {
     private val log = LoggerFactory.getLogger(LocalDemoDataSeeder::class.java)
 
     override fun run(args: ApplicationArguments) {
+        val demoFlights = if (preview) LocalDemoData.previewFlights() else LocalDemoData.flights()
+        val demoVisits = if (preview) LocalDemoData.previewVisits() else LocalDemoData.visits()
+        val demoTrips = if (preview) LocalDemoData.previewRoadTrips() else LocalDemoData.roadTrips()
         if (reset) {
             e2eSupport.resetCurrentUserTravelData()
         } else {
@@ -62,9 +66,9 @@ class LocalDemoDataSeeder(
             ) ?: 0
             val existingTrips = roadTrips.list(userId).size
             // Skip only when the full synthetic set is already present; a partial or older seed falls through to the idempotent top-up below.
-            if (existingFlights >= LocalDemoData.flights().size &&
-                existingVisits >= LocalDemoData.visits().size &&
-                existingTrips >= LocalDemoData.roadTrips().size
+            if (existingFlights >= demoFlights.size &&
+                existingVisits >= demoVisits.size &&
+                existingTrips >= demoTrips.size
             ) {
                 seedExtraAirports()
                 log.info("Local demo data ready: reused {} flights, {} visits, {} road trips", existingFlights, existingVisits, existingTrips)
@@ -74,9 +78,9 @@ class LocalDemoDataSeeder(
         val places = LocalDemoData.places()
         val cityIds = seedPlaces(places)
         seedExtraAirports()
-        val flightCount = seedFlights(places)
-        val visitCount = seedVisits(cityIds)
-        val tripCount = seedRoadTrips(cityIds)
+        val flightCount = seedFlights(places, demoFlights)
+        val visitCount = seedVisits(cityIds, demoVisits)
+        val tripCount = seedRoadTrips(cityIds, demoTrips)
         log.info("Local demo data ready: {} places, {} flights, {} visits, {} road trips", places.size, flightCount, visitCount, tripCount)
     }
 
@@ -156,11 +160,11 @@ class LocalDemoDataSeeder(
         }
     }
 
-    private fun seedFlights(places: List<DemoPlace>): Int {
+    private fun seedFlights(places: List<DemoPlace>, demoFlights: List<DemoFlight>): Int {
         val byIata = places.filter { it.iata != null }.associateBy { it.iata!! } + fixtureAirports
         val today = LocalDate.now(clock)
         var created = 0
-        LocalDemoData.flights().forEach { flight ->
+        demoFlights.forEach { flight ->
             val from = byIata[flight.origin]
             val to = byIata[flight.destination]
             if (from?.timeZone == null || to?.timeZone == null) { log.warn("Demo flight {} skipped: unknown airport", flight.flightNumber); return@forEach }
@@ -186,7 +190,7 @@ class LocalDemoDataSeeder(
         return created
     }
 
-    private fun seedVisits(cityIds: Map<String, UUID>): Int {
+    private fun seedVisits(cityIds: Map<String, UUID>, demoVisits: List<DemoVisit>): Int {
         // Marking countries by hand is a profile mode (off by default); the demo switches it on so both ways can be tried.
         jdbc.update(
             """INSERT INTO user_country_counting_options(user_id, allow_manual_country_marking) VALUES (?, TRUE)
@@ -194,7 +198,7 @@ class LocalDemoDataSeeder(
             userId
         )
         var created = 0
-        LocalDemoData.visits().forEach { visit ->
+        demoVisits.forEach { visit ->
             val entity = if (visit.kind == 'C') countryId(visit.key) else cityIds[visit.key]
             if (entity == null) { log.warn("Demo visit {} skipped: unknown place", visit.key); return@forEach }
             try {
@@ -210,10 +214,10 @@ class LocalDemoDataSeeder(
         return created
     }
 
-    private fun seedRoadTrips(cityIds: Map<String, UUID>): Int {
+    private fun seedRoadTrips(cityIds: Map<String, UUID>, demoTrips: List<DemoRoadTrip>): Int {
         val existingTitles = roadTrips.list(userId).map { it.startsOn to it.travelMode }.toSet()
         var created = 0
-        LocalDemoData.roadTrips().forEach { trip ->
+        demoTrips.forEach { trip ->
             val mode = TravelMode.valueOf(trip.travelMode)
             if ((trip.startsOn to mode.name) in existingTitles) return@forEach
             val stops = trip.cities.map { stop ->
