@@ -44,6 +44,7 @@ class FlightAirlineBrandTest {
         assertEquals("XX", catalogue.resolve("XX", "AF123", date)?.name)
         assertNull(catalogue.resolve("INVALID", "AF123", date))
         assertEquals("AFR", airlineBrandCode("AFR", "DL123"))
+        assertEquals("AFR", airlineBrandCode(null, "AFR 123"))
         assertEquals("U2", airlineBrandCode(null, "U21234"))
         assertNull(airlineBrandCode(null, "AF"))
         assertNull(airlineBrandCode(null, "1234"))
@@ -71,6 +72,25 @@ class FlightAirlineBrandTest {
         assertNull(airlineRasterFor(rasters, carrier, null))
         assertNull(airlineRasterFor(parseAirlineRasters(data.replace(sha, "b".repeat(40))), carrier, date))
         assertFailsWith<IllegalArgumentException> { parseAirlineRasters(data + data.substringAfter('\n')) }
+    }
+
+    @Test
+    fun sharedBrandRequiresEveryCandidateToHaveTheSameApprovedMark() {
+        val identities = FlightAirlineIdentities(listOf(
+            AirlineIdentity("main", "Lufthansa", "LH", "DLH", 1953, null, 2018, sha),
+            AirlineIdentity("cargo", "Lufthansa Cargo", "LH", "GEC", 1977, null, null, sha)
+        ))
+        val date = assertNotNull(airlineDepartureDate("2026-03-01"))
+        val carrier = assertNotNull(identities.resolve("LH", "", date, mapOf("LH" to "Lufthansa")))
+        assertNull(carrier.identity)
+        assertEquals("Lufthansa", carrier.name)
+        assertEquals(2, carrier.sharedIdentities.size)
+        val header = "slug\tmark_sha\tvalid_from\tvalid_through\n"
+        val main = "main\t$sha\t2018-01-01\t\n"
+        val cargo = "cargo\t$sha\t2018-01-01\t\n"
+        assertNull(airlineRasterFor(parseAirlineRasters(header + main), carrier, date))
+        assertEquals("files/catalogue/airline-marks/$sha.png",
+            airlineRasterFor(parseAirlineRasters(header + main + cargo), carrier, date)?.path)
     }
 
     @Test

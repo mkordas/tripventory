@@ -1,0 +1,43 @@
+name: Airline brand import
+on:
+  pull_request:
+    paths:
+      - 'catalogue-art/airlines/**'
+      - 'scripts/import-airline-brand-icons.py'
+      - 'scripts/prepare-airline-brand-rasters.py'
+      - 'scripts/tests/test_airline_brand_rasters.py'
+      - 'composeApp/src/commonMain/composeResources/files/catalogue/airline-**'
+      - '.github/workflows/airline-brand-import.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: airline-brand-import-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: soaring-symbols/soaring-symbols
+          ref: 3aba8178fd7da444dd0652a852655c4373efbd0b
+          path: .local/soaring-symbols
+          persist-credentials: false
+      - name: Verify catalogue and pilot pack
+        run: |
+          python3 scripts/import-airline-brand-icons.py .local/soaring-symbols --check-catalogue
+          python3 scripts/import-airline-brand-icons.py .local/soaring-symbols --check
+          python3 -m unittest discover -s scripts/tests -p test_airline_brand_rasters.py
+      - name: Verify full offline conversion without publishing artwork
+        run: |
+          if ! command -v inkscape >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends inkscape
+          fi
+          python3 scripts/prepare-airline-brand-rasters.py --preview-all .local/soaring-symbols
+          python3 scripts/prepare-airline-brand-rasters.py --check

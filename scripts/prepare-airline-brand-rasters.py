@@ -13,6 +13,7 @@ import struct
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
+import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 META = ROOT / "catalogue-art/airlines"
@@ -28,6 +29,7 @@ APPROVAL_HEADER = (*RASTER_HEADER, "png_sha256", "renderer", "reviewed_on",
 REVIEW_SCOPE = "APP_DISPLAY_OFFLINE_PUBLIC_REPO"
 SVG = "{http://www.w3.org/2000/svg}"
 PNG = b"\x89PNG\r\n\x1a\n"
+MAX_PACK_BYTES = 4 * 1024 * 1024
 PILOT_HEADER = ("slug", "upstream_blob", "reviewed_on", "reviewer", "rights_evidence", "scope")
 
 
@@ -134,10 +136,59 @@ def svg_dimensions(raw):
 def png_dimensions(data):
     if len(data) < 33 or not data.startswith(PNG) or data[12:16] != b"IHDR":
         raise ValueError("Not a PNG")
-    width, height = struct.unpack(">II", data[16:24])
+    width, height, depth, colour, compression, filtering, interlace = struct.unpack(">IIBBBBB", data[16:29])
     if not (0 < width <= 160 and 0 < height <= 160 and max(width, height) == 160
-            and len(data) <= 512 * 1024):
-        raise ValueError("Unexpected PNG size")
+            and len(data) <= 512 * 1024 and (depth, colour, compression, filtering, interlace) == (8, 6, 0, 0, 0)):
+        raise ValueError("Unexpected PNG size or non-RGBA format")
+    offset, idat, ended = 8, [], False
+    while offset + 12 <= len(data):
+        length = struct.unpack(">I", data[offset:offset + 4])[0]
+        end = offset + 12 + length
+        if end > len(data):
+            raise ValueError("Truncated PNG chunk")
+        kind = data[offset + 4:offset + 8]
+        payload = data[offset + 8:end - 4]
+        crc = struct.unpack(">I", data[end - 4:end])[0]
+        if zlib.crc32(kind + payload) != crc:
+            raise ValueError("Corrupt PNG chunk")
+        if kind == b"IDAT":
+            idat.append(payload)
+        if kind == b"IEND":
+            ended = length == 0 and end == len(data)
+            break
+        offset = end
+    if not ended or not idat:
+        raise ValueError("Incomplete PNG")
+    stride = 1 + width * 4
+    decoder = zlib.decompressobj()
+    raw = decoder.decompress(b"".join(idat), stride * height + 1)
+    if len(raw) != stride * height or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
+        raise ValueError("Invalid PNG pixel stream")
+    # Recover only the alpha channel; an empty/fully transparent conversion is not a logo.
+    previous = [0] * width
+    visible = False
+    for y in range(height):
+        row = raw[y * stride:(y + 1) * stride]
+        method = row[0]
+        if method > 4:
+            raise ValueError("Unsupported PNG scanline")
+        current = []
+        for x in range(width):
+            left = current[x - 1] if x else 0
+            above = previous[x]
+            upper_left = previous[x - 1] if x else 0
+            if method == 4:
+                estimate = left + above - upper_left
+                distances = (abs(estimate - left), abs(estimate - above), abs(estimate - upper_left))
+                predict = (left, above, upper_left)[distances.index(min(distances))]
+            else:
+                predict = (0, left, above, (left + above) // 2)[method]
+            alpha = (row[4 + 4 * x] + predict) & 255
+            current.append(alpha)
+            visible |= alpha != 0
+        previous = current
+    if not visible:
+        raise ValueError("Fully transparent PNG")
     return width, height
 
 
@@ -147,7 +198,7 @@ def render(raw, output, inkscape, workspace):
     svg.write_bytes(raw)
     dimension = "--export-width=160" if width >= height else "--export-height=160"
     subprocess.run([inkscape, str(svg), "--export-type=png", f"--export-filename={output}",
-                    "--export-area-page", dimension], check=True, timeout=60, cwd=workspace,
+                    "--export-area-page", "--export-background-opacity=0", dimension], check=True, timeout=60, cwd=workspace,
                    env={**os.environ, "LC_ALL": "C", "SOURCE_DATE_EPOCH": "0"},
                    stdout=subprocess.DEVNULL)
     data = output.read_bytes()
@@ -192,8 +243,14 @@ def prepare(checkout, output, inkscape, preview):
         marks.mkdir(parents=True)
         if preview:
             selected = []
+            with (META / "soaring-symbols.tsv").open(encoding="utf-8", newline="") as stream:
+                pilot_year = {r["slug"]: int(r["first_year"]) for r in csv.DictReader(stream, delimiter="\t")}
             for source in sources.values():
-                start = max(1900, int(source["founded"] or 1900), int(source["brand_since"] or 1900))
+                known = [int(source[key]) for key in ("founded", "brand_since") if source[key]]
+                fallback = min(2026, int(source["ceased"])) if source["ceased"] else 2026
+                start = max(1900, max(known or [fallback]), pilot_year.get(source["slug"], 1900))
+                if source["ceased"] and start > int(source["ceased"]):
+                    raise ValueError(f"Invalid preview identity bounds: {source['slug']}")
                 selected.append(dict(slug=source["slug"], mark_sha=source["upstream_blob"],
                                      valid_from=f"{start:04d}-01-01",
                                      valid_through=f'{source["ceased"]}-12-31' if source["ceased"] else ""))
@@ -214,6 +271,10 @@ def prepare(checkout, output, inkscape, preview):
                 raise ValueError(f"Rendered artwork differs from approval: {row['slug']}")
             evidence.append(dict(slug=row["slug"], mark_sha=mark_sha, png_sha256=digest,
                                  renderer=renderer, width=width, height=height, bytes=size))
+        if preview and (len(selected) != 233 or len(rendered) != 194):
+            raise ValueError("Incomplete full preview pack")
+        if sum(item[3] for item in rendered.values()) > MAX_PACK_BYTES:
+            raise ValueError("Airline raster pack exceeds 4 MiB")
         (catalogue / RASTER_INDEX).write_bytes(table(RASTER_HEADER, selected))
         (stage / "render-evidence.tsv").write_bytes(table(
             ("slug", "mark_sha", "png_sha256", "renderer", "width", "height", "bytes"), evidence))

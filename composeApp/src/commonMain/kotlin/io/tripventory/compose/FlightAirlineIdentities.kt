@@ -8,7 +8,7 @@ internal const val AIRLINE_RASTER_PACK = "files/catalogue/airline-brand-rasters.
 
 private val iataPattern = Regex("[A-Z0-9]{2}")
 private val icaoPattern = Regex("[A-Z]{3}")
-private val numberedFlight = Regex("([A-Z0-9]{2})\\s*[0-9]{1,4}[A-Z]?")
+private val numberedFlight = Regex("([A-Z0-9]{2}|[A-Z]{3})\\s*[0-9]{1,4}[A-Z]?")
 private val slugPattern = Regex("[a-z0-9-]+")
 private val shaPattern = Regex("[0-9a-f]{40}")
 
@@ -44,7 +44,12 @@ internal data class AirlineIdentity(
     fun existsIn(year: Int): Boolean = (founded == null || year >= founded) && (ceased == null || year <= ceased)
 }
 
-internal data class ResolvedFlightCarrier(val code: String, val name: String, val identity: AirlineIdentity?)
+internal data class ResolvedFlightCarrier(
+    val code: String,
+    val name: String,
+    val identity: AirlineIdentity?,
+    val sharedIdentities: List<AirlineIdentity> = emptyList()
+)
 
 internal class FlightAirlineIdentities(val carriers: List<AirlineIdentity>) {
     private val byCode = carriers.flatMap { listOf(it.iata to it, it.icao to it) }
@@ -55,9 +60,14 @@ internal class FlightAirlineIdentities(val carriers: List<AirlineIdentity>) {
         val candidates = byCode[code].orEmpty()
         if (candidates.isEmpty()) return ResolvedFlightCarrier(code, legacy[code] ?: code, null)
         val eligible = if (departure == null) candidates else candidates.filter { it.existsIn(departure.year) }
-        // An overlapping year, duplicate code or out-of-range identity must not choose arbitrary branding.
         val identity = eligible.singleOrNull()
-        return ResolvedFlightCarrier(code, identity?.name ?: code, identity)
+        if (identity != null) return ResolvedFlightCarrier(code, identity.name, identity)
+        // Different marks remain ambiguous. An identical mark may identify a brand group,
+        // but never select an individual carrier or label it as such.
+        val shared = eligible.takeIf { it.size > 1 && it.map { member -> member.markSha }.distinct().size == 1 }.orEmpty()
+        val knownName = legacy[code]
+        val label = shared.firstOrNull { it.name.equals(knownName, ignoreCase = true) }?.name ?: code
+        return ResolvedFlightCarrier(code, label, null, shared)
     }
 }
 
@@ -100,7 +110,13 @@ internal fun parseAirlineRasters(raw: String): Map<String, AirlineRaster> {
 }
 
 internal fun airlineRasterFor(rasters: Map<String, AirlineRaster>, carrier: ResolvedFlightCarrier, date: LocalDate?): AirlineRaster? {
-    val identity = carrier.identity ?: return null
-    if (date == null || !identity.existsIn(date.year) || (identity.brandSince != null && date.year < identity.brandSince)) return null
-    return rasters[identity.slug]?.takeIf { it.sha == identity.markSha && it.validOn(date) }
+    if (date == null) return null
+    val candidates = carrier.identity?.let { listOf(it) } ?: carrier.sharedIdentities
+    if (candidates.isEmpty()) return null
+    val marks = candidates.map { identity ->
+        if (!identity.existsIn(date.year) || (identity.brandSince != null && date.year < identity.brandSince)) return null
+        rasters[identity.slug]?.takeIf { it.sha == identity.markSha && it.validOn(date) } ?: return null
+    }
+    // Every possible identity must have the same valid, approved source mark.
+    return marks.firstOrNull()?.takeIf { first -> marks.all { it.sha == first.sha } }
 }
