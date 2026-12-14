@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
@@ -28,6 +29,32 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#collection-more-members").clickCompose()
         assertThat(rows).hasCount(60)
         assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `personal collection only exposes removal in edit mode`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        page.fillCompose("New collection", "Collection UI regression")
+        page.locator("#collection-create").clickCompose()
+        page.fillCompose("Add a place", "Tower of London")
+        val option = page.locator("[id^=collection-add-]")
+            .filter(Locator.FilterOptions().setHasText("Tower of London")).first()
+        option.clickComposeAndDismiss()
+        val rows = page.locator("[id^=collection-member-]")
+        assertThat(rows).hasCount(1)
+        val removes = page.locator("[id^=collection-remove-]")
+        assertThat(removes).hasCount(0)
+        page.locator("#collection-edit-members").clickCompose()
+        assertThat(removes).hasCount(1)
+        removes.first().clickComposeAndDismiss()
+        assertThat(rows).hasCount(0)
+        page.reload()
+        val collection = page.locator("[id^=collection-select-]")
+            .filter(Locator.FilterOptions().setHasText("Collection UI regression")).first()
+        collection.clickCompose()
+        page.locator("#collection-place-search").waitFor()
+        assertThat(rows).hasCount(0)
     }
 
     @Test
