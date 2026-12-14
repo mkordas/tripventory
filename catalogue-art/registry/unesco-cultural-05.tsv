@@ -1,0 +1,43 @@
+# Living Atlas place-art registry shard unesco-cultural/05 (TV-812; ticket TV-849).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+unesco-611	611	unesco-cultural/05	false	BRIEFED		
+unesco-1700	1700	unesco-cultural/05	false	BRIEFED		
+unesco-385	385	unesco-cultural/05	false	BRIEFED		
+unesco-192	192	unesco-cultural/05	false	BRIEFED		
+unesco-208	208	unesco-cultural/05	false	BRIEFED		
+unesco-211	211	unesco-cultural/05	false	BRIEFED		
+unesco-1306	1306	unesco-cultural/05	false	BRIEFED		
+unesco-1577	1577	unesco-cultural/05	false	BRIEFED		
+unesco-147	147	unesco-cultural/05	false	BRIEFED		
+unesco-1709	1709	unesco-cultural/05	false	BRIEFED		
+unesco-1131	1131	unesco-cultural/05	false	BRIEFED		
+sight-sydney-opera-house	sydney-opera-house	unesco-cultural/05	true	BRIEFED		
+unesco-181	181	unesco-cultural/05	false	BRIEFED		
+sight-uluru	uluru	unesco-cultural/05	true	BRIEFED		
+unesco-167	167	unesco-cultural/05	false	BRIEFED		
+unesco-321	321	unesco-cultural/05	false	BRIEFED		
+unesco-322	322	unesco-cultural/05	false	BRIEFED		
+unesco-705	705	unesco-cultural/05	false	BRIEFED		
+unesco-812	812	unesco-cultural/05	false	BRIEFED		
+unesco-1002	1002	unesco-cultural/05	false	BRIEFED		
+unesco-1592	1592	unesco-cultural/05	false	BRIEFED		
+unesco-1714	1714	unesco-cultural/05	false	BRIEFED		
+unesco-1135	1135	unesco-cultural/05	false	BRIEFED		
+unesco-813	813	unesco-cultural/05	false	BRIEFED		
+unesco-1111	1111	unesco-cultural/05	false	BRIEFED		
+unesco-1665	1665	unesco-cultural/05	false	BRIEFED		
+unesco-912	912	unesco-cultural/05	false	BRIEFED		
+sight-forbidden-city	forbidden-city	unesco-cultural/05	true	BRIEFED		
+unesco-1113	1113	unesco-cultural/05	false	BRIEFED		
+unesco-1305	1305	unesco-cultural/05	false	BRIEFED		
+unesco-1004	1004	unesco-cultural/05	false	BRIEFED		
+unesco-1765	1765	unesco-cultural/05	false	BRIEFED		
+unesco-1112	1112	unesco-cultural/05	false	BRIEFED		
+unesco-1541	1541	unesco-cultural/05	false	BRIEFED		
+unesco-1003	1003	unesco-cultural/05	false	BRIEFED		
+unesco-778	778	unesco-cultural/05	false	BRIEFED		
+unesco-440	440	unesco-cultural/05	false	BRIEFED		
+unesco-779	779	unesco-cultural/05	false	BRIEFED		
+unesco-547	547	unesco-cultural/05	false	BRIEFED		
+unesco-1001	1001	unesco-cultural/05	false	BRIEFED		

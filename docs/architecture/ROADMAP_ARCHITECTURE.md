@@ -162,6 +162,10 @@ Consumers must reuse these and must not add parallel versions. Single-consumer r
 | Reduced motion (TV-333) | `rememberReducedMotion()` expect/actual (web `prefers-reduced-motion`, Android animator scale 0, iOS Reduce Motion); unknown → reduced. |
 | Hot files | `App.kt` (49 KB) is over the 48 KB limit and `RoadTripPanel.kt`, `FlightCsvImportService.kt` and `CsvFlightImportCard.kt` are close to it. Put new code in new files; a ticket that must change `App.kt` first moves the touched block out so the file shrinks. |
 
+#### Cross-reader consistency (binding)
+
+Apply [Product Principles §4](PRODUCT_PRINCIPLES.md#4-cross-feature-consistency-and-regression-prevention-mandatory) to every consumer, including entity cards, Memory Hunt, search, Explore, missing-member prompts, imports and rewards. Current presence comes from `UserFootprintService.visitedEntityIds` over `FootprintPolicy`, once per request; historical and hypothetical measures use their pinned projections. Candidate membership is active `collection_member` in a `SYSTEM_SET`; editorial rank/category/art joins are supplementary. Use one canonical ID, preserve multiple independent category/designation/set facets, and test that different readers return consistent results for the same account, evidence, scope and edition. API eligibility and UI visibility must agree, including lifecycle and OD-11. One confirmation is one atomic writer operation under the existing lock, including dates and country sides; do not compose required writes on the client. Retry semantics and local/global invalidation are part of the contract.
+
 ### Actual evidence
 
 | Owner on main | Gap and smallest extension | Consumers |

@@ -34,6 +34,18 @@ interface UserFootprintRepository {
     /** Nodes for [entityIds] plus their 1–2 hop ancestors (city, territorial units). */
     fun loadNodes(userId: UUID, entityIds: Set<String>): Map<String, GeoNode>
 
+    /**
+     * Only the visits and achievement confirmations whose own subject is in [entityIds] (no flights, no trip stops).
+     * Candidate-scoped: it must not read the rest of the user's facts. Default filters [loadFacts]; JDBC narrows in SQL.
+     */
+    fun loadFactsAbout(userId: UUID, entityIds: Set<String>): UserFootprintFacts = loadFacts(userId).let { all ->
+        all.copy(
+            flights = emptyList(), stops = emptyList(),
+            visits = all.visits.filter { it.entityId in entityIds },
+            achievements = all.achievements.filter { it.parentAttractionId in entityIds },
+        )
+    }
+
     /** Labels for trip stops and visits by fact id; [SourceLabel.refId] is the trip id for a stop, the visit id for a visit. */
     fun describeSources(userId: UUID, factIds: Set<String>): Map<String, SourceLabel>
 }
@@ -59,6 +71,19 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
             result.places.keys.forEach { add(UUID.fromString(it)) }
             result.airports.values.filter { it.states.isNotEmpty() }.forEach { add(UUID.fromString(it.airportId)) }
         }
+    }
+
+    /**
+     * Which of [candidates] (attractions or transport hubs) are in the footprint, from the facts about those places alone.
+     * Exact for places, whose presence comes only from their own visits and confirmations; never use it for cities or
+     * countries, which also depend on propagation and flights. Cost is bounded by the candidates, not by the whole footprint.
+     */
+    fun presentAmong(userId: UUID, candidates: Collection<UUID>): Set<UUID> {
+        if (candidates.isEmpty()) return emptySet()
+        val ids = candidates.map { it.toString() }.toSet()
+        val facts = repository.loadFactsAbout(userId, ids)
+        val result = evaluate(userId, facts, presenceOnly = true)
+        return result.places.keys.filter { it in ids }.map(UUID::fromString).toSet()
     }
 
     /** The loaded facts with their full (not presence-only) projection, for readers that need both (`TV-390`). */

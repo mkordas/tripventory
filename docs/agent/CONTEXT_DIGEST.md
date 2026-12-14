@@ -1,8 +1,8 @@
 # Agent context digest (Codebase jump map)
 
-`AGENTS.md` is already in your prompt—do **not** re-read full docs unless a ticket is ambiguous (`docs/architecture/OWNER_DECISIONS.md`, `docs/architecture/ROADMAP_ARCHITECTURE.md`, `docs/product/PRODUCT_VISION.md`, `docs/architecture/PRODUCT_PRINCIPLES.md`). CI runs `scripts/check-digest.sh`.
+Optional jump map, not a mandatory second prompt. If the ticket already names its files/contracts, skip this file. Otherwise read the matching module or epic line only. [Detailed binding rules](DOMAIN_RULES.md) are topic-indexed; [quality gates](../testing/TEST_STRATEGY.md#cross-feature-regression-gate) apply by changed risk. CI runs `scripts/check-digest.sh`.
 
-## 1. Fast dispatch & verification commands
+## 1. Fast dispatch & verification commands (reference only)
 - Run the [shared next workflow](../../.agents/skills/next/SKILL.md) with `low` (Haiku), `med` (default, Hydrogen) or `high` (Sol/Neon); all refer to task complexity, not model reasoning effort. To inspect a ready ticket without claiming it, run `scripts/backlog-item.sh --next <low|med|high>`.
 - Inspect parallel disjoint-lane wave / open items: `scripts/backlog-item.sh --wave` · `scripts/backlog-item.sh --ready` · `scripts/backlog-item.sh TV-2xx`
 - Focused test: `scripts/check.sh <shared|composeApp|backend> ['*Filter*']`

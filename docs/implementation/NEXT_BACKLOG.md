@@ -17,6 +17,10 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 
 `Depends:` is a hard implementation prerequisite. `IntegratesWith:` is informational; `ReleaseRequires:` is a mandatory publication/release gate, not permission to ship unfinished functionality. Use `--release-ready TV-xxx` before publication; staged-only tickets must have a separate hard-dependent publication ticket. A consumer may use fixtures only where its spec explicitly permits this. Keep integration tickets and their verification intact. Use explicit narrow `Lanes:` for every new ticket, including cross-cutting hot-file reservations (`file/<name>`); parent lanes reserve all children. Read-only use of a module does not reserve it. Run `scripts/backlog-item.sh --doctor` for graph integrity, readiness, lane pressure, stale branch reservations and critical paths; `--wave [low|med|high]` selects a deterministic high-cardinality batch, not a proof of maximum concurrency. Do not delete external approval gates to increase counts.
 
+## Consolidated ticket IDs
+
+TV-709 → TV-708 (boarding-pass contracts); TV-811 → TV-809 (Explore actions and preview). Only the canonical IDs are dispatchable; use them for claims, status, dependencies and verification. Historical references to the retired IDs refer to the full canonical scope.
+
 ## Recommended first five implementation slices
 1. **Slice 1 (`TV-201, TV-202, TV-206`):** `UiText` headroom, non-destructive soft-delete across all services, and `pg_trgm` million-row search scaling.
 2. **Slice 2 (`TV-203, TV-204, TV-205`):** UK/ISO-Expanded airport constituent links, shared `RarityTier` + `TP` weights, and backend JDBC repository extraction.
@@ -1788,16 +1792,18 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Accept:** Explicit unresolved rights, independent per-path gates, synthetic failure cases, no real PII, platform permissions.
 - **Verify:** Reviewed dossier.
 
-### TV-708 - Define shared boarding-pass proposal and parser contracts
-**PLANNED** · High · S · P1 · Depends: TV-707 · Lanes: shared-domain/bcbp
+### TV-708 - Define shared boarding-pass parsing and local capture contracts
+**PLANNED** · High · L · P1 · Depends: TV-707 · Lanes: shared-domain/bcbp, compose-ui/imports/ocr
+- **Execution:** Pin the shared proposal/parser boundary first, then implement the local capture boundary against it. Preserve both acceptance suites and the 500 net LOC maximum; if the full scope cannot fit, split before claim rather than omit criteria. TV-710 exercises both boundaries; real decoder, adapter rights/permissions and publication gates stay independent.
+
+**Shared proposal/parser contracts**
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** shared typed results, limits and synthetic test contracts.
 - **Spec:** Implement typed proposals, bounded errors and date/passenger uncertainty contracts. Invented grammar is test-only; real mapping belongs exclusively to TV-729. TV-710 exercises contracts.
 - **Accept:** Bounded/fuzz tests, atomic multileg rejection contract, unknown dates, no fabricated values or raw logging; no production fake parser.
 - **Verify:** scripts/check.sh shared '*BoardingPass*'
 
-### TV-709 - Prepare bounded local boarding-pass capture contracts
-**PLANNED** · High · M · P1 · Depends: TV-707, TV-708 · Lanes: compose-ui/imports/ocr
+**Local capture contracts**
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** platform-neutral adapter contracts and synthetic fixtures.
 - **Spec:** Implement session isolation, resource budgets, cancellation, provenance and disabled production adapters; test-only fakes. Real platform adapters belong to TV-730–733. TV-710 exercises contracts.
@@ -1805,7 +1811,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*BoardingPass*'
 
 ### TV-710 - Review and confirm scanned boarding-pass proposals
-**PLANNED** · High · M · P1 · Depends: TV-708, TV-709, TV-263 · Lanes: compose-ui/imports/boarding-pass
+**PLANNED** · High · M · P1 · Depends: TV-708, TV-263 · Lanes: compose-ui/imports/boarding-pass
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** existing proposal review and permission UI.
 - **Spec:** Build accessible, localized, editable Tier C review with pass-region provenance, explicit passenger confirmation and year resolution. Exercise fake adapters only in tests; production stays unavailable until a real path and its gate B are cleared. Keep sanitized in-memory review separate from raw capture.
@@ -1971,7 +1977,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh shared '*BoardingPass*'
 
 ### TV-730 - Implement Android boarding-pass barcode recognition
-**PLANNED** · High · M · P1 · Depends: TV-709, TV-710, TV-725, TV-729 · Lanes: compose-ui/imports/android-barcode
+**PLANNED** · High · M · P1 · Depends: TV-708, TV-710, TV-725, TV-729 · Lanes: compose-ui/imports/android-barcode
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** Android barcode adapter and existing review wiring.
 - **Spec:** Implement approved real barcode recognition with bounded single-image picker, per-pass region/provenance, process memory and lifecycle controls from dossier; register only behind disabled capability. TV-711 gates publication. No fake production implementation or cloud fallback.
@@ -1979,7 +1985,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*BoardingPass*' and platform device qualification.
 
 ### TV-731 - Implement Android boarding-pass OCR
-**PLANNED** · High · M · P1 · Depends: TV-709, TV-710, TV-726 · Lanes: compose-ui/imports/android-ocr
+**PLANNED** · High · M · P1 · Depends: TV-708, TV-710, TV-726 · Lanes: compose-ui/imports/android-ocr
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** Android OCR adapter and existing review wiring.
 - **Spec:** Implement approved real OCR recognition with bounded single-image picker, per-pass region/provenance, process memory and lifecycle controls from dossier; register only behind disabled capability. TV-734 gates publication. No fake production implementation or cloud fallback.
@@ -1987,7 +1993,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*BoardingPass*' and platform device qualification.
 
 ### TV-732 - Implement iOS boarding-pass barcode recognition
-**PLANNED** · High · M · P1 · Depends: TV-709, TV-710, TV-727, TV-729 · Lanes: compose-ui/imports/ios-barcode
+**PLANNED** · High · M · P1 · Depends: TV-708, TV-710, TV-727, TV-729 · Lanes: compose-ui/imports/ios-barcode
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** iOS barcode adapter and existing review wiring.
 - **Spec:** Implement approved real barcode recognition with bounded single-image picker, per-pass region/provenance, process memory and lifecycle controls from dossier; register only behind disabled capability. TV-735 gates publication. No fake production implementation or cloud fallback.
@@ -1995,7 +2001,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*BoardingPass*' and platform device qualification.
 
 ### TV-733 - Implement iOS boarding-pass OCR
-**PLANNED** · High · M · P1 · Depends: TV-709, TV-710, TV-728 · Lanes: compose-ui/imports/ios-ocr
+**PLANNED** · High · M · P1 · Depends: TV-708, TV-710, TV-728 · Lanes: compose-ui/imports/ios-ocr
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** iOS OCR adapter and existing review wiring.
 - **Spec:** Implement approved real OCR recognition with bounded single-image picker, per-pass region/provenance, process memory and lifecycle controls from dossier; register only behind disabled capability. TV-736 gates publication. No fake production implementation or cloud fallback.
@@ -2151,13 +2157,23 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Accept:** List and map counting nodes agree for all mappable IDs; unmapped separately visible in global list, component-only area, maximum zoom collision, antimeridian, offline/stale/empty fallback, selection restore, seven locales, 48dp/200% text and Web smoke.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
-### TV-809 - Mark places Been and Want from the map, list and entity page
-**PLANNED** · Med · M · P0 · Depends: TV-808 · Lanes: compose-ui/explore/actions, file/entity-card
+### TV-809 - Unify Explore place actions and map previews
+**PLANNED** · Med · L · P0 · Depends: TV-808 · Lanes: compose-ui/explore/actions, compose-ui/explore/preview, file/entity-card
+- **Execution:** Implement the reusable Been/Want actions and state contract first, then consume them in the marker preview. Pin one visual reference, placement, hierarchy and shared interaction states across map, list, preview and entity page under the AGENTS.md UI quality gate; do not duplicate action or state logic. Preserve both acceptance suites, seven locales, smoke coverage and final compact/wide screenshot review. Check the 500 net LOC maximum and readiness of TV-824/826 before claiming; if consolidation would delay independently ready consumers or exceed the cap, split manually before claim without relaxing acceptance.
+
+**Been/Want actions**
 - **Contract:** [Been and Want](../product/EXPLORE_LIVING_ATLAS.md#been-and-want)
 - **Touch:** New `composeApp/.../explore/{PlaceActions,ExploreBulkWant}.kt`, `EntityDetailPage.kt`, `ExplorePlaceList.kt`, 7 locales.
 - **Spec:** Reuse HumanCheckInSheet for Been; Want intent set/clear and Go again through TV-807. Derive fulfilment only from actual qualifying evidence, no routine prompt; optional explicit fulfilment link for ambiguous chronology and private history delete/reset. Bulk Want only, exact undo.
 - **Accept:** Four accessible states, historical import after Want does not fulfil it, same-day ambiguous remains open, repeat visit and correction/delete, offline conflict, no TP from Want, bulk undo.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+**Marker preview and serial components**
+- **Contract:** [Map, Tap a marker](../product/EXPLORE_LIVING_ATLAS.md#map)
+- **Touch:** New `composeApp/.../explore/ExplorePlacePreview.kt`, `map/EntityGeometryMap.kt` (reuse), `TravelDataApi` (existing entity detail).
+- **Spec:** Compact preview card: canonical art key, name, country, rarity, official UNESCO kind independently of attraction category, up to three set names, distance when a location is known, Been/Want buttons, link to the entity page. For `componentCount > 1` load components from the existing entity detail and draw them from zoom 10; they select the parent property. No visit from proximity, no summit inference.
+- **Accept:** Serial and transboundary property; overlapping markers cycle on repeated tap; component load failure keeps the preview usable; returning from the entity page restores the preview; one row per canonical property everywhere.
+- **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-810 - Filter, sort and search places on the map
 **PLANNED** · Med · M · P0 · Depends: TV-808 · Lanes: compose-ui/explore/filters
@@ -2165,14 +2181,6 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Touch:** New `composeApp/.../explore/{ExploreFilterBar,ExploreSortMenu,ExploreLayers}.kt`, `OmniSearchBar.kt`, 7 locales.
 - **Spec:** Reuse search/filter contracts, `UnescoKindFacet`, `UnescoKindFilterBar` (All UNESCO explicitly selects all three; clear removes only that facet), and curated city layer from OD-11 snapshot separately from attraction index, public filter/camera restore; private status, personal set IDs and exact-location-derived camera never silently exported. Airport context and density TV-891. Stable local sort, no uncurated city progress. Accept an optional canonical system-set scope and collected/missing filter from TV-828/336; preserve the scope on map/list switches without exporting personal state.
 - **Accept:** Every filter/sort has a common test through the view model; empty result offers "clear filters" and "search everywhere"; unknown dates sort last; existing Omni-Search behaviour and tests unchanged; no uncurated city shown as progress.
-- **Verify:** `scripts/check.sh composeApp '*Explore*'`
-
-### TV-811 - Preview a place on the map and show serial components
-**PLANNED** · Med · S · P0 · Depends: TV-809 · Lanes: compose-ui/explore/preview
-- **Contract:** [Map, Tap a marker](../product/EXPLORE_LIVING_ATLAS.md#map)
-- **Touch:** New `composeApp/.../explore/ExplorePlacePreview.kt`, `map/EntityGeometryMap.kt` (reuse), `TravelDataApi` (existing entity detail).
-- **Spec:** Compact preview card: canonical art key, name, country, rarity, official UNESCO kind independently of attraction category, up to three set names, distance when a location is known, Been/Want buttons, link to the entity page. For `componentCount > 1` load components from the existing entity detail and draw them from zoom 10; they select the parent property. No visit from proximity, no summit inference.
-- **Accept:** Serial and transboundary property; overlapping markers cycle on repeated tap; component load failure keeps the preview usable; returning from the entity page restores the preview; one row per canonical property everywhere.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-802 - Add the approved OSM tile basemap behind the map contract
@@ -2211,8 +2219,8 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · High · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/validator
 - **Contract:** [Quality gates](../architecture/EXPLORE_ARCHITECTURE.md#quality-gates)
 - **Touch:** `:composeApp:placeArt` (`validate`, `sheet`), `scripts/place-art.sh`, new `catalogue-art/REVIEW.md` (reviewer procedure for G3/G4).
-- **Spec:** Implement G1 and G2 (rasterised 32×32 silhouette IoU against the whole edition, `sibling_of` exemptions), per-shard and `--final` modes, contact-sheet PNGs, and a recognition-test generator that emits for each place the ICON render plus five shuffled candidate names and records the reviewer's answer in the registry. Add a CI job that runs `validate` on changed shards.
-- **Accept:** Fixtures: an unreviewed near-duplicate pair blocks G2; a visually illegible essential silhouette fails G1; an incomplete other shard does not fail a shard run; `--final` fails on any non-`REVIEWED` row; sheets are deterministic; the recognition candidates never leak the answer by order or filename.
+- **Spec:** Implement G1 and G2 (rasterised 32×32 silhouette IoU against the whole edition, `sibling_of` exemptions), per-shard and `--final` modes, contact-sheet PNGs, and a recognition-test generator that emits for each place the ICON render plus five shuffled candidate names and records the independent reviewer's answer in the bound per-place artwork-review evidence before updating the registry. Verify actual renderer/direction, SVG, place, brief and factual-review bindings and G1–G4 evidence per the architecture contract. Add a CI job that runs `validate` on changed shards.
+- **Accept:** Fixtures: an unreviewed near-duplicate pair blocks G2; a visually illegible essential silhouette fails G1; an incomplete other shard does not fail a shard run; `--final` fails on any non-`REVIEWED` row or stale/missing bound evidence (including an edited SVG with updated registry hash, changed direction, brief or renderer version); sheets are deterministic; the recognition candidates never leak the answer by order or filename.
 - **Verify:** `scripts/place-art.sh validate --shard fixtures/01` && `scripts/check.sh composeApp '*PlaceArt*'`
 
 ### TV-869 - Run the three-direction art pilot
@@ -2240,7 +2248,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/place-art.sh validate --shard golden`
 
 ### TV-818 - Show the miniatures everywhere a place appears
-**PLANNED** · Med · M · P0 · Depends: TV-811, TV-813 · ReleaseRequires: TV-817 · Lanes: compose-ui/place-art/consumers, compose-ui/explore-map/core, compose-ui/explore/preview, compose-ui/explore/actions, file/collectible-emblems, file/world-set-card, file/entity-card, file/trophy-card, file/discovery-prompts
+**PLANNED** · Med · M · P0 · Depends: TV-809, TV-813 · ReleaseRequires: TV-817 · Lanes: compose-ui/place-art/consumers, compose-ui/explore-map/core, compose-ui/explore/preview, compose-ui/explore/actions, file/collectible-emblems, file/world-set-card, file/entity-card, file/trophy-card, file/discovery-prompts
 - **Contract:** [Signature art, Where it appears](../product/EXPLORE_LIVING_ATLAS.md#signature-art) · [Renderer](../architecture/EXPLORE_ARCHITECTURE.md#renderer)
 - **Touch:** `composeApp/.../explore/map/MapNodeLayer.kt`, `ExplorePlaceList.kt`, `ExplorePlacePreview.kt`, `EntityDetailPage.kt`, `WorldSetCard.kt`, `map/CollectedLandmarkLayer.kt`, `achievements/TrophyCard.kt`, `DiscoveryPromptsSection.kt`.
 - **Spec:** Replace category emblems with `PlaceArt` on map pins (GLYPH), cluster rings (top member), list rows and preview (ICON), entity hero (PLATE), set and collection members, trophy member strips and Discovery Inbox suggestions. Emblems stay on filter chips. State, rarity frame and ribbon come from the renderer.
@@ -2261,7 +2269,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · High · S · P0 · Depends: TV-837, TV-838, TV-839, TV-840, TV-841, TV-842, TV-843, TV-844, TV-845, TV-846, TV-847, TV-848, TV-849, TV-850, TV-851, TV-852, TV-853, TV-854, TV-855, TV-856, TV-857, TV-858, TV-859, TV-860, TV-861, TV-862, TV-863, TV-864, TV-865, TV-866, TV-867, TV-868, TV-872, TV-873, TV-874, TV-875, TV-876, TV-877, TV-878, TV-879 · Lanes: catalogue-art/coverage
 - **Contract:** [Quality gates](../architecture/EXPLORE_ARCHITECTURE.md#quality-gates)
 - **Touch:** `catalogue-art/registry/<shard>.tsv` aggregate read, CI workflow (final validation job), status file with the audit.
-- **Spec:** Run `--final` over the whole edition; resolve cross-shard near-duplicates and `REJECTED` places (redraw or escalate); make the final validation a required CI check so any later catalogue addition without `REVIEWED` art fails the build.
+- **Spec:** Run `--final` over the whole edition; resolve cross-shard near-duplicates and `REJECTED` places (redraw or escalate); make the final validation a required CI check so any later catalogue addition without `REVIEWED` art or any stale bound G1–G4 evidence fails the build.
 - **Accept:** 100 % of active canonical attractions `REVIEWED`, actual total reported; zero placeholder emblems in a full-catalogue render; full contact sheets linked; removal/merge of a place updates the registry in the same PR.
 - **Verify:** `scripts/place-art.sh validate --final` && `./gradlew -q verifyStaticDataPolicy`
 
@@ -2362,7 +2370,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-832 - Show what a place would unlock
-**PLANNED** · High · M · P1 · Depends: TV-811 · Lanes: backend-achievements/explore-impact, compose-ui/explore/impact
+**PLANNED** · High · M · P1 · Depends: TV-809 · Lanes: backend-achievements/explore-impact, compose-ui/explore/impact
 - **Contract:** [Finding places, What this unlocks](../product/EXPLORE_LIVING_ATLAS.md#finding-places); [pinned interfaces](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces) (`AchievementInputs`).
 - **Touch:** New `backend/.../achievements/application/PlaceImpactService.kt` + endpoint `POST /api/v1/achievements/place-impact`, `ExplorePlacePreview.kt`.
 - **Spec:** Use existing TV-330 evaluator plus canonical visit/propagation projection, up to 20 selected places; report conditional sides/unknowns and delta, union not sum. No new scorer or writes.
@@ -2466,7 +2474,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/place-art.sh validate --final`
 
 ### TV-836 - Release the Living Atlas after cross-platform qualification
-**PLANNED** · High · M · P0 · Depends: TV-802, TV-803, TV-810, TV-811, TV-817, TV-881 · Lanes: tests/explore-release, ops/explore-release
+**PLANNED** · High · M · P0 · Depends: TV-802, TV-803, TV-810, TV-809, TV-817, TV-881 · Lanes: tests/explore-release, ops/explore-release
 - **Contract:** [Release gates](../product/EXPLORE_LIVING_ATLAS.md#release-gates) · [Testing](../architecture/EXPLORE_ARCHITECTURE.md#testing)
 - **Touch:** New `docs/testing/EXPLORE_QUALIFICATION.md`, `e2eTest/.../ExploreWebE2ETest.kt`, release flag.
 - **Spec:** Qualify on reference Android, iOS and the browser matrix: gestures, map/list parity, Been/Want, offline first run and reconnect, tile failure, low memory, seven locales, 200 % text, screen reader, keyboard, light/dark, attribution. Measure the pinned budgets with the real catalogue and a 20,000-place stress fixture. Automatic visits (TV-889) and P1 lenses stay separately flagged.

@@ -1,0 +1,43 @@
+# Living Atlas place-art registry shard unesco-cultural/08 (TV-812; ticket TV-852).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-persepolis	persepolis	unesco-cultural/08	false	BRIEFED		
+unesco-1744	1744	unesco-cultural/08	false	BRIEFED		
+unesco-1568	1568	unesco-cultural/08	false	BRIEFED		
+unesco-1456	1456	unesco-cultural/08	false	BRIEFED		
+unesco-1345	1345	unesco-cultural/08	false	BRIEFED		
+unesco-1315	1315	unesco-cultural/08	false	BRIEFED		
+unesco-1188	1188	unesco-cultural/08	false	BRIEFED		
+unesco-1455	1455	unesco-cultural/08	false	BRIEFED		
+unesco-1346	1346	unesco-cultural/08	false	BRIEFED		
+unesco-1077	1077	unesco-cultural/08	false	BRIEFED		
+unesco-113	113	unesco-cultural/08	false	BRIEFED		
+unesco-1668	1668	unesco-cultural/08	false	BRIEFED		
+unesco-1372	1372	unesco-cultural/08	false	BRIEFED		
+unesco-1506	1506	unesco-cultural/08	false	BRIEFED		
+unesco-1585	1585	unesco-cultural/08	false	BRIEFED		
+unesco-1757	1757	unesco-cultural/08	false	BRIEFED		
+unesco-660	660	unesco-cultural/08	false	BRIEFED		
+unesco-972	972	unesco-cultural/08	false	BRIEFED		
+unesco-1495	1495	unesco-cultural/08	false	BRIEFED		
+sight-himeji-castle	himeji-castle	unesco-cultural/08	true	BRIEFED		
+unesco-1277	1277	unesco-cultural/08	false	BRIEFED		
+unesco-775	775	unesco-cultural/08	false	BRIEFED		
+unesco-870	870	unesco-cultural/08	false	BRIEFED		
+unesco-734	734	unesco-cultural/08	false	BRIEFED		
+sight-itsukushima-shrine	itsukushima-shrine	unesco-cultural/08	true	BRIEFED		
+unesco-1246	1246	unesco-cultural/08	false	BRIEFED		
+unesco-1632	1632	unesco-cultural/08	false	BRIEFED		
+sight-kinkaku-ji	kinkaku-ji	unesco-cultural/08	true	BRIEFED		
+sight-fuji	fuji	unesco-cultural/08	true	BRIEFED		
+unesco-1593	1593	unesco-cultural/08	false	BRIEFED		
+unesco-1535	1535	unesco-cultural/08	false	BRIEFED		
+unesco-1142	1142	unesco-cultural/08	false	BRIEFED		
+unesco-1698	1698	unesco-cultural/08	false	BRIEFED		
+unesco-913	913	unesco-cultural/08	false	BRIEFED		
+unesco-1484	1484	unesco-cultural/08	false	BRIEFED		
+unesco-1449	1449	unesco-cultural/08	false	BRIEFED		
+unesco-1103	1103	unesco-cultural/08	false	BRIEFED		
+unesco-1145	1145	unesco-cultural/08	false	BRIEFED		
+unesco-1760	1760	unesco-cultural/08	false	BRIEFED		
+unesco-1230	1230	unesco-cultural/08	false	BRIEFED		

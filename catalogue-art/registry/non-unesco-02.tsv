@@ -1,0 +1,29 @@
+# Living Atlas place-art registry shard non-unesco/02 (TV-812; ticket TV-838).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-wahiba-sands	wahiba-sands	non-unesco/02	false	BRIEFED		
+sight-arabian-rub-al-khali	arabian-rub-al-khali	non-unesco/02	false	BRIEFED		
+sight-great-victoria-desert	great-victoria-desert	non-unesco/02	false	BRIEFED		
+sight-kakadu	kakadu	non-unesco/02	false	BRIEFED		
+sight-mount-kosciuszko	mount-kosciuszko	non-unesco/02	false	BRIEFED		
+sight-sydney-harbour-bridge	sydney-harbour-bridge	non-unesco/02	true	BRIEFED		
+sight-tasmania	tasmania	non-unesco/02	false	BRIEFED		
+sight-tiger-nest-monastery	tiger-nest-monastery	non-unesco/02	false	BRIEFED		
+sight-detian-falls	detian-falls	non-unesco/02	false	BRIEFED		
+sight-great-wall	great-wall	non-unesco/02	true	BRIEFED		
+sight-reed-flute-cave	reed-flute-cave	non-unesco/02	false	BRIEFED		
+sight-shishapangma	shishapangma	non-unesco/02	false	BRIEFED		
+sight-taklamakan	taklamakan	non-unesco/02	false	BRIEFED		
+sight-bund-shanghai	bund-shanghai	non-unesco/02	true	BRIEFED		
+sight-fiji-viti-levu	fiji-viti-levu	non-unesco/02	false	BRIEFED		
+sight-bali	bali	non-unesco/02	false	BRIEFED		
+sight-borneo	borneo	non-unesco/02	false	BRIEFED		
+sight-krakatoa	krakatoa	non-unesco/02	false	BRIEFED		
+sight-mount-bromo	mount-bromo	non-unesco/02	false	BRIEFED		
+sight-puncak-jaya	puncak-jaya	non-unesco/02	false	BRIEFED		
+sight-golden-temple-amritsar	golden-temple-amritsar	non-unesco/02	false	BRIEFED		
+sight-jim-corbett	jim-corbett	non-unesco/02	false	BRIEFED		
+sight-jog-falls	jog-falls	non-unesco/02	false	BRIEFED		
+sight-ranthambore	ranthambore	non-unesco/02	false	BRIEFED		
+sight-thar	thar	non-unesco/02	false	BRIEFED		
+sight-varanasi-ghats	varanasi-ghats	non-unesco/02	false	BRIEFED		

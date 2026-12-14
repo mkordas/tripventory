@@ -1,0 +1,29 @@
+# Living Atlas place-art registry shard non-unesco/04 (TV-812; ticket TV-840).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-sutherland-falls	sutherland-falls	non-unesco/04	false	BRIEFED		
+sight-waitomo	waitomo	non-unesco/04	false	BRIEFED		
+sight-broad-peak	broad-peak	non-unesco/04	false	BRIEFED		
+sight-gasherbrum-i	gasherbrum-i	non-unesco/04	false	BRIEFED		
+sight-gasherbrum-ii	gasherbrum-ii	non-unesco/04	false	BRIEFED		
+sight-k2	k2	non-unesco/04	false	BRIEFED		
+sight-nanga-parbat	nanga-parbat	non-unesco/04	false	BRIEFED		
+sight-palawan	palawan	non-unesco/04	false	BRIEFED		
+sight-bora-bora	bora-bora	non-unesco/04	false	BRIEFED		
+sight-tahiti	tahiti	non-unesco/04	false	BRIEFED		
+sight-gardens-by-the-bay	gardens-by-the-bay	non-unesco/04	true	BRIEFED		
+sight-marina-bay-sands	marina-bay-sands	non-unesco/04	true	BRIEFED		
+sight-grand-palace-bangkok	grand-palace-bangkok	non-unesco/04	true	BRIEFED		
+sight-koh-phi-phi	koh-phi-phi	non-unesco/04	false	BRIEFED		
+sight-phuket	phuket	non-unesco/04	false	BRIEFED		
+sight-wat-arun	wat-arun	non-unesco/04	true	BRIEFED		
+sight-tonga-tongatapu	tonga-tongatapu	non-unesco/04	false	BRIEFED		
+sight-son-doong	son-doong	non-unesco/04	false	BRIEFED		
+sight-dachstein-ice-cave	dachstein-ice-cave	non-unesco/04	false	BRIEFED		
+sight-eisriesenwelt	eisriesenwelt	non-unesco/04	false	BRIEFED		
+sight-grossglockner	grossglockner	non-unesco/04	false	BRIEFED		
+sight-banff	banff	non-unesco/04	false	BRIEFED		
+sight-cn-tower	cn-tower	non-unesco/04	true	BRIEFED		
+sight-jasper	jasper	non-unesco/04	false	BRIEFED		
+sight-newfoundland	newfoundland	non-unesco/04	false	BRIEFED		
+sight-niagara-falls	niagara-falls	non-unesco/04	false	BRIEFED		

@@ -1,0 +1,43 @@
+# Living Atlas place-art registry shard unesco-natural/05 (TV-812; ticket TV-867).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-plitvice-lakes	plitvice-lakes	unesco-natural/05	false	BRIEFED		
+unesco-725	725	unesco-natural/05	false	BRIEFED		
+unesco-1267	1267	unesco-natural/05	false	BRIEFED		
+unesco-1604	1604	unesco-natural/05	false	BRIEFED		
+unesco-1692	1692	unesco-natural/05	false	BRIEFED		
+unesco-908	908	unesco-natural/05	false	BRIEFED		
+sight-mount-etna	mount-etna	unesco-natural/05	false	BRIEFED		
+unesco-1237	1237	unesco-natural/05	false	BRIEFED		
+unesco-100	100	unesco-natural/05	false	BRIEFED		
+unesco-1657	1657	unesco-natural/05	false	BRIEFED		
+unesco-1115	1115	unesco-natural/05	false	BRIEFED		
+unesco-1195	1195	unesco-natural/05	false	BRIEFED		
+unesco-487	487	unesco-natural/05	false	BRIEFED		
+sight-bialowieza	bialowieza	unesco-natural/05	false	BRIEFED		
+unesco-934	934	unesco-natural/05	false	BRIEFED		
+unesco-1317	1317	unesco-natural/05	false	BRIEFED		
+unesco-588	588	unesco-natural/05	false	BRIEFED		
+unesco-766	766	unesco-natural/05	false	BRIEFED		
+unesco-768	768	unesco-natural/05	false	BRIEFED		
+unesco-754	754	unesco-natural/05	false	BRIEFED		
+unesco-1299	1299	unesco-natural/05	false	BRIEFED		
+unesco-1023	1023	unesco-natural/05	false	BRIEFED		
+unesco-1234	1234	unesco-natural/05	false	BRIEFED		
+unesco-719	719	unesco-natural/05	false	BRIEFED		
+unesco-765	765	unesco-natural/05	false	BRIEFED		
+unesco-900	900	unesco-natural/05	false	BRIEFED		
+unesco-740	740	unesco-natural/05	false	BRIEFED		
+sight-skocjan-caves	skocjan-caves	unesco-natural/05	true	BRIEFED		
+sight-carlsbad-caverns	carlsbad-caverns	unesco-natural/05	false	BRIEFED		
+unesco-76	76	unesco-natural/05	false	BRIEFED		
+sight-glacier-national-park	glacier-national-park	unesco-natural/05	false	BRIEFED		
+sight-grand-canyon	grand-canyon	unesco-natural/05	true	BRIEFED		
+unesco-259	259	unesco-natural/05	false	BRIEFED		
+sight-kilauea	kilauea	unesco-natural/05	false	BRIEFED		
+sight-mammoth-cave	mammoth-cave	unesco-natural/05	false	BRIEFED		
+unesco-1751	1751	unesco-natural/05	false	BRIEFED		
+unesco-151	151	unesco-natural/05	false	BRIEFED		
+unesco-134	134	unesco-natural/05	false	BRIEFED		
+unesco-28	28	unesco-natural/05	false	BRIEFED		
+sight-yosemite	yosemite	unesco-natural/05	true	BRIEFED		
