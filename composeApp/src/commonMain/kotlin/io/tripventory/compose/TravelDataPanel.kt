@@ -39,8 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.CollectionDto
@@ -393,7 +393,7 @@ internal fun CollectionsCard(
     var members by remember(accountNamespace, selectedCollection) { mutableStateOf(emptyList<CollectionMemberDto>()) }
     var visibleCount by remember(accountNamespace, selectedCollection) { mutableStateOf(WORLD_SET_PAGE_SIZE) }
     var editingMembers by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
-    var memberBusy by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
+    var memberBusy by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
     LaunchedEffect(strings.language.code) { message = null }
 
@@ -507,11 +507,13 @@ internal fun CollectionsCard(
                 ) { Text(strings.text(if (editingMembers) UiText.DISMISS else UiText.EDIT)) }
             }
             if (selected != null) {
+                val showMemberType = remember(members) { members.any { it.entityType != members.firstOrNull()?.entityType } }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     members.take(visibleCount).forEach { member ->
                         key(member.geoEntityId) {
                             CollectionMemberRow(
                                 member = member,
+                                showType = showMemberType,
                                 onOpen = onOpenEntity?.let { open -> { focus.clearFocus(force = true); open(member.geoEntityId) } },
                                 onRemove = if (editable && editingMembers) ({
                                     val id = selected.id
@@ -550,11 +552,13 @@ internal fun CollectionsCard(
 @Composable
 private fun CollectionMemberRow(
     member: CollectionMemberDto,
+    showType: Boolean,
     onOpen: (() -> Unit)?,
     onRemove: (() -> Unit)?,
     removalEnabled: Boolean
 ) {
     val strings = LocalUiStrings.current
+    val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -568,11 +572,11 @@ private fun CollectionMemberRow(
                 modifier = Modifier.weight(1f).heightIn(min = 64.dp)
                     .let { if (onOpen != null) it.clickable(onClick = onOpen) else it }
                     .testTag("collection-member-${member.geoEntityId}")
+                    .semantics { stateDescription = status }
                     .padding(8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
                 if (member.entityType == "ATTRACTION") {
                     PlaceArt(
                         artKey = member.artKey,
@@ -589,11 +593,10 @@ private fun CollectionMemberRow(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(member.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    Text(
+                    if (showType) Text(
                         localizedEntityType(strings, member.entityType),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.semantics { contentDescription = "${localizedEntityType(strings, member.entityType)} · $status" }
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (member.visited) Icon(Icons.Filled.Check, contentDescription = null,
