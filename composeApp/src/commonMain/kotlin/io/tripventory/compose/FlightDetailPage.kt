@@ -27,6 +27,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +41,10 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightZoomedRouteMap
@@ -211,7 +217,7 @@ private fun FlightDetailConnector(modifier: Modifier, stacked: Boolean = false) 
     }
 }
 
-/** One end of the flight: code, city, airport and local time. A catalogue airport is a card framed and glowing in its rarity tier; the tier and yearly passengers sit in the same card, so nothing is repeated. */
+/** Compact route endpoint. Its existing rarity frame carries the tier; collector details are one tap away. */
 @Composable
 private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEntryDto>, counters: AirportCounters?, time: String, modifier: Modifier, onOpenPlace: ((String) -> Unit)? = null) {
     val airport = airports[iata]
@@ -222,22 +228,63 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
         }
         return
     }
-    val hasTier = airport.displayRarity().tier != null
-    // The glow is drawn outside the card, so the padding around it keeps it inside the header.
-    val placeId = airport.geoEntityId
-    val open = if (onOpenPlace != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpenPlace(placeId) }.testTag("flight-airport-open") else Modifier
-    AirportRarityCard(airport, modifier.padding(6.dp).then(open)) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(iata, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            AirportRarityBadge(airport)
+    val strings = LocalUiStrings.current
+    val rarity = airport.displayRarity()
+    val rarityDescription = listOfNotNull(
+        rarity.tier?.let { strings.text(it.labelKey()) },
+        strings.text(UiTextAviation.AIRPORT_RARITY_VAULTED).takeIf { rarity.isVaulted }
+    ).joinToString(" · ")
+    var showDetails by remember(airport.geoEntityId) { mutableStateOf(false) }
+    // Keep the shared static rarity frame; do not repeat the tier, explanation or history in the route.
+    AirportRarityCard(
+        airport,
+        modifier.padding(6.dp)
+            .clickable(role = Role.Button, onClickLabel = strings.text(UiTextAviation.AIRPORT_PROFILE)) { showDetails = true }
+            .semantics { if (rarityDescription.isNotEmpty()) stateDescription = rarityDescription }
+            .testTag("flight-airport-open-$iata")
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(iata, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            if (rarity.isVaulted) {
+                Text("☆", style = MaterialTheme.typography.titleMedium, modifier = Modifier.clearAndSetSemantics {})
+            }
+            Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
         }
-        Text(airport.cityName ?: airport.name, style = MaterialTheme.typography.bodyMedium)
-        Text(airport.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (hasTier) {
-            Text(LocalUiStrings.current.passengersLine(airport.annualPassengers ?: 0, airport.passengersYear), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        AirportCollectorDetails(airport, counters)
-        Text(time, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
+        Text(airport.cityName?.takeIf { it.isNotBlank() } ?: airport.name, style = MaterialTheme.typography.bodyMedium)
+        Text(time, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+    }
+    if (showDetails) {
+        AlertDialog(
+            onDismissRequest = { showDetails = false },
+            title = { Text("$iata · ${airport.name}") },
+            text = {
+                Column(
+                    Modifier.testTag("flight-airport-details-$iata").verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOfNotNull(airport.cityName, airport.countryName).filter { it.isNotBlank() && it != airport.name }.distinct()
+                        .joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
+                            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    AirportRarityBadge(airport)
+                    airport.annualPassengers?.let { count ->
+                        Text(strings.passengersLine(count, airport.passengersYear), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    AirportCollectorDetails(airport, counters)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDetails = false
+                    onOpenPlace?.invoke(airport.geoEntityId)
+                }) {
+                    Text(strings.text(if (onOpenPlace == null) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.AIRPORT_PROFILE))
+                }
+            },
+            dismissButton = if (onOpenPlace != null) {
+                { TextButton(onClick = { showDetails = false }) { Text(strings.text(UiTextAviation.FLIGHTD_CLOSE)) } }
+            } else null
+        )
     }
 }
 
