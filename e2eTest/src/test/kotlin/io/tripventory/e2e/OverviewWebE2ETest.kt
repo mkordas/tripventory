@@ -54,27 +54,45 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.getByText("Your travel in numbers").waitFor()
         val rows = page.locator("[id^='overview-rarest-find-']")
-        // The lifetime shelf is the last lazy-list item. Bring it into the composition via canvas wheel events.
-        val first = page.locator("[id^='overview-rarest-find-']").first()
+        val first = rows.first()
+        val band = page.locator("#overview-band-rarity-vault")
+        val list = page.locator("#main-scroll-list")
         fun revealShelf() {
-            for (step in 1..35) {
-                if (first.count() > 0) break
-                val size = checkNotNull(page.viewportSize()) { "E2E browser must have a viewport" }
-                page.mouse().move(size.width / 2.0, size.height / 2.0)
-                page.mouse().wheel(0.0, 1000.0)
-                runCatching { first.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(600.0)) }
+            list.waitFor()
+            // The central map consumes wheel events. The outer LazyColumn has 20 dp content
+            // padding: scroll its gutter, never the map or the independently scrolling DOM overlay.
+            fun shelfInViewport(): Boolean {
+                if (band.count() == 0 || first.count() == 0) return false
+                val viewport = list.boundingBox() ?: return false
+                val section = band.boundingBox() ?: return false
+                val row = first.boundingBox() ?: return false
+                val bottom = viewport.y + viewport.height
+                return row.y >= viewport.y && row.y + row.height <= bottom &&
+                    (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
             }
-            first.waitFor()
-            first.scrollComposeIntoView()
+            for (step in 1..35) {
+                val viewport = checkNotNull(list.boundingBox()) { "Overview list is not laid out" }
+                page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+                page.mouse().wheel(0.0, 800.0)
+                val revealed = runCatching {
+                    page.waitForCondition({ shelfInViewport() }, Page.WaitForConditionOptions().setTimeout(1000.0))
+                }.isSuccess
+                if (revealed) {
+                    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    if (shelfInViewport()) return
+                }
+            }
+            assertTrue(shelfInViewport(), "Rarest finds must be in the actual Overview viewport before clicking or capturing evidence")
         }
         revealShelf()
-        val band = page.locator("#overview-band-rarity-vault")
-        band.waitFor()
         val ids = rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))") as List<*>
         assertEquals(expectedIds, ids, "All three lifetime finds must be rendered in server rank order")
         val id = checkNotNull(first.getAttribute("id")).removePrefix("overview-rarest-find-")
         captureEvidence("rarest-finds-wide-light")
-        first.clickCompose()
+        // Coordinates have been verified in the viewport. A forced locator click would implicitly
+        // scroll the accessibility overlay without scrolling the Compose canvas.
+        val firstBounds = checkNotNull(first.boundingBox())
+        page.mouse().click(firstBounds.x + firstBounds.width / 2.0, firstBounds.y + firstBounds.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
         page.locator("#entity-back").waitFor()
         page.goBack()

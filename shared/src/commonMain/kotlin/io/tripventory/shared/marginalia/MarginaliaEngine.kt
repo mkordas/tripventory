@@ -626,9 +626,18 @@ object MarginaliaEngine {
         }
 
         fun boomerang(): MarginFact? {
+            // A qualifying loop needs a home plus five distinct intermediate airports.
+            // Avoid sorting the timed history and scanning windows when that is impossible.
+            if (airports.size < 6) return null
             for (chain in timedChains) {
                 if (chain.size < 6) continue
                 val endpoints = listOf(chain.first().departure.airport) + chain.map { it.arrival.airport }
+                val unique = HashSet<String>(6)
+                for (endpoint in endpoints) {
+                    unique.add(endpoint.airportId)
+                    if (unique.size == 6) break
+                }
+                if (unique.size < 6) continue
                 for (end in 6 until endpoints.size) {
                     // Airports strictly between start and end, grown one step at a time as start moves back (no per-start rebuild).
                     val between = HashSet<String>()
