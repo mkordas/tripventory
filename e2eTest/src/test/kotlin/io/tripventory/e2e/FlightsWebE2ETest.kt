@@ -96,6 +96,45 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
+    fun `a flight page asks its own connection question and Just transit answers it`() = withFailureArtifact {
+        page.route("https://api.open-meteo.com/**") { route ->
+            route.fulfill(
+                Route.FulfillOptions()
+                    .setStatus(200)
+                    .setContentType("application/json")
+                    .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                    .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}""")
+            )
+        }
+        // Landing at FRA at 09:40 and leaving again at 17:40 is an 8 hour connection: long enough to be worth a question.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        val card = page.locator("[id^='flight-item-']").first()
+        revealBelow(card)
+        card.clickCompose()
+        page.waitForCondition { page.url().contains("#/flights/") }
+        page.locator("#flight-detail-number").waitFor()
+        val questions = page.locator("#flight-discovery-prompts")
+        revealBelow(questions)
+        page.locator("#flight-discovery-borderline_layover").waitFor()
+        captureEvidence("flight-questions-wide-light")
+
+        page.setViewportSize(390, 844)
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
+        page.reload()
+        page.locator("#flight-detail-number").waitFor()
+        revealBelow(page.locator("#flight-discovery-prompts"))
+        captureEvidence("flight-questions-phone-dark")
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+
+        page.locator("#flight-discovery-transit").clickCompose()
+        page.waitForCondition { page.locator("#flight-discovery-prompts").count() == 0 }
+    }
+
+    @Test
     fun `my flights has its filters on top and no separate history timeline`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
