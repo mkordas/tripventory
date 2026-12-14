@@ -138,7 +138,7 @@ class JdbcPlaceSnapshotRepository(
             "SELECT geo_entity_id, external_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC'",
             { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getString(2) }
         ).groupBy({ it.first }, { it.second })
-        raw.filter { it.lifecycleStatus == "ACTIVE" && it.unescoRef in unesco.kindsByRef.keys }.forEach { row ->
+        raw.filter { it.lifecycleStatus == "ACTIVE" && it.unescoRef?.let { ref -> ref in unesco.kindsByRef } == true }.forEach { row ->
             if (externalRefs[row.geoEntityId] != listOf(row.unescoRef) || "WORLD_UNESCO" !in row.worldSetCodes) conflicts.add(row.geoEntityId)
         }
         jdbc.query(

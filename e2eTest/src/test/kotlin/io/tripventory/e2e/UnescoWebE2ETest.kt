@@ -21,14 +21,14 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#unesco-browse-explore").clickCompose()
         val mixedChip = page.locator("#unesco-kind-mixed")
         mixedChip.waitFor()
-        page.getByText("UNESCO · Mixed", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.locator("[id^=explore-result-]").first().getByText("UNESCO · Mixed", com.microsoft.playwright.Locator.GetByTextOptions().setExact(true)).waitFor()
         mixedChip.scrollComposeIntoView()
         page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("unesco-filtered-desktop.png")))
 
         page.setViewportSize(390, 844)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(ColorScheme.DARK))
         mixedChip.scrollComposeIntoView()
-        page.getByText("UNESCO · Mixed", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.locator("[id^=explore-result-]").first().getByText("UNESCO · Mixed", com.microsoft.playwright.Locator.GetByTextOptions().setExact(true)).waitFor()
         page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("unesco-filtered-mobile-dark.png")))
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
     }

@@ -1,12 +1,12 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilterChip
@@ -89,6 +89,7 @@ internal fun UnescoKindLabel(kind: UnescoKind, modifier: Modifier = Modifier) {
 }
 
 /** Shared by the collection browser and Living Atlas filter toolbar; counts are provided by the caller's current scope. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun UnescoKindFilterBar(
     counts: Map<UnescoKind, Int>,
@@ -100,7 +101,8 @@ internal fun UnescoKindFilterBar(
 ) {
     val strings = LocalUiStrings.current
     val all = UnescoKind.entries.toSet()
-    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)) {
         val allSelected = selected == all || (emptyMeansAll && selected.isEmpty())
         FilterChip(
             selected = allSelected,

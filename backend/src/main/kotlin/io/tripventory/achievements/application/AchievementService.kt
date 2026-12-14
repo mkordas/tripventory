@@ -85,6 +85,7 @@ class AchievementService(
     fun achievements(inputs: AchievementInputs): AchievementsView = view(membership.resolve(inputs))
 
     private fun view(resolvedMembership: ResolvedMembership): AchievementsView {
+        require(resolvedMembership.collected.keys.all { it in manifest.setsById }) { "Unknown achievement membership set" }
         val resolvedSets = resolvedMembership.resolvedSets ?: membership.resolvedSets()
         val collected = resolvedMembership.collected.filterKeys { it in resolvedSets }
         val progress = AchievementEvaluator.evaluate(manifest, collected)

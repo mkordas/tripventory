@@ -78,6 +78,13 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
             { rs, _ -> UnescoEditionMember(rs.getObject(1, UUID::class.java), rs.getString(2), rs.getString(3), rs.getBoolean(4), false) }
         )
         val edition = validateUnescoEdition(members, unesco.kindsByRef) ?: return null
+        val systemMembers = jdbc.query(
+            """SELECT cm.geo_entity_id FROM collection_member cm
+                 JOIN collection c ON c.id = cm.collection_id AND c.system_code = 'WORLD_UNESCO'
+                WHERE cm.removed_at IS NULL""".trimIndent(),
+            { rs, _ -> rs.getObject(1, UUID::class.java) }
+        )
+        if (systemMembers.size != edition.size || systemMembers.toSet() != edition.keys) return null
         val ownerByRef = members.associate { it.ref to it.id }
         val links = unesco.curatedLinks.associate { it.slug to it.unescoRef }
         val split = jdbc.query(
