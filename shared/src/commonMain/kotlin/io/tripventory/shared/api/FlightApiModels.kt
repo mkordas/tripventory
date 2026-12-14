@@ -527,7 +527,8 @@ data class CollectionDto(
     val visitedCount: Int,
     val createdAt: String,
     val kind: String? = null,
-    val nameKey: String? = null
+    val nameKey: String? = null,
+    val systemCode: String? = null
 ) {
     /** Unknown ownership (including old cached responses) is read-only. */
     val editable: Boolean get() = kind == "USER_COLLECTION"
