@@ -7,7 +7,7 @@ import kotlinx.serialization.json.Json
 /**
  * Declarative Achievement catalogue (`catalogue/achievements.json`, TV-240).
  *
- * Every family is a ladder of six [RarityTier] trophies. A family counts the distinct members of one named [AchievementSet]
+ * A family is a ladder of six [RarityTier] trophies, or an explicitly declared one-shot milestone. A family counts the distinct members of one named [AchievementSet]
  * (the backend resolves membership from canonical `GeoEntity` / airport / aircraft IDs; this model never sees the graph).
  * The manifest is data only: changing a threshold or adding a family never touches the evaluator.
  */
@@ -45,8 +45,12 @@ data class AchievementManifest(
             require(family.setId in setsById) { "Family ${family.id} references unknown set ${family.setId}" }
             val total = setsById.getValue(family.setId).total
             val tiers = family.tiers.map { it.tier }
-            require(tiers == RarityTier.entries) {
-                "Family ${family.id} must define exactly the six tiers ${RarityTier.entries} in order, was $tiers"
+            if (family.oneShot) {
+                require(tiers.size == 1) { "One-shot family ${family.id} must define exactly one trophy" }
+            } else {
+                require(tiers == RarityTier.entries) {
+                    "Family ${family.id} must define exactly the six tiers ${RarityTier.entries} in order, was $tiers"
+                }
             }
             family.tiers.zipWithNext().forEach { (lower, higher) ->
                 require(higher.threshold > lower.threshold) {
@@ -88,6 +92,7 @@ data class AchievementFamily(
     val titleKey: String,
     val setId: String,
     val tiers: List<AchievementTier>,
+    val oneShot: Boolean = false,
 )
 
 /** A trophy tier unlocks once at least [threshold] distinct set members are collected. */

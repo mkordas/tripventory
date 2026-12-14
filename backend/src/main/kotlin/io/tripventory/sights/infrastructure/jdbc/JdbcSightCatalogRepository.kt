@@ -6,6 +6,7 @@ import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.domain.PlaceRarity
 import io.tripventory.shared.domain.PlaceRarityBasis
 import io.tripventory.shared.domain.PlaceRarityInputs
+import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.sights.application.CuratedSightCatalog
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.sights.application.CuratedSightDefinition
@@ -54,6 +55,22 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
             collectionCodes.toTypedArray(), placeIds.toTypedArray()
         )
         return result
+    }
+
+    override fun unescoEditionAvailable(): Boolean =
+        countActiveEntries("WORLD_UNESCO") == unesco.kindsByRef.size
+
+    override fun findUnescoKinds(placeIds: Set<UUID>): Map<UUID, UnescoKind> {
+        if (placeIds.isEmpty()) return emptyMap()
+        return jdbc.query(
+            """SELECT entry.geo_entity_id, pd.unesco_ref FROM sight_catalog_entry entry
+                 JOIN sight_collection sc ON sc.id = entry.collection_id AND sc.collection_code = 'WORLD_UNESCO'
+                 JOIN geo_entity e ON e.id = entry.geo_entity_id AND e.lifecycle_status = 'ACTIVE'
+                 JOIN place_detail pd ON pd.geo_entity_id = entry.geo_entity_id
+                WHERE entry.active AND entry.geo_entity_id = ANY(?::uuid[])""".trimIndent(),
+            { rs, _ -> rs.getObject(1, UUID::class.java) to unesco.kindsByRef[rs.getString(2)] },
+            placeIds.toTypedArray()
+        ).mapNotNull { (id, kind) -> kind?.let { id to it } }.toMap()
     }
 
     override fun findCatalogItems(

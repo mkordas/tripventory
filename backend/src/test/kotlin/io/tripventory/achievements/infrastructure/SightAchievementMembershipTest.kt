@@ -2,6 +2,7 @@ package io.tripventory.achievements.infrastructure
 
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.sights.application.CuratedSightCatalog
 import io.tripventory.sights.application.CuratedSightDefinition
 import io.tripventory.sights.application.SightCatalogRepository
@@ -16,7 +17,13 @@ class SightAchievementMembershipTest {
     private val yellowstone = UUID.fromString("55555555-5555-4555-8555-555555555555")
 
     /** Visited geo entity ids per collection code; anything else is unvisited. */
-    private fun membership(visitedByCode: Map<String, List<UUID>>) = SightAchievementMembership(object : SightCatalogRepository {
+    private fun membership(
+        visitedByCode: Map<String, List<UUID>>,
+        kinds: Map<UUID, UnescoKind> = emptyMap(),
+        editionAvailable: Boolean = false,
+    ) = SightAchievementMembership(object : SightCatalogRepository {
+        override fun unescoEditionAvailable() = editionAvailable
+        override fun findUnescoKinds(placeIds: Set<UUID>) = kinds.filterKeys { it in placeIds }
         override fun countActiveEntries(collectionCode: String): Int = 0
         override fun findVisitedGeoEntityIds(userId: UUID, collectionCode: String): List<UUID> =
             visitedByCode[collectionCode].orEmpty()
@@ -47,6 +54,21 @@ class SightAchievementMembershipTest {
         ).let { it.collectedBySet(it.load(userId)) }
 
         assertEquals(setOf(everest.toString(), yellowstone.toString()), sets.getValue("ISLANDS_AND_NATURE"))
+    }
+
+    @Test
+    fun `UNESCO kinds are disjoint canonical members and unresolved editions cannot award`() {
+        val visited = mapOf("WORLD_UNESCO" to listOf(machuPicchu, yellowstone), "WORLD_ICONS_250" to listOf(machuPicchu))
+        val kinds = mapOf(machuPicchu to UnescoKind.MIXED, yellowstone to UnescoKind.NATURAL, everest to UnescoKind.NATURAL)
+        val ready = membership(visited, kinds, editionAvailable = true)
+        val sets = ready.collectedBySet(ready.load(userId))
+        assertEquals(setOf(machuPicchu.toString(), yellowstone.toString()), sets.getValue("UNESCO_SITES"))
+        assertEquals(setOf(machuPicchu.toString()), sets.getValue("UNESCO_MIXED"))
+        assertEquals(setOf(yellowstone.toString()), sets.getValue("UNESCO_NATURAL"))
+        assertEquals(emptySet<String>(), sets.getValue("UNESCO_CULTURAL"))
+        assertEquals(setOf("WORLD_ICONS_250", "ISLANDS_AND_NATURE", "UNESCO_SITES", "UNESCO_CULTURAL", "UNESCO_NATURAL", "UNESCO_MIXED"), ready.resolvedSets())
+        val unavailable = membership(visited, kinds)
+        assertEquals(false, "UNESCO_SITES" in unavailable.collectedBySet(unavailable.load(userId)))
     }
 
     @Test
