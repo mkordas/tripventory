@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Soaring Symbols air-france/icon.svg; source blob 884d26b0db25c0e252706a831bd1accd2cf87ed5. See docs/data/AIRLINE_MARKS.md. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#ff0000"
+        android:pathData="M13.763 3.787 5.178 16.398C4.048 18.057 2.214 19.656 0 19.826v.387h9.549c2.535 0 4.384-1.675 5.636-3.52L24 3.786H13.764z" />
+</vector>
