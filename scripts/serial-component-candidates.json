@@ -1593,5 +1593,327 @@
     "composition": "24 dp: tall rectangular Yazd windcatcher towers above earthen roofs. 48 dp: simple roof parapet. PLATE: Use documented historic-centre windcatcher form, not a generic minaret.",
     "candidate_features": "tall rectangular Yazd windcatcher towers above earthen roofs|simple roof parapet",
     "signature_feature": "tall rectangular Yazd windcatcher towers above earthen roofs"
+  },
+  "sight-tongariro": {
+    "unesco_ref": "421",
+    "component_ref": "421-001",
+    "representative_component": "First component (421-001)",
+    "source": "https://whc.unesco.org/en/list/421/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented distant public profile; respect Māori sacred landscape.",
+    "composition": "24 dp: Ngauruhoe volcanic cone with steep symmetrical slopes. 48 dp: distant volcanic landscape. PLATE: Use documented distant public profile; respect Māori sacred landscape.",
+    "candidate_features": "Ngauruhoe volcanic cone with steep symmetrical slopes|distant volcanic landscape",
+    "signature_feature": "Ngauruhoe volcanic cone with steep symmetrical slopes"
+  },
+  "unesco-140": {
+    "unesco_ref": "140",
+    "component_ref": "140-001",
+    "representative_component": "Takht-I-Bahi (140-001)",
+    "source": "https://whc.unesco.org/en/list/140/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented surviving ruins.",
+    "composition": "24 dp: terraced stone monastery courts on steep hill. 48 dp: repeating masonry niches. PLATE: Use documented surviving ruins.",
+    "candidate_features": "terraced stone monastery courts on steep hill|repeating masonry niches",
+    "signature_feature": "terraced stone monastery courts on steep hill"
+  },
+  "unesco-139": {
+    "unesco_ref": "139",
+    "component_ref": "139-006",
+    "representative_component": "Dharmarajika stupa and monastery (139-006)",
+    "source": "https://whc.unesco.org/en/list/139/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Show surviving base, not an invented reconstructed dome.",
+    "composition": "24 dp: circular masonry stupa base. 48 dp: concentric excavated stone foundations. PLATE: Show surviving base, not an invented reconstructed dome.",
+    "candidate_features": "circular masonry stupa base|concentric excavated stone foundations",
+    "signature_feature": "circular masonry stupa base"
+  },
+  "unesco-1091": {
+    "unesco_ref": "1091",
+    "component_ref": "1091-001",
+    "representative_component": "Tomb of King Tongmyong and Jinpha-ri group of tombs (1091-001)",
+    "source": "https://whc.unesco.org/en/list/1091/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Verify documented exterior geometry; do not copy murals.",
+    "composition": "24 dp: grass-covered burial mound above stone base. 48 dp: ceremonial approach. PLATE: Verify documented exterior geometry; do not copy murals.",
+    "candidate_features": "grass-covered burial mound above stone base|ceremonial approach",
+    "signature_feature": "grass-covered burial mound above stone base"
+  },
+  "unesco-1278": {
+    "unesco_ref": "1278",
+    "component_ref": "1278-003",
+    "official_component_ref": "1278rev-003",
+    "official_latitude": 37.97178,
+    "official_longitude": 126.55648388888889,
+    "representative_component": "Kaesong Namdae Gate (1278rev-003; pinned 1278-003)",
+    "source": "https://whc.unesco.org/en/list/1278/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented gate proportions.",
+    "composition": "24 dp: timber gate with wide curved tiled roof. 48 dp: massive stone gateway base. PLATE: Use documented gate proportions.",
+    "candidate_features": "timber gate with wide curved tiled roof|massive stone gateway base",
+    "signature_feature": "timber gate with wide curved tiled roof"
+  },
+  "unesco-1642": {
+    "unesco_ref": "1642",
+    "component_ref": "1642-001",
+    "representative_component": "Outer Kumgang-Inner Kumgang Area (1642-001)",
+    "source": "https://whc.unesco.org/en/list/1642/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Kumgang peak profile.",
+    "composition": "24 dp: sharp rugged granite pinnacles. 48 dp: layered mountain ridges. PLATE: Use documented Kumgang peak profile.",
+    "candidate_features": "sharp rugged granite pinnacles|layered mountain ridges",
+    "signature_feature": "sharp rugged granite pinnacles"
+  },
+  "unesco-1507": {
+    "unesco_ref": "1507",
+    "component_ref": "1507-001",
+    "representative_component": "The Phu Phrabat Historical Park (1507-001)",
+    "source": "https://whc.unesco.org/en/list/1507/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Respect cultural landscape; use documented rock formation.",
+    "composition": "24 dp: balanced sandstone shelter with thick flat overhang. 48 dp: narrow weathered rock support. PLATE: Respect cultural landscape; use documented rock formation.",
+    "candidate_features": "balanced sandstone shelter with thick flat overhang|narrow weathered rock support",
+    "signature_feature": "balanced sandstone shelter with thick flat overhang"
+  },
+  "unesco-1662": {
+    "unesco_ref": "1662",
+    "component_ref": "1662-002",
+    "representative_component": "Khao Klang Nok ancient monument (1662-002)",
+    "source": "https://whc.unesco.org/en/list/1662/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use surviving monument rather than conjectural reconstruction.",
+    "composition": "24 dp: massive terraced square brick platform. 48 dp: stepped central stair. PLATE: Use surviving monument rather than conjectural reconstruction.",
+    "candidate_features": "massive terraced square brick platform|stepped central stair",
+    "signature_feature": "massive terraced square brick platform"
+  },
+  "unesco-1199": {
+    "unesco_ref": "1199",
+    "component_ref": "1199-001",
+    "representative_component": "Southern section comprising minaret and most monuments (1199-001)",
+    "source": "https://whc.unesco.org/en/list/1199/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Preserve distinctive taper; no invented adjoining mosque.",
+    "composition": "24 dp: tall tapering Kutlug Timur minaret. 48 dp: low archaeological ground. PLATE: Preserve distinctive taper; no invented adjoining mosque.",
+    "candidate_features": "tall tapering Kutlug Timur minaret|low archaeological ground",
+    "signature_feature": "tall tapering Kutlug Timur minaret"
+  },
+  "unesco-1242": {
+    "unesco_ref": "1242",
+    "component_ref": "1242-002",
+    "representative_component": "Old Nisa (1242-002)",
+    "source": "https://whc.unesco.org/en/list/1242/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Document surviving Old Nisa view.",
+    "composition": "24 dp: thick earthen defensive walls around courtyard. 48 dp: low ruined masonry. PLATE: Document surviving Old Nisa view.",
+    "candidate_features": "thick earthen defensive walls around courtyard|low ruined masonry",
+    "signature_feature": "thick earthen defensive walls around courtyard"
+  },
+  "unesco-886": {
+    "unesco_ref": "886",
+    "component_ref": "886-001",
+    "representative_component": "Historic urban centre of Merv oasis, Erk and Gyaur Kala and Sultan Kala (886-001)",
+    "source": "https://whc.unesco.org/en/list/886/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented exterior silhouette.",
+    "composition": "24 dp: square Sultan Sanjar mausoleum with broad dome. 48 dp: brick wall arcading. PLATE: Use documented exterior silhouette.",
+    "candidate_features": "square Sultan Sanjar mausoleum with broad dome|brick wall arcading",
+    "signature_feature": "square Sultan Sanjar mausoleum with broad dome"
+  },
+  "sight-registan-samarkand": {
+    "unesco_ref": "603",
+    "component_ref": "603-002",
+    "official_component_ref": "603rev-002",
+    "official_latitude": 39.65,
+    "official_longitude": 66.96666666666667,
+    "representative_component": "Medieval Timurid and European Cities (603rev-002; pinned 603-002)",
+    "source": "https://whc.unesco.org/en/list/603/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Retain actual central and side facade relationships.",
+    "composition": "24 dp: three monumental madrasa facades around Registan square. 48 dp: tall tiled portals and side towers. PLATE: Retain actual central and side facade relationships.",
+    "candidate_features": "three monumental madrasa facades around Registan square|tall tiled portals and side towers",
+    "signature_feature": "three monumental madrasa facades around Registan square"
+  },
+  "unesco-1766": {
+    "unesco_ref": "1766",
+    "component_ref": "1766-002",
+    "representative_component": "State Museum of History (Lenin Museum) (1766-002)",
+    "source": "https://whc.unesco.org/en/list/1766/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented exterior massing; do not copy decorative pattern.",
+    "composition": "24 dp: modernist cube on pilotis with broad decorative lattice facade. 48 dp: recessed ground floor. PLATE: Use documented exterior massing; do not copy decorative pattern.",
+    "candidate_features": "modernist cube on pilotis with broad decorative lattice facade|recessed ground floor",
+    "signature_feature": "modernist cube on pilotis with broad decorative lattice facade"
+  },
+  "unesco-1358": {
+    "unesco_ref": "1358",
+    "component_ref": "1358-001",
+    "representative_component": "Inner Citadel (1358-001)",
+    "source": "https://whc.unesco.org/en/list/1358/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Ho citadel gate.",
+    "composition": "24 dp: cyclopean stone southern gate with three arches. 48 dp: massive horizontal stone blocks. PLATE: Use documented Ho citadel gate.",
+    "candidate_features": "cyclopean stone southern gate with three arches|massive horizontal stone blocks",
+    "signature_feature": "cyclopean stone southern gate with three arches"
+  },
+  "unesco-1076": {
+    "unesco_ref": "1076",
+    "component_ref": "1076-002",
+    "official_component_ref": "1076rev-002",
+    "official_latitude": 40.11256111111111,
+    "official_longitude": 49.38189722222222,
+    "representative_component": "Boyukdash mountain (1076rev-002; pinned 1076-002)",
+    "source": "https://whc.unesco.org/en/list/1076/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Respect rock-art restrictions and do not invent markings.",
+    "composition": "24 dp: rocky plateau with documented permitted engraved boat or figures. 48 dp: weathered stone surface. PLATE: Respect rock-art restrictions and do not invent markings.",
+    "candidate_features": "rocky plateau with documented permitted engraved boat or figures|weathered stone surface",
+    "signature_feature": "rocky plateau with documented permitted engraved boat or figures"
+  },
+  "unesco-1744": {
+    "unesco_ref": "1744",
+    "component_ref": "1744-001",
+    "representative_component": "Kaldar Cave (1744-001)",
+    "source": "https://whc.unesco.org/en/list/1744/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Kaldar entrance, not an invented prehistoric scene.",
+    "composition": "24 dp: dark limestone cave mouth beneath broad rock overhang. 48 dp: layered pale cliff. PLATE: Use documented Kaldar entrance, not an invented prehistoric scene.",
+    "candidate_features": "dark limestone cave mouth beneath broad rock overhang|layered pale cliff",
+    "signature_feature": "dark limestone cave mouth beneath broad rock overhang"
+  },
+  "unesco-1188": {
+    "unesco_ref": "1188",
+    "component_ref": "1188-001",
+    "representative_component": "Soltaniyeh Dome (1188-001)",
+    "source": "https://whc.unesco.org/en/list/1188/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Preserve the distinctive dome-to-base ratio.",
+    "composition": "24 dp: huge turquoise double-shell dome above octagonal brick mausoleum. 48 dp: slender corner minarets. PLATE: Preserve the distinctive dome-to-base ratio.",
+    "candidate_features": "huge turquoise double-shell dome above octagonal brick mausoleum|slender corner minarets",
+    "signature_feature": "huge turquoise double-shell dome above octagonal brick mausoleum"
+  },
+  "unesco-1455": {
+    "unesco_ref": "1455",
+    "component_ref": "1455-001",
+    "representative_component": "Susa archaeological complex (1455-001)",
+    "source": "https://whc.unesco.org/en/list/1455/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Confirm the chosen excavated Apadana view and column association.",
+    "composition": "24 dp: excavated mudbrick palace foundations and monumental column base. 48 dp: low archaeological tell. PLATE: Confirm the chosen excavated Apadana view and column association.",
+    "candidate_features": "excavated mudbrick palace foundations and monumental column base|low archaeological tell",
+    "signature_feature": "excavated mudbrick palace foundations and monumental column base"
+  },
+  "unesco-1346": {
+    "unesco_ref": "1346",
+    "component_ref": "1346-001",
+    "representative_component": "Center (1346-001)",
+    "source": "https://whc.unesco.org/en/list/1346/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use a documented Tabriz bazaar interior; avoid invented traders.",
+    "composition": "24 dp: high pointed brick bazaar vault. 48 dp: repeating smaller arches and warm brick ribs. PLATE: Use a documented Tabriz bazaar interior; avoid invented traders.",
+    "candidate_features": "high pointed brick bazaar vault|repeating smaller arches and warm brick ribs",
+    "signature_feature": "high pointed brick bazaar vault"
+  },
+  "unesco-1506": {
+    "unesco_ref": "1506",
+    "component_ref": "1506-001",
+    "representative_component": "Qasabeh Gonabad (1506-001)",
+    "source": "https://whc.unesco.org/en/list/1506/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Clearly a schematic rather than a surveyed cross section.",
+    "composition": "24 dp: symbolic cutaway of gently sloping underground qanat tunnel. 48 dp: vertical access shafts through earth. PLATE: Clearly a schematic rather than a surveyed cross section.",
+    "candidate_features": "symbolic cutaway of gently sloping underground qanat tunnel|vertical access shafts through earth",
+    "signature_feature": "symbolic cutaway of gently sloping underground qanat tunnel"
+  },
+  "unesco-1698": {
+    "unesco_ref": "1698",
+    "component_ref": "1698-002",
+    "representative_component": "Aikawa-Tsurushi Gold and Silver Mine - Aikawa area (1698-002)",
+    "source": "https://whc.unesco.org/en/list/1698/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Preserve the recognizable split mountain profile.",
+    "composition": "24 dp: split Doyu-no-Warito mountain crest. 48 dp: rocky mine-cut slopes. PLATE: Preserve the recognizable split mountain profile.",
+    "candidate_features": "split Doyu-no-Warito mountain crest|rocky mine-cut slopes",
+    "signature_feature": "split Doyu-no-Warito mountain crest"
+  },
+  "unesco-1449": {
+    "unesco_ref": "1449",
+    "component_ref": "1449-001",
+    "representative_component": "Tomioka Silk Mill (1449-001)",
+    "source": "https://whc.unesco.org/en/list/1449/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented main mill elevation.",
+    "composition": "24 dp: long red-brick timber-framed silk mill. 48 dp: regular row of tall factory windows. PLATE: Use documented main mill elevation.",
+    "candidate_features": "long red-brick timber-framed silk mill|regular row of tall factory windows",
+    "signature_feature": "long red-brick timber-framed silk mill"
+  },
+  "unesco-1666": {
+    "unesco_ref": "1666",
+    "component_ref": "1666-004",
+    "representative_component": "Jisan-dong Tumuli (1666-004)",
+    "source": "https://whc.unesco.org/en/list/1666/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Distinct from a single royal tomb; respectful exterior only.",
+    "composition": "24 dp: cluster of round grassy burial mounds along steep ridge. 48 dp: wooded hillside. PLATE: Distinct from a single royal tomb; respectful exterior only.",
+    "candidate_features": "cluster of round grassy burial mounds along steep ridge|wooded hillside",
+    "signature_feature": "cluster of round grassy burial mounds along steep ridge"
+  },
+  "unesco-977": {
+    "unesco_ref": "977",
+    "component_ref": "977-003",
+    "representative_component": "Kanghwa Dolmen Sites (977-003)",
+    "source": "https://whc.unesco.org/en/list/977/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Ganghwa dolmen proportions.",
+    "composition": "24 dp: massive flat stone capstone supported by upright slabs. 48 dp: low grassy ground. PLATE: Use documented Ganghwa dolmen proportions.",
+    "candidate_features": "massive flat stone capstone supported by upright slabs|low grassy ground",
+    "signature_feature": "massive flat stone capstone supported by upright slabs"
+  },
+  "unesco-976": {
+    "unesco_ref": "976",
+    "component_ref": "976-002",
+    "representative_component": "Wolsong Belt (976-002)",
+    "source": "https://whc.unesco.org/en/list/976/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Distinct from nearby burial-mound sites; verify documented masonry silhouette.",
+    "composition": "24 dp: Cheomseongdae tapering stone observatory with square opening. 48 dp: rectangular stone top. PLATE: Distinct from nearby burial-mound sites; verify documented masonry silhouette.",
+    "candidate_features": "Cheomseongdae tapering stone observatory with square opening|rectangular stone top",
+    "signature_feature": "Cheomseongdae tapering stone observatory with square opening"
+  },
+  "unesco-1439": {
+    "unesco_ref": "1439",
+    "component_ref": "1439-001",
+    "representative_component": "Area 1 (1439-001)",
+    "source": "https://whc.unesco.org/en/list/1439/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use one identified Namhansanseong gate; no invented towers.",
+    "composition": "24 dp: stone fortress wall climbing wooded mountain slope. 48 dp: documented tiled gate. PLATE: Use one identified Namhansanseong gate; no invented towers.",
+    "candidate_features": "stone fortress wall climbing wooded mountain slope|documented tiled gate",
+    "signature_feature": "stone fortress wall climbing wooded mountain slope"
+  },
+  "unesco-1319": {
+    "unesco_ref": "1319",
+    "component_ref": "1319-001",
+    "representative_component": "Donggureung Cluster (1319-001)",
+    "source": "https://whc.unesco.org/en/list/1319/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Respect the royal tomb and verify chosen guardian.",
+    "composition": "24 dp: single royal grass-covered burial mound. 48 dp: stone guardian on ceremonial approach. PLATE: Respect the royal tomb and verify chosen guardian.",
+    "candidate_features": "single royal grass-covered burial mound|stone guardian on ceremonial approach",
+    "signature_feature": "single royal grass-covered burial mound"
+  },
+  "sight-bagan-temples": {
+    "unesco_ref": "1588",
+    "component_ref": "1588-001",
+    "representative_component": "Component 1 (1588-001)",
+    "source": "https://whc.unesco.org/en/list/1588/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented named temple view rather than a fabricated skyline.",
+    "composition": "24 dp: brick Bagan stupa skyline with tapering spires. 48 dp: low dry plain. PLATE: Use documented named temple view rather than a fabricated skyline.",
+    "candidate_features": "brick Bagan stupa skyline with tapering spires|low dry plain",
+    "signature_feature": "brick Bagan stupa skyline with tapering spires"
+  },
+  "unesco-1621": {
+    "unesco_ref": "1621",
+    "component_ref": "1621-001",
+    "official_component_ref": "1621rev-001",
+    "official_latitude": 47.74277777777778,
+    "official_longitude": 101.22583333333334,
+    "representative_component": "Bronze Age complex Site with Deer Stones at Khoid Tamir (1621rev-001; pinned 1621-001)",
+    "source": "https://whc.unesco.org/en/list/1621/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented permitted motif or neutral weathered stone; no invented sacred carvings.",
+    "composition": "24 dp: upright carved deer stele. 48 dp: low stone setting. PLATE: Use documented permitted motif or neutral weathered stone; no invented sacred carvings.",
+    "candidate_features": "upright carved deer stele|low stone setting",
+    "signature_feature": "upright carved deer stele"
+  },
+  "unesco-1382": {
+    "unesco_ref": "1382",
+    "component_ref": "1382-001",
+    "representative_component": "Tsagaan Salaa-Baga Oigor (1382-001)",
+    "source": "https://whc.unesco.org/en/list/1382/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Verify permitted motif; no fabricated markings.",
+    "composition": "24 dp: sloping rock panel bearing documented animal engraving. 48 dp: rugged surrounding slope. PLATE: Verify permitted motif; no fabricated markings.",
+    "candidate_features": "sloping rock panel bearing documented animal engraving|rugged surrounding slope",
+    "signature_feature": "sloping rock panel bearing documented animal engraving"
+  },
+  "unesco-1396": {
+    "unesco_ref": "1396",
+    "component_ref": "1396-003",
+    "representative_component": "Bukit Kepala Gajah (1396-003)",
+    "source": "https://whc.unesco.org/en/list/1396/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Avoid claiming specific artifact provenance without documentation.",
+    "composition": "24 dp: limestone cave mouth in forested karst. 48 dp: pale rock overhang. PLATE: Avoid claiming specific artifact provenance without documentation.",
+    "candidate_features": "limestone cave mouth in forested karst|pale rock overhang",
+    "signature_feature": "limestone cave mouth in forested karst"
   }
 }
