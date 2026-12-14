@@ -111,7 +111,9 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 port_free() { ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
-for port in "$WEB_PORT" "$BACKEND_PORT"; do
+ports=("$BACKEND_PORT")
+if ! $PREVIEW; then ports+=("$WEB_PORT"); fi
+for port in "${ports[@]}"; do
   port_free "$port" || die "Port $port is already in use. Stop whatever listens there (an earlier run of this script?) and retry."
 done
 
@@ -471,13 +473,14 @@ start_web() {
   WEB_PID=$!
 }
 
-say "Starting the backend and web server ($(git_label))"
+say "Starting Tripventory ($(git_label))"
 start_backend "$CURRENT_BUILD_ID"
-start_web
-
-# Each wait also watches the other process so a crash on either side is reported immediately.
-wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log" "$BACKEND_PID" "$LOG_DIR/backend.log" "Backend" \
-  || die "Web server was not ready (see $LOG_DIR/web.log)."
+if ! $PREVIEW; then
+  start_web
+  # Each wait also watches the other process so a crash is reported immediately.
+  wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log" "$BACKEND_PID" "$LOG_DIR/backend.log" "Backend" \
+    || die "Web server was not ready (see $LOG_DIR/web.log)."
+fi
 wait_for "$BACKEND_READY_URL" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log" "$WEB_PID" "$LOG_DIR/web.log" "Web server" \
   || die "Backend was not ready (see $LOG_DIR/backend.log)."
 
@@ -521,7 +524,7 @@ cat <<MSG
       Build:  $(git_label)
       $WATCH_BANNER
 
-    Press Ctrl+C to stop everything. Logs: .local/demo/logs/
+    Press Ctrl+C to stop everything. Logs: $LOG_DIR/
   ============================================================
 
 MSG

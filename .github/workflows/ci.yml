@@ -256,6 +256,14 @@ jobs:
             yarn
       - name: Build backend JAR, Compose Wasm dist, and E2E test classes
         run: ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution :e2eTest:testClasses
+      - name: Record exact source tree for optional preview reuse
+        run: git rev-parse 'HEAD^{tree}' > build/preview-tree.txt
+      - uses: actions/upload-artifact@v5
+        with:
+          name: web-e2e-preview-tree
+          path: build/preview-tree.txt
+          if-no-files-found: error
+          retention-days: 1
       - uses: actions/upload-artifact@v5
         with:
           name: web-e2e-backend-jar

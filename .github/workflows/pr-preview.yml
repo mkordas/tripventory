@@ -1,0 +1,183 @@
+name: On-demand PR preview
+on:
+  pull_request_target:
+    types: [labeled]
+  workflow_dispatch:
+permissions: {}
+# One shared Codespace. No deployment on open, push/synchronize, close, schedule or other labels.
+concurrency:
+  group: tripventory-preview
+  cancel-in-progress: false
+
+jobs:
+  setup-labels:
+    if: github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    steps:
+      - name: Create request labels (no compute environment starts)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --silent "repos/$GITHUB_REPOSITORY/labels/preview" ||
+            gh api "repos/$GITHUB_REPOSITORY/labels" -f name=preview -f color=0E8A16 -f description='Request current PR revision in the shared preview'
+          gh api --silent "repos/$GITHUB_REPOSITORY/labels/preview-stop" ||
+            gh api "repos/$GITHUB_REPOSITORY/labels" -f name=preview-stop -f color=B60205 -f description='Stop the shared preview now'
+
+  prepare:
+    if: >-
+      github.event_name == 'pull_request_target' &&
+      github.event.label.name == 'preview' &&
+      github.event.sender.login == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      backend_key: ${{ steps.resolve.outputs.backend_key }}
+      source: ${{ steps.resolve.outputs.source }}
+    steps:
+      # Trusted control code, separate from the owner-approved PR build. No PAT in this job.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: control
+          persist-credentials: false
+      - name: Reuse exact retained or normal-CI artifacts
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash control/scripts/preview-prepare.sh resolve
+      - uses: actions/checkout@v5
+        if: steps.resolve.outputs.cached != 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        if: steps.resolve.outputs.cached != 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache/restore@v5
+        if: steps.resolve.outputs.cached != 'true'
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('source/gradle/wrapper/gradle-wrapper.properties') }}
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.resolve.outputs.cached != 'true'
+        with:
+          cache-read-only: true
+      - name: Compile only the backend and Wasm web app on free CI
+        if: steps.resolve.outputs.cached != 'true'
+        working-directory: source
+        env:
+          PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$PREVIEW_SHA"
+          ./gradlew --no-daemon -Ptripventory.webOnly=true :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
+      - name: Pack exact fallback build
+        if: steps.resolve.outputs.cached != 'true'
+        env:
+          PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
+          PREVIEW_BACKEND_KEY: ${{ steps.resolve.outputs.backend_key }}
+        run: |
+          bash control/scripts/preview-prepare.sh pack source/backend/build/libs \
+            source/composeApp/build/dist/wasmJs/developmentExecutable "$PREVIEW_SHA" "$PREVIEW_BACKEND_KEY"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: preview-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/preview.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  launch:
+    needs: prepare
+    if: >-
+      always() && github.event_name == 'pull_request_target' &&
+      github.event.sender.login == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      (github.event.label.name == 'preview-stop' ||
+        (github.event.label.name == 'preview' && needs.prepare.result == 'success'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment: tripventory-preview
+    permissions:
+      contents: read
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      # Never checkout or execute PR scripts in the personal-token job.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        if: github.event.label.name == 'preview'
+        with:
+          name: preview-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/preview
+      - name: Resume or stop one private Lite Codespace
+        id: deploy
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+          PREVIEW_MODE: ${{ github.event.label.name }}
+          PREVIEW_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PREVIEW_PR: ${{ github.event.pull_request.number }}
+          PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
+          PREVIEW_BACKEND_KEY: ${{ needs.prepare.outputs.backend_key }}
+          PREVIEW_ARCHIVE: ${{ runner.temp }}/preview/preview.tar.gz
+        run: bash scripts/preview-launch.sh
+
+  report:
+    needs: [prepare, launch]
+    if: >-
+      always() && github.event_name == 'pull_request_target' &&
+      github.event.sender.login == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      (github.event.label.name == 'preview' || github.event.label.name == 'preview-stop')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Report and release request label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          LABEL: ${{ github.event.label.name }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RESULT: ${{ needs.launch.result }}
+          URL: ${{ needs.launch.outputs.url }}
+          SOURCE: ${{ needs.prepare.outputs.source }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [[ "$RESULT" == success && "$LABEL" == preview && -n "$URL" ]]; then
+            body="**[Open Tripventory Preview Lite]($URL)** — revision `$SHA` (artifact: $SOURCE). Private to the Codespace owner. This is a shared URL: another explicit request replaces it; check the revision badge. Re-add `preview` for newer commits, or add `preview-stop` when done."
+          elif [[ "$RESULT" == success && "$LABEL" == preview-stop ]]; then
+            body="**Shared preview stopped.** Add `preview` to request it again."
+          else
+            body="**Preview request failed or was cancelled.** [Inspect the run]($run_url). No ready link is published. Check the environment token, available quota or build/runtime errors, then re-add the label."
+          fi
+          body="$(printf '<!-- tripventory-preview -->\n%s\n\n[Request run](%s)' "$body" "$run_url")"
+          gh api --silent -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/$LABEL" || true
+          comment="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- tripventory-preview -->"))) | .id' | tail -n 1)"
+          if [[ -n "$comment" ]]; then
+            gh api --silent -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment" -f body="$body"
+          else
+            gh api --silent -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body"
+          fi

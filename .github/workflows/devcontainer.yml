@@ -10,6 +10,10 @@ on:
       - 'scripts/run-local-demo.sh'
       - 'scripts/start-codespaces-preview.sh'
       - 'scripts/lib/local-postgis.sh'
+      - 'scripts/preview-*.sh'
+      - '.github/workflows/pr-preview.yml'
+      - 'backend/src/main/kotlin/io/tripventory/backend/LocalDemoData*.kt'
+      - 'backend/src/main/resources/catalogue/local-demo/preview-*.tsv'
       - 'composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/platform/PlatformApiUrl.kt'
       - 'composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/platform/DevEnvironmentBridge.wasmJs.kt'
 permissions:
@@ -40,18 +44,36 @@ jobs:
           '
       - name: Verify PostGIS
         run: docker compose exec -T postgres psql -U tripventory -d tripventory -v ON_ERROR_STOP=1 -c 'SELECT PostGIS_Lib_Version();'
-      - name: Verify the private same-origin preview
+      - name: Verify preview scripts and configs
         run: |
-          bash -n scripts/start-codespaces-preview.sh scripts/run-local-demo.sh
-          python3 -m json.tool .devcontainer/devcontainer.json >/dev/null
-          python3 -m json.tool .devcontainer/full/devcontainer.json >/dev/null
+          for script in scripts/start-codespaces-preview.sh scripts/run-local-demo.sh scripts/preview-*.sh; do
+            bash -n "$script"
+          done
+          for config in .devcontainer/devcontainer.json .devcontainer/full/devcontainer.json .devcontainer/preview/devcontainer.json; do
+            python3 -m json.tool "$config" >/dev/null
+          done
+      - name: Build preview artifacts once
+        run: |
           docker compose exec -T dev bash -euo pipefail -c '
             workspace=$(mktemp -d)
             tar --exclude=.git -cf - . | tar -xf - -C "$workspace"
             cd "$workspace"
-            DB_URL=jdbc:postgresql://postgres:5432/tripventory DB_USERNAME=tripventory DB_PASSWORD=tripventory-local-only \
-              bash scripts/run-local-demo.sh --preview --smoke
+            ./gradlew --no-daemon -Ptripventory.webOnly=true :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
+            mkdir -p /tmp/preview-bundle
+            cp backend/build/libs/backend-*.jar /tmp/preview-bundle/app.jar
+            cp -R composeApp/build/dist/wasmJs/developmentExecutable /tmp/preview-bundle/web
           '
+          docker compose cp dev:/tmp/preview-bundle "$RUNNER_TEMP/preview-bundle"
+      - name: Smoke test cold and warm Lite runtime
+        run: |
+          docker build -f .devcontainer/preview/Dockerfile -t tripventory-preview-test .
+          docker run --rm --entrypoint bash \
+            -v "$GITHUB_WORKSPACE/scripts/preview-runtime.sh:/opt/preview-runtime.sh:ro" \
+            -v "$RUNNER_TEMP/preview-bundle:/bundle:ro" tripventory-preview-test -euo pipefail -c '
+              sha=$(printf "%040d" 1); key=$(printf "%064d" 1)
+              bash /opt/preview-runtime.sh run 1 "$sha" "$key" /bundle --smoke
+              bash /opt/preview-runtime.sh run 1 "$sha" "$key" /bundle --smoke
+            '
       - name: Stop the development stack
         if: always()
         run: docker compose down

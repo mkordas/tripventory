@@ -144,7 +144,7 @@ env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 \
   --spring.datasource.hikari.maximum-pool-size=4 --spring.datasource.hikari.minimum-idle=0 \
   "--spring.web.resources.static-locations=file:$bundle/web/" \
   --spring.web.resources.cache.cachecontrol.no-store=true \
-  --tripventory.local.demo-data.enabled=true --tripventory.local.demo-data.preview=true \
+  --tripventory.local.demo-data.enabled="$fresh" --tripventory.local.demo-data.preview=true \
   --tripventory.local.dev.branch="PR #$pr" --tripventory.local.dev.revision="$sha" \
   --tripventory.local.dev.dirty=false --tripventory.local.dev.live-reload-enabled=false \
   --tripventory.intelligence.gemini.enabled=false --tripventory.flight.aerodatabox.enabled=false \
@@ -161,9 +161,11 @@ curl -fsS "$url/" | grep -q 'composeApp.js'
 curl -fsS -o /dev/null "$url/composeApp.js"
 if $fresh; then
   # Exact persisted counts, not merely the fixture file lengths.
-  curl -fsS "$url/api/v1/flights" | jq -e 'type == "array" and length == 10' >/dev/null
-  curl -fsS "$url/api/v1/visits" | jq -e 'type == "array" and length == 6' >/dev/null
-  curl -fsS "$url/api/v1/road-trips" | jq -e 'type == "array" and length == 2' >/dev/null
+  flights="$(curl -fsS "$url/api/v1/flights" | jq -e 'if type == "array" then length else error("Expected array") end')"
+  visits="$(curl -fsS "$url/api/v1/visits" | jq -e 'if type == "array" then length else error("Expected array") end')"
+  trips="$(curl -fsS "$url/api/v1/road-trips" | jq -e 'if type == "array" then length else error("Expected array") end')"
+  echo "Lite fixture counts: $flights flights, $visits visits, $trips road trips"
+  if [[ "$flights/$visits/$trips" != "10/6/2" ]]; then tail -n 60 "$state/backend.log" >&2; exit 1; fi
   printf '%s\n' "$db_key" >"$state/db-key"
 fi
 printf '%s\n' "$identity" >"$state/ready"
