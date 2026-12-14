@@ -9,6 +9,7 @@ object UiTextWrapped {
     const val OPEN = "wrapped.open"
     const val INTRO = "wrapped.intro"
     const val LOADING = "wrapped.loading"
+    const val OPEN_FAILED = "wrapped.open_failed"
     const val EMPTY = "wrapped.empty"
     const val LIFETIME = "wrapped.lifetime"
     const val YEAR = "wrapped.year"

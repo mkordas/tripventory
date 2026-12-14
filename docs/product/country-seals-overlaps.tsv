@@ -23,6 +23,12 @@ baltics	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 baltics	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 baltics	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 baltics	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 baltics	CURIOSITY	INSIDE_OUT	DISJOINT	
 baltics	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 baltics	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -52,6 +58,12 @@ benelux	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 benelux	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 benelux	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 benelux	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 benelux	CURIOSITY	INSIDE_OUT	DISJOINT	
 benelux	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 benelux	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -82,6 +94,12 @@ scandinavia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 scandinavia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 scandinavia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 scandinavia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 scandinavia	CURIOSITY	INSIDE_OUT	DISJOINT	
 scandinavia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 scandinavia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -113,6 +131,12 @@ nordics	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 nordics	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 nordics	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 nordics	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 nordics	CURIOSITY	INSIDE_OUT	DISJOINT	
 nordics	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 nordics	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -145,6 +169,12 @@ nb8	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 nb8	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 nb8	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 nb8	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 nb8	CURIOSITY	INSIDE_OUT	DISJOINT	
 nb8	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 nb8	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -173,6 +203,12 @@ visegrad	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 visegrad	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 visegrad	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 visegrad	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 visegrad	CURIOSITY	INSIDE_OUT	DISJOINT	
 visegrad	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 visegrad	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -205,6 +241,12 @@ dach	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 dach	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 dach	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 dach	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 dach	CURIOSITY	INSIDE_OUT	DISJOINT	
 dach	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 dach	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -236,6 +278,12 @@ iberia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 iberia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 iberia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 iberia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 iberia	CURIOSITY	INSIDE_OUT	DISJOINT	
 iberia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 iberia	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	AND
@@ -272,6 +320,12 @@ europe_microstates	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 europe_microstates	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 europe_microstates	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 europe_microstates	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 europe_microstates	CURIOSITY	INSIDE_OUT	OVERLAP	SMR,VAT
 europe_microstates	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
 europe_microstates	CURIOSITY	NO_RUNWAY_REQUIRED	SUPERSET	AND,LIE,MCO,SMR,VAT
@@ -308,6 +362,12 @@ alpine	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 alpine	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 alpine	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 alpine	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 alpine	CURIOSITY	INSIDE_OUT	DISJOINT	
 alpine	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
 alpine	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE,MCO
@@ -335,6 +395,12 @@ south_caucasus	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 south_caucasus	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 south_caucasus	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 south_caucasus	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 south_caucasus	CURIOSITY	INSIDE_OUT	DISJOINT	
 south_caucasus	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 south_caucasus	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -364,6 +430,12 @@ central_asia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 central_asia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 central_asia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 central_asia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 central_asia	CURIOSITY	INSIDE_OUT	DISJOINT	
 central_asia	CURIOSITY	DOUBLY_LOCKED	OVERLAP	UZB
 central_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -401,6 +473,12 @@ asean	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 asean	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 asean	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 asean	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 asean	CURIOSITY	INSIDE_OUT	DISJOINT	
 asean	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 asean	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -428,6 +506,12 @@ mainland_se_asia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 mainland_se_asia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 mainland_se_asia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 mainland_se_asia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 mainland_se_asia	CURIOSITY	INSIDE_OUT	DISJOINT	
 mainland_se_asia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 mainland_se_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -462,6 +546,12 @@ maritime_se_asia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 maritime_se_asia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 maritime_se_asia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 maritime_se_asia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 maritime_se_asia	CURIOSITY	INSIDE_OUT	DISJOINT	
 maritime_se_asia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 maritime_se_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -488,6 +578,12 @@ gcc	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 gcc	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 gcc	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 gcc	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 gcc	CURIOSITY	INSIDE_OUT	DISJOINT	
 gcc	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 gcc	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -521,6 +617,12 @@ saarc	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 saarc	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 saarc	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 saarc	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 saarc	CURIOSITY	INSIDE_OUT	DISJOINT	
 saarc	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 saarc	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -554,6 +656,12 @@ bimstec	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 bimstec	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 bimstec	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 bimstec	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 bimstec	CURIOSITY	INSIDE_OUT	DISJOINT	
 bimstec	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 bimstec	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -583,6 +691,12 @@ east_asia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 east_asia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 east_asia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 east_asia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 east_asia	CURIOSITY	INSIDE_OUT	DISJOINT	
 east_asia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 east_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -612,6 +726,12 @@ maghreb	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 maghreb	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 maghreb	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 maghreb	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 maghreb	CURIOSITY	INSIDE_OUT	DISJOINT	
 maghreb	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 maghreb	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -640,6 +760,12 @@ horn	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 horn	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 horn	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 horn	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 horn	CURIOSITY	INSIDE_OUT	DISJOINT	
 horn	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 horn	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -667,6 +793,12 @@ sacu	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 sacu	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 sacu	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 sacu	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 sacu	CURIOSITY	INSIDE_OUT	OVERLAP	LSO
 sacu	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 sacu	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -694,6 +826,12 @@ mano	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 mano	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 mano	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 mano	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 mano	CURIOSITY	INSIDE_OUT	DISJOINT	
 mano	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 mano	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -721,6 +859,12 @@ senegambia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 senegambia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 senegambia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 senegambia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 senegambia	CURIOSITY	INSIDE_OUT	DISJOINT	
 senegambia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 senegambia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -750,6 +894,12 @@ lake_victoria	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 lake_victoria	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 lake_victoria	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 lake_victoria	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 lake_victoria	CURIOSITY	INSIDE_OUT	DISJOINT	
 lake_victoria	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 lake_victoria	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -779,6 +929,12 @@ indian_ocean_africa	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 indian_ocean_africa	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 indian_ocean_africa	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 indian_ocean_africa	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 indian_ocean_africa	CURIOSITY	INSIDE_OUT	DISJOINT	
 indian_ocean_africa	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 indian_ocean_africa	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -809,6 +965,12 @@ north_africa	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 north_africa	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 north_africa	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 north_africa	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 north_africa	CURIOSITY	INSIDE_OUT	DISJOINT	
 north_africa	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 north_africa	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -837,6 +999,12 @@ central_america	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 central_america	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 central_america	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 central_america	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 central_america	CURIOSITY	INSIDE_OUT	DISJOINT	
 central_america	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 central_america	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -865,6 +1033,12 @@ andean	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 andean	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 andean	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 andean	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 andean	CURIOSITY	INSIDE_OUT	DISJOINT	
 andean	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 andean	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -896,6 +1070,12 @@ mercosur	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 mercosur	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 mercosur	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 mercosur	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 mercosur	CURIOSITY	INSIDE_OUT	DISJOINT	
 mercosur	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 mercosur	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -923,6 +1103,12 @@ southern_cone	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 southern_cone	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 southern_cone	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 southern_cone	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 southern_cone	CURIOSITY	INSIDE_OUT	DISJOINT	
 southern_cone	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 southern_cone	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -952,6 +1138,12 @@ oecs	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 oecs	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 oecs	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 oecs	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 oecs	CURIOSITY	INSIDE_OUT	DISJOINT	
 oecs	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 oecs	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -981,6 +1173,12 @@ mainland_caricom	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 mainland_caricom	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 mainland_caricom	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 mainland_caricom	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 mainland_caricom	CURIOSITY	INSIDE_OUT	DISJOINT	
 mainland_caricom	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 mainland_caricom	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1009,6 +1207,12 @@ guianas	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 guianas	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 guianas	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 guianas	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 guianas	CURIOSITY	INSIDE_OUT	DISJOINT	
 guianas	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 guianas	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1039,6 +1243,12 @@ greater_antilles	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 greater_antilles	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 greater_antilles	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 greater_antilles	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 greater_antilles	CURIOSITY	INSIDE_OUT	DISJOINT	
 greater_antilles	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 greater_antilles	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1067,6 +1277,12 @@ windward	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 windward	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 windward	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 windward	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 windward	CURIOSITY	INSIDE_OUT	DISJOINT	
 windward	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 windward	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1095,6 +1311,12 @@ australasia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 australasia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 australasia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 australasia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 australasia	CURIOSITY	INSIDE_OUT	DISJOINT	
 australasia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 australasia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1124,6 +1346,12 @@ melanesia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 melanesia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 melanesia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 melanesia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 melanesia	CURIOSITY	INSIDE_OUT	DISJOINT	
 melanesia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 melanesia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1152,6 +1380,12 @@ micronesia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 micronesia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 micronesia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 micronesia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 micronesia	CURIOSITY	INSIDE_OUT	DISJOINT	
 micronesia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 micronesia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1181,6 +1415,12 @@ polynesia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 polynesia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 polynesia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 polynesia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 polynesia	CURIOSITY	INSIDE_OUT	DISJOINT	
 polynesia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 polynesia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1222,6 +1462,12 @@ equator_line	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 equator_line	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 equator_line	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 equator_line	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 equator_line	CURIOSITY	INSIDE_OUT	DISJOINT	
 equator_line	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 equator_line	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1261,6 +1507,12 @@ greenwich_line	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 greenwich_line	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 greenwich_line	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 greenwich_line	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 greenwich_line	CURIOSITY	INSIDE_OUT	DISJOINT	
 greenwich_line	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 greenwich_line	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1311,6 +1563,12 @@ giants	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 giants	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 giants	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 giants	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 giants	CURIOSITY	INSIDE_OUT	DISJOINT	
 giants	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 giants	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1371,6 +1629,12 @@ landlocked_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 landlocked_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 landlocked_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 landlocked_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 landlocked_world	CURIOSITY	INSIDE_OUT	SUPERSET	LSO,SMR,VAT
 landlocked_world	CURIOSITY	DOUBLY_LOCKED	SUPERSET	LIE,UZB
 landlocked_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	AND,LIE,SMR,VAT
@@ -1431,6 +1695,12 @@ island_nations	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 island_nations	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 island_nations	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 island_nations	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 island_nations	CURIOSITY	INSIDE_OUT	DISJOINT	
 island_nations	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 island_nations	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1468,6 +1738,12 @@ shared_island_nations	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 shared_island_nations	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 shared_island_nations	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 shared_island_nations	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 shared_island_nations	CURIOSITY	INSIDE_OUT	DISJOINT	
 shared_island_nations	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 shared_island_nations	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1500,6 +1776,12 @@ seven_stans	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 seven_stans	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 seven_stans	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 seven_stans	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 seven_stans	CURIOSITY	INSIDE_OUT	DISJOINT	
 seven_stans	CURIOSITY	DOUBLY_LOCKED	OVERLAP	UZB
 seven_stans	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1533,6 +1815,12 @@ caspian_five	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 caspian_five	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 caspian_five	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 caspian_five	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 caspian_five	CURIOSITY	INSIDE_OUT	DISJOINT	
 caspian_five	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 caspian_five	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1571,6 +1859,12 @@ arctic_eight	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 arctic_eight	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 arctic_eight	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 arctic_eight	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 arctic_eight	CURIOSITY	INSIDE_OUT	DISJOINT	
 arctic_eight	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 arctic_eight	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1606,6 +1900,12 @@ black_sea_six	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 black_sea_six	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 black_sea_six	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 black_sea_six	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 black_sea_six	CURIOSITY	INSIDE_OUT	DISJOINT	
 black_sea_six	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 black_sea_six	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1650,6 +1950,12 @@ mediterranean_odyssey	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 mediterranean_odyssey	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 mediterranean_odyssey	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 mediterranean_odyssey	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 mediterranean_odyssey	CURIOSITY	INSIDE_OUT	DISJOINT	
 mediterranean_odyssey	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 mediterranean_odyssey	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	MCO
@@ -1689,6 +1995,12 @@ tiny_ten	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 tiny_ten	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 tiny_ten	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 tiny_ten	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 tiny_ten	CURIOSITY	INSIDE_OUT	OVERLAP	SMR,VAT
 tiny_ten	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
 tiny_ten	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE,MCO,SMR,VAT
@@ -1729,6 +2041,12 @@ baltic_shores	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 baltic_shores	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 baltic_shores	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 baltic_shores	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 baltic_shores	CURIOSITY	INSIDE_OUT	DISJOINT	
 baltic_shores	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 baltic_shores	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1763,6 +2081,12 @@ danube_ten	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 danube_ten	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 danube_ten	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 danube_ten	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 danube_ten	CURIOSITY	INSIDE_OUT	DISJOINT	
 danube_ten	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 danube_ten	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1817,6 +2141,12 @@ schengen	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 schengen	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 schengen	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 schengen	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 schengen	CURIOSITY	INSIDE_OUT	DISJOINT	
 schengen	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
 schengen	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE
@@ -1854,6 +2184,12 @@ lusophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 lusophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 lusophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 lusophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 lusophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 lusophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 lusophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1919,6 +2255,12 @@ commonwealth	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 commonwealth	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 commonwealth	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 commonwealth	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 commonwealth	CURIOSITY	INSIDE_OUT	OVERLAP	LSO
 commonwealth	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 commonwealth	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1987,6 +2329,12 @@ anglophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 anglophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 anglophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 anglophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 anglophone_world	CURIOSITY	INSIDE_OUT	OVERLAP	LSO
 anglophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 anglophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2040,6 +2388,12 @@ francophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 francophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 francophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 francophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 francophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 francophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 francophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	MCO
@@ -2081,6 +2435,12 @@ hispanophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 hispanophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 hispanophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 hispanophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 hispanophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 hispanophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 hispanophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2117,6 +2477,12 @@ germanophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 germanophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 germanophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 germanophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 germanophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 germanophone_world	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
 germanophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE
@@ -2149,6 +2515,12 @@ dutch_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 dutch_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 dutch_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 dutch_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 dutch_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 dutch_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 dutch_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2182,6 +2554,12 @@ italian_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 italian_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 italian_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 italian_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 italian_world	CURIOSITY	INSIDE_OUT	OVERLAP	SMR,VAT
 italian_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 italian_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	SMR,VAT
@@ -2219,6 +2597,12 @@ arabophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 arabophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 arabophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 arabophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 arabophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 arabophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 arabophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2251,6 +2635,12 @@ russophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 russophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 russophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 russophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 russophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 russophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 russophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2283,6 +2673,12 @@ malay_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 malay_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 malay_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 malay_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 malay_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 malay_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 malay_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2313,6 +2709,12 @@ swahili_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 swahili_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 swahili_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 swahili_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 swahili_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 swahili_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 swahili_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2342,6 +2744,12 @@ greek_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 greek_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 greek_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 greek_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 greek_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 greek_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 greek_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2371,6 +2779,12 @@ turkish_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 turkish_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 turkish_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 turkish_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 turkish_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 turkish_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 turkish_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2396,6 +2810,12 @@ korean_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 korean_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 korean_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 korean_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 korean_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 korean_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 korean_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2424,6 +2844,12 @@ romanian_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 romanian_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 romanian_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 romanian_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 romanian_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 romanian_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 romanian_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2454,6 +2880,12 @@ swedish_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 swedish_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 swedish_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 swedish_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 swedish_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 swedish_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 swedish_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2487,6 +2919,12 @@ tamil_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 tamil_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 tamil_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 tamil_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 tamil_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 tamil_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 tamil_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2521,6 +2959,12 @@ sinitic_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 sinitic_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 sinitic_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 sinitic_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 sinitic_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 sinitic_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 sinitic_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2547,6 +2991,12 @@ papiamento_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 papiamento_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 papiamento_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 papiamento_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 papiamento_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 papiamento_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 papiamento_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2572,6 +3022,12 @@ chamorro_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 chamorro_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 chamorro_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 chamorro_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 chamorro_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 chamorro_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 chamorro_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2600,6 +3056,12 @@ samoan_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION
 samoan_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
 samoan_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
 samoan_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	nature_masterpieces	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	echoes_of_civilization	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
 samoan_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 samoan_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 samoan_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	

@@ -23,6 +23,8 @@ sealed interface AppRoute {
     data object WrappedWorldmark : AppRoute
     /** Deleted activities kept for 30 days, each with *Restore* (TV-217). */
     data object Trash : AppRoute
+    /** Public read-only shared snapshot card (`#/s/<token>`, TV-376); needs no sign-in and loads no account data. */
+    data class SharedSnapshot(val token: String) : AppRoute
 }
 
 /**
@@ -48,6 +50,7 @@ object AppRoutes {
         is AppRoute.WrappedJourney -> "#/achievements?wrapped=${route.from}..${route.to}"
         AppRoute.WrappedWorldmark -> "#/achievements?wrapped=worldmark"
         AppRoute.Trash -> "#/trash"
+        is AppRoute.SharedSnapshot -> "#/s/${route.token}"
     }
 
     fun parse(hash: String): AppRoute {
@@ -75,6 +78,7 @@ object AppRoutes {
                 ?.takeIf { it.size == 2 && isIsoDay(it[0]) && isIsoDay(it[1]) && it[0] <= it[1] }?.let { AppRoute.WrappedJourney(it[0], it[1]) }
                 ?: AppRoute.Achievements
             "trash" -> AppRoute.Trash
+            "s" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::SharedSnapshot) ?: DEFAULT
             else -> DEFAULT
         }
     }
@@ -82,6 +86,8 @@ object AppRoutes {
     private fun isIsoDay(value: String): Boolean = runCatching { kotlinx.datetime.LocalDate.parse(value) }.isSuccess && value.length == 10
 
     private fun isUuid(value: String): Boolean = value.length == 36 && value.withIndex().all { (i, c) -> if (i in intArrayOf(8, 13, 18, 23)) c == '-' else c.isDigit() || c.lowercaseChar() in 'a'..'f' }
+
+    private fun isSafeToken(value: String): Boolean = value.length in 16..160 && value.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '-' || it == '_' }
 
     private fun isSafeId(value: String): Boolean = value.length in 8..64 && value.all { it.isLetterOrDigit() || it == '-' }
 }

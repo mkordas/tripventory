@@ -117,7 +117,20 @@ object MarginaliaEngine {
         private fun airportEv(list: List<JourneyAirport>) = list.take(3).map { MarginEvidence(EvidenceKind.AIRPORT, it.airportId) }
         private fun code(a: JourneyAirport) = a.iataOnDate ?: a.currentIata ?: a.ident ?: a.airportId
         private fun route(f: JourneyFlight) = "${code(f.departure.airport)}–${code(f.arrival.airport)}"
-        private val measuredLongestFirst by lazy { measured.sortedWith(compareByDescending<JourneyFlight> { km(it) }.thenBy { it.segmentId }) }
+        /** Stable sortedWith(order).take(3) without sorting the entire flight history. */
+        private fun <T> List<T>.firstThree(order: Comparator<T>): List<T> {
+            val best = ArrayList<T>(3)
+            for (item in this) {
+                var index = best.size
+                while (index > 0 && order.compare(item, best[index - 1]) < 0) index--
+                if (index == 3) continue
+                if (best.size == 3) best.removeAt(2)
+                best.add(index, item)
+            }
+            return best
+        }
+
+        private val measuredLongestFirst by lazy { measured.firstThree(compareByDescending<JourneyFlight> { km(it) }.thenBy { it.segmentId }) }
 
         fun earthLaps(): MarginFact? {
             val laps = totalKm / EARTH_CIRCUMFERENCE_KM
@@ -142,7 +155,7 @@ object MarginaliaEngine {
 
         private data class Block(val flight: JourneyFlight, val ms: Long)
 
-        private fun timedBlocks(): List<Block> = flights.filter { it.precision == FlightPrecision.TIMED }.mapNotNull { f ->
+        private val timedBlocks = flights.filter { it.precision == FlightPrecision.TIMED }.mapNotNull { f ->
             val d = f.departure.utcMs ?: return@mapNotNull null
             val a = f.arrival.utcMs ?: return@mapNotNull null
             if (a > d) Block(f, a - d) else null
@@ -153,13 +166,13 @@ object MarginaliaEngine {
         private fun share(used: Int) = listOf(MarginNote("timedShare", used, flights.size))
 
         fun timeAloft(): MarginFact? {
-            val blocks = timedBlocks()
+            val blocks = timedBlocks
             val hours = blocks.sumOf { it.ms } / 3_600_000.0
             if (hours < 24) return null
             val whole = floor(hours).toInt()
             return fact(
                 "TIME_ALOFT", mapOf("days" to MarginValue.Number((whole / 24).toDouble()), "hours" to MarginValue.Number((whole % 24).toDouble())),
-                flightEv(blocks.sortedByDescending { it.ms }.map { it.flight }), hours / 24, notes = share(blocks.size),
+                flightEv(blocks.firstThree(compareByDescending { it.ms }).map { it.flight }), hours / 24, notes = share(blocks.size),
             )
         }
 
@@ -171,7 +184,7 @@ object MarginaliaEngine {
             }
             val hours = shifts.sumOf { it.second } / 60.0
             if (hours < 12) return null
-            return fact("CLOCK_SHIFT", mapOf("h" to MarginValue.Number(rnd(hours, 1), 1)), flightEv(shifts.sortedByDescending { it.second }.map { it.first }), hours / 12, notes = share(shifts.size))
+            return fact("CLOCK_SHIFT", mapOf("h" to MarginValue.Number(rnd(hours, 1), 1)), flightEv(shifts.firstThree(compareByDescending { it.second }).map { it.first }), hours / 12, notes = share(shifts.size))
         }
 
         fun dateLine(): MarginFact? {
@@ -200,7 +213,7 @@ object MarginaliaEngine {
             val decimals = if (d < 10) 1 else 0
             return fact(
                 "TAKEOFF_RHYTHM", mapOf("n" to num(n), "year" to MarginValue.Text(first.year.toString()), "d" to MarginValue.Number(rnd(d, decimals), decimals)),
-                flightEv(flights.sortedBy { it.departure.localDate }), n / 10.0,
+                flightEv(flights.firstThree(compareBy { it.departure.localDate })), n / 10.0,
             )
         }
 
@@ -429,7 +442,7 @@ object MarginaliaEngine {
         }
 
         fun nextDayArrival(): MarginFact? {
-            val timed = timedBlocks().map { it.flight }
+            val timed = timedBlocks.map { it.flight }
             val next = timed.filter { it.departure.localDate.daysUntil(it.arrival.localDate) == 1 }
             if (next.size < 3) return null
             return fact("NEXT_DAY_ARRIVAL", mapOf("n" to num(next.size)), flightEv(next), next.size / 3.0, notes = share(timed.size))
@@ -463,7 +476,7 @@ object MarginaliaEngine {
         }
 
         fun timeTraveller(): MarginFact? {
-            val f = earliest(timedBlocks().map { it.flight }.filter {
+            val f = earliest(timedBlocks.map { it.flight }.filter {
                 val from = wallClock(it.departure) ?: return@filter false
                 val to = wallClock(it.arrival) ?: return@filter false
                 to < from
@@ -601,7 +614,7 @@ object MarginaliaEngine {
         // and gaps over seven days split the recorded sequence; no invented surface transfers.
         private val timedChains by lazy {
             val chains = mutableListOf<MutableList<JourneyFlight>>()
-            val ordered = timedBlocks().map { it.flight }.sortedWith(compareBy<JourneyFlight> { it.departure.utcMs }.thenBy { it.segmentId })
+            val ordered = timedBlocks.map { it.flight }.sortedWith(compareBy<JourneyFlight> { it.departure.utcMs }.thenBy { it.segmentId })
             for (f in ordered) {
                 val last = chains.lastOrNull()?.lastOrNull()
                 val gap = if (last == null) Long.MAX_VALUE else f.departure.utcMs!! - last.arrival.utcMs!!

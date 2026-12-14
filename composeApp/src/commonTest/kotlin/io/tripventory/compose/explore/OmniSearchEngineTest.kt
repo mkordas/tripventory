@@ -113,6 +113,20 @@ class OmniSearchEngineTest {
     }
 
     @Test
+    fun `official kind filters before result cap and supports independent rarity and category`() {
+        val natural = sights[1].copy(categoryCode = "WATERFALL", unescoKind = "NATURAL", rarityTier = "RARE")
+        val cultural = sights[0].copy(categoryCode = "LANDMARK", unescoKind = "CULTURAL", rarityTier = "EPIC")
+        val unknown = sights[0].copy(geoEntityId = "unknown", rank = 0)
+        val kinds = setOf(io.tripventory.shared.explore.UnescoKind.NATURAL)
+        val results = OmniSearchEngine.searchLocal("", countries, listOf(unknown, cultural, natural), airports, emptySet(),
+            kinds, setOf(RarityTier.RARE), sightLimit = 1)
+        assertEquals(listOf(natural.geoEntityId), results.map { it.id })
+        assertEquals("WATERFALL", results.single().attractionCategory)
+        assertEquals(io.tripventory.shared.explore.UnescoKind.NATURAL, results.single().unescoKind)
+        assertEquals(emptyList(), OmniSearchEngine.searchLocal("", countries, listOf(cultural, natural), airports, emptySet(), kinds, setOf(RarityTier.EPIC)))
+    }
+
+    @Test
     fun `mergeRemotePlaces deduplicates by geoEntityId and keeps local richer entry`() {
         val local = OmniSearchEngine.searchLocal("France", countries, sights, airports, emptySet())
         val remote = listOf(

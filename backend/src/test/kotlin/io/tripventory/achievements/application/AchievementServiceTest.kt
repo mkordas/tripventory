@@ -45,7 +45,7 @@ class AchievementServiceTest {
     @Test
     fun `unresolved sets report zero progress and are flagged unresolved`() {
         val view = service(emptyMap()).achievements(userId)
-        val unesco = view.families.single { it.setId == "UNESCO_SITES" }
+        val unesco = view.families.single { it.familyId == "unesco" }
 
         assertEquals(false, unesco.resolved)
         assertNull(unesco.collected)

@@ -1,5 +1,6 @@
 package io.tripventory.geography.unesco
 
+import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,6 +14,17 @@ class UnescoCatalogLoaderTest {
         assertEquals(1273, sites.size)
         assertTrue(sites.all { it.localizedNames.keys == UnescoCatalogLoader.LOCALES.toSet() })
         assertTrue(sites.all { it.countryCodes.isNotEmpty() })
+    }
+
+    @Test
+    fun officialCategoriesCoverEveryProperty() {
+        val kinds = UnescoCatalogLoader().kindsByRef
+        assertEquals(sites.map { it.unescoRef }.toSet(), kinds.keys)
+        assertEquals(mapOf(UnescoKind.CULTURAL to 991, UnescoKind.NATURAL to 240, UnescoKind.MIXED to 42), kinds.values.groupingBy { it }.eachCount())
+        assertEquals(UnescoKind.CULTURAL, kinds["3"])
+        assertEquals(UnescoKind.NATURAL, kinds["1"])
+        assertEquals(UnescoKind.MIXED, kinds["274"])
+        assertEquals(UnescoKind.MIXED, kinds["1326"])
     }
 
     @Test
