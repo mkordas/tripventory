@@ -525,8 +525,13 @@ data class CollectionDto(
     val description: String? = null,
     val memberCount: Int,
     val visitedCount: Int,
-    val createdAt: String
-)
+    val createdAt: String,
+    val kind: String? = null,
+    val nameKey: String? = null
+) {
+    /** Unknown ownership (including old cached responses) is read-only. */
+    val editable: Boolean get() = kind == "USER_COLLECTION"
+}
 
 @Serializable
 data class CreateCollectionRequestDto(val name: String, val description: String? = null)
@@ -537,7 +542,9 @@ data class CollectionMemberDto(
     val entityType: String,
     val name: String,
     val visited: Boolean,
-    val addedAt: String
+    val addedAt: String,
+    val categoryCode: String? = null,
+    val artKey: String? = null
 )
 
 @Serializable
