@@ -84,6 +84,10 @@ class MemoryHuntApiIntegrationTest {
         val city = entity("CITY", "Huntville")
         relate(home, city, "CONTAINS")
         val first = sight("First Sight", 1)
+        // A second system set must add an independent label without duplicating the attraction.
+        val extra = UUID.randomUUID()
+        jdbc.update("INSERT INTO collection(id, name, collection_kind, system_code, name_key) VALUES (?, 'Heritage test', 'SYSTEM_SET', ?, 'test.heritage')", extra, "TV353_$extra")
+        jdbc.update("INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)", UUID.randomUUID(), extra, first)
         val second = sight("Second Sight", 2)
         val visited = sight("Visited Sight", 3)
         val outsideCity = sight("Outside Sight", 4)
@@ -102,6 +106,9 @@ class MemoryHuntApiIntegrationTest {
 
         val page = mapper.readTree(call("GET", "/api/v1/entities/$home/memory-hunt?limit=2").also { assertEquals(200, it.statusCode(), it.body()) }.body())
         assertEquals(listOf(first.toString(), second.toString()), page.path("items").values().map { it.path("geoEntityId").asString() })
+        val firstItem = page.path("items").values().first()
+        assertTrue(firstItem.path("categoryCodes").values().any { it.asString() == "LANDMARK" })
+        assertEquals(setOf("Test sights", "Heritage test"), firstItem.path("sets").values().map { it.path("name").asString() }.toSet())
         val next = page.path("nextCursor").asString()
         val rest = mapper.readTree(call("GET", "/api/v1/entities/$home/memory-hunt?limit=2&cursor=$next").body())
         assertEquals(listOf(outsideCity.toString()), rest.path("items").values().map { it.path("geoEntityId").asString() })

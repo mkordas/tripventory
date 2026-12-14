@@ -230,7 +230,7 @@ internal fun MemoryHuntSection(
             }
             shown.isEmpty() && cursor == null && loadedOnce -> {
                 if (skipped.isEmpty()) Text(strings.text(UiTextEntity.HUNT_EMPTY), modifier = Modifier.testTag("memory-hunt-empty"))
-                else TextButton(onClick = { skipped = emptySet() }, modifier = Modifier.testTag("memory-hunt-show-skipped")) { Text(strings.text(UiTextEntity.HUNT_RETRY)) }
+                else TextButton(onClick = { skipped = emptySet(); loadPage(first = true) }, modifier = Modifier.testTag("memory-hunt-show-skipped")) { Text(strings.text(UiTextEntity.HUNT_RETRY)) }
             }
         }
         if (cursor != null && !loading && failedFirst == null) TextButton(enabled = !saving, onClick = { loadPage(first = false) }, modifier = Modifier.testTag("memory-hunt-more")) {

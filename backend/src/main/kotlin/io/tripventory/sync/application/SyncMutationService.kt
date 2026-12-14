@@ -98,7 +98,9 @@ data class SyncVisitPayload(
     val endsOn: LocalDate? = null,
     val stayGroupId: UUID? = null,
     val parentEpisodeId: UUID? = null,
-    val notes: String? = null
+    val notes: String? = null,
+    val countryGeoEntityIds: List<UUID>? = null,
+    val firstVisitOnly: Boolean = false
 )
 data class SyncCountryPreferencesPayload(
     val includedCategoryCodes: Set<String>,
