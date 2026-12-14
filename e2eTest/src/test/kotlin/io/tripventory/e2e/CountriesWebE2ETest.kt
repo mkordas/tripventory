@@ -136,8 +136,8 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     @Test
     @Tag("smoke")
     fun `airport only contact shelf explains uncounted countries and toggles a session-only map layer`() = withFailureArtifact {
-        seedManualFlight("QR100", "KRK", "DOH", "2026-03-10T08:00:00", "2026-03-10T15:00:00")
-        seedManualFlight("QR200", "DOH", "BKK", "2026-03-10T18:00:00", "2026-03-11T06:00:00")
+        // Take-off alone never collects a country: Poland stays a departure-only contact.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/explore")
         val shelf = page.locator("#airport-contacts-shelf")
         shelf.waitFor()
