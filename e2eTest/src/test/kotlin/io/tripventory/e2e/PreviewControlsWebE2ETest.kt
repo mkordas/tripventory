@@ -1,0 +1,65 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+/** The private forwarded origin is simulated in the browser; app assets and API reads are real. */
+class PreviewControlsWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `preview offers native stop without polling or SSE`() = withFailureArtifact {
+        val preview = "https://tv-managed-8081.app.github.dev"
+        val api = System.getProperty("tripventory.backend.baseUrl", "http://127.0.0.1:8081")
+        var statusRequests = 0
+        var eventRequests = 0
+        var manageRequests = 0
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        context.route("$preview/**") { route ->
+            val path = route.request().url().removePrefix(preview)
+            when {
+                path == "/api/v1/dev/status" -> {
+                    statusRequests++
+                    // Even a server advertising reload must not enable it in a static preview.
+                    route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody(
+                        """{"branch":"PR #235","revision":"1234567890abcdef1234567890abcdef12345678","buildId":"test","liveReloadEnabled":true}"""
+                    ))
+                }
+                path == "/api/v1/dev/events" -> {
+                    eventRequests++
+                    route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("text/event-stream").setBody(""))
+                }
+                else -> {
+                    val origin = if (path.startsWith("/api/")) api else webBaseUrl
+                    val response = route.fetch(Route.FetchOptions().setUrl(origin + path))
+                    route.fulfill(Route.FulfillOptions().setResponse(response))
+                }
+            }
+        }
+        // Verify the exact authenticated native destination, without actually navigating to GitHub.
+        context.route("https://github.com/codespaces") { route ->
+            manageRequests++
+            route.fulfill(Route.FulfillOptions().setContentType("text/html").setBody("<p>Manage Codespaces</p>"))
+        }
+        page.clock().install()
+        page.navigate(preview)
+        page.getByText("Your travel in numbers").waitFor()
+        page.locator("#manage-preview").waitFor()
+        page.locator("#dev-build-badge").waitFor()
+        captureEvidence("preview-controls-wide-light")
+        // Virtual browser time exercises the ordinary 1.5s polling interval without a wall-clock sleep.
+        page.clock().fastForward(5000.0)
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        assertEquals(1, statusRequests)
+        assertEquals(0, eventRequests)
+
+        page.setViewportSize(390, 844)
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
+        page.locator("#manage-preview").waitFor()
+        captureEvidence("preview-controls-phone-dark")
+        page.locator("#manage-preview").clickCompose()
+        page.waitForCondition { manageRequests == 1 }
+    }
+}

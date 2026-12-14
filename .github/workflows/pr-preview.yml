@@ -34,7 +34,7 @@ jobs:
       github.triggering_actor == github.repository_owner &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.base.ref == github.event.repository.default_branch &&
-      (github.event.label.name == 'preview' || github.event.label.name == 'preview-stop')
+      github.event.label.name == 'preview'
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions:
@@ -53,8 +53,8 @@ jobs:
               jq -e --arg label "$LABEL" 'all(.[]; .name != $label)' >/dev/null
           }
 
+  # Artifact preparation and label consumption run in parallel, so acceptance adds no build latency.
   prepare:
-    needs: accept
     if: >-
       github.event_name == 'pull_request_target' &&
       github.event.label.name == 'preview' &&
@@ -135,7 +135,7 @@ jobs:
       github.triggering_actor == github.repository_owner &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.base.ref == github.event.repository.default_branch &&
-      (github.event.label.name == 'preview-stop' || github.event.label.name == 'preview')
+      github.event.label.name == 'preview'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     environment: tripventory-preview
@@ -168,10 +168,44 @@ jobs:
           PREVIEW_ARCHIVE: ${{ runner.temp }}/preview/preview.tar.gz
         run: bash scripts/preview-launch.sh
 
-  report:
-    needs: [accept, prepare, launch]
+  # Stop bypasses all artifact and acceptance jobs. The workflow concurrency group cancels
+  # an in-flight deployment/lease before this job requests shutdown.
+  stop:
     if: >-
-      !cancelled() && needs.accept.result == 'success' && github.event_name == 'pull_request_target' &&
+      github.event_name == 'pull_request_target' &&
+      github.event.sender.login == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      github.event.label.name == 'preview-stop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment: tripventory-preview
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Stop the managed Codespace without SSH or build
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+          PREVIEW_MODE: preview-stop
+        run: bash scripts/preview-launch.sh
+      - name: Release the stop label
+        if: '!cancelled()'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api --silent -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/preview-stop"
+
+  report:
+    needs: [accept, prepare, launch, stop]
+    if: >-
+      !cancelled() && github.event_name == 'pull_request_target' &&
       github.event.sender.login == github.repository_owner &&
       github.triggering_actor == github.repository_owner &&
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -183,13 +217,13 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-      - name: Report and release request label
+      - name: Update the preview comment
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           LABEL: ${{ github.event.label.name }}
           SHA: ${{ github.event.pull_request.head.sha }}
-          RESULT: ${{ needs.launch.result }}
+          RESULT: ${{ github.event.label.name == 'preview-stop' && needs.stop.result || needs.launch.result }}
           URL: ${{ needs.launch.outputs.url }}
           SOURCE: ${{ needs.prepare.outputs.source }}
           EXPIRES_AT: ${{ needs.launch.outputs.expires_at }}
@@ -204,7 +238,7 @@ jobs:
 
           Add **preview** again to redeploy or extend the session. Add **preview-stop** to supersede the current request and stop the machine. For the fastest stop use GitHub's native Stop codespace action, which bypasses Actions. This is a shared private URL; check the revision badge."
           elif [[ "$RESULT" == success && "$LABEL" == preview-stop ]]; then
-            body="**Shared preview stopped.** Add **preview** to request it again."
+            body="**Shared preview stop requested.** [Manage Codespaces](https://github.com/codespaces). Add **preview** to request it again."
           else
             body="**Preview request failed or was cancelled.** [Inspect the run]($run_url). No ready link is published. Check the environment token, available quota or build/runtime errors, then re-add the label."
           fi
@@ -238,7 +272,8 @@ jobs:
 
   expire:
     needs: [session-lease]
-    if: '!cancelled() && needs.session-lease.result == ''success'''
+    if: >-
+      !cancelled() && needs.session-lease.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     environment: tripventory-preview

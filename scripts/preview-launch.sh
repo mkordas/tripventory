@@ -23,7 +23,7 @@ if [[ "$mode" == preview-stop ]]; then
     status="$(gh api "user/codespaces/$name" --jq .state)"
     if [[ "$status" != Shutdown ]]; then gh codespace stop -c "$name"; fi
   fi
-  echo "Managed preview stopped."
+  echo "Managed preview stop requested (or already stopped)."
   exit 0
 fi
 [[ "$mode" == preview ]] || exit 2
@@ -44,7 +44,8 @@ validate_managed || { echo "Unexpected managed Codespace configuration." >&2; ex
 # GitHub only supports changing the idle timeout at creation. Do not silently use an older 10-minute instance.
 idle="$(gh api "user/codespaces/$name" --jq .idle_timeout_minutes)"
 [[ "$idle" == 5 ]] || {
-  echo "Managed Codespace must have a 5-minute timeout. Stop/delete the old instance in https://github.com/codespaces and request preview again." >&2
+  gh codespace stop -c "$name" || true
+  echo "Managed Codespace must have a 5-minute timeout. Delete the stopped old instance in https://github.com/codespaces and request preview again." >&2
   exit 1
 }
 trap 'rc=$?; if (( rc != 0 )); then gh codespace stop -c "$name" || true; fi; exit "$rc"' EXIT

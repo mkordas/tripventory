@@ -139,7 +139,8 @@ class PreviewControlsTest(unittest.TestCase):
     def test_launch_rejects_old_timeout_before_ssh(self):
         result = self.run_script("preview-launch.sh", "old-timeout", PREVIEW_MODE="preview")
         self.assertNotEqual(0, result.returncode)
-        self.assertFalse(any(command[0] == "codespace" for command in self.commands()))
+        self.assertFalse(any(command[:2] in (["codespace", "ssh"], ["codespace", "cp"]) for command in self.commands()))
+        self.assertTrue(any(command[:2] == ["codespace", "stop"] for command in self.commands()))
 
     def test_running_exact_revision_skips_bundle_transfer(self):
         result = self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview")
