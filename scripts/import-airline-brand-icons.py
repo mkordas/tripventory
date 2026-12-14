@@ -3,9 +3,12 @@
 import argparse
 import csv
 import hashlib
+import json
 import pathlib
 import re
 import subprocess
+import tempfile
+from collections import Counter
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -13,6 +16,109 @@ PIN = "3aba8178fd7da444dd0652a852655c4373efbd0b"
 MANIFEST = ROOT / "catalogue-art/airlines/soaring-symbols.tsv"
 OUTPUT = ROOT / "composeApp/src/commonMain/composeResources/files/catalogue/airline-brand-icons.tsv"
 NS = "{http://www.w3.org/2000/svg}"
+
+CATALOGUE = ROOT / "catalogue-art/airlines/soaring-catalogue.tsv"
+CATALOGUE_BLOB = "3a9ef12b019161c67fe560755b8e8f04f8e65764"
+STAGE = ROOT / "build/airline-brand-review"
+CATALOGUE_HEADER = (
+    "slug", "name", "iata", "icao", "founded", "ceased", "brand_since",
+    "mark_path", "upstream_blob", "bytes", "iata_collision", "icao_collision",
+    "rights_status", "brand_guidelines",
+)
+
+
+def git_blob(raw):
+    return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+
+
+def read_catalogue(checkout):
+    """Resolve every upstream identity, preserving explicit shared-mark relationships."""
+    raw = (checkout / "airlines.json").read_bytes()
+    if git_blob(raw) != CATALOGUE_BLOB:
+        raise ValueError("Unexpected upstream airline metadata")
+    carriers = json.loads(raw)
+    by_slug = {a["slug"]: a for a in carriers}
+    if len(carriers) != 233 or len(by_slug) != len(carriers):
+        raise ValueError("Unexpected or duplicate carrier identities")
+    for a in carriers:
+        if (not re.fullmatch(r"[a-z0-9-]+", a["slug"])
+                or not re.fullmatch(r"[A-Z0-9]{2}", a["iata"])
+                or not re.fullmatch(r"[A-Z0-9]{3}", a["icao"])):
+            raise ValueError("Invalid upstream identity")
+    iata = Counter(a["iata"] for a in carriers)
+    icao = Counter(a["icao"] for a in carriers)
+    # Inspect the pinned Git tree instead of accepting arbitrary untracked SVG files.
+    listing = subprocess.check_output(
+        ["git", "-C", str(checkout), "ls-tree", "-r", "-z", PIN, "--", "airlines"],
+    )
+    tracked = {}
+    for entry in listing.split(b"\0"):
+        if entry:
+            fields, name = entry.split(b"\t", 1)
+            mode, kind, sha = fields.decode().split()
+            if kind == "blob" and mode == "100644":
+                tracked[name.decode()] = sha
+    payloads = {}
+    rows = ["\t".join(CATALOGUE_HEADER)]
+    for a in sorted(carriers, key=lambda a: a["slug"]):
+        chosen = None
+        for variant in ("icon", "logo"):
+            current = a
+            seen = set()
+            while current is not None and current["slug"] not in seen:
+                seen.add(current["slug"])
+                path = f'airlines/{current["slug"]}/{variant}.svg'
+                if path in tracked:
+                    chosen = path
+                    break
+                if "marks_types" in current and variant not in current["marks_types"]:
+                    break
+                current = by_slug.get(current.get("marks"))
+            if chosen:
+                break
+        if not chosen:
+            raise ValueError(f"No mark for {a['slug']}")
+        if chosen not in payloads:
+            image = (checkout / chosen).read_bytes()
+            if len(image) > 1024 * 1024 or git_blob(image) != tracked[chosen]:
+                raise ValueError(f"Unexpected source asset: {chosen}")
+            payloads[chosen] = image
+        brand = a.get("branding", {})
+        row = (
+            a["slug"], a["name"], a["iata"], a["icao"],
+            a.get("founded", ""), a.get("ceased", ""), brand.get("since", ""),
+            chosen, tracked[chosen], len(payloads[chosen]),
+            "YES" if iata[a["iata"]] > 1 else "NO",
+            "YES" if icao[a["icao"]] > 1 else "NO",
+            "REVIEW_REQUIRED", brand.get("guidelines", ""),
+        )
+        fields = tuple(str(v) for v in row)
+        if any(c in value for value in fields for c in "\r\n\t"):
+            raise ValueError(f"Invalid catalogue field: {a['slug']}")
+        rows.append("\t".join(fields))
+    return ("\n".join(rows) + "\n").encode(), payloads
+
+
+def check_or_stage_catalogue(checkout, stage):
+    data, payloads = read_catalogue(checkout)
+    if CATALOGUE.read_bytes() != data:
+        raise ValueError("Full catalogue differs from the pinned upstream inventory")
+    if stage:
+        # Keep unresolved artwork out of Git and production resources.
+        if STAGE.exists():
+            raise ValueError(f"Remove existing review directory first: {STAGE}")
+        STAGE.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=STAGE.parent) as tmp:
+            directory = pathlib.Path(tmp) / "review"
+            directory.mkdir()
+            (directory / "catalogue.tsv").write_bytes(data)
+            for relative, image in payloads.items():
+                target = directory / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(image)
+            directory.rename(STAGE)
+    print(f"Verified 233 carriers, {len(payloads)} unique SVGs, {sum(map(len, payloads.values()))} bytes")
+
 
 
 def generate(checkout):
@@ -71,8 +177,19 @@ def generate(checkout):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=pathlib.Path)
-    parser.add_argument("--check", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--stage-all", action="store_true")
+    mode.add_argument("--check-catalogue", action="store_true")
     args = parser.parse_args()
+    if args.stage_all or args.check_catalogue:
+        revision = subprocess.check_output(
+            ["git", "-C", str(args.checkout), "rev-parse", "HEAD"], text=True
+        ).strip()
+        if revision != PIN:
+            raise ValueError(f"Expected Soaring Symbols {PIN}; got {revision}")
+        check_or_stage_catalogue(args.checkout, args.stage_all)
+        return
     data = generate(args.checkout)
     if args.check:
         if OUTPUT.read_bytes() != data:
