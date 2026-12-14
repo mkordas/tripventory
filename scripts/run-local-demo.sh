@@ -9,6 +9,7 @@
 #   scripts/run-local-demo.sh --cities=SET  import another GeoNames list (cities15000|cities5000|cities1000|cities500) instead of the default cities500
 #   scripts/run-local-demo.sh --no-cities  skip the one-time import of ~235,000 world cities (imported by default); --city-names adds localized names
 #   scripts/run-local-demo.sh --no-airports skip the one-time import of commercial and scheduled-service airports (imported by default, after the cities)
+#   scripts/run-local-demo.sh --preview  serve web and API together on private loopback port 8081
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
 #
 # Runs on macOS (Apple silicon and Intel) and Linux. It needs no Docker, Homebrew, sudo or global installs:
@@ -29,6 +30,7 @@ FRESH=false
 CLEAN=false
 REBUILD=false
 SMOKE=false
+PREVIEW=false
 WATCH=true
 CITIES=""
 NO_CITIES=false
@@ -40,6 +42,7 @@ for arg in "$@"; do
     --clean) CLEAN=true ;;
     --rebuild) REBUILD=true ;;
     --smoke) SMOKE=true ;;
+    --preview) PREVIEW=true ;;
     --no-watch) WATCH=false ;;
     --cities) CITIES="cities500" ;;
     --no-cities) NO_CITIES=true ;;
@@ -411,6 +414,13 @@ BUILD_SESSION="dev-$(date +%s)-$$"
 CURRENT_BUILD_ID="$BUILD_SESSION-$BUILD_SEQ"
 BACKEND_FAILED=false
 BACKEND_READY_URL="http://127.0.0.1:$BACKEND_PORT/actuator/health/readiness"
+PREVIEW_ARGS=()
+if $PREVIEW; then
+  # Only the GitHub-authenticated private forwarded port may reach the local demo.
+  PREVIEW_ARGS=(--server.address=127.0.0.1 --server.forward-headers-strategy=framework
+    "--spring.web.resources.static-locations=file:$WEB_DIST_DIR/"
+    --spring.web.resources.cache.cachecontrol.no-store=true)
+fi
 
 start_backend() { # build_id
   local build_id="$1" branch revision dirty
@@ -422,7 +432,7 @@ start_backend() { # build_id
     --tripventory.local.dev.revision="$revision" \
     --tripventory.local.dev.dirty="$dirty" \
     --tripventory.local.dev.build-id="$build_id" \
-    --tripventory.local.dev.live-reload-enabled="$WATCH" >"$LOG_DIR/backend.log" 2>&1 &
+    --tripventory.local.dev.live-reload-enabled="$WATCH" "${PREVIEW_ARGS[@]}" >"$LOG_DIR/backend.log" 2>&1 &
   BACKEND_PID=$!
 }
 
@@ -465,6 +475,14 @@ FLIGHTS="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/flights" | grep -o '
 VISITS="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/visits" | grep -o '"geoEntityId"' | wc -l | tr -d ' ')"
 grep -i "Local demo data ready" "$LOG_DIR/backend.log" | sed 's/^.*Local demo data ready/Demo data ready/' | tail -n 1 || true
 
+if $PREVIEW; then
+  # The exact port that will be forwarded must serve both the compiled frontend and API.
+  curl -fsS "http://127.0.0.1:$BACKEND_PORT/" | grep -q 'composeApp.js' \
+    || die "Preview root did not serve the web application."
+  curl -fsS -o /dev/null "http://127.0.0.1:$BACKEND_PORT/composeApp.js" \
+    || die "Preview web bundle was not served."
+fi
+
 if $SMOKE; then
   (( FLIGHTS >= 50 && VISITS >= 30 )) || die "Smoke check failed: only $FLIGHTS flights and $VISITS visits were loaded (see $LOG_DIR/backend.log)."
   DEV_STATUS_JSON="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/dev/status")"
@@ -473,6 +491,8 @@ if $SMOKE; then
   exit 0
 fi
 
+OPEN_PORT="$WEB_PORT"
+if $PREVIEW; then OPEN_PORT="$BACKEND_PORT"; fi
 WATCH_BANNER="Auto-reload: OFF (--no-watch)"
 if $WATCH; then
   WATCH_BANNER="Auto-reload: ON (watching branch switches & code edits every ${WATCH_INTERVAL}s)"
@@ -483,7 +503,7 @@ cat <<MSG
   ============================================================
     Tripventory is running with $FLIGHTS flights and $VISITS visits, signed in.
 
-      Open:   http://127.0.0.1:$WEB_PORT/
+      Open:   http://127.0.0.1:$OPEN_PORT/
       Build:  $(git_label)
       $WATCH_BANNER
 

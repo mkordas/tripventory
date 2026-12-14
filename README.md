@@ -118,6 +118,16 @@ Starts the backend and the Compose web UI against a private PostgreSQL/PostGIS a
 
 Leave the script running while you edit code or switch branches with `git switch`. It rebuilds the affected components and refreshes the open browser when they are ready. Backend changes apply pending Flyway migrations on startup. The demo database keeps its data and applied migrations across branch switches. The badge at the top shows the checked-out branch and revision. Pass `--no-watch` to disable automatic rebuilds and refreshes.
 
+## Try a pull request in GitHub Codespaces
+
+1. On the pull request, select **Code → Codespaces → Create codespace on the PR branch** (or open the head branch and use its Code menu). Use the default **Tripventory PR Preview** configuration.
+2. The preview starts automatically, builds the checked-out revision, and loads the same synthetic demo data as `scripts/run-local-demo.sh`. First startup downloads dependencies and catalogue data; follow progress in the terminal with `tail -f .local/codespaces/preview.log`.
+3. In **Ports**, open **Tripventory preview (keep Private)**, port **8081**, in your browser. The frontend and API share that HTTPS origin, so the preview also works from a phone signed into the same GitHub account. The development badge shows the branch and revision.
+4. To test a newer commit or a different PR, stop the old Codespace and create one from the desired revision, or pull the new commit and restart the Codespace. The preview intentionally does not watch edits continuously.
+5. Stop the Codespace in [Your codespaces](https://github.com/codespaces) when finished (closing the browser does not stop compute immediately); delete unused Codespaces to free storage. Use the smallest machine that builds reliably and check your [included usage and billing](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-codespaces).
+
+**Private, synthetic demo only:** never make port 8081 public or organization-visible, add production secrets, or use real personal travel data. The local profile does not authenticate individual app users. The database and standalone web server are not forwarded. Each Codespace has its own demo state. If startup fails, inspect the log above, correct the issue, then run `bash scripts/start-codespaces-preview.sh` again. For local Docker-based development, select **Tripventory Kotlin (full development)** instead of the default preview configuration.
+
 ## Run locally
 
 Start the database:

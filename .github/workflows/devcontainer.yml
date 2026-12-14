@@ -7,13 +7,18 @@ on:
       - 'compose.yaml'
       - 'gradle/wrapper/gradle-wrapper.properties'
       - 'gradlew'
+      - 'scripts/run-local-demo.sh'
+      - 'scripts/start-codespaces-preview.sh'
+      - 'scripts/lib/local-postgis.sh'
+      - 'composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/platform/PlatformApiUrl.kt'
+      - 'composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/platform/DevEnvironmentBridge.wasmJs.kt'
 permissions:
   contents: read
 jobs:
   smoke:
     name: Build and verify the dev container
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 35
     env:
       COMPOSE_FILE: compose.yaml:.devcontainer/compose.yaml:.devcontainer/compose.cli.yaml
     steps:
@@ -35,6 +40,18 @@ jobs:
           '
       - name: Verify PostGIS
         run: docker compose exec -T postgres psql -U tripventory -d tripventory -v ON_ERROR_STOP=1 -c 'SELECT PostGIS_Lib_Version();'
+      - name: Verify the private same-origin preview
+        run: |
+          bash -n scripts/start-codespaces-preview.sh scripts/run-local-demo.sh
+          python3 -m json.tool .devcontainer/devcontainer.json >/dev/null
+          python3 -m json.tool .devcontainer/full/devcontainer.json >/dev/null
+          docker compose exec -T dev bash -euo pipefail -c '
+            workspace=$(mktemp -d)
+            tar --exclude=.git -cf - . | tar -xf - -C "$workspace"
+            cd "$workspace"
+            DB_URL=jdbc:postgresql://postgres:5432/tripventory DB_USERNAME=tripventory DB_PASSWORD=tripventory-local-only \
+              bash scripts/run-local-demo.sh --preview --smoke
+          '
       - name: Stop the development stack
         if: always()
         run: docker compose down
