@@ -203,6 +203,34 @@ class EntityDetailApiIntegrationTest {
     }
 
     @Test
+    fun `rarest sight is collected once across overlapping curated sets and removed after deletion`() {
+        val sight = entity("ATTRACTION", "Rarest test sight")
+        val unknown = entity("ATTRACTION", "Unknown rarity test sight")
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code, annual_visitors, visitors_source) VALUES (?, 'LANDMARK', 2500, 'Test authority')", sight)
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code) VALUES (?, 'LANDMARK')", unknown)
+        val catalogIds = List(2) { UUID.randomUUID() }
+        try {
+            catalogIds.forEach { id ->
+                jdbc.update("INSERT INTO sight_collection(id, collection_code, name_key, description_key) VALUES (?, ?, 'test.name', 'test.description')", id, "TV245_TEST_$id")
+                jdbc.update("INSERT INTO sight_catalog_entry(id, collection_id, geo_entity_id, slug, rank, category_code) VALUES (?, ?, ?, 'rare-test-sight', 1, 'LANDMARK')", UUID.randomUUID(), id, sight)
+                jdbc.update("INSERT INTO sight_catalog_entry(id, collection_id, geo_entity_id, slug, rank, category_code) VALUES (?, ?, ?, 'unknown-test-sight', 2, 'LANDMARK')", UUID.randomUUID(), id, unknown)
+            }
+            assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$sight","precision":"UNKNOWN"}""").statusCode())
+            assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$unknown","precision":"UNKNOWN"}""").statusCode())
+            val items = mapper.readTree(call("GET", "/api/v1/dashboard/rarest-finds").body()).path("items").values()
+            val found = items.single { it.path("geoEntityId").asString() == sight.toString() }
+            assertEquals("MYTHIC", found.path("tier").asString())
+            assertEquals("Test authority", found.path("visitorSource").asString())
+            assertFalse(items.any { it.path("geoEntityId").asString() == unknown.toString() })
+            jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id IN (SELECT activity_id FROM visit_episode WHERE user_id = ? AND geo_entity_id = ?)", demoUser, sight)
+            val after = mapper.readTree(call("GET", "/api/v1/dashboard/rarest-finds").body()).path("items").values()
+            assertFalse(after.any { it.path("geoEntityId").asString() == sight.toString() })
+        } finally {
+            catalogIds.forEach { jdbc.update("DELETE FROM sight_collection WHERE id = ?", it) }
+        }
+    }
+
+    @Test
     fun `unknown entity is a 404`() {
         assertEquals(404, call("GET", "/api/v1/entities/${UUID.randomUUID()}").statusCode())
     }

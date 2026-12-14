@@ -16,6 +16,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,10 +28,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.explore.entityKindLabel
+import io.tripventory.compose.explore.UnescoKindLabel
+import io.tripventory.compose.explore.unescoKind
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.RarestFindDto
@@ -159,11 +163,17 @@ private fun RarestFindRow(find: RarestFindDto, onOpen: (String) -> Unit) {
 private fun RarestFindArtwork(find: RarestFindDto) {
     Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
         when (find.kind) {
-            RarestFindKind.COUNTRY -> CountryFlag(
-                CountryItemDto(find.geoEntityId, find.name, mapKey = find.flagMapKey.orEmpty(),
-                    flagEmoji = find.flagEmoji, flagAssetKey = find.flagAssetKey, visited = true),
-                Modifier.size(44.dp, 30.dp)
-            )
+            RarestFindKind.COUNTRY -> {
+                // Flag artwork is a fixed-size glyph, not body text; keep the full flag at large text settings.
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
+                    CountryFlag(
+                        CountryItemDto(find.geoEntityId, find.name, mapKey = find.flagMapKey.orEmpty(),
+                            flagEmoji = find.flagEmoji, flagAssetKey = find.flagAssetKey, visited = true),
+                        Modifier.size(44.dp, 30.dp)
+                    )
+                }
+            }
             RarestFindKind.AIRPORT -> Icon(StatIcons.FlightTakeoff, contentDescription = null,
                 tint = find.tier.accent(), modifier = Modifier.size(32.dp))
             RarestFindKind.SIGHT -> PlaceArt(
@@ -186,8 +196,8 @@ private fun RarestFindText(find: RarestFindDto) {
             RarestFindKind.AIRPORT -> strings.text(UiTextEntity.TYPE_AIRPORT)
             RarestFindKind.SIGHT -> entityKindLabel("ATTRACTION", find.categoryCode, strings)
         }
-        Text(listOfNotNull(kind, "UNESCO".takeIf { find.unescoKind != null }).distinct().joinToString(" · "),
-            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(kind, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        unescoKind(find.unescoKind)?.let { UnescoKindLabel(it) }
         RarityBadge(find.tier)
         if (find.vaulted) GoldenCrest()
         rarityEvidence(find, strings).forEach {

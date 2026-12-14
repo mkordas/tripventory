@@ -17,6 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,15 +37,27 @@ import io.tripventory.compose.common.resolveScreenState
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.api.LogbookEntryDto
+import io.tripventory.shared.domain.AppRoute
+import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
+/** Keep the route adapter out of App.kt and reset private state when the account cache changes. */
+@Composable
+internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, memory: LogbookMemoryNavigation, navigate: (AppRoute) -> Unit) {
+    key(readCache, api) {
+        LifeLogbookPanel(api, onBack = { navigate(AppRoute.RoadTrips) },
+            onWrapUp = { from, to -> navigate(AppRoute.WrappedJourney(from, to)) },
+            readCache = readCache, onOpenMemory = navigate, memory = memory)
+    }
+}
+
 /** Life Logbook (`#/trips?view=logbook`): flights, trips and visits newest first, with an Era scrubber of cumulative years. */
 @Composable
-fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: String, to: String) -> Unit)? = null) {
+internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: String, to: String) -> Unit)? = null, readCache: OfflineReadCache? = null, onOpenMemory: ((AppRoute) -> Unit)? = null, memory: LogbookMemoryNavigation = remember { LogbookMemoryNavigation() }) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    var state by remember { mutableStateOf(LogbookState()) }
+    var state by memory::logbookState
     var error by remember { mutableStateOf<UserFacingError?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
     var attempt by remember { mutableStateOf(0) }
@@ -52,7 +65,7 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: Stri
     LaunchedEffect(state.year, attempt) {
         if (state.loaded) return@LaunchedEffect
         try {
-            val page = api.page(null, state.year)
+            val page = api.page(null, state.year, limit = maxOf(30, state.entries.size.coerceAtMost(100)))
             state = state.withPage(page, append = false)
             error = null
         } catch (cancelled: CancellationException) {
@@ -69,6 +82,7 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: Stri
             TextButton(onClick = onBack, modifier = Modifier.testTag("logbook-back")) { Text(strings.text(UiTextWorld.LOGBOOK_BACK)) }
         }
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall)
+        OnThisDaySection(api, readCache, onOpenMemory, memory)
         if (onWrapUp != null) {
             var from by remember { mutableStateOf("") }
             var to by remember { mutableStateOf("") }
@@ -87,7 +101,7 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: Stri
             if (shown != null) Text(strings.text(UiTextWorld.LOGBOOK_ERA_TOTAL, shown.year, shown.items), style = MaterialTheme.typography.labelMedium)
         }
         // A failed first page is a retryable error, never an empty logbook (TV-403).
-        when (resolveScreenState(count = if (state.loaded) state.entries.size else null, loading = !state.loaded, error = error)) {
+        when (resolveScreenState(count = if (state.loaded || state.entries.isNotEmpty()) state.entries.size else null, loading = !state.loaded, error = error)) {
             ScreenStateKind.LOADING -> LoadingState()
             ScreenStateKind.ERROR -> error?.let { RetryState(it, onRetry = { error = null; state = state.copy(loaded = false); attempt++ }) }
             ScreenStateKind.EMPTY -> Text(strings.text(UiTextWorld.LOGBOOK_EMPTY), modifier = Modifier.testTag("logbook-empty"))
