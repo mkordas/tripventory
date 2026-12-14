@@ -12,7 +12,18 @@ import java.util.regex.Pattern
 
 class FlightsWebE2ETest : WebE2ESupport() {
     @Test
+    @Tag("smoke")
     fun `flight list is compact and its page shows route time zones aircraft weather and actions without a history button`() = withFailureArtifact {
+        // Keep the visual fixture independent of the current weather/provider availability.
+        page.route("https://api.open-meteo.com/**") { route ->
+            route.fulfill(
+                Route.FulfillOptions()
+                    .setStatus(200)
+                    .setContentType("application/json")
+                    .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                    .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}""")
+            )
+        }
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
         page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
@@ -20,18 +31,35 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.getByText("Change history").count(), "The per-flight change history button was removed")
 
         page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.getByText("Remove flight", Page.GetByTextOptions().setExact(true)).waitFor()
         page.waitForCondition { page.url().contains("#/flights/") }
-        page.getByText("Time zones", Page.GetByTextOptions().setExact(true)).waitFor()
+        val country = page.getByText("Country count", Page.GetByTextOptions().setExact(true))
+        val timeZones = page.getByText("Time zones", Page.GetByTextOptions().setExact(true))
+        val weather = page.getByText("Weather now", Page.GetByTextOptions().setExact(true))
+        val remove = page.getByText("Remove flight", Page.GetByTextOptions().setExact(true))
+        page.locator("#flight-detail-number").waitFor()
+        country.waitFor()
+        page.locator("#flight-detail-stay-counted").waitFor()
+        captureEvidence("flight-detail-wide-light")
+
+        timeZones.scrollComposeIntoView()
         page.getByText("No time change: both airports are on UTC+2.").waitFor()
-        page.getByText("Aircraft", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Weather now", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Aircraft", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        weather.scrollComposeIntoView()
         page.getByText("Share as text", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Add to calendar", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Country count", Page.GetByTextOptions().setExact(true)).waitFor()
+        captureEvidence("flight-detail-wide-light-sections")
 
+        page.setViewportSize(390, 844)
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         page.reload()
-        page.getByText("Remove flight", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#flight-detail-number").waitFor()
+        country.scrollComposeIntoView()
+        page.locator("#flight-detail-stay-counted").waitFor()
+        captureEvidence("flight-detail-phone-dark")
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        remove.scrollComposeIntoView()
+        remove.waitFor()
+        assertTrue(remove.isVisible)
     }
 
     @Test
