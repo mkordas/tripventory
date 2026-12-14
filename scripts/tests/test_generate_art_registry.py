@@ -121,6 +121,7 @@ class GenerateArtRegistryTest(unittest.TestCase):
                 "sight-yosemite", "unesco-1194", "sight-colosseum", "sight-machu-picchu"}
         places, _, _ = gen.load_canonical_places(gen.ROOT)
         by_key = {p.art_key: p for p in places}
+        _, owners = gen.assign_shards(places)
         checked = set()
         for path in gen.BRIEFS_DIR.glob("*.tsv"):
             _, rows = gen.read_tsv(path)
@@ -129,8 +130,8 @@ class GenerateArtRegistryTest(unittest.TestCase):
                 if key not in keys:
                     continue
                 default = gen.build_brief_row(by_key[key])
-                if row["brief_review_status"] == "DRAFT":
-                    self.assertEqual(row["candidate_features"], default["candidate_features"], key)
+                self.assertIn(default["signature_feature"], default["candidate_features"].split("|"), key)
+                self.assertEqual([], gen.validate_brief_row(row, owners[key]), key)
                 if key == "unesco-1194":
                     self.assertIn("1194rev-004", default["representative_component"], key)
                 checked.add(key)
@@ -275,8 +276,9 @@ class GenerateArtRegistryTest(unittest.TestCase):
                 candidate = gen.SERIAL_COMPONENT_CANDIDATES.get(key, {})
                 if not candidate.get("candidate_features"):
                     continue
-                self.assertEqual(candidate["candidate_features"], row["candidate_features"], key)
-                self.assertEqual(candidate["signature_feature"], row["signature_feature"], key)
+                # The research ledger is an editorial default, not a second authority
+                # that forces artists to duplicate improved live wording.
+                self.assertIn(row["signature_feature"], row["candidate_features"].split("|"), key)
                 story_prefix = row["subject"] + ": "
                 if row["visual_story"].startswith(story_prefix):
                     self.assertTrue(all(feature in row["visual_story"]
@@ -430,6 +432,79 @@ class GenerateArtRegistryTest(unittest.TestCase):
         row["signature_feature"] = "approved arch"
         self.assertEqual([], gen.validate_brief_row(row, "non-unesco/01"))
 
+    def test_draft_validation_rejects_missing_or_inactive_concepts(self):
+        _, rows = gen.read_tsv(gen.BRIEFS_DIR / "non-unesco-01.tsv")
+        valid = rows[0]
+        self.assertEqual([], gen.validate_brief_row(valid, "non-unesco/01"))
+        for changes in ({"candidate_features": ""},
+                        {"candidate_features": "same|SAME"},
+                        {"signature_feature": "unrelated"},
+                        {"composition": " "}):
+            self.assertTrue(gen.validate_brief_row(dict(valid, **changes), "non-unesco/01"), changes)
+
+    def test_component_geometry_invalidates_only_affected_place(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            shutil.copytree(gen.ROOT / "backend/src/main/resources/catalogue", root / "backend/src/main/resources/catalogue")
+            shutil.copytree(gen.ART_DIR, root / "catalogue-art")
+            original, _, _ = gen.load_canonical_places(root)
+            original_hash = gen.compute_edition_hash(root)
+            path = root / "backend/src/main/resources/catalogue/sets/unesco-components.tsv"
+            content = path.read_text(encoding="utf-8")
+            self.assertIn("22\t22-001\t32.51917\t36.48417", content)
+            path.write_text(content.replace("22\t22-001\t32.51917\t36.48417",
+                                            "22\t22-001\t32.51918\t36.48417"), encoding="utf-8")
+            changed, _, _ = gen.load_canonical_places(root)
+            self.assertNotEqual(original_hash, gen.compute_edition_hash(root))
+            self.assertEqual(["unesco-22"], [a.art_key for a, b in zip(original, changed) if a != b])
+            self.assertTrue(any("manifest.json is out of date" in e for e in gen.check_artifacts(root)))
+
+    def test_serial_review_requires_component_identity_or_explicit_symbolic_scope(self):
+        places, _, _ = gen.load_canonical_places(gen.ROOT)
+        place = next(p for p in places if p.art_key == "unesco-22")
+        row = dict(gen.build_brief_row(place), must_show_features="arch|wall", reviewer="reviewer",
+                   references="https://example.org/a (Source A, CC0)|https://example.org/b (Source B, CC0)")
+        evidence = gen.review_template(place, row)
+        evidence.update(author="artist", reviewedOn="2026-12-12")
+        for source in evidence["sources"]:
+            source.update(title="fixture", author="source author", attribution="credit", features=["arch", "wall"],
+                          representativeComponent=row["representative_component"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            proof = gen.review_path(root, "unesco-cultural/04", place.art_key)
+            proof.parent.mkdir(parents=True)
+            def errors():
+                proof.write_text(json.dumps(evidence), encoding="utf-8")
+                return gen.validate_review(root, "unesco-cultural/04", place, row)
+            self.assertTrue(errors())  # A matching name alone is insufficient.
+            evidence["componentSelection"] = {"scope": "COMPONENT", "componentRef": "23-001", "rationale": "fixture"}
+            for source in evidence["sources"]:
+                source.update(componentScope="COMPONENT", componentRef="23-001")
+            self.assertTrue(any("pinned component" in e for e in errors()))
+            evidence["componentSelection"]["componentRef"] = "22-001"
+            self.assertTrue(any("structured source evidence" in e for e in errors()))
+            for source in evidence["sources"]:
+                source["componentRef"] = "22-001"
+            self.assertEqual([], errors())
+            evidence["componentSelection"] = {"scope": "PROPERTY_SYMBOLIC", "componentRef": "", "rationale": "fixture symbolic motif"}
+            for source in evidence["sources"]:
+                source.update(componentScope="PROPERTY_SYMBOLIC", componentRef="")
+            self.assertEqual([], errors())
+            evidence["componentSelection"]["componentRef"] = "22-001"
+            self.assertTrue(errors())
+
+    def test_base_ownership_transition_rejects_moves_reordering_and_pack_changes(self):
+        old = [{"art_key": "a", "shard": "one"}, {"art_key": "b", "shard": "one"},
+               {"art_key": "c", "shard": "two"}]
+        manifest = {"shards": [{"shard": "one", "ticket": "TV-1", "registryFile": "a.tsv",
+                                 "briefsFile": "b.tsv", "packChunk": "one.bin"}]}
+        self.assertEqual([], gen.validate_ownership_transition(old, old + [{"art_key": "d", "shard": "one"}], manifest, manifest))
+        self.assertTrue(gen.validate_ownership_transition(old, [old[1], old[0], old[2]], manifest, manifest))
+        self.assertTrue(gen.validate_ownership_transition(old, old[1:], manifest, manifest))
+        self.assertTrue(gen.validate_ownership_transition(old, [dict(old[0], shard="two"), *old[1:]], manifest, manifest))
+        changed = {"shards": [dict(manifest["shards"][0], packChunk="different.bin")]}
+        self.assertTrue(gen.validate_ownership_transition(old, old, manifest, changed))
+
     def test_lifecycle_preserved_and_drift_detected_in_isolated_copy(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = pathlib.Path(tmp)
@@ -475,6 +550,28 @@ class GenerateArtRegistryTest(unittest.TestCase):
             self.assertTrue(any("review evidence JSON" in e for e in gen.check_artifacts(tmp_root)))
             proof.write_text(json.dumps(evidence), encoding="utf-8")
             self.assertEqual([], gen.check_artifacts(tmp_root))
+            # REVIEWED is distinct from DRAWN and must bind to actual review inputs.
+            cols[4] = "REVIEWED"
+            lines[header_idx + 1] = "\t".join(cols)
+            reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            self.assertTrue(any("artwork review binding" in e for e in gen.check_artifacts(tmp_root)))
+            style = tmp_root / "catalogue-art/STYLE.md"
+            style.write_text("fixture approved direction", encoding="utf-8")
+            art_review = tmp_root / "catalogue-art/artwork-reviews/non-unesco/01" / f"{key}.json"
+            art_review.parent.mkdir(parents=True)
+            binding = {"schemaVersion": 1, "artKey": key, "svgSha256": sample_hash,
+                       "placeSha256": gen.fingerprint(gen.asdict(place)),
+                       "briefSha256": gen.fingerprint(rows[0]), "rendererVersion": "fixture-renderer",
+                       "directionSha256": hashlib.sha256(style.read_bytes()).hexdigest(),
+                       "factualReviewSha256": hashlib.sha256(proof.read_bytes()).hexdigest()}
+            art_review.write_text(json.dumps(binding), encoding="utf-8")
+            self.assertEqual([], gen.check_artifacts(tmp_root))
+            binding["svgSha256"] = "0" * 64
+            art_review.write_text(json.dumps(binding), encoding="utf-8")
+            self.assertTrue(any("artwork review svgSha256 mismatch" in e for e in gen.check_artifacts(tmp_root)))
+            cols[4] = "DRAWN"
+            lines[header_idx + 1] = "\t".join(cols)
+            reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
             from dataclasses import replace
             stale_place = replace(place, name_en="changed name")
             self.assertTrue(any("placeSha256 mismatch" in e for e in gen.validate_review(tmp_root, "non-unesco/01", stale_place, rows[0])))
