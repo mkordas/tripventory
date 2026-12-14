@@ -197,6 +197,18 @@ class DiscoveryPromptDetectorTest {
         assertTrue(wondersAt(100.0, 30 * 24 + 1, near).isEmpty())
     }
 
+    @Test
+    fun aLandingTreatedAsTransitAsksAboutNoSights() {
+        val near = sight("near", RarityTier.EPIC, true, 38.72, -9.13)
+        fun wonders(mode: String?, hours: Long) = DiscoveryPromptDetector.detect(
+            listOf(timed("a", waw, lis, 0, 4 * hour).copy(stayMode = mode, stayDecided = mode != null), timed("b", lis, waw, (4 + hours) * hour, (8 + hours) * hour))
+        ) { listOf(near) }.filter { it.kind == DiscoveryPromptKind.NEARBY_WONDER }
+        assertTrue(wonders("TRANSIT", 20).isEmpty())
+        assertTrue(wonders(null, 5).isEmpty())
+        assertEquals(1, wonders(null, 20).size)
+        assertEquals(1, wonders("COUNT", 5).size)
+    }
+
     private fun wondersAt(radiusKm: Double, stayHours: Long, vararg sights: DiscoverySight, dismissed: Set<String> = emptySet()) =
         DiscoveryPromptDetector.detect(
             listOf(timed("a", waw, lis, 0, 4 * hour), timed("b", lis, waw, (4 + stayHours) * hour, (8 + stayHours) * hour)),

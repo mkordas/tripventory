@@ -71,7 +71,8 @@ internal fun FlightDetailPage(
     onCountriesChanged: () -> Unit,
     airportCounters: Map<String, AirportCounters> = emptyMap(),
     backLabel: String? = null,
-    onOpenPlace: ((String) -> Unit)? = null
+    onOpenPlace: ((String) -> Unit)? = null,
+    travelApi: TravelDataApi? = null
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = onBack, modifier = Modifier.testTag("flight-detail-back")) { Text("← " + (backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK))) }
@@ -100,7 +101,7 @@ internal fun FlightDetailPage(
         FlightAircraftCard(flight, strings, names)
         FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
         FlightCountryStayCard(flight, api, strings, onCountriesChanged)
-        FlightDiscoveryPrompts(flight.id, api, strings, onCountriesChanged)
+        FlightDiscoveryPrompts(flight.id, api, strings, airports, travelApi, onOpenPlace, onCountriesChanged)
         Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (flight.dateOnly) {

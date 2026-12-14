@@ -26,7 +26,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.common.userFacingError
+import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CreateVisitRequestDto
+import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.api.DiscoveryPromptDto
 import kotlinx.coroutines.launch
 
@@ -37,10 +40,21 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun FlightDiscoveryPrompts(flightId: String, api: FlightApi, strings: UiStrings, onFlightChanged: () -> Unit) {
+internal fun FlightDiscoveryPrompts(
+    flightId: String,
+    api: FlightApi,
+    strings: UiStrings,
+    airports: Map<String, AirportSnapshotEntryDto>,
+    travelApi: TravelDataApi?,
+    onOpenEntity: ((String) -> Unit)?,
+    onFlightChanged: () -> Unit
+) {
     var prompts by remember(flightId, api) { mutableStateOf<List<DiscoveryPromptDto>>(emptyList()) }
     var busy by remember(flightId, api) { mutableStateOf(false) }
     var error by remember(flightId, api) { mutableStateOf<String?>(null) }
+    var airportCard by remember(flightId, api) { mutableStateOf<String?>(null) }
+    var sightCard by remember(flightId, api) { mutableStateOf<DiscoveryPromptLogic.Segment.Sight?>(null) }
+    var sightCardCategory by remember(flightId, api) { mutableStateOf(CollectibleCategory.LANDMARK) }
     var visitFor by remember(flightId, api) { mutableStateOf<DiscoveryPromptDto?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -74,7 +88,16 @@ internal fun FlightDiscoveryPrompts(flightId: String, api: FlightApi, strings: U
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             prompts.forEach { prompt ->
                 Column(Modifier.testTag("flight-discovery-${prompt.kind.lowercase()}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(DiscoveryPromptLogic.message(strings, prompt), style = MaterialTheme.typography.bodyMedium)
+                    // The same tappable airport and sight chips (with their popups) as in the Discovery Inbox.
+                    val pin = DiscoveryPromptLogic.pinOf(prompt)
+                    PromptSentence(
+                        segments = DiscoveryPromptLogic.segments(strings, prompt),
+                        sightCategory = pin,
+                        airportTier = { iata -> airports[iata]?.displayRarity()?.tier },
+                        onAirport = { airportCard = it },
+                        onSight = { sight -> sightCard = sight; sightCardCategory = pin },
+                        modifier = Modifier.testTag("flight-discovery-sentence")
+                    )
                     DiscoveryPromptLogic.defaultNote(prompt)?.let {
                         Text(strings.text(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -106,6 +129,13 @@ internal fun FlightDiscoveryPrompts(flightId: String, api: FlightApi, strings: U
                     }
                 }
             }
+        }
+    }
+    airportCard?.let { iata -> AirportChipDialog(iata, airports, strings) { airportCard = null } }
+    sightCard?.let { sight ->
+        val sightId = sight.sightId
+        if (sightId != null) {
+            SightChipDialog(sightId, sight.name, sightCardCategory, sight.unesco, travelApi, strings, onOpenEntity) { sightCard = null }
         }
     }
     visitFor?.let { prompt ->

@@ -486,7 +486,8 @@ fun App(
                             },
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
                             airportCounters = airportCounters,
-                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) }
+                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
+                            travelApi = activeTravelDataApi
                         )
                     }
                 }
