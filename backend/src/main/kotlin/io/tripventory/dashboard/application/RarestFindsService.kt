@@ -29,9 +29,15 @@ class RarestFindsService(
 ) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun read(userId: UUID, acceptLanguage: String?): RarestFindsDto {
-        val progress = countries.progress(userId, acceptLanguage)
-        val included = progress.categoryProgress.filter { it.included }.mapTo(hashSetOf()) { it.code }
-        val countryFinds = progress.countries.filter { it.visited && it.counts(included) }.mapNotNull { item ->
+        // Use the same selected, collected country read as the all-time Overview. The full
+        // country catalogue also includes internal territorial entities that are not collectible.
+        val (options, flightOverview) = countries.overviewFlights(userId)
+        val nonFlightCountryIds = footprint.nonFlightCountryDates(userId, flightOverview.footprintAirportIds)
+            .keys.mapTo(hashSetOf(), UUID::fromString)
+        val selected = countries.overviewCountries(
+            userId, acceptLanguage, options, flightOverview.landings, nonFlightCountryIds, includeStoredVisits = true
+        )
+        val countryFinds = selected.countries.mapNotNull { item ->
             val tier = CountryRarity.of(item.annualVisitors)?.tier ?: return@mapNotNull null
             RarestFindDto(
                 item.geoEntityId.toString(), RarestFindKind.COUNTRY, item.name, tier,

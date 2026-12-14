@@ -180,13 +180,15 @@ class EntityDetailApiIntegrationTest {
         val unvisited = entity("AIRPORT", "Unvisited equally rare airport")
         val common = entity("AIRPORT", "Common test airport")
         listOf(airport, unvisited).forEach { id ->
-            jdbc.update("INSERT INTO airport_detail(geo_entity_id, scheduled_service, annual_passengers) VALUES (?, TRUE, 100)", id)
+            jdbc.update("INSERT INTO airport_detail(geo_entity_id, scheduled_service, annual_passengers, passengers_year) VALUES (?, TRUE, 100, 2024)", id)
         }
-        jdbc.update("INSERT INTO airport_detail(geo_entity_id, scheduled_service, annual_passengers) VALUES (?, TRUE, 9000000)", common)
-        assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$airport","precision":"UNKNOWN"}""").statusCode())
+        jdbc.update("INSERT INTO airport_detail(geo_entity_id, scheduled_service, annual_passengers, passengers_year) VALUES (?, TRUE, 9000000, 2024)", common)
+        val airportVisit = call("POST", "/api/v1/visits", """{"geoEntityId":"$airport","precision":"UNKNOWN"}""")
+        assertEquals(201, airportVisit.statusCode(), airportVisit.body())
+        val airportVisitId = mapper.readTree(airportVisit.body()).path("id").asString()
         assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$common","precision":"UNKNOWN"}""").statusCode())
         jdbc.update("UPDATE geo_entity SET lifecycle_status = 'CLOSED' WHERE id = ?", airport)
-        jdbc.update("UPDATE airport_detail SET vaulted_historic_tier = 'MYTHIC' WHERE geo_entity_id = ?", airport)
+        jdbc.update("UPDATE airport_detail SET vaulted_historic_tier = 'MYTHIC', vaulted_source = 'Test historic source' WHERE geo_entity_id = ?", airport)
 
         val response = call("GET", "/api/v1/dashboard/rarest-finds")
         assertEquals(200, response.statusCode(), response.body())
@@ -197,8 +199,8 @@ class EntityDetailApiIntegrationTest {
         assertTrue(row.path("vaulted").asBoolean())
         assertFalse(items.any { it.path("geoEntityId").asString() in setOf(unvisited.toString(), common.toString()) })
 
-        jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id IN (SELECT activity_id FROM visit_episode WHERE user_id = ? AND geo_entity_id = ?)", demoUser, airport)
-        val after = mapper.readTree(call("GET", "/api/v1/dashboard/rarest-finds").body()).path("items").values()
+        assertEquals(204, call("DELETE", "/api/v1/visits/$airportVisitId").statusCode())
+        val after = rarestFindRows()
         assertFalse(after.any { it.path("geoEntityId").asString() == airport.toString() })
     }
 
@@ -215,19 +217,29 @@ class EntityDetailApiIntegrationTest {
                 jdbc.update("INSERT INTO sight_catalog_entry(id, collection_id, geo_entity_id, slug, rank, category_code) VALUES (?, ?, ?, 'rare-test-sight', 1, 'LANDMARK')", UUID.randomUUID(), id, sight)
                 jdbc.update("INSERT INTO sight_catalog_entry(id, collection_id, geo_entity_id, slug, rank, category_code) VALUES (?, ?, ?, 'unknown-test-sight', 2, 'LANDMARK')", UUID.randomUUID(), id, unknown)
             }
-            assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$sight","precision":"UNKNOWN"}""").statusCode())
+            val sightVisit = call("POST", "/api/v1/visits", """{"geoEntityId":"$sight","precision":"UNKNOWN"}""")
+            assertEquals(201, sightVisit.statusCode(), sightVisit.body())
+            val sightVisitId = mapper.readTree(sightVisit.body()).path("id").asString()
             assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$unknown","precision":"UNKNOWN"}""").statusCode())
-            val items = mapper.readTree(call("GET", "/api/v1/dashboard/rarest-finds").body()).path("items").values()
+            val items = rarestFindRows()
             val found = items.single { it.path("geoEntityId").asString() == sight.toString() }
             assertEquals("MYTHIC", found.path("tier").asString())
             assertEquals("Test authority", found.path("visitorSource").asString())
             assertFalse(items.any { it.path("geoEntityId").asString() == unknown.toString() })
-            jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id IN (SELECT activity_id FROM visit_episode WHERE user_id = ? AND geo_entity_id = ?)", demoUser, sight)
-            val after = mapper.readTree(call("GET", "/api/v1/dashboard/rarest-finds").body()).path("items").values()
+            assertEquals(204, call("DELETE", "/api/v1/visits/$sightVisitId").statusCode())
+            val after = rarestFindRows()
             assertFalse(after.any { it.path("geoEntityId").asString() == sight.toString() })
         } finally {
             catalogIds.forEach { jdbc.update("DELETE FROM sight_collection WHERE id = ?", it) }
         }
+    }
+
+    private fun rarestFindRows(): List<tools.jackson.databind.JsonNode> {
+        val response = call("GET", "/api/v1/dashboard/rarest-finds")
+        assertEquals(200, response.statusCode(), response.body())
+        val items = mapper.readTree(response.body()).path("items")
+        assertTrue(items.isArray, response.body())
+        return items.values()
     }
 
     @Test
