@@ -21,7 +21,10 @@ if [[ "$mode" == preview-stop ]]; then
   if [[ -n "$name" ]]; then
     validate_managed || { echo "Refusing to stop a non-managed Codespace." >&2; exit 1; }
     status="$(gh api "user/codespaces/$name" --jq .state)"
-    if [[ "$status" != Shutdown ]]; then gh codespace stop -c "$name"; fi
+    case "$status" in
+      Shutdown|ShuttingDown) ;;
+      *) gh codespace stop -c "$name" ;;
+    esac
   fi
   echo "Managed preview stop requested (or already stopped)."
   exit 0
@@ -75,4 +78,4 @@ url="$(gh codespace ports -c "$name" --json sourcePort,visibility,browseUrl |
 [[ "$url" == "https://$name-8081.app.github.dev" || "$url" == "https://$name-8081.app.github.dev/" ]] ||
   { echo "Expected a private forwarded HTTPS URL." >&2; exit 1; }
 remote "bash $script check $args && rm -f $script"
-printf 'url=%s\nexpires_at=%s\n' "$url" "$(( $(date +%s) + 1800 ))" >>"$GITHUB_OUTPUT"
+printf 'url=%s\nexpires_at=%s\ncodespace=%s\n' "$url" "$(( $(date +%s) + 1800 ))" "$name" >>"$GITHUB_OUTPUT"

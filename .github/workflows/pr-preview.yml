@@ -130,7 +130,7 @@ jobs:
   launch:
     needs: [accept, prepare]
     if: >-
-      !cancelled() && needs.accept.result == 'success' && github.event_name == 'pull_request_target' &&
+      !cancelled() && github.event_name == 'pull_request_target' &&
       github.event.sender.login == github.repository_owner &&
       github.triggering_actor == github.repository_owner &&
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -144,6 +144,7 @@ jobs:
     outputs:
       url: ${{ steps.deploy.outputs.url }}
       expires_at: ${{ steps.deploy.outputs.expires_at }}
+      codespace: ${{ steps.deploy.outputs.codespace }}
     steps:
       # Never checkout or execute PR scripts in the personal-token job.
       - uses: actions/checkout@v5
@@ -151,7 +152,7 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
       - uses: actions/download-artifact@v5
-        if: github.event.label.name == 'preview' && needs.prepare.result == 'success'
+        if: needs.accept.result == 'success' && needs.prepare.result == 'success'
         with:
           name: preview-${{ github.event.pull_request.head.sha }}
           path: ${{ runner.temp }}/preview
@@ -159,8 +160,8 @@ jobs:
         id: deploy
         env:
           GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
-          # If a replacement build fails, stop the old preview instead of abandoning its cancelled lease.
-          PREVIEW_MODE: ${{ github.event.label.name == 'preview' && needs.prepare.result == 'success' && 'preview' || 'preview-stop' }}
+          # On failed acceptance or build, stop the old preview rather than abandon its cancelled lease.
+          PREVIEW_MODE: ${{ needs.accept.result == 'success' && needs.prepare.result == 'success' && 'preview' || 'preview-stop' }}
           PREVIEW_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           PREVIEW_PR: ${{ github.event.pull_request.number }}
           PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
@@ -200,7 +201,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-        run: gh api --silent -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/preview-stop"
+        run: |
+          gh api --silent -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/preview-stop" ||
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" |
+              jq -e 'all(.[]; .name != "preview-stop")' >/dev/null
 
   report:
     needs: [accept, prepare, launch, stop]
@@ -227,6 +231,7 @@ jobs:
           URL: ${{ needs.launch.outputs.url }}
           SOURCE: ${{ needs.prepare.outputs.source }}
           EXPIRES_AT: ${{ needs.launch.outputs.expires_at }}
+          CODESPACE: ${{ needs.launch.outputs.codespace }}
           PREPARED: ${{ needs.prepare.result }}
         run: |
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
@@ -235,6 +240,8 @@ jobs:
             body="**[Open Preview]($URL)** · **[Manage / stop now](https://github.com/codespaces)**
 
           Revision **$SHA** · artifact: $SOURCE · idle timeout: 5 min · automatic stop requested at $deadline.
+
+          Native CLI stop: gh codespace stop -c $CODESPACE
 
           Add **preview** again to redeploy or extend the session. Add **preview-stop** to supersede the current request and stop the machine. For the fastest stop use GitHub's native Stop codespace action, which bypasses Actions. This is a shared private URL; check the revision badge."
           elif [[ "$RESULT" == success && "$LABEL" == preview-stop ]]; then

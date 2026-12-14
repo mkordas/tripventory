@@ -147,6 +147,7 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("url=https://tv-managed-8081.app.github.dev", self.output.read_text())
         self.assertRegex(self.output.read_text(), r"expires_at=\d+")
+        self.assertIn("codespace=tv-managed", self.output.read_text())
         transfers = [command for command in self.commands() if command[:2] == ["codespace", "cp"]]
         self.assertEqual(1, len(transfers), transfers)
         self.assertTrue(any(arg.endswith("/preview-runtime.sh") for arg in transfers[0]))
