@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Soaring Symbols airlines/swiss-international-air-lines/icon.svg; source blob 4a455c0c113e65202aa7c5882e7e84e4b35b78bd. See docs/data/AIRLINE_MARKS.md. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#cf0a2c"
+        android:pathData="M14.358 3.05 0 20.95h19.59L24 3.05Zm-1.07 3.445h3.304v3.853h3.855v3.303H16.59v3.855h-3.305v-3.855h-3.85v-3.303h3.854z" />
+</vector>
