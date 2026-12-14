@@ -1,0 +1,28 @@
+iata	icao	name	candidate_source	status	next_check
+SU	AFL	Aeroflot	https://commons.wikimedia.org/wiki/File:Aeroflot_Russian_Airlines_logo_(en).svg	REVIEW_REQUIRED	Check current brand, copyright threshold and trademark scope
+OO	SKW	SkyWest Airlines	https://commons.wikimedia.org/wiki/File:SkyWest_Airlines_(United_States)_logo.svg	REVIEW_REQUIRED	Verify operator mark versus marketed partner brand
+9C	CQH	Spring Airlines	https://commons.wikimedia.org/wiki/File:Spring_Airlines_Logo.png	REVIEW_REQUIRED	Check source, artwork and resolution
+XQ	SXS	SunExpress	https://commons.wikimedia.org/wiki/File:SunExpress_Logo.svg	REVIEW_REQUIRED	Verify current lockup and rights
+F3	FAD	flyadeal	https://commons.wikimedia.org/wiki/File:Flyadeal_Logo.svg	REVIEW_REQUIRED	Commons CC BY 4.0 assertion; verify uploader authority and attribution
+U6	SVR	Ural Airlines	https://commons.wikimedia.org/wiki/File:Logo_of_the_Ural_Airlines.svg	REVIEW_REQUIRED	Verify rights and current brand
+OU	CTN	Croatia Airlines	https://commons.wikimedia.org/wiki/File:Croatia_Airlines_2024_logo.svg	REVIEW_REQUIRED	2024 rebrand; verify rights and date
+QS	TVS	Smartwings	https://commons.wikimedia.org/wiki/File:Smartwings_logo.svg	REVIEW_REQUIRED	Verify current lockup and rights
+D7	XAX	AirAsia X	https://commons.wikimedia.org/wiki/File:AirAsia_X_Logo.svg	REVIEW_REQUIRED	Distinct from existing AirAsia mark
+QG	CTV	Citilink	https://commons.wikimedia.org/wiki/File:2012_Citilink_Logo.svg	REVIEW_REQUIRED	Verify branding dates and rights
+E4	ENT	Enter Air		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+RR	RYS	Buzz		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+4Y	OCN	Discover Airlines		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+WK	EDW	Edelweiss Air		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+WF	WIF	Widerøe		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+XC	CAI	Corendon Airlines		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+XJ	TAX	Thai AirAsia X		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+ID	BTK	Batik Air		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+OD	MXD	Batik Air Malaysia		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+FM	CSH	Shanghai Airlines		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+FX	FDX	FedEx Express		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+YX	RPA	Republic Airways		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+MQ	ENY	Envoy Air		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+SM	MSC	Air Cairo		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+BJ	LBT	Nouvelair		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+FV	SDM	Rossiya Airlines		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner
+DP	PBD	Pobeda		REVIEW_REQUIRED	Obtain official or independently reusable exact mark; do not copy a marketing partner

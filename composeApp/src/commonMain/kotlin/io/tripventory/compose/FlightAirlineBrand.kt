@@ -3,9 +3,12 @@ package io.tripventory.compose
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -17,11 +20,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.resources.readBundledResourceBytes
 import kotlinx.coroutines.CancellationException
@@ -76,6 +86,35 @@ internal fun AirlineBrand.vector(): ImageVector {
     return builder.build()
 }
 
+internal data class AirlineInkBounds(val left: Int, val top: Int, val width: Int, val height: Int) {
+    val aspect: Float get() = width.toFloat() / height
+}
+
+internal fun airlineInkBounds(width: Int, height: Int, isVisible: (Int, Int) -> Boolean): AirlineInkBounds? {
+    var left = width
+    var top = height
+    var right = -1
+    var bottom = -1
+    for (y in 0 until height) for (x in 0 until width) {
+        if (isVisible(x, y)) {
+            left = minOf(left, x)
+            top = minOf(top, y)
+            right = maxOf(right, x)
+            bottom = maxOf(bottom, y)
+        }
+    }
+    return if (right < left || bottom < top) null else AirlineInkBounds(left, top, right - left + 1, bottom - top + 1)
+}
+
+/** A symbol uses a compact square; a wordmark gets horizontal space without stretching. */
+internal fun airlineBadgeWidth(aspect: Float): Float =
+    if (aspect >= 1.8f) (aspect * 30f + 12f).coerceIn(56f, 112f) else 40f
+
+private fun ImageBitmap.inkBounds(): AirlineInkBounds = runCatching {
+    val pixels = toPixelMap()
+    airlineInkBounds(width, height) { x, y -> pixels[x, y].alpha > 0f }
+}.getOrNull() ?: AirlineInkBounds(0, 0, width, height)
+
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDate?, label: String) {
@@ -114,22 +153,38 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
     val bitmap = decoded?.takeIf { it.first == raster?.path }?.second
     val brand = airlineBrandFor(brands, carrier, date)
     val vector = remember(brand) { brand?.let { runCatching { it.vector() }.getOrNull() } }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (bitmap != null || vector != null) {
-            Surface(
-                color = Color.White,
-                shape = MaterialTheme.shapes.small,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.size(40.dp).testTag("flight-detail-airline-logo")
-            ) {
-                val imageModifier = Modifier.padding(7.dp)
-                if (bitmap != null) {
-                    Image(bitmap = bitmap, contentDescription = null, modifier = imageModifier)
-                } else if (vector != null) {
-                    Image(imageVector = vector, contentDescription = null, modifier = imageModifier)
+    val ink = remember(bitmap) { bitmap?.inkBounds() }
+    val painter = remember(bitmap, ink) {
+        if (bitmap != null && ink != null) {
+            BitmapPainter(bitmap, IntOffset(ink.left, ink.top), IntSize(ink.width, ink.height))
+        } else null
+    }
+    val desiredWidth = airlineBadgeWidth(ink?.aspect ?: 1f).dp
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    BoxWithConstraints {
+        val badgeWidth = minOf(desiredWidth, (maxWidth * 0.4f / fontScale).coerceAtLeast(32.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (painter != null || vector != null) {
+                Surface(
+                    color = Color.White,
+                    shape = MaterialTheme.shapes.small,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.width(badgeWidth).height(40.dp).testTag("flight-detail-airline-logo")
+                ) {
+                    val imageModifier = Modifier.fillMaxSize().padding(5.dp)
+                    if (painter != null) {
+                        Image(painter = painter, contentDescription = null, modifier = imageModifier)
+                    } else if (vector != null) {
+                        Image(imageVector = vector, contentDescription = null, modifier = imageModifier)
+                    }
                 }
             }
+            Text(
+                carrier.name,
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f, fill = false).testTag("flight-detail-airline")
+                    .semantics { contentDescription = label }
+            )
         }
-        Text(label, modifier = Modifier.weight(1f, fill = false).testTag("flight-detail-airline"))
     }
 }

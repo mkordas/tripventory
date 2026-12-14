@@ -55,10 +55,46 @@ internal class FlightAirlineIdentities(val carriers: List<AirlineIdentity>) {
     private val byCode = carriers.flatMap { listOf(it.iata to it, it.icao to it) }
         .groupBy({ it.first }, { it.second })
 
+    // The pinned upstream row reflects the combined Alaska/Hawaiian certificate, not historic codes.
+    // Brand identity and operating designator are not interchangeable. The two cutovers are documented
+    // in the owner/source evidence in catalogue-art/airlines/README.md.
+    private val bySlug = carriers.associateBy { it.slug }
+    private val hawaiianMarketingCutover = LocalDate(2026, 4, 22)
+    private val hawaiianOperatingCutover = LocalDate(2025, 10, 29)
+    private val wizzMaltaStart = LocalDate(2022, 9, 27)
+
+    private fun candidatesFor(code: String, date: LocalDate?): List<AirlineIdentity> {
+        val hawaiian = bySlug["hawaiian-airlines"]
+        if (hawaiian != null) {
+            when (code) {
+                "HA", "HAL" -> {
+                    val cutover = if (code == "HA") hawaiianMarketingCutover else hawaiianOperatingCutover
+                    return if (date == null || date < cutover) listOf(hawaiian) else emptyList()
+                }
+                "AS", "ASA" -> {
+                    val cutover = if (code == "AS") hawaiianMarketingCutover else hawaiianOperatingCutover
+                    if (date != null && date < cutover) return byCode[code].orEmpty().filter { it.slug != hawaiian.slug }
+                }
+            }
+        }
+        return byCode[code].orEmpty()
+    }
+
     fun resolve(carrierCode: String?, flightNumber: String, departure: LocalDate?, legacy: Map<String, String> = emptyMap()): ResolvedFlightCarrier? {
         val code = airlineBrandCode(carrierCode, flightNumber) ?: return null
-        val candidates = byCode[code].orEmpty()
-        if (candidates.isEmpty()) return ResolvedFlightCarrier(code, legacy[code] ?: code, null)
+        if (code == "W4" || code == "WMT") {
+            val brand = bySlug["wizz-air"]
+            // Malta is a separate operator sharing the already-approved Wizz Air brand.
+            if (brand != null) return ResolvedFlightCarrier(
+                code, if (departure == null || departure >= wizzMaltaStart) "Wizz Air Malta" else code,
+                brand.takeIf { departure != null && departure >= wizzMaltaStart }
+            )
+        }
+        val candidates = candidatesFor(code, departure)
+        if (candidates.isEmpty()) {
+            val historicalHawaiian = (code == "HA" || code == "HAL") && bySlug.containsKey("hawaiian-airlines")
+            return ResolvedFlightCarrier(code, if (historicalHawaiian) code else legacy[code] ?: code, null)
+        }
         val eligible = if (departure == null) candidates else candidates.filter { it.existsIn(departure.year) }
         val identity = eligible.singleOrNull()
         if (identity != null) return ResolvedFlightCarrier(code, identity.name, identity)

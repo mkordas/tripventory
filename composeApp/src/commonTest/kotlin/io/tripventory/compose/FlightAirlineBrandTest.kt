@@ -94,6 +94,51 @@ class FlightAirlineBrandTest {
     }
 
     @Test
+    fun correctHistoricalHawaiianAndAlaskaDesignators() {
+        val identities = FlightAirlineIdentities(listOf(
+            AirlineIdentity("alaska-airlines", "Alaska Airlines", "AS", "ASA", 1932, null, null, sha),
+            AirlineIdentity("hawaiian-airlines", "Hawaiian Airlines", "AS", "ASA", 1929, null, null, "b".repeat(40))
+        ))
+        fun resolve(code: String, date: String?) = identities.resolve(code, "", airlineDepartureDate(date))
+        assertEquals("alaska-airlines", resolve("AS", "2026-04-21")?.identity?.slug)
+        assertEquals("hawaiian-airlines", resolve("HA", "2026-04-21")?.identity?.slug)
+        assertNull(resolve("HA", "2026-04-22")?.identity)
+        assertNull(resolve("AS", "2026-04-22")?.identity)
+        assertEquals("alaska-airlines", resolve("ASA", "2025-10-28")?.identity?.slug)
+        assertEquals("hawaiian-airlines", resolve("HAL", "2025-10-28")?.identity?.slug)
+        assertNull(resolve("ASA", "2025-10-29")?.identity)
+        assertNull(resolve("HAL", "2025-10-29")?.identity)
+        assertNull(resolve("AS", null)?.identity)
+        assertEquals("Hawaiian Airlines", resolve("HA", "2020-03-01")?.name)
+    }
+
+    @Test
+    fun wizzMaltaUsesApprovedGroupMarkOnlyAfterLaunch() {
+        val identities = FlightAirlineIdentities(listOf(
+            AirlineIdentity("wizz-air", "Wizz Air", "W6", "WZZ", 2003, null, 2015, sha)
+        ))
+        val rasters = parseAirlineRasters("slug\tmark_sha\tvalid_from\tvalid_through\nwizz-air\t$sha\t2015-01-01\t\n")
+        val date = assertNotNull(airlineDepartureDate("2022-09-27"))
+        for (code in listOf("W4", "WMT")) {
+            val carrier = assertNotNull(identities.resolve(code, "", date))
+            assertEquals("Wizz Air Malta", carrier.name)
+            assertEquals(sha, airlineRasterFor(rasters, carrier, date)?.sha)
+            assertNull(identities.resolve(code, "", airlineDepartureDate("2022-09-26"))?.identity)
+            assertNull(identities.resolve(code, "", null)?.identity)
+        }
+    }
+
+    @Test
+    fun badgeUsesVisibleInkAndAspectWithoutDistortion() {
+        val ink = assertNotNull(airlineInkBounds(160, 160) { x, y -> x in 10..149 && y in 72..87 })
+        assertEquals(AirlineInkBounds(10, 72, 140, 16), ink)
+        assertEquals(112f, airlineBadgeWidth(ink.aspect))
+        assertEquals(40f, airlineBadgeWidth(1f))
+        assertEquals(72f, airlineBadgeWidth(2f))
+        assertNull(airlineInkBounds(4, 4) { _, _ -> false })
+    }
+
+    @Test
     fun multiplePathsPreserveColorAndViewportAndRejectMalformedRows() {
         val multi = parseAirlineBrands(header + row + "air-france\t2009\t24\t#112233\tevenodd\tM1 1L2 2Z\n")
         assertEquals(2, multi.getValue("air-france").paths.size)
