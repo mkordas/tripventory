@@ -1,6 +1,6 @@
 # Domain and engineering quick reference (binding)
 
-Read only the section(s) touched by your ticket, after the short root AGENTS.md. These are the detailed existing rules formerly in the always-loaded root instructions, not new owner decisions. Resolve ambiguities with [OWNER_DECISIONS.md](../architecture/OWNER_DECISIONS.md), [PRODUCT_PRINCIPLES.md](../architecture/PRODUCT_PRINCIPLES.md), and the ticket's pinned contract. Do not treat a short summary as permission to bypass a specific rule.
+Read only the section(s) touched by your ticket, after the short root AGENTS.md. These are the detailed rules formerly in the always-loaded root instructions. One sentence was added with TV-353 (the "additive facets" rule under Canonical entities) and needs owner confirmation in OWNER_DECISIONS.md; everything else is moved text. Resolve ambiguities with [OWNER_DECISIONS.md](../architecture/OWNER_DECISIONS.md), [PRODUCT_PRINCIPLES.md](../architecture/PRODUCT_PRINCIPLES.md), and the ticket's pinned contract. Do not treat a short summary as permission to bypass a specific rule.
 
 ## Domain invariants
 ### Independent history

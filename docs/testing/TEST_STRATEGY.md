@@ -191,7 +191,7 @@ Use independent expected facts, existing fixture helpers, fakes and PostGIS. Run
 
 ## Review and context budget
 
-Same acceptance criteria at every tier. Review scope follows changed behavior, not an arbitrary token cap. Inspect the complete changed diff, plus relevant call sites/contracts/tests; read more whenever evidence is incomplete. Never use cost to justify an unreviewed security, data-integrity or domain risk.
+Same acceptance criteria at every tier. Review scope follows changed behavior, not an arbitrary token cap. Inspect the complete changed diff, plus relevant call sites/contracts/tests; read more whenever evidence is incomplete. Never use cost to justify an unreviewed security, data-integrity or domain risk. Floor: any new write path, async UI state machine or shared API contract is reviewed at high effort, whatever the ticket tier.
 
 | Actual change risk | Review effort and scope |
 |---|---|
@@ -206,7 +206,7 @@ Same acceptance criteria at every tier. Review scope follows changed behavior, n
 
 ## Visual quality gate
 
-[Principles §5](../architecture/PRODUCT_PRINCIPLES.md#5-premium-coherent-ui-mandatory) apply to all visual changes. Choose the smallest sufficient risk class independently of model tier. All visual classes require actual final-state screenshots inline in the PR and inspection against the nearest existing screen. No before screenshots, no new capture for nonvisual commits.
+[Principles §5](../architecture/PRODUCT_PRINCIPLES.md#5-premium-coherent-ui-mandatory) apply to all visual changes. Choose the smallest sufficient risk class independently of model tier. All visual classes require actual final-state screenshots inline in the PR and inspection against the nearest existing screen. One optional before image is allowed only for a small change to an existing screen; no new capture for nonvisual commits.
 
 | Risk | Scope | Final screenshots in PR (default) |
 |---|---|---|
@@ -217,7 +217,7 @@ Same acceptance criteria at every tier. Review scope follows changed behavior, n
 
 Counts are defaults, not caps on necessary evidence. Verify changed responsive/locale/accessibility/state risks using existing checks or targeted layout/interaction tests; add captures only if they materially help diagnose/review. For V3, exercise relevant empty/error/success states, long text and reduced motion; do not screenshot every Cartesian combination. Use representative phone 360–400 CSS px and wide 1280–1440 px, PL/DE long text where relevant. Check hierarchy, alignment, typography, theme, art/icon consistency, legibility, focus/touch/keyboard, overflow and state changes; concise findings rather than scoring each criterion.
 
-Reuse the same local/CI browser run, fixture and setup for tests/captures. Pin locale, theme, viewport and revision; stable locators, no fixed sleeps. Inspect compact screenshots once as a batch (read full-resolution crop only if needed); do not feed unchanged images, videos or entire logs repeatedly into the model. Reuse valid screenshots from an unchanged UI revision; recapture only visually changed views. For animation, short clip/GIF only when motion is the feature, with inline stills when needed. Full CI artifacts supplementary. Embed real demo captures with alt text, using GitHub attachments or durable approved repo-scoped URLs; verify reviewer visibility. No temporary/signed URLs, artifact ZIP as image source, external public hosting without approval, or private data. Required unavailable captures/review remain pending; no invented evidence.
+Reuse the same local/CI browser run, fixture and setup for tests/captures. Pin locale, theme, viewport and revision; stable locators, no fixed sleeps. Inspect compact screenshots once as a batch (read full-resolution crop only if needed); do not feed unchanged images, videos or entire logs repeatedly into the model. Reuse valid screenshots from an unchanged UI revision; recapture only visually changed views. For animation, short clip/GIF only when motion is the feature, with inline stills when needed. Full CI artifacts supplementary. Embed real demo captures with alt text, using GitHub attachments or durable approved repo-scoped URLs; verify reviewer visibility. No temporary/signed URLs, artifact ZIP as image source, external public hosting without approval, or private data. Required unavailable captures/review remain pending (state it as `Visual gate: pending (cannot run the app here)`); no invented evidence. Storage and URL format: [Principles §5.3](../architecture/PRODUCT_PRINCIPLES.md#53-visual-acceptance-gate-independent-of-functional-ci).
 
 ## Mobile and native host smoke layer
 

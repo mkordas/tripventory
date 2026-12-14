@@ -6,7 +6,18 @@ Read ticket, touched code/tests, relevant pinned contracts and sections of:
 - [PRODUCT_PRINCIPLES](docs/architecture/PRODUCT_PRINCIPLES.md): platform §2, dates §3, consistency §4, premium UI §5.
 - [TEST_STRATEGY](docs/testing/TEST_STRATEGY.md): risk-based tests, review, screenshots.
 - [CONTEXT_DIGEST](docs/agent/CONTEXT_DIGEST.md): optional lookup only.
-No bulk backlog/docs/catalogue reads, repeated logs or unchanged evidence. Search symbols/ranges; expand context when needed. Never guess owner decisions. /next or $next → [next skill](.agents/skills/next/SKILL.md); low/med/high, default med.
+Do not bulk-read the backlog, docs or catalogues, and do not re-read logs or unchanged evidence. Search symbols and line ranges, and widen context when evidence is missing. Never guess owner decisions.
+
+Start with the sections for your ticket type; read others only when the change touches them:
+
+| Ticket touches | Read first |
+|---|---|
+| Visits, timeline, overlap, delete/restore, privacy | DOMAIN_RULES: Independent history; Timeline, deletion, privacy and scope |
+| Geo entities, propagation, countries/cities, flights | DOMAIN_RULES: Canonical entities and facets; Evidence authority; Geographic propagation; Flight and airport policy; City visibility |
+| Achievements, rarity, sets, TP | DOMAIN_RULES: Rarity and TP |
+| Any screen or UI state | PRODUCT_PRINCIPLES §3 (dates) and §5 (UI); TEST_STRATEGY visual gate |
+| Backend, schema, migrations, data files, tests | DOMAIN_RULES: Engineering and testing; TEST_STRATEGY risk matrix |
+ /next or $next → [next skill](.agents/skills/next/SKILL.md); low/med/high, default med.
 
 ## Invariants
 - Kotlin/Gradle Kotlin DSL, shared Compose Android/iOS/Wasm, thin native hosts. No Java/TS/Maven/npm product workflows or toolchain/version changes without applicable owner approval; pinned versions/KMP compatibility. Qualified free dependencies OD-38/47/49/51 require rights/privacy/compatibility evidence.
@@ -20,13 +31,13 @@ No bulk backlog/docs/catalogue reads, repeated logs or unchanged evidence. Searc
 - Modular domain/application/infrastructure; stable UUIDs, parameterized indexed SQL, O(U) touched entities + bounded ancestors, no global graph loads.
 - Kotlin files <48 KB (warn 52/fail 64); no datasets/i18n/polygons in Kotlin/migrations. Seven locales via Utf8Properties.parseStrict and existing anchors; catalogue TSV/JSON <512 KB, vectors in composeResources, pure-KMP offline. Forward-only Flyway `V<ticket>__<slug>.sql`, out-of-order. [Storage rules](docs/architecture/STATIC_DATA_STORAGE.md).
 - Dates: StepDateField/StepDateRangeField/StepWhenField tap-only; no typing/popups. Clear focus before removing tapped node; prefer inline web forms.
-- Premium UI (9/10 target): match nearest screen, reuse TripventoryTheme, shared components/art, hierarchy/spacing, accessible responsive light/dark and localized states. No feature theme. Actual final screenshots inline in PR, no before; TEST_STRATEGY sets count by risk. Green CI ≠ visual approval.
+- Premium UI: it must look like the nearest existing screen and meet PRODUCT_PRINCIPLES §5 (no invented scores). Match nearest screen, reuse TripventoryTheme, shared components/art, hierarchy/spacing, accessible responsive light/dark and localized states. No feature theme. Actual final screenshots inline in PR, no before; TEST_STRATEGY sets count by risk. Green CI ≠ visual approval.
 - Test changed behavior at lowest meaningful layer: pure shared/fakes/MockEngine, real PostGIS Testcontainers (no H2/live providers/PII), Compose Wasm Playwright (stable locators, no fixed sleeps/console errors, PR smoke/nightly full). Reuse coverage; broaden on shared owner/schema/cross-cutting changes. No waived tests or invented results.
 
 ## PR lifecycle
 - Claim before coding: `scripts/backlog-item.sh --claim TV-xxx [branch]` creates main-based IN_PROGRESS commit + draft PR; exit 4 = already claimed. Verify open PR lookup; no duplicate ticket/main claims. Subscribe to activity if supported; close stale draft/delete branch if abandoned.
 - Focused red/green: `scripts/check.sh <module> [filter]`. Pre-push: `scripts/check-changed.sh`; UI also `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`. Native/unavailable local Testcontainers verified in CI. Failures: `scripts/ci-failures.sh <pr|run-id>`, not raw logs. Reuse evidence only if relevant inputs match.
 - Branch descriptive kebab-case (no claude/ or random IDs); commits/PR title `<type>(<scope>): <summary> (TV-xxx)` ≤72 chars. Open/update PR without waiting; [template](.github/PULL_REQUEST_TEMPLATE.md). First `What you can try`: plain language exact UI location, changes, manual steps; invisible work names exposing TV-xxx. Create correctly prioritized/dependent missing UI ticket only if none exists.
-- Status/tests: `docs/implementation/status/TV-xxx.md` (**Status:** IMPLEMENTED ...) and dedicated API docs as needed. No routine edits to NEXT_BACKLOG.md (except missing UI), IMPLEMENTATION_STATUS.md, TEST_STRATEGY.md, CONTEXT_DIGEST.md; explicit owner-requested hardening allowed.
+- Status/tests: `docs/implementation/status/TV-xxx.md` (**Status:** IMPLEMENTED ...) and dedicated API docs as needed. No routine edits to NEXT_BACKLOG.md (except missing UI), IMPLEMENTATION_STATUS.md, TEST_STRATEGY.md, CONTEXT_DIGEST.md. Exception: the owner asks for a docs/rules change in the current task; then make it in a separate `docs(...)` commit and say so in the PR.
 - Risk-based diff review + callers/contracts; fix every substantiated finding. Re-review delta/dependencies; broaden on material risk. Required unverified gates block readiness. Report evidence/blockers concisely.
 - Check mergeable_state after push/on wake/before finish; dirty → fetch/merge origin/main (never rebase/force-push), preserve both intents, rerun checks, push/recheck. Monitor CI/PR events; fix root causes/conflicts same turn, never skip tests. If blocked, disclose exact limitation/status.
