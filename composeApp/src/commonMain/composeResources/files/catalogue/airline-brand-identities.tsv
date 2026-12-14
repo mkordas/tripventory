@@ -7,9 +7,9 @@ afriqiyah-airways	Afriqiyah Airways	8U	AAW	2001			d0ec3ff16baf1eef019e316e527f36
 air-albania	Air Albania	ZB	ABN	2018	2025		d20411c5202cd3bae15cf20b29645ec22fcf81cd
 air-algerie	Air Algérie	AH	DAH	1947			dfe948015da94b07a03908d23b8faec3e184cb91
 air-arabia	Air Arabia	G9	ABY	2003		2018	8fb69ff359c484c74e82c0053f7d3ade6e8e3324
-air-arabia-abu-dhabi	Air Arabia Abu Dhabi	3L	ADY	2019			8fb69ff359c484c74e82c0053f7d3ade6e8e3324
-air-arabia-egypt	Air Arabia Egypt	E5	RBG	2009			8fb69ff359c484c74e82c0053f7d3ade6e8e3324
-air-arabia-maroc	Air Arabia Maroc	3O	MAC	2009			8fb69ff359c484c74e82c0053f7d3ade6e8e3324
+air-arabia-abu-dhabi	Air Arabia Abu Dhabi	3L	ADY	2019		2018	8fb69ff359c484c74e82c0053f7d3ade6e8e3324
+air-arabia-egypt	Air Arabia Egypt	E5	RBG	2009		2018	8fb69ff359c484c74e82c0053f7d3ade6e8e3324
+air-arabia-maroc	Air Arabia Maroc	3O	MAC	2009		2018	8fb69ff359c484c74e82c0053f7d3ade6e8e3324
 air-astana	Air Astana	KC	KZR	2001			25f9d878e744c9db065cf5f2ad2ba980db915fed
 air-berlin	Air Berlin	AB	BER	1978	2017		b76096b19e01d51c71cba69dce83bca823b85620
 air-botswana	Air Botswana	BP	BOT	1972			7bb7402f64918f3786da4af3aff667a2734d91f4
@@ -22,7 +22,7 @@ air-europa	Air Europa	UX	AEA	1986			25369230273c4e9b0e485a83cd29becfd805846b
 air-france	Air France	AF	AFR	1933			884d26b0db25c0e252706a831bd1accd2cf87ed5
 air-greenland	Air Greenland	GL	GRL	1960			d0b00d5918ed1a4857d2b41cfb1f87c8c0506e2b
 air-india	Air India	AI	AIC	1932		2023	13f4a39dca6df32ee1c20e339e144f75ccb6f4e7
-air-india-cargo	Air India Cargo	AI	AIC				13f4a39dca6df32ee1c20e339e144f75ccb6f4e7
+air-india-cargo	Air India Cargo	AI	AIC			2023	13f4a39dca6df32ee1c20e339e144f75ccb6f4e7
 air-macau	Air Macau	NX	AMU	1994			24873fb4b49ad02634e48f6c5acc3380fdf8df1a
 air-madagascar	Air Madagascar	MD	MGY	1947		2026	f4eeb83a48032fe1537c2d5969798df3f03a62ff
 air-malta	Air Malta	KM	AMC	1973	2024		c43db7f6685fc8ca74123d30445e5fde1840fb5a
@@ -131,28 +131,28 @@ klm	KLM	KL	KLM	1919			edccfb64b2f35465d6128833e3f1a13ca798002a
 km-malta-airlines	KM Malta Airlines	KM	KMM	2023			73b6166cc13d0b6e9deb3ca90fd437fed824ac05
 korean-air	Korean Air	KE	KAL	1962		2025	d7605d104dd479b041808ac5e8f5ed6c5a7c373a
 kuwait-airways	Kuwait Airways	KU	KAC	1953			0adc7e78eca4d2f7600df2cc5b0bff2b9393287f
-latam-airlines-argentina	LATAM Airlines Argentina	4M	DSM	2005	2020		c327d7c4dcdee25b3485875f474d56ae30e8e8a6
-latam-airlines-brasil	LATAM Airlines Brasil	JJ	TAM	1961			c327d7c4dcdee25b3485875f474d56ae30e8e8a6
+latam-airlines-argentina	LATAM Airlines Argentina	4M	DSM	2005	2020	2016	c327d7c4dcdee25b3485875f474d56ae30e8e8a6
+latam-airlines-brasil	LATAM Airlines Brasil	JJ	TAM	1961		2016	c327d7c4dcdee25b3485875f474d56ae30e8e8a6
 latam-airlines-chile	LATAM Airlines Chile	LA	LAN	1929		2016	c327d7c4dcdee25b3485875f474d56ae30e8e8a6
-latam-airlines-colombia	LATAM Airlines Colombia	4C	ARE	1980			c327d7c4dcdee25b3485875f474d56ae30e8e8a6
-latam-airlines-ecuador	LATAM Airlines Ecuador	XL	LNE	2002			c327d7c4dcdee25b3485875f474d56ae30e8e8a6
-latam-airlines-paraguay	LATAM Airlines Paraguay	PZ	LAP	1962			c327d7c4dcdee25b3485875f474d56ae30e8e8a6
-latam-airlines-peru	LATAM Airlines Perú	LP	LPE	1998			c327d7c4dcdee25b3485875f474d56ae30e8e8a6
-latam-cargo-brasil	LATAM Cargo Brasil	M3	LTG	1995			c327d7c4dcdee25b3485875f474d56ae30e8e8a6
+latam-airlines-colombia	LATAM Airlines Colombia	4C	ARE	1980		2016	c327d7c4dcdee25b3485875f474d56ae30e8e8a6
+latam-airlines-ecuador	LATAM Airlines Ecuador	XL	LNE	2002		2016	c327d7c4dcdee25b3485875f474d56ae30e8e8a6
+latam-airlines-paraguay	LATAM Airlines Paraguay	PZ	LAP	1962		2016	c327d7c4dcdee25b3485875f474d56ae30e8e8a6
+latam-airlines-peru	LATAM Airlines Perú	LP	LPE	1998		2016	c327d7c4dcdee25b3485875f474d56ae30e8e8a6
+latam-cargo-brasil	LATAM Cargo Brasil	M3	LTG	1995		2016	c327d7c4dcdee25b3485875f474d56ae30e8e8a6
 latam-cargo-chile	LATAM Cargo Chile	UC	LCO	1970		2016	c327d7c4dcdee25b3485875f474d56ae30e8e8a6
-latam-cargo-colombia	LATAM Cargo Colombia	L7	LAE	2009			c327d7c4dcdee25b3485875f474d56ae30e8e8a6
+latam-cargo-colombia	LATAM Cargo Colombia	L7	LAE	2009		2016	c327d7c4dcdee25b3485875f474d56ae30e8e8a6
 level	Level	LL	LVL	2017			4eded9079e79a140d10b52f60324e315afa85c2e
 lion-air	Lion Air	JT	LNI	1999			08fe905488b9152e2d3c31958ecd0c5f3b518f8a
 lot-polish-airlines	LOT Polish Airlines	LO	LOT	1928			087b8b898e3875b841d7b3ab79426dc8b8187b15
 lufthansa	Lufthansa	LH	DLH	1953		2018	220df903291006f6913b9915f50e75aec55880a8
-lufthansa-cargo	Lufthansa Cargo	LH	GEC	1977			220df903291006f6913b9915f50e75aec55880a8
+lufthansa-cargo	Lufthansa Cargo	LH	GEC	1977		2018	220df903291006f6913b9915f50e75aec55880a8
 luxair	Luxair	LG	LGL	1948			360f569352f082a5aff5f242db7f01c4de6f3bad
 malaysia-airlines	Malaysia Airlines	MH	MAS	1947			c8c5e6e96ab606bb132f5a77f2c8e47232d7729a
 middle-east-airlines	Middle East Airlines	ME	MEA	1945			ee255b6e6dabb25f3dadbf83b61078df3fd76e9f
 myanmar-national-airlines	Myanmar National Airlines	UB	UBA	1948			9ae44eca276f1158d6c3492bb2fa6dd143d2093a
 nordwind-airlines	Nordwind Airlines	N4	NWS	2008			c0e862a9b6bdf4b31c4323a31428dd73b79ba2c5
 norwegian-air-shuttle	Norwegian Air Shuttle	DY	NOZ	1993		2024	5b19f7c7249bc23e548c0636496bc261a05ebfcc
-norwegian-air-sweden	Norwegian Air Sweden	D8	NSZ	2018			5b19f7c7249bc23e548c0636496bc261a05ebfcc
+norwegian-air-sweden	Norwegian Air Sweden	D8	NSZ	2018		2024	5b19f7c7249bc23e548c0636496bc261a05ebfcc
 olympic-air	Olympic Air	OA	OAL	2006			7ec7a9e7432568b86952fc43673291a0ea1ea53f
 oman-air	Oman Air	WY	OMA	1970			5e8f5a5fcaed4eb150b35243c0e79b45f76f4520
 pacific-airlines	Pacific Airlines	BL	PIC	1990			6350d7f7bc929577daf092c9317e071c6662695d
@@ -184,7 +184,7 @@ singapore-airlines	Singapore Airlines	SQ	SIA	1947			1e50632ca3f22c7d978f158188f6
 solomon-airlines	Solomon Airlines	IE	SOL	1962			34e00324f1850b2a14f1ecc19005ba42b253df44
 somon-air	Somon Air	SZ	SMR	2007			6e513fc76274c5f7686775e658c08f85c241d3df
 southwest-airlines	Southwest Airlines	WN	SWA	1967		2014	fbda413008532930ee435c9b36d2deecdd360617
-southwest-cargo	Southwest Cargo	WN	SWA				fbda413008532930ee435c9b36d2deecdd360617
+southwest-cargo	Southwest Cargo	WN	SWA			2014	fbda413008532930ee435c9b36d2deecdd360617
 spicejet	SpiceJet	SG	SEJ	2005			d3cefc0c81b6b0d04b9aca5b3471b690049da2ca
 spirit-airlines	Spirit Airlines	NK	NKS	1964	2026		bfd80712a7dff1d5bd8c806c7668fff93c2fff4d
 srilankan-airlines	SriLankan Airlines	UL	ALK	1979			79071f89be8be8b0f2f1ddcb5a6abd534599b2e5
@@ -202,10 +202,10 @@ thai-lion-air	Thai Lion Air	SL	TLM	2013			e1ebdf5aaa9c00e44155528f1c535560ee73ea
 transavia	Transavia	HV	TRA	1966		2025	56ece0527e37aaabab023340a149fc8a75d8db94
 trinity-airways	Trinity Airways	TW	TWB	2005		2026	726b2e9ed45026b8ebc65278760b0ad68b465461
 tui-airways	TUI Airways	BY	TOM	1962		2017	33ebf2065168b2226f5fb948f80fc88050a00bc9
-tui-fly-belgium	TUI fly Belgium	TB	JAF	2003			33ebf2065168b2226f5fb948f80fc88050a00bc9
-tui-fly-deutschland	TUI fly Deutschland	X3	TUI	2007			33ebf2065168b2226f5fb948f80fc88050a00bc9
-tui-fly-netherlands	TUI fly Netherlands	OR	TFL	2005			33ebf2065168b2226f5fb948f80fc88050a00bc9
-tui-fly-nordic	TUI fly Nordic	6B	BLX	1996			33ebf2065168b2226f5fb948f80fc88050a00bc9
+tui-fly-belgium	TUI fly Belgium	TB	JAF	2003		2017	33ebf2065168b2226f5fb948f80fc88050a00bc9
+tui-fly-deutschland	TUI fly Deutschland	X3	TUI	2007		2017	33ebf2065168b2226f5fb948f80fc88050a00bc9
+tui-fly-netherlands	TUI fly Netherlands	OR	TFL	2005		2017	33ebf2065168b2226f5fb948f80fc88050a00bc9
+tui-fly-nordic	TUI fly Nordic	6B	BLX	1996		2017	33ebf2065168b2226f5fb948f80fc88050a00bc9
 tunisair	Tunisair	TU	TAR	1948			fbe999e80357ea41270f5a3e6852a8932631648b
 turkish-airlines	Turkish Airlines	TK	THY	1933			6fc16f4e6d8c9ec4428ec06694b95934d01a8779
 turkish-cargo	Turkish Cargo	TK	THY				6fc16f4e6d8c9ec4428ec06694b95934d01a8779
@@ -229,6 +229,6 @@ vueling	Vueling	VY	VLG	2004			b6d02d16ab80a264216f5d06ccdb4ae94330498a
 westjet	WestJet	WS	WJA	1994			926eda291b3184832882e2f49cc406bf90dd28bb
 winair	Winair	WM	WIA	1961			6adcc394af516c65571ab1807803de62bca6c65a
 wizz-air	Wizz Air	W6	WZZ	2003		2015	c82fc285e5f0853f5090ca6679d873b9a3e1710a
-wizz-air-abu-dhabi	Wizz Air Abu Dhabi	5W	WAZ	2019	2025		c82fc285e5f0853f5090ca6679d873b9a3e1710a
-wizz-air-uk	Wizz Air UK	W9	WUK	2017			c82fc285e5f0853f5090ca6679d873b9a3e1710a
+wizz-air-abu-dhabi	Wizz Air Abu Dhabi	5W	WAZ	2019	2025	2015	c82fc285e5f0853f5090ca6679d873b9a3e1710a
+wizz-air-uk	Wizz Air UK	W9	WUK	2017		2015	c82fc285e5f0853f5090ca6679d873b9a3e1710a
 xiamenair	XiamenAir	MF	CXA	1984			775fcf6b332f94235105c5649c51d6c739bfc2df

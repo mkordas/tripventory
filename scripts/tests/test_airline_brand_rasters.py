@@ -2,6 +2,7 @@
 import csv
 import importlib.util
 import pathlib
+import runpy
 import struct
 import unittest
 import zlib
@@ -32,6 +33,12 @@ class AirlineBrandRastersTest(unittest.TestCase):
             with self.subTest(body=body), self.assertRaises(ValueError):
                 PACK.svg_dimensions(SVG + body + b'</svg>')
 
+    def test_xml_stylesheets_and_entities_are_rejected(self):
+        for prefix in (b'<?xml-stylesheet href="https://example.invalid/x.css"?>',
+                       b'<!DOCTYPE svg [<!ENTITY x SYSTEM "file:///etc/passwd">]>'):
+            with self.subTest(prefix=prefix), self.assertRaises(ValueError):
+                PACK.svg_dimensions(prefix + SVG + b"</svg>")
+
     def test_png_is_nonempty_and_intact(self):
         self.assertEqual((160, 1), PACK.png_dimensions(png(255)))
         for data in (png(0), png(255)[:-4], png(255)[:42] + b"\x00" + png(255)[43:]):
@@ -49,6 +56,23 @@ class AirlineBrandRastersTest(unittest.TestCase):
                          founded=r["founded"], ceased=r["ceased"], brand_since=r["brand_since"],
                          mark_sha=r["upstream_blob"]) for r in sources.values()]
         self.assertEqual(expected, actual)
+        self.assertEqual("2018", sources["lufthansa-cargo"]["brand_since"])
+        importer = runpy.run_path(str(ROOT / "scripts/import-airline-brand-icons.py"))
+        self.assertEqual(path.read_bytes(), importer["identity_index"](PACK.CATALOGUE.read_bytes()))
+
+    def test_approval_is_source_and_scope_qualified(self):
+        sources = PACK.source_rows()
+        source = sources["lufthansa-cargo"]
+        row = dict(slug="lufthansa-cargo", mark_sha=source["upstream_blob"], valid_from="2018-01-01",
+                   valid_through="", png_sha256="a"*64, renderer="Inkscape synthetic fixture",
+                   reviewed_on="2020-01-01", reviewer="Synthetic fixture, not an approval",
+                   rights_evidence="https://example.invalid/test", scope=PACK.REVIEW_SCOPE)
+        self.assertEqual(row, PACK.validate_approval(row, sources))
+        for changed in (dict(mark_sha="b"*40), dict(valid_from="2017-12-31"),
+                        dict(valid_through="2017-12-31"), dict(rights_evidence=""),
+                        dict(scope="EXPORT"), dict(png_sha256=""), dict(reviewer="")):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                PACK.validate_approval({**row, **changed}, sources)
 
     def test_only_approved_assets_are_installed(self):
         PACK.check_installed()

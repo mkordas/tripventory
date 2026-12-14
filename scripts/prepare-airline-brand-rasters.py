@@ -66,6 +66,10 @@ def source_rows():
     by_slug = {row["slug"]: row for row in rows}
     if len(rows) != 233 or len(by_slug) != len(rows):
         raise ValueError("Incomplete or duplicate upstream inventory")
+    for row in rows:
+        owner = row["mark_path"].split("/")[1]
+        start = max(int(row["brand_since"] or 0), int(by_slug[owner]["brand_since"] or 0))
+        row["brand_since"] = str(start or "")
     return by_slug
 
 
@@ -98,7 +102,7 @@ def approvals(sources):
 
 def svg_dimensions(raw):
     """Pinned source is still untrusted XML: no scripts, external references, fonts or embedded files."""
-    if len(raw) > 1024 * 1024 or b"<!" in raw:
+    if len(raw) > 1024 * 1024 or re.search(br"<!\s*(DOCTYPE|ENTITY)|<\?xml-stylesheet", raw, re.I):
         raise ValueError("Oversized SVG or forbidden declaration")
     root = ET.fromstring(raw)
     if root.tag != SVG + "svg":
@@ -294,18 +298,24 @@ def check_installed(release=False):
         raise ValueError("Runtime raster index is not the approved projection")
     directory = catalogue / "airline-marks"
     expected_files = {r["mark_sha"] + ".png": r["png_sha256"] for r in rows}
+    if any(expected_files[r["mark_sha"] + ".png"] != r["png_sha256"] for r in rows):
+        raise ValueError("Shared source mark must have one approved output hash")
     if directory.exists():
         actual = {p.name for p in directory.iterdir()}
     else:
         actual = set()
     if actual != set(expected_files):
         raise ValueError("Unexpected or missing raster assets")
-    for row in rows:
-        path = directory / (row["mark_sha"] + ".png")
+    total = 0
+    for filename, digest in expected_files.items():
+        path = directory / filename
         data = path.read_bytes()
         png_dimensions(data)
-        if sha256(data) != row["png_sha256"]:
+        total += len(data)
+        if sha256(data) != digest:
             raise ValueError(f"Unapproved raster bytes: {path}")
+    if total > MAX_PACK_BYTES:
+        raise ValueError("Approved raster pack exceeds 4 MiB")
     if release:
         # The existing draft vector pilot is separate from the full raster pack.
         with (META / "soaring-symbols.tsv").open(encoding="utf-8", newline="") as stream:

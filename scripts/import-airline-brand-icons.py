@@ -99,16 +99,24 @@ def read_catalogue(checkout):
     return ("\n".join(rows) + "\n").encode(), payloads
 
 
+def identity_index(data):
+    rows = list(csv.DictReader(data.decode().splitlines(), delimiter="\t"))
+    by_slug = {row["slug"]: row for row in rows}
+    index = ["slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha"]
+    for row in rows:
+        owner = row["mark_path"].split("/")[1]
+        brand_since = max(int(row["brand_since"] or 0), int(by_slug[owner]["brand_since"] or 0))
+        values = [row[key] for key in ("slug", "name", "iata", "icao", "founded", "ceased")]
+        index.append("\t".join((*values, str(brand_since or ""), row["upstream_blob"])))
+    return ("\n".join(index) + "\n").encode()
+
+
 def check_or_stage_catalogue(checkout, stage):
     data, payloads = read_catalogue(checkout)
     if CATALOGUE.read_bytes() != data:
         raise ValueError("Full catalogue differs from the pinned upstream inventory")
-    fields = ("slug", "name", "iata", "icao", "founded", "ceased", "brand_since", "upstream_blob")
-    rows = list(csv.DictReader(data.decode().splitlines(), delimiter="\t"))
-    index = ["\t".join((*fields[:-1], "mark_sha"))]
-    index.extend("\t".join(row[key] for key in fields) for row in rows)
     identity = OUTPUT.parent / "airline-brand-identities.tsv"
-    if identity.read_bytes() != ("\n".join(index) + "\n").encode():
+    if identity.read_bytes() != identity_index(data):
         raise ValueError("Runtime airline identity index differs from the catalogue")
     if stage:
         # Keep unresolved artwork out of Git and production resources.
