@@ -2292,5 +2292,270 @@
     "composition": "24 dp: grass-covered royal burial tumulus. 48 dp: documented stone entrance facade if visible. PLATE: Respect funerary setting, no speculative tomb reconstruction.",
     "candidate_features": "grass-covered royal burial tumulus|documented stone entrance facade if visible",
     "signature_feature": "grass-covered royal burial tumulus"
+  },
+  "unesco-595": {
+    "unesco_ref": "595",
+    "component_ref": "595-002",
+    "representative_component": "Heraion of Samos (595-002)",
+    "source": "https://whc.unesco.org/en/list/595/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented surviving Heraion column; no reconstructed temple.",
+    "composition": "24 dp: single standing Ionic temple column on low ancient foundations. 48 dp: open archaeological landscape. PLATE: Use documented surviving Heraion column; no reconstructed temple.",
+    "candidate_features": "single standing Ionic temple column on low ancient foundations|open archaeological landscape",
+    "signature_feature": "single standing Ionic temple column on low ancient foundations"
+  },
+  "unesco-1719": {
+    "unesco_ref": "1719",
+    "component_ref": "1719-001",
+    "representative_component": "The wider area of Mount Olympus (1719-001)",
+    "source": "https://whc.unesco.org/en/list/1719/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Mount Olympus profile, distinct from a symmetrical volcano.",
+    "composition": "24 dp: rugged Mytikas summit crest with adjoining rocky peaks. 48 dp: layered mountain slopes. PLATE: Use documented Mount Olympus profile, distinct from a symmetrical volcano.",
+    "candidate_features": "rugged Mytikas summit crest with adjoining rocky peaks|layered mountain slopes",
+    "signature_feature": "rugged Mytikas summit crest with adjoining rocky peaks"
+  },
+  "unesco-1063": {
+    "unesco_ref": "1063",
+    "component_ref": "1063-003",
+    "representative_component": "Rákóczi Wine Cellar (1063-003)",
+    "source": "https://whc.unesco.org/en/list/1063/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Rákóczi cellar rather than another generic vineyard panorama.",
+    "composition": "24 dp: arched historic wine-cellar entrance. 48 dp: stone-lined cellar vault. PLATE: Use documented Rákóczi cellar rather than another generic vineyard panorama.",
+    "candidate_features": "arched historic wine-cellar entrance|stone-lined cellar vault",
+    "signature_feature": "arched historic wine-cellar entrance"
+  },
+  "unesco-94": {
+    "unesco_ref": "94",
+    "component_ref": "94-003",
+    "representative_component": "Parco Archeologico Comunale di Seradina-Bedolina, in Capo di Ponte (94-003)",
+    "source": "https://whc.unesco.org/en/list/94/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Choose identified engraving and verify rights; no invented symbols.",
+    "composition": "24 dp: weathered rock surface with documented permitted Valcamonica engraving. 48 dp: sloping alpine rock edge. PLATE: Choose identified engraving and verify rights; no invented symbols.",
+    "candidate_features": "weathered rock surface with documented permitted Valcamonica engraving|sloping alpine rock edge",
+    "signature_feature": "weathered rock surface with documented permitted Valcamonica engraving"
+  },
+  "unesco-1068": {
+    "unesco_ref": "1068",
+    "component_ref": "1068-001",
+    "representative_component": "Sacro Monte o “Nuova Gerusalemme” di Varallo Sesia (1068-001)",
+    "source": "https://whc.unesco.org/en/list/1068/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Varallo chapel exterior and terrain.",
+    "composition": "24 dp: pilgrimage chapels clustered on wooded hillside. 48 dp: arcaded approach. PLATE: Use documented Varallo chapel exterior and terrain.",
+    "candidate_features": "pilgrimage chapels clustered on wooded hillside|arcaded approach",
+    "signature_feature": "pilgrimage chapels clustered on wooded hillside"
+  },
+  "unesco-1650": {
+    "unesco_ref": "1650",
+    "component_ref": "1650-006",
+    "representative_component": "San Luca (1650-006)",
+    "source": "https://whc.unesco.org/en/list/1650/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Preserve the ascending arcade silhouette; no invented number of arches.",
+    "composition": "24 dp: long ascending Bologna portico with repeated round arches. 48 dp: sloping hillside. PLATE: Preserve the ascending arcade silhouette; no invented number of arches.",
+    "candidate_features": "long ascending Bologna portico with repeated round arches|sloping hillside",
+    "signature_feature": "long ascending Bologna portico with repeated round arches"
+  },
+  "unesco-1708": {
+    "unesco_ref": "1708",
+    "component_ref": "1708-001",
+    "representative_component": "The Via Appia in Rome, from the 1st to the 13th mile (1708-001)",
+    "source": "https://whc.unesco.org/en/list/1708/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use surviving Roman road surface, not a modern asphalt road.",
+    "composition": "24 dp: ancient irregular basalt road slabs receding into distance. 48 dp: documented roadside trees or ruins. PLATE: Use surviving Roman road surface, not a modern asphalt road.",
+    "candidate_features": "ancient irregular basalt road slabs receding into distance|documented roadside trees or ruins",
+    "signature_feature": "ancient irregular basalt road slabs receding into distance"
+  },
+  "unesco-1390": {
+    "unesco_ref": "1390",
+    "component_ref": "1390-001",
+    "official_component_ref": "1390rev-001",
+    "official_latitude": 44.60861111111111,
+    "official_longitude": 7.963611111111112,
+    "representative_component": "Langa of Barolo (1390rev-001; pinned 1390-001)",
+    "source": "https://whc.unesco.org/en/list/1390/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Barolo landscape; distinguish from Champagne and Burgundy.",
+    "composition": "24 dp: curving vineyard rows beneath ridge-top settlement. 48 dp: rolling Langhe hills. PLATE: Use documented Barolo landscape; distinguish from Champagne and Burgundy.",
+    "candidate_features": "curving vineyard rows beneath ridge-top settlement|rolling Langhe hills",
+    "signature_feature": "curving vineyard rows beneath ridge-top settlement"
+  },
+  "unesco-759": {
+    "unesco_ref": "759",
+    "component_ref": "759-001",
+    "official_component_ref": "759bis-001",
+    "official_latitude": 52.165,
+    "official_longitude": 5.083,
+    "representative_component": "Dutch Water Defence Lines (759bis-001; pinned 759-001)",
+    "source": "https://whc.unesco.org/en/list/759/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Identify actual fort and documented plan; no speculative military layout.",
+    "composition": "24 dp: low earth-covered historic waterline fort beside moat. 48 dp: flat managed water landscape. PLATE: Identify actual fort and documented plan; no speculative military layout.",
+    "candidate_features": "low earth-covered historic waterline fort beside moat|flat managed water landscape",
+    "signature_feature": "low earth-covered historic waterline fort beside moat"
+  },
+  "unesco-59": {
+    "unesco_ref": "59",
+    "component_ref": "59-001",
+    "representative_component": "Bryggen (59-001)",
+    "source": "https://whc.unesco.org/en/list/59/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Bergen Bryggen facade sequence.",
+    "composition": "24 dp: row of narrow colourful timber warehouses with triangular gables. 48 dp: waterfront base. PLATE: Use documented Bergen Bryggen facade sequence.",
+    "candidate_features": "row of narrow colourful timber warehouses with triangular gables|waterfront base",
+    "signature_feature": "row of narrow colourful timber warehouses with triangular gables"
+  },
+  "unesco-352": {
+    "unesco_ref": "352",
+    "component_ref": "352-001",
+    "official_component_ref": "352bis-001",
+    "official_latitude": 69.94753055555556,
+    "official_longitude": 23.186869444444444,
+    "representative_component": "Hjemmeluft (352bis-001; pinned 352-001)",
+    "source": "https://whc.unesco.org/en/list/352/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use authorized documented motif or neutral rock; do not invent markings.",
+    "composition": "24 dp: coastal rock slab bearing documented permitted reindeer engraving. 48 dp: fjord water edge. PLATE: Use authorized documented motif or neutral rock; do not invent markings.",
+    "candidate_features": "coastal rock slab bearing documented permitted reindeer engraving|fjord water edge",
+    "signature_feature": "coastal rock slab bearing documented permitted reindeer engraving"
+  },
+  "unesco-55": {
+    "unesco_ref": "55",
+    "component_ref": "55-001",
+    "official_component_ref": "55bis-001",
+    "official_latitude": 62.573888888888895,
+    "official_longitude": 11.385555555555555,
+    "representative_component": "Røros Mining Town Cultural Landscapes and Winter Transport Route (55bis-001; pinned 55-001)",
+    "source": "https://whc.unesco.org/en/list/55/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use identified Røros street view, not a generic Scandinavian village.",
+    "composition": "24 dp: dark timber mining-town houses with steep roofs. 48 dp: documented church tower in background. PLATE: Use identified Røros street view, not a generic Scandinavian village.",
+    "candidate_features": "dark timber mining-town houses with steep roofs|documented church tower in background",
+    "signature_feature": "dark timber mining-town houses with steep roofs"
+  },
+  "unesco-1599": {
+    "unesco_ref": "1599",
+    "component_ref": "1599-001",
+    "representative_component": "Krzemionki Opatowskie Mining Field (1599-001)",
+    "source": "https://whc.unesco.org/en/list/1599/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented flint pattern; passage is contextual and must be based on surveyed geometry.",
+    "composition": "24 dp: striped flint nodule with alternating pale and dark bands. 48 dp: schematic low prehistoric mine passage. PLATE: Use documented flint pattern; passage is contextual and must be based on surveyed geometry.",
+    "candidate_features": "striped flint nodule with alternating pale and dark bands|schematic low prehistoric mine passage",
+    "signature_feature": "striped flint nodule with alternating pale and dark bands"
+  },
+  "unesco-1387": {
+    "unesco_ref": "1387",
+    "component_ref": "1387-001",
+    "official_component_ref": "1387bis-001",
+    "official_latitude": 40.20781111111111,
+    "official_longitude": -8.425775,
+    "representative_component": "Alta Universitária (1387bis-001; pinned 1387-001)",
+    "source": "https://whc.unesco.org/en/list/1387/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Paço das Escolas tower silhouette.",
+    "composition": "24 dp: Coimbra university clock tower above courtyard. 48 dp: long historic palace facade. PLATE: Use documented Paço das Escolas tower silhouette.",
+    "candidate_features": "Coimbra university clock tower above courtyard|long historic palace facade",
+    "signature_feature": "Coimbra university clock tower above courtyard"
+  },
+  "unesco-1707": {
+    "unesco_ref": "1707",
+    "component_ref": "1707-003",
+    "representative_component": "Ensemble mixte de Ua Pou (1707-003)",
+    "source": "https://whc.unesco.org/en/list/1707/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Ua Pou skyline; respect Indigenous cultural associations.",
+    "composition": "24 dp: distinctive tall volcanic rock spires above steep green island. 48 dp: ocean edge. PLATE: Use documented Ua Pou skyline; respect Indigenous cultural associations.",
+    "candidate_features": "distinctive tall volcanic rock spires above steep green island|ocean edge",
+    "signature_feature": "distinctive tall volcanic rock spires above steep green island"
+  },
+  "unesco-981": {
+    "unesco_ref": "981",
+    "component_ref": "981-001",
+    "representative_component": "Area 1 (981-001)",
+    "source": "https://whc.unesco.org/en/list/981/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Identify actual monument and verify its component location and reconstruction status.",
+    "composition": "24 dp: tall tapering Bolgar minaret above archaeological ruins. 48 dp: low masonry base. PLATE: Identify actual monument and verify its component location and reconstruction status.",
+    "candidate_features": "tall tapering Bolgar minaret above archaeological ruins|low masonry base",
+    "signature_feature": "tall tapering Bolgar minaret above archaeological ruins"
+  },
+  "unesco-1523": {
+    "unesco_ref": "1523",
+    "component_ref": "1523-007",
+    "representative_component": "Church of Theophany with a belfry, 1489 (1523-007)",
+    "source": "https://whc.unesco.org/en/list/1523/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented church and belfry proportions.",
+    "composition": "24 dp: compact white Pskov church with single dome and broad belfry. 48 dp: low rounded apse. PLATE: Use documented church and belfry proportions.",
+    "candidate_features": "compact white Pskov church with single dome and broad belfry|low rounded apse",
+    "signature_feature": "compact white Pskov church with single dome and broad belfry"
+  },
+  "unesco-632": {
+    "unesco_ref": "632",
+    "component_ref": "632-001",
+    "representative_component": "Solovetsky Island (632-001)",
+    "source": "https://whc.unesco.org/en/list/632/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Solovetsky monastery silhouette.",
+    "composition": "24 dp: stone monastery enclosure with massive rounded towers. 48 dp: domed churches and water edge. PLATE: Use documented Solovetsky monastery silhouette.",
+    "candidate_features": "stone monastery enclosure with massive rounded towers|domed churches and water edge",
+    "signature_feature": "stone monastery enclosure with massive rounded towers"
+  },
+  "unesco-604": {
+    "unesco_ref": "604",
+    "component_ref": "604-001",
+    "representative_component": "Historic Centre of Novgorod (west) and the Novgorod Kremlin (604-001)",
+    "source": "https://whc.unesco.org/en/list/604/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Novgorod cathedral; avoid generic onion-dome skyline.",
+    "composition": "24 dp: Saint Sophia Cathedral with clustered helmet-shaped domes. 48 dp: low Kremlin wall. PLATE: Use documented Novgorod cathedral; avoid generic onion-dome skyline.",
+    "candidate_features": "Saint Sophia Cathedral with clustered helmet-shaped domes|low Kremlin wall",
+    "signature_feature": "Saint Sophia Cathedral with clustered helmet-shaped domes"
+  },
+  "unesco-1654": {
+    "unesco_ref": "1654",
+    "component_ref": "1654-001",
+    "representative_component": "Petroglyphs of the Lake Onega (1654-001)",
+    "source": "https://whc.unesco.org/en/list/1654/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Verify named panel and motif rights before drawing.",
+    "composition": "24 dp: flat lakeside granite bearing documented permitted engraved bird motif. 48 dp: water edge. PLATE: Verify named panel and motif rights before drawing.",
+    "candidate_features": "flat lakeside granite bearing documented permitted engraved bird motif|water edge",
+    "signature_feature": "flat lakeside granite bearing documented permitted engraved bird motif"
+  },
+  "unesco-633": {
+    "unesco_ref": "633",
+    "component_ref": "633-004",
+    "representative_component": "Church of the Intercession on the River Nerl (633-004)",
+    "source": "https://whc.unesco.org/en/list/633/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use actual Nerl church proportions.",
+    "composition": "24 dp: slender white single-domed church with arched facade. 48 dp: open riverside meadow. PLATE: Use actual Nerl church proportions.",
+    "candidate_features": "slender white single-domed church with arched facade|open riverside meadow",
+    "signature_feature": "slender white single-domed church with arched facade"
+  },
+  "sight-hermitage-winter-palace": {
+    "unesco_ref": "540",
+    "component_ref": "540-001",
+    "representative_component": "Historic Centre of Saint-Petersburg (540-001)",
+    "source": "https://whc.unesco.org/en/list/540/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Winter Palace elevation; preserve curated identity.",
+    "composition": "24 dp: long green-and-white Baroque Winter Palace facade. 48 dp: ordered columns and roofline statues. PLATE: Use documented Winter Palace elevation; preserve curated identity.",
+    "candidate_features": "long green-and-white Baroque Winter Palace facade|ordered columns and roofline statues",
+    "signature_feature": "long green-and-white Baroque Winter Palace facade"
+  },
+  "unesco-555": {
+    "unesco_ref": "555",
+    "component_ref": "555-001",
+    "representative_component": "Birka (555-001)",
+    "source": "https://whc.unesco.org/en/list/555/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented surviving earthworks, not an imagined Viking village.",
+    "composition": "24 dp: low grassy burial mounds on island slope. 48 dp: lake horizon. PLATE: Use documented surviving earthworks, not an imagined Viking village.",
+    "candidate_features": "low grassy burial mounds on island slope|lake horizon",
+    "signature_feature": "low grassy burial mounds on island slope"
+  },
+  "unesco-1282": {
+    "unesco_ref": "1282",
+    "component_ref": "1282-002",
+    "representative_component": "Gästgivars, Vallsta (1282-002)",
+    "source": "https://whc.unesco.org/en/list/1282/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Gästgivars exterior; verify decorative interiors separately.",
+    "composition": "24 dp: red timber farmhouse with tall symmetrical facade. 48 dp: ordered windows and pitched roof. PLATE: Use documented Gästgivars exterior; verify decorative interiors separately.",
+    "candidate_features": "red timber farmhouse with tall symmetrical facade|ordered windows and pitched roof",
+    "signature_feature": "red timber farmhouse with tall symmetrical facade"
+  },
+  "unesco-871": {
+    "unesco_ref": "871",
+    "component_ref": "871-001",
+    "representative_component": "Karlskrona and the Island of Trossö (871-001)",
+    "source": "https://whc.unesco.org/en/list/871/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Identify actual historic dockyard building; no modern military detail.",
+    "composition": "24 dp: long historic naval dockyard building beside water. 48 dp: documented timber or masonry roof profile. PLATE: Identify actual historic dockyard building; no modern military detail.",
+    "candidate_features": "long historic naval dockyard building beside water|documented timber or masonry roof profile",
+    "signature_feature": "long historic naval dockyard building beside water"
   }
 }
