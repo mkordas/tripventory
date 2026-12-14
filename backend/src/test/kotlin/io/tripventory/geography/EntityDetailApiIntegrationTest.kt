@@ -239,7 +239,7 @@ class EntityDetailApiIntegrationTest {
         assertEquals(200, response.statusCode(), response.body())
         val items = mapper.readTree(response.body()).path("items")
         assertTrue(items.isArray, response.body())
-        return items.values()
+        return items.values().toList()
     }
 
     @Test
