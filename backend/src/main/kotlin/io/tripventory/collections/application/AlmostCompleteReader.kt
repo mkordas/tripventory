@@ -1,5 +1,7 @@
 package io.tripventory.collections.application
 
+import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
+
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
@@ -63,10 +65,7 @@ class AlmostCompleteReader(private val jdbc: JdbcTemplate) {
                     ORDER BY g.set_count DESC, wanted DESC, lower(e.canonical_name), g.geo_entity_id LIMIT ?
                )
                SELECT g.*, pd.category_code,
-                      COALESCE((SELECT NULLIF(s.illustration_asset_key, '') FROM sight_catalog_entry s
-                                 WHERE s.geo_entity_id = g.geo_entity_id AND s.active AND NULLIF(s.illustration_asset_key, '') IS NOT NULL
-                                 ORDER BY s.rank, s.id LIMIT 1),
-                               CASE WHEN pd.unesco_ref IS NOT NULL THEN 'unesco-' || pd.unesco_ref END) AS art_key,
+                      ${placeArtKeySql("g.geo_entity_id", "pd.unesco_ref")} AS art_key,
                       COALESCE((SELECT n.name FROM geo_entity_name n
                                  WHERE n.geo_entity_id = g.geo_entity_id AND lower(n.language_tag) IN (?, ?, 'en')
                                  ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,

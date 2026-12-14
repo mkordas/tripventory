@@ -4,7 +4,10 @@ import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.TopSightsProgressDto
 import org.springframework.stereotype.Service
+import org.springframework.http.HttpStatus
+import org.springframework.web.server.ResponseStatusException
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.annotation.Isolation
 import java.util.UUID
 
 @Service
@@ -34,7 +37,9 @@ class SightCatalogService(private val repository: SightCatalogRepository) {
         return repository.findCatalogItems(userId, LEGACY_TOP_1000_ENDPOINT_COLLECTION_CODE, language)
     }
 
-    @Transactional(readOnly = true)
-    fun unescoSet(userId: UUID, acceptLanguage: String?): List<SightCatalogItemDto> =
-        repository.findCatalogItems(userId, UNESCO_COLLECTION_CODE, LanguagePreferences.fromAcceptLanguage(acceptLanguage))
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun unescoSet(userId: UUID, acceptLanguage: String?): List<SightCatalogItemDto> {
+        if (!repository.unescoEditionAvailable()) throw ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "UNESCO edition unavailable")
+        return repository.findCatalogItems(userId, UNESCO_COLLECTION_CODE, LanguagePreferences.fromAcceptLanguage(acceptLanguage))
+    }
 }

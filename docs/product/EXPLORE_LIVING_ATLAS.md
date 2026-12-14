@@ -42,7 +42,7 @@ Two buttons, no Favorites, no ratings, no lists to manage.
 
 ## Finding places
 
-- **Filters:** All · Not been · Want · Been · Go again; UNESCO cultural / natural / mixed; category; rarity; set membership; country or continent. **Sort:** prominence (default), distance from me or from map centre, rarity, name, date inked, date wanted (unknown dates last).
+- **Filters:** All · Not been · Want · Been · Go again; UNESCO cultural / natural / mixed; category; rarity; set membership; country or continent. Reuse `UnescoKindFilterBar` and `UnescoKindFacet` (TV-804): counts reflect the same viewport and other active filters, All UNESCO means all three official kinds, clearing the facet returns to all attractions. List rows and marker previews show `UnescoKindLabel` and the independent attraction category and set memberships; use ochre, green and violet accents for the labels, not the artwork. Collections show per-kind progress and open the paged filtered roster. Unknowns never enter a classified subtotal. **Sort:** prominence (default), distance from me or from map centre, rarity, name, date inked, date wanted (unknown dates last).
 - **Omni-Search** finds a place anywhere and flies the map to it. A search never creates a visit. The UI always says whether results are "in this area" or "everywhere".
 - **Lenses** are saved filter + camera presets, each one chip:
   - **Dream Map** — open Wants, grouped by country, with the nearest and the longest-waiting.

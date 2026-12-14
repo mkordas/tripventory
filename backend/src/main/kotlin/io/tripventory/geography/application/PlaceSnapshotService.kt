@@ -1,5 +1,9 @@
 package io.tripventory.geography.application
 
+import io.tripventory.shared.api.ExploreMetadata
+import io.tripventory.shared.api.ExploreEdition
+import io.tripventory.geography.unesco.UnescoCatalogLoader
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.countries.application.TouristArrivals
 import io.tripventory.sets.application.WorldSetCatalogLoader
 import io.tripventory.shared.domain.CityRarity
@@ -40,7 +44,8 @@ data class AttractionSnapshotRow(
     val unescoRef: String?,
     val withinCityBoundaryParentId: UUID?,
     val worldSetCodes: List<String>,
-    val parentCountries: List<SnapshotCountryParent>
+    val parentCountries: List<SnapshotCountryParent>,
+    val explore: ExploreMetadata = ExploreMetadata(Int.MAX_VALUE)
 )
 
 /** Raw city row loaded from PostgreSQL. */
@@ -71,11 +76,12 @@ data class PlaceSnapshotRecord(
     val withinCityBoundaryParentId: UUID?,
     val parentCountryIds: List<UUID>,
     val worldSetCodes: List<String>,
-    val searchRank: Long?
+    val searchRank: Long?,
+    val explore: ExploreMetadata? = null
 )
 
 /** Versioned snapshot of World Set attractions, national capitals, World Top Cities 250, and top core cities. */
-data class PlaceSnapshot(val version: String, val places: List<PlaceSnapshotRecord>)
+data class PlaceSnapshot(val version: String, val places: List<PlaceSnapshotRecord>, val exploreEdition: ExploreEdition? = null)
 
 interface PlaceSnapshotRepository {
     fun loadWorldSetAttractions(): List<AttractionSnapshotRow>
@@ -91,7 +97,9 @@ class PlaceSnapshotService(
     private val cacheSeconds: Long = 0,
     /** Maximum number of core cities included for offline Trip-stop/Check-In picking (curated cities are always kept). */
     @Value("\${tripventory.places.snapshot-max-cities:8000}")
-    private val maxCities: Int = DEFAULT_MAX_CITIES
+    private val maxCities: Int = DEFAULT_MAX_CITIES,
+    private val unesco: UnescoCatalogLoader = UnescoCatalogLoader(),
+    private val curatedSights: CuratedSightCatalogLoader = CuratedSightCatalogLoader()
 ) {
     private data class Cached(val snapshot: PlaceSnapshot, val builtAtNanos: Long)
 
@@ -121,7 +129,14 @@ class PlaceSnapshotService(
         val places = (attractions + cities).sortedWith(
             compareBy<PlaceSnapshotRecord>({ it.entityType }, { it.name.lowercase() }, { it.geoEntityId })
         )
-        return PlaceSnapshot(versionOf(places), places).also { cached = Cached(it, now) }
+        val edition = ExploreEdition(
+            attractions.count { it.lifecycleStatus == "ACTIVE" },
+            unesco.kindsByRef.mapValues { it.value.name }.toSortedMap(),
+            curatedSights.catalogs.associate { catalog ->
+                catalog.collectionCode to catalog.entries.map { it.geoEntityId.toString() }.sorted()
+            }.toSortedMap()
+        )
+        return PlaceSnapshot(versionOf(places, edition), places, edition).also { cached = Cached(it, now) }
     }
 
     private fun toAttractionRecord(row: AttractionSnapshotRow): PlaceSnapshotRecord {
@@ -158,7 +173,8 @@ class PlaceSnapshotService(
             withinCityBoundaryParentId = row.withinCityBoundaryParentId,
             parentCountryIds = countries.map { it.geoEntityId }.sorted(),
             worldSetCodes = sets,
-            searchRank = null
+            searchRank = null,
+            explore = row.explore.copy(countryIso3s = countries.mapNotNull { it.iso3 }.distinct().sorted(), unescoRef = row.unescoRef)
         )
     }
 
@@ -244,14 +260,15 @@ class PlaceSnapshotService(
         private const val NO_DATA_BECAUSE = "no visitor figure or accessibility data"
 
         /** First 16 hex characters of SHA-256 over every snapshot field so any catalogue change changes the ETag. */
-        fun versionOf(places: List<PlaceSnapshotRecord>): String {
+        fun versionOf(places: List<PlaceSnapshotRecord>, edition: ExploreEdition? = null): String {
             val digest = MessageDigest.getInstance("SHA-256")
+            if (edition != null) digest.update(edition.encoded().toByteArray(Charsets.UTF_8))
             places.forEach { p ->
                 listOf(
                     p.geoEntityId, p.entityType, p.name, p.countryName, p.countryIso3,
                     p.lifecycleStatus, p.latitude, p.longitude, p.categoryCode, p.rarityTier?.name,
                     p.withinCityBoundaryParentId, p.parentCountryIds.joinToString(","),
-                    p.worldSetCodes.joinToString(","), p.searchRank
+                    p.worldSetCodes.joinToString(","), p.searchRank, p.explore?.encoded()
                 ).forEach { field ->
                     val encoded = field?.toString()?.let { "=${it.length}:$it" } ?: "~"
                     digest.update(encoded.toByteArray(Charsets.UTF_8))

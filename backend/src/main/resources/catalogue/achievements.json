@@ -80,6 +80,21 @@
     {
       "id": "EQUATORIAL_BELT_PLACES",
       "description": "Places within the equatorial belt (spatial set)"
+    },
+    {
+      "id": "UNESCO_CULTURAL",
+      "description": "Official cultural UNESCO World Heritage properties in the pinned edition",
+      "total": 991
+    },
+    {
+      "id": "UNESCO_NATURAL",
+      "description": "Official natural UNESCO World Heritage properties in the pinned edition",
+      "total": 240
+    },
+    {
+      "id": "UNESCO_MIXED",
+      "description": "Official mixed UNESCO World Heritage properties in the pinned edition",
+      "total": 42
     }
   ],
   "families": [
@@ -640,6 +655,78 @@
           "threshold": 80
         }
       ]
+    },
+    {
+      "id": "nature_masterpieces",
+      "titleKey": "achievement.family.nature_masterpieces.title",
+      "setId": "UNESCO_NATURAL",
+      "tiers": [
+        {
+          "tier": "EPIC",
+          "threshold": 50
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "echoes_of_civilization",
+      "titleKey": "achievement.family.echoes_of_civilization.title",
+      "setId": "UNESCO_CULTURAL",
+      "tiers": [
+        {
+          "tier": "EPIC",
+          "threshold": 100
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "best_of_both_worlds",
+      "titleKey": "achievement.family.best_of_both_worlds.title",
+      "setId": "UNESCO_MIXED",
+      "tiers": [
+        {
+          "tier": "LEGENDARY",
+          "threshold": 20
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "where_worlds_meet",
+      "titleKey": "achievement.family.where_worlds_meet.title",
+      "setId": "UNESCO_MIXED",
+      "tiers": [
+        {
+          "tier": "MYTHIC",
+          "threshold": 42
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "earth_living_museum",
+      "titleKey": "achievement.family.earth_living_museum.title",
+      "setId": "UNESCO_NATURAL",
+      "tiers": [
+        {
+          "tier": "MYTHIC",
+          "threshold": 240
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "heritage_complete",
+      "titleKey": "achievement.family.heritage_complete.title",
+      "setId": "UNESCO_SITES",
+      "tiers": [
+        {
+          "tier": "MYTHIC",
+          "threshold": 1273
+        }
+      ],
+      "oneShot": true
     }
   ]
 }

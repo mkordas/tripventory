@@ -9,8 +9,19 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class PlaceSnapshotDto(
     val version: String,
-    val places: List<PlaceSnapshotEntryDto>
+    val places: List<PlaceSnapshotEntryDto>,
+    val exploreEdition: ExploreEdition? = null
 )
+
+/** Server-declared roster expectations; independent of the returned UNESCO rows. */
+@Serializable
+data class ExploreEdition(
+    val activeAttractionCount: Int,
+    val unescoKindsByRef: Map<String, String>,
+    val curatedIdsBySet: Map<String, List<String>> = emptyMap()
+) {
+    fun encoded(): String = kotlinx.serialization.json.Json.encodeToString(serializer(), this)
+}
 
 /**
  * One place in the offline snapshot.
@@ -43,7 +54,8 @@ data class PlaceSnapshotEntryDto(
     /** Curated World Set codes this entity belongs to (empty for non-curated search/pick cities, OD-11). */
     val worldSetCodes: List<String> = emptyList(),
     /** Tie-breaking search rank only (population for cities); never surfaced as a city stat or rarity (OD-11). */
-    val searchRank: Long? = null
+    val searchRank: Long? = null,
+    val explore: ExploreMetadata? = null
 ) {
     /** True iff this entry is a curated visible city (National Capital or World Top Cities 250, OD-11). */
     val isCuratedCity: Boolean
@@ -59,4 +71,24 @@ data class PlaceSnapshotEntryDto(
         longitude = longitude,
         countryName = countryName
     )
+}
+
+@Serializable
+data class SnapshotPoint(val lat: Double, val lon: Double)
+
+@Serializable
+data class ExploreMetadata(
+    val prominence: Int,
+    val artKey: String? = null,
+    val unescoKind: String? = null,
+    val countryIso3s: List<String> = emptyList(),
+    val localizedNames: Map<String, String> = emptyMap(),
+    val componentPoints: List<SnapshotPoint> = emptyList(),
+    val aliasConflict: Boolean = false,
+    val profileVersion: String? = null,
+    val autoVisit: String = "OFF",
+    val unescoRef: String? = null
+) {
+    val componentCount get() = componentPoints.size
+    fun encoded(): String = kotlinx.serialization.json.Json.encodeToString(serializer(), this)
 }

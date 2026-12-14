@@ -3,6 +3,8 @@ package io.tripventory.compose.explore
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,9 +42,12 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.accent
+import io.tripventory.compose.art.InkState
+import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblem
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.explore.UnescoKind
 
 /** One member preview row inside an expanded [WorldSetCard]. */
 internal data class WorldSetMemberPreview(
@@ -49,7 +55,11 @@ internal data class WorldSetMemberPreview(
     val detail: String? = null,
     val visited: Boolean = false,
     /** Canonical entity id; when set (and the card has `onOpenMember`) the row opens its entity card with 1-tap check-in. */
-    val entityId: String? = null
+    val entityId: String? = null,
+    val unescoKind: UnescoKind? = null,
+    val artKey: String? = null,
+    val categoryCode: String? = null,
+    val worldSetCodes: List<String> = emptyList()
 )
 
 /** Summary model for a curated collectible World Set card on Explore. */
@@ -75,11 +85,17 @@ internal fun WorldSetCard(
     summary: WorldSetSummary,
     onAction: (() -> Unit)? = null,
     onOpenMember: ((String) -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBrowseUnesco: ((UnescoKind?) -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
     var expanded by remember(summary.id) { mutableStateOf(false) }
     var visibleCount by remember(summary.id) { mutableStateOf(WORLD_SET_PAGE_SIZE) }
+    var selectedKind by remember(summary.id) { mutableStateOf<UnescoKind?>(null) }
+    val classified = summary.members.any { it.unescoKind != null }
+    val filteredMembers = remember(summary.members, selectedKind) {
+        summary.members.filter { selectedKind == null || it.unescoKind == selectedKind }
+    }
     val tint = summary.accentTier?.accent() ?: MaterialTheme.colorScheme.primary
 
     Surface(
@@ -148,6 +164,44 @@ internal fun WorldSetCard(
 
             WorldSetProgressBar(summary.fraction(), tint)
 
+            if (classified) {
+                UnescoKind.entries.forEach { kind ->
+                    val members = summary.members.filter { it.unescoKind == kind }
+                    val collected = members.count { it.visited }
+                    val selected = selectedKind == kind
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (selected) kind.tint().copy(alpha = 0.12f) else Color.Transparent)
+                            .selectable(selected = selected, role = Role.Tab) {
+                                selectedKind = if (selected) null else kind
+                                expanded = true
+                                visibleCount = WORLD_SET_PAGE_SIZE
+                            }
+                            .padding(4.dp).testTag("unesco-filter-${kind.name.lowercase()}"),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        UnescoKindIcon(kind, Modifier.size(22.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(strings.text(kind.labelKey()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                            val percent = if (members.isEmpty()) 0 else (collected * 100.0 / members.size).toInt()
+                            Text("$collected / ${members.size} · $percent%", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            WorldSetProgressBar(if (members.isEmpty()) 0f else collected.toFloat() / members.size, kind.tint())
+                        }
+                    }
+                }
+                val unknownCount = summary.members.count { it.unescoKind == null }
+                if (unknownCount > 0) Text("${strings.text(UiTextWorld.UNESCO_UNKNOWN)} · $unknownCount", style = MaterialTheme.typography.labelSmall)
+                if (selectedKind != null) TextButton(onClick = { selectedKind = null; visibleCount = WORLD_SET_PAGE_SIZE }) {
+                    Text(strings.text(UiTextWorld.UNESCO_ALL))
+                }
+                if (onBrowseUnesco != null) TextButton(
+                    onClick = { onBrowseUnesco(selectedKind) },
+                    modifier = Modifier.testTag("unesco-browse-explore")
+                ) { Text(strings.text(UiTextWorld.UNESCO_BROWSE)) }
+            }
+
             if (summary.members.isNotEmpty() || (onAction != null && summary.actionLabel != null)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -190,7 +244,7 @@ internal fun WorldSetCard(
             if (expanded && summary.members.isNotEmpty()) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    summary.members.take(visibleCount).forEach { member ->
+                    filteredMembers.take(visibleCount).forEach { member ->
                         val memberId = member.entityId
                         Row(
                             modifier = Modifier.fillMaxWidth().let {
@@ -201,6 +255,13 @@ internal fun WorldSetCard(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            if (member.unescoKind != null) PlaceArt(
+                                artKey = member.artKey,
+                                category = CollectibleCategory.fromPlaceCode(member.categoryCode),
+                                state = if (member.visited) InkState.INKED else InkState.GHOST,
+                                size = 48.dp,
+                                modifier = Modifier.padding(end = 8.dp)
+                            )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = member.label,
@@ -209,6 +270,10 @@ internal fun WorldSetCard(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
+                                member.unescoKind?.let {
+                                    UnescoKindLabel(it)
+                                    UnescoAttractionMetadata(member.categoryCode, member.worldSetCodes)
+                                }
                                 member.detail?.let { d ->
                                     Text(
                                         text = d,
@@ -229,7 +294,7 @@ internal fun WorldSetCard(
                             }
                         }
                     }
-                    val remaining = summary.members.size - visibleCount
+                    val remaining = filteredMembers.size - visibleCount
                     if (remaining > 0) {
                         TextButton(
                             onClick = { visibleCount += WORLD_SET_PAGE_SIZE },

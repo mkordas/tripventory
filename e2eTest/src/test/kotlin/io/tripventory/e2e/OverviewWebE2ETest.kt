@@ -164,8 +164,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-no-visits").waitFor()
         page.locator("#entity-set-world_icons_250").clickCompose()
         page.locator("#entity-set-panel").waitFor()
-        page.locator("#entity-set-filter-missing").clickCompose()
-        page.locator("#entity-set-more").clickCompose()
+        // The All and Missing pages reuse the same More button. Wait for the
+        // edition counts and the new page before scrolling to its pagination control.
+        val missing = page.locator("#entity-set-filter-missing")
+        missing.filter(Locator.FilterOptions().setHasText("·")).clickCompose()
+        page.locator("#entity-set-filter-missing[aria-selected=true]").waitFor()
+        page.locator("#entity-set-more:not([aria-disabled=true])").clickCompose()
         page.locator("#entity-set-member-list").waitFor()
         page.locator("#entity-set-member-missing").first().waitFor()
         page.locator("#entity-set-close").clickCompose()
