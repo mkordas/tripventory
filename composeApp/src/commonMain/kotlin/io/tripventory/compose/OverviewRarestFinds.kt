@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -105,16 +106,12 @@ internal fun OverviewRarestFindsBand(
     val finds = state.cached?.result?.items.orEmpty()
     // A verified empty collection is not a reason to take up space. An unknown result is not a verified empty collection.
     if (finds.isEmpty() && !state.failed && (!state.loading || state.cached != null)) return
-    Surface(
+    Column(
         modifier = Modifier.fillMaxWidth().testTag(OverviewSection.RARITY_VAULT_PREVIEW.bandTestTag),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(strings.text(UiTextWorld.OVERVIEW_SECTION_RARITY_VAULT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             if (finds.isNotEmpty()) {
-                Text(strings.text(UiTextWorld.OVERVIEW_RAREST_FINDS_INTRO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (!state.fresh) {
                     state.cached?.let {
                         Text(strings.text(UiTextWorld.OVERVIEW_RAREST_FINDS_INCOMPLETE, strings.date(it.fetchedAt)),
@@ -125,7 +122,25 @@ internal fun OverviewRarestFindsBand(
                     Text(strings.text(UiTextWorld.OVERVIEW_RAREST_FINDS_PENDING), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                finds.forEach { find -> RarestFindRow(find, onOpen) }
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val scale = LocalDensity.current.fontScale
+                    val columns = when {
+                        scale > 1.3f -> 1
+                        maxWidth >= 456.dp -> 3
+                        maxWidth >= 288.dp -> 2
+                        else -> 1
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        finds.chunked(columns).forEach { group ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                group.forEach { find ->
+                                    RarestFindTile(find, Modifier.weight(1f), compactRow = columns == 1, onOpen = onOpen)
+                                }
+                                repeat(columns - group.size) { Spacer(Modifier.weight(1f)) }
+                            }
+                        }
+                    }
+                }
             } else if (state.loading) {
                 LoadingState(tag = "overview-rarest-finds-loading")
             } else {
@@ -138,34 +153,38 @@ internal fun OverviewRarestFindsBand(
                     Text(strings.text(UiTextEntity.RETRY))
                 }
             }
-        }
     }
 }
 
 @Composable
-private fun RarestFindRow(find: RarestFindDto, onOpen: (String) -> Unit) {
+private fun RarestFindTile(find: RarestFindDto, modifier: Modifier, compactRow: Boolean, onOpen: (String) -> Unit) {
     val focusManager = LocalFocusManager.current
     Surface(
         onClick = {
             focusManager.clearFocus(force = true)
             onOpen(find.geoEntityId)
         },
-        modifier = Modifier.fillMaxWidth().testTag("overview-rarest-find-${find.geoEntityId}"),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, find.tier.accent().copy(alpha = 0.35f))
+        modifier = modifier.testTag("overview-rarest-find-${find.geoEntityId}"),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, find.tier.accent().copy(alpha = 0.22f))
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(12.dp)) {
-            if (maxWidth < 240.dp || LocalDensity.current.fontScale > 1.4f) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RarestFindArtwork(find)
-                    RarestFindText(find)
-                }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                    RarestFindArtwork(find)
-                    Column(Modifier.weight(1f)) { RarestFindText(find) }
-                }
+        if (compactRow) {
+            Row(
+                Modifier.fillMaxWidth().padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                RarestFindArtwork(find)
+                Column(Modifier.weight(1f)) { RarestFindText(find) }
+            }
+        } else {
+            Column(
+                Modifier.fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                RarestFindArtwork(find)
+                RarestFindText(find)
             }
         }
     }
@@ -200,15 +219,13 @@ private fun RarestFindArtwork(find: RarestFindDto) {
 @Composable
 private fun RarestFindText(find: RarestFindDto) {
     val strings = LocalUiStrings.current
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(listOfNotNull(find.airportCode, find.name).distinct().joinToString(" · "),
             style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        val kind = when (find.kind) {
-            RarestFindKind.COUNTRY -> strings.text(UiTextEntity.TYPE_TERRITORIAL_UNIT)
-            RarestFindKind.AIRPORT -> strings.text(UiTextEntity.TYPE_AIRPORT)
-            RarestFindKind.SIGHT -> entityKindLabel("ATTRACTION", find.categoryCode, strings)
+        if (find.kind == RarestFindKind.SIGHT) {
+            Text(entityKindLabel("ATTRACTION", find.categoryCode, strings),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(kind, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val heritageKind = unescoKind(find.unescoKind)
         if (heritageKind != null) UnescoKindLabel(heritageKind)
         else if (find.isUnesco) Text("UNESCO", style = MaterialTheme.typography.labelMedium,
