@@ -83,6 +83,7 @@ internal fun OverviewTravelCard(
     /** Account-scoped preferences shared with the last Overview item. */
     sectionPrefs: OverviewSectionPrefs,
     onToggleSection: (OverviewSection) -> Unit,
+    onVisitsChanged: () -> Unit = {},
     /** Offline place catalogue behind the pending-edit Footprint/TP hint (TV-295); null hides the hint. */
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     /** Opens the screen that owns a Margin Note fact (TV-396). */
@@ -178,6 +179,7 @@ internal fun OverviewTravelCard(
             bestEffort { api.createVisit(request) }
             marking = false
             reload++
+            onVisitsChanged()
         }
     }
     fun applyDefinition(action: DefinitionAction) {

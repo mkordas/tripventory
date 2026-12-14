@@ -21,17 +21,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.countries.CountryCategorySelection
+import io.tripventory.compose.explore.UnescoProgressCache
+import io.tripventory.compose.explore.entityKindLabel
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.collectibleCategoryFor
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.RarityTier
@@ -39,6 +43,10 @@ import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.airports.displayRarity
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.serialization.builtins.ListSerializer
+import kotlin.time.Clock
 
 /** Individual collected entities, not trophy families. No new rarity or collection rules. */
 internal sealed interface RarestFind {
@@ -79,7 +87,7 @@ internal fun rarestFinds(
     val sightFinds = sights.filter { it.visited }.mapNotNull { item ->
         RarityTier.entries.firstOrNull { it.name == item.rarityTier }?.let { RarestFind.Sight(item, it) }
     }.sortedWith(compareByDescending<RarestFind.Sight> { it.tier.ordinal }.thenBy { it.id })
-    val domains = listOf(countryFinds, airportFinds, sightFinds)
+    val domains: List<List<RarestFind>> = listOf(countryFinds, airportFinds, sightFinds)
     return RarityTier.entries.asReversed().flatMap { tier ->
         val byDomain = domains.map { domain -> domain.filter { it.tier == tier && (tier >= RarityTier.EPIC || it.vaulted) }.distinctBy { it.id } }
         val vaulted = byDomain.flatten().filter { it.vaulted }
@@ -89,6 +97,13 @@ internal fun rarestFinds(
         }
     }.distinctBy { it.id }.take(3)
 }
+
+/** Sources may be temporarily unavailable; never describe partial or cached data as a definitive ranking. */
+internal data class RarestFindsData(
+    val finds: List<RarestFind>,
+    val sightDetails: Map<String, EntityDetailDto> = emptyMap(),
+    val incomplete: Boolean = false
+)
 
 @Composable
 internal fun OverviewRarestFindsHost(
@@ -100,30 +115,64 @@ internal fun OverviewRarestFindsHost(
     refreshKey: Any?,
     onOpen: (String) -> Unit
 ) {
-    var finds by remember(accountNamespace, api, refreshKey) { mutableStateOf<List<RarestFind>>(emptyList()) }
-    LaunchedEffect(api, catalogue, readCache, outbox, accountNamespace, refreshKey) {
-        val progress = cancellableRunCatching { api.countriesProgress() }.getOrNull()
-            ?: readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
-        val selection = CountryCategorySelection.fromProgress(progress)
-        val countries = progress?.countries.orEmpty().filter {
-            selection.isCounted(it) &&
-                WorldMapData.isVisibleKey(it.mapKey, selection.includeUkConstituents, false, selection.includeDisputedOverlays, selection.isoExpandedGroups)
+    val language = LocalUiStrings.current.language.code
+    var data by remember(accountNamespace, api, refreshKey, language) { mutableStateOf<RarestFindsData?>(null) }
+    LaunchedEffect(api, catalogue, readCache, outbox, accountNamespace, refreshKey, language) {
+        data = coroutineScope {
+            val countryRequest = async { cancellableRunCatching { api.countriesProgress() } }
+            val topRequest = async { cancellableRunCatching { api.listTopSights() } }
+            val unescoRequest = async {
+                cancellableRunCatching {
+                    val rows = api.listUnescoSights()
+                    check(UnescoProgressCache.isCompleteRoster(rows)) { "Incomplete UNESCO collection response" }
+                    UnescoProgressCache(language, Clock.System.now().toString(), rows)
+                }
+            }
+            val airportRead = cancellableRunCatching {
+                val airports = catalogue.all()
+                airports to loadVisitedAirportIds(airports, readCache, outbox)
+            }
+            val countryRead = countryRequest.await()
+            val topRead = topRequest.await()
+            val unescoRead = unescoRequest.await()
+            val progress = countryRead.getOrNull()
+                ?: readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
+            val selection = CountryCategorySelection.fromProgress(progress)
+            val countries = progress?.countries.orEmpty().filter {
+                selection.isCounted(it) &&
+                    WorldMapData.isVisibleKey(it.mapKey, selection.includeUkConstituents, false, selection.includeDisputedOverlays, selection.isoExpandedGroups)
+            }
+            val topSerializer = ListSerializer(SightCatalogItemDto.serializer())
+            val top = topRead.getOrNull()?.also { readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, topSerializer, it) }
+                ?: readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, topSerializer).orEmpty()
+            val unesco = unescoRead.getOrNull()?.also {
+                readCache.save(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer(), it)
+            } ?: readCache.load(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer())?.takeIf { it.isUsableFor(language) }
+            // Prefer a fresh roster over any cached one, including when a fresh row says a visit was removed.
+            val sights = (if (topRead.isSuccess && unescoRead.isFailure) top + unesco?.items.orEmpty()
+            else unesco?.items.orEmpty() + top).distinctBy { it.geoEntityId }
+            val (airports, visited) = airportRead.getOrNull() ?: (emptyList<AirportSnapshotEntryDto>() to emptySet())
+            val finds = rarestFinds(countries, airports, visited, sights)
+            // Only the at-most-three visible finds can request detail, never a request per collected sight.
+            val details = finds.filterIsInstance<RarestFind.Sight>().map { find ->
+                async {
+                    val detail = cancellableRunCatching { api.entityDetail(find.id) }.getOrNull()
+                    detail?.takeIf { it.visited && it.rarityTier == find.tier.name }?.let { find.id to it }
+                }
+            }.mapNotNull { it.await() }.toMap()
+            RarestFindsData(finds, details, countryRead.isFailure || topRead.isFailure || unescoRead.isFailure || airportRead.isFailure)
         }
-        val airports = cancellableRunCatching { catalogue.all() }.getOrDefault(emptyList())
-        val visited = cancellableRunCatching { loadVisitedAirportIds(airports, readCache, outbox) }.getOrDefault(emptySet())
-        // Both existing curated feeds can refer to the same entity. The projection deduplicates by canonical ID.
-        val sights = cancellableRunCatching { api.listTopSights() }.getOrDefault(emptyList()) +
-            cancellableRunCatching { api.listUnescoSights() }.getOrDefault(emptyList())
-        finds = rarestFinds(countries, airports, visited, sights)
     }
-    if (finds.isEmpty()) return
-    OverviewRarestFindsBand(finds, onOpen)
+    val current = data ?: return
+    if (current.finds.isEmpty()) return
+    OverviewRarestFindsBand(current, onOpen)
 }
 
 @Composable
-internal fun OverviewRarestFindsBand(finds: List<RarestFind>, onOpen: (String) -> Unit) {
-    if (finds.isEmpty()) return
+internal fun OverviewRarestFindsBand(data: RarestFindsData, onOpen: (String) -> Unit) {
+    if (data.finds.isEmpty()) return
     val strings = LocalUiStrings.current
+    val focusManager = LocalFocusManager.current
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(OverviewSection.RARITY_VAULT_PREVIEW.bandTestTag),
         shape = RoundedCornerShape(20.dp),
@@ -133,9 +182,16 @@ internal fun OverviewRarestFindsBand(finds: List<RarestFind>, onOpen: (String) -
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(strings.text(UiTextWorld.OVERVIEW_SECTION_RARITY_VAULT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(strings.text(UiTextWorld.OVERVIEW_RAREST_FINDS_INTRO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            finds.forEach { find ->
+            if (data.incomplete) {
+                Text(strings.text(UiTextWorld.OVERVIEW_RAREST_FINDS_INCOMPLETE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            data.finds.forEach { find ->
+                val sightDetail = data.sightDetails[find.id]
                 Surface(
-                    onClick = { onOpen(find.id) },
+                    onClick = {
+                        focusManager.clearFocus(force = true)
+                        onOpen(find.id)
+                    },
                     modifier = Modifier.fillMaxWidth().testTag("overview-rarest-find-${find.id}"),
                     shape = RoundedCornerShape(14.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -147,8 +203,8 @@ internal fun OverviewRarestFindsBand(finds: List<RarestFind>, onOpen: (String) -
                                 is RarestFind.Country -> CountryFlag(find.item, Modifier.size(44.dp, 30.dp))
                                 is RarestFind.Airport -> Icon(StatIcons.FlightTakeoff, contentDescription = null, tint = find.tier.accent(), modifier = Modifier.size(32.dp))
                                 is RarestFind.Sight -> PlaceArt(
-                                    artKey = find.item.illustrationAssetKey,
-                                    category = collectibleCategoryFor(find.item.categoryCode, find.item.categoryCode),
+                                    artKey = sightDetail?.artKey ?: find.item.illustrationAssetKey,
+                                    category = collectibleCategoryFor(find.item.categoryCode, sightDetail?.categoryCode ?: find.item.categoryCode),
                                     state = InkState.INKED,
                                     size = 52.dp
                                 )
@@ -161,16 +217,24 @@ internal fun OverviewRarestFindsBand(finds: List<RarestFind>, onOpen: (String) -
                                 is RarestFind.Sight -> find.item.name
                             }
                             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            when (find) {
-                                is RarestFind.Airport -> AirportRarityBadge(find.item)
-                                else -> RarityBadge(find.tier)
+                            val type = when (find) {
+                                is RarestFind.Country -> strings.text(UiTextEntity.TYPE_TERRITORIAL_UNIT)
+                                is RarestFind.Airport -> strings.text(UiTextEntity.TYPE_AIRPORT)
+                                is RarestFind.Sight -> {
+                                    val kind = sightDetail?.let { entityKindLabel(it, strings) } ?: strings.text(UiTextEntity.TYPE_ATTRACTION)
+                                    listOfNotNull(kind, "UNESCO".takeIf { find.item.unescoRef != null || sightDetail?.unescoKind != null }, find.item.countryName)
+                                        .distinct().joinToString(" · ")
+                                }
                             }
+                            Text(type, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            RarityBadge(find.tier)
+                            if (find.vaulted) GoldenCrest()
                             val detail = when (find) {
                                 is RarestFind.Country -> strings.visitorsLine(find.item.annualVisitors)
                                 is RarestFind.Airport -> find.item.displayRarity().explanation?.let {
                                     strings.text(UiTextAviation.AIRPORT_RARITY_EXPLAIN_PREFIX + it.name)
                                 } ?: find.item.annualPassengers?.let { strings.passengersLine(it, find.item.passengersYear) }
-                                is RarestFind.Sight -> find.item.countryName
+                                is RarestFind.Sight -> sightDetail?.rarityBecause?.let { strings.text(UiTextEntity.BECAUSE, it) }
                             }
                             detail?.takeIf { it.isNotBlank() }?.let {
                                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

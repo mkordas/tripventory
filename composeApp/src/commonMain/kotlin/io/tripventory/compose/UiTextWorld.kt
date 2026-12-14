@@ -419,6 +419,7 @@ object UiTextWorld {
     const val OVERVIEW_SECTION_WORLD_SETS = "overview.section_world_sets"
     const val OVERVIEW_SECTION_RARITY_VAULT = "overview.section_rarity_vault"
     const val OVERVIEW_RAREST_FINDS_INTRO = "overview.rarest_finds_intro"
+    const val OVERVIEW_RAREST_FINDS_INCOMPLETE = "overview.rarest_finds_incomplete"
     const val OVERVIEW_SECTION_MONTHLY_CHART = "overview.section_monthly_chart"
     const val OVERVIEW_SECTION_MARGIN_NOTE = "overview.section_margin_note"
     const val OVERVIEW_WORLD_SETS_EMPTY = "overview.world_sets_empty"

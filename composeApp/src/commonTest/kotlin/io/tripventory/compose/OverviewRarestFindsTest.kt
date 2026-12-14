@@ -38,6 +38,12 @@ class OverviewRarestFindsTest {
     }
 
     @Test
+    fun explicitlyVaultedAirportRetainsHistoricTierBelowEpic() {
+        val airports = listOf(airport("historic", "RARE", true), airport("ordinary", "RARE"))
+        assertEquals(listOf("historic"), rarestFinds(emptyList(), airports, setOf("historic", "ordinary"), emptyList()).map { it.id })
+    }
+
+    @Test
     fun emptyCollectionHasNoPlaceholder() {
         assertTrue(rarestFinds(emptyList(), emptyList(), emptySet(), emptyList()).isEmpty())
     }

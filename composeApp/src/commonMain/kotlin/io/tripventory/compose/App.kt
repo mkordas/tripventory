@@ -251,6 +251,7 @@ fun App(
     val accountNamespace = googleAccount?.subject ?: "local"
     val overviewPrefsStore = remember { OverviewSectionPrefsStore() }
     var overviewPrefs by remember(accountNamespace) { mutableStateOf(overviewPrefsStore.load(accountNamespace)) }
+    var overviewVisitRevision by remember(accountNamespace) { mutableIntStateOf(0) }
     val setBrowseMemory = remember(accountNamespace) { io.tripventory.compose.explore.SetBrowseMemory() }
     val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
@@ -444,6 +445,7 @@ fun App(
                             onCountryPreferencesChanged = { countryPrefsVersion++ },
                             logbook = activeLogbookApi,
                             sectionPrefs = overviewPrefs,
+                            onVisitsChanged = { overviewVisitRevision++ },
                             onToggleSection = { section ->
                                 overviewPrefs = overviewPrefs.toggled(section)
                                 overviewPrefsStore.save(accountNamespace, overviewPrefs)
@@ -478,7 +480,7 @@ fun App(
                             OverviewRarestFindsHost(
                                 api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache,
                                 outbox = offlineOutbox, accountNamespace = accountNamespace,
-                                refreshKey = listOf(state.savedFlights, pendingMutations, dashboardState.summary, countryPrefsVersion, activeLanguageTag),
+                                refreshKey = listOf(state.savedFlights, pendingMutations, dashboardState.summary, countryPrefsVersion, overviewVisitRevision, activeLanguageTag),
                                 onOpen = { navigate(AppRoute.EntityCard(it)) }
                             )
                         }
