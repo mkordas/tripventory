@@ -1,0 +1,3 @@
+# The demo gives each airport its city's coordinates; the airports below are far from their city centre, so their real position is set here.
+# iata	lat	lon
+IST	41.2753	28.7519

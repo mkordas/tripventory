@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.common.userFacingError
+import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.DiscoveryPromptDto
 import kotlinx.coroutines.launch
 
@@ -40,6 +41,7 @@ internal fun FlightDiscoveryPrompts(flightId: String, api: FlightApi, strings: U
     var prompts by remember(flightId, api) { mutableStateOf<List<DiscoveryPromptDto>>(emptyList()) }
     var busy by remember(flightId, api) { mutableStateOf(false) }
     var error by remember(flightId, api) { mutableStateOf<String?>(null) }
+    var visitFor by remember(flightId, api) { mutableStateOf<DiscoveryPromptDto?>(null) }
     val scope = rememberCoroutineScope()
 
     suspend fun reload() {
@@ -89,6 +91,13 @@ internal fun FlightDiscoveryPrompts(flightId: String, api: FlightApi, strings: U
                                 modifier = Modifier.testTag("flight-discovery-transit")
                             ) { Text(strings.text(UiTextDiscovery.ACTION_TRANSIT)) }
                         }
+                        if (DiscoveryPromptLogic.canRegisterVisit(prompt)) {
+                            Button(
+                                enabled = !busy,
+                                onClick = { visitFor = prompt },
+                                modifier = Modifier.testTag("flight-discovery-visited")
+                            ) { Text(strings.text(UiTextDiscovery.ACTION_VISITED)) }
+                        }
                         TextButton(
                             enabled = !busy,
                             onClick = { run({ api.dismissDiscoveryPrompt(prompt.key) }, changed = false) },
@@ -98,5 +107,17 @@ internal fun FlightDiscoveryPrompts(flightId: String, api: FlightApi, strings: U
                 }
             }
         }
+    }
+    visitFor?.let { prompt ->
+        VisitSheet(
+            prompt = prompt,
+            strings = strings,
+            onDismissRequest = { visitFor = null },
+            onSave = { date ->
+                val sightId = prompt.sightId
+                visitFor = null
+                if (sightId != null) run({ api.registerDiscoveryVisit(CreateVisitRequestDto(sightId, "EXACT_DAY", date, date)) }, changed = true)
+            }
+        )
     }
 }

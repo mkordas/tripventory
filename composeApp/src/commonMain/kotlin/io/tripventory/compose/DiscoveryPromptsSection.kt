@@ -442,7 +442,7 @@ private fun PromptCard(
 
 /** Registers a visit to the sight: the date is prefilled with the earliest realistic arrival and stays editable. */
 @Composable
-private fun VisitSheet(
+internal fun VisitSheet(
     prompt: DiscoveryPromptDto,
     strings: UiStrings,
     onDismissRequest: () -> Unit,

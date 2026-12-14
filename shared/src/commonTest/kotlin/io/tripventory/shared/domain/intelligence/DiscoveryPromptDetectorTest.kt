@@ -190,6 +190,13 @@ class DiscoveryPromptDetectorTest {
         assertEquals(listOf("DATE_ONLY_LAYOVER|a|b"), prompts.map { it.key })
     }
 
+    @Test
+    fun aStayOfOverThirtyDaysAsksAboutNoSights() {
+        val near = sight("near", RarityTier.EPIC, true, 38.72, -9.13)
+        assertEquals(listOf("near"), wondersAt(100.0, 30 * 24, near))
+        assertTrue(wondersAt(100.0, 30 * 24 + 1, near).isEmpty())
+    }
+
     private fun wondersAt(radiusKm: Double, stayHours: Long, vararg sights: DiscoverySight, dismissed: Set<String> = emptySet()) =
         DiscoveryPromptDetector.detect(
             listOf(timed("a", waw, lis, 0, 4 * hour), timed("b", lis, waw, (4 + stayHours) * hour, (8 + stayHours) * hour)),

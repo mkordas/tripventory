@@ -91,6 +91,9 @@ object DiscoveryPromptDetector {
     const val OPEN_JAW_MAX_DISTANCE_KM = 1_500.0
     const val WONDER_RADIUS_KM = 100.0
 
+    /** Between two flights this far apart the user was living or staying there, not passing through: nearby sights are not asked about. */
+    const val WONDER_MAX_STAY_DAYS = 30L
+
     /** The user can widen the sight search in steps of [WONDER_RADIUS_STEP_KM] up to this distance. */
     const val WONDER_MAX_RADIUS_KM = 500.0
     const val WONDER_RADIUS_STEP_KM = 100
@@ -273,6 +276,8 @@ object DiscoveryPromptDetector {
         val timed = arrival != null && departure != null
         val stayMinutes: Long = if (timed) (departure!! - arrival!!) / 60_000L
         else (departing.departureDay - arriving.arrivalDay) * 24 * 60
+        // A gap of over a month is a home or long stay, not a stopover: stay quiet instead of asking about every sight around.
+        if (stayMinutes > WONDER_MAX_STAY_DAYS * 24 * 60) return emptyList()
         // Without clock times, only a multi-day gap is certainly long enough for a day trip.
         if (!timed && departing.departureDay - arriving.arrivalDay < MULTI_DAY_STAY_DAYS) return emptyList()
         // A short gap cannot fit even a sight at the airport: skip the catalogue lookup altogether.

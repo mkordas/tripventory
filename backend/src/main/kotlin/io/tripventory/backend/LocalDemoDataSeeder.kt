@@ -119,6 +119,10 @@ class LocalDemoDataSeeder(
 
     /** Adds the other airports of demo cities (all of London's, for example); idempotent, so existing databases get them on the next start. */
     private fun seedExtraAirports() {
+        // Idempotent: also moves airports of databases seeded earlier to their real position (Istanbul Airport is ~40 km from the old city-centre point).
+        LocalDemoData.airportCoordinates().forEach { (iata, position) ->
+            jdbc.update("UPDATE airport_detail SET latitude = ?, longitude = ? WHERE current_iata_code = ?", position.first, position.second, iata)
+        }
         LocalDemoData.extraAirports().forEach { airport ->
             val country = countryId(airport.iso2) ?: return@forEach
             val place = DemoPlace(airport.city, airport.iso2, airport.latitude, airport.longitude, airport.iata, airport.icao, airport.name, airport.timeZone, airport.annualPassengers, airport.passengersYear)

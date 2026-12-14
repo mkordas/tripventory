@@ -59,6 +59,10 @@ object LocalDemoData {
         DemoAirport(c[0], c[1], c[2], c[3], c[4], c[5].toDouble(), c[6].toDouble(), c[7], c[8].toLongOrNull(), c[9].toIntOrNull(), c[10] != "false")
     }
 
+    /** IATA code to the airport's own position, for airports well away from the city centre the demo places use by default. */
+    fun airportCoordinates(text: String = resource("demo-airport-coordinates.tsv")): Map<String, Pair<Double, Double>> =
+        rows(text, 3).associate { it[0] to (it[1].toDouble() to it[2].toDouble()) }
+
     fun flights(text: String = resource("demo-flights.tsv")): List<DemoFlight> = rows(text, 5).map { c ->
         DemoFlight(c[0], LocalTime.parse(c[1]), c[2], c[3], c[4])
     }
