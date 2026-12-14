@@ -296,8 +296,22 @@ def prepare(checkout, output, inkscape, preview):
             raise ValueError("Incomplete full preview pack")
         if sum(item[3] for item in rendered.values()) > MAX_PACK_BYTES:
             raise ValueError("Airline raster pack exceeds 4 MiB")
-        (catalogue / RASTER_INDEX).write_bytes(table(RASTER_HEADER, selected))
+        # Supplemental bytes are separately source-qualified and never fetched by this importer.
+        extras = supplemental_rows()
+        for row in supplemental_rasters(extras):
+            mark = row["mark_sha"]
+            data = (RESOURCES / "files/catalogue/airline-marks" / (mark + ".png")).read_bytes()
+            if sha256(data) != row["png_sha256"] or mark in rendered:
+                raise ValueError("Invalid supplemental mark or source-hash collision")
+            _, _, ink = png_info(data)
+            bounds[mark] = ink
+            (marks / (mark + ".png")).write_bytes(data)
+        if sum(p.stat().st_size for p in marks.glob("*.png")) > MAX_PACK_BYTES:
+            raise ValueError("Combined raster pack exceeds 4 MiB")
+        (catalogue / RASTER_INDEX).write_bytes(table(RASTER_HEADER,
+            sorted(selected + supplemental_rasters(extras), key=lambda r: r["slug"])))
         (catalogue / INK_INDEX).write_bytes(ink_table(bounds))
+        (catalogue / EXTRA_IDENTITIES).write_bytes(supplemental_identities(extras))
         (stage / "render-evidence.tsv").write_bytes(table(
             ("slug", "mark_sha", "png_sha256", "renderer", "width", "height", "bytes"), evidence))
         if preview:
@@ -307,10 +321,69 @@ def prepare(checkout, output, inkscape, preview):
     print(f"Prepared {len(selected)} identities, {len(rendered)} unique PNGs ({'preview only' if preview else 'approved'})")
 
 
+EXTRA_APPROVALS = META / "airline-extra-approvals.tsv"
+EXTRA_IDENTITIES = "airline-brand-extra-identities.tsv"
+EXTRA_HEADER = ("slug", "name", "iata", "icao", "valid_from", "mark_sha",
+                "source_sha256", "png_sha256", "raster_input_sha256", "source_page",
+                "source_url", "source_revision", "license", "license_url", "author",
+                "renderer", "approved_on", "owner_evidence", "scope")
+IDENTITY_HEADER = ("slug", "name", "iata", "icao", "founded", "ceased", "brand_since", "mark_sha")
+
+
+def supplemental_rows():
+    rows = read_table(EXTRA_APPROVALS, EXTRA_HEADER)
+    with (META / "coverage-follow-up.tsv").open(encoding="utf-8", newline="") as stream:
+        candidates = {r["iata"]: r for r in csv.DictReader(stream, delimiter="\t")}
+    sources = source_rows()
+    slugs = set(sources)
+    codes = {code for row in sources.values() for code in (row["iata"], row["icao"])}
+    for row in rows:
+        candidate = candidates.get(row["iata"])
+        if (candidate is None or candidate["icao"] != row["icao"] or candidate["name"] != row["name"]
+                or candidate["status"] != "IMPORTED" or row["slug"] in slugs
+                or not re.fullmatch(r"[a-z0-9-]+", row["slug"])
+                or row["iata"] in codes or row["icao"] in codes
+                or not re.fullmatch(r"[A-Z0-9]{2}", row["iata"]) or not re.fullmatch(r"[A-Z]{3}", row["icao"])):
+            raise ValueError(f"Unmatched supplemental identity: {row['slug']}")
+        slugs.add(row["slug"])
+        codes.update((row["iata"], row["icao"]))
+        if (not re.fullmatch(r"[0-9a-f]{40}", row["mark_sha"])
+                or any(not re.fullmatch(r"[0-9a-f]{64}", row[k]) for k in
+                       ("source_sha256", "png_sha256", "raster_input_sha256"))
+                or date(row["approved_on"]) > datetime.date.today()
+                or date(row["valid_from"]) > date(row["approved_on"])
+                or row["scope"] != REVIEW_SCOPE
+                or row["owner_evidence"] != "https://github.com/mkordas/tripventory/pull/239#issuecomment-7717993715"
+                or not row["source_page"].startswith("https://")
+                or not row["source_url"].startswith(("https://upload.wikimedia.org/", "https://images.squarespace-cdn.com/"))
+                or not row["source_revision"] or not row["license"] or not row["author"]
+                or not row["renderer"].startswith("Pillow ")):
+            raise ValueError(f"Missing exact supplemental approval: {row['slug']}")
+        if row["license"].startswith("CC ") and not row["license_url"].startswith("https://creativecommons.org/"):
+            raise ValueError("Missing Creative Commons licence URL")
+    if {r["iata"] for r in rows} != {r["iata"] for r in candidates.values() if r["status"] == "IMPORTED"}:
+        raise ValueError("Supplemental coverage status differs from approval ledger")
+    return sorted(rows, key=lambda r: r["slug"])
+
+
+def supplemental_identities(rows):
+    return table(IDENTITY_HEADER, [dict(slug=r["slug"], name=r["name"], iata=r["iata"], icao=r["icao"],
+                                       founded="", ceased="", brand_since=r["valid_from"][:4],
+                                       mark_sha=r["mark_sha"]) for r in rows])
+
+
+def supplemental_rasters(rows):
+    return [dict(**{key: r[key] for key in ("slug", "mark_sha", "valid_from", "png_sha256")},
+                 valid_through="") for r in rows]
+
+
 def check_installed(release=False):
     sources = source_rows()
-    rows = approvals(sources)
+    extras = supplemental_rows()
+    rows = sorted(approvals(sources) + supplemental_rasters(extras), key=lambda r: r["slug"])
     catalogue = RESOURCES / "files/catalogue"
+    if (catalogue / EXTRA_IDENTITIES).read_bytes() != supplemental_identities(extras):
+        raise ValueError("Supplemental identity index differs from approvals")
     expected = table(RASTER_HEADER, rows)
     if (catalogue / RASTER_INDEX).read_bytes() != expected:
         raise ValueError("Runtime raster index is not the approved projection")

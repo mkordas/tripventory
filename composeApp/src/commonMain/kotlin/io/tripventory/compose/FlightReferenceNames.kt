@@ -29,6 +29,10 @@ internal object FlightReferenceNames {
         airlines = airlines + loadOrDefault(emptyMap()) { Utf8Properties.parseStrict(readBundledResourceBytes("files/catalogue/airline-icao-names.properties").decodeToString()) }
         aircraft = loadOrDefault(emptyMap()) { Utf8Properties.parseStrict(readBundledResourceBytes("files/catalogue/aircraft-types.properties").decodeToString()) }
         identities = loadOrDefault(FlightAirlineIdentities(emptyList())) { parseFlightAirlineIdentities(readBundledResourceBytes(AIRLINE_IDENTITY_PACK).decodeToString()) }
+        val extra = loadOrDefault(FlightAirlineIdentities(emptyList())) {
+            parseFlightAirlineIdentities(readBundledResourceBytes("files/catalogue/airline-brand-extra-identities.tsv").decodeToString())
+        }
+        identities = FlightAirlineIdentities(identities.carriers + extra.carriers)
         loaded = true
     }
 

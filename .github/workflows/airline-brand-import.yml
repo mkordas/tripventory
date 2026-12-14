@@ -5,6 +5,7 @@ on:
       - 'catalogue-art/airlines/**'
       - 'scripts/import-airline-brand-icons.py'
       - 'scripts/prepare-airline-brand-rasters.py'
+      - 'scripts/import-airline-extra-marks.py'
       - 'scripts/tests/test_airline_brand_rasters.py'
       - 'composeApp/src/commonMain/composeResources/files/catalogue/airline-**'
       - '.github/workflows/airline-brand-import.yml'

@@ -1,0 +1,84 @@
+name: Import supplemental airline marks (one-time)
+on:
+  pull_request:
+    types: [synchronize]
+    paths: ['.github/workflows/airline-extra-promote.yml']
+permissions: {}
+concurrency:
+  group: airline-extra-239
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.repository == 'mkordas/tripventory' && github.event.pull_request.number == 239 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'flight-airline-brand-icons'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Confirm exact approved starting revision
+        run: test "$(git rev-parse HEAD^)" = a291e18dfac9f041462117f94ef469c9f67581b7
+      - name: Fetch and verify exact supplemental artwork
+        run: |
+          if ! python3 -c 'import PIL'; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends python3-pil
+          fi
+          python3 scripts/import-airline-extra-marks.py
+          python3 scripts/prepare-airline-brand-rasters.py --check-release
+      - name: Stage exact output only
+        run: |
+          set -euo pipefail
+          META=catalogue-art/airlines
+          RES=composeApp/src/commonMain/composeResources/files/catalogue
+          OUT=build/extra-airline-handoff
+          mkdir -p "$OUT/$META" "$OUT/$RES/airline-marks"
+          cp "$META/"{airline-extra-approvals.tsv,coverage-follow-up.tsv,AIRLINE_EXTRA_CREDITS.txt} "$OUT/$META/"
+          cp "$RES/"{airline-brand-extra-identities.tsv,airline-brand-rasters.tsv,airline-brand-ink.tsv,airline-extra-credits.txt} "$OUT/$RES/"
+          git ls-files --others --exclude-standard "$RES/airline-marks" | while read -r file; do cp "$file" "$OUT/$RES/airline-marks/"; done
+          test "$(find "$OUT/$RES/airline-marks" -name '*.png' | wc -l)" -gt 0
+      - uses: actions/upload-artifact@v5
+        with:
+          name: extra-airline-handoff
+          path: build/extra-airline-handoff/
+          retention-days: 1
+          if-no-files-found: error
+  commit:
+    needs: render
+    if: github.repository == 'mkordas/tripventory' && github.event.pull_request.number == 239 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'flight-airline-brand-icons'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v5
+        with:
+          name: extra-airline-handoff
+          path: build/extra-airline-handoff
+      - name: Validate and commit only generated resources
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/flight-airline-brand-icons | cut -f1)" = "$(git rev-parse HEAD)"
+          META=catalogue-art/airlines
+          RES=composeApp/src/commonMain/composeResources/files/catalogue
+          HANDOFF=build/extra-airline-handoff
+          cp "$HANDOFF/$META/"{airline-extra-approvals.tsv,coverage-follow-up.tsv,AIRLINE_EXTRA_CREDITS.txt} "$META/"
+          cp "$HANDOFF/$RES/"{airline-brand-extra-identities.tsv,airline-brand-rasters.tsv,airline-brand-ink.tsv,airline-extra-credits.txt} "$RES/"
+          for file in "$HANDOFF/$RES/airline-marks/"*.png; do
+            test ! -e "$RES/airline-marks/$(basename "$file")"
+            cp "$file" "$RES/airline-marks/"
+          done
+          python3 scripts/prepare-airline-brand-rasters.py --check-release
+          git add -- "$META/airline-extra-approvals.tsv" "$META/coverage-follow-up.tsv" "$META/AIRLINE_EXTRA_CREDITS.txt" "$RES/airline-brand-extra-identities.tsv" "$RES/airline-brand-rasters.tsv" "$RES/airline-brand-ink.tsv" "$RES/airline-extra-credits.txt" "$RES/airline-marks"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "feat(flights): bundle supplemental airline marks (TV-412)"
+          git push origin HEAD:refs/heads/flight-airline-brand-icons
