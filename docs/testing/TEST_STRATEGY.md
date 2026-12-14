@@ -189,6 +189,21 @@ Coverage is measured with Kover. Coverage percentages are diagnostic and should 
 
 Use independent expected facts, existing fixture helpers, fakes and PostGIS. Run focused tests and normal changed-code/CI gates; avoid repeated full suites locally. Cite existing test names/results, not lengthy N/A checklists. Failed/skipped/unexecuted required gates remain pending.
 
+## Review and context budget
+
+Same acceptance criteria at every tier. Review scope follows changed behavior, not an arbitrary token cap. Inspect the complete changed diff, plus relevant call sites/contracts/tests; read more whenever evidence is incomplete. Never use cost to justify an unreviewed security, data-integrity or domain risk.
+
+| Actual change risk | Review effort and scope |
+|---|---|
+| Local, fully specified leaf (copy, icon, data row, pure refactor) | Focused direct review or low/medium review effort; verify relevant invariant, existing tests and rendered result where visual. No separate heavyweight review merely because a PR exists. |
+| Ordinary feature, new API consumer or interaction | Medium or high as complexity requires; review changed diff, caller/callee contract, failure paths and targeted regression evidence. |
+| Canonical policy, schema/migration, write concurrency, privacy/security, shared design system, complex Motion/GPS, architectural/owner decision | High or extra-high/maximum as needed; independent review when available, broader dependencies/regression matrix and required owner approval. Escalate from any tier when this risk emerges. |
+
+- Keep the current ticket, changed files, selected contract sections and concrete failures in working context; avoid full backlog, entire catalogue/manifests, full raw logs and repeated repository trees. Use symbol/path search, file ranges, compact tool outputs, and deterministic validation for mechanical checks. Do not truncate needed evidence.
+- Review initial diff once with appropriate effort. After corrections review the delta and affected dependencies against previous findings; reopen full review when behavior, shared contract, scope, merge or unresolved risks materially change. A different reviewer may need the full changed diff. Never hide findings or reuse a verdict from an invalidated revision.
+- Preserve a concise revision-bound handoff: ticket, PR/head, changed contracts/paths, unresolved findings, test command/results and pending checks. On CI wake read only current head/status, new failures and relevant changed context; do not re-ingest completed investigation, images, successful logs or unchanged files. Treat code/fixtures/dependencies/config changes as invalidation of relevant evidence.
+- Use the existing quiet scripts and reuse Gradle incremental outputs; focused red/green when useful, one final changed-code gate plus required UI smoke, CI remains authoritative. Avoid duplicating an unfiltered local module run immediately before check-changed. Re-run affected checks after edits/merges; skipped, stale or unavailable checks are not passes. Do not disable mandatory jobs or reduce regression coverage.
+
 ## Visual quality gate
 
 [Principles §5](../architecture/PRODUCT_PRINCIPLES.md#5-premium-coherent-ui-mandatory) apply to all visual changes. Choose the smallest sufficient risk class independently of model tier. All visual classes require actual final-state screenshots inline in the PR and inspection against the nearest existing screen. No before screenshots, no new capture for nonvisual commits.
