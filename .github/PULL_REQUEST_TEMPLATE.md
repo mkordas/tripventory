@@ -6,6 +6,9 @@
 
 ## Changed files / areas
 
+## UI evidence (if UI changes)
+<!-- Final rendered screenshots/frames with synthetic data; link actual artifacts and independent visual review. No before screenshots. -->
+
 ## Tests
 ```bash
 scripts/check.sh <module> [filter]
