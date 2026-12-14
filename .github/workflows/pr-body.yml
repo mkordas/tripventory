@@ -1,0 +1,21 @@
+name: PR body
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  body:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check PR body
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          BASE: origin/${{ github.event.pull_request.base.ref }}
+        run: |
+          printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
+          bash scripts/test-check-pr-body.sh
+          bash scripts/check-pr-body.sh "$RUNNER_TEMP/body.md" "$BASE"

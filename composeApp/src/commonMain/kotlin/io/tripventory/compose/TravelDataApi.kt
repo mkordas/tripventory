@@ -20,6 +20,7 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AccountErasureResponseDto
 import io.tripventory.shared.api.LastMemberDto
+import io.tripventory.shared.api.MemoryHuntPageDto
 import io.tripventory.shared.api.ProfileDto
 import io.tripventory.shared.api.UpdateProfileRequestDto
 import io.tripventory.shared.api.AchievementObservationDto
@@ -109,6 +110,8 @@ interface TravelDataApi {
     suspend fun lastMembers(): List<LastMemberDto> = emptyList()
     /** One page of a set's members; [filter] is `ALL`, `COLLECTED` or `MISSING` (TV-327). */
     suspend fun setMembersPage(collectionId: String, filter: String, cursor: String? = null, limit: Int = 24): SetMemberPageDto = SetMemberPageDto()
+    /** One page of unmarked places inside a collected country or OD-11 city; read-only (TV-353). */
+    suspend fun memoryHunt(entityId: String, cursor: String? = null, limit: Int = 30): MemoryHuntPageDto = MemoryHuntPageDto()
     suspend fun attractionAchievements(attractionId: String): List<AttractionAchievementDto> = emptyList()
     suspend fun confirmAttractionAchievement(attractionId: String, slug: String, observation: AchievementObservationDto): Unit =
         throw UnsupportedOperationException("Attraction achievements not configured")
@@ -298,6 +301,10 @@ class KtorTravelDataApi(
         } catch (error: ClientRequestException) {
             if (error.response.status.value == 404) null else throw error
         }
+    }
+
+    override suspend fun memoryHunt(entityId: String, cursor: String?, limit: Int): MemoryHuntPageDto = call { token ->
+        http.get("$baseUrl/api/v1/entities/$entityId/memory-hunt") { auth(token); parameter("limit", limit); cursor?.let { parameter("cursor", it) } }.body()
     }
 
     override suspend fun attractionAchievements(attractionId: String): List<AttractionAchievementDto> = call { token ->

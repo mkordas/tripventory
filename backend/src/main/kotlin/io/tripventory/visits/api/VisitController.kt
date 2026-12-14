@@ -34,7 +34,8 @@ class VisitController(private val visits: VisitEpisodeService, private val timel
     ) = visits.create(
         currentUser.requireUserId(), CreateVisitCommand(
             request.geoEntityId, request.precision, request.startsOn, request.endsOn,
-            request.stayGroupId, request.parentEpisodeId, request.notes, VisitSource.MANUAL_USER
+            request.stayGroupId, request.parentEpisodeId, request.notes, VisitSource.MANUAL_USER,
+            request.countryGeoEntityIds, request.firstVisitOnly
         )
     ).let { it.toResponse(visits.placeName(it.geoEntityId, acceptLanguage ?: "en")) }
 
@@ -69,6 +70,8 @@ data class CreateVisitRequest(
     val stayGroupId: UUID? = null,
     val parentEpisodeId: UUID? = null,
     @field:Size(max = 2000) val notes: String? = null,
+    @field:Size(max = 8) val countryGeoEntityIds: List<UUID>? = null,
+    val firstVisitOnly: Boolean = false,
 )
 
 data class UpdateVisitRequest(
