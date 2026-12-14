@@ -43,7 +43,11 @@ data class AchievementInputs(
     val placeIds: Set<UUID> = emptySet(),
 )
 
-data class ResolvedMembership(val collected: Map<String, Set<String>>, val tpEntities: List<CanonicalTpEntity>)
+data class ResolvedMembership(
+    val collected: Map<String, Set<String>>,
+    val tpEntities: List<CanonicalTpEntity>,
+    val resolvedSets: Set<String>? = null
+)
 
 data class TierEvidence(val tier: RarityTier, val threshold: Int, val unlocked: Boolean, val evidenceIds: List<String>)
 
@@ -81,10 +85,11 @@ class AchievementService(
     fun achievements(inputs: AchievementInputs): AchievementsView = view(membership.resolve(inputs))
 
     private fun view(resolvedMembership: ResolvedMembership): AchievementsView {
-        val collected = resolvedMembership.collected
+        require(resolvedMembership.collected.keys.all { it in manifest.setsById }) { "Unknown achievement membership set" }
+        val resolvedSets = resolvedMembership.resolvedSets ?: membership.resolvedSets()
+        val collected = resolvedMembership.collected.filterKeys { it in resolvedSets }
         val progress = AchievementEvaluator.evaluate(manifest, collected)
         val progressByFamily: Map<String, FamilyProgress> = progress.associateBy { it.familyId }
-        val resolvedSets = membership.resolvedSets()
         val families = manifest.families.map { family ->
             val set = manifest.setsById.getValue(family.setId)
             val p: FamilyProgress = progressByFamily.getValue(family.id)

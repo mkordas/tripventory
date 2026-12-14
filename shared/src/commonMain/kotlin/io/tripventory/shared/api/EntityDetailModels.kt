@@ -36,6 +36,8 @@ data class EntityDetailDto(
     val geometry: EntityGeometryDto? = null,
     /** True when the user may start a Memory Hunt here: a collected country or a collected OD-11 city (TV-353). */
     val memoryHunt: Boolean = false,
+    val unescoKind: String? = null,
+    val artKey: String? = null,
 )
 
 @Serializable

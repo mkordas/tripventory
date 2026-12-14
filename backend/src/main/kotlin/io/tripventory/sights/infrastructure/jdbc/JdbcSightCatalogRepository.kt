@@ -1,10 +1,15 @@
 package io.tripventory.sights.infrastructure.jdbc
 
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
+import io.tripventory.geography.unesco.UnescoCatalogLoader
+import io.tripventory.geography.unesco.UnescoEditionMember
+import io.tripventory.geography.unesco.validateUnescoEdition
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.domain.PlaceRarity
 import io.tripventory.shared.domain.PlaceRarityBasis
 import io.tripventory.shared.domain.PlaceRarityInputs
+import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.sights.application.CuratedSightCatalog
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.sights.application.CuratedSightDefinition
@@ -14,7 +19,7 @@ import org.springframework.stereotype.Repository
 import java.util.UUID
 
 @Repository
-class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogRepository {
+class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val unesco: UnescoCatalogLoader) : SightCatalogRepository {
     override fun countActiveEntries(collectionCode: String): Int = jdbc.queryForObject(
         """SELECT COUNT(*)::int
              FROM sight_catalog_entry entry
@@ -55,6 +60,48 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
         return result
     }
 
+    override fun unescoEditionAvailable(): Boolean = resolveUnescoKinds(emptySet()) != null
+
+    override fun findUnescoKinds(placeIds: Set<UUID>): Map<UUID, UnescoKind> =
+        resolveUnescoKinds(placeIds).orEmpty()
+
+    override fun resolveUnescoKinds(placeIds: Set<UUID>): Map<UUID, UnescoKind>? {
+        val members = jdbc.query(
+            """SELECT entry.geo_entity_id, pd.unesco_ref, ext.external_id,
+                      (e.lifecycle_status = 'ACTIVE' AND e.entity_type = 'ATTRACTION') AS active_attraction
+                 FROM sight_catalog_entry entry
+                 JOIN sight_collection sc ON sc.id = entry.collection_id AND sc.collection_code = 'WORLD_UNESCO'
+                 JOIN geo_entity e ON e.id = entry.geo_entity_id
+                 LEFT JOIN place_detail pd ON pd.geo_entity_id = entry.geo_entity_id
+                 LEFT JOIN geo_entity_external_id ext ON ext.geo_entity_id = entry.geo_entity_id AND ext.source_code = 'UNESCO_WHC'
+                WHERE entry.active""".trimIndent(),
+            { rs, _ -> UnescoEditionMember(rs.getObject(1, UUID::class.java), rs.getString(2), rs.getString(3), rs.getBoolean(4), false) }
+        )
+        val edition = validateUnescoEdition(members, unesco.kindsByRef) ?: return null
+        val systemMembers = jdbc.query(
+            """SELECT cm.geo_entity_id FROM collection_member cm
+                 JOIN collection c ON c.id = cm.collection_id AND c.system_code = 'WORLD_UNESCO'
+                WHERE cm.removed_at IS NULL""".trimIndent(),
+            { rs, _ -> rs.getObject(1, UUID::class.java) }
+        )
+        if (systemMembers.size != edition.size || systemMembers.toSet() != edition.keys) return null
+        val ownerByRef = members.associate { it.ref to it.id }
+        val links = unesco.curatedLinks.associate { it.slug to it.unescoRef }
+        val split = jdbc.query(
+            """SELECT DISTINCT slug, geo_entity_id FROM sight_catalog_entry
+                WHERE active AND slug = ANY(?::text[])""".trimIndent(),
+            { rs, _ -> rs.getString(1) to rs.getObject(2, UUID::class.java) }, links.keys.toTypedArray()
+        ).any { (slug, id) -> ownerByRef[links[slug]] != id }
+        if (split) return null
+        val duplicateRef = jdbc.queryForObject(
+            """SELECT EXISTS(SELECT 1 FROM place_detail pd JOIN geo_entity e ON e.id = pd.geo_entity_id
+                  WHERE e.lifecycle_status = 'ACTIVE' AND pd.unesco_ref = ANY(?::text[])
+                  GROUP BY pd.unesco_ref HAVING COUNT(*) > 1)""".trimIndent(),
+            Boolean::class.java, unesco.kindsByRef.keys.toTypedArray()
+        ) == true
+        return if (duplicateRef) null else edition.filterKeys { it in placeIds }
+    }
+
     override fun findCatalogItems(
         userId: UUID,
         collectionCode: String,
@@ -64,7 +111,10 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                   entry.geo_entity_id,
                   entry.rank,
                   entry.category_code,
-                  entry.illustration_asset_key,
+                  ${placeArtKeySql("entry.geo_entity_id", "pd.unesco_ref")} AS illustration_asset_key,
+                  ARRAY(SELECT DISTINCT sc.collection_code FROM sight_catalog_entry other
+                        JOIN sight_collection sc ON sc.id = other.collection_id
+                        WHERE other.geo_entity_id = entry.geo_entity_id AND other.active ORDER BY sc.collection_code) AS world_set_codes,
                   COALESCE(
                       (SELECT n.name FROM geo_entity_name n
                         WHERE n.geo_entity_id = entry.geo_entity_id
@@ -97,6 +147,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                     LIMIT 1) AS localized_description,
                   ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
                   ST_X(ST_PointOnSurface(g.geom)) AS longitude,
+                  pd.unesco_ref,
                   pd.elevation_meters,
                   pd.annual_visitors,
                   pd.visitors_source,
@@ -146,7 +197,10 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 elevationMeters = elevation,
                 rarityTier = rarity?.tier?.name,
                 countryCount = rs.getInt("country_count"),
-                componentCount = rs.getInt("component_count")
+                componentCount = rs.getInt("component_count"),
+                unescoKind = rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name },
+                worldSetCodes = (rs.getArray("world_set_codes").array as Array<*>).map { it.toString() },
+                unescoRef = rs.getString("unesco_ref")
             )
         },
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,

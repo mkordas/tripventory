@@ -13,11 +13,18 @@ The manifest is generated from UNESCO DataHub dataset **whc001 (World Heritage L
 - All seven locale files contain exactly 1,273 unique, non-empty keys. English comes from UNESCO DataHub; French and Spanish prefer UNESCO's localized fields; Italian prefers the CC BY-SA 4.0 Unesco.cc names; Polish, German and Portuguese retain available Wikidata labels plus curated corrections. The generator contains **pl:672,de:287,es:44,fr:21,it:9,pt:549** curated locale overrides and **es:58,pt:92** reviewed per-record capitalization overrides. The full locale audit checks all 8,911 locale/property cells; see `docs/data/UNESCO_LOCALE_AUDIT.md` and `docs/data/UNESCO_LOCALE_AUDIT.tsv`.
 - In this snapshot, labels that differ from English number **1,191 Polish, 1,187 German, 1,215 Spanish, 1,212 French, 1,220 Italian and 1,185 Portuguese**. This is a source/label difference count, not a perfect-translation score: unchanged toponyms and proper names may be correct in their original form. A second targeted editorial pass corrected **33 additional locale values**, including missing local exonyms, English conjunctions in compound names, the Portuguese Eisinga Planetarium title, and sentence-case inconsistencies. The current automated-screen results are in `docs/data/UNESCO_LOCALE_AUDIT.md`.
 
+## UNESCO property categories (reviewed 2026-12-14)
+
+The World Heritage Centre publishes separate official lists for [cultural](https://whc.unesco.org/en/list/?type=cultural), [natural](https://whc.unesco.org/en/list/?type=natural) and [mixed](https://whc.unesco.org/en/list/?type=mixed) properties. All 240 natural and 42 mixed titles were matched uniquely to the English names of this exact DataHub edition (normalizing punctuation, case and accents); the remaining 991 IDs match the official cultural total. Delisted entries are excluded from these active totals. The resulting explicit ID-to-kind mapping covers all 1,273 shipped properties. No name inference runs in the app. A UNESCO kind is independent of the attraction category and World Set memberships.
+
+When refreshing the edition, review the official category lists again (including reclassifications of existing IDs) and update `unesco-kinds.tsv` alongside the inventory. The generator and loader reject missing, extra, duplicate or invalid category rows. The category edition is reviewed and pinned, not fetched at application startup. Keep the existing UNESCO attribution and licence notice with it.
+
 ## Files
 
 | File | Content |
 |---|---|
 | `unesco-sites.tsv` | One row for every official UNESCO property: UNESCO ID, optional Wikidata Q-ID, representative latitude/longitude, current ISO alpha-3 territory codes or the explicit non-ISO KOSOVO map key, optional GeoNames city candidate and component-point count. |
+| `unesco-kinds.tsv` | Official property kind (`CULTURAL`, `NATURAL`, `MIXED`) keyed by UNESCO ID; exact coverage of the inventory. |
 | `unesco-components.tsv` | Component point references and coordinates published by the UNESCO source, with existing Wikidata component points retained only when the source has no usable component list for that property. |
 | `unesco-i18n/{en,pl,de,es,fr,it,pt}.properties` | Names in seven locales. English uses UNESCO DataHub; French and Spanish prefer DataHub localized labels; Italian prefers Unesco.cc; Polish, German and Portuguese use available Wikidata labels plus curated corrections. Untranslated proper names retain the official English label. |
 | `unesco-source.properties` | Dataset identifier, publisher, source URL, licence, attribution and exact record count for the generated snapshot. |
@@ -88,3 +95,5 @@ Sources:
 - Unesco.cc mirror (country/coordinate enrichment and Italian names, CC BY-SA 4.0): https://www.unesco.cc/en/world-heritage-observatory.htm
 
 The importer into `geo_entity` / `place_detail` and the Explore UI remain follow-up work.
+
+The live verification compares each pinned reference's `unesco_kind` to the official DataHub `category` field, not just totals or reference coverage. Missing source categories and existing-ID reclassifications fail the check and require a reviewed edition update.

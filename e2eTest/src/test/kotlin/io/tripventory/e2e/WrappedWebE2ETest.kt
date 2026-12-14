@@ -18,7 +18,6 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.getByText("No dates", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("No flight numbers", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Numbers only", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("2020", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
         // Arrow keys browse the cards (only when the deck has more than one).
@@ -36,6 +35,11 @@ class WrappedWebE2ETest : WebE2ESupport() {
             page.getByText("Previous", Page.GetByTextOptions().setExact(true)).clickCompose()
             page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
         }
+
+        // Browse the all-time deck before switching to the single-flight year.
+        page.locator("#wrapped-period-2020").clickCompose()
+        page.locator("#wrapped-period-2020[aria-selected=true]").waitFor()
+        page.locator("#wrapped-counter").filter(Locator.FilterOptions().setHasText("1 of ")).waitFor()
 
         val story = page.waitForDownload { page.getByText("Save image", Page.GetByTextOptions().setExact(true)).clickCompose() }
         assertTrue(story.suggestedFilename().endsWith("1080x1920.png"), story.suggestedFilename())

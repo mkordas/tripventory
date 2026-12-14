@@ -1,6 +1,7 @@
 package io.tripventory.shared.offline.places
 
 import io.tripventory.shared.api.PlaceSnapshotDto
+import io.tripventory.shared.explore.ExploreCatalogue
 import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -58,6 +59,8 @@ class PlaceCatalogSync(
             is PlaceSnapshotFetch.Updated -> {
                 val snapshot = fetched.snapshot
                 when {
+                    (snapshot.exploreEdition != null || local?.exploreEdition != null) && !ExploreCatalogue.hasCompleteEdition(snapshot) ->
+                        PlaceRefreshResult.Failed("Refusing an incomplete Explore edition; previous offline copy retained")
                     snapshot.places.isEmpty() && local != null && local.places.isNotEmpty() ->
                         PlaceRefreshResult.Failed("Refusing to replace the place copy with an empty snapshot")
                     snapshot.version == local?.version -> PlaceRefreshResult.Unchanged(snapshot.version)

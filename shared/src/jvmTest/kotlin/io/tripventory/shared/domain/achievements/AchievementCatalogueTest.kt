@@ -17,11 +17,21 @@ class AchievementCatalogueTest {
         get() = AchievementManifest.parse(File(catalogueDir, "achievements.json").readText())
 
     @Test
-    fun shippedManifestParsesWithEighteenFamiliesOfSixTiers() {
-        assertEquals(18, manifest.families.size)
+    fun shippedManifestParsesWithExistingLaddersAndSixUnescoMilestones() {
+        assertEquals(18, manifest.families.count { !it.oneShot })
+        assertEquals(6, manifest.families.count { it.oneShot })
         manifest.families.forEach { family ->
-            assertEquals(RarityTier.entries, family.tiers.map { it.tier }, "family ${family.id}")
+            if (family.oneShot) assertEquals(1, family.tiers.size)
+            else assertEquals(RarityTier.entries, family.tiers.map { it.tier }, "family ${family.id}")
         }
+        val kinds = File(catalogueDir, "sets/unesco-kinds.tsv").readLines()
+            .filter { it.firstOrNull()?.isDigit() == true }.groupingBy { it.substringAfter('\t') }.eachCount()
+        kinds.forEach { (kind, count) ->
+            assertEquals(count, manifest.setsById.getValue("UNESCO_$kind").total)
+        }
+        assertEquals(kinds.values.sum(), manifest.setsById.getValue("UNESCO_SITES").total)
+        val completion = manifest.families.single { it.id == "heritage_complete" }
+        assertEquals(kinds.values.sum(), completion.tiers.single().threshold)
     }
 
     @Test

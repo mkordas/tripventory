@@ -56,6 +56,19 @@ class AchievementEvaluatorTest {
     }
 
     @Test
+    fun explicitlyDeclaredOneShotAwardsOnlyItsOwnTier() {
+        val award = AchievementFamily("single", "single.title", "UN", listOf(AchievementTier(RarityTier.MYTHIC, 10)), oneShot = true)
+        val oneShotManifest = manifest.copy(families = listOf(award))
+        oneShotManifest.validate()
+        val partial = AchievementEvaluator.evaluate(oneShotManifest, mapOf("UN" to (1..9).map(Int::toString).toSet()))
+        assertEquals(emptyList(), partial.single().unlocked)
+        val complete = AchievementEvaluator.evaluate(oneShotManifest, mapOf("UN" to (1..10).map(Int::toString).toSet()))
+        assertEquals(listOf(RarityTier.MYTHIC), complete.single().unlocked)
+        assertEquals(RarityTier.MYTHIC.trophyBonusTp, TpScoreCalculator.score(emptyList(), complete).trophyTp)
+        assertFailsWith<IllegalArgumentException> { oneShotManifest.copy(families = listOf(award.copy(tiers = tiers))).validate() }
+    }
+
+    @Test
     fun rejectsFamilyWithMissingTier() {
         val missingMythic = manifestJson().replace(",{\"tier\":\"MYTHIC\",\"threshold\":10}", "")
         assertFailsWith<IllegalArgumentException> { AchievementManifest.parse(missingMythic) }

@@ -32,6 +32,12 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextAchievements
 import io.tripventory.compose.UiTextWrapped
+import io.tripventory.compose.common.EmptyState
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.OfflineOrStaleNotice
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.ScreenStateKind
+import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.wrapped.WrappedOpenBanner
 import io.tripventory.compose.wrapped.WrappedStudioScreen
 import io.tripventory.compose.wrapped.loadWrappedInput
@@ -56,6 +62,11 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
         mutableStateOf(readCache.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer()))
     }
     var failed by remember(accountNamespace) { mutableStateOf(false) }
+    // A refresh that failed while saved data is on screen: the data stays, flagged as possibly out of date.
+    var refreshFailed by remember(accountNamespace) { mutableStateOf(false) }
+    // True until the first network answer: a saved copy shown meanwhile is not proof of an empty cabinet.
+    var fetched by remember(accountNamespace) { mutableStateOf(false) }
+    var wrappedFailed by remember(accountNamespace) { mutableStateOf(false) }
     var toasts by remember(accountNamespace) { mutableStateOf<List<Trophy>>(emptyList()) }
     var filter by remember { mutableStateOf<RarityTier?>(null) }
     var wrapped by remember(accountNamespace) { mutableStateOf<WrappedInput?>(null) }
@@ -64,8 +75,10 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     suspend fun load() {
         cancellableRunCatching { api.achievements() }
             .onSuccess { dto ->
-                if (dto == null) { failed = true; return@onSuccess }
+                fetched = true
+                if (dto == null) { if (data == null) failed = true else refreshFailed = true; return@onSuccess }
                 failed = false
+                refreshFailed = false
                 readCache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto)
                 val seen = readCache.load(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()))?.toSet()
                 toasts = AchievementsLogic.newHighUnlocks(seen, dto.families)
@@ -73,7 +86,7 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
                 readCache.save(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()), AchievementsLogic.unlockedKeys(dto.families).sorted())
                 data = dto
             }
-            .onFailure { if (data == null) failed = true }
+            .onFailure { fetched = true; if (data == null) failed = true else refreshFailed = true }
     }
     LaunchedEffect(api, accountNamespace) { load() }
 
@@ -85,7 +98,9 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
         // The Worldmark deep link is a snapshot of the local history and must not wait for a network request.
         val dto = data ?: AchievementsDto().takeIf { pendingWorldmark }
         if ((pendingJourney != null || pendingWorldmark) && dto != null && wrapped == null) {
-            wrapped = loadWrappedInput(dto, readCache, airportCatalogue, if (pendingWorldmark) null else aircraftTypeApi)
+            cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, if (pendingWorldmark) null else aircraftTypeApi) }
+                .onSuccess { wrapped = it }
+                .onFailure { wrappedFailed = true; pendingJourney = null; pendingWorldmark = false }
         }
     }
     wrapped?.let {
@@ -113,27 +128,31 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
             }
         }
         val dto = data
-        when {
-            failed && dto == null -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(strings.text(UiTextAchievements.LOAD_FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("achievements-load-failed"))
-                TextButton(onClick = { scope.launch { failed = false; load() } }) { Text(strings.text(UiTextAchievements.RETRY)) }
-            }
-            dto == null -> Text(strings.text(UiTextAchievements.LOADING))
-            else -> {
+        when (AchievementsStates.resolve(dto?.families?.size, loading = !failed, failed = failed)) {
+            ScreenStateKind.ERROR -> RetryState(UserFacingError(strings.text(UiTextAchievements.LOAD_FAILED)), onRetry = { scope.launch { failed = false; load() } })
+            ScreenStateKind.LOADING, ScreenStateKind.UNKNOWN -> LoadingState(tag = "achievements-loading")
+            else -> if (dto != null) {
+                val openWrapped: () -> Unit = {
+                    scope.launch {
+                        preparingWrapped = true
+                        wrappedFailed = false
+                        cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi) }
+                            .onSuccess { wrapped = it }
+                            .onFailure { wrappedFailed = true }
+                        preparingWrapped = false
+                    }
+                }
+                OfflineOrStaleNotice(offline = refreshFailed, lastUpdated = null)
                 TpBanner(dto)
                 WrappedOpenBanner(
                     title = strings.text(if (preparingWrapped) UiTextWrapped.LOADING else UiTextWrapped.OPEN),
                     subtitle = strings.text(UiTextWrapped.INTRO), enabled = !preparingWrapped,
-                    onClick = {
-                        scope.launch {
-                            preparingWrapped = true
-                            try { wrapped = loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi) } finally { preparingWrapped = false }
-                        }
-                    },
+                    onClick = openWrapped,
                     modifier = Modifier.testTag("wrapped-open")
                 )
+                if (wrappedFailed) RetryState(UserFacingError(strings.text(UiTextWrapped.OPEN_FAILED)), onRetry = openWrapped)
                 RarityVaultSection(AchievementsLogic.vault(dto.families))
-                TrophyCabinet(dto, filter) { filter = it }
+                if (dto.families.isEmpty()) { if (fetched && !refreshFailed) EmptyState(Modifier.testTag("achievements-empty")) } else TrophyCabinet(dto, filter) { filter = it }
             }
         }
     }

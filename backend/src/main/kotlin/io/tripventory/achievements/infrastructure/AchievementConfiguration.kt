@@ -9,6 +9,7 @@ import io.tripventory.sights.application.SightCatalogRepository
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.achievements.AchievementManifest
 import io.tripventory.shared.domain.achievements.CanonicalTpEntity
+import io.tripventory.shared.explore.UnescoKind
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.stereotype.Component
@@ -70,20 +71,35 @@ class SightAchievementMembership(
     private val sights: SightCatalogRepository,
 ) {
     fun load(userId: UUID): Set<UUID> =
-        (listOf(WORLD_ICONS_COLLECTION) + NATURE_COLLECTIONS).flatMapTo(linkedSetOf()) { sights.findVisitedGeoEntityIds(userId, it) }
+        (listOf(WORLD_ICONS_COLLECTION, UNESCO_COLLECTION) + NATURE_COLLECTIONS).flatMapTo(linkedSetOf()) { sights.findVisitedGeoEntityIds(userId, it) }
 
     fun collectedBySet(placeIds: Set<UUID>): Map<String, Set<String>> {
         val byCollection = sights.findCollectionMembers(placeIds, listOf(WORLD_ICONS_COLLECTION) + NATURE_COLLECTIONS)
         fun idsIn(codes: List<String>) = codes.flatMapTo(linkedSetOf()) { byCollection[it].orEmpty().map(UUID::toString) }
-        return mapOf(
-            WORLD_ICONS_SET to idsIn(listOf(WORLD_ICONS_COLLECTION)),
-            ISLANDS_AND_NATURE_SET to idsIn(NATURE_COLLECTIONS),
-        )
+        return buildMap {
+            put(WORLD_ICONS_SET, idsIn(listOf(WORLD_ICONS_COLLECTION)))
+            put(ISLANDS_AND_NATURE_SET, idsIn(NATURE_COLLECTIONS))
+            sights.resolveUnescoKinds(placeIds)?.let { kinds ->
+                put(UNESCO_SET, kinds.keys.mapTo(linkedSetOf(), UUID::toString))
+                UnescoKind.entries.forEach { kind ->
+                    put("UNESCO_${kind.name}", kinds.filterValues { it == kind }.keys.mapTo(linkedSetOf(), UUID::toString))
+                }
+            }
+        }
     }
 
-    fun resolvedSets(): Set<String> = setOf(WORLD_ICONS_SET, ISLANDS_AND_NATURE_SET)
+    fun resolvedSets(): Set<String> = buildSet {
+        add(WORLD_ICONS_SET)
+        add(ISLANDS_AND_NATURE_SET)
+        if (sights.unescoEditionAvailable()) {
+            add(UNESCO_SET)
+            UnescoKind.entries.forEach { add("UNESCO_${it.name}") }
+        }
+    }
 
     private companion object {
+        const val UNESCO_SET = "UNESCO_SITES"
+        const val UNESCO_COLLECTION = "WORLD_UNESCO"
         const val WORLD_ICONS_SET = "WORLD_ICONS_250"
         const val ISLANDS_AND_NATURE_SET = "ISLANDS_AND_NATURE"
         const val WORLD_ICONS_COLLECTION = "WORLD_ICONS_250"
@@ -113,7 +129,8 @@ class CompositeAchievementMembership(
     override fun resolve(inputs: AchievementInputs): ResolvedMembership {
         val c = countries.resolve(inputs.countryIds)
         val f = flights.resolve(inputs)
-        return ResolvedMembership(c.collected + f.collected + sights.collectedBySet(inputs.placeIds), c.tpEntities + f.tpEntities)
+        val collected = c.collected + f.collected + sights.collectedBySet(inputs.placeIds)
+        return ResolvedMembership(collected, c.tpEntities + f.tpEntities, collected.keys)
     }
 
     override fun collectedBySet(userId: UUID): Map<String, Set<String>> = resolve(userId).collected
