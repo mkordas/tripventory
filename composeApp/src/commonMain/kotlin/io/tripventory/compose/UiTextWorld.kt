@@ -448,6 +448,8 @@ object UiTextWorld {
     const val UNESCO_MIXED = "explore.unesco_mixed"
     const val UNESCO_ALL = "explore.unesco_all"
     const val UNESCO_UNKNOWN = "explore.unesco_unknown"
+    const val UNESCO_BROWSE = "explore.unesco_browse"
+    const val UNESCO_CLEAR = "explore.unesco_clear"
     const val EXPLORE_SET_UNESCO_TITLE = "explore.set_unesco_title"
     const val EXPLORE_SET_UNESCO_SUBTITLE = "explore.set_unesco_subtitle"
     const val EXPLORE_SET_UNESCO_COUNTRIES = "explore.set_unesco_countries"

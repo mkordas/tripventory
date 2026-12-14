@@ -1,6 +1,8 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,10 +52,38 @@ internal fun UnescoKind.tint(): Color {
 }
 
 @Composable
+internal fun UnescoKindIcon(kind: UnescoKind, modifier: Modifier) {
+    val tint = kind.tint()
+    if (kind != UnescoKind.MIXED) {
+        CollectibleEmblem(kind.emblem(), tint, modifier)
+        return
+    }
+    // A mountain silhouette and a classical temple: both heritage values, one property.
+    Canvas(modifier) {
+        val x = size.width / 24f
+        val y = size.height / 24f
+        fun silhouette(vararg points: Pair<Float, Float>) {
+            val path = Path().apply {
+                moveTo(points.first().first * x, points.first().second * y)
+                points.drop(1).forEach { (px, py) -> lineTo(px * x, py * y) }
+                close()
+            }
+            drawPath(path, tint)
+        }
+        silhouette(1f to 17f, 9f to 3f, 17f to 17f)
+        silhouette(12f to 12f, 18f to 8f, 24f to 12f)
+        silhouette(13f to 13f, 15f to 13f, 15f to 20f, 13f to 20f)
+        silhouette(17f to 13f, 19f to 13f, 19f to 20f, 17f to 20f)
+        silhouette(21f to 13f, 23f to 13f, 23f to 20f, 21f to 20f)
+        silhouette(11f to 21f, 24f to 21f, 24f to 23f, 11f to 23f)
+    }
+}
+
+@Composable
 internal fun UnescoKindLabel(kind: UnescoKind, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-        CollectibleEmblem(category = kind.emblem(), tint = kind.tint(), modifier = Modifier.size(16.dp))
+        UnescoKindIcon(kind, Modifier.size(16.dp))
         Text("UNESCO · ${strings.text(kind.labelKey())}", style = MaterialTheme.typography.labelMedium, color = kind.tint())
     }
 }
@@ -73,16 +104,20 @@ internal fun UnescoKindFilterBar(
         val allSelected = selected == all || (emptyMeansAll && selected.isEmpty())
         FilterChip(
             selected = allSelected,
-            onClick = { onSelection(if (allSelected || emptyMeansAll) emptySet() else all) },
+            onClick = { onSelection(if (emptyMeansAll) emptySet() else all) },
             label = { Text("${strings.text(UiTextWorld.UNESCO_ALL)} · $allTotal") },
             modifier = Modifier.heightIn(min = 48.dp).testTag("unesco-kind-all")
         )
+        if (!emptyMeansAll && selected.isNotEmpty()) TextButton(onClick = { onSelection(emptySet()) },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("unesco-kind-clear")) {
+            Text(strings.text(UiTextWorld.UNESCO_CLEAR))
+        }
         UnescoKind.entries.forEach { kind ->
             FilterChip(
                 selected = selected == setOf(kind),
-                onClick = { onSelection(if (selected == setOf(kind)) emptySet() else setOf(kind)) },
+                onClick = { onSelection(setOf(kind)) },
                 label = { Text("${strings.text(kind.labelKey())} · ${counts[kind] ?: 0}") },
-                leadingIcon = { CollectibleEmblem(kind.emblem(), kind.tint(), Modifier.size(16.dp)) },
+                leadingIcon = { UnescoKindIcon(kind, Modifier.size(16.dp)) },
                 modifier = Modifier.heightIn(min = 48.dp).testTag("unesco-kind-${kind.name.lowercase()}")
             )
         }
@@ -99,6 +134,6 @@ internal fun UnescoAttractionMetadata(categoryCode: String?, worldSetCodes: List
     for (code in worldSetCodes.filterNot { it == "WORLD_UNESCO" || it == "UNESCO_SITES" }.distinct()) {
         labels += setDisplayName(code)
     }
-    if (labels.isNotEmpty()) Text(labels.joinToString(" · "), style = MaterialTheme.typography.labelSmall,
+    if (labels.isNotEmpty()) Text(labels.distinct().joinToString(" · "), style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

@@ -70,6 +70,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.time.Clock
+import io.tripventory.shared.explore.UnescoKind
 
 internal enum class ExploreSection(val routeSegment: String?) {
     DISCOVER(null),
@@ -210,6 +211,7 @@ private fun ExploreHubContent(
     val scope = rememberCoroutineScope()
     val countriesInView = remember { BringIntoViewRequester() }
     val collectionsInView = remember { BringIntoViewRequester() }
+    val searchInView = remember { BringIntoViewRequester() }
     LaunchedEffect(focusSegment, active) {
         if (!active) return@LaunchedEffect
         delay(300) // let the sections below compose before scrolling to them
@@ -379,6 +381,15 @@ private fun ExploreHubContent(
         }
     }
 
+    fun browseUnesco(kind: UnescoKind?) {
+        focusManager.clearFocus(force = true)
+        query = ""
+        selectedCategory = OmniSearchCategory.UNESCO_NATURE
+        selectedRarities = emptySet()
+        selectedUnescoKinds = kind?.let { setOf(it) } ?: UnescoKind.entries.toSet()
+        scope.launch { searchInView.bringIntoView() }
+    }
+
     val worldSetEntries = remember(countryProgress, activeCountries, sights, unescoSights, airportSets, strings) {
         buildList<Pair<WorldSetSummary, (() -> Unit)?>> {
             countryProgress?.let { progress ->
@@ -459,6 +470,7 @@ private fun ExploreHubContent(
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         OmniSearchBar(
+            modifier = Modifier.bringIntoViewRequester(searchInView),
             query = query,
             onQueryChange = { query = it },
             selectedCategory = selectedCategory,
@@ -606,6 +618,7 @@ private fun ExploreHubContent(
                                     summary = pair[0].first,
                                     onAction = pair[0].second,
                                     onOpenMember = onOpenEntity,
+                                    onBrowseUnesco = if (pair[0].first.id == "unesco-heritage") ::browseUnesco else null,
                                     modifier = Modifier.weight(1f)
                                 )
                                 if (pair.size > 1) {
@@ -613,6 +626,7 @@ private fun ExploreHubContent(
                                         summary = pair[1].first,
                                         onAction = pair[1].second,
                                         onOpenMember = onOpenEntity,
+                                        onBrowseUnesco = if (pair[1].first.id == "unesco-heritage") ::browseUnesco else null,
                                         modifier = Modifier.weight(1f)
                                     )
                                 } else {
@@ -624,7 +638,8 @@ private fun ExploreHubContent(
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         worldSetEntries.forEach { (summary, action) ->
-                            WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity)
+                            WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
+                                onBrowseUnesco = if (summary.id == "unesco-heritage") ::browseUnesco else null)
                         }
                     }
                 }

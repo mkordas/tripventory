@@ -3,6 +3,8 @@ package io.tripventory.compose.explore
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -83,7 +85,8 @@ internal fun WorldSetCard(
     summary: WorldSetSummary,
     onAction: (() -> Unit)? = null,
     onOpenMember: ((String) -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBrowseUnesco: ((UnescoKind?) -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
     var expanded by remember(summary.id) { mutableStateOf(false) }
@@ -170,29 +173,33 @@ internal fun WorldSetCard(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .background(if (selected) kind.tint().copy(alpha = 0.12f) else Color.Transparent)
-                            .clickable { selectedKind = if (selected) null else kind; expanded = true; visibleCount = WORLD_SET_PAGE_SIZE }
+                            .selectable(selected = selected, role = Role.Tab) {
+                                selectedKind = if (selected) null else kind
+                                expanded = true
+                                visibleCount = WORLD_SET_PAGE_SIZE
+                            }
                             .padding(4.dp).testTag("unesco-filter-${kind.name.lowercase()}"),
                         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
                     ) {
-                        CollectibleEmblem(category = kind.emblem(), tint = kind.tint(), modifier = Modifier.size(22.dp))
+                        UnescoKindIcon(kind, Modifier.size(22.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(strings.text(kind.labelKey()), style = MaterialTheme.typography.labelMedium)
-                                val percent = if (members.isEmpty()) 0 else (collected * 100.0 / members.size).toInt()
-                                Text("$collected / ${members.size} · $percent%", style = MaterialTheme.typography.labelMedium)
-                            }
+                            Text(strings.text(kind.labelKey()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                            val percent = if (members.isEmpty()) 0 else (collected * 100.0 / members.size).toInt()
+                            Text("$collected / ${members.size} · $percent%", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
                             WorldSetProgressBar(if (members.isEmpty()) 0f else collected.toFloat() / members.size, kind.tint())
                         }
                     }
                 }
                 val unknownCount = summary.members.count { it.unescoKind == null }
                 if (unknownCount > 0) Text("${strings.text(UiTextWorld.UNESCO_UNKNOWN)} · $unknownCount", style = MaterialTheme.typography.labelSmall)
-                if (expanded) UnescoKindFilterBar(
-                    counts = UnescoKind.entries.associateWith { kind -> summary.members.count { it.unescoKind == kind } },
-                    selected = selectedKind?.let { setOf(it) }.orEmpty(),
-                    onSelection = { selectedKind = it.singleOrNull(); visibleCount = WORLD_SET_PAGE_SIZE },
-                    allTotal = summary.total, emptyMeansAll = true
-                )
+                if (selectedKind != null) TextButton(onClick = { selectedKind = null; visibleCount = WORLD_SET_PAGE_SIZE }) {
+                    Text(strings.text(UiTextWorld.UNESCO_ALL))
+                }
+                if (onBrowseUnesco != null) TextButton(
+                    onClick = { onBrowseUnesco(selectedKind) },
+                    modifier = Modifier.testTag("unesco-browse-explore")
+                ) { Text(strings.text(UiTextWorld.UNESCO_BROWSE)) }
             }
 
             if (summary.members.isNotEmpty() || (onAction != null && summary.actionLabel != null)) {
