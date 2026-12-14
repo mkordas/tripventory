@@ -647,7 +647,7 @@ private fun ExploreHubContent(
         }
 
         ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections", collectionsInView)
-        CollectionsCard(api = api, accountNamespace = accountNamespace, active = active, placeCatalogue = placeCatalogue)
+        CollectionsCard(api = api, accountNamespace = accountNamespace, active = active, placeCatalogue = placeCatalogue, onOpenEntity = onOpenEntity)
 
         ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)
         var airportLayerOn by remember(accountNamespace) { mutableStateOf(false) }
