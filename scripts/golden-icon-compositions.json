@@ -18,9 +18,9 @@
     "avoid": "Avoid pointed twin spires or a spire dominating the west facade."
   },
   "sight-santorini": {
-    "candidate_features": "steep dark volcanic caldera cliff|white settlement ribbon along the cliff rim|deep Aegean water below",
-    "signature_feature": "steep dark volcanic caldera cliff",
-    "composition": "24 dp: steep dark volcanic caldera cliff; sweeping cliff profile with a white settlement ribbon. 48 dp: deep Aegean water band below cliff. PLATE: documented or explicitly generalized caldera landscape.",
+    "candidate_features": "dark volcanic caldera cliff crowned by a white settlement ribbon|deep Aegean water below",
+    "signature_feature": "dark volcanic caldera cliff crowned by a white settlement ribbon",
+    "composition": "24 dp: dark volcanic caldera cliff crowned by a white settlement ribbon; emphasize the stepped white-on-dark rim silhouette rather than a lone dome. 48 dp: one deep Aegean water band below the cliff. PLATE: documented or explicitly generalized island-wide caldera landscape.",
     "avoid": "No isolated dominant blue dome, which belongs to the Oia companion icon; no invented eruption. Also avoid dominant close-up blue dome reserved for Oia."
   },
   "sight-iguazu-falls": {
@@ -73,9 +73,9 @@
     "cultural_sensitivity": "Follow Anangu guidance on culturally restricted imagery and viewpoints; no climbing depiction."
   },
   "unesco-1194": {
-    "candidate_features": "curving stepped rice terrace contours|small irrigation water channel",
-    "signature_feature": "curving stepped rice terrace contours",
-    "composition": "24 dp: curving stepped rice terrace contours; layered curving rice terrace contours. 48 dp: small irrigation water channel. PLATE: documented Jatiluwih terrace view; temple only if actually visible.",
+    "candidate_features": "broad rolling hillside of curving stepped rice terrace contours|small irrigation water channel",
+    "signature_feature": "broad rolling hillside of curving stepped rice terrace contours",
+    "composition": "24 dp: broad rolling hillside of curving stepped rice terrace contours; use a few long sweeping terrace bands, not an anonymous staircase. 48 dp: one small documented irrigation water channel where legible. PLATE: documented Jatiluwih terrace view and irrigation setting; do not add a temple unless visible.",
     "avoid": "No fabricated temple-and-terrace montage, unrelated shrines or generic rice-field photo tracing. Also avoid fabricated temple-and-terrace montage.",
     "representative_component": "Subak Landscape of Catur Angga Batukaru (1194rev-004), Jatiluwih",
     "viewpoint": "elevated view of Jatiluwih rice terraces"
@@ -118,9 +118,9 @@
     "avoid": "Avoid flat-topped towers or excessive micro-tracery."
   },
   "sight-sagrada-familia": {
-    "candidate_features": "cluster of tall perforated spindle towers|sculpted organic gabled portals|rising central crossing lantern|parabolic modernist finials",
-    "signature_feature": "cluster of tall perforated spindle towers",
-    "composition": "24 dp: cluster of tall perforated spindle towers; four slender tapered Nativity facade towers above a sculptural base. 48 dp: large perforation slots and organic portal shapes. PLATE: dated, verified facade context; avoid speculative completion.",
+    "candidate_features": "four tall perforated spindle towers of the Nativity facade|sculpted organic gabled portals|parabolic modernist finials",
+    "signature_feature": "four tall perforated spindle towers of the Nativity facade",
+    "composition": "24 dp: four tall perforated spindle towers of the Nativity facade above the sculptural base; avoid a generic pair of Gothic spires. 48 dp: one large simplified perforation rhythm and organic portal silhouette. PLATE: dated, verified Nativity facade view; do not require towers outside the inscribed component.",
     "avoid": "Avoid generic straight Gothic spires or tiny decorative holes."
   },
   "sight-acropolis": {
@@ -142,9 +142,9 @@
     "avoid": "No fourth arched storey, generic complete stadium or reconstructed intact roof. Also avoid four arched levels or a reconstructed intact stadium."
   },
   "sight-machu-picchu": {
-    "candidate_features": "stepped Inca agricultural terraces|roofless dry-stone ruins|steep Huayna Picchu peak behind",
-    "signature_feature": "stepped Inca agricultural terraces",
-    "composition": "24 dp: stepped Inca agricultural terraces; Huayna Picchu peak paired with a stepped terrace base. 48 dp: roofless dry-stone ruins between the terraces and peak. PLATE: documented saddle panorama.",
+    "candidate_features": "steep Huayna Picchu peak above stepped Inca terraces|roofless dry-stone ruins",
+    "signature_feature": "steep Huayna Picchu peak above stepped Inca terraces",
+    "composition": "24 dp: steep Huayna Picchu peak above stepped Inca terraces; one fused silhouette, neither a mountain alone nor generic terraces. 48 dp: a small roofless dry-stone ruin cluster between the peak and terraces. PLATE: documented classic saddle panorama; preserve the relative silhouettes.",
     "avoid": "No generic roofed village, invented buildings or conflation with Huayna Picchu summit access. Also avoid roofed village or peak alone."
   }
 }
