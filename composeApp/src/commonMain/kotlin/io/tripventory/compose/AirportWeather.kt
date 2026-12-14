@@ -4,6 +4,9 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -84,7 +88,8 @@ internal fun AutoWeatherLine(
     longitude: Double?,
     source: AirportWeatherSource,
     strings: UiStrings,
-    tag: String
+    tag: String,
+    stacked: Boolean = false
 ) {
     // null = still loading; a present value with null weather = unavailable.
     var result by remember(latitude, longitude) { mutableStateOf<Pair<AirportWeather?, Boolean>?>(null) }
@@ -93,9 +98,20 @@ internal fun AutoWeatherLine(
     }
     val done = result
     val text = when {
-        done == null -> "$label: ${strings.text(UiTextAviation.FLIGHTD_WEATHER_LOADING)}"
-        done.first == null -> "$label: ${strings.text(UiTextAviation.FLIGHTD_WEATHER_UNAVAILABLE)}"
-        else -> "$label: " + strings.text(UiTextAviation.FLIGHTD_WEATHER_LINE, done.first!!.temperatureC.toInt(), strings.text(done.first!!.conditionKey), done.first!!.windKmh.toInt())
+        done == null -> strings.text(UiTextAviation.FLIGHTD_WEATHER_LOADING)
+        done.first == null -> strings.text(UiTextAviation.FLIGHTD_WEATHER_UNAVAILABLE)
+        else -> strings.text(UiTextAviation.FLIGHTD_WEATHER_LINE, done.first!!.temperatureC.toInt(), strings.text(done.first!!.conditionKey), done.first!!.windKmh.toInt())
     }
-    Text(text, modifier = Modifier.testTag(tag))
+    if (stacked) {
+        Column(Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text,
+                style = if (done?.first != null) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+                color = if (done?.first != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    } else {
+        Text("$label: $text", modifier = Modifier.testTag(tag))
+    }
 }
