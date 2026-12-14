@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ticket": "TV-812",
-  "catalogueEditionSha256": "ddad518d0e2f95c4ab65c3319e9b9732398cc819efe604fba7e453c9ebb25c45",
+  "catalogueEditionSha256": "dc4d0c65641c9718d7aa1da9184332cff10dfd25e2abb2d521aa418a173bf94b",
   "totalCanonicalPlaces": 1480,
   "countsByGroup": {
     "non-unesco": 207,
