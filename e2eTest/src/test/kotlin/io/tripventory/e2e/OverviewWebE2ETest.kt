@@ -314,4 +314,44 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#sightach-confirm-summit").waitFor()
         page.getByText("0 of 8 confirmed").waitFor()
     }
+
+    @Test
+    @Tag("smoke")
+    fun `country card compares the saved definition with every category on and changes nothing`() = withFailureArtifact {
+        resetDemoTravelData()
+        // A collected country is what the Overview shows flags for: mark one sight in Italy first (as the memory hunt test does).
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+
+        page.navigate("$webBaseUrl/#/overview")
+        page.getByText("Your travel in numbers").waitFor()
+        page.locator("#overview-flag-IT").clickCompose()
+        page.locator("#overview-country-definition").waitFor()
+        val savedBefore = page.locator("#overview-country-counted").innerText()
+
+        page.locator("#overview-country-compare-toggle").clickCompose()
+        page.locator("#overview-country-compare").waitFor()
+        assertEquals(0, page.locator("#overview-country-compare-unavailable").count())
+        page.locator("#overview-country-compare-saved").waitFor()
+        page.locator("#overview-country-compare-other").waitFor()
+        // Read only: opening the comparison leaves the saved status exactly as it was.
+        assertEquals(savedBefore, page.locator("#overview-country-counted").innerText())
+        // Bring the open panel to the top of the view so the evidence shows the panel, not only its toggle. The toggle is
+        // scrolled to, not a tile: the tiles are recreated when the layout switches between side by side and stacked.
+        page.locator("#overview-country-compare-toggle").evaluate("el => el.scrollIntoView({ block: 'start' })")
+        captureEvidence("country-compare-wide-light")
+
+        // Phone width in the dark theme, the same open panel; wait for the stacked tiles to attach again before capturing.
+        page.setViewportSize(390, 844)
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
+        page.locator("#overview-country-compare-other").waitFor()
+        page.locator("#overview-country-compare-toggle").evaluate("el => el.scrollIntoView({ block: 'start' })")
+        captureEvidence("country-compare-phone-dark")
+    }
 }

@@ -35,6 +35,7 @@ import io.tripventory.compose.achievements.AchievementsLogic
 import io.tripventory.compose.achievements.VaultDomain
 import io.tripventory.compose.achievements.VaultEntry
 import io.tripventory.compose.countries.CountryCategorySelection
+import io.tripventory.compose.countries.compareCategorySelections
 import io.tripventory.compose.map.CountryMapPicker
 import io.tripventory.compose.map.rememberCollectedLandmarkPins
 import io.tripventory.compose.map.WorldMapData
@@ -311,7 +312,13 @@ internal fun OverviewTravelCard(
                                 // A change that only touches this very country needs no list.
                                 DefinitionOption(action, if (action.kind == DefinitionAction.Kind.INCLUDE && affected.isNotEmpty()) "$label (+${affected.size})" else label, affected.takeUnless { it == listOf(selectedCountry.name) }.orEmpty())
                             },
-                            busy = definitionBusy, failed = definitionFailed, onApply = ::applyDefinition
+                            busy = definitionBusy, failed = definitionFailed, onApply = ::applyDefinition,
+                            // Read-only: the saved definition against "every category on". Unloaded preferences (empty) show unavailable.
+                            compare = CountryCompareUi(
+                                alternativeLabel = strings.text(UiTextWorld.OVERVIEW_COUNT_COMPARE_ALL),
+                                categoryName = { code -> strings.categoryName(code, p) },
+                                comparison = compareCategorySelections(p.countries, included, p.categoryProgress.mapTo(hashSetOf()) { it.code })
+                            )
                         )
                     },
                     actions = CountryCardActions.Record(
