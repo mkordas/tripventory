@@ -33,7 +33,9 @@ internal object UnescoSetSummary {
         category = CollectibleCategory.UNESCO,
         accentTier = RarityTier.LEGENDARY,
         members = items.sortedBy(SightCatalogItemDto::rank).map {
-            WorldSetMemberPreview(label = it.name, detail = detail(it, countries, components), visited = it.visited, entityId = it.geoEntityId, unescoKind = unescoKind(it.unescoKind))
+            WorldSetMemberPreview(label = it.name, detail = detail(it, countries, components), visited = it.visited, entityId = it.geoEntityId,
+                unescoKind = unescoKind(it.unescoKind), artKey = it.illustrationAssetKey,
+                categoryCode = it.categoryCode)
         }
     )
 }

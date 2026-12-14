@@ -1,8 +1,13 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -10,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextWorld
@@ -47,5 +53,37 @@ internal fun UnescoKindLabel(kind: UnescoKind, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
         CollectibleEmblem(category = kind.emblem(), tint = kind.tint(), modifier = Modifier.size(16.dp))
         Text("UNESCO · ${strings.text(kind.labelKey())}", style = MaterialTheme.typography.labelMedium, color = kind.tint())
+    }
+}
+
+/** Shared by the collection browser and Living Atlas filter toolbar; counts are provided by the caller's current scope. */
+@Composable
+internal fun UnescoKindFilterBar(
+    counts: Map<UnescoKind, Int>,
+    selected: Set<UnescoKind>,
+    onSelection: (Set<UnescoKind>) -> Unit,
+    modifier: Modifier = Modifier,
+    allTotal: Int = counts.values.sum(),
+    emptyMeansAll: Boolean = false
+) {
+    val strings = LocalUiStrings.current
+    val all = UnescoKind.entries.toSet()
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val allSelected = selected == all || (emptyMeansAll && selected.isEmpty())
+        FilterChip(
+            selected = allSelected,
+            onClick = { onSelection(if (allSelected || emptyMeansAll) emptySet() else all) },
+            label = { Text("${strings.text(UiTextWorld.UNESCO_ALL)} · $allTotal") },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("unesco-kind-all")
+        )
+        UnescoKind.entries.forEach { kind ->
+            FilterChip(
+                selected = selected == setOf(kind),
+                onClick = { onSelection(if (selected == setOf(kind)) emptySet() else setOf(kind)) },
+                label = { Text("${strings.text(kind.labelKey())} · ${counts[kind] ?: 0}") },
+                leadingIcon = { CollectibleEmblem(kind.emblem(), kind.tint(), Modifier.size(16.dp)) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("unesco-kind-${kind.name.lowercase()}")
+            )
+        }
     }
 }
