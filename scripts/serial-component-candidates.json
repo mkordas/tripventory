@@ -317,5 +317,174 @@
     "composition": "24 dp: blue-and-white porcelain vessel silhouette; one rounded body and narrow neck, legible in monochrome. 48 dp: add one broad original underglaze band. PLATE: documented kiln-production context only if compatible with the vessel's provenance.",
     "candidate_features": "blue-and-white porcelain vessel silhouette|simple original underglaze ornament",
     "signature_feature": "blue-and-white porcelain vessel silhouette"
+  },
+  "unesco-171": {
+    "unesco_ref": "171",
+    "component_ref": "171-001",
+    "representative_component": "Lahore Fort (171-001)",
+    "source": "https://whc.unesco.org/en/list/171/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Distinguish the fort entrance from the nearby Badshahi Mosque; do not combine with Shalamar Gardens.",
+    "composition": "24 dp: monumental Alamgiri Gate with paired rounded bastions and central arch void. 48 dp: add pavilion silhouettes. PLATE: documented fort entrance view.",
+    "candidate_features": "monumental Alamgiri Gate with paired rounded bastions|central pointed entrance arch|small upper pavilion outlines",
+    "signature_feature": "monumental Alamgiri Gate with paired rounded bastions"
+  },
+  "unesco-722": {
+    "unesco_ref": "722",
+    "component_ref": "722-001",
+    "representative_component": "Rice Terrace Clusters of Banaue: Battad (Batad) (722-001)",
+    "source": "https://whc.unesco.org/en/list/722/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Differentiate Batad amphitheatre slopes from Bali Subak irrigation and Honghe Hani contours; no generic green stripes.",
+    "composition": "24 dp: stepped flooded rice terraces carved into steep amphitheatre-like mountain slopes; use a bowl of broad contour steps. 48 dp: add a subordinate settlement cue only if visible. PLATE: documented Batad viewpoint.",
+    "candidate_features": "stepped flooded rice terraces carved into steep amphitheatre-like mountain slopes|small settlement below terrace contours",
+    "signature_feature": "stepped flooded rice terraces carved into steep amphitheatre-like mountain slopes"
+  },
+  "unesco-931": {
+    "unesco_ref": "931",
+    "component_ref": "931-001",
+    "official_component_ref": "931ter-001",
+    "official_latitude": 47.073055555555555,
+    "official_longitude": 15.438611111111111,
+    "representative_component": "City of Graz - Historic Centre (931ter-001; pinned 931-001)",
+    "source": "https://whc.unesco.org/en/list/931/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Choose the clock tower rather than Eggenberg Palace; clock hands only if documented.",
+    "composition": "24 dp: Graz clock tower with large clock face and projecting wooden gallery; preserve the wide roof silhouette. 48 dp: add a simple gallery band. PLATE: documented Schlossberg view.",
+    "candidate_features": "Graz clock tower with large clock face and projecting wooden gallery|steep pyramidal roof|hill base",
+    "signature_feature": "Graz clock tower with large clock face and projecting wooden gallery"
+  },
+  "unesco-1078": {
+    "unesco_ref": "1078",
+    "component_ref": "1078-003",
+    "official_component_ref": "1078bis-003",
+    "official_latitude": 49.21691388888889,
+    "official_longitude": 15.873469444444446,
+    "representative_component": "St Procopius' Basilica (1078bis-003; pinned 1078-003)",
+    "source": "https://whc.unesco.org/en/list/1078/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "A representative component of the shared Jewish and Christian heritage property; do not imply the Jewish Quarter is represented by the church itself.",
+    "composition": "24 dp: St Procopius Basilica with twin towers and a broad stone nave. 48 dp: add one large rounded portal. PLATE: documented basilica elevation.",
+    "candidate_features": "St Procopius Basilica with twin towers and a broad stone nave|rounded Romanesque portal|simple stone wall",
+    "signature_feature": "St Procopius Basilica with twin towers and a broad stone nave"
+  },
+  "unesco-732": {
+    "unesco_ref": "732",
+    "component_ref": "732-001",
+    "representative_component": "Kutná Hora historic town centre with St Barbara's Church (732-001)",
+    "source": "https://whc.unesco.org/en/list/732/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Differentiate tented roof peaks from ordinary twin-spired Gothic cathedrals; do not depict Sedlec ossuary.",
+    "composition": "24 dp: St Barbara's Gothic cathedral with distinctive tented roof peaks; preserve three pointed roof masses. 48 dp: add a few large buttress arches. PLATE: documented side elevation.",
+    "candidate_features": "St Barbara's Gothic cathedral with distinctive tented roof peaks|flying buttresses|long nave mass",
+    "signature_feature": "St Barbara's Gothic cathedral with distinctive tented roof peaks"
+  },
+  "unesco-515": {
+    "unesco_ref": "515",
+    "component_ref": "515-001",
+    "representative_component": "Kloster Lorsch (515-001)",
+    "source": "https://whc.unesco.org/en/list/515/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use original simplified geometry, not a traced facade ornament; distinguish from ordinary Roman triumphal arches.",
+    "composition": "24 dp: three-arched Carolingian gatehall with patterned upper facade; keep the three arch openings clear. 48 dp: add a broad alternating geometric band. PLATE: documented gatehall elevation.",
+    "candidate_features": "three-arched Carolingian gatehall with patterned upper facade|steep roof|flanking stair turrets",
+    "signature_feature": "three-arched Carolingian gatehall with patterned upper facade"
+  },
+  "unesco-729": {
+    "unesco_ref": "729",
+    "component_ref": "729-004",
+    "representative_component": "The Bauhaus (Dessau) (729-004)",
+    "source": "https://whc.unesco.org/en/list/729/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "No logo or lettering is required; retain the modernist volume rather than a generic glass skyscraper.",
+    "composition": "24 dp: Bauhaus Dessau glass curtain wall and projecting rectangular building wings; use a strong asymmetrical block silhouette. 48 dp: add a few broad mullions. PLATE: documented building view.",
+    "candidate_features": "Bauhaus Dessau glass curtain wall and projecting rectangular building wings|regular window grid|flat roof",
+    "signature_feature": "Bauhaus Dessau glass curtain wall and projecting rectangular building wings"
+  },
+  "sight-neuschwanstein": {
+    "unesco_ref": "1726",
+    "component_ref": "1726-001",
+    "representative_component": "Neuschwanstein Castle (1726-001)",
+    "source": "https://whc.unesco.org/en/list/1726/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Do not conflate Ludwig II's other palaces or use a fictional fairy-tale castle silhouette.",
+    "composition": "24 dp: slender pointed castle towers rising from an irregular white hilltop palace; preserve asymmetrical heights. 48 dp: add the rocky ridge and one roof mass. PLATE: documented castle viewpoint.",
+    "candidate_features": "slender pointed castle towers rising from an irregular white hilltop palace|steep forested rocky ridge|tall rectangular palace block",
+    "signature_feature": "slender pointed castle towers rising from an irregular white hilltop palace"
+  },
+  "unesco-383": {
+    "unesco_ref": "383",
+    "component_ref": "383-001",
+    "official_component_ref": "383bis-001",
+    "official_latitude": 37.38569444444445,
+    "official_longitude": -5.993055555555555,
+    "representative_component": "Catedral de Sevilla (383bis-001; pinned 383-001)",
+    "source": "https://whc.unesco.org/en/list/383/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Do not depict the Alcázar or invent a generic minaret top.",
+    "composition": "24 dp: Giralda bell tower above Gothic cathedral roofs; tall square shaft, distinctive stepped top. 48 dp: add one simplified belfry opening. PLATE: documented cathedral elevation.",
+    "candidate_features": "Giralda bell tower above Gothic cathedral roofs|square shaft and stepped belfry|low cathedral roof mass",
+    "signature_feature": "Giralda bell tower above Gothic cathedral roofs"
+  },
+  "sight-sagrada-familia": {
+    "unesco_ref": "320",
+    "component_ref": "320-005",
+    "representative_component": "Nativity Façade and Crypt of the Basílica de la Sagrada Família (320-005)",
+    "source": "https://whc.unesco.org/en/list/320/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "The UNESCO component is specifically the Nativity façade and crypt, not the entire completed basilica; retain existing golden composition and use a documented date-specific façade view."
+  },
+  "sight-mont-saint-michel": {
+    "unesco_ref": "80",
+    "component_ref": "80-001",
+    "official_component_ref": "80ter-001",
+    "official_latitude": 48.635558333333336,
+    "official_longitude": -1.5105583333333332,
+    "representative_component": "Le Mont Saint-Michel et sa baie (80ter-001; pinned 80-001)",
+    "source": "https://whc.unesco.org/en/list/80/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Do not depict the separately inscribed Moidrey mill or invent a permanent water level.",
+    "composition": "24 dp: steep pyramidal tidal-island settlement crowned by abbey spire; a single rising island profile. 48 dp: add one fortified wall tier and tidal line. PLATE: documented bay viewpoint.",
+    "candidate_features": "steep pyramidal tidal-island settlement crowned by abbey spire|stacked fortified walls|tidal flats",
+    "signature_feature": "steep pyramidal tidal-island settlement crowned by abbey spire"
+  },
+  "unesco-249": {
+    "unesco_ref": "249",
+    "component_ref": "249-001",
+    "representative_component": "Main complex of Mahabalipuram (249-001)",
+    "source": "https://whc.unesco.org/en/list/249/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Shore Temple within main complex; avoid mixing the Pancha Rathas into the same view.",
+    "composition": "24 dp: two tapering Shore Temple towers rising from a low stone enclosure; preserve unequal tower heights. 48 dp: add a broad stepped base. PLATE: documented Shore Temple coastal viewpoint.",
+    "candidate_features": "two tapering Shore Temple towers rising from a low stone enclosure|weathered stone base|coastal horizon",
+    "signature_feature": "two tapering Shore Temple towers rising from a low stone enclosure"
+  },
+  "unesco-734": {
+    "unesco_ref": "734",
+    "component_ref": "734-001",
+    "representative_component": "Ogimachi Village (734-001)",
+    "source": "https://whc.unesco.org/en/list/734/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Roof pitch and gable distinguish it from generic Japanese pagodas; snow optional only as seasonal context.",
+    "composition": "24 dp: steep triangular gassho-zukuri thatched farmhouse roof with a low timber base. 48 dp: add a few broad thatch bands and gable beams. PLATE: documented Ogimachi village view.",
+    "candidate_features": "steep triangular gassho-zukuri thatched farmhouse roof|low timber house body|small mountain valley context",
+    "signature_feature": "steep triangular gassho-zukuri thatched farmhouse roof"
+  },
+  "sight-kinkaku-ji": {
+    "unesco_ref": "688",
+    "component_ref": "688-013",
+    "representative_component": "Rokuon-ji (Kinkaku-ji) (688-013)",
+    "source": "https://whc.unesco.org/en/list/688/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "The pavilion is within Rokuon-ji; avoid a generic multi-tier pagoda or silver pavilion.",
+    "composition": "24 dp: three-tier Golden Pavilion with distinct upper roof profiles and a low water line. 48 dp: add broad upper-storey panels. PLATE: documented pond-side view.",
+    "candidate_features": "three-tier Golden Pavilion with distinct upper roof profiles|small roof-top phoenix finial|pond reflection",
+    "signature_feature": "three-tier Golden Pavilion with distinct upper roof profiles"
+  },
+  "unesco-1587": {
+    "unesco_ref": "1587",
+    "component_ref": "1587-001",
+    "representative_component": "Site 1 (1587-001)",
+    "source": "https://whc.unesco.org/en/list/1587/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Depict archaeological stone jars, not ceramic vases; no speculative use or reconstructed lids.",
+    "composition": "24 dp: large weathered stone jars with hollow rims; one dominant jar and a smaller companion. 48 dp: add thick irregular stone edges. PLATE: documented Site 1 landscape.",
+    "candidate_features": "large weathered stone jars with hollow rims|low grassy ground|smaller adjacent jar",
+    "signature_feature": "large weathered stone jars with hollow rims"
+  },
+  "unesco-1110": {
+    "unesco_ref": "1110",
+    "component_ref": "1110-001",
+    "representative_component": "Zone 1 (between Mount Hill and Barra Hill) (1110-001)",
+    "source": "https://whc.unesco.org/en/list/1110/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "The Ruins of St Paul's belong to Zone 1; keep the surviving façade, not a reconstruction.",
+    "composition": "24 dp: freestanding ornate stone façade of St Paul's with stepped upper tiers; emphasize no roof or nave behind it. 48 dp: add the large doorway openings. PLATE: documented stairway viewpoint.",
+    "candidate_features": "freestanding ornate stone façade of St Paul's with stepped upper tiers|central doorway and window openings|broad stone stairway",
+    "signature_feature": "freestanding ornate stone façade of St Paul's with stepped upper tiers"
   }
 }
