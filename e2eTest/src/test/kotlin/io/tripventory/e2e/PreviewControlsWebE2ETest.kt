@@ -77,6 +77,9 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         assertEquals(1, statusRequests)
         assertEquals(0, eventRequests)
         assertEquals(0, syncRequests, "An old PR/local outbox must never be synchronized into a replacement preview")
+        val expectedStore = "tripventory-offline-preview-p235-" + "a".repeat(40) + "-" + "b".repeat(32)
+        assertEquals(true, page.evaluate("async () => (await indexedDB.databases()).some(db => db.name === '$expectedStore')"),
+            "Preview must open only its own blob database, not load every old preview into memory")
 
         page.setViewportSize(390, 844)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
