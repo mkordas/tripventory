@@ -45,7 +45,7 @@ internal fun parseOpenMeteo(body: String): AirportWeather? {
     val current = runCatching { weatherJson.decodeFromString<OpenMeteoResponse>(body).current }.getOrNull() ?: return null
     return AirportWeather(
         temperatureC = current.temperature_2m ?: return null,
-        windKmh = current.wind_speed_10m ?: 0.0,
+        windKmh = current.wind_speed_10m?.takeIf { it.isFinite() && it >= 0.0 } ?: return null,
         conditionKey = weatherConditionKey(current.weather_code ?: return null)
     )
 }

@@ -20,6 +20,9 @@ class FlightDetailSupportTest {
     @Test
     fun `incomplete or broken weather answers are unavailable`() {
         assertNull(parseOpenMeteo("""{"current":{"wind_speed_10m":5.0}}"""))
+        assertNull(parseOpenMeteo("""{"current":{"temperature_2m":4.0,"weather_code":2}}"""))
+        assertNull(parseOpenMeteo("""{"current":{"temperature_2m":4.0,"wind_speed_10m":-1.0,"weather_code":2}}"""))
+        assertEquals(0.0, parseOpenMeteo("""{"current":{"temperature_2m":4.0,"wind_speed_10m":0.0,"weather_code":2}}""")?.windKmh)
         assertNull(parseOpenMeteo("not json"))
         assertNull(parseOpenMeteo("{}"))
     }

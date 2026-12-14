@@ -131,6 +131,8 @@ object UiTextAviation {
     const val AIRPORT_CONNECTIONS_OFFLINE = "airport.connections.offline"
     const val AIRPORT_LOAD_FAILED = "airport.load_failed"
     const val AIRPORT_WEATHER = "airport.weather"
+    const val AIRPORT_WEATHER_DETAILS = "airport.weather_details"
+    const val AIRPORT_WEATHER_PRIVACY = "airport.weather_privacy"
     const val AIRPORT_WEATHER_UNAVAILABLE = "airport.weather_unavailable"
     const val AIRPORT_WIND = "airport.wind"
     const val AIRPORT_VISIBILITY = "airport.visibility"

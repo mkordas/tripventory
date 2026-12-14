@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportBoardFlightDto
 import io.tripventory.shared.api.AirportDirectoryItemDto
 import io.tripventory.shared.api.AirportProfileDto
-import io.tripventory.shared.api.AirportWeatherDto
 import kotlinx.coroutines.delay
 
 @Composable
@@ -210,15 +209,10 @@ private fun AirportProfileContent(
             }
         }
 
-        AirportWeatherCard(profile.weather, profile.airport.latitude, profile.airport.longitude, profile.airport.iataCode ?: profile.airport.name)
+        AirportWeatherCard(profile.weather, airport.latitude, airport.longitude)
 
         val board = profile.flightBoard
-        if (board == null) {
-            InfoCard(
-                title = strings.text(UiTextAviation.AIRPORT_FLIGHT_BOARD),
-                body = strings.text(UiTextAviation.AIRPORT_BOARD_UNAVAILABLE)
-            )
-        } else {
+        if (board != null) {
             board.delayIndex?.let { delay ->
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -288,40 +282,6 @@ private fun AirportProfileContent(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun AirportWeatherCard(weather: AirportWeatherDto?, latitude: Double?, longitude: Double?, label: String) {
-    val strings = LocalUiStrings.current
-    val source = remember { OpenMeteoWeatherSource() }
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(18.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(strings.text(UiTextAviation.AIRPORT_WEATHER), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            // Open-Meteo is fetched on its own as the page opens, so there is a reading even without a METAR.
-            AutoWeatherLine(label, latitude, longitude, source, strings, tag = "airport-weather-open-meteo")
-            weather?.let {
-                val facts = buildList {
-                    it.temperatureC?.let { t -> add("${strings.decimal(t, 0)}°C") }
-                    it.flightCategory?.let { c -> add(c) }
-                    if (it.windSpeedKnots != null) {
-                        val direction = it.windDirectionDegrees?.let { d -> "${d.toString().padStart(3, '0')}° " }.orEmpty()
-                        add("${strings.text(UiTextAviation.AIRPORT_WIND)} $direction${it.windSpeedKnots} kt")
-                    }
-                    it.visibilityStatuteMiles?.let { v -> add("${strings.text(UiTextAviation.AIRPORT_VISIBILITY)} $v SM") }
-                }
-                if (facts.isNotEmpty()) Text(facts.joinToString(" · "))
-                it.observedAt?.let { t -> Text("${strings.text(UiTextAviation.AIRPORT_OBSERVED)} ${strings.dateTime(t)}", style = MaterialTheme.typography.labelSmall) }
-                it.metarRaw?.let { m -> Text("METAR · $m", style = MaterialTheme.typography.bodySmall) }
-                it.tafRaw?.let { t -> Text("TAF · $t", style = MaterialTheme.typography.bodySmall) }
-                Text("NOAA Aviation Weather", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text(strings.text(UiTextAviation.FLIGHTD_WEATHER_NOTE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -349,7 +349,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.getByText("Europe/Warsaw").first().waitFor()
         // The weather card sits below the fold; Compose only exposes off-screen semantics near the viewport.
         // Assert the card itself because its content depends on live NOAA coverage and must not make CI nondeterministic.
-        val weatherCardTitle = page.getByText("Aviation weather").first()
+        val weatherCardTitle = page.locator("#airport-weather-card")
         page.mouse().move(720.0, 500.0)
         repeat(12) {
             if (weatherCardTitle.count() == 0) {
@@ -394,6 +394,24 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         page.fillCompose("Search airports", "EPKK")
         page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
+
+        val weatherCard = page.locator("#airport-weather-card")
+        revealBelow(weatherCard)
+        page.locator("#airport-weather-temperature").waitFor()
+        page.getByText("4°C", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("12 km/h", Page.GetByTextOptions().setExact(true)).waitFor()
+        assertEquals(0, weatherCard.getByText("KRK:").count())
+        assertEquals(0, weatherCard.getByText("Only this airport's public coordinates are sent to Open-Meteo.").count())
+        captureEvidence("airport-weather-wide")
+        val details = page.locator("#airport-weather-details-toggle")
+        details.clickCompose()
+        page.getByText("Only this airport's public coordinates are sent to Open-Meteo.").waitFor()
+        details.clickCompose()
+        val viewport = requireNotNull(page.viewportSize())
+        page.setViewportSize(390, 844)
+        weatherCard.scrollComposeIntoView()
+        captureEvidence("airport-weather-phone")
+        page.setViewportSize(viewport.width, viewport.height)
 
         val connections = page.locator("#airport-connections")
         page.mouse().move(720.0, 500.0)
