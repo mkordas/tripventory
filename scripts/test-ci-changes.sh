@@ -20,9 +20,9 @@ run_case "docs only"          "false false false false" $'docs/architecture/REFA
 run_case "nested markdown"    "false false false false" $'backend/README.md'
 run_case "backend"            "true true false false"   $'backend/src/main/kotlin/A.kt'
 run_case "backend resource"   "true true false false"   $'backend/src/main/resources/catalogue/x.tsv'
-run_case "shared"             "true true true true"     $'shared/src/commonMain/kotlin/A.kt'
-run_case "compose common"     "true true true true"     $'composeApp/src/commonMain/kotlin/App.kt'
-run_case "compose resources"  "true true true true"     $'composeApp/src/commonMain/composeResources/files/x.bin'
+run_case "shared"             "true true true false"    $'shared/src/commonMain/kotlin/A.kt'
+run_case "compose common"     "true true true false"    $'composeApp/src/commonMain/kotlin/App.kt'
+run_case "compose resources"  "true true true false"    $'composeApp/src/commonMain/composeResources/files/x.bin'
 run_case "androidMain"        "true false true false"   $'composeApp/src/androidMain/kotlin/A.kt'
 run_case "androidApp"         "true false true false"   $'androidApp/src/main/AndroidManifest.xml'
 run_case "iosMain"            "true false false true"   $'composeApp/src/iosMain/kotlin/A.kt'
@@ -33,8 +33,12 @@ run_case "module gradle.kts"  "true true true true"     $'backend/build.gradle.k
 run_case "settings gradle"    "true true true true"     $'settings.gradle.kts'
 run_case "version catalog"    "true true true true"     $'gradle/libs.versions.toml'
 run_case "workflow edit"      "true true true true"     $'.github/workflows/ci.yml'
+run_case "non-ci workflow"    "false false false false" $'.github/workflows/devcontainer.yml\n.github/workflows/pr-title.yml\n.github/workflows/pr-body.yml\n.github/workflows/backlog-doctor.yml\n.github/workflows/pr-preview.yml'
+run_case "devcontainer only"  "false false false false" $'.devcontainer/Dockerfile\n.devcontainer/devcontainer.json'
 run_case "scripts edit"       "true true true true"     $'scripts/check.sh'
-run_case "backlog script"     "false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh'
+run_case "web-only scripts"   "true true false false"   $'scripts/run-web-e2e.sh\nscripts/run-local-demo.sh\nscripts/preview-launch.sh\nscripts/lib/local-postgis.sh'
+run_case "ios test script"    "false false false true"  $'scripts/run-ios-xcode-tests.sh'
+run_case "backlog script"     "false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh\nscripts/check-pr-body.sh'
 run_case "unknown path"       "true true true true"     $'gradle.properties'
 run_case "docs + backend"     "true true false false"   $'docs/x.md\nbackend/src/A.kt'
 run_case "android + ios"      "true false true true"    $'composeApp/src/androidMain/A.kt\niosApp/B.swift'
@@ -61,7 +65,7 @@ check_git "git: empty diff" "false false false false"
 echo more >> "$tmp/docs/a.md"; git_run commit -qam docs
 check_git "git: docs only" "false false false false"
 git_run mv composeApp/src/androidMain/B.kt composeApp/src/commonMain/B.kt; git_run commit -qm rename
-check_git "git: rename android->common" "true true true true"
+check_git "git: rename android->common" "true true true false"
 git_run checkout -q -b side "$base"; git_run mv docs/a.md docs/c.md; git_run commit -qm docrename
 git_run checkout -q main; git_run reset -q --hard "$base"; git_run merge -q --ff-only side 2>/dev/null
 check_git "git: docs rename" "false false false false"

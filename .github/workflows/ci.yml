@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
@@ -157,7 +158,9 @@ jobs:
   verify-ios:
     name: iOS Simulator framework and XCUITest
     needs: [changes]
-    if: needs.changes.outputs.ios == 'true'
+    # Owner decision 2026-12-14: skip draft PRs to conserve scarce hosted xcode-27 runners;
+    # ready_for_review retriggers Tripventory CI once the PR is ready.
+    if: needs.changes.outputs.ios == 'true' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
     runs-on: xcode-27
     timeout-minutes: 75
     steps:
@@ -185,6 +188,11 @@ jobs:
           key: ${{ runner.os }}-spm-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj') }}
           restore-keys: |
             ${{ runner.os }}-spm-
+      - name: Cache Xcode DerivedData (SPM build products)
+        uses: actions/cache@v5
+        with:
+          path: iosApp/build/DerivedData
+          key: ${{ runner.os }}-ios-derived-v1-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj') }}
       - uses: actions/setup-java@v5
         if: steps.ios-framework-cache.outputs.cache-hit != 'true'
         with:
