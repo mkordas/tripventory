@@ -273,7 +273,6 @@ object UiTextAviation {
     const val FLIGHTD_OVERRIDE_FORCED_TRANSIT = "flightd.override_forced_transit"
     const val FLIGHTD_OVERRIDE_COUNT = "flightd.override_count"
     const val FLIGHTD_OVERRIDE_TRANSIT = "flightd.override_transit"
-    const val FLIGHTD_OVERRIDE_AUTO = "flightd.override_auto"
     const val FLIGHTD_STAY_NOT_COMPLETED = "flightd.stay_not_completed"
     const val IMPACT_TITLE = "impact.title"
     const val IMPACT_NONE = "impact.none"
