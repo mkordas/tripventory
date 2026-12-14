@@ -19,6 +19,7 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.SightCatalogItemDto
 
 /** One collected landmark on the map: a visited curated sight with known coordinates. Display only; it is not a visit by itself. */
 internal data class CollectedLandmarkPin(
@@ -45,8 +46,11 @@ internal fun collectibleCategoryFor(sightCategoryCode: String, entityCategoryCod
  * Pins for every visited curated sight whose coordinates are known. Unvisited sights and places without coordinates are left out,
  * never guessed. Coordinates are fetched only for visited sights, so the cost grows with the user's own collection.
  */
-internal suspend fun loadCollectedLandmarkPins(api: TravelDataApi): List<CollectedLandmarkPin> {
-    val visited = cancellableRunCatching { api.listTopSights() }.getOrNull().orEmpty().filter { it.visited }
+internal suspend fun loadCollectedLandmarkPins(
+    api: TravelDataApi,
+    sights: List<SightCatalogItemDto>? = null
+): List<CollectedLandmarkPin> {
+    val visited = (sights ?: cancellableRunCatching { api.listTopSights() }.getOrNull().orEmpty()).filter { it.visited }
     return visited.mapNotNull { sight ->
         val detail: EntityDetailDto = cancellableRunCatching { api.entityDetail(sight.geoEntityId) }.getOrNull()
             ?: return@mapNotNull null
@@ -67,10 +71,11 @@ internal suspend fun loadCollectedLandmarkPins(api: TravelDataApi): List<Collect
 internal fun rememberCollectedLandmarkPins(
     api: TravelDataApi,
     accountNamespace: String,
-    refreshKey: Any? = null
+    refreshKey: Any? = null,
+    sights: List<SightCatalogItemDto>? = null
 ): List<CollectedLandmarkPin> {
-    var pins by remember(accountNamespace, refreshKey) { mutableStateOf<List<CollectedLandmarkPin>>(emptyList()) }
-    LaunchedEffect(api, accountNamespace, refreshKey) { pins = loadCollectedLandmarkPins(api) }
+    var pins by remember(accountNamespace, refreshKey, sights) { mutableStateOf<List<CollectedLandmarkPin>>(emptyList()) }
+    LaunchedEffect(api, accountNamespace, refreshKey, sights) { pins = loadCollectedLandmarkPins(api, sights) }
     return pins
 }
 
