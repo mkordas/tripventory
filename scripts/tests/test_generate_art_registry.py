@@ -170,12 +170,36 @@ class GenerateArtRegistryTest(unittest.TestCase):
             place = by_key[key]
             self.assertEqual(str(place.unesco_ref), candidate["unesco_ref"], key)
             self.assertGreater(place.component_count, 1, key)
-            self.assertIn((candidate["unesco_ref"], candidate["component_ref"]), component_ids, key)
-            if "official_component_ref" in candidate:
-                self.assertNotEqual(candidate["official_component_ref"], candidate["component_ref"], key)
-                lat, lon = coordinates[(candidate["unesco_ref"], candidate["component_ref"])]
-                self.assertAlmostEqual(lat, candidate["official_latitude"], delta=0.0000051, msg=key)
-                self.assertAlmostEqual(lon, candidate["official_longitude"], delta=0.0000051, msg=key)
+            if candidate.get("reconciliation_reason"):
+                self.assertIsNone(candidate["component_ref"], key)
+                self.assertTrue(candidate["official_component_ref"], key)
+                self.assertTrue(candidate["evidence_url"].startswith("https://whc.unesco.org/"), key)
+                self.assertEqual(active[key]["brief_review_status"], "DRAFT", key)
+                self.assertTrue(candidate["pinned_candidates"], key)
+                for ref in candidate["pinned_candidates"]:
+                    self.assertIn((candidate["unesco_ref"], ref), component_ids, key)
+            else:
+                self.assertIn((candidate["unesco_ref"], candidate["component_ref"]), component_ids, key)
+                if "official_component_ref" in candidate:
+                    self.assertNotEqual(candidate["official_component_ref"], candidate["component_ref"], key)
+                    lat, lon = coordinates[(candidate["unesco_ref"], candidate["component_ref"])]
+                    self.assertAlmostEqual(lat, candidate["official_latitude"], delta=0.0000051, msg=key)
+                    self.assertAlmostEqual(lon, candidate["official_longitude"], delta=0.0000051, msg=key)
+                if "ordered_component_points" in candidate:
+                    ordered = candidate["ordered_component_points"]
+                    self.assertEqual(len(ordered), place.component_count, key)
+                    refs = [point[0] for point in ordered]
+                    self.assertEqual(refs, sorted(set(refs)), key)
+                    # The importer sorts official references before numbering. Allow rounding of
+                    # five-decimal pinned points plus published DMS to hundredths of a second.
+                    for i, (official, lat, lon) in enumerate(ordered, start=1):
+                        ref = f'{candidate["unesco_ref"]}-{i:03d}'
+                        pinned_lat, pinned_lon = coordinates[(candidate["unesco_ref"], ref)]
+                        self.assertAlmostEqual(pinned_lat, lat, delta=0.0000064, msg=key)
+                        self.assertAlmostEqual(pinned_lon, lon, delta=0.0000064, msg=key)
+                        if official == candidate["official_component_ref"]:
+                            self.assertEqual(ref, candidate["component_ref"], key)
+                    self.assertIn(candidate["official_component_ref"], refs, key)
             default = gen.build_brief_row(place)
             self.assertEqual(candidate["representative_component"], default["representative_component"], key)
             self.assertIn(candidate["source"], default["references"].split("|"), key)
@@ -202,6 +226,9 @@ class GenerateArtRegistryTest(unittest.TestCase):
         self.assertTrue(all(r["component_count"] > 1 for r in queue))
         self.assertNotIn("unesco-1194", expected)
         self.assertNotIn("unesco-1363", expected)
+        pending = {key for key, candidate in gen.SERIAL_COMPONENT_CANDIDATES.items()
+                   if key in serial and candidate.get("reconciliation_reason")}
+        self.assertEqual(sorted(pending), [r["art_key"] for r in audit["component_reconciliation_queue"]])
 
     def test_icon_review_index_matches_audited_catalogue(self):
         path = gen.ROOT / "docs/explore-art/audit/ICON_REVIEW_INDEX.tsv"

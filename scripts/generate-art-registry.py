@@ -1218,6 +1218,8 @@ def build_brief_row(p: PlaceRecord) -> dict[str, str]:
             if field in component:
                 row[field] = component[field]
         row["references"] += "|" + component["source"]
+        if component.get("evidence_url"):
+            row["references"] += "|" + component["evidence_url"] + " (UNESCO WHC boundary map, licence unverified for visual assets)"
         row["notes"] += (" Component candidate: " + component["concept_note"]
                          + ". UNESCO listing confirms component identity only; motif and rights require independent review.")
     return row
@@ -1733,6 +1735,9 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
                 errors.append(f"{key}: factual brief must be READY before drawing")
             place = places_by_key.get(key)
             if ready and place:
+                candidate = SERIAL_COMPONENT_CANDIDATES.get(key)
+                if candidate and candidate.get("reconciliation_reason"):
+                    errors.append(f"{key}: resolve official/pinned component crosswalk before READY")
                 errors.extend(validate_review(root, shard_key, place, b))
             if ready and place and place.component_count > 1 and not b.get("representative_component", "").strip():
                 errors.append(f"{key}: READY serial brief needs a named representative component")
@@ -1849,8 +1854,17 @@ def build_icon_audit(root: pathlib.Path = ROOT) -> dict:
     rows.sort(key=lambda row: row["art_key"])
     place_by_key = {p.art_key: p for p in places}
     component_research_queue = []
+    component_reconciliation_queue = []
     for row in rows:
         place = place_by_key[row["art_key"]]
+        candidate = SERIAL_COMPONENT_CANDIDATES.get(row["art_key"])
+        if place.component_count > 1 and candidate and candidate.get("reconciliation_reason"):
+            component_reconciliation_queue.append({
+                "art_key": row["art_key"], "shard": row["shard"],
+                "official_component_ref": candidate["official_component_ref"],
+                "reason": candidate["reconciliation_reason"],
+                "evidence_url": candidate["evidence_url"],
+            })
         if place.component_count > 1 and not row["representative_component"].strip():
             component_research_queue.append({
                 "art_key": row["art_key"], "shard": row["shard"], "subject": row["subject"],
@@ -1865,6 +1879,7 @@ def build_icon_audit(root: pathlib.Path = ROOT) -> dict:
         "briefs": rows,
         "potential_pairs": icon_motif_pairs(rows),
         "component_research_queue": component_research_queue,
+        "component_reconciliation_queue": component_reconciliation_queue,
     }
 
 
