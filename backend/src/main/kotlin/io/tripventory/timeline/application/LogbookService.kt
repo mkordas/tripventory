@@ -35,7 +35,7 @@ class LogbookService(private val jdbc: JdbcTemplate) {
                 LogbookEntry(
                     rs.getObject("id", UUID::class.java), LogbookKind.valueOf(rs.getString("kind")),
                     rs.getDate("sort_date")?.toLocalDate(), rs.getDate("end_date")?.toLocalDate(),
-                    rs.getString("title") ?: "", rs.getString("subtitle"), rs.getObject("geo_entity_id", UUID::class.java), emptyList()
+                    rs.getString("title") ?: "", rs.getString("subtitle"), rs.getObject("geo_entity_id", UUID::class.java), emptyList(), rs.getObject("target_id", UUID::class.java)
                 )
             }, *args.toTypedArray()
         )
@@ -86,7 +86,7 @@ class LogbookService(private val jdbc: JdbcTemplate) {
                    CASE WHEN f.time_precision = 'DATE_ONLY' THEN f.scheduled_departure_date ELSE COALESCE(f.actual_departure_local, f.scheduled_departure_local)::date END AS sort_date,
                    CASE WHEN f.time_precision = 'DATE_ONLY' THEN f.scheduled_arrival_date ELSE COALESCE(f.actual_arrival_local, f.scheduled_arrival_local)::date END AS end_date,
                    COALESCE(o.current_iata_code, 'N/A') || ' → ' || COALESCE(d.current_iata_code, 'N/A') AS title,
-                   f.flight_number AS subtitle, NULL::uuid AS geo_entity_id
+                   f.flight_number AS subtitle, NULL::uuid AS geo_entity_id, NULL::uuid AS target_id
               FROM activity a
               JOIN flight_activity f ON f.activity_id = a.id AND f.user_id = a.user_id
               JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id
@@ -94,12 +94,12 @@ class LogbookService(private val jdbc: JdbcTemplate) {
              WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status NOT IN ('SOFT_DELETED', 'CANCELLED', 'PLANNED')
             UNION ALL
             SELECT a.id, 'TRIP', COALESCE(t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date),
-                   COALESCE(t.ends_on, (t.ended_at AT TIME ZONE 'UTC')::date), t.title, t.travel_mode, NULL::uuid
+                   COALESCE(t.ends_on, (t.ended_at AT TIME ZONE 'UTC')::date), t.title, t.travel_mode, NULL::uuid, t.id
               FROM activity a
               JOIN road_trip_entry t ON t.activity_id = a.id AND t.user_id = a.user_id
              WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status NOT IN ('SOFT_DELETED', 'CANCELLED', 'PLANNED')
             UNION ALL
-            SELECT a.id, 'VISIT', v.starts_on, v.ends_on, g.canonical_name, v.date_precision, v.geo_entity_id
+            SELECT a.id, 'VISIT', v.starts_on, v.ends_on, g.canonical_name, v.date_precision, v.geo_entity_id, NULL::uuid
               FROM activity a
               JOIN visit_episode v ON v.activity_id = a.id AND v.user_id = a.user_id AND v.source <> 'DERIVED_PROPAGATION'
               JOIN geo_entity g ON g.id = v.geo_entity_id

@@ -485,7 +485,8 @@ fun App(
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
-                            airportCounters = airportCounters
+                            airportCounters = airportCounters,
+                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) }
                         )
                     }
                 }
@@ -649,7 +650,8 @@ fun App(
                             activeRoadTripApi, detail.tripId, accountNamespace, strings,
                             onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.RoadTrips)) },
                             backLabel = logbookMemory.backLabel(detail, strings),
-                            onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) }
+                            onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) },
+                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) }
                         )
                     }
                 }
