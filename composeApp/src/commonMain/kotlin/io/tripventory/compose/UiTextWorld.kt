@@ -291,7 +291,6 @@ object UiTextWorld {
     const val OVERVIEW_COUNT_COMPARE_ALL = "overview.count_compare_all"
     const val OVERVIEW_COUNT_COMPARE_COUNTRIES = "overview.count_compare_countries"
     const val OVERVIEW_COUNT_COMPARE_VISITED = "overview.count_compare_visited"
-    const val OVERVIEW_COUNT_COMPARE_ONLY_SAVED = "overview.count_compare_only_saved"
     const val OVERVIEW_COUNT_COMPARE_ONLY_OTHER = "overview.count_compare_only_other"
     const val OVERVIEW_COUNT_COMPARE_MORE = "overview.count_compare_more"
     const val OVERVIEW_COUNT_COMPARE_SAME = "overview.count_compare_same"

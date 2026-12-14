@@ -168,10 +168,6 @@ private fun CountryComparePanel(ui: CountryCompareUi, strings: UiStrings) {
             )
         } else {
             CompareDifferences(
-                strings.text(UiTextWorld.OVERVIEW_COUNT_COMPARE_ONLY_SAVED), MaterialTheme.colorScheme.primary,
-                comparison.onlySaved, ui.categoryName, strings, "only-saved"
-            )
-            CompareDifferences(
                 strings.text(UiTextWorld.OVERVIEW_COUNT_COMPARE_ONLY_OTHER), MaterialTheme.colorScheme.tertiary,
                 comparison.onlyOther, ui.categoryName, strings, "only-other"
             )
