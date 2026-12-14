@@ -53,7 +53,7 @@ import io.tripventory.shared.api.CountryItemDto
 import kotlinx.coroutines.launch
 
 /**
- * Factual "touched by airport only" strip in Explore > Countries (TV-341): one flag tile per country with role icons,
+ * Factual "visited by airport only" strip in Explore > Countries (TV-341): one flag tile per country with role icons,
  * a short detail on tap, and an optional session-only map mark. Read-only: it never changes counts or preferences.
  * A tile carries the same amber ring as its map mark, so no legend text is needed.
  */
