@@ -690,5 +690,403 @@
     "composition": "24 dp: red sandstone Jesuit mission church arches and carved stone pillars; roofless red stone mission wall with two or three large arch openings. 48 dp: one simplified carved pier or broken wall step. PLATE: documented Trinidad ruins; distinguish from reconstructed or roofed churches.",
     "candidate_features": "red sandstone Jesuit mission church arches and carved stone pillars|roofless wall fragments|low grass foreground",
     "signature_feature": "red sandstone Jesuit mission church arches and carved stone pillars"
+  },
+  "unesco-99": {
+    "unesco_ref": "99",
+    "component_ref": "99-001",
+    "official_component_ref": "99quater-001",
+    "official_latitude": 41.028,
+    "official_longitude": 20.721999999999998,
+    "representative_component": "Natural and Cultural Heritage of the Ohrid Region (North Macedonia) (99quater-001; pinned 99-001)",
+    "source": "https://whc.unesco.org/en/list/99/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use the documented Kaneo viewpoint; the Albanian component remains part of the same property.",
+    "candidate_features": "Saint John at Kaneo church on a rocky lake headland|horizontal lake band",
+    "signature_feature": "Saint John at Kaneo church on a rocky lake headland",
+    "composition": "24 dp: Saint John at Kaneo church on a rocky lake headland. 48 dp: horizontal lake band. PLATE: Use the documented Kaneo viewpoint; the Albanian component remains part of the same property."
+  },
+  "unesco-216": {
+    "unesco_ref": "216",
+    "component_ref": "216-001",
+    "representative_component": "Rila Monastery Complex (216-001)",
+    "source": "https://whc.unesco.org/en/list/216/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use the documented main courtyard rather than combining remote hermitages.",
+    "candidate_features": "striped black-and-white arcades framing a compact domed monastery church|broad curved arcade openings",
+    "signature_feature": "striped black-and-white arcades framing a compact domed monastery church",
+    "composition": "24 dp: striped black-and-white arcades framing a compact domed monastery church. 48 dp: broad curved arcade openings. PLATE: Use the documented main courtyard rather than combining remote hermitages."
+  },
+  "unesco-983": {
+    "unesco_ref": "983",
+    "component_ref": "983-001",
+    "representative_component": "Historic Town of St George (983-001)",
+    "source": "https://whc.unesco.org/en/list/983/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Document the chosen street; do not combine distant forts.",
+    "candidate_features": "two low colonial houses with distinctive white stepped roofs|one shuttered window",
+    "signature_feature": "two low colonial houses with distinctive white stepped roofs",
+    "composition": "24 dp: two low colonial houses with distinctive white stepped roofs. 48 dp: one shuttered window. PLATE: Document the chosen street; do not combine distant forts."
+  },
+  "sight-prague-castle": {
+    "unesco_ref": "616",
+    "component_ref": "616-001",
+    "official_component_ref": "616bis-001",
+    "official_latitude": 50.08972222222222,
+    "official_longitude": 14.419444444444444,
+    "representative_component": "Historic Centre of Prague (616bis-001; pinned 616-001)",
+    "source": "https://whc.unesco.org/en/list/616/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Prague Castle belongs to the city-centre component, not Průhonice Park; retain the golden skyline."
+  },
+  "unesco-783": {
+    "unesco_ref": "783",
+    "component_ref": "783-006",
+    "representative_component": "The Castle Church (783-006)",
+    "source": "https://whc.unesco.org/en/list/783/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use actual church silhouette; omit inscriptions unless separately rights-reviewed.",
+    "candidate_features": "Wittenberg Castle Church tower with tall cylindrical upper stage and spire|low adjoining church roof",
+    "signature_feature": "Wittenberg Castle Church tower with tall cylindrical upper stage and spire",
+    "composition": "24 dp: Wittenberg Castle Church tower with tall cylindrical upper stage and spire. 48 dp: low adjoining church roof. PLATE: Use actual church silhouette; omit inscriptions unless separately rights-reviewed."
+  },
+  "unesco-1614": {
+    "unesco_ref": "1614",
+    "component_ref": "1614-001",
+    "representative_component": "Exhibition grounds 1901, 1908, 1914 (1614-001)",
+    "source": "https://whc.unesco.org/en/list/1614/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Do not reduce the distinctive crown to a generic skyscraper.",
+    "candidate_features": "Hochzeitsturm tower crowned by five stepped rounded fingers|few broad window openings",
+    "signature_feature": "Hochzeitsturm tower crowned by five stepped rounded fingers",
+    "composition": "24 dp: Hochzeitsturm tower crowned by five stepped rounded fingers. 48 dp: few broad window openings. PLATE: Do not reduce the distinctive crown to a generic skyscraper."
+  },
+  "unesco-187": {
+    "unesco_ref": "187",
+    "component_ref": "187-001",
+    "official_component_ref": "187bis-001",
+    "official_latitude": 52.15277777777778,
+    "official_longitude": 9.943888888888889,
+    "representative_component": "St Michael's Lutheran Church (187bis-001; pinned 187-001)",
+    "source": "https://whc.unesco.org/en/list/187/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented exterior; do not merge the cathedral.",
+    "candidate_features": "double-ended St Michael's basilica with square crossing towers|paired transept masses",
+    "signature_feature": "double-ended St Michael's basilica with square crossing towers",
+    "composition": "24 dp: double-ended St Michael's basilica with square crossing towers. 48 dp: paired transept masses. PLATE: Use documented exterior; do not merge the cathedral."
+  },
+  "unesco-664": {
+    "unesco_ref": "664",
+    "component_ref": "664-005",
+    "representative_component": "Roman Theatre, Amphitheatre, the Amphitheatre House (664-005)",
+    "source": "https://whc.unesco.org/en/list/664/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use Roman theatre, not adjacent amphitheatre.",
+    "candidate_features": "Mérida Roman theatre with semicircular seating and columned stage wall|broad seating arcs",
+    "signature_feature": "Mérida Roman theatre with semicircular seating and columned stage wall",
+    "composition": "24 dp: Mérida Roman theatre with semicircular seating and columned stage wall. 48 dp: broad seating arcs. PLATE: Use Roman theatre, not adjacent amphitheatre."
+  },
+  "unesco-875": {
+    "unesco_ref": "875",
+    "component_ref": "875-007",
+    "representative_component": "The Amphitheatre, basilica, and Romanesque church (875-007)",
+    "source": "https://whc.unesco.org/en/list/875/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Keep remains low and open, unlike the Colosseum.",
+    "candidate_features": "low elliptical Roman amphitheatre beside the Mediterranean|broad sea band",
+    "signature_feature": "low elliptical Roman amphitheatre beside the Mediterranean",
+    "composition": "24 dp: low elliptical Roman amphitheatre beside the Mediterranean. 48 dp: broad sea band. PLATE: Keep remains low and open, unlike the Colosseum."
+  },
+  "unesco-781": {
+    "unesco_ref": "781",
+    "component_ref": "781-001",
+    "representative_component": "Recinto Intramuros (781-001)",
+    "source": "https://whc.unesco.org/en/list/781/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use Casas Colgadas in historic core; no invented buildings over gorge.",
+    "candidate_features": "Cuenca hanging houses with projecting wooden balconies over steep gorge|one broad balcony tier",
+    "signature_feature": "Cuenca hanging houses with projecting wooden balconies over steep gorge",
+    "composition": "24 dp: Cuenca hanging houses with projecting wooden balconies over steep gorge. 48 dp: one broad balcony tier. PLATE: Use Casas Colgadas in historic core; no invented buildings over gorge."
+  },
+  "unesco-417": {
+    "unesco_ref": "417",
+    "component_ref": "417-003",
+    "official_component_ref": "417rev-003",
+    "official_latitude": 38.907444444444444,
+    "official_longitude": 1.4355833333333334,
+    "representative_component": "Dalt Vila y murallas (417rev-003; pinned 417-003)",
+    "source": "https://whc.unesco.org/en/list/417/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Cultural component selected for recognition; marine heritage remains part of property.",
+    "candidate_features": "white fortified Dalt Vila hilltop with angular bastion walls|upper church mass",
+    "signature_feature": "white fortified Dalt Vila hilltop with angular bastion walls",
+    "composition": "24 dp: white fortified Dalt Vila hilltop with angular bastion walls. 48 dp: upper church mass. PLATE: Cultural component selected for recognition; marine heritage remains part of property."
+  },
+  "unesco-318": {
+    "unesco_ref": "318",
+    "component_ref": "318-001",
+    "representative_component": "Palace, monastery, subsidiary buildings and gardens (318-001)",
+    "source": "https://whc.unesco.org/en/list/318/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use compatible elevated view; avoid generic palace.",
+    "candidate_features": "symmetrical Escorial complex with four corner towers and central basilica dome|broad roof band",
+    "signature_feature": "symmetrical Escorial complex with four corner towers and central basilica dome",
+    "composition": "24 dp: symmetrical Escorial complex with four corner towers and central basilica dome. 48 dp: broad roof band. PLATE: Use compatible elevated view; avoid generic palace."
+  },
+  "unesco-347": {
+    "unesco_ref": "347",
+    "component_ref": "347-001",
+    "representative_component": "Historic Centre of Santiago de Compostela (347-001)",
+    "source": "https://whc.unesco.org/en/list/347/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use Obradoiro facade; no unrelated Camino symbols.",
+    "candidate_features": "ornate twin-towered Baroque cathedral façade with central pediment|large arched opening",
+    "signature_feature": "ornate twin-towered Baroque cathedral façade with central pediment",
+    "composition": "24 dp: ornate twin-towered Baroque cathedral façade with central pediment. 48 dp: large arched opening. PLATE: Use Obradoiro facade; no unrelated Camino symbols."
+  },
+  "unesco-163": {
+    "unesco_ref": "163",
+    "component_ref": "163-001",
+    "representative_component": "Théâtre antique (163-001)",
+    "source": "https://whc.unesco.org/en/list/163/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Keep exceptional intact wall rather than generic open amphitheatre.",
+    "candidate_features": "massive surviving Roman theatre stage wall above semicircular seating|central niche",
+    "signature_feature": "massive surviving Roman theatre stage wall above semicircular seating",
+    "composition": "24 dp: massive surviving Roman theatre stage wall above semicircular seating. 48 dp: central niche. PLATE: Keep exceptional intact wall rather than generic open amphitheatre."
+  },
+  "unesco-84": {
+    "unesco_ref": "84",
+    "component_ref": "84-001",
+    "representative_component": "Colline de Vézelay (84-001)",
+    "source": "https://whc.unesco.org/en/list/84/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Sainte-Marie-Madeleine basilica; verify west facade asymmetry.",
+    "candidate_features": "Romanesque basilica on Vézelay hill with elongated nave and asymmetrical west towers|broad round-arched portal",
+    "signature_feature": "Romanesque basilica on Vézelay hill with elongated nave and asymmetrical west towers",
+    "composition": "24 dp: Romanesque basilica on Vézelay hill with elongated nave and asymmetrical west towers. 48 dp: broad round-arched portal. PLATE: Use documented Sainte-Marie-Madeleine basilica; verify west facade asymmetry."
+  },
+  "sight-dubrovnik-old-town": {
+    "unesco_ref": "95",
+    "component_ref": "95-001",
+    "official_component_ref": "95ter-001",
+    "official_latitude": 42.641416666666665,
+    "official_longitude": 18.108861111111114,
+    "representative_component": "Old City of Dubrovnik (95ter-001; pinned 95-001)",
+    "source": "https://whc.unesco.org/en/list/95/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Preserve golden walled headland silhouette; Lokrum is not part of depicted scene."
+  },
+  "sight-buda-castle": {
+    "unesco_ref": "400",
+    "component_ref": "400-001",
+    "representative_component": "Budapest, the Banks of the Danube and the Buda Castle Quarter (400-001)",
+    "source": "https://whc.unesco.org/en/list/400/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use Buda Castle, not Parliament or Andrássy Avenue.",
+    "candidate_features": "broad hilltop royal palace with central dome and long wings|low retaining wall",
+    "signature_feature": "broad hilltop royal palace with central dome and long wings",
+    "composition": "24 dp: broad hilltop royal palace with central dome and long wings. 48 dp: low retaining wall. PLATE: Use Buda Castle, not Parliament or Andrássy Avenue."
+  },
+  "unesco-1220": {
+    "unesco_ref": "1220",
+    "component_ref": "1220-001",
+    "representative_component": "North Slope of Mount Carmel (1220-001)",
+    "source": "https://whc.unesco.org/en/list/1220/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use respectful documented Shrine of the Báb view; no conflation with Shrine of Bahá’u’lláh.",
+    "candidate_features": "gold-domed Shrine of the Báb above symmetrical garden terraces|large shrine arch",
+    "signature_feature": "gold-domed Shrine of the Báb above symmetrical garden terraces",
+    "composition": "24 dp: gold-domed Shrine of the Báb above symmetrical garden terraces. 48 dp: large shrine arch. PLATE: Use respectful documented Shrine of the Báb view; no conflation with Shrine of Bahá’u’lláh."
+  },
+  "sight-colosseum": {
+    "unesco_ref": "91",
+    "component_ref": "91-001",
+    "official_component_ref": "91quater-001",
+    "official_latitude": 41.89022222222222,
+    "official_longitude": 12.492305555555555,
+    "representative_component": "Historic Centre of Rome (91quater-001; pinned 91-001)",
+    "source": "https://whc.unesco.org/en/list/91/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Colosseum within Rome historic centre; retain golden broken outer ring and arcade structure."
+  },
+  "unesco-733": {
+    "unesco_ref": "733",
+    "component_ref": "733-001",
+    "official_component_ref": "733bis-001",
+    "official_latitude": 44.83724166666667,
+    "official_longitude": 11.619769444444445,
+    "representative_component": "Ferrara (733bis-001; pinned 733-001)",
+    "source": "https://whc.unesco.org/en/list/733/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Castello Estense represents Ferrara, not Po Delta landscapes.",
+    "candidate_features": "red brick moated Castello Estense with square towers and connecting walls|broad moat line",
+    "signature_feature": "red brick moated Castello Estense with square towers and connecting walls",
+    "composition": "24 dp: red brick moated Castello Estense with square towers and connecting walls. 48 dp: broad moat line. PLATE: Castello Estense represents Ferrara, not Po Delta landscapes."
+  },
+  "unesco-726": {
+    "unesco_ref": "726",
+    "component_ref": "726-001",
+    "representative_component": "Historical Centre of Naples (726-001)",
+    "source": "https://whc.unesco.org/en/list/726/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Castel Nuovo is named in UNESCO's description; do not substitute a generic roof cluster.",
+    "candidate_features": "Castel Nuovo with rounded towers and central triumphal arch|crenellated tower tops",
+    "signature_feature": "Castel Nuovo with rounded towers and central triumphal arch",
+    "composition": "24 dp: Castel Nuovo with rounded towers and central triumphal arch. 48 dp: crenellated tower tops. PLATE: Castel Nuovo is named in UNESCO's description; do not substitute a generic roof cluster."
+  },
+  "unesco-1287": {
+    "unesco_ref": "1287",
+    "component_ref": "1287-001",
+    "representative_component": "Mantoue (1287-001)",
+    "source": "https://whc.unesco.org/en/list/1287/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Select documented Mantua lakeside view; do not combine Sabbioneta architecture.",
+    "candidate_features": "Mantua's Ducal Palace skyline beside a lake|long low irregular palace facade",
+    "signature_feature": "Mantua's Ducal Palace skyline beside a lake",
+    "composition": "24 dp: Mantua's Ducal Palace skyline beside a lake. 48 dp: long low irregular palace facade. PLATE: Select documented Mantua lakeside view; do not combine Sabbioneta architecture."
+  },
+  "unesco-1623": {
+    "unesco_ref": "1623",
+    "component_ref": "1623-001",
+    "representative_component": "Scrovegni Chapel and Church of the Eremitani (1623-001)",
+    "source": "https://whc.unesco.org/en/list/1623/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Scrovegni Chapel fresco association is symbolic; visual source and rights review remain necessary.",
+    "candidate_features": "simple chapel arch framing a symbolic fresco panel|broad original geometric panel divisions",
+    "signature_feature": "simple chapel arch framing a symbolic fresco panel",
+    "composition": "24 dp: simple chapel arch framing a symbolic fresco panel. 48 dp: broad original geometric panel divisions. PLATE: Scrovegni Chapel fresco association is symbolic; visual source and rights review remain necessary."
+  },
+  "unesco-1200": {
+    "unesco_ref": "1200",
+    "component_ref": "1200-002",
+    "representative_component": "Epipolae, Achradina, Tyche and Neapolis, Euryalus Castle, Dionysian fortifications and the Scala Greca area (1200-002)",
+    "source": "https://whc.unesco.org/en/list/1200/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Select Neapolis Greek theatre; avoid Roman stage wall or Pantalica tomb collage.",
+    "candidate_features": "Syracuse Greek theatre carved into a limestone slope|broad radial aisle gaps",
+    "signature_feature": "Syracuse Greek theatre carved into a limestone slope",
+    "composition": "24 dp: Syracuse Greek theatre carved into a limestone slope. 48 dp: broad radial aisle gaps. PLATE: Select Neapolis Greek theatre; avoid Roman stage wall or Pantalica tomb collage."
+  },
+  "unesco-266": {
+    "unesco_ref": "266",
+    "component_ref": "266-001",
+    "official_component_ref": "266bis-001",
+    "official_latitude": 18.464166666666667,
+    "official_longitude": -66.11944166666666,
+    "representative_component": "La Fortaleza and San Juan NHS (266bis-001; pinned 266-001)",
+    "source": "https://whc.unesco.org/en/list/266/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Depict Castillo San Felipe del Morro; not similarly named Havana fort.",
+    "candidate_features": "massive El Morro fortress on coastal promontory with sentry box|broad bastion tier",
+    "signature_feature": "massive El Morro fortress on coastal promontory with sentry box",
+    "composition": "24 dp: massive El Morro fortress on coastal promontory with sentry box. 48 dp: broad bastion tier. PLATE: Depict Castillo San Felipe del Morro; not similarly named Havana fort."
+  },
+  "sight-cappadocia-fairy-chimneys": {
+    "unesco_ref": "357",
+    "component_ref": "357-001",
+    "representative_component": "Göreme National Park (357-001)",
+    "source": "https://whc.unesco.org/en/list/357/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Göreme rock formation; no invented balloon scene at glyph size.",
+    "candidate_features": "tall tapering tuff pillars with contrasting capstones|broad eroded valley contour",
+    "signature_feature": "tall tapering tuff pillars with contrasting capstones",
+    "composition": "24 dp: tall tapering tuff pillars with contrasting capstones. 48 dp: broad eroded valley contour. PLATE: Use documented Göreme rock formation; no invented balloon scene at glyph size."
+  },
+  "sight-hagia-sophia": {
+    "unesco_ref": "356",
+    "component_ref": "356-001",
+    "official_component_ref": "356bis-001",
+    "official_latitude": 41.00833333333333,
+    "official_longitude": 28.98333333333333,
+    "representative_component": "Sultanahmet Urban Archaeological Component Area (356bis-001; pinned 356-001)",
+    "source": "https://whc.unesco.org/en/list/356/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use actual Hagia Sophia silhouette; distinguish from Blue Mosque; respectful religious context.",
+    "candidate_features": "broad shallow central dome above a massive stepped Byzantine body|cascading semi-domes and subordinate slender minarets",
+    "signature_feature": "broad shallow central dome above a massive stepped Byzantine body",
+    "composition": "24 dp: broad shallow central dome above a massive stepped Byzantine body. 48 dp: cascading semi-domes and subordinate slender minarets. PLATE: Use actual Hagia Sophia silhouette; distinguish from Blue Mosque; respectful religious context."
+  },
+  "unesco-377": {
+    "unesco_ref": "377",
+    "component_ref": "377-001",
+    "representative_component": "Hattousa and Ibikçam Forest (377-001)",
+    "source": "https://whc.unesco.org/en/list/377/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use surviving gate geometry; no reconstructed fortifications.",
+    "candidate_features": "massive Hittite Lion Gate stone jambs with outward lion reliefs|broad stone courses",
+    "signature_feature": "massive Hittite Lion Gate stone jambs with outward lion reliefs",
+    "composition": "24 dp: massive Hittite Lion Gate stone jambs with outward lion reliefs. 48 dp: broad stone courses. PLATE: Use surviving gate geometry; no reconstructed fortifications."
+  },
+  "unesco-1457": {
+    "unesco_ref": "1457",
+    "component_ref": "1457-001",
+    "representative_component": "Pergamon, the Multi-Layered City (1457-001)",
+    "source": "https://whc.unesco.org/en/list/1457/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Pergamon theatre profile; distinguish from flatter Roman amphitheatres.",
+    "candidate_features": "steep hillside ancient theatre seating dropping down acropolis slope|broad radial aisle division",
+    "signature_feature": "steep hillside ancient theatre seating dropping down acropolis slope",
+    "composition": "24 dp: steep hillside ancient theatre seating dropping down acropolis slope. 48 dp: broad radial aisle division. PLATE: Use documented Pergamon theatre profile; distinguish from flatter Roman amphitheatres."
+  },
+  "unesco-995": {
+    "unesco_ref": "995",
+    "component_ref": "995-001",
+    "representative_component": "Jesuit Block (995-001)",
+    "source": "https://whc.unesco.org/en/list/995/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use Córdoba Jesuit Block, not estancia; verify actual facade.",
+    "candidate_features": "stone Jesuit church facade and historic university courtyard|broad entrance and tower mass",
+    "signature_feature": "stone Jesuit church facade and historic university courtyard",
+    "composition": "24 dp: stone Jesuit church facade and historic university courtyard. 48 dp: broad entrance and tower mass. PLATE: Use Córdoba Jesuit Block, not estancia; verify actual facade."
+  },
+  "sight-christ-the-redeemer": {
+    "unesco_ref": "1100",
+    "component_ref": "1100-003",
+    "official_component_ref": "1100rev-003",
+    "official_latitude": -22.953888888888887,
+    "official_longitude": -43.24721944444445,
+    "representative_component": "Carioca Mountain Range, Tijuca National Park and Botanic Gardens (1100rev-003; pinned 1100-003)",
+    "source": "https://whc.unesco.org/en/list/1100/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "UNESCO explicitly includes Corcovado and its statue; original simplified form and sculpture rights review required.",
+    "candidate_features": "outstretched horizontal arms of Christ the Redeemer above a narrow mountain summit|tapering robe and simple pedestal",
+    "signature_feature": "outstretched horizontal arms of Christ the Redeemer above a narrow mountain summit",
+    "composition": "24 dp: outstretched horizontal arms of Christ the Redeemer above a narrow mountain summit. 48 dp: tapering robe and simple pedestal. PLATE: UNESCO explicitly includes Corcovado and its statue; original simplified form and sculpture rights review required."
+  },
+  "unesco-204": {
+    "unesco_ref": "204",
+    "component_ref": "204-001",
+    "representative_component": "Old Havana (204-001)",
+    "source": "https://whc.unesco.org/en/list/204/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Choose documented Old Havana street; avoid invented cars or distant fortifications.",
+    "candidate_features": "pastel colonial Havana street facade with arches and projecting balconies|shuttered window",
+    "signature_feature": "pastel colonial Havana street facade with arches and projecting balconies",
+    "composition": "24 dp: pastel colonial Havana street facade with arches and projecting balconies. 48 dp: shuttered window. PLATE: Choose documented Old Havana street; avoid invented cars or distant fortifications."
+  },
+  "unesco-460": {
+    "unesco_ref": "460",
+    "component_ref": "460-001",
+    "representative_component": "Ciudad de Trinidad (460-001)",
+    "source": "https://whc.unesco.org/en/list/460/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented historic-town view; no collage with sugar valley.",
+    "candidate_features": "Trinidad church bell tower and colourful colonial houses|arched belfry",
+    "signature_feature": "Trinidad church bell tower and colourful colonial houses",
+    "composition": "24 dp: Trinidad church bell tower and colourful colonial houses. 48 dp: arched belfry. PLATE: Use documented historic-town view; no collage with sugar valley."
+  },
+  "unesco-791": {
+    "unesco_ref": "791",
+    "component_ref": "791-001",
+    "representative_component": "Uxmal (791-001)",
+    "source": "https://whc.unesco.org/en/list/791/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Uxmal pyramid; distinguish its oval form from squared pyramids at Chichén Itzá.",
+    "candidate_features": "large rounded-sided Pyramid of the Magician with steep central staircase|small upper temple",
+    "signature_feature": "large rounded-sided Pyramid of the Magician with steep central staircase",
+    "composition": "24 dp: large rounded-sided Pyramid of the Magician with steep central staircase. 48 dp: small upper temple. PLATE: Use documented Uxmal pyramid; distinguish its oval form from squared pyramids at Chichén Itzá."
+  },
+  "unesco-273": {
+    "unesco_ref": "273",
+    "component_ref": "273-001",
+    "representative_component": "Main Square and Historic Centre (273-001)",
+    "source": "https://whc.unesco.org/en/list/273/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Select historic-centre Inca wall such as Hatunrumiyoc; no generic brickwork.",
+    "candidate_features": "massive tightly fitted Inca polygonal stone wall|distinctive many-angled stone",
+    "signature_feature": "massive tightly fitted Inca polygonal stone wall",
+    "composition": "24 dp: massive tightly fitted Inca polygonal stone wall. 48 dp: distinctive many-angled stone. PLATE: Select historic-centre Inca wall such as Hatunrumiyoc; no generic brickwork."
+  },
+  "unesco-500": {
+    "unesco_ref": "500",
+    "component_ref": "500-001",
+    "official_component_ref": "500ter-001",
+    "official_latitude": -12.046541666666666,
+    "official_longitude": -77.0304,
+    "representative_component": "Historic Centre of Lima (500ter-001; pinned 500-001)",
+    "source": "https://whc.unesco.org/en/list/500/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented historic-centre palace facade; avoid generic open wrought-iron balconies.",
+    "candidate_features": "ornate wooden enclosed balconies on colonial Lima palace facade|broad window divisions and woodwork bands",
+    "signature_feature": "ornate wooden enclosed balconies on colonial Lima palace facade",
+    "composition": "24 dp: ornate wooden enclosed balconies on colonial Lima palace facade. 48 dp: broad window divisions and woodwork bands. PLATE: Use documented historic-centre palace facade; avoid generic open wrought-iron balconies."
+  },
+  "sight-fuji": {
+    "unesco_ref": "1418",
+    "component_ref": "1418-001",
+    "representative_component": "Fujisan Mountain Area (1418-001)",
+    "source": "https://whc.unesco.org/en/list/1418/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Preserve the golden snow-capped volcanic profile; lake only in a compatible view."
+  },
+  "sight-angkor-wat": {
+    "unesco_ref": "668",
+    "component_ref": "668-001",
+    "representative_component": "Angkor (668-001)",
+    "source": "https://whc.unesco.org/en/list/668/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Angkor Wat is within Angkor; preserve existing golden composition and documented viewpoint."
   }
 }
