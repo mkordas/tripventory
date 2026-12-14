@@ -19,6 +19,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AccountErasureResponseDto
+import io.tripventory.shared.api.AirportContactPageDto
+import io.tripventory.shared.api.AirportContactUnresolvedDto
 import io.tripventory.shared.api.LastMemberDto
 import io.tripventory.shared.api.MemoryHuntPageDto
 import io.tripventory.shared.api.ProfileDto
@@ -108,6 +110,9 @@ interface TravelDataApi {
     suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = emptyList()
     /** Entities that would finish started, almost-complete sets (TV-335). */
     suspend fun lastMembers(): List<LastMemberDto> = emptyList()
+    /** One page of countries touched only through airports and not collected (TV-340). */
+    suspend fun airportContacts(page: Int = 0, size: Int = 50): AirportContactPageDto =
+        AirportContactPageDto(emptyList(), page, size, 0, AirportContactUnresolvedDto(0, emptyList()))
     /** One page of a set's members; [filter] is `ALL`, `COLLECTED` or `MISSING` (TV-327). */
     suspend fun setMembersPage(collectionId: String, filter: String, cursor: String? = null, limit: Int = 24): SetMemberPageDto = SetMemberPageDto()
     /** One page of unmarked places inside a collected country or OD-11 city; read-only (TV-353). */
@@ -283,6 +288,14 @@ class KtorTravelDataApi(
 
     override suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = call { token ->
         http.post("$baseUrl/api/v1/collections/progress") { auth(token); contentType(ContentType.Application.Json); setBody(SetProgressRequestDto(collectionIds)) }.body()
+    }
+
+    override suspend fun airportContacts(page: Int, size: Int): AirportContactPageDto = call { token ->
+        http.get("$baseUrl/api/v1/countries/airport-contacts") {
+            auth(token)
+            parameter("page", page)
+            parameter("size", size)
+        }.body()
     }
 
     override suspend fun lastMembers(): List<LastMemberDto> = call { token ->
