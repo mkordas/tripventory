@@ -418,7 +418,8 @@ fun App(
                             countryPrefsVersion = countryPrefsVersion,
                             onCountryPreferencesChanged = { countryPrefsVersion++ },
                             logbook = activeLogbookApi,
-                            placeCatalogue = placeCatalogue
+                            placeCatalogue = placeCatalogue,
+                            onOpenMarginNoteRoute = { navigate(it) }
                         )
                     }
                     item {
