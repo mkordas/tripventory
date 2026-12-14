@@ -59,11 +59,13 @@ internal fun AirportContactsShelf(
     val scope = rememberCoroutineScope()
     var state by remember(accountNamespace) { mutableStateOf(AirportContactState()) }
     var reload by remember { mutableStateOf(0) }
+    var epoch by remember { mutableStateOf(0) }
     var expandedId by remember(accountNamespace) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(api, accountNamespace, countryPrefsVersion, active, reload) {
         if (!active) return@LaunchedEffect
         // Never show an earlier account's or earlier preferences' rows as current while the read refreshes.
+        epoch++
         state = AirportContactState()
         cancellableRunCatching { api.airportContacts(0, AIRPORT_CONTACT_PAGE_SIZE) }
             .onSuccess { state = state.withPage(it) }
@@ -130,10 +132,12 @@ internal fun AirportContactsShelf(
                         onClick = {
                             focus.clearFocus(force = true)
                             val page = state.nextPage
+                            val startedEpoch = epoch
                             scope.launch {
+                                // Stale-response guard: a reload (new preferences/account) supersedes this page.
                                 cancellableRunCatching { api.airportContacts(page, AIRPORT_CONTACT_PAGE_SIZE) }
-                                    .onSuccess { state = state.withPage(it) }
-                                    .onFailure { state = state.failedKeepingRows() }
+                                    .onSuccess { if (epoch == startedEpoch) state = state.withPage(it) }
+                                    .onFailure { if (epoch == startedEpoch) state = state.failedKeepingRows() }
                             }
                         },
                         modifier = Modifier.align(Alignment.CenterHorizontally).testTag("airport-contacts-more")
