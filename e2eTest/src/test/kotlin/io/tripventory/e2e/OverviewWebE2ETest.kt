@@ -7,14 +7,50 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
 import java.util.regex.Pattern
 
 class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `rarest finds use actual lifetime visits and preserve overview history navigation`() = withFailureArtifact {
-        seedManualFlight("FJ280", "INU", "FUN", "2020-05-01T08:00", "2020-05-01T10:00")
-        seedManualFlight("FJ281", "FUN", "INU", "2021-05-03T08:00", "2021-05-03T10:00")
+        // The minimal local profile seeds all ISO countries, but only KRK/FRA/CDG airports.
+        // Resolve canonical IDs from the real country catalogue; do not assume optional demo airport imports.
+        enableManualCountryMarking()
+        val client = HttpClient.newHttpClient()
+        val countries = client.send(
+            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/countries"))
+                .timeout(Duration.ofSeconds(10)).header("Accept-Language", "en").GET().build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(200, countries.statusCode(), countries.body())
+        val countryIds = page.evaluate(
+            """raw => JSON.parse(raw).countries.filter(c => ['NR','TV','KI'].includes(c.isoAlpha2))
+                .map(c => c.geoEntityId)""", countries.body()
+        ) as List<*>
+        assertEquals(3, countryIds.size, "The local ISO catalogue must include Nauru, Tuvalu and Kiribati")
+        countryIds.forEach { id ->
+            val body = """{"geoEntityId":"$id","precision":"UNKNOWN"}"""
+            val visit = client.send(
+                HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/visits"))
+                    .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body)).build(),
+                HttpResponse.BodyHandlers.ofString()
+            )
+            assertEquals(201, visit.statusCode(), visit.body())
+        }
+        val shelf = client.send(
+            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/dashboard/rarest-finds"))
+                .timeout(Duration.ofSeconds(10)).GET().build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(200, shelf.statusCode(), shelf.body())
+        val expectedIds = page.evaluate("raw => JSON.parse(raw).items.map(x => x.geoEntityId)", shelf.body()) as List<*>
+        assertEquals(countryIds.toSet(), expectedIds.toSet(), shelf.body())
         page.navigate(webBaseUrl)
         page.getByText("Your travel in numbers").waitFor()
         val rows = page.locator("[id^='overview-rarest-find-']")
@@ -34,8 +70,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         revealShelf()
         val band = page.locator("#overview-band-rarity-vault")
         band.waitFor()
-        val ids = rows.evaluateAll("nodes => nodes.map(n => n.id)").toString()
-        assertTrue(rows.count() in 1..3)
+        val ids = rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))") as List<*>
+        assertEquals(expectedIds, ids, "All three lifetime finds must be rendered in server rank order")
         val id = checkNotNull(first.getAttribute("id")).removePrefix("overview-rarest-find-")
         captureEvidence("rarest-finds-wide-light")
         first.clickCompose()
@@ -43,13 +79,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").waitFor()
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
+        page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         revealShelf()
-        assertEquals(ids, rows.evaluateAll("nodes => nodes.map(n => n.id)").toString())
+        assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
         page.goForward()
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
-        assertTrue(page.locator("#entity-back").innerText().contains("Overview"))
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-back"))
+            .hasText("Overview")
         page.locator("#entity-back").clickCompose()
         page.waitForCondition { page.url().endsWith("#/overview") }
+        page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         revealShelf()
