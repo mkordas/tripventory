@@ -1088,5 +1088,193 @@
     "representative_component": "Angkor (668-001)",
     "source": "https://whc.unesco.org/en/list/668/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
     "concept_note": "Angkor Wat is within Angkor; preserve existing golden composition and documented viewpoint."
+  },
+  "sight-mount-kenya": {
+    "unesco_ref": "800",
+    "component_ref": "800-001",
+    "official_component_ref": "800ter-001",
+    "official_latitude": -0.155,
+    "official_longitude": 37.315555555555555,
+    "representative_component": "Mount Kenya National Park/Natural Forest (800ter-001; pinned 800-001)",
+    "source": "https://whc.unesco.org/en/list/800/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented Mount Kenya mountain profile; no invented climbing route.",
+    "composition": "24 dp: jagged paired Batian and Nelion peaks; two rugged adjacent summit points, not a single volcano cone. 48 dp: add a broad dark ridge. PLATE: documented Mount Kenya mountain profile; no invented climbing route.",
+    "candidate_features": "jagged paired Batian and Nelion peaks|steep dark rock ridges",
+    "signature_feature": "jagged paired Batian and Nelion peaks"
+  },
+  "unesco-1697": {
+    "unesco_ref": "1697",
+    "component_ref": "1697-001",
+    "representative_component": "Nyungwe National Forest (1697-001)",
+    "source": "https://whc.unesco.org/en/list/1697/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented Nyungwe habitat; no guaranteed encounter.",
+    "composition": "24 dp: Eastern chimpanzee silhouette among montane forest branches; chimpanzee profile with long arms and rounded head. 48 dp: add one large forest branch. PLATE: documented Nyungwe habitat; no guaranteed encounter.",
+    "candidate_features": "Eastern chimpanzee silhouette among montane forest branches|one large broadleaf branch",
+    "signature_feature": "Eastern chimpanzee silhouette among montane forest branches"
+  },
+  "unesco-1162": {
+    "unesco_ref": "1162",
+    "component_ref": "1162-001",
+    "representative_component": "Vredefort Dome core area (1162-001)",
+    "source": "https://whc.unesco.org/en/list/1162/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented geological view or clearly symbolic diagram; no fresh impact crater.",
+    "composition": "24 dp: broad curved Vredefort ridge pattern; two or three sweeping curved ridge arcs. 48 dp: add a broad valley division. PLATE: documented geological view or clearly symbolic diagram; no fresh impact crater.",
+    "candidate_features": "broad curved Vredefort ridge pattern|subordinate valley band",
+    "signature_feature": "broad curved Vredefort ridge pattern"
+  },
+  "unesco-798": {
+    "unesco_ref": "798",
+    "component_ref": "798-001",
+    "representative_component": "Sundarbans West Wildlife Sanctuary (798-001)",
+    "source": "https://whc.unesco.org/en/list/798/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented Bangladesh Sundarbans habitat; distinguish from tiger-led Indian Sundarbans concept.",
+    "composition": "24 dp: branching mangrove tidal channels; broad branching water channel through continuous vegetation. 48 dp: add a few mangrove root cues only if the viewpoint supports them. PLATE: documented Bangladesh Sundarbans habitat; distinguish from tiger-led Indian Sundarbans concept.",
+    "candidate_features": "branching mangrove tidal channels|dense mangrove canopy",
+    "signature_feature": "branching mangrove tidal channels"
+  },
+  "unesco-1362": {
+    "unesco_ref": "1362",
+    "component_ref": "1362-007",
+    "representative_component": "Some parts of Chichijima and peripheral reefs (1362-007)",
+    "source": "https://whc.unesco.org/en/list/1362/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented Chichijima habitat; Japanese environment ministry confirms the species on this island. Verify species anatomy and inscribed-part association.",
+    "composition": "24 dp: Bonin flying fox silhouette above volcanic coastal slope; flying fox with broad wings and foxlike head. 48 dp: add a low volcanic island cue. PLATE: documented Chichijima habitat; Japanese environment ministry confirms the species on this island. Verify species anatomy and inscribed-part association.",
+    "candidate_features": "Bonin flying fox silhouette above volcanic coastal slope|broad leathery wing profile",
+    "signature_feature": "Bonin flying fox silhouette above volcanic coastal slope"
+  },
+  "unesco-1448": {
+    "unesco_ref": "1448",
+    "component_ref": "1448-003",
+    "official_component_ref": "1448rev-002",
+    "official_latitude": 49.82944166666667,
+    "official_longitude": 115.06749722222222,
+    "representative_component": "Mongol Daguur SPNA (Mongolia) (1448rev-002; pinned 1448-003)",
+    "source": "https://whc.unesco.org/en/list/1448/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented Mongol Daguur landscape; duplicated current component ID disambiguated by country and coordinates.",
+    "composition": "24 dp: wide open Daurian steppe with shallow wetland; broad shallow wetland curve in open steppe. 48 dp: add a few grass shapes. PLATE: documented Mongol Daguur landscape; duplicated current component ID disambiguated by country and coordinates.",
+    "candidate_features": "wide open Daurian steppe with shallow wetland|low grassy horizon",
+    "signature_feature": "wide open Daurian steppe with shallow wetland"
+  },
+  "unesco-769": {
+    "unesco_ref": "769",
+    "component_ref": "769-002",
+    "representative_component": "Ubsu-Nur (Russian Federation) (769-002)",
+    "source": "https://whc.unesco.org/en/list/769/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented lake view; no implied national boundary.",
+    "composition": "24 dp: large saline Uvs Nuur lake; broad low lake silhouette against open steppe. 48 dp: add a simple dry shore band. PLATE: documented lake view; no implied national boundary.",
+    "candidate_features": "large saline Uvs Nuur lake|dry steppe shore",
+    "signature_feature": "large saline Uvs Nuur lake"
+  },
+  "unesco-1584": {
+    "unesco_ref": "1584",
+    "component_ref": "1584-001",
+    "official_component_ref": "1584bis-001",
+    "official_latitude": 37.425,
+    "official_longitude": 55.824000000000005,
+    "representative_component": "Golestan (North) (1584bis-001; pinned 1584-001)",
+    "source": "https://whc.unesco.org/en/list/1584/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented Golestan forest; verify species before adding identifiable leaves.",
+    "composition": "24 dp: lush temperate broadleaf forest with substantial deciduous trunks; two or three sturdy broadleaf trees forming one dense canopy. 48 dp: add broad leaf and trunk masses. PLATE: documented Golestan forest; verify species before adding identifiable leaves.",
+    "candidate_features": "lush temperate broadleaf forest with substantial deciduous trunks|layered broad canopy",
+    "signature_feature": "lush temperate broadleaf forest with substantial deciduous trunks"
+  },
+  "unesco-686": {
+    "unesco_ref": "686",
+    "component_ref": "686-002",
+    "official_component_ref": "686rev-002",
+    "official_latitude": 48.093094444444446,
+    "official_longitude": -66.3419,
+    "representative_component": "West Miguasha Component (686rev-002; pinned 686-002)",
+    "source": "https://whc.unesco.org/en/list/686/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented geological context; exact taxon and component provenance remain pending.",
+    "composition": "24 dp: elongated Devonian fossil fish silhouette on rock slab; elongated fossil fish profile on a simple slab. 48 dp: add one broad fin or vertebral cue from a documented fossil. PLATE: documented geological context; exact taxon and component provenance remain pending.",
+    "candidate_features": "elongated Devonian fossil fish silhouette on rock slab|broad sediment layer",
+    "signature_feature": "elongated Devonian fossil fish silhouette on rock slab"
+  },
+  "unesco-1722": {
+    "unesco_ref": "1722",
+    "component_ref": "1722-001",
+    "representative_component": "A’Mhoine-Hope-Loyal (1722-001)",
+    "source": "https://whc.unesco.org/en/list/1722/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented blanket bog aerial or oblique view; no invented mountain lake.",
+    "composition": "24 dp: irregular dark peat pools embedded in a blanket bog; two or three irregular dark pools separated by broad peat shapes. 48 dp: add a simple mossy edge. PLATE: documented blanket bog aerial or oblique view; no invented mountain lake.",
+    "candidate_features": "irregular dark peat pools embedded in a blanket bog|low mossy land between pools",
+    "signature_feature": "irregular dark peat pools embedded in a blanket bog"
+  },
+  "unesco-1616": {
+    "unesco_ref": "1616",
+    "component_ref": "1616-001",
+    "official_component_ref": "1616bis-001",
+    "official_latitude": 41.70227777777778,
+    "official_longitude": 41.9512,
+    "representative_component": "Kintrishi-Mtirala (1616bis-001; pinned 1616-001)",
+    "source": "https://whc.unesco.org/en/list/1616/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented Colchic rainforest; verify specific plant form before drawing.",
+    "composition": "24 dp: lush temperate rainforest with dense undergrowth and moss-covered trunks; dense mossy forest silhouette with pronounced low understory. 48 dp: add one overhanging branch. PLATE: documented Colchic rainforest; verify specific plant form before drawing.",
+    "candidate_features": "lush temperate rainforest with dense undergrowth and moss-covered trunks|broad evergreen understory",
+    "signature_feature": "lush temperate rainforest with dense undergrowth and moss-covered trunks"
+  },
+  "unesco-1692": {
+    "unesco_ref": "1692",
+    "component_ref": "1692-004",
+    "representative_component": "Gessi Bolognesi (1692-004)",
+    "source": "https://whc.unesco.org/en/list/1692/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented gypsum cave interior; no generic limestone stalactite scene.",
+    "composition": "24 dp: angular dissolving gypsum cave wall; angular cave opening with large pale gypsum planes. 48 dp: add one dissolution groove. PLATE: documented gypsum cave interior; no generic limestone stalactite scene.",
+    "candidate_features": "angular dissolving gypsum cave wall|irregular pale rock opening",
+    "signature_feature": "angular dissolving gypsum cave wall"
+  },
+  "unesco-1115": {
+    "unesco_ref": "1115",
+    "component_ref": "1115-001",
+    "representative_component": "Grand Lagon Sud (1115-001)",
+    "source": "https://whc.unesco.org/en/list/1115/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented Grand Lagon Sud aerial view; no invented coral arrangement.",
+    "composition": "24 dp: bright coral reef mosaic surrounding turquoise lagoon; irregular reef patches enclosing a lagoon-shaped water gap. 48 dp: add a few broad reef contours. PLATE: documented Grand Lagon Sud aerial view; no invented coral arrangement.",
+    "candidate_features": "bright coral reef mosaic surrounding turquoise lagoon|broad reef edge",
+    "signature_feature": "bright coral reef mosaic surrounding turquoise lagoon"
+  },
+  "unesco-766": {
+    "unesco_ref": "766",
+    "component_ref": "766-001",
+    "representative_component": "Sikhote-Alin Nature Preserve (766-001)",
+    "source": "https://whc.unesco.org/en/list/766/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented habitat; confirm tiger anatomy and avoid a promised encounter.",
+    "composition": "24 dp: Amur tiger in dense mixed forest; large tiger profile with broad stripe divisions. 48 dp: add a single forest silhouette. PLATE: documented habitat; confirm tiger anatomy and avoid a promised encounter.",
+    "candidate_features": "Amur tiger in dense mixed forest|one broad conifer or tree mass",
+    "signature_feature": "Amur tiger in dense mixed forest"
+  },
+  "unesco-1299": {
+    "unesco_ref": "1299",
+    "component_ref": "1299-001",
+    "representative_component": "Buotamsky plot (1299-001)",
+    "source": "https://whc.unesco.org/en/list/1299/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented Lena/Buotama riverbank view; UNESCO identifies these pillar formations.",
+    "composition": "24 dp: tall narrow limestone pillars along riverbank; adjacent irregular upright rock pillars along a continuous river edge. 48 dp: vary pillar widths and heights. PLATE: documented Lena/Buotama riverbank view; UNESCO identifies these pillar formations.",
+    "candidate_features": "tall narrow limestone pillars along riverbank|continuous low river line",
+    "signature_feature": "tall narrow limestone pillars along riverbank"
+  },
+  "unesco-765": {
+    "unesco_ref": "765",
+    "component_ref": "765-001",
+    "official_component_ref": "765bis-001",
+    "official_latitude": 54.75,
+    "official_longitude": 161,
+    "representative_component": "Kronotsky Strict Nature Reserve (two parcels) (765bis-001; pinned 765-001)",
+    "source": "https://whc.unesco.org/en/list/765/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "verified Kronotsky landscape; no invented active plume.",
+    "composition": "24 dp: isolated volcanic cone of Kronotsky volcano; one steep isolated volcano profile on a low horizon. 48 dp: add a broad slope break or documented snow cue. PLATE: verified Kronotsky landscape; no invented active plume.",
+    "candidate_features": "isolated volcanic cone of Kronotsky volcano|broad volcanic terrain",
+    "signature_feature": "isolated volcanic cone of Kronotsky volcano"
+  },
+  "unesco-1290": {
+    "unesco_ref": "1290",
+    "component_ref": "1290-002",
+    "representative_component": "Chincua-Campanario-Chivati-Huacal (1290-002)",
+    "source": "https://whc.unesco.org/en/list/1290/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "documented overwintering forest setting; no traced wing pattern or guaranteed encounter.",
+    "composition": "24 dp: single monarch butterfly with open wings and broad dark wing veins; open symmetrical monarch wing silhouette with broad contrasting divisions. 48 dp: add a few simplified dark veins. PLATE: documented overwintering forest setting; no traced wing pattern or guaranteed encounter.",
+    "candidate_features": "single monarch butterfly with open wings and broad dark wing veins|subordinate forest branch",
+    "signature_feature": "single monarch butterfly with open wings and broad dark wing veins"
   }
 }
