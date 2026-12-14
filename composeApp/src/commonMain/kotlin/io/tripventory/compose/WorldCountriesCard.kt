@@ -89,6 +89,7 @@ internal fun WorldCountriesCard(
     onOpenFlight: ((String) -> Unit)? = null,
     countryPrefsVersion: Int = 0,
     active: Boolean = true,
+    airportContactKeys: Set<String> = emptySet(),
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -313,7 +314,8 @@ internal fun WorldCountriesCard(
                     selectedCountryId = selectedCountryId,
                     description = strings.text(UiTextWorld.COUNTRY_MAP_HELP),
                     selection = selection,
-                    landmarkPins = landmarkPins
+                    landmarkPins = landmarkPins,
+                    airportContactKeys = airportContactKeys
                 ) { item ->
                     selectedCountryId = item.geoEntityId
                     query = item.name

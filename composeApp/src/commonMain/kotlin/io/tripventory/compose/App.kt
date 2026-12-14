@@ -249,6 +249,10 @@ fun App(
     }
     val tokenProvider = googleAuthProvider ?: accessTokenProvider
     val accountNamespace = googleAccount?.subject ?: previewAccountNamespace(platformApiBaseUrl()) ?: "local"
+    val overviewPrefsStore = remember { OverviewSectionPrefsStore() }
+    var overviewPrefs by remember(accountNamespace) { mutableStateOf(overviewPrefsStore.load(accountNamespace)) }
+    var overviewVisitRevision by remember(accountNamespace) { mutableIntStateOf(0) }
+    var overviewFindReload by remember(accountNamespace) { mutableIntStateOf(0) }
     val setBrowseMemory = remember(accountNamespace) { io.tripventory.compose.explore.SetBrowseMemory() }
     val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
@@ -282,9 +286,20 @@ fun App(
     var roadTripPrefill by remember { mutableStateOf<List<PlaceDto>?>(null) }
     val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
+    val rarestFinds = rememberRarestFinds(
+        api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
+        languageTag = activeLanguageTag,
+        enabled = route == AppRoute.Overview && overviewPrefs.showRarityVaultPreview,
+        refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload)
+    )
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
     val destinationScroll = androidx.compose.runtime.saveable.rememberSaveable(selectedDestination, saver = LazyListState.Saver) { LazyListState() }
-    val mainListState = if (route == AppRoute.Logbook) logbookMemory.logbookScroll else destinationScroll
+    val overviewScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
+    val mainListState = when {
+        route == AppRoute.Logbook -> logbookMemory.logbookScroll
+        route == AppRoute.Overview -> overviewScroll
+        else -> destinationScroll
+    }
     fun navigate(target: AppRoute) {
         logbookMemory.navigating(route, target)
         if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
@@ -292,7 +307,7 @@ fun App(
         platformSetRouteHash(AppRoutes.toHash(target))
     }
     fun navigateTo(destination: AppDestination) = navigate(destination.route())
-    LaunchedEffect(Unit) {
+    LaunchedEffect(accountNamespace) {
         // The address bar is the source of truth, so Back/Forward, a pasted link and a refresh all land on the same screen.
         val initialHash = AppRoutes.toHash(route)
         if (platformRouteHash() != initialHash) platformSetRouteHash(initialHash)
@@ -451,6 +466,12 @@ fun App(
                             countryPrefsVersion = countryPrefsVersion,
                             onCountryPreferencesChanged = { countryPrefsVersion++ },
                             logbook = activeLogbookApi,
+                            sectionPrefs = overviewPrefs,
+                            onVisitsChanged = { overviewVisitRevision++ },
+                            onToggleSection = { section ->
+                                overviewPrefs = overviewPrefs.toggled(section)
+                                overviewPrefsStore.save(accountNamespace, overviewPrefs)
+                            },
                             placeCatalogue = placeCatalogue,
                             onOpenMarginNoteRoute = { navigate(it) }
                         )
@@ -476,6 +497,15 @@ fun App(
                         )
                     }
                     item { HomeWorldCollections(api = activeTravelDataApi, languageTag = activeLanguageTag, accountNamespace = accountNamespace) }
+                    if (overviewPrefs.showRarityVaultPreview) {
+                        item {
+                            OverviewRarestFindsBand(
+                                state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
+                                onRetry = { overviewFindReload++ },
+                                onOpen = { id -> navigate(AppRoute.EntityCard(id, overviewRoot = id)) }
+                            )
+                        }
+                    }
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
@@ -696,15 +726,18 @@ fun App(
                         io.tripventory.compose.explore.EntityDetailPage(
                             api = activeTravelDataApi, entityId = card.entityId,
                             setBrowseMemory = setBrowseMemory,
-                            backLabel = logbookMemory.backLabel(card, strings),
+                            backLabel = if (card.overviewRoot != null) strings.text(UiText.NAV_OVERVIEW) else logbookMemory.backLabel(card, strings),
                             onBack = {
                                 val parent = setBrowseMemory.backFrom(card.entityId)
-                                navigate(parent?.let { AppRoute.EntityCard(it) } ?: logbookMemory.backFrom(card, AppRoute.Explore()))
+                                val root = card.overviewRoot
+                                navigate(parent?.let { AppRoute.EntityCard(it, root) }
+                                    ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
+                                    ?: if (root != null) AppRoute.Overview else logbookMemory.backFrom(card, AppRoute.Explore()))
                             },
                             onOpenEntity = { id ->
                                 if (id != card.entityId) {
                                     setBrowseMemory.openMember(card.entityId, id)
-                                    navigate(AppRoute.EntityCard(id))
+                                    navigate(AppRoute.EntityCard(id, card.overviewRoot))
                                 }
                             },
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }

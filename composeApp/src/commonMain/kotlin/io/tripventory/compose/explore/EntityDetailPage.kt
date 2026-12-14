@@ -273,9 +273,12 @@ private fun VisitEpisodeDto.asTimelineEntry(placeName: String) = VisitTimelineEn
 private val KNOWN_CATEGORIES = setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE")
 
 /** Attractions show their subcategory (Mountain, Waterfall, ...); everything else keeps its canonical type name. */
-internal fun entityKindLabel(card: EntityDetailDto, strings: io.tripventory.compose.UiStrings): String {
-    val category = card.categoryCode?.takeIf { card.entityType == "ATTRACTION" && it in KNOWN_CATEGORIES }
-    return strings.text(category?.let { UiTextEntity.CATEGORY_PREFIX + it.lowercase() } ?: entityTypeKey(card.entityType))
+internal fun entityKindLabel(card: EntityDetailDto, strings: io.tripventory.compose.UiStrings): String =
+    entityKindLabel(card.entityType, card.categoryCode, strings)
+
+internal fun entityKindLabel(entityType: String, categoryCode: String?, strings: io.tripventory.compose.UiStrings): String {
+    val category = categoryCode?.takeIf { entityType == "ATTRACTION" && it in KNOWN_CATEGORIES }
+    return strings.text(category?.let { UiTextEntity.CATEGORY_PREFIX + it.lowercase() } ?: entityTypeKey(entityType))
 }
 
 private fun insideKey(type: String) = when (type) {

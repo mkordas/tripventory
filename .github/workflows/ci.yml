@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
@@ -28,6 +29,7 @@ jobs:
       web: ${{ steps.flags.outputs.web }}
       android: ${{ steps.flags.outputs.android }}
       ios: ${{ steps.flags.outputs.ios }}
+      ui: ${{ steps.flags.outputs.ui }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -51,9 +53,9 @@ jobs:
           case "$EVENT" in
             pull_request) bash scripts/ci-changes.sh "$BASE_SHA" ;;
             # Owner decision 2026-12-07: pushes to main run JVM + web smoke only; Android device and iOS run nightly.
-            push) printf 'jvm=true\nweb=true\nandroid=false\nios=false\n' ;;
+            push) printf 'jvm=true\nweb=true\nandroid=false\nios=false\nui=false\n' ;;
             # schedule and workflow_dispatch keep the full matrix.
-            *) printf 'jvm=true\nweb=true\nandroid=true\nios=true\n' ;;
+            *) printf 'jvm=true\nweb=true\nandroid=true\nios=true\nui=false\n' ;;
           esac | tee -a "$GITHUB_OUTPUT"
 
   digest:
@@ -157,7 +159,9 @@ jobs:
   verify-ios:
     name: iOS Simulator framework and XCUITest
     needs: [changes]
-    if: needs.changes.outputs.ios == 'true'
+    # Owner decision 2026-12-14: skip draft PRs to conserve scarce hosted xcode-27 runners;
+    # ready_for_review retriggers Tripventory CI once the PR is ready.
+    if: needs.changes.outputs.ios == 'true' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
     runs-on: xcode-27
     timeout-minutes: 75
     steps:
@@ -185,6 +189,12 @@ jobs:
           key: ${{ runner.os }}-spm-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj') }}
           restore-keys: |
             ${{ runner.os }}-spm-
+      - name: Cache Xcode DerivedData (SPM build products)
+        id: ios-derived-cache
+        uses: actions/cache@v5
+        with:
+          path: iosApp/build/DerivedData
+          key: ${{ runner.os }}-ios-derived-v1-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj') }}
       - uses: actions/setup-java@v5
         if: steps.ios-framework-cache.outputs.cache-hit != 'true'
         with:
@@ -209,6 +219,7 @@ jobs:
       - name: Build framework, Xcode app, and run XCUITest
         env:
           TRIPVENTORY_IOS_PREBUILT_FRAMEWORK: ${{ steps.ios-framework-cache.outputs.cache-hit == 'true' }}
+          TRIPVENTORY_IOS_DERIVED_CACHE_HIT: ${{ steps.ios-derived-cache.outputs.cache-hit == 'true' }}
         run: bash scripts/run-ios-xcode-tests.sh
       - uses: actions/upload-artifact@v5
         if: always()
@@ -345,9 +356,10 @@ jobs:
 
   publish-evidence:
     name: Publish UI evidence to the PR
-    needs: [verify-browser]
-    # Same-repository pull requests only: forks get a read-only token and their artifacts are not trusted with a push.
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: [changes, verify-browser]
+    # Same-repository UI-changing pull requests only: non-UI PRs skip screenshot publishing, and forks
+    # get a read-only token whose artifacts are not trusted with a push.
+    if: needs.changes.outputs.ui == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

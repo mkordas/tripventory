@@ -414,6 +414,16 @@ class MarginaliaEngineTest {
         assertNull(run(flights, values.copy(airportIslandIds = values.airportIslandIds - airports[2].airportId - airports[4].airportId))["ISLAND_HOPPER"])
     }
 
+    @Test fun repeatedFlightsBetweenTwoAirportsNeverFormABoomerang() {
+        val a = ap("A")
+        val b = ap("B")
+        val flights = (0 until 40).map { i ->
+            fl("leg$i", if (i % 2 == 0) a else b, if (i % 2 == 0) b else a,
+                dep = i * 7_200_000L, arr = i * 7_200_000L + 3_600_000L)
+        }
+        assertNull(run(flights)["BOOMERANG"])
+    }
+
     @Test fun twoWorldsOneCityRequiresVerifiedCityAndPhysicalContinentIds() {
         val a = ap("A", iata = "IST")
         val b = ap("B", iata = "SAW")
