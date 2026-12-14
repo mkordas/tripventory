@@ -114,6 +114,8 @@ if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
   BUILT_PRODUCTS_DIR="$PRODUCTS_DIR" \
   FRAMEWORKS_FOLDER_PATH="Tripventory.app/Frameworks" \
   CONTENTS_FOLDER_PATH="Tripventory.app" \
+  UNLOCALIZED_RESOURCES_FOLDER_PATH="Tripventory.app" \
+  ENABLE_USER_SCRIPT_SANDBOXING=NO \
   CODE_SIGNING_ALLOWED=NO \
   ./gradlew -Ptripventory.iosSimOnly=true ${GRADLE_EXTRA_ARGS[@]+"${GRADLE_EXTRA_ARGS[@]}"} \
     :composeApp:embedAndSignAppleFrameworkForXcode
