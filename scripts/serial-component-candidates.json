@@ -2557,5 +2557,274 @@
     "composition": "24 dp: long historic naval dockyard building beside water. 48 dp: documented timber or masonry roof profile. PLATE: Identify actual historic dockyard building; no modern military detail.",
     "candidate_features": "long historic naval dockyard building beside water|documented timber or masonry roof profile",
     "signature_feature": "long historic naval dockyard building beside water"
+  },
+  "unesco-1519": {
+    "unesco_ref": "1519",
+    "component_ref": "1519-001",
+    "representative_component": "Archaeological Site of Aphrodisias (1519-001)",
+    "source": "https://whc.unesco.org/en/list/1519/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Aphrodisias stadium footprint and surviving seating.",
+    "composition": "24 dp: elongated ancient stadium with rounded ends and stone seating. 48 dp: low archaeological terrain. PLATE: Use documented Aphrodisias stadium footprint and surviving seating.",
+    "candidate_features": "elongated ancient stadium with rounded ends and stone seating|low archaeological terrain",
+    "signature_feature": "elongated ancient stadium with rounded ends and stone seating"
+  },
+  "unesco-1452": {
+    "unesco_ref": "1452",
+    "component_ref": "1452-008",
+    "representative_component": "Cumalikizik Village (1452-008)",
+    "source": "https://whc.unesco.org/en/list/1452/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use actual Cumalıkızık street view; distinguish from Safranbolu.",
+    "composition": "24 dp: colourful Ottoman timber-framed houses lining narrow cobbled lane. 48 dp: projecting upper storeys. PLATE: Use actual Cumalıkızık street view; distinguish from Safranbolu.",
+    "candidate_features": "colourful Ottoman timber-framed houses lining narrow cobbled lane|projecting upper storeys",
+    "signature_feature": "colourful Ottoman timber-framed houses lining narrow cobbled lane"
+  },
+  "unesco-614": {
+    "unesco_ref": "614",
+    "component_ref": "614-001",
+    "representative_component": "Çukur - the Hole (614-001)",
+    "source": "https://whc.unesco.org/en/list/614/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Safranbolu Çukur view.",
+    "composition": "24 dp: white Ottoman houses with dark timber framing and broad eaves. 48 dp: tiered valley town roofline. PLATE: Use documented Safranbolu Çukur view.",
+    "candidate_features": "white Ottoman houses with dark timber framing and broad eaves|tiered valley town roofline",
+    "signature_feature": "white Ottoman houses with dark timber framing and broad eaves"
+  },
+  "unesco-1731": {
+    "unesco_ref": "1731",
+    "component_ref": "1731-001",
+    "representative_component": "Sardis (1731-001)",
+    "source": "https://whc.unesco.org/en/list/1731/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Sardis columns; distinguish from Heraion's single surviving column.",
+    "composition": "24 dp: two tall surviving Ionic columns of Temple of Artemis. 48 dp: low ancient temple foundations. PLATE: Use documented Sardis columns; distinguish from Heraion's single surviving column.",
+    "candidate_features": "two tall surviving Ionic columns of Temple of Artemis|low ancient temple foundations",
+    "signature_feature": "two tall surviving Ionic columns of Temple of Artemis"
+  },
+  "unesco-484": {
+    "unesco_ref": "484",
+    "component_ref": "484-001",
+    "representative_component": "Xanthos (484-001)",
+    "source": "https://whc.unesco.org/en/list/484/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Identify documented pillar tomb and surviving geometry, not removed original sculpture.",
+    "composition": "24 dp: tall Lycian pillar tomb rising from square stone base. 48 dp: adjacent archaeological masonry. PLATE: Identify documented pillar tomb and surviving geometry, not removed original sculpture.",
+    "candidate_features": "tall Lycian pillar tomb rising from square stone base|adjacent archaeological masonry",
+    "signature_feature": "tall Lycian pillar tomb rising from square stone base"
+  },
+  "unesco-1411": {
+    "unesco_ref": "1411",
+    "component_ref": "1411-001",
+    "representative_component": "Ancient city of Tauric Chersonese (1411-001)",
+    "source": "https://whc.unesco.org/en/list/1411/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Chersonese ruins; retain UNESCO Ukraine attribution.",
+    "composition": "24 dp: surviving ancient basilica columns beside Black Sea. 48 dp: low excavated walls. PLATE: Use documented Chersonese ruins; retain UNESCO Ukraine attribution.",
+    "candidate_features": "surviving ancient basilica columns beside Black Sea|low excavated walls",
+    "signature_feature": "surviving ancient basilica columns beside Black Sea"
+  },
+  "unesco-865": {
+    "unesco_ref": "865",
+    "component_ref": "865-001",
+    "representative_component": "Vysokyi Zamok and Pidzamche, Seredmistia (865-001)",
+    "source": "https://whc.unesco.org/en/list/865/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Select documented Rynok Square facades; no fictional skyline.",
+    "composition": "24 dp: row of narrow colourful Lviv Market Square facades. 48 dp: ordered historic windows. PLATE: Select documented Rynok Square facades; no fictional skyline.",
+    "candidate_features": "row of narrow colourful Lviv Market Square facades|ordered historic windows",
+    "signature_feature": "row of narrow colourful Lviv Market Square facades"
+  },
+  "unesco-1689": {
+    "unesco_ref": "1689",
+    "component_ref": "1689-001",
+    "representative_component": "Octagon Earthworks (1689-001)",
+    "source": "https://whc.unesco.org/en/list/1689/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented survey geometry; respect Indigenous ceremonial significance.",
+    "composition": "24 dp: schematic octagonal earthwork linked to circular enclosure. 48 dp: low grassy embankment. PLATE: Use documented survey geometry; respect Indigenous ceremonial significance.",
+    "candidate_features": "schematic octagonal earthwork linked to circular enclosure|low grassy embankment",
+    "signature_feature": "schematic octagonal earthwork linked to circular enclosure"
+  },
+  "unesco-1466": {
+    "unesco_ref": "1466",
+    "component_ref": "1466-003",
+    "representative_component": "Mission San José (1466-003)",
+    "source": "https://whc.unesco.org/en/list/1466/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use actual San José church and respect Indigenous history.",
+    "composition": "24 dp: stone mission church with broad arched facade and single bell tower. 48 dp: low enclosing wall. PLATE: Use actual San José church and respect Indigenous history.",
+    "candidate_features": "stone mission church with broad arched facade and single bell tower|low enclosing wall",
+    "signature_feature": "stone mission church with broad arched facade and single bell tower"
+  },
+  "unesco-1459": {
+    "unesco_ref": "1459",
+    "component_ref": "1459-001",
+    "representative_component": "Segment Quebrada Grande-Las escaleras (1459-001)",
+    "source": "https://whc.unesco.org/en/list/1459/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented surviving road segment, verify exact stair geometry; no invented trail map.",
+    "composition": "24 dp: stone stair-like Andean route rising through rugged terrain. 48 dp: low bordering rock. PLATE: Use documented surviving road segment, verify exact stair geometry; no invented trail map.",
+    "candidate_features": "stone stair-like Andean route rising through rugged terrain|low bordering rock",
+    "signature_feature": "stone stair-like Andean route rising through rugged terrain"
+  },
+  "unesco-529": {
+    "unesco_ref": "529",
+    "component_ref": "529-002",
+    "representative_component": "Mission of Concepción (529-002)",
+    "source": "https://whc.unesco.org/en/list/529/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Concepción facade and respect living heritage.",
+    "composition": "24 dp: wide mission church roof with deep timber-column porch. 48 dp: adjacent bell tower. PLATE: Use documented Concepción facade and respect living heritage.",
+    "candidate_features": "wide mission church roof with deep timber-column porch|adjacent bell tower",
+    "signature_feature": "wide mission church roof with deep timber-column porch"
+  },
+  "unesco-1308": {
+    "unesco_ref": "1308",
+    "component_ref": "1308-005",
+    "official_component_ref": "1308rev-005",
+    "official_latitude": -23.219572222222222,
+    "official_longitude": -44.711955555555555,
+    "representative_component": "Paraty Historic Center (1308rev-005; pinned 1308-005)",
+    "source": "https://whc.unesco.org/en/list/1308/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Paraty street and actual building silhouettes.",
+    "composition": "24 dp: white colonial houses with bright door surrounds on cobbled street. 48 dp: low tropical mountain backdrop. PLATE: Use documented Paraty street and actual building silhouettes.",
+    "candidate_features": "white colonial houses with bright door surrounds on cobbled street|low tropical mountain backdrop",
+    "signature_feature": "white colonial houses with bright door surrounds on cobbled street"
+  },
+  "unesco-1634": {
+    "unesco_ref": "1634",
+    "component_ref": "1634-001",
+    "representative_component": "Faldeo Norte del Morro de Arica (1634-001)",
+    "source": "https://whc.unesco.org/en/list/1634/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use landscape only; no human remains or funerary images without appropriate cultural approval.",
+    "composition": "24 dp: arid coastal archaeological slope beneath Morro de Arica. 48 dp: Pacific shoreline context. PLATE: Use landscape only; no human remains or funerary images without appropriate cultural approval.",
+    "candidate_features": "arid coastal archaeological slope beneath Morro de Arica|Pacific shoreline context",
+    "signature_feature": "arid coastal archaeological slope beneath Morro de Arica"
+  },
+  "unesco-1121": {
+    "unesco_ref": "1121",
+    "component_ref": "1121-004",
+    "representative_component": "Zone D (1121-004)",
+    "source": "https://whc.unesco.org/en/list/1121/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Identify named view within Zone D; not generic coffee cup.",
+    "composition": "24 dp: steep green coffee-growing hills with rows of coffee shrubs. 48 dp: documented farmhouse silhouette. PLATE: Identify named view within Zone D; not generic coffee cup.",
+    "candidate_features": "steep green coffee-growing hills with rows of coffee shrubs|documented farmhouse silhouette",
+    "signature_feature": "steep green coffee-growing hills with rows of coffee shrubs"
+  },
+  "unesco-743": {
+    "unesco_ref": "743",
+    "component_ref": "743-001",
+    "representative_component": "Administrative and museographic Installations + Alto de Segovia (743-001)",
+    "source": "https://whc.unesco.org/en/list/743/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented architectural geometry only; no remains or invented tomb paintings.",
+    "composition": "24 dp: descending stone stair into rock-cut underground chamber. 48 dp: circular chamber opening. PLATE: Use documented architectural geometry only; no remains or invented tomb paintings.",
+    "candidate_features": "descending stone stair into rock-cut underground chamber|circular chamber opening",
+    "signature_feature": "descending stone stair into rock-cut underground chamber"
+  },
+  "unesco-744": {
+    "unesco_ref": "744",
+    "component_ref": "744-001",
+    "representative_component": "San Agustin (744-001)",
+    "source": "https://whc.unesco.org/en/list/744/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Select documented sculpture and verify cultural permission and rights; do not invent facial details.",
+    "composition": "24 dp: upright carved anthropomorphic stone statue with broad head. 48 dp: low stone setting. PLATE: Select documented sculpture and verify cultural permission and rights; do not invent facial details.",
+    "candidate_features": "upright carved anthropomorphic stone statue with broad head|low stone setting",
+    "signature_feature": "upright carved anthropomorphic stone statue with broad head"
+  },
+  "unesco-1008": {
+    "unesco_ref": "1008",
+    "component_ref": "1008-001",
+    "representative_component": "La Gran Piedra (1008-001)",
+    "source": "https://whc.unesco.org/en/list/1008/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Identify documented plantation such as La Isabelica; acknowledge coerced labour history, no romanticized scene.",
+    "composition": "24 dp: surviving coffee-estate stone drying terraces on forested slope. 48 dp: low ruined plantation building. PLATE: Identify documented plantation such as La Isabelica; acknowledge coerced labour history, no romanticized scene.",
+    "candidate_features": "surviving coffee-estate stone drying terraces on forested slope|low ruined plantation building",
+    "signature_feature": "surviving coffee-estate stone drying terraces on forested slope"
+  },
+  "unesco-65": {
+    "unesco_ref": "65",
+    "component_ref": "65-001",
+    "representative_component": "Antigua Guatemala (65-001)",
+    "source": "https://whc.unesco.org/en/list/65/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Preserve actual arch and verify view alignment.",
+    "composition": "24 dp: yellow Santa Catalina Arch crossing cobbled street. 48 dp: documented distant volcano silhouette. PLATE: Preserve actual arch and verify view alignment.",
+    "candidate_features": "yellow Santa Catalina Arch crossing cobbled street|documented distant volcano silhouette",
+    "signature_feature": "yellow Santa Catalina Arch crossing cobbled street"
+  },
+  "unesco-1209": {
+    "unesco_ref": "1209",
+    "component_ref": "1209-001",
+    "representative_component": "Zona nucleo 01, Valle de Tequila y Amatitán (1209-001)",
+    "source": "https://whc.unesco.org/en/list/1209/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented agave landscape, no liquor bottle.",
+    "composition": "24 dp: rows of blue agave rosettes across dry rolling fields. 48 dp: distant hill line. PLATE: Use documented agave landscape, no liquor bottle.",
+    "candidate_features": "rows of blue agave rosettes across dry rolling fields|distant hill line",
+    "signature_feature": "rows of blue agave rosettes across dry rolling fields"
+  },
+  "unesco-1351": {
+    "unesco_ref": "1351",
+    "component_ref": "1351-004",
+    "representative_component": "Stretch of the Camino Real between Aculco and San Juan del Río (1351-004)",
+    "source": "https://whc.unesco.org/en/list/1351/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Verify surviving road paving and exact segment; no invented buildings.",
+    "composition": "24 dp: historic stone-paved road across open highland. 48 dp: low documented roadside wall. PLATE: Verify surviving road paving and exact segment; no invented buildings.",
+    "candidate_features": "historic stone-paved road across open highland|low documented roadside wall",
+    "signature_feature": "historic stone-paved road across open highland"
+  },
+  "unesco-1079": {
+    "unesco_ref": "1079",
+    "component_ref": "1079-001",
+    "representative_component": "Santiago de Jalpan (1079-001)",
+    "source": "https://whc.unesco.org/en/list/1079/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Jalpan facade; omit fine decorative motifs at glyph size.",
+    "composition": "24 dp: ornate mission church facade with central sculptural relief. 48 dp: single bell tower. PLATE: Use documented Jalpan facade; omit fine decorative motifs at glyph size.",
+    "candidate_features": "ornate mission church facade with central sculptural relief|single bell tower",
+    "signature_feature": "ornate mission church facade with central sculptural relief"
+  },
+  "unesco-1534": {
+    "unesco_ref": "1534",
+    "component_ref": "1534-001",
+    "official_component_ref": "1534rev-001",
+    "official_latitude": 17.98996111111111,
+    "official_longitude": -97.18715277777778,
+    "representative_component": "Zapotitlan - Cuicatlán (1534rev-001; pinned 1534-001)",
+    "source": "https://whc.unesco.org/en/list/1534/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented valley cactus species and landscape.",
+    "composition": "24 dp: dense stand of tall columnar cacti across arid slope. 48 dp: layered dry mountains. PLATE: Use documented valley cactus species and landscape.",
+    "candidate_features": "dense stand of tall columnar cacti across arid slope|layered dry mountains",
+    "signature_feature": "dense stand of tall columnar cacti across arid slope"
+  },
+  "unesco-1704": {
+    "unesco_ref": "1704",
+    "component_ref": "1704-016",
+    "representative_component": "Huiricuta: Mucuyahue (1704-016)",
+    "source": "https://whc.unesco.org/en/list/1704/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Neutral public landscape only, subject to Wixárika community guidance; no sacred designs, ceremonies or access directions.",
+    "composition": "24 dp: quiet dry highland horizon with low scrub. 48 dp: distant mountain silhouette. PLATE: Neutral public landscape only, subject to Wixárika community guidance; no sacred designs, ceremonies or access directions.",
+    "candidate_features": "quiet dry highland horizon with low scrub|distant mountain silhouette",
+    "signature_feature": "quiet dry highland horizon with low scrub"
+  },
+  "unesco-1582": {
+    "unesco_ref": "1582",
+    "component_ref": "1582-002",
+    "official_component_ref": "1582rev-002",
+    "official_latitude": 9.294958333333334,
+    "official_longitude": -79.97167777777778,
+    "representative_component": "Camino de Cruces Section 1 (1582rev-002; pinned 1582-002)",
+    "source": "https://whc.unesco.org/en/list/1582/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Identify documented surviving road segment; no invented bridge.",
+    "composition": "24 dp: weathered colonial stone road through tropical forest. 48 dp: low mossy stone edge. PLATE: Identify documented surviving road segment; no invented bridge.",
+    "candidate_features": "weathered colonial stone road through tropical forest|low mossy stone edge",
+    "signature_feature": "weathered colonial stone road through tropical forest"
+  },
+  "unesco-1680": {
+    "unesco_ref": "1680",
+    "component_ref": "1680-001",
+    "representative_component": "Jodensavanne Settlement (1680-001)",
+    "source": "https://whc.unesco.org/en/list/1680/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Beracha ve Shalom ruins; no invented intact synagogue or funerary symbols.",
+    "composition": "24 dp: surviving brick synagogue foundations in grassy clearing. 48 dp: forest backdrop. PLATE: Use documented Beracha ve Shalom ruins; no invented intact synagogue or funerary symbols.",
+    "candidate_features": "surviving brick synagogue foundations in grassy clearing|forest backdrop",
+    "signature_feature": "surviving brick synagogue foundations in grassy clearing"
+  },
+  "unesco-658": {
+    "unesco_ref": "658",
+    "component_ref": "658-001",
+    "representative_component": "Coro (658-001)",
+    "source": "https://whc.unesco.org/en/list/658/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Use documented Coro adobe architecture, not generic Caribbean houses.",
+    "composition": "24 dp: low colourful earthen colonial houses with wooden doors. 48 dp: flat historic street line. PLATE: Use documented Coro adobe architecture, not generic Caribbean houses.",
+    "candidate_features": "low colourful earthen colonial houses with wooden doors|flat historic street line",
+    "signature_feature": "low colourful earthen colonial houses with wooden doors"
   }
 }
