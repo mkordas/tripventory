@@ -93,6 +93,21 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
         ids.toTypedArray()
     )
 
+    override fun findForRarity(ids: Set<UUID>, languageTag: String): List<Airport> {
+        if (ids.isEmpty()) return emptyList()
+        val language = LanguagePreferences.fromAcceptLanguage(languageTag)
+        val label = """COALESCE((SELECT n.name FROM geo_entity_name n
+            WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
+            ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                     n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name)"""
+        return jdbc.query(
+            facetSelectSql().replace("e.canonical_name AS canonical_name", "$label AS canonical_name") +
+                "WHERE e.id = ANY(?::uuid[]) ORDER BY e.id",
+            { rs, _ -> mapFacets(rs) },
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag, ids.toTypedArray()
+        )
+    }
+
     private fun facetSelectSql() = """SELECT e.id, a.current_iata_code, a.current_icao_code, e.canonical_name AS canonical_name,
                   city.canonical_name AS city_name, country.canonical_name AS country_name,
                   a.latitude, a.longitude, e.lifecycle_status, a.timezone_id,

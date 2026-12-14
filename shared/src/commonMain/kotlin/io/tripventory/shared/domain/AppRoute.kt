@@ -14,7 +14,7 @@ sealed interface AppRoute {
     /** Explore destination (`#/explore`); [section] is countries, visits or collections; null opens the Explore hub. */
     data class Explore(val section: String? = null) : AppRoute
     /** Collectible Entity Card of one place (`#/explore/<entity id>`, TV-235). */
-    data class EntityCard(val entityId: String) : AppRoute
+    data class EntityCard(val entityId: String, val overviewRoot: String? = null) : AppRoute
     /** Achievements destination (`#/achievements`, TV-242): `TP` banner, Rarity Vault and the Trophy Cabinet. */
     data object Achievements : AppRoute
     /** Travel Wrapped studio opened on a journey range (`#/achievements?wrapped=<from>..<to>`, TV-375); both ISO days, [to] may equal [from]. */
@@ -45,7 +45,7 @@ object AppRoutes {
         is AppRoute.RoadTripDetail -> "#/trips/${route.tripId}"
         AppRoute.Logbook -> "#/trips?view=logbook"
         is AppRoute.Explore -> "#/explore" + (route.section?.let { "/$it" } ?: "")
-        is AppRoute.EntityCard -> "#/explore/${route.entityId}"
+        is AppRoute.EntityCard -> "#/explore/${route.entityId}" + (route.overviewRoot?.let { "?overviewRoot=$it" } ?: "")
         AppRoute.Achievements -> "#/achievements"
         is AppRoute.WrappedJourney -> "#/achievements?wrapped=${route.from}..${route.to}"
         AppRoute.WrappedWorldmark -> "#/achievements?wrapped=worldmark"
@@ -66,7 +66,11 @@ object AppRoutes {
             }
             "trips" -> if (segments.size == 1 && "view=logbook" in query.split('&')) AppRoute.Logbook else segments.getOrNull(1)?.takeIf(::isSafeId)?.let(AppRoute::RoadTripDetail) ?: AppRoute.RoadTrips
             "explore" -> segments.getOrNull(1).let { second ->
-                if (second != null && second.lowercase() !in EXPLORE_SECTIONS && isUuid(second)) AppRoute.EntityCard(second.lowercase())
+                if (second != null && second.lowercase() !in EXPLORE_SECTIONS && isUuid(second)) {
+                    val root = query.split('&').firstOrNull { it.startsWith("overviewRoot=") }
+                        ?.removePrefix("overviewRoot=")?.takeIf(::isUuid)?.lowercase()
+                    AppRoute.EntityCard(second.lowercase(), root)
+                }
                 else AppRoute.Explore(second?.lowercase()?.takeIf { it in EXPLORE_SECTIONS })
             }
             "places" -> when (val second = segments.getOrNull(1)?.lowercase()) {

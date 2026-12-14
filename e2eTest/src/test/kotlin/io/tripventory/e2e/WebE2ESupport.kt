@@ -340,7 +340,7 @@ abstract class WebE2ESupport {
         private lateinit var playwright: Playwright
         internal lateinit var browser: Browser
         internal val webBaseUrl = System.getProperty("tripventory.web.baseUrl", "http://127.0.0.1:8080")
-        private val backendBaseUrl = System.getProperty("tripventory.backend.baseUrl", "http://127.0.0.1:8081")
+        internal val backendBaseUrl = System.getProperty("tripventory.backend.baseUrl", "http://127.0.0.1:8081")
 
         @JvmStatic
         @BeforeAll

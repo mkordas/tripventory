@@ -21,26 +21,28 @@ def generate(checkout):
     ).strip()
     if revision != PIN:
         raise ValueError(f"Expected Soaring Symbols {PIN}; got {revision}")
-    result = ["code\tfirst_year\tfill\tfill_rule\tpath"]
+    result = ["code\tfirst_year\tviewport\tfill\tfill_rule\tpath"]
     seen = set()
     with MANIFEST.open(encoding="utf-8", newline="") as stream:
         for entry in csv.DictReader(stream, delimiter="\t"):
-            code, slug = entry["code"], entry["slug"]
+            code, slug, asset = entry["code"], entry["slug"], entry["asset"]
             year = int(entry["first_year"])
             if (not re.fullmatch(r"[A-Z0-9]{2}", code) or code in seen
                     or not re.fullmatch(r"[a-z0-9-]+", slug)
+                    or asset not in {"icon.svg", "logo.svg"}
                     or not 1900 <= year <= 2200
                     or not entry["rights_evidence"].startswith("https://")):
                 raise ValueError(f"Invalid manifest entry {code}")
             seen.add(code)
-            raw = (checkout / "airlines" / slug / "icon.svg").read_bytes()
+            raw = (checkout / "airlines" / slug / asset).read_bytes()
             blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
             if blob != entry["upstream_blob"] or len(raw) > 65536 or b"<!" in raw:
                 raise ValueError(f"Unexpected source asset for {code}")
             svg = ET.fromstring(raw)
-            if (svg.tag != NS + "svg" or svg.get("viewBox") != "0 0 24 24"
+            if (svg.tag != NS + "svg" or svg.get("viewBox") not in {"0 0 24 24", "0 0 64 64"}
                     or set(svg.attrib) - {"role", "viewBox", "fill"}):
                 raise ValueError(f"Unsupported SVG root for {code}")
+            viewport = svg.get("viewBox").split()[2]
             count = 0
             for element in svg:
                 if element.tag == NS + "title" and not element.attrib and not len(element):
@@ -56,7 +58,7 @@ def generate(checkout):
                         or not 0 < len(path) <= 32000
                         or not re.fullmatch(r"[MmZzLlHhVvCcSsQqTtAa0-9eE+., \-]+", path)):
                     raise ValueError(f"Unsupported vector path for {code}")
-                result.append(f"{code}\t{year}\t{fill}\t{rule}\t{path}")
+                result.append(f"{code}\t{year}\t{viewport}\t{fill}\t{rule}\t{path}")
                 count += 1
             if count == 0:
                 raise ValueError(f"No paths for {code}")

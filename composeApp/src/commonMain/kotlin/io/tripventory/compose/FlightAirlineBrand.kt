@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -23,52 +24,56 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.resources.readBundledResourceBytes
 import kotlinx.coroutines.CancellationException
+import kotlinx.datetime.LocalDate
 
 private const val BRAND_PACK = "files/catalogue/airline-brand-icons.tsv"
 private val carrierDesignator = Regex("[A-Z0-9]{2}")
-private val numberedFlight = Regex("([A-Z0-9]{2})[0-9]+[A-Z]?")
+private val numberedFlight = Regex("([A-Z0-9]{2})\\s*[0-9]{1,4}[A-Z]?")
 
 internal data class AirlineBrandPath(val fill: String, val rule: String, val path: String)
-internal data class AirlineBrand(val firstYear: Int, val paths: List<AirlineBrandPath>)
+internal data class AirlineBrand(val firstYear: Int, val viewport: Int, val paths: List<AirlineBrandPath>)
 
 internal fun parseAirlineBrands(raw: String): Map<String, AirlineBrand> {
     val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
-    require(lines.firstOrNull() == "code\tfirst_year\tfill\tfill_rule\tpath")
+    require(lines.firstOrNull() == "code\tfirst_year\tviewport\tfill\tfill_rule\tpath")
     val rows = lines.drop(1).map { line ->
         val fields = line.split('\t')
-        require(fields.size == 5 && carrierDesignator.matches(fields[0]))
+        require(fields.size == 6 && carrierDesignator.matches(fields[0]))
         val year = fields[1].toInt()
-        require(year in 1900..2200 && Regex("#[0-9a-f]{6}").matches(fields[2]))
-        require(fields[3] == "nonzero" || fields[3] == "evenodd")
-        require(fields[4].isNotBlank() && fields[4].length <= 32000)
-        Triple(fields[0], year, AirlineBrandPath(fields[2], fields[3], fields[4]))
+        val viewport = fields[2].toInt()
+        require(year in 1900..2200 && viewport in setOf(24, 64) && Regex("#[0-9a-f]{6}").matches(fields[3]))
+        require(fields[4] == "nonzero" || fields[4] == "evenodd")
+        require(fields[5].isNotBlank() && fields[5].length <= 32000)
+        Triple(fields[0], year to viewport, AirlineBrandPath(fields[3], fields[4], fields[5]))
     }
     return rows.groupBy { it.first }.mapValues { (_, parts) ->
-        val year = parts.first().second
-        require(parts.all { it.second == year })
-        AirlineBrand(year, parts.map { it.third })
+        val (year, viewport) = parts.first().second
+        require(parts.all { it.second == (year to viewport) })
+        AirlineBrand(year, viewport, parts.map { it.third })
     }
 }
 
 /** Identify the displayed carrier only, not a guessed operating carrier or a recycled historical code. */
 internal fun airlineBrandCode(carrierCode: String?, flightNumber: String): String? {
     val explicit = carrierCode?.trim()?.uppercase()
-    if (!explicit.isNullOrEmpty()) return explicit.takeIf(carrierDesignator::matches)
+    if (!explicit.isNullOrEmpty()) return explicit.takeIf { carrierDesignator.matches(it) && it.any { c -> c in 'A'..'Z' } }
     return numberedFlight.matchEntire(flightNumber.trim().uppercase())?.groupValues?.get(1)
+        ?.takeIf { it.any { c -> c in 'A'..'Z' } }
 }
 
 internal fun airlineBrandFor(
     brands: Map<String, AirlineBrand>, carrierCode: String?, flightNumber: String, departureLocal: String?
 ): AirlineBrand? {
     val date = departureLocal ?: return null
-    val year = date.take(4).toIntOrNull() ?: return null
-    if (date.getOrNull(4) != '-' || year !in 1900..2200) return null
+    if (date.length != 10 && date.getOrNull(10) != 'T') return null
+    val year = runCatching { LocalDate.parse(date.take(10)).year }.getOrNull() ?: return null
+    if (year !in 1900..2200) return null
     val code = airlineBrandCode(carrierCode, flightNumber) ?: return null
     return brands[code]?.takeIf { year >= it.firstYear }
 }
 
 private fun AirlineBrand.vector(): ImageVector {
-    val builder = ImageVector.Builder("AirlineBrand", 24.dp, 24.dp, 24f, 24f)
+    val builder = ImageVector.Builder("AirlineBrand", 24.dp, 24.dp, viewport.toFloat(), viewport.toFloat())
     paths.forEach { part ->
         builder.addPath(
             pathData = PathParser().parsePathString(part.path).toNodes(),
@@ -97,11 +102,16 @@ internal fun FlightAirlineBrandRow(
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (vector != null) {
             // Fixed neutral backing preserves the original mark in both app themes.
-            Surface(color = Color.White, shape = MaterialTheme.shapes.small, modifier = Modifier.size(32.dp)) {
+            Surface(
+                color = Color.White,
+                shape = MaterialTheme.shapes.small,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.size(40.dp)
+            ) {
                 Image(
                     imageVector = vector,
                     contentDescription = null, // The adjacent name already identifies the carrier.
-                    modifier = Modifier.padding(4.dp).testTag("flight-detail-airline-logo")
+                    modifier = Modifier.padding(7.dp).testTag("flight-detail-airline-logo")
                 )
             }
         }
