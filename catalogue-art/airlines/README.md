@@ -1,0 +1,11 @@
+# Flight airline brand icons
+
+Scope: carrier identification on the private flight-detail page only. No exports, advertising, external image URLs, new dependencies or airline/flight identity changes.
+
+The curated source is [Soaring Symbols](https://github.com/soaring-symbols/soaring-symbols/tree/3aba8178fd7da444dd0652a852655c4373efbd0b), pinned to an immutable commit. Its [disclaimer](https://soaringsymbols.org/disclaimer) explicitly excludes marks from the MIT licence. Each candidate has independent Commons copyright-status evidence in `soaring-symbols.tsv` (PD-textlogo for the corresponding logo). These references are not a blanket grant, do not settle trademark rights or worldwide originality thresholds, and do not certify every upstream vector. The marks remain their owners' and are displayed solely beside their names for identification, without implying endorsement. Release requires owner/legal review of the individual marks and their republication in this public repo; do not extend to exports or promotions. Remove a disputed row and regenerate the pack.
+
+Regenerate: check out the pinned upstream commit in a separate directory and run `python3 scripts/import-airline-brand-icons.py /path/to/soaring-symbols`; add `--check` to verify deterministic output. Only explicitly listed source blobs, solid fills and simple paths are accepted; unsupported SVGs must be separately reviewed rather than silently altered. The shipped pack is local and lazily read when the flight detail opens. It does not contain executable SVG or raw remote links.
+
+The first-year threshold is a conservative year-level lower bound for showing a current mark, not a proof of historical branding. Unknown, unsupported, historical or missing-date flights retain the existing airline text. The display is based on the saved carrier code (or unambiguous numbered-flight prefix), not a claim about the operating carrier. Future reuse of designators requires revisiting this mapping; don't add reused codes without identity/date review. No change to canonical airline records.
+
+Initial proposed assets: AF, KL, LX, U2 and DL. This is a deliberately bounded first batch, not full Soaring Symbols coverage. Wizz Air's icon is not in this pack (unsupported source shape or unavailable at the pinned revision). Additional marks need individual rights and identity checks.
