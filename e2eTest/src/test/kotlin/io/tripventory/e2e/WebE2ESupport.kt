@@ -320,6 +320,18 @@ abstract class WebE2ESupport {
         }
     }
 
+    /**
+     * Saves a named final-state screenshot under `<artifacts>/<test>/evidence/` for the PR evidence job (`pr-evidence.yml`).
+     * Call it only for views a reviewer should see; it never fails the test.
+     */
+    protected fun captureEvidence(view: String) {
+        bestEffortCapture {
+            val target = artifactsDirectory().resolve(currentTestName).resolve("evidence").resolve("$view.png")
+            Files.createDirectories(target.parent)
+            page.screenshot(Page.ScreenshotOptions().setPath(target))
+        }
+    }
+
     protected fun artifactsDirectory(): Path = Paths.get(
         System.getProperty("tripventory.e2e.artifacts", "build/e2e-artifacts")
     ).toAbsolutePath().normalize()
