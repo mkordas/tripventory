@@ -319,6 +319,9 @@ internal fun CountryMapPicker(
                                 clipPath(projected.path) { drawHatch(size, hatchColor, invZoom) }
                                 // Small territories show no readable hatch at world scale: a contrasting outline keeps them findable.
                                 drawPath(projected.path, hatchColor, style = Stroke(width = 1.6.dp.toPx() * invZoom))
+                                val box = projected.path.getBounds()
+                                val halo = (maxOf(box.width, box.height) / 2f + 3.dp.toPx() * invZoom).coerceAtLeast(7.dp.toPx() * invZoom)
+                                drawCircle(hatchColor, radius = halo, center = box.center, style = Stroke(width = 1.4.dp.toPx() * invZoom))
                             }
                             drawPath(projected.path, border, style = if (isSelected) selectedStrokeStyle else baseStrokeStyle)
                         }
