@@ -302,4 +302,40 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         weatherCardTitle.waitFor()
     }
+    @Test
+    @Tag("smoke")
+    fun `selected airport lists its most frequent direct connections with separate directions`() = withFailureArtifact {
+        seedManualFlight("LO3001", "KRK", "FRA", "2025-03-01T08:00", "2025-03-01T09:45")
+        seedManualFlight("LO3002", "FRA", "KRK", "2025-03-05T10:00", "2025-03-05T11:45")
+        seedManualFlight("LO3003", "KRK", "FRA", "2025-03-09T08:00", "2025-03-09T09:45")
+        seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
+        page.setViewportSize(390, 844)
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
+
+        val connections = page.locator("#airport-connections")
+        page.mouse().move(195.0, 500.0)
+        repeat(24) {
+            if (connections.count() == 0) {
+                page.mouse().wheel(0.0, 400.0)
+                bestEffortCapture {
+                    page.waitForCondition({ connections.count() > 0 }, Page.WaitForConditionOptions().setTimeout(400.0))
+                }
+            }
+        }
+        connections.waitFor()
+        val fra = page.locator("#airport-connection-FRA")
+        fra.waitFor()
+        assertTrue(fra.innerText().contains("2") && fra.innerText().contains("1"), "FRA row shows 2 out and 1 in: ${fra.innerText()}")
+        page.locator("#airport-connection-CDG").waitFor()
+        connections.scrollComposeIntoView()
+        captureEvidence("airport-connections-phone")
+
+        page.setViewportSize(1280, 900)
+        connections.waitFor()
+        connections.scrollComposeIntoView()
+        captureEvidence("airport-connections-wide")
+    }
 }
