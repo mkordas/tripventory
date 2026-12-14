@@ -42,7 +42,7 @@ private external fun browserCopy(text: String): Boolean
 private external fun browserDownload(name: String, mime: String, content: String)
 
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("""(accept, onLoaded, onCancelled) => {
+@JsFun("""(accept, maxBytes, onLoaded, onTooLarge, onCancelled) => {
   if (typeof document === 'undefined') { onCancelled(); return; }
   const input = document.createElement('input');
   input.type = 'file';
@@ -60,6 +60,7 @@ private external fun browserDownload(name: String, mime: String, content: String
   input.addEventListener('change', () => {
     const file = input.files && input.files[0];
     if (!file) { finish(onCancelled); return; }
+    if (file.size > maxBytes) { finish(() => onTooLarge(file.name || '')); return; }
     const reader = new FileReader();
     reader.onload = () => finish(() => onLoaded(file.name || '', String(reader.result || '')));
     reader.onerror = () => finish(onCancelled);
@@ -69,7 +70,13 @@ private external fun browserDownload(name: String, mime: String, content: String
   document.body.appendChild(input);
   input.click();
 }""")
-private external fun browserOpenTextFile(accept: String, onLoaded: (String, String) -> Unit, onCancelled: () -> Unit)
+private external fun browserOpenTextFile(
+    accept: String,
+    maxBytes: Double,
+    onLoaded: (String, String) -> Unit,
+    onTooLarge: (String) -> Unit,
+    onCancelled: () -> Unit
+)
 
 @OptIn(ExperimentalWasmJsInterop::class)
 @JsFun("""(name, mime, b64, share) => {
@@ -115,15 +122,18 @@ actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { fileN
 @androidx.compose.runtime.Composable
 actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
+    maxBytes: Long,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit {
     val currentOnPicked = androidx.compose.runtime.rememberUpdatedState(onPicked)
     val accept = acceptExtensions.joinToString(",") { ".${it.trimStart('.')}" }
-    return androidx.compose.runtime.remember(accept) {
+    return androidx.compose.runtime.remember(accept, maxBytes) {
         {
             browserOpenTextFile(
                 accept = accept,
+                maxBytes = maxBytes.toDouble(),
                 onLoaded = { name, content -> currentOnPicked.value(PickedTextFile(name, content)) },
+                onTooLarge = { name -> currentOnPicked.value(PickedTextFile(name, "", tooLarge = true)) },
                 onCancelled = { currentOnPicked.value(null) }
             )
         }

@@ -17,15 +17,19 @@ expect fun platformCopyText(text: String): Boolean
 expect fun rememberSaveTextFile(): (String, String, String) -> Boolean
 
 /** A text file chosen by the user through the platform's file picker. */
-data class PickedTextFile(val name: String, val content: String)
+data class PickedTextFile(val name: String, val content: String, val tooLarge: Boolean = false)
 
 /**
  * Returns the action that opens the platform file picker (HTML file input on the web, Storage Access Framework on Android,
  * UIDocumentPicker on iOS) and passes the chosen UTF-8 text file to [onPicked], or null on cancel/error.
+ *
+ * A file larger than [maxBytes] is never read: [onPicked] gets a [PickedTextFile] with `tooLarge = true` and empty content.
+ * Platforms that cannot report the size before reading (desktop) ignore [maxBytes].
  */
 @androidx.compose.runtime.Composable
 expect fun rememberOpenTextFile(
     acceptExtensions: List<String>,
+    maxBytes: Long = Long.MAX_VALUE,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit
 
