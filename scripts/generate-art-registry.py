@@ -17,6 +17,7 @@ import pathlib
 import re
 import sys
 import shutil
+import subprocess
 import tempfile
 import urllib.parse
 import unicodedata
@@ -719,6 +720,8 @@ class PlaceRecord:
     date_inscribed: str
     criteria: str
     hero: bool
+    # Sorted internal component references and their exact pinned coordinates.
+    components: tuple[tuple[str, str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -803,7 +806,10 @@ def compute_edition_hash(root: pathlib.Path) -> str:
         h.update(b"\0")
     regional = (sets_dir.parent / "continents-m49.json").read_bytes()
     regional_sha = hashlib.sha1(f"blob {len(regional)}\0".encode() + regional).hexdigest()
-    return hashlib.sha256(f"{h.hexdigest()}:{regional_sha}".encode()).hexdigest()
+    previous = hashlib.sha256(f"{h.hexdigest()}:{regional_sha}".encode()).hexdigest()
+    components = (sets_dir / "unesco-components.tsv").read_bytes()
+    component_blob = hashlib.sha1(f"blob {len(components)}\0".encode() + components).hexdigest()
+    return hashlib.sha256(f"{previous}:{component_blob}".encode()).hexdigest()
 
 
 def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[str, str], dict[str, str]]:
@@ -863,6 +869,24 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
 
     _, unesco_site_rows = read_tsv(sets_dir / "unesco-sites.tsv")
     _, unesco_meta_rows = read_tsv(art_dir / "unesco-metadata.tsv")
+    _, component_rows = read_tsv(sets_dir / "unesco-components.tsv")
+    components_by_ref: dict[str, list[tuple[str, str, str]]] = {}
+    component_ids: set[str] = set()
+    for component in component_rows:
+        ref, key = component["unesco_ref"], component["component_ref"]
+        if key in component_ids or not key.startswith(ref + "-"):
+            raise ValueError(f"Duplicate or invalid UNESCO component: {key}")
+        component_ids.add(key)
+        lat, lon = component["latitude"], component["longitude"]
+        if not (-90 <= float(lat) <= 90 and -180 <= float(lon) <= 180):
+            raise ValueError(f"Invalid UNESCO component coordinates: {key}")
+        components_by_ref.setdefault(ref, []).append((key, lat, lon))
+    site_refs = {row["unesco_ref"] for row in unesco_site_rows}
+    if set(components_by_ref) - site_refs:
+        raise ValueError("UNESCO components reference unknown properties")
+    for row in unesco_site_rows:
+        if len(components_by_ref.get(row["unesco_ref"], [])) != int(row["component_count"]):
+            raise ValueError(f"UNESCO component count mismatch: {row['unesco_ref']}")
     meta_by_ref = {r["unesco_ref"].strip(): r for r in unesco_meta_rows}
     if len(meta_by_ref) != len(unesco_meta_rows):
         raise ValueError("Duplicate UNESCO metadata reference")
@@ -977,6 +1001,7 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
                 date_inscribed=meta["date_inscribed"].strip(),
                 criteria=meta["criteria"].strip(),
                 hero=hero,
+                components=tuple(sorted(components_by_ref.get(ref, []))),
             )
         )
 
@@ -1193,10 +1218,10 @@ def build_brief_row(p: PlaceRecord) -> dict[str, str]:
         "notes": notes.replace("\t", " "),
         "candidate_features": features.replace("\t", " "),
         "brief_review_status": "DRAFT",
-        "signature_feature": features.split("|")[0] if override else "",
+        "signature_feature": features.split("|")[0],
         "representative_component": (override or {}).get("representative_component", "")
             or {"unesco-1363": "Reconstructed Alpine lake pile dwelling"}.get(p.art_key, ""),
-        "composition": viewpoint if override else "",
+        "composition": viewpoint,
         "visual_story": "",
         "avoid": "",
         "lookalikes": "",
@@ -1459,7 +1484,9 @@ def write_artifacts(root: pathlib.Path, overwrite_briefs: bool = False) -> None:
             dest = staged_art / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(content, encoding="utf-8")
-        for directory in ("reviews", "places"):
+        if (art_dir / "STYLE.md").is_file():
+            shutil.copyfile(art_dir / "STYLE.md", staged_art / "STYLE.md")
+        for directory in ("reviews", "places", "artwork-reviews"):
             if (art_dir / directory).is_dir():
                 shutil.copytree(art_dir / directory, staged_art / directory)
         errors = check_artifacts(staged)
@@ -1493,6 +1520,15 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
         errors.append(f"{shard_key}/{art_key}: expected 2-4 must_show_features, got {len(features)}")
     elif len({f.casefold() for f in features}) != len(features):
         errors.append(f"{shard_key}/{art_key}: duplicate must_show_features")
+
+    if status == "DRAFT":
+        candidates = [f.strip() for f in row.get("candidate_features", "").split("|") if f.strip()]
+        if not 2 <= len(candidates) <= 4 or len({f.casefold() for f in candidates}) != len(candidates):
+            errors.append(f"{shard_key}/{art_key}: DRAFT needs 2-4 distinct candidate_features")
+        if row.get("signature_feature", "").strip() not in candidates:
+            errors.append(f"{shard_key}/{art_key}: DRAFT signature must be an active candidate feature")
+        if not row.get("composition", "").strip():
+            errors.append(f"{shard_key}/{art_key}: DRAFT needs composition guidance")
 
     accents = [a.strip() for a in row["accents"].split("|") if a.strip()]
     if not (1 <= len(accents) <= 2):
@@ -1553,13 +1589,16 @@ def review_path(root: pathlib.Path, shard: str, key: str) -> pathlib.Path:
 
 def review_template(place: PlaceRecord, row: dict[str, str]) -> dict:
     return {
-        "schemaVersion": 1, "artKey": place.art_key,
+        "schemaVersion": 2, "artKey": place.art_key,
         "placeSha256": fingerprint(asdict(place)), "briefSha256": fingerprint(row),
         "author": "", "reviewer": row.get("reviewer", ""), "reviewedOn": "",
+        **({"componentSelection": {"scope": "", "componentRef": "", "rationale": ""}}
+           if place.component_count > 1 else {}),
         "sources": [
             {"url": ref.split(" ", 1)[0], "title": "", "author": "",
              "licence": ref.rsplit(", ", 1)[-1].removesuffix(")"),
-             "attribution": "", "features": [], "representativeComponent": ""}
+             "attribution": "", "features": [], "representativeComponent": "",
+             "componentScope": "", "componentRef": ""}
             for ref in row["references"].split("|") if ref.strip()
         ],
     }
@@ -1600,6 +1639,25 @@ def validate_review(root: pathlib.Path, shard: str, place: PlaceRecord,
         seen = set()
         component = row.get("representative_component", "").strip()
         component_covered = False
+        selection = evidence.get("componentSelection")
+        scope = component_ref = None
+        if place.component_count > 1:
+            if not isinstance(selection, dict):
+                errors.append(prefix + "serial review needs structured componentSelection")
+            else:
+                scope, component_ref = selection.get("scope"), selection.get("componentRef")
+                if not nonempty(selection.get("rationale")):
+                    errors.append(prefix + "componentSelection needs a documented rationale")
+                if scope == "COMPONENT":
+                    if not isinstance(component_ref, str) or component_ref not in {p[0] for p in place.components}:
+                        errors.append(prefix + "componentSelection must identify a pinned component of this property")
+                elif scope == "PROPERTY_SYMBOLIC":
+                    if component_ref != "":
+                        errors.append(prefix + "property-wide symbolic motif must not assert a component ID")
+                else:
+                    errors.append(prefix + "componentSelection scope must be COMPONENT or PROPERTY_SYMBOLIC")
+        elif selection is not None:
+            errors.append(prefix + "non-serial review must not declare componentSelection")
         for source in sources:
             url = source.get("url")
             if not isinstance(url, str) or url in seen or url not in expected_refs:
@@ -1616,16 +1674,45 @@ def validate_review(root: pathlib.Path, shard: str, place: PlaceRecord,
                 errors.append(prefix + f"source needs exact approved feature evidence: {url}")
             else:
                 covered.update(features)
-            component_covered |= bool(component and source.get("representativeComponent") == component)
+            component_covered |= bool(component and scope in {"COMPONENT", "PROPERTY_SYMBOLIC"}
+                                      and source.get("representativeComponent") == component
+                                      and source.get("componentScope") == scope
+                                      and source.get("componentRef") == component_ref)
         if seen != set(expected_refs) or len(seen) < 2:
             errors.append(prefix + "review must cover every specific reference (at least two)")
         if covered != required:
             errors.append(prefix + "approved features lack source evidence")
         if place.component_count > 1 and not component_covered:
-            errors.append(prefix + "representative component lacks source evidence")
+            errors.append(prefix + "representative component lacks matching structured source evidence")
         return errors
     except (ValueError, OSError, TypeError, KeyError) as exc:
         return [prefix + f"invalid review evidence: {exc}"]
+
+
+def validate_artwork_binding(root: pathlib.Path, shard: str, place: PlaceRecord,
+                             row: dict[str, str], source_hash: str) -> list[str]:
+    """Bind REVIEWED to the exact inputs; TV-870 verifies the actual G1–G4 results."""
+    art_dir = root / "catalogue-art"
+    path = art_dir / "artwork-reviews" / shard / f"{place.art_key}.json"
+    try:
+        evidence = json.loads(path.read_text(encoding="utf-8"))
+        style = (art_dir / "STYLE.md").read_bytes()
+        factual = review_path(root, shard, place.art_key).read_bytes()
+        expected = {
+            "schemaVersion": 1, "artKey": place.art_key, "svgSha256": source_hash,
+            "placeSha256": fingerprint(asdict(place)), "briefSha256": fingerprint(row),
+            "directionSha256": hashlib.sha256(style).hexdigest(),
+            "factualReviewSha256": hashlib.sha256(factual).hexdigest(),
+        }
+        if not isinstance(evidence, dict):
+            raise ValueError("artwork review must be an object")
+        errors = [f"{place.art_key}: artwork review {field} mismatch"
+                  for field, value in expected.items() if evidence.get(field) != value]
+        if not isinstance(evidence.get("rendererVersion"), str) or not evidence["rendererVersion"].strip():
+            errors.append(f"{place.art_key}: artwork review requires rendererVersion")
+        return errors
+    except (OSError, ValueError, TypeError) as exc:
+        return [f"{place.art_key}: REVIEWED requires artwork review binding: {exc}"]
 
 
 def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_ready: bool = False,
@@ -1730,7 +1817,8 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
 
         parts = fname[:-4].rsplit("-", 1)
         shard_key = f"{parts[0]}/{parts[1]}"
-        lifecycle_by_key = {r["art_key"]: r["status"] for r in reg_rows}
+        registry_by_key = {r["art_key"]: r for r in reg_rows}
+        lifecycle_by_key = {key: row["status"] for key, row in registry_by_key.items()}
         for b in brief_rows:
             errors.extend(validate_brief_row(b, shard_key))
             key = b["art_key"]
@@ -1744,6 +1832,9 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
                 if candidate and candidate.get("reconciliation_reason"):
                     errors.append(f"{key}: resolve official/pinned component crosswalk before READY")
                 errors.extend(validate_review(root, shard_key, place, b))
+                if lifecycle_by_key.get(key) == "REVIEWED":
+                    errors.extend(validate_artwork_binding(root, shard_key, place, b,
+                                                          registry_by_key[key]["source_hash"]))
             if ready and place and place.component_count > 1 and not b.get("representative_component", "").strip():
                 errors.append(f"{key}: READY serial brief needs a named representative component")
 
@@ -1842,12 +1933,11 @@ def build_icon_audit(root: pathlib.Path = ROOT) -> dict:
             if key in seen or owners.get(key) != shard:
                 raise ValueError(f"Duplicate, unknown or misplaced icon brief: {key}")
             seen.add(key)
+            errors = validate_brief_row(brief, shard)
+            if errors:
+                raise ValueError("; ".join(errors))
             status = brief["brief_review_status"]
-            field = "must_show_features" if status == "READY" else "candidate_features"
-            features = [f.strip() for f in brief[field].split("|") if f.strip()]
             primary = brief["signature_feature"].strip()
-            if not primary or primary not in features:
-                raise ValueError(f"Primary motif is not an active feature: {key}")
             rows.append({
                 "art_key": key, "shard": shard, "subject": brief["subject"],
                 "primary_motif": primary, "brief_review_status": status,
@@ -1888,18 +1978,62 @@ def build_icon_audit(root: pathlib.Path = ROOT) -> dict:
     }
 
 
+def validate_ownership_transition(old_assignments: list[dict[str, str]], new_assignments: list[dict[str, str]],
+                                  old_manifest: dict, new_manifest: dict) -> list[str]:
+    """Compare against a trusted base revision, including retired reservations."""
+    errors = []
+    new_owners = {r["art_key"]: r["shard"] for r in new_assignments}
+    for row in old_assignments:
+        if new_owners.get(row["art_key"]) != row["shard"]:
+            errors.append(f"Existing assignment moved or removed: {row['art_key']}")
+    for shard in {r["shard"] for r in old_assignments}:
+        previous = [r["art_key"] for r in old_assignments if r["shard"] == shard]
+        current = [r["art_key"] for r in new_assignments if r["shard"] == shard]
+        if current[:len(previous)] != previous:
+            errors.append(f"Existing assignment order changed: {shard}")
+    new_shards = {s["shard"]: s for s in new_manifest["shards"]}
+    for previous in old_manifest["shards"]:
+        current = new_shards.get(previous["shard"], {})
+        for field in ("ticket", "registryFile", "briefsFile", "packChunk"):
+            if current.get(field) != previous[field]:
+                errors.append(f"Existing shard {previous['shard']} changed {field}")
+    return errors
+
+
+def check_base_ownership(root: pathlib.Path, base_ref: str) -> list[str]:
+    if not re.fullmatch(r"[0-9a-f]{40}", base_ref):
+        raise ValueError("base ref must be a full Git commit SHA")
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(root), *args], text=True, encoding="utf-8")
+    assignments = "catalogue-art/assignments.tsv"
+    manifest = "catalogue-art/manifest.json"
+    existing = git("ls-tree", "--name-only", base_ref, "--", assignments, manifest).splitlines()
+    if not existing:
+        return []  # Initial registry introduction.
+    if set(existing) != {assignments, manifest}:
+        raise ValueError("Base revision has incomplete ownership files")
+    with tempfile.TemporaryDirectory() as tmp:
+        base_file = pathlib.Path(tmp) / "assignments.tsv"
+        base_file.write_text(git("show", f"{base_ref}:{assignments}"), encoding="utf-8")
+        _, previous = read_tsv(base_file)
+    _, current = read_tsv(root / assignments)
+    return validate_ownership_transition(previous, current, json.loads(git("show", f"{base_ref}:{manifest}")),
+                                         json.loads((root / manifest).read_text(encoding="utf-8")))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate or verify the Living Atlas art registry, briefs, and shard plan.")
     parser.add_argument("--icon-audit", action="store_true", help="Print current motif inventory and lexical collision candidates as JSON; no file changes.")
     parser.add_argument("--review-template", metavar="ART_KEY", help="Print unsigned evidence template for a prepared READY brief.")
     parser.add_argument("--check", action="store_true", help="Verify existing registry, briefs, aliases, and manifest offline.")
+    parser.add_argument("--base-ref", help="With --check, protect existing assignments and pack ownership against a full base commit SHA.")
     parser.add_argument("--require-ready", action="store_true", help="Require every brief to pass the factual readiness gate.")
     parser.add_argument("--shard", help="Limit the --require-ready gate to one shard, e.g. non-unesco/01.")
     parser.add_argument("--strict-briefs", action="store_true", help="With --check, also require byte-exact match with generated briefs.")
     parser.add_argument("--overwrite-briefs", action="store_true", help="Require generated defaults; refuse to overwrite edited briefs.")
     args = parser.parse_args(argv)
-    if (args.require_ready or args.strict_briefs) and not args.check:
-        parser.error("--require-ready and --strict-briefs require --check")
+    if (args.require_ready or args.strict_briefs or args.base_ref) and not args.check:
+        parser.error("--require-ready, --strict-briefs and --base-ref require --check")
     if args.shard and not args.require_ready:
         parser.error("--shard requires --require-ready")
 
@@ -1933,7 +2067,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         try:
             errors = check_artifacts(ROOT, strict_briefs=args.strict_briefs, require_ready=args.require_ready, ready_shard=args.shard)
-        except (ValueError, OSError, KeyError) as exc:
+            if args.base_ref:
+                errors.extend(check_base_ownership(ROOT, args.base_ref))
+        except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1
         if errors:
