@@ -59,7 +59,14 @@ class AirportConnectionsIntegrationTest {
 
     @Test
     fun `groups own actual flights by other endpoint with separate directions and ignores non actual rows`() {
-        val waw = airportId("WAW"); val lhr = airportId("LHR"); val ams = airportId("AMS"); val man = airportId("MAN")
+        // Hub plus three other catalogue airports; codes are read back so the test does not depend on which airports are seeded.
+        val waw = airportId("KRK")
+        val others = jdbc.query(
+            "SELECT geo_entity_id, btrim(current_iata_code) AS code FROM airport_detail WHERE current_iata_code IS NOT NULL AND btrim(current_iata_code) <> '' AND btrim(current_iata_code) <> 'KRK' ORDER BY code LIMIT 3",
+            { rs, _ -> rs.getObject("geo_entity_id", UUID::class.java) to rs.getString("code") }
+        )
+        require(others.size == 3) { "Catalogue needs three airports besides KRK" }
+        val (lhr, lhrCode) = others[0]; val (ams, amsCode) = others[1]; val (man, manCode) = others[2]
         flight(localUserId, waw, lhr, "COMPLETED"); flight(localUserId, waw, lhr, "COMPLETED"); flight(localUserId, lhr, waw, "COMPLETED")
         flight(localUserId, waw, ams, "COMPLETED")
         flight(localUserId, waw, ams, "DIVERTED", actual = man)       // counts at the actual landing
@@ -73,11 +80,11 @@ class AirportConnectionsIntegrationTest {
 
         val body = mapper.readTree(get("/api/v1/airports/$waw/connections").body())
         val neighbors = body["neighbors"]
-        assertEquals("LHR", neighbors[0]["otherIataCode"].asString())
+        assertEquals(lhrCode, neighbors[0]["otherIataCode"].asString())
         assertEquals(2, neighbors[0]["outboundCount"].asInt()); assertEquals(1, neighbors[0]["inboundCount"].asInt())
-        assertEquals("AMS", neighbors[1]["otherIataCode"].asString())
+        assertEquals(amsCode, neighbors[1]["otherIataCode"].asString())
         assertEquals(2, neighbors[1]["outboundCount"].asInt()) // one distinct completed + the de-duplicated import
-        assertEquals("MAN", neighbors[2]["otherIataCode"].asString())
+        assertEquals(manCode, neighbors[2]["otherIataCode"].asString())
         assertEquals(0, body["remainingDistinct"].asInt())
         assertEquals(1, body["unknownEndpointFlights"].asInt())
 
