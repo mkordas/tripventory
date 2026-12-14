@@ -15,6 +15,9 @@ interface AirportCatalog {
     /** IATA airports (as in [listIataAirports]) with these canonical IDs only; other IDs are skipped. Override with an indexed lookup: the default scans the listing. */
     fun findByIds(ids: Set<java.util.UUID>): List<Airport> = listIataAirports().filter { it.geoEntityId in ids }
 
+    /** Touched collectible candidates, including historic airports whose IATA code has been retired. */
+    fun findForRarity(ids: Set<java.util.UUID>, languageTag: String = "en"): List<Airport> = findByIds(ids)
+
     fun searchIata(query: String, limit: Int, languageTag: String = "en"): List<Airport> =
         search(query, limit, languageTag).filter { !it.iataCode.isNullOrBlank() }
 
