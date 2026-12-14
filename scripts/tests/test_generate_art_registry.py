@@ -230,6 +230,28 @@ class GenerateArtRegistryTest(unittest.TestCase):
                    if key in serial and candidate.get("reconciliation_reason")}
         self.assertEqual(sorted(pending), [r["art_key"] for r in audit["component_reconciliation_queue"]])
 
+    def test_serial_component_draft_guidance_is_consistent(self):
+        for path in sorted(gen.BRIEFS_DIR.glob("unesco-*.tsv")):
+            _, rows = gen.read_tsv(path)
+            for row in rows:
+                if row["brief_review_status"] != "DRAFT" or not row["representative_component"].strip():
+                    continue
+                key = row["art_key"]
+                self.assertNotIn("Component selection pending:", row["notes"], key)
+                self.assertNotIn("from the primary UNESCO component.", row["notes"], key)
+                candidate = gen.SERIAL_COMPONENT_CANDIDATES.get(key, {})
+                if not candidate.get("candidate_features"):
+                    continue
+                self.assertEqual(candidate["candidate_features"], row["candidate_features"], key)
+                self.assertEqual(candidate["signature_feature"], row["signature_feature"], key)
+                story_prefix = row["subject"] + ": "
+                if row["visual_story"].startswith(story_prefix):
+                    self.assertTrue(all(feature in row["visual_story"]
+                                        for feature in row["candidate_features"].split("|")), key)
+                comparison = row["distinguishing_features"]
+                if comparison.startswith("Candidate comparison: test ") and " against actual visual peers;" in comparison:
+                    self.assertIn(row["signature_feature"], comparison, key)
+
     def test_icon_review_index_matches_audited_catalogue(self):
         path = gen.ROOT / "docs/explore-art/audit/ICON_REVIEW_INDEX.tsv"
         manifest = json.loads(gen.MANIFEST_PATH.read_text(encoding="utf-8"))

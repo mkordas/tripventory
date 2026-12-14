@@ -1169,7 +1169,7 @@ def build_brief_row(p: PlaceRecord) -> dict[str, str]:
         note_parts: list[str] = []
         if p.component_count > 1:
             note_parts.append(
-                f"Serial property ({p.component_count} components): depict one documented representative motif from the primary UNESCO component."
+                f"Serial property ({p.component_count} components): select one documented representative motif from a UNESCO component."
             )
         if p.unesco_ref is not None and p.art_key.startswith("sight-"):
             note_parts.append(f"Canonical curated entity with UNESCO alias unesco-{p.unesco_ref}.")
@@ -1220,6 +1220,9 @@ def build_brief_row(p: PlaceRecord) -> dict[str, str]:
         row["references"] += "|" + component["source"]
         if component.get("evidence_url"):
             row["references"] += "|" + component["evidence_url"] + " (UNESCO WHC boundary map, licence unverified for visual assets)"
+        if component.get("candidate_features") and not row["visual_story"]:
+            row["visual_story"] = (row["subject"] + ": " + "; ".join(row["candidate_features"].split("|"))
+                                   + ". Candidate scene, not an independently verified depiction.")
         row["notes"] += (" Component candidate: " + component["concept_note"]
                          + ". UNESCO listing confirms component identity only; motif and rights require independent review.")
     return row
