@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightZoomedRouteMap
 import io.tripventory.shared.api.AirportSnapshotEntryDto
@@ -58,7 +59,6 @@ import io.tripventory.shared.domain.FlightShareText
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.domain.TimeZoneChange
-import io.tripventory.shared.domain.daysUntil
 import io.tripventory.shared.domain.formatDuration
 import io.tripventory.shared.domain.formatUtcOffset
 import io.tripventory.shared.domain.parseInstantMillis
@@ -69,6 +69,9 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.time.Clock
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 /** Everything about one flight on its own page, opened from the flights list and reachable by its address. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -158,16 +161,10 @@ private fun FlightHeaderCard(
     val airline = if (namesLoaded) FlightReferenceNames.airlineName(flight.carrierCode, flight.flightNumber) else null
     val departureMillis = flight.scheduledDepartureInstant?.let(::parseInstantMillis)
     val arrivalMillis = flight.scheduledArrivalInstant?.let(::parseInstantMillis)
-    val countdown = departureMillis?.let { millis ->
-        val days = daysUntil(millis, Clock.System.now().toEpochMilliseconds())
-        when {
-            days > 1 -> strings.text(UiTextAviation.FLIGHTD_IN_DAYS, days)
-            days == 1L -> strings.text(UiTextAviation.FLIGHTD_TOMORROW)
-            days == 0L -> strings.text(UiTextAviation.FLIGHTD_TODAY)
-            days == -1L -> strings.text(UiTextAviation.FLIGHTD_YESTERDAY)
-            else -> strings.text(UiTextAviation.FLIGHTD_DAYS_AGO, -days)
-        }
-    }
+    val zone = runCatching { TimeZone.of(flight.departureZone) }.getOrElse { TimeZone.currentSystemDefault() }
+    val today = Clock.System.now().toLocalDateTime(zone).date
+    val departureDate = departureLocal?.substringBefore('T')?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    val countdown = departureDate?.let { flightRelativeDateLabel(it, today, flight.status, strings) }
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -184,18 +181,19 @@ private fun FlightHeaderCard(
             countdown?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-countdown")) }
             airline?.let { Text("${strings.text(UiTextAviation.FLIGHTD_AIRLINE)}: $it", modifier = Modifier.testTag("flight-detail-airline")) }
             BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                if (maxWidth < 560.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (maxWidth < 232.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)) {
+                    Column(Modifier.testTag("flight-detail-route-stacked"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         AirportColumn(origin, airports, airportCounters[airports[origin]?.geoEntityId], timeOf(departureLocal), Modifier.fillMaxWidth(), onOpenPlace)
                         FlightDetailConnector(Modifier.fillMaxWidth(), stacked = true)
                         AirportColumn(destination, airports, airportCounters[airports[destination]?.geoEntityId], timeOf(arrivalLocal), Modifier.fillMaxWidth(), onOpenPlace)
                     }
                 } else {
-                    val cardWidth = minOf(320.dp, (maxWidth - 56.dp) / 2)
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        AirportColumn(origin, airports, airportCounters[airports[origin]?.geoEntityId], timeOf(departureLocal), Modifier.width(cardWidth), onOpenPlace)
+                    val compact = maxWidth < 480.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+                    val cardWidth = minOf(320.dp, (maxWidth - 40.dp) / 2)
+                    Row(Modifier.fillMaxWidth().testTag("flight-detail-route-horizontal"), verticalAlignment = Alignment.CenterVertically) {
+                        AirportColumn(origin, airports, airportCounters[airports[origin]?.geoEntityId], timeOf(departureLocal), Modifier.width(cardWidth), onOpenPlace, compact)
                         FlightDetailConnector(Modifier.weight(1f))
-                        AirportColumn(destination, airports, airportCounters[airports[destination]?.geoEntityId], timeOf(arrivalLocal), Modifier.width(cardWidth), onOpenPlace)
+                        AirportColumn(destination, airports, airportCounters[airports[destination]?.geoEntityId], timeOf(arrivalLocal), Modifier.width(cardWidth), onOpenPlace, compact)
                     }
                 }
             }
@@ -219,12 +217,12 @@ private fun FlightDetailConnector(modifier: Modifier, stacked: Boolean = false) 
 
 /** Compact route endpoint. Its existing rarity frame carries the tier; collector details are one tap away. */
 @Composable
-private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEntryDto>, counters: AirportCounters?, time: String, modifier: Modifier, onOpenPlace: ((String) -> Unit)? = null) {
+private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEntryDto>, counters: AirportCounters?, time: String, modifier: Modifier, onOpenPlace: ((String) -> Unit)? = null, compact: Boolean = false) {
     val airport = airports[iata]
     if (airport == null) {
         Column(modifier) {
-            Text(iata, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-            Text(time, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(iata, style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+            Text(time, style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         }
         return
     }
@@ -238,20 +236,20 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
     // Keep the shared static rarity frame; do not repeat the tier, explanation or history in the route.
     AirportRarityCard(
         airport,
-        modifier.padding(6.dp)
+        modifier.padding(if (compact) 2.dp else 6.dp)
             .clickable(role = Role.Button, onClickLabel = strings.text(UiTextAviation.AIRPORT_PROFILE)) { showDetails = true }
             .semantics { if (rarityDescription.isNotEmpty()) stateDescription = rarityDescription }
             .testTag("flight-airport-open-$iata")
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(iata, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(iata, style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             if (rarity.isVaulted) {
                 Text("☆", style = MaterialTheme.typography.titleMedium, modifier = Modifier.clearAndSetSemantics {})
             }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
+            if (!compact) Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
         }
-        Text(airport.cityName?.takeIf { it.isNotBlank() } ?: airport.name, style = MaterialTheme.typography.bodyMedium)
-        Text(time, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(airport.cityName?.takeIf { it.isNotBlank() } ?: airport.name, style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium, maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis)
+        Text(time, style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
     }
     if (showDetails) {
         AlertDialog(

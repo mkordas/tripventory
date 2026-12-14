@@ -102,6 +102,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         page.reload()
         page.locator("#flight-detail-number").waitFor()
+        page.locator("#flight-detail-route-horizontal").waitFor()
+        val originBounds = departureTile.boundingBox()!!
+        val destinationBounds = arrivalTile.boundingBox()!!
+        assertTrue(originBounds.x + originBounds.width <= destinationBounds.x, "Mobile route endpoints must be side by side")
+        assertTrue(kotlin.math.abs(originBounds.y - destinationBounds.y) < 20.0, "Mobile route endpoints must share a row")
         captureEvidence("flight-detail-phone-dark")
         revealBelow(country)
         revealBelow(counted)
