@@ -383,6 +383,20 @@ class GenerateArtRegistryTest(unittest.TestCase):
         fake_licence = dict(valid, references="https://example.org/a (Source A, not CC0)|https://example.org/b (Source B, CC0)")
         self.assertTrue(gen.validate_brief_row(fake_licence, "non-unesco/01"))
 
+    def test_ready_signature_must_be_an_approved_feature(self):
+        row = {
+            "art_key": "sight-test", "subject": "Test monument", "viewpoint": "front",
+            "must_show_features": "approved arch|approved roof", "candidate_features": "unverified tower",
+            "brief_review_status": "READY", "signature_feature": "unverified tower",
+            "accents": "ochre", "references": "https://example.org/a (Source A, CC0)|https://example.org/b (Source B, CC0)",
+            "notes": "Test note", "composition": "one arch", "visual_story": "arch and roof",
+            "avoid": "extra tower", "lookalikes": "other monument", "distinguishing_features": "arch shape",
+            "cultural_sensitivity": "none identified", "reviewer": "reviewer",
+        }
+        self.assertTrue(any("signature must be an approved" in e for e in gen.validate_brief_row(row, "non-unesco/01")))
+        row["signature_feature"] = "approved arch"
+        self.assertEqual([], gen.validate_brief_row(row, "non-unesco/01"))
+
     def test_lifecycle_preserved_and_drift_detected_in_isolated_copy(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = pathlib.Path(tmp)
