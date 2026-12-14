@@ -1502,6 +1502,13 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Accept:** Empty/loading/error/offline, retry, stale and passenger-gate regression.
 - **Verify:** scripts/check.sh composeApp '*Flight*'
 
+### TV-412 - Polish the saved flight detail page
+**PLANNED** · Med · S · P1 · Lanes: compose-ui/flights, file/flight-detail
+- **Touch:** Flight detail, scheduled/actual summary, flight-specific weather layout and existing flight E2E.
+- **Spec:** Use the shipped FlightListItem and TripventoryTheme as the visual reference. Preserve airport rarity cards, navigation, map, all data and actions. Put the route and actual details in the primary column, country credit/time zones/aircraft/current weather in the supporting column; stack responsively, preserve readable labels and date-only precision. No API/domain changes or new design tokens.
+- **Accept:** Phone/wide, light/dark, long translations and increased text scale, loading/unavailable country credit, reachable editing/share/calendar/delete actions. V2 final screenshots and independent review.
+- **Verify:** scripts/check.sh composeApp '*Flight*' and flight-detail web smoke.
+
 ### TV-403 - Apply shared screen states to Trips and Logbook
 **PLANNED** · Low · S · P1 · Depends: TV-391 · Lanes: compose-ui/trips, compose-ui/logbook
 - **Touch:** Trip list, detail and Logbook.
