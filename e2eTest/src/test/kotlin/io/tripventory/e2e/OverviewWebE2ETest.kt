@@ -23,7 +23,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         fun revealShelf() {
             for (step in 1..35) {
                 if (first.count() > 0) break
-                val size = page.viewportSize()
+                val size = checkNotNull(page.viewportSize()) { "E2E browser must have a viewport" }
                 page.mouse().move(size.width / 2.0, size.height / 2.0)
                 page.mouse().wheel(0.0, 1000.0)
                 runCatching { first.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(600.0)) }
@@ -36,7 +36,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         band.waitFor()
         val ids = rows.evaluateAll("nodes => nodes.map(n => n.id)").toString()
         assertTrue(rows.count() in 1..3)
-        val id = first.getAttribute("id").removePrefix("overview-rarest-find-")
+        val id = checkNotNull(first.getAttribute("id")).removePrefix("overview-rarest-find-")
         captureEvidence("rarest-finds-wide-light")
         first.clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
