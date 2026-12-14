@@ -1,6 +1,8 @@
 package io.tripventory.backend
 
 import io.tripventory.shared.domain.TravelMode
+import io.tripventory.visits.domain.VisitDatePrecision
+import io.tripventory.visits.domain.VisitDateRange
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -95,6 +97,9 @@ class LocalDemoDataTest {
         val visits = LocalDemoData.previewVisits()
         assertEquals(6, visits.size)
         assertEquals(setOf("UNKNOWN", "YEAR", "MONTH", "DATE_RANGE", "EXACT_DAY"), visits.map { it.precision }.toSet())
+        visits.forEach { visit ->
+            VisitDateRange.normalize(VisitDatePrecision.valueOf(visit.precision), visit.startsOn, visit.endsOn)
+        }
         val trips = LocalDemoData.previewRoadTrips()
         assertEquals(2, trips.size)
         assertTrue(trips.any { trip -> trip.cities.any { it.transit } })
