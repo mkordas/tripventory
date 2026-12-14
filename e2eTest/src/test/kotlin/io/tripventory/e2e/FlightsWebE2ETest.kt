@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Browser
+import com.microsoft.playwright.Locator
+import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -11,6 +13,41 @@ import java.nio.file.Files
 import java.util.regex.Pattern
 
 class FlightsWebE2ETest : WebE2ESupport() {
+    /** Lazy Compose rows have no DOM node until they are composed near the viewport. */
+    private fun revealBelow(locator: Locator) {
+        val viewport = page.viewportSize()
+        page.mouse().move(viewport.width / 2.0, viewport.height / 2.0)
+        repeat(24) {
+            if (locator.isVisible) {
+                locator.scrollComposeIntoView()
+                return
+            }
+            page.mouse().wheel(0.0, viewport.height * 0.4)
+            try {
+                locator.waitFor(Locator.WaitForOptions().setTimeout(750.0))
+                locator.scrollComposeIntoView()
+                return
+            } catch (_: TimeoutError) {
+                // The next wheel step composes more of the real list.
+            }
+        }
+        locator.waitFor()
+        locator.scrollComposeIntoView()
+    }
+
+    private fun openSeededFlight() {
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        val card = page.locator("[id^='flight-item-']").first()
+        revealBelow(card)
+        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.getByText("ARRIVED", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertEquals(0, page.getByText("Change history").count(), "The per-flight change history button was removed")
+        card.clickCompose()
+        page.waitForCondition { page.url().contains("#/flights/") }
+        page.locator("#flight-detail-number").waitFor()
+    }
+
     @Test
     @Tag("smoke")
     fun `flight list is compact and its page shows route time zones aircraft weather and actions without a history button`() = withFailureArtifact {
@@ -25,40 +62,33 @@ class FlightsWebE2ETest : WebE2ESupport() {
             )
         }
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        page.navigate("$webBaseUrl/#/flights")
-        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        page.getByText("ARRIVED", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        assertEquals(0, page.getByText("Change history").count(), "The per-flight change history button was removed")
-
-        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.waitForCondition { page.url().contains("#/flights/") }
+        openSeededFlight()
         val country = page.getByText("Country count", Page.GetByTextOptions().setExact(true))
         val timeZones = page.getByText("Time zones", Page.GetByTextOptions().setExact(true))
         val weather = page.getByText("Weather now", Page.GetByTextOptions().setExact(true))
         val remove = page.getByText("Remove flight", Page.GetByTextOptions().setExact(true))
-        page.locator("#flight-detail-number").waitFor()
-        country.waitFor()
-        page.locator("#flight-detail-stay-counted").waitFor()
         captureEvidence("flight-detail-wide-light")
-
-        timeZones.scrollComposeIntoView()
-        page.getByText("No time change: both airports are on UTC+2.").waitFor()
-        page.getByText("Aircraft", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        weather.scrollComposeIntoView()
-        page.getByText("Share as text", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Add to calendar", Page.GetByTextOptions().setExact(true)).waitFor()
+        revealBelow(country)
+        val counted = page.locator("#flight-detail-stay-counted")
+        revealBelow(counted)
+        revealBelow(timeZones)
+        revealBelow(page.getByText("No time change: both airports are on UTC+2."))
+        revealBelow(page.locator("#flight-detail-aircraft"))
+        revealBelow(weather)
         captureEvidence("flight-detail-wide-light-sections")
+        revealBelow(page.getByText("Share as text", Page.GetByTextOptions().setExact(true)))
+        revealBelow(page.getByText("Add to calendar", Page.GetByTextOptions().setExact(true)))
+        revealBelow(remove)
 
         page.setViewportSize(390, 844)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         page.reload()
         page.locator("#flight-detail-number").waitFor()
-        country.scrollComposeIntoView()
-        page.locator("#flight-detail-stay-counted").waitFor()
         captureEvidence("flight-detail-phone-dark")
+        revealBelow(country)
+        revealBelow(counted)
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
-        remove.scrollComposeIntoView()
-        remove.waitFor()
+        revealBelow(remove)
         assertTrue(remove.isVisible)
     }
 
@@ -77,9 +107,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `removing a flight from its page takes it out of the list`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        page.navigate("$webBaseUrl/#/flights")
-        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.getByText("Remove flight", Page.GetByTextOptions().setExact(true)).clickCompose()
+        openSeededFlight()
+        val remove = page.getByText("Remove flight", Page.GetByTextOptions().setExact(true))
+        revealBelow(remove)
+        remove.clickCompose()
         page.getByText("Remove this flight?").waitFor()
         page.getByText("Remove", Page.GetByTextOptions().setExact(true)).last().clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights") }
