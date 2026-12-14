@@ -7,6 +7,10 @@ import androidx.compose.ui.graphics.asSkiaBitmap
 private external fun browserHash(): String
 
 @OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("() => (typeof location !== 'undefined' ? location.origin : '')")
+private external fun browserOrigin(): String
+
+@OptIn(ExperimentalWasmJsInterop::class)
 @JsFun("(h) => { if (typeof location !== 'undefined' && location.hash !== h) location.hash = h; }")
 private external fun setBrowserHash(hash: String)
 
@@ -95,6 +99,8 @@ private external fun browserOpenTextFile(accept: String, onLoaded: (String, Stri
 private external fun browserSaveBytes(name: String, mime: String, base64: String, share: Boolean): Boolean
 
 actual fun platformRouteHash(): String = browserHash()
+
+actual fun platformWebBaseUrl(): String? = browserOrigin().takeIf { it.startsWith("http") }
 
 actual fun platformSetRouteHash(hash: String) = setBrowserHash(hash)
 
