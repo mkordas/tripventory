@@ -257,7 +257,9 @@ jobs:
       - name: Build backend JAR, Compose Wasm dist, and E2E test classes
         run: ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution :e2eTest:testClasses
       - name: Record exact source tree for optional preview reuse
-        run: git rev-parse 'HEAD^{tree}' > build/preview-tree.txt
+        run: |
+          mkdir -p build
+          git rev-parse 'HEAD^{tree}' > build/preview-tree.txt
       - uses: actions/upload-artifact@v5
         with:
           name: web-e2e-preview-tree

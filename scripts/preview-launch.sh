@@ -10,8 +10,16 @@ list="$(gh api --paginate "repos/$repo/codespaces?per_page=100" --jq '.codespace
 mapfile -t names < <(printf '%s\n' "$list" | sed '/^$/d')
 (( ${#names[@]} <= 1 )) || { echo "Multiple managed Codespaces found; stop/delete duplicates first." >&2; exit 1; }
 name=${names[0]:-}
+validate_managed() {
+  [[ "$name" =~ ^[a-z0-9-]+$ ]] || return 1
+  gh api "user/codespaces/$name" |
+    jq -e --arg repo "$repo" --arg config "$config" --arg display "$display" '
+      .repository.full_name == $repo and .devcontainer_path == $config and
+      .display_name == $display and .machine.cpus == 2 and .idle_timeout_minutes <= 10' >/dev/null
+}
 if [[ "$mode" == preview-stop ]]; then
   if [[ -n "$name" ]]; then
+    validate_managed || { echo "Refusing to stop a non-managed Codespace." >&2; exit 1; }
     status="$(gh api "user/codespaces/$name" --jq .state)"
     if [[ "$status" != Shutdown ]]; then gh codespace stop -c "$name"; fi
   fi
@@ -32,10 +40,7 @@ if [[ -z "$name" ]]; then
 fi
 [[ "$name" =~ ^[a-z0-9-]+$ ]] || { echo "No valid Codespace name returned." >&2; exit 1; }
 # Fail closed on unexpected manually renamed/reconfigured Codespaces.
-gh api "user/codespaces/$name" |
-  jq -e --arg repo "$repo" --arg config "$config" --arg display "$display" '
-    .repository.full_name == $repo and .devcontainer_path == $config and
-    .display_name == $display and .machine.cpus == 2 and .idle_timeout_minutes <= 10' >/dev/null
+validate_managed || { echo "Unexpected managed Codespace configuration." >&2; exit 1; }
 trap 'rc=$?; if (( rc != 0 )); then gh codespace stop -c "$name" || true; fi; exit "$rc"' EXIT
 remote() { gh codespace ssh -c "$name" -- -o BatchMode=yes "$1"; }
 remote 'mkdir -p /home/dev/.tripventory-preview'
