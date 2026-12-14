@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Soaring Symbols delta-air-lines/icon.svg; source blob e55dadcc4663f55071e5251782eaaf42f48ca9a1. See docs/data/AIRLINE_MARKS.md. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#98002e"
+        android:pathData="M23.116 19.658 12 14.223V2.27zM24 21.73l-12-5.142v5.142z" />
+    <path android:fillColor="#e31837"
+        android:pathData="M.884 19.658 12 2.27v11.954zM0 21.73h12v-5.143z" />
+</vector>
