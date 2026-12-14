@@ -14,6 +14,7 @@ class UiStringsTest {
         assertTrue(UiText.NAV_FLIGHTS in UiStrings.requiredKeys)
         assertTrue(UiText.NAV_ROAD_TRIPS in UiStrings.requiredKeys)
         assertTrue(UiText.NAV_EXPLORE in UiStrings.requiredKeys)
+        assertTrue(UiText.NAV_ACHIEVEMENTS_COMPACT in UiStrings.requiredKeys)
 
         UiLanguages.supported.forEach { locale ->
             val strings = UiStrings(locale)

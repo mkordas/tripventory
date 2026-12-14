@@ -804,7 +804,10 @@ fun App(
                                         selected = selectedDestination == destination,
                                         onClick = { navigateTo(destination) },
                                         icon = { AppDestinationIcon(destination) },
-                                        label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                                        label = {
+                                            val labelKey = if (destination == AppDestination.ACHIEVEMENTS) UiText.NAV_ACHIEVEMENTS_COMPACT else destination.labelKey
+                                            Text(strings.text(labelKey), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        },
                                         alwaysShowLabel = true,
                                         modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
                                     )

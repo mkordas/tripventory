@@ -125,6 +125,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(390, 844)
         page.getByText("Your travel in numbers").waitFor()
         assertDarkCanvas()
+        page.getByText("Awards", Page.GetByTextOptions().setExact(true)).waitFor()
         captureEvidence("dark-only-overview-phone")
         page.setViewportSize(1440, 1000)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT))
