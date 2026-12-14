@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -233,6 +234,11 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
         strings.text(UiTextAviation.AIRPORT_RARITY_VAULTED).takeIf { rarity.isVaulted }
     ).joinToString(" · ")
     var showDetails by remember(airport.geoEntityId) { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    fun closeDetails() {
+        focusManager.clearFocus(force = true)
+        showDetails = false
+    }
     // Keep the shared static rarity frame; do not repeat the tier, explanation or history in the route.
     AirportRarityCard(
         airport,
@@ -253,7 +259,7 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
     }
     if (showDetails) {
         AlertDialog(
-            onDismissRequest = { showDetails = false },
+            onDismissRequest = { closeDetails() },
             title = { Text("$iata · ${airport.name}") },
             text = {
                 Column(
@@ -273,14 +279,14 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
             },
             confirmButton = {
                 TextButton(onClick = {
-                    showDetails = false
+                    closeDetails()
                     onOpenPlace?.invoke(airport.geoEntityId)
                 }) {
                     Text(strings.text(if (onOpenPlace == null) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.AIRPORT_PROFILE))
                 }
             },
             dismissButton = if (onOpenPlace != null) {
-                { TextButton(onClick = { showDetails = false }) { Text(strings.text(UiTextAviation.FLIGHTD_CLOSE)) } }
+                { TextButton(onClick = { closeDetails() }) { Text(strings.text(UiTextAviation.FLIGHTD_CLOSE)) } }
             } else null
         )
     }

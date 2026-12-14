@@ -75,11 +75,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         arrivalTile.waitFor()
         assertEquals(0, page.locator("[id^='airport-rarity-explanation-']").count(), "Rarity explanation belongs in the airport details")
         assertEquals(0, page.locator("[id^='airport-collector-state-']").count(), "Personal airport history must not clutter the route")
-        captureEvidence("flight-detail-wide-light")
+        captureEvidence("flight-detail-wide-dark")
         departureTile.clickCompose()
         val airportDetails = page.locator("#flight-airport-details-KRK")
         airportDetails.waitFor()
-        captureEvidence("flight-detail-airport-details-wide-light")
+        captureEvidence("flight-detail-airport-details-wide-dark")
         page.getByText("Close", Page.GetByTextOptions().setExact(true)).clickCompose()
         assertTrue(!airportDetails.isVisible)
         arrivalTile.clickCompose()
@@ -93,13 +93,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.getByText("No time change: both airports are on UTC+2.").waitFor()
         revealBelow(page.locator("#flight-detail-aircraft"))
         revealBelow(weather)
-        captureEvidence("flight-detail-wide-light-sections")
+        captureEvidence("flight-detail-wide-dark-sections")
         revealBelow(page.locator("#flight-detail-share"))
         revealBelow(page.locator("#flight-detail-calendar"))
         revealBelow(remove)
 
         page.setViewportSize(390, 844)
-        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         page.reload()
         page.locator("#flight-detail-number").waitFor()
         page.locator("#flight-detail-route-horizontal").waitFor()
@@ -383,5 +382,58 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
         }
         weatherCardTitle.waitFor()
+    }
+    @Test
+    @Tag("smoke")
+    fun `selected airport lists its most frequent direct connections with separate directions`() = withFailureArtifact {
+        // The weather line calls the live Open-Meteo API from the browser; CI shares one address and gets rate-limited, so stub it.
+        page.route("https://api.open-meteo.com/**") { route ->
+            route.fulfill(
+                Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                    .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                    .setBody("""{"current":{"temperature_2m":4.0,"wind_speed_10m":12.0,"weather_code":2}}""")
+            )
+        }
+        seedManualFlight("LO3001", "KRK", "FRA", "2025-03-01T08:00", "2025-03-01T09:45")
+        seedManualFlight("LO3002", "FRA", "KRK", "2025-03-05T10:00", "2025-03-05T11:45")
+        seedManualFlight("LO3003", "KRK", "FRA", "2025-03-09T08:00", "2025-03-09T09:45")
+        seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        // Seeded flights lengthen the page, so the explorer's field is only in the DOM once scrolled near it.
+        val searchField = page.locator("#airport-search")
+        page.mouse().move(720.0, 500.0)
+        repeat(30) {
+            if (searchField.count() == 0) {
+                page.mouse().wheel(0.0, 500.0)
+                bestEffortCapture {
+                    page.waitForCondition({ searchField.count() > 0 }, Page.WaitForConditionOptions().setTimeout(400.0))
+                }
+            }
+        }
+        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
+
+        val connections = page.locator("#airport-connections")
+        page.mouse().move(720.0, 500.0)
+        repeat(24) {
+            if (connections.count() == 0) {
+                page.mouse().wheel(0.0, 400.0)
+                bestEffortCapture {
+                    page.waitForCondition({ connections.count() > 0 }, Page.WaitForConditionOptions().setTimeout(400.0))
+                }
+            }
+        }
+        connections.waitFor()
+        val fra = page.locator("#airport-connection-FRA")
+        fra.waitFor()
+        page.locator("#airport-connection-CDG").waitFor()
+        connections.scrollComposeIntoView()
+        captureEvidence("airport-connections-wide")
+
+        page.setViewportSize(390, 844)
+        connections.waitFor()
+        connections.scrollComposeIntoView()
+        captureEvidence("airport-connections-phone")
     }
 }

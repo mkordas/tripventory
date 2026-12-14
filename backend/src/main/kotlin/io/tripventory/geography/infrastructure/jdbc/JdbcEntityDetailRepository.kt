@@ -33,7 +33,8 @@ class JdbcEntityDetailRepository(
             """SELECT e.id, e.entity_type, e.lifecycle_status, ${nameSql("e")} AS display_name,
                       e.canonical_name, ST_X(ST_PointOnSurface(g.geom)) AS longitude, ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
                       pd.category_code, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km, pd.elevation_meters, pd.is_roadless_island, pd.unesco_ref,
-                      ${placeArtKeySql("e.id", "pd.unesco_ref")} AS art_key
+                      ${placeArtKeySql("e.id", "pd.unesco_ref")} AS art_key,
+                      ${attractionCountryRaritySql("e.id")} AS country_rarity_keys
                  FROM geo_entity e
                  LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
                  LEFT JOIN LATERAL (SELECT geom FROM geo_entity_geometry WHERE geo_entity_id = e.id AND geometry_role = 'PRIMARY' ORDER BY created_at LIMIT 1) g ON TRUE
@@ -87,7 +88,7 @@ class JdbcEntityDetailRepository(
         // No visitor figure and no accessibility data means no tier: an unknown is never drawn as Common (Tier E).
         val rarity: CardRarity? = when (base.type) {
             "ATTRACTION" -> PlaceRarity.of(
-                PlaceRarityInputs(base.annualVisitors, base.visitorsSource, null, base.nearestHubKm, base.elevationMeters, base.roadless)
+                PlaceRarityInputs(base.annualVisitors, base.visitorsSource, base.countryRarity, base.nearestHubKm, base.elevationMeters, base.roadless)
             ).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != NO_DATA_BECAUSE }?.let { CardRarity(it.tier, it.because) }
             "TERRITORIAL_UNIT" -> extras.countryRarity(id)
             "CITY" -> extras.cityRarity(id, base.canonicalName, ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.map { UUID.fromString(it.id) })
@@ -151,7 +152,8 @@ class JdbcEntityDetailRepository(
     private data class BaseRow(
         val type: String, val name: String, val canonicalName: String, val lifecycle: String, val latitude: Double?, val longitude: Double?,
         val categoryCode: String?, val annualVisitors: Long?, val visitorsSource: String?, val nearestHubKm: Double?,
-        val elevationMeters: Int?, val roadless: Boolean, val unescoRef: String?, val artKey: String?
+        val elevationMeters: Int?, val roadless: Boolean, val unescoRef: String?, val artKey: String?,
+        val countryRarity: io.tripventory.shared.domain.RarityTier?
     ) {
         companion object {
             fun of(rs: ResultSet) = BaseRow(
@@ -159,7 +161,7 @@ class JdbcEntityDetailRepository(
                 rs.getObject("latitude")?.let { (it as Number).toDouble() }, rs.getObject("longitude")?.let { (it as Number).toDouble() },
                 rs.getString("category_code"), rs.getObject("annual_visitors")?.let { (it as Number).toLong() }, rs.getString("visitors_source"),
                 rs.getObject("nearest_hub_km")?.let { (it as Number).toDouble() }, rs.getObject("elevation_meters")?.let { (it as Number).toInt() },
-                rs.getBoolean("is_roadless_island"), rs.getString("unesco_ref"), rs.getString("art_key")
+                rs.getBoolean("is_roadless_island"), rs.getString("unesco_ref"), rs.getString("art_key"), rs.attractionCountryRarity()
             )
         }
     }

@@ -49,9 +49,9 @@ class EntityDetailApiIntegrationTest {
         UUID.randomUUID(), parent, child, type
     )
 
-    private fun call(method: String, path: String, body: String? = null): HttpResponse<String> = client.send(
+    private fun call(method: String, path: String, body: String? = null, language: String = "en"): HttpResponse<String> = client.send(
         HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path")).timeout(Duration.ofSeconds(10))
-            .header("Content-Type", "application/json")
+            .header("Content-Type", "application/json").header("Accept-Language", language)
             .method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(),
         HttpResponse.BodyHandlers.ofString()
     )
@@ -172,6 +172,112 @@ class EntityDetailApiIntegrationTest {
             codes.forEach { jdbc.update("DELETE FROM sight_collection WHERE collection_code = ?", it) }
             jdbc.update("DELETE FROM sight_collection WHERE id = ?", legacy)
         }
+    }
+
+    @Test
+    fun `rarest finds contain only confirmed canonical rare entities including retired airport codes`() {
+        val airport = entity("AIRPORT", "Rarest historic test airport")
+        val unvisited = entity("AIRPORT", "Unvisited equally rare airport")
+        val common = entity("AIRPORT", "Common test airport")
+        listOf(airport, unvisited).forEach { id ->
+            jdbc.update("INSERT INTO airport_detail(geo_entity_id, scheduled_service, annual_passengers, passengers_year) VALUES (?, TRUE, 100, 2024)", id)
+        }
+        jdbc.update("INSERT INTO airport_detail(geo_entity_id, scheduled_service, annual_passengers, passengers_year) VALUES (?, TRUE, 9000000, 2024)", common)
+        val airportVisit = call("POST", "/api/v1/visits", """{"geoEntityId":"$airport","precision":"UNKNOWN"}""")
+        assertEquals(201, airportVisit.statusCode(), airportVisit.body())
+        val airportVisitId = mapper.readTree(airportVisit.body()).path("id").asString()
+        assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$common","precision":"UNKNOWN"}""").statusCode())
+        jdbc.update("UPDATE geo_entity SET lifecycle_status = 'CLOSED' WHERE id = ?", airport)
+        jdbc.update("UPDATE airport_detail SET vaulted_historic_tier = 'MYTHIC', vaulted_source = 'Test historic source' WHERE geo_entity_id = ?", airport)
+
+        val response = call("GET", "/api/v1/dashboard/rarest-finds")
+        assertEquals(200, response.statusCode(), response.body())
+        assertTrue(response.headers().firstValue("Cache-Control").orElse("").contains("no-store"))
+        val items = mapper.readTree(response.body()).path("items").values()
+        val row = items.single { it.path("geoEntityId").asString() == airport.toString() }
+        assertEquals("MYTHIC", row.path("tier").asString())
+        assertTrue(row.path("vaulted").asBoolean())
+        jdbc.update("INSERT INTO geo_entity_name(id, geo_entity_id, name, language_tag, name_type) VALUES (?, ?, 'Historyczne lotnisko', 'pl', 'LOCAL')", UUID.randomUUID(), airport)
+        val localized = mapper.readTree(call("GET", "/api/v1/dashboard/rarest-finds", language = "pl").also {
+            assertEquals(200, it.statusCode(), it.body())
+        }.body()).path("items").values().single { it.path("geoEntityId").asString() == airport.toString() }
+        assertEquals("Historyczne lotnisko", localized.path("name").asString())
+        assertFalse(items.any { it.path("geoEntityId").asString() in setOf(unvisited.toString(), common.toString()) })
+
+        assertEquals(204, call("DELETE", "/api/v1/visits/$airportVisitId").statusCode())
+        val after = rarestFindRows()
+        assertFalse(after.any { it.path("geoEntityId").asString() == airport.toString() })
+    }
+
+    @Test
+    fun `rarest sight is collected once across overlapping curated sets and removed after deletion`() {
+        val sight = entity("ATTRACTION", "Rarest test sight")
+        val unknown = entity("ATTRACTION", "Unknown rarity test sight")
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code, annual_visitors, visitors_source, unesco_ref) VALUES (?, 'LANDMARK', 2500, 'Test authority', '99999999')", sight)
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code) VALUES (?, 'LANDMARK')", unknown)
+        val catalogIds = List(2) { UUID.randomUUID() }
+        try {
+            catalogIds.forEach { id ->
+                jdbc.update("INSERT INTO sight_collection(id, collection_code, name_key, description_key) VALUES (?, ?, 'test.name', 'test.description')", id, "TV245_TEST_$id")
+                jdbc.update("INSERT INTO sight_catalog_entry(id, collection_id, geo_entity_id, slug, rank, category_code) VALUES (?, ?, ?, 'rare-test-sight', 1, 'LANDMARK')", UUID.randomUUID(), id, sight)
+                jdbc.update("INSERT INTO sight_catalog_entry(id, collection_id, geo_entity_id, slug, rank, category_code) VALUES (?, ?, ?, 'unknown-test-sight', 2, 'LANDMARK')", UUID.randomUUID(), id, unknown)
+            }
+            val sightVisit = call("POST", "/api/v1/visits", """{"geoEntityId":"$sight","precision":"UNKNOWN"}""")
+            assertEquals(201, sightVisit.statusCode(), sightVisit.body())
+            val sightVisitId = mapper.readTree(sightVisit.body()).path("id").asString()
+            assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$unknown","precision":"UNKNOWN"}""").statusCode())
+            val items = rarestFindRows()
+            val found = items.single { it.path("geoEntityId").asString() == sight.toString() }
+            assertEquals("MYTHIC", found.path("tier").asString())
+            assertEquals("Test authority", found.path("visitorSource").asString())
+            assertTrue(found.path("isUnesco").asBoolean(), found.toString())
+            assertTrue(found.path("unescoKind").isNull || found.path("unescoKind").isMissingNode)
+            assertFalse(items.any { it.path("geoEntityId").asString() == unknown.toString() })
+            assertEquals(204, call("DELETE", "/api/v1/visits/$sightVisitId").statusCode())
+            val after = rarestFindRows()
+            assertFalse(after.any { it.path("geoEntityId").asString() == sight.toString() })
+        } finally {
+            catalogIds.forEach { jdbc.update("DELETE FROM sight_collection WHERE id = ?", it) }
+        }
+    }
+
+    @Test
+    fun `accessibility rarity uses the same single country as the entity card and not an arbitrary border side`() {
+        val country = entity("TERRITORIAL_UNIT", "Test remote country")
+        val second = entity("TERRITORIAL_UNIT", "Test second country")
+        val city = entity("CITY", "Test remote city")
+        val sight = entity("ATTRACTION", "Test remote attraction")
+        // Use the canonical arrival estimate without registering another counted country.
+        jdbc.update("INSERT INTO territorial_unit_detail(geo_entity_id, unit_kind, map_key) VALUES (?, 'SOVEREIGN_STATE', 'TV')", country)
+        jdbc.update("INSERT INTO territorial_unit_detail(geo_entity_id, unit_kind) VALUES (?, 'SOVEREIGN_STATE')", second)
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code, nearest_hub_km) VALUES (?, 'LANDMARK', 150)", sight)
+        relate(country, city, "CONTAINS")
+        relate(city, sight, "WITHIN_CITY_BOUNDARY")
+        val catalogId = UUID.randomUUID()
+        try {
+            jdbc.update("INSERT INTO sight_collection(id, collection_code, name_key, description_key) VALUES (?, ?, 'test.name', 'test.description')", catalogId, "TV245_ACCESS_$catalogId")
+            jdbc.update("INSERT INTO sight_catalog_entry(id, collection_id, geo_entity_id, slug, rank, category_code) VALUES (?, ?, ?, 'remote-test-sight', 1, 'LANDMARK')", UUID.randomUUID(), catalogId, sight)
+            assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$sight","precision":"UNKNOWN"}""").statusCode())
+            val found = rarestFindRows().single { it.path("geoEntityId").asString() == sight.toString() }
+            assertEquals("LEGENDARY", found.path("tier").asString())
+            assertEquals("MYTHIC", found.path("countryRarity").asString())
+            val card = mapper.readTree(call("GET", "/api/v1/entities/$sight").also { assertEquals(200, it.statusCode(), it.body()) }.body())
+            assertEquals(found.path("tier").asString(), card.path("rarityTier").asString())
+            relate(second, sight, "LOCATED_IN")
+            assertFalse(rarestFindRows().any { it.path("geoEntityId").asString() == sight.toString() })
+        } finally {
+            jdbc.update("DELETE FROM sight_collection WHERE id = ?", catalogId)
+            jdbc.update("DELETE FROM geo_entity_relationship WHERE child_geo_entity_id IN (?, ?)", city, sight)
+            jdbc.update("DELETE FROM territorial_unit_detail WHERE geo_entity_id IN (?, ?)", country, second)
+        }
+    }
+
+    private fun rarestFindRows(): List<tools.jackson.databind.JsonNode> {
+        val response = call("GET", "/api/v1/dashboard/rarest-finds")
+        assertEquals(200, response.statusCode(), response.body())
+        val items = mapper.readTree(response.body()).path("items")
+        assertTrue(items.isArray, response.body())
+        return items.values().toList()
     }
 
     @Test

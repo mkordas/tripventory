@@ -13,21 +13,29 @@ elif [ -n "${1:-}" ]; then
 else
   echo "usage: $0 <base>|--stdin" >&2; exit 2
 fi
-jvm=false; web=false; android=false; ios=false
+jvm=false; web=false; android=false; ios=false; ui=false
 all() { jvm=true; web=true; android=true; ios=true; }
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
-    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/check-digest.sh) ;; # tested by digest job
-    *.gradle.kts|gradle/*|.github/workflows/*|scripts/*) all ;;        # build and CI plumbing
-    shared/*|composeApp/src/commonMain/*) all ;;
-    composeApp/src/androidMain/*|androidApp/*) jvm=true; android=true ;;
-    composeApp/src/iosMain/*|iosApp/*) jvm=true; ios=true ;;
-    composeApp/src/wasmJsMain/*|e2eTest/*|backend/*) jvm=true; web=true ;;
+    .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml) ;; # own workflows only
+    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/check-digest.sh|scripts/check-pr-body.sh|scripts/test-check-pr-body.sh) ;; # tested by digest/pr-body jobs
+    scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;
+    scripts/run-ios-xcode-tests.sh) ios=true ;;
+    *.gradle.kts|gradle/*|gradle.properties|.github/workflows/*|scripts/*) all ;; # build and CI plumbing
+    # Owner decision 2026-12-14: PRs run iOS only on iOS-specific or build/workflow changes; common KMP changes are verified on iOS nightly.
+    shared/*) jvm=true; web=true; android=true ;;
+    composeApp/src/commonMain/*) jvm=true; web=true; android=true; ui=true ;;
+    composeApp/src/androidMain/*) jvm=true; android=true; ui=true ;;
+    androidApp/*) jvm=true; android=true ;;
+    composeApp/src/iosMain/*) jvm=true; ios=true; ui=true ;;
+    iosApp/*) jvm=true; ios=true ;;
+    composeApp/src/wasmJsMain/*|e2eTest/*) jvm=true; web=true; ui=true ;;
+    backend/*) jvm=true; web=true ;;
     *) all ;;                                                           # unknown: fail safe
   esac
 done <<EOF2
 $files
 EOF2
-printf 'jvm=%s\nweb=%s\nandroid=%s\nios=%s\n' "$jvm" "$web" "$android" "$ios"
+printf 'jvm=%s\nweb=%s\nandroid=%s\nios=%s\nui=%s\n' "$jvm" "$web" "$android" "$ios" "$ui"

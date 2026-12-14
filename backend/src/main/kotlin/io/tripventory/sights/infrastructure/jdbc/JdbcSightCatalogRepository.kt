@@ -6,6 +6,8 @@ import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.geography.unesco.UnescoEditionMember
 import io.tripventory.geography.unesco.validateUnescoEdition
 import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.geography.infrastructure.jdbc.attractionCountryRarity
+import io.tripventory.geography.infrastructure.jdbc.attractionCountryRaritySql
 import io.tripventory.shared.domain.PlaceRarity
 import io.tripventory.shared.domain.PlaceRarityBasis
 import io.tripventory.shared.domain.PlaceRarityInputs
@@ -151,6 +153,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
                   pd.elevation_meters,
                   pd.annual_visitors,
                   pd.visitors_source,
+                       ${attractionCountryRaritySql("entry.geo_entity_id")} AS country_rarity_keys,
                   pd.nearest_hub_km,
                   COALESCE(pd.is_roadless_island, FALSE) AS is_roadless_island,
                   (SELECT COUNT(DISTINCT rel.parent_geo_entity_id)::int FROM geo_entity_relationship rel
@@ -177,6 +180,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
                 PlaceRarityInputs(
                     annualVisitors = rs.getObject("annual_visitors")?.let { (it as Number).toLong() },
                     visitorsSource = rs.getString("visitors_source"),
+                     countryRarity = rs.attractionCountryRarity(),
                     nearestHubKm = rs.getObject("nearest_hub_km")?.let { (it as Number).toDouble() },
                     elevationMeters = elevation,
                     isRoadlessIsland = rs.getBoolean("is_roadless_island")

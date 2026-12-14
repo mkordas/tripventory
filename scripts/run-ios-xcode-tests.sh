@@ -64,14 +64,22 @@ printf 'Selected iOS Simulator: %s\n' "$SIMULATOR_DESC"
 
 BUILD_DIR="$ROOT_DIR/iosApp/build"
 DERIVED_DATA="$BUILD_DIR/DerivedData"
+PRODUCTS_DIR="$DERIVED_DATA/Build/Products/Debug-iphonesimulator"
 SOURCE_PACKAGES_DIR="${TRIPVENTORY_IOS_SOURCE_PACKAGES_DIR:-$BUILD_DIR/SourcePackages}"
 RESULT_BUNDLE="${TRIPVENTORY_XCODE_RESULT_BUNDLE:-$BUILD_DIR/Tripventory.xcresult}"
 FRAMEWORK_ROOT="$ROOT_DIR/composeApp/build/xcode-frameworks"
 FRAMEWORK_BIN="$FRAMEWORK_ROOT/Debug/iphonesimulator${XCODE_VERSION}/ComposeApp.framework/ComposeApp"
 FRAMEWORK_MARKER="$FRAMEWORK_ROOT/.tripventory-framework-ready"
 COMPOSE_RESOURCES_CACHE="$ROOT_DIR/composeApp/build/compose-resources-cache"
+APP_COMPOSE_RESOURCES="$PRODUCTS_DIR/Tripventory.app/compose-resources"
 mkdir -p "$BUILD_DIR" "$SOURCE_PACKAGES_DIR"
 rm -rf "$RESULT_BUNDLE"
+
+# Always relink app and UI test bundles against the current ComposeApp.framework while preserving
+# cached SwiftPM intermediates inside DerivedData.
+rm -rf "$PRODUCTS_DIR/Tripventory.app" \
+  "$PRODUCTS_DIR/TripventoryUITests-Runner.app" \
+  "$DERIVED_DATA/Build/Products"/*.xctestrun
 
 # On memory/CPU-constrained CI runners (3 vCPU, 7 GB RAM), avoid spawning an extra Gradle daemon
 # that we immediately stop afterwards, and cap JVM heaps to prevent macOS swap thrashing.
@@ -81,14 +89,65 @@ if [[ "${CI:-}" == "true" ]]; then
 fi
 
 USE_PREBUILT_FRAMEWORK=false
-XCODEBUILD_EXTRA_ARGS=()
 if [[ "${TRIPVENTORY_IOS_PREBUILT_FRAMEWORK:-false}" == "true" && -f "$FRAMEWORK_BIN" && -f "$FRAMEWORK_MARKER" ]]; then
   USE_PREBUILT_FRAMEWORK=true
-  XCODEBUILD_EXTRA_ARGS+=("OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED=YES")
   printf 'Reusing cached ComposeApp.framework (%s); skipping Gradle framework build.\n' "$FRAMEWORK_BIN"
 fi
 
-# Build first with full runner RAM/CPU available for Kotlin/Native and Swift compilation.
+# Build ComposeApp.framework before booting the simulator so Gradle gets full runner RAM/CPU,
+# then stop Gradle daemons before booting the simulator in parallel with xcodebuild.
+GRADLE_ELAPSED=0
+if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
+  GRADLE_START=$SECONDS
+  printf 'Building ComposeApp.framework for iphonesimulator%s with Gradle...\n' "$XCODE_VERSION"
+  mkdir -p "$PRODUCTS_DIR/Tripventory.app"
+  GRADLE_EXTRA_ARGS=()
+  if [[ -n "${TRIPVENTORY_IOS_GRADLE_ARGS:-}" ]]; then
+    read -r -a GRADLE_EXTRA_ARGS <<< "$TRIPVENTORY_IOS_GRADLE_ARGS"
+  fi
+  CONFIGURATION=Debug \
+  SDK_NAME="iphonesimulator${XCODE_VERSION}" \
+  PLATFORM_NAME=iphonesimulator \
+  ARCHS=arm64 \
+  CONFIGURATION_BUILD_DIR="$PRODUCTS_DIR" \
+  TARGET_BUILD_DIR="$PRODUCTS_DIR" \
+  BUILT_PRODUCTS_DIR="$PRODUCTS_DIR" \
+  FRAMEWORKS_FOLDER_PATH="Tripventory.app/Frameworks" \
+  CONTENTS_FOLDER_PATH="Tripventory.app" \
+  UNLOCALIZED_RESOURCES_FOLDER_PATH="Tripventory.app" \
+  ENABLE_USER_SCRIPT_SANDBOXING=NO \
+  CODE_SIGNING_ALLOWED=NO \
+  ./gradlew -Ptripventory.iosSimOnly=true ${GRADLE_EXTRA_ARGS[@]+"${GRADLE_EXTRA_ARGS[@]}"} \
+    :composeApp:embedAndSignAppleFrameworkForXcode
+  GRADLE_ELAPSED=$((SECONDS - GRADLE_START))
+  printf 'Gradle framework build completed in %ds.\n' "$GRADLE_ELAPSED"
+
+  if [[ -f "$FRAMEWORK_BIN" ]]; then
+    touch "$FRAMEWORK_MARKER"
+    if [[ -d "$APP_COMPOSE_RESOURCES" ]]; then
+      rm -rf "$COMPOSE_RESOURCES_CACHE"
+      cp -R "$APP_COMPOSE_RESOURCES" "$COMPOSE_RESOURCES_CACHE"
+    fi
+  fi
+
+  # Reclaim any remaining Gradle/Kotlin daemon memory before booting the iOS Simulator on CI runners.
+  if [[ "${CI:-}" == "true" ]]; then
+    ./gradlew --stop >/dev/null 2>&1 || true
+  fi
+fi
+
+# When SwiftPM intermediates are cached, start booting the iOS Simulator in the background while
+# xcodebuild compiles our two Swift files and links. On a cold DerivedData build, let xcodebuild
+# finish compiling SPM packages with all 3 vCPUs before booting the simulator.
+SIM_BOOT_PID=""
+BOOT_START=0
+if [[ "${TRIPVENTORY_IOS_DERIVED_CACHE_HIT:-false}" == "true" ]]; then
+  BOOT_START=$SECONDS
+  printf 'Starting iOS Simulator %s boot in background...\n' "$SIMULATOR_DESC"
+  xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 &
+  SIM_BOOT_PID=$!
+fi
+
 BUILD_START=$SECONDS
 printf 'Building Tripventory and XCUITest bundle with Xcode %s...\n' "$XCODE_VERSION"
 xcodebuild \
@@ -101,40 +160,31 @@ xcodebuild \
   ONLY_ACTIVE_ARCH=YES \
   DEBUG_INFORMATION_FORMAT=dwarf \
   CODE_SIGNING_ALLOWED=NO \
-  ${XCODEBUILD_EXTRA_ARGS[@]+"${XCODEBUILD_EXTRA_ARGS[@]}"} \
+  OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED=YES \
   build-for-testing
 BUILD_ELAPSED=$((SECONDS - BUILD_START))
-printf 'build-for-testing completed in %ds.\n' "$BUILD_ELAPSED"
+printf 'xcodebuild build-for-testing completed in %ds.\n' "$BUILD_ELAPSED"
 
-APP_COMPOSE_RESOURCES="$DERIVED_DATA/Build/Products/Debug-iphonesimulator/Tripventory.app/compose-resources"
-if [[ "$USE_PREBUILT_FRAMEWORK" == "true" ]]; then
-  if [[ -d "$COMPOSE_RESOURCES_CACHE" ]]; then
-    rm -rf "$APP_COMPOSE_RESOURCES"
-    cp -R "$COMPOSE_RESOURCES_CACHE" "$APP_COMPOSE_RESOURCES"
-  fi
-else
-  if [[ -f "$FRAMEWORK_BIN" ]]; then
-    touch "$FRAMEWORK_MARKER"
-    if [[ -d "$APP_COMPOSE_RESOURCES" ]]; then
-      rm -rf "$COMPOSE_RESOURCES_CACHE"
-      cp -R "$APP_COMPOSE_RESOURCES" "$COMPOSE_RESOURCES_CACHE"
-    fi
-  fi
-fi
-
-# Reclaim any remaining Gradle/Kotlin daemon memory before booting the iOS Simulator on CI runners.
-if [[ "${CI:-}" == "true" && "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
-  ./gradlew --stop >/dev/null 2>&1 || true
+if [[ -d "$COMPOSE_RESOURCES_CACHE" && ( "$USE_PREBUILT_FRAMEWORK" == "true" || ! -d "$APP_COMPOSE_RESOURCES" ) ]]; then
+  rm -rf "$APP_COMPOSE_RESOURCES"
+  cp -R "$COMPOSE_RESOURCES_CACHE" "$APP_COMPOSE_RESOURCES"
 fi
 
 # Wait for the simulator and its accessibility/SpringBoard services to finish booting
 # before launching TripventoryUITests-Runner (prevents XCTDaemonErrorDomain Code=18 AX timeouts).
-BOOT_START=$SECONDS
-printf 'Booting iOS Simulator %s and waiting for readiness...\n' "$SIMULATOR_DESC"
-xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 || true
+if [[ -n "$SIM_BOOT_PID" ]]; then
+  wait "$SIM_BOOT_PID" || true
+else
+  BOOT_START=$SECONDS
+  printf 'Booting iOS Simulator %s...\n' "$SIMULATOR_DESC"
+  xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 || true
+fi
+BOOT_WAIT_START=$SECONDS
+printf 'Waiting for iOS Simulator %s readiness...\n' "$SIMULATOR_DESC"
 xcrun simctl bootstatus "$SIMULATOR_ID" -b
+BOOT_WAIT_ELAPSED=$((SECONDS - BOOT_WAIT_START))
 BOOT_ELAPSED=$((SECONDS - BOOT_START))
-printf 'Simulator ready in %ds.\n' "$BOOT_ELAPSED"
+printf 'Simulator ready (wait=%ds, total_since_boot_start=%ds).\n' "$BOOT_WAIT_ELAPSED" "$BOOT_ELAPSED"
 
 TEST_START=$SECONDS
 printf 'Running Tripventory XCUITest on simulator %s with Xcode %s...\n' "$SIMULATOR_DESC" "$XCODE_VERSION"
@@ -167,6 +217,17 @@ else
     test-without-building
 fi
 TEST_ELAPSED=$((SECONDS - TEST_START))
-printf 'XCUITest completed in %ds (build=%ds, boot=%ds, test=%ds).\n' "$TEST_ELAPSED" "$BUILD_ELAPSED" "$BOOT_ELAPSED" "$TEST_ELAPSED"
+printf 'XCUITest completed in %ds (gradle=%ds, xcodebuild=%ds, boot_wait=%ds, test=%ds).\n' \
+  "$TEST_ELAPSED" "$GRADLE_ELAPSED" "$BUILD_ELAPSED" "$BOOT_WAIT_ELAPSED" "$TEST_ELAPSED"
+
+# Keep the cached DerivedData lean on CI by pruning volatile app/test bundles and logs
+# while preserving compiled SwiftPM intermediates.
+if [[ "${CI:-}" == "true" ]]; then
+  rm -rf "$PRODUCTS_DIR/Tripventory.app" \
+    "$PRODUCTS_DIR/TripventoryUITests-Runner.app" \
+    "$DERIVED_DATA/Build/Products"/*.xctestrun \
+    "$DERIVED_DATA/Logs" \
+    "$DERIVED_DATA/Index.noindex"
+fi
 
 printf 'Xcode result bundle: %s\n' "$RESULT_BUNDLE"

@@ -132,4 +132,33 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.locator("#country-visit-when-year-2026").clickCompose()
         assertTrue(saveVisit("Add another visit").contains("\"precision\":\"UNKNOWN\""))
     }
+
+    @Test
+    @Tag("smoke")
+    fun `airport only contact shelf explains uncounted countries and toggles a session-only map layer`() = withFailureArtifact {
+        // Take-off alone never collects a country: Poland stays a departure-only contact.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/explore")
+        val shelf = page.locator("#airport-contacts-shelf")
+        shelf.waitFor()
+        shelf.scrollIntoViewIfNeeded()
+        val rows = page.locator("[id^='airport-contact-']:not([id^='airport-contact-flight-']):not([id='airport-contact-explain'])")
+        rows.first().waitFor()
+        assertTrue(rows.count() >= 1, "expected at least one airport-only country")
+        rows.first().clickCompose()
+        page.locator("#airport-contact-explain").waitFor()
+        page.locator("#airport-contacts-layer").clickCompose()
+        captureEvidence("airport-contacts-wide-dark")
+
+        // The same session-only layer on the world map: Poland is marked, nothing else changes.
+        val map = page.getByLabel("Tap a country on the map.", Page.GetByLabelOptions().setExact(false)).first()
+        map.waitFor()
+        map.scrollComposeIntoView()
+        captureEvidence("airport-contacts-map-marked-wide-dark")
+
+        page.setViewportSize(390, 844)
+        shelf.scrollIntoViewIfNeeded()
+        page.locator("#airport-contact-explain").waitFor()
+        captureEvidence("airport-contacts-phone-dark")
+    }
 }

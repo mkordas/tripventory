@@ -1,6 +1,8 @@
 package io.tripventory.visits.application
 
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.geography.infrastructure.jdbc.attractionCountryRarity
+import io.tripventory.geography.infrastructure.jdbc.attractionCountryRaritySql
 import io.tripventory.shared.domain.PlaceRarity
 import io.tripventory.shared.domain.PlaceRarityBasis
 import io.tripventory.shared.domain.PlaceRarityInputs
@@ -54,6 +56,7 @@ class VisitTimelineService(private val jdbc: JdbcTemplate) {
                       ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
                       ST_X(ST_PointOnSurface(g.geom)) AS longitude,
                       pd.elevation_meters, pd.annual_visitors, pd.visitors_source,
+                       ${attractionCountryRaritySql("place.id")} AS country_rarity_keys,
                       pd.nearest_hub_km, COALESCE(pd.is_roadless_island, FALSE) AS is_roadless_island
                  FROM visit_episode v
                  JOIN geo_entity place ON place.id = v.geo_entity_id
@@ -123,6 +126,7 @@ class VisitTimelineService(private val jdbc: JdbcTemplate) {
                 PlaceRarityInputs(
                     annualVisitors = getObject("annual_visitors")?.let { (it as Number).toLong() },
                     visitorsSource = getString("visitors_source"),
+                     countryRarity = attractionCountryRarity(),
                     nearestHubKm = getObject("nearest_hub_km")?.let { (it as Number).toDouble() },
                     elevationMeters = elevation,
                     isRoadlessIsland = getBoolean("is_roadless_island")

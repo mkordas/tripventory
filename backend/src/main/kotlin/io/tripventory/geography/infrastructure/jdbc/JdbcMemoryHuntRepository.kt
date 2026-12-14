@@ -87,7 +87,8 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
                       AND (p.entity_type = 'TERRITORIAL_UNIT' OR r.relationship_type = 'WITHIN_CITY_BOUNDARY')
                ), cand AS (
                    SELECT a.id, ${JdbcEntityDetailRepository.nameSql("a")} AS display_name, pd.category_code,
-                          pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km, pd.elevation_meters, pd.is_roadless_island,
+                          pd.annual_visitors,
+                       ${attractionCountryRaritySql("a.id")} AS country_rarity_keys, pd.visitors_source, pd.nearest_hub_km, pd.elevation_meters, pd.is_roadless_island,
                           COALESCE((SELECT MIN(s.rank) FROM sight_catalog_entry s WHERE s.geo_entity_id = a.id AND s.active), 2147483647) AS best_rank,
                           COALESCE((SELECT NULLIF(s.illustration_asset_key, '') FROM sight_catalog_entry s
                                      WHERE s.geo_entity_id = a.id AND s.active AND NULLIF(s.illustration_asset_key, '') IS NOT NULL
@@ -118,7 +119,7 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
                 val category = rs.getString("category_code")
                 val categories = (listOfNotNull(category) + (rs.getArray("categories").array as Array<*>).map { it.toString() }).distinct()
                 val rarity = PlaceRarity.of(PlaceRarityInputs(
-                    (rs.getObject("annual_visitors") as? Number)?.toLong(), rs.getString("visitors_source"), null,
+                    (rs.getObject("annual_visitors") as? Number)?.toLong(), rs.getString("visitors_source"), rs.attractionCountryRarity(),
                     (rs.getObject("nearest_hub_km") as? Number)?.toDouble(), (rs.getObject("elevation_meters") as? Number)?.toInt(),
                     rs.getBoolean("is_roadless_island")
                 )).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != JdbcEntityDetailRepository.NO_DATA_BECAUSE }
