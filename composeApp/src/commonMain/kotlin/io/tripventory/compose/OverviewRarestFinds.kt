@@ -65,12 +65,13 @@ internal fun rememberRarestFinds(
     enabled: Boolean,
     refreshKey: Any?
 ): RarestFindsState {
+    var authorizationRejected by remember(accountNamespace, readCache) { mutableStateOf(false) }
     var state by remember(api, accountNamespace, languageTag, readCache) { mutableStateOf(RarestFindsState()) }
     LaunchedEffect(api, readCache, accountNamespace, languageTag, enabled, refreshKey) {
         if (!enabled) return@LaunchedEffect
         // A failed authorization invalidates this session's cached data, even if the storage
         // removal is deferred. Do not re-read it after a retry in the same session.
-        val cached = (state.cached ?: if (!state.failed) readCache.load(
+        val cached = (state.cached ?: if (!authorizationRejected) readCache.load(
             OfflineReadCache.KEY_RAREST_FINDS, RarestFindsCache.serializer()
         ) else null)?.takeIf { it.language == languageTag }
         state = RarestFindsState(cached = cached, loading = true)
@@ -83,9 +84,10 @@ internal fun rememberRarestFinds(
         } else {
             // Authentication failures must not expose a previous response as a valid current collection.
             val status = (response.exceptionOrNull() as? ApiCallException)?.statusCode
-            val authorizationRejected = status == 401 || status == 403
-            if (authorizationRejected) readCache.remove(OfflineReadCache.KEY_RAREST_FINDS)
-            state = RarestFindsState(cached = cached.takeUnless { authorizationRejected }, loading = false, failed = true)
+            val rejected = status == 401 || status == 403
+            if (rejected) authorizationRejected = true
+            state = RarestFindsState(cached = cached.takeUnless { rejected }, loading = false, failed = true)
+            if (rejected) runCatching { readCache.remove(OfflineReadCache.KEY_RAREST_FINDS) }
         }
     }
     return state
@@ -99,6 +101,7 @@ internal fun OverviewRarestFindsBand(
     onOpen: (String) -> Unit
 ) {
     val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
     val finds = state.cached?.result?.items.orEmpty()
     // A verified empty collection is not a reason to take up space. An unknown result is not a verified empty collection.
     if (finds.isEmpty() && !state.failed && (!state.loading || state.cached != null)) return
@@ -130,7 +133,8 @@ internal fun OverviewRarestFindsBand(
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (state.failed) {
-                TextButton(onClick = onRetry, modifier = Modifier.testTag("overview-rarest-finds-retry")) {
+                TextButton(onClick = { focus.clearFocus(force = true); onRetry() },
+                    modifier = Modifier.testTag("overview-rarest-finds-retry")) {
                     Text(strings.text(UiTextEntity.RETRY))
                 }
             }

@@ -33,6 +33,12 @@ class JdbcRarestSightRepository(
                                e.canonical_name) AS display_name,
                       pd.category_code, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km,
                       pd.elevation_meters, pd.is_roadless_island, pd.unesco_ref,
+                      (NULLIF(btrim(pd.unesco_ref), '') IS NOT NULL OR EXISTS (
+                          SELECT 1 FROM sight_catalog_entry entry
+                          JOIN sight_collection sc ON sc.id = entry.collection_id
+                          WHERE entry.geo_entity_id = e.id AND entry.active
+                            AND sc.collection_code IN ('WORLD_UNESCO','UNESCO_SITES')
+                      )) AS is_unesco,
                       ${placeArtKeySql("e.id", "pd.unesco_ref")} AS art_key,
                       ${attractionCountryRaritySql("e.id")} AS country_rarity_keys
                  FROM geo_entity e
@@ -59,7 +65,7 @@ class JdbcRarestSightRepository(
                     elevationMeters = inputs.elevationMeters?.takeIf { !cited && it > PlaceRarity.HIGH_ELEVATION_METERS },
                     roadlessIsland = !cited && inputs.isRoadlessIsland,
                     countryRarity = inputs.countryRarity.takeUnless { cited },
-                    isUnesco = !rs.getString("unesco_ref").isNullOrBlank(),
+                    isUnesco = rs.getBoolean("is_unesco"),
                     categoryCode = rs.getString("category_code"), artKey = rs.getString("art_key"),
                     unescoKind = rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }
                 )

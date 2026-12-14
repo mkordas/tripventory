@@ -213,7 +213,7 @@ class EntityDetailApiIntegrationTest {
     fun `rarest sight is collected once across overlapping curated sets and removed after deletion`() {
         val sight = entity("ATTRACTION", "Rarest test sight")
         val unknown = entity("ATTRACTION", "Unknown rarity test sight")
-        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code, annual_visitors, visitors_source) VALUES (?, 'LANDMARK', 2500, 'Test authority')", sight)
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code, annual_visitors, visitors_source, unesco_ref) VALUES (?, 'LANDMARK', 2500, 'Test authority', '99999999')", sight)
         jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code) VALUES (?, 'LANDMARK')", unknown)
         val catalogIds = List(2) { UUID.randomUUID() }
         try {
@@ -230,6 +230,8 @@ class EntityDetailApiIntegrationTest {
             val found = items.single { it.path("geoEntityId").asString() == sight.toString() }
             assertEquals("MYTHIC", found.path("tier").asString())
             assertEquals("Test authority", found.path("visitorSource").asString())
+            assertTrue(found.path("isUnesco").asBoolean(), found.toString())
+            assertTrue(found.path("unescoKind").isNull || found.path("unescoKind").isMissingNode)
             assertFalse(items.any { it.path("geoEntityId").asString() == unknown.toString() })
             assertEquals(204, call("DELETE", "/api/v1/visits/$sightVisitId").statusCode())
             val after = rarestFindRows()
