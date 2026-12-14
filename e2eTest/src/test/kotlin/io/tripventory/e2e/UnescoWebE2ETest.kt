@@ -49,10 +49,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(removes).hasCount(1)
         removes.first().clickComposeAndDismiss()
         assertThat(rows).hasCount(0)
-        page.reload()
-        val collection = page.locator("[id^=collection-select-]")
-            .filter(Locator.FilterOptions().setHasText("Collection UI regression")).first()
-        collection.clickCompose()
+        val membersAfterReload = page.waitForResponse(
+            { it.url().contains("/api/v1/collections/") && it.url().endsWith("/members") && it.request().method() == "GET" },
+            { page.reload() }
+        )
+        assertTrue(membersAfterReload.ok())
+        assertTrue(membersAfterReload.text().trim() == "[]")
         page.locator("#collection-place-search").waitFor()
         assertThat(rows).hasCount(0)
     }
