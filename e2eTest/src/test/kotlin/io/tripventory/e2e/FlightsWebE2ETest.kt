@@ -311,6 +311,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
         page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
+        // Seeded flights lengthen the page, so the explorer's field is only in the DOM once scrolled near it.
+        val searchField = page.locator("#airport-search")
+        page.mouse().move(720.0, 500.0)
+        repeat(30) {
+            if (searchField.count() == 0) {
+                page.mouse().wheel(0.0, 500.0)
+                bestEffortCapture {
+                    page.waitForCondition({ searchField.count() > 0 }, Page.WaitForConditionOptions().setTimeout(400.0))
+                }
+            }
+        }
         page.fillCompose("Search airports", "EPKK")
         page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
 
