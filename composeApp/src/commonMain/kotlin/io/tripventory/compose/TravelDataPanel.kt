@@ -398,7 +398,7 @@ internal fun CollectionsCard(
     LaunchedEffect(strings.language.code) { message = null }
 
     suspend fun refreshCollections() {
-        runCatching { api.listCollections() }.onSuccess { list ->
+        cancellableRunCatching { api.listCollections() }.onSuccess { list ->
             collections = list
             readCache.save(OfflineReadCache.KEY_COLLECTIONS, ListSerializer(CollectionDto.serializer()), list)
             if (selectedCollection == null || list.none { it.id == selectedCollection }) {
@@ -421,17 +421,31 @@ internal fun CollectionsCard(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, modifier = Modifier.weight(1f).testTag("collection-name"), label = { Text(strings.text(UiText.NEW_COLLECTION)) }, singleLine = true)
                 Button(onClick = {
+                    focus.clearFocus(force = true)
+                    memberBusy = true
                     scope.launch {
-                        runCatching { api.createCollection(CreateCollectionRequestDto(name)) }
-                            .onSuccess { name = ""; selectedCollection = it.id; refreshCollections(); message = strings.text(UiText.COLLECTION_CREATED) }
-                            .onFailure { message = strings.text(UiText.CREATE_COLLECTION_FAILED) }
+                        try {
+                            cancellableRunCatching { api.createCollection(CreateCollectionRequestDto(name)) }
+                                .onSuccess { created ->
+                                    name = ""
+                                    collections = listOf(created) + collections
+                                    selectedCollection = created.id
+                                    refreshCollections()
+                                    message = strings.text(UiText.COLLECTION_CREATED)
+                                }
+                                .onFailure { message = strings.text(UiText.CREATE_COLLECTION_FAILED) }
+                        } finally { memberBusy = false }
                     }
-                }, enabled = name.isNotBlank()) { Text(strings.text(UiText.CREATE)) }
+                }, enabled = name.isNotBlank() && !memberBusy) { Text(strings.text(UiText.CREATE)) }
             }
             collections.forEach { collection ->
                 val title = collection.nameKey?.let { key -> strings.text(key).takeIf { it != key } } ?: collection.name
                 val label = strings.text(UiText.COLLECTION_PROGRESS, title, collection.visitedCount, collection.memberCount)
-                if (selectedCollection == collection.id) Button(onClick = { selectedCollection = collection.id }, modifier = Modifier.fillMaxWidth()) {
+                val tag = "collection-select-${collection.systemCode ?: collection.id}"
+                if (selectedCollection == collection.id) Button(
+                    onClick = { selectedCollection = collection.id },
+                    modifier = Modifier.fillMaxWidth().testTag(tag)
+                ) {
                     Text(label)
                 } else OutlinedButton(
                     onClick = {
@@ -439,7 +453,8 @@ internal fun CollectionsCard(
                         message = null
                         selectedCollection = collection.id
                     },
-                    modifier = Modifier.fillMaxWidth().testTag("collection-select-${collection.id}")
+                    enabled = !memberBusy,
+                    modifier = Modifier.fillMaxWidth().testTag(tag)
                 ) {
                     Text(label)
                 }
@@ -541,7 +556,7 @@ private fun CollectionMemberRow(
 ) {
     val strings = LocalUiStrings.current
     Surface(
-        modifier = Modifier.fillMaxWidth().testTag("collection-member-${member.geoEntityId}"),
+        modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -552,6 +567,7 @@ private fun CollectionMemberRow(
             Row(
                 modifier = Modifier.weight(1f).heightIn(min = 64.dp)
                     .let { if (onOpen != null) it.clickable(onClick = onOpen) else it }
+                    .testTag("collection-member-${member.geoEntityId}")
                     .padding(8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
