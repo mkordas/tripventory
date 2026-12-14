@@ -13,6 +13,7 @@ import kotlin.test.assertNull
 class ExploreCatalogueTest {
     private val site = PlaceSnapshotEntryDto(
         "site", "ATTRACTION", "English",
+        worldSetCodes = listOf("WORLD_UNESCO"),
         explore = ExploreMetadata(
             prominence = 42, countryIso3s = listOf("DEU", "POL"), unescoRef = "1", unescoKind = "CULTURAL",
             localizedNames = mapOf("pl" to "Łódź:\tport"),

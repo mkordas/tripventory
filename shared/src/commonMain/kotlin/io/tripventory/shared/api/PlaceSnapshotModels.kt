@@ -18,7 +18,9 @@ data class PlaceSnapshotDto(
 data class ExploreEdition(
     val activeAttractionCount: Int,
     val unescoKindsByRef: Map<String, String>
-)
+) {
+    fun encoded(): String = kotlinx.serialization.json.Json.encodeToString(serializer(), this)
+}
 
 /**
  * One place in the offline snapshot.

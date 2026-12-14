@@ -134,12 +134,22 @@ class JdbcPlaceSnapshotRepository(
         val holders = raw.filter { it.lifecycleStatus == "ACTIVE" && it.unescoRef != null }
             .groupBy { it.unescoRef }
         val conflicts = holders.values.filter { it.size > 1 }.flatten().mapTo(hashSetOf()) { it.geoEntityId }
+        val externalRefs = jdbc.query(
+            "SELECT geo_entity_id, external_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC'",
+            { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getString(2) }
+        ).groupBy({ it.first }, { it.second })
+        raw.filter { it.lifecycleStatus == "ACTIVE" && it.unescoRef in unesco.kindsByRef.keys }.forEach { row ->
+            if (externalRefs[row.geoEntityId] != listOf(row.unescoRef) || "WORLD_UNESCO" !in row.worldSetCodes) conflicts.add(row.geoEntityId)
+        }
         jdbc.query(
             "SELECT slug, geo_entity_id FROM sight_catalog_entry WHERE active AND slug = ANY(?)",
             RowCallbackHandler { rs ->
                 val id = rs.getObject("geo_entity_id", UUID::class.java)
                 val owners = holders[links[rs.getString("slug")]].orEmpty()
-                if (owners.any { it.geoEntityId != id }) conflicts.add(id)
+                if (owners.any { it.geoEntityId != id }) {
+                    conflicts.add(id)
+                    conflicts.addAll(owners.map { it.geoEntityId })
+                }
             },
             links.keys.toTypedArray()
         )

@@ -21,6 +21,7 @@ class ExploreCatalogue private constructor(val version: String, val places: List
                 if (meta.aliasConflict) return false
                 val ref = meta.unescoRef
                 if (ref != null && ref in edition.unescoKindsByRef) {
+                    if ("WORLD_UNESCO" !in row.worldSetCodes) return false
                     val kind = meta.unescoKind ?: return false
                     if (actual.put(ref, kind) != null) return false
                 } else if (meta.unescoKind != null) return false

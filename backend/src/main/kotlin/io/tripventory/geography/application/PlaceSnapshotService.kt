@@ -254,7 +254,7 @@ class PlaceSnapshotService(
         /** First 16 hex characters of SHA-256 over every snapshot field so any catalogue change changes the ETag. */
         fun versionOf(places: List<PlaceSnapshotRecord>, edition: ExploreEdition? = null): String {
             val digest = MessageDigest.getInstance("SHA-256")
-            if (edition != null) digest.update(kotlinx.serialization.json.Json.encodeToString(ExploreEdition.serializer(), edition).toByteArray(Charsets.UTF_8))
+            if (edition != null) digest.update(edition.encoded().toByteArray(Charsets.UTF_8))
             places.forEach { p ->
                 listOf(
                     p.geoEntityId, p.entityType, p.name, p.countryName, p.countryIso3,

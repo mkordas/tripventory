@@ -1,6 +1,8 @@
 package io.tripventory.shared.offline.places
 
 import io.tripventory.shared.api.PlaceSnapshotDto
+import io.tripventory.shared.api.ExploreEdition
+import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.store.LocalWriteResult
@@ -265,6 +267,25 @@ class PlaceOfflineCatalogueTest {
         assertEquals(PlaceRefreshResult.Updated("v2", 8), sync.refresh())
         assertEquals(null, seenVersions.last())
         assertEquals("v2", store.load()?.version)
+    }
+
+    @Test
+    fun `incomplete map edition never replaces a verified local copy`() = runTest {
+        val store = PlaceLocalStore(FakeStorage())
+        val site = PlaceSnapshotEntryDto("site", "ATTRACTION", "Site", worldSetCodes = listOf("WORLD_UNESCO"),
+            explore = ExploreMetadata(1, unescoKind = "NATURAL", unescoRef = "1"))
+        val complete = PlaceSnapshotDto("v1", listOf(site), ExploreEdition(1, mapOf("1" to "NATURAL")))
+        var next = complete
+        val sync = PlaceCatalogSync({ PlaceSnapshotFetch.Updated(next) }, store)
+        assertEquals(PlaceRefreshResult.Updated("v1", 1), sync.refresh())
+        next = complete.copy(version = "wrong", places = listOf(site.copy(explore = site.explore!!.copy(unescoKind = "MIXED"))))
+        assertTrue(sync.refresh() is PlaceRefreshResult.Failed)
+        assertEquals(complete, store.load())
+        next = complete.copy(version = "legacy", exploreEdition = null)
+        assertTrue(sync.refresh() is PlaceRefreshResult.Failed)
+        assertEquals(complete, store.load())
+        next = complete.copy(version = "v2")
+        assertEquals(PlaceRefreshResult.Updated("v2", 1), sync.refresh())
     }
 
     @Test

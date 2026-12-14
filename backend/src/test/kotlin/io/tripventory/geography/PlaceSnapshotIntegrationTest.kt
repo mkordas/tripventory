@@ -128,6 +128,8 @@ class PlaceSnapshotIntegrationTest {
                    WHERE e.entity_type = 'ATTRACTION' AND e.lifecycle_status = 'ACTIVE' AND pd.unesco_ref IS NOT NULL"""
             ) { rs, _ -> rs.getObject(1, UUID::class.java).toString() to rs.getString(2) }
             assertEquals(kinds.keys, classified.map { it.second }.filter { it in kinds }.toSet())
+            assertEquals(catalogue.size, json["exploreEdition"]["activeAttractionCount"].asInt())
+            assertEquals(kinds.size, json["exploreEdition"]["unescoKindsByRef"].size())
             classified.forEach { (id, ref) ->
                 val actual = byId.getValue(id).path("explore").path("unescoKind")
                 val expectedKind = kinds[ref]?.name
