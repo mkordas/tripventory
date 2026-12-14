@@ -1,15 +1,30 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.style.TextOverflow
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,7 +63,12 @@ internal fun AirportConnectionsSection(
     var fromCache by remember(accountNamespace, airportId) { mutableStateOf(false) }
     var failed by remember(accountNamespace, airportId) { mutableStateOf(false) }
     var drill by remember(accountNamespace, airportId) { mutableStateOf<AirportConnectionDto?>(null) }
+    var names by remember(accountNamespace) { mutableStateOf<Map<String, AirportSnapshotEntryDto>>(emptyMap()) }
 
+    LaunchedEffect(collector) {
+        // Names come from the on-device airport copy, so the list can say "London Heathrow", not only "LHR".
+        names = collector?.catalogue?.all().orEmpty().filter { it.iataCode.isNotBlank() }.associateBy { it.iataCode.trim().uppercase() }
+    }
     LaunchedEffect(airportId, api, collector, accountNamespace) {
         connections = null; fromCache = false; failed = false
         runCatching { api.airportConnections(airportId) }
@@ -68,34 +88,74 @@ internal fun AirportConnectionsSection(
         shape = RoundedCornerShape(18.dp),
         modifier = Modifier.fillMaxWidth().testTag("airport-connections")
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_INTRO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_INTRO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            if (fromCache) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_OFFLINE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("airport-connections-offline"))
+            if (fromCache) {
+                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.testTag("airport-connections-offline")) {
+                    Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_OFFLINE), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                }
+            }
             connections?.let { current ->
                 if (current.neighbors.isEmpty()) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_EMPTY), style = MaterialTheme.typography.bodyMedium)
+                val peak = (current.neighbors.maxOfOrNull { it.totalCount } ?: 1).coerceAtLeast(1)
                 current.neighbors.forEachIndexed { index, neighbor ->
-                    val counts = strings.text(UiTextAviation.AIRPORT_CONNECTIONS_ROW, neighbor.outboundCount, neighbor.inboundCount)
-                    // The spoken label repeats the visual rank so a screen reader hears the same order as it is drawn.
-                    Row(
-                        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "${index + 1}. ${neighbor.otherIataCode}, $counts" }
-                            .testTag("airport-connection-${neighbor.otherIataCode}"),
-                        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("${index + 1}. ${neighbor.otherIataCode}", fontWeight = FontWeight.SemiBold)
-                        Text(counts, style = MaterialTheme.typography.bodyMedium)
-                        if (neighbor.otherAirportId != null && !fromCache) {
-                            TextButton(onClick = { drill = if (drill == neighbor) null else neighbor }) {
-                                Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_PAGE, neighbor.otherIataCode))
-                            }
-                        }
-                    }
+                    val canDrill = neighbor.otherAirportId != null && !fromCache
+                    val opened = drill?.otherIataCode == neighbor.otherIataCode
+                    ConnectionRow(
+                        rank = index + 1, neighbor = neighbor, airport = names[neighbor.otherIataCode.trim().uppercase()], peak = peak,
+                        counts = strings.text(UiTextAviation.AIRPORT_CONNECTIONS_ROW, neighbor.outboundCount, neighbor.inboundCount),
+                        onClick = if (canDrill) ({ drill = if (opened) null else neighbor }) else null
+                    )
+                    if (opened) AirportConnectionFlights(api, airportId, neighbor, accountNamespace) { drill = null }
                 }
-                if (current.remainingDistinct > 0) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_MORE, current.remainingDistinct), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (current.remainingDistinct > 0) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_MORE, current.remainingDistinct), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (current.unknownEndpointFlights > 0) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_UNKNOWN, current.unknownEndpointFlights), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            drill?.let { AirportConnectionFlights(api, airportId, it, accountNamespace) { drill = null } }
+        }
+    }
+}
+
+/** One ranked neighbour: rank medallion, code and place, a proportional out/in bar and the total as the editorial number. */
+@Composable
+private fun ConnectionRow(rank: Int, neighbor: AirportConnectionDto, airport: AirportSnapshotEntryDto?, peak: Int, counts: String, onClick: (() -> Unit)?) {
+    val place = listOfNotNull(airport?.cityName, airport?.countryName).distinct().joinToString(" · ")
+    val label = "$rank. ${neighbor.otherIataCode}${airport?.name?.let { " $it" } ?: ""}, $counts"
+    val clickable = if (onClick != null) Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick) else Modifier
+    Row(
+        Modifier.fillMaxWidth().then(clickable).heightIn(min = 56.dp).padding(vertical = 4.dp)
+            .semantics(mergeDescendants = true) { contentDescription = label; if (onClick != null) role = Role.Button }
+            .testTag("airport-connection-${neighbor.otherIataCode}"),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+            Text("$rank", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                listOfNotNull(neighbor.otherIataCode, airport?.name).joinToString(" · "),
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis
+            )
+            if (place.isNotEmpty()) Text(place, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            DirectionBar(neighbor, peak)
+            Text(counts, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text("${neighbor.totalCount}", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** Outbound and inbound shares of one neighbour, scaled to the busiest one; the counts beside it carry the same facts in text. */
+@Composable
+private fun DirectionBar(neighbor: AirportConnectionDto, peak: Int) {
+    val total = neighbor.totalCount.coerceAtLeast(1)
+    val filled = neighbor.totalCount.toFloat() / peak
+    Row(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+        Row(Modifier.fillMaxWidth(filled).fillMaxHeight()) {
+            if (neighbor.outboundCount > 0) Box(Modifier.weight(neighbor.outboundCount.toFloat() / total).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
+            if (neighbor.inboundCount > 0) Box(Modifier.weight(neighbor.inboundCount.toFloat() / total).fillMaxHeight().background(MaterialTheme.colorScheme.tertiary))
         }
     }
 }
@@ -117,18 +177,21 @@ private fun AirportConnectionFlights(api: AirportDirectoryApi, airportId: String
             .onFailure { failed = true }
     }
 
-    Column(Modifier.fillMaxWidth().testTag("airport-connection-flights"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_PAGE, neighbor.otherIataCode), fontWeight = FontWeight.SemiBold)
-        if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        items.forEach { flight ->
-            Text(
-                listOfNotNull(flight.effectiveDepartureDateLocal, flight.flightNumber, "${flight.originIata} → ${flight.destinationIata}").joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (nextPage != null) OutlinedButton(onClick = { requested++ }) { Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_MORE)) }
-            TextButton(onClick = onClose) { Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_CLOSE)) }
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth().testTag("airport-connection-flights")) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_PAGE, neighbor.otherIataCode), style = MaterialTheme.typography.labelLarge)
+            if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            items.forEach { flight ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(flight.effectiveDepartureDateLocal, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(88.dp))
+                    Text("${flight.originIata} → ${flight.destinationIata}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                    flight.flightNumber?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (nextPage != null) OutlinedButton(onClick = { requested++ }) { Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_MORE)) }
+                TextButton(onClick = onClose) { Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_CLOSE)) }
+            }
         }
     }
 }

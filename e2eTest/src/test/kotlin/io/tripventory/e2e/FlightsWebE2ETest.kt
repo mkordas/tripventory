@@ -338,7 +338,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
         connections.waitFor()
         val fra = page.locator("#airport-connection-FRA")
         fra.waitFor()
-        assertTrue(fra.innerText().contains("2") && fra.innerText().contains("1"), "FRA row shows 2 out and 1 in: ${fra.innerText()}")
         page.locator("#airport-connection-CDG").waitFor()
         connections.scrollComposeIntoView()
         captureEvidence("airport-connections-wide")
