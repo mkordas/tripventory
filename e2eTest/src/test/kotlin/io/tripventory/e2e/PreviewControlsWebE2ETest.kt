@@ -50,7 +50,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         page.locator("#dev-build-badge").waitFor()
         captureEvidence("preview-controls-wide-light")
         // Virtual browser time exercises the ordinary 1.5s polling interval without a wall-clock sleep.
-        page.clock().fastForward(5000.0)
+        page.clock().fastForward(5000L)
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         assertEquals(1, statusRequests)
         assertEquals(0, eventRequests)
