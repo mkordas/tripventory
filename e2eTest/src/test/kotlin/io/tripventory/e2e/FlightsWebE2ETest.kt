@@ -35,7 +35,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         locator.scrollComposeIntoView()
     }
 
-    private fun openSeededFlight() {
+    private fun openSeededFlight(number: String = "LH1363") {
         page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
         // The clickable card merges its child semantics on Web. Locate the card by its
@@ -46,7 +46,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         card.clickCompose()
         page.waitForCondition { page.url().contains("#/flights/") }
         page.locator("#flight-detail-number").waitFor()
-        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("ARRIVED", Page.GetByTextOptions().setExact(true)).waitFor()
     }
 
@@ -63,8 +63,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
                     .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}""")
             )
         }
-        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        openSeededFlight()
+        seedManualFlight("LO1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        openSeededFlight("LO1363")
+        page.locator("#flight-detail-airline-logo").waitFor()
         val country = page.locator("#flight-detail-country")
         val timeZones = page.locator("#flight-detail-timezones")
         val weather = page.locator("#flight-detail-weather")
@@ -87,6 +88,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         page.reload()
         page.locator("#flight-detail-number").waitFor()
+        page.locator("#flight-detail-airline-logo").waitFor()
         captureEvidence("flight-detail-phone-dark")
         revealBelow(country)
         revealBelow(counted)
@@ -111,6 +113,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `removing a flight from its page takes it out of the list`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         openSeededFlight()
+        page.locator("#flight-detail-airline").waitFor()
+        assertEquals(0, page.locator("#flight-detail-airline-logo").count(), "Unbundled carriers retain text-only fallback")
         val remove = page.locator("#flight-detail-remove")
         revealBelow(remove)
         remove.clickCompose()

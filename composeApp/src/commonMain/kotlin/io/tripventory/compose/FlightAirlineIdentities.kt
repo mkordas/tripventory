@@ -1,0 +1,106 @@
+package io.tripventory.compose
+
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+
+internal const val AIRLINE_IDENTITY_PACK = "files/catalogue/airline-brand-identities.tsv"
+internal const val AIRLINE_RASTER_PACK = "files/catalogue/airline-brand-rasters.tsv"
+
+private val iataPattern = Regex("[A-Z0-9]{2}")
+private val icaoPattern = Regex("[A-Z]{3}")
+private val numberedFlight = Regex("([A-Z0-9]{2})\\s*[0-9]{1,4}[A-Z]?")
+private val slugPattern = Regex("[a-z0-9-]+")
+private val shaPattern = Regex("[0-9a-f]{40}")
+
+private fun validDesignator(value: String): Boolean =
+    (iataPattern.matches(value) && value.any { it in 'A'..'Z' }) || icaoPattern.matches(value)
+
+/** One code for the flight label and mark. An explicit unknown code must not guess from a different flight number. */
+internal fun airlineBrandCode(carrierCode: String?, flightNumber: String): String? {
+    val explicit = carrierCode?.trim()?.uppercase()
+    if (!explicit.isNullOrEmpty()) return explicit.takeIf(::validDesignator)
+    return numberedFlight.matchEntire(flightNumber.trim().uppercase())?.groupValues?.get(1)
+        ?.takeIf(::validDesignator)
+}
+
+internal fun airlineDepartureDate(raw: String?): LocalDate? {
+    if (raw == null) return null
+    val date = runCatching {
+        if (raw.length == 10) LocalDate.parse(raw) else LocalDateTime.parse(raw).date
+    }.getOrNull()
+    return date?.takeIf { it.year in 1900..2200 }
+}
+
+internal data class AirlineIdentity(
+    val slug: String,
+    val name: String,
+    val iata: String,
+    val icao: String,
+    val founded: Int?,
+    val ceased: Int?,
+    val brandSince: Int?,
+    val markSha: String
+) {
+    fun existsIn(year: Int): Boolean = (founded == null || year >= founded) && (ceased == null || year <= ceased)
+}
+
+internal data class ResolvedFlightCarrier(val code: String, val name: String, val identity: AirlineIdentity?)
+
+internal class FlightAirlineIdentities(val carriers: List<AirlineIdentity>) {
+    private val byCode = carriers.flatMap { listOf(it.iata to it, it.icao to it) }
+        .groupBy({ it.first }, { it.second })
+
+    fun resolve(carrierCode: String?, flightNumber: String, departure: LocalDate?, legacy: Map<String, String> = emptyMap()): ResolvedFlightCarrier? {
+        val code = airlineBrandCode(carrierCode, flightNumber) ?: return null
+        val candidates = byCode[code].orEmpty()
+        if (candidates.isEmpty()) return ResolvedFlightCarrier(code, legacy[code] ?: code, null)
+        val eligible = if (departure == null) candidates else candidates.filter { it.existsIn(departure.year) }
+        // An overlapping year, duplicate code or out-of-range identity must not choose arbitrary branding.
+        val identity = eligible.singleOrNull()
+        return ResolvedFlightCarrier(code, identity?.name ?: code, identity)
+    }
+}
+
+internal fun parseFlightAirlineIdentities(raw: String): FlightAirlineIdentities {
+    val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
+    require(lines.firstOrNull() == "slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha")
+    fun year(value: String): Int? = value.takeIf { it.isNotEmpty() }?.toInt()?.also { require(it in 1800..2200) }
+    val seen = hashSetOf<String>()
+    return FlightAirlineIdentities(lines.drop(1).map { line ->
+        val f = line.split('\t')
+        require(f.size == 8 && slugPattern.matches(f[0]) && seen.add(f[0]) && f[1].isNotBlank())
+        require(iataPattern.matches(f[2]) && validDesignator(f[2]) && icaoPattern.matches(f[3]) && shaPattern.matches(f[7]))
+        val founded = year(f[4])
+        val ceased = year(f[5])
+        require(founded == null || ceased == null || founded <= ceased)
+        AirlineIdentity(f[0], f[1], f[2], f[3], founded, ceased, year(f[6]), f[7])
+    })
+}
+
+internal data class AirlineRaster(val slug: String, val sha: String, val from: LocalDate, val through: LocalDate?) {
+    val path: String get() = "files/catalogue/airline-marks/$sha.png"
+    fun validOn(date: LocalDate) = date >= from && (through == null || date <= through)
+}
+
+internal fun parseAirlineRasters(raw: String): Map<String, AirlineRaster> {
+    val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
+    require(lines.firstOrNull() == "slug\tmark_sha\tvalid_from\tvalid_through")
+    val rows = lines.drop(1).map { line ->
+        val f = line.split('\t')
+        require(f.size == 4 && slugPattern.matches(f[0]) && shaPattern.matches(f[1]))
+        val from = requireNotNull(airlineDepartureDate(f[2].takeIf { it.length == 10 }))
+        val through = f[3].takeIf { it.isNotEmpty() }?.let {
+            requireNotNull(airlineDepartureDate(it.takeIf { it.length == 10 }))
+        }
+        require(through == null || through >= from)
+        AirlineRaster(f[0], f[1], from, through)
+    }
+    require(rows.map { it.slug }.distinct().size == rows.size)
+    return rows.associateBy { it.slug }
+}
+
+internal fun airlineRasterFor(rasters: Map<String, AirlineRaster>, carrier: ResolvedFlightCarrier, date: LocalDate?): AirlineRaster? {
+    val identity = carrier.identity ?: return null
+    if (date == null || !identity.existsIn(date.year) || (identity.brandSince != null && date.year < identity.brandSince)) return null
+    return rasters[identity.slug]?.takeIf { it.sha == identity.markSha && it.validOn(date) }
+}
