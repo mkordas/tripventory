@@ -317,6 +317,8 @@ internal fun CountryMapPicker(
                             drawPath(projected.path, fill)
                             if (projected.countryKey in airportContactKeys && !isVisited) {
                                 clipPath(projected.path) { drawHatch(size, hatchColor, invZoom) }
+                                // Small territories show no readable hatch at world scale: a contrasting outline keeps them findable.
+                                drawPath(projected.path, hatchColor, style = Stroke(width = 1.6.dp.toPx() * invZoom))
                             }
                             drawPath(projected.path, border, style = if (isSelected) selectedStrokeStyle else baseStrokeStyle)
                         }
@@ -339,6 +341,9 @@ internal fun CountryMapPicker(
                             val radius = (3.4.dp.toPx() * invZoom).coerceAtLeast(1.4.dp.toPx() * invZoom)
                             drawCircle(color, radius = radius, center = point)
                             drawCircle(markerOutline, radius = radius + 0.8.dp.toPx() * invZoom, center = point, style = Stroke(width = 0.8.dp.toPx() * invZoom))
+                            if (item.mapKey in airportContactKeys && !item.visited) {
+                                drawCircle(hatchColor, radius = radius + 2.4.dp.toPx() * invZoom, center = point, style = Stroke(width = 1.4.dp.toPx() * invZoom))
+                            }
                         }
 
                         // Collected landmarks: emblem pins above the tap-assist markers, so they are never hidden by them
