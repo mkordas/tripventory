@@ -101,7 +101,7 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
                 val categories = (listOfNotNull(category) + (rs.getArray("categories").array as Array<*>).map { it.toString() }).distinct()
                 val rarity = PlaceRarity.of(PlaceRarityInputs(
                     (rs.getObject("annual_visitors") as? Number)?.toLong(), rs.getString("visitors_source"), null,
-                    (rs.getObject("nearest_hub_km") as? Number)?.toInt(), (rs.getObject("elevation_meters") as? Number)?.toInt(),
+                    (rs.getObject("nearest_hub_km") as? Number)?.toDouble(), (rs.getObject("elevation_meters") as? Number)?.toInt(),
                     rs.getBoolean("is_roadless_island")
                 )).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != "no visitor figure or accessibility data" }
                 MemoryHuntItemDto(

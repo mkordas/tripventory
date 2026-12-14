@@ -37,9 +37,6 @@ class KtorTravelDataApiTest {
             assertEquals(7L, page.editionToken)
             assertEquals("next", page.nextCursor)
             assertEquals("Wieża", page.items.single().name)
-            assertEquals(listOf("LANDMARK", "CASTLE"), page.items.single().categoryCodes)
-            assertEquals("UNESCO World Heritage", page.items.single().sets.single().name)
-            assertEquals("castle", page.items.single().artKey)
         } finally {
             client.close()
         }
@@ -62,6 +59,9 @@ class KtorTravelDataApiTest {
             val page = KtorTravelDataApi(client, "https://api.tripventory.test").memoryHunt("e1", "3:abc", 30)
             assertEquals("4:def", page.nextCursor)
             assertEquals("Wieża", page.items.single().name)
+            assertEquals(listOf("LANDMARK", "CASTLE"), page.items.single().categoryCodes)
+            assertEquals("UNESCO World Heritage", page.items.single().sets.single().name)
+            assertEquals("castle", page.items.single().artKey)
         } finally {
             client.close()
         }
