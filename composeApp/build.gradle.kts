@@ -115,6 +115,15 @@ compose.resources {
     publicResClass = false
     packageOfResClass = "io.tripventory.compose.resources"
     generateResClass = always
+    if (providers.gradleProperty("tripventory.airlinePreview").map(String::toBoolean).getOrElse(false)) {
+        check(!providers.environmentVariable("CI").isPresent) { "Unapproved airline previews are local only" }
+        check(gradle.startParameter.taskNames.none { it.contains("release", ignoreCase = true) || it.contains("publish", ignoreCase = true) }) {
+            "Airline preview resources must never be published or released"
+        }
+        val preview = rootProject.layout.projectDirectory.dir("build/airline-brand-preview/composeResources")
+        check(preview.asFile.isDirectory) { "Generate the local airline preview pack first" }
+        customDirectory(sourceSetName = "commonMain", directoryProvider = provider { preview })
+    }
 }
 
 tasks.withType<Test>().configureEach {

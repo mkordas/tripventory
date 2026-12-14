@@ -7,8 +7,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class FlightAirlineBrandTest {
-    private val header = "code\tfirst_year\tviewport\tfill\tfill_rule\tpath\n"
-    private val row = "AF\t2009\t24\t#ff0000\tnonzero\tM0 0H24V24Z\n"
+    private val header = "slug\tfirst_year\tviewport\tfill\tfill_rule\tpath\n"
+    private val row = "air-france\t2009\t24\t#ff0000\tnonzero\tM0 0H24V24Z\n"
     private val brands = parseAirlineBrands(header + row)
     private val sha = "a".repeat(40)
     private val catalogue = FlightAirlineIdentities(listOf(
@@ -75,10 +75,10 @@ class FlightAirlineBrandTest {
 
     @Test
     fun multiplePathsPreserveColorAndViewportAndRejectMalformedRows() {
-        val multi = parseAirlineBrands(header + row + "AF\t2009\t24\t#112233\tevenodd\tM1 1L2 2Z\n")
-        assertEquals(2, multi.getValue("AF").paths.size)
+        val multi = parseAirlineBrands(header + row + "air-france\t2009\t24\t#112233\tevenodd\tM1 1L2 2Z\n")
+        assertEquals(2, multi.getValue("air-france").paths.size)
         assertEquals("evenodd", multi.getValue("AF").paths.last().rule)
-        assertEquals(64, parseAirlineBrands(header + row.replace("\t24\t", "\t64\t")).getValue("AF").viewport)
+        assertEquals(64, parseAirlineBrands(header + row.replace("\t24\t", "\t64\t")).getValue("air-france").viewport)
         assertFailsWith<IllegalArgumentException> { parseAirlineBrands(header + row + row.replace("\t24\t", "\t64\t")) }
         assertFailsWith<IllegalArgumentException> { parseAirlineBrands(header + row.replace("#ff0000", "red")) }
         assertFailsWith<IllegalArgumentException> { parseAirlineBrands(header + row + row.replace("2009", "2010")) }

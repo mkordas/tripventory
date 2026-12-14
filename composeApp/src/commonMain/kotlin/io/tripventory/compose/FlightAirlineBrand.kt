@@ -30,17 +30,17 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 private const val BRAND_PACK = "files/catalogue/airline-brand-icons.tsv"
-private val carrierDesignator = Regex("[A-Z0-9]{2}")
+private val brandSlug = Regex("[a-z0-9-]+")
 
 internal data class AirlineBrandPath(val fill: String, val rule: String, val path: String)
 internal data class AirlineBrand(val firstYear: Int, val viewport: Int, val paths: List<AirlineBrandPath>)
 
 internal fun parseAirlineBrands(raw: String): Map<String, AirlineBrand> {
     val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
-    require(lines.firstOrNull() == "code\tfirst_year\tviewport\tfill\tfill_rule\tpath")
+    require(lines.firstOrNull() == "slug\tfirst_year\tviewport\tfill\tfill_rule\tpath")
     val rows = lines.drop(1).map { line ->
         val fields = line.split('\t')
-        require(fields.size == 6 && carrierDesignator.matches(fields[0]))
+        require(fields.size == 6 && brandSlug.matches(fields[0]))
         val year = fields[1].toInt()
         val viewport = fields[2].toInt()
         require(year in 1900..2200 && viewport in setOf(24, 64) && Regex("#[0-9a-f]{6}").matches(fields[3]))
@@ -61,7 +61,7 @@ internal fun airlineBrandFor(
 ): AirlineBrand? {
     val identity = carrier.identity ?: return null
     if (date == null || !identity.existsIn(date.year) || (identity.brandSince != null && date.year < identity.brandSince)) return null
-    return brands[identity.iata]?.takeIf { date.year >= it.firstYear }
+    return brands[identity.slug]?.takeIf { date.year >= it.firstYear }
 }
 
 internal fun AirlineBrand.vector(): ImageVector {

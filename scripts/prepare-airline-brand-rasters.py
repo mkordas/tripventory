@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""Offline review and promotion of pinned Soaring Symbols marks; never fetches at runtime."""
+import argparse
+import csv
+import datetime
+import hashlib
+import os
+import pathlib
+import re
+import runpy
+import shutil
+import struct
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+META = ROOT / "catalogue-art/airlines"
+RESOURCES = ROOT / "composeApp/src/commonMain/composeResources"
+CATALOGUE = META / "soaring-catalogue.tsv"
+APPROVALS = META / "airline-mark-approvals.tsv"
+PREVIEW = ROOT / "build/airline-brand-preview"
+IMPORTER = ROOT / "scripts/import-airline-brand-icons.py"
+RASTER_INDEX = "airline-brand-rasters.tsv"
+RASTER_HEADER = ("slug", "mark_sha", "valid_from", "valid_through")
+APPROVAL_HEADER = (*RASTER_HEADER, "png_sha256", "renderer", "reviewed_on",
+                   "reviewer", "rights_evidence", "scope")
+REVIEW_SCOPE = "APP_DISPLAY_OFFLINE_PUBLIC_REPO"
+SVG = "{http://www.w3.org/2000/svg}"
+PNG = b"\x89PNG\r\n\x1a\n"
+PILOT_HEADER = ("slug", "upstream_blob", "reviewed_on", "reviewer", "rights_evidence", "scope")
+
+
+def read_table(path, header):
+    with path.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream, delimiter="\t")
+        if tuple(reader.fieldnames or ()) != header:
+            raise ValueError(f"Unexpected columns: {path}")
+        rows = list(reader)
+    if any(None in row or any(v is None or any(c in v for c in "\t\r\n") for v in row.values()) for row in rows):
+        raise ValueError(f"Malformed row: {path}")
+    return rows
+
+
+def table(header, rows):
+    return ("\t".join(header) + "\n" +
+            "".join("\t".join(str(row[key]) for key in header) + "\n" for row in rows)).encode()
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def date(value):
+    parsed = datetime.date.fromisoformat(value)
+    if parsed.isoformat() != value or not 1900 <= parsed.year <= 2200:
+        raise ValueError(f"Invalid date {value}")
+    return parsed
+
+
+def source_rows():
+    with CATALOGUE.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    by_slug = {row["slug"]: row for row in rows}
+    if len(rows) != 233 or len(by_slug) != len(rows):
+        raise ValueError("Incomplete or duplicate upstream inventory")
+    return by_slug
+
+
+def validate_approval(row, sources):
+    source = sources.get(row["slug"])
+    if source is None or row["mark_sha"] != source["upstream_blob"]:
+        raise ValueError(f"Unmatched source identity: {row['slug']}")
+    start = date(row["valid_from"])
+    end = date(row["valid_through"]) if row["valid_through"] else None
+    reviewed = date(row["reviewed_on"])
+    if ((end and end < start) or reviewed > datetime.date.today()
+            or (source["founded"] and start.year < int(source["founded"]))
+            or (source["brand_since"] and start.year < int(source["brand_since"]))
+            or (source["ceased"] and (end is None or end.year > int(source["ceased"])))):
+        raise ValueError(f"Invalid approval interval: {row['slug']}")
+    if (not re.fullmatch(r"[0-9a-f]{64}", row["png_sha256"])
+            or not row["renderer"].startswith("Inkscape ")
+            or not row["reviewer"].strip() or not row["rights_evidence"].startswith("https://")
+            or row["scope"] != REVIEW_SCOPE):
+        raise ValueError(f"Missing exact artwork/redistribution approval: {row['slug']}")
+    return row
+
+
+def approvals(sources):
+    rows = read_table(APPROVALS, APPROVAL_HEADER)
+    if len({r["slug"] for r in rows}) != len(rows):
+        raise ValueError("Duplicate approved identity")
+    return sorted((validate_approval(row, sources) for row in rows), key=lambda r: r["slug"])
+
+
+def svg_dimensions(raw):
+    """Pinned source is still untrusted XML: no scripts, external references, fonts or embedded files."""
+    if len(raw) > 1024 * 1024 or b"<!" in raw:
+        raise ValueError("Oversized SVG or forbidden declaration")
+    root = ET.fromstring(raw)
+    if root.tag != SVG + "svg":
+        raise ValueError("Not an SVG")
+    allowed = {
+        "svg", "title", "desc", "metadata", "path", "g", "defs", "linearGradient", "radialGradient",
+        "stop", "clipPath", "mask", "rect", "circle", "ellipse", "line", "polygon",
+        "polyline", "use", "symbol", "style", "pattern",
+    }
+    for node in root.iter():
+        if not node.tag.startswith(SVG) or node.tag[len(SVG):] not in allowed:
+            raise ValueError(f"Unsupported SVG element: {node.tag}")
+        values = list(node.attrib.values())
+        if node.tag == SVG + "style":
+            values.append(node.text or "")
+        for key, value in node.attrib.items():
+            local = key.rsplit("}", 1)[-1].lower()
+            if local.startswith("on") or local == "base" or (local in ("href", "src") and not value.startswith("#")):
+                raise ValueError("Active or external SVG reference")
+        for value in values:
+            if re.search(r"@import|@font-face|javascript:|data:|\\", value, re.I):
+                raise ValueError("Unsafe SVG reference")
+            for url in re.findall(r"url\s*\(\s*([^)]*?)\s*\)", value, re.I):
+                if not url.strip("'\"").startswith("#"):
+                    raise ValueError("External SVG paint reference")
+    box = root.get("viewBox", "").replace(",", " ").split()
+    if len(box) != 4:
+        raise ValueError("Missing or unsupported SVG viewBox")
+    _, _, width, height = map(float, box)
+    if not (0 < width <= 100000 and 0 < height <= 100000):
+        raise ValueError("Invalid SVG dimensions")
+    return width, height
+
+
+def png_dimensions(data):
+    if len(data) < 33 or not data.startswith(PNG) or data[12:16] != b"IHDR":
+        raise ValueError("Not a PNG")
+    width, height = struct.unpack(">II", data[16:24])
+    if not (0 < width <= 160 and 0 < height <= 160 and max(width, height) == 160
+            and len(data) <= 512 * 1024):
+        raise ValueError("Unexpected PNG size")
+    return width, height
+
+
+def render(raw, output, inkscape, workspace):
+    width, height = svg_dimensions(raw)
+    svg = workspace / "source.svg"
+    svg.write_bytes(raw)
+    dimension = "--export-width=160" if width >= height else "--export-height=160"
+    subprocess.run([inkscape, str(svg), "--export-type=png", f"--export-filename={output}",
+                    "--export-area-page", dimension], check=True, timeout=60, cwd=workspace,
+                   env={**os.environ, "LC_ALL": "C", "SOURCE_DATE_EPOCH": "0"},
+                   stdout=subprocess.DEVNULL)
+    data = output.read_bytes()
+    png_dimensions(data)
+    return data
+
+
+def verify_checkout(checkout):
+    helpers = runpy.run_path(str(IMPORTER))
+    pin = helpers["PIN"]
+    revision = subprocess.check_output(["git", "-C", str(checkout), "rev-parse", "HEAD"], text=True).strip()
+    if revision != pin:
+        raise ValueError(f"Expected {pin}; got {revision}")
+    generated, payloads = helpers["read_catalogue"](checkout)
+    if generated != CATALOGUE.read_bytes():
+        raise ValueError("Pinned catalogue drift")
+    return payloads
+
+
+def prepare(checkout, output, inkscape, preview):
+    if output.exists():
+        raise ValueError(f"Remove previous generated directory first: {output}")
+    sources = source_rows()
+    approved = approvals(sources)
+    payloads = verify_checkout(checkout)
+    renderer = subprocess.check_output([inkscape, "--version"], text=True).strip()
+    if not renderer.startswith("Inkscape "):
+        raise ValueError("Unsupported renderer")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        tmp = pathlib.Path(tmp)
+        stage = tmp / "result"
+        stage.mkdir()
+        # Copying the existing resources is local only; customDirectory replaces the default source-set directory.
+        resources = stage / "composeResources"
+        if preview:
+            shutil.copytree(RESOURCES, resources)
+        catalogue = resources / "files/catalogue"
+        marks = catalogue / "airline-marks"
+        if marks.exists():
+            shutil.rmtree(marks)
+        marks.mkdir(parents=True)
+        if preview:
+            selected = []
+            for source in sources.values():
+                start = max(1900, int(source["founded"] or 1900), int(source["brand_since"] or 1900))
+                selected.append(dict(slug=source["slug"], mark_sha=source["upstream_blob"],
+                                     valid_from=f"{start:04d}-01-01",
+                                     valid_through=f'{source["ceased"]}-12-31' if source["ceased"] else ""))
+        else:
+            selected = approved
+        selected = sorted(selected, key=lambda row: row["slug"])
+        rendered = {}
+        evidence = []
+        for row in selected:
+            source = sources[row["slug"]]
+            mark_sha = row["mark_sha"]
+            if mark_sha not in rendered:
+                target = marks / (mark_sha + ".png")
+                data = render(payloads[source["mark_path"]], target, inkscape, tmp)
+                rendered[mark_sha] = (sha256(data), *png_dimensions(data), len(data))
+            digest, width, height, size = rendered[mark_sha]
+            if not preview and (row["png_sha256"] != digest or row["renderer"] != renderer):
+                raise ValueError(f"Rendered artwork differs from approval: {row['slug']}")
+            evidence.append(dict(slug=row["slug"], mark_sha=mark_sha, png_sha256=digest,
+                                 renderer=renderer, width=width, height=height, bytes=size))
+        (catalogue / RASTER_INDEX).write_bytes(table(RASTER_HEADER, selected))
+        (stage / "render-evidence.tsv").write_bytes(table(
+            ("slug", "mark_sha", "png_sha256", "renderer", "width", "height", "bytes"), evidence))
+        if preview:
+            # Preview is intentionally not an approved pack; leave normal sources untouched.
+            (stage / "PREVIEW_ONLY.txt").write_text("Not for release or redistribution.\n", encoding="utf-8")
+        stage.rename(output)
+    print(f"Prepared {len(selected)} identities, {len(rendered)} unique PNGs ({'preview only' if preview else 'approved'})")
+
+
+def check_installed(release=False):
+    sources = source_rows()
+    rows = approvals(sources)
+    catalogue = RESOURCES / "files/catalogue"
+    expected = table(RASTER_HEADER, rows)
+    if (catalogue / RASTER_INDEX).read_bytes() != expected:
+        raise ValueError("Runtime raster index is not the approved projection")
+    directory = catalogue / "airline-marks"
+    expected_files = {r["mark_sha"] + ".png": r["png_sha256"] for r in rows}
+    if directory.exists():
+        actual = {p.name for p in directory.iterdir()}
+    else:
+        actual = set()
+    if actual != set(expected_files):
+        raise ValueError("Unexpected or missing raster assets")
+    for row in rows:
+        path = directory / (row["mark_sha"] + ".png")
+        data = path.read_bytes()
+        png_dimensions(data)
+        if sha256(data) != row["png_sha256"]:
+            raise ValueError(f"Unapproved raster bytes: {path}")
+    if release:
+        # The existing draft vector pilot is separate from the full raster pack.
+        with (META / "soaring-symbols.tsv").open(encoding="utf-8", newline="") as stream:
+            pilots = {(r["slug"], r["upstream_blob"]) for r in csv.DictReader(stream, delimiter="\t")}
+        reviews = read_table(META / "airline-pilot-approvals.tsv", PILOT_HEADER)
+        approved_pilots = set()
+        for row in reviews:
+            key = row["slug"], row["upstream_blob"]
+            if (key in approved_pilots or key not in pilots or date(row["reviewed_on"]) > datetime.date.today()
+                    or not row["reviewer"].strip() or not row["rights_evidence"].startswith("https://")
+                    or row["scope"] != REVIEW_SCOPE):
+                raise ValueError("Invalid pilot approval")
+            approved_pilots.add(key)
+        if pilots != approved_pilots:
+            raise ValueError(f"Release blocked: {len(pilots - approved_pilots)} pilot marks lack approval")
+    print(f"Verified approved runtime pack: {len(rows)} identities, {len(expected_files)} PNGs")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--preview-all", type=pathlib.Path, metavar="CHECKOUT")
+    modes.add_argument("--prepare-approved", type=pathlib.Path, metavar="CHECKOUT")
+    modes.add_argument("--check", action="store_true")
+    modes.add_argument("--check-release", action="store_true")
+    parser.add_argument("--inkscape", default="inkscape")
+    args = parser.parse_args()
+    if args.check or args.check_release:
+        check_installed(args.check_release)
+    else:
+        checkout = (args.preview_all or args.prepare_approved).resolve()
+        output = PREVIEW if args.preview_all else ROOT / "build/airline-brand-approved"
+        prepare(checkout, output, args.inkscape, args.preview_all is not None)
+
+
+if __name__ == "__main__":
+    main()

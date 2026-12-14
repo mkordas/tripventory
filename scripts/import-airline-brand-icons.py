@@ -103,6 +103,13 @@ def check_or_stage_catalogue(checkout, stage):
     data, payloads = read_catalogue(checkout)
     if CATALOGUE.read_bytes() != data:
         raise ValueError("Full catalogue differs from the pinned upstream inventory")
+    fields = ("slug", "name", "iata", "icao", "founded", "ceased", "brand_since", "upstream_blob")
+    rows = list(csv.DictReader(data.decode().splitlines(), delimiter="\t"))
+    index = ["\t".join((*fields[:-1], "mark_sha"))]
+    index.extend("\t".join(row[key] for key in fields) for row in rows)
+    identity = OUTPUT.parent / "airline-brand-identities.tsv"
+    if identity.read_bytes() != ("\n".join(index) + "\n").encode():
+        raise ValueError("Runtime airline identity index differs from the catalogue")
     if stage:
         # Keep unresolved artwork out of Git and production resources.
         if STAGE.exists():
@@ -127,19 +134,21 @@ def generate(checkout):
     ).strip()
     if revision != PIN:
         raise ValueError(f"Expected Soaring Symbols {PIN}; got {revision}")
-    result = ["code\tfirst_year\tviewport\tfill\tfill_rule\tpath"]
+    result = ["slug\tfirst_year\tviewport\tfill\tfill_rule\tpath"]
     seen = set()
+    seen_slugs = set()
     with MANIFEST.open(encoding="utf-8", newline="") as stream:
         for entry in csv.DictReader(stream, delimiter="\t"):
             code, slug, asset = entry["code"], entry["slug"], entry["asset"]
             year = int(entry["first_year"])
             if (not re.fullmatch(r"[A-Z0-9]{2}", code) or code in seen
-                    or not re.fullmatch(r"[a-z0-9-]+", slug)
+                    or not re.fullmatch(r"[a-z0-9-]+", slug) or slug in seen_slugs
                     or asset not in {"icon.svg", "logo.svg"}
                     or not 1900 <= year <= 2200
                     or not entry["rights_evidence"].startswith("https://")):
                 raise ValueError(f"Invalid manifest entry {code}")
             seen.add(code)
+            seen_slugs.add(slug)
             raw = (checkout / "airlines" / slug / asset).read_bytes()
             blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
             if blob != entry["upstream_blob"] or len(raw) > 65536 or b"<!" in raw:
@@ -164,7 +173,7 @@ def generate(checkout):
                         or not 0 < len(path) <= 32000
                         or not re.fullmatch(r"[MmZzLlHhVvCcSsQqTtAa0-9eE+., \-]+", path)):
                     raise ValueError(f"Unsupported vector path for {code}")
-                result.append(f"{code}\t{year}\t{viewport}\t{fill}\t{rule}\t{path}")
+                result.append(f"{slug}\t{year}\t{viewport}\t{fill}\t{rule}\t{path}")
                 count += 1
             if count == 0:
                 raise ValueError(f"No paths for {code}")

@@ -15,12 +15,13 @@ class FlightAirlinePackTest {
         val rasters = parseAirlineRasters(readBundledResourceBytes(AIRLINE_RASTER_PACK).decodeToString())
         assertEquals(233, identities.carriers.size)
         assertEquals(194, identities.carriers.map { it.markSha }.distinct().size)
-        assertEquals(setOf("AF", "AY", "DL", "KL", "LO", "LX", "U2"), brands.keys)
-        assertEquals(64, brands.getValue("LO").viewport)
-        assertEquals(2, brands.getValue("DL").paths.size)
+        assertEquals(setOf("air-france", "finnair", "delta-air-lines", "klm", "lot-polish-airlines", "swiss-international-air-lines", "easyjet"), brands.keys)
+        assertEquals(64, brands.getValue("lot-polish-airlines").viewport)
+        assertEquals(2, brands.getValue("delta-air-lines").paths.size)
         val date = assertNotNull(airlineDepartureDate("2026-12-14"))
-        brands.forEach { (code, brand) ->
-            assertNotNull(airlineBrandFor(brands, assertNotNull(identities.resolve(code, "", date)), date))
+        brands.forEach { (slug, brand) ->
+            val identity = identities.carriers.single { it.slug == slug }
+            assertNotNull(airlineBrandFor(brands, assertNotNull(identities.resolve(identity.icao, "", date)), date))
             assertEquals(brand.viewport.toFloat(), brand.vector().viewportWidth)
         }
         rasters.values.forEach { raster ->
