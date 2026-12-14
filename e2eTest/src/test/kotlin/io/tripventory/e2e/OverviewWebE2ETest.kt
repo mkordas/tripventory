@@ -7,9 +7,112 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
 import java.util.regex.Pattern
 
 class OverviewWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `rarest finds use actual lifetime visits and preserve overview history navigation`() = withFailureArtifact {
+        // The minimal local profile seeds all ISO countries, but only KRK/FRA/CDG airports.
+        // Resolve canonical IDs from the real country catalogue; do not assume optional demo airport imports.
+        enableManualCountryMarking()
+        val client = HttpClient.newHttpClient()
+        val countries = client.send(
+            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/countries"))
+                .timeout(Duration.ofSeconds(10)).header("Accept-Language", "en").GET().build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(200, countries.statusCode(), countries.body())
+        val countryIds = page.evaluate(
+            """raw => JSON.parse(raw).countries.filter(c => ['NR','TV','KI'].includes(c.isoAlpha2))
+                .map(c => c.geoEntityId)""", countries.body()
+        ) as List<*>
+        assertEquals(3, countryIds.size, "The local ISO catalogue must include Nauru, Tuvalu and Kiribati")
+        countryIds.forEach { id ->
+            val body = """{"geoEntityId":"$id","precision":"UNKNOWN"}"""
+            val visit = client.send(
+                HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/visits"))
+                    .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body)).build(),
+                HttpResponse.BodyHandlers.ofString()
+            )
+            assertEquals(201, visit.statusCode(), visit.body())
+        }
+        val shelf = client.send(
+            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/dashboard/rarest-finds"))
+                .timeout(Duration.ofSeconds(10)).GET().build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(200, shelf.statusCode(), shelf.body())
+        val expectedIds = page.evaluate("raw => JSON.parse(raw).items.map(x => x.geoEntityId)", shelf.body()) as List<*>
+        assertEquals(countryIds.toSet(), expectedIds.toSet(), shelf.body())
+        page.navigate(webBaseUrl)
+        page.getByText("Your travel in numbers").waitFor()
+        val rows = page.locator("[id^='overview-rarest-find-']")
+        val first = rows.first()
+        val band = page.locator("#overview-band-rarity-vault")
+        val list = page.locator("#main-scroll-list")
+        fun revealShelf() {
+            list.waitFor()
+            // The central map consumes wheel events. The outer LazyColumn has 20 dp content
+            // padding: scroll its gutter, never the map or the independently scrolling DOM overlay.
+            fun shelfInViewport(): Boolean {
+                if (band.count() == 0 || first.count() == 0) return false
+                val viewport = list.boundingBox() ?: return false
+                val section = band.boundingBox() ?: return false
+                val row = first.boundingBox() ?: return false
+                val bottom = viewport.y + viewport.height
+                return row.y >= viewport.y && row.y + row.height <= bottom &&
+                    (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
+            }
+            for (step in 1..35) {
+                val viewport = checkNotNull(list.boundingBox()) { "Overview list is not laid out" }
+                page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+                page.mouse().wheel(0.0, 800.0)
+                val revealed = runCatching {
+                    page.waitForCondition({ shelfInViewport() }, Page.WaitForConditionOptions().setTimeout(1000.0))
+                }.isSuccess
+                if (revealed) {
+                    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    if (shelfInViewport()) return
+                }
+            }
+            assertTrue(shelfInViewport(), "Rarest finds must be in the actual Overview viewport before clicking or capturing evidence")
+        }
+        revealShelf()
+        val ids = rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))") as List<*>
+        assertEquals(expectedIds, ids, "All three lifetime finds must be rendered in server rank order")
+        val id = checkNotNull(first.getAttribute("id")).removePrefix("overview-rarest-find-")
+        captureEvidence("rarest-finds-wide-light")
+        // Coordinates have been verified in the viewport. A forced locator click would implicitly
+        // scroll the accessibility overlay without scrolling the Compose canvas.
+        val firstBounds = checkNotNull(first.boundingBox())
+        page.mouse().click(firstBounds.x + firstBounds.width / 2.0, firstBounds.y + firstBounds.height / 2.0)
+        page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
+        page.locator("#entity-back").waitFor()
+        page.goBack()
+        page.waitForCondition { page.url().endsWith("#/overview") }
+        page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        revealShelf()
+        assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
+        page.goForward()
+        page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-back"))
+            .hasText("Overview")
+        page.locator("#entity-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/overview") }
+        page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.setViewportSize(390, 844)
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
+        revealShelf()
+        captureEvidence("rarest-finds-phone-dark")
+    }
+
     @Test
     @Tag("smoke")
     fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
@@ -313,5 +416,45 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#sightach-undo-summit").clickCompose()
         page.locator("#sightach-confirm-summit").waitFor()
         page.getByText("0 of 8 confirmed").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `country card compares the saved definition with every category on and changes nothing`() = withFailureArtifact {
+        resetDemoTravelData()
+        // A collected country is what the Overview shows flags for: mark one sight in Italy first (as the memory hunt test does).
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+
+        page.navigate("$webBaseUrl/#/overview")
+        page.getByText("Your travel in numbers").waitFor()
+        page.locator("#overview-flag-IT").clickCompose()
+        page.locator("#overview-country-definition").waitFor()
+        val savedBefore = page.locator("#overview-country-counted").innerText()
+
+        page.locator("#overview-country-compare-toggle").clickCompose()
+        page.locator("#overview-country-compare").waitFor()
+        assertEquals(0, page.locator("#overview-country-compare-unavailable").count())
+        page.locator("#overview-country-compare-saved").waitFor()
+        page.locator("#overview-country-compare-other").waitFor()
+        // Read only: opening the comparison leaves the saved status exactly as it was.
+        assertEquals(savedBefore, page.locator("#overview-country-counted").innerText())
+        // Bring the open panel to the top of the view so the evidence shows the panel, not only its toggle. The toggle is
+        // scrolled to, not a tile: the tiles are recreated when the layout switches between side by side and stacked.
+        page.locator("#overview-country-compare-toggle").evaluate("el => el.scrollIntoView({ block: 'start' })")
+        captureEvidence("country-compare-wide-light")
+
+        // Phone width in the dark theme, the same open panel; wait for the stacked tiles to attach again before capturing.
+        page.setViewportSize(390, 844)
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
+        page.locator("#overview-country-compare-other").waitFor()
+        page.locator("#overview-country-compare-toggle").evaluate("el => el.scrollIntoView({ block: 'start' })")
+        captureEvidence("country-compare-phone-dark")
     }
 }

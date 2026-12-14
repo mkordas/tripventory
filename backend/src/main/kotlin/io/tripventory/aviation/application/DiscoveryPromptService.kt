@@ -3,6 +3,8 @@ package io.tripventory.aviation.application
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.domain.UnescoPinCategory
 import io.tripventory.shared.domain.GeoCoordinate
+import io.tripventory.geography.infrastructure.jdbc.attractionCountryRarity
+import io.tripventory.geography.infrastructure.jdbc.attractionCountryRaritySql
 import io.tripventory.shared.domain.PlaceRarity
 import io.tripventory.shared.domain.PlaceRarityInputs
 import io.tripventory.shared.domain.intelligence.DiscoveryAirport
@@ -134,6 +136,7 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
                       ST_Y(near.point) AS latitude, ST_X(near.point) AS longitude,
                       pd.unesco_ref, pd.category_code, ge.canonical_name AS canonical_name, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km,
                       pd.elevation_meters, pd.is_roadless_island,
+                       ${attractionCountryRaritySql("ge.id")} AS country_rarity_keys,
                       EXISTS (
                           SELECT 1 FROM visit_episode v
                             LEFT JOIN activity va ON va.id = v.activity_id AND va.user_id = v.user_id
@@ -159,6 +162,7 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
                     PlaceRarityInputs(
                         annualVisitors = rs.getObject("annual_visitors")?.let { (it as Number).toLong() },
                         visitorsSource = rs.getString("visitors_source"),
+                     countryRarity = rs.attractionCountryRarity(),
                         nearestHubKm = rs.getObject("nearest_hub_km")?.let { (it as Number).toDouble() },
                         elevationMeters = rs.getObject("elevation_meters")?.let { (it as Number).toInt() },
                         isRoadlessIsland = rs.getBoolean("is_roadless_island")

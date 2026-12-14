@@ -102,7 +102,7 @@ internal suspend fun loadAirportCounters(airports: List<AirportSnapshotEntryDto>
     return AirportCollection.counters(airports, flights, visits)
 }
 
-private suspend fun loadAirportFacts(readCache: OfflineReadCache, outbox: OfflineOutbox): Pair<List<FlightEndpoints>, List<String>> {
+internal suspend fun loadAirportFacts(readCache: OfflineReadCache, outbox: OfflineOutbox): Pair<List<FlightEndpoints>, List<String>> {
     val flights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
         .map {
             FlightEndpoints(
