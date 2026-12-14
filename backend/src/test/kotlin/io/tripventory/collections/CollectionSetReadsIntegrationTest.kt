@@ -76,13 +76,13 @@ class CollectionSetReadsIntegrationTest {
     @Test
     fun `system set membership is read only and both member reads carry canonical artwork`() {
         val attraction = member("Test heritage")
-        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code, unesco_ref) VALUES (?, 'LANDMARK', '123')", attraction)
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code, unesco_ref) VALUES (?, 'LANDMARK', '987654321')", attraction)
         val summary = collections.list(userId).single { it.id == setId }
         assertEquals("SYSTEM_SET", summary.kind)
         val full = collections.members(userId, setId).single()
         val paged = collections.pagedMembers(userId, setId, "ALL", null, 2).items.single()
         assertEquals("LANDMARK", full.categoryCode)
-        assertEquals("unesco-0123", full.artKey)
+        assertEquals("unesco-987654321", full.artKey)
         assertEquals(full, paged)
         assertThrows(io.tripventory.common.NotFoundException::class.java) {
             collections.removeMember(userId, setId, attraction)
