@@ -935,6 +935,14 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Accept:** Each kind opens the right record; deleted or foreign targets show the existing not-found state; back restores position after load-more; keyboard and screen reader operate rows; no extra request per row.
 - **Verify:** `scripts/check.sh composeApp '*Logbook*'`, Trips smoke
 
+### TV-737 - Copy a shared link from the Wrapped studio and add PNG-only native share
+**PLANNED** · Med · S · P2 · Depends: TV-376 · Lanes: compose-ui/wrapped-share, file/wrapped-studio
+- **Source:** TV-376 follow-up · OD-07
+- **Touch:** `WrappedStudioScreen` share action, `PrivacySettingsSection`, `platformWebBaseUrl()` actuals (Android/iOS from build config).
+- **Spec:** TV-376 shows the `#/s/<token>` link only in Settings. From the Wrapped studio, offer *Copy link* (creates or reuses a Wrapped snapshot link only when its scope is `SHARE_LINK_SNAPSHOT`; otherwise explains it is `ONLY_ME`). Android/iOS return a web base URL from existing build config; when it is absent the studio keeps PNG share only.
+- **Accept:** `ONLY_ME` never creates a link; copied link opens the TV-376 page; no base URL → no link button.
+- **Verify:** `scripts/check.sh composeApp '*Wrapped*'`, share-link web smoke
+
 ### TV-376 - Open a shared link as a beautiful read-only card
 **PLANNED** · Med · M · P1 · Depends: TV-271, TV-270 · Lanes: compose-ui/shared-link, file/app-route, file/collector-card-canvas
 - **Source:** NH-19/24, OD-07 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)

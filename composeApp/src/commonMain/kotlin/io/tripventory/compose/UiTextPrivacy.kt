@@ -22,6 +22,8 @@ object UiTextPrivacy {
     const val CREATE_LINK_FAILED = "privacy.create_link_failed"
     const val NEW_LINK_READY = "privacy.new_link_ready"
     const val NEW_LINK_HINT = "privacy.new_link_hint"
+    const val COPY_LINK = "privacy.copy_link"
+    const val LINK_COPIED = "privacy.link_copied"
     const val ACTIVE_LINKS_TITLE = "privacy.active_links_title"
     const val NO_ACTIVE_LINKS = "privacy.no_active_links"
     const val REVOKE_ACTION = "privacy.revoke_action"
