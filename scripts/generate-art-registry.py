@@ -1918,6 +1918,23 @@ def icon_motif_pairs(rows: list[dict[str, str]]) -> list[dict]:
     return result
 
 
+def effective_lod_guidance(brief: dict[str, str]) -> dict[str, str]:
+    """Resolve explicit per-size overrides or shared defaults without duplicating editorial prose."""
+    field = "must_show_features" if brief["brief_review_status"] == "READY" else "candidate_features"
+    primary = brief["signature_feature"].strip()
+    secondary = [f.strip() for f in brief[field].split("|") if f.strip() and f.strip() != primary]
+    composition = brief["composition"].strip()
+    parts = re.split(r"(24 dp|48 dp|PLATE):", composition, flags=re.IGNORECASE)
+    explicit = {parts[i].casefold(): parts[i + 1].strip()
+                for i in range(1, len(parts), 2) if parts[i + 1].strip()}
+    cue = secondary[0] if secondary else "a documented distinguishing feature"
+    return {
+        "glyph_guidance": explicit.get("24 dp", f"One recognizable silhouette: {primary}."),
+        "icon_guidance": explicit.get("48 dp", f"Keep the primary silhouette; add at most one distinguishing cue ({cue}) if legible."),
+        "plate_guidance": explicit.get("plate", "Add only documented supporting context from the brief and selected references; do not invent detail."),
+    }
+
+
 def build_icon_audit(root: pathlib.Path = ROOT) -> dict:
     """Read live brief files, not historical editorial reports."""
     places, _, _ = load_canonical_places(root)
@@ -1943,6 +1960,7 @@ def build_icon_audit(root: pathlib.Path = ROOT) -> dict:
                 "primary_motif": primary, "brief_review_status": status,
                 "composition": brief["composition"],
                 "representative_component": brief["representative_component"],
+                **effective_lod_guidance(brief),
             })
     if seen != set(owners):
         raise ValueError(f"Icon audit coverage mismatch: missing {sorted(set(owners) - seen)}")
