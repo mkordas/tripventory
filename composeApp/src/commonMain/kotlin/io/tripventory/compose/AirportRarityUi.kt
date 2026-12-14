@@ -10,14 +10,14 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -32,11 +32,12 @@ import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.offline.airports.displayRarity
 
 /** The same pill the flag cards use; nothing is drawn when the airport has no tier (no figure, or not active). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AirportRarityBadge(airport: AirportSnapshotEntryDto?, modifier: Modifier = Modifier) {
     val rarity = airport?.displayRarity() ?: return
     val tier = rarity.tier ?: return
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         RarityBadge(tier, Modifier.testTag("airport-rarity-${tier.name.lowercase()}"))
         if (rarity.isVaulted) GoldenCrest()
     }
@@ -59,6 +60,7 @@ internal fun GoldenCrest(modifier: Modifier = Modifier) {
  * Why the airport has its tier (the explanation in the user's language), its trait pills and, when the user has been there,
  * the personal take-off / stay / transit / ground counts with the collector state.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AirportCollectorDetails(
     airport: AirportSnapshotEntryDto,
@@ -73,7 +75,7 @@ internal fun AirportCollectorDetails(
             Text(strings.text(UiTextAviation.AIRPORT_RARITY_EXPLAIN_PREFIX + it.name), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("airport-rarity-explanation-${airport.iataCode}"))
         }
         if (rarity.traits.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 rarity.traits.forEach { trait ->
                     Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.testTag("airport-trait-${trait.name.lowercase()}")) {
                         Text(strings.text(UiTextAviation.AIRPORT_TRAIT_PREFIX + trait.name), Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall)
