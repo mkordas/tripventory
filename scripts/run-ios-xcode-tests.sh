@@ -136,12 +136,17 @@ if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
   fi
 fi
 
-# Start booting the iOS Simulator in the background while xcodebuild compiles Swift and links
-# the app/test bundles (Gradle is already finished or skipped, so runner RAM is free).
-BOOT_START=$SECONDS
-printf 'Starting iOS Simulator %s boot in background...\n' "$SIMULATOR_DESC"
-xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 &
-SIM_BOOT_PID=$!
+# When SwiftPM intermediates are cached, start booting the iOS Simulator in the background while
+# xcodebuild compiles our two Swift files and links. On a cold DerivedData build, let xcodebuild
+# finish compiling SPM packages with all 3 vCPUs before booting the simulator.
+SIM_BOOT_PID=""
+BOOT_START=0
+if [[ "${TRIPVENTORY_IOS_DERIVED_CACHE_HIT:-false}" == "true" ]]; then
+  BOOT_START=$SECONDS
+  printf 'Starting iOS Simulator %s boot in background...\n' "$SIMULATOR_DESC"
+  xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 &
+  SIM_BOOT_PID=$!
+fi
 
 BUILD_START=$SECONDS
 printf 'Building Tripventory and XCUITest bundle with Xcode %s...\n' "$XCODE_VERSION"
@@ -167,7 +172,13 @@ fi
 
 # Wait for the simulator and its accessibility/SpringBoard services to finish booting
 # before launching TripventoryUITests-Runner (prevents XCTDaemonErrorDomain Code=18 AX timeouts).
-wait "$SIM_BOOT_PID" || true
+if [[ -n "$SIM_BOOT_PID" ]]; then
+  wait "$SIM_BOOT_PID" || true
+else
+  BOOT_START=$SECONDS
+  printf 'Booting iOS Simulator %s...\n' "$SIMULATOR_DESC"
+  xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 || true
+fi
 BOOT_WAIT_START=$SECONDS
 printf 'Waiting for iOS Simulator %s readiness...\n' "$SIMULATOR_DESC"
 xcrun simctl bootstatus "$SIMULATOR_ID" -b

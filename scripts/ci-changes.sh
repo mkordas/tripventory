@@ -13,7 +13,7 @@ elif [ -n "${1:-}" ]; then
 else
   echo "usage: $0 <base>|--stdin" >&2; exit 2
 fi
-jvm=false; web=false; android=false; ios=false
+jvm=false; web=false; android=false; ios=false; ui=false
 all() { jvm=true; web=true; android=true; ios=true; }
 while IFS= read -r f; do
   [ -n "$f" ] || continue
@@ -25,13 +25,17 @@ while IFS= read -r f; do
     scripts/run-ios-xcode-tests.sh) ios=true ;;
     *.gradle.kts|gradle/*|gradle.properties|.github/workflows/*|scripts/*) all ;; # build and CI plumbing
     # Owner decision 2026-12-14: PRs run iOS only on iOS-specific or build/workflow changes; common KMP changes are verified on iOS nightly.
-    shared/*|composeApp/src/commonMain/*) jvm=true; web=true; android=true ;;
-    composeApp/src/androidMain/*|androidApp/*) jvm=true; android=true ;;
-    composeApp/src/iosMain/*|iosApp/*) jvm=true; ios=true ;;
-    composeApp/src/wasmJsMain/*|e2eTest/*|backend/*) jvm=true; web=true ;;
+    shared/*) jvm=true; web=true; android=true ;;
+    composeApp/src/commonMain/*) jvm=true; web=true; android=true; ui=true ;;
+    composeApp/src/androidMain/*) jvm=true; android=true; ui=true ;;
+    androidApp/*) jvm=true; android=true ;;
+    composeApp/src/iosMain/*) jvm=true; ios=true; ui=true ;;
+    iosApp/*) jvm=true; ios=true ;;
+    composeApp/src/wasmJsMain/*|e2eTest/*) jvm=true; web=true; ui=true ;;
+    backend/*) jvm=true; web=true ;;
     *) all ;;                                                           # unknown: fail safe
   esac
 done <<EOF2
 $files
 EOF2
-printf 'jvm=%s\nweb=%s\nandroid=%s\nios=%s\n' "$jvm" "$web" "$android" "$ios"
+printf 'jvm=%s\nweb=%s\nandroid=%s\nios=%s\nui=%s\n' "$jvm" "$web" "$android" "$ios" "$ui"
