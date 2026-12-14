@@ -432,6 +432,22 @@ class GenerateArtRegistryTest(unittest.TestCase):
         row["signature_feature"] = "approved arch"
         self.assertEqual([], gen.validate_brief_row(row, "non-unesco/01"))
 
+    def test_lod_guidance_is_complete_and_preserves_explicit_overrides(self):
+        audit = gen.build_icon_audit(gen.ROOT)
+        for row in audit["briefs"]:
+            for key in ("glyph_guidance", "icon_guidance", "plate_guidance"):
+                self.assertTrue(row[key].strip(), row["art_key"])
+        fixture = {"brief_review_status": "DRAFT", "signature_feature": "arch",
+                   "candidate_features": "arch|roof", "composition": "24 dp: explicit arch. 48 dp: explicit roof."}
+        result = gen.effective_lod_guidance(fixture)
+        self.assertEqual("explicit arch.", result["glyph_guidance"])
+        self.assertEqual("explicit roof.", result["icon_guidance"])
+        self.assertIn("documented", result["plate_guidance"])
+        fixture["composition"] = "Unlabelled site-specific view"
+        result = gen.effective_lod_guidance(fixture)
+        self.assertIn("arch", result["glyph_guidance"])
+        self.assertIn("roof", result["icon_guidance"])
+
     def test_draft_validation_rejects_missing_or_inactive_concepts(self):
         _, rows = gen.read_tsv(gen.BRIEFS_DIR / "non-unesco-01.tsv")
         valid = rows[0]
