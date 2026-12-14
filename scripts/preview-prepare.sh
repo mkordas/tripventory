@@ -33,7 +33,7 @@ metadata() {
   local requested="${PREVIEW_SHA:?}" effective merge parents pr_json
   [[ "$requested" =~ ^[a-f0-9]{40}$ ]] || return 1
   effective="$requested"
-  # Prefer GitHub's immutable test merge of this exact PR head and event base. This also supports
+  # Prefer GitHub's immutable test merge of this exact PR head and trusted default-branch SHA. This also supports
   # branches created before the preview infrastructure, without pushing/merging their branch.
   if [[ -n "${PREVIEW_PR:-}" && -n "${PREVIEW_BASE_SHA:-}" ]]; then
     pr_json="$(gh api "repos/$repo/pulls/$PREVIEW_PR")"

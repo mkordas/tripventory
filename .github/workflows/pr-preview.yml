@@ -9,7 +9,7 @@ permissions: {}
 env:
   PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
   PREVIEW_PR: ${{ github.event.pull_request.number }}
-  PREVIEW_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+  PREVIEW_BASE_SHA: ${{ github.sha }}
   PREVIEW_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 
 jobs:
@@ -63,7 +63,7 @@ jobs:
       # Trusted control code only; no PR checkout or execution of PR code on the runner.
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Verify request is still latest
         id: current
@@ -104,6 +104,13 @@ jobs:
           PREVIEW_BACKEND_KEY: ${{ steps.meta.outputs.backend_key }}
           PREVIEW_WEB_KEY: ${{ steps.meta.outputs.web_key }}
         run: bash scripts/preview-prepare.sh resolve
+      - name: Stop the replaced preview before a slow cache-miss build
+        if: steps.resolve.outputs.cached == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+          PREVIEW_MODE: preview-stop
+        run: bash scripts/preview-launch.sh
       - name: Deploy exact cached artifact without compiling
         id: deploy
         if: steps.resolve.outputs.cached == 'true'
@@ -136,7 +143,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           path: control
           persist-credentials: false
       - name: Skip stale build requests
@@ -250,7 +257,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Do not start a superseded build
         id: current
@@ -296,7 +303,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Verify request is still latest
         id: current
@@ -341,7 +348,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Never publish stale success
         id: current
@@ -417,7 +424,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Stop only the exact expired lease without waking the machine
         env:
