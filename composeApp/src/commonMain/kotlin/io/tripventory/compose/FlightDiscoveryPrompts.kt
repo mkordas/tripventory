@@ -45,7 +45,7 @@ internal fun FlightDiscoveryPrompts(flightId: String, api: FlightApi, strings: U
     suspend fun reload() {
         runCatching { api.discoveryPrompts() }
             .onSuccess { prompts = DiscoveryPromptLogic.forFlight(it.prompts, flightId) }
-            .onFailure { error = strings.text(UiTextDiscovery.LOAD_FAILED) }
+        // A failed load stays silent: most flights have no question, so an error card on every page would only be noise.
     }
     LaunchedEffect(flightId, api) { reload() }
 
