@@ -147,9 +147,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         assertTrue(rows.count() >= 1, "expected at least one airport-only country")
         rows.first().clickCompose()
         page.locator("#airport-contact-explain").waitFor()
-        assertEquals(0, page.locator("#airport-contacts-legend").count(), "layer is off by default")
         page.locator("#airport-contacts-layer").clickCompose()
-        page.locator("#airport-contacts-legend").waitFor()
         captureEvidence("airport-contacts-wide-light")
 
         // The same session-only layer on the world map: Poland is marked, nothing else changes.

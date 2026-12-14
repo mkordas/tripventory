@@ -46,7 +46,7 @@ internal fun AirportContactAirportDto.label(strings: UiStrings): String =
     ).joinToString(" · ")
 
 /**
- * Map keys for exactly the loaded contact ids (partial coverage is labelled in the UI).
+ * Map keys for exactly the loaded contact ids (a tile without a mark simply has no drawable territory).
  * Territories without a drawable map key are simply absent, never guessed.
  */
 internal fun airportContactMapKeys(loaded: List<AirportContactCountryDto>, countries: List<CountryItemDto>): Set<String> {
@@ -54,9 +54,10 @@ internal fun airportContactMapKeys(loaded: List<AirportContactCountryDto>, count
     return loaded.mapNotNull { keyById[it.unitId] }.toSet()
 }
 
-/** True when some loaded contacts cannot be marked (no map key) or more pages remain: coverage is partial. */
-internal fun airportContactCoveragePartial(state: AirportContactState, marked: Set<String>): Boolean =
-    state.hasMore || marked.size < state.loaded.size
+/** One day, or "first – latest" for a span; the separator is language neutral so no sentence is needed. */
+internal fun AirportContactCountryDto.dateLabel(strings: UiStrings): String =
+    if (earliestOn == latestOn) strings.date(earliestOn)
+    else strings.text(UiTextAirportContacts.DATES, strings.date(earliestOn), strings.date(latestOn))
 
-/** Accent for the session-only map marks and their legend swatch; distinct from visited green and selection orange. */
+/** Accent for the session-only map marks and the matching tile ring; distinct from visited green and selection orange. */
 internal fun airportContactMarkColor(dark: Boolean): Color = if (dark) Color(0xFFFBBF24) else Color(0xFFD97706)

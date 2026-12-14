@@ -76,7 +76,12 @@ class AirportContactLogicTest {
         val loaded = listOf(contact("a", dep = 1), contact("tiny", dep = 1))
         val keys = airportContactMapKeys(loaded, countries)
         assertEquals(setOf("AAA"), keys)
-        val state = AirportContactState().withPage(page(loaded, 0, 2))
-        assertTrue(airportContactCoveragePartial(state, keys))
+    }
+
+    @Test
+    fun dateLabelIsOneDayOrASpan() {
+        assertEquals(strings.date("2024-01-02"), contact("a", dep = 1).copy(latestOn = "2024-01-02").dateLabel(strings))
+        val span = contact("a", dep = 1).dateLabel(strings)
+        assertTrue(span.contains(strings.date("2024-01-02")) && span.contains(strings.date("2024-05-06")))
     }
 }
