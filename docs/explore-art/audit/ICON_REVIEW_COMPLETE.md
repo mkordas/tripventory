@@ -21,7 +21,7 @@
 
 ## Icon-first principle
 
-At 24 dp use one recognizable silhouette; at 48 dp add one distinguishing clue; at PLATE add context. Broad or serial properties may use an explicitly symbolic representative motif. No generic scenery, photo collage, unverified species, copied decoration, or fabricated source details. A concept assessment is not permission to bypass the READY gate. Normal regeneration preserves edited briefs; forced overwrite remains a deliberate destructive reset to generator defaults.
+At 24 dp use one recognizable silhouette; at 48 dp add one distinguishing clue; at PLATE add context. Broad or serial properties may use an explicitly symbolic representative motif. No generic scenery, photo collage, unverified species, copied decoration, or fabricated source details. A concept assessment is not permission to bypass the READY gate. Normal regeneration preserves edited briefs; `--overwrite-briefs` refuses to overwrite edited briefs; `--strict-briefs` checks against untouched generator defaults.
 
 ## Snapshot policy
 
