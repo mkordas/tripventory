@@ -1,16 +1,25 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -25,7 +34,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -45,7 +56,12 @@ import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
+import io.tripventory.compose.art.InkState
+import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.explore.WhenPick
+import io.tripventory.compose.explore.WORLD_SET_PAGE_SIZE
+import io.tripventory.compose.explore.entityTypeIcon
+import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.domain.CheckInDates
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -358,35 +374,46 @@ internal fun CollectionsCard(
     api: TravelDataApi,
     accountNamespace: String,
     active: Boolean,
-    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    onOpenEntity: ((String) -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
     val readCache = rememberOfflineReadCache(accountNamespace)
-    var name by remember { mutableStateOf("") }
+    var name by remember(accountNamespace) { mutableStateOf("") }
     var collections by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_COLLECTIONS, ListSerializer(CollectionDto.serializer())).orEmpty())
     }
-    var selectedCollection by remember { mutableStateOf<String?>(null) }
-    var memberQuery by remember { mutableStateOf("") }
-    var placeOptions by remember { mutableStateOf(emptyList<PlaceDto>()) }
-    var members by remember { mutableStateOf(emptyList<CollectionMemberDto>()) }
-    var message by remember { mutableStateOf<String?>(null) }
+    var selectedCollection by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    val selected = collections.firstOrNull { it.id == selectedCollection }
+    val editable = selected?.editable == true
+    var memberQuery by remember(accountNamespace, selectedCollection) { mutableStateOf("") }
+    var placeOptions by remember(accountNamespace, selectedCollection) { mutableStateOf(emptyList<PlaceDto>()) }
+    var members by remember(accountNamespace, selectedCollection) { mutableStateOf(emptyList<CollectionMemberDto>()) }
+    var visibleCount by remember(accountNamespace, selectedCollection) { mutableStateOf(WORLD_SET_PAGE_SIZE) }
+    var editingMembers by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
+    var memberBusy by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
+    var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
     LaunchedEffect(strings.language.code) { message = null }
 
     suspend fun refreshCollections() {
         runCatching { api.listCollections() }.onSuccess { list ->
             collections = list
             readCache.save(OfflineReadCache.KEY_COLLECTIONS, ListSerializer(CollectionDto.serializer()), list)
-            if (selectedCollection == null) selectedCollection = list.firstOrNull()?.id
+            if (selectedCollection == null || list.none { it.id == selectedCollection }) {
+                selectedCollection = list.firstOrNull { it.editable }?.id
+            }
         }.onFailure { if (collections.isEmpty()) message = strings.text(UiText.LOAD_COLLECTIONS_FAILED) }
     }
     suspend fun refreshMembers() {
         val id = selectedCollection ?: return
-        runCatching { api.listCollectionMembers(id) }.onSuccess { members = it }.onFailure { message = strings.text(UiText.LOAD_MEMBERS_FAILED) }
+        cancellableRunCatching { api.listCollectionMembers(id) }
+            .onSuccess { if (selectedCollection == id) members = it }
+            .onFailure { if (selectedCollection == id) message = strings.text(UiText.LOAD_MEMBERS_FAILED) }
     }
     LaunchedEffect(api, active) { if (active) refreshCollections() }
-    LaunchedEffect(api, active, selectedCollection) { if (active) refreshMembers() }
+    LaunchedEffect(api, active, selectedCollection, strings.language.code) { if (active) refreshMembers() }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -402,13 +429,22 @@ internal fun CollectionsCard(
                 }, enabled = name.isNotBlank()) { Text(strings.text(UiText.CREATE)) }
             }
             collections.forEach { collection ->
+                val title = collection.nameKey?.let { key -> strings.text(key).takeIf { it != key } } ?: collection.name
+                val label = strings.text(UiText.COLLECTION_PROGRESS, title, collection.visitedCount, collection.memberCount)
                 if (selectedCollection == collection.id) Button(onClick = { selectedCollection = collection.id }, modifier = Modifier.fillMaxWidth()) {
-                    Text(strings.text(UiText.COLLECTION_PROGRESS, collection.name, collection.visitedCount, collection.memberCount))
-                } else OutlinedButton(onClick = { selectedCollection = collection.id }, modifier = Modifier.fillMaxWidth()) {
-                    Text(strings.text(UiText.COLLECTION_PROGRESS, collection.name, collection.visitedCount, collection.memberCount))
+                    Text(label)
+                } else OutlinedButton(
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        message = null
+                        selectedCollection = collection.id
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("collection-select-${collection.id}")
+                ) {
+                    Text(label)
                 }
             }
-            if (selectedCollection != null) {
+            if (selected != null && editable) {
                 OutlinedTextField(memberQuery, { value ->
                     memberQuery = value
                     if (value.trim().length >= 2) scope.launch {
@@ -424,35 +460,137 @@ internal fun CollectionsCard(
                     } else placeOptions = emptyList()
                 }, modifier = Modifier.fillMaxWidth().testTag("collection-place-search"), label = { Text(strings.text(UiText.ADD_PLACE)) }, singleLine = true)
                 placeOptions.forEach { place ->
-                    TextButton(onClick = {
-                        val collectionId = selectedCollection ?: return@TextButton
-                        scope.launch {
-                            runCatching { api.addCollectionMember(collectionId, place.geoEntityId) }
-                                .onSuccess { memberQuery = ""; placeOptions = emptyList(); refreshCollections(); refreshMembers(); message = strings.text(UiText.PLACE_ADDED, place.name) }
-                                .onFailure { message = strings.text(UiText.ADD_MEMBER_FAILED) }
-                        }
-                    }) { Text("+ ${place.name} · ${localizedEntityType(strings, place.entityType)}") }
-                }
-                members.forEach { member ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            "${if (member.visited) "✓" else "○"} ${member.name}",
-                            modifier = Modifier.weight(1f).semantics {
-                                contentDescription = "${strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)}: ${member.name}"
-                            }
-                        )
-                        TextButton(onClick = {
-                            val id = selectedCollection ?: return@TextButton
+                    TextButton(
+                        enabled = !memberBusy,
+                        onClick = {
+                            val collectionId = selected.id
+                            focus.clearFocus(force = true)
+                            memberBusy = true
                             scope.launch {
-                                runCatching { api.removeCollectionMember(id, member.geoEntityId) }
-                                    .onSuccess { refreshCollections(); refreshMembers() }
-                                    .onFailure { message = strings.text(UiText.GENERIC_ERROR) }
+                                try {
+                                    cancellableRunCatching { api.addCollectionMember(collectionId, place.geoEntityId) }
+                                        .onSuccess {
+                                            refreshCollections()
+                                            if (selectedCollection == collectionId) {
+                                                memberQuery = ""; placeOptions = emptyList(); refreshMembers()
+                                                message = strings.text(UiText.PLACE_ADDED, place.name)
+                                            }
+                                        }
+                                        .onFailure { if (selectedCollection == collectionId) message = strings.text(UiText.ADD_MEMBER_FAILED) }
+                                } finally { memberBusy = false }
                             }
-                        }) { Text(strings.text(UiText.REMOVE)) }
+                        }
+                    ) { Text("+ ${place.name} · ${localizedEntityType(strings, place.entityType)}") }
+                }
+                if (members.isNotEmpty()) TextButton(
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        editingMembers = !editingMembers
+                    },
+                    enabled = !memberBusy,
+                    modifier = Modifier.align(Alignment.End).testTag("collection-edit-members")
+                ) { Text(strings.text(if (editingMembers) UiText.DISMISS else UiText.EDIT)) }
+            }
+            if (selected != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    members.take(visibleCount).forEach { member ->
+                        key(member.geoEntityId) {
+                            CollectionMemberRow(
+                                member = member,
+                                onOpen = onOpenEntity?.let { open -> { focus.clearFocus(force = true); open(member.geoEntityId) } },
+                                onRemove = if (editable && editingMembers) ({
+                                    val id = selected.id
+                                    focus.clearFocus(force = true)
+                                    memberBusy = true
+                                    scope.launch {
+                                        try {
+                                            cancellableRunCatching { api.removeCollectionMember(id, member.geoEntityId) }
+                                                .onSuccess {
+                                                    refreshCollections()
+                                                    if (selectedCollection == id) refreshMembers()
+                                                }
+                                                .onFailure { if (selectedCollection == id) message = strings.text(UiText.REMOVE_MEMBER_FAILED) }
+                                        } finally { memberBusy = false }
+                                    }
+                                }) else null,
+                                removalEnabled = !memberBusy
+                            )
+                        }
                     }
                 }
+                if (members.size > visibleCount) TextButton(
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        visibleCount += WORLD_SET_PAGE_SIZE
+                    },
+                    modifier = Modifier.align(Alignment.CenterHorizontally).testTag("collection-more-members")
+                ) { Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, members.size - visibleCount)) }
             }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+        }
+    }
+}
+
+/** A collectible first, with management actions confined to an explicit edit mode. */
+@Composable
+private fun CollectionMemberRow(
+    member: CollectionMemberDto,
+    onOpen: (() -> Unit)?,
+    onRemove: (() -> Unit)?,
+    removalEnabled: Boolean
+) {
+    val strings = LocalUiStrings.current
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag("collection-member-${member.geoEntityId}"),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier.weight(1f).heightIn(min = 64.dp)
+                    .let { if (onOpen != null) it.clickable(onClick = onOpen) else it }
+                    .padding(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
+                if (member.entityType == "ATTRACTION") {
+                    PlaceArt(
+                        artKey = member.artKey,
+                        category = CollectibleCategory.fromPlaceCode(member.categoryCode) ?: CollectibleCategory.LANDMARK,
+                        state = if (member.visited) InkState.INKED else InkState.GHOST,
+                        size = 48.dp,
+                        reducedMotion = true
+                    )
+                } else {
+                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        Icon(entityTypeIcon(member.entityType), contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(member.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        localizedEntityType(strings, member.entityType),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { contentDescription = "${localizedEntityType(strings, member.entityType)} · $status" }
+                    )
+                }
+                if (member.visited) Icon(Icons.Filled.Check, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+            }
+            if (onRemove != null) IconButton(
+                onClick = onRemove,
+                enabled = removalEnabled,
+                modifier = Modifier.testTag("collection-remove-${member.geoEntityId}")
+            ) {
+                Icon(Icons.Filled.Delete, contentDescription = "${strings.text(UiText.REMOVE)}: ${member.name}",
+                    tint = MaterialTheme.colorScheme.error)
+            }
         }
     }
 }
