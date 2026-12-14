@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -107,7 +108,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
             ScreenStateKind.EMPTY -> Text(strings.text(UiTextWorld.LOGBOOK_EMPTY), modifier = Modifier.testTag("logbook-empty"))
             else -> error?.let { ErrorBanner(it) }
         }
-        state.entries.forEach { entry -> LogbookRow(entry) }
+        state.entries.forEach { entry -> key(entry.activityId) { LogbookRow(entry, logbookRoute(entry)?.takeIf { onOpenMemory != null }?.let { route -> { onOpenMemory?.invoke(route) } }) } }
         if (state.canLoadMore) {
             Button(
                 enabled = !loadingMore,
@@ -130,21 +131,35 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
 }
 
 @Composable
-private fun LogbookRow(entry: LogbookEntryDto) {
+private fun LogbookRow(entry: LogbookEntryDto, onOpen: (() -> Unit)?) {
     val strings = LocalUiStrings.current
     val kind = strings.text(when (entry.kind) { "FLIGHT" -> UiTextWorld.LOGBOOK_KIND_FLIGHT; "TRIP" -> UiTextWorld.LOGBOOK_KIND_TRIP; else -> UiTextWorld.LOGBOOK_KIND_VISIT })
     val date = listOfNotNull(entry.occurredOn, entry.endsOn?.takeIf { it != entry.occurredOn }).joinToString(" – ").ifBlank { strings.text(UiTextWorld.ROAD_UNDATED) }
-    Card(Modifier.fillMaxWidth().testTag("logbook-entry")) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("$kind · ${entry.title}", fontWeight = FontWeight.SemiBold)
-            Text(listOfNotNull(date, entry.subtitle?.takeIf { entry.kind == "FLIGHT" }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-            if (entry.relations.isNotEmpty()) {
-                Text(
-                    strings.text(UiTextWorld.LOGBOOK_LINKED, entry.relations.joinToString { it.relatedTitle ?: it.relatedKind }),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.testTag("logbook-links")
-                )
+    val content: @Composable () -> Unit = {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("$kind · ${entry.title}", fontWeight = FontWeight.SemiBold)
+                Text(listOfNotNull(date, entry.subtitle?.takeIf { entry.kind == "FLIGHT" }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                if (entry.relations.isNotEmpty()) {
+                    Text(
+                        strings.text(UiTextWorld.LOGBOOK_LINKED, entry.relations.joinToString { it.relatedTitle ?: it.relatedKind }),
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.testTag("logbook-links")
+                    )
+                }
             }
+            if (onOpen != null) Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
     }
+    val modifier = Modifier.fillMaxWidth().testTag("logbook-entry")
+    // One whole-row button (no nested targets); a row whose record id is unknown stays readable but is not a button.
+    if (onOpen == null) Card(modifier) { content() } else Card(onClick = onOpen, modifier = modifier) { content() }
+}
+
+/** The record a Logbook row opens; null when the row carries no usable id (never guessed from names). */
+internal fun logbookRoute(entry: LogbookEntryDto): AppRoute? = when (entry.kind) {
+    "FLIGHT" -> AppRoute.FlightDetail(entry.activityId)
+    "TRIP" -> entry.targetId?.let { AppRoute.RoadTripDetail(it) }
+    "VISIT" -> entry.geoEntityId?.let { AppRoute.EntityCard(it) }
+    else -> null
 }

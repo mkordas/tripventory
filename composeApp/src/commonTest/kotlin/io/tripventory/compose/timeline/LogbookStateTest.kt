@@ -29,4 +29,16 @@ class LogbookStateTest {
         assertEquals(2024, s.year); assertTrue(s.entries.isEmpty()); assertNull(s.nextCursor); assertFalse(s.loaded)
         assertNull(s.selectYear(2024).year)
     }
+
+    @Test
+    fun `rows open their own record and never guess a missing trip id`() {
+        val flight = LogbookEntryDto(activityId = "f1", kind = "FLIGHT", title = "WAW → LHR")
+        val trip = LogbookEntryDto(activityId = "a1", kind = "TRIP", title = "Alps", targetId = "t1")
+        val visit = LogbookEntryDto(activityId = "v1", kind = "VISIT", title = "Rome", geoEntityId = "g1")
+        assertEquals(io.tripventory.shared.domain.AppRoute.FlightDetail("f1"), logbookRoute(flight))
+        assertEquals(io.tripventory.shared.domain.AppRoute.RoadTripDetail("t1"), logbookRoute(trip))
+        assertEquals(io.tripventory.shared.domain.AppRoute.EntityCard("g1"), logbookRoute(visit))
+        assertNull(logbookRoute(trip.copy(targetId = null)))
+        assertNull(logbookRoute(visit.copy(geoEntityId = null)))
+    }
 }

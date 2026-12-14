@@ -71,6 +71,19 @@ class LogbookIntegrationTest {
     }
 
     @Test
+    fun `trip rows carry the road trip entry id which differs from the activity id, other kinds carry none`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' ORDER BY canonical_name LIMIT 1", UUID::class.java)!!
+        val trip = trip(userId, "Coast", "2024-06-01", "2024-06-03")
+        visit(userId, city, "2024-07-01")
+        val entries = logbook.page(userId, 10, null, null).entries
+        val tripEntry = entries.single { it.kind == LogbookKind.TRIP }
+        val expected = jdbc.queryForObject("SELECT id FROM road_trip_entry WHERE activity_id = ?", UUID::class.java, trip)
+        assertEquals(expected, tripEntry.targetId)
+        assertEquals(trip, tripEntry.activityId)
+        assertNull(entries.single { it.kind == LogbookKind.VISIT }.targetId)
+    }
+
+    @Test
     fun `soft deleted items and the year filter are respected`() {
         val a = trip(userId, "Kept", "2022-03-01", "2022-03-02")
         val b = trip(userId, "Deleted", "2022-04-01", "2022-04-02")
