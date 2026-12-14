@@ -14,6 +14,9 @@ interface SightCatalogRepository {
     fun unescoEditionAvailable(): Boolean = false
     /** Canonical active UNESCO members among supplied IDs, classified by official reference. */
     fun findUnescoKinds(placeIds: Set<UUID>): Map<UUID, UnescoKind> = emptyMap()
+    /** Null denotes an unavailable edition, empty denotes a verified edition with no collected members. */
+    fun resolveUnescoKinds(placeIds: Set<UUID>): Map<UUID, UnescoKind>? =
+        if (unescoEditionAvailable()) findUnescoKinds(placeIds) else null
     fun findCatalogItems(userId: UUID, collectionCode: String, language: LanguagePreferences): List<SightCatalogItemDto>
     fun syncCatalog(catalog: CuratedSightCatalog)
     fun reconcileCountryRelationships(entries: List<CuratedSightDefinition>)

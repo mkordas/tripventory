@@ -95,3 +95,5 @@ Sources:
 - Unesco.cc mirror (country/coordinate enrichment and Italian names, CC BY-SA 4.0): https://www.unesco.cc/en/world-heritage-observatory.htm
 
 The importer into `geo_entity` / `place_detail` and the Explore UI remain follow-up work.
+
+The live verification compares each pinned reference's `unesco_kind` to the official DataHub `category` field, not just totals or reference coverage. Missing source categories and existing-ID reclassifications fail the check and require a reviewed edition update.

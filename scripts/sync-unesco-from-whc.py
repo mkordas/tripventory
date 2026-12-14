@@ -1862,6 +1862,7 @@ def normalize_api_record(record):
         raise ValueError(f"UNESCO record has a missing or invalid id_no: {record!r}")
     return {
         "id": str(raw_id).strip(),
+        "category": one_line(record.get("category")).upper(),
         "name_en": one_line(record.get("name_en")),
         "name_fr": one_line(record.get("name_fr")),
         "name_es": one_line(record.get("name_es")),
@@ -2737,7 +2738,10 @@ def verify_official_coverage(records, source_count, shipped_rows):
 
 def verify_category_coverage(records, category_rows):
     """The separately reviewed WHC category edition must cover the exact DataHub IDs."""
-    expected = {record["id"] for record in records}
+    expected = {record["id"]: record.get("category") for record in records}
+    invalid = [ref for ref, kind in expected.items() if kind not in {"CULTURAL", "NATURAL", "MIXED"}]
+    if invalid:
+        raise ValueError(f"Official UNESCO category missing or invalid: {invalid}")
     categories = {}
     for row in category_rows:
         ref = row.get("unesco_ref")
@@ -2745,10 +2749,13 @@ def verify_category_coverage(records, category_rows):
         if ref in categories or kind not in {"CULTURAL", "NATURAL", "MIXED"}:
             raise ValueError(f"Invalid or duplicate UNESCO category for {ref}: {kind}")
         categories[ref] = kind
-    if categories.keys() != expected:
-        missing = sorted(expected - categories.keys(), key=int)
-        extra = sorted(categories.keys() - expected, key=str)
+    if categories.keys() != expected.keys():
+        missing = sorted(expected.keys() - categories.keys(), key=int)
+        extra = sorted(categories.keys() - expected.keys(), key=str)
         raise ValueError(f"UNESCO category edition needs review: missing={missing}, extra={extra}")
+    mismatches = {ref: (categories[ref], kind) for ref, kind in expected.items() if categories[ref] != kind}
+    if mismatches:
+        raise ValueError(f"UNESCO official category differs (shipped, official): {mismatches}")
 
 
 def main():

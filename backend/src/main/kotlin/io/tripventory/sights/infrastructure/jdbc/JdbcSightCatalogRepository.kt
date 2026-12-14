@@ -2,6 +2,8 @@ package io.tripventory.sights.infrastructure.jdbc
 
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.geography.unesco.UnescoCatalogLoader
+import io.tripventory.geography.unesco.UnescoEditionMember
+import io.tripventory.geography.unesco.validateUnescoEdition
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.domain.PlaceRarity
 import io.tripventory.shared.domain.PlaceRarityBasis
@@ -57,20 +59,39 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
         return result
     }
 
-    override fun unescoEditionAvailable(): Boolean =
-        countActiveEntries("WORLD_UNESCO") == unesco.kindsByRef.size
+    override fun unescoEditionAvailable(): Boolean = resolveUnescoKinds(emptySet()) != null
 
-    override fun findUnescoKinds(placeIds: Set<UUID>): Map<UUID, UnescoKind> {
-        if (placeIds.isEmpty()) return emptyMap()
-        return jdbc.query(
-            """SELECT entry.geo_entity_id, pd.unesco_ref FROM sight_catalog_entry entry
+    override fun findUnescoKinds(placeIds: Set<UUID>): Map<UUID, UnescoKind> =
+        resolveUnescoKinds(placeIds).orEmpty()
+
+    override fun resolveUnescoKinds(placeIds: Set<UUID>): Map<UUID, UnescoKind>? {
+        val members = jdbc.query(
+            """SELECT entry.geo_entity_id, pd.unesco_ref, ext.external_id,
+                      (e.lifecycle_status = 'ACTIVE' AND e.entity_type = 'ATTRACTION') AS active_attraction
+                 FROM sight_catalog_entry entry
                  JOIN sight_collection sc ON sc.id = entry.collection_id AND sc.collection_code = 'WORLD_UNESCO'
-                 JOIN geo_entity e ON e.id = entry.geo_entity_id AND e.lifecycle_status = 'ACTIVE'
-                 JOIN place_detail pd ON pd.geo_entity_id = entry.geo_entity_id
-                WHERE entry.active AND entry.geo_entity_id = ANY(?::uuid[])""".trimIndent(),
-            { rs, _ -> rs.getObject(1, UUID::class.java) to unesco.kindsByRef[rs.getString(2)] },
-            placeIds.toTypedArray()
-        ).mapNotNull { (id, kind) -> kind?.let { id to it } }.toMap()
+                 JOIN geo_entity e ON e.id = entry.geo_entity_id
+                 LEFT JOIN place_detail pd ON pd.geo_entity_id = entry.geo_entity_id
+                 LEFT JOIN geo_entity_external_id ext ON ext.geo_entity_id = entry.geo_entity_id AND ext.source_code = 'UNESCO_WHC'
+                WHERE entry.active""".trimIndent(),
+            { rs, _ -> UnescoEditionMember(rs.getObject(1, UUID::class.java), rs.getString(2), rs.getString(3), rs.getBoolean(4), false) }
+        )
+        val edition = validateUnescoEdition(members, unesco.kindsByRef) ?: return null
+        val ownerByRef = members.associate { it.ref to it.id }
+        val links = unesco.curatedLinks.associate { it.slug to it.unescoRef }
+        val split = jdbc.query(
+            """SELECT DISTINCT slug, geo_entity_id FROM sight_catalog_entry
+                WHERE active AND slug = ANY(?::text[])""".trimIndent(),
+            { rs, _ -> rs.getString(1) to rs.getObject(2, UUID::class.java) }, links.keys.toTypedArray()
+        ).any { (slug, id) -> ownerByRef[links[slug]] != id }
+        if (split) return null
+        val duplicateRef = jdbc.queryForObject(
+            """SELECT EXISTS(SELECT 1 FROM place_detail pd JOIN geo_entity e ON e.id = pd.geo_entity_id
+                  WHERE e.lifecycle_status = 'ACTIVE' AND pd.unesco_ref = ANY(?::text[])
+                  GROUP BY pd.unesco_ref HAVING COUNT(*) > 1)""".trimIndent(),
+            Boolean::class.java, unesco.kindsByRef.keys.toTypedArray()
+        ) == true
+        return if (duplicateRef) null else edition.filterKeys { it in placeIds }
     }
 
     override fun findCatalogItems(

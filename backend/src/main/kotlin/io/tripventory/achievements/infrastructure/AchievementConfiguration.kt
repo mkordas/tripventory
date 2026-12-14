@@ -79,8 +79,7 @@ class SightAchievementMembership(
         return buildMap {
             put(WORLD_ICONS_SET, idsIn(listOf(WORLD_ICONS_COLLECTION)))
             put(ISLANDS_AND_NATURE_SET, idsIn(NATURE_COLLECTIONS))
-            if (sights.unescoEditionAvailable()) {
-                val kinds = sights.findUnescoKinds(placeIds)
+            sights.resolveUnescoKinds(placeIds)?.let { kinds ->
                 put(UNESCO_SET, kinds.keys.mapTo(linkedSetOf(), UUID::toString))
                 UnescoKind.entries.forEach { kind ->
                     put("UNESCO_${kind.name}", kinds.filterValues { it == kind }.keys.mapTo(linkedSetOf(), UUID::toString))
@@ -130,7 +129,8 @@ class CompositeAchievementMembership(
     override fun resolve(inputs: AchievementInputs): ResolvedMembership {
         val c = countries.resolve(inputs.countryIds)
         val f = flights.resolve(inputs)
-        return ResolvedMembership(c.collected + f.collected + sights.collectedBySet(inputs.placeIds), c.tpEntities + f.tpEntities)
+        val collected = c.collected + f.collected + sights.collectedBySet(inputs.placeIds)
+        return ResolvedMembership(collected, c.tpEntities + f.tpEntities, collected.keys)
     }
 
     override fun collectedBySet(userId: UUID): Map<String, Set<String>> = resolve(userId).collected
