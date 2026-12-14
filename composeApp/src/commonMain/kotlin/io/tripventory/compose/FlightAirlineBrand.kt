@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -93,30 +92,26 @@ internal data class AirlineInkBounds(val left: Int, val top: Int, val width: Int
     val aspect: Float get() = width.toFloat() / height
 }
 
-internal fun airlineInkBounds(width: Int, height: Int, isVisible: (Int, Int) -> Boolean): AirlineInkBounds? {
-    var left = width
-    var top = height
-    var right = -1
-    var bottom = -1
-    for (y in 0 until height) for (x in 0 until width) {
-        if (isVisible(x, y)) {
-            left = minOf(left, x)
-            top = minOf(top, y)
-            right = maxOf(right, x)
-            bottom = maxOf(bottom, y)
-        }
+internal const val AIRLINE_INK_PACK = "files/catalogue/airline-brand-ink.tsv"
+
+internal fun parseAirlineInkBounds(raw: String): Map<String, AirlineInkBounds> {
+    val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
+    require(lines.firstOrNull() == "mark_sha\tleft\ttop\twidth\theight")
+    val rows = lines.drop(1).map { line ->
+        val f = line.split('\t')
+        require(f.size == 5 && Regex("[0-9a-f]{40}").matches(f[0]))
+        val ink = AirlineInkBounds(f[1].toInt(), f[2].toInt(), f[3].toInt(), f[4].toInt())
+        require(ink.left in 0..159 && ink.top in 0..159 && ink.width in 1..160 && ink.height in 1..160)
+        require(ink.left + ink.width <= 160 && ink.top + ink.height <= 160)
+        f[0] to ink
     }
-    return if (right < left || bottom < top) null else AirlineInkBounds(left, top, right - left + 1, bottom - top + 1)
+    require(rows.map { it.first }.distinct().size == rows.size)
+    return rows.toMap()
 }
 
 /** A symbol uses a compact square; a wordmark gets horizontal space without stretching. */
 internal fun airlineBadgeWidth(aspect: Float): Float =
     if (aspect >= 1.8f) (aspect * 30f + 12f).coerceIn(56f, 112f) else 40f
-
-private fun ImageBitmap.inkBounds(): AirlineInkBounds = runCatching {
-    val pixels = toPixelMap()
-    airlineInkBounds(width, height) { x, y -> pixels[x, y].alpha > 0f }
-}.getOrNull() ?: AirlineInkBounds(0, 0, width, height)
 
 @OptIn(ExperimentalResourceApi::class)
 @Composable
@@ -130,16 +125,24 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
             emptyMap()
         }
     }
-    val rasters by produceState(emptyMap<String, AirlineRaster>()) {
-        value = try {
+    val rasterPack by produceState(emptyMap<String, AirlineRaster>() to emptyMap<String, AirlineInkBounds>()) {
+        val rasters = try {
             parseAirlineRasters(readBundledResourceBytes(AIRLINE_RASTER_PACK).decodeToString())
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             emptyMap()
         }
+        val ink = try {
+            parseAirlineInkBounds(readBundledResourceBytes(AIRLINE_INK_PACK).decodeToString())
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            emptyMap()
+        }
+        value = rasters to ink
     }
-    val raster = airlineRasterFor(rasters, carrier, date)
+    val raster = airlineRasterFor(rasterPack.first, carrier, date)
     val decoded by produceState<Pair<String, ImageBitmap>?>(null, raster?.path) {
         value = null
         if (raster != null) {
@@ -156,7 +159,13 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
     val bitmap = decoded?.takeIf { it.first == raster?.path }?.second
     val brand = airlineBrandFor(brands, carrier, date)
     val vector = remember(brand) { brand?.let { runCatching { it.vector() }.getOrNull() } }
-    val ink = remember(bitmap) { bitmap?.inkBounds() }
+    val ink = remember(bitmap, raster?.sha, rasterPack.second) {
+        bitmap?.let { image ->
+            rasterPack.second[raster?.sha]?.takeIf {
+                it.left + it.width <= image.width && it.top + it.height <= image.height
+            } ?: AirlineInkBounds(0, 0, image.width, image.height)
+        }
+    }
     val painter = remember(bitmap, ink) {
         if (bitmap != null && ink != null) {
             BitmapPainter(bitmap, IntOffset(ink.left, ink.top), IntSize(ink.width, ink.height))
@@ -187,7 +196,7 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
 @Composable
 private fun AirlineBrandBadge(painter: Painter?, vector: ImageVector?, width: Dp) {
     Surface(
-        color = Color.White,
+        color = Color(0xFFF8FAFC),
         shape = MaterialTheme.shapes.small,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.width(width).height(40.dp).testTag("flight-detail-airline-logo")

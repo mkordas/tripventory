@@ -41,6 +41,7 @@ class AirlineBrandRastersTest(unittest.TestCase):
 
     def test_png_is_nonempty_and_intact(self):
         self.assertEqual((160, 1), PACK.png_dimensions(png(255)))
+        self.assertEqual((160, 1, (0, 0, 160, 1)), PACK.png_info(png(255)))
         for data in (png(0), png(255)[:-4], png(255)[:42] + b"\x00" + png(255)[43:]):
             with self.assertRaises(ValueError):
                 PACK.png_dimensions(data)

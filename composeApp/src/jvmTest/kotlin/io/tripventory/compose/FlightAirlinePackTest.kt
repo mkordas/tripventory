@@ -26,6 +26,8 @@ class FlightAirlinePackTest {
         }
         assertEquals(identities.carriers.map { it.slug }.toSet(), rasters.keys)
         assertEquals(194, rasters.values.map { it.sha }.distinct().size)
+        val ink = parseAirlineInkBounds(readBundledResourceBytes(AIRLINE_INK_PACK).decodeToString())
+        assertEquals(rasters.values.map { it.sha }.toSet(), ink.keys)
         val lhDate = assertNotNull(airlineDepartureDate("2020-05-01"))
         val lufthansa = assertNotNull(identities.resolve("LH", "LH1363", lhDate))
         assertNotNull(airlineRasterFor(rasters, lufthansa, lhDate))

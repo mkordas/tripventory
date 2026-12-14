@@ -23,6 +23,8 @@ APPROVALS = META / "airline-mark-approvals.tsv"
 PREVIEW = ROOT / "build/airline-brand-preview"
 IMPORTER = ROOT / "scripts/import-airline-brand-icons.py"
 RASTER_INDEX = "airline-brand-rasters.tsv"
+INK_INDEX = "airline-brand-ink.tsv"
+INK_HEADER = ("mark_sha", "left", "top", "width", "height")
 RASTER_HEADER = ("slug", "mark_sha", "valid_from", "valid_through")
 APPROVAL_HEADER = (*RASTER_HEADER, "png_sha256", "renderer", "reviewed_on",
                    "reviewer", "rights_evidence", "scope")
@@ -137,7 +139,7 @@ def svg_dimensions(raw):
     return width, height
 
 
-def png_dimensions(data):
+def png_info(data):
     if len(data) < 33 or not data.startswith(PNG) or data[12:16] != b"IHDR":
         raise ValueError("Not a PNG")
     width, height, depth, colour, compression, filtering, interlace = struct.unpack(">IIBBBBB", data[16:29])
@@ -170,7 +172,7 @@ def png_dimensions(data):
         raise ValueError("Invalid PNG pixel stream")
     # Recover only the alpha channel; an empty/fully transparent conversion is not a logo.
     previous = [0] * width
-    visible = False
+    left_bound, top_bound, right_bound, bottom_bound = width, height, -1, -1
     for y in range(height):
         row = raw[y * stride:(y + 1) * stride]
         method = row[0]
@@ -189,11 +191,23 @@ def png_dimensions(data):
                 predict = (0, left, above, (left + above) // 2)[method]
             alpha = (row[4 + 4 * x] + predict) & 255
             current.append(alpha)
-            visible |= alpha != 0
+            if alpha:
+                left_bound = min(left_bound, x)
+                right_bound = max(right_bound, x)
+                top_bound = min(top_bound, y)
+                bottom_bound = max(bottom_bound, y)
         previous = current
-    if not visible:
+    if right_bound < left_bound or bottom_bound < top_bound:
         raise ValueError("Fully transparent PNG")
-    return width, height
+    return width, height, (left_bound, top_bound, right_bound - left_bound + 1, bottom_bound - top_bound + 1)
+
+
+def png_dimensions(data):
+    return png_info(data)[:2]
+
+
+def ink_table(bounds):
+    return table(INK_HEADER, [dict(zip(INK_HEADER, (sha, *ink))) for sha, ink in sorted(bounds.items())])
 
 
 def render(raw, output, inkscape, workspace):
@@ -262,6 +276,7 @@ def prepare(checkout, output, inkscape, preview):
             selected = approved
         selected = sorted(selected, key=lambda row: row["slug"])
         rendered = {}
+        bounds = {}
         evidence = []
         for row in selected:
             source = sources[row["slug"]]
@@ -269,7 +284,9 @@ def prepare(checkout, output, inkscape, preview):
             if mark_sha not in rendered:
                 target = marks / (mark_sha + ".png")
                 data = render(payloads[source["mark_path"]], target, inkscape, tmp)
-                rendered[mark_sha] = (sha256(data), *png_dimensions(data), len(data))
+                width, height, ink = png_info(data)
+                rendered[mark_sha] = (sha256(data), width, height, len(data))
+                bounds[mark_sha] = ink
             digest, width, height, size = rendered[mark_sha]
             if not preview and (row["png_sha256"] != digest or row["renderer"] != renderer):
                 raise ValueError(f"Rendered artwork differs from approval: {row['slug']}")
@@ -280,6 +297,7 @@ def prepare(checkout, output, inkscape, preview):
         if sum(item[3] for item in rendered.values()) > MAX_PACK_BYTES:
             raise ValueError("Airline raster pack exceeds 4 MiB")
         (catalogue / RASTER_INDEX).write_bytes(table(RASTER_HEADER, selected))
+        (catalogue / INK_INDEX).write_bytes(ink_table(bounds))
         (stage / "render-evidence.tsv").write_bytes(table(
             ("slug", "mark_sha", "png_sha256", "renderer", "width", "height", "bytes"), evidence))
         if preview:
@@ -307,15 +325,19 @@ def check_installed(release=False):
     if actual != set(expected_files):
         raise ValueError("Unexpected or missing raster assets")
     total = 0
+    bounds = {}
     for filename, digest in expected_files.items():
         path = directory / filename
         data = path.read_bytes()
-        png_dimensions(data)
+        _, _, ink = png_info(data)
+        bounds[path.stem] = ink
         total += len(data)
         if sha256(data) != digest:
             raise ValueError(f"Unapproved raster bytes: {path}")
     if total > MAX_PACK_BYTES:
         raise ValueError("Approved raster pack exceeds 4 MiB")
+    if (catalogue / INK_INDEX).read_bytes() != ink_table(bounds):
+        raise ValueError("Airline visible-ink metadata differs from approved PNG bytes")
     if release:
         # The existing draft vector pilot is separate from the full raster pack.
         with (META / "soaring-symbols.tsv").open(encoding="utf-8", newline="") as stream:

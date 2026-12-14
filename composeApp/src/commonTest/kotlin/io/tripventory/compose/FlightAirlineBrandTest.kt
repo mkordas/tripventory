@@ -130,12 +130,16 @@ class FlightAirlineBrandTest {
 
     @Test
     fun badgeUsesVisibleInkAndAspectWithoutDistortion() {
-        val ink = assertNotNull(airlineInkBounds(160, 160) { x, y -> x in 10..149 && y in 72..87 })
+        val header = "mark_sha\tleft\ttop\twidth\theight\n"
+        val row = "$sha\t10\t72\t140\t16\n"
+        val ink = assertNotNull(parseAirlineInkBounds(header + row)[sha])
         assertEquals(AirlineInkBounds(10, 72, 140, 16), ink)
         assertEquals(112f, airlineBadgeWidth(ink.aspect))
         assertEquals(40f, airlineBadgeWidth(1f))
         assertEquals(72f, airlineBadgeWidth(2f))
-        assertNull(airlineInkBounds(4, 4) { _, _ -> false })
+        assertFailsWith<IllegalArgumentException> { parseAirlineInkBounds(header + row + row) }
+        assertFailsWith<IllegalArgumentException> { parseAirlineInkBounds(header + "$sha\t30\t0\t140\t16\n") }
+        assertFailsWith<IllegalArgumentException> { parseAirlineInkBounds(header + "$sha\t0\t0\t0\t16\n") }
     }
 
     @Test
