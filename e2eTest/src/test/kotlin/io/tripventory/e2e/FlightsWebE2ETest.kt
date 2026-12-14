@@ -2,9 +2,9 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Browser
 import com.microsoft.playwright.Locator
-import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.TimeoutError
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -15,7 +15,7 @@ import java.util.regex.Pattern
 class FlightsWebE2ETest : WebE2ESupport() {
     /** Lazy Compose rows have no DOM node until they are composed near the viewport. */
     private fun revealBelow(locator: Locator) {
-        val viewport = page.viewportSize()
+        val viewport = requireNotNull(page.viewportSize()) { "The E2E browser context must have a fixed viewport" }
         page.mouse().move(viewport.width / 2.0, viewport.height / 2.0)
         repeat(24) {
             if (locator.isVisible) {
@@ -38,14 +38,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
     private fun openSeededFlight() {
         page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
+        // The clickable card merges its child semantics on Web. Locate the card by its
+        // real test tag rather than relying on an independent text node for the number.
         val card = page.locator("[id^='flight-item-']").first()
         revealBelow(card)
-        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        page.getByText("ARRIVED", Page.GetByTextOptions().setExact(true)).first().waitFor()
         assertEquals(0, page.getByText("Change history").count(), "The per-flight change history button was removed")
         card.clickCompose()
         page.waitForCondition { page.url().contains("#/flights/") }
         page.locator("#flight-detail-number").waitFor()
+        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("ARRIVED", Page.GetByTextOptions().setExact(true)).waitFor()
     }
 
     @Test
@@ -63,21 +65,22 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         openSeededFlight()
-        val country = page.getByText("Country count", Page.GetByTextOptions().setExact(true))
-        val timeZones = page.getByText("Time zones", Page.GetByTextOptions().setExact(true))
-        val weather = page.getByText("Weather now", Page.GetByTextOptions().setExact(true))
-        val remove = page.getByText("Remove flight", Page.GetByTextOptions().setExact(true))
+        val country = page.locator("#flight-detail-country")
+        val timeZones = page.locator("#flight-detail-timezones")
+        val weather = page.locator("#flight-detail-weather")
+        val remove = page.locator("#flight-detail-remove")
         captureEvidence("flight-detail-wide-light")
         revealBelow(country)
         val counted = page.locator("#flight-detail-stay-counted")
         revealBelow(counted)
         revealBelow(timeZones)
-        revealBelow(page.getByText("No time change: both airports are on UTC+2."))
+        revealBelow(page.locator("#flight-detail-tz-summary"))
+        page.getByText("No time change: both airports are on UTC+2.").waitFor()
         revealBelow(page.locator("#flight-detail-aircraft"))
         revealBelow(weather)
         captureEvidence("flight-detail-wide-light-sections")
-        revealBelow(page.getByText("Share as text", Page.GetByTextOptions().setExact(true)))
-        revealBelow(page.getByText("Add to calendar", Page.GetByTextOptions().setExact(true)))
+        revealBelow(page.locator("#flight-detail-share"))
+        revealBelow(page.locator("#flight-detail-calendar"))
         revealBelow(remove)
 
         page.setViewportSize(390, 844)
@@ -108,7 +111,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `removing a flight from its page takes it out of the list`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         openSeededFlight()
-        val remove = page.getByText("Remove flight", Page.GetByTextOptions().setExact(true))
+        val remove = page.locator("#flight-detail-remove")
         revealBelow(remove)
         remove.clickCompose()
         page.getByText("Remove this flight?").waitFor()
