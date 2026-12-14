@@ -105,11 +105,11 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
                 state = OnThisDayState()
                 cached = false
             }
-            val saved = if (isRetryableForOffline(failure) && failure !is UnsupportedOperationException)
-                readCache?.load(OfflineReadCache.KEY_ON_THIS_DAY, OnThisDayPageDto.serializer()) else null
-            val local = if (saved?.date == today) saved.copy(nextCursor = null)
-                else if (isRetryableForOffline(failure) && failure !is UnsupportedOperationException && readCache != null)
-                    offlineAnniversaries(readCache, today) else null
+            val offline = isRetryableForOffline(failure) && failure !is UnsupportedOperationException
+            val saved = if (offline) readCache?.load(OfflineReadCache.KEY_ON_THIS_DAY, OnThisDayPageDto.serializer())?.takeIf { it.date == today } else null
+            // A saved first page that had more results is incomplete: prefer the full list derived from the local caches.
+            val local = if (saved != null && saved.nextCursor == null) saved
+                else if (offline && readCache != null) offlineAnniversaries(readCache, today) ?: saved?.copy(nextCursor = null) else null
             if (local != null) {
                 state = OnThisDayState(expanded = state.expanded).withPage(local, append = false)
                 cached = true
