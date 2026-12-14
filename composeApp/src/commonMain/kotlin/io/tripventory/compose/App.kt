@@ -424,7 +424,26 @@ fun App(
                             }
                         }
                         if (selectedDestination == AppDestination.OVERVIEW) {
-                            Text(strings.text(UiText.APP_TAGLINE), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Text(
+                                    strings.text(UiText.APP_TAGLINE),
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                if (route != AppRoute.Trash) {
+                                    io.tripventory.compose.wrapped.OverviewWorldmark(
+                                    api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
+                                    aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState.summary, pendingMutations),
+                                    localRevision = offlineCopyStatus.worldmarkRevision,
+                                    onOpen = { navigate(AppRoute.WrappedWorldmark) }
+                                )
+                                }
+                            }
                             if (googleAuthProvider != null && googleAccount != null) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
@@ -480,18 +499,9 @@ fun App(
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlightImport = { navigate(AppRoute.FlightImport) },
                             firstAtlasDismissed = firstAtlasDismissed,
-                            onDismissFirstAtlas = { firstAtlasDismissed = true },
-                            header = {
-                                io.tripventory.compose.wrapped.OverviewWorldmark(
-                                    api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
-                                    aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState.summary, pendingMutations),
-                                    localRevision = offlineCopyStatus.worldmarkRevision,
-                                    onOpen = { navigate(AppRoute.WrappedWorldmark) }
-                                )
-                            }
+                            onDismissFirstAtlas = { firstAtlasDismissed = true }
                         )
                     }
-                    item { HomeWorldCollections(api = activeTravelDataApi, languageTag = activeLanguageTag, accountNamespace = accountNamespace) }
                     if (overviewPrefs.showRarityVaultPreview) {
                         item {
                             OverviewRarestFindsBand(
