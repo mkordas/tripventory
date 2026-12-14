@@ -62,7 +62,7 @@ fi
 script="/tmp/tripventory-preview-runtime-$GITHUB_RUN_ID.sh"
 gh codespace cp -c "$name" "$(dirname "$0")/preview-runtime.sh" "remote:$script"
 args="$pr $sha $key"
-if remote "bash $script check $args"; then
+if scope="$(remote "bash $script check $args")"; then
   echo "Exact requested revision already running."
 else
   incoming=-
@@ -71,11 +71,14 @@ else
     gh codespace cp -c "$name" "$PREVIEW_ARCHIVE" "remote:$incoming"
   fi
   remote "bash $script deploy $args $incoming"
+  scope="$(remote "bash $script check $args")"
 fi
+[[ "$scope" =~ ^/preview/p$pr-$sha-[a-f0-9]{32}$ ]] ||
+  { echo "Invalid preview session path." >&2; exit 1; }
 gh codespace ports visibility 8081:private -c "$name"
 url="$(gh codespace ports -c "$name" --json sourcePort,visibility,browseUrl |
   jq -er '.[] | select((.sourcePort|tonumber) == 8081 and (.visibility|ascii_downcase) == "private") | .browseUrl')"
 [[ "$url" == "https://$name-8081.app.github.dev" || "$url" == "https://$name-8081.app.github.dev/" ]] ||
   { echo "Expected a private forwarded HTTPS URL." >&2; exit 1; }
-remote "bash $script check $args && rm -f $script"
-printf 'url=%s\nexpires_at=%s\ncodespace=%s\n' "$url" "$(( $(date +%s) + 1800 ))" "$name" >>"$GITHUB_OUTPUT"
+[[ "$(remote "bash $script check $args && rm -f $script")" == "$scope" ]]
+printf 'url=%s\nexpires_at=%s\ncodespace=%s\n' "${url%/}$scope/" "$(( $(date +%s) + 1800 ))" "$name" >>"$GITHUB_OUTPUT"

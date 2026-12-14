@@ -11,7 +11,7 @@ chmod 700 "$state"
 state="$(cd "$state" && pwd)"
 identity="$pr:$sha:$key"
 bundle="$state/bundle"
-url=http://127.0.0.1:8081
+origin=http://127.0.0.1:8081
 pgdata="$state/pgdata"
 export PGHOST=127.0.0.1 PGPORT=54329 PGUSER=tripventory
 
@@ -21,6 +21,10 @@ cached() {
      "$(cat "$bundle/backend-key" 2>/dev/null)" == "$key" ]]
 }
 ready() {
+  local scope url
+  scope="$(cat "$state/scope" 2>/dev/null)" || return 1
+  [[ "$scope" =~ ^/preview/p$pr-$sha-[a-f0-9]{32}$ ]] || return 1
+  url="$origin$scope"
   [[ "$(cat "$state/ready" 2>/dev/null)" == "$identity" ]] &&
     curl -fsS --max-time 2 "$url/actuator/health/readiness" >/dev/null &&
     curl -fsS --max-time 2 "$url/api/v1/dev/status" |
@@ -48,7 +52,7 @@ stop_current() {
 
 case "$command" in
   cached) cached; exit ;;
-  check) ready; exit ;;
+  check) ready && cat "$state/scope"; exit ;;
   deploy)
     archive=${1:--}
     exec 8>"$state/deploy.lock"
@@ -97,6 +101,11 @@ exec 9>"$state/service.lock"
 flock -n 9 || { echo "Preview service already running." >&2; exit 1; }
 printf '%s\n' "$$" >"$state/pid"
 rm -f "$state/ready"
+# Every new process gets a fresh context path, even if its database/build were reused.
+# Old tabs keep their old API base and cannot address the replacement application.
+previous_scope="$(cat "$state/scope" 2>/dev/null || true)"
+scope="/preview/p$pr-$sha-$(tr -d '-' </proc/sys/kernel/random/uuid)"
+url="$origin$scope"
 backend_pid=""
 pg_started=false
 cleanup() {
@@ -137,7 +146,7 @@ fi
 env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 \
   java -Xms64m -Xmx768m -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 \
   -jar "$bundle/app.jar" --spring.profiles.active=local \
-  --server.address=127.0.0.1 --server.port=8081 --server.forward-headers-strategy=framework \
+  --server.address=127.0.0.1 --server.port=8081 --server.servlet.context-path="$scope" --server.forward-headers-strategy=framework \
   --spring.lifecycle.timeout-per-shutdown-phase=5s \
   --spring.datasource.url=jdbc:postgresql://127.0.0.1:54329/tripventory \
   --spring.datasource.username=tripventory --spring.datasource.password=preview-local-only \
@@ -168,6 +177,12 @@ if $fresh; then
   if [[ "$flights/$visits/$trips" != "10/6/2" ]]; then tail -n 60 "$state/backend.log" >&2; exit 1; fi
   printf '%s\n' "$db_key" >"$state/db-key"
 fi
+# Assert the old API and unscoped API do not reach this application's database.
+[[ "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/api/v1/flights")" == 404 ]]
+if [[ "$previous_scope" =~ ^/preview/p[0-9]+-[a-f0-9]{40}-[a-f0-9]{32}$ ]]; then
+  [[ "$(curl -sS -o /dev/null -w '%{http_code}' "$origin$previous_scope/api/v1/flights")" == 404 ]]
+fi
+printf '%s\n' "$scope" >"$state/scope"
 printf '%s\n' "$identity" >"$state/ready"
 echo "Preview ready in $((SECONDS-started))s (fresh database: $fresh)"
 echo "Backend RSS: $(ps -o rss= -p "$backend_pid" | tr -d ' ') KiB; database disk: $(du -sh "$pgdata" | cut -f1)"

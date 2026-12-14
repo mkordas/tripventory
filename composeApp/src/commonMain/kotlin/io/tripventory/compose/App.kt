@@ -248,7 +248,7 @@ fun App(
         return
     }
     val tokenProvider = googleAuthProvider ?: accessTokenProvider
-    val accountNamespace = googleAccount?.subject ?: "local"
+    val accountNamespace = googleAccount?.subject ?: previewAccountNamespace(platformApiBaseUrl()) ?: "local"
     val setBrowseMemory = remember(accountNamespace) { io.tripventory.compose.explore.SetBrowseMemory() }
     val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
@@ -324,8 +324,10 @@ fun App(
         }
     }
 
-    LaunchedEffect(airportCatalogue, accountNamespace) { airportCatalogue.refreshInBackground() }
-    LaunchedEffect(placeCatalogue, accountNamespace) { placeCatalogue.refreshInBackground() }
+    if (previewAccountNamespace(platformApiBaseUrl()) == null) {
+        LaunchedEffect(airportCatalogue, accountNamespace) { airportCatalogue.refreshInBackground() }
+        LaunchedEffect(placeCatalogue, accountNamespace) { placeCatalogue.refreshInBackground() }
+    }
 
     LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }
 

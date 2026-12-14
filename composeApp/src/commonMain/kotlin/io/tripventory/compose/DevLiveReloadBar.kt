@@ -45,10 +45,24 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 
 private val devStatusJson = Json { ignoreUnknownKeys = true }
-private val codespacesPreviewOrigin = Regex("https://[a-z0-9-]+-8081[.]app[.]github[.]dev")
+private val codespacesPreviewOrigin = Regex("https://[a-z0-9-]+-8081[.]app[.]github[.]dev(?:/preview/p[0-9]+-[a-f0-9]{40}-[a-f0-9]{32})?")
+private val scopedPreviewUrl = Regex("https://[a-z0-9-]+-8081[.]app[.]github[.]dev/preview/(p[0-9]+-[a-f0-9]{40}-[a-f0-9]{32})")
 
 internal fun isCodespacesPreviewUrl(baseUrl: String): Boolean =
     codespacesPreviewOrigin.matches(baseUrl.trimEnd('/'))
+
+/** A generation belongs to exactly one deployed revision. Never reuse a previous tab's outbox. */
+internal fun previewAccountNamespace(baseUrl: String): String? =
+    scopedPreviewUrl.matchEntire(baseUrl.trimEnd('/'))?.groupValues?.get(1)?.let { "preview-$it" }
+
+internal fun previewReferenceStorage(storage: io.tripventory.shared.offline.OfflineCacheStorage): io.tripventory.shared.offline.OfflineCacheStorage {
+    val namespace = previewAccountNamespace(platformApiBaseUrl()) ?: return storage
+    return object : io.tripventory.shared.offline.OfflineCacheStorage {
+        override fun getStringOrNull(key: String) = storage.getStringOrNull("$namespace.$key")
+        override fun putString(key: String, value: String) = storage.putString("$namespace.$key", value)
+        override fun remove(key: String) = storage.remove("$namespace.$key")
+    }
+}
 
 internal fun formatDevBuildLabel(status: DevStatusDto, maxBranchLength: Int = 28): String {
     val cleanBranch = status.branch.trim().ifEmpty { "local" }

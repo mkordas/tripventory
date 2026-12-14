@@ -22,6 +22,18 @@ class DevLiveReloadBarTest {
     }
 
     @Test
+    fun scopedPreviewNamespacesNeverShareLocalOrOtherGenerationData() {
+        val origin = "https://tv-managed-8081.app.github.dev"
+        val first = "$origin/preview/p235-" + "a".repeat(40) + "-" + "b".repeat(32)
+        val second = "$origin/preview/p235-" + "a".repeat(40) + "-" + "c".repeat(32)
+        assertTrue(isCodespacesPreviewUrl(first))
+        assertNotNull(previewAccountNamespace(first))
+        assertFalse(previewAccountNamespace(first) == previewAccountNamespace(second))
+        assertNull(previewAccountNamespace(origin))
+        assertNull(previewAccountNamespace("http://127.0.0.1:8081"))
+    }
+
+    @Test
     fun formatsCleanAndDirtyBranchRevisionLabels() {
         val clean = DevStatusDto(branch = "main", revision = "a1b2c3d", dirty = false)
         assertEquals("main @ a1b2c3d", formatDevBuildLabel(clean))

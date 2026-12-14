@@ -59,7 +59,10 @@ elif a[:2] == ["run", "download"]:
         sys.exit(9)
 elif a[:2] == ["codespace", "ports"] and "--json" in a:
     print('[{"sourcePort":8081,"visibility":"private","browseUrl":"https://tv-managed-8081.app.github.dev"}]')
-elif a[:2] in (["codespace","ssh"], ["codespace","cp"], ["codespace","stop"], ["codespace","ports"]):
+elif a[:2] == ["codespace","ssh"]:
+    if " check " in a[-1]:
+        print("/preview/p5-"+"1"*40+"-"+"a"*32)
+elif a[:2] in (["codespace","cp"], ["codespace","stop"], ["codespace","ports"]):
     pass
 else:
     sys.exit(9)
@@ -145,7 +148,7 @@ class PreviewControlsTest(unittest.TestCase):
     def test_running_exact_revision_skips_bundle_transfer(self):
         result = self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview")
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertIn("url=https://tv-managed-8081.app.github.dev", self.output.read_text())
+        self.assertIn("url=https://tv-managed-8081.app.github.dev/preview/p5-"+"1"*40+"-"+"a"*32+"/", self.output.read_text())
         self.assertRegex(self.output.read_text(), r"expires_at=\d+")
         self.assertIn("codespace=tv-managed", self.output.read_text())
         transfers = [command for command in self.commands() if command[:2] == ["codespace", "cp"]]

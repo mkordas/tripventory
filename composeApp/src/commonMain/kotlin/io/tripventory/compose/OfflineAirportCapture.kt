@@ -33,7 +33,7 @@ private const val AIRPORT_REFRESH_TIMEOUT_MS = 90_000L
 /** Public reference data, shared by all accounts. Lazy: nothing is read or parsed until the first offline search. */
 @Composable
 internal fun rememberAirportCatalogue(api: FlightApi, preferences: Settings): AirportOfflineCatalogue = remember(api) {
-    val store = AirportLocalStore(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(preferences)))
+    val store = AirportLocalStore(previewReferenceStorage(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(preferences))))
     AirportOfflineCatalogue(store, AirportCatalogSync({ known -> api.airportSnapshot(known) }, store))
 }
 

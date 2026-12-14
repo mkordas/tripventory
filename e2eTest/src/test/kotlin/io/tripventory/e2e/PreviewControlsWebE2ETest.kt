@@ -11,13 +11,18 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `preview offers native stop without polling or SSE`() = withFailureArtifact {
-        val preview = "https://tv-managed-8081.app.github.dev"
+        val originUrl = "https://tv-managed-8081.app.github.dev"
+        val preview = "$originUrl/preview/p235-" + "a".repeat(40) + "-" + "b".repeat(32)
         val api = System.getProperty("tripventory.backend.baseUrl", "http://127.0.0.1:8081")
         var statusRequests = 0
         var eventRequests = 0
         var manageRequests = 0
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        context.route("$preview/**") { route ->
+        context.route("$originUrl/**") { route ->
+            if (!route.request().url().startsWith("$preview/")) {
+                route.fulfill(Route.FulfillOptions().setStatus(404).setBody("Expired preview"))
+                return@route
+            }
             val path = route.request().url().removePrefix(preview)
             when {
                 path == "/api/v1/dev/status" -> {
@@ -44,7 +49,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
             route.fulfill(Route.FulfillOptions().setContentType("text/html").setBody("<p>Manage Codespaces</p>"))
         }
         page.clock().install()
-        page.navigate(preview)
+        page.navigate("$preview/")
         page.getByText("Your travel in numbers").waitFor()
         page.locator("#manage-preview").waitFor()
         page.locator("#dev-build-badge").waitFor()
