@@ -1,28 +1,21 @@
 package io.tripventory.compose
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,147 +29,101 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.offline.OfflineReadCache
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.builtins.ListSerializer
 
-@Composable
-internal fun HomeWorldCollections(
-    api: TravelDataApi,
-    languageTag: String,
-    accountNamespace: String = "local",
-    refreshKey: Int = 0
-) {
-    val strings = LocalUiStrings.current
-    val readCache = rememberOfflineReadCache(accountNamespace)
-    var sights by remember(accountNamespace) {
-        mutableStateOf(
-            readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
-        )
-    }
-    var loading by remember(accountNamespace) { mutableStateOf(sights.isEmpty()) }
-    var loadError by remember(accountNamespace) { mutableStateOf(false) }
-    var retryTick by remember(accountNamespace) { mutableIntStateOf(0) }
-    var expanded by remember(accountNamespace) { mutableStateOf(false) }
-    var showVisitedOnly by remember(accountNamespace) { mutableStateOf(false) }
+/** One account-scoped catalogue read supplies the map's pins and its compact lifetime progress control. */
+internal data class OverviewSightsState(
+    val sights: List<SightCatalogItemDto>? = null,
+    val loadError: Boolean = false,
+    val retry: () -> Unit = {}
+)
 
-    LaunchedEffect(api, accountNamespace, languageTag, refreshKey, retryTick) {
-        loading = true
-        // Fetch in parallel; a superseded effect run must cancel cleanly instead of being recorded as a failure.
-        val sightsResult = cancellableRunCatching { api.listTopSights() }
-        sightsResult.onSuccess {
+@Composable
+internal fun rememberOverviewSights(
+    api: TravelDataApi,
+    readCache: OfflineReadCache,
+    languageTag: String,
+    accountNamespace: String,
+    refreshKey: Any?
+): OverviewSightsState {
+    val serializer = ListSerializer(SightCatalogItemDto.serializer())
+    var sights by remember(accountNamespace, readCache, languageTag) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, serializer))
+    }
+    var loadError by remember(accountNamespace, readCache, languageTag) { mutableStateOf(false) }
+    var retryTick by remember(accountNamespace, readCache) { mutableIntStateOf(0) }
+
+    LaunchedEffect(api, accountNamespace, readCache, languageTag, refreshKey, retryTick) {
+        loadError = false
+        val result = cancellableRunCatching { api.listTopSights() }
+        result.onSuccess {
             val sorted = it.sortedBy(SightCatalogItemDto::rank)
             sights = sorted
-            readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sorted)
+            readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, serializer, sorted)
         }
-        loadError = sightsResult.isFailure && sights.isEmpty()
-        loading = false
+        loadError = result.isFailure && sights == null
     }
+    return OverviewSightsState(sights, loadError, retry = { retryTick++ })
+}
 
-    val visitedSights = remember(sights) { sights.filter(SightCatalogItemDto::visited) }
-    val totalCatalogCount = sights.size
+/** A single action in the map card, not a second dashboard section. */
+@Composable
+internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsidePeriod: Boolean) {
+    val strings = LocalUiStrings.current
+    val sights = state.sights
+    var expanded by remember { mutableStateOf(false) }
+    var showVisitedOnly by remember { mutableStateOf(false) }
+    val visitedSights = remember(sights) { sights.orEmpty().filter(SightCatalogItemDto::visited) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-        if (loadError) {
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = strings.text(UiTextWorld.HOME_COLLECTIONS_ERROR),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextButton(onClick = { retryTick++ }) {
-                        Text(strings.text(UiTextWorld.DASHBOARD_RETRY))
-                    }
-                }
-            }
-        }
-
-
-        Card(
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    if (state.loadError) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(strings.text(UiTextWorld.HOME_TOP_SIGHTS_TITLE), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        strings.text(UiTextWorld.HOME_SIGHTS_PROGRESS, visitedSights.size.toString(), totalCatalogCount.toString()),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.testTag("home-sights-progress")
-                    )
-                }
-
-                if (visitedSights.isNotEmpty()) {
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        visitedSights.forEach { sight ->
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.width(84.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Box(
-                                    Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text("#${sight.rank}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                                }
-                                Text(
-                                    sight.name,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                } else if (!loading) {
-                    Text(
-                        strings.text(UiTextWorld.HOME_SIGHTS_EMPTY, totalCatalogCount.toString()),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(
-                        onClick = { expanded = true },
-                        modifier = Modifier.testTag("home-sights-browse-all")
-                    ) {
-                        Text(strings.text(UiTextWorld.HOME_SIGHTS_BROWSE_ALL))
+            Text(
+                strings.text(UiTextWorld.HOME_COLLECTIONS_ERROR),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            TextButton(onClick = state.retry) { Text(strings.text(UiTextWorld.DASHBOARD_RETRY)) }
+        }
+    } else if (sights != null) {
+        TextButton(
+            onClick = { expanded = true },
+            modifier = Modifier.fillMaxWidth().testTag("home-sights-browse-all")
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(strings.text(UiTextWorld.HOME_TOP_SIGHTS_TITLE), style = MaterialTheme.typography.labelLarge)
+                    if (lifetimeOutsidePeriod) {
+                        Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME), style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+                Text(
+                    strings.text(UiTextWorld.HOME_SIGHTS_PROGRESS, visitedSights.size.toString(), sights.size.toString()),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.testTag("home-sights-progress")
+                )
+                Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null)
             }
         }
     }
 
     if (expanded) {
-        val visibleSights = if (showVisitedOnly) visitedSights else sights
+        val visibleSights = if (showVisitedOnly) visitedSights else sights.orEmpty()
         androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { expanded = false },
             title = { Text(strings.text(UiTextWorld.HOME_SIGHTS_DIALOG_TITLE)) },
