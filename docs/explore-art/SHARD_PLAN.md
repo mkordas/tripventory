@@ -1,6 +1,6 @@
 # Living Atlas Place-Art Registry, Briefs & Shard Plan (TV-812)
 
-**Current concept coverage: 1,480 / 1,480 individual editorial drafts across 40 shards.** The visual and factual readiness gate is separate: all remain DRAFT. All 487 serial-property drafts now have named representative proposals; 277 are recorded in the source research ledger. Bosra has a known official/pinned coordinate discrepancy and remains blocked from READY. All other proposals still require visual and rights verification. The historical editorial-pass counts below describe intermediate milestones, not the current remaining concept backlog.
+**Current concept coverage: 1,480 / 1,480 individual editorial drafts across 40 shards.** The visual and factual readiness gate is separate: all remain DRAFT. All 487 serial-property drafts now have named representative proposals; 277 are recorded in the source research ledger. Bosra's stale pinned Area 1 coordinate has been corrected against the current WHC table; the full two-component sequence now reconciles. All proposals still require visual and rights verification; none is READY. The historical editorial-pass counts below describe intermediate milestones, not the current remaining concept backlog.
 
 Contract: [`docs/architecture/EXPLORE_ARCHITECTURE.md#registry-and-briefs`](../architecture/EXPLORE_ARCHITECTURE.md#registry-and-briefs).
 
