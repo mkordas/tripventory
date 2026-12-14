@@ -180,6 +180,16 @@ class GenerateArtRegistryTest(unittest.TestCase):
             self.assertEqual(candidate["representative_component"], default["representative_component"], key)
             self.assertIn(candidate["source"], default["references"].split("|"), key)
             self.assertTrue(active[key]["representative_component"].strip(), key)
+            if "composition" in candidate:
+                self.assertEqual(candidate["composition"], default["composition"], key)
+                for label in ("24 dp:", "48 dp:", "PLATE:"):
+                    self.assertIn(label, default["composition"], key)
+            if "signature_feature" in candidate:
+                self.assertEqual(candidate["signature_feature"], default["signature_feature"], key)
+                self.assertIn(default["signature_feature"], default["candidate_features"].split("|"), key)
+                self.assertIn(default["signature_feature"], default["composition"], key)
+                if active[key]["brief_review_status"] == "DRAFT":
+                    self.assertTrue(active[key]["primary_motif"].strip(), key)
 
     def test_icon_audit_component_queue_matches_live_serial_briefs(self):
         places, _, _ = gen.load_canonical_places(gen.ROOT)

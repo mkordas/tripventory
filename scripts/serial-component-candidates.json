@@ -218,5 +218,104 @@
     "source": "https://whc.unesco.org/en/list/1279/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
     "concept_note": "white Tibetan-style stupa in Taihuai; verify the Tayuan Temple stupa and actual silhouette before drawing",
     "composition": "24 dp: broad white stupa body and stepped upper spire. 48 dp: simplified base tiers. PLATE: documented Taihuai temple setting."
+  },
+  "unesco-911": {
+    "unesco_ref": "911",
+    "component_ref": "911-001",
+    "official_component_ref": "911bis-001",
+    "official_latitude": 27.726388888888888,
+    "official_longitude": 117.72527777777778,
+    "representative_component": "Mount Wuyi (Part 1) (911bis-001; pinned 911-001)",
+    "source": "https://whc.unesco.org/en/list/911/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "UNESCO decision 23 COM VIII.C.1 describes the scenic lower gorge; avoid a generic aerial river delta.",
+    "composition": "24 dp: winding Nine-Bend River between steep rounded rock cliffs, one clear river bend. 48 dp: add a forested ridge. PLATE: verified Nine-Bend Stream gorge view.",
+    "candidate_features": "winding Nine-Bend River between steep rounded rock cliffs|green forest slopes|narrow water band",
+    "signature_feature": "winding Nine-Bend River between steep rounded rock cliffs"
+  },
+  "sight-potala-palace": {
+    "unesco_ref": "707",
+    "component_ref": "707-001",
+    "representative_component": "Potala Palace (707-001)",
+    "source": "https://whc.unesco.org/en/list/707/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Do not conflate the palace with Jokhang or Norbulingka; verify specific roof and window placement.",
+    "composition": "24 dp: massive stepped white palace walls with central red palace block; preserve the tiered silhouette even in monochrome. 48 dp: add a few regular window bands. PLATE: documented Marpo Ri hillside viewpoint.",
+    "candidate_features": "massive stepped white palace walls with central red palace block|rocky hill base|repeated dark window rows",
+    "signature_feature": "massive stepped white palace walls with central red palace block"
+  },
+  "sight-borobudur": {
+    "unesco_ref": "592",
+    "component_ref": "592-001",
+    "representative_component": "Borobudur Temple (592-001)",
+    "source": "https://whc.unesco.org/en/list/592/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Keep the bell-stupa-and-terrace combination distinct from isolated solid stupas; verify visible perforations and perspective.",
+    "composition": "24 dp: perforated bell-shaped stupa on concentric stepped terraces; one dominant bell and a few terrace steps. 48 dp: add a second smaller bell and one large opening pattern. PLATE: documented elevated temple view, no invented skyline.",
+    "candidate_features": "perforated bell-shaped stupa on concentric stepped terraces|central large solid stupa|low stepped platform",
+    "signature_feature": "perforated bell-shaped stupa on concentric stepped terraces"
+  },
+  "unesco-927": {
+    "unesco_ref": "927",
+    "component_ref": "927-002",
+    "representative_component": "Archaeological Remains of Sarnath (927-002)",
+    "source": "https://whc.unesco.org/en/list/927/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Keep Dhamek distinct from Chaukandi and hemispherical Sanchi stupas; verify masonry and ornament before drawing.",
+    "composition": "24 dp: cylindrical Dhamek Stupa with carved stone bands; tall blunt cylinder above a wider base. 48 dp: one simplified horizontal carved band. PLATE: documented main archaeological enclosure.",
+    "candidate_features": "cylindrical Dhamek Stupa with carved stone bands|low brick monastery ruins|grass court",
+    "signature_feature": "cylindrical Dhamek Stupa with carved stone bands"
+  },
+  "sight-bialowieza": {
+    "unesco_ref": "33",
+    "component_ref": "33-002",
+    "official_component_ref": "33ter-002",
+    "official_latitude": 52.7275,
+    "official_longitude": 23.899166666666666,
+    "representative_component": "Bialowieza Forest (Poland) (33ter-002; pinned 33-002)",
+    "source": "https://whc.unesco.org/en/list/33/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Polish component is one part of a transboundary property, not the whole site; no promise of a wildlife encounter.",
+    "composition": "24 dp: European bison silhouette with high shoulder hump and low head; strong animal profile, no tree clutter. 48 dp: add one large old-growth trunk. PLATE: documented forest habitat.",
+    "candidate_features": "European bison silhouette with high shoulder hump and low head|old-growth broadleaf trunks|fallen deadwood on forest floor",
+    "signature_feature": "European bison silhouette with high shoulder hump and low head"
+  },
+  "sight-glacier-national-park": {
+    "unesco_ref": "354",
+    "component_ref": "354-001",
+    "official_component_ref": "354rev-001",
+    "official_latitude": 48.756055555555555,
+    "official_longitude": -113.77977777777778,
+    "representative_component": "Waterton Glacier International Peace Park (United States of America) (354rev-001; pinned 354-001)",
+    "source": "https://whc.unesco.org/en/list/354/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "US component selected for curated Glacier National Park identity; do not imply the Canadian park is separate from the UNESCO property. WHC uses the same revised ID for both countries, so country and coordinates disambiguate.",
+    "composition": "24 dp: long glacial lake framed by steep Rocky Mountain ridges; preserve a visible lake opening between ridges. 48 dp: add one forested shore band. PLATE: documented Lake McDonald viewpoint.",
+    "candidate_features": "long glacial lake framed by steep Rocky Mountain ridges|forest shoreline|narrow lake reflection",
+    "signature_feature": "long glacial lake framed by steep Rocky Mountain ridges"
+  },
+  "unesco-1563": {
+    "unesco_ref": "1563",
+    "component_ref": "1563-001",
+    "representative_component": "Eastern Oasis (1563-001)",
+    "source": "https://whc.unesco.org/en/list/1563/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Irrigation is a core heritage attribute; avoid a single generic desert palm or unrelated fortress.",
+    "composition": "24 dp: dense date-palm canopy with open irrigation channel; two or three palm crowns and a clear water gap. 48 dp: add a simple cultivated plot edge. PLATE: documented Eastern Oasis agricultural landscape.",
+    "candidate_features": "dense date-palm canopy with open irrigation channel|earthen settlement at oasis edge",
+    "signature_feature": "dense date-palm canopy with open irrigation channel"
+  },
+  "unesco-1592": {
+    "unesco_ref": "1592",
+    "component_ref": "1592-004",
+    "representative_component": "Area of City Site (1592-004)",
+    "source": "https://whc.unesco.org/en/list/1592/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Jade is a symbolic archaeological association, not architecture. Verify artifact provenance within the selected component before READY.",
+    "composition": "24 dp: square jade cong silhouette with circular central aperture, shown in a simple oblique view. 48 dp: add a few broad corner bands. PLATE: documented artifact-inspired symbolic composition only.",
+    "candidate_features": "square jade cong silhouette with circular central aperture|layered corners",
+    "signature_feature": "square jade cong silhouette with circular central aperture"
+  },
+  "unesco-1765": {
+    "unesco_ref": "1765",
+    "component_ref": "1765-001",
+    "representative_component": "Town Area Porcelain Production Center (1765-001)",
+    "source": "https://whc.unesco.org/en/list/1765/maps/ (UNESCO WHC component listing, licence unverified for visual assets)",
+    "concept_note": "Porcelain is symbolic of the industrial property, not a standing monument; verify a historic vessel form and provenance without copying ornament.",
+    "composition": "24 dp: blue-and-white porcelain vessel silhouette; one rounded body and narrow neck, legible in monochrome. 48 dp: add one broad original underglaze band. PLATE: documented kiln-production context only if compatible with the vessel's provenance.",
+    "candidate_features": "blue-and-white porcelain vessel silhouette|simple original underglaze ornament",
+    "signature_feature": "blue-and-white porcelain vessel silhouette"
   }
 }
