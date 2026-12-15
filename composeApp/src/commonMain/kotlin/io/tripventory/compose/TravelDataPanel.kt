@@ -466,6 +466,37 @@ internal fun CollectionsCard(
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (showHeading) Text(strings.text(UiText.COLLECTIONS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            TextButton(
+                onClick = { focus.clearFocus(force = true); creating = !creating },
+                enabled = !memberBusy,
+                modifier = Modifier.testTag("collection-new-toggle")
+            ) {
+                if (!creating) Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(strings.text(if (creating) UiText.COMMON_CANCEL else UiText.NEW_COLLECTION),
+                    modifier = Modifier.padding(start = if (creating) 0.dp else 6.dp))
+            }
+            if (creating) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(name, { name = it }, modifier = Modifier.weight(1f).testTag("collection-name"), label = { Text(strings.text(UiText.NEW_COLLECTION)) }, singleLine = true, enabled = !memberBusy)
+                Button(onClick = {
+                    focus.clearFocus(force = true)
+                    memberBusy = true
+                    scope.launch {
+                        try {
+                            cancellableRunCatching { api.createCollection(CreateCollectionRequestDto(name)) }
+                                .onSuccess { created ->
+                                    name = ""
+                                    creating = false
+                                    choosing = false
+                                    collections = listOf(created) + collections
+                                    selectedCollection = created.id
+                                    refreshCollections()
+                                    message = strings.text(UiText.COLLECTION_CREATED)
+                                }
+                                .onFailure { message = strings.text(UiText.CREATE_COLLECTION_FAILED) }
+                        } finally { memberBusy = false }
+                    }
+                }, enabled = name.isNotBlank() && !memberBusy, modifier = Modifier.testTag("collection-create")) { Text(strings.text(UiText.CREATE)) }
+            }
             if (selected != null) {
                 CollectionChoice(
                     collection = selected,
@@ -502,37 +533,6 @@ internal fun CollectionsCard(
                         }
                     }
                 }
-            }
-            TextButton(
-                onClick = { focus.clearFocus(force = true); creating = !creating },
-                enabled = !memberBusy,
-                modifier = Modifier.testTag("collection-new-toggle")
-            ) {
-                if (!creating) Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(strings.text(if (creating) UiText.COMMON_CANCEL else UiText.NEW_COLLECTION),
-                    modifier = Modifier.padding(start = if (creating) 0.dp else 6.dp))
-            }
-            if (creating) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(name, { name = it }, modifier = Modifier.weight(1f).testTag("collection-name"), label = { Text(strings.text(UiText.NEW_COLLECTION)) }, singleLine = true, enabled = !memberBusy)
-                Button(onClick = {
-                    focus.clearFocus(force = true)
-                    memberBusy = true
-                    scope.launch {
-                        try {
-                            cancellableRunCatching { api.createCollection(CreateCollectionRequestDto(name)) }
-                                .onSuccess { created ->
-                                    name = ""
-                                    creating = false
-                                    choosing = false
-                                    collections = listOf(created) + collections
-                                    selectedCollection = created.id
-                                    refreshCollections()
-                                    message = strings.text(UiText.COLLECTION_CREATED)
-                                }
-                                .onFailure { message = strings.text(UiText.CREATE_COLLECTION_FAILED) }
-                        } finally { memberBusy = false }
-                    }
-                }, enabled = name.isNotBlank() && !memberBusy, modifier = Modifier.testTag("collection-create")) { Text(strings.text(UiText.CREATE)) }
             }
             if (selected != null && editable && !choosing) {
                 OutlinedTextField(memberQuery, { value ->
@@ -579,7 +579,7 @@ internal fun CollectionsCard(
                     onValueChange = { memberFilter = it; visibleCount = WORLD_SET_PAGE_SIZE },
                     label = { Text(strings.text(UiText.SEARCH_PLACE)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("collection-member-filter")
+                    modifier = Modifier.fillMaxWidth().testTag("collection-filter-members")
                 )
                 if (memberLoadError) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(strings.text(UiText.LOAD_MEMBERS_FAILED), modifier = Modifier.weight(1f),
@@ -715,7 +715,7 @@ private fun CollectionMemberRow(
             Row(
                 modifier = Modifier.weight(1f).heightIn(min = 64.dp)
                     .let { if (onOpen != null) it.clickable(role = Role.Button, onClick = onOpen) else it }
-                    .testTag("collection-member-${member.geoEntityId}")
+                    .testTag("collection-member-row-${member.geoEntityId}")
                     .semantics { stateDescription = status }
                     .padding(8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
