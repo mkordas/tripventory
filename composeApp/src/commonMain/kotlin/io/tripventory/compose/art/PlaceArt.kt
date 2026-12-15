@@ -1,6 +1,7 @@
 package io.tripventory.compose.art
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -163,7 +165,8 @@ fun PlaceArt(
     modifier: Modifier = Modifier,
     darkTheme: Boolean = true,
     reducedMotion: Boolean = false,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    missingArt: (@Composable () -> Unit)? = null
 ) {
     val store = LocalPlaceArtStore.current
     var drawing by remember(store, artKey) { mutableStateOf(store.getSyncOrNull(artKey)) }
@@ -178,6 +181,11 @@ fun PlaceArt(
         modifier.semantics { this.contentDescription = contentDescription }
     } else {
         modifier
+    }
+
+    if (drawing == null && missingArt != null) {
+        Box(modifier = semanticsModifier.size(size), contentAlignment = Alignment.Center) { missingArt() }
+        return
     }
 
     Canvas(modifier = semanticsModifier.size(size)) {
