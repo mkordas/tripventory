@@ -63,7 +63,8 @@ internal data class AirlineArtworkMetadata(
     val ink: Map<String, AirlineInkBounds>,
     val tones: Map<String, AirlineMarkTone>,
     val quality: Map<String, AirlineQuality>,
-    val epochs: Map<String, LocalDate>
+    val epochs: Map<String, LocalDate>,
+    val excludedSlugs: Set<String> = emptySet()
 )
 
 internal fun parseAirlineEpochs(raw: String): Map<String, LocalDate> {
@@ -80,20 +81,21 @@ internal fun parseAirlineEpochs(raw: String): Map<String, LocalDate> {
 
 // Retain the identity and source archive for actual logged flights, but do not
 // promote independent freight/private operators to passenger-airline artwork.
-private val nonPassengerMarkSlugs = setOf(
-    "atlas-air", "cargolux", "cargolux-italia", "k-mile-air", "latam-cargo-brasil",
-    "latam-cargo-chile", "latam-cargo-colombia", "ups-airlines", "extra-fdx",
-    "extra-iga", "extra-jdi", "extra-bni", "extra-wcg"
-)
+internal fun parseNonPassengerSlugs(raw: String): Set<String> {
+    val rows = raw.lineSequence().filter { it.isNotBlank() }.toList()
+    require(rows.all { Regex("[a-z0-9-]+").matches(it) } && rows.distinct().size == rows.size)
+    return rows.toSet()
+}
 
-internal fun passengerArtworkEligible(identity: AirlineIdentity): Boolean = identity.slug !in nonPassengerMarkSlugs
+internal fun passengerArtworkEligible(identity: AirlineIdentity, excludedSlugs: Set<String>): Boolean =
+    identity.slug !in excludedSlugs
 
 internal fun reviewedAirlineRaster(
     metadata: AirlineArtworkMetadata, carrier: ResolvedFlightCarrier, date: LocalDate?
 ): AirlineRaster? {
     if (date == null) return null
     val candidates = carrier.identity?.let(::listOf) ?: carrier.sharedIdentities
-    if (candidates.any { !passengerArtworkEligible(it) || metadata.epochs[it.slug]?.let { from -> date < from } == true }) return null
+    if (candidates.any { !passengerArtworkEligible(it, metadata.excludedSlugs) || metadata.epochs[it.slug]?.let { from -> date < from } == true }) return null
     return airlineRasterFor(metadata.rasters, carrier, date)
 }
 
@@ -113,7 +115,9 @@ internal object FlightAirlineArtwork {
             val epochs = parseAirlineEpochs(read("files/catalogue/airline-brand-epochs.tsv"))
             val keys = rasters.values.map { it.sha }.toSet()
             require(ink.keys == keys && tones.keys == keys && quality.keys == keys)
-            AirlineArtworkMetadata(rasters, ink, tones, quality, epochs).also { cached = it }
+            val exclusions = parseNonPassengerSlugs(read("files/catalogue/airline-non-passenger-slugs.txt"))
+            require(exclusions.all { it in rasters })
+            AirlineArtworkMetadata(rasters, ink, tones, quality, epochs, exclusions).also { cached = it }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

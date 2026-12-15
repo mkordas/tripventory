@@ -239,7 +239,7 @@ def check(checkout=None, enforce_density=True):
         for field, directory, ext in (("vector_sha256", "airline-vectors", ".tsv"), ("hd_sha256", "airline-hd", ".png")):
             if not row[field]:
                 continue
-            path = (P["approved_asset"](CAT, directory, sha+ext) if ext == ".png" else CAT/directory/(sha+ext))
+            path = (P["approved_asset"](CAT, directory, sha+ext) if ext == ".png" else P["approved_asset"](CAT, directory, sha+ext))
             data = path.read_bytes()
             if digest(data) != row[field] or len(data) > 512*1024:
                 raise ValueError(f"Unapproved quality asset: {path}")
@@ -261,13 +261,24 @@ def check(checkout=None, enforce_density=True):
             raise ValueError("Unexpected quality files")
     # Exactly one primary representation per mark in the application. Archive is developer-only.
     runtime = {"airline-marks": set(), "airline-hd": set(), "airline-vectors": set()}
+    excluded = set((CAT/"airline-non-passenger-slugs.txt").read_text(encoding="utf-8").splitlines())
+    approved = approved_rows()
+    if not excluded <= {r["slug"] for r in approved}:
+        raise ValueError("Unknown passenger artwork exclusion")
+    passenger_shas = {r["mark_sha"] for r in approved if r["slug"] not in excluded}
     for row in rows:
         sha = row["mark_sha"]
+        if sha not in passenger_shas:
+            continue
         folder, ext = ("airline-vectors", ".tsv") if row["vector_sha256"] else ("airline-hd", ".png") if row["hd_sha256"] else ("airline-marks", ".png")
         runtime[folder].add(sha+ext)
     for folder, expected_names in runtime.items():
         if {p.name for p in (CAT/folder).glob("*")} != expected_names:
             raise ValueError("Noncompact primary artwork pack: "+folder)
+    runtime_bytes = sum((CAT/folder/name).stat().st_size for folder,names in runtime.items() for name in names)
+    if runtime_bytes > 3 * 1024 * 1024:
+        raise ValueError("Passenger artwork exceeds 3 MiB raw budget")
+    print(f"Passenger runtime artwork: {len(passenger_shas)} unique marks, {runtime_bytes} bytes")
     if total > MAX_TOTAL:
         raise ValueError("Quality pack exceeds 8 MiB")
     if checkout:

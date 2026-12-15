@@ -1,0 +1,13 @@
+atlas-air
+cargolux
+cargolux-italia
+extra-bni
+extra-fdx
+extra-iga
+extra-jdi
+extra-wcg
+k-mile-air
+latam-cargo-brasil
+latam-cargo-chile
+latam-cargo-colombia
+ups-airlines

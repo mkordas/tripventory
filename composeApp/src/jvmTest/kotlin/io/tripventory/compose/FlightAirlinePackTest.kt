@@ -45,9 +45,12 @@ class FlightAirlinePackTest {
         }
         val ink = parseAirlineInkBounds(readBundledResourceBytes(AIRLINE_INK_PACK).decodeToString())
         assertEquals(rasters.values.map { it.sha }.toSet(), ink.keys)
+        val excluded = parseNonPassengerSlugs(readBundledResourceBytes("files/catalogue/airline-non-passenger-slugs.txt").decodeToString())
+        val passengerShas = rasters.values.filter { it.slug !in excluded }.map { it.sha }.toSet()
+        assertTrue(excluded.all { it in rasters })
         val quality = parseAirlineQuality(readBundledResourceBytes(AIRLINE_QUALITY_PACK).decodeToString())
         assertEquals(ink.keys, quality.keys)
-        quality.values.forEach { q ->
+        quality.values.filter { it.sha in passengerShas }.forEach { q ->
             if (q.vectorHash != null) {
                 val vector = parseAirlineVector(readBundledResourceBytes(q.vectorPath).decodeToString())
                 assertTrue(vector.viewportWidth > 0 && vector.viewportHeight > 0)
@@ -66,7 +69,7 @@ class FlightAirlinePackTest {
         rasters.values.forEach { raster ->
             assertTrue(combined.carriers.any { it.slug == raster.slug && it.markSha == raster.sha })
         }
-        rasters.values.distinctBy { it.sha }.filter { quality.getValue(it.sha).let { q -> q.vectorHash == null && q.rasterHash == null } }.forEach { raster ->
+        rasters.values.filter { it.sha in passengerShas }.distinctBy { it.sha }.filter { quality.getValue(it.sha).let { q -> q.vectorHash == null && q.rasterHash == null } }.forEach { raster ->
             val png = readBundledResourceBytes(raster.path)
             assertTrue(png.size > 24)
             assertEquals(listOf(137, 80, 78, 71, 13, 10, 26, 10), png.take(8).map { it.toInt() and 255 })

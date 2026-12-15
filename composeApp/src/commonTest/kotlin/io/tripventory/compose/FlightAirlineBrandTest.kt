@@ -251,8 +251,8 @@ class FlightAirlineBrandTest {
         assertEquals("Etihad Airways", name("EY", "2026-12-15"))
         assertEquals("Etihad Airways", name("ETD", "2026-12-15"))
         assertEquals("Warsaw Cargo", name("WCG", "2026-12-15"))
-        assertEquals(false, passengerArtworkEligible(list.last()))
-        assertEquals(true, passengerArtworkEligible(list.first()))
+        assertEquals(false, passengerArtworkEligible(list.last(), setOf("extra-wcg")))
+        assertEquals(true, passengerArtworkEligible(list.first(), setOf("extra-wcg")))
     }
 
     @Test
