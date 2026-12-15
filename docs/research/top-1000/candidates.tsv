@@ -1,178 +1,1325 @@
 id	name	countries	category	source	aliases	wow	unique	significance	appeal	iconic
+aare-gorge	Aare Gorge	CHE	NATURAL_SITE	nomination:editorial						
+abbaye-de-beauport	Abbaye de Beauport	FRA	LANDMARK	nomination:editorial						
+abbaye-de-cluny	Abbaye de Cluny	FRA	LANDMARK	nomination:editorial						
+abbaye-de-senanque	Abbaye de Sénanque	FRA	LANDMARK	nomination:editorial						
+abbazia-di-san-galgano	Abbazia di San Galgano	ITA	LANDMARK	nomination:editorial						
+abbey-library-of-st-gallen	Abbey Library of St Gallen	CHE	LANDMARK	nomination:editorial						
+abbey-of-sant-antimo	Abbey of Sant'Antimo	ITA	LANDMARK	nomination:editorial						
+aber-falls	Aber Falls	GBR	NATURAL_SITE	nomination:editorial						
+abisko-national-park	Abisko National Park	SWE	NATURAL_SITE	nomination:editorial						
 abu-simbel	Abu Simbel	EGY	LANDMARK	catalogue:abu-simbel						
+achensee	Achensee	AUT	NATURAL_SITE	nomination:editorial						
+achill-keem-bay	Achill Keem Bay	IRL	NATURAL_SITE	nomination:editorial						
 aconcagua	Aconcagua	ARG	PEAK	catalogue:aconcagua						
 acropolis	Acropolis of Athens	GRC	LANDMARK	catalogue:acropolis						
+acropolis-museum	Acropolis Museum	GRC	LANDMARK	nomination:editorial						
+ada-bojana	Ada Bojana	MNE	NATURAL_SITE	nomination:editorial						
+admont-abbey-library	Admont Abbey Library	AUT	LANDMARK	nomination:editorial						
+adrspach-teplice-rocks	Adršpach-Teplice Rocks	CZE	NATURAL_SITE	nomination:editorial						
+agar-qim	Ħaġar Qim	MLT	LANDMARK	nomination:editorial						
+aggtelek-baradla-cave	Aggtelek Baradla Cave	HUN	NATURAL_SITE	nomination:editorial						
+aglona-basilica	Aglona Basilica	LVA	LANDMARK	nomination:editorial						
+aiguestortes-sant-maurici	Aigüestortes Sant Maurici	ESP	NATURAL_SITE	nomination:editorial						
+aiguille-du-midi	Aiguille du Midi	FRA	NATURAL_SITE	nomination:editorial						
+aira-force	Aira Force	GBR	NATURAL_SITE	nomination:editorial						
 ajanta-caves	Ajanta Caves	IND	LANDMARK	catalogue:ajanta-caves						
+ajuy-caves	Ajuy Caves	ESP	NATURAL_SITE	nomination:editorial						
+akamas-blue-lagoon	Akamas Blue Lagoon	CYP	NATURAL_SITE	nomination:editorial						
+akershus-fortress	Akershus Fortress	NOR	LANDMARK	nomination:editorial						
+akrotiri-archaeological-site	Akrotiri Archaeological Site	GRC	LANDMARK	nomination:editorial						
+aktru-glacier	Aktru Glacier	RUS	NATURAL_SITE	nomination:editorial						
+al-saflieni-hypogeum	Ħal Saflieni Hypogeum	MLT	LANDMARK	nomination:editorial						
+alba-carolina-citadel	Alba Carolina Citadel	ROU	LANDMARK	nomination:editorial						
+albarracin-walls	Albarracín Walls	ESP	LANDMARK	nomination:editorial						
+alberobello-trulli	Alberobello Trulli	ITA	LANDMARK	nomination:editorial						
+albi-cathedral	Albi Cathedral	FRA	LANDMARK	nomination:editorial						
+alcantara-gorge	Alcantara Gorge	ITA	NATURAL_SITE	nomination:editorial						
 alcatraz	Alcatraz Island	USA	LANDMARK	catalogue:alcatraz						
+alcazar-of-segovia	Alcázar of Segovia	ESP	LANDMARK	nomination:editorial						
+alcobaca-monastery	Alcobaça Monastery	PRT	LANDMARK	nomination:editorial						
+alcudia-walls	Alcúdia Walls	ESP	LANDMARK	nomination:editorial						
+aldeyjarfoss	Aldeyjarfoss	ISL	NATURAL_SITE	nomination:editorial						
+ales-stenar	Ales Stenar	SWE	LANDMARK	nomination:editorial						
+aletsch-glacier	Aletsch Glacier	CHE	NATURAL_SITE	nomination:editorial						
+alexander-nevsky-cathedral-sofia	Alexander Nevsky Cathedral Sofia	BGR	LANDMARK	nomination:editorial						
+alexander-nevsky-cathedral-tallinn	Alexander Nevsky Cathedral Tallinn	EST	LANDMARK	nomination:editorial						
+algar-do-carvao	Algar do Carvão	PRT	NATURAL_SITE	nomination:editorial						
 alhambra	Alhambra	ESP	LANDMARK	catalogue:alhambra						
+aljaferia-palace	Aljafería Palace	ESP	LANDMARK	nomination:editorial						
+alkefjellet-bird-cliffs	Alkefjellet Bird Cliffs	SJM	NATURAL_SITE	nomination:editorial						
+almbachklamm	Almbachklamm	DEU	NATURAL_SITE	nomination:editorial						
+almourol-castle	Almourol Castle	PRT	LANDMARK	nomination:editorial						
+alnwick-castle	Alnwick Castle	GBR	LANDMARK	nomination:editorial						
+alpe-di-siusi	Alpe di Siusi	ITA	NATURAL_SITE	nomination:editorial						
+alta-canyon	Alta Canyon	NOR	NATURAL_SITE	nomination:editorial						
+altai-chulyshman-valley	Altai Chulyshman Valley	RUS	NATURAL_SITE	nomination:editorial						
+altai-mars-kyzyl-chin	Altai Mars Kyzyl-Chin	RUS	NATURAL_SITE	nomination:editorial						
+amalfi-cathedral	Amalfi Cathedral	ITA	LANDMARK	nomination:editorial						
 amber-fort	Amber Fort	IND	LANDMARK	catalogue:amber-fort						
 amboseli	Amboseli National Park	KEN	PARK	catalogue:amboseli						
+ambras-castle	Ambras Castle	AUT	LANDMARK	nomination:editorial						
+amsterdam-canal-belt	Amsterdam Canal Belt	NLD	LANDMARK	nomination:editorial						
+anaga-rural-park	Anaga Rural Park	ESP	NATURAL_SITE	nomination:editorial						
+ancient-agora-athens	Ancient Agora Athens	GRC	LANDMARK	nomination:editorial						
+ancient-olympia	Ancient Olympia	GRC	LANDMARK	nomination:editorial						
+ancient-thera	Ancient Thera	GRC	LANDMARK	nomination:editorial						
+andoya-puffin-cliffs	Andøya Puffin Cliffs	NOR	NATURAL_SITE	nomination:editorial						
 angel-falls	Angel Falls	VEN	WATERFALL	catalogue:angel-falls						
 angkor-wat	Angkor Wat	KHM	LANDMARK	catalogue:angkor-wat						
 annapurna	Annapurna I	NPL	PEAK	catalogue:annapurna						
+anne-frank-house	Anne Frank House	NLD	LANDMARK	nomination:editorial						
+annecy-palais-de-l-ile	Annecy Palais de l'Île	FRA	LANDMARK	nomination:editorial						
 antarctic-polar-desert	Antarctic Polar Desert	ATA	DESERT	catalogue:antarctic-polar-desert						
+antisamos-beach	Antisamos Beach	GRC	NATURAL_SITE	nomination:editorial						
+antwerp-central-station	Antwerp Central Station	BEL	LANDMARK	nomination:editorial						
+aphrodite-s-rock	Aphrodite's Rock	CYP	NATURAL_SITE	nomination:editorial						
+apollonia-archaeological-park	Apollonia Archaeological Park	ALB	LANDMARK	nomination:editorial						
+apostolos-andreas-cape	Apostolos Andreas Cape	CYP	NATURAL_SITE	nomination:editorial						
+appian-way-catacombs	Appian Way Catacombs	ITA	LANDMARK	nomination:editorial						
+aquileia-basilica	Aquileia Basilica	ITA	LANDMARK	nomination:editorial						
 arabian-rub-al-khali	Rub' al Khali	ARE|OMN|SAU|YEM	DESERT	catalogue:arabian-rub-al-khali						
+arc-de-triomphe	Arc de Triomphe	FRA	LANDMARK	nomination:editorial						
 arches	Arches National Park	USA	PARK	catalogue:arches						
+ardenica-monastery	Ardenica Monastery	ALB	LANDMARK	nomination:editorial						
+arena-of-nimes	Arena of Nîmes	FRA	LANDMARK	nomination:editorial						
+arkadi-monastery	Arkadi Monastery	GRC	LANDMARK	nomination:editorial						
+arkhyz-sophia-waterfalls	Arkhyz Sophia Waterfalls	RUS	NATURAL_SITE	nomination:editorial						
+arles-amphitheatre	Arles Amphitheatre	FRA	LANDMARK	nomination:editorial						
+aros-rainbow-panorama	ARoS Rainbow Panorama	DNK	LANDMARK	nomination:editorial						
+arouca-516-bridge	Arouca 516 Bridge	PRT	NATURAL_SITE	nomination:editorial						
+arshan-waterfalls	Arshan Waterfalls	RUS	NATURAL_SITE	nomination:editorial						
+arundel-castle	Arundel Castle	GBR	LANDMARK	nomination:editorial						
+asbyrgi-canyon	Ásbyrgi Canyon	ISL	NATURAL_SITE	nomination:editorial						
+ascher-cliff-restaurant	Äscher Cliff Restaurant	CHE	NATURAL_SITE	nomination:editorial						
+asen-s-fortress	Asen's Fortress	BGR	LANDMARK	nomination:editorial						
+askja-caldera	Askja Caldera	ISL	NATURAL_SITE	nomination:editorial						
+asolo-rocca	Asolo Rocca	ITA	LANDMARK	nomination:editorial						
+assisi-basilica-of-saint-francis	Assisi Basilica of Saint Francis	ITA	LANDMARK	nomination:editorial						
 atacama	Atacama Desert	CHL	DESERT	catalogue:atacama						
+atlantic-ocean-road	Atlantic Ocean Road	NOR	NATURAL_SITE	nomination:editorial						
+atomium	Atomium	BEL	LANDMARK	nomination:editorial						
+aurlandsfjord	Aurlandsfjord	NOR	NATURAL_SITE	nomination:editorial						
 auschwitz-birkenau	Auschwitz-Birkenau Memorial	POL	LANDMARK	catalogue:auschwitz-birkenau						
+austfonna-ice-cap	Austfonna Ice Cap	SJM	NATURAL_SITE	nomination:editorial						
+avachinsky-volcano	Avachinsky Volcano	RUS	NATURAL_SITE	nomination:editorial						
+avakas-gorge	Avakas Gorge	CYP	NATURAL_SITE	nomination:editorial						
+aven-d-orgnac	Aven d'Orgnac	FRA	NATURAL_SITE	nomination:editorial						
+avila-city-walls	Ávila City Walls	ESP	LANDMARK	nomination:editorial						
+avolja-varos	Đavolja Varoš	SRB	NATURAL_SITE	nomination:editorial						
+aysgarth-falls	Aysgarth Falls	GBR	NATURAL_SITE	nomination:editorial						
 azores-sao-miguel	São Miguel, Azores	PRT	ISLAND	catalogue:azores-sao-miguel						
+babia-gora	Babia Góra	POL	NATURAL_SITE	nomination:editorial						
+bachalpsee	Bachalpsee	CHE	NATURAL_SITE	nomination:editorial						
+bachkovo-monastery	Bachkovo Monastery	BGR	LANDMARK	nomination:editorial						
 bagan-temples	Bagan Temples	MMR	LANDMARK	catalogue:bagan-temples						
+baia-dei-turchi	Baia dei Turchi	ITA	NATURAL_SITE	nomination:editorial						
+baie-de-somme	Baie de Somme	FRA	NATURAL_SITE	nomination:editorial						
+baikal-ice-caves	Baikal Ice Caves	RUS	NATURAL_SITE	nomination:editorial						
+bakota-bay	Bakota Bay	UKR	NATURAL_SITE	nomination:editorial						
+baksan-gorge	Baksan Gorge	RUS	NATURAL_SITE	nomination:editorial						
 bali	Bali	IDN	ISLAND	catalogue:bali						
+ballenberg-open-air-museum	Ballenberg Open-Air Museum	CHE	LANDMARK	nomination:editorial						
+balmoral-castle	Balmoral Castle	GBR	LANDMARK	nomination:editorial						
+balos-lagoon	Balos Lagoon	GRC	NATURAL_SITE	nomination:editorial						
+bamberg-cathedral	Bamberg Cathedral	DEU	LANDMARK	nomination:editorial						
+bamburgh-castle	Bamburgh Castle	GBR	LANDMARK	nomination:editorial						
 banff	Banff National Park	CAN	PARK	catalogue:banff						
+banska-stiavnica-calvary	Banská Štiavnica Calvary	SVK	LANDMARK	nomination:editorial						
+bar-old-town	Bar Old Town	MNE	LANDMARK	nomination:editorial						
+barcelona-gothic-cathedral	Barcelona Gothic Cathedral	ESP	LANDMARK	nomination:editorial						
+bardenas-reales	Bardenas Reales	ESP	NATURAL_SITE	nomination:editorial						
+barkhan-sarykum	Barkhan Sarykum	RUS	NATURAL_SITE	nomination:editorial						
+barranco-de-las-vacas	Barranco de las Vacas	ESP	NATURAL_SITE	nomination:editorial						
+barsana-monastery	Bârsana Monastery	ROU	LANDMARK	nomination:editorial						
+basilica-del-pilar	Basilica del Pilar	ESP	LANDMARK	nomination:editorial						
+basilica-of-fourviere	Basilica of Fourvière	FRA	LANDMARK	nomination:editorial						
+basilica-of-saint-anthony-padua	Basilica of Saint Anthony Padua	ITA	LANDMARK	nomination:editorial						
+basilica-of-san-clemente	Basilica of San Clemente	ITA	LANDMARK	nomination:editorial						
+bastei-bridge	Bastei Bridge	DEU	LANDMARK	nomination:editorial						
+batalha-monastery	Batalha Monastery	PRT	LANDMARK	nomination:editorial						
+bataviawerf	Bataviawerf	NLD	LANDMARK	nomination:editorial						
+bath-roman-baths	Bath Roman Baths	GBR	LANDMARK	nomination:editorial						
+bath-royal-crescent	Bath Royal Crescent	GBR	LANDMARK	nomination:editorial						
+bavella-needles	Bavella Needles	FRA	NATURAL_SITE	nomination:editorial						
+bayeux-tapestry-museum	Bayeux Tapestry Museum	FRA	LANDMARK	nomination:editorial						
+beachy-head	Beachy Head	GBR	NATURAL_SITE	nomination:editorial						
+beara-healy-pass	Beara Healy Pass	IRL	NATURAL_SITE	nomination:editorial						
+bears-cave	Bears Cave	ROU	NATURAL_SITE	nomination:editorial						
+beaufort-castle	Beaufort Castle	LUX	LANDMARK	nomination:editorial						
+beaumaris-castle	Beaumaris Castle	GBR	LANDMARK	nomination:editorial						
+bedruthan-steps	Bedruthan Steps	GBR	NATURAL_SITE	nomination:editorial						
+beinn-eighe	Beinn Eighe	GBR	NATURAL_SITE	nomination:editorial						
 belem-tower	Belém Tower	PRT	LANDMARK	catalogue:belem-tower						
+belgrade-fortress	Belgrade Fortress	SRB	LANDMARK	nomination:editorial						
+bellapais-abbey	Bellapais Abbey	CYP	LANDMARK	nomination:editorial						
+bellinzona-castelgrande	Bellinzona Castelgrande	CHE	LANDMARK	nomination:editorial						
+bellver-castle	Bellver Castle	ESP	LANDMARK	nomination:editorial						
+belmonte-castle	Belmonte Castle	ESP	LANDMARK	nomination:editorial						
+belogradchik-fortress	Belogradchik Fortress	BGR	LANDMARK	nomination:editorial						
+belogradchik-rocks	Belogradchik Rocks	BGR	NATURAL_SITE	nomination:editorial						
+belukha-mountain	Belukha Mountain	RUS	NATURAL_SITE	nomination:editorial						
+belvedere-palace-vienna	Belvedere Palace Vienna	AUT	LANDMARK	nomination:editorial						
 ben-nevis	Ben Nevis	GBR	PEAK	catalogue:ben-nevis						
+benagil-cave	Benagil Cave	PRT	NATURAL_SITE	nomination:editorial						
+bender-fortress	Bender Fortress	MDA	LANDMARK	nomination:editorial						
+benje-thermal-baths	Bënjë Thermal Baths	ALB	NATURAL_SITE	nomination:editorial						
+berat-castle	Berat Castle	ALB	LANDMARK	nomination:editorial						
+berchtesgaden-national-park	Berchtesgaden National Park	DEU	NATURAL_SITE	nomination:editorial						
+bergamo-citta-alta-walls	Bergamo Città Alta Walls	ITA	LANDMARK	nomination:editorial						
+berlengas-islands	Berlengas Islands	PRT	NATURAL_SITE	nomination:editorial						
+berlin-cathedral	Berlin Cathedral	DEU	LANDMARK	nomination:editorial						
+bern-zytglogge	Bern Zytglogge	CHE	LANDMARK	nomination:editorial						
+bernina-pass	Bernina Pass	CHE	NATURAL_SITE	nomination:editorial						
+besalu-bridge	Besalú Bridge	ESP	LANDMARK	nomination:editorial						
+beskydy-radhost	Beskydy Radhošť	CZE	NATURAL_SITE	nomination:editorial						
+besseggen-ridge	Besseggen Ridge	NOR	NATURAL_SITE	nomination:editorial						
+betliar-manor	Betliar Manor	SVK	LANDMARK	nomination:editorial						
+beusnita-waterfall	Beușnița Waterfall	ROU	NATURAL_SITE	nomination:editorial						
 bialowieza	Białowieża Forest	BLR|POL	PARK	catalogue:bialowieza						
+bialowieza-bison-reserve	Białowieża Bison Reserve	POL	NATURAL_SITE	nomination:editorial						
+bicaz-gorge	Bicaz Gorge	ROU	NATURAL_SITE	nomination:editorial						
+biebrza-marshes	Biebrza Marshes	POL	NATURAL_SITE	nomination:editorial						
+biertan-fortified-church	Biertan Fortified Church	ROU	LANDMARK	nomination:editorial						
+biesbosch-national-park	Biesbosch National Park	NLD	NATURAL_SITE	nomination:editorial						
 big-ben	Big Ben and Palace of Westminster	GBR	LANDMARK	catalogue:big-ben						
+bigar-waterfall	Bigăr Waterfall	ROU	NATURAL_SITE	nomination:editorial						
+bigorski-monastery	Bigorski Monastery	MKD	LANDMARK	nomination:editorial						
+bilhorod-dnistrovskyi-fortress	Bilhorod-Dnistrovskyi Fortress	UKR	LANDMARK	nomination:editorial						
+binnenhof	Binnenhof	NLD	LANDMARK	nomination:editorial						
+biogradska-gora	Biogradska Gora	MNE	NATURAL_SITE	nomination:editorial						
+biokovo-skywalk	Biokovo Skywalk	HRV	NATURAL_SITE	nomination:editorial						
+biskupin-archaeological-museum	Biskupin Archaeological Museum	POL	LANDMARK	nomination:editorial						
+blackpool-tower	Blackpool Tower	GBR	LANDMARK	nomination:editorial						
+blagaj-tekke	Blagaj Tekke	BIH	LANDMARK	nomination:editorial						
+blarney-castle	Blarney Castle	IRL	LANDMARK	nomination:editorial						
+blaubeuren-monastery	Blaubeuren Monastery	DEU	LANDMARK	nomination:editorial						
+blausee	Blausee	CHE	NATURAL_SITE	nomination:editorial						
+blautopf	Blautopf	DEU	NATURAL_SITE	nomination:editorial						
+bled-castle	Bled Castle	SVN	LANDMARK	nomination:editorial						
+bled-island-church	Bled Island Church	SVN	LANDMARK	nomination:editorial						
+bledne-skaly	Błędne Skały	POL	LANDMARK	nomination:editorial						
+blue-cave-bisevo	Blue Cave Biševo	HRV	NATURAL_SITE	nomination:editorial						
+blue-cave-lustica	Blue Cave Luštica	MNE	NATURAL_SITE	nomination:editorial						
+blue-caves-zakynthos	Blue Caves Zakynthos	GRC	NATURAL_SITE	nomination:editorial						
 blue-grotto	Blue Grotto, Capri	ITA	CAVE	catalogue:blue-grotto						
+blue-grotto-malta	Blue Grotto Malta	MLT	NATURAL_SITE	nomination:editorial						
+blue-lagoon	Blue Lagoon	ISL	NATURAL_SITE	nomination:editorial						
 blue-mosque	Blue Mosque	TUR	LANDMARK	catalogue:blue-mosque						
 blue-nile-falls	Blue Nile Falls	ETH	WATERFALL	catalogue:blue-nile-falls						
+boboli-gardens	Boboli Gardens	ITA	LANDMARK	nomination:editorial						
+bobotov-kuk	Bobotov Kuk	MNE	NATURAL_SITE	nomination:editorial						
+bochnia-salt-mine	Bochnia Salt Mine	POL	LANDMARK	nomination:editorial						
+bock-casemates	Bock Casemates	LUX	LANDMARK	nomination:editorial						
+bodetal	Bodetal	DEU	NATURAL_SITE	nomination:editorial						
+bodiam-castle	Bodiam Castle	GBR	LANDMARK	nomination:editorial						
+bodleian-library	Bodleian Library	GBR	LANDMARK	nomination:editorial						
+bohemian-switzerland-edmund-gorge	Bohemian Switzerland Edmund Gorge	CZE	NATURAL_SITE	nomination:editorial						
+bojnice-castle	Bojnice Castle	SVK	LANDMARK	nomination:editorial						
+boka-waterfall	Boka Waterfall	SVN	NATURAL_SITE	nomination:editorial						
+bolata-beach	Bolata Beach	BGR	NATURAL_SITE	nomination:editorial						
+bologna-san-petronio	Bologna San Petronio	ITA	LANDMARK	nomination:editorial						
+bologna-two-towers	Bologna Two Towers	ITA	LANDMARK	nomination:editorial						
+bolshoi-theatre	Bolshoi Theatre	RUS	LANDMARK	nomination:editorial						
+bom-jesus-do-monte	Bom Jesus do Monte	PRT	LANDMARK	nomination:editorial						
+bonifacio-citadel	Bonifacio Citadel	FRA	LANDMARK	nomination:editorial						
 bora-bora	Bora Bora	PYF	ISLAND	catalogue:bora-bora						
+bordeaux-place-de-la-bourse	Bordeaux Place de la Bourse	FRA	LANDMARK	nomination:editorial						
+borghese-gallery	Borghese Gallery	ITA	LANDMARK	nomination:editorial						
+borgund-stave-church	Borgund Stave Church	NOR	LANDMARK	nomination:editorial						
 borneo	Borneo	BRN|IDN|MYS	ISLAND	catalogue:borneo						
+bornholm-hammershus-cliffs	Bornholm Hammershus Cliffs	DNK	NATURAL_SITE	nomination:editorial						
 borobudur	Borobudur	IDN	LANDMARK	catalogue:borobudur						
+borsen	Børsen	DNK	LANDMARK	nomination:editorial						
+boubin-forest	Boubín Forest	CZE	NATURAL_SITE	nomination:editorial						
+bouillon-castle	Bouillon Castle	BEL	LANDMARK	nomination:editorial						
+bourscheid-castle	Bourscheid Castle	LUX	LANDMARK	nomination:editorial						
+bouzov-castle	Bouzov Castle	CZE	LANDMARK	nomination:editorial						
+bran-castle	Bran Castle	ROU	LANDMARK	nomination:editorial						
 brandenburg-gate	Brandenburg Gate	DEU	LANDMARK	catalogue:brandenburg-gate						
+braslaw-lakes	Braslaw Lakes	BLR	NATURAL_SITE	nomination:editorial						
+brasov-black-church	Brașov Black Church	ROU	LANDMARK	nomination:editorial						
+bratislava-castle	Bratislava Castle	SVK	LANDMARK	nomination:editorial						
+breche-de-roland	Brèche de Roland	FRA	NATURAL_SITE	nomination:editorial						
+breitachklamm	Breitachklamm	DEU	NATURAL_SITE	nomination:editorial						
+bremen-town-hall	Bremen Town Hall	DEU	LANDMARK	nomination:editorial						
+brenta-dolomites	Brenta Dolomites	ITA	NATURAL_SITE	nomination:editorial						
+brescia-roman-capitolium	Brescia Roman Capitolium	ITA	LANDMARK	nomination:editorial						
+brest-fortress	Brest Fortress	BLR	LANDMARK	nomination:editorial						
+brezovica-sar-mountains	Brezovica Šar Mountains	XKX	NATURAL_SITE	nomination:editorial						
+brijuni-national-park	Brijuni National Park	HRV	NATURAL_SITE	nomination:editorial						
+briksdalsbreen	Briksdalsbreen	NOR	NATURAL_SITE	nomination:editorial						
+brimham-rocks	Brimham Rocks	GBR	NATURAL_SITE	nomination:editorial						
+british-museum	British Museum	GBR	LANDMARK	nomination:editorial						
 broad-peak	Broad Peak	CHN|PAK	PEAK	catalogue:broad-peak						
+bruarfoss	Brúarfoss	ISL	NATURAL_SITE	nomination:editorial						
+bruges-belfry	Bruges Belfry	BEL	LANDMARK	nomination:editorial						
+bruhl-augustusburg-palace	Brühl Augustusburg Palace	DEU	LANDMARK	nomination:editorial						
+buachaille-etive-mor	Buachaille Etive Mòr	GBR	NATURAL_SITE	nomination:editorial						
+bucegi-babele	Bucegi Babele	ROU	NATURAL_SITE	nomination:editorial						
+bucegi-sphinx	Bucegi Sphinx	ROU	NATURAL_SITE	nomination:editorial						
+bucharest-palace-of-parliament	Bucharest Palace of Parliament	ROU	LANDMARK	nomination:editorial						
+buckingham-palace	Buckingham Palace	GBR	LANDMARK	nomination:editorial						
 buda-castle	Buda Castle	HUN	LANDMARK	catalogue:buda-castle						
+budva-citadel	Budva Citadel	MNE	LANDMARK	nomination:editorial						
+bufones-de-pria	Bufones de Pría	ESP	NATURAL_SITE	nomination:editorial						
 bund-shanghai	The Bund, Shanghai	CHN	LANDMARK	catalogue:bund-shanghai						
+bunk-art-1	Bunk'Art 1	ALB	LANDMARK	nomination:editorial						
+bunratty-castle	Bunratty Castle	IRL	LANDMARK	nomination:editorial						
+burano	Burano	ITA	LANDMARK	nomination:editorial						
+burg-liechtenstein	Burg Liechtenstein	AUT	LANDMARK	nomination:editorial						
+burg-rheinstein	Burg Rheinstein	DEU	LANDMARK	nomination:editorial						
+burg-satzvey	Burg Satzvey	DEU	LANDMARK	nomination:editorial						
 burj-khalifa	Burj Khalifa	ARE	LANDMARK	catalogue:burj-khalifa						
+burren-poulnabrone-dolmen	Burren Poulnabrone Dolmen	IRL	NATURAL_SITE	nomination:editorial						
+butrint	Butrint	ALB	LANDMARK	nomination:editorial						
+buttermere	Buttermere	GBR	NATURAL_SITE	nomination:editorial						
+buzludzha-monument	Buzludzha Monument	BGR	LANDMARK	nomination:editorial						
 bwindi	Bwindi Impenetrable National Park	UGA	PARK	catalogue:bwindi						
+cabo-da-roca	Cabo da Roca	PRT	NATURAL_SITE	nomination:editorial						
+cabo-de-gata	Cabo de Gata	ESP	NATURAL_SITE	nomination:editorial						
+cabo-de-sao-vicente-lighthouse	Cabo de São Vicente Lighthouse	PRT	LANDMARK	nomination:editorial						
+cabo-girao	Cabo Girão	PRT	NATURAL_SITE	nomination:editorial						
+caceres-old-walls	Cáceres Old Walls	ESP	LANDMARK	nomination:editorial						
+cadini-di-misurina	Cadini di Misurina	ITA	NATURAL_SITE	nomination:editorial						
+caernarfon-castle	Caernarfon Castle	GBR	LANDMARK	nomination:editorial						
+cahir-castle	Cahir Castle	IRL	LANDMARK	nomination:editorial						
+cairngorms-loch-morlich	Cairngorms Loch Morlich	GBR	NATURAL_SITE	nomination:editorial						
+cala-goloritze	Cala Goloritzé	ITA	NATURAL_SITE	nomination:editorial						
+cala-luna	Cala Luna	ITA	NATURAL_SITE	nomination:editorial						
+cala-macarella	Cala Macarella	ESP	NATURAL_SITE	nomination:editorial						
+cala-mariolu	Cala Mariolu	ITA	NATURAL_SITE	nomination:editorial						
+cala-mitjana	Cala Mitjana	ESP	NATURAL_SITE	nomination:editorial						
+calanque-d-en-vau	Calanque d'En-Vau	FRA	NATURAL_SITE	nomination:editorial						
+calanque-de-sormiou	Calanque de Sormiou	FRA	NATURAL_SITE	nomination:editorial						
+calanques-de-piana	Calanques de Piana	FRA	NATURAL_SITE	nomination:editorial						
+caldeira-velha	Caldeira Velha	PRT	NATURAL_SITE	nomination:editorial						
+caldeirao-verde	Caldeirão Verde	PRT	NATURAL_SITE	nomination:editorial						
+caldera-de-taburiente	Caldera de Taburiente	ESP	NATURAL_SITE	nomination:editorial						
+caledonia-waterfall	Caledonia Waterfall	CYP	NATURAL_SITE	nomination:editorial						
+callanish-stones	Callanish Stones	GBR	NATURAL_SITE	nomination:editorial						
+camargue-flamingo-reserve	Camargue Flamingo Reserve	FRA	NATURAL_SITE	nomination:editorial						
+cambridge-king-s-college-chapel	Cambridge King's College Chapel	GBR	LANDMARK	nomination:editorial						
+caminito-del-rey	Caminito del Rey	ESP	NATURAL_SITE	nomination:editorial						
+camp-nou	Camp Nou	ESP	LANDMARK	nomination:editorial						
+canal-d-amour	Canal d'Amour	GRC	NATURAL_SITE	nomination:editorial						
+canterbury-cathedral	Canterbury Cathedral	GBR	LANDMARK	nomination:editorial						
+canyon-rio-sass	Canyon Rio Sass	ITA	NATURAL_SITE	nomination:editorial						
+cap-canaille	Cap Canaille	FRA	NATURAL_SITE	nomination:editorial						
+cap-corse	Cap Corse	FRA	NATURAL_SITE	nomination:editorial						
+cap-de-formentor	Cap de Formentor	ESP	NATURAL_SITE	nomination:editorial						
+cap-frehel	Cap Fréhel	FRA	NATURAL_SITE	nomination:editorial						
+cape-finisterre	Cape Finisterre	ESP	NATURAL_SITE	nomination:editorial						
+cape-greco-sea-caves	Cape Greco Sea Caves	CYP	NATURAL_SITE	nomination:editorial						
+cape-kaliakra	Cape Kaliakra	BGR	NATURAL_SITE	nomination:editorial						
+cape-kolka	Cape Kolka	LVA	NATURAL_SITE	nomination:editorial						
+cape-lefkatas	Cape Lefkatas	GRC	NATURAL_SITE	nomination:editorial						
+capelinhos-volcano	Capelinhos Volcano	PRT	NATURAL_SITE	nomination:editorial						
+capo-testa	Capo Testa	ITA	NATURAL_SITE	nomination:editorial						
 cappadocia-fairy-chimneys	Cappadocia Fairy Chimneys	TUR	LANDMARK	catalogue:cappadocia-fairy-chimneys						
+capri-blue-grotto	Capri Blue Grotto	ITA	NATURAL_SITE	nomination:editorial						
+capriana-monastery	Căpriana Monastery	MDA	LANDMARK	nomination:editorial						
+carcassonne-cite	Carcassonne Cité	FRA	LANDMARK	nomination:editorial						
+cardiff-castle	Cardiff Castle	GBR	LANDMARK	nomination:editorial						
+cares-gorge	Cares Gorge	ESP	NATURAL_SITE	nomination:editorial						
 carlsbad-caverns	Carlsbad Caverns	USA	CAVE	catalogue:carlsbad-caverns						
+carnac-stones	Carnac Stones	FRA	LANDMARK	nomination:editorial						
+carrick-a-rede-rope-bridge	Carrick-a-Rede Rope Bridge	GBR	LANDMARK	nomination:editorial						
+carrickfergus-castle	Carrickfergus Castle	GBR	LANDMARK	nomination:editorial						
 cartagena-old-town	Cartagena Walled City	COL	LANDMARK	catalogue:cartagena-old-town						
 carthage	Ruins of Carthage	TUN	LANDMARK	catalogue:carthage						
+casa-batllo	Casa Batlló	ESP	LANDMARK	nomination:editorial						
+casa-mila	Casa Milà	ESP	LANDMARK	nomination:editorial						
+cascada-cailor	Cascada Cailor	ROU	NATURAL_SITE	nomination:editorial						
+cascade-du-rouget	Cascade du Rouget	FRA	NATURAL_SITE	nomination:editorial						
+cascata-del-varone	Cascata del Varone	ITA	NATURAL_SITE	nomination:editorial						
+cascata-delle-marmore	Cascata delle Marmore	ITA	NATURAL_SITE	nomination:editorial						
+cascate-del-mulino-saturnia	Cascate del Mulino Saturnia	ITA	NATURAL_SITE	nomination:editorial						
+cascate-di-fanes	Cascate di Fanes	ITA	NATURAL_SITE	nomination:editorial						
+cascate-nardis	Cascate Nardis	ITA	NATURAL_SITE	nomination:editorial						
+casino-de-monte-carlo	Casino de Monte-Carlo	MCO	LANDMARK	nomination:editorial						
+castel-del-monte	Castel del Monte	ITA	LANDMARK	nomination:editorial						
+castel-dell-ovo	Castel dell'Ovo	ITA	LANDMARK	nomination:editorial						
+castel-sant-angelo	Castel Sant'Angelo	ITA	LANDMARK	nomination:editorial						
+castell-coch	Castell Coch	GBR	LANDMARK	nomination:editorial						
+castelo-de-vide	Castelo de Vide	PRT	LANDMARK	nomination:editorial						
+castelsardo-castle	Castelsardo Castle	ITA	LANDMARK	nomination:editorial						
+castelvecchio-bridge	Castelvecchio Bridge	ITA	LANDMARK	nomination:editorial						
+castle-cornet	Castle Cornet	GGY	LANDMARK	nomination:editorial						
+castle-howard	Castle Howard	GBR	LANDMARK	nomination:editorial						
+castle-rushen	Castle Rushen	IMN	LANDMARK	nomination:editorial						
+catbells	Catbells	GBR	NATURAL_SITE	nomination:editorial						
+cathedral-of-christ-the-saviour-moscow	Cathedral of Christ the Saviour Moscow	RUS	LANDMARK	nomination:editorial						
+cathedral-of-our-lady-antwerp	Cathedral of Our Lady Antwerp	BEL	LANDMARK	nomination:editorial						
+catherine-palace	Catherine Palace	RUS	LANDMARK	nomination:editorial						
+caumasee	Caumasee	CHE	NATURAL_SITE	nomination:editorial						
 cave-of-crystals	Cave of the Crystals	MEX	CAVE	catalogue:cave-of-crystals						
+cefalu-cathedral	Cefalù Cathedral	ITA	LANDMARK	nomination:editorial						
+celje-castle	Celje Castle	SVN	LANDMARK	nomination:editorial						
+centre-pompidou	Centre Pompidou	FRA	LANDMARK	nomination:editorial						
+cerveny-kamen-castle	Červený Kameň Castle	SVK	LANDMARK	nomination:editorial						
+cesis-castle	Cēsis Castle	LVA	LANDMARK	nomination:editorial						
+cesky-krumlov-castle	Český Krumlov Castle	CZE	LANDMARK	nomination:editorial						
+cesta-tower	Cesta Tower	SMR	LANDMARK	nomination:editorial						
+cetina-canyon	Cetina Canyon	HRV	NATURAL_SITE	nomination:editorial						
+cetina-spring	Cetina Spring	HRV	NATURAL_SITE	nomination:editorial						
+cetinje-monastery	Cetinje Monastery	MNE	LANDMARK	nomination:editorial						
+chaos-de-montpellier-le-vieux	Chaos de Montpellier-le-Vieux	FRA	NATURAL_SITE	nomination:editorial						
+chapel-bridge-lucerne	Chapel Bridge Lucerne	CHE	LANDMARK	nomination:editorial						
+chaplin-s-world	Chaplin's World	CHE	LANDMARK	nomination:editorial						
+chara-sands	Chara Sands	RUS	NATURAL_SITE	nomination:editorial						
+charco-de-los-clicos	Charco de los Clicos	ESP	NATURAL_SITE	nomination:editorial						
 charles-bridge	Charles Bridge	CZE	LANDMARK	catalogue:charles-bridge						
+charles-kuonen-suspension-bridge	Charles Kuonen Suspension Bridge	CHE	NATURAL_SITE	nomination:editorial						
+charlottenburg-palace	Charlottenburg Palace	DEU	LANDMARK	nomination:editorial						
+chateau-d-amboise	Château d'Amboise	FRA	LANDMARK	nomination:editorial						
+chateau-d-azay-le-rideau	Château d'Azay-le-Rideau	FRA	LANDMARK	nomination:editorial						
+chateau-d-usse	Château d'Ussé	FRA	LANDMARK	nomination:editorial						
+chateau-de-beynac	Château de Beynac	FRA	LANDMARK	nomination:editorial						
+chateau-de-bonaguil	Château de Bonaguil	FRA	LANDMARK	nomination:editorial						
+chateau-de-castelnaud	Château de Castelnaud	FRA	LANDMARK	nomination:editorial						
+chateau-de-chambord	Château de Chambord	FRA	LANDMARK	nomination:editorial						
+chateau-de-chantilly	Château de Chantilly	FRA	LANDMARK	nomination:editorial						
+chateau-de-chaumont	Château de Chaumont	FRA	LANDMARK	nomination:editorial						
+chateau-de-chenonceau	Château de Chenonceau	FRA	LANDMARK	nomination:editorial						
+chateau-de-cheverny	Château de Cheverny	FRA	LANDMARK	nomination:editorial						
+chateau-de-chillon	Château de Chillon	CHE	LANDMARK	nomination:editorial						
+chateau-de-compiegne	Château de Compiègne	FRA	LANDMARK	nomination:editorial						
+chateau-de-fontainebleau	Château de Fontainebleau	FRA	LANDMARK	nomination:editorial						
+chateau-de-josselin	Château de Josselin	FRA	LANDMARK	nomination:editorial						
+chateau-de-peyrepertuse	Château de Peyrepertuse	FRA	LANDMARK	nomination:editorial						
+chateau-de-pierrefonds	Château de Pierrefonds	FRA	LANDMARK	nomination:editorial						
+chateau-de-queribus	Château de Quéribus	FRA	LANDMARK	nomination:editorial						
+chateau-de-vaux-le-vicomte	Château de Vaux-le-Vicomte	FRA	LANDMARK	nomination:editorial						
+chateau-de-villandry	Château de Villandry	FRA	LANDMARK	nomination:editorial						
+chateau-des-baux	Château des Baux	FRA	LANDMARK	nomination:editorial						
+chateau-du-haut-koenigsbourg	Château du Haut-Koenigsbourg	FRA	LANDMARK	nomination:editorial						
+chatsworth-house	Chatsworth House	GBR	LANDMARK	nomination:editorial						
+cheddar-gorge	Cheddar Gorge	GBR	NATURAL_SITE	nomination:editorial						
+chegem-waterfalls	Chegem Waterfalls	RUS	NATURAL_SITE	nomination:editorial						
+cheile-nerei	Cheile Nerei	ROU	NATURAL_SITE	nomination:editorial						
+cheile-turzii	Cheile Turzii	ROU	NATURAL_SITE	nomination:editorial						
+chernivtsi-university-residence	Chernivtsi University Residence	UKR	LANDMARK	nomination:editorial						
 chichen-itza	Chichén Itzá	MEX	LANDMARK	catalogue:chichen-itza						
 chitwan	Chitwan National Park	NPL	PARK	catalogue:chitwan						
 cho-oyu	Cho Oyu	CHN|NPL	PEAK	catalogue:cho-oyu						
 chobe	Chobe National Park	BWA	PARK	catalogue:chobe						
+chopok	Chopok	SVK	NATURAL_SITE	nomination:editorial						
+chornobyl-exclusion-zone-pripyat	Chornobyl Exclusion Zone Pripyat	UKR	LANDMARK	nomination:editorial						
 christ-the-redeemer	Christ the Redeemer	BRA	LANDMARK	catalogue:christ-the-redeemer						
+christiansborg-palace	Christiansborg Palace	DNK	LANDMARK	nomination:editorial						
+church-of-our-lady-bruges	Church of Our Lady Bruges	BEL	LANDMARK	nomination:editorial						
+church-of-our-saviour-copenhagen	Church of Our Saviour Copenhagen	DNK	LANDMARK	nomination:editorial						
+church-of-peace-jawor	Church of Peace Jawor	POL	LANDMARK	nomination:editorial						
+church-of-peace-swidnica	Church of Peace Świdnica	POL	LANDMARK	nomination:editorial						
+church-of-saint-sava	Church of Saint Sava	SRB	LANDMARK	nomination:editorial						
+church-of-st-john-at-kaneo	Church of St John at Kaneo	MKD	LANDMARK	nomination:editorial						
+church-of-the-intercession-on-the-nerl	Church of the Intercession on the Nerl	RUS	LANDMARK	nomination:editorial						
+church-of-the-savior-on-spilled-blood	Church of the Savior on Spilled Blood	RUS	LANDMARK	nomination:editorial						
+cicmany	Čičmany	SVK	LANDMARK	nomination:editorial						
+cies-islands	Cíes Islands	ESP	NATURAL_SITE	nomination:editorial						
+cilento-cala-bianca	Cilento Cala Bianca	ITA	NATURAL_SITE	nomination:editorial						
+cinque-torri	Cinque Torri	ITA	NATURAL_SITE	nomination:editorial						
+cirque-de-gavarnie	Cirque de Gavarnie	FRA	NATURAL_SITE	nomination:editorial						
+cirque-de-navacelles	Cirque de Navacelles	FRA	NATURAL_SITE	nomination:editorial						
+cite-du-vin	Cité du Vin	FRA	LANDMARK	nomination:editorial						
+ciudad-encantada	Ciudad Encantada	ESP	NATURAL_SITE	nomination:editorial						
+civita-di-bagnoregio	Civita di Bagnoregio	ITA	LANDMARK	nomination:editorial						
+clervaux-castle	Clervaux Castle	LUX	LANDMARK	nomination:editorial						
+cliffs-of-moher	Cliffs of Moher	IRL	NATURAL_SITE	nomination:editorial						
+clifton-suspension-bridge	Clifton Suspension Bridge	GBR	LANDMARK	nomination:editorial						
+clonmacnoise	Clonmacnoise	IRL	LANDMARK	nomination:editorial						
 cn-tower	CN Tower	CAN	LANDMARK	catalogue:cn-tower						
+cochem-castle	Cochem Castle	DEU	LANDMARK	nomination:editorial						
+cofete-beach	Cofete Beach	ESP	NATURAL_SITE	nomination:editorial						
+coimbra-joanina-library	Coimbra Joanina Library	PRT	LANDMARK	nomination:editorial						
+collioure-royal-castle	Collioure Royal Castle	FRA	LANDMARK	nomination:editorial						
+colmar-petite-venise	Colmar Petite Venise	FRA	LANDMARK	nomination:editorial						
 cologne-cathedral	Cologne Cathedral	DEU	LANDMARK	catalogue:cologne-cathedral						
+colorado-provencal	Colorado Provençal	FRA	NATURAL_SITE	nomination:editorial						
 colosseum	Colosseum	ITA	LANDMARK	catalogue:colosseum						
+comapedrosa	Comapedrosa	AND	NATURAL_SITE	nomination:editorial						
+comino-blue-lagoon	Comino Blue Lagoon	MLT	NATURAL_SITE	nomination:editorial						
+commander-islands	Commander Islands	RUS	NATURAL_SITE	nomination:editorial						
+congost-de-mont-rebei	Congost de Mont-rebei	ESP	NATURAL_SITE	nomination:editorial						
+conimbriga-roman-ruins	Conímbriga Roman Ruins	PRT	LANDMARK	nomination:editorial						
+conques-abbey	Conques Abbey	FRA	LANDMARK	nomination:editorial						
+constanta-casino	Constanța Casino	ROU	LANDMARK	nomination:editorial						
+consuegra-windmills	Consuegra Windmills	ESP	LANDMARK	nomination:editorial						
+convent-of-christ-tomar	Convent of Christ Tomar	PRT	LANDMARK	nomination:editorial						
+conwy-castle	Conwy Castle	GBR	LANDMARK	nomination:editorial						
+copper-coast	Copper Coast	IRL	NATURAL_SITE	nomination:editorial						
+cordoba-mosque-cathedral	Córdoba Mosque-Cathedral	ESP	LANDMARK	nomination:editorial						
+corfe-castle	Corfe Castle	GBR	LANDMARK	nomination:editorial						
+corinth-acrocorinth	Corinth Acrocorinth	GRC	LANDMARK	nomination:editorial						
+corralejo-dunes	Corralejo Dunes	ESP	NATURAL_SITE	nomination:editorial						
 corsica	Corsica	FRA	ISLAND	catalogue:corsica						
+corvin-castle	Corvin Castle	ROU	LANDMARK	nomination:editorial						
+corvo-caldeirao	Corvo Caldeirão	PRT	NATURAL_SITE	nomination:editorial						
 cotopaxi	Cotopaxi	ECU	VOLCANO	catalogue:cotopaxi						
+coumeenoole-beach	Coumeenoole Beach	IRL	NATURAL_SITE	nomination:editorial						
+covao-dos-conchos	Covão dos Conchos	PRT	NATURAL_SITE	nomination:editorial						
+crestasee	Crestasee	CHE	NATURAL_SITE	nomination:editorial						
 crete	Crete	GRC	ISLAND	catalogue:crete						
+crete-senesi	Crete Senesi	ITA	NATURAL_SITE	nomination:editorial						
+creux-du-van	Creux du Van	CHE	NATURAL_SITE	nomination:editorial						
+cricova-wine-cellars	Cricova Wine Cellars	MDA	LANDMARK	nomination:editorial						
+croagh-patrick	Croagh Patrick	IRL	NATURAL_SITE	nomination:editorial						
+crveno-jezero	Crveno Jezero	HRV	NATURAL_SITE	nomination:editorial						
 cuba	Cuba	CUB	ISLAND	catalogue:cuba						
+cuenca-hanging-houses	Cuenca Hanging Houses	ESP	LANDMARK	nomination:editorial						
+cueva-de-los-verdes	Cueva de los Verdes	ESP	NATURAL_SITE	nomination:editorial						
+cueva-de-nerja	Cueva de Nerja	ESP	NATURAL_SITE	nomination:editorial						
+cueva-de-valporquero	Cueva de Valporquero	ESP	NATURAL_SITE	nomination:editorial						
+curonian-spit-nagliai-dunes	Curonian Spit Nagliai Dunes	LTU	NATURAL_SITE	nomination:editorial						
+curtea-de-arges-monastery	Curtea de Argeș Monastery	ROU	LANDMARK	nomination:editorial						
+cwm-idwal	Cwm Idwal	GBR	NATURAL_SITE	nomination:editorial						
 cyprus	Cyprus	CYP	ISLAND	catalogue:cyprus						
+czocha-castle	Czocha Castle	POL	LANDMARK	nomination:editorial						
+dachau-memorial	Dachau Memorial	DEU	LANDMARK	nomination:editorial						
+dachstein-five-fingers	Dachstein Five Fingers	AUT	NATURAL_SITE	nomination:editorial						
 dachstein-ice-cave	Dachstein Giant Ice Cave	AUT	CAVE	catalogue:dachstein-ice-cave						
+dacian-fortress-sarmizegetusa-regia	Dacian Fortress Sarmizegetusa Regia	ROU	LANDMARK	nomination:editorial						
+dali-theatre-museum	Dalí Theatre-Museum	ESP	LANDMARK	nomination:editorial						
+dalsnibba	Dalsnibba	NOR	NATURAL_SITE	nomination:editorial						
+dalt-vila-ibiza	Dalt Vila Ibiza	ESP	LANDMARK	nomination:editorial						
 danakil	Danakil Depression	ETH	DESERT	catalogue:danakil						
+dancing-house-prague	Dancing House Prague	CZE	LANDMARK	nomination:editorial						
+danube-decebalus-rock-sculpture	Danube Decebalus Rock Sculpture	ROU	NATURAL_SITE	nomination:editorial						
+danube-delta-letea-forest	Danube Delta Letea Forest	ROU	NATURAL_SITE	nomination:editorial						
+dark-hedges	Dark Hedges	GBR	NATURAL_SITE	nomination:editorial						
+dartmoor-haytor	Dartmoor Haytor	GBR	NATURAL_SITE	nomination:editorial						
+daugavpils-fortress	Daugavpils Fortress	LVA	LANDMARK	nomination:editorial						
+de-haar-castle	De Haar Castle	NLD	LANDMARK	nomination:editorial						
 dead-sea	Dead Sea	ISR|JOR|PSE	LANDMARK	catalogue:dead-sea						
 death-valley	Death Valley	USA	DESERT	catalogue:death-valley						
+delft-nieuwe-kerk	Delft Nieuwe Kerk	NLD	LANDMARK	nomination:editorial						
+delos-archaeological-site	Delos Archaeological Site	GRC	LANDMARK	nomination:editorial						
+delphi-temple-of-apollo	Delphi Temple of Apollo	GRC	LANDMARK	nomination:editorial						
+demanovska-cave-of-liberty	Demänovská Cave of Liberty	SVK	NATURAL_SITE	nomination:editorial						
 denali	Denali	USA	PEAK	catalogue:denali						
 denali-national-park	Denali National Park	USA	PARK	catalogue:denali-national-park						
+dent-de-vaulion	Dent de Vaulion	CHE	NATURAL_SITE	nomination:editorial						
+dentelles-de-montmirail	Dentelles de Montmirail	FRA	NATURAL_SITE	nomination:editorial						
+derbent-naryn-kala	Derbent Naryn-Kala	RUS	LANDMARK	nomination:editorial						
+derwentwater	Derwentwater	GBR	NATURAL_SITE	nomination:editorial						
+desert-des-agriates	Désert des Agriates	FRA	NATURAL_SITE	nomination:editorial						
+desierto-de-tabernas	Desierto de Tabernas	ESP	NATURAL_SITE	nomination:editorial						
 detian-falls	Detian-Ban Gioc Falls	CHN|VNM	WATERFALL	catalogue:detian-falls						
+devetashka-cave	Devetashka Cave	BGR	NATURAL_SITE	nomination:editorial						
+devil-s-throat-cave	Devil's Throat Cave	BGR	NATURAL_SITE	nomination:editorial						
+devin-castle	Devín Castle	SVK	LANDMARK	nomination:editorial						
 dhaulagiri	Dhaulagiri I	NPL	PEAK	catalogue:dhaulagiri						
+diamond-beach	Diamond Beach	ISL	NATURAL_SITE	nomination:editorial						
+diamond-hill-connemara	Diamond Hill Connemara	IRL	NATURAL_SITE	nomination:editorial						
+diavolezza	Diavolezza	CHE	NATURAL_SITE	nomination:editorial						
+dimmuborgir	Dimmuborgir	ISL	NATURAL_SITE	nomination:editorial						
+dinan-ramparts	Dinan Ramparts	FRA	LANDMARK	nomination:editorial						
+dinant-citadel	Dinant Citadel	BEL	LANDMARK	nomination:editorial						
+dingle-slea-head	Dingle Slea Head	IRL	NATURAL_SITE	nomination:editorial						
+dingli-cliffs	Dingli Cliffs	MLT	NATURAL_SITE	nomination:editorial						
+diros-caves	Diros Caves	GRC	NATURAL_SITE	nomination:editorial						
+dniester-canyon	Dniester Canyon	UKR	NATURAL_SITE	nomination:editorial						
+dobsinska-ice-cave	Dobšinská Ice Cave	SVK	NATURAL_SITE	nomination:editorial						
+dodona-theatre	Dodona Theatre	GRC	LANDMARK	nomination:editorial						
 doges-palace	Doge's Palace	ITA	LANDMARK	catalogue:doges-palace						
+dohany-street-synagogue	Dohány Street Synagogue	HUN	LANDMARK	nomination:editorial						
+dolina-chocholowska	Dolina Chochołowska	POL	NATURAL_SITE	nomination:editorial						
+dolina-koscieliska	Dolina Kościeliska	POL	NATURAL_SITE	nomination:editorial						
+dolina-pieciu-stawow-polskich	Dolina Pięciu Stawów Polskich	POL	NATURAL_SITE	nomination:editorial						
+dom-luis-i-bridge	Dom Luís I Bridge	PRT	LANDMARK	nomination:editorial						
+dom-tower-utrecht	Dom Tower Utrecht	NLD	LANDMARK	nomination:editorial						
+dombay	Dombay	RUS	NATURAL_SITE	nomination:editorial						
+domica-cave	Domica Cave	SVK	NATURAL_SITE	nomination:editorial						
+doolough-valley	Doolough Valley	IRL	NATURAL_SITE	nomination:editorial						
+doune-castle	Doune Castle	GBR	LANDMARK	nomination:editorial						
+douro-valley-pinhao	Douro Valley Pinhão	PRT	LANDMARK	nomination:editorial						
+dovedale	Dovedale	GBR	NATURAL_SITE	nomination:editorial						
+dover-castle	Dover Castle	GBR	LANDMARK	nomination:editorial						
+dovrefjell	Dovrefjell	NOR	NATURAL_SITE	nomination:editorial						
+downpatrick-head	Downpatrick Head	IRL	NATURAL_SITE	nomination:editorial						
+drach-caves	Drach Caves	ESP	NATURAL_SITE	nomination:editorial						
+drachenfels	Drachenfels	DEU	NATURAL_SITE	nomination:editorial						
+dragon-lake-tymfi	Dragon Lake Tymfi	GRC	NATURAL_SITE	nomination:editorial						
+drangarnir-sea-stacks	Drangarnir Sea Stacks	FRO	NATURAL_SITE	nomination:editorial						
+drei-schwestern-ridge	Drei Schwestern Ridge	LIE	NATURAL_SITE	nomination:editorial						
+dresden-frauenkirche	Dresden Frauenkirche	DEU	LANDMARK	nomination:editorial						
+drevenik-travertine	Dreveník Travertine	SVK	NATURAL_SITE	nomination:editorial						
+drogarati-cave	Drogarati Cave	GRC	NATURAL_SITE	nomination:editorial						
+drottningholm-palace	Drottningholm Palace	SWE	LANDMARK	nomination:editorial						
+drvengrad	Drvengrad	SRB	LANDMARK	nomination:editorial						
+dublin-castle	Dublin Castle	IRL	LANDMARK	nomination:editorial						
+dubno-castle	Dubno Castle	UKR	LANDMARK	nomination:editorial						
+dubrovnik-city-walls	Dubrovnik City Walls	HRV	LANDMARK	nomination:editorial						
 dubrovnik-old-town	Dubrovnik Old Town	HRV	LANDMARK	catalogue:dubrovnik-old-town						
+dun-aonghasa	Dún Aonghasa	IRL	LANDMARK	nomination:editorial						
+dunajec-gorge	Dunajec Gorge	POL	NATURAL_SITE	nomination:editorial						
+duncansby-stacks	Duncansby Stacks	GBR	NATURAL_SITE	nomination:editorial						
+dune-du-pilat	Dune du Pilat	FRA	LANDMARK	nomination:editorial						
+dunluce-castle	Dunluce Castle	GBR	LANDMARK	nomination:editorial						
+dunnottar-castle	Dunnottar Castle	GBR	LANDMARK	nomination:editorial						
+dunquin-pier	Dunquin Pier	IRL	NATURAL_SITE	nomination:editorial						
+dunvegan-castle	Dunvegan Castle	GBR	LANDMARK	nomination:editorial						
 duomo-florence	Florence Cathedral	ITA	LANDMARK	catalogue:duomo-florence						
+durdle-door	Durdle Door	GBR	NATURAL_SITE	nomination:editorial						
+durham-cathedral	Durham Cathedral	GBR	LANDMARK	nomination:editorial						
+durmitor-black-lake	Durmitor Black Lake	MNE	NATURAL_SITE	nomination:editorial						
+dwejra-inland-sea	Dwejra Inland Sea	MLT	NATURAL_SITE	nomination:editorial						
+dynjandi	Dynjandi	ISL	NATURAL_SITE	nomination:editorial						
+dyrholaey	Dyrhólaey	ISL	NATURAL_SITE	nomination:editorial						
+dzhuryn-waterfall	Dzhuryn Waterfall	UKR	NATURAL_SITE	nomination:editorial						
+eagle-s-nest	Eagle's Nest	DEU	LANDMARK	nomination:editorial						
+east-side-gallery	East Side Gallery	DEU	LANDMARK	nomination:editorial						
 easter-island	Easter Island	CHL	ISLAND	catalogue:easter-island						
 easter-island-moai	Easter Island Moai	CHL	LANDMARK	catalogue:easter-island-moai						
+ecrins-national-park	Écrins National Park	FRA	NATURAL_SITE	nomination:editorial						
+eden-project	Eden Project	GBR	LANDMARK	nomination:editorial						
+edinburgh-castle	Edinburgh Castle	GBR	LANDMARK	nomination:editorial						
+eger-castle	Eger Castle	HUN	LANDMARK	nomination:editorial						
+egeskov-castle	Egeskov Castle	DNK	LANDMARK	nomination:editorial						
+egremni-beach	Egremni Beach	GRC	NATURAL_SITE	nomination:editorial						
+egyptian-museum-turin	Egyptian Museum Turin	ITA	LANDMARK	nomination:editorial						
+eibsee	Eibsee	DEU	NATURAL_SITE	nomination:editorial						
 eiffel-tower	Eiffel Tower	FRA	LANDMARK	catalogue:eiffel-tower						
 eiger	Eiger	CHE	PEAK	catalogue:eiger						
+eilean-donan-castle	Eilean Donan Castle	GBR	LANDMARK	nomination:editorial						
 eisriesenwelt	Eisriesenwelt	AUT	CAVE	catalogue:eisriesenwelt						
+eisriesenwelt-ice-cave	Eisriesenwelt Ice Cave	AUT	NATURAL_SITE	nomination:editorial						
+el-escorial	El Escorial	ESP	LANDMARK	nomination:editorial						
+el-hierro-charco-azul	El Hierro Charco Azul	ESP	NATURAL_SITE	nomination:editorial						
+el-torcal-de-antequera	El Torcal de Antequera	ESP	NATURAL_SITE	nomination:editorial						
+elafonisos-simos-beach	Elafonisos Simos Beach	GRC	NATURAL_SITE	nomination:editorial						
+elafonissi-beach	Elafonissi Beach	GRC	NATURAL_SITE	nomination:editorial						
 elbrus	Mount Elbrus	RUS	PEAK	catalogue:elbrus						
+eldgja-canyon	Eldgjá Canyon	ISL	NATURAL_SITE	nomination:editorial						
+elgol-cuillin-view	Elgol Cuillin View	GBR	NATURAL_SITE	nomination:editorial						
+elizabeth-castle	Elizabeth Castle	JEY	LANDMARK	nomination:editorial						
+eltz-castle	Eltz Castle	DEU	LANDMARK	nomination:editorial						
+elvas-amoreira-aqueduct	Elvas Amoreira Aqueduct	PRT	LANDMARK	nomination:editorial						
+ely-cathedral	Ely Cathedral	GBR	LANDMARK	nomination:editorial						
+emerald-lake-racos	Emerald Lake Racoș	ROU	NATURAL_SITE	nomination:editorial						
+emosson-dam	Emosson Dam	CHE	NATURAL_SITE	nomination:editorial						
+engstligen-falls	Engstligen Falls	CHE	NATURAL_SITE	nomination:editorial						
+enisala-fortress	Enisala Fortress	ROU	LANDMARK	nomination:editorial						
 ephesus	Ephesus	TUR	LANDMARK	catalogue:ephesus						
+epidaurus-theatre	Epidaurus Theatre	GRC	LANDMARK	nomination:editorial						
+erasmus-bridge	Erasmus Bridge	NLD	LANDMARK	nomination:editorial						
+erdap-iron-gates	Đerdap Iron Gates	SRB	NATURAL_SITE	nomination:editorial						
+erfurt-cathedral	Erfurt Cathedral	DEU	LANDMARK	nomination:editorial						
+ergaki-hanging-stone	Ergaki Hanging Stone	RUS	NATURAL_SITE	nomination:editorial						
+erice-castle	Erice Castle	ITA	LANDMARK	nomination:editorial						
+es-pontas	Es Pontàs	ESP	NATURAL_SITE	nomination:editorial						
+es-vedra	Es Vedrà	ESP	NATURAL_SITE	nomination:editorial						
+esztergom-basilica	Esztergom Basilica	HUN	LANDMARK	nomination:editorial						
+etna	Etna	ITA	NATURAL_SITE	nomination:editorial						
 etosha	Etosha National Park	NAM	PARK	catalogue:etosha						
+etretat-cliffs	Étretat Cliffs	FRA	LANDMARK	nomination:editorial						
+european-solidarity-centre	European Solidarity Centre	POL	LANDMARK	nomination:editorial						
 everest	Mount Everest	CHN|NPL	PEAK	catalogue:everest						
 everglades	Everglades National Park	USA	PARK	catalogue:everglades						
+evora-chapel-of-bones	Évora Chapel of Bones	PRT	LANDMARK	nomination:editorial						
+exmoor-valley-of-rocks	Exmoor Valley of Rocks	GBR	NATURAL_SITE	nomination:editorial						
+externsteine	Externsteine	DEU	NATURAL_SITE	nomination:editorial						
 eyjafjallajokull	Eyjafjallajökull	ISL	VOLCANO	catalogue:eyjafjallajokull						
+eze-exotic-garden	Èze Exotic Garden	FRA	LANDMARK	nomination:editorial						
+fagradalsfjall	Fagradalsfjall	ISL	NATURAL_SITE	nomination:editorial						
+fairy-glen-betws-y-coed	Fairy Glen Betws-y-Coed	GBR	NATURAL_SITE	nomination:editorial						
+fairy-glen-skye	Fairy Glen Skye	GBR	NATURAL_SITE	nomination:editorial						
+fairy-pools	Fairy Pools	GBR	NATURAL_SITE	nomination:editorial						
+falassarna-beach	Falassarna Beach	GRC	NATURAL_SITE	nomination:editorial						
+falensee	Fälensee	CHE	NATURAL_SITE	nomination:editorial						
+falkirk-wheel	Falkirk Wheel	GBR	LANDMARK	nomination:editorial						
+falls-of-foyers	Falls of Foyers	GBR	NATURAL_SITE	nomination:editorial						
+falls-of-glomach	Falls of Glomach	GBR	NATURAL_SITE	nomination:editorial						
+falu-copper-mine	Falu Copper Mine	SWE	LANDMARK	nomination:editorial						
+famagusta-lala-mustafa-pasha-mosque	Famagusta Lala Mustafa Pasha Mosque	CYP	LANDMARK	nomination:editorial						
+fanad-head-lighthouse	Fanad Head Lighthouse	IRL	NATURAL_SITE	nomination:editorial						
+fanal-forest	Fanal Forest	PRT	NATURAL_SITE	nomination:editorial						
+faraglioni-capri	Faraglioni Capri	ITA	NATURAL_SITE	nomination:editorial						
+faro-sea-stacks	Fårö Sea Stacks	SWE	NATURAL_SITE	nomination:editorial						
 faroe-islands	Faroe Islands	FRO	ISLAND	catalogue:faroe-islands						
 fatehpur-sikri	Fatehpur Sikri	IND	LANDMARK	catalogue:fatehpur-sikri						
+fatima-sanctuary	Fátima Sanctuary	PRT	LANDMARK	nomination:editorial						
+favignana-cala-rossa	Favignana Cala Rossa	ITA	NATURAL_SITE	nomination:editorial						
+feldberg	Feldberg	DEU	NATURAL_SITE	nomination:editorial						
+felix-romuliana	Felix Romuliana	SRB	LANDMARK	nomination:editorial						
+fenis-castle	Fénis Castle	ITA	LANDMARK	nomination:editorial						
+ferrara-estense-castle	Ferrara Estense Castle	ITA	LANDMARK	nomination:editorial						
+festetics-palace	Festetics Palace	HUN	LANDMARK	nomination:editorial						
 fiji-viti-levu	Viti Levu	FJI	ISLAND	catalogue:fiji-viti-levu						
 fingal-cave	Fingal's Cave	GBR	CAVE	catalogue:fingal-cave						
+finnich-glen	Finnich Glen	GBR	NATURAL_SITE	nomination:editorial						
 fiordland	Fiordland National Park	NZL	PARK	catalogue:fiordland						
+fiordo-di-furore	Fiordo di Furore	ITA	NATURAL_SITE	nomination:editorial						
+first-cliff-walk	First Cliff Walk	CHE	NATURAL_SITE	nomination:editorial						
+fisherman-s-bastion	Fisherman's Bastion	HUN	LANDMARK	nomination:editorial						
 fitz-roy	Fitz Roy	ARG|CHL	PEAK	catalogue:fitz-roy						
+five-lakes-walk-zermatt	Five Lakes Walk Zermatt	CHE	NATURAL_SITE	nomination:editorial						
+fjadrargljufur-canyon	Fjaðrárgljúfur Canyon	ISL	NATURAL_SITE	nomination:editorial						
+flam-railway	Flåm Railway	NOR	LANDMARK	nomination:editorial						
+flores-poco-da-ribeira-do-ferreiro	Flores Poço da Ribeira do Ferreiro	PRT	NATURAL_SITE	nomination:editorial						
 forbidden-city	Forbidden City	CHN	LANDMARK	catalogue:forbidden-city						
+foresta-umbra	Foresta Umbra	ITA	NATURAL_SITE	nomination:editorial						
+fort-bard	Fort Bard	ITA	LANDMARK	nomination:editorial						
+fort-de-salses	Fort de Salses	FRA	LANDMARK	nomination:editorial						
+fort-la-latte	Fort La Latte	FRA	LANDMARK	nomination:editorial						
+fort-st-angelo	Fort St Angelo	MLT	LANDMARK	nomination:editorial						
+fort-st-elmo	Fort St Elmo	MLT	LANDMARK	nomination:editorial						
+fossa-waterfall	Fossa Waterfall	FRO	NATURAL_SITE	nomination:editorial						
+fountains-abbey	Fountains Abbey	GBR	LANDMARK	nomination:editorial						
+four-waterfalls-walk	Four Waterfalls Walk	GBR	NATURAL_SITE	nomination:editorial						
+foz-de-lumbier	Foz de Lumbier	ESP	NATURAL_SITE	nomination:editorial						
+frasassi-caves	Frasassi Caves	ITA	NATURAL_SITE	nomination:editorial						
+frederiksborg-castle	Frederiksborg Castle	DNK	LANDMARK	nomination:editorial						
+freiburg-minster	Freiburg Minster	DEU	LANDMARK	nomination:editorial						
+fribourg-moleson	Fribourg Moléson	CHE	NATURAL_SITE	nomination:editorial						
 fuji	Mount Fuji	JPN	VOLCANO	catalogue:fuji						
+fulufjallet-njupeskar	Fulufjället Njupeskär	SWE	NATURAL_SITE	nomination:editorial						
+furebergsfossen	Furebergsfossen	NOR	NATURAL_SITE	nomination:editorial						
+furka-pass	Furka Pass	CHE	NATURAL_SITE	nomination:editorial						
+furnas-lake	Furnas Lake	PRT	NATURAL_SITE	nomination:editorial						
+furstensteig-trail	Fürstensteig Trail	LIE	NATURAL_SITE	nomination:editorial						
 fushimi-inari	Fushimi Inari Shrine	JPN	LANDMARK	catalogue:fushimi-inari						
+gadime-cave	Gadime Cave	XKX	NATURAL_SITE	nomination:editorial						
 galapagos-santa-cruz	Galápagos Islands	ECU	ISLAND	catalogue:galapagos-santa-cruz						
+galicica-national-park	Galičica National Park	MKD	NATURAL_SITE	nomination:editorial						
+galleria-vittorio-emanuele-ii	Galleria Vittorio Emanuele II	ITA	LANDMARK	nomination:editorial						
+gallipoli-castle	Gallipoli Castle	ITA	LANDMARK	nomination:editorial						
+gamsutl	Gamsutl	RUS	NATURAL_SITE	nomination:editorial						
+gap-of-dunloe	Gap of Dunloe	IRL	NATURAL_SITE	nomination:editorial						
+garajonay	Garajonay	ESP	NATURAL_SITE	nomination:editorial						
 gardens-by-the-bay	Gardens by the Bay	SGP	LANDMARK	catalogue:gardens-by-the-bay						
+gargano-arch-of-san-felice	Gargano Arch of San Felice	ITA	NATURAL_SITE	nomination:editorial						
+garganta-de-los-infiernos	Garganta de los Infiernos	ESP	NATURAL_SITE	nomination:editorial						
 gasherbrum-i	Gasherbrum I	CHN|PAK	PEAK	catalogue:gasherbrum-i						
 gasherbrum-ii	Gasherbrum II	CHN|PAK	PEAK	catalogue:gasherbrum-ii						
+gate-of-dawn	Gate of Dawn	LTU	LANDMARK	nomination:editorial						
+gauja-national-park	Gauja National Park	LVA	NATURAL_SITE	nomination:editorial						
+gavia-pass	Gavia Pass	ITA	NATURAL_SITE	nomination:editorial						
+gazi-husrev-beg-mosque	Gazi Husrev-beg Mosque	BIH	LANDMARK	nomination:editorial						
+gdansk-long-market	Gdańsk Long Market	POL	LANDMARK	nomination:editorial						
+gediminas-tower	Gediminas Tower	LTU	LANDMARK	nomination:editorial						
+geierlay-suspension-bridge	Geierlay Suspension Bridge	DEU	NATURAL_SITE	nomination:editorial						
+gellert-baths	Gellért Baths	HUN	LANDMARK	nomination:editorial						
+gelmerbahn	Gelmerbahn	CHE	NATURAL_SITE	nomination:editorial						
+generalife-gardens	Generalife Gardens	ESP	LANDMARK	nomination:editorial						
+genoa-aquarium	Genoa Aquarium	ITA	LANDMARK	nomination:editorial						
+genoa-palazzi-dei-rolli	Genoa Palazzi dei Rolli	ITA	LANDMARK	nomination:editorial						
 gerlach	Gerlach Peak	SVK	PEAK	catalogue:gerlach						
+gerlachovsky-stit	Gerlachovský štít	SVK	NATURAL_SITE	nomination:editorial						
+geroldsee	Geroldsee	DEU	NATURAL_SITE	nomination:editorial						
+ggantija-temples	Ġgantija Temples	MLT	LANDMARK	nomination:editorial						
+ghent-gravensteen-castle	Ghent Gravensteen Castle	BEL	LANDMARK	nomination:editorial						
+ghent-st-bavo-cathedral	Ghent St Bavo Cathedral	BEL	LANDMARK	nomination:editorial						
+giant-s-causeway	Giant's Causeway	GBR	NATURAL_SITE	nomination:editorial						
+gibralfaro-castle	Gibralfaro Castle	ESP	LANDMARK	nomination:editorial						
+giethoorn-canals	Giethoorn Canals	NLD	LANDMARK	nomination:editorial						
+giewont	Giewont	POL	NATURAL_SITE	nomination:editorial						
+giola-lagoon-thasos	Giola Lagoon Thasos	GRC	NATURAL_SITE	nomination:editorial						
+girona-cathedral	Girona Cathedral	ESP	LANDMARK	nomination:editorial						
+gjipe-beach	Gjipe Beach	ALB	NATURAL_SITE	nomination:editorial						
+gjirokaster-castle	Gjirokastër Castle	ALB	LANDMARK	nomination:editorial						
+gjogv-gorge	Gjógv Gorge	FRO	NATURAL_SITE	nomination:editorial						
+glacier-express-landwasser-viaduct	Glacier Express Landwasser Viaduct	CHE	LANDMARK	nomination:editorial						
 glacier-national-park	Glacier National Park	USA	PARK	catalogue:glacier-national-park						
+glamis-castle	Glamis Castle	GBR	LANDMARK	nomination:editorial						
+glastonbury-tor	Glastonbury Tor	GBR	LANDMARK	nomination:editorial						
+glen-affric	Glen Affric	GBR	NATURAL_SITE	nomination:editorial						
+glen-etive	Glen Etive	GBR	NATURAL_SITE	nomination:editorial						
+glenariff-forest-park	Glenariff Forest Park	GBR	NATURAL_SITE	nomination:editorial						
+glencoe-three-sisters	Glencoe Three Sisters	GBR	NATURAL_SITE	nomination:editorial						
+glendalough-monastic-site	Glendalough Monastic Site	IRL	LANDMARK	nomination:editorial						
+glendalough-upper-lake	Glendalough Upper Lake	IRL	NATURAL_SITE	nomination:editorial						
+glenfinnan-viaduct	Glenfinnan Viaduct	GBR	LANDMARK	nomination:editorial						
+glenveagh-national-park	Glenveagh National Park	IRL	NATURAL_SITE	nomination:editorial						
+glymur	Glymur	ISL	NATURAL_SITE	nomination:editorial						
 gobi	Gobi Desert	CHN|MNG	DESERT	catalogue:gobi						
 gocta	Gocta Falls	PER	WATERFALL	catalogue:gocta						
+godafoss	Goðafoss	ISL	NATURAL_SITE	nomination:editorial						
+gola-del-furlo	Gola del Furlo	ITA	NATURAL_SITE	nomination:editorial						
 golden-gate-bridge	Golden Gate Bridge	USA	LANDMARK	catalogue:golden-gate-bridge						
 golden-temple-amritsar	Golden Temple, Amritsar	IND	LANDMARK	catalogue:golden-temple-amritsar						
+golubac-fortress	Golubac Fortress	SRB	LANDMARK	nomination:editorial						
+gordale-scar	Gordale Scar	GBR	NATURAL_SITE	nomination:editorial						
+gordes-village	Gordes Village	FRA	LANDMARK	nomination:editorial						
+gorely-volcano	Gorely Volcano	RUS	NATURAL_SITE	nomination:editorial						
+gorges-de-daluis	Gorges de Daluis	FRA	NATURAL_SITE	nomination:editorial						
+gorges-de-l-ardeche	Gorges de l'Ardèche	FRA	NATURAL_SITE	nomination:editorial						
+gorges-de-la-bourne	Gorges de la Bourne	FRA	NATURAL_SITE	nomination:editorial						
+gorges-de-la-diosaz	Gorges de la Diosaz	FRA	NATURAL_SITE	nomination:editorial						
+gorges-du-cians	Gorges du Cians	FRA	NATURAL_SITE	nomination:editorial						
+gorges-du-fier	Gorges du Fier	FRA	NATURAL_SITE	nomination:editorial						
+gorges-du-verdon	Gorges du Verdon	FRA	NATURAL_SITE	nomination:editorial						
+gornergrat	Gornergrat	CHE	NATURAL_SITE	nomination:editorial						
+gorropu-gorge	Gorropu Gorge	ITA	NATURAL_SITE	nomination:editorial						
+gosausee	Gosausee	AUT	NATURAL_SITE	nomination:editorial						
 gotland	Gotland	SWE	ISLAND	catalogue:gotland						
+gotland-digerhuvud	Gotland Digerhuvud	SWE	NATURAL_SITE	nomination:editorial						
+gouffre-de-padirac	Gouffre de Padirac	FRA	LANDMARK	nomination:editorial						
+gougane-barra	Gougane Barra	IRL	NATURAL_SITE	nomination:editorial						
+gozo-cittadella	Gozo Cittadella	MLT	LANDMARK	nomination:editorial						
+gracanica-monastery	Gračanica Monastery	XKX	LANDMARK	nomination:editorial						
+gramvousa-island	Gramvousa Island	GRC	NATURAL_SITE	nomination:editorial						
+gran-paradiso	Gran Paradiso	ITA	NATURAL_SITE	nomination:editorial						
+gran-sasso-campo-imperatore	Gran Sasso Campo Imperatore	ITA	NATURAL_SITE	nomination:editorial						
+grand-canal-venice	Grand Canal Venice	ITA	LANDMARK	nomination:editorial						
 grand-canyon	Grand Canyon	USA	CANYON	catalogue:grand-canyon						
 grand-palace-bangkok	Grand Palace, Bangkok	THA	LANDMARK	catalogue:grand-palace-bangkok						
+grand-place-brussels	Grand Place Brussels	BEL	LANDMARK	nomination:editorial						
+grandmaster-s-palace-valletta	Grandmaster's Palace Valletta	MLT	LANDMARK	nomination:editorial						
+graz-schlossberg	Graz Schlossberg	AUT	LANDMARK	nomination:editorial						
 great-barrier-reef	Great Barrier Reef	AUS	LANDMARK	catalogue:great-barrier-reef						
 great-mosque-djenne	Great Mosque of Djenné	MLI	LANDMARK	catalogue:great-mosque-djenne						
+great-siege-tunnels	Great Siege Tunnels	GIB	LANDMARK	nomination:editorial						
 great-victoria-desert	Great Victoria Desert	AUS	DESERT	catalogue:great-victoria-desert						
 great-wall	Great Wall of China	CHN	LANDMARK	catalogue:great-wall						
+greek-theatre-of-syracuse	Greek Theatre of Syracuse	ITA	LANDMARK	nomination:editorial						
+green-bridge-of-wales	Green Bridge of Wales	GBR	NATURAL_SITE	nomination:editorial						
 greenland	Greenland	GRL	ISLAND	catalogue:greenland						
+grenen	Grenen	DNK	NATURAL_SITE	nomination:editorial						
+grianan-of-aileach	Grianan of Aileach	IRL	LANDMARK	nomination:editorial						
+grimsel-pass	Grimsel Pass	CHE	NATURAL_SITE	nomination:editorial						
+gripsholm-castle	Gripsholm Castle	SWE	LANDMARK	nomination:editorial						
+grodno-old-castle	Grodno Old Castle	BLR	LANDMARK	nomination:editorial						
 grossglockner	Grossglockner	AUT	PEAK	catalogue:grossglockner						
+grossglockner-high-alpine-road	Grossglockner High Alpine Road	AUT	NATURAL_SITE	nomination:editorial						
+grossmunster-zurich	Grossmünster Zürich	CHE	LANDMARK	nomination:editorial						
+grotta-di-nettuno	Grotta di Nettuno	ITA	NATURAL_SITE	nomination:editorial						
+grotte-chauvet-2	Grotte Chauvet 2	FRA	NATURAL_SITE	nomination:editorial						
+grotte-de-la-cocaliere	Grotte de la Cocalière	FRA	NATURAL_SITE	nomination:editorial						
+grotte-di-castellana	Grotte di Castellana	ITA	NATURAL_SITE	nomination:editorial						
+grotte-di-catullo	Grotte di Catullo	ITA	LANDMARK	nomination:editorial						
+grunas-waterfall	Grunas Waterfall	ALB	NATURAL_SITE	nomination:editorial						
+grundtvig-s-church	Grundtvig's Church	DNK	LANDMARK	nomination:editorial						
+gruner-see	Grüner See	AUT	NATURAL_SITE	nomination:editorial						
+gruyeres-castle	Gruyères Castle	CHE	LANDMARK	nomination:editorial						
+guadalupe-monastery	Guadalupe Monastery	ESP	LANDMARK	nomination:editorial						
+gubbio-palazzo-dei-consoli	Gubbio Palazzo dei Consoli	ITA	LANDMARK	nomination:editorial						
+guggenheim-museum-bilbao	Guggenheim Museum Bilbao	ESP	LANDMARK	nomination:editorial						
+guimaraes-castle	Guimarães Castle	PRT	LANDMARK	nomination:editorial						
+guinness-storehouse	Guinness Storehouse	IRL	LANDMARK	nomination:editorial						
 gullfoss	Gullfoss	ISL	WATERFALL	catalogue:gullfoss						
+gunib	Gunib	RUS	NATURAL_SITE	nomination:editorial						
+gutenberg-castle	Gutenberg Castle	LIE	LANDMARK	nomination:editorial						
 gyeongbokgung	Gyeongbokgung Palace	KOR	LANDMARK	catalogue:gyeongbokgung						
 ha-long-bay	Ha Long Bay	VNM	LANDMARK	catalogue:ha-long-bay						
+haddon-hall	Haddon Hall	GBR	LANDMARK	nomination:editorial						
+hadrian-s-wall-housesteads	Hadrian's Wall Housesteads	GBR	LANDMARK	nomination:editorial						
 hagia-sophia	Hagia Sophia	TUR	LANDMARK	catalogue:hagia-sophia						
+haifoss	Háifoss	ISL	NATURAL_SITE	nomination:editorial						
+hala-sultan-tekke	Hala Sultan Tekke	CYP	LANDMARK	nomination:editorial						
+hallerbos-bluebell-forest	Hallerbos Bluebell Forest	BEL	LANDMARK	nomination:editorial						
+hallstatt-skywalk	Hallstatt Skywalk	AUT	LANDMARK	nomination:editorial						
+hamburg-elbphilharmonie	Hamburg Elbphilharmonie	DEU	LANDMARK	nomination:editorial						
+hamnoy	Hamnøy	NOR	NATURAL_SITE	nomination:editorial						
+hampton-court-palace	Hampton Court Palace	GBR	LANDMARK	nomination:editorial						
+han-sur-lesse-caves	Han-sur-Lesse Caves	BEL	NATURAL_SITE	nomination:editorial						
+handegg-gorge	Handegg Gorge	CHE	NATURAL_SITE	nomination:editorial						
+hardangerfjord	Hardangerfjord	NOR	NATURAL_SITE	nomination:editorial						
+harder-kulm	Harder Kulm	CHE	NATURAL_SITE	nomination:editorial						
+harlech-castle	Harlech Castle	GBR	LANDMARK	nomination:editorial						
+harz-brocken	Harz Brocken	DEU	NATURAL_SITE	nomination:editorial						
 hassan-ii-mosque	Hassan II Mosque	MAR	LANDMARK	catalogue:hassan-ii-mosque						
+haukland-beach	Haukland Beach	NOR	NATURAL_SITE	nomination:editorial						
 hawaii-big-island	Hawai'i Island	USA	ISLAND	catalogue:hawaii-big-island						
+heddal-stave-church	Heddal Stave Church	NOR	LANDMARK	nomination:editorial						
+heidelberg-castle	Heidelberg Castle	DEU	LANDMARK	nomination:editorial						
 hekla	Hekla	ISL	VOLCANO	catalogue:hekla						
+heligoland-lange-anna	Heligoland Lange Anna	DEU	NATURAL_SITE	nomination:editorial						
+helsinki-cathedral	Helsinki Cathedral	FIN	LANDMARK	nomination:editorial						
+helvellyn	Helvellyn	GBR	NATURAL_SITE	nomination:editorial						
+hengifoss	Hengifoss	ISL	NATURAL_SITE	nomination:editorial						
+henningsv-r-football-pitch	Henningsvær Football Pitch	NOR	NATURAL_SITE	nomination:editorial						
+henrhyd-falls	Henrhyd Falls	GBR	NATURAL_SITE	nomination:editorial						
+heraclea-lyncestis	Heraclea Lyncestis	MKD	LANDMARK	nomination:editorial						
+herculaneum	Herculaneum	ITA	LANDMARK	nomination:editorial						
+hermitage-museum	Hermitage Museum	RUS	LANDMARK	nomination:editorial						
 hermitage-winter-palace	Winter Palace and Hermitage	RUS	LANDMARK	catalogue:hermitage-winter-palace						
+heroes-square-budapest	Heroes' Square Budapest	HUN	LANDMARK	nomination:editorial						
+herrenchiemsee-palace	Herrenchiemsee Palace	DEU	LANDMARK	nomination:editorial						
+hesten-senja	Hesten Senja	NOR	NATURAL_SITE	nomination:editorial						
+hever-castle	Hever Castle	GBR	LANDMARK	nomination:editorial						
+heviz-thermal-lake	Hévíz Thermal Lake	HUN	NATURAL_SITE	nomination:editorial						
+high-coast-skuleberget	High Coast Skuleberget	SWE	NATURAL_SITE	nomination:editorial						
+high-fens	High Fens	BEL	NATURAL_SITE	nomination:editorial						
+high-force-waterfall	High Force Waterfall	GBR	NATURAL_SITE	nomination:editorial						
+hill-of-crosses	Hill of Crosses	LTU	LANDMARK	nomination:editorial						
+hill-of-tara	Hill of Tara	IRL	LANDMARK	nomination:editorial						
 himeji-castle	Himeji Castle	JPN	LANDMARK	catalogue:himeji-castle						
+hintersee-ramsau	Hintersee Ramsau	DEU	NATURAL_SITE	nomination:editorial						
+histria-ruins	Histria Ruins	ROU	LANDMARK	nomination:editorial						
+hjorundfjord	Hjørundfjord	NOR	NATURAL_SITE	nomination:editorial						
+hluboka-castle	Hluboká Castle	CZE	LANDMARK	nomination:editorial						
 hobbiton	Hobbiton Movie Set	NZL	LANDMARK	catalogue:hobbiton						
+hochosterwitz-castle	Hochosterwitz Castle	AUT	LANDMARK	nomination:editorial						
+hofburg-palace	Hofburg Palace	AUT	LANDMARK	nomination:editorial						
+hoge-veluwe-national-park	Hoge Veluwe National Park	NLD	NATURAL_SITE	nomination:editorial						
+hohensalzburg-fortress	Hohensalzburg Fortress	AUT	LANDMARK	nomination:editorial						
+hohenschwangau-castle	Hohenschwangau Castle	DEU	LANDMARK	nomination:editorial						
+hohenwerfen-castle	Hohenwerfen Castle	AUT	LANDMARK	nomination:editorial						
+hohenzollern-castle	Hohenzollern Castle	DEU	LANDMARK	nomination:editorial						
+hoher-kasten	Hoher Kasten	CHE	NATURAL_SITE	nomination:editorial						
 hokkaido	Hokkaido	JPN	ISLAND	catalogue:hokkaido						
+hollental-gorge	Höllental Gorge	DEU	NATURAL_SITE	nomination:editorial						
+holloko-castle	Hollókő Castle	HUN	LANDMARK	nomination:editorial						
 hollywood-sign	Hollywood Sign	USA	LANDMARK	catalogue:hollywood-sign						
+holmenkollen-ski-jump	Holmenkollen Ski Jump	NOR	LANDMARK	nomination:editorial						
+holyrood-palace	Holyrood Palace	GBR	LANDMARK	nomination:editorial						
+hook-lighthouse	Hook Lighthouse	IRL	LANDMARK	nomination:editorial						
+horezu-monastery	Horezu Monastery	ROU	LANDMARK	nomination:editorial						
+hornstrandir-nature-reserve	Hornstrandir Nature Reserve	ISL	NATURAL_SITE	nomination:editorial						
+hornsund-fjord	Hornsund Fjord	SJM	NATURAL_SITE	nomination:editorial						
+horta-museum	Horta Museum	BEL	LANDMARK	nomination:editorial						
+hortobagy-nine-hole-bridge	Hortobágy Nine-Hole Bridge	HUN	NATURAL_SITE	nomination:editorial						
+hospices-de-beaune	Hospices de Beaune	FRA	LANDMARK	nomination:editorial						
+hospital-de-sant-pau	Hospital de Sant Pau	ESP	LANDMARK	nomination:editorial						
+hossa-national-park	Hossa National Park	FIN	NATURAL_SITE	nomination:editorial						
+house-of-the-black-heads-riga	House of the Black Heads Riga	LVA	LANDMARK	nomination:editorial						
+houses-of-parliament	Houses of Parliament	GBR	LANDMARK	nomination:editorial						
+hoverla	Hoverla	UKR	NATURAL_SITE	nomination:editorial						
+hruba-skala-rock-city	Hrubá Skála Rock City	CZE	NATURAL_SITE	nomination:editorial						
 huayna-picchu	Huayna Picchu	PER	PEAK	catalogue:huayna-picchu						
+hukvaldy-castle	Hukvaldy Castle	CZE	LANDMARK	nomination:editorial						
+humor-monastery	Humor Monastery	ROU	LANDMARK	nomination:editorial						
 hungarian-parliament	Hungarian Parliament Building	HUN	LANDMARK	catalogue:hungarian-parliament						
+hvar-fortica	Hvar Fortica	HRV	LANDMARK	nomination:editorial						
+hveravellir	Hveravellir	ISL	NATURAL_SITE	nomination:editorial						
+hverir-geothermal-area	Hverir Geothermal Area	ISL	NATURAL_SITE	nomination:editorial						
+hvitserkur	Hvítserkur	ISL	NATURAL_SITE	nomination:editorial						
+icehotel-jukkasjarvi	Icehotel Jukkasjärvi	SWE	LANDMARK	nomination:editorial						
 iceland	Iceland	ISL	ISLAND	catalogue:iceland						
 iguazu-falls	Iguazú Falls	ARG|BRA	WATERFALL	catalogue:iguazu-falls						
+ile-d-ouessant	Île d'Ouessant	FRA	NATURAL_SITE	nomination:editorial						
+iles-de-lerins	Îles de Lérins	FRA	NATURAL_SITE	nomination:editorial						
+ingleton-waterfalls	Ingleton Waterfalls	GBR	NATURAL_SITE	nomination:editorial						
+inishmore-wormhole	Inishmore Wormhole	IRL	NATURAL_SITE	nomination:editorial						
+innsbruck-golden-roof	Innsbruck Golden Roof	AUT	LANDMARK	nomination:editorial						
+inveraray-castle	Inveraray Castle	GBR	LANDMARK	nomination:editorial						
+ioannina-castle	Ioannina Castle	GRC	LANDMARK	nomination:editorial						
+iona-abbey	Iona Abbey	GBR	NATURAL_SITE	nomination:editorial						
+isles-of-scilly	Isles of Scilly	GBR	NATURAL_SITE	nomination:editorial						
+isola-bella-palace	Isola Bella Palace	ITA	NATURAL_SITE	nomination:editorial						
 itsukushima-shrine	Itsukushima Shrine	JPN	LANDMARK	catalogue:itsukushima-shrine						
+iturup-white-cliffs	Iturup White Cliffs	RUS	NATURAL_SITE	nomination:editorial						
+izborsk-fortress	Izborsk Fortress	RUS	LANDMARK	nomination:editorial						
+jajce-fortress	Jajce Fortress	BIH	LANDMARK	nomination:editorial						
+jajce-pliva-waterfall	Jajce Pliva Waterfall	BIH	NATURAL_SITE	nomination:editorial						
 jamaica	Jamaica	JAM	ISLAND	catalogue:jamaica						
+jameos-del-agua	Jameos del Agua	ESP	NATURAL_SITE	nomination:editorial						
+janosikove-diery	Jánošíkove Diery	SVK	NATURAL_SITE	nomination:editorial						
+jarlshof	Jarlshof	GBR	LANDMARK	nomination:editorial						
+jaskinia-niedzwiedzia	Jaskinia Niedźwiedzia	POL	NATURAL_SITE	nomination:editorial						
+jaskinia-raj	Jaskinia Raj	POL	NATURAL_SITE	nomination:editorial						
+jasmund-chalk-cliffs	Jasmund Chalk Cliffs	DEU	NATURAL_SITE	nomination:editorial						
+jasna-gora-monastery	Jasna Góra Monastery	POL	LANDMARK	nomination:editorial						
 jasper	Jasper National Park	CAN	PARK	catalogue:jasper						
 jeju	Jeju	KOR	ISLAND	catalogue:jeju						
+jelling-stones	Jelling Stones	DNK	LANDMARK	nomination:editorial						
 jemaa-el-fnaa	Jemaa el-Fnaa	MAR	LANDMARK	catalogue:jemaa-el-fnaa						
+jeronimos-monastery	Jerónimos Monastery	PRT	LANDMARK	nomination:editorial						
+jet-d-eau-geneva	Jet d'Eau Geneva	CHE	LANDMARK	nomination:editorial						
 jim-corbett	Jim Corbett National Park	IND	PARK	catalogue:jim-corbett						
 jog-falls	Jog Falls	IND	WATERFALL	catalogue:jog-falls						
+jostedalsbreen	Jostedalsbreen	NOR	NATURAL_SITE	nomination:editorial						
+jotunheimen	Jotunheimen	NOR	NATURAL_SITE	nomination:editorial						
 jungfrau	Jungfrau	CHE	PEAK	catalogue:jungfrau						
+jungfraujoch	Jungfraujoch	CHE	NATURAL_SITE	nomination:editorial						
+jurkalne-cliffs	Jūrkalne Cliffs	LVA	NATURAL_SITE	nomination:editorial						
 k2	K2	CHN|PAK	PEAK	catalogue:k2						
+kaali-meteorite-crater	Kaali Meteorite Crater	EST	NATURAL_SITE	nomination:editorial						
+kadriorg-palace	Kadriorg Palace	EST	LANDMARK	nomination:editorial						
 kaieteur-falls	Kaieteur Falls	GUY	WATERFALL	catalogue:kaieteur-falls						
+kaiserklamm	Kaiserklamm	AUT	NATURAL_SITE	nomination:editorial						
 kakadu	Kakadu National Park	AUS	PARK	catalogue:kakadu						
 kalahari	Kalahari Desert	BWA|NAM|ZAF	DESERT	catalogue:kalahari						
+kale-fortress-skopje	Kale Fortress Skopje	MKD	LANDMARK	nomination:editorial						
+kaliningrad-cathedral	Kaliningrad Cathedral	RUS	LANDMARK	nomination:editorial						
+kallur-lighthouse	Kallur Lighthouse	FRO	NATURAL_SITE	nomination:editorial						
+kalmar-castle	Kalmar Castle	SWE	LANDMARK	nomination:editorial						
+kalwaria-zebrzydowska	Kalwaria Zebrzydowska	POL	LANDMARK	nomination:editorial						
+kamenjak-peninsula	Kamenjak Peninsula	HRV	NATURAL_SITE	nomination:editorial						
+kamianets-podilskyi-castle	Kamianets-Podilskyi Castle	UKR	LANDMARK	nomination:editorial						
 kangchenjunga	Kangchenjunga	IND|NPL	PEAK	catalogue:kangchenjunga						
+kantara-castle	Kantara Castle	CYP	LANDMARK	nomination:editorial						
+kap-arkona	Kap Arkona	DEU	NATURAL_SITE	nomination:editorial						
+kaplica-czaszek	Kaplica Czaszek	POL	LANDMARK	nomination:editorial						
+kaprun-high-mountain-reservoirs	Kaprun High Mountain Reservoirs	AUT	NATURAL_SITE	nomination:editorial						
+karaburun-peninsula	Karaburun Peninsula	ALB	NATURAL_SITE	nomination:editorial						
+karadakh-gorge	Karadakh Gorge	RUS	NATURAL_SITE	nomination:editorial						
+karlskirche	Karlskirche	AUT	LANDMARK	nomination:editorial						
+karlstejn-castle	Karlštejn Castle	CZE	LANDMARK	nomination:editorial						
 karnak-luxor	Karnak and Luxor Temples	EGY	LANDMARK	catalogue:karnak-luxor						
+karpaz-golden-beach	Karpaz Golden Beach	CYP	NATURAL_SITE	nomination:editorial						
+kasprowy-wierch	Kasprowy Wierch	POL	NATURAL_SITE	nomination:editorial						
+katla-ice-cave	Katla Ice Cave	ISL	NATURAL_SITE	nomination:editorial						
+kato-paphos-archaeological-park	Kato Paphos Archaeological Park	CYP	LANDMARK	nomination:editorial						
+katu-yaryk-pass	Katu-Yaryk Pass	RUS	NATURAL_SITE	nomination:editorial						
+kaunertal-glacier-road	Kaunertal Glacier Road	AUT	NATURAL_SITE	nomination:editorial						
+kavourotrypes-beach	Kavourotrypes Beach	GRC	NATURAL_SITE	nomination:editorial						
+kazan-kremlin	Kazan Kremlin	RUS	LANDMARK	nomination:editorial						
+kazanlak-thracian-tomb	Kazanlak Thracian Tomb	BGR	LANDMARK	nomination:editorial						
+kebnekaise	Kebnekaise	SWE	NATURAL_SITE	nomination:editorial						
+kemeri-great-bog	Ķemeri Great Bog	LVA	NATURAL_SITE	nomination:editorial						
+kemi-snowcastle	Kemi SnowCastle	FIN	LANDMARK	nomination:editorial						
+kenilworth-castle	Kenilworth Castle	GBR	LANDMARK	nomination:editorial						
+kerlingarfjoll	Kerlingarfjöll	ISL	NATURAL_SITE	nomination:editorial						
+keukenhof	Keukenhof	NLD	LANDMARK	nomination:editorial						
+kew-gardens	Kew Gardens	GBR	LANDMARK	nomination:editorial						
+khalaktyrsky-beach	Khalaktyrsky Beach	RUS	NATURAL_SITE	nomination:editorial						
+khatyn-memorial	Khatyn Memorial	BLR	LANDMARK	nomination:editorial						
+khibiny-mountains	Khibiny Mountains	RUS	NATURAL_SITE	nomination:editorial						
+khotyn-fortress	Khotyn Fortress	UKR	LANDMARK	nomination:editorial						
 kilauea	Kīlauea	USA	VOLCANO	catalogue:kilauea						
+kilchurn-castle	Kilchurn Castle	GBR	LANDMARK	nomination:editorial						
 kilimanjaro	Mount Kilimanjaro	TZA	VOLCANO	catalogue:kilimanjaro						
+kilkenny-castle	Kilkenny Castle	IRL	LANDMARK	nomination:editorial						
+killary-harbour	Killary Harbour	IRL	NATURAL_SITE	nomination:editorial						
+kilmainham-gaol	Kilmainham Gaol	IRL	LANDMARK	nomination:editorial						
+kilpisjarvi-saana	Kilpisjärvi Saana	FIN	NATURAL_SITE	nomination:editorial						
+kilt-rock	Kilt Rock	GBR	NATURAL_SITE	nomination:editorial						
+kinderdijk-windmills	Kinderdijk Windmills	NLD	LANDMARK	nomination:editorial						
 kinkaku-ji	Kinkaku-ji, Golden Pavilion	JPN	LANDMARK	catalogue:kinkaku-ji						
+kirkjufellsfoss	Kirkjufellsfoss	ISL	NATURAL_SITE	nomination:editorial						
+kislovodsk-ring-mountain	Kislovodsk Ring Mountain	RUS	NATURAL_SITE	nomination:editorial						
+kitzsteinhorn	Kitzsteinhorn	AUT	NATURAL_SITE	nomination:editorial						
+kivach-waterfall	Kivach Waterfall	RUS	NATURAL_SITE	nomination:editorial						
+kizhi-pogost	Kizhi Pogost	RUS	LANDMARK	nomination:editorial						
+kjeragbolten	Kjeragbolten	NOR	NATURAL_SITE	nomination:editorial						
+kjolur-highland-route	Kjölur Highland Route	ISL	NATURAL_SITE	nomination:editorial						
+klaksvik-klakkur-viewpoint	Klaksvík Klakkur Viewpoint	FRO	NATURAL_SITE	nomination:editorial						
+kleftiko-milos	Kleftiko Milos	GRC	NATURAL_SITE	nomination:editorial						
+klis-fortress	Klis Fortress	HRV	LANDMARK	nomination:editorial						
+klodzko-fortress	Kłodzko Fortress	POL	LANDMARK	nomination:editorial						
+klyuchevskaya-sopka	Klyuchevskaya Sopka	RUS	NATURAL_SITE	nomination:editorial						
+knossos-palace	Knossos Palace	GRC	LANDMARK	nomination:editorial						
+knowth	Knowth	IRL	LANDMARK	nomination:editorial						
 koh-phi-phi	Phi Phi Islands	THA	ISLAND	catalogue:koh-phi-phi						
+kokino-observatory	Kokino Observatory	MKD	LANDMARK	nomination:editorial						
+koli-national-park	Koli National Park	FIN	NATURAL_SITE	nomination:editorial						
+kolomenskoye-ascension-church	Kolomenskoye Ascension Church	RUS	LANDMARK	nomination:editorial						
+kolorowe-jeziorka	Kolorowe Jeziorka	POL	NATURAL_SITE	nomination:editorial						
+kolossi-castle	Kolossi Castle	CYP	LANDMARK	nomination:editorial						
+koman-lake	Koman Lake	ALB	NATURAL_SITE	nomination:editorial						
 komodo	Komodo Island	IDN	ISLAND	catalogue:komodo						
+konigsberg-amber-museum	Königsberg Amber Museum	RUS	LANDMARK	nomination:editorial						
+konigssee	Königssee	DEU	NATURAL_SITE	nomination:editorial						
+konigstein-fortress	Königstein Fortress	DEU	LANDMARK	nomination:editorial						
+konopiste-castle	Konopiště Castle	CZE	LANDMARK	nomination:editorial						
+korab-mountain	Korab Mountain	ALB	NATURAL_SITE	nomination:editorial						
+korcula-st-mark-cathedral	Korčula St Mark Cathedral	HRV	LANDMARK	nomination:editorial						
+kornati-islands	Kornati Islands	HRV	NATURAL_SITE	nomination:editorial						
+kornik-castle	Kórnik Castle	POL	LANDMARK	nomination:editorial						
+korouoma-canyon	Korouoma Canyon	FIN	NATURAL_SITE	nomination:editorial						
+koscielec	Kościelec	POL	NATURAL_SITE	nomination:editorial						
+kosterhavet	Kosterhavet	SWE	NATURAL_SITE	nomination:editorial						
+kotor-city-walls	Kotor City Walls	MNE	LANDMARK	nomination:editorial						
+kourion-ancient-theatre	Kourion Ancient Theatre	CYP	LANDMARK	nomination:editorial						
+kourtaliotiko-gorge	Kourtaliotiko Gorge	GRC	NATURAL_SITE	nomination:editorial						
+kozjak-waterfall	Kozjak Waterfall	SVN	NATURAL_SITE	nomination:editorial						
 krakatoa	Krakatoa	IDN	VOLCANO	catalogue:krakatoa						
+krakow-main-market-square	Kraków Main Market Square	POL	LANDMARK	nomination:editorial						
+krasiczyn-castle	Krasiczyn Castle	POL	LANDMARK	nomination:editorial						
+kravica-waterfall	Kravica Waterfall	BIH	NATURAL_SITE	nomination:editorial						
 kremlin-red-square	Red Square and the Kremlin	RUS	LANDMARK	catalogue:kremlin-red-square						
+kreuzenstein-castle	Kreuzenstein Castle	AUT	LANDMARK	nomination:editorial						
+krimml-waterfalls	Krimml Waterfalls	AUT	NATURAL_SITE	nomination:editorial						
+krivan	Kriváň	SVK	NATURAL_SITE	nomination:editorial						
+krizna-cave	Križna Cave	SVN	NATURAL_SITE	nomination:editorial						
+krk-baska-beach	Krk Baška Beach	HRV	NATURAL_SITE	nomination:editorial						
 krka-falls	Krka Waterfalls	HRV	WATERFALL	catalogue:krka-falls						
+krka-skradinski-buk	Krka Skradinski Buk	HRV	NATURAL_SITE	nomination:editorial						
+kromeriz-archbishop-s-palace	Kroměříž Archbishop's Palace	CZE	LANDMARK	nomination:editorial						
+kronstadt-naval-cathedral	Kronstadt Naval Cathedral	RUS	LANDMARK	nomination:editorial						
 kruger	Kruger National Park	ZAF	PARK	catalogue:kruger						
+kruje-castle	Krujë Castle	ALB	LANDMARK	nomination:editorial						
+krupaj-spring	Krupaj Spring	SRB	NATURAL_SITE	nomination:editorial						
+krushuna-falls	Krushuna Falls	BGR	NATURAL_SITE	nomination:editorial						
+krzyztopor-castle	Krzyżtopór Castle	POL	LANDMARK	nomination:editorial						
+ksamil-islands	Ksamil Islands	ALB	NATURAL_SITE	nomination:editorial						
+ksiaz-castle	Książ Castle	POL	LANDMARK	nomination:editorial						
 kuang-si	Kuang Si Falls	LAO	WATERFALL	catalogue:kuang-si						
+kuhstall-rock-arch	Kuhstall Rock Arch	DEU	NATURAL_SITE	nomination:editorial						
+kuklica-stone-town	Kuklica Stone Town	MKD	NATURAL_SITE	nomination:editorial						
+kul-sharif-mosque	Kul Sharif Mosque	RUS	LANDMARK	nomination:editorial						
+kumu-art-museum	Kumu Art Museum	EST	LANDMARK	nomination:editorial						
+kunashir-cape-stolbchaty	Kunashir Cape Stolbchaty	RUS	NATURAL_SITE	nomination:editorial						
+kungsleden	Kungsleden	SWE	NATURAL_SITE	nomination:editorial						
+kungur-ice-cave	Kungur Ice Cave	RUS	NATURAL_SITE	nomination:editorial						
+kunsthistorisches-museum	Kunsthistorisches Museum	AUT	LANDMARK	nomination:editorial						
+kuressaare-castle	Kuressaare Castle	EST	LANDMARK	nomination:editorial						
+kuril-lake	Kuril Lake	RUS	NATURAL_SITE	nomination:editorial						
+kutna-hora-sedlec-ossuary	Kutná Hora Sedlec Ossuary	CZE	LANDMARK	nomination:editorial						
+kvalvika-beach	Kvalvika Beach	NOR	NATURAL_SITE	nomination:editorial						
+kvernufoss	Kvernufoss	ISL	NATURAL_SITE	nomination:editorial						
+kyiv-pechersk-lavra	Kyiv Pechersk Lavra	UKR	LANDMARK	nomination:editorial						
+kykkos-monastery	Kykkos Monastery	CYP	LANDMARK	nomination:editorial						
+kylemore-abbey	Kylemore Abbey	IRL	LANDMARK	nomination:editorial						
+kylesku-bridge	Kylesku Bridge	GBR	NATURAL_SITE	nomination:editorial						
+kynance-cove	Kynance Cove	GBR	NATURAL_SITE	nomination:editorial						
+la-corbiere-lighthouse	La Corbière Lighthouse	JEY	LANDMARK	nomination:editorial						
+la-maddalena-spargi	La Maddalena Spargi	ITA	NATURAL_SITE	nomination:editorial						
+la-pelosa-beach	La Pelosa Beach	ITA	NATURAL_SITE	nomination:editorial						
+lac-blanc-chamonix	Lac Blanc Chamonix	FRA	NATURAL_SITE	nomination:editorial						
+lac-bleu-arolla	Lac Bleu Arolla	CHE	NATURAL_SITE	nomination:editorial						
+lac-d-allos	Lac d'Allos	FRA	NATURAL_SITE	nomination:editorial						
+lac-d-annecy	Lac d'Annecy	FRA	NATURAL_SITE	nomination:editorial						
+lac-de-derborence	Lac de Derborence	CHE	NATURAL_SITE	nomination:editorial						
+lac-de-gaube	Lac de Gaube	FRA	NATURAL_SITE	nomination:editorial						
+lac-de-moiry	Lac de Moiry	CHE	NATURAL_SITE	nomination:editorial						
+lac-de-sainte-croix	Lac de Sainte-Croix	FRA	NATURAL_SITE	nomination:editorial						
+lac-de-serre-poncon	Lac de Serre-Ponçon	FRA	NATURAL_SITE	nomination:editorial						
+ladies-view-killarney	Ladies View Killarney	IRL	NATURAL_SITE	nomination:editorial						
+lago-blu-cervinia	Lago Blu Cervinia	ITA	NATURAL_SITE	nomination:editorial						
+lago-d-orta-san-giulio	Lago d'Orta San Giulio	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-braies	Lago di Braies	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-carezza	Lago di Carezza	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-ceresole	Lago di Ceresole	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-como-villa-del-balbianello	Lago di Como Villa del Balbianello	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-dobbiaco	Lago di Dobbiaco	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-federa	Lago di Federa	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-garda-punta-san-vigilio	Lago di Garda Punta San Vigilio	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-landro	Lago di Landro	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-ledro	Lago di Ledro	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-molveno	Lago di Molveno	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-resia	Lago di Resia	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-saoseo	Lago di Saoseo	CHE	NATURAL_SITE	nomination:editorial						
+lago-di-scanno	Lago di Scanno	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-sorapis	Lago di Sorapis	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-tenno	Lago di Tenno	ITA	NATURAL_SITE	nomination:editorial						
+lago-di-tovel	Lago di Tovel	ITA	NATURAL_SITE	nomination:editorial						
+lago-maggiore-borromean-islands	Lago Maggiore Borromean Islands	ITA	NATURAL_SITE	nomination:editorial						
+lagoa-das-furnas	Lagoa das Furnas	PRT	NATURAL_SITE	nomination:editorial						
+lagoa-do-fogo	Lagoa do Fogo	PRT	NATURAL_SITE	nomination:editorial						
+lagow-lakes	Łagów Lakes	POL	NATURAL_SITE	nomination:editorial						
+lagunas-de-ruidera	Lagunas de Ruidera	ESP	NATURAL_SITE	nomination:editorial						
+lake-baikal-olkhon-island	Lake Baikal Olkhon Island	RUS	NATURAL_SITE	nomination:editorial						
+lake-balaton-tihany-peninsula	Lake Balaton Tihany Peninsula	HUN	NATURAL_SITE	nomination:editorial						
+lake-bohinj	Lake Bohinj	SVN	NATURAL_SITE	nomination:editorial						
+lake-cerknica	Lake Cerknica	SVN	NATURAL_SITE	nomination:editorial						
+lake-jasna	Lake Jasna	SVN	NATURAL_SITE	nomination:editorial						
+lake-myvatn	Lake Mývatn	ISL	NATURAL_SITE	nomination:editorial						
+lake-saimaa	Lake Saimaa	FIN	NATURAL_SITE	nomination:editorial						
+lake-teletskoye	Lake Teletskoye	RUS	NATURAL_SITE	nomination:editorial						
 lake-titicaca	Lake Titicaca	BOL|PER	LANDMARK	catalogue:lake-titicaca						
+lakes-of-covadonga	Lakes of Covadonga	ESP	NATURAL_SITE	nomination:editorial						
+laki-craters	Laki Craters	ISL	NATURAL_SITE	nomination:editorial						
+lalaria-beach-skiathos	Lalaria Beach Skiathos	GRC	NATURAL_SITE	nomination:editorial						
 lalibela	Lalibela Rock Churches	ETH	LANDMARK	catalogue:lalibela						
+lampedusa-rabbit-beach	Lampedusa Rabbit Beach	ITA	NATURAL_SITE	nomination:editorial						
+lancut-castle	Łańcut Castle	POL	LANDMARK	nomination:editorial						
+land-s-end	Land's End	GBR	NATURAL_SITE	nomination:editorial						
+landmannalaugar	Landmannalaugar	ISL	NATURAL_SITE	nomination:editorial						
+langfoss	Langfoss	NOR	NATURAL_SITE	nomination:editorial						
+langjokull-ice-caves	Langjökull Ice Caves	ISL	NATURAL_SITE	nomination:editorial						
+laponia-stora-sjofallet	Laponia Stora Sjöfallet	SWE	NATURAL_SITE	nomination:editorial						
+las-medulas	Las Médulas	ESP	NATURAL_SITE	nomination:editorial						
+lascaux-iv	Lascaux IV	FRA	LANDMARK	nomination:editorial						
+lastovo-nature-park	Lastovo Nature Park	HRV	NATURAL_SITE	nomination:editorial						
+latefossen	Låtefossen	NOR	NATURAL_SITE	nomination:editorial						
+latrabjarg-cliffs	Látrabjarg Cliffs	ISL	NATURAL_SITE	nomination:editorial						
+lauterbrunnen-valley	Lauterbrunnen Valley	CHE	NATURAL_SITE	nomination:editorial						
+laxey-wheel	Laxey Wheel	IMN	LANDMARK	nomination:editorial						
+lazienki-palace	Łazienki Palace	POL	LANDMARK	nomination:editorial						
+le-puy-en-velay-rock-of-saint-michel	Le Puy-en-Velay Rock of Saint Michel	FRA	LANDMARK	nomination:editorial						
 leaning-tower-pisa	Leaning Tower of Pisa	ITA	LANDMARK	catalogue:leaning-tower-pisa						
+lecce-santa-croce-basilica	Lecce Santa Croce Basilica	ITA	LANDMARK	nomination:editorial						
+lech-river	Lech River	AUT	NATURAL_SITE	nomination:editorial						
+lednice-palace	Lednice Palace	CZE	LANDMARK	nomination:editorial						
+leeds-castle-kent	Leeds Castle Kent	GBR	LANDMARK	nomination:editorial						
+lemmenjoki-national-park	Lemmenjoki National Park	FIN	NATURAL_SITE	nomination:editorial						
+lena-pillars	Lena Pillars	RUS	NATURAL_SITE	nomination:editorial						
+lepenski-vir	Lepenski Vir	SRB	LANDMARK	nomination:editorial						
+les-eyzies-font-de-gaume	Les Eyzies Font-de-Gaume	FRA	LANDMARK	nomination:editorial						
+les-invalides	Les Invalides	FRA	LANDMARK	nomination:editorial						
+les-ocres-de-roussillon	Les Ocres de Roussillon	FRA	LANDMARK	nomination:editorial						
+leuven-town-hall	Leuven Town Hall	BEL	LANDMARK	nomination:editorial						
+levada-das-25-fontes	Levada das 25 Fontes	PRT	NATURAL_SITE	nomination:editorial						
+levoca-st-james-church	Levoča St James Church	SVK	LANDMARK	nomination:editorial						
 lhotse	Lhotse	CHN|NPL	PEAK	catalogue:lhotse						
+lichtenstein-castle	Lichtenstein Castle	DEU	LANDMARK	nomination:editorial						
+lida-castle	Lida Castle	BLR	LANDMARK	nomination:editorial						
+liechtensteinklamm	Liechtensteinklamm	AUT	NATURAL_SITE	nomination:editorial						
+lim-fjord	Lim Fjord	HRV	NATURAL_SITE	nomination:editorial						
+lincoln-cathedral	Lincoln Cathedral	GBR	LANDMARK	nomination:editorial						
 lincoln-memorial	Lincoln Memorial	USA	LANDMARK	catalogue:lincoln-memorial						
+linderhof-palace	Linderhof Palace	DEU	LANDMARK	nomination:editorial						
+lindisfarne-castle	Lindisfarne Castle	GBR	LANDMARK	nomination:editorial						
+lindos-acropolis	Lindos Acropolis	GRC	LANDMARK	nomination:editorial						
+lion-monument-lucerne	Lion Monument Lucerne	CHE	LANDMARK	nomination:editorial						
+lipa-cave	Lipa Cave	MNE	NATURAL_SITE	nomination:editorial						
+lipari	Lipari	ITA	NATURAL_SITE	nomination:editorial						
+lisbon-praca-do-comercio	Lisbon Praça do Comércio	PRT	LANDMARK	nomination:editorial						
+liverpool-royal-albert-dock	Liverpool Royal Albert Dock	GBR	LANDMARK	nomination:editorial						
+livraria-lello	Livraria Lello	PRT	LANDMARK	nomination:editorial						
+ljubljana-castle	Ljubljana Castle	SVN	LANDMARK	nomination:editorial						
+llogara-pass	Llogara Pass	ALB	NATURAL_SITE	nomination:editorial						
+loarre-castle	Loarre Castle	ESP	LANDMARK	nomination:editorial						
+loch-an-eilein	Loch an Eilein	GBR	NATURAL_SITE	nomination:editorial						
+loch-katrine	Loch Katrine	GBR	NATURAL_SITE	nomination:editorial						
+loch-lomond	Loch Lomond	GBR	NATURAL_SITE	nomination:editorial						
+loch-maree	Loch Maree	GBR	NATURAL_SITE	nomination:editorial						
+loch-ness	Loch Ness	GBR	NATURAL_SITE	nomination:editorial						
 lofoten	Lofoten	NOR	ISLAND	catalogue:lofoten						
+logar-valley-rinka-falls	Logar Valley Rinka Falls	SVN	NATURAL_SITE	nomination:editorial						
+loket-castle	Loket Castle	CZE	LANDMARK	nomination:editorial						
+lom-stave-church	Lom Stave Church	NOR	LANDMARK	nomination:editorial						
+lomnicky-stit	Lomnický štít	SVK	NATURAL_SITE	nomination:editorial						
+lorelei-rock	Lorelei Rock	DEU	NATURAL_SITE	nomination:editorial						
+los-gigantes-cliffs	Los Gigantes Cliffs	ESP	NATURAL_SITE	nomination:editorial						
+los-hervideros	Los Hervideros	ESP	NATURAL_SITE	nomination:editorial						
+los-organos-la-gomera	Los Órganos La Gomera	ESP	NATURAL_SITE	nomination:editorial						
+lough-tay	Lough Tay	IRL	NATURAL_SITE	nomination:editorial						
+loughrigg-fell	Loughrigg Fell	GBR	NATURAL_SITE	nomination:editorial						
+louisiana-museum-of-modern-art	Louisiana Museum of Modern Art	DNK	LANDMARK	nomination:editorial						
 louvre	Louvre Museum	FRA	LANDMARK	catalogue:louvre						
+lovatnet	Lovatnet	NOR	NATURAL_SITE	nomination:editorial						
+lovcen-national-park	Lovćen National Park	MNE	NATURAL_SITE	nomination:editorial						
+lovrijenac-fortress	Lovrijenac Fortress	HRV	LANDMARK	nomination:editorial						
+lubeck-holstentor	Lübeck Holstentor	DEU	LANDMARK	nomination:editorial						
+lublin-castle-holy-trinity-chapel	Lublin Castle Holy Trinity Chapel	POL	LANDMARK	nomination:editorial						
+lucca-city-walls	Lucca City Walls	ITA	LANDMARK	nomination:editorial						
+lukomir-village	Lukomir Village	BIH	NATURAL_SITE	nomination:editorial						
+lulworth-cove	Lulworth Cove	GBR	NATURAL_SITE	nomination:editorial						
+luneburg-heath	Lüneburg Heath	DEU	NATURAL_SITE	nomination:editorial						
+lunersee	Lünersee	AUT	NATURAL_SITE	nomination:editorial						
+lunga-puffins	Lunga Puffins	GBR	NATURAL_SITE	nomination:editorial						
+lure-lakes	Lurë Lakes	ALB	NATURAL_SITE	nomination:editorial						
+luskentyre-beach	Luskentyre Beach	GBR	NATURAL_SITE	nomination:editorial						
+lviv-high-castle	Lviv High Castle	UKR	LANDMARK	nomination:editorial						
+lviv-opera-house	Lviv Opera House	UKR	LANDMARK	nomination:editorial						
+lyon-roman-theatres	Lyon Roman Theatres	FRA	LANDMARK	nomination:editorial						
+lysefjord	Lysefjord	NOR	NATURAL_SITE	nomination:editorial						
+maastricht-vrijthof	Maastricht Vrijthof	NLD	LANDMARK	nomination:editorial						
+mabodalen	Måbødalen	NOR	NATURAL_SITE	nomination:editorial						
 machu-picchu	Machu Picchu	PER	LANDMARK	catalogue:machu-picchu						
+macocha-abyss	Macocha Abyss	CZE	NATURAL_SITE	nomination:editorial						
 madagascar	Madagascar	MDG	ISLAND	catalogue:madagascar						
+madara-rider	Madara Rider	BGR	LANDMARK	nomination:editorial						
 madeira	Madeira	PRT	ISLAND	catalogue:madeira						
+madeira-veu-da-noiva	Madeira Véu da Noiva	PRT	NATURAL_SITE	nomination:editorial						
+madrid-royal-palace	Madrid Royal Palace	ESP	LANDMARK	nomination:editorial						
+maeshowe	Maeshowe	GBR	LANDMARK	nomination:editorial						
+mafra-national-palace	Mafra National Palace	PRT	LANDMARK	nomination:editorial						
+magdalenefjorden	Magdalenefjorden	SJM	NATURAL_SITE	nomination:editorial						
+maglic	Maglić	BIH	NATURAL_SITE	nomination:editorial						
+magura-cave	Magura Cave	BGR	NATURAL_SITE	nomination:editorial						
+maiella-orfento-valley	Maiella Orfento Valley	ITA	NATURAL_SITE	nomination:editorial						
+mainz-cathedral	Mainz Cathedral	DEU	LANDMARK	nomination:editorial						
+maison-carree	Maison Carrée	FRA	LANDMARK	nomination:editorial						
 makalu	Makalu	CHN|NPL	PEAK	catalogue:makalu						
+malaga-alcazaba	Málaga Alcazaba	ESP	LANDMARK	nomination:editorial						
+malbork-castle	Malbork Castle	POL	LANDMARK	nomination:editorial						
 maldives-male-atoll	Maldives	MDV	ISLAND	catalogue:maldives-male-atoll						
+malham-cove	Malham Cove	GBR	NATURAL_SITE	nomination:editorial						
+malin-head	Malin Head	IRL	NATURAL_SITE	nomination:editorial						
+mall-os-de-riglos	Mall os de Riglos	ESP	NATURAL_SITE	nomination:editorial						
 mallorca	Mallorca	ESP	ISLAND	catalogue:mallorca						
 malta	Malta	MLT	ISLAND	catalogue:malta						
+mam-tor	Mam Tor	GBR	NATURAL_SITE	nomination:editorial						
 mammoth-cave	Mammoth Cave	USA	CAVE	catalogue:mammoth-cave						
+manarola	Manarola	ITA	LANDMARK	nomination:editorial						
+manasija-monastery	Manasija Monastery	SRB	LANDMARK	nomination:editorial						
 manaslu	Manaslu	NPL	PEAK	catalogue:manaslu						
+manchester-john-rylands-library	Manchester John Rylands Library	GBR	LANDMARK	nomination:editorial						
+mangart-saddle	Mangart Saddle	SVN	NATURAL_SITE	nomination:editorial						
+manpupuner-rock-formations	Manpupuner Rock Formations	RUS	NATURAL_SITE	nomination:editorial						
+mantua-ducal-palace	Mantua Ducal Palace	ITA	LANDMARK	nomination:editorial						
+maramures-merry-cemetery	Maramureș Merry Cemetery	ROU	LANDMARK	nomination:editorial						
 marina-bay-sands	Marina Bay Sands	SGP	LANDMARK	catalogue:marina-bay-sands						
+marksburg-castle	Marksburg Castle	DEU	LANDMARK	nomination:editorial						
+markthal-rotterdam	Markthal Rotterdam	NLD	LANDMARK	nomination:editorial						
+marmolada	Marmolada	ITA	NATURAL_SITE	nomination:editorial						
+marmorslottet	Marmorslottet	NOR	NATURAL_SITE	nomination:editorial						
+martin-brod-waterfalls	Martin Brod Waterfalls	BIH	NATURAL_SITE	nomination:editorial						
+martuljek-waterfalls	Martuljek Waterfalls	SVN	NATURAL_SITE	nomination:editorial						
+marvao-castle	Marvão Castle	PRT	LANDMARK	nomination:editorial						
+mas-museum	MAS Museum	BEL	LANDMARK	nomination:editorial						
 masada	Masada	ISR	LANDMARK	catalogue:masada						
 masai-mara	Maasai Mara National Reserve	KEN	PARK	catalogue:masai-mara						
+masca-gorge	Masca Gorge	ESP	NATURAL_SITE	nomination:editorial						
+maspalomas-dunes	Maspalomas Dunes	ESP	NATURAL_SITE	nomination:editorial						
+matera-sassi	Matera Sassi	ITA	LANDMARK	nomination:editorial						
+mateus-palace	Mateus Palace	PRT	LANDMARK	nomination:editorial						
+matka-canyon	Matka Canyon	MKD	NATURAL_SITE	nomination:editorial						
+matsalu-national-park	Matsalu National Park	EST	NATURAL_SITE	nomination:editorial						
 matterhorn	Matterhorn	CHE|ITA	PEAK	catalogue:matterhorn						
+matthias-church	Matthias Church	HUN	LANDMARK	nomination:editorial						
 mauna-kea	Mauna Kea	USA	VOLCANO	catalogue:mauna-kea						
 mauritius	Mauritius	MUS	ISLAND	catalogue:mauritius						
+mauritshuis	Mauritshuis	NLD	LANDMARK	nomination:editorial						
+mausoleum-of-galla-placidia	Mausoleum of Galla Placidia	ITA	LANDMARK	nomination:editorial						
+mavrovo-national-park	Mavrovo National Park	MKD	NATURAL_SITE	nomination:editorial						
+mdina-cathedral	Mdina Cathedral	MLT	LANDMARK	nomination:editorial						
+mechelen-st-rumbold-s-cathedral	Mechelen St Rumbold's Cathedral	BEL	LANDMARK	nomination:editorial						
+medina-azahara	Medina Azahara	ESP	LANDMARK	nomination:editorial						
+megyer-hegy-tarn	Megyer-hegy Tarn	HUN	NATURAL_SITE	nomination:editorial						
+melissani-cave	Melissani Cave	GRC	NATURAL_SITE	nomination:editorial						
+melk-abbey	Melk Abbey	AUT	LANDMARK	nomination:editorial						
+melnik-sand-pyramids	Melnik Sand Pyramids	BGR	NATURAL_SITE	nomination:editorial						
+memorial-to-the-murdered-jews-of-europe	Memorial to the Murdered Jews of Europe	DEU	LANDMARK	nomination:editorial						
+menin-gate	Menin Gate	BEL	LANDMARK	nomination:editorial						
+mer-de-glace	Mer de Glace	FRA	NATURAL_SITE	nomination:editorial						
+mercantour-vallee-des-merveilles	Mercantour Vallée des Merveilles	FRA	NATURAL_SITE	nomination:editorial						
+merida-roman-theatre	Mérida Roman Theatre	ESP	LANDMARK	nomination:editorial						
+mes-bridge	Mes Bridge	ALB	LANDMARK	nomination:editorial						
 meteora	Meteora Monasteries	GRC	LANDMARK	catalogue:meteora						
+meteora-monastery-of-great-meteoron	Meteora Monastery of Great Meteoron	GRC	LANDMARK	nomination:editorial						
+meteora-varlaam-monastery	Meteora Varlaam Monastery	GRC	LANDMARK	nomination:editorial						
 mezquita-cordoba	Mosque-Cathedral of Córdoba	ESP	LANDMARK	catalogue:mezquita-cordoba						
+miedzyrzecz-fortified-region	Międzyrzecz Fortified Region	POL	LANDMARK	nomination:editorial						
+milan-cathedral	Milan Cathedral	ITA	LANDMARK	nomination:editorial						
+milestii-mici	Mileștii Mici	MDA	LANDMARK	nomination:editorial						
 milford-sound	Milford Sound	NZL	LANDMARK	catalogue:milford-sound						
+millau-viaduct	Millau Viaduct	FRA	LANDMARK	nomination:editorial						
+minack-theatre	Minack Theatre	GBR	LANDMARK	nomination:editorial						
+miniatur-wunderland	Miniatur Wunderland	DEU	LANDMARK	nomination:editorial						
+mir-castle	Mir Castle	BLR	LANDMARK	nomination:editorial						
+mirabell-palace-gardens	Mirabell Palace Gardens	AUT	LANDMARK	nomination:editorial						
+mirador-del-rio	Mirador del Río	ESP	NATURAL_SITE	nomination:editorial						
+mirador-roc-del-quer	Mirador Roc del Quer	AND	NATURAL_SITE	nomination:editorial						
+mirusha-waterfalls	Mirusha Waterfalls	XKX	NATURAL_SITE	nomination:editorial						
+mizen-head	Mizen Head	IRL	NATURAL_SITE	nomination:editorial						
+mljet-salt-lakes	Mljet Salt Lakes	HRV	NATURAL_SITE	nomination:editorial						
+mnajdra-temples	Mnajdra Temples	MLT	LANDMARK	nomination:editorial						
+modena-cathedral	Modena Cathedral	ITA	LANDMARK	nomination:editorial						
+modica-san-giorgio	Modica San Giorgio	ITA	LANDMARK	nomination:editorial						
+modro-jezero-imotski	Modro Jezero Imotski	HRV	NATURAL_SITE	nomination:editorial						
 mojave	Mojave Desert	USA	DESERT	catalogue:mojave						
+moldovita-monastery	Moldovița Monastery	ROU	LANDMARK	nomination:editorial						
+monastery-of-hosios-loukas	Monastery of Hosios Loukas	GRC	LANDMARK	nomination:editorial						
+monastery-of-san-juan-de-la-pena	Monastery of San Juan de la Peña	ESP	LANDMARK	nomination:editorial						
+monemvasia-castle	Monemvasia Castle	GRC	LANDMARK	nomination:editorial						
+monfrague	Monfragüe	ESP	NATURAL_SITE	nomination:editorial						
+monreale-cathedral	Monreale Cathedral	ITA	LANDMARK	nomination:editorial						
+monsaraz-castle	Monsaraz Castle	PRT	LANDMARK	nomination:editorial						
+monserrate-palace	Monserrate Palace	PRT	LANDMARK	nomination:editorial						
 mont-blanc	Mont Blanc	FRA|ITA	PEAK	catalogue:mont-blanc						
+mont-orgueil-castle	Mont Orgueil Castle	JEY	LANDMARK	nomination:editorial						
 mont-saint-michel	Mont-Saint-Michel	FRA	LANDMARK	catalogue:mont-saint-michel						
+mont-ventoux	Mont Ventoux	FRA	NATURAL_SITE	nomination:editorial						
+monte-baldo	Monte Baldo	ITA	NATURAL_SITE	nomination:editorial						
+monte-bianco-skyway	Monte Bianco Skyway	ITA	NATURAL_SITE	nomination:editorial						
+monte-bre	Monte Brè	CHE	NATURAL_SITE	nomination:editorial						
+monte-conero-due-sorelle	Monte Conero Due Sorelle	ITA	NATURAL_SITE	nomination:editorial						
+monte-perdido	Monte Perdido	ESP	NATURAL_SITE	nomination:editorial						
+monte-san-salvatore	Monte San Salvatore	CHE	NATURAL_SITE	nomination:editorial						
+montepulciano-piazza-grande	Montepulciano Piazza Grande	ITA	LANDMARK	nomination:editorial						
+monteriggioni-walls	Monteriggioni Walls	ITA	LANDMARK	nomination:editorial						
+montserrat-monastery	Montserrat Monastery	ESP	LANDMARK	nomination:editorial						
+moorish-castle-sintra	Moorish Castle Sintra	PRT	LANDMARK	nomination:editorial						
+morcote-lakeside	Morcote Lakeside	CHE	NATURAL_SITE	nomination:editorial						
+morella-castle	Morella Castle	ESP	LANDMARK	nomination:editorial						
+morskie-oko	Morskie Oko	POL	NATURAL_SITE	nomination:editorial						
+morteratsch-glacier	Morteratsch Glacier	CHE	NATURAL_SITE	nomination:editorial						
+moscow-kremlin	Moscow Kremlin	RUS	LANDMARK	nomination:editorial						
+moscow-metro-komsomolskaya	Moscow Metro Komsomolskaya	RUS	LANDMARK	nomination:editorial						
+most-rotunda	Mostа Rotunda	MLT	LANDMARK	nomination:editorial						
+mostar-old-bridge	Mostar Old Bridge	BIH	LANDMARK	nomination:editorial						
+mostnica-gorge	Mostnica Gorge	SVN	NATURAL_SITE	nomination:editorial						
+moszna-castle	Moszna Castle	POL	LANDMARK	nomination:editorial						
+mother-ukraine-monument	Mother Ukraine Monument	UKR	LANDMARK	nomination:editorial						
 mount-ararat	Mount Ararat	TUR	VOLCANO	catalogue:mount-ararat						
+mount-athos-great-lavra	Mount Athos Great Lavra	GRC	LANDMARK	nomination:editorial						
 mount-bromo	Mount Bromo	IDN	VOLCANO	catalogue:mount-bromo						
 mount-cook	Aoraki / Mount Cook	NZL	PEAK	catalogue:mount-cook						
 mount-damavand	Mount Damavand	IRN	VOLCANO	catalogue:mount-damavand						
@@ -181,103 +1328,796 @@ mount-etna	Mount Etna	ITA	VOLCANO	catalogue:mount-etna
 mount-kenya	Mount Kenya	KEN	PEAK	catalogue:mount-kenya						
 mount-kosciuszko	Mount Kosciuszko	AUS	PEAK	catalogue:mount-kosciuszko						
 mount-olympus	Mount Olympus	GRC	PEAK	catalogue:mount-olympus						
+mount-olympus-mytikas	Mount Olympus Mytikas	GRC	NATURAL_SITE	nomination:editorial						
 mount-roraima	Mount Roraima	BRA|GUY|VEN	PEAK	catalogue:mount-roraima						
 mount-rushmore	Mount Rushmore	USA	LANDMARK	catalogue:mount-rushmore						
 mount-sinai	Mount Sinai	EGY	PEAK	catalogue:mount-sinai						
 mount-st-helens	Mount St. Helens	USA	VOLCANO	catalogue:mount-st-helens						
+mourne-mountains-slieve-donard	Mourne Mountains Slieve Donard	GBR	NATURAL_SITE	nomination:editorial						
+mucem	MuCEM	FRA	LANDMARK	nomination:editorial						
+muckross-abbey	Muckross Abbey	IRL	LANDMARK	nomination:editorial						
+mud-volcanoes-berca	Mud Volcanoes Berca	ROU	NATURAL_SITE	nomination:editorial						
+muiderslot-castle	Muiderslot Castle	NLD	LANDMARK	nomination:editorial						
+mulafossur-waterfall	Múlafossur Waterfall	FRO	NATURAL_SITE	nomination:editorial						
+mulagljufur-canyon	Múlagljúfur Canyon	ISL	NATURAL_SITE	nomination:editorial						
+mullerthal-schiessentumpel	Mullerthal Schiessentümpel	LUX	NATURAL_SITE	nomination:editorial						
+mullerthal-wolfsschlucht	Mullerthal Wolfsschlucht	LUX	NATURAL_SITE	nomination:editorial						
+multinsky-lakes	Multinsky Lakes	RUS	NATURAL_SITE	nomination:editorial						
+munich-marienplatz	Munich Marienplatz	DEU	LANDMARK	nomination:editorial						
+muottas-muragl	Muottas Muragl	CHE	NATURAL_SITE	nomination:editorial						
+murlough-bay	Murlough Bay	GBR	NATURAL_SITE	nomination:editorial						
+musala	Musala	BGR	NATURAL_SITE	nomination:editorial						
+musee-d-orsay	Musée d'Orsay	FRA	LANDMARK	nomination:editorial						
+museum-island-pergamon-museum	Museum Island Pergamon Museum	DEU	LANDMARK	nomination:editorial						
+mutnovsky-volcano	Mutnovsky Volcano	RUS	NATURAL_SITE	nomination:editorial						
+mycenae-lion-gate	Mycenae Lion Gate	GRC	LANDMARK	nomination:editorial						
+mykines-puffin-cliffs	Mykines Puffin Cliffs	FRO	NATURAL_SITE	nomination:editorial						
+mykonos-windmills	Mykonos Windmills	GRC	LANDMARK	nomination:editorial						
+myrtos-beach	Myrtos Beach	GRC	NATURAL_SITE	nomination:editorial						
+mystras	Mystras	GRC	LANDMARK	nomination:editorial						
+n-royfjord	Nærøyfjord	NOR	NATURAL_SITE	nomination:editorial						
+nacimiento-del-rio-cuervo	Nacimiento del Río Cuervo	ESP	NATURAL_SITE	nomination:editorial						
 namib	Namib Desert	AGO|NAM|ZAF	DESERT	catalogue:namib						
 nanga-parbat	Nanga Parbat	PAK	PEAK	catalogue:nanga-parbat						
+naples-national-archaeological-museum	Naples National Archaeological Museum	ITA	LANDMARK	nomination:editorial						
+naples-underground	Naples Underground	ITA	LANDMARK	nomination:editorial						
+narta-lagoon	Narta Lagoon	ALB	NATURAL_SITE	nomination:editorial						
+narva-castle	Narva Castle	EST	LANDMARK	nomination:editorial						
+national-palace-of-sintra	National Palace of Sintra	PRT	LANDMARK	nomination:editorial						
+national-tile-museum	National Tile Museum	PRT	LANDMARK	nomination:editorial						
+natural-history-museum-london	Natural History Museum London	GBR	LANDMARK	nomination:editorial						
+navagio-beach	Navagio Beach	GRC	NATURAL_SITE	nomination:editorial						
+navagio-sa-calobra-torrent-de-pareis	Navagio Sa Calobra Torrent de Pareis	ESP	NATURAL_SITE	nomination:editorial						
+nazare-north-beach	Nazaré North Beach	PRT	NATURAL_SITE	nomination:editorial						
 nazca-lines	Nazca Lines	PER	LANDMARK	catalogue:nazca-lines						
+nea-moni-chios	Nea Moni Chios	GRC	LANDMARK	nomination:editorial						
+neamt-fortress	Neamț Fortress	ROU	LANDMARK	nomination:editorial						
+neda-waterfalls	Neda Waterfalls	GRC	NATURAL_SITE	nomination:editorial						
+nehaj-fortress	Nehaj Fortress	HRV	LANDMARK	nomination:editorial						
+neist-point	Neist Point	GBR	NATURAL_SITE	nomination:editorial						
+neouvielle-lakes	Néouvielle Lakes	FRA	NATURAL_SITE	nomination:editorial						
+nessebar-church-of-christ-pantocrator	Nessebar Church of Christ Pantocrator	BGR	LANDMARK	nomination:editorial						
+nesvizh-palace	Nesvizh Palace	BLR	LANDMARK	nomination:editorial						
 neuschwanstein	Neuschwanstein Castle	DEU	LANDMARK	catalogue:neuschwanstein						
+nevidio-canyon	Nevidio Canyon	MNE	NATURAL_SITE	nomination:editorial						
+new-palace-potsdam	New Palace Potsdam	DEU	LANDMARK	nomination:editorial						
 newfoundland	Newfoundland	CAN	ISLAND	catalogue:newfoundland						
+newgrange	Newgrange	IRL	LANDMARK	nomination:editorial						
 ngorongoro	Ngorongoro Crater	TZA	PARK	catalogue:ngorongoro						
 niagara-falls	Niagara Falls	CAN|USA	WATERFALL	catalogue:niagara-falls						
+nidaros-cathedral	Nidaros Cathedral	NOR	LANDMARK	nomination:editorial						
+niedzica-castle	Niedzica Castle	POL	LANDMARK	nomination:editorial						
+nigardsbreen	Nigardsbreen	NOR	NATURAL_SITE	nomination:editorial						
+ninglinspo-valley	Ninglinspo Valley	BEL	NATURAL_SITE	nomination:editorial						
+ninth-fort-kaunas	Ninth Fort Kaunas	LTU	LANDMARK	nomination:editorial						
+nis-fortress	Niš Fortress	SRB	LANDMARK	nomination:editorial						
+nissi-beach	Nissi Beach	CYP	NATURAL_SITE	nomination:editorial						
+nizhny-novgorod-kremlin	Nizhny Novgorod Kremlin	RUS	LANDMARK	nomination:editorial						
+njegos-mausoleum	Njegoš Mausoleum	MNE	LANDMARK	nomination:editorial						
+nockalm-road	Nockalm Road	AUT	NATURAL_SITE	nomination:editorial						
+norilsk-red-rocks	Norilsk Red Rocks	RUS	NATURAL_SITE	nomination:editorial						
+north-cape	North Cape	NOR	NATURAL_SITE	nomination:editorial						
+noto-cathedral	Noto Cathedral	ITA	LANDMARK	nomination:editorial						
+notre-dame-de-la-garde	Notre-Dame de la Garde	FRA	LANDMARK	nomination:editorial						
 notre-dame-paris	Notre-Dame de Paris	FRA	LANDMARK	catalogue:notre-dame-paris						
+noup-head	Noup Head	GBR	NATURAL_SITE	nomination:editorial						
+nuremberg-castle	Nuremberg Castle	DEU	LANDMARK	nomination:editorial						
+nuuksio-national-park	Nuuksio National Park	FIN	NATURAL_SITE	nomination:editorial						
+ny-alesund	Ny-Ålesund	SJM	NATURAL_SITE	nomination:editorial						
+nyhavn	Nyhavn	DNK	LANDMARK	nomination:editorial						
+nymphenburg-palace	Nymphenburg Palace	DEU	LANDMARK	nomination:editorial						
 oahu	Oʻahu	USA	ISLAND	catalogue:oahu						
+oberhofen-castle	Oberhofen Castle	CHE	LANDMARK	nomination:editorial						
+obersee	Obersee	DEU	NATURAL_SITE	nomination:editorial						
+obidos-castle	Óbidos Castle	PRT	LANDMARK	nomination:editorial						
+oceanographic-museum-monaco	Oceanographic Museum Monaco	MCO	LANDMARK	nomination:editorial						
+ochiul-beiului-lake	Ochiul Beiului Lake	ROU	NATURAL_SITE	nomination:editorial						
+ochtinska-aragonite-cave	Ochtinská Aragonite Cave	SVK	NATURAL_SITE	nomination:editorial						
+odesa-opera-house	Odesa Opera House	UKR	LANDMARK	nomination:editorial						
+oeschinensee	Oeschinensee	CHE	NATURAL_SITE	nomination:editorial						
+ogrodzieniec-castle	Ogrodzieniec Castle	POL	LANDMARK	nomination:editorial						
+ohrid-samuel-s-fortress	Ohrid Samuel's Fortress	MKD	LANDMARK	nomination:editorial						
+oia-castle-santorini	Oia Castle Santorini	GRC	LANDMARK	nomination:editorial						
+ojcow-maczuga-herkulesa	Ojców Maczuga Herkulesa	POL	NATURAL_SITE	nomination:editorial						
+ojcowski-national-park-krakow-gate	Ojcowski National Park Kraków Gate	POL	NATURAL_SITE	nomination:editorial						
 okavango-delta	Okavango Delta	BWA	PARK	catalogue:okavango-delta						
 okinawa	Okinawa	JPN	ISLAND	catalogue:okinawa						
+olavinlinna-castle	Olavinlinna Castle	FIN	LANDMARK	nomination:editorial						
+old-harry-rocks	Old Harry Rocks	GBR	NATURAL_SITE	nomination:editorial						
+old-man-of-hoy	Old Man of Hoy	GBR	NATURAL_SITE	nomination:editorial						
+old-man-of-storr	Old Man of Storr	GBR	NATURAL_SITE	nomination:editorial						
+oldevatnet	Oldevatnet	NOR	NATURAL_SITE	nomination:editorial						
+oleshky-sands	Oleshky Sands	UKR	NATURAL_SITE	nomination:editorial						
+olesko-castle	Olesko Castle	UKR	LANDMARK	nomination:editorial						
+olomouc-holy-trinity-column	Olomouc Holy Trinity Column	CZE	LANDMARK	nomination:editorial						
+olpererhutte-bridge	Olpererhütte Bridge	AUT	NATURAL_SITE	nomination:editorial						
+omaha-beach-memorial	Omaha Beach Memorial	FRA	LANDMARK	nomination:editorial						
+oodi-library	Oodi Library	FIN	LANDMARK	nomination:editorial						
+oosterscheldekering	Oosterscheldekering	NLD	LANDMARK	nomination:editorial						
+orange-roman-theatre	Orange Roman Theatre	FRA	LANDMARK	nomination:editorial						
+orava-castle	Orava Castle	SVK	LANDMARK	nomination:editorial						
+ordesa-valley	Ordesa Valley	ESP	NATURAL_SITE	nomination:editorial						
+orheiul-vechi	Orheiul Vechi	MDA	LANDMARK	nomination:editorial						
+orvieto-cathedral	Orvieto Cathedral	ITA	LANDMARK	nomination:editorial						
+osborne-house	Osborne House	GBR	LANDMARK	nomination:editorial						
+oslo-opera-house	Oslo Opera House	NOR	LANDMARK	nomination:editorial						
+ostia-antica	Ostia Antica	ITA	LANDMARK	nomination:editorial						
+ostrog-monastery	Ostrog Monastery	MNE	LANDMARK	nomination:editorial						
+ostrozac-castle	Ostrožac Castle	BIH	LANDMARK	nomination:editorial						
+ostuni-cathedral	Ostuni Cathedral	ITA	LANDMARK	nomination:editorial						
+osum-canyon	Osum Canyon	ALB	NATURAL_SITE	nomination:editorial						
+otranto-cathedral	Otranto Cathedral	ITA	LANDMARK	nomination:editorial						
+otztal-stuibenfall	Ötztal Stuibenfall	AUT	NATURAL_SITE	nomination:editorial						
+oulanka-national-park	Oulanka National Park	FIN	NATURAL_SITE	nomination:editorial						
+our-lady-of-the-rocks-perast	Our Lady of the Rocks Perast	MNE	LANDMARK	nomination:editorial						
+oxford-radcliffe-camera	Oxford Radcliffe Camera	GBR	LANDMARK	nomination:editorial						
+padua-scrovegni-chapel	Padua Scrovegni Chapel	ITA	LANDMARK	nomination:editorial						
+paestum-temples	Paestum Temples	ITA	LANDMARK	nomination:editorial						
+paklenica-canyon	Paklenica Canyon	HRV	NATURAL_SITE	nomination:editorial						
+pakri-cliffs	Pakri Cliffs	EST	NATURAL_SITE	nomination:editorial						
+palace-of-culture-and-science	Palace of Culture and Science	POL	LANDMARK	nomination:editorial						
+palace-of-the-kings-of-navarre-olite	Palace of the Kings of Navarre Olite	ESP	LANDMARK	nomination:editorial						
+palace-of-venaria	Palace of Venaria	ITA	LANDMARK	nomination:editorial						
+palacio-da-bolsa	Palácio da Bolsa	PRT	LANDMARK	nomination:editorial						
+palais-des-papes	Palais des Papes	FRA	LANDMARK	nomination:editorial						
+palais-garnier	Palais Garnier	FRA	LANDMARK	nomination:editorial						
+palamidi-fortress	Palamidi Fortress	GRC	LANDMARK	nomination:editorial						
+palanok-castle	Palanok Castle	UKR	LANDMARK	nomination:editorial						
+palau-de-la-musica-catalana	Palau de la Música Catalana	ESP	LANDMARK	nomination:editorial						
 palawan	Palawan	PHL	ISLAND	catalogue:palawan						
+palazzo-te	Palazzo Te	ITA	LANDMARK	nomination:editorial						
+palazzo-vecchio	Palazzo Vecchio	ITA	LANDMARK	nomination:editorial						
+paleokastritsa	Paleokastritsa	GRC	NATURAL_SITE	nomination:editorial						
+palermo-palatine-chapel	Palermo Palatine Chapel	ITA	LANDMARK	nomination:editorial						
+pallas-yllastunturi	Pallas-Yllästunturi	FIN	NATURAL_SITE	nomination:editorial						
+palma-cathedral	Palma Cathedral	ESP	LANDMARK	nomination:editorial						
+palombaggia-beach	Palombaggia Beach	FRA	NATURAL_SITE	nomination:editorial						
+pamplona-citadel	Pamplona Citadel	ESP	LANDMARK	nomination:editorial						
+panathenaic-stadium	Panathenaic Stadium	GRC	LANDMARK	nomination:editorial						
+pannonhalma-archabbey	Pannonhalma Archabbey	HUN	LANDMARK	nomination:editorial						
+panska-skala	Panská Skála	CZE	NATURAL_SITE	nomination:editorial						
+pantelleria-specchio-di-venere	Pantelleria Specchio di Venere	ITA	NATURAL_SITE	nomination:editorial						
+pantheon-paris	Panthéon Paris	FRA	LANDMARK	nomination:editorial						
+pantheon-rome	Pantheon Rome	ITA	LANDMARK	nomination:editorial						
+papafragas-caves	Papafragas Caves	GRC	NATURAL_SITE	nomination:editorial						
+papagayo-beach	Papagayo Beach	ESP	NATURAL_SITE	nomination:editorial						
+papingo-rock-pools	Papingo Rock Pools	GRC	NATURAL_SITE	nomination:editorial						
 park-guell	Park Güell	ESP	LANDMARK	catalogue:park-guell						
+parma-baptistery	Parma Baptistery	ITA	LANDMARK	nomination:editorial						
+parnidis-dune	Parnidis Dune	LTU	NATURAL_SITE	nomination:editorial						
+parthenon	Parthenon	GRC	LANDMARK	nomination:editorial						
+partnach-gorge	Partnach Gorge	DEU	NATURAL_SITE	nomination:editorial						
+passadicos-do-paiva	Passadiços do Paiva	PRT	NATURAL_SITE	nomination:editorial						
+passo-gardena	Passo Gardena	ITA	NATURAL_SITE	nomination:editorial						
+passo-giau	Passo Giau	ITA	NATURAL_SITE	nomination:editorial						
+pasterze-glacier	Pasterze Glacier	AUT	NATURAL_SITE	nomination:editorial						
+path-of-the-gods-amalfi	Path of the Gods Amalfi	ITA	NATURAL_SITE	nomination:editorial						
+patmos-cave-of-the-apocalypse	Patmos Cave of the Apocalypse	GRC	LANDMARK	nomination:editorial						
+patriarchate-of-pec	Patriarchate of Peć	XKX	LANDMARK	nomination:editorial						
+pavlovsk-palace	Pavlovsk Palace	RUS	LANDMARK	nomination:editorial						
+pazaislis-monastery	Pažaislis Monastery	LTU	LANDMARK	nomination:editorial						
+peace-palace	Peace Palace	NLD	LANDMARK	nomination:editorial						
+pechory-monastery	Pechory Monastery	RUS	LANDMARK	nomination:editorial						
+peel-castle	Peel Castle	IMN	LANDMARK	nomination:editorial						
+peles-castle	Peleș Castle	ROU	LANDMARK	nomination:editorial						
+pelisor-castle	Pelișor Castle	ROU	LANDMARK	nomination:editorial						
+pelister-big-lake	Pelister Big Lake	MKD	NATURAL_SITE	nomination:editorial						
+pen-y-fan	Pen y Fan	GBR	NATURAL_SITE	nomination:editorial						
 pena-palace	Pena Palace	PRT	LANDMARK	catalogue:pena-palace						
+peneda-geres-tahiti-waterfall	Peneda-Gerês Tahiti Waterfall	PRT	NATURAL_SITE	nomination:editorial						
+peniscola-castle	Peñíscola Castle	ESP	LANDMARK	nomination:editorial						
+pericnik-waterfall	Peričnik Waterfall	SVN	NATURAL_SITE	nomination:editorial						
+pernstejn-castle	Pernštejn Castle	CZE	LANDMARK	nomination:editorial						
+perperikon	Perperikon	BGR	LANDMARK	nomination:editorial						
 persepolis	Persepolis	IRN	LANDMARK	catalogue:persepolis						
+peter-and-paul-fortress	Peter and Paul Fortress	RUS	LANDMARK	nomination:editorial						
+peterhof-grand-palace	Peterhof Grand Palace	RUS	LANDMARK	nomination:editorial						
 petra	Petra	JOR	LANDMARK	catalogue:petra						
+petrified-forest-of-lesbos	Petrified Forest of Lesbos	GRC	NATURAL_SITE	nomination:editorial						
 petronas-towers	Petronas Towers	MYS	LANDMARK	catalogue:petronas-towers						
+petrovaradin-fortress	Petrovaradin Fortress	SRB	LANDMARK	nomination:editorial						
+phaistos-palace	Phaistos Palace	GRC	LANDMARK	nomination:editorial						
+philippi-archaeological-site	Philippi Archaeological Site	GRC	LANDMARK	nomination:editorial						
 phuket	Phuket	THA	ISLAND	catalogue:phuket						
+piatra-craiului-ridge	Piatra Craiului Ridge	ROU	NATURAL_SITE	nomination:editorial						
+piazza-del-campo	Piazza del Campo	ITA	LANDMARK	nomination:editorial						
+piazza-navona	Piazza Navona	ITA	LANDMARK	nomination:editorial						
+piazzale-michelangelo	Piazzale Michelangelo	ITA	LANDMARK	nomination:editorial						
+pic-du-midi-de-bigorre	Pic du Midi de Bigorre	FRA	NATURAL_SITE	nomination:editorial						
+pico-do-arieiro	Pico do Arieiro	PRT	NATURAL_SITE	nomination:editorial						
+pico-mountain	Pico Mountain	PRT	NATURAL_SITE	nomination:editorial						
+pico-ruivo	Pico Ruivo	PRT	NATURAL_SITE	nomination:editorial						
+picos-de-europa-naranjo-de-bulnes	Picos de Europa Naranjo de Bulnes	ESP	NATURAL_SITE	nomination:editorial						
+pidhirtsi-castle	Pidhirtsi Castle	UKR	LANDMARK	nomination:editorial						
+pieniny-dunajec-gorge	Pieniny Dunajec Gorge	SVK	NATURAL_SITE	nomination:editorial						
+pienza-cathedral	Pienza Cathedral	ITA	LANDMARK	nomination:editorial						
+pieskowa-skala-castle	Pieskowa Skała Castle	POL	LANDMARK	nomination:editorial						
+pilatus	Pilatus	CHE	NATURAL_SITE	nomination:editorial						
+pink-granite-coast-ploumanac-h	Pink Granite Coast Ploumanac'h	FRA	NATURAL_SITE	nomination:editorial						
+piran-tartini-square	Piran Tartini Square	SVN	LANDMARK	nomination:editorial						
+pirin-popovo-lake	Pirin Popovo Lake	BGR	NATURAL_SITE	nomination:editorial						
+pisa-leaning-tower	Pisa Leaning Tower	ITA	LANDMARK	nomination:editorial						
+piscinas-dunes	Piscinas Dunes	ITA	NATURAL_SITE	nomination:editorial						
+pitti-palace	Pitti Palace	ITA	LANDMARK	nomination:editorial						
+piva-canyon	Piva Canyon	MNE	NATURAL_SITE	nomination:editorial						
+piva-lake	Piva Lake	MNE	NATURAL_SITE	nomination:editorial						
+pizol-five-lakes	Pizol Five Lakes	CHE	NATURAL_SITE	nomination:editorial						
+plansee	Plansee	AUT	NATURAL_SITE	nomination:editorial						
+plaosnik	Plaošnik	MKD	LANDMARK	nomination:editorial						
+playa-de-las-catedrales	Playa de las Catedrales	ESP	NATURAL_SITE	nomination:editorial						
+playa-de-los-genoveses	Playa de los Genoveses	ESP	NATURAL_SITE	nomination:editorial						
+plaza-de-espana-seville	Plaza de España Seville	ESP	LANDMARK	nomination:editorial						
+plaza-mayor-madrid	Plaza Mayor Madrid	ESP	LANDMARK	nomination:editorial						
 plitvice-lakes	Plitvice Lakes National Park	HRV	PARK	catalogue:plitvice-lakes						
+pliva-lakes-watermills	Pliva Lakes Watermills	BIH	NATURAL_SITE	nomination:editorial						
+plovdiv-roman-theatre	Plovdiv Roman Theatre	BGR	LANDMARK	nomination:editorial						
+pobiti-kamani	Pobiti Kamani	BGR	NATURAL_SITE	nomination:editorial						
+pochaiv-lavra	Pochaiv Lavra	UKR	LANDMARK	nomination:editorial						
+pocitelj-fortress	Počitelj Fortress	BIH	LANDMARK	nomination:editorial						
+pointe-de-pen-hir	Pointe de Pen-Hir	FRA	NATURAL_SITE	nomination:editorial						
+pointe-du-hoc	Pointe du Hoc	FRA	LANDMARK	nomination:editorial						
+pointe-du-raz	Pointe du Raz	FRA	LANDMARK	nomination:editorial						
+polignano-a-mare-lama-monachile	Polignano a Mare Lama Monachile	ITA	LANDMARK	nomination:editorial						
+polin-museum	POLIN Museum	POL	LANDMARK	nomination:editorial						
+pollino-raganello-gorge	Pollino Raganello Gorge	ITA	NATURAL_SITE	nomination:editorial						
+polonina-wetlinska	Połonina Wetlińska	POL	NATURAL_SITE	nomination:editorial						
+polylimnio-waterfalls	Polylimnio Waterfalls	GRC	NATURAL_SITE	nomination:editorial						
 pompeii	Pompeii	ITA	LANDMARK	catalogue:pompeii						
+pont-d-arc	Pont d'Arc	FRA	NATURAL_SITE	nomination:editorial						
+pont-d-espagne	Pont d'Espagne	FRA	NATURAL_SITE	nomination:editorial						
+pont-du-gard	Pont du Gard	FRA	LANDMARK	nomination:editorial						
+ponta-da-piedade	Ponta da Piedade	PRT	NATURAL_SITE	nomination:editorial						
+ponta-de-sao-lourenco	Ponta de São Lourenço	PRT	NATURAL_SITE	nomination:editorial						
+ponta-do-pargo	Ponta do Pargo	PRT	NATURAL_SITE	nomination:editorial						
+pontcysyllte-aqueduct	Pontcysyllte Aqueduct	GBR	LANDMARK	nomination:editorial						
+ponte-vecchio	Ponte Vecchio	ITA	LANDMARK	nomination:editorial						
+popeye-village	Popeye Village	MLT	LANDMARK	nomination:editorial						
 popocatepetl	Popocatépetl	MEX	VOLCANO	catalogue:popocatepetl						
+popradske-pleso	Popradské Pleso	SVK	NATURAL_SITE	nomination:editorial						
+porec-euphrasian-basilica	Poreč Euphrasian Basilica	HRV	LANDMARK	nomination:editorial						
+porquerolles	Porquerolles	FRA	NATURAL_SITE	nomination:editorial						
+portmeirion	Portmeirion	GBR	LANDMARK	nomination:editorial						
+porto-cathedral	Porto Cathedral	PRT	LANDMARK	nomination:editorial						
+porto-clerigos-tower	Porto Clérigos Tower	PRT	LANDMARK	nomination:editorial						
+porto-flavia	Porto Flavia	ITA	NATURAL_SITE	nomination:editorial						
+porto-katsiki	Porto Katsiki	GRC	NATURAL_SITE	nomination:editorial						
+porto-limnionas	Porto Limnionas	GRC	NATURAL_SITE	nomination:editorial						
+porto-moniz-natural-pools	Porto Moniz Natural Pools	PRT	NATURAL_SITE	nomination:editorial						
+porto-palermo-castle	Porto Palermo Castle	ALB	LANDMARK	nomination:editorial						
+porto-timoni	Porto Timoni	GRC	NATURAL_SITE	nomination:editorial						
+portofino-castello-brown	Portofino Castello Brown	ITA	LANDMARK	nomination:editorial						
+portsmouth-historic-dockyard	Portsmouth Historic Dockyard	GBR	LANDMARK	nomination:editorial						
+positano	Positano	ITA	LANDMARK	nomination:editorial						
 postojna	Postojna Cave	SVN	CAVE	catalogue:postojna						
 potala-palace	Potala Palace	CHN	LANDMARK	catalogue:potala-palace						
+potemkin-stairs	Potemkin Stairs	UKR	LANDMARK	nomination:editorial						
+powerscourt-waterfall	Powerscourt Waterfall	IRL	NATURAL_SITE	nomination:editorial						
+prachov-rocks	Prachov Rocks	CZE	NATURAL_SITE	nomination:editorial						
+prado-museum	Prado Museum	ESP	LANDMARK	nomination:editorial						
+prague-astronomical-clock	Prague Astronomical Clock	CZE	LANDMARK	nomination:editorial						
 prague-castle	Prague Castle	CZE	LANDMARK	catalogue:prague-castle						
+praia-da-marinha	Praia da Marinha	PRT	NATURAL_SITE	nomination:editorial						
+praia-da-ursa	Praia da Ursa	PRT	NATURAL_SITE	nomination:editorial						
+praia-do-camilo	Praia do Camilo	PRT	NATURAL_SITE	nomination:editorial						
+praid-salt-mine	Praid Salt Mine	ROU	NATURAL_SITE	nomination:editorial						
 prambanan	Prambanan	IDN	LANDMARK	catalogue:prambanan						
+pravcicka-brana	Pravčická brána	CZE	LANDMARK	nomination:editorial						
+predjama-castle	Predjama Castle	SVN	LANDMARK	nomination:editorial						
+preikestolen	Preikestolen	NOR	NATURAL_SITE	nomination:editorial						
+prejmer-fortified-church	Prejmer Fortified Church	ROU	LANDMARK	nomination:editorial						
+prespa-lake	Prespa Lake	ALB	NATURAL_SITE	nomination:editorial						
+preveli-palm-beach	Preveli Palm Beach	GRC	NATURAL_SITE	nomination:editorial						
+prielom-hornadu	Prielom Hornádu	SVK	NATURAL_SITE	nomination:editorial						
+prince-s-palace-monaco	Prince's Palace Monaco	MCO	LANDMARK	nomination:editorial						
+pripyatsky-national-park	Pripyatsky National Park	BLR	NATURAL_SITE	nomination:editorial						
+prizren-fortress	Prizren Fortress	XKX	LANDMARK	nomination:editorial						
+prohodna-cave	Prohodna Cave	BGR	NATURAL_SITE	nomination:editorial						
+prokletije-grebaje-valley	Prokletije Grebaje Valley	MNE	NATURAL_SITE	nomination:editorial						
+prokosko-lake	Prokoško Lake	BIH	NATURAL_SITE	nomination:editorial						
+przelom-bialki	Przełom Białki	POL	NATURAL_SITE	nomination:editorial						
+pskov-krom	Pskov Krom	RUS	LANDMARK	nomination:editorial						
+ptuj-castle	Ptuj Castle	SVN	LANDMARK	nomination:editorial						
+puhtitsa-convent	Pühtitsa Convent	EST	LANDMARK	nomination:editorial						
+pula-arena	Pula Arena	HRV	LANDMARK	nomination:editorial						
 puncak-jaya	Puncak Jaya	IDN	PEAK	catalogue:puncak-jaya						
+punkaharju-ridge	Punkaharju Ridge	FIN	NATURAL_SITE	nomination:editorial						
+punkva-caves	Punkva Caves	CZE	NATURAL_SITE	nomination:editorial						
+pustevny-libusin	Pustevny Libušín	CZE	LANDMARK	nomination:editorial						
+putna-monastery	Putna Monastery	ROU	LANDMARK	nomination:editorial						
+puy-de-dome	Puy de Dôme	FRA	LANDMARK	nomination:editorial						
+pyha-luosto-national-park	Pyhä-Luosto National Park	FIN	NATURAL_SITE	nomination:editorial						
+pyramiden-ghost-town	Pyramiden Ghost Town	SJM	NATURAL_SITE	nomination:editorial						
 pyramids-giza	Pyramids of Giza	EGY	LANDMARK	catalogue:pyramids-giza						
 pyramids-of-meroe	Pyramids of Meroë	SDN	LANDMARK	catalogue:pyramids-of-meroe						
+quedlinburg-castle	Quedlinburg Castle	DEU	LANDMARK	nomination:editorial						
+quinta-da-regaleira	Quinta da Regaleira	PRT	LANDMARK	nomination:editorial						
+quiraing	Quiraing	GBR	NATURAL_SITE	nomination:editorial						
+rabjerg-mile	Råbjerg Mile	DNK	NATURAL_SITE	nomination:editorial						
+racos-basalt-columns	Racoș Basalt Columns	ROU	NATURAL_SITE	nomination:editorial						
+ragusa-ibla	Ragusa Ibla	ITA	LANDMARK	nomination:editorial						
+rak-skocjan	Rak Škocjan	SVN	NATURAL_SITE	nomination:editorial						
+rakitnica-canyon	Rakitnica Canyon	BIH	NATURAL_SITE	nomination:editorial						
+ramla-bay	Ramla Bay	MLT	NATURAL_SITE	nomination:editorial						
+rannoch-moor	Rannoch Moor	GBR	NATURAL_SITE	nomination:editorial						
 ranthambore	Ranthambore National Park	IND	PARK	catalogue:ranthambore						
+rappenloch-gorge	Rappenloch Gorge	AUT	NATURAL_SITE	nomination:editorial						
+rasnov-fortress	Râșnov Fortress	ROU	LANDMARK	nomination:editorial						
+raudisandur	Rauðisandur	ISL	NATURAL_SITE	nomination:editorial						
+raufarholshellir-lava-tunnel	Raufarhólshellir Lava Tunnel	ISL	NATURAL_SITE	nomination:editorial						
+ravanica-monastery	Ravanica Monastery	SRB	LANDMARK	nomination:editorial						
+ravenna-gorge	Ravenna Gorge	DEU	NATURAL_SITE	nomination:editorial						
+ravenna-san-vitale-basilica	Ravenna San Vitale Basilica	ITA	LANDMARK	nomination:editorial						
+raysko-praskalo	Raysko Praskalo	BGR	NATURAL_SITE	nomination:editorial						
+red-beach-santorini	Red Beach Santorini	GRC	NATURAL_SITE	nomination:editorial						
+red-lake-romania	Red Lake Romania	ROU	NATURAL_SITE	nomination:editorial						
 reed-flute-cave	Reed Flute Cave	CHN	CAVE	catalogue:reed-flute-cave						
 registan-samarkand	Registan, Samarkand	UZB	LANDMARK	catalogue:registan-samarkand						
+reichenbach-falls	Reichenbach Falls	CHE	NATURAL_SITE	nomination:editorial						
+reichstag-dome	Reichstag Dome	DEU	LANDMARK	nomination:editorial						
+reims-cathedral	Reims Cathedral	FRA	LANDMARK	nomination:editorial						
+reina-sofia-museum	Reina Sofía Museum	ESP	LANDMARK	nomination:editorial						
+reinebringen	Reinebringen	NOR	NATURAL_SITE	nomination:editorial						
+repovesi-national-park	Repovesi National Park	FIN	NATURAL_SITE	nomination:editorial						
+resava-cave	Resava Cave	SRB	NATURAL_SITE	nomination:editorial						
+restonica-valley	Restonica Valley	FRA	NATURAL_SITE	nomination:editorial						
+retezat-bucura-lake	Retezat Bucura Lake	ROU	NATURAL_SITE	nomination:editorial						
+reynisfjara-beach	Reynisfjara Beach	ISL	NATURAL_SITE	nomination:editorial						
 rhine-falls	Rhine Falls	CHE	WATERFALL	catalogue:rhine-falls						
+rhodes-palace-of-the-grand-master	Rhodes Palace of the Grand Master	GRC	LANDMARK	nomination:editorial						
+rhone-glacier	Rhône Glacier	CHE	NATURAL_SITE	nomination:editorial						
+rhossili-bay	Rhossili Bay	GBR	NATURAL_SITE	nomination:editorial						
+rialto-bridge	Rialto Bridge	ITA	LANDMARK	nomination:editorial						
+ribe-cathedral	Ribe Cathedral	DNK	LANDMARK	nomination:editorial						
+richtis-gorge	Richtis Gorge	GRC	NATURAL_SITE	nomination:editorial						
+riegersburg-castle	Riegersburg Castle	AUT	LANDMARK	nomination:editorial						
+rietveld-schroder-house	Rietveld Schröder House	NLD	LANDMARK	nomination:editorial						
+riffelsee	Riffelsee	CHE	NATURAL_SITE	nomination:editorial						
+riga-art-nouveau-district	Riga Art Nouveau District	LVA	LANDMARK	nomination:editorial						
+rigi	Rigi	CHE	NATURAL_SITE	nomination:editorial						
+riisitunturi	Riisitunturi	FIN	NATURAL_SITE	nomination:editorial						
+rijksmuseum	Rijksmuseum	NLD	LANDMARK	nomination:editorial						
+ring-of-brodgar	Ring of Brodgar	GBR	LANDMARK	nomination:editorial						
+rio-tinto	Río Tinto	ESP	NATURAL_SITE	nomination:editorial						
+riomaggiore	Riomaggiore	ITA	LANDMARK	nomination:editorial						
+risin-og-kellingin	Risin og Kellingin	FRO	NATURAL_SITE	nomination:editorial						
 robben-island	Robben Island	ZAF	LANDMARK	catalogue:robben-island						
+rocamadour-sanctuary	Rocamadour Sanctuary	FRA	LANDMARK	nomination:editorial						
+rocca-calascio	Rocca Calascio	ITA	NATURAL_SITE	nomination:editorial						
+rocca-maggiore	Rocca Maggiore	ITA	LANDMARK	nomination:editorial						
+roccapina-lion	Roccapina Lion	FRA	NATURAL_SITE	nomination:editorial						
+rochester-castle	Rochester Castle	GBR	LANDMARK	nomination:editorial						
+rock-of-cashel	Rock of Cashel	IRL	LANDMARK	nomination:editorial						
+rock-of-gibraltar	Rock of Gibraltar	GIB	LANDMARK	nomination:editorial						
+rogalin-palace	Rogalin Palace	POL	LANDMARK	nomination:editorial						
+roman-forum	Roman Forum	ITA	LANDMARK	nomination:editorial						
+romanian-athenaeum	Romanian Athenaeum	ROU	LANDMARK	nomination:editorial						
+romsdalseggen	Romsdalseggen	NOR	NATURAL_SITE	nomination:editorial						
+ronda-puente-nuevo	Ronda Puente Nuevo	ESP	LANDMARK	nomination:editorial						
+rondane	Rondane	NOR	NATURAL_SITE	nomination:editorial						
+roque-de-los-muchachos	Roque de los Muchachos	ESP	NATURAL_SITE	nomination:editorial						
+roque-nublo	Roque Nublo	ESP	NATURAL_SITE	nomination:editorial						
+roros-church	Røros Church	NOR	LANDMARK	nomination:editorial						
+rosenborg-castle	Rosenborg Castle	DNK	LANDMARK	nomination:editorial						
+rosenlaui-glacier-gorge	Rosenlaui Glacier Gorge	CHE	NATURAL_SITE	nomination:editorial						
+ross-castle	Ross Castle	IRL	LANDMARK	nomination:editorial						
+rosslyn-chapel	Rosslyn Chapel	GBR	LANDMARK	nomination:editorial						
+rostov-kremlin	Rostov Kremlin	RUS	LANDMARK	nomination:editorial						
+rothbach-waterfall	Röthbach Waterfall	DEU	NATURAL_SITE	nomination:editorial						
+rothenburg-plonlein	Rothenburg Plönlein	DEU	LANDMARK	nomination:editorial						
+rotterdam-cube-houses	Rotterdam Cube Houses	NLD	LANDMARK	nomination:editorial						
+rouen-cathedral	Rouen Cathedral	FRA	LANDMARK	nomination:editorial						
+rovinj-st-euphemia-church	Rovinj St Euphemia Church	HRV	LANDMARK	nomination:editorial						
+royal-albert-hall	Royal Albert Hall	GBR	LANDMARK	nomination:editorial						
+royal-greenhouses-of-laeken	Royal Greenhouses of Laeken	BEL	LANDMARK	nomination:editorial						
+royal-palace-amsterdam	Royal Palace Amsterdam	NLD	LANDMARK	nomination:editorial						
+royal-palace-of-caserta	Royal Palace of Caserta	ITA	LANDMARK	nomination:editorial						
+rozafa-castle	Rozafa Castle	ALB	LANDMARK	nomination:editorial						
+rozenhoedkaai	Rozenhoedkaai	BEL	LANDMARK	nomination:editorial						
+rozhen-monastery	Rozhen Monastery	BGR	LANDMARK	nomination:editorial						
+rtanj	Rtanj	SRB	NATURAL_SITE	nomination:editorial						
+rubjerg-knude-lighthouse	Rubjerg Knude Lighthouse	DNK	NATURAL_SITE	nomination:editorial						
 rugen	Rügen	DEU	ISLAND	catalogue:rugen						
+rugova-canyon	Rugova Canyon	XKX	NATURAL_SITE	nomination:editorial						
+ruinaulta-rhine-gorge	Ruinaulta Rhine Gorge	CHE	NATURAL_SITE	nomination:editorial						
+rundale-palace	Rundāle Palace	LVA	LANDMARK	nomination:editorial						
+rupea-fortress	Rupea Fortress	ROU	LANDMARK	nomination:editorial						
+ruskeala-marble-canyon	Ruskeala Marble Canyon	RUS	NATURAL_SITE	nomination:editorial						
+ruzhany-palace	Ruzhany Palace	BLR	LANDMARK	nomination:editorial						
+rybachy-peninsula	Rybachy Peninsula	RUS	NATURAL_SITE	nomination:editorial						
 rysy	Rysy	POL|SVK	PEAK	catalogue:rysy						
+ryten	Ryten	NOR	NATURAL_SITE	nomination:editorial						
+saarbrucken-volklingen-ironworks	Saarbrücken Völklingen Ironworks	DEU	LANDMARK	nomination:editorial						
+saarschleife	Saarschleife	DEU	NATURAL_SITE	nomination:editorial						
+sacra-di-san-michele	Sacra di San Michele	ITA	LANDMARK	nomination:editorial						
+sacre-c-ur	Sacré-Cœur	FRA	LANDMARK	nomination:editorial						
+sacro-bosco-bomarzo	Sacro Bosco Bomarzo	ITA	LANDMARK	nomination:editorial						
 sagarmatha	Sagarmatha National Park	NPL	PARK	catalogue:sagarmatha						
 sagrada-familia	Sagrada Família	ESP	LANDMARK	catalogue:sagrada-familia						
 sahara	Sahara	DZA|EGY|ESH|LBY|MAR|MLI|MRT|NER|SDN|TCD|TUN	DESERT	catalogue:sahara						
+saint-basil-s-cathedral	Saint Basil's Cathedral	RUS	LANDMARK	nomination:editorial						
+saint-isaac-s-cathedral	Saint Isaac's Cathedral	RUS	LANDMARK	nomination:editorial						
 saint-lucia	Saint Lucia	LCA	ISLAND	catalogue:saint-lucia						
+saint-malo-ramparts	Saint-Malo Ramparts	FRA	LANDMARK	nomination:editorial						
+saint-paul-de-vence	Saint-Paul-de-Vence	FRA	LANDMARK	nomination:editorial						
+saint-sophia-cathedral-kyiv	Saint Sophia Cathedral Kyiv	UKR	LANDMARK	nomination:editorial						
+sainte-chapelle	Sainte-Chapelle	FRA	LANDMARK	nomination:editorial						
+sakhalin-cape-velikan	Sakhalin Cape Velikan	RUS	NATURAL_SITE	nomination:editorial						
+saksun-lagoon	Saksun Lagoon	FRO	NATURAL_SITE	nomination:editorial						
+salamanca-plaza-mayor	Salamanca Plaza Mayor	ESP	LANDMARK	nomination:editorial						
+salamanca-university	Salamanca University	ESP	LANDMARK	nomination:editorial						
+salamis-ruins	Salamis Ruins	CYP	LANDMARK	nomination:editorial						
 salar-de-uyuni	Salar de Uyuni	BOL	LANDMARK	catalogue:salar-de-uyuni						
+salisbury-cathedral	Salisbury Cathedral	GBR	LANDMARK	nomination:editorial						
+saltstraumen	Saltstraumen	NOR	NATURAL_SITE	nomination:editorial						
+samaria-gorge	Samaria Gorge	GRC	NATURAL_SITE	nomination:editorial						
+samothrace-fonias-waterfalls	Samothrace Fonias Waterfalls	GRC	NATURAL_SITE	nomination:editorial						
+san-fruttuoso-abbey	San Fruttuoso Abbey	ITA	LANDMARK	nomination:editorial						
+san-gimignano-towers	San Gimignano Towers	ITA	LANDMARK	nomination:editorial						
+san-juan-de-gaztelugatxe	San Juan de Gaztelugatxe	ESP	LANDMARK	nomination:editorial						
+san-marino-guaita-tower	San Marino Guaita Tower	ITA	LANDMARK	nomination:editorial						
+san-sebastian-la-concha	San Sebastián La Concha	ESP	LANDMARK	nomination:editorial						
+san-vito-lo-capo	San Vito Lo Capo	ITA	NATURAL_SITE	nomination:editorial						
+sandwood-bay	Sandwood Bay	GBR	NATURAL_SITE	nomination:editorial						
+sansevero-chapel	Sansevero Chapel	ITA	LANDMARK	nomination:editorial						
+sanssouci-palace	Sanssouci Palace	DEU	LANDMARK	nomination:editorial						
+sant-joan-de-caselles-church	Sant Joan de Caselles Church	AND	LANDMARK	nomination:editorial						
+santa-claus-village	Santa Claus Village	FIN	LANDMARK	nomination:editorial						
+santa-justa-lift	Santa Justa Lift	PRT	LANDMARK	nomination:editorial						
+santa-maria-dell-isola-tropea	Santa Maria dell'Isola Tropea	ITA	LANDMARK	nomination:editorial						
+santa-maria-delle-grazie-last-supper	Santa Maria delle Grazie Last Supper	ITA	LANDMARK	nomination:editorial						
+santiago-de-compostela-cathedral	Santiago de Compostela Cathedral	ESP	LANDMARK	nomination:editorial						
+santis	Säntis	CHE	NATURAL_SITE	nomination:editorial						
 santorini	Santorini	GRC	ISLAND	catalogue:santorini						
+santorini-caldera	Santorini Caldera	GRC	NATURAL_SITE	nomination:editorial						
 santorini-oia	Oia, Santorini	GRC	LANDMARK	catalogue:santorini-oia						
+sao-bento-station	São Bento Station	PRT	LANDMARK	nomination:editorial						
+sao-jorge-castle	São Jorge Castle	PRT	LANDMARK	nomination:editorial						
+sao-jorge-faja-da-caldeira-de-santo-cristo	São Jorge Fajã da Caldeira de Santo Cristo	PRT	NATURAL_SITE	nomination:editorial						
+sarajevo-bascarsija	Sarajevo Baščaršija	BIH	LANDMARK	nomination:editorial						
+sarajevo-tunnel-museum	Sarajevo Tunnel Museum	BIH	LANDMARK	nomination:editorial						
+sarakiniko-beach-milos	Sarakiniko Beach Milos	GRC	NATURAL_SITE	nomination:editorial						
 sardinia	Sardinia	ITA	ISLAND	catalogue:sardinia						
+sardinia-su-nuraxi	Sardinia Su Nuraxi	ITA	LANDMARK	nomination:editorial						
+sarek-rapadalen	Sarek Rapadalen	SWE	NATURAL_SITE	nomination:editorial						
+sargan-eight-railway	Šargan Eight Railway	SRB	LANDMARK	nomination:editorial						
+sark-la-coupee	Sark La Coupée	GGY	LANDMARK	nomination:editorial						
+sarlat-cathedral	Sarlat Cathedral	FRA	LANDMARK	nomination:editorial						
+sarykum-dune	Sarykum Dune	RUS	NATURAL_SITE	nomination:editorial						
+sass-pordoi	Sass Pordoi	ITA	NATURAL_SITE	nomination:editorial						
+savica-waterfall	Savica Waterfall	SVN	NATURAL_SITE	nomination:editorial						
+saxer-lucke	Saxer Lücke	CHE	NATURAL_SITE	nomination:editorial						
+saxon-switzerland-schrammsteine	Saxon Switzerland Schrammsteine	DEU	NATURAL_SITE	nomination:editorial						
+sayan-shumak-springs	Sayan Shumak Springs	RUS	NATURAL_SITE	nomination:editorial						
+scafell-pike	Scafell Pike	GBR	NATURAL_SITE	nomination:editorial						
+scala-dei-turchi	Scala dei Turchi	ITA	NATURAL_SITE	nomination:editorial						
+scandola-nature-reserve	Scandola Nature Reserve	FRA	NATURAL_SITE	nomination:editorial						
+scarisoara-ice-cave	Scărișoara Ice Cave	ROU	NATURAL_SITE	nomination:editorial						
+schafberg	Schafberg	AUT	NATURAL_SITE	nomination:editorial						
+schilthorn	Schilthorn	CHE	NATURAL_SITE	nomination:editorial						
+schloss-drachenburg	Schloss Drachenburg	DEU	LANDMARK	nomination:editorial						
+schluchsee	Schluchsee	DEU	NATURAL_SITE	nomination:editorial						
 schonbrunn	Schönbrunn Palace	AUT	LANDMARK	catalogue:schonbrunn						
+schoorl-dunes	Schoorl Dunes	NLD	NATURAL_SITE	nomination:editorial						
+schwerin-castle	Schwerin Castle	DEU	LANDMARK	nomination:editorial						
+schynige-platte	Schynige Platte	CHE	NATURAL_SITE	nomination:editorial						
+scilla-chianalea	Scilla Chianalea	ITA	LANDMARK	nomination:editorial						
+seceda	Seceda	ITA	NATURAL_SITE	nomination:editorial						
+secovlje-salt-pans	Sečovlje Salt Pans	SVN	NATURAL_SITE	nomination:editorial						
+seealpsee	Seealpsee	CHE	NATURAL_SITE	nomination:editorial						
+segesta-temple	Segesta Temple	ITA	LANDMARK	nomination:editorial						
+segovia-aqueduct	Segovia Aqueduct	ESP	LANDMARK	nomination:editorial						
+seitan-limania	Seitan Limania	GRC	NATURAL_SITE	nomination:editorial						
+seixal-black-sand-beach	Seixal Black Sand Beach	PRT	NATURAL_SITE	nomination:editorial						
+selinunte-archaeological-park	Selinunte Archaeological Park	ITA	LANDMARK	nomination:editorial						
+semmering-railway	Semmering Railway	AUT	LANDMARK	nomination:editorial						
+semperoper	Semperoper	DEU	LANDMARK	nomination:editorial						
+senja-segla	Senja Segla	NOR	NATURAL_SITE	nomination:editorial						
 senso-ji	Sensō-ji	JPN	LANDMARK	catalogue:senso-ji						
 serengeti	Serengeti National Park	TZA	PARK	catalogue:serengeti						
+sergiev-posad-trinity-lavra	Sergiev Posad Trinity Lavra	RUS	LANDMARK	nomination:editorial						
+serra-da-estrela-torre	Serra da Estrela Torre	PRT	NATURAL_SITE	nomination:editorial						
+ses-illetes-formentera	Ses Illetes Formentera	ESP	NATURAL_SITE	nomination:editorial						
+sete-cidades	Sete Cidades	PRT	NATURAL_SITE	nomination:editorial						
+setenil-de-las-bodegas	Setenil de las Bodegas	ESP	LANDMARK	nomination:editorial						
+seven-ladders-canyon	Seven Ladders Canyon	ROU	NATURAL_SITE	nomination:editorial						
+seven-rila-lakes	Seven Rila Lakes	BGR	NATURAL_SITE	nomination:editorial						
+seven-sisters-cliffs	Seven Sisters Cliffs	GBR	NATURAL_SITE	nomination:editorial						
+seven-sisters-waterfall	Seven Sisters Waterfall	NOR	NATURAL_SITE	nomination:editorial						
+seville-alcazar	Seville Alcázar	ESP	LANDMARK	nomination:editorial						
+seville-cathedral-giralda	Seville Cathedral Giralda	ESP	LANDMARK	nomination:editorial						
 seychelles-la-digue	La Digue, Seychelles	SYC	ISLAND	catalogue:seychelles-la-digue						
+sforza-castle	Sforza Castle	ITA	LANDMARK	nomination:editorial						
+shala-river	Shala River	ALB	NATURAL_SITE	nomination:editorial						
+shamanka-rock	Shamanka Rock	RUS	NATURAL_SITE	nomination:editorial						
 sheikh-zayed-mosque	Sheikh Zayed Grand Mosque	ARE	LANDMARK	catalogue:sheikh-zayed-mosque						
+shipka-memorial	Shipka Memorial	BGR	LANDMARK	nomination:editorial						
 shishapangma	Shishapangma	CHN	PEAK	catalogue:shishapangma						
+shumen-founders-monument	Shumen Founders Monument	BGR	LANDMARK	nomination:editorial						
 shwedagon-pagoda	Shwedagon Pagoda	MMR	LANDMARK	catalogue:shwedagon-pagoda						
+shypit-waterfall	Shypit Waterfall	UKR	NATURAL_SITE	nomination:editorial						
+sibelius-monument	Sibelius Monument	FIN	LANDMARK	nomination:editorial						
+sibenik-cathedral	Šibenik Cathedral	HRV	LANDMARK	nomination:editorial						
+sibiu-council-tower	Sibiu Council Tower	ROU	LANDMARK	nomination:editorial						
 sicily	Sicily	ITA	ISLAND	catalogue:sicily						
+siena-cathedral	Siena Cathedral	ITA	LANDMARK	nomination:editorial						
+sierra-nevada-mulhacen	Sierra Nevada Mulhacén	ESP	NATURAL_SITE	nomination:editorial						
+sighisoara-clock-tower	Sighișoara Clock Tower	ROU	LANDMARK	nomination:editorial						
 sigiriya	Sigiriya	LKA	LANDMARK	catalogue:sigiriya						
+sigmaringen-castle	Sigmaringen Castle	DEU	LANDMARK	nomination:editorial						
+sigmund-thun-gorge	Sigmund-Thun Gorge	AUT	NATURAL_SITE	nomination:editorial						
+sigoldugljufur-canyon	Sigöldugljúfur Canyon	ISL	NATURAL_SITE	nomination:editorial						
+sil-canyon	Sil Canyon	ESP	NATURAL_SITE	nomination:editorial						
+sila-national-park	Sila National Park	ITA	NATURAL_SITE	nomination:editorial						
+sils-lake	Sils Lake	CHE	NATURAL_SITE	nomination:editorial						
+silves-castle	Silves Castle	PRT	LANDMARK	nomination:editorial						
+silvretta-high-alpine-road	Silvretta High Alpine Road	AUT	NATURAL_SITE	nomination:editorial						
+sinan-pasha-mosque-prizren	Sinan Pasha Mosque Prizren	XKX	LANDMARK	nomination:editorial						
+sirmione-scaliger-castle	Sirmione Scaliger Castle	ITA	LANDMARK	nomination:editorial						
+sistine-chapel	Sistine Chapel	VAT	LANDMARK	nomination:editorial						
+sithonia-vourvourou	Sithonia Vourvourou	GRC	NATURAL_SITE	nomination:editorial						
+sixt-fer-a-cheval	Sixt-Fer-à-Cheval	FRA	NATURAL_SITE	nomination:editorial						
+skadar-lake-pavlova-strana	Skadar Lake Pavlova Strana	MNE	NATURAL_SITE	nomination:editorial						
+skaftafell	Skaftafell	ISL	NATURAL_SITE	nomination:editorial						
+skalnate-pleso	Skalnaté Pleso	SVK	NATURAL_SITE	nomination:editorial						
+skanderbeg-square	Skanderbeg Square	ALB	LANDMARK	nomination:editorial						
+skara-brae	Skara Brae	GBR	LANDMARK	nomination:editorial						
+skellig-michael	Skellig Michael	IRL	LANDMARK	nomination:editorial						
 skocjan-caves	Škocjan Caves	SVN	CAVE	catalogue:skocjan-caves						
 skogafoss	Skógafoss	ISL	WATERFALL	catalogue:skogafoss						
+skomer-island	Skomer Island	GBR	NATURAL_SITE	nomination:editorial						
+skopje-stone-bridge	Skopje Stone Bridge	MKD	LANDMARK	nomination:editorial						
+skuleskogen-slattdalsskrevan	Skuleskogen Slåttdalsskrevan	SWE	NATURAL_SITE	nomination:editorial						
+skull-tower-nis	Skull Tower Niš	SRB	LANDMARK	nomination:editorial						
+sky-lagoon	Sky Lagoon	ISL	NATURAL_SITE	nomination:editorial						
 skye	Isle of Skye	GBR	ISLAND	catalogue:skye						
+sl-ttaratindur	Slættaratindur	FRO	NATURAL_SITE	nomination:editorial						
+slieve-league	Slieve League	GBR	NATURAL_SITE	nomination:editorial						
+slieve-league-cliffs	Slieve League Cliffs	IRL	NATURAL_SITE	nomination:editorial						
+slovak-paradise-sucha-bela	Slovak Paradise Suchá Belá	SVK	NATURAL_SITE	nomination:editorial						
+slowinski-national-park-moving-dunes	Słowiński National Park Moving Dunes	POL	NATURAL_SITE	nomination:editorial						
+smederevo-fortress	Smederevo Fortress	SRB	LANDMARK	nomination:editorial						
+smolare-waterfall	Smolare Waterfall	MKD	NATURAL_SITE	nomination:editorial						
+smoo-cave	Smoo Cave	GBR	NATURAL_SITE	nomination:editorial						
+sn-fellsjokull	Snæfellsjökull	ISL	NATURAL_SITE	nomination:editorial						
+snezka	Sněžka	CZE	NATURAL_SITE	nomination:editorial						
+sniezka	Śnieżka	POL	NATURAL_SITE	nomination:editorial						
+sniezne-kotly	Śnieżne Kotły	POL	NATURAL_SITE	nomination:editorial						
+snowdon-yr-wyddfa	Snowdon Yr Wyddfa	GBR	NATURAL_SITE	nomination:editorial						
+soca-great-gorge	Soča Great Gorge	SVN	NATURAL_SITE	nomination:editorial						
+sofiyivka-park	Sofiyivka Park	UKR	LANDMARK	nomination:editorial						
+sognefjellet	Sognefjellet	NOR	NATURAL_SITE	nomination:editorial						
+sokolica-pieniny	Sokolica Pieniny	POL	NATURAL_SITE	nomination:editorial						
+solheimajokull	Sólheimajökull	ISL	NATURAL_SITE	nomination:editorial						
+solovetsky-monastery	Solovetsky Monastery	RUS	LANDMARK	nomination:editorial						
 son-doong	Sơn Đoòng Cave	VNM	CAVE	catalogue:son-doong						
 sonoran	Sonoran Desert	MEX|USA	DESERT	catalogue:sonoran						
+soomaa-national-park	Soomaa National Park	EST	NATURAL_SITE	nomination:editorial						
+sopocani-monastery	Sopoćani Monastery	SRB	LANDMARK	nomination:editorial						
+soroca-fortress	Soroca Fortress	MDA	LANDMARK	nomination:editorial						
+sorteny-valley	Sorteny Valley	AND	NATURAL_SITE	nomination:editorial						
+sorvagsvatn	Sørvágsvatn	FRO	NATURAL_SITE	nomination:editorial						
 sossusvlei	Sossusvlei Dunes	NAM	DESERT	catalogue:sossusvlei						
 south-island-nz	South Island, New Zealand	NZL	ISLAND	catalogue:south-island-nz						
+sozopol-walls	Sozopol Walls	BGR	LANDMARK	nomination:editorial						
 space-needle	Space Needle	USA	LANDMARK	catalogue:space-needle						
+spania-dolina	Špania Dolina	SVK	NATURAL_SITE	nomination:editorial						
+speicherstadt	Speicherstadt	DEU	LANDMARK	nomination:editorial						
+spinalonga-fortress	Spinalonga Fortress	GRC	LANDMARK	nomination:editorial						
+spis-castle	Spiš Castle	SVK	LANDMARK	nomination:editorial						
+split-diocletian-s-palace	Split Diocletian's Palace	HRV	LANDMARK	nomination:editorial						
+spoleto-ponte-delle-torri	Spoleto Ponte delle Torri	ITA	LANDMARK	nomination:editorial						
+srebrenica-memorial	Srebrenica Memorial	BIH	LANDMARK	nomination:editorial						
+srebrna-gora-fortress	Srebrna Góra Fortress	POL	LANDMARK	nomination:editorial						
 sri-lanka	Sri Lanka	LKA	ISLAND	catalogue:sri-lanka						
+ss-great-britain	SS Great Britain	GBR	LANDMARK	nomination:editorial						
+st-andrew-s-church-kyiv	St Andrew's Church Kyiv	UKR	LANDMARK	nomination:editorial						
+st-anne-s-church-vilnius	St Anne's Church Vilnius	LTU	LANDMARK	nomination:editorial						
+st-barbara-s-church-kutna-hora	St Barbara's Church Kutná Hora	CZE	LANDMARK	nomination:editorial						
+st-davids-cathedral	St Davids Cathedral	GBR	LANDMARK	nomination:editorial						
+st-elisabeth-cathedral-kosice	St Elisabeth Cathedral Košice	SVK	LANDMARK	nomination:editorial						
+st-hilarion-castle	St Hilarion Castle	CYP	LANDMARK	nomination:editorial						
+st-john-s-co-cathedral	St John's Co-Cathedral	MLT	LANDMARK	nomination:editorial						
+st-mary-s-basilica-krakow	St Mary's Basilica Kraków	POL	LANDMARK	nomination:editorial						
+st-mary-s-church-gdansk	St Mary's Church Gdańsk	POL	LANDMARK	nomination:editorial						
+st-michael-and-st-gudula-cathedral	St Michael and St Gudula Cathedral	BEL	LANDMARK	nomination:editorial						
+st-michael-s-cave	St Michael's Cave	GIB	LANDMARK	nomination:editorial						
+st-michael-s-mount	St Michael's Mount	GBR	LANDMARK	nomination:editorial						
+st-naum-monastery	St Naum Monastery	MKD	LANDMARK	nomination:editorial						
+st-nectan-s-glen	St Nectan's Glen	GBR	NATURAL_SITE	nomination:editorial						
+st-nicholas-fortress-sibenik	St Nicholas Fortress Šibenik	HRV	LANDMARK	nomination:editorial						
+st-patrick-s-cathedral-dublin	St Patrick's Cathedral Dublin	IRL	LANDMARK	nomination:editorial						
+st-paul-s-cathedral-london	St Paul's Cathedral London	GBR	LANDMARK	nomination:editorial						
+st-peter-s-pool	St Peter's Pool	MLT	NATURAL_SITE	nomination:editorial						
+st-peter-s-square	St Peter's Square	VAT	LANDMARK	nomination:editorial						
 st-peters-basilica	St. Peter's Basilica	VAT	LANDMARK	catalogue:st-peters-basilica						
+st-sophia-cathedral-polotsk	St Sophia Cathedral Polotsk	BLR	LANDMARK	nomination:editorial						
+st-stephen-s-basilica-budapest	St Stephen's Basilica Budapest	HUN	LANDMARK	nomination:editorial						
+st-stephen-s-cathedral-vienna	St Stephen's Cathedral Vienna	AUT	LANDMARK	nomination:editorial						
+st-vitus-cathedral	St Vitus Cathedral	CZE	LANDMARK	nomination:editorial						
+stac-pollaidh	Stac Pollaidh	GBR	NATURAL_SITE	nomination:editorial						
+stackpole-barafundle-bay	Stackpole Barafundle Bay	GBR	NATURAL_SITE	nomination:editorial						
+stanage-edge	Stanage Edge	GBR	NATURAL_SITE	nomination:editorial						
 statue-of-liberty	Statue of Liberty	USA	LANDMARK	catalogue:statue-of-liberty						
+staubbach-falls	Staubbach Falls	CHE	NATURAL_SITE	nomination:editorial						
+stavropoleos-monastery	Stavropoleos Monastery	ROU	LANDMARK	nomination:editorial						
+stavrovouni-monastery	Stavrovouni Monastery	CYP	LANDMARK	nomination:editorial						
+steall-falls	Steall Falls	GBR	NATURAL_SITE	nomination:editorial						
+steinsdalsfossen	Steinsdalsfossen	NOR	NATURAL_SITE	nomination:editorial						
+stelvio-pass	Stelvio Pass	ITA	NATURAL_SITE	nomination:editorial						
+stiniva-cove	Stiniva Cove	HRV	NATURAL_SITE	nomination:editorial						
+stirling-castle	Stirling Castle	GBR	LANDMARK	nomination:editorial						
+stob-pyramids	Stob Pyramids	BGR	NATURAL_SITE	nomination:editorial						
+stockholm-archipelago	Stockholm Archipelago	SWE	NATURAL_SITE	nomination:editorial						
+stockholm-city-hall	Stockholm City Hall	SWE	LANDMARK	nomination:editorial						
+stokksnes	Stokksnes	ISL	NATURAL_SITE	nomination:editorial						
+stolby-nature-reserve	Stolby Nature Reserve	RUS	NATURAL_SITE	nomination:editorial						
+stolzenfels-castle	Stolzenfels Castle	DEU	LANDMARK	nomination:editorial						
+ston-walls	Ston Walls	HRV	LANDMARK	nomination:editorial						
 stonehenge	Stonehenge	GBR	LANDMARK	catalogue:stonehenge						
+stoos-ridge	Stoos Ridge	CHE	NATURAL_SITE	nomination:editorial						
+storforsen	Storforsen	SWE	NATURAL_SITE	nomination:editorial						
+stramberk-truba	Štramberk Trúba	CZE	LANDMARK	nomination:editorial						
+strasbourg-cathedral	Strasbourg Cathedral	FRA	LANDMARK	nomination:editorial						
+stratford-shakespeare-s-birthplace	Stratford Shakespeare's Birthplace	GBR	LANDMARK	nomination:editorial						
+strbske-pleso	Štrbské Pleso	SVK	NATURAL_SITE	nomination:editorial						
 stromboli	Stromboli	ITA	VOLCANO	catalogue:stromboli						
+stubai-glacier	Stubai Glacier	AUT	NATURAL_SITE	nomination:editorial						
+studlagil-canyon	Stuðlagil Canyon	ISL	NATURAL_SITE	nomination:editorial						
+suceava-fortress	Suceava Fortress	ROU	LANDMARK	nomination:editorial						
+sucevita-monastery	Sucevița Monastery	ROU	LANDMARK	nomination:editorial						
+sudeley-castle	Sudeley Castle	GBR	LANDMARK	nomination:editorial						
 sugarloaf-mountain	Sugarloaf Mountain	BRA	PEAK	catalogue:sugarloaf-mountain						
+suilven	Suilven	GBR	NATURAL_SITE	nomination:editorial						
+sulak-canyon	Sulak Canyon	RUS	NATURAL_SITE	nomination:editorial						
+sulov-rocks	Súľov Rocks	SVK	NATURAL_SITE	nomination:editorial						
+sumava-cerne-lake	Šumava Černé Lake	CZE	NATURAL_SITE	nomination:editorial						
+sumburgh-head	Sumburgh Head	GBR	LANDMARK	nomination:editorial						
+surdesti-wooden-church	Surdești Wooden Church	ROU	LANDMARK	nomination:editorial						
+susten-pass	Susten Pass	CHE	NATURAL_SITE	nomination:editorial						
 sutherland-falls	Sutherland Falls	NZL	WATERFALL	catalogue:sutherland-falls						
+sutjeska-perucica-forest	Sutjeska Perućica Forest	BIH	NATURAL_SITE	nomination:editorial						
+suzdal-kremlin	Suzdal Kremlin	RUS	LANDMARK	nomination:editorial						
 svalbard	Svalbard	SJM	ISLAND	catalogue:svalbard						
+svartifoss	Svartifoss	ISL	NATURAL_SITE	nomination:editorial						
+svartisen-glacier	Svartisen Glacier	NOR	NATURAL_SITE	nomination:editorial						
+sveshtari-thracian-tomb	Sveshtari Thracian Tomb	BGR	LANDMARK	nomination:editorial						
+sveti-stefan	Sveti Stefan	MNE	LANDMARK	nomination:editorial						
+sviyazhsk-assumption-monastery	Sviyazhsk Assumption Monastery	RUS	LANDMARK	nomination:editorial						
+swallow-falls	Swallow Falls	GBR	NATURAL_SITE	nomination:editorial						
+swarovski-crystal-worlds	Swarovski Crystal Worlds	AUT	LANDMARK	nomination:editorial						
 swiss-national-park	Swiss National Park	CHE	PARK	catalogue:swiss-national-park						
 sydney-harbour-bridge	Sydney Harbour Bridge	AUS	LANDMARK	catalogue:sydney-harbour-bridge						
 sydney-opera-house	Sydney Opera House	AUS	LANDMARK	catalogue:sydney-opera-house						
+sykia-cave-milos	Sykia Cave Milos	GRC	NATURAL_SITE	nomination:editorial						
+synevyr-lake	Synevyr Lake	UKR	NATURAL_SITE	nomination:editorial						
+syracuse-ortigia-cathedral	Syracuse Ortigia Cathedral	ITA	LANDMARK	nomination:editorial						
+syri-i-kalter	Syri i Kaltër	ALB	NATURAL_SITE	nomination:editorial						
+szalajka-valley	Szalajka Valley	HUN	NATURAL_SITE	nomination:editorial						
+szczeliniec-wielki	Szczeliniec Wielki	POL	NATURAL_SITE	nomination:editorial						
+szechenyi-thermal-bath	Széchenyi Thermal Bath	HUN	LANDMARK	nomination:editorial						
+ta-pinu-basilica	Ta' Pinu Basilica	MLT	LANDMARK	nomination:editorial						
+tablas-de-daimiel	Tablas de Daimiel	ESP	NATURAL_SITE	nomination:editorial						
 table-mountain	Table Mountain	ZAF	PEAK	catalogue:table-mountain						
+taganay-national-park	Taganay National Park	RUS	NATURAL_SITE	nomination:editorial						
 tahiti	Tahiti	PYF	ISLAND	catalogue:tahiti						
 taj-mahal	Taj Mahal	IND	LANDMARK	catalogue:taj-mahal						
 taklamakan	Taklamakan Desert	CHN	DESERT	catalogue:taklamakan						
+talisker-bay	Talisker Bay	GBR	NATURAL_SITE	nomination:editorial						
+tallinn-city-walls	Tallinn City Walls	EST	LANDMARK	nomination:editorial						
+tamina-gorge	Tamina Gorge	CHE	NATURAL_SITE	nomination:editorial						
+tannforsen	Tännforsen	SWE	NATURAL_SITE	nomination:editorial						
+taormina-greek-theatre	Taormina Greek Theatre	ITA	LANDMARK	nomination:editorial						
+tapolca-lake-cave	Tapolca Lake Cave	HUN	NATURAL_SITE	nomination:editorial						
+tara-national-park-banjska-stena	Tara National Park Banjska Stena	SRB	NATURAL_SITE	nomination:editorial						
+tara-river-canyon	Tara River Canyon	MNE	NATURAL_SITE	nomination:editorial						
+tarasp-castle	Tarasp Castle	CHE	LANDMARK	nomination:editorial						
+tarnica	Tarnica	POL	NATURAL_SITE	nomination:editorial						
+tarragona-amphitheatre	Tarragona Amphitheatre	ESP	LANDMARK	nomination:editorial						
+tarxien-temples	Tarxien Temples	MLT	LANDMARK	nomination:editorial						
 tasmania	Tasmania	AUS	ISLAND	catalogue:tasmania						
+tate-modern	Tate Modern	GBR	LANDMARK	nomination:editorial						
 tatra	Tatra National Park	POL|SVK	PARK	catalogue:tatra						
 teide	Teide	ESP	VOLCANO	catalogue:teide						
+telascica-cliffs	Telašćica Cliffs	HRV	NATURAL_SITE	nomination:editorial						
+telc-main-square	Telč Main Square	CZE	LANDMARK	nomination:editorial						
+temple-of-debod	Temple of Debod	ESP	LANDMARK	nomination:editorial						
+temple-of-olympian-zeus-athens	Temple of Olympian Zeus Athens	GRC	LANDMARK	nomination:editorial						
+temple-of-poseidon-sounion	Temple of Poseidon Sounion	GRC	LANDMARK	nomination:editorial						
+temppeliaukio-church	Temppeliaukio Church	FIN	LANDMARK	nomination:editorial						
 tenerife	Tenerife	ESP	ISLAND	catalogue:tenerife						
 teotihuacan	Teotihuacan	MEX	LANDMARK	catalogue:teotihuacan						
+teriberka-dragon-egg-beach	Teriberka Dragon Egg Beach	RUS	NATURAL_SITE	nomination:editorial						
 terracotta-army	Terracotta Army	CHN	LANDMARK	catalogue:terracotta-army						
+teufelsschlucht	Teufelsschlucht	DEU	NATURAL_SITE	nomination:editorial						
+texel-dunes	Texel Dunes	NLD	NATURAL_SITE	nomination:editorial						
 thar	Thar Desert	IND|PAK	DESERT	catalogue:thar						
+tharros	Tharros	ITA	LANDMARK	nomination:editorial						
+the-kelpies	The Kelpies	GBR	LANDMARK	nomination:editorial						
+the-little-mermaid	The Little Mermaid	DNK	LANDMARK	nomination:editorial						
+thessaloniki-white-tower	Thessaloniki White Tower	GRC	LANDMARK	nomination:editorial						
+theth-blue-eye	Theth Blue Eye	ALB	NATURAL_SITE	nomination:editorial						
+thorsmork	Þórsmörk	ISL	NATURAL_SITE	nomination:editorial						
+three-cliffs-bay	Three Cliffs Bay	GBR	NATURAL_SITE	nomination:editorial						
+thun-castle	Thun Castle	CHE	LANDMARK	nomination:editorial						
 tierra-del-fuego	Tierra del Fuego	ARG|CHL	ISLAND	catalogue:tierra-del-fuego						
 tiger-nest-monastery	Tiger's Nest Monastery	BTN	LANDMARK	catalogue:tiger-nest-monastery						
 tikal	Tikal	GTM	LANDMARK	catalogue:tikal						
+timanfaya	Timanfaya	ESP	NATURAL_SITE	nomination:editorial						
 times-square	Times Square	USA	LANDMARK	catalogue:times-square						
+tintagel-castle	Tintagel Castle	GBR	LANDMARK	nomination:editorial						
+tintern-abbey	Tintern Abbey	GBR	LANDMARK	nomination:editorial						
+titanic-belfast	Titanic Belfast	GBR	LANDMARK	nomination:editorial						
+tivoli-gardens	Tivoli Gardens	DNK	LANDMARK	nomination:editorial						
+tjornuvik-beach	Tjørnuvík Beach	FRO	NATURAL_SITE	nomination:editorial						
+todtnau-waterfall	Todtnau Waterfall	DEU	NATURAL_SITE	nomination:editorial						
+tolbachik-volcano	Tolbachik Volcano	RUS	NATURAL_SITE	nomination:editorial						
+toledo-alcazar	Toledo Alcázar	ESP	LANDMARK	nomination:editorial						
+toledo-cathedral	Toledo Cathedral	ESP	LANDMARK	nomination:editorial						
+tolmin-gorges	Tolmin Gorges	SVN	NATURAL_SITE	nomination:editorial						
+tombs-of-the-kings-paphos	Tombs of the Kings Paphos	CYP	LANDMARK	nomination:editorial						
 tonga-tongatapu	Tongatapu	TON	ISLAND	catalogue:tonga-tongatapu						
 tongariro	Tongariro National Park	NZL	PARK	catalogue:tongariro						
+toompea-castle	Toompea Castle	EST	LANDMARK	nomination:editorial						
+torc-waterfall	Torc Waterfall	IRL	NATURAL_SITE	nomination:editorial						
+torcello-cathedral	Torcello Cathedral	ITA	LANDMARK	nomination:editorial						
+torghatten	Torghatten	NOR	NATURAL_SITE	nomination:editorial						
+torre-sant-andrea-sea-stacks	Torre Sant'Andrea Sea Stacks	ITA	NATURAL_SITE	nomination:editorial						
 torres-del-paine	Torres del Paine	CHL	PARK	catalogue:torres-del-paine						
+torun-old-town-hall	Toruń Old Town Hall	POL	LANDMARK	nomination:editorial						
+tossa-de-mar-castle	Tossa de Mar Castle	ESP	LANDMARK	nomination:editorial						
+toulouse-saint-sernin	Toulouse Saint-Sernin	FRA	LANDMARK	nomination:editorial						
+tower-bridge	Tower Bridge	GBR	LANDMARK	nomination:editorial						
+tower-of-hercules	Tower of Hercules	ESP	LANDMARK	nomination:editorial						
 tower-of-london	Tower of London	GBR	LANDMARK	catalogue:tower-of-london						
+trakai-island-castle	Trakai Island Castle	LTU	LANDMARK	nomination:editorial						
+trakoscan-castle	Trakošćan Castle	HRV	LANDMARK	nomination:editorial						
+transalpina	Transalpina	ROU	NATURAL_SITE	nomination:editorial						
+transfagarasan-balea-lake	Transfăgărășan Bâlea Lake	ROU	NATURAL_SITE	nomination:editorial						
+travnik-fortress	Travnik Fortress	BIH	LANDMARK	nomination:editorial						
+tre-cime-di-lavaredo	Tre Cime di Lavaredo	ITA	NATURAL_SITE	nomination:editorial						
+trebinje-arslanagic-bridge	Trebinje Arslanagić Bridge	BIH	LANDMARK	nomination:editorial						
+treehotel-harads	Treehotel Harads	SWE	LANDMARK	nomination:editorial						
+trencin-castle	Trenčín Castle	SVK	LANDMARK	nomination:editorial						
+treskavec-monastery	Treskavec Monastery	MKD	LANDMARK	nomination:editorial						
+tretyakov-gallery	Tretyakov Gallery	RUS	LANDMARK	nomination:editorial						
 trevi-fountain	Trevi Fountain	ITA	LANDMARK	catalogue:trevi-fountain						
+treviso-buranelli-canal	Treviso Buranelli Canal	ITA	LANDMARK	nomination:editorial						
+triberg-waterfalls	Triberg Waterfalls	DEU	NATURAL_SITE	nomination:editorial						
+trier-porta-nigra	Trier Porta Nigra	DEU	LANDMARK	nomination:editorial						
+trieste-miramare-castle	Trieste Miramare Castle	ITA	LANDMARK	nomination:editorial						
+trieste-piazza-unita	Trieste Piazza Unità	ITA	LANDMARK	nomination:editorial						
+trift-bridge	Trift Bridge	CHE	NATURAL_SITE	nomination:editorial						
 triglav	Triglav National Park	SVN	PARK	catalogue:triglav						
+trigrad-gorge	Trigrad Gorge	BGR	NATURAL_SITE	nomination:editorial						
+trinity-college-long-room	Trinity College Long Room	IRL	LANDMARK	nomination:editorial						
+triple-bridge-ljubljana	Triple Bridge Ljubljana	SVN	LANDMARK	nomination:editorial						
+tristaina-lakes	Tristaina Lakes	AND	NATURAL_SITE	nomination:editorial						
+trogir-cathedral	Trogir Cathedral	HRV	LANDMARK	nomination:editorial						
+trollfjord	Trollfjord	NOR	NATURAL_SITE	nomination:editorial						
+trollstigen	Trollstigen	NOR	NATURAL_SITE	nomination:editorial						
+trolltunga	Trolltunga	NOR	NATURAL_SITE	nomination:editorial						
+troodos-mount-olympus	Troodos Mount Olympus	CYP	NATURAL_SITE	nomination:editorial						
+trosky-castle	Trosky Castle	CZE	LANDMARK	nomination:editorial						
+trujillo-castle	Trujillo Castle	ESP	LANDMARK	nomination:editorial						
+trummelbach-falls	Trümmelbach Falls	CHE	NATURAL_SITE	nomination:editorial						
+tryfan	Tryfan	GBR	NATURAL_SITE	nomination:editorial						
+trzy-korony	Trzy Korony	POL	NATURAL_SITE	nomination:editorial						
+tsarevets-fortress	Tsarevets Fortress	BGR	LANDMARK	nomination:editorial						
+tsaritsyno-palace	Tsaritsyno Palace	RUS	LANDMARK	nomination:editorial						
+tunkinsky-valley	Tunkinsky Valley	RUS	NATURAL_SITE	nomination:editorial						
+turaida-castle	Turaida Castle	LVA	LANDMARK	nomination:editorial						
+turda-salt-mine	Turda Salt Mine	ROU	NATURAL_SITE	nomination:editorial						
+turgoyak-lake	Turgoyak Lake	RUS	NATURAL_SITE	nomination:editorial						
+turin-mole-antonelliana	Turin Mole Antonelliana	ITA	LANDMARK	nomination:editorial						
+turku-castle	Turku Castle	FIN	LANDMARK	nomination:editorial						
+turning-torso	Turning Torso	SWE	LANDMARK	nomination:editorial						
+tustan-rocks	Tustan Rocks	UKR	NATURAL_SITE	nomination:editorial						
+tyne-cot-cemetery	Tyne Cot Cemetery	BEL	LANDMARK	nomination:editorial						
+ucka-vojak	Učka Vojak	HRV	NATURAL_SITE	nomination:editorial						
+uffizi-gallery	Uffizi Gallery	ITA	LANDMARK	nomination:editorial						
+ulcinj-castle	Ulcinj Castle	MNE	LANDMARK	nomination:editorial						
 uluru	Uluru	AUS	LANDMARK	catalogue:uluru						
+una-strbacki-buk	Una Štrbački Buk	BIH	NATURAL_SITE	nomination:editorial						
 unesco-100	Durmitor National Park	MNE	NATURAL_SITE	https://whc.unesco.org/en/list/100/						
 unesco-1000	Brazilian Atlantic Islands: Fernando de Noronha and Atol das Rocas Reserves	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/1000/						
 unesco-1004	Imperial Tombs of the Ming and Qing Dynasties	CHN	LANDMARK	https://whc.unesco.org/en/list/1004/						
@@ -781,25 +2621,167 @@ unesco-99	Natural and Cultural Heritage of the Ohrid region	ALB|MKD	MIXED_SITE	h
 unesco-990	Assisi, the Basilica of San Francesco and Other Franciscan Sites	ITA	LANDMARK	https://whc.unesco.org/en/list/990/						
 unesco-998	Central Amazon Conservation Complex	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/998/						
 unesco-999	Pantanal Conservation Area	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/999/						
+upper-barrakka-gardens	Upper Barrakka Gardens	MLT	LANDMARK	nomination:editorial						
+uppsala-cathedral	Uppsala Cathedral	SWE	LANDMARK	nomination:editorial						
+ur-evica-tara-bridge	Đurđevića Tara Bridge	MNE	NATURAL_SITE	nomination:editorial						
+urbino-ducal-palace	Urbino Ducal Palace	ITA	LANDMARK	nomination:editorial						
+urho-kekkonen-national-park	Urho Kekkonen National Park	FIN	NATURAL_SITE	nomination:editorial						
+urquhart-castle	Urquhart Castle	GBR	LANDMARK	nomination:editorial						
+urych-rocks	Urych Rocks	UKR	NATURAL_SITE	nomination:editorial						
+uspenski-cathedral	Uspenski Cathedral	FIN	LANDMARK	nomination:editorial						
+uttakleiv	Uttakleiv	NOR	NATURAL_SITE	nomination:editorial						
+uvac-canyon	Uvac Canyon	SRB	NATURAL_SITE	nomination:editorial						
+vadstena-castle	Vadstena Castle	SWE	LANDMARK	nomination:editorial						
+vaduz-castle	Vaduz Castle	LIE	LANDMARK	nomination:editorial						
+vai-palm-beach	Vai Palm Beach	GRC	NATURAL_SITE	nomination:editorial						
+vajdahunyad-castle	Vajdahunyad Castle	HUN	LANDMARK	nomination:editorial						
+val-d-orcia-chapel-of-vitaleta	Val d'Orcia Chapel of Vitaleta	ITA	NATURAL_SITE	nomination:editorial						
+val-di-funes-santa-maddalena	Val di Funes Santa Maddalena	ITA	NATURAL_SITE	nomination:editorial						
+val-di-mello	Val di Mello	ITA	NATURAL_SITE	nomination:editorial						
+val-verzasca-ponte-dei-salti	Val Verzasca Ponte dei Salti	CHE	NATURAL_SITE	nomination:editorial						
+valaam-island	Valaam Island	RUS	NATURAL_SITE	nomination:editorial						
+valbona-pass	Valbona Pass	ALB	NATURAL_SITE	nomination:editorial						
+valencia-city-of-arts-and-sciences	Valencia City of Arts and Sciences	ESP	LANDMARK	nomination:editorial						
+valencia-silk-exchange	Valencia Silk Exchange	ESP	LANDMARK	nomination:editorial						
+valldemossa-charterhouse	Valldemossa Charterhouse	ESP	LANDMARK	nomination:editorial						
+valle-maggia-foroglio	Valle Maggia Foroglio	CHE	NATURAL_SITE	nomination:editorial						
+valley-of-geysers-kamchatka	Valley of Geysers Kamchatka	RUS	NATURAL_SITE	nomination:editorial						
 valley-of-the-kings	Valley of the Kings	EGY	LANDMARK	catalogue:valley-of-the-kings						
+valley-of-the-temples	Valley of the Temples	ITA	LANDMARK	nomination:editorial						
+valtice-palace	Valtice Palace	CZE	LANDMARK	nomination:editorial						
+van-gogh-museum	Van Gogh Museum	NLD	LANDMARK	nomination:editorial						
+vanoise-national-park	Vanoise National Park	FRA	NATURAL_SITE	nomination:editorial						
 varanasi-ghats	Varanasi Ghats	IND	LANDMARK	catalogue:varanasi-ghats						
+varanger-peninsula	Varanger Peninsula	NOR	NATURAL_SITE	nomination:editorial						
+varazdin-castle	Varaždin Castle	HRV	LANDMARK	nomination:editorial						
+vasa-museum	Vasa Museum	SWE	LANDMARK	nomination:editorial						
+vatican-museums	Vatican Museums	ITA	LANDMARK	nomination:editorial						
 vatnajokull	Vatnajökull National Park	ISL	PARK	catalogue:vatnajokull						
+velebit-premuzic-trail	Velebit Premužić Trail	HRV	NATURAL_SITE	nomination:editorial						
+velika-planina	Velika Planina	SVN	NATURAL_SITE	nomination:editorial						
+veliky-novgorod-kremlin	Veliky Novgorod Kremlin	RUS	LANDMARK	nomination:editorial						
+velka-amerika-quarry	Velká Amerika Quarry	CZE	NATURAL_SITE	nomination:editorial						
+velky-rozsutec	Veľký Rozsutec	SVK	NATURAL_SITE	nomination:editorial						
+venice-st-mark-s-basilica	Venice St Mark's Basilica	ITA	LANDMARK	nomination:editorial						
+venta-rapid	Venta Rapid	LVA	NATURAL_SITE	nomination:editorial						
+vercors-combe-laval	Vercors Combe Laval	FRA	NATURAL_SITE	nomination:editorial						
+vereda-do-larano	Vereda do Larano	PRT	NATURAL_SITE	nomination:editorial						
+vergina-royal-tombs	Vergina Royal Tombs	GRC	LANDMARK	nomination:editorial						
+vernazza	Vernazza	ITA	LANDMARK	nomination:editorial						
+verona-arena	Verona Arena	ITA	LANDMARK	nomination:editorial						
 versailles	Palace of Versailles	FRA	LANDMARK	catalogue:versailles						
+vestrahorn	Vestrahorn	ISL	NATURAL_SITE	nomination:editorial						
 vesuvius	Mount Vesuvius	ITA	VOLCANO	catalogue:vesuvius						
+veves-castle	Vêves Castle	BEL	LANDMARK	nomination:editorial						
+vezelay-basilica	Vézelay Basilica	FRA	LANDMARK	nomination:editorial						
+vianden-castle	Vianden Castle	LUX	LANDMARK	nomination:editorial						
+vicenza-teatro-olimpico	Vicenza Teatro Olimpico	ITA	LANDMARK	nomination:editorial						
 victoria-falls	Victoria Falls	ZMB|ZWE	WATERFALL	catalogue:victoria-falls						
+vienna-state-opera	Vienna State Opera	AUT	LANDMARK	nomination:editorial						
+vigeland-sculpture-park	Vigeland Sculpture Park	NOR	LANDMARK	nomination:editorial						
+vihren	Vihren	BGR	NATURAL_SITE	nomination:editorial						
+vijecnica-sarajevo	Vijećnica Sarajevo	BIH	LANDMARK	nomination:editorial						
+vikos-gorge	Vikos Gorge	GRC	NATURAL_SITE	nomination:editorial						
+villa-adriana	Villa Adriana	ITA	LANDMARK	nomination:editorial						
+villa-carlotta-gardens	Villa Carlotta Gardens	ITA	NATURAL_SITE	nomination:editorial						
+villa-cimbrone-terrace	Villa Cimbrone Terrace	ITA	LANDMARK	nomination:editorial						
+villa-d-este-tivoli	Villa d'Este Tivoli	ITA	LANDMARK	nomination:editorial						
+villa-ephrussi-de-rothschild	Villa Ephrussi de Rothschild	FRA	LANDMARK	nomination:editorial						
+villa-romana-del-casale	Villa Romana del Casale	ITA	LANDMARK	nomination:editorial						
+villa-rotonda	Villa Rotonda	ITA	LANDMARK	nomination:editorial						
+villa-rufolo-ravello	Villa Rufolo Ravello	ITA	LANDMARK	nomination:editorial						
+villa-tugendhat	Villa Tugendhat	CZE	LANDMARK	nomination:editorial						
+vilnius-cathedral	Vilnius Cathedral	LTU	LANDMARK	nomination:editorial						
+vindolanda	Vindolanda	GBR	LANDMARK	nomination:editorial						
 vinson-massif	Vinson Massif	ATA	PEAK	catalogue:vinson-massif						
+vintgar-gorge	Vintgar Gorge	SVN	NATURAL_SITE	nomination:editorial						
+viru-bog	Viru Bog	EST	NATURAL_SITE	nomination:editorial						
 virunga	Virunga National Park	COD	PARK	catalogue:virunga						
+visby-ring-wall	Visby Ring Wall	SWE	LANDMARK	nomination:editorial						
+viscri-fortified-church	Viscri Fortified Church	ROU	LANDMARK	nomination:editorial						
+visegrad-bridge	Višegrad Bridge	BIH	LANDMARK	nomination:editorial						
+visegrad-citadel	Visegrád Citadel	HUN	LANDMARK	nomination:editorial						
+visoki-decani-monastery	Visoki Dečani Monastery	XKX	LANDMARK	nomination:editorial						
+viti-crater-krafla	Víti Crater Krafla	ISL	NATURAL_SITE	nomination:editorial						
+vjetrenica-cave	Vjetrenica Cave	BIH	NATURAL_SITE	nomination:editorial						
+vladimir-golden-gate	Vladimir Golden Gate	RUS	LANDMARK	nomination:editorial						
+vlkolinec	Vlkolínec	SVK	LANDMARK	nomination:editorial						
+vogel	Vogel	SVN	NATURAL_SITE	nomination:editorial						
+voidokilia-beach	Voidokilia Beach	GRC	NATURAL_SITE	nomination:editorial						
+voidomatis-river	Voidomatis River	GRC	NATURAL_SITE	nomination:editorial						
+volgograd-mamayev-kurgan	Volgograd Mamayev Kurgan	RUS	LANDMARK	nomination:editorial						
+volterra-roman-theatre	Volterra Roman Theatre	ITA	LANDMARK	nomination:editorial						
+voringsfossen	Vøringsfossen	NOR	NATURAL_SITE	nomination:editorial						
+voronet-monastery	Voroneț Monastery	ROU	LANDMARK	nomination:editorial						
+vrachanski-balkan	Vrachanski Balkan	BGR	NATURAL_SITE	nomination:editorial						
+vratna-gates	Vratna Gates	SRB	NATURAL_SITE	nomination:editorial						
+vrsic-pass	Vršič Pass	SVN	NATURAL_SITE	nomination:editorial						
+vulcano-gran-cratere	Vulcano Gran Cratere	ITA	NATURAL_SITE	nomination:editorial						
+vyborg-castle	Vyborg Castle	RUS	LANDMARK	nomination:editorial						
+wachau-durnstein	Wachau Dürnstein	AUT	NATURAL_SITE	nomination:editorial						
+wadden-sea-romo	Wadden Sea Rømø	DNK	NATURAL_SITE	nomination:editorial						
 wadi-rum	Wadi Rum	JOR	LANDMARK	catalogue:wadi-rum						
 wahiba-sands	Wahiba Sands	OMN	DESERT	catalogue:wahiba-sands						
 waitomo	Waitomo Glowworm Caves	NZL	CAVE	catalogue:waitomo						
+walhalla-memorial	Walhalla Memorial	DEU	LANDMARK	nomination:editorial						
+wallace-monument	Wallace Monument	GBR	LANDMARK	nomination:editorial						
+wang-church	Wang Church	POL	LANDMARK	nomination:editorial						
+warsaw-royal-castle	Warsaw Royal Castle	POL	LANDMARK	nomination:editorial						
+warwick-castle	Warwick Castle	GBR	LANDMARK	nomination:editorial						
+wastwater	Wastwater	GBR	NATURAL_SITE	nomination:editorial						
 wat-arun	Wat Arun	THA	LANDMARK	catalogue:wat-arun						
+waterloo-lion-s-mound	Waterloo Lion's Mound	BEL	LANDMARK	nomination:editorial						
+watzmann	Watzmann	DEU	NATURAL_SITE	nomination:editorial						
 wawel-castle	Wawel Castle	POL	LANDMARK	catalogue:wawel-castle						
+weisssee-glacier-world	Weisssee Glacier World	AUT	NATURAL_SITE	nomination:editorial						
+wells-cathedral	Wells Cathedral	GBR	LANDMARK	nomination:editorial						
+wernigerode-castle	Wernigerode Castle	DEU	LANDMARK	nomination:editorial						
 western-wall-jerusalem	Western Wall and Old City of Jerusalem	ISR	LANDMARK	catalogue:western-wall-jerusalem						
+westminster-abbey	Westminster Abbey	GBR	LANDMARK	nomination:editorial						
+whitby-abbey	Whitby Abbey	GBR	LANDMARK	nomination:editorial						
+white-cliffs-of-dover	White Cliffs of Dover	GBR	NATURAL_SITE	nomination:editorial						
 white-desert	White Desert	EGY	DESERT	catalogue:white-desert						
 white-house	The White House	USA	LANDMARK	catalogue:white-house						
+wicklow-sally-gap	Wicklow Sally Gap	IRL	NATURAL_SITE	nomination:editorial						
+wied-il-g-asri	Wied il-Għasri	MLT	NATURAL_SITE	nomination:editorial						
 wieliczka-salt-mine	Wieliczka Salt Mine	POL	LANDMARK	catalogue:wieliczka-salt-mine						
+wieskirche	Wieskirche	DEU	LANDMARK	nomination:editorial						
+wimbach-gorge	Wimbach Gorge	DEU	NATURAL_SITE	nomination:editorial						
+winchester-cathedral	Winchester Cathedral	GBR	LANDMARK	nomination:editorial						
+windsor-castle	Windsor Castle	GBR	LANDMARK	nomination:editorial						
+wodospad-kamienczyka	Wodospad Kamieńczyka	POL	NATURAL_SITE	nomination:editorial						
+wolf-s-lair	Wolf's Lair	POL	LANDMARK	nomination:editorial						
+wolfgangsee	Wolfgangsee	AUT	NATURAL_SITE	nomination:editorial						
+wooden-articular-church-hronsek	Wooden Articular Church Hronsek	SVK	LANDMARK	nomination:editorial						
+wookey-hole	Wookey Hole	GBR	NATURAL_SITE	nomination:editorial						
+wrangel-island	Wrangel Island	RUS	NATURAL_SITE	nomination:editorial						
+wroclaw-centennial-hall	Wrocław Centennial Hall	POL	LANDMARK	nomination:editorial						
+wroclaw-market-square	Wrocław Market Square	POL	LANDMARK	nomination:editorial						
+wurzburg-residence	Würzburg Residence	DEU	LANDMARK	nomination:editorial						
+yagodina-cave	Yagodina Cave	BGR	NATURAL_SITE	nomination:editorial						
+yaroslavl-church-of-elijah-the-prophet	Yaroslavl Church of Elijah the Prophet	RUS	LANDMARK	nomination:editorial						
 yellowstone	Yellowstone National Park	USA	PARK	catalogue:yellowstone						
+yesnaby-sea-stacks	Yesnaby Sea Stacks	GBR	NATURAL_SITE	nomination:editorial						
+york-minster	York Minster	GBR	LANDMARK	nomination:editorial						
+york-shambles	York Shambles	GBR	LANDMARK	nomination:editorial						
 yosemite	Yosemite National Park	USA	PARK	catalogue:yosemite						
 yosemite-falls	Yosemite Falls	USA	WATERFALL	catalogue:yosemite-falls						
+zaanse-schans	Zaanse Schans	NLD	LANDMARK	nomination:editorial						
+zadar-sea-organ	Zadar Sea Organ	HRV	LANDMARK	nomination:editorial						
+zagreb-st-mark-s-church	Zagreb St Mark's Church	HRV	LANDMARK	nomination:editorial						
+zamosc-great-market-square	Zamość Great Market Square	POL	LANDMARK	nomination:editorial						
 zanzibar	Zanzibar	TZA	ISLAND	catalogue:zanzibar						
+zelenci-springs	Zelenci Springs	SVN	NATURAL_SITE	nomination:editorial						
+zelene-pleso	Zelené Pleso	SVK	NATURAL_SITE	nomination:editorial						
+zemaitija-national-park	Žemaitija National Park	LTU	NATURAL_SITE	nomination:editorial						
+zica-monastery	Žiča Monastery	SRB	LANDMARK	nomination:editorial						
+zillertal-schlegeis-reservoir	Zillertal Schlegeis Reservoir	AUT	NATURAL_SITE	nomination:editorial						
+zingaro-nature-reserve	Zingaro Nature Reserve	ITA	NATURAL_SITE	nomination:editorial						
 zion	Zion National Park	USA	PARK	catalogue:zion						
+zlatibor-stopica-cave	Zlatibor Stopića Cave	SRB	NATURAL_SITE	nomination:editorial						
+zlatni-rat	Zlatni Rat	HRV	NATURAL_SITE	nomination:editorial						
+zrmanja-canyon	Zrmanja Canyon	HRV	NATURAL_SITE	nomination:editorial						
+zugspitze	Zugspitze	DEU	NATURAL_SITE	nomination:editorial						
+zumaia-flysch	Zumaia Flysch	ESP	NATURAL_SITE	nomination:editorial						
+zwinger-palace	Zwinger Palace	DEU	LANDMARK	nomination:editorial						
+zyuratkul-lake	Zyuratkul Lake	RUS	NATURAL_SITE	nomination:editorial						
