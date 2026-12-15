@@ -106,6 +106,11 @@ class CollectionSetReadsIntegrationTest {
         assertEquals("India", taj.countryName)
         val paged = collections.pagedMembers(userId, icons.id, "ALL", null, 200).items
         assertEquals(eiffel, paged.single { it.geoEntityId == eiffel.geoEntityId })
+        val localized = collections.pagedMembers(userId, icons.id, "ALL", null, 30,
+            languageTag = "pl", query = "Wieża Eiffla").items.single()
+        assertEquals(eiffel.geoEntityId, localized.geoEntityId)
+        assertEquals("Wieża Eiffla", localized.name)
+        assertEquals("Francja", localized.countryName)
     }
 
     @Test

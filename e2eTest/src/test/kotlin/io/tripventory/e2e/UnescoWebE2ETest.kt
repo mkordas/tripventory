@@ -28,7 +28,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val firstUnesco = unescoRows.first().getAttribute("id")
         page.locator("#world-set-more-unesco-heritage").clickCompose()
         assertThat(unescoRows).hasCount(30)
-        assertTrue(unescoRows.first().getAttribute("id") != firstUnesco)
+        assertThat(unescoRows.first()).not().hasAttribute("id", firstUnesco)
         page.locator("#world-set-previous-unesco-heritage").clickCompose()
         assertThat(unescoRows.first()).hasAttribute("id", firstUnesco)
         toggle.clickCompose()

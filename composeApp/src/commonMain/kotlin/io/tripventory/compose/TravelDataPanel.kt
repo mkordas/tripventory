@@ -2,6 +2,8 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -413,6 +415,8 @@ internal fun CollectionsCard(
     var memberPageCursors by remember(accountNamespace, selectedCollection, strings.language.code) { mutableStateOf(listOf<String?>(null)) }
     var memberNextCursor by remember(accountNamespace, selectedCollection, strings.language.code) { mutableStateOf<String?>(null) }
     var memberReload by remember(accountNamespace, selectedCollection) { mutableStateOf(0) }
+    val memberPageStart = remember(accountNamespace, selectedCollection) { BringIntoViewRequester() }
+    var scrollToMemberPage by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
     var editingMembers by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
     var memberBusy by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
@@ -433,10 +437,11 @@ internal fun CollectionsCard(
             }
         }.onFailure { if (version == collectionsLoadVersion && collections.isEmpty()) message = strings.text(UiText.LOAD_COLLECTIONS_FAILED) }
     }
-    fun requestMemberPage(cursors: List<String?> = listOf(null)) {
+    fun requestMemberPage(cursors: List<String?> = listOf(null), scrollToStart: Boolean = false) {
         // Invalidate immediately, before the next effect starts, so a late reply cannot restore old rows.
         memberLoadVersion++
         memberPageCursors = cursors
+        scrollToMemberPage = scrollToStart
         memberNextCursor = null
         members = emptyList()
         membersLoaded = false
@@ -465,6 +470,12 @@ internal fun CollectionsCard(
                 }
             }
             .onFailure { if (selectedCollection == id && version == memberLoadVersion) memberLoadError = true }
+    }
+    LaunchedEffect(membersLoaded, memberReload, scrollToMemberPage, choosing, active) {
+        if (active && !choosing && membersLoaded && scrollToMemberPage && members.isNotEmpty()) {
+            memberPageStart.bringIntoView()
+            scrollToMemberPage = false
+        }
     }
     LaunchedEffect(representedSystemCodes, availableCollections, selectedCollection) {
         if (selectedCollection != null && collections.any { it.id == selectedCollection } && selected == null) {
@@ -618,8 +629,9 @@ internal fun CollectionsCard(
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 840.dp) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        members.chunked(columns).forEach { group ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        members.chunked(columns).forEachIndexed { index, group ->
+                            Row(Modifier.fillMaxWidth().let { if (index == 0) it.bringIntoViewRequester(memberPageStart) else it },
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 group.forEach { member ->
                                     key(member.geoEntityId) {
                                         CollectionMemberRow(
@@ -663,10 +675,10 @@ internal fun CollectionsCard(
                         nextTag = "collection-more-members",
                         onPrevious = if (memberPageCursors.size > 1 && !memberBusy) ({
                             focus.clearFocus(force = true)
-                            requestMemberPage(memberPageCursors.dropLast(1))
+                            requestMemberPage(memberPageCursors.dropLast(1), scrollToStart = true)
                         }) else null,
                         onNext = memberNextCursor?.takeUnless { memberBusy }?.let { cursor ->
-                            { focus.clearFocus(force = true); requestMemberPage(memberPageCursors + cursor) }
+                            { focus.clearFocus(force = true); requestMemberPage(memberPageCursors + cursor, scrollToStart = true) }
                         }
                     )
                 }

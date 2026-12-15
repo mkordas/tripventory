@@ -197,6 +197,29 @@ class PlaceArtRendererTest {
         }
     }
 
+    @Test
+    fun publishedArtRendersWhileUnpublishedKeysRespectHiddenPlaceholderPolicy() {
+        val store = fixtureStore()
+        fun render(key: String): ImageBitmap {
+            val scene = ImageComposeScene(96, 96, density = Density(1f, 1f)) {
+                CompositionLocalProvider(LocalPlaceArtStore provides store) {
+                    PlaceArt(key, CollectibleCategory.MONUMENT, InkState.GHOST, 96.dp,
+                        reducedMotion = true, showMissingArt = false)
+                }
+            }
+            return try {
+                scene.render(0L).use { it.toComposeImageBitmap() }
+            } finally {
+                scene.close()
+            }
+        }
+        val missing = render("sight-unpublished")
+        assertEquals(0, nonTransparentPixelCount(missing))
+        for (key in listOf("sight-eiffel-tower", "sight-matterhorn", "sight-taj-mahal")) {
+            assertTrue(nonTransparentPixelCount(render(key)) > 0, "Published art did not render for $key")
+        }
+    }
+
     private fun locateFixturesDir(): File =
         listOf(File("catalogue-art/places/fixtures"), File("../catalogue-art/places/fixtures"))
             .firstOrNull { it.isDirectory }

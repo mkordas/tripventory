@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.progressSemantics
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -102,14 +105,24 @@ internal fun WorldSetCard(
     val focus = LocalFocusManager.current
     var expanded by remember(summary.id) { mutableStateOf(false) }
     var pageIndex by remember(summary.id) { mutableStateOf(0) }
+    val pageStart = remember(summary.id) { BringIntoViewRequester() }
+    var scrollToPage by remember(summary.id) { mutableStateOf(false) }
     var selectedKind by remember(summary.id) { mutableStateOf<UnescoKind?>(null) }
     val classified = summary.id == "unesco-heritage" && summary.members.any { it.unescoKind != null }
     val filteredMembers = remember(summary.members, selectedKind) {
-        summary.members.filter { selectedKind == null || it.unescoKind == selectedKind }
+        if (selectedKind == null) summary.members else summary.members.filter { it.unescoKind == selectedKind }
     }
     val currentPage = pageIndex.coerceIn(0, (filteredMembers.size - 1).coerceAtLeast(0) / WORLD_SET_PAGE_SIZE)
     val offset = currentPage * WORLD_SET_PAGE_SIZE
-    val pageMembers = remember(filteredMembers, offset) { filteredMembers.drop(offset).take(WORLD_SET_PAGE_SIZE) }
+    val pageMembers = remember(filteredMembers, offset) {
+        filteredMembers.subList(offset, (offset + WORLD_SET_PAGE_SIZE).coerceAtMost(filteredMembers.size))
+    }
+    LaunchedEffect(currentPage, expanded, scrollToPage) {
+        if (expanded && scrollToPage && pageMembers.isNotEmpty()) {
+            pageStart.bringIntoView()
+            scrollToPage = false
+        }
+    }
     val tint = summary.accentTier?.accent() ?: MaterialTheme.colorScheme.primary
 
     Surface(
@@ -256,8 +269,9 @@ internal fun WorldSetCard(
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 840.dp) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        pageMembers.chunked(columns).forEach { group ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pageMembers.chunked(columns).forEachIndexed { index, group ->
+                            Row(Modifier.fillMaxWidth().let { if (index == 0) it.bringIntoViewRequester(pageStart) else it },
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 group.forEach { member ->
                                     key(member.entityId ?: member.label) {
                                         WorldSetMemberRow(member, summary, onOpenMember, Modifier.weight(1f))
@@ -275,9 +289,15 @@ internal fun WorldSetCard(
                     total = filteredMembers.size,
                     previousTag = "world-set-previous-${summary.id}",
                     nextTag = "world-set-more-${summary.id}",
-                    onPrevious = if (currentPage > 0) ({ focus.clearFocus(force = true); pageIndex = currentPage - 1 }) else null,
+                    onPrevious = if (currentPage > 0) ({
+                        focus.clearFocus(force = true)
+                        pageIndex = currentPage - 1
+                        scrollToPage = true
+                    }) else null,
                     onNext = if (offset + pageMembers.size < filteredMembers.size) ({
-                        focus.clearFocus(force = true); pageIndex = currentPage + 1
+                        focus.clearFocus(force = true)
+                        pageIndex = currentPage + 1
+                        scrollToPage = true
                     }) else null
                 )
             }
@@ -361,7 +381,7 @@ internal fun CollectionPageControls(
 ) {
     val strings = LocalUiStrings.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        val range = "${offset + 1}–${offset + count}"
+        val range = if (count == 0) "0" else "${offset + 1}–${offset + count}"
         Text(if (total != null) "$range / $total" else range,
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
