@@ -9,6 +9,25 @@ import java.util.regex.Pattern
 
 class CountriesWebE2ETest : WebE2ESupport() {
     @Test
+    @Tag("smoke")
+    fun `requested collections preview uses a seeded collection`() = withFailureArtifact {
+        if (!evidenceRequested("collections-wide") && !evidenceRequested("collections-phone")) return@withFailureArtifact
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.selectPlacesTab("Explore")
+        page.fillCompose("New collection", "Places I loved")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Create")).clickCompose()
+        page.getByText("Places I loved · 0/0 visited").waitFor()
+        page.fillCompose("Add a place", "Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Paris · City")).clickComposeAndDismiss()
+        val collection = page.getByText("Places I loved · 0/1 visited")
+        collection.waitFor()
+        captureResponsiveEvidence("collections-wide", "collections-phone", collection)
+    }
+
+    @Test
     fun `CSV import visit history and dynamic collection progress form one travel data flow`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
