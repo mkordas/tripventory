@@ -385,6 +385,7 @@ jobs:
     needs: [changes, build-web-e2e]
     outputs:
       screenshot-ready: ${{ steps.screenshot-plan.outputs.ready }}
+      screenshot-base: ${{ steps.screenshot-plan.outputs.base }}
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -441,12 +442,18 @@ jobs:
         run: |
           dir="$RUNNER_TEMP/pr-screenshots"
           mkdir -p "$dir"
-          [[ "$(git cat-file -p HEAD | sed -n 's/^parent //p' | sed -n '1p')" == "$BASE_SHA" && "$(git cat-file -p HEAD | sed -n 's/^parent //p' | sed -n '2p')" == "$HEAD_SHA" ]] || { echo "Unexpected tested merge parents"; exit 1; }
+          mapfile -t parents < <(git cat-file -p HEAD | sed -n 's/^parent //p')
+          [[ "${#parents[@]}" == 2 && "${parents[1]}" == "$HEAD_SHA" && "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || { echo "::error::Unexpected tested merge identity"; exit 1; }
+          if [[ "${parents[0]}" != "$BASE_SHA" ]]; then
+            echo "Event base lagged tested merge: $BASE_SHA -> ${parents[0]}"
+          fi
+          BASE_SHA="${parents[0]}"
           rc=0
           views="$(python3 scripts/pr-screenshots.py plan --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --base "$BASE_SHA" --revision "$GITHUB_SHA" --dir "$dir")" || rc=$?
           if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot request"; exit 0; fi
           [[ "$rc" == 0 ]] || exit "$rc"
           echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "base=$BASE_SHA" >> "$GITHUB_OUTPUT"
           printf 'TRIPVENTORY_SCREENSHOT_DIR=%s\nTRIPVENTORY_SCREENSHOT_VIEWS=%s\n' "$dir" "$views" >> "$GITHUB_ENV"
       - name: Run PostGIS-backed web E2E
         run: |
@@ -516,5 +523,5 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ needs.verify-browser.outputs.screenshot-base }}
         run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"

@@ -46,8 +46,30 @@ if [[ -f "$work/new-body" ]]; then
 fi
 # Resolve the live merge revision, not the historical workflow event.
 gh api "repos/$repo/pulls/$pr" > "$work/current.json"
-if ! jq -e --arg h "$head" --arg b "$base" --arg repo "$repo" '.state == "open" and .head.sha == $h and .base.sha == $b and .head.repo.full_name == $repo' "$work/current.json" >/dev/null; then exit 0; fi
+if ! jq -e --arg h "$head" --arg repo "$repo" '.state == "open" and .head.sha == $h and .head.repo.full_name == $repo' "$work/current.json" >/dev/null; then exit 0; fi
+base="$(jq -er .base.sha "$work/current.json")"
 revision="$(jq -r '.merge_commit_sha // ""' "$work/current.json")"
+if [[ "$action" != synchronize ]]; then
+  # The PR response can advertise a newer test merge before its base SHA has caught up.
+  # Never queue a revision unless the immutable Git object proves the exact pair.
+  resolved=false
+  for attempt in $(seq 1 10); do
+    gh api "repos/$repo/pulls/$pr" > "$work/current.json"
+    jq -e --arg h "$head" --arg repo "$repo" '.state == "open" and .head.sha == $h and .head.repo.full_name == $repo' "$work/current.json" >/dev/null || exit 0
+    base="$(jq -er .base.sha "$work/current.json")"
+    revision="$(jq -r '.merge_commit_sha // ""' "$work/current.json")"
+    if [[ "$base" =~ ^[0-9a-f]{40}$ && "$revision" =~ ^[0-9a-f]{40}$ ]] &&
+       jq -e '.mergeable == true' "$work/current.json" >/dev/null &&
+       gh api "repos/$repo/git/commits/$revision" > "$work/commit.json" &&
+       jq -e --arg r "$revision" --arg b "$base" --arg h "$head" '.sha == $r and [.parents[].sha] == [$b, $h]' "$work/commit.json" >/dev/null; then
+      resolved=true
+      break
+    fi
+    echo "Waiting for a consistent test merge (attempt $attempt): base=$base revision=$revision"
+    if [[ "$attempt" != 10 ]]; then sleep 2; fi
+  done
+  "$resolved" || { echo "No consistent test merge for PR #$pr. GitHub may be recomputing the merge or the PR has conflicts." >&2; exit 1; }
+fi
 existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0] // empty')"
 if [[ "$action" == synchronize ]]; then
   # Current CI owns generation. Never hide evidence already published for this exact merge.
@@ -61,16 +83,6 @@ elif [[ "$action" != synchronize ]]; then
   gh api -X POST "repos/$repo/issues/$pr/comments" -f body="$pending" >/dev/null
 fi
 [[ "$action" != synchronize ]] || exit 0
-# GitHub may still be calculating the merge commit. Resolve only the current head/base pair.
-for attempt in $(seq 1 10); do
-  gh api "repos/$repo/pulls/$pr" > "$work/current.json"
-  jq -e --arg h "$head" --arg b "$base" '.state == "open" and .head.sha == $h and .base.sha == $b' "$work/current.json" >/dev/null || exit 0
-  revision="$(jq -r '.merge_commit_sha // ""' "$work/current.json")"
-  if [[ "$revision" =~ ^[0-9a-f]{40}$ ]] && jq -e '.mergeable == true' "$work/current.json" >/dev/null; then break; fi
-  revision=""
-  sleep 2
-done
-[[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo "No mergeable current revision; resolve PR conflicts first." >&2; exit 1; }
 output head "$head"
 output base "$base"
 output revision "$revision"

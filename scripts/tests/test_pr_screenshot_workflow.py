@@ -35,6 +35,14 @@ if args[0] != "api":
 endpoint = next((a for a in args if a.startswith("repos/")), "")
 if "/actions/workflows/" in endpoint:
     print(json.dumps([{"workflow_runs": [{"id": 123, "pull_requests": [{"number": 42}]}]}]))
+elif "/git/commits/" in endpoint:
+    rev = endpoint.rsplit("/", 1)[-1]
+    pr = state["pr"]
+    if state.get("race_base"):
+        # GitHub advertises the new test merge before base metadata is updated.
+        pr["base"]["sha"] = state.pop("race_base")
+        state_path.write_text(json.dumps(state))
+    print(json.dumps({"sha": rev, "parents": [{"sha": pr["base"]["sha"]}, {"sha": pr["head"]["sha"]}]}))
 elif "/collaborators/" in endpoint:
     print(state["permission"])
 elif "/pulls/" in endpoint and endpoint.endswith("/files?per_page=100"):
@@ -118,6 +126,17 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("pending", state["comments"][0]["body"])
         self.assertNotIn("/rerun", self.log.read_text())
 
+    def test_command_retries_when_test_merge_has_newer_base(self):
+        new_base = "d" * 40
+        self.data["race_base"] = new_base
+        self.prepare({"action": "created", "comment": {"user": {"login": "owner"}, "body": "/screenshots"}})
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Waiting for a consistent test merge", result.stdout)
+        self.assertIn("base=" + new_base, self.outputs.read_text())
+        self.assertIn("revision=" + REV, self.outputs.read_text())
+        self.assertIn("Base: " + new_base, json.loads(self.state.read_text())["comments"][0]["body"])
+
     def test_synchronize_does_not_replace_already_current_evidence(self):
         self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"},
                                   "body": "<!-- pr-evidence -->\nBase: " + BASE + " · Tested revision: " + REV}]
@@ -151,11 +170,13 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                                  "--base", BASE, "--revision", REV, "--dir", str(directory)],
                                 cwd=ROOT, env=self.env, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        for change in ("base", "selection"):
+        for change in ("base", "revision", "selection"):
             with self.subTest(change=change):
                 data = json.loads(json.dumps(self.data))
                 if change == "base":
                     data["pr"]["base"]["sha"] = "d" * 40
+                elif change == "revision":
+                    data["pr"]["merge_commit_sha"] = "f" * 40
                 else:
                     data["pr"]["body"] = "Screenshots: flights mobile"
                 self.state.write_text(json.dumps(data))

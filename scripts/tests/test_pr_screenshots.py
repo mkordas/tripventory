@@ -87,7 +87,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         revision = "b" * 40
         repo = "owner/repo"
         base = "d" * 40
-        data = {"base": {"sha": base}, "state": "open", "head": {"sha": head, "repo": {"full_name": repo}}, "changed_files": 1, "body": "Screenshots: flights mobile"}
+        data = {"base": {"sha": base}, "state": "open", "head": {"sha": head, "repo": {"full_name": repo}}, "merge_commit_sha": revision, "mergeable": True, "changed_files": 1, "body": "Screenshots: flights mobile"}
         pages = [[{"filename": "composeApp/src/commonMain/kotlin/FlightDetailPage.kt"}]]
         with patch.object(screens, "gh", side_effect=[data, pages]):
             first = screens.live(repo, 42, head, revision, base)
@@ -105,6 +105,14 @@ class ScreenshotSelectionTest(unittest.TestCase):
         with patch.object(screens, "gh", return_value=data), self.assertRaises(screens.StalePlan):
             screens.live(repo, 42, head, revision, base)
         data["base"]["sha"] = base
+        data["merge_commit_sha"] = "f" * 40
+        with patch.object(screens, "gh", return_value=data), self.assertRaises(screens.StalePlan):
+            screens.live(repo, 42, head, revision, base)
+        data["merge_commit_sha"] = revision
+        data["mergeable"] = False
+        with patch.object(screens, "gh", return_value=data), self.assertRaises(screens.StalePlan):
+            screens.live(repo, 42, head, revision, base)
+        data["mergeable"] = True
         data["head"]["repo"]["full_name"] = "other/fork"
         with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
             screens.live(repo, 42, head, revision, base)
@@ -126,7 +134,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
         code = "\n".join(f.read_text() for f in root.glob("*.kt"))
         import re
-        checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"\)', code)
+        checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"(?:\s*,|\))', code)
         for wide, phone in re.findall(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', code):
             checkpoints.extend([wide, phone])
         self.assertEqual(len(checkpoints), len(set(checkpoints)), "Duplicate capture checkpoints")

@@ -143,6 +143,8 @@ def live(repo, pr, head, revision, base):
     data = gh(f"repos/{repo}/pulls/{pr}")
     if data["state"] != "open" or data["head"]["sha"] != head or data["head"]["repo"]["full_name"] != repo or data["base"]["sha"] != base:
         raise StalePlan("PR closed, head/base changed or not a same-repository PR.")
+    if data.get("merge_commit_sha") != revision or data.get("mergeable") is not True:
+        raise StalePlan("GitHub test merge changed or is not ready.")
     pages = gh("--paginate", "--slurp", f"repos/{repo}/pulls/{pr}/files?per_page=100")
     files = [p for page in pages for f in page for p in (f["filename"], f.get("previous_filename", f["filename"]))]
     if sum(map(len, pages)) != data["changed_files"]:
@@ -185,7 +187,7 @@ def scenario_filters(root, views):
             match = re.search(r"fun \x60([^\x60]+)\x60\(", line)
             if match:
                 method = path.stem + "." + match[1]
-            capture = re.search(r'captureEvidence\("([a-z0-9-]+)"\)', line)
+            capture = re.search(r'captureEvidence\("([a-z0-9-]+)"(?:\s*,|\))', line)
             responsive = re.search(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', line)
             for view in (capture.groups() if capture else responsive.groups() if responsive else ()):
                 if not method or view in owners:
