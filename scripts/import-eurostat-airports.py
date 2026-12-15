@@ -3,6 +3,7 @@
 import argparse
 import collections
 import csv
+import datetime
 import hashlib
 import io
 import json
@@ -16,8 +17,9 @@ CAT = ROOT / "backend/src/main/resources/catalogue"
 API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa"
 FILTERS = {"freq": "A", "unit": "PAS", "schedule": "TOTAL",
            "tra_meas": "PAS_CRD", "tra_cov": "TOTAL"}
-# Deliberately conservative commercial reuse scope: EU + EFTA only.
-COUNTRIES = set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO CH".split())
+# Eurostat commercial reuse scope: EU, EFTA and official candidate countries (reviewed 2026-12-15).
+# Do not include potential candidates (XK), the UK or third-party observations.
+COUNTRIES = set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO CH AL BA GE MD ME MK RS TR UA".split())
 ALIASES = {"EL": "GR"}
 # Shared physical airport and disputed/multiple reporting identities need manual review.
 BLOCKED = {"BSL", "MLH", "EAP", "LUG"}
@@ -34,6 +36,8 @@ def url(year, airport=None):
 def observations(doc, year):
     """Decode a single annual slice, rejecting unexpected or extra dimensions."""
     expected = {**FILTERS, "time": str(year)}
+    if doc.get("source") != "ESTAT" or doc.get("extension", {}).get("id", "").upper() != "AVIA_PAOA":
+        raise ValueError("unexpected dataset or provider")
     ids = doc["id"]
     sizes = doc["size"]
     if (doc.get("class") != "dataset" or len(ids) != len(sizes)
@@ -110,7 +114,11 @@ def plan(doc, year, airports_csv, catalogue, historical):
         raise ValueError("duplicate catalogue IATA")
     blocked = BLOCKED | {r["iata"] for r in read_tsv(historical)}
     candidates, review = [], []
-    for code, value, flag in observations(doc, year):
+    source_rows = observations(doc, year)
+    # Count reporting identities before any value, country or flag filtering.
+    reporting_counts = collections.Counter(m.group(2) for code, _, _ in source_rows
+                                          if (m := re.fullmatch(r"([A-Z]{2})_([A-Z]{4})", code)))
+    for code, value, flag in source_rows:
         reason = None
         match = re.fullmatch(r"([A-Z]{2})_([A-Z]{4})", code)
         iata = ""
@@ -121,6 +129,8 @@ def plan(doc, year, airports_csv, catalogue, historical):
             country = ALIASES.get(country, country)
             if country not in COUNTRIES:
                 reason = "outside_reuse_scope"
+            elif reporting_counts[icao] != 1:
+                reason = "duplicate_reporting_identity"
             else:
                 matches = by_icao.get(icao, [])
                 if len(matches) != 1:
@@ -147,8 +157,10 @@ def plan(doc, year, airports_csv, catalogue, historical):
                     elif int(old[iata]["year"]) > year:
                         reason = "preserve_newer_observation"
         if reason:
-            review.append({"reporting_airport": code, "iata": iata, "value": value,
-                           "flag": flag, "reason": reason})
+            # Do not redistribute restricted-country measurements in reports.
+            review.append({"reporting_airport": code, "iata": iata,
+                           "value": value if reason != "outside_reuse_scope" else None,
+                           "flag": flag if reason != "outside_reuse_scope" else None, "reason": reason})
         else:
             candidates.append({"iata": iata, "passengers": value, "year": year,
                                "source": url(year, code), "reporting_airport": code,
@@ -190,10 +202,14 @@ def main():
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--airports", type=pathlib.Path, required=True)
     parser.add_argument("--snapshot", type=pathlib.Path, help="saved JSON-stat response instead of live API")
+    parser.add_argument("--retrieved-on", type=datetime.date.fromisoformat, help="original access date (required for snapshot replay)")
     parser.add_argument("--out", type=pathlib.Path, required=True, help="new directory outside catalogue")
     args = parser.parse_args()
     if not 1990 <= args.year <= 2100:
         parser.error("invalid year")
+    if args.snapshot and not args.retrieved_on:
+        parser.error("--snapshot requires the original --retrieved-on date")
+    retrieved_on = args.retrieved_on or datetime.datetime.now(datetime.timezone.utc).date()
     raw_airports = args.airports.read_bytes()
     if hashlib.sha256(raw_airports).hexdigest() != PIN:
         raise ValueError("OurAirports snapshot checksum mismatch")
@@ -207,19 +223,30 @@ def main():
     catalogue = (CAT / "airport-passengers.tsv").read_text(encoding="utf-8")
     historical = (CAT / "airport-historical-codes.tsv").read_text(encoding="utf-8")
     doc = json.loads(raw)
+    source_updated = datetime.datetime.fromisoformat(doc["updated"])
+    if source_updated.tzinfo is None or source_updated.date() > retrieved_on:
+        raise ValueError("invalid source update timestamp")
     candidates, review = plan(doc, args.year, raw_airports.decode("utf-8-sig"), catalogue, historical)
     out = args.out.resolve()
     if out == CAT or CAT in out.parents:
         raise ValueError("output must not be in the runtime catalogue")
     out.mkdir(parents=True, exist_ok=False)
-    report = {"source": url(args.year), "source_updated": doc.get("updated"),
+    report = {"source": url(args.year), "source_updated": doc["updated"], "retrieved_on": retrieved_on.isoformat(),
               "snapshot_sha256": hashlib.sha256(raw).hexdigest(),
               "airport_snapshot_sha256": PIN,
               "base_catalogue_sha256": hashlib.sha256(catalogue.encode()).hexdigest(),
               "year": args.year, "candidate_count": len(candidates),
               "review_counts": dict(sorted(collections.Counter(r["reason"] for r in review).items())),
               "candidates": candidates, "review": review}
+    # Full source includes observations outside the commercial reuse scope. Keep it local, not in the published artifact.
     (out / "eurostat.json").write_bytes(raw)
+    fields = ("iata", "passengers", "year", "reporting_airport", "source", "source_updated",
+              "retrieved_on", "snapshot_sha256", "airport_snapshot_sha256")
+    with (out / "eurostat-airport-provenance.tsv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t", lineterminator="\n", extrasaction="ignore")
+        writer.writeheader()
+        for row in candidates:
+            writer.writerow({**row, **{key: report[key] for key in fields[5:]}})
     (out / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (out / "airport-passengers.tsv").write_text(proposed_catalogue(catalogue, candidates), encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k not in ("candidates", "review")}, indent=2))

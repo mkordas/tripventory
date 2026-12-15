@@ -193,6 +193,15 @@ class AirportPassengerCatalogTest {
     }
 
     @Test
+    fun eurostatSourceMustRetainExactReportingAirportAndYear() {
+        val source = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=PT_LPPT"
+        assertEquals("LPPT", AirportPassengerCatalog.parse(header + "LIS\t36083879\t2025\t$source\n").single().eurostatIcao)
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LIS\t36083879\t2024\t$source\n") }
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LIS\t36083879\t2025\t$source&rep_airp=PT_LPPR\n") }
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LIS\t36083879\t2025\t${source.replace("PAS_CRD", "PAS_BRD")}\n") }
+    }
+
+    @Test
     fun shippedCatalogueFileParses() {
         val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
         AirportPassengerCatalog.parse(text)

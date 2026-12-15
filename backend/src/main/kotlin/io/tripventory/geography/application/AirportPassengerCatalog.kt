@@ -3,13 +3,27 @@ package io.tripventory.geography.application
 import java.time.LocalDate
 
 /** One curated annual passenger figure for an airport, keyed by IATA code. */
-data class AirportPassengerFigure(val iataCode: String, val passengers: Long, val year: Int, val source: String)
+data class AirportPassengerFigure(val iataCode: String, val passengers: Long, val year: Int, val source: String) {
+    val eurostatIcao: String? get() = AirportPassengerCatalog.eurostatIcao(source, year)
+}
 
 /**
  * Parser for `catalogue/airport-passengers.tsv` (`iata<TAB>passengers<TAB>year<TAB>source`, header required).
  * Invalid rows fail loudly: a silently skipped figure would change the ranking without anyone noticing.
  */
 object AirportPassengerCatalog {
+    private const val EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa"
+
+    /** The canonical source query retains the exact reporting airport and observation year. */
+    fun eurostatIcao(source: String, year: Int): String? {
+        if (!source.startsWith(EUROSTAT)) return null
+        val prefix = "$EUROSTAT?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=$year&rep_airp="
+        require(source.startsWith(prefix)) { "Invalid Eurostat passenger source query" }
+        val match = Regex("[A-Z]{2}_([A-Z]{4})").matchEntire(source.removePrefix(prefix))
+        requireNotNull(match) { "Invalid Eurostat reporting airport" }
+        return match.groupValues[1]
+    }
+
     /** Annual figures may only be attached to a known dated holding when it covers the entire calendar year. */
     fun unambiguousHolding(figure: AirportPassengerFigure, holdings: List<HistoricalIataCode>): HistoricalIataCode? {
         val first = LocalDate.of(figure.year, 1, 1)
@@ -37,6 +51,7 @@ object AirportPassengerCatalog {
             val year = row[2].trim().toIntOrNull()?.takeIf { it in 1990..2100 }
                 ?: throw IllegalArgumentException("airport-passengers.tsv row $lineNo: bad year")
             val source = row[3].trim().also { require(it.isNotEmpty()) { "airport-passengers.tsv row $lineNo: missing source" } }
+            eurostatIcao(source, year) // Reject malformed source identity before any database reconciliation.
             AirportPassengerFigure(iata, passengers, year, source)
         }
     }

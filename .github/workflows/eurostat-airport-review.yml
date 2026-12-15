@@ -5,6 +5,10 @@ on:
       - 'scripts/import-eurostat-airports.py'
       - 'scripts/tests/test_import_eurostat_airports.py'
       - '.github/workflows/eurostat-airport-review.yml'
+      - 'scripts/lib/ourairports-offline.sh'
+      - 'scripts/data/eurostat-airport-provenance.tsv'
+      - 'backend/src/main/resources/catalogue/airport-passengers.tsv'
+      - 'backend/src/main/resources/catalogue/airport-historical-codes.tsv'
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +32,9 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: eurostat-airport-review
-          path: ${{ runner.temp }}/eurostat-review/
-          retention-days: 7
+          path: |
+            ${{ runner.temp }}/eurostat-review/report.json
+            ${{ runner.temp }}/eurostat-review/airport-passengers.tsv
+            ${{ runner.temp }}/eurostat-review/eurostat-airport-provenance.tsv
+          retention-days: 30
           if-no-files-found: error

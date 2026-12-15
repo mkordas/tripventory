@@ -18,7 +18,7 @@ def cube(codes, values, statuses=None):
     ids = ["freq", "rep_airp", "unit", "time", "schedule", "tra_cov", "tra_meas"]
     dimensions = {d: {"category": {"index": {code: i for i, code in enumerate(codes if d == "rep_airp" else [dims[d]])}}}
                   for d in ids}
-    return {"class": "dataset", "id": ids, "size": [len(codes) if d == "rep_airp" else 1 for d in ids],
+    return {"class": "dataset", "source": "ESTAT", "extension": {"id": "AVIA_PAOA"}, "id": ids, "size": [len(codes) if d == "rep_airp" else 1 for d in ids],
             "dimension": dimensions, "value": values, "status": statuses or {}}
 
 
@@ -57,6 +57,29 @@ class EurostatAirportTest(unittest.TestCase):
         candidates, review = mod.plan(doc, 2025, CSV + "EDBX,EDBB,BBX,DE,small_airport\n", cat, HISTORY)
         self.assertFalse(candidates)
         self.assertEqual({"ambiguous_identity", "missing_or_ambiguous_icao"}, {r["reason"] for r in review})
+
+    def test_duplicate_reporting_identity_is_blocked_even_if_one_value_is_missing_or_flagged(self):
+        csv_text = "ident,gps_code,iata_code,iso_country,type\nLGAA,LGAA,AAA,GR,small_airport\n"
+        cat = HEADER + "AAA\t9\t2022\t" + LEGACY + "\n"
+        for values, flags in (({"0": 100}, {}), ([100, 200], {"1": "p"})):
+            with self.subTest(values=values, flags=flags):
+                candidates, review = mod.plan(cube(["EL_LGAA", "GR_LGAA"], values, flags), 2025, csv_text, cat, HISTORY)
+                self.assertFalse(candidates)
+                self.assertEqual(["duplicate_reporting_identity"] * 2, [r["reason"] for r in review])
+
+    def test_candidate_countries_and_redaction(self):
+        csv_text = "ident,gps_code,iata_code,iso_country,type\nLYPG,LYPG,TGD,ME,medium_airport\nEGAA,EGAA,ZZZ,GB,medium_airport\n"
+        cat = HEADER + "TGD\t9\t2022\t" + LEGACY + "\nZZZ\t8\t2022\t" + LEGACY + "\n"
+        candidates, review = mod.plan(cube(["ME_LYPG", "GB_EGAA"], [100, 999]), 2025, csv_text, cat, HISTORY)
+        self.assertEqual(["TGD"], [r["iata"] for r in candidates])
+        self.assertEqual("outside_reuse_scope", review[0]["reason"])
+        self.assertIsNone(review[0]["value"])
+
+    def test_wrong_dataset_rejected(self):
+        doc = cube(["DE_EDAA"], [100])
+        doc["extension"]["id"] = "AVIA_OTHER"
+        with self.assertRaises(ValueError):
+            mod.observations(doc, 2025)
 
     def test_duplicate_reporting_identity_is_not_summed(self):
         csv_text = "ident,gps_code,iata_code,iso_country,type\nLGAA,LGAA,AAA,GR,small_airport\n"

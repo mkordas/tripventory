@@ -31,7 +31,17 @@ class AirportPassengerReconciler(
         ).groupBy { it.iata }
         figures.forEach { f ->
             val known = lineage[f.iataCode].orEmpty()
-            val id = if (known.isEmpty()) {
+            val eurostatIcao = f.eurostatIcao
+            val id = if (eurostatIcao != null) {
+                // Match both the pinned physical identity and current codes; never fall back to IATA alone.
+                if (known.isNotEmpty()) return@forEach
+                jdbc.query(
+                    """SELECT a.geo_entity_id FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
+                        WHERE upper(btrim(a.current_iata_code)) = ? AND e.lifecycle_status = 'ACTIVE'
+                          AND upper(a.source_ident) = ? AND upper(a.current_icao_code) = ?""",
+                    { rs, _ -> rs.getObject(1, UUID::class.java) }, f.iataCode, eurostatIcao, eurostatIcao
+                ).singleOrNull()
+            } else if (known.isEmpty()) {
                 jdbc.query(
                     """SELECT a.geo_entity_id FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
                         WHERE upper(btrim(a.current_iata_code)) = ? AND e.lifecycle_status = 'ACTIVE'""",

@@ -377,6 +377,19 @@ def audit(root, as_of):
     direct_sources = sum(bool(re.fullmatch(r"https://[^\s]+", r["source"])) for r in passengers)
     metrics["airport_passenger_direct_source_rows"] = direct_sources
     metrics["airport_passenger_without_direct_source"] = len(passengers) - direct_sources
+    eurostat_prefix = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?"
+    eurostat = {r["iata"]: r for r in passengers if r["source"].startswith(eurostat_prefix)}
+    evidence = tsv(root / "scripts/data/eurostat-airport-provenance.tsv")
+    unique(evidence, lambda r: r["iata"], "EUROSTAT_EVIDENCE_IATA")
+    unique(evidence, lambda r: r["reporting_airport"].split("_")[-1], "EUROSTAT_EVIDENCE_ICAO")
+    record("EUROSTAT_EVIDENCE_KEYS", set(eurostat) == {r["iata"] for r in evidence}, "Eurostat evidence must cover exactly the shipped Eurostat rows")
+    for r in evidence:
+        expected = eurostat_prefix + "lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=" + r["year"] + "&rep_airp=" + r["reporting_airport"]
+        record("EUROSTAT_EVIDENCE_ROW", all(eurostat.get(r["iata"], {}).get(key) == r[key] for key in ("passengers", "year", "source"))
+               and r["source"] == expected and bool(re.fullmatch(r"[A-Z]{2}_[A-Z]{4}", r["reporting_airport"]))
+               and all(re.fullmatch(r"[0-9a-f]{64}", r[key]) for key in ("snapshot_sha256", "airport_snapshot_sha256"))
+               and bool(r["source_updated"]) and bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["retrieved_on"])), r["iata"])
+    metrics["airport_passenger_eurostat_rows"] = len(eurostat)
     record("PASSENGER_PROVENANCE", direct_sources == len(passengers),
            f"{len(passengers) - direct_sources} rows lack a direct report URL; a URL alone does not certify scope or airport identity", review=True)
 
