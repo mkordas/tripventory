@@ -427,3 +427,26 @@ The owner removed the 3,000 limit and approved design capacity up to 5,000. The 
 | New selection | half-dome | Distinct granite summit; summit ascent not automatically earned from viewing. |
 
 Structural JavaScript checks: 3008 unique shortlist IDs, 10494 unique pool IDs, no shared pool IDs, no row mismatches, no normalized shortlist name collisions. 984 URLs, 226 catalogue references, 1798 editorial markers. Python CI required. Source presence is not independent full verification.
+
+## December 15 growth audit: signature landscapes and bounded heritage
+
+Seven scope substitutions and seven additional selections; 2 new nomination IDs. Named identity references checked against the park authority, national tourism bodies, Chinese Academy of Sciences, UNESCO and local reporting. All displaced nominations remain in the pool. Chobe Riverfront is a named linear wildlife sector (final visitor boundaries need calibration), not an arbitrary GPS point. No score, rank, quota or current access claim. Keep compact Casco Viejo and distinct archaeological Panamá Viejo; update both to the current UNESCO serial property's component map (1582). Correct Casco Viejo from NATURAL_SITE to LANDMARK. Banaue Viewpoint is explicitly distinguished from the UNESCO-inscribed Batad and Bangaan clusters, which have independent village/terrace experiences. Deadvlei and Big Daddy have distinct ground-level and dune-ascent experiences, not automatic shared visits. Zeila is near Henties Bay, not a claim that the wreck lies inside Skeleton Coast National Park. Comparative quality still requires rubric calibration; no obligation to reach 5,000.
+
+| Removed ID (if any) | Selected ID | Rationale |
+|---|---|---|
+| torres-del-paine | torres-del-paine-base-torres | Named classic tower panorama; no implication of summiting the towers. |
+| bora-bora | bora-bora-mount-otemanu | Individual mountain subject, not a whole-island visit or summit claim. |
+| triglav | mount-triglav | Named mountain, not a whole national park. |
+| wulingyuan | zhangjiajie-yuanjiajie-pillars | Named plateau and pillar panorama instead of the large UNESCO scenic area. |
+| skeleton-coast | zeila-shipwreck | Specific wreck on the Namibian coast south of Henties Bay; do not identify it with the national park. |
+| chobe | chobe-riverfront | Named wildlife viewing sector, distinct from Savuti; final visitor boundaries still require calibration. |
+| sossusvlei | deadvlei | Specific clay pan with dead camelthorn trees; preserve Sossusvlei canonical parent in pool. |
+| New selection | grey-glacier | Distinct glacial subject and visitor experience. |
+| New selection | bora-bora-matira-beach | Coherent lagoon beach visit, distinct from mountain. |
+| New selection | big-daddy-dune | Independent dune ridge and ascent experience; Deadvlei does not automatically count. |
+| New selection | jiuzhaigou-five-flower-lake | Distinct multicoloured lake. |
+| New selection | jiuzhaigou-nuorilang-waterfall | Independent waterfall, not a second view of the lake. |
+| New selection | sonargaon-panam-city | Compact historic merchant street. |
+| New selection | bangaan-rice-terraces | Distinct village and inscribed terrace cluster; not a second name for Batad. |
+
+Structural JavaScript checks: 3015 unique shortlist IDs, 10496 unique pool IDs, no shared pool IDs, no row mismatches, no normalized shortlist name collisions. 1001 URLs, 221 catalogue references, 1793 editorial markers. Python CI required. Source presence is not independent full verification.

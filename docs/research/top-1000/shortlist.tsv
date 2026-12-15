@@ -196,11 +196,12 @@ baltoro-glacier	Baltoro Glacier	PAK	NATURAL_SITE	nomination:editorial
 bam-citadel	Bam Citadel	IRN	LANDMARK	nomination:editorial						
 bamburgh-castle	Bamburgh Castle	GBR	LANDMARK	nomination:editorial						
 bamiyan-buddha-niches	Bamiyan Buddha Niches	AFG	LANDMARK	https://whc.unesco.org/en/list/208/	Bamiyan Buddhas					
-banaue-rice-terraces	Banaue Rice Terraces	PHL	NATURAL_SITE	nomination:editorial						
+banaue-rice-terraces	Banaue Rice Terraces Viewpoint	PHL	NATURAL_SITE	https://www.da.gov.ph/da-pushes-banaue-revival-to-save-rice-terraces/	Banaue Viewpoint					
 band-e-amir-lakes	Band-e Amir Lakes	AFG	NATURAL_SITE	nomination:editorial						
 banda-islands	Banda Islands	IDN	ISLAND	nomination:editorial						
 bandelier-national-monument	Bandelier National Monument	USA	LANDMARK	https://www.nps.gov/band/index.htm						
 bandhavgarh-national-park	Bandhavgarh National Park	IND	NATURAL_SITE	nomination:editorial						
+bangaan-rice-terraces	Bangaan Rice Terraces	PHL	NATURAL_SITE	https://whc.unesco.org/en/list/722/						
 bangweulu-wetlands	Bangweulu Wetlands	ZMB	NATURAL_SITE	https://www.africanparks.org/the-parks/bangweulu/visit-bangweulu						
 banteay-srei	Banteay Srei	KHM	NATURAL_SITE	nomination:editorial						
 baptism-site-bethany-beyond-the-jordan	Baptism Site Bethany Beyond the Jordan	JOR	LANDMARK	https://whc.unesco.org/en/list/1446/						
@@ -215,7 +216,7 @@ basilica-of-our-lady-of-guadalupe	Basilica of Our Lady of Guadalupe	MEX	LANDMARK
 basilica-of-our-lady-of-peace-yamoussoukro	Basilica of Our Lady of Peace Yamoussoukro	CIV	LANDMARK	nomination:editorial						
 bassin-bleu	Bassin Bleu	HTI	NATURAL_SITE	nomination:editorial						
 bastei-bridge	Bastei Bridge	DEU	LANDMARK	nomination:editorial						
-batad-rice-terraces	Batad Rice Terraces	PHL	NATURAL_SITE	nomination:editorial						
+batad-rice-terraces	Batad Rice Terraces	PHL	NATURAL_SITE	https://whc.unesco.org/en/list/722/						
 batalha-monastery	Batalha Monastery	PRT	LANDMARK	https://whc.unesco.org/en/list/264/	Monastery of Batalha					
 batanes-rolling-hills	Batanes Rolling Hills	PHL	NATURAL_SITE	nomination:editorial						
 bath-roman-baths	Bath Roman Baths	GBR	LANDMARK	https://whc.unesco.org/en/list/428/						
@@ -253,6 +254,7 @@ bialowieza	Białowieża Forest	BLR|POL	PARK	catalogue:bialowieza
 biertan-fortified-church	Biertan Fortified Church	ROU	LANDMARK	nomination:editorial						
 big-ben	Big Ben and Palace of Westminster	GBR	LANDMARK	catalogue:big-ben						
 big-bend-santa-elena-canyon	Santa Elena Canyon Overlook	USA	NATURAL_SITE	https://www.nps.gov/places/santa-elena-canyon-overlook.htm						
+big-daddy-dune	Big Daddy Dune	NAM	NATURAL_SITE	https://visitnamibia.com.na/explore/hardap-region/						
 bigipan-nature-reserve	Bigipan Nature Reserve	SUR	NATURAL_SITE	nomination:editorial						
 bikini-atoll	Bikini Atoll	MHL	MIXED_SITE	https://whc.unesco.org/en/list/1339/						
 bimini-sapona-wreck	Bimini Sapona Wreck	BHS	NATURAL_SITE	nomination:editorial						
@@ -301,7 +303,8 @@ bonaventure-island-gannet-colony	Bonaventure Island Gannet Colony	CAN	NATURAL_SI
 bondi-beach	Bondi Beach	AUS	NATURAL_SITE	https://www.dcceew.gov.au/parks-heritage/heritage/places/national/bondi						
 bonifacio-citadel	Bonifacio Citadel	FRA	LANDMARK	nomination:editorial						
 bonito-rio-da-prata	Bonito Rio da Prata	BRA	NATURAL_SITE	nomination:editorial						
-bora-bora	Bora Bora	PYF	ISLAND	catalogue:bora-bora						
+bora-bora-matira-beach	Matira Beach	PYF	NATURAL_SITE	https://www.tahititourisme.com/natural-heritage/plage-de-matira/						
+bora-bora-mount-otemanu	Mount Otemanu	PYF	PEAK	https://www.tahititourisme.com/natural-heritage/mont-otemanu/						
 borghese-gallery	Borghese Gallery	ITA	LANDMARK	nomination:editorial						
 borobudur	Borobudur	IDN	LANDMARK	catalogue:borobudur						
 bosra-roman-theatre	Bosra Roman Theatre	SYR	LANDMARK	https://whc.unesco.org/en/list/22/						
@@ -408,7 +411,7 @@ casapueblo	Casapueblo	URY	LANDMARK	nomination:editorial
 casbah-of-algiers	Casbah of Algiers	DZA	LANDMARK	nomination:editorial						
 cascade-aux-ecrevisses	Cascade aux Écrevisses	GLP	NATURAL_SITE	nomination:editorial						
 cascate-del-mulino-saturnia	Cascate del Mulino Saturnia	ITA	NATURAL_SITE	nomination:editorial						
-casco-viejo-panama	Casco Viejo Panama	PAN	NATURAL_SITE	nomination:editorial						
+casco-viejo-panama	Casco Viejo Panama	PAN	LANDMARK	https://whc.unesco.org/en/list/1582/maps/						
 casino-de-monte-carlo	Casino de Monte-Carlo	MCO	LANDMARK	nomination:editorial						
 castel-del-monte	Castel del Monte	ITA	LANDMARK	https://whc.unesco.org/en/list/398/						
 castel-sant-angelo	Castel Sant'Angelo	ITA	LANDMARK	nomination:editorial						
@@ -479,7 +482,7 @@ chitral-kalash-valleys	Chitral Kalash Valleys	PAK	NATURAL_SITE	nomination:editor
 chittorgarh-fort	Chittorgarh Fort	IND	LANDMARK	https://whc.unesco.org/en/list/247/						
 chitwan	Chitwan National Park	NPL	PARK	catalogue:chitwan						
 cho-oyu	Cho Oyu	CHN|NPL	PEAK	catalogue:cho-oyu						
-chobe	Chobe National Park	BWA	PARK	catalogue:chobe						
+chobe-riverfront	Chobe Riverfront	BWA	NATURAL_SITE	https://botswanatourism.co.bw/explore/chobe-national-park						
 chocolate-hills-bohol	Chocolate Hills Bohol	PHL	NATURAL_SITE	nomination:editorial						
 choeung-ek-memorial	Choeung Ek Memorial	KHM	LANDMARK	nomination:editorial						
 chogha-zanbil-ziggurat	Chogha Zanbil Ziggurat	IRN	LANDMARK	https://whc.unesco.org/en/list/113						
@@ -587,6 +590,7 @@ day-forest-national-park	Day Forest National Park	DJI	PARK	nomination:editorial
 daymaniyat-islands	Daymaniyat Islands	OMN	NATURAL_SITE	nomination:editorial						
 de-haar-castle	De Haar Castle	NLD	LANDMARK	nomination:editorial						
 dead-sea	Dead Sea	ISR|JOR|PSE	NATURAL_SITE	catalogue:dead-sea						
+deadvlei	Deadvlei	NAM	NATURAL_SITE	https://visitnamibia.com.na/explore/hardap-region/						
 dean-s-blue-hole	Dean's Blue Hole	BHS	NATURAL_SITE	nomination:editorial						
 death-valley-badwater-basin	Badwater Basin	USA	NATURAL_SITE	https://www.nps.gov/places/badwater-basin.htm						
 deception-island-baily-head	Baily Head, Deception Island	ATA	NATURAL_SITE	https://www.ats.aq/devAS/e/Ats/Guideline/b509e543-a156-4ac7-a824-c2503b2a3d85						
@@ -883,6 +887,7 @@ great-rann-of-kutch	White Rann Salt Flats at Dhordo	IND	DESERT	https://gujaratto
 great-sand-dunes-national-park	Great Sand Dunes National Park	USA	NATURAL_SITE	https://www.nps.gov/grsa/index.htm						
 great-wall	Great Wall of China	CHN	LANDMARK	catalogue:great-wall						
 grenen	Grenen	DNK	NATURAL_SITE	nomination:editorial						
+grey-glacier	Grey Glacier	CHL	NATURAL_SITE	https://parquetorresdelpaine.cl/recomendaciones-para-su-viaje-2026/						
 grossglockner	Grossglockner	AUT	PEAK	catalogue:grossglockner						
 grossglockner-high-alpine-road	Grossglockner High Alpine Road	AUT	NATURAL_SITE	nomination:editorial						
 grote-knip-beach	Grote Knip Beach	CUW	NATURAL_SITE	nomination:editorial						
@@ -1082,6 +1087,8 @@ jigme-singye-wangchuck-national-park	Jigme Singye Wangchuck National Park	BTN	NA
 jigokudani-monkey-park	Jigokudani Monkey Park	JPN	NATURAL_SITE	nomination:editorial						
 jim-corbett	Jim Corbett National Park	IND	PARK	catalogue:jim-corbett						
 jiufen	Jiufen	TWN	NATURAL_SITE	nomination:editorial						
+jiuzhaigou-five-flower-lake	Five Flower Lake, Jiuzhaigou	CHN	NATURAL_SITE	https://english.igsnrr.cas.cn/ecg/naturalscenery/waterfalls/202011/t20201119_251629.html						
+jiuzhaigou-nuorilang-waterfall	Nuorilang Waterfall	CHN	WATERFALL	https://english.igsnrr.cas.cn/ecg/naturalscenery/waterfalls/202011/t20201119_251629.html						
 joao-vieira-poilao-marine-park	João Vieira Poilão Marine Park	GNB	NATURAL_SITE	nomination:editorial						
 jobson-s-cove	Jobson's Cove	BMU	NATURAL_SITE	nomination:editorial						
 joffre-lakes	Joffre Lakes	CAN	NATURAL_SITE	nomination:editorial						
@@ -1613,6 +1620,7 @@ mount-st-helens	Mount St. Helens	USA	VOLCANO	catalogue:mount-st-helens
 mount-taranaki	Mount Taranaki	NZL	NATURAL_SITE	https://volcano.si.edu/volcanolist_holocene.cfm						
 mount-thor	Mount Thor	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/nu/auyuittuq/info/plan/ebauche-plan-draft-plan-2026						
 mount-toubkal	Mount Toubkal	MAR	NATURAL_SITE	nomination:editorial						
+mount-triglav	Mount Triglav	SVN	PEAK	https://www.slovenia.info/en/stories/triglav-tips-for-a-safe-and-responsible-ascent						
 mount-wilhelm	Mount Wilhelm	PNG	NATURAL_SITE	nomination:editorial						
 mount-yasur	Mount Yasur	VUT	NATURAL_SITE	https://volcano.si.edu/volcanolist_holocene.cfm						
 mountain-pine-ridge-big-rock-falls	Mountain Pine Ridge Big Rock Falls	BLZ	NATURAL_SITE	nomination:editorial						
@@ -1791,7 +1799,7 @@ palo-verde-national-park	Palo Verde National Park	CRI	NATURAL_SITE	https://www.s
 pamir-afghan-little-pamir	Pamir Afghan Little Pamir	AFG	NATURAL_SITE	nomination:editorial						
 pamir-highway-ak-baital	Pamir Highway Ak Baital	TJK	NATURAL_SITE	nomination:editorial						
 panama-canal-miraflores-locks	Panama Canal Miraflores Locks	PAN	LANDMARK	nomination:editorial						
-panama-viejo	Panamá Viejo	PAN	LANDMARK	nomination:editorial						
+panama-viejo	Panamá Viejo	PAN	LANDMARK	https://whc.unesco.org/en/list/1582/maps/						
 pancake-rocks-punakaiki	Pancake Rocks Punakaiki	NZL	NATURAL_SITE	nomination:editorial						
 pangong-tso	Pangong Tso	CHN|IND	NATURAL_SITE	https://savewetlandscampaign.in/swc/viewWetland/LA000158						
 panjshir-valley	Panjshir Valley	AFG	NATURAL_SITE	nomination:editorial						
@@ -2191,7 +2199,6 @@ skadar-lake-pavlova-strana	Skadar Lake Pavlova Strana	MNE	NATURAL_SITE	nominatio
 skara-brae	Skara Brae	GBR	LANDMARK	https://whc.unesco.org/en/list/514/						
 skardu-katpana-desert	Skardu Katpana Desert	PAK	NATURAL_SITE	nomination:editorial						
 skazka-canyon	Skazka Canyon	KGZ	CANYON	nomination:editorial	Skazka Fairy Tale Canyon					
-skeleton-coast	Skeleton Coast	NAM	NATURAL_SITE	nomination:editorial						
 skellig-michael	Skellig Michael	IRL	LANDMARK	nomination:editorial						
 skocjan-caves	Škocjan Caves	SVN	CAVE	catalogue:skocjan-caves						
 skogafoss	Skógafoss	ISL	WATERFALL	catalogue:skogafoss						
@@ -2216,9 +2223,9 @@ sol-de-manana-geysers	Sol de Mañana Geysers	BOL	NATURAL_SITE	nomination:editori
 solovetsky-monastery	Solovetsky Monastery	RUS	LANDMARK	https://whc.unesco.org/en/list/632/						
 somoto-canyon	Somoto Canyon	NIC	NATURAL_SITE	nomination:editorial						
 son-doong	Sơn Đoòng Cave	VNM	CAVE	catalogue:son-doong						
+sonargaon-panam-city	Panam Nagar, Sonargaon	BGD	LANDMARK	https://beautifulbangladesh.gov.bd/district-destination/narayanganj/heritage/113						
 song-kul-lake	Song Kul Lake	KGZ	NATURAL_SITE	nomination:editorial						
 sorvagsvatn	Sørvágsvatn	FRO	NATURAL_SITE	nomination:editorial						
-sossusvlei	Sossusvlei Dunes	NAM	DESERT	catalogue:sossusvlei						
 soufriere-hills-volcano	Soufrière Hills Volcano	MSR	NATURAL_SITE	nomination:editorial						
 souq-waqif	Souq Waqif	QAT	LANDMARK	nomination:editorial						
 south-luangwa-national-park	South Luangwa National Park	ZMB	PARK	nomination:editorial						
@@ -2408,7 +2415,7 @@ topes-de-collantes	Topes de Collantes	CUB	NATURAL_SITE	nomination:editorial
 topkap-palace	Topkapı Palace	TUR	LANDMARK	https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi?culture=en						
 torngat-mountains-national-park	Torngat Mountains National Park	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/nl/torngats						
 torotoro-national-park	Torotoro National Park	BOL	NATURAL_SITE	nomination:editorial						
-torres-del-paine	Torres del Paine	CHL	PARK	catalogue:torres-del-paine						
+torres-del-paine-base-torres	Base Torres Viewpoint	CHL	NATURAL_SITE	https://parquetorresdelpaine.cl/mapa-oficial-2/						
 tortuguero-national-park	Tortuguero National Park	CRI	PARK	https://www.sinac.go.cr/ES/turismo/Paginas/parquesnacionales.aspx						
 tottori-sand-dunes	Tottori Sand Dunes	JPN	NATURAL_SITE	nomination:editorial						
 tovkhon-monastery	Tövkhön Monastery	MNG	LANDMARK	https://whc.unesco.org/en/list/1081/						
@@ -2421,7 +2428,6 @@ transfagarasan-balea-lake	Transfăgărășan Bâlea Lake	ROU	NATURAL_SITE	nomina
 tre-cime-di-lavaredo	Tre Cime di Lavaredo	ITA	NATURAL_SITE	nomination:editorial						
 tresor-nature-reserve	Trésor Nature Reserve	GUF	NATURAL_SITE	nomination:editorial						
 trevi-fountain	Trevi Fountain	ITA	LANDMARK	catalogue:trevi-fountain						
-triglav	Triglav National Park	SVN	PARK	catalogue:triglav						
 trinidad-historic-centre	Trinidad Historic Centre	CUB	LANDMARK	https://whc.unesco.org/en/list/460/						
 trinidad-jesuit-mission	Trinidad Jesuit Mission	PRY	LANDMARK	https://whc.unesco.org/en/list/648/						
 trinity-college-long-room	Trinity College Long Room	IRL	LANDMARK	nomination:editorial						
@@ -2969,7 +2975,6 @@ windsor-castle	Windsor Castle	GBR	LANDMARK	nomination:editorial
 wineglass-bay	Wineglass Bay	AUS	NATURAL_SITE	nomination:editorial						
 wli-waterfalls	Wli Waterfalls	GHA	WATERFALL	nomination:editorial						
 wolong-panda-reserve	Wolong Panda Reserve	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1213/						
-wulingyuan	Wulingyuan	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/640/						
 wulong-karst	Wulong Karst	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1248/						
 wurzburg-residence	Würzburg Residence	DEU	LANDMARK	https://whc.unesco.org/en/list/169/	Würzburg Residence with the Court Gardens and Residence Square					
 xochimilco-canals	Xochimilco Canals	MEX	LANDMARK	nomination:editorial						
@@ -3000,7 +3005,9 @@ zabid-historic-mosque	Zabid Historic Mosque	YEM	LANDMARK	https://whc.unesco.org/
 zabriskie-point	Zabriskie Point	USA	NATURAL_SITE	https://www.nps.gov/places/zabriskie-point-scenic-viewpoint.htm						
 zadar-sea-organ	Zadar Sea Organ	HRV	LANDMARK	nomination:editorial						
 zakouma-national-park	Zakouma National Park	TCD	PARK	https://www.africanparks.org/the-parks/zakouma						
+zeila-shipwreck	Zeila Shipwreck	NAM	LANDMARK	https://www.namibian.com.na/romancing-the-skeleton-coast/						
 zelenci-springs	Zelenci Springs	SVN	NATURAL_SITE	nomination:editorial						
+zhangjiajie-yuanjiajie-pillars	Yuanjiajie Sandstone Pillars	CHN	NATURAL_SITE	https://www.discoverzhangjiajie.org/en/attractions/yuanjiajie/index.html						
 ziggurat-of-ur	Ziggurat of Ur	IRQ	LANDMARK	nomination:editorial						
 zion	Zion National Park	USA	PARK	catalogue:zion						
 zlatni-rat	Zlatni Rat	HRV	NATURAL_SITE	nomination:editorial						
