@@ -34,7 +34,6 @@ import io.tripventory.compose.art.ArtLod
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.art.drawPlaceArt
-import io.tripventory.shared.art.PlaceArtDrawing
 import io.tripventory.shared.api.EntityGeometryDto
 import io.tripventory.shared.api.GeoPointDto
 import io.tripventory.shared.domain.GeoCoordinate
@@ -82,6 +81,10 @@ internal fun EntityGeometryMap(
     val accent = MaterialTheme.colorScheme.primary
     val shape = remember(geometry) { EntityShape.of(geometry) }
     val all = shape.all
+    val markerPoint = shape.points.singleOrNull()?.takeIf {
+        shape.components.isEmpty() && shape.outlines.isEmpty()
+    }
+    val markerDrawing = drawing?.takeIf { markerPoint != null }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val height = (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
         val density = LocalDensity.current
@@ -117,7 +120,25 @@ internal fun EntityGeometryMap(
                     }) {
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
                             atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, land) } }
-                            drawEntity(shape, accent, scale = 1f / viewport.zoom, drawing = drawing, artState = artState, dark = dark)
+                            drawEntity(shape, accent, scale = 1f / viewport.zoom, skipPoint = markerDrawing != null)
+                        }
+                    }
+                    // Render in screen pixels after the geographic transform. A 24 dp
+                    // glyph must stay 24 dp at every zoom, including the renderer's
+                    // own inset and minimum-size calculations.
+                    if (markerDrawing != null && markerPoint != null) {
+                        val (nx, ny) = WorldMapProjection.projectUnwrapped(markerPoint.longitude, markerPoint.latitude)
+                        val center = Offset(
+                            nx * widthPx * viewport.zoom + viewport.translateX,
+                            ny * baseHeight * viewport.zoom + viewport.translateY,
+                        )
+                        val side = 24.dp.toPx()
+                        val left = center.x - side / 2f
+                        val top = center.y - side / 2f
+                        drawCircle(if (dark) Color(0xFF182336) else Color(0xFFF7F4EC), side * 0.65f, center)
+                        drawCircle(accent, side * 0.65f, center, style = Stroke(width = 1.dp.toPx()))
+                        inset(left, top, size.width - left - side, size.height - top - side) {
+                            drawPlaceArt(drawing = markerDrawing, category = null, state = artState, lod = ArtLod.GLYPH, darkTheme = dark)
                         }
                     }
                 }
@@ -130,9 +151,7 @@ private fun DrawScope.drawEntity(
     shape: EntityShape,
     color: Color,
     scale: Float,
-    drawing: PlaceArtDrawing?,
-    artState: InkState,
-    dark: Boolean,
+    skipPoint: Boolean,
 ) {
     fun at(p: UnwrappedPoint): Offset {
         val (nx, ny) = WorldMapProjection.projectUnwrapped(p.longitude, p.latitude)
@@ -147,18 +166,7 @@ private fun DrawScope.drawEntity(
     }
     (shape.points + shape.components).forEach { p ->
         val c = at(p)
-        // Only a single point can represent a place's signature art; component
-        // markers and polygon outlines retain their existing cartographic meaning.
-        if (drawing != null && shape.points.size == 1 && shape.components.isEmpty() && shape.outlines.isEmpty()) {
-            val side = 24.dp.toPx() * scale
-            val left = c.x - side / 2f
-            val top = c.y - side / 2f
-            drawCircle(if (dark) Color(0xFF182336) else Color(0xFFF7F4EC), side * 0.65f, c)
-            drawCircle(color, side * 0.65f, c, style = Stroke(width = 1.dp.toPx() * scale))
-            inset(left, top, size.width - left - side, size.height - top - side) {
-                drawPlaceArt(drawing = drawing, category = null, state = artState, lod = ArtLod.GLYPH, darkTheme = dark)
-            }
-        } else {
+        if (!skipPoint) {
             drawCircle(Color.White, 6.dp.toPx() * scale, c)
             drawCircle(color, 4.dp.toPx() * scale, c)
         }
