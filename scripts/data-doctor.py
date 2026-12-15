@@ -282,8 +282,10 @@ def audit(root, as_of):
         record("UNESCO_POINT", point_ok(row), row["unesco_ref"])
         record("UNESCO_COMPONENT_COUNT", int(row["component_count"]) == component_counts[row["unesco_ref"]], row["unesco_ref"])
     # Independent official count: do not certify a self-consistent empty serial property.
-    record("UNESCO_COMPONENT_EXTERNAL_COUNT", component_counts["1567"] == 139,
-           "UNESCO 1567: official list describes 139 components; obtain verified coordinates before release", review=True)
+    western_front_refs = {row["component_ref"] for row in components if row["unesco_ref"] == "1567"}
+    record("UNESCO_COMPONENT_EXTERNAL_COUNT", component_counts["1567"] == 139 and
+           western_front_refs == {f"1567-{index:03d}" for index in range(1, 140)},
+           "UNESCO 1567: WHC/23/45.COM/8B, pp.150-154 defines 139 component IDs")
     for row in components:
         record("UNESCO_COMPONENT", row["unesco_ref"] in refs and point_ok(row), row["component_ref"])
     meta = properties(cat / "sets/unesco-source.properties")

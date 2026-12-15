@@ -9,7 +9,7 @@
 - Extend data-doctor with independent UNESCO 1567 count and airline client coverage diagnostics; regression tests cover corrected aircraft and charter identities.
 
 ## Unresolved evidence and release blockers
-- UNESCO 1567: 139 components stated by https://whc.unesco.org/en/list/1567; catalogue contains zero. Acquire licensed verified component IDs and coordinates; do not generate fake points. Current offline check reports the discrepancy as review-required.
+- UNESCO 1567: resolved the missing numeric component centre points using WHC/23/45.COM/8B pp.150–154. Attribution/distribution review of the UNESCO source remains open; no polygons or visual assets imported.
 - UNESCO 303/355 Iguazu/Iguacu, 600 Notre-Dame, 1 Galapagos: existing one-to-one mapping transfers canonical identity; these are component/overlap relations, not safe identity merges. Need a typed many-to-many designation relation and explicit side-aware footprint semantics with owner review; no automatic credit or duplicate TP. Review existing representative mappings for the same issue.
 - Airport passengers: 3773/4358 measurements pre-2023 in the original audit and 238 <=10; distinguish enplanements, total passenger movements, dated identity and primary-source coverage before changing rarity or deleting historical records. Keep provenance release gate open.
 - Aircraft: B788 production status and all other production totals require variant-specific manufacturer evidence and snapshot date; do not infer from family production. IATA type labels and ICAO type identities need explicit mappings.
@@ -21,8 +21,12 @@
 
 ## Second pass
 - Updated all 15 Polish commercial airports from the same official ULC calendar-2025 table (66,102,736 passengers; scheduled and charter, excluding transit and GA). WAW 24,082,472 and KRK 13,240,237 use this definition rather than the slightly broader operator totals. Other Wikidata figures remain unverified.
-- Great Wall mapping reverted to preserve the pinned illustration ownership invariant; do not bypass the art guard. The UNESCO component count remains independently checked. The official maps page for 1567 currently publishes no individual coordinates: https://whc.unesco.org/en/list/1567/maps/.
+- Great Wall mapping reverted to preserve the pinned illustration ownership invariant; do not bypass the art guard. The UNESCO component count is independently checked. The maps page omits the individual coordinates, which are published in the 2023 Committee document.
 
 ## Third pass
 - Added the final 17 client-only IATA codes (19 operator records including reused KM and D8), corrected Continental's ICAO code COA rather than CAL (China Airlines), and made the client-only labels for reused codes neutral. Annual operator boundaries remain approximate; 2021 D8 and 2024 KM are ambiguous by year alone.
 - Polish airport figures share the same source and scope; a regression test pins the complete official total. The global passenger comparison and source-refresh policy remain unresolved.
+
+## Fourth pass
+- Fix CI territory client drift by synchronizing the four changed locale files byte-for-byte.
+- Add all 139 official Western Front component centre points from https://whc.unesco.org/archive/2023/whc23-45com-8B-en.pdf#page=151 (printed pp. 150–154). Keep the 1,273-property catalogue and existing identities; update the art edition fingerprint without changing ownership. Add hard count/ID checks and a regression fixture. No claims that these are surveyed entrances or authoritative polygons.

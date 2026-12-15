@@ -35,12 +35,23 @@ class UnescoCatalogLoaderTest {
 
     @Test
     fun serialAndTransboundaryPropertiesKeepComponentsOnOneSite() {
-        assertEquals(6472, sites.sumOf { it.components.size })
+        assertEquals(6611, sites.sumOf { it.components.size })
         assertEquals(53, sites.count { it.countryCodes.size > 1 })
         assertEquals(listOf("PSE"), sites.first { it.unescoRef == "148" }.countryCodes)
         assertEquals(listOf("KOSOVO"), sites.first { it.unescoRef == "724" }.countryCodes)
         assertEquals(listOf("AUS", "NFK"), sites.first { it.unescoRef == "1306" }.countryCodes)
         assertEquals(listOf("USA", "UMI"), sites.first { it.unescoRef == "1326" }.countryCodes)
+    }
+
+    @Test
+    fun westernFrontPropertyIncludesEveryPublishedComponent() {
+        val site = sites.single { it.unescoRef == "1567" }
+        assertEquals(139, site.components.size)
+        assertEquals((1..139).map { "1567-" + it.toString().padStart(3, '0') }, site.components.map { it.ref })
+        assertEquals(listOf("BEL", "FRA"), site.countryCodes)
+        val tyneCot = site.components.single { it.ref == "1567-024" }
+        assertEquals(50.88722, tyneCot.latitude, 0.00001)
+        assertEquals(2.99917, tyneCot.longitude, 0.00001)
     }
 
     @Test
