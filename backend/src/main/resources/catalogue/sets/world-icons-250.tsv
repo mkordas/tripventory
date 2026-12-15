@@ -14,7 +14,7 @@ pyramids-giza	12	LANDMARK	EGY	29.9792	31.1342		sight-pyramids-giza
 matterhorn	13	PEAK	CHE|ITA	45.9766	7.6585	4478	sight-matterhorn
 torres-del-paine	14	PARK	CHL	-50.9423	-73.4068		sight-torres-del-paine
 ha-long-bay	15	LANDMARK	VNM	20.9101	107.1839		sight-ha-long-bay
-eiffel-tower	16	LANDMARK	FRA	48.8584	2.2945		
+eiffel-tower	16	LANDMARK	FRA	48.8584	2.2945		sight-eiffel-tower
 big-ben	17	LANDMARK	GBR	51.5007	-0.1246		
 tower-of-london	18	LANDMARK	GBR	51.5081	-0.0759		
 stonehenge	19	LANDMARK	GBR	51.1789	-1.8262		
