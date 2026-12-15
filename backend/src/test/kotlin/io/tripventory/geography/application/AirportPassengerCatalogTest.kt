@@ -50,6 +50,17 @@ class AirportPassengerCatalogTest {
     }
 
     @Test
+    fun polishCommercialAirportsUseOneComparableOfficialEdition() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).filter { it.source == "https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf" }
+        assertEquals(15, rows.size)
+        assertTrue(rows.all { it.year == 2025 })
+        assertEquals(66_102_736L, rows.sumOf { it.passengers })
+        assertEquals(24_082_472L, rows.single { it.iataCode == "WAW" }.passengers)
+        assertEquals(13_240_237L, rows.single { it.iataCode == "KRK" }.passengers)
+    }
+
+    @Test
     fun shippedCatalogueFileParses() {
         val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
         AirportPassengerCatalog.parse(text)

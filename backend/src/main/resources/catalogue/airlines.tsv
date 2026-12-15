@@ -10,7 +10,7 @@ TWA	TW	Trans World Airlines	US	1925	2001	curated-public-record-approx-2026
 EAL	EA	Eastern Air Lines	US	1926	1991	curated-public-record-approx-2026
 BNF	BN	Braniff International Airways	US	1928	1982	curated-public-record-approx-2026
 NWA	NW	Northwest Airlines	US	1926	2010	curated-public-record-approx-2026
-CAL	CO	Continental Airlines	US	1934	2012	curated-public-record-approx-2026
+COA	CO	Continental Airlines	US	1934	2012	https://www2.census.gov/programs-surveys/trade/reference/codes/aircarrier/archive/acabbr2.html
 USA	US	US Airways	US	1937	2015	curated-public-record-approx-2026
 ASA	AS	Alaska Airlines	US	1932		curated-public-record-approx-2026
 JBU	B6	JetBlue Airways	US	2000		curated-public-record-approx-2026
@@ -111,3 +111,22 @@ TRA	HV	Transavia	NL	1966		https://airplanedb.com/operators
 DAH	AH	Air Algérie	DZ	1953		https://airplanedb.com/operators
 GFA	GF	Gulf Air	BH	1950		https://airplanedb.com/operators
 AZU	AD	Azul Brazilian Airlines	BR	2008		https://airplanedb.com/operators
+SUS	EZ	SUN-AIR of Scandinavia	DK	1991	2025	https://www.sun-air.dk/en/about-sun-air/
+ALK	UL	SriLankan Airlines	LK	1979		https://www.srilankan.com/EN_UK/corporate/news-details/564
+EZS	DS	easyJet Switzerland	CH	1988		https://airplanedb.com/operators
+OMA	WY	Oman Air	OM	1993		https://airplanedb.com/operators
+RJA	RJ	Royal Jordanian	JO	1963		https://www.rj.com/en/meet-rj/our-standards/profile
+ROT	RO	TAROM	RO	1954		https://airplanedb.com/operators
+ASL	JU	Air Serbia	RS	2013		https://airplanedb.com/operators
+CTN	OU	Croatia Airlines	HR	1991		https://mmpi.gov.hr/print.aspx?id=20644&url=print
+NOZ	DY	Norwegian Air Shuttle	NO	1993		https://airplanedb.com/operators
+IBK	D8	Norwegian Air International	IE	2014	2021	https://centreforaviation.com/data/profiles/airlines/norwegian-air-international-d8
+NSZ	D8	Norwegian Air Sweden AOC	SE	2021		https://centreforaviation.com/data/profiles/airlines/norwegian-air-sweden-aoc-d8
+LOG	LM	Loganair	GB	1962		https://airplanedb.com/operators
+AMC	KM	Air Malta	MT	1974	2024	https://centreforaviation.com/data/profiles/airlines/air-malta-km
+KMM	KM	KM Malta Airlines	MT	2024		https://centreforaviation.com/data/profiles/airlines/km-malta-airlines-km
+LZB	FB	Bulgaria Air	BG	2002		https://airplanedb.com/operators
+TAR	TU	Tunisair	TN	1948		https://airplanedb.com/operators
+BKP	PG	Bangkok Airways	TH	1986		https://www.bangkokair.com/about-bangkokairways/company-profile
+CAL	CI	China Airlines	TW	1959		https://www.iata.org/en/about/members/airline-list/china-airlines/341/
+TAM	JJ	LATAM Airlines Brasil	BR	1961		https://centreforaviation.com/data/profiles/airlines/latam-airlines-brasil-jj

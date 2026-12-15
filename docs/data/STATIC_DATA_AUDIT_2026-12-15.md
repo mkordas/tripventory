@@ -13,12 +13,16 @@
 - UNESCO 303/355 Iguazu/Iguacu, 600 Notre-Dame, 1 Galapagos: existing one-to-one mapping transfers canonical identity; these are component/overlap relations, not safe identity merges. Need a typed many-to-many designation relation and explicit side-aware footprint semantics with owner review; no automatic credit or duplicate TP. Review existing representative mappings for the same issue.
 - Airport passengers: 3773/4358 measurements pre-2023 in the original audit and 238 <=10; distinguish enplanements, total passenger movements, dated identity and primary-source coverage before changing rarity or deleting historical records. Keep provenance release gate open.
 - Aircraft: B788 production status and all other production totals require variant-specific manufacturer evidence and snapshot date; do not infer from family production. IATA type labels and ICAO type identities need explicit mappings.
-- Remaining 17 client-only airline codes and aliases need verified operator dates, designators and legal identities. Logo catalogue is not an operator source.
+- All current client lookup codes now have backend records; historical operator dates and marketing-code aliases still require wider verification. Logo catalogue is not an operator source.
 - Country tourism and population need per-record dates, comparable definitions and source links. 153/270 tourism leisure fractions use editorial default; do not silently alter rarity policy.
 - 297/301 curated attraction coordinates lack matched evidence; 45/320 sub-achievements have no point (some intentionally non-point); obtain reviewed source and datum, classify non-point achievements. Boundaries for disputed/constituent units require licensed authoritative geometry and propagation tests.
 - 97/270 safety ratings unknown. Do not invent safety scores; each rating requires dated advisory scope and explicit methodology, including region differences.
 - Full seven-locale linguistic review, bulk GeoNames/OurAirports imports, UNESCO source licensing, runtime DB reconciliation, CI and visual validation are not established by this patch.
 
 ## Second pass
-- Updated KRK (13,248,355) and WAW (24,097,059) with official calendar-2025 total-passenger figures and per-row source URLs. Other Wikidata figures remain unverified, not replaced with estimates.
+- Updated all 15 Polish commercial airports from the same official ULC calendar-2025 table (66,102,736 passengers; scheduled and charter, excluding transit and GA). WAW 24,082,472 and KRK 13,240,237 use this definition rather than the slightly broader operator totals. Other Wikidata figures remain unverified.
 - Great Wall mapping reverted to preserve the pinned illustration ownership invariant; do not bypass the art guard. The UNESCO component count remains independently checked. The official maps page for 1567 currently publishes no individual coordinates: https://whc.unesco.org/en/list/1567/maps/.
+
+## Third pass
+- Added the final 17 client-only IATA codes (19 operator records including reused KM and D8), corrected Continental's ICAO code COA rather than CAL (China Airlines), and made the client-only labels for reused codes neutral. Annual operator boundaries remain approximate; 2021 D8 and 2024 KM are ambiguous by year alone.
+- Polish airport figures share the same source and scope; a regression test pins the complete official total. The global passenger comparison and source-refresh policy remain unresolved.

@@ -95,6 +95,15 @@ class AircraftCatalogTest {
     }
 
     @Test
+    fun continentalAndChinaAirlinesHaveDistinctDesignators() {
+        val airlines = AirlineCatalog.parse(resource("airlines.tsv"))
+        assertEquals("CO", airlines.single { it.icao == "COA" }.iata)
+        assertEquals("CI", airlines.single { it.icao == "CAL" }.iata)
+        assertEquals(2, airlines.count { it.iata == "KM" })
+        assertEquals(2, airlines.count { it.iata == "D8" })
+    }
+
+    @Test
     fun shippedAirlineCatalogueHasHistoricAndActiveCarriers() {
         val airlines = AirlineCatalog.parse(resource("airlines.tsv"))
         assertTrue(airlines.any { it.name == "Pan American World Airways" && it.activeTo == 1991 })
