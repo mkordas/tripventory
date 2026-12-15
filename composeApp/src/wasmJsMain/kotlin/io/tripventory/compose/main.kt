@@ -14,7 +14,7 @@ fun main() {
     val preferredLanguage = Settings().getStringOrNull("tripventory.ui.language") ?: UiLanguages.SYSTEM
     val initialLanguage = UiLanguages.fromCode(preferredLanguage, platformLanguageTag())
     MainScope().launch {
-        OfflineStorageProvider.prepare()
+        OfflineStorageProvider.prepare(previewAccountNamespace(platformApiBaseUrl()))
         UiStrings.ensureLoaded(initialLanguage)
         TerritoryNames.ensureLoaded(initialLanguage)
         ComposeViewport(document.body!!) { App(googleAuthProvider = platformGoogleAuthProvider()) }

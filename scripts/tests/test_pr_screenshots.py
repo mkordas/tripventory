@@ -39,6 +39,14 @@ class ScreenshotSelectionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             screens.field("Screenshots: auto\nScreenshots: none")
 
+    def test_legacy_marker_compatibility(self):
+        old = "<!-- pr-evidence-views: airport-weather-wide, atlas-header-phone-dark -->"
+        self.assertEqual(screens.select(screens.field(old), [])[0], ["airport-weather-wide", "atlas-header-phone-dark"])
+        self.assertEqual(screens.field("<!-- pr-evidence-views: -->"), "auto")
+        self.assertEqual(screens.field(old + "\nScreenshots: none"), "none")
+        with self.assertRaises(ValueError):
+            screens.field(old + "\n" + old)
+
     def test_artifacts_must_be_exact(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = pathlib.Path(tmp)

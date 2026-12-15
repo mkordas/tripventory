@@ -13,6 +13,8 @@ VIEWS = {
     "overview": [("dark-only-overview-wide", "desktop"), ("dark-only-overview-phone", "mobile")],
     "flights": [("flight-list-wide", "desktop"), ("flight-list-phone", "mobile")],
     "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile")],
+    "airport-weather": [("airport-weather-wide", "desktop"), ("airport-weather-phone", "mobile")],
+    "atlas-header": [("atlas-header-wide-dark", "desktop"), ("atlas-header-phone-dark", "mobile")],
     "airport-card": [("airport-card-wide", "desktop"), ("airport-card-phone", "mobile")],
     "airport-connections": [("airport-connections-wide", "desktop"), ("airport-connections-phone", "mobile")],
     "rarest-finds": [("rarest-finds-wide-dark", "desktop"), ("rarest-finds-phone-dark", "mobile")],
@@ -31,6 +33,8 @@ RULES = [
     (r"memoryhunt", ("memory-hunt",)),
     (r"countrycomparison|countrycategorycomparison|countrycompare", ("country-compare",)),
     (r"airportcontact", ("airport-contacts",)),
+    (r"airportweather|airportweathercard", ("airport-weather",)),
+    (r"overviewworldmark|homeworldcollections|worldmark", ("atlas-header",)),
     (r"airportconnection", ("airport-connections",)),
     (r"flightdetail|aviationweather|airlineLogo|flightweather", ("flight-detail",)),
     (r"flightlist|flightscreen|flightpage|/flights?/|flightsweb", ("flights", "flight-detail")),
@@ -44,6 +48,7 @@ RULES = [
     (r"theme|typography|navigation|app\.kt|(?:^|/)components/|(?:^|/)designsystem/", ("overview", "flights")),
 ]
 FIELD = re.compile(r"(?im)^[ \t]*Screenshots:[ \t]*([^\r\n]*)$")
+LEGACY = re.compile(r"(?m)^[ \t]*<!-- pr-evidence-views:[ \t]*(.*?)[ \t]*-->[ \t]*\r?$")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 MAX_IMAGES = 12
 
@@ -55,7 +60,12 @@ def field(body):
     matches = FIELD.findall(body or "")
     if len(matches) > 1:
         raise ValueError("Use exactly one Screenshots: line.")
-    return matches[0].strip().lower() if matches else "auto"
+    if matches:
+        return matches[0].strip().lower()
+    legacy = LEGACY.findall(body or "")
+    if len(legacy) > 1:
+        raise ValueError("Use exactly one legacy pr-evidence-views marker.")
+    return legacy[0].strip().lower() if legacy and legacy[0].strip() else "auto"
 
 def set_field(body, spec):
     # Validate before modifying PR metadata. 'auto' is explicit, 'none' is not a visual pass.

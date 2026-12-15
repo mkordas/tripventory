@@ -44,32 +44,36 @@ fi
 gh auth setup-git
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 url="https://github.com/$repo.git"
-if git ls-remote --exit-code --heads "$url" pr-evidence >/dev/null; then
-  git clone -q --depth 1 --branch pr-evidence "$url" "$work/ev"
-else
-  git init -q -b pr-evidence "$work/ev"
-  git -C "$work/ev" remote add origin "$url"
-fi
-mkdir -p "$work/ev/$prefix"
-find "$work/ev/PR-$pr" -mindepth 1 -maxdepth 1 -type d ! -name "$head" -exec rm -rf {} +
-find "$work/ev/PR-$pr/$head" -mindepth 1 -maxdepth 1 -type d ! -name "$revision" -exec rm -rf {} +
-find "$work/ev/PR-$pr/$head/$revision" -mindepth 1 -maxdepth 1 -type d ! -name "$key" -exec rm -rf {} +
-for view in "${views[@]}"; do
-  cp "$dir/$view.png" "$work/ev/$prefix/$view.png"
-done
-cp "$dir/plan.json" "$work/ev/$prefix/plan.json"
+git init -q "$work/ev"
+git -C "$work/ev" remote add origin "$url"
 git -C "$work/ev" config user.name "github-actions[bot]"
 git -C "$work/ev" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git -C "$work/ev" add "PR-$pr"
-if ! git -C "$work/ev" diff --cached --quiet; then
-  git -C "$work/ev" commit -q -m "evidence(PR-$pr): $head/$key"
-fi
 pushed=false
-for attempt in 1 2 3; do
+for attempt in 1 2 3 4 5; do
+  check
+  remote="$(git -C "$work/ev" ls-remote --heads origin refs/heads/pr-evidence)"
+  if [[ -n "$remote" ]]; then
+    git -C "$work/ev" fetch -q --depth=1 origin refs/heads/pr-evidence
+    git -C "$work/ev" checkout -q --detach FETCH_HEAD
+  else
+    git -C "$work/ev" symbolic-ref HEAD refs/heads/evidence-root
+  fi
+  mkdir -p "$work/ev/$prefix"
+  find "$work/ev/PR-$pr" -mindepth 1 -maxdepth 1 -type d ! -name "$head" -exec rm -rf {} +
+  find "$work/ev/PR-$pr/$head" -mindepth 1 -maxdepth 1 -type d ! -name "$revision" -exec rm -rf {} +
+  find "$work/ev/PR-$pr/$head/$revision" -mindepth 1 -maxdepth 1 -type d ! -name "$key" -exec rm -rf {} +
+  for view in "${views[@]}"; do
+    cp "$dir/$view.png" "$work/ev/$prefix/$view.png"
+  done
+  cp "$dir/plan.json" "$work/ev/$prefix/plan.json"
+  git -C "$work/ev" add "PR-$pr"
+  if ! git -C "$work/ev" diff --cached --quiet; then
+    git -C "$work/ev" commit -q -m "evidence(PR-$pr): $head/$key"
+  fi
   check
   if git -C "$work/ev" push -q origin HEAD:pr-evidence; then pushed=true; break; fi
-  git -C "$work/ev" fetch -q --depth=100 origin pr-evidence
-  git -C "$work/ev" rebase FETCH_HEAD
+  git -C "$work/ev" reset --hard -q HEAD
+  sleep "$attempt"
 done
 "$pushed" || { echo "Evidence push failed" >&2; exit 1; }
 image_commit="$(git -C "$work/ev" rev-parse HEAD)"
