@@ -480,12 +480,17 @@ private fun BookingCodeRow(flightId: String, api: FlightApi, strings: UiStrings,
             code?.let { value ->
                 FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_BOOKING), value, Modifier.testTag("flight-detail-booking"))
             }
-            OutlinedButton(onClick = { draft = code.orEmpty(); problem = null; editing = true },
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                modifier = Modifier.testTag("flight-detail-booking-edit")) {
-                Icon(if (code == null) Icons.Filled.Add else Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-                Text(strings.text(if (code == null) UiTextAviation.FLIGHTD_BOOKING_ADD else UiTextAviation.FLIGHTD_BOOKING_EDIT),
-                    style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
+            val actionLabel = strings.text(if (code == null) UiTextAviation.FLIGHTD_BOOKING_ADD else UiTextAviation.FLIGHTD_BOOKING_EDIT)
+            TextButton(
+                onClick = { draft = code.orEmpty(); problem = null; editing = true },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                modifier = Modifier.testTag("flight-detail-booking-edit").semantics { contentDescription = actionLabel }
+            ) {
+                Icon(if (code == null) Icons.Filled.Add else Icons.Filled.Edit, contentDescription = null,
+                    modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings.text(if (code == null) UiTextAviation.FLIGHTD_BOOKING else UiTextAviation.FLIGHTD_BOOKING_EDIT),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp))
             }
         }
     }

@@ -115,6 +115,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         departureTile.clickCompose()
         val airportDetails = page.locator("#flight-airport-details-KRK")
         airportDetails.waitFor()
+        page.locator("#airport-collector-state-KRK").waitFor()
+        page.getByText("Visited by air", Page.GetByTextOptions().setExact(true)).waitFor()
         page.locator("#airport-collector-stat-grid").waitFor()
         captureEvidence("flight-detail-airport-details-wide-dark")
         page.locator("#flight-airport-close-KRK").clickComposeAndDismiss()
@@ -165,6 +167,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-map-label-FRA").waitFor()
         assertTrue(mobileMap.boundingBox()!!.y >= phoneHeader.y + phoneHeader.height, "Mobile map must remain below the route")
         val mark = page.locator("[id^='flight-first-time-']").first().boundingBox()!!
+        page.getByText("Booking code", Page.GetByTextOptions().setExact(true)).waitFor()
         val booking = page.locator("#flight-detail-booking-edit").boundingBox()!!
         assertTrue(kotlin.math.abs(mark.y + mark.height / 2 - booking.y - booking.height / 2) <= 12, "Single first-country mark and booking action share a mobile row")
         captureEvidence("flight-detail-phone-dark")
