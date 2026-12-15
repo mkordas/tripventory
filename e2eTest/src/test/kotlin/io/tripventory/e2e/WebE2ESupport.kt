@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInfo
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -34,6 +35,7 @@ abstract class WebE2ESupport {
     protected lateinit var page: Page
     protected var currentTestName = "unnamed"
     protected open val recordBrowserEvidence: Boolean = true
+    private var captureBrowserEvidence = true
     protected val pageErrors = mutableListOf<String>()
     protected val consoleErrors = mutableListOf<String>()
     protected val failedApiRequests = mutableListOf<String>()
@@ -41,7 +43,7 @@ abstract class WebE2ESupport {
     protected var allowExpectedConflictConsoleError = false
 
     @BeforeEach
-    fun openBrowserContext() {
+    fun openBrowserContext(testInfo: TestInfo) {
         resetDemoTravelData()
         pageErrors.clear()
         consoleErrors.clear()
@@ -51,8 +53,12 @@ abstract class WebE2ESupport {
         currentTestName = "add-flight-${System.nanoTime()}"
         val artifacts = artifactsDirectory().resolve(currentTestName)
         Files.createDirectories(artifacts.resolve("video"))
+        val hiDpi = "hidpi" in testInfo.tags
+        // The large logo sweep has its own compact PNG evidence; avoid huge redundant videos/traces.
+        captureBrowserEvidence = recordBrowserEvidence && "airline-visual" !in testInfo.tags
         val options = Browser.NewContextOptions()
-            .setViewportSize(1440, 1000)
+            .setViewportSize(if (hiDpi) 390 else 1440, if (hiDpi) 844 else 1000)
+            .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
             .setLocale("en-GB")
             .setTimezoneId("Europe/Warsaw")
             .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
@@ -60,9 +66,9 @@ abstract class WebE2ESupport {
                 if (recordBrowserEvidence) com.microsoft.playwright.options.ReducedMotion.REDUCE
                 else com.microsoft.playwright.options.ReducedMotion.NO_PREFERENCE
             )
-        if (recordBrowserEvidence) options.setRecordVideoDir(artifacts.resolve("video"))
+        if (captureBrowserEvidence) options.setRecordVideoDir(artifacts.resolve("video"))
         context = browser.newContext(options)
-        if (recordBrowserEvidence) {
+        if (captureBrowserEvidence) {
             context.tracing().start(
                 com.microsoft.playwright.Tracing.StartOptions()
                     .setScreenshots(true)
@@ -78,7 +84,7 @@ abstract class WebE2ESupport {
     fun closeBrowserContext() {
         val artifacts = artifactsDirectory().resolve(currentTestName)
         bestEffortCapture { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
-        if (recordBrowserEvidence) {
+        if (captureBrowserEvidence) {
             bestEffortCapture { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
         }
         val capturedPageErrors = pageErrors.toList()
@@ -217,8 +223,6 @@ abstract class WebE2ESupport {
             "Actual arrival UTC offset" -> "flight-actual-arrival-offset"
             "Search airports" -> "airport-search"
             "Search flights" -> "flight-filter-search"
-            "Booking code" -> "flight-detail-booking-field"
-            "Actual destination IATA, only if diverted" -> "flight-actual-destination"
             "Search countries, cities, sights or airports" -> "explore-omni-search"
             else -> error("No stable Compose test tag mapped for field '$label'")
         }
@@ -265,8 +269,8 @@ abstract class WebE2ESupport {
     }
 
     /** Seeds one flight through the real API so list and detail tests do not depend on provider search. */
-    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String, timePrecision: String = "EXACT_INSTANT", status: String = "COMPLETED") {
-        val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"$status","timePrecision":"$timePrecision"}}"""
+    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String) {
+        val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"COMPLETED"}}"""
         val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/flights/manual"))
             .timeout(Duration.ofSeconds(10))
             .header("Content-Type", "application/json")

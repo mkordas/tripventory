@@ -197,7 +197,8 @@ private fun FlightHeaderCard(
     airports: Map<String, AirportSnapshotEntryDto>, airportCounters: Map<String, AirportCounters>, api: FlightApi, strings: UiStrings, namesLoaded: Boolean,
     routeMap: FlightRouteMap, heroWide: Boolean, onOpenPlace: ((String) -> Unit)? = null
 ) {
-    val airline = if (namesLoaded) FlightReferenceNames.airlineName(flight.carrierCode, flight.flightNumber) else null
+    val airlineDate = airlineDepartureDate(departureLocal)
+    val airline = if (namesLoaded) FlightReferenceNames.airlineIdentity(flight.carrierCode, flight.flightNumber, airlineDate) else null
     val times = flightHeaderTimes(flight)
     val zone = runCatching { TimeZone.of(flight.actualDepartureZone?.takeIf { times.actual } ?: flight.departureZone) }.getOrElse { TimeZone.currentSystemDefault() }
     val today = Clock.System.now().toLocalDateTime(zone).date
@@ -233,7 +234,7 @@ private fun FlightHeaderCard(
                     ) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                             Text(flight.flightNumber.ifBlank { strings.text(UiTextAviation.FLIGHTD_NUMBER_UNKNOWN) }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("flight-detail-number"))
-                            airline?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-detail-airline")) }
+                            airline?.let { FlightAirlineBrandRow(it, airlineDate, it.name) }
                         }
                         FlightStatusPill(flight.status, strings)
                     }
