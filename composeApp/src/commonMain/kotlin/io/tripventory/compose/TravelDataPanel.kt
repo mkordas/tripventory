@@ -485,7 +485,20 @@ internal fun CollectionsCard(
                     membersLoaded = true
                 }
             }
-            .onFailure { if (selectedCollection == id && version == memberLoadVersion) memberLoadError = true }
+            .onFailure { error ->
+                if (selectedCollection == id && version == memberLoadVersion) {
+                    // A rejected cursor can no longer be retried after a membership change.
+                    // Retry without it once; a failure on the first page remains a normal error.
+                    if (cursor != null && error is ApiCallException && error.statusCode == 400) {
+                        refreshCollections()
+                        if (selectedCollection == id && version == memberLoadVersion) {
+                            requestMemberPage(scrollToStart = scrollToMemberPage)
+                        }
+                    } else {
+                        memberLoadError = true
+                    }
+                }
+            }
     }
     LaunchedEffect(membersLoaded, memberReload, scrollToMemberPage, choosing, active) {
         if (active && !choosing && membersLoaded && scrollToMemberPage && members.isNotEmpty()) {

@@ -150,6 +150,41 @@ class UnescoWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        page.locator("#collection-select-WORLD_NATIONAL_PARKS").clickCompose()
+        val rows = page.locator("[id^=collection-member-row-]")
+        assertThat(rows).hasCount(30)
+        val firstPark = requireNotNull(rows.first().getAttribute("id"))
+        var rejected = false
+        var restarted = false
+        page.route(Pattern.compile(".*/api/v1/collections/[^/]+/members[?].*")) { route ->
+            val url = route.request().url()
+            if (!rejected && url.contains("cursor=")) {
+                rejected = true
+                route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
+                    .setStatus(400).setContentType("application/problem+json")
+                    .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                    .setBody("""{"status":400,"code":"bad_request","detail":"Bad request","reason":"cursor is stale: the collection changed, restart from the first page"}"""))
+            } else {
+                if (rejected && !url.contains("cursor=")) restarted = true
+                route.resume()
+            }
+        }
+        page.locator("#collection-more-members").clickCompose()
+        page.waitForCondition { restarted }
+        assertThat(rows).hasCount(30)
+        assertThat(rows.first()).hasAttribute("id", firstPark)
+        // The rejected request is deliberate; do not hide any other browser errors.
+        consoleErrors.removeAll { it.contains("400") && it.contains("Failed to load resource") }
+        page.locator("#collection-more-members").clickCompose()
+        assertThat(rows).hasCount(2)
+        page.locator("#collection-previous-members").clickCompose()
+        assertThat(rows.first()).hasAttribute("id", firstPark)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `collected world icon retains published art and contributes to progress`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
         val toggle = page.locator("#world-set-toggle-unesco-sights")
