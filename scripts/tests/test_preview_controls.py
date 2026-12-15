@@ -28,7 +28,7 @@ default = {"display_name":"Tripventory Preview Lite","state":"Available","name":
 s = json.loads(state_file.read_text()) if state_file.exists() else default.copy()
 if mode in ("probe-hit", "probe-corrupt"):
     s["display_name"] = "TV Preview 122.1 " + "1"*12
-if mode == "shutdown":
+if mode == "shutdown" and not state_file.exists():
     s["state"] = "Shutdown"
 if mode == "failed":
     s["state"] = "Failed"
@@ -98,7 +98,18 @@ if a[0] == "api":
         if mode == "stop-denied":
             print("HTTP 403", file=sys.stderr)
             sys.exit(1)
-        s["state"] = "Shutdown"
+        s["state"] = "ShuttingDown" if os.environ.get("MOCK_ASYNC_STOP") == "1" else "Shutdown"
+        s["shutdown_polls"] = 0
+        save()
+    elif path == "user/codespaces/tv-managed/start":
+        if s["state"] != "Shutdown" or s.get("start_count", 0):
+            print("Unexpected duplicate or premature start", file=sys.stderr)
+            sys.exit(1)
+        if os.environ.get("MOCK_START_DENIED") == "1":
+            print("HTTP 403", file=sys.stderr)
+            sys.exit(1)
+        s["start_count"] = 1
+        s["start_polls"] = 0
         save()
     elif path == "user/codespaces/tv-managed":
         if "-X" in a and a[a.index("-X")+1] == "PATCH":
@@ -106,6 +117,18 @@ if a[0] == "api":
             save()
             print(s["display_name"])
         else:
+            if s["state"] == "ShuttingDown":
+                s["shutdown_polls"] = s.get("shutdown_polls", 0) + 1
+                if s["shutdown_polls"] >= 3:
+                    s["state"] = "Shutdown"
+                save()
+            if s.get("start_count") and s["state"] in ("Shutdown", "Queued"):
+                s["start_polls"] += 1
+                if s["start_polls"] == 2:
+                    s["state"] = "Queued"
+                elif s["start_polls"] >= 3:
+                    s["state"] = "Available"
+                save()
             out({"repository":{"full_name":"owner/repo"},
                 "devcontainer_path":".devcontainer/preview/devcontainer.json" if mode == "legacy" else ("other.json" if mode == "invalid" else ".devcontainer/preview-cached/devcontainer.json"),
                 "display_name":s["display_name"],"machine":{"cpus":2},
@@ -139,6 +162,9 @@ elif a[:2] == ["codespace","ssh"]:
         if mode == "transfer-corrupt" or (mode == "bundle-corrupt" and "incoming-" in command):
             payload += b"corruption"
         sys.exit(subprocess.run(["bash", "-c", command], input=payload).returncode)
+    if s["state"] != "Available":
+        print("SSH attempted before machine is Available", file=sys.stderr)
+        sys.exit(1)
     if mode == "tunnel-failed" and a[-1] == "true":
         sys.exit(1)
     if mode == "tunnel-transient" and a[-1] == "true":
@@ -326,10 +352,40 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertIn("miss=true", self.output.read_text())
         self.assertFalse(any(c[0] == "codespace" for c in self.commands()))
 
-    def test_disk_probe_corrupt_cache_stops_before_fallback_build(self):
+    def test_disk_probe_miss_keeps_machine_warm_for_cached_artifact(self):
         self.succeeded(self.run_script("preview-launch.sh", "probe-corrupt", PREVIEW_MODE="preview-probe"))
         self.assertIn("miss=true", self.output.read_text())
+        self.assertIn("probe_active=true", self.output.read_text())
+        self.assertFalse(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+        self.succeeded(self.run_script("preview-launch.sh", "bundle-transfer", PREVIEW_MODE="preview"))
+        self.assertIn("url=", self.output.read_text())
+        self.assertFalse(any("user/codespaces/tv-managed/start" in c or "user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_disk_probe_miss_stops_before_slow_build_when_requested(self):
+        self.succeeded(self.run_script("preview-launch.sh", "probe-corrupt", PREVIEW_MODE="preview-probe"))
+        self.succeeded(self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview-stop"))
         self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_async_stop_followed_by_deploy_restarts_once_after_shutdown(self):
+        self.succeeded(self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview-stop", MOCK_ASYNC_STOP="1"))
+        self.assertEqual("ShuttingDown", json.loads(self.state.read_text())["state"])
+        self.log.unlink()
+        result = self.run_script("preview-launch.sh", "bundle-transfer", PREVIEW_MODE="preview")
+        self.succeeded(result)
+        self.assertIn("Codespace state: ShuttingDown", result.stderr)
+        self.assertIn("Codespace state: Shutdown", result.stderr)
+        self.assertIn("Codespace state: Queued", result.stderr)
+        self.assertIn("Codespace state: Available", result.stderr)
+        starts = [c for c in self.commands() if "user/codespaces/tv-managed/start" in c]
+        self.assertEqual(1, len(starts))
+        self.assertIn("url=", self.output.read_text())
+
+    def test_start_denied_fails_without_ssh_or_url(self):
+        result = self.run_script("preview-launch.sh", "shutdown", PREVIEW_MODE="preview", MOCK_START_DENIED="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("GitHub refused to restart", result.stderr)
+        self.assertFalse(any(c[:2] == ["codespace", "ssh"] for c in self.commands()))
+        self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
 
     def test_old_request_cannot_launch_or_stop_after_newer_request(self):
         for mode in ("preview", "preview-stop", "preview-probe"):
