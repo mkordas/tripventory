@@ -70,7 +70,7 @@ assert sha256(old_base.read_bytes()) == entry["png_sha256"]
 overrides = META / "airline-badge-overrides.tsv"
 override_rows = P["read_table"](overrides, Q["BADGE_HEADER"])
 override = next(r for r in override_rows if r["mark_sha"] == OLD)
-override.update(mark_sha=NEW, width="128", height="40", padding="4", format="R",
+override.update(mark_sha=NEW, width="128", height="44", padding="4", format="R",
                 dark_bg="FFF1F3F7", light_bg="", matte_required="")
 overrides.write_bytes(P["table"](Q["BADGE_HEADER"], override_rows))
 dark_reviews = META / "airline-dark-contrast-review.tsv"
@@ -90,7 +90,7 @@ except ValueError:
     pass
 required = Q["required_pixels"](ink, NEW)
 qualified = [d for d in candidates if max(P["png_info"](d, max_edge=640, require_full=False)[2][2:]) >= required - 1]
-assert qualified and required >= 475
+assert qualified and abs(required - 480) < 0.1, (required, [len(d) for d in qualified])
 hd = min(qualified, key=len)
 old_bytes = old_hd.stat().st_size
 old_hd.unlink()

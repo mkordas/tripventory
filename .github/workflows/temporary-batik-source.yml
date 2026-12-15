@@ -2,7 +2,7 @@ name: Batik official source replacement (temporary)
 on:
   push:
     branches: [flight-airline-brand-icons]
-    paths: ['.github/workflows/temporary-batik-source.yml']
+    paths: ['.github/workflows/temporary-batik-source.yml', 'scripts/temporary-batik-replace.py']
 permissions:
   contents: write
 jobs:
