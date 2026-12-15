@@ -89,6 +89,7 @@ import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.AppRoutes
 import io.tripventory.shared.domain.SavedFlightFilter
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 
@@ -360,11 +361,21 @@ fun App(
             if (raw.isNotBlank() && raw != canonical) platformSetRouteHash(canonical)
         }
     }
-    val airportCounters by produceState(emptyMap<String, AirportCounters>(), airportCatalogue, pendingMutations.size, state.savedFlights.size, route is AppRoute.FlightDetail) {
-        if (route is AppRoute.FlightDetail) value = loadAirportCounters(airportCatalogue.all(), readCache, offlineOutbox)
+    val airportRevision by airportCatalogue.revision.collectAsState()
+    // The account-scoped cache revision tracks successful flight/visit writes even when their counts do not change.
+    val airportCounters by androidx.compose.runtime.key(accountNamespace) {
+        produceState(emptyMap<String, AirportCounters>(), airportCatalogue, airportRevision, offlineCopyStatus.worldmarkRevision, pendingMutations, state.savedFlights, route is AppRoute.FlightDetail) {
+            if (route is AppRoute.FlightDetail) {
+                val counters = loadAirportCounters(airportCatalogue.all(), readCache, offlineOutbox)
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                value = counters
+            } else {
+                value = emptyMap()
+            }
+        }
     }
-    val airportsByIata by produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, pendingMutations.size, selectedDestination == AppDestination.FLIGHTS) {
-        if (selectedDestination == AppDestination.FLIGHTS) value = runCatching { airportCatalogue.all().associateBy { it.iataCode } }.getOrDefault(emptyMap())
+    val airportsByIata by produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, airportRevision, selectedDestination == AppDestination.FLIGHTS) {
+        if (selectedDestination == AppDestination.FLIGHTS) bestEffort { value = airportCatalogue.all().associateBy { it.iataCode } }
     }
     val weatherSource = rememberAirportWeatherSource()
 
@@ -394,12 +405,12 @@ fun App(
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val expandedLayout = maxWidth >= 840.dp
                 val railWidth = if (expandedLayout) 96.dp else 0.dp
-                val mainContentMaxWidth = 1040.dp
+                val mainContentMaxWidth = if (route is AppRoute.FlightDetail) 1280.dp else 1040.dp
                 val bodyWidth = maxWidth - railWidth
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
                 // The centered list already clears the 56 dp FAB in the side gutter on wide screens.
                 // Keep 8 dp between the FAB and the content, or reserve vertical scroll clearance.
-                val bottomContentPadding = if (hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp) 96.dp else 20.dp
+                val bottomContentPadding = if (hasSyncConflicts || (route !is AppRoute.FlightDetail && bodyWidth < mainContentMaxWidth + 128.dp)) 96.dp else 20.dp
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
@@ -450,7 +461,7 @@ fun App(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                item {
+                if (route !is AppRoute.FlightDetail) item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -462,20 +473,12 @@ fun App(
                             } else {
                                 Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                // On a detail page the capture action belongs in chrome, not over reading or action targets.
-                                if (route is AppRoute.FlightDetail) {
-                                    IconButton(onClick = { showQuickCapture = true }, modifier = Modifier.testTag("global-quick-capture")) {
-                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                                    }
-                                }
-                                if (!expandedLayout) {
-                                    IconButton(
-                                        onClick = { showOptionsDialog = true },
-                                        modifier = Modifier.testTag("navigation-options")
-                                    ) {
-                                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
-                                    }
+                            if (!expandedLayout) {
+                                IconButton(
+                                    onClick = { showOptionsDialog = true },
+                                    modifier = Modifier.testTag("navigation-options")
+                                ) {
+                                    Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
                                 }
                             }
                         }
@@ -585,6 +588,8 @@ fun App(
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
                             airportCounters = airportCounters,
                             onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
+                            onOpenOptions = if (expandedLayout) null else ({ showOptionsDialog = true }),
+                            onQuickCapture = { showQuickCapture = true },
                             travelApi = activeTravelDataApi,
                             onVisitsChanged = {
                                 overviewVisitRevision++
@@ -879,16 +884,14 @@ fun App(
                                     modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
                                 ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
                             }
-                            if (route !is AppRoute.FlightDetail) {
-                                FloatingActionButton(
-                                    onClick = { showQuickCapture = true },
-                                    modifier = Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .padding(20.dp)
-                                        .testTag("global-quick-capture")
-                                ) {
-                                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                                }
+                            if (route !is AppRoute.FlightDetail) FloatingActionButton(
+                                onClick = { showQuickCapture = true },
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(20.dp)
+                                    .testTag("global-quick-capture")
+                            ) {
+                                Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
                             }
                         }
                         if (!expandedLayout) {

@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -116,10 +118,11 @@ internal fun FlightListItem(
  * The `★` marks of a flight (TV-215), styled like a road trip's first-time `★`: one per country this flight reached first,
  * plus the airport mark when it was the first flight to unlock a rare airport. Renders nothing when there are no marks.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun FlightFirstTimeMarks(flight: SavedFlightOption, strings: UiStrings, modifier: Modifier = Modifier) {
+internal fun FlightFirstTimeMarks(flight: SavedFlightOption, strings: UiStrings, modifier: Modifier = Modifier, fillWidth: Boolean = true) {
     if (flight.firstTimeCountries.isEmpty() && !flight.firstTimeAirport) return
-    Row(modifier.fillMaxWidth().testTag("flight-first-time-${flight.id}"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    FlowRow(modifier.then(if (fillWidth) Modifier.fillMaxWidth() else Modifier).testTag("flight-first-time-${flight.id}"), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         flight.firstTimeCountries.forEach { name ->
             Text("★ $name", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
