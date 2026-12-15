@@ -37,6 +37,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.art.ArtLod
@@ -112,12 +114,22 @@ internal fun EntityGeometryMap(
     val markerDrawing = drawing?.takeIf { markerPoint != null }
     val language = LocalUiStrings.current.language
     val names = remember(language) { TerritoryNames.allFor(language) }
-    val priorityKeys = remember(names, priorityCountryNames) {
-        val englishNames = TerritoryNames.allFor(UiLanguages.fromTag("en"))
+    val englishNames = remember(language) { TerritoryNames.allFor(UiLanguages.fromTag("en")) }
+    val priorityKeys = remember(names, englishNames, priorityCountryNames) {
         names.keys.filterTo(linkedSetOf()) { key ->
             priorityCountryNames.any { name -> name.equals(names[key], ignoreCase = true) || name.equals(englishNames[key], ignoreCase = true) }
         }
     }
+    // A compact country context remains readable even when a small country cannot fit
+    // an interior map label. The attraction name is already in the card heading.
+    val countryContext = remember(names, englishNames, priorityCountryNames) {
+        priorityCountryNames.map { country ->
+            val key = names.keys.firstOrNull { country.equals(names[it], ignoreCase = true) || country.equals(englishNames[it], ignoreCase = true) }
+            key?.let { names[it] } ?: country
+        }.distinct().joinToString(" · ")
+    }
+    val mapCaption = countryContext.ifBlank { placeLabel.orEmpty() }
+    val captionStyle = MaterialTheme.typography.labelMedium
     val visible = remember(allRings) { WorldMapData.visibleRings(sourceRings = allRings) }
     val labelRegions = remember(visible, markerPoint != null) { if (markerPoint != null) countryLabelRegions(visible) else emptyList() }
     val labelMeasurer = rememberTextMeasurer(cacheSize = 32)
@@ -128,6 +140,11 @@ internal fun EntityGeometryMap(
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
         val heightPx = with(density) { height.toPx() }.coerceAtLeast(1f)
         val baseHeight = widthPx / WorldMapProjection.ASPECT_RATIO
+        val captionMaxWidth = with(density) { (maxWidth - 40.dp).coerceIn(1.dp, 220.dp).roundToPx() }.coerceAtLeast(1)
+        val captionSize = if (mapCaption.isNotBlank()) labelMeasurer.measure(
+            mapCaption, style = captionStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            constraints = Constraints(maxWidth = captionMaxWidth),
+        ).size else null
         val viewport = remember(shape, widthPx, heightPx, markerPoint) {
             if (all.isEmpty()) FlightRouteViewport(1f, 0f, 0f) else {
                 val minLat = all.minOf { it.latitude }; val maxLat = all.maxOf { it.latitude }
@@ -169,7 +186,8 @@ internal fun EntityGeometryMap(
                         val avoided = listOf(
                             Rect(size.width / 2f - 28.dp.toPx(), size.height / 2f - 28.dp.toPx(),
                                 size.width / 2f + 28.dp.toPx(), size.height / 2f + 28.dp.toPx()),
-                            Rect(0f, size.height - 44.dp.toPx(), size.width.coerceAtMost(250.dp.toPx()), size.height),
+                            Rect(0f, size.height - (captionSize?.height ?: 0) - 26.dp.toPx(),
+                                size.width.coerceAtMost((captionSize?.width ?: 0) + 34.dp.toPx()), size.height),
                         )
                         drawCountryLabels(labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
                             val lon = point.lon + 360.0 * kotlin.math.round((markerPoint.longitude - point.lon) / 360.0)
@@ -197,14 +215,14 @@ internal fun EntityGeometryMap(
                     }
                 }
             }
-            if (markerPoint != null && !placeLabel.isNullOrBlank()) {
+            if (markerPoint != null && mapCaption.isNotBlank()) {
                 Surface(
                     modifier = Modifier.align(Alignment.BottomStart).padding(10.dp).widthIn(max = 240.dp),
                     shape = RoundedCornerShape(9.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
                 ) {
-                    Text(placeLabel, style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                    Text(mapCaption, style = captionStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp).testTag("entity-map-country-context"))
                 }
             }
         }

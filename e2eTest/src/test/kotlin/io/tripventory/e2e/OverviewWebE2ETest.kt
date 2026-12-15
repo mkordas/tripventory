@@ -601,6 +601,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-no-visits").waitFor()
         page.locator("#entity-place-art-ready-ghost").waitFor()
         captureEvidence("signature-matterhorn-ghost-detail-dark")
+        val context = page.locator("#entity-map-country-context")
+        context.waitFor()
+        assertTrue(context.innerText().contains("Switzerland") && context.innerText().contains("Italy"))
         // Rarity provenance is still accessible, but must not clutter the default card.
         assertEquals(0, page.locator("#entity-because").count())
         page.locator("#entity-rarity-details").clickCompose()

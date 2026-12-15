@@ -145,7 +145,9 @@ internal fun EntityDetailPage(
                                 artState = if (card.visited) InkState.INKED else InkState.GHOST,
                                 placeLabel = card.name.takeIf { card.entityType == "ATTRACTION" },
                                 sidePanel = side,
-                                priorityCountryNames = (card.countrySides + card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }).map { it.name }.toSet(),
+                                priorityCountryNames = card.countrySides.ifEmpty {
+                                    card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.take(1)
+                                }.map { it.name }.toSet(),
                             )
                         }
                     }

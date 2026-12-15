@@ -146,8 +146,11 @@ internal fun DrawScope.drawCountryLabels(
         if (candidates.isEmpty()) continue
         // Project the outline only if the fast interior-circle test cannot fit a label.
         val outline by lazy {
-            region.ring.coordinates.asList().chunked(2).mapNotNull { pair ->
-                if (pair.size == 2) project(GeoPoint(pair[1].toDouble(), pair[0].toDouble())) else null
+            val coords = region.ring.coordinates
+            buildList(coords.size / 2) {
+                for (i in 0 until coords.size - 1 step 2) {
+                    add(project(GeoPoint(coords[i + 1].toDouble(), coords[i].toDouble())))
+                }
             }
         }
         var placed = false
