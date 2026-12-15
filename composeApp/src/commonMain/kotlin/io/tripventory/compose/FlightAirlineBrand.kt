@@ -172,14 +172,15 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
             val vector = quality?.takeIf { it.vectorHash != null }?.let {
                 safely { parseAirlineVector(readBundledResourceBytes(it.vectorPath).decodeToString()) }
             }
-            if (vector != null) {
+            // The archive is not bundled. Exactly one primary format is loaded; failure keeps the carrier name.
+            if (quality?.vectorHash != null) {
                 value = LoadedAirlineArtwork(raster.sha, vector, null, false)
-            } else {
-                val high = quality?.takeIf { it.rasterHash != null }?.let {
-                    safely { readBundledResourceBytes(it.rasterPath).decodeToImageBitmap() }
-                }
-                val bitmap = high ?: safely { readBundledResourceBytes(raster.path).decodeToImageBitmap() }
-                value = LoadedAirlineArtwork(raster.sha, null, bitmap, high != null)
+            } else if (quality?.rasterHash != null) {
+                val bitmap = safely { readBundledResourceBytes(quality.rasterPath).decodeToImageBitmap() }
+                value = LoadedAirlineArtwork(raster.sha, null, bitmap, true)
+            } else if (quality != null) {
+                val bitmap = safely { readBundledResourceBytes(raster.path).decodeToImageBitmap() }
+                value = LoadedAirlineArtwork(raster.sha, null, bitmap, false)
             }
         }
     }

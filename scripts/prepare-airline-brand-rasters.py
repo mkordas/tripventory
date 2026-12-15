@@ -33,6 +33,23 @@ REVIEW_SCOPE = "APP_DISPLAY_OFFLINE_PUBLIC_REPO"
 SVG = "{http://www.w3.org/2000/svg}"
 PNG = b"\x89PNG\r\n\x1a\n"
 MAX_PACK_BYTES = 4 * 1024 * 1024
+ARCHIVE = META / "archive"
+
+
+def approved_asset(catalogue, folder, filename):
+    runtime = catalogue / folder / filename
+    archived = ARCHIVE / folder / filename
+    if runtime.exists() and archived.exists():
+        raise ValueError(f"Duplicated runtime/archive artwork: {filename}")
+    return runtime if runtime.exists() else archived
+
+
+def approved_asset_names(catalogue, folder):
+    runtime = {p.name for p in (catalogue / folder).glob("*")}
+    archive = {p.name for p in (ARCHIVE / folder).glob("*")}
+    if runtime & archive:
+        raise ValueError(f"Duplicated runtime/archive artwork in {folder}")
+    return runtime | archive
 PILOT_HEADER = ("slug", "upstream_blob", "reviewed_on", "reviewer", "rights_evidence", "scope")
 
 
@@ -421,7 +438,7 @@ def prepare(checkout, output, inkscape, preview):
         extras = supplemental_rows()
         for row in supplemental_rasters(extras):
             mark = row["mark_sha"]
-            data = (RESOURCES / "files/catalogue/airline-marks" / (mark + ".png")).read_bytes()
+            data = approved_asset(RESOURCES / "files/catalogue", "airline-marks", mark + ".png").read_bytes()
             if sha256(data) != row["png_sha256"] or mark in rendered:
                 raise ValueError("Invalid supplemental mark or source-hash collision")
             _, _, ink, tone = png_info(data, include_tone=True)
@@ -524,17 +541,14 @@ def check_installed(release=False):
     expected_files = {r["mark_sha"] + ".png": r["png_sha256"] for r in rows}
     if any(expected_files[r["mark_sha"] + ".png"] != r["png_sha256"] for r in rows):
         raise ValueError("Shared source mark must have one approved output hash")
-    if directory.exists():
-        actual = {p.name for p in directory.iterdir()}
-    else:
-        actual = set()
+    actual = approved_asset_names(catalogue, "airline-marks")
     if actual != set(expected_files):
         raise ValueError("Unexpected or missing raster assets")
     total = 0
     bounds = {}
     tones = {}
     for filename, digest in expected_files.items():
-        path = directory / filename
+        path = approved_asset(catalogue, "airline-marks", filename)
         data = path.read_bytes()
         _, _, ink, tone = png_info(data, include_tone=True)
         bounds[path.stem] = ink

@@ -43,7 +43,7 @@ class FlightAirlinePackTest {
                 val vector = parseAirlineVector(readBundledResourceBytes(q.vectorPath).decodeToString())
                 assertTrue(vector.viewportWidth > 0 && vector.viewportHeight > 0)
             }
-            if (q.rasterHash != null) assertTrue(readBundledResourceBytes(q.rasterPath).size > 24)
+            else if (q.rasterHash != null) assertTrue(readBundledResourceBytes(q.rasterPath).size > 24)
         }
         val tones = parseAirlineMarkTones(readBundledResourceBytes(AIRLINE_TONE_PACK).decodeToString())
         assertEquals(ink.keys, tones.keys)
@@ -57,7 +57,7 @@ class FlightAirlinePackTest {
         rasters.values.forEach { raster ->
             assertTrue(combined.carriers.any { it.slug == raster.slug && it.markSha == raster.sha })
         }
-        rasters.values.distinctBy { it.sha }.forEach { raster ->
+        rasters.values.distinctBy { it.sha }.filter { quality.getValue(it.sha).let { q -> q.vectorHash == null && q.rasterHash == null } }.forEach { raster ->
             val png = readBundledResourceBytes(raster.path)
             assertTrue(png.size > 24)
             assertEquals(listOf(137, 80, 78, 71, 13, 10, 26, 10), png.take(8).map { it.toInt() and 255 })

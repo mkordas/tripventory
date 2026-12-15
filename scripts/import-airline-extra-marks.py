@@ -191,7 +191,7 @@ def main():
         raise ValueError("No additional assets acquired; do not mutate resources")
     entries.sort(key=lambda r: r["slug"])
     existing = P["approvals"](P["source_rows"]())
-    if any((CAT / "airline-marks" / (key + ".png")).exists() for key in images):
+    if any(P["approved_asset"](CAT, "airline-marks", key + ".png").exists() for key in images):
         raise ValueError("Source hash collision with original pack")
     for key, data in images.items():
         (CAT / "airline-marks" / (key + ".png")).write_bytes(data)
@@ -200,7 +200,7 @@ def main():
     (CAT / P["EXTRA_IDENTITIES"]).write_bytes(P["supplemental_identities"](entries))
     (CAT / P["RASTER_INDEX"]).write_bytes(P["table"](P["RASTER_HEADER"],
         sorted(existing + P["supplemental_rasters"](entries), key=lambda r: r["slug"])))
-    decoded = {path.stem: P["png_info"](path.read_bytes(), include_tone=True) for path in (CAT / "airline-marks").glob("*.png")}
+    decoded = {pathlib.Path(name).stem: P["png_info"](P["approved_asset"](CAT, "airline-marks", name).read_bytes(), include_tone=True) for name in P["approved_asset_names"](CAT, "airline-marks")}
     (CAT / P["INK_INDEX"]).write_bytes(P["ink_table"]({key: value[2] for key, value in decoded.items()}))
     (CAT / P["TONE_INDEX"]).write_bytes(P["tone_table"]({key: value[3] for key, value in decoded.items()}))
     # Bundled human-readable credit for each asset. The derivative PNG is resized, not a new trademark.

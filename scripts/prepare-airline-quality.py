@@ -142,7 +142,7 @@ def prepare(checkout):
     with tempfile.TemporaryDirectory() as tmp:
         workspace = pathlib.Path(tmp)
         for sha in sorted({r["mark_sha"] for r in approved_rows()}):
-            data = (CAT/"airline-marks"/(sha+".png")).read_bytes()
+            data = P["approved_asset"](CAT, "airline-marks", sha+".png").read_bytes()
             width, height, ink = P["png_info"](data)
             raw = sources.get(sha)
             if raw is None:
@@ -198,7 +198,7 @@ def repair_missing():
             sha = row["mark_sha"]
             if row["vector_sha256"] or row["hd_sha256"] or sha not in extras:
                 continue
-            _, _, ink = P["png_info"]((CAT/"airline-marks"/(sha+".png")).read_bytes())
+            _, _, ink = P["png_info"](P["approved_asset"](CAT, "airline-marks", sha+".png").read_bytes())
             if required_pixels(ink) <= max(ink[2:]) + 0.1:
                 continue
             record = extras[sha]
@@ -234,12 +234,12 @@ def check(checkout=None, enforce_density=True):
     native_limited = set()
     for row in rows:
         sha = row["mark_sha"]
-        _, _, base_ink = P["png_info"]((CAT/"airline-marks"/(sha+".png")).read_bytes())
+        _, _, base_ink = P["png_info"](P["approved_asset"](CAT, "airline-marks", sha+".png").read_bytes())
         available = max(base_ink[2:])
         for field, directory, ext in (("vector_sha256", "airline-vectors", ".tsv"), ("hd_sha256", "airline-hd", ".png")):
             if not row[field]:
                 continue
-            path = CAT/directory/(sha+ext)
+            path = (P["approved_asset"](CAT, directory, sha+ext) if ext == ".png" else CAT/directory/(sha+ext))
             data = path.read_bytes()
             if digest(data) != row[field] or len(data) > 512*1024:
                 raise ValueError(f"Unapproved quality asset: {path}")
@@ -255,9 +255,19 @@ def check(checkout=None, enforce_density=True):
     if enforce_density and native_limited != NATIVE_LIMITS:
         raise ValueError("Review native-resolution exceptions after source changes")
     for folder in ("airline-vectors", "airline-hd"):
-        actual = set((CAT/folder).glob("*"))
-        if actual != {p for p in paths if p.parent == CAT/folder}:
+        actual = {p.name for p in (CAT/folder).glob("*")}
+        archived = {p.name for p in (P["ARCHIVE"]/folder).glob("*")}
+        if actual & archived or actual | archived != {p.name for p in paths if p.parent.name == folder}:
             raise ValueError("Unexpected quality files")
+    # Exactly one primary representation per mark in the application. Archive is developer-only.
+    runtime = {"airline-marks": set(), "airline-hd": set(), "airline-vectors": set()}
+    for row in rows:
+        sha = row["mark_sha"]
+        folder, ext = ("airline-vectors", ".tsv") if row["vector_sha256"] else ("airline-hd", ".png") if row["hd_sha256"] else ("airline-marks", ".png")
+        runtime[folder].add(sha+ext)
+    for folder, expected_names in runtime.items():
+        if {p.name for p in (CAT/folder).glob("*")} != expected_names:
+            raise ValueError("Noncompact primary artwork pack: "+folder)
     if total > MAX_TOTAL:
         raise ValueError("Quality pack exceeds 8 MiB")
     if checkout:
@@ -267,7 +277,7 @@ def check(checkout=None, enforce_density=True):
             sha = row["mark_sha"]
             if sha not in sources:
                 continue
-            width,height,ink = P["png_info"]((CAT/"airline-marks"/(sha+".png")).read_bytes())
+            width,height,ink = P["png_info"](P["approved_asset"](CAT, "airline-marks", sha+".png").read_bytes())
             try:
                 vector = vector_data(sources[sha],width,height,ink)
             except (ValueError,ET.ParseError):
