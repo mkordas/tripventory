@@ -39,3 +39,7 @@
 
 ## Sixth pass: global airport traffic
 - Refresh the 20 largest airports from the [ACI World final 2025 public results (15 July 2026)](https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/), 1,589,139,391 total passenger movements, with individual row source URLs and a regression check. ACI counts transit once; the ULC subset excludes transit. Do not equate these definitions or claim that the remaining legacy figures are authoritative. Only public headline statistics were used, not the paid dataset.
+
+## Seventh pass: close legacy name-source coverage
+- Add the final 20 IATA code identities in the expanded TV-412 legacy name source: OO, 9C, F3, U6, 4Y, WK, WF, D7, XJ, ID, OD, QG, FM, FX, YX, MQ, SM, BJ, FV, DP. Backend now has 197 records and zero uncovered codes in that source. This does not imply full coverage of all artwork identities, marketing codes or global operators. Dates are approximate operational years, not proven designator-assignment intervals; Citilink uses its independent 2012 AOC, Rossiya its 2006 merged operator, Envoy the 1998 merged operator. FedEx is an operator reference, not a passenger airline or a change to the non-passenger artwork gate.
+- Keep generator inputs and sorted backend projection synchronized. Add identity regression coverage. Merge current main without changes to the preview workflow.

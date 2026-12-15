@@ -104,6 +104,23 @@ class AircraftCatalogTest {
     }
 
     @Test
+    fun supplementalOperatorsHaveDistinctIataAndIcaoIdentities() {
+        val airlines = AirlineCatalog.parse(resource("airlines.tsv")).associateBy { it.icao }
+        val expected = mapOf(
+            "SKW" to "OO", "CQH" to "9C", "FAD" to "F3", "SVR" to "U6", "OCN" to "4Y",
+            "EDW" to "WK", "WIF" to "WF", "XAX" to "D7", "TAX" to "XJ", "BTK" to "ID",
+            "MXD" to "OD", "CTV" to "QG", "CSH" to "FM", "FDX" to "FX", "RPA" to "YX",
+            "ENY" to "MQ", "MSC" to "SM", "LBT" to "BJ", "SDM" to "FV", "PBD" to "DP"
+        )
+        expected.forEach { (icao, iata) ->
+            assertEquals(iata, airlines.getValue(icao).iata)
+            assertTrue(airlines.getValue(icao).source.startsWith("https://"))
+        }
+        assertEquals("ID", airlines.getValue("BTK").country)
+        assertEquals("MY", airlines.getValue("MXD").country)
+    }
+
+    @Test
     fun shippedAirlineCatalogueHasHistoricAndActiveCarriers() {
         val airlines = AirlineCatalog.parse(resource("airlines.tsv"))
         assertTrue(airlines.any { it.name == "Pan American World Airways" && it.activeTo == 1991 })
