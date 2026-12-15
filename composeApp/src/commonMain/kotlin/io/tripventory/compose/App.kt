@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Card
@@ -430,16 +432,23 @@ fun App(
                             if (selectedDestination == AppDestination.OVERVIEW) {
                                 Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                             } else {
-                                Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                                Text(strings.text(selectedDestination.labelKey),
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (selectedDestination == AppDestination.EXPLORE) {
-                                    IconButton(
+                                    FilledTonalButton(
                                         onClick = { showQuickCapture = true },
-                                        modifier = Modifier.testTag("global-quick-capture")
+                                        modifier = Modifier.widthIn(max = 160.dp).heightIn(min = 48.dp)
+                                            .testTag("global-quick-capture"),
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                                     ) {
-                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE),
-                                            tint = MaterialTheme.colorScheme.primary)
+                                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(strings.text(UiTextQuickCapture.TITLE),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
                                 if (!expandedLayout) {

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -837,8 +838,7 @@ private fun CollectionMemberRow(
             else MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(12.dp)
     ) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center) {
-            Row(
+        Row(
                 modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -859,17 +859,22 @@ private fun CollectionMemberRow(
                             fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium)
                         val kind = unescoKind(member.unescoKind)
                         if (kind != null) Text("UNESCO · ${strings.text(kind.labelKey())}",
-                            style = MaterialTheme.typography.labelSmall, color = kind.tint())
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         else if (relatedKind == null && showType) Text(
                             localizedEntityType(strings, member.entityType),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         member.countryName?.takeIf { it.isNotBlank() }?.let {
-                            Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     if (member.visited) CollectionVisitMark()
+                }
+                if (relatedKind != null) {
+                    RelatedUnescoLabel(relatedKind, member.relatedUnescoRefs, relatedExpanded,
+                        "collection-${member.geoEntityId}", onToggleRelated,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp).widthIn(max = 132.dp))
                 }
                 if (onRemove != null) IconButton(
                     onClick = onRemove,
@@ -880,11 +885,6 @@ private fun CollectionMemberRow(
                         tint = MaterialTheme.colorScheme.error)
                 }
             }
-            if (relatedKind != null) Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-                RelatedUnescoLabel(relatedKind, member.relatedUnescoRefs, relatedExpanded,
-                    "collection-${member.geoEntityId}", onToggleRelated)
-            }
-        }
     }
 }
 

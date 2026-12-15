@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -55,7 +56,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
@@ -174,28 +174,20 @@ internal fun WorldSetCard(
                         )
                     }
                 }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = summary.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    summary.subtitle?.let { sub ->
-                        Text(
-                            text = sub,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                Text(
+                    text = summary.title,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = tint.copy(alpha = 0.12f)
                 ) {
                     Text(
                         text = "${summary.collected} / ${summary.total}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = tint,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         softWrap = false,
@@ -217,6 +209,10 @@ internal fun WorldSetCard(
                 }
             }
 
+            summary.subtitle?.let { subtitle ->
+                Text(subtitle, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             WorldSetProgressBar(summary.fraction(), tint)
 
             if (classified) {
@@ -245,13 +241,13 @@ internal fun WorldSetCard(
                                         shape = RoundedCornerShape(10.dp),
                                         border = if (selected) BorderStroke(1.dp, color.copy(alpha = 0.75f)) else null
                                     ) {
-                                        Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                                 UnescoKindIcon(kind, Modifier.size(20.dp))
                                                 Text(strings.text(kind.labelKey()), modifier = Modifier.weight(1f),
                                                     style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-                                                Text("$collected / $total", style = MaterialTheme.typography.labelSmall,
-                                                    color = color, softWrap = false)
+                                                Text("$collected / $total", style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false)
                                             }
                                             WorldSetProgressBar(if (total == 0) 0f else collected.toFloat() / total, color)
                                         }
@@ -379,14 +375,14 @@ private fun WorldSetMemberRow(
     val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
     var published by remember(member.artKey) { mutableStateOf(false) }
     val relatedKind = member.relatedUnescoKind.takeIf { memberId != null && member.unescoKind == null && member.relatedUnescoRefs.isNotEmpty() }
-    Column(
-        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+    Row(
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
             .background(if (member.visited) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
                 else MaterialTheme.colorScheme.surfaceContainer),
-        verticalArrangement = Arrangement.Center
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+            modifier = Modifier.weight(1f).heightIn(min = 64.dp)
                 .let {
                     if (memberId != null && onOpenMember != null) {
                         it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
@@ -407,19 +403,19 @@ private fun WorldSetMemberRow(
                 )
                 member.unescoKind?.let {
                     if (summary.id == "unesco-heritage") {
-                        Text(strings.text(it.labelKey()), style = MaterialTheme.typography.labelSmall, color = it.tint())
+                        Text(strings.text(it.labelKey()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" }, member.worldSetCodes)
                     } else {
                         Text("UNESCO · ${strings.text(it.labelKey())}",
-                            style = MaterialTheme.typography.labelSmall, color = it.tint())
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
                             member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
                     }
                 }
-                 member.detail?.let { d ->
+                member.detail?.let { d ->
                     Text(
                         text = d,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -436,10 +432,9 @@ private fun WorldSetMemberRow(
             }
         }
         relatedKind?.let { kind ->
-            Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-                RelatedUnescoLabel(kind, member.relatedUnescoRefs, relatedExpanded,
-                    "world-${summary.id}-$memberId", onToggleRelated)
-            }
+            RelatedUnescoLabel(kind, member.relatedUnescoRefs, relatedExpanded,
+                "world-${summary.id}-$memberId", onToggleRelated,
+                modifier = Modifier.padding(end = 8.dp, top = 4.dp, bottom = 4.dp).widthIn(max = 132.dp))
         }
     }
 }
@@ -480,28 +475,38 @@ internal fun CollectionPageControls(
 
 /** Geographic association, not a collected UNESCO property. Stable trigger stays mounted on collapse. */
 @Composable
-internal fun RelatedUnescoLabel(kind: UnescoKind, refs: List<String>, expanded: Boolean, scope: String, onToggle: () -> Unit) {
+internal fun RelatedUnescoLabel(
+    kind: UnescoKind,
+    refs: List<String>,
+    expanded: Boolean,
+    scope: String,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val strings = LocalUiStrings.current
     val count = if (refs.size > 1) " · ${strings.text(UiTextWorld.UNESCO_RELATED_COUNT, refs.size)}" else ""
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(6.dp))
+    val shape = RoundedCornerShape(12.dp)
+    Surface(
+        modifier = modifier.heightIn(min = 48.dp).clip(shape)
             .clickable(role = Role.Button,
                 onClickLabel = strings.text(if (expanded) UiTextWorld.UNESCO_RELATED_HIDE else UiTextWorld.UNESCO_RELATED_SHOW),
                 onClick = onToggle)
-            .testTag("related-unesco-${refs.joinToString("-")}-$scope")
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .testTag("related-unesco-${refs.joinToString("-")}-$scope"),
+        shape = shape,
+        color = if (expanded) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
     ) {
-        Text(
-            "UNESCO · ${strings.text(kind.labelKey())}$count",
-            style = MaterialTheme.typography.labelSmall,
-            color = kind.tint(),
-            textDecoration = TextDecoration.Underline,
-            modifier = Modifier.weight(1f, fill = false)
-        )
-        Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-            contentDescription = null, tint = kind.tint(), modifier = Modifier.size(16.dp))
+        Row(
+            Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("UNESCO · ${strings.text(kind.labelKey())}$count",
+                style = MaterialTheme.typography.labelMedium,
+                color = if (expanded) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f, fill = false))
+            Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = null, tint = kind.tint(), modifier = Modifier.size(16.dp))
+        }
     }
 }
 
@@ -520,33 +525,42 @@ internal fun RelatedUnescoDetails(
     Surface(
         modifier = modifier.fillMaxWidth().testTag("related-unesco-details-$scope"),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(10.dp)
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text(subject, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(strings.text(UiTextWorld.UNESCO_RELATED_TITLE),
-                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
-                TextButton(onClick = onClose, modifier = Modifier.testTag("related-unesco-done-$scope")) {
+                androidx.compose.material3.FilledTonalButton(onClick = onClose, modifier = Modifier.testTag("related-unesco-done-$scope")) {
                     Text(strings.text(UiText.DONE))
                 }
             }
             Text(strings.text(UiTextWorld.UNESCO_RELATED_EXPLANATION),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             refs.filter { it.isNotEmpty() && it.all(Char::isDigit) }.forEach { ref ->
-                TextButton(
-                    onClick = { runCatching { uriHandler.openUri("https://whc.unesco.org/en/list/$ref/") } },
-                    modifier = Modifier.fillMaxWidth().testTag("related-unesco-property-$ref-$scope"),
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                Surface(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(role = Role.Button) { runCatching { uriHandler.openUri("https://whc.unesco.org/en/list/$ref/") } }
+                        .testTag("related-unesco-property-$ref-$scope"),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        labels[ref]?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                        Text("UNESCO #$ref", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            labels[ref]?.let { Text(it, style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface) }
+                            Text("UNESCO #$ref", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }
-                    Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
             }
         }
