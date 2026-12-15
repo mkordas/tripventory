@@ -1,0 +1,183 @@
+package io.tripventory.compose.imports
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.StepDateField
+import io.tripventory.compose.UiTextImportCleanup
+
+/** Largest pasted route text read at all (5 MB of characters), checked before any tokenising. */
+internal const val ROUTE_PASTE_MAX_CHARS = 5_000_000
+
+/** Largest number of legs one paste may produce; the CSV preview enforces the same 5,000-row ceiling. */
+internal const val ROUTE_PASTE_MAX_LEGS = 5_000
+
+private const val ROUTE_CSV_HEADER = "Date,From,To,Flight_Number"
+private const val ROUTE_SEPARATORS = "-–→>"
+
+internal data class RouteLeg(val origin: String, val destination: String)
+
+/** One leg being dated by the user. [date] is an ISO `yyyy-MM-dd` day, blank until picked. */
+internal data class RouteLegDraft(val origin: String, val destination: String, val date: String = "")
+
+internal sealed interface RouteChainParse {
+    data class Legs(val legs: List<RouteLeg>) : RouteChainParse
+    data object Invalid : RouteChainParse
+    data object TooLong : RouteChainParse
+    data object TooManyLegs : RouteChainParse
+}
+
+/**
+ * Reads a pasted chain such as `KRK → WAW → TPE` into legs. The whole trimmed text must be three-letter codes joined by
+ * `-`, `–`, `→` or `>`, with spaces or tabs allowed around separators. Single pass, no backtracking: nothing is inferred.
+ */
+internal fun parseRouteChain(text: String): RouteChainParse {
+    if (text.length > ROUTE_PASTE_MAX_CHARS) return RouteChainParse.TooLong
+    val s = text.trim()
+    val codes = ArrayList<String>()
+    var i = 0
+    while (true) {
+        if (!isIataCodeAt(s, i)) return RouteChainParse.Invalid
+        codes += s.substring(i, i + 3).uppercase()
+        if (codes.size - 1 > ROUTE_PASTE_MAX_LEGS) return RouteChainParse.TooManyLegs
+        i += 3
+        i = skipBlanks(s, i)
+        if (i == s.length) break
+        if (s[i] !in ROUTE_SEPARATORS) return RouteChainParse.Invalid
+        i = skipBlanks(s, i + 1)
+    }
+    if (codes.size < 2) return RouteChainParse.Invalid
+    return RouteChainParse.Legs(codes.zipWithNext { origin, destination -> RouteLeg(origin, destination) })
+}
+
+/**
+ * The reviewed legs as the existing OpenFlights-style CSV (`Date,From,To,Flight_Number`, one `yyyy-MM-dd,AAA,BBB,` row each).
+ * Returns null while any leg is undated, so nothing is sent until every leg has its own day. No flight numbers or times are added.
+ */
+internal fun routeLegsToCsv(legs: List<RouteLegDraft>): String? {
+    if (legs.isEmpty() || legs.any { !isIsoDay(it.date) }) return null
+    return buildString {
+        append(ROUTE_CSV_HEADER).append('\n')
+        legs.forEach { leg -> append(leg.date).append(',').append(leg.origin).append(',').append(leg.destination).append(",\n") }
+    }
+}
+
+private fun isIataCodeAt(s: String, start: Int): Boolean {
+    if (start + 3 > s.length) return false
+    for (k in start until start + 3) {
+        val c = s[k]
+        if (c !in 'A'..'Z' && c !in 'a'..'z') return false
+    }
+    return true
+}
+
+private fun skipBlanks(s: String, from: Int): Int {
+    var i = from
+    while (i < s.length && (s[i] == ' ' || s[i] == '\t')) i++
+    return i
+}
+
+private fun isIsoDay(value: String): Boolean =
+    value.length == 10 && value[4] == '-' && value[7] == '-' &&
+        value.indices.all { it == 4 || it == 7 || value[it] in '0'..'9' }
+
+/**
+ * Paste-a-route entry on the CSV import card. Parsed legs get one tap date picker each; Review feeds the CSV into the
+ * existing preview via [onReview], so duplicate, overlap and code resolution stay on the server.
+ */
+@Composable
+internal fun RouteChainPasteSection(
+    accountNamespace: String,
+    enabled: Boolean,
+    onReview: (csv: String) -> Unit
+) {
+    val strings = LocalUiStrings.current
+    var pasted by remember(accountNamespace) { mutableStateOf("") }
+    var legs by remember(accountNamespace) { mutableStateOf<List<RouteLegDraft>>(emptyList()) }
+    var parseError by remember(accountNamespace) { mutableStateOf<String?>(null) }
+
+    fun build() {
+        when (val parsed = parseRouteChain(pasted)) {
+            is RouteChainParse.Legs -> {
+                parseError = null
+                // Keep dates already picked for the same leg at the same position, so re-building after an edit does not wipe them.
+                legs = parsed.legs.mapIndexed { index, leg ->
+                    val previous = legs.getOrNull(index)
+                    val keep = previous?.takeIf { it.origin == leg.origin && it.destination == leg.destination }
+                    RouteLegDraft(leg.origin, leg.destination, keep?.date.orEmpty())
+                }
+            }
+            RouteChainParse.Invalid -> { legs = emptyList(); parseError = strings.text(UiTextImportCleanup.ROUTE_PASTE_INVALID) }
+            RouteChainParse.TooLong -> { legs = emptyList(); parseError = strings.text(UiTextImportCleanup.ROUTE_PASTE_TOO_LONG) }
+            RouteChainParse.TooManyLegs -> { legs = emptyList(); parseError = strings.text(UiTextImportCleanup.ROUTE_PASTE_TOO_MANY) }
+        }
+    }
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(
+            strings.text(UiTextImportCleanup.ROUTE_PASTE_HINT),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        OutlinedTextField(
+            value = pasted,
+            onValueChange = { pasted = it },
+            modifier = Modifier.fillMaxWidth().testTag("flight-route-input"),
+            label = { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_INPUT)) },
+            placeholder = { Text("KRK → WAW → TPE") },
+            singleLine = true
+        )
+        OutlinedButton(
+            onClick = { build() },
+            enabled = enabled && pasted.isNotBlank(),
+            modifier = Modifier.testTag("flight-route-build")
+        ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_BUILD)) }
+        parseError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+
+        legs.forEachIndexed { index, leg ->
+            StepDateField(
+                value = leg.date,
+                onValueChange = { picked ->
+                    legs = legs.mapIndexed { i, current -> if (i == index) current.copy(date = picked) else current }
+                },
+                label = strings.text(UiTextImportCleanup.ROUTE_PASTE_LEG, index + 1, leg.origin, leg.destination),
+                tag = "flight-route-leg-$index-date",
+                modifier = Modifier.fillMaxWidth(),
+                optional = false
+            )
+        }
+
+        if (legs.isNotEmpty()) {
+            val csv = routeLegsToCsv(legs)
+            Row(Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = { csv?.let(onReview) },
+                    enabled = enabled && csv != null,
+                    modifier = Modifier.fillMaxWidth().testTag("flight-route-review")
+                ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_REVIEW, legs.size)) }
+            }
+        }
+        Text(
+            strings.text(UiTextImportCleanup.ROUTE_PASTE_PROSE_NOTE),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}

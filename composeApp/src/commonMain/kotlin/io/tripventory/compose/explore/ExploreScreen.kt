@@ -99,6 +99,9 @@ internal fun ExploreScreen(
     onSectionChanged: ((String?) -> Unit)? = null,
     /** Opens the Collectible Entity Card (`#/explore/<id>`) for a search result; null keeps the older per-category jumps. */
     onOpenEntity: ((String) -> Unit)? = null,
+    onSearchEntity: ((String) -> Unit)? = onOpenEntity,
+    quickCapture: Boolean = false,
+    onQuickCaptureHandled: () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
@@ -166,6 +169,9 @@ internal fun ExploreScreen(
                                 onOpenFlights = onOpenFlights,
                                 onOpenFlight = onOpenFlight,
                                 onOpenEntity = onOpenEntity,
+                                onSearchEntity = onSearchEntity,
+                                quickCapture = quickCapture && tab == selectedSection,
+                                onQuickCaptureHandled = onQuickCaptureHandled,
                                 refreshOfflineQueue = refreshOfflineQueue
                             )
                             ExploreSection.VISITS -> VisitHistoryCard(
@@ -204,6 +210,9 @@ private fun ExploreHubContent(
     onOpenFlights: (() -> Unit)?,
     onOpenFlight: ((String) -> Unit)?,
     onOpenEntity: ((String) -> Unit)? = null,
+    onSearchEntity: ((String) -> Unit)? = onOpenEntity,
+    quickCapture: Boolean = false,
+    onQuickCaptureHandled: () -> Unit = {},
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -212,6 +221,7 @@ private fun ExploreHubContent(
     val countriesInView = remember { BringIntoViewRequester() }
     val collectionsInView = remember { BringIntoViewRequester() }
     val searchInView = remember { BringIntoViewRequester() }
+    val captureSearchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(focusSegment, active) {
         if (!active) return@LaunchedEffect
         delay(300) // let the sections below compose before scrolling to them
@@ -226,6 +236,18 @@ private fun ExploreHubContent(
     var selectedUnescoKinds by remember(accountNamespace) { mutableStateOf<Set<io.tripventory.shared.explore.UnescoKind>>(emptySet()) }
     var remotePlaces by remember(accountNamespace) { mutableStateOf(emptyList<PlaceDto>()) }
     var searchingRemote by remember(accountNamespace) { mutableStateOf(false) }
+    LaunchedEffect(quickCapture, active) {
+        if (quickCapture && active) {
+            query = ""
+            selectedCategory = OmniSearchCategory.ALL
+            selectedRarities = emptySet()
+            selectedUnescoKinds = emptySet()
+            androidx.compose.runtime.withFrameNanos { }
+            searchInView.bringIntoView()
+            captureSearchFocus.requestFocus()
+            onQuickCaptureHandled()
+        }
+    }
 
     var countryProgress by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
@@ -367,10 +389,10 @@ private fun ExploreHubContent(
     }
 
     fun handleResultClick(item: OmniSearchResult) {
-        if (onOpenEntity != null && item.id.length == 36 && item.id.count { it == '-' } == 4) {
+        if (onSearchEntity != null && item.id.length == 36 && item.id.count { it == '-' } == 4) {
             // Drop focus first: removing a focused search field mid-navigation makes Compose throw 'layouts are not part of the same hierarchy'.
             focusManager.clearFocus(force = true)
-            onOpenEntity(item.id)
+            onSearchEntity(item.id)
             return
         }
         when (item.category) {
@@ -471,6 +493,7 @@ private fun ExploreHubContent(
     ) {
         OmniSearchBar(
             modifier = Modifier.bringIntoViewRequester(searchInView),
+            searchFocus = captureSearchFocus,
             query = query,
             onQueryChange = { query = it },
             selectedCategory = selectedCategory,
@@ -556,7 +579,8 @@ private fun ExploreHubContent(
             Text(
                 text = strings.text(UiTextWorld.EXPLORE_WORLD_SETS_TITLE),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.testTag("explore-world-collections-title")
             )
 
             val setsFailure = setsError
@@ -608,31 +632,26 @@ private fun ExploreHubContent(
                 val twoColumns = maxWidth >= 640.dp
                 if (twoColumns) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        worldSetEntries.chunked(2).forEach { pair ->
+                        // The detailed UNESCO breakdown deserves the full row. A final unpaired
+                        // collection also fills the row instead of leaving half the screen empty.
+                        val compact = worldSetEntries.filter { it.first.id != "unesco-heritage" }
+                        compact.chunked(2).forEach { pair ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
-                                WorldSetCard(
-                                    summary = pair[0].first,
-                                    onAction = pair[0].second,
-                                    onOpenMember = onOpenEntity,
-                                    onBrowseUnesco = if (pair[0].first.id == "unesco-heritage") ::browseUnesco else null,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                if (pair.size > 1) {
+                                pair.forEach { (summary, action) ->
                                     WorldSetCard(
-                                        summary = pair[1].first,
-                                        onAction = pair[1].second,
-                                        onOpenMember = onOpenEntity,
-                                        onBrowseUnesco = if (pair[1].first.id == "unesco-heritage") ::browseUnesco else null,
+                                        summary = summary, onAction = action, onOpenMember = onOpenEntity,
                                         modifier = Modifier.weight(1f)
                                     )
-                                } else {
-                                    Spacer(Modifier.weight(1f))
                                 }
                             }
+                        }
+                        worldSetEntries.filter { it.first.id == "unesco-heritage" }.forEach { (summary, action) ->
+                            WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
+                                onBrowseUnesco = ::browseUnesco)
                         }
                     }
                 } else {

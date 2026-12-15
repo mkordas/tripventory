@@ -59,7 +59,7 @@ abstract class WebE2ESupport {
         val options = Browser.NewContextOptions()
             .setViewportSize(if (hiDpi) 390 else 1440, if (hiDpi) 844 else 1000)
             .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
-            .setLocale("en-GB")
+            .setLocale(if ("polish" in testInfo.tags) "pl-PL" else "en-GB")
             .setTimezoneId("Europe/Warsaw")
             .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
             .setReducedMotion(
@@ -222,6 +222,8 @@ abstract class WebE2ESupport {
             "Actual departure UTC offset" -> "flight-actual-departure-offset"
             "Local arrival (YYYY-MM-DDTHH:MM:SS)" -> "flight-actual-arrival-local"
             "Actual arrival UTC offset" -> "flight-actual-arrival-offset"
+            "Actual destination IATA, only if diverted" -> "flight-actual-destination"
+            "Booking code" -> "flight-detail-booking-field"
             "Search airports" -> "airport-search"
             "Search flights" -> "flight-filter-search"
             "Search countries, cities, sights or airports" -> "explore-omni-search"
@@ -270,8 +272,8 @@ abstract class WebE2ESupport {
     }
 
     /** Seeds one flight through the real API so list and detail tests do not depend on provider search. */
-    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String) {
-        val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"COMPLETED"}}"""
+    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String, timePrecision: String = "EXACT_INSTANT", status: String = "COMPLETED") {
+        val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"$status","timePrecision":"$timePrecision"}}"""
         val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/flights/manual"))
             .timeout(Duration.ofSeconds(10))
             .header("Content-Type", "application/json")

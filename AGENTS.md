@@ -1,5 +1,11 @@
 # Tripventory agent rules
 
+## Development environment
+- If this chat does not already provide a suitable environment for the repository, consider using the full development container documented in .devcontainer/README.md. It provides the JDK 21 and PostgreSQL/PostGIS setup used by the project.
+- Start it with docker compose -f compose.yaml -f .devcontainer/compose.yaml -f .devcontainer/compose.cli.yaml up --build -d, then run project commands using docker compose with the same files and exec dev. The PR preview image is runtime-only and is not intended for development.
+- When using the container, keep source changes in the mounted checkout. If Docker Engine access is blocked, request the narrow permission required. If the full container is not suitable for a required task, describe the limitation and use another environment that provides the needed tools.
+- Android emulator and iOS/Xcode workflows may need platform tools outside this Linux container. Run those checks in CI or on a suitable platform.
+
 ## Context
 Read ticket, touched code/tests, relevant pinned contracts and sections of:
 - [DOMAIN_RULES](docs/agent/DOMAIN_RULES.md): binding domain/engineering details.
@@ -31,6 +37,7 @@ Start with the sections for your ticket type; read others only when the change t
 - Modular domain/application/infrastructure; stable UUIDs, parameterized indexed SQL, O(U) touched entities + bounded ancestors, no global graph loads.
 - Kotlin files <48 KB (warn 52/fail 64); no datasets/i18n/polygons in Kotlin/migrations. Seven locales via Utf8Properties.parseStrict and existing anchors; catalogue TSV/JSON <512 KB, vectors in composeResources, pure-KMP offline. Forward-only Flyway `V<ticket>__<slug>.sql`, out-of-order. [Storage rules](docs/architecture/STATIC_DATA_STORAGE.md).
 - Dates: StepDateField/StepDateRangeField/StepWhenField tap-only; no typing/popups. Clear focus before removing tapped node; prefer inline web forms.
+- UX copy: concise, idiomatic, gender-neutral user-facing PL/EN; natural wording and count forms, consistent product terms, no technical jargon or literal calques. Preserve facts/consent; keep labels compact, details contextual. Check raw locale parity, placeholders and rendered layouts.
 - Premium UI: [PRODUCT_PRINCIPLES §5](docs/architecture/PRODUCT_PRINCIPLES.md#5-premium-coherent-ui-mandatory) is binding. Pin reference, placement, hierarchy and states before coding. Craft every element; reuse explorable entity chips/cards and the sole dark theme; no system-theme switching or light app variant. Existing weak UI is no excuse. Verify 200% text/reduced motion. Independent MED+ UI review; HIGH for unresolved/new design, signature art, motion/share. Separate design verdict on current CI screenshot comment per TEST_STRATEGY; fix/reinspect before readiness. Green CI ≠ design approval.
 - Test changed behavior at lowest meaningful layer: pure shared/fakes/MockEngine, real PostGIS Testcontainers (no H2/live providers/PII), Compose Wasm Playwright (stable locators, no fixed sleeps/console errors, PR smoke/nightly full). Reuse coverage; broaden on shared owner/schema/cross-cutting changes. No waived tests or invented results.
 
