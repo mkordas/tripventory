@@ -78,6 +78,12 @@ if a[0] == "api":
     elif path.startswith("repos/") and "/codespaces?" in path:
         if mode != "absent" or state_file.exists():
             print("tv-managed")
+    elif path == "user/codespaces/tv-managed/stop":
+        if mode == "stop-denied":
+            print("HTTP 403", file=sys.stderr)
+            sys.exit(1)
+        s["state"] = "Shutdown"
+        save()
     elif path == "user/codespaces/tv-managed":
         if "-X" in a and a[a.index("-X")+1] == "PATCH":
             s["display_name"] = next(x.split("=",1)[1] for x in a if x.startswith("display_name="))
@@ -210,13 +216,13 @@ class PreviewControlsTest(unittest.TestCase):
 
     def test_stop_never_creates_or_builds(self):
         self.succeeded(self.run_script("preview-launch.sh", "stop", PREVIEW_MODE="preview-stop"))
-        self.assertTrue(any(command[:2] == ["codespace", "stop"] for command in self.commands()))
-        self.assertFalse(any(command[:2] == ["codespace", "ssh"] or ("-X" in command and any("/codespaces" in arg for arg in command)) for command in self.commands()))
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in command for command in self.commands()))
+        self.assertFalse(any(command[:2] == ["codespace", "ssh"] or ("POST" in command and "repos/owner/repo/codespaces" in command) for command in self.commands()))
         self.assertTrue(any("repos/owner/repo/actions/runs/122/cancel" in c for c in self.commands()))
 
     def test_stop_refuses_unrelated_codespace(self):
         self.assertNotEqual(0, self.run_script("preview-launch.sh", "invalid", PREVIEW_MODE="preview-stop").returncode)
-        self.assertFalse(any(command[:2] == ["codespace", "stop"] for command in self.commands()))
+        self.assertFalse(any("user/codespaces/tv-managed/stop" in command for command in self.commands()))
 
     def test_stop_of_shutdown_machine_does_not_wake_it(self):
         self.succeeded(self.run_script("preview-launch.sh", "shutdown", PREVIEW_MODE="preview-stop"))
@@ -225,7 +231,7 @@ class PreviewControlsTest(unittest.TestCase):
     def test_launch_rejects_old_timeout_before_ssh(self):
         self.assertNotEqual(0, self.run_script("preview-launch.sh", "old-timeout", PREVIEW_MODE="preview").returncode)
         self.assertFalse(any(command[:2] in (["codespace", "ssh"], ["codespace", "cp"]) for command in self.commands()))
-        self.assertTrue(any(command[:2] == ["codespace", "stop"] for command in self.commands()))
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in command for command in self.commands()))
 
     def test_running_exact_revision_skips_bundle_transfer_and_records_lease(self):
         self.succeeded(self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview"))
@@ -252,7 +258,7 @@ class PreviewControlsTest(unittest.TestCase):
     def test_disk_probe_corrupt_cache_stops_before_fallback_build(self):
         self.succeeded(self.run_script("preview-launch.sh", "probe-corrupt", PREVIEW_MODE="preview-probe"))
         self.assertIn("miss=true", self.output.read_text())
-        self.assertTrue(any(c[:2] == ["codespace","stop"] for c in self.commands()))
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
 
     def test_old_request_cannot_launch_or_stop_after_newer_request(self):
         for mode in ("preview", "preview-stop", "preview-probe"):
@@ -273,7 +279,7 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertFalse(any(c[0] == "codespace" for c in self.commands()))
         self.succeeded(self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview-expire",
             PREVIEW_EXPECTED_CODESPACE="tv-managed", PREVIEW_EXPECTED_MARKER=MARKER))
-        self.assertTrue(any(c[:2] == ["codespace","stop"] for c in self.commands()))
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
         self.assertFalse(any(c[:2] == ["codespace","ssh"] for c in self.commands()))
 
     def test_legacy_machine_requires_explicit_migration_but_can_stop(self):
@@ -288,7 +294,7 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("Codespace entered Failed", result.stderr)
         self.assertFalse(any(c[:2] == ["codespace", "ssh"] for c in self.commands()))
-        self.assertTrue(any(c[:2] == ["codespace", "stop"] for c in self.commands()))
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
 
     def test_stop_denied_is_not_reported_as_success(self):
         result = self.run_script("preview-launch.sh", "stop-denied", PREVIEW_MODE="preview-stop")

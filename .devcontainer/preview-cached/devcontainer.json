@@ -14,5 +14,6 @@
   "otherPortsAttributes": {
     "onAutoForward": "ignore"
   },
-  "image": "ghcr.io/mkordas/tripventory-preview:runtime-v1"
+  "image": "ghcr.io/mkordas/tripventory-preview:runtime-v2",
+  "postStartCommand": "sudo -n /usr/local/sbin/tripventory-preview-start-ssh"
 }
