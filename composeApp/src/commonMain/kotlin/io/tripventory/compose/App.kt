@@ -325,11 +325,12 @@ fun App(
             if (raw.isNotBlank() && raw != canonical) platformSetRouteHash(canonical)
         }
     }
-    val airportCounters by produceState(emptyMap<String, AirportCounters>(), airportCatalogue, pendingMutations.size, state.savedFlights.size, route is AppRoute.FlightDetail) {
+    val airportRevision by airportCatalogue.revision.collectAsState()
+    val airportCounters by produceState(emptyMap<String, AirportCounters>(), airportCatalogue, airportRevision, pendingMutations.size, state.savedFlights.size, route is AppRoute.FlightDetail) {
         if (route is AppRoute.FlightDetail) value = loadAirportCounters(airportCatalogue.all(), readCache, offlineOutbox)
     }
-    val airportsByIata by produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, pendingMutations.size, selectedDestination == AppDestination.FLIGHTS) {
-        if (selectedDestination == AppDestination.FLIGHTS) value = runCatching { airportCatalogue.all().associateBy { it.iataCode } }.getOrDefault(emptyMap())
+    val airportsByIata by produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, airportRevision, selectedDestination == AppDestination.FLIGHTS) {
+        if (selectedDestination == AppDestination.FLIGHTS) bestEffort { value = airportCatalogue.all().associateBy { it.iataCode } }
     }
     val weatherSource = remember { OpenMeteoWeatherSource() }
 

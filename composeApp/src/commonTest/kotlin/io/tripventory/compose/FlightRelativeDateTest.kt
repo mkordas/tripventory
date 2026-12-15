@@ -28,6 +28,10 @@ class FlightRelativeDateTest {
         assertNull(label("2020-05-01", "2026-12-15", status = "CANCELLED"))
         assertNull(label("2020-05-01", "2026-12-15", status = "UNCONFIRMED"))
         assertNull(label("2020-05-01", "2026-12-15", status = "PLANNED"))
+        assertEquals("Scheduled tomorrow", label("2026-12-16", "2026-12-15", status = "CONFIRMED"))
+        assertEquals("6 years and 228 days ago", label("2020-05-01", "2026-12-15", status = "DIVERTED"))
+        assertEquals("12 lat temu", label("2014-12-15", "2026-12-15", "pl"))
+        assertEquals("22 lata temu", label("2004-12-15", "2026-12-15", "pl"))
     }
 
     @Test

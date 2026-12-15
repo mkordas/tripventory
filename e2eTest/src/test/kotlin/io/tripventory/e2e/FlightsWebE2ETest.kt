@@ -69,10 +69,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val timeZones = page.locator("#flight-detail-timezones")
         val weather = page.locator("#flight-detail-weather")
         val remove = page.locator("#flight-detail-remove")
-        val departureTile = page.locator("[id='flight-airport-open-KRK'],[id='airport-card-KRK']").first()
-        val arrivalTile = page.locator("[id='flight-airport-open-FRA'],[id='airport-card-FRA']").first()
-        revealBelow(departureTile)
+        val departureTile = page.locator("#airport-card-KRK")
+        val arrivalTile = page.locator("#airport-card-FRA")
+        // The catalogue is intentionally refreshed in the background on a cold start.
+        // Wait at the top rather than scrolling the as-yet-uncomposed header off-screen.
+        departureTile.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         arrivalTile.waitFor()
+        page.locator("#flight-detail-countdown").waitFor()
+        assertTrue(page.locator("#flight-detail-countdown").textContent().contains("years"))
         assertEquals(0, page.locator("[id^='airport-rarity-explanation-']").count(), "Rarity explanation belongs in the airport details")
         assertEquals(0, page.locator("[id^='airport-collector-state-']").count(), "Personal airport history must not clutter the route")
         captureEvidence("flight-detail-wide-dark")
@@ -102,6 +106,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.reload()
         page.locator("#flight-detail-number").waitFor()
         page.locator("#flight-detail-route-horizontal").waitFor()
+        departureTile.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        arrivalTile.waitFor()
         val originBounds = departureTile.boundingBox()!!
         val destinationBounds = arrivalTile.boundingBox()!!
         assertTrue(originBounds.x + originBounds.width <= destinationBounds.x, "Mobile route endpoints must be side by side")

@@ -8,13 +8,13 @@ import kotlinx.datetime.plus
 /** Calendar-relative text, using the departure airport's date rather than rounded 24-hour periods. */
 internal fun flightRelativeDateLabel(departure: LocalDate, today: LocalDate, status: String, strings: UiStrings): String? {
     val days = today.daysUntil(departure)
-    if (status == "PLANNED") return when {
+    if (status == "PLANNED" || status == "CONFIRMED") return when {
         days > 1 -> strings.text(UiTextAviation.FLIGHTD_IN_DAYS, days)
         days == 1 -> strings.text(UiTextAviation.FLIGHTD_TOMORROW)
         days == 0 -> strings.text(UiTextAviation.FLIGHTD_TODAY)
         else -> null
     }
-    if (status != "COMPLETED" && status != "DIVERTED" || days > 0) return null
+    if ((status != "COMPLETED" && status != "DIVERTED") || days > 0) return null
     if (days == 0) return strings.text(UiTextAviation.FLIGHTD_FLEW_TODAY)
     if (days == -1) return strings.text(UiTextAviation.FLIGHTD_YESTERDAY)
     var years = today.year - departure.year
