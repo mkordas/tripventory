@@ -25,7 +25,7 @@ Goal: maintain a provisional shortlist of exactly 3,000 credible world-class can
 - A seeded catalogue entry is not automatically entitled to a shortlist position. Compare iconic omissions and weak existing entries directly, regardless of country. Keep discarded nominations in the discovery/reserve pool; shortlist removals never delete runtime entities, memberships or visits.
 - Resolve duplicate aliases using evidence and reuse the canonical slug; broader UNESCO properties and nested experiences are scope relationships, not automatically synonyms. Keep a single ranking slot for substantially the same experience. No automatic entity merging.
 - Validate the selected snapshot with `python3 docs/research/top-1000/validate.py --file docs/research/top-1000/shortlist.tsv --coverage`. Require exactly 3,000 unique IDs, matching rows in the nomination pool, no unresolved exact name/alias collisions and explicit review of semantic overlaps. Coverage counts are informational, not targets.
-- December 15 editorial correction: 167 replacements versus the first 3,000-row shortlist, including omitted icons, duplicate and scope corrections, and weaker entries moved out of the selection. This is a targeted review, not independent source verification or a final ranking. The remaining unverified nominations must be checked before scoring.
+- December 15 editorial audits: successive targeted passes challenge omitted icons, duplicate scopes and weaker entries. Replacement counts are tracked in Git history; no final ranking or independent exhaustive source verification yet.
 
 ## Scoring v0.1 (proposed; pilot before mass scoring)
 
@@ -48,3 +48,24 @@ Pilot: independently score 30–50 mixed places spanning score bands and contine
 Audit coverage by country/region and category; discover missing contenders and challenge weak entries. Aim for ~3,000 genuine candidates, not an arbitrary minimum per country. Independently rescore the boundary and top 100, compare neighbouring and cross-category contenders, and resolve material disagreements with human review. Keep provisional score ties; `--rank` sorts only scored rows, tie by ID for reproducibility, not quality. Later freeze a reviewed 1..1000 editorial ordering, keep reserve candidates, record edition and explicit tie decisions. No claim that small score differences are statistically meaningful or that a majority agrees absent representative evidence.
 
 Publication is a separate approved task: reconcile with canonical GeoEntity/UNESCO identities and verified coordinates/licences, reuse existing catalogue loader/collections and all locales, preserve visits and stable IDs, version the edition. Never use staging data to create or merge runtime entities automatically.
+
+## December 15 thematic audit: natural history and marine life
+
+12 shortlist replacements; seven editorial nominations gained direct evidence (Apo Reef is on the tentative list, not inscribed). Existing UNESCO references for Joggins, Mistaken Point, Miguasha and Chengjiang were reviewed. No quotas; conventional beach entries remain in the nomination pool, and broad Greenland/Danakil entries remain available outside the shortlist. Dallol and Erta Ale remain distinct experiences. White Pocket is distinct from the Wave. Scores remain blank.
+
+| Removed ID | Selected ID | Editorial rationale |
+|---|---|---|
+| greenland | unesco-1285 | Whole territory rather than bounded attraction; Carboniferous fossil coast |
+| danakil | lonar-crater-lake | Broad overlapping depression; retain Dallol and Erta Ale; meteorite-impact crater |
+| aruba-baby-beach | apo-reef-natural-park | Replace conventional beach with exceptional coral reef system (tentative list, not inscription) |
+| bavaro-beach | atauro-island-coral-reefs | Exceptional reef biodiversity |
+| bequia-princess-margaret-beach | kaikoura-whale-waters | Distinct offshore canyon and sperm whale encounters |
+| darkwood-beach | bisti-de-na-zin-wilderness | Distinctive erosional badlands |
+| doctor-s-cave-beach | unesco-1497 | Ediacaran fossil-bearing coastal exposures |
+| gouverneur-beach | okefenokee-swamp | Distinctive intact peatland and wildlife experience |
+| les-salines-beach | unesco-686 | Devonian fossil record |
+| mustique-macaroni-beach | naracoorte-caves | Accessible fossil cave system; not the entire serial UNESCO property |
+| pinney-s-beach | white-pocket-vermilion-cliffs | Distinct sandstone formations, separate from Coyote Buttes |
+| santa-maria-beach-sal | unesco-1388 | Cambrian fossil record |
+
+Validation: programmatic JavaScript structural and pool-consistency checks, 3,000 rows, zero shortlist normalized label collisions; Python validator not executed in this session. Remaining editorial-source markers: 2316.
