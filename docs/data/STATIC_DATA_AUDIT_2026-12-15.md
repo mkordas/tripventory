@@ -43,3 +43,5 @@
 ## Seventh pass: close legacy name-source coverage
 - Add the final 20 IATA code identities in the expanded TV-412 legacy name source: OO, 9C, F3, U6, 4Y, WK, WF, D7, XJ, ID, OD, QG, FM, FX, YX, MQ, SM, BJ, FV, DP. Backend now has 197 records and zero uncovered codes in that source. This does not imply full coverage of all artwork identities, marketing codes or global operators. Dates are approximate operational years, not proven designator-assignment intervals; Citilink uses its independent 2012 AOC, Rossiya its 2006 merged operator, Envoy the 1998 merged operator. FedEx is an operator reference, not a passenger airline or a change to the non-passenger artwork gate.
 - Keep generator inputs and sorted backend projection synchronized. Add identity regression coverage. Merge current main without changes to the preview workflow.
+
+- Reject orphaned components, wrong parent-scoped IDs, globally duplicate geometry IDs, invalid coordinates and inconsistent declared counts in the actual backend loader before the importer writes anything. Mirror ID constraints in the offline audit; regression fixtures cover malformed inputs.

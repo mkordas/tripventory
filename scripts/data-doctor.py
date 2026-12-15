@@ -275,7 +275,7 @@ def audit(root, as_of):
     unesco = tsv(cat / "sets/unesco-sites.tsv")
     components = tsv(cat / "sets/unesco-components.tsv")
     refs = unique(unesco, lambda r: r["unesco_ref"], "UNESCO_ID")
-    unique(components, lambda r: (r["unesco_ref"], r["component_ref"]), "UNESCO_COMPONENT_ID")
+    unique(components, lambda r: r["component_ref"], "UNESCO_COMPONENT_ID")
     component_counts = collections.Counter(r["unesco_ref"] for r in components)
     for row in unesco:
         record("UNESCO_COUNTRY", set(row["country_codes"].split("|")) <= (iso3 | {"KOSOVO"}), row["unesco_ref"])
@@ -287,7 +287,8 @@ def audit(root, as_of):
            western_front_refs == {f"1567-{index:03d}" for index in range(1, 140)},
            "UNESCO 1567: WHC/23/45.COM/8B, pp.150-154 defines 139 component IDs")
     for row in components:
-        record("UNESCO_COMPONENT", row["unesco_ref"] in refs and point_ok(row), row["component_ref"])
+        record("UNESCO_COMPONENT", row["unesco_ref"] in refs and point_ok(row) and
+               bool(re.fullmatch(re.escape(row["unesco_ref"]) + r"-[0-9]+", row["component_ref"])), row["component_ref"])
     meta = properties(cat / "sets/unesco-source.properties")
     record("UNESCO_SNAPSHOT", len(refs) == int(meta["record_count"]) == int(meta["official_record_count"]), "Snapshot counts disagree")
     record("UNESCO_ATTRIBUTION", all(meta.get(k) for k in ("publisher", "source_url", "license", "attribution")), "Missing source metadata")

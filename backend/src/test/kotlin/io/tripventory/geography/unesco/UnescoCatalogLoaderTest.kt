@@ -4,6 +4,7 @@ import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class UnescoCatalogLoaderTest {
@@ -52,6 +53,22 @@ class UnescoCatalogLoaderTest {
         val tyneCot = site.components.single { it.ref == "1567-024" }
         assertEquals(50.88722, tyneCot.latitude, 0.00001)
         assertEquals(2.99917, tyneCot.longitude, 0.00001)
+    }
+
+    @Test
+    fun rejectsMalformedOrIncompleteComponentInventoriesBeforeImport() {
+        val loader = UnescoCatalogLoader()
+        fun site(ref: String, count: String) = listOf(ref, "", "10", "20", "FRA", "", count)
+        val one = listOf(site("1", "1"))
+        val valid = listOf("1", "1-001", "10", "20")
+        assertEquals(listOf(UnescoComponent("1-001", 10.0, 20.0)), loader.parseComponents(one, listOf(valid))["1"])
+        assertFailsWith<IllegalArgumentException> { loader.parseComponents(one, emptyList()) }
+        assertFailsWith<IllegalArgumentException> { loader.parseComponents(listOf(site("1", "-1")), emptyList()) }
+        assertFailsWith<IllegalArgumentException> { loader.parseComponents(listOf(site("1", "2")), listOf(valid, valid)) }
+        assertFailsWith<IllegalArgumentException> { loader.parseComponents(one, listOf(listOf("2", "2-001", "10", "20"))) }
+        assertFailsWith<IllegalArgumentException> { loader.parseComponents(one, listOf(listOf("1", "2-001", "10", "20"))) }
+        assertFailsWith<IllegalArgumentException> { loader.parseComponents(one, listOf(listOf("1", "1-001", "NaN", "20"))) }
+        assertFailsWith<IllegalArgumentException> { loader.parseComponents(one, listOf(listOf("1"))) }
     }
 
     @Test
