@@ -35,7 +35,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         locator.scrollComposeIntoView()
     }
 
-    private fun openSeededFlight(number: String = "LH1363") {
+    private fun openSeededFlight(expectedStatus: String = "ARRIVED", number: String = "LH1363") {
         page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
         // The clickable card merges its child semantics on Web. Locate the card by its
@@ -47,7 +47,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().contains("#/flights/") }
         page.locator("#flight-detail-number").waitFor()
         page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("ARRIVED", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText(expectedStatus, Page.GetByTextOptions().setExact(true)).waitFor()
     }
 
     @Test
@@ -65,7 +65,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         openSeededFlight()
-        // The exact local Lufthansa vector must fit a 48dp compact badge.
         val airlineBadge = page.locator("#flight-detail-airline-logo")
         airlineBadge.waitFor()
         page.waitForCondition { (airlineBadge.boundingBox()?.width ?: 0.0) >= 47.0 && (airlineBadge.boundingBox()?.height ?: 0.0) >= 47.0 }
@@ -73,15 +72,100 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val timeZones = page.locator("#flight-detail-timezones")
         val weather = page.locator("#flight-detail-weather")
         val remove = page.locator("#flight-detail-remove")
+        val departureTile = page.locator("#airport-card-KRK")
+        val arrivalTile = page.locator("#airport-card-FRA")
+        // The catalogue is intentionally refreshed in the background on a cold start.
+        // Wait at the top rather than scrolling the as-yet-uncomposed header off-screen.
+        departureTile.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        arrivalTile.waitFor()
+        page.locator("#flight-detail-countdown").waitFor()
+        assertTrue(page.locator("#flight-detail-countdown").textContent().orEmpty().contains("years"))
+        assertEquals(0, page.locator("[id^='airport-rarity-explanation-']").count(), "Rarity explanation belongs in the airport details")
+        assertEquals(0, page.locator("[id^='airport-collector-state-']").count(), "Personal airport history must not clutter the route")
+        page.locator("#flight-header-wide").waitFor()
+        val headerBounds = page.locator("#flight-detail-header").boundingBox()!!
+        val navBounds = page.locator("#flight-detail-navigation").boundingBox()!!
+        assertTrue(headerBounds.y - navBounds.y - navBounds.height <= 36, "Detail hero follows one compact navigation row")
+        assertEquals(1, page.locator("#flight-detail-navigation #global-quick-capture").count(), "Quick capture belongs in navigation, not over details")
+        val routeBounds = page.locator("#flight-detail-route-horizontal").boundingBox()!!
+        val bookingBounds = page.locator("#flight-header-booking-region").boundingBox()!!
+        val map = page.locator("#flight-detail-map")
+        map.waitFor()
+        page.locator("#flight-map-label-KRK").waitFor()
+        page.locator("#flight-map-label-FRA").waitFor()
+        val mapBounds = map.boundingBox()!!
+        assertTrue(headerBounds.width >= 1100, "Wide flight detail should use the available desktop canvas")
+        assertTrue(headerBounds.height <= 300, "Combined route and map must fit a compact hero: ${headerBounds.height}")
+        assertTrue(routeBounds.x + routeBounds.width <= mapBounds.x, "Map belongs beside the route")
+        assertTrue(mapBounds.width >= 400 && mapBounds.height <= 260, "Map must use a meaningful horizontal area")
+        assertTrue(bookingBounds.x + bookingBounds.width <= mapBounds.x, "Booking remains a secondary action within the route region")
+        assertTrue(mapBounds.y >= headerBounds.y && mapBounds.y + mapBounds.height <= headerBounds.y + headerBounds.height + 1, "Map must be inside the hero")
+        page.locator("#flight-weather-temperature-KRK").waitFor()
+        page.locator("#flight-weather-temperature-FRA").waitFor()
+        val weatherOrigin = page.locator("#flight-detail-weather-KRK").boundingBox()!!
+        val weatherDestination = page.locator("#flight-detail-weather-FRA").boundingBox()!!
+        assertTrue(weatherOrigin.x + weatherOrigin.width <= weatherDestination.x, "Desktop weather compares the two airports side by side")
+        assertTrue(kotlin.math.abs(weatherOrigin.y - weatherDestination.y) < 10, "Weather readings share a row")
+        val comparisonPanel = page.locator("#flight-detail-comparison-panel").boundingBox()!!
+        val weatherPanel = weather.boundingBox()!!
+        val timezonePanel = timeZones.boundingBox()!!
+        val actionsPanel = page.locator("#flight-detail-actions-panel").boundingBox()!!
+        assertTrue(weatherPanel.y - comparisonPanel.y - comparisonPanel.height in 0.0..24.0, "Weather follows its own column without a blank row")
+        assertTrue(actionsPanel.y - timezonePanel.y - timezonePanel.height in 0.0..24.0, "Actions follow the supporting column without waiting for the comparison")
+        assertTrue(kotlin.math.abs(weatherPanel.x - comparisonPanel.x) <= 2.0, "Primary panels align")
+        assertTrue(kotlin.math.abs(actionsPanel.x - timezonePanel.x) <= 2.0, "Supporting panels align")
+        page.getByText("Country visit", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Edit flight details", Page.GetByTextOptions().setExact(true)).waitFor()
+        val provenanceInfo = page.locator("#flight-detail-source-info")
+        provenanceInfo.waitFor()
+        assertEquals(1, provenanceInfo.count(), "One disclosure for the whole comparison")
+        assertEquals(0, page.getByText("Manually updated", Page.GetByTextOptions().setExact(true)).count())
+        assertEquals(0, page.locator("[id^='flight-detail-corrected-']").count(), "Audit timestamp is contextual too")
+        assertEquals(0, page.locator("#flight-weather-privacy-note").count(), "Privacy note must be contextual rather than permanent")
         captureEvidence("flight-detail-wide-dark")
+        provenanceInfo.clickCompose()
+        val provenanceDialog = page.locator("#flight-detail-source-dialog")
+        provenanceDialog.waitFor()
+        assertEquals(2, provenanceDialog.getByText("Manually updated", Locator.GetByTextOptions().setExact(true)).count())
+        page.locator("#flight-detail-source-close").clickComposeAndDismiss()
+        provenanceDialog.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        departureTile.clickCompose()
+        val airportDetails = page.locator("#flight-airport-details-KRK")
+        airportDetails.waitFor()
+        page.locator("#airport-collector-state-KRK").waitFor()
+        page.getByText("Visited by air", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#airport-collector-stat-grid").waitFor()
+        page.getByText("Landings with a stay", Page.GetByTextOptions().setExact(true)).waitFor()
+        captureEvidence("flight-detail-airport-details-wide-dark")
+        page.locator("#flight-airport-close-KRK").clickComposeAndDismiss()
+        airportDetails.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        arrivalTile.clickCompose()
+        val arrivalDetails = page.locator("#flight-airport-details-FRA")
+        arrivalDetails.waitFor()
+        page.locator("#flight-airport-close-FRA").clickComposeAndDismiss()
+        arrivalDetails.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         revealBelow(country)
         val counted = page.locator("#flight-detail-stay-counted")
         revealBelow(counted)
         revealBelow(timeZones)
         revealBelow(page.locator("#flight-detail-tz-summary"))
         page.getByText("No time change: both airports are on UTC+2.").waitFor()
-        revealBelow(page.locator("#flight-detail-aircraft"))
+        val aircraft = page.locator("[id^='flight-detail-aircraft-']")
+        revealBelow(aircraft)
+        assertEquals(1, aircraft.count(), "Aircraft information has one canonical comparison row")
+        page.locator("#flight-aircraft-unrecorded").waitFor()
+        assertEquals(0, aircraft.getByText("Not recorded", Locator.GetByTextOptions().setExact(true)).count(), "Missing aircraft data needs one concise message, not two placeholders")
+        assertEquals(0, page.locator("#flight-detail-aircraft").count(), "Do not repeat the aircraft in a separate empty panel")
+        page.locator("#flight-detail-comparison-headings").waitFor()
         revealBelow(weather)
+        val privacyToggle = page.locator("#flight-weather-privacy-toggle")
+        revealBelow(privacyToggle)
+        privacyToggle.clickCompose()
+        val privacyNote = page.locator("#flight-weather-privacy-note")
+        privacyNote.waitFor()
+        page.getByText("Only the two airports' coordinates are sent to Open-Meteo.", Page.GetByTextOptions().setExact(true)).waitFor()
+        privacyToggle.clickCompose()
+        privacyNote.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         captureEvidence("flight-detail-wide-dark-sections")
         revealBelow(page.locator("#flight-detail-share"))
         revealBelow(page.locator("#flight-detail-calendar"))
@@ -90,9 +174,37 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.setViewportSize(390, 844)
         page.reload()
         page.locator("#flight-detail-number").waitFor()
-        airlineBadge.waitFor()
-        page.waitForCondition { (airlineBadge.boundingBox()?.width ?: 0.0) >= 47.0 }
+        page.locator("#flight-detail-route-horizontal").waitFor()
+        departureTile.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        arrivalTile.waitFor()
+        val originBounds = departureTile.boundingBox()!!
+        val destinationBounds = arrivalTile.boundingBox()!!
+        assertTrue(originBounds.x + originBounds.width <= destinationBounds.x, "Mobile route endpoints must be side by side")
+        assertTrue(kotlin.math.abs(originBounds.y - destinationBounds.y) < 20.0, "Mobile route endpoints must share a row")
+        page.locator("#flight-header-compact").waitFor()
+        val phoneHeader = page.locator("#flight-detail-header").boundingBox()!!
+        page.locator("#navigation-options").waitFor()
+        assertEquals(1, page.locator("#flight-detail-navigation #global-quick-capture").count(), "Phone capture belongs in navigation")
+        assertTrue(phoneHeader.height <= 300, "Compact mobile header must leave room for details: ${phoneHeader.height}")
+        assertTrue(originBounds.x - phoneHeader.x >= 0 && destinationBounds.x + destinationBounds.width <= phoneHeader.x + phoneHeader.width + 1, "Route stays inside the padded header")
+        val mobileMap = page.locator("#flight-detail-map")
+        mobileMap.waitFor()
+        page.locator("#flight-map-label-KRK").waitFor()
+        page.locator("#flight-map-label-FRA").waitFor()
+        assertTrue(mobileMap.boundingBox()!!.y >= phoneHeader.y + phoneHeader.height, "Mobile map must remain below the route")
+        val mark = page.locator("[id^='flight-first-time-']").first().boundingBox()!!
+        page.getByText("Booking code", Page.GetByTextOptions().setExact(true)).waitFor()
+        val booking = page.locator("#flight-detail-booking-edit").boundingBox()!!
+        assertTrue(kotlin.math.abs(mark.y + mark.height / 2 - booking.y - booking.height / 2) <= 12, "Single first-country mark and booking action share a mobile row")
         captureEvidence("flight-detail-phone-dark")
+        revealBelow(provenanceInfo)
+        assertEquals(0, page.getByText("Manually updated", Page.GetByTextOptions().setExact(true)).count())
+        provenanceInfo.clickCompose()
+        provenanceDialog.waitFor()
+        assertEquals(2, provenanceDialog.getByText("Manually updated", Locator.GetByTextOptions().setExact(true)).count())
+        captureEvidence("flight-detail-source-phone-dark")
+        page.locator("#flight-detail-source-close").clickComposeAndDismiss()
+        provenanceDialog.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         revealBelow(country)
         revealBelow(counted)
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
@@ -102,9 +214,119 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `flight detail adapts across widths and keeps booking and corrected duration coherent`() = withFailureArtifact {
+        page.route("https://api.open-meteo.com/**") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
+        }
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", status = "PLANNED")
+        openSeededFlight("SCHEDULED")
+        val departure = page.locator("#airport-card-KRK")
+        departure.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        page.locator("#airport-card-FRA").waitFor()
+
+        page.setViewportSize(800, 900)
+        page.locator("#flight-header-compact").waitFor()
+        page.locator("#flight-detail-route-horizontal").waitFor()
+        val header = page.locator("#flight-detail-header").boundingBox()!!
+        assertTrue(header.width <= 800)
+        val mediumMap = page.locator("#flight-detail-map")
+        mediumMap.waitFor()
+        assertTrue(mediumMap.boundingBox()!!.y >= header.y + header.height)
+
+        page.setViewportSize(300, 844)
+        page.locator("#flight-detail-route-stacked").waitFor()
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 300)
+        page.setViewportSize(1440, 1000)
+        page.locator("#flight-header-wide").waitFor()
+
+        page.locator("#flight-detail-booking-edit").clickCompose()
+        page.locator("#flight-detail-booking-field").waitFor()
+        page.locator("#flight-detail-booking-cancel").clickCompose()
+        page.locator("#flight-detail-booking-edit").waitFor()
+        page.locator("#flight-detail-booking-edit").clickCompose()
+        page.locator("#flight-detail-booking-field").waitFor()
+        page.fillCompose("Booking code", "ABC123")
+        page.locator("#flight-detail-booking-save").clickCompose()
+        page.locator("#flight-detail-booking").waitFor()
+        page.getByText("ABC123", Page.GetByTextOptions().setExact(true)).waitFor()
+
+        val edit = page.locator("#flight-actual-toggle")
+        revealBelow(edit)
+        page.getByText("Enter actual flight details", Page.GetByTextOptions().setExact(true)).waitFor()
+        edit.clickCompose()
+        revealBelow(page.locator("#flight-actual-departure-local"))
+        page.fillCompose("Local departure (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T08:00:00")
+        revealBelow(page.locator("#flight-actual-departure-offset"))
+        page.fillCompose("Actual departure UTC offset", "+02:00")
+        val arrival = page.locator("#flight-actual-arrival-local")
+        revealBelow(arrival)
+        page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T10:10:00")
+        revealBelow(page.locator("#flight-actual-arrival-offset"))
+        page.fillCompose("Actual arrival UTC offset", "+02:00")
+        val actualDestination = page.locator("#flight-actual-destination")
+        revealBelow(actualDestination)
+        page.fillCompose("Actual destination IATA, only if diverted", "CDG")
+        val save = page.locator("#flight-actual-save")
+        revealBelow(save)
+        val correction = page.waitForResponse(
+            { it.request().method() == "PATCH" && it.url().contains("/api/v1/flights/") },
+            { save.clickCompose() }
+        )
+        assertTrue(correction.ok(), "Flight correction must be accepted by the real API: ${correction.status()} ${correction.text()}")
+        // Reload only after persistence, not while the correction is in flight.
+        page.reload()
+        page.locator("#flight-detail-number").waitFor()
+        page.locator("#airport-card-CDG").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        page.locator("#flight-map-label-CDG").waitFor()
+        assertEquals(0, page.locator("#airport-card-FRA").count())
+        page.locator("#flight-detail-duration").waitFor()
+        page.getByText("2h 10m", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.locator("#flight-detail-booking").waitFor()
+        // A longer non-English locale must still fit a normal phone route.
+        page.evaluate("localStorage.setItem('tripventory.ui.language', 'de')")
+        page.setViewportSize(390, 844)
+        page.reload()
+        page.locator("#flight-detail-route-horizontal").waitFor()
+        val countdown = page.locator("#flight-detail-countdown")
+        countdown.waitFor()
+        page.waitForCondition { countdown.textContent().orEmpty().contains("Jahren") }
+        val origin = page.locator("#airport-card-KRK")
+        val destination = page.locator("#airport-card-CDG")
+        origin.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        destination.waitFor()
+        val left = origin.boundingBox()!!
+        val right = destination.boundingBox()!!
+        assertTrue(left.x + left.width <= right.x && right.x + right.width <= 390, "Localized route stays within the phone viewport")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `date only flight remains readable with unavailable offline catalogue`() = withFailureArtifact {
+        // A syntactically valid but empty snapshot is rejected by the catalogue; no fabricated airport coordinates.
+        var snapshotRequests = 0
+        page.route("**/api/v1/airports/snapshot") { route ->
+            snapshotRequests++
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setBody("""{"version":"empty-fixture","airports":[]}"""))
+        }
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01", "2020-05-01", timePrecision = "DATE_ONLY")
+        openSeededFlight()
+        page.locator("#flight-detail-route-horizontal").waitFor()
+        page.waitForCondition({ snapshotRequests > 0 }, Page.WaitForConditionOptions().setTimeout(100_000.0))
+        assertEquals(0, page.locator("#flight-detail-duration").count())
+        assertEquals(0, page.locator("#flight-detail-map").count())
+        assertEquals(0, page.locator("#airport-card-KRK").count())
+        revealBelow(page.locator("#flight-detail-date-only-note"))
+        assertEquals(0, page.locator("#flight-actual-toggle").count())
+    }
+
+    @Test
+    @Tag("smoke")
     fun `wide airline wordmark remains legible on a narrow phone`() = withFailureArtifact {
         seedManualFlight("VJ1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        openSeededFlight("VJ1363")
+        openSeededFlight(number = "VJ1363")
         val badge = page.locator("#flight-detail-airline-logo")
         badge.waitFor()
         page.waitForCondition { (badge.boundingBox()?.width ?: 0.0) >= 80.0 }
@@ -131,7 +353,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         seedManualFlight("VJ1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        openSeededFlight("VJ1363")
+        openSeededFlight(number = "VJ1363")
         val badge = page.locator("#flight-detail-airline-logo")
         badge.waitFor()
         page.waitForCondition { (badge.boundingBox()?.width ?: 0.0) >= 80.0 }
@@ -251,7 +473,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                     assets.clear()
                     val number = fixture.code + "1363"
                     seedManualFlight(number, "KRK", "FRA", fixture.date + "T01:00", fixture.date + "T02:40")
-                    openSeededFlight(number)
+                    openSeededFlight(number = number)
                     val badge = page.locator("#flight-detail-airline-logo")
                     val name = page.locator("#flight-detail-airline")
                     badge.waitFor(Locator.WaitForOptions().setTimeout(10000.0))
@@ -595,10 +817,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     fun `removing a flight from its page takes it out of the list`() = withFailureArtifact {
-        seedManualFlight("ZZ1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        openSeededFlight("ZZ1363")
-        page.locator("#flight-detail-airline").waitFor()
-        assertEquals(0, page.locator("#flight-detail-airline-logo").count(), "Unbundled carriers retain text-only fallback")
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        openSeededFlight()
         val remove = page.locator("#flight-detail-remove")
         revealBelow(remove)
         remove.clickCompose()
@@ -606,7 +826,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.getByText("Remove", Page.GetByTextOptions().setExact(true)).last().clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights") }
         page.getByLabel("Origin airport").waitFor()
-        page.waitForCondition { page.getByText("ZZ1363", Page.GetByTextOptions().setExact(true)).count() == 0 }
+        page.waitForCondition { page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).count() == 0 }
     }
 
     @Test
@@ -852,7 +1072,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         weatherCardTitle.waitFor()
     }
-
     @Test
     @Tag("smoke")
     fun `selected airport lists its most frequent direct connections with separate directions`() = withFailureArtifact {

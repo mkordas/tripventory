@@ -39,7 +39,8 @@ internal fun HumanCheckInSheet(
     busy: Boolean,
     failedMessage: String?,
     onDismiss: () -> Unit,
-    onConfirm: (dates: CheckInDates, countryIds: List<String>) -> Unit
+    onConfirm: (dates: CheckInDates, countryIds: List<String>) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
     var pick by remember { mutableStateOf(WhenPick()) }
@@ -59,7 +60,7 @@ internal fun HumanCheckInSheet(
 
     // Rendered in the page, not in a Dialog: a separate dialog root made Compose Web throw
     // 'layouts are not part of the same hierarchy' when focus returned to the page after saving.
-    Card(Modifier.fillMaxWidth().testTag("checkin-sheet")) {
+    Card(modifier.fillMaxWidth().testTag("checkin-sheet")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(strings.text(UiTextEntity.CHECKIN_TITLE, entity.name), style = MaterialTheme.typography.titleMedium)
             Text(strings.text(UiTextEntity.CHECKIN_WHEN), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
