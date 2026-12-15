@@ -337,6 +337,9 @@ fun ExploreMap(
                 visitedCountryKeys = visitedCountryKeys,
                 territoryOptions = territoryOptions,
                 modifier = Modifier.fillMaxSize(),
+                showCountryLabels = showSinglePlaceLabel,
+                labelAvoidPoints = if (showSinglePlaceLabel) nodes.filterIsInstance<MapNode.Place>()
+                    .mapNotNull { it.anchor ?: anchorLookup(it.id) } else emptyList(),
             )
         }
 

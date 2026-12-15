@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -35,6 +36,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.rememberTextMeasurer
+import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.art.ArtLod
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.LocalPlaceArtStore
@@ -87,6 +90,7 @@ internal fun EntityGeometryMap(
     artKey: String? = null,
     artState: InkState = InkState.GHOST,
     placeLabel: String? = null,
+    sidePanel: Boolean = false,
 ) {
     val store = LocalPlaceArtStore.current
     var drawing by remember(store, artKey) { mutableStateOf(store.getSyncOrNull(artKey)) }
@@ -104,8 +108,13 @@ internal fun EntityGeometryMap(
     val all = shape.all
     val markerPoint = shape.singleLandmarkAnchor().takeIf { !artKey.isNullOrBlank() }
     val markerDrawing = drawing?.takeIf { markerPoint != null }
+    val language = LocalUiStrings.current.language
+    val names = remember(language) { TerritoryNames.allFor(language) }
+    val visible = remember(allRings) { WorldMapData.visibleRings(sourceRings = allRings) }
+    val labelRegions = remember(visible, markerPoint != null) { if (markerPoint != null) countryLabelRegions(visible) else emptyList() }
+    val labelMeasurer = rememberTextMeasurer(cacheSize = 32)
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val height = if (markerPoint != null) (maxWidth * 0.42f).coerceIn(168.dp, 208.dp)
+        val height = if (sidePanel) 224.dp else if (markerPoint != null) (maxWidth * 0.42f).coerceIn(168.dp, 208.dp)
             else (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
@@ -115,8 +124,8 @@ internal fun EntityGeometryMap(
             if (all.isEmpty()) FlightRouteViewport(1f, 0f, 0f) else {
                 val minLat = all.minOf { it.latitude }; val maxLat = all.maxOf { it.latitude }
                 val minLon = all.minOf { it.longitude }; val maxLon = all.maxOf { it.longitude }
-                val halfLat = maxOf((maxLat - minLat) / 2, if (markerPoint != null) 6.0 else MIN_HALF_SPAN_LAT)
-                val halfLon = maxOf((maxLon - minLon) / 2, if (markerPoint != null) 8.0 else MIN_HALF_SPAN_LON)
+                val halfLat = maxOf((maxLat - minLat) / 2, if (markerPoint != null) 3.5 else MIN_HALF_SPAN_LAT)
+                val halfLon = maxOf((maxLon - minLon) / 2, if (markerPoint != null) 5.0 else MIN_HALF_SPAN_LON)
                 val cLat = (minLat + maxLat) / 2; val cLon = (minLon + maxLon) / 2
                 val corners = listOf(
                     WorldMapProjection.projectUnwrapped(cLon - halfLon, (cLat + halfLat).coerceAtMost(89.0)),
@@ -130,8 +139,7 @@ internal fun EntityGeometryMap(
             val east = ((widthPx - viewport.translateX) / viewport.zoom / widthPx * 360f - 180f).toDouble()
             worldCopiesFor(west, east).ifEmpty { listOf(0) }
         }
-        val atlases = remember(allRings, widthPx, copies) {
-            val visible = WorldMapData.visibleRings(sourceRings = allRings)
+        val atlases = remember(visible, widthPx, copies) {
             copies.map { buildProjectedAtlas(visible, widthPx, baseHeight, lonOffsetDegrees = 360.0 * it) }
         }
         Box(Modifier.fillMaxWidth().height(height).testTag("entity-geometry-map")) {
@@ -147,6 +155,18 @@ internal fun EntityGeometryMap(
                             atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, land) } }
                             atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, border, style = Stroke(width = 0.9.dp.toPx() / viewport.zoom)) } }
                             drawEntity(shape, accent, scale = 1f / viewport.zoom, skipPoint = markerDrawing != null)
+                        }
+                    }
+                    if (markerPoint != null) {
+                        val avoided = listOf(
+                            Rect(size.width / 2f - 28.dp.toPx(), size.height / 2f - 28.dp.toPx(),
+                                size.width / 2f + 28.dp.toPx(), size.height / 2f + 28.dp.toPx()),
+                            Rect(0f, size.height - 44.dp.toPx(), size.width.coerceAtMost(250.dp.toPx()), size.height),
+                        )
+                        drawCountryLabels(labelRegions, names, labelMeasurer, dark, avoided) { point ->
+                            val lon = point.lon + 360.0 * kotlin.math.round((markerPoint.longitude - point.lon) / 360.0)
+                            val (nx, ny) = WorldMapProjection.projectUnwrapped(lon, point.lat)
+                            Offset(nx * widthPx * viewport.zoom + viewport.translateX, ny * baseHeight * viewport.zoom + viewport.translateY)
                         }
                     }
                     // Render in screen pixels after the geographic transform. A 36 dp
