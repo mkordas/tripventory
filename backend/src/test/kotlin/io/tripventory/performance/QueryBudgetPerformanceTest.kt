@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.springframework.beans.factory.annotation.Autowired
@@ -27,6 +28,7 @@ import kotlin.math.ceil
  * 3,000-flight + 1,000-visit history next to a large alias table. Alias volume defaults to 200k rows
  * for PR runs; set TRIPVENTORY_PERF_ALIAS_ROWS=10000000 for the nightly full-size run.
  */
+@Tag("perf")
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class])
 @ActiveProfiles("local")

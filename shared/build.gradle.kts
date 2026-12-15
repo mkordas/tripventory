@@ -9,8 +9,13 @@ plugins {
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
 val backendOnly = providers.gradleProperty("tripventory.backendOnly").map(String::toBoolean).getOrElse(false)
 val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
-if (!webOnly && !backendOnly && !iosSimOnly) {
+val jvmOnly = providers.gradleProperty("tripventory.jvmOnly").map(String::toBoolean).getOrElse(false)
+val enableCoverage = providers.gradleProperty("tripventory.coverage").map(String::toBoolean).getOrElse(false) ||
+    gradle.startParameter.taskNames.any { it.contains("kover", ignoreCase = true) }
+if (!webOnly && !backendOnly && !iosSimOnly && !jvmOnly) {
     apply(plugin = libs.plugins.android.kotlin.multiplatform.library.get().pluginId)
+}
+if (enableCoverage && !webOnly && !backendOnly && !iosSimOnly) {
     apply(plugin = libs.plugins.kover.get().pluginId)
 }
 
@@ -24,7 +29,7 @@ kotlin {
         jvm()
     }
 
-    if (!webOnly && !backendOnly && !iosSimOnly) {
+    if (!webOnly && !backendOnly && !iosSimOnly && !jvmOnly) {
         (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryExtension>("android") {
             namespace = "io.tripventory.shared"
             compileSdk = 36
@@ -37,7 +42,7 @@ kotlin {
         iosSimulatorArm64()
     }
 
-    if (!backendOnly && !iosSimOnly) {
+    if (!backendOnly && !iosSimOnly && !jvmOnly) {
         wasmJs {
             browser()
         }

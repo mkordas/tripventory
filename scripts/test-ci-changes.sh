@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Table test for scripts/ci-changes.sh. Each case: name | expected "jvm web android ios" | newline-separated files.
+# Table test for scripts/ci-changes.sh. Each case: name | expected "jvm web android ios ui" | newline-separated files.
 # Written before the script; run it locally and in CI (the `changes` job).
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,6 +21,8 @@ run_case "nested markdown"    "false false false false false" $'backend/README.m
 run_case "backend"            "true true false false false"   $'backend/src/main/kotlin/A.kt'
 run_case "backend resource"   "true true false false false"   $'backend/src/main/resources/catalogue/x.tsv'
 run_case "shared"             "true true true false false"    $'shared/src/commonMain/kotlin/A.kt'
+run_case "shared tests only"  "true false false false false"  $'shared/src/commonTest/kotlin/ATest.kt\nshared/src/jvmTest/kotlin/BTest.kt'
+run_case "compose jvm + test" "true false false false false"  $'composeApp/src/jvmMain/kotlin/A.kt\ncomposeApp/src/jvmTest/kotlin/ATest.kt\ncomposeApp/src/commonTest/kotlin/CTest.kt'
 run_case "compose common"     "true true true false true"     $'composeApp/src/commonMain/kotlin/App.kt'
 run_case "compose resources"  "true true true false true"     $'composeApp/src/commonMain/composeResources/files/x.bin'
 run_case "androidMain"        "true false true false true"    $'composeApp/src/androidMain/kotlin/A.kt'
@@ -33,12 +35,15 @@ run_case "module gradle.kts"  "true true true true false"     $'backend/build.gr
 run_case "settings gradle"    "true true true true false"     $'settings.gradle.kts'
 run_case "version catalog"    "true true true true false"     $'gradle/libs.versions.toml'
 run_case "workflow edit"      "true true true true false"     $'.github/workflows/ci.yml'
-run_case "non-ci workflow"    "false false false false false" $'.github/workflows/devcontainer.yml\n.github/workflows/pr-title.yml\n.github/workflows/pr-body.yml\n.github/workflows/backlog-doctor.yml\n.github/workflows/pr-preview.yml'
+run_case "non-ci workflow"    "false false false false false" $'.github/workflows/devcontainer.yml\n.github/workflows/pr-title.yml\n.github/workflows/pr-body.yml\n.github/workflows/backlog-doctor.yml\n.github/workflows/pr-preview.yml\n.github/workflows/performance.yml\n.github/workflows/preview-runtime-image.yml'
 run_case "devcontainer only"  "false false false false false" $'.devcontainer/Dockerfile\n.devcontainer/devcontainer.json'
-run_case "scripts edit"       "true true true true false"     $'scripts/check.sh'
+run_case "scripts edit"       "true true true true false"     $'scripts/import-geonames.sh'
+run_case "jvm tool scripts"   "true false false false false"  $'scripts/check.sh\nscripts/check-changed.sh\nscripts/place-art.sh\nscripts/generate-art-registry.py'
 run_case "web-only scripts"   "true true false false false"   $'scripts/run-web-e2e.sh\nscripts/run-local-demo.sh\nscripts/preview-launch.sh\nscripts/lib/local-postgis.sh'
 run_case "ios test script"    "false false false true false"  $'scripts/run-ios-xcode-tests.sh'
-run_case "backlog script"     "false false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh\nscripts/check-pr-body.sh'
+run_case "helper/test scripts" "false false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh\nscripts/check-pr-body.sh\nscripts/wait-ci.sh\nscripts/ci-failures.sh\nscripts/ci-art-shards.sh\nscripts/warm-devbox.sh'
+run_case "art fixtures/meta"  "true false false false false"  $'catalogue-art/places/fixtures/a.svg\ncatalogue-art/fixtures/manifest.json\ncatalogue-art/manifest.json'
+run_case "art shard content"  "false false false false false" $'catalogue-art/places/unesco/01/unesco-0001.svg\ncatalogue-art/briefs/unesco-01.tsv'
 run_case "unknown path"       "true true true true false"     $'gradle.properties'
 run_case "docs + backend"     "true true false false false"   $'docs/x.md\nbackend/src/A.kt'
 run_case "android + ios"      "true false true true true"     $'composeApp/src/androidMain/A.kt\niosApp/B.swift'
