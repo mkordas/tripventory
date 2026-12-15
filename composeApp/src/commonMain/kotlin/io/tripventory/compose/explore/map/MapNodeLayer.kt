@@ -1,6 +1,8 @@
 package io.tripventory.compose.explore.map
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,8 +35,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
@@ -368,14 +368,15 @@ fun MapNodeLayer(
                     .testTag(artTag)
                     .offset { IntOffset(offsetX, offsetY) }
                     .size(focusTargetSizeDp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        role = Role.Button,
+                        onClick = { onTap(item.node) },
+                    )
                     .semantics {
                         contentDescription = item.description
-                        role = Role.Button
                         selected = item.isSelected
-                        onClick {
-                            onTap(item.node)
-                            true
-                        }
                     }
                     .onKeyEvent { event ->
                         if (event.type == KeyEventType.KeyDown &&

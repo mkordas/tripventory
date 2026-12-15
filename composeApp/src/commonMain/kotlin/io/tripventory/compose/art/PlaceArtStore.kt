@@ -2,6 +2,7 @@ package io.tripventory.compose.art
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.ImageBitmap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import io.tripventory.compose.resources.readBundledResourceBytes
@@ -22,7 +23,13 @@ object BundledPlaceArtByteSource : PlaceArtByteSource {
     private const val PREFIX = "files/art/"
 
     override suspend fun readBytes(fileName: String): ByteArray? =
-        runCatching { readBundledResourceBytes(PREFIX + fileName) }.getOrNull()
+        try {
+            readBundledResourceBytes(PREFIX + fileName)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
 
     override fun readBytesSyncOrNull(fileName: String): ByteArray? =
         runCatching { readBundledResourceBytesSyncOrNull(PREFIX + fileName) }.getOrNull()
@@ -66,10 +73,18 @@ class PlaceArtStore(
     private val glyphCache = LinkedHashMap<GlyphKey, ImageBitmap>()
     private val glyphMutex = Mutex()
     private var glyphBytes = 0L
+    private var glyphGeneration = 0L
+    private var cachedGeneration = 0L
 
     /** Shared, bounded raster cache for map surfaces; vectors remain the canonical assets. */
     internal suspend fun mapGlyph(artKey: String, state: InkState, sizePx: Int, darkTheme: Boolean): ImageBitmap? =
         glyphMutex.withLock {
+            if (cachedGeneration != glyphGeneration) {
+                glyphCache.clear()
+                glyphBytes = 0L
+                cachedGeneration = glyphGeneration
+            }
+            val generation = glyphGeneration
             val canonical = canonicalArtKey(artKey) ?: return@withLock null
             val key = GlyphKey(canonical, state, sizePx, darkTheme)
             glyphCache.remove(key)?.let { image ->
@@ -79,7 +94,7 @@ class PlaceArtStore(
             val drawing = get(canonical) ?: return@withLock null
             val image = PlaceArtRasterizer.renderDrawing(drawing, state, sizePx, darkTheme, ArtLod.GLYPH)
             val bytes = sizePx.toLong() * sizePx * 4
-            if (bytes <= MAX_GLYPH_BYTES) {
+            if (generation == glyphGeneration && bytes <= MAX_GLYPH_BYTES) {
                 glyphCache[key] = image
                 glyphBytes += bytes
                 val iterator = glyphCache.entries.iterator()
@@ -92,9 +107,18 @@ class PlaceArtStore(
             image
         }
 
+    // Store lifecycle is UI-confined; a clear during a suspended load invalidates
+    // that load's cache insertion without blocking the UI or racing the bitmap map.
     private fun clearGlyphCache() {
-        glyphCache.clear()
-        glyphBytes = 0L
+        glyphGeneration++
+        if (!glyphMutex.tryLock()) return
+        try {
+            glyphCache.clear()
+            glyphBytes = 0L
+            cachedGeneration = glyphGeneration
+        } finally {
+            glyphMutex.unlock()
+        }
     }
 
     var chunkLoadCount: Int = 0
@@ -181,7 +205,7 @@ class PlaceArtStore(
         if (indexLoaded) return index
         val bytes = source.readBytes(PlaceArtPackIndex.INDEX_FILE_NAME)
         index = bytes?.let { runCatching { PlaceArtPackIndex.decode(it) }.getOrNull() }
-        indexLoaded = true
+        indexLoaded = index != null
         return index
     }
 

@@ -396,7 +396,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#explore-sight-map").scrollIntoViewIfNeeded()
         captureEvidence("signature-explore-matterhorn-map-phone-dark")
         marker.clickCompose()
-        page.locator("#entity-place-art").waitFor()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        page.locator("#entity-place-art-ready-ghost").waitFor()
         page.locator("#entity-name").filter(Locator.FilterOptions().setHasText("Matterhorn")).waitFor()
     }
 
@@ -410,6 +411,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.fillCompose("Search countries, cities, sights or airports", name)
             val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText(name)).first()
             row.waitFor()
+            row.locator("[id^='search-art-ready-']").waitFor()
             captureEvidence("signature-$key-search-dark")
             val mapMarker = page.locator(
                 if (key == "eiffel") "#explore-map-art-sight-eiffel-tower"

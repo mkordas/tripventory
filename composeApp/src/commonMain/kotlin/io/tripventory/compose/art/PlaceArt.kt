@@ -304,9 +304,9 @@ private fun DrawScope.drawPlaceArtLayers(
         if (!ghost) return color
         val grey = color.red * 0.2126f + color.green * 0.7152f + color.blue * 0.0722f
         return Color(
-            red = grey * 0.72f + palette.paper.red * 0.28f,
-            green = grey * 0.72f + palette.paper.green * 0.28f,
-            blue = grey * 0.72f + palette.paper.blue * 0.28f
+            red = grey * 0.80f + palette.paper.red * 0.20f,
+            green = grey * 0.80f + palette.paper.green * 0.20f,
+            blue = grey * 0.80f + palette.paper.blue * 0.20f
         )
     }
 

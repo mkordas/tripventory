@@ -358,6 +358,20 @@ private fun ExploreHubContent(
         }
     }
     val sightMetadata = remember(allSights) { allSights.associateBy { it.geoEntityId } }
+    val projectedSights = remember(sights, sightMetadata) {
+        sights.map { sight ->
+            sightMetadata[sight.geoEntityId]?.let { projected ->
+                sight.copy(visited = projected.visited, illustrationAssetKey = projected.illustrationAssetKey)
+            } ?: sight
+        }
+    }
+    val projectedUnescoSights = remember(unescoSights, sightMetadata) {
+        unescoSights.map { sight ->
+            sightMetadata[sight.geoEntityId]?.let { projected ->
+                sight.copy(visited = projected.visited, illustrationAssetKey = projected.illustrationAssetKey)
+            } ?: sight
+        }
+    }
     val mapSights = remember(query, selectedCategory, selectedRarities, selectedUnescoKinds, allSights) {
         if (selectedCategory == OmniSearchCategory.ALL || selectedCategory == OmniSearchCategory.UNESCO_NATURE) {
             OmniSearchEngine.matchingSights(query, allSights, selectedUnescoKinds, selectedRarities)
@@ -422,7 +436,7 @@ private fun ExploreHubContent(
         scope.launch { searchInView.bringIntoView() }
     }
 
-    val worldSetEntries = remember(countryProgress, activeCountries, sights, unescoSights, airportSets, strings) {
+    val worldSetEntries = remember(countryProgress, activeCountries, projectedSights, projectedUnescoSights, airportSets, strings) {
         buildList<Pair<WorldSetSummary, (() -> Unit)?>> {
             countryProgress?.let { progress ->
                 add(
@@ -436,18 +450,18 @@ private fun ExploreHubContent(
                     ) to null
                 )
             }
-            if (sights.isNotEmpty()) {
-                val visitedSights = sights.count(SightCatalogItemDto::visited)
+            if (projectedSights.isNotEmpty()) {
+                val visitedSights = projectedSights.count(SightCatalogItemDto::visited)
                 add(
                     WorldSetSummary(
                         id = "unesco-sights",
                         title = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_TITLE),
                         subtitle = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_SUBTITLE),
                         collected = visitedSights,
-                        total = sights.size,
+                        total = projectedSights.size,
                         category = CollectibleCategory.UNESCO,
                         accentTier = RarityTier.EPIC,
-                        members = sights.map { sight ->
+                        members = projectedSights.map { sight ->
                             WorldSetMemberPreview(
                                 label = "#${sight.rank} · ${sight.name}",
                                 detail = sight.countryName,
@@ -461,10 +475,10 @@ private fun ExploreHubContent(
                     ) to null
                 )
             }
-            if (unescoSights.isNotEmpty()) {
+            if (projectedUnescoSights.isNotEmpty()) {
                 add(
                     UnescoSetSummary.summary(
-                        items = unescoSights,
+                        items = projectedUnescoSights,
                         title = strings.text(UiTextWorld.EXPLORE_SET_UNESCO_TITLE),
                         subtitle = strings.text(UiTextWorld.EXPLORE_SET_UNESCO_SUBTITLE),
                         countries = { strings.text(UiTextWorld.EXPLORE_SET_UNESCO_COUNTRIES, it) },

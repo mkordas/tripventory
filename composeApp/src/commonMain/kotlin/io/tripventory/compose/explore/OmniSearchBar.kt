@@ -539,7 +539,8 @@ internal fun OmniSearchResultRow(
     ) {
         if (item.artKey != null || item.unescoKind != null) {
             PlaceArt(item.artKey, CollectibleCategory.fromPlaceCode(item.attractionCategory),
-                if (item.visited) InkState.INKED else InkState.GHOST, 48.dp)
+                if (item.visited) InkState.INKED else InkState.GHOST, 48.dp,
+                readyTestTag = "search-art-ready-${item.id}")
         } else item.emblem?.let { emblem ->
             CollectibleEmblem(category = emblem, tint = tint, modifier = Modifier.size(20.dp))
         }
