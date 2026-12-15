@@ -202,10 +202,18 @@ class UnescoWebE2ETest : WebE2ESupport() {
         removes.first().scrollComposeIntoView()
         captureEvidence("collections-personal-edit-wide")
         page.setViewportSize(390, 844)
-        removes.first().scrollComposeIntoView()
+        // The fixed bottom navigation overlays canvas semantics at phone width.
+        // Keep both the evidence and the actual pointer target above that bar.
+        removes.first().scrollComposeIntoView(bottomInset = 112.0)
         captureEvidence("collections-personal-edit-phone")
-        removes.first().clickComposeAndDismiss()
+        val removed = page.waitForResponse(
+            { it.url().contains("/api/v1/collections/") && it.url().contains("/members/") &&
+                it.request().method() == "DELETE" },
+            { removes.first().clickCompose(bottomInset = 112.0) }
+        )
+        assertTrue(removed.ok(), "Removing the member must succeed on the server")
         assertThat(rows).hasCount(0)
+        assertTrue(page.url().endsWith("#/explore/collections"), "Removing a member must not navigate away")
         val membersAfterReload = page.waitForResponse(
             { it.url().contains("/api/v1/collections/") && it.url().contains("/members?") &&
                 it.url().contains("filter=ALL") && it.request().method() == "GET" },
