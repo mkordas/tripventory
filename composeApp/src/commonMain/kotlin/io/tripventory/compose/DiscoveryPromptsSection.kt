@@ -62,11 +62,11 @@ import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.api.AirportSnapshotEntryDto
-import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.DiscoveryPromptDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -278,17 +278,10 @@ fun DiscoveryPromptsSection(
             prompt = prompt,
             strings = strings,
             onDismissRequest = { visitFor = null },
-            onSave = { date ->
-                val sightId = prompt.sightId
+            onSave = { date -> api.registerDiscoveryVisit(DiscoveryPromptLogic.visitRequest(prompt, date)) },
+            onSaved = {
                 visitFor = null
-                if (sightId != null) {
-                    answer(
-                        prompt,
-                        { runCatching { api.registerDiscoveryVisit(CreateVisitRequestDto(sightId, "EXACT_DAY", date, date)) } },
-                        strings.text(UiTextDiscovery.VISIT_SAVED),
-                        changedFlights = true
-                    )
-                }
+                answer(prompt, { Result.success(Unit) }, strings.text(UiTextDiscovery.VISIT_SAVED), changedFlights = true)
             }
         )
     }
@@ -449,15 +442,19 @@ internal fun VisitSheet(
     prompt: DiscoveryPromptDto,
     strings: UiStrings,
     onDismissRequest: () -> Unit,
-    onSave: (String) -> Unit
+    onSave: suspend (String) -> Unit,
+    onSaved: () -> Unit
 ) {
     var date by remember(prompt.key) { mutableStateOf(prompt.suggestedDate.orEmpty()) }
+    var saving by remember(prompt.key) { mutableStateOf(false) }
+    var saveError by remember(prompt.key) { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     val valid = parseIsoDate(date) != null
     val focus = LocalFocusManager.current
     // Keep the modal layout outside the page's text selection hierarchy.
     androidx.compose.foundation.text.selection.DisableSelection {
         AlertDialog(
-            onDismissRequest = onDismissRequest,
+            onDismissRequest = { if (!saving) onDismissRequest() },
             modifier = Modifier.testTag("discovery-visit-sheet"),
             title = { Text(prompt.args.firstOrNull() ?: strings.text(UiTextDiscovery.VISIT_TITLE), fontWeight = FontWeight.SemiBold) },
             text = {
@@ -472,14 +469,41 @@ internal fun VisitSheet(
                     if (!valid) {
                         Text(strings.text(UiTextDiscovery.VISIT_DATE_INVALID), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     }
+                    saveError?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("discovery-visit-error"))
+                    }
+                    if (saving) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
-                Button(enabled = valid, onClick = { focus.clearFocus(force = true); onSave(date) }, modifier = Modifier.testTag("discovery-visit-save")) {
-                    Text(strings.text(UiTextDiscovery.VISIT_SAVE))
-                }
+                Button(
+                    enabled = valid && !saving,
+                    onClick = {
+                        if (!saving) {
+                            val confirmedDate = parseIsoDate(date)?.toString()
+                            if (confirmedDate != null) {
+                                saving = true
+                                saveError = null
+                                focus.clearFocus(force = true)
+                                scope.launch {
+                                    try {
+                                        onSave(confirmedDate)
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (failure: Exception) {
+                                        saveError = userFacingError(failure, strings.text(UiText.GENERIC_ERROR)).message
+                                        saving = false
+                                        return@launch
+                                    }
+                                    onSaved()
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier.testTag("discovery-visit-save")
+                ) { Text(strings.text(UiTextDiscovery.VISIT_SAVE)) }
             },
-            dismissButton = { TextButton(onClick = onDismissRequest) { Text(strings.text(UiText.COMMON_CANCEL)) } }
+            dismissButton = { TextButton(enabled = !saving, onClick = onDismissRequest) { Text(strings.text(UiText.COMMON_CANCEL)) } }
         )
     }
 }

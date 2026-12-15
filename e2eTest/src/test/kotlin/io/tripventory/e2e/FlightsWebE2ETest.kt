@@ -219,9 +219,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val question = page.locator("#flight-discovery-nearby_wonder").first()
         revealBelow(page.locator("#flight-discovery-prompts"))
         val sight = question.locator("#discovery-chip-sight")
-        val airport = question.locator("#discovery-chip-airport-KRK")
         sight.waitFor()
-        airport.waitFor()
+        assertTrue(Regex("\\b[0-9]+ km\\b").containsMatchIn(question.innerText()))
+        assertTrue(!question.innerText().contains("straight line"))
         val visitWide = question.locator("#flight-discovery-visited")
         visitWide.waitFor()
         val titleWide = sight.boundingBox()
@@ -255,6 +255,26 @@ class FlightsWebE2ETest : WebE2ESupport() {
         visit.clickCompose()
         page.locator("#discovery-visit-save").waitFor()
         captureEvidence("flight-nearby-visit-dialog-phone-dark", stable = true)
+        val sightName = sight.innerText()
+        val saved = page.waitForResponse({ response ->
+            response.url().endsWith("/api/v1/visits") && response.request().method() == "POST"
+        }) { page.locator("#discovery-visit-save").clickCompose() }
+        assertEquals(201, saved.status(), saved.text())
+        val entityId = Regex(""""geoEntityId"\s*:\s*"([^"]+)"""").find(saved.text())?.groupValues?.get(1)
+        assertTrue(!entityId.isNullOrBlank(), "Visit response must name the saved attraction")
+        page.locator("#flight-discovery-visit-saved").waitFor()
+        page.waitForCondition { page.locator("#flight-discovery-nearby_wonder").filter(Locator.FilterOptions().setHasText(sightName)).count() == 0 }
+        val persisted = java.net.http.HttpClient.newHttpClient().send(
+            java.net.http.HttpRequest.newBuilder(java.net.URI.create("$backendBaseUrl/api/v1/visits")).GET().build(),
+            java.net.http.HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(200, persisted.statusCode())
+        assertTrue(persisted.body().contains(requireNotNull(entityId)), "Saved attraction must exist in the real visits API")
+        page.reload()
+        page.locator("#flight-detail-number").waitFor()
+        revealBelow(page.locator("#flight-discovery-prompts"))
+        page.locator("#flight-discovery-nearby_wonder").first().waitFor()
+        assertEquals(0, page.locator("#flight-discovery-nearby_wonder").filter(Locator.FilterOptions().setHasText(sightName)).count())
     }
 
     @Test

@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.AirportSnapshotEntryDto
-import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.api.DiscoveryPromptDto
 import kotlinx.coroutines.launch
@@ -63,10 +62,12 @@ internal fun FlightDiscoveryPrompts(
     travelApi: TravelDataApi?,
     onOpenEntity: ((String) -> Unit)?,
     stayRevision: Int,
-    onFlightChanged: () -> Unit
+    onFlightChanged: () -> Unit,
+    onVisitChanged: () -> Unit
 ) {
     var prompts by remember(flightId, api) { mutableStateOf<List<DiscoveryPromptDto>>(emptyList()) }
     var busy by remember(flightId, api) { mutableStateOf(false) }
+    var notice by remember(flightId, api) { mutableStateOf<String?>(null) }
     var error by remember(flightId, api) { mutableStateOf<String?>(null) }
     var airportCard by remember(flightId, api) { mutableStateOf<String?>(null) }
     var sightCard by remember(flightId, api) { mutableStateOf<DiscoveryPromptLogic.Segment.Sight?>(null) }
@@ -95,6 +96,9 @@ internal fun FlightDiscoveryPrompts(
         }
     }
 
+    notice?.let {
+        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.testTag("flight-discovery-visit-saved"))
+    }
     if (prompts.isEmpty() && error == null) return
     Card(
         // Same surface as the other panels of the flight page.
@@ -216,10 +220,12 @@ internal fun FlightDiscoveryPrompts(
             prompt = prompt,
             strings = strings,
             onDismissRequest = { visitFor = null },
-            onSave = { date ->
-                val sightId = prompt.sightId
+            onSave = { date -> api.registerDiscoveryVisit(DiscoveryPromptLogic.visitRequest(prompt, date)) },
+            onSaved = {
                 visitFor = null
-                if (sightId != null) run({ api.registerDiscoveryVisit(CreateVisitRequestDto(sightId, "EXACT_DAY", date, date)) }, changed = true)
+                prompts = prompts.filterNot { it.sightId == prompt.sightId }
+                notice = strings.text(UiTextDiscovery.VISIT_SAVED)
+                onVisitChanged()
             }
         )
     }

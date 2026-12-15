@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.DiscoveryPromptDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
@@ -68,10 +69,8 @@ object DiscoveryPromptLogic {
         return NearbyInterval(prompt.flightId, next, airport, minutes)
     }
 
-    fun nearbyDistanceSegments(strings: UiStrings, prompt: DiscoveryPromptDto): List<Segment> {
-        val airport = "$OPEN${ArgRole.AIRPORT.code}${prompt.args.getOrElse(1) { "?" }}$CLOSE"
-        return parseSegments(strings.text(UiTextDiscovery.NEARBY_DISTANCE, prompt.args.getOrElse(2) { "?" }, airport), prompt)
-    }
+    fun nearbyDistanceSegments(strings: UiStrings, prompt: DiscoveryPromptDto): List<Segment> =
+        listOf(Segment.Words(strings.text(UiTextDiscovery.NEARBY_DISTANCE, prompt.args.getOrElse(2) { "?" })))
 
     private fun parseSegments(marked: String, prompt: DiscoveryPromptDto): List<Segment> {
         val result = mutableListOf<Segment>()
@@ -131,6 +130,12 @@ object DiscoveryPromptLogic {
     /** Only a sight prompt (which carries the sight's id) can register a visit. */
     fun canRegisterVisit(prompt: DiscoveryPromptDto): Boolean =
         kindOf(prompt) == DiscoveryPromptKind.NEARBY_WONDER && prompt.sightId != null
+
+    /** A discovery prompt can only confirm a first visit; identical retries are idempotent on the server. */
+    fun visitRequest(prompt: DiscoveryPromptDto, date: String): CreateVisitRequestDto {
+        require(canRegisterVisit(prompt))
+        return CreateVisitRequestDto(requireNotNull(prompt.sightId), "EXACT_DAY", date, date, firstVisitOnly = true)
+    }
 
     /**
      * "You arrived at the airport on April 12 at 11:33, so you could have visited it the same day" (or "the next day"). It only states when the user

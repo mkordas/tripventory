@@ -64,7 +64,7 @@ class DiscoveryPromptLogicTest {
     )
 
     @Test
-    fun `compact nearby context preserves airport identity and explains straight line distance in every locale`() {
+    fun `compact nearby context preserves airport identity and uses a short distance in every locale`() {
         UiLanguages.supported.forEach { language ->
             val strings = UiStrings(language)
             val segments = DiscoveryPromptLogic.nearbyContextSegments(strings, wonder())
@@ -74,7 +74,8 @@ class DiscoveryPromptLogicTest {
             assertTrue(words.contains("28") && words.contains("3 d"), language.code)
         }
         val words = DiscoveryPromptLogic.nearbyContextSegments(en, wonder()).filterIsInstance<DiscoveryPromptLogic.Segment.Words>().joinToString("") { it.text }
-        assertTrue(words.contains("straight line"))
+        assertTrue(words.contains("28 km"))
+        assertTrue(!words.contains("straight line"))
     }
 
     @Test
@@ -91,11 +92,19 @@ class DiscoveryPromptLogicTest {
         UiLanguages.supported.forEach { language ->
             val strings = UiStrings(language)
             val distance = DiscoveryPromptLogic.nearbyDistanceSegments(strings, first)
-            assertEquals(listOf(DiscoveryPromptLogic.Segment.Airport("LIS")), distance.filterIsInstance<DiscoveryPromptLogic.Segment.Airport>())
-            val words = distance.filterIsInstance<DiscoveryPromptLogic.Segment.Words>().joinToString("") { it.text }
-            assertTrue(words.contains("28") && !words.contains("3 d"), language.code)
+            assertEquals(listOf(DiscoveryPromptLogic.Segment.Words("28 km")), distance, language.code)
             assertTrue(strings.text(UiTextDiscovery.NEARBY_INTERVAL, "3 d").contains("3 d"), language.code)
         }
+    }
+
+    @Test
+    fun `visit confirmation sends the selected sight and exact day as a first visit`() {
+        val request = DiscoveryPromptLogic.visitRequest(wonder(), "2020-05-02")
+        assertEquals(wonder().sightId, request.geoEntityId)
+        assertEquals("EXACT_DAY", request.precision)
+        assertEquals("2020-05-02", request.startsOn)
+        assertEquals("2020-05-02", request.endsOn)
+        assertTrue(request.firstVisitOnly)
     }
 
     @Test

@@ -82,7 +82,8 @@ internal fun FlightDetailPage(
     airportCounters: Map<String, AirportCounters> = emptyMap(),
     backLabel: String? = null,
     onOpenPlace: ((String) -> Unit)? = null,
-    travelApi: TravelDataApi? = null
+    travelApi: TravelDataApi? = null,
+    onVisitsChanged: () -> Unit = {}
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         TextButton(onClick = onBack, modifier = Modifier.testTag("flight-detail-back")) { Text("← " + (backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK))) }
@@ -144,7 +145,8 @@ internal fun FlightDetailPage(
                 }
             }
         }
-        FlightDiscoveryPrompts(flight.id, api, strings, airports, travelApi, onOpenPlace, stayRevision, onStayChanged)
+        FlightDiscoveryPrompts(flight.id, api, strings, airports, travelApi, onOpenPlace, stayRevision, onStayChanged,
+            onVisitChanged = { stayRevision++; onVisitsChanged() })
         FlightActionsRow(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, onRemoved)
     }
 }

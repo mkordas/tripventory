@@ -385,9 +385,10 @@ class KtorFlightApi(
     }
 
     override suspend fun registerDiscoveryVisit(request: io.tripventory.shared.api.CreateVisitRequestDto) = call { token ->
-        http.post("$baseUrl/api/v1/visits") {
+        val saved = http.post("$baseUrl/api/v1/visits") {
             authed(token); contentType(ContentType.Application.Json); setBody(request)
-        }
+        }.body<io.tripventory.shared.api.VisitEpisodeDto>()
+        check(saved.geoEntityId == request.geoEntityId) { "Unexpected visit response" }
         Unit
     }
 
