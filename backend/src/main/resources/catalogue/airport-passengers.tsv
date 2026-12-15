@@ -1,28 +1,30 @@
 # Annual passengers per airport. Source: Wikidata property P3872 (CC0) joined on IATA code P238.
 # Per airport the latest year is used, skipping 2020-2021 (pandemic) when another year exists; the largest value for that year wins.
-# Source: wikidata-p3872-<query date> (unverified) or a direct report URL. ULC 2025 figures cover scheduled and charter passenger traffic, excluding transit and general aviation.
+# Source: wikidata-p3872-<query date> (unverified) or a direct report URL. ULC 2025 figures cover scheduled and charter passenger traffic, excluding transit and general aviation. ACI World final 2025 figures use enplaned and deplaned passengers, counting transit once.
 iata	passengers	year	source
-ATL	106302208	2025	wikidata-p3872-2026-12-07
-DXB	95200000	2025	wikidata-p3872-2026-12-07
-HND	85900617	2024	wikidata-p3872-2026-12-07
-DFW	85660127	2025	wikidata-p3872-2026-12-07
-PVG	84994548	2025	wikidata-p3872-2026-12-07
-ORD	84851825	2025	wikidata-p3872-2026-12-07
-IST	84457421	2025	wikidata-p3872-2026-12-07
-LHR	83884572	2024	wikidata-p3872-2026-12-07
-DEN	82427962	2025	wikidata-p3872-2026-12-07
-DEL	77820834	2024	wikidata-p3872-2026-12-07
-CAN	76370000	2024	wikidata-p3872-2026-12-07
-ICN	74071475	2025	wikidata-p3872-2026-12-07
-LAX	73709594	2025	wikidata-p3872-2026-12-07
-CDG	72029407	2025	wikidata-p3872-2026-12-07
-AMS	66828453	2024	wikidata-p3872-2026-12-07
-SZX	66485213	2025	wikidata-p3872-2026-12-07
-MAD	66197066	2024	wikidata-p3872-2026-12-07
+ATL	106302208	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+DXB	95192160	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+HND	91679814	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+DFW	85660127	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+PVG	84994548	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+ORD	84856018	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+LHR	84482126	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+IST	84437710	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+CAN	83582952	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+DEN	82427962	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+DEL	78148081	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+ICN	74126912	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+LAX	73709594	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+CDG	72029407	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+PEK	70742712	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+SIN	69982000	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+AMS	68771592	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+MAD	68118754	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+SZX	66485213	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
+KUL	63409501	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
 BKK	62902183	2025	wikidata-p3872-2026-12-07
 JFK	62440306	2023	wikidata-p3872-2026-12-07
 FRA	61564957	2024	wikidata-p3872-2026-12-07
-SIN	58900000	2023	wikidata-p3872-2026-12-07
 MCO	57675573	2025	wikidata-p3872-2026-12-07
 BCN	57483036	2025	wikidata-p3872-2026-12-07
 MIA	55314661	2025	wikidata-p3872-2026-12-07
@@ -33,7 +35,6 @@ SFO	54532613	2025	wikidata-p3872-2026-12-07
 PKX	53618400	2025	wikidata-p3872-2026-12-07
 CLT	53574392	2025	wikidata-p3872-2026-12-07
 HKG	53055000	2024	wikidata-p3872-2026-12-07
-PEK	52879156	2024	wikidata-p3872-2026-12-07
 SEA	52715181	2025	wikidata-p3872-2026-12-07
 PHX	51618649	2025	wikidata-p3872-2026-12-07
 FCO	51306744	2025	wikidata-p3872-2026-12-07
@@ -89,7 +90,6 @@ FUK	26755262	2024	wikidata-p3872-2026-12-07
 BNA	25715851	2025	wikidata-p3872-2026-12-07
 MEL	25690854	2022	wikidata-p3872-2026-12-07
 BER	25465872	2024	wikidata-p3872-2026-12-07
-KUL	25377000	2022	wikidata-p3872-2026-12-07
 SAN	25320556	2025	wikidata-p3872-2026-12-07
 BWI	25215520	2025	wikidata-p3872-2026-12-07
 SCL	24925660	2023	wikidata-p3872-2026-12-07

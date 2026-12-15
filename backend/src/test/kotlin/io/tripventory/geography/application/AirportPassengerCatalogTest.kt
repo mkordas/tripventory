@@ -61,6 +61,17 @@ class AirportPassengerCatalogTest {
     }
 
     @Test
+    fun largestGlobalAirportsUseFinal2025AciTotalPassengerFigures() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).filter { it.source == "https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/" }
+        assertEquals(20, rows.size)
+        assertTrue(rows.all { it.year == 2025 })
+        assertEquals(1_589_139_391L, rows.sumOf { it.passengers })
+        assertEquals(106_302_208L, rows.single { it.iataCode == "ATL" }.passengers)
+        assertEquals(84_437_710L, rows.single { it.iataCode == "IST" }.passengers)
+    }
+
+    @Test
     fun shippedCatalogueFileParses() {
         val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
         AirportPassengerCatalog.parse(text)
