@@ -551,6 +551,13 @@ data class CollectionMemberDto(
 )
 
 @Serializable
+data class CollectionMembersPageDto(
+    val items: List<CollectionMemberDto>,
+    val nextCursor: String? = null,
+    val editionToken: Long
+)
+
+@Serializable
 data class CsvImportIssueDto(
     val code: String,
     val message: String,

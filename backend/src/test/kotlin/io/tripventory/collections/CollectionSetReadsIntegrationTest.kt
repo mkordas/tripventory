@@ -109,6 +109,45 @@ class CollectionSetReadsIntegrationTest {
     }
 
     @Test
+    fun `search finds members beyond the first page and binds cursors to the search`() {
+        member("Alpha")
+        member("Beta crater")
+        member("Zulu crater")
+        val first = collections.pagedMembers(userId, setId, "ALL", null, 1, query = "CRATER")
+        assertEquals(listOf("Beta crater"), first.items.map { it.name })
+        assertNotNull(first.nextCursor)
+        val second = collections.pagedMembers(userId, setId, "ALL", first.nextCursor, 1, query = "CRATER")
+        assertEquals(listOf("Zulu crater"), second.items.map { it.name })
+        assertNull(second.nextCursor)
+        assertThrows(IllegalArgumentException::class.java) {
+            collections.pagedMembers(userId, setId, "ALL", first.nextCursor, 1, query = "Zulu")
+        }
+        assertEquals(emptyList<Any>(), collections.pagedMembers(userId, setId, "ALL", null, 1, query = "%").items)
+    }
+
+    @Test
+    fun `private membership mutations invalidate cursors but idempotent adds do not`() {
+        val first = member("First")
+        val second = member("Second")
+        val collection = collections.create(userId, "Cursor regression", null)
+        try {
+            collections.addMember(userId, collection.id, first)
+            collections.addMember(userId, collection.id, second)
+            val page = collections.pagedMembers(userId, collection.id, "ALL", null, 1)
+            assertNotNull(page.nextCursor)
+            collections.addMember(userId, collection.id, first)
+            assertEquals(listOf(second), collections.pagedMembers(userId, collection.id, "ALL", page.nextCursor, 1).items.map { it.geoEntityId })
+            collections.removeMember(userId, collection.id, second)
+            assertThrows(IllegalArgumentException::class.java) {
+                collections.pagedMembers(userId, collection.id, "ALL", page.nextCursor, 1)
+            }
+        } finally {
+            jdbc.update("DELETE FROM collection_member WHERE collection_id = ?", collection.id)
+            jdbc.update("DELETE FROM collection WHERE id = ?", collection.id)
+        }
+    }
+
+    @Test
     fun `paged members use keyset pages and reject a cursor after an edition change`() {
         member("Alpha")
         member("Beta")
