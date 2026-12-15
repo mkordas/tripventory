@@ -13,7 +13,7 @@ import java.util.Locale
 import kotlin.math.ceil
 
 /**
- * Advisory real-browser measurements on the existing local PostGIS + development Wasm stack.
+ * Advisory real-browser measurements on the local PostGIS + Wasm stack.
  * The journey must work; timing is evidence, not an absolute CI threshold.
  */
 @Tag("performance")
@@ -35,6 +35,33 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
                 .reduce((sum, e) => sum + e.transferSize, 0)
         """.trimIndent()) as Number
         rows += metric("startup.wasm.transfer", transfer.toDouble(), "bytes", 1)
+        val stages = page.evaluate("""
+            () => {
+                const nav = performance.getEntriesByType('navigation')[0];
+                const mark = name => performance.getEntriesByName(name)[0]?.startTime ?? -1;
+                return {
+                    'startup.html.ttfb': nav.responseStart,
+                    'startup.html.ready': mark('tv:html-ready'),
+                    'startup.wasm.main': mark('tv:wasm-main'),
+                    'startup.storage.ready': mark('tv:storage-ready'),
+                    'startup.ui_strings.ready': mark('tv:ui-strings-ready'),
+                    'startup.territories.ready': mark('tv:territories-ready'),
+                    'startup.compose.first_frame': mark('tv:first-compose-frame')
+                };
+            }
+        """.trimIndent()) as Map<*, *>
+        stages.forEach { (name, value) -> rows += metric(name as String, (value as Number).toDouble(), "ms", 1) }
+        val warmMs = elapsedMs {
+            page.reload(Page.ReloadOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED))
+            overviewReady()
+        }
+        rows += metric("overview.reload.ready", warmMs, "ms", 1)
+        val warmTransfer = page.evaluate("""
+            () => performance.getEntriesByType('resource')
+                .filter(e => new URL(e.name).origin === location.origin && new URL(e.name).pathname.endsWith('.wasm'))
+                .reduce((sum, e) => sum + e.transferSize, 0)
+        """.trimIndent()) as Number
+        rows += metric("startup.wasm.reload_transfer", warmTransfer.toDouble(), "bytes", 1)
         val toFlights = mutableListOf<Double>()
         val toOverview = mutableListOf<Double>()
         repeat(5) {
@@ -173,6 +200,7 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.getByText("Your travel in numbers").waitFor()
         page.getByText("Time in the air").waitFor()
+        page.locator("#tripventory-startup").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED))
         nextFrame()
     }
 

@@ -61,12 +61,13 @@ jobs:
             workspace=$(mktemp -d)
             tar --exclude=.git -cf - . | tar -xf - -C "$workspace"
             cd "$workspace"
-            ./gradlew --no-daemon -Ptripventory.webOnly=true :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
+            ./gradlew --no-daemon -Ptripventory.webOnly=true :backend:bootJar :composeApp:wasmJsBrowserDistribution
             mkdir -p /tmp/preview-bundle
             mapfile -t jars < <(find backend/build/libs -maxdepth 1 -name "backend-*.jar" ! -name "*-plain.jar")
             test "${#jars[@]}" = 1
             cp "${jars[0]}" /tmp/preview-bundle/app.jar
-            cp -R composeApp/build/dist/wasmJs/developmentExecutable /tmp/preview-bundle/web
+            cp -R composeApp/build/dist/wasmJs/productionExecutable /tmp/preview-bundle/web
+            printf "%s\n" production-v1 > /tmp/preview-bundle/web/preview-web-mode.txt
           '
           docker compose cp dev:/tmp/preview-bundle "$RUNNER_TEMP/preview-bundle"
       - name: Smoke test cold and warm Lite runtime
