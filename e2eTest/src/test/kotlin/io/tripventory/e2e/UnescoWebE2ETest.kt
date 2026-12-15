@@ -56,6 +56,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Do not carry the scroll offset from the previously expanded desktop world set.
         page.reload()
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
+        assertThat(page.locator("#global-quick-capture")).hasCount(1)
 
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
         parks.waitFor()
@@ -65,13 +66,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#collection-picker")).containsText("National Parks")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
-        assertThat(page.locator("#global-quick-capture")).hasCount(1)
         assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest")).first()).containsText("UNESCO · Natural")
         assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest")).first()).containsText("Poland")
         assertThat(page.locator("#collection-place-search")).hasCount(0)
         assertThat(page.locator("#collection-edit-members")).hasCount(0)
         assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
-        page.locator("#collection-picker").scrollComposeIntoView(bottomInset = 112.0)
+        rows.nth(2).scrollComposeIntoView(bottomInset = 112.0)
         captureEvidence("collections-members-phone")
         page.setViewportSize(1440, 1000)
         page.locator("#collection-picker").scrollComposeIntoView()
@@ -114,11 +114,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         taj.scrollComposeIntoView()
         captureEvidence("collections-visited-wide")
         page.setViewportSize(390, 844)
-        // The floating add button and bottom navigation must not obscure the collected tile.
-        val nextRow = page.locator("[id^=world-set-member-unesco-sights-]")
-            .filter(Locator.FilterOptions().setHasText("Colosseum"))
-        nextRow.scrollComposeIntoView()
-        taj.scrollComposeIntoView()
+        // Capture the complete visited tile clear of fixed bottom navigation.
+        taj.scrollComposeIntoView(bottomInset = 112.0)
         captureEvidence("collections-visited-phone")
     }
 

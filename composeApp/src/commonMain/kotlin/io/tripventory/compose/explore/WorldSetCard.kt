@@ -251,6 +251,27 @@ internal fun WorldSetCard(
             }
             val hasActions = (classified && (selectedKind != null || onBrowseUnesco != null)) ||
                 (onAction != null && summary.actionLabel != null)
+            val showTopPager = expanded && filteredMembers.size > WORLD_SET_PAGE_SIZE
+            val topPager: @Composable (Modifier) -> Unit = { pagerModifier ->
+                CollectionPageControls(
+                    offset = offset,
+                    count = pageMembers.size,
+                    total = filteredMembers.size,
+                    previousTag = "world-set-previous-${summary.id}",
+                    nextTag = "world-set-more-${summary.id}",
+                    onPrevious = if (currentPage > 0) ({
+                        focus.clearFocus(force = true)
+                        pageIndex = currentPage - 1
+                        scrollToPage = false
+                    }) else null,
+                    modifier = pagerModifier,
+                    onNext = if (offset + pageMembers.size < filteredMembers.size) ({
+                        focus.clearFocus(force = true)
+                        pageIndex = currentPage + 1
+                        scrollToPage = false
+                    }) else null
+                )
+            }
             if (hasActions) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -270,28 +291,13 @@ internal fun WorldSetCard(
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                         modifier = Modifier.testTag("world-set-action-${summary.id}")
                     ) { Text(summary.actionLabel, style = MaterialTheme.typography.labelMedium) }
+                    if (showTopPager) topPager(Modifier)
                 }
             }
 
             if (expanded && summary.members.isNotEmpty()) {
                 if (!hasActions) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-                if (filteredMembers.size > WORLD_SET_PAGE_SIZE) CollectionPageControls(
-                    offset = offset,
-                    count = pageMembers.size,
-                    total = filteredMembers.size,
-                    previousTag = "world-set-previous-${summary.id}",
-                    nextTag = "world-set-more-${summary.id}",
-                    onPrevious = if (currentPage > 0) ({
-                        focus.clearFocus(force = true)
-                        pageIndex = currentPage - 1
-                        scrollToPage = false
-                    }) else null,
-                    onNext = if (offset + pageMembers.size < filteredMembers.size) ({
-                        focus.clearFocus(force = true)
-                        pageIndex = currentPage + 1
-                        scrollToPage = false
-                    }) else null
-                )
+                if (!hasActions && showTopPager) topPager(Modifier.fillMaxWidth())
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 840.dp) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -398,10 +404,11 @@ internal fun CollectionPageControls(
     previousTag: String,
     nextTag: String,
     onPrevious: (() -> Unit)?,
-    onNext: (() -> Unit)?
+    onNext: (() -> Unit)?,
+    modifier: Modifier = Modifier.fillMaxWidth()
 ) {
     val strings = LocalUiStrings.current
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
+    Row(modifier, horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { onPrevious?.invoke() }, enabled = onPrevious != null,
             modifier = Modifier.testTag(previousTag)) {
