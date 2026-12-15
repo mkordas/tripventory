@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,10 +51,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
@@ -62,6 +65,7 @@ import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.accent
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblem
+import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.explore.UnescoKind
 
@@ -156,11 +160,15 @@ internal fun WorldSetCard(
                         .background(tint.copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    CollectibleEmblem(
-                        category = summary.category,
-                        tint = tint,
-                        modifier = Modifier.size(20.dp)
-                    )
+                    if (summary.id == "unesco-sights") {
+                        Icon(CollectibleEmblems.WorldIcons, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                    } else {
+                        CollectibleEmblem(
+                            category = summary.category,
+                            tint = tint,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
@@ -448,9 +456,39 @@ internal fun CollectionPageControls(
 @Composable
 internal fun RelatedUnescoLabel(kind: UnescoKind, refs: List<String>) {
     val strings = LocalUiStrings.current
-    val count = if (refs.size > 1) " (${refs.size})" else ""
-    Text("UNESCO · ${strings.text(kind.labelKey())}$count",
-        style = MaterialTheme.typography.labelSmall, color = kind.tint())
+    val uriHandler = LocalUriHandler.current
+    var showDetails by remember(refs) { mutableStateOf(false) }
+    val count = if (refs.size > 1) " · ${strings.text(UiTextWorld.UNESCO_RELATED_COUNT, refs.size)}" else ""
+    Text(
+        "UNESCO · ${strings.text(kind.labelKey())}$count",
+        style = MaterialTheme.typography.labelSmall,
+        color = kind.tint(),
+        textDecoration = TextDecoration.Underline,
+        modifier = Modifier.clickable(role = Role.Button) { showDetails = true }
+            .testTag("related-unesco-${refs.joinToString("-")}")
+    )
+    if (showDetails) {
+        AlertDialog(
+            onDismissRequest = { showDetails = false },
+            title = { Text(strings.text(UiTextWorld.UNESCO_RELATED_TITLE)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(strings.text(UiTextWorld.UNESCO_RELATED_EXPLANATION))
+                    refs.filter { it.isNotEmpty() && it.all(Char::isDigit) }.forEach { ref ->
+                        TextButton(onClick = { runCatching { uriHandler.openUri("https://whc.unesco.org/en/list/$ref/") } }) {
+                            Text("UNESCO #$ref")
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showDetails = false }, modifier = Modifier.testTag("related-unesco-done")) {
+                    Text(strings.text(UiText.DONE))
+                }
+            },
+            modifier = Modifier.testTag("related-unesco-details")
+        )
+    }
 }
 
 /** A collected place is distinct even when its individual illustration is still pending. */

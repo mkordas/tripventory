@@ -50,12 +50,14 @@ class PlaceArtRendererTest {
     @Test
     fun collectionPictogramsDifferentiateCuratedLandmarksAndParkLandscapes() {
         val landmarks = listOf("sight-pyramids-giza", "sight-colosseum", "sight-angkor-wat", "sight-sagrada-familia",
-            "sight-big-ben", "sight-tower-of-london", "sight-notre-dame-paris")
+            "sight-big-ben", "sight-tower-of-london", "sight-notre-dame-paris", "sight-ha-long-bay")
         assertEquals(landmarks.size, landmarks.map { assertNotNull(CollectibleEmblems.collectionPictogram(it)).name }.toSet().size)
         val parks = listOf("sight-amboseli", "sight-arches", "sight-banff", "sight-tatra", "sight-vatnajokull",
             "sight-torres-del-paine", "sight-serengeti")
         assertEquals(parks.size, parks.map { assertNotNull(CollectibleEmblems.collectionPictogram(it)).name }.toSet().size)
         assertEquals(null, CollectibleEmblems.collectionPictogram("sight-unknown"))
+        assertNotEquals(CollectibleEmblems.Landmark, CollectibleEmblems.WorldIcons)
+        assertNotEquals(CollectibleEmblems.Industrial, CollectibleEmblems.Waterfall)
     }
 
     @Test

@@ -72,10 +72,16 @@ internal object CollectibleEmblems {
     /** A cone with a plume of smoke above. */
     val Volcano: ImageVector = emblem("Volcano", "M3 21L10 9H14L21 21Z M9 7Q11 3 10 1Q13 3 15 7Z")
 
-    /** Three falls off a ledge. */
+    /** A broken cliff lip, flowing curtains and a rippling plunge pool. */
     val Waterfall: ImageVector = emblem(
         "Waterfall",
-        "M3 3H21V6H3Z M5 7H8V21H5Z M10 7H13V16H10Z M15 7H18V21H15Z"
+        "M1 4L5 2L9 4L14 3L18 5L23 4V8L19 9V12L17 14V17L14 18L15 14L16 10L13 9L12 12L12 16L10 18L8 16L9 12L10 8L7 7L6 12L6 15L4 17L2 15L3 11L4 7L1 8Z M1 19Q4 17 7 19T13 19T19 19Q21 18 23 19V21Q20 20 18 21T12 21T6 21Q3 20 1 21Z"
+    )
+
+    /** Collection emblem: a globe with a star, distinct from an individual map pin. */
+    val WorldIcons: ImageVector = emblem(
+        "WorldIcons",
+        "M10 3A9 9 0 1 0 21 15L19 14A7 7 0 0 1 15 19L13 16L14 13L10 11L8 13L5 11L4 8L7 5L10 5Z M18 1L19.6 5.4L24 7L19.6 8.6L18 13L16.4 8.6L12 7L16.4 5.4Z"
     )
 
     /** An arched cave mouth. */
@@ -188,6 +194,9 @@ internal object CollectibleEmblems {
         "M2 22V5H8V10H16V5H22V22Z M4 8H6V12H4Z M18 8H20V12H18Z M12 12A2.5 2.5 0 1 0 12 17A2.5 2.5 0 1 0 12 12Z M5 22V18Q7 15 9 18V22Z M15 22V18Q17 15 19 18V22Z", PathFillType.EvenOdd)
     private val PaineTowers = emblem("PaineTowers",
         "M1 22L4 14L5 5L7 4L8 6L8 16L10 18L11 2L13 1L14 3L14 16L16 18L17 7L19 5L20 8L20 15L23 22Z")
+    /** Steep limestone islands rise from the water, not terraced hills. */
+    private val HaLongBay = emblem("HaLongBay",
+        "M1 17L2 10L4 8L6 8L8 11L9 17Z M9 17L10 5L12 2L15 3L17 8L17 17Z M18 17L18 12L20 9L22 11L23 17Z M1 19Q4 17.5 7 19T13 19T19 19Q21 18 23 19V21Q20 20 18 21T12 21T6 21Q3 20 1 21Z")
     private val ParkLakes = emblem("ParkLakes",
         "M2 13L7 4L12 12L16 6L22 13Z M2 16Q7 13 12 16Q17 19 22 16V18Q17 21 12 18Q7 15 2 18Z M2 20H22V22H2Z")
 
@@ -203,6 +212,7 @@ internal object CollectibleEmblems {
         "sight-tower-of-london" -> TowerFortress
         "sight-notre-dame-paris" -> NotreDame
         "sight-torres-del-paine" -> PaineTowers
+        "sight-ha-long-bay" -> HaLongBay
         "sight-serengeti", "sight-masai-mara", "sight-kruger", "sight-etosha", "sight-chobe" -> Savanna
         "sight-banff", "sight-jasper", "sight-plitvice-lakes", "sight-fiordland" -> ParkLakes
         "sight-zion", "sight-ngorongoro" -> Canyon
