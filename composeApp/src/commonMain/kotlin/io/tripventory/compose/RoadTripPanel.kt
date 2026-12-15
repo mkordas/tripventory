@@ -177,6 +177,10 @@ fun RoadTripPanel(
     val pendingDeletes = remember { mutableStateListOf<String>() }
     val deleteJobs = remember { mutableMapOf<String, Job>() }
     val editorPosition = remember { BringIntoViewRequester() }
+    val modePosition = remember { BringIntoViewRequester() }
+    var quickModeRequired by remember { mutableStateOf(false) }
+    var quickCityFocus by remember { mutableStateOf(false) }
+    var quickFinishRequired by remember { mutableStateOf(false) }
     var editRequests by remember { mutableStateOf(0) }
     LaunchedEffect(editRequests) { if (editRequests > 0) editorPosition.bringIntoView() }
 
@@ -328,6 +332,9 @@ fun RoadTripPanel(
     }
 
     fun resetEditor() {
+        quickModeRequired = false
+        quickCityFocus = false
+        quickFinishRequired = false
         timeSaveJob?.cancel()
         draft = DraftRef()
         title = ""
@@ -461,6 +468,9 @@ fun RoadTripPanel(
     }
 
     fun startEditing(trip: RoadTripDto) {
+        quickModeRequired = false
+        quickCityFocus = false
+        quickFinishRequired = false
         timeSaveJob?.cancel()
         // Anything typed a moment ago is still waiting for its debounce; send it to the draft being left.
         if (selectedCities.isNotEmpty() && timeSaveJob?.isActive == true) autosavePastTrip()
@@ -647,7 +657,13 @@ fun RoadTripPanel(
                 Text(strings.text(UiText.ADD_PAST_TRIP), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 TravelModeSelector(
                     travelMode, strings, enabled = true, tagPrefix = "trip-mode",
-                    onSelect = { travelMode = it; if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = it) }
+                    selectionRequired = quickModeRequired,
+                    modifier = Modifier.bringIntoViewRequester(modePosition),
+                    onSelect = {
+                        travelMode = it
+                        if (quickModeRequired) { quickModeRequired = false; quickCityFocus = true }
+                        if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = it)
+                    }
                 )
                 // Dates and hours are optional extras: one step date field (first day, optional last day), and the hours only once there is a dated trip.
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -688,12 +704,21 @@ fun RoadTripPanel(
                         // A new capture must never append stops to an existing trip by accident.
                         // Let the user explicitly finish the previous editor; never save/discard on navigation.
                         if (selectedCities.isNotEmpty()) {
+                            quickFinishRequired = true
                             donePosition.bringIntoView()
                         } else {
-                            cityPosition.bringIntoView()
-                            cityFocus.requestFocus()
+                            quickModeRequired = true
+                            modePosition.bringIntoView()
                         }
                         onQuickCaptureHandled()
+                    }
+                }
+                LaunchedEffect(quickCityFocus) {
+                    if (quickCityFocus) {
+                        androidx.compose.runtime.withFrameNanos { }
+                        cityPosition.bringIntoView()
+                        cityFocus.requestFocus()
+                        quickCityFocus = false
                     }
                 }
                 fun addCity(place: PlaceDto) {
@@ -705,6 +730,7 @@ fun RoadTripPanel(
                 }
                 OutlinedTextField(
                     value = cityQuery,
+                    enabled = !quickModeRequired,
                     onValueChange = { cityQuery = it; searchCities(it) },
                     modifier = Modifier.fillMaxWidth().bringIntoViewRequester(cityPosition).testTag("road-trip-city-search").focusRequester(cityFocus).onPreviewKeyEvent { event ->
                         val first = cityOptions.firstOrNull()
@@ -773,6 +799,7 @@ fun RoadTripPanel(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-title")
                     )
+                    if (quickFinishRequired) Text(strings.text(UiTextQuickCapture.FINISH_TRIP), style = MaterialTheme.typography.bodyMedium)
                     Button(onClick = { finishEditing() }, enabled = !busy, modifier = Modifier.fillMaxWidth().bringIntoViewRequester(donePosition).testTag("road-trip-done")) {
                         Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text("  ${strings.text(UiTextWorld.ROAD_DONE)}")

@@ -10,6 +10,7 @@ import sys
 
 # Stable view groups, in review order. Each entry is (checkpoint, viewport).
 VIEWS = {
+    "quick-capture": [("quick-capture-wide", "desktop"), ("quick-capture-phone", "mobile")],
     "preview-controls": [("preview-controls-wide-light", "desktop"), ("preview-controls-phone-dark", "mobile")],
     "overview": [("dark-only-overview-wide", "desktop"), ("dark-only-overview-phone", "mobile")],
     "flights": [("flight-list-wide", "desktop"), ("flight-list-phone", "mobile")],
@@ -30,6 +31,7 @@ VIEWS = {
 }
 # Ordered: specific names win over generic names. Shared UI changes deliberately fan out.
 RULES = [
+    (r"quickcapture", ("quick-capture",)),
     (r"previewcontrols|devlivereloadbar|devenvironmentbridge", ("preview-controls",)),
     (r"rarest|rarityvault", ("rarest-finds",)),
     (r"memoryhunt", ("memory-hunt",)),

@@ -13,6 +13,25 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `quick menu explains AI travel stories and returns to manual actions`() = withFailureArtifact {
+        page.route("**/api/v1/proposals/travel-text/status") { route ->
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(200)
+                .setContentType("application/json").setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                .setBody("""{"available":true,"flightLookupAvailable":false}"""))
+        }
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#global-quick-capture").clickCompose()
+        val story = page.locator("#quick-capture-paste-text")
+        assertThat(story).containsText("Tell your travel story")
+        captureResponsiveEvidence("quick-capture-wide", "quick-capture-phone", story)
+        story.clickCompose()
+        assertThat(page.locator("#paste-travel-text-input")).isVisible()
+        page.locator("#quick-capture-back").clickCompose()
+        assertThat(page.locator("#quick-capture-add-flight")).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `quick import opens the actual import hub from another destination`() = withFailureArtifact {
         page.setViewportSize(390, 844)
         page.navigate("$webBaseUrl/#/overview")
@@ -31,21 +50,26 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/flights") }
         val origin = page.locator("#origin-airport-field")
         assertThat(origin).isVisible()
-        page.waitForCondition { origin.containsActiveElement() }
+        page.locator("#quick-capture-sheet").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         page.keyboard().insertText("KRK")
         assertThat(origin).containsText("KRK")
     }
 
     @Test
     @Tag("smoke")
-    fun `quick trip focuses the historical city editor not the GPS card`() = withFailureArtifact {
+    fun `quick trip requires transport selection before typing a city`() = withFailureArtifact {
         page.setViewportSize(390, 844)
         page.navigate("$webBaseUrl/#/overview")
         capture("add-trip")
         page.waitForCondition { page.url().endsWith("#/trips") }
+        val mode = page.locator("#trip-mode")
+        assertThat(mode).isVisible()
+        mode.clickCompose()
+        page.locator("#trip-mode-TRAIN").clickCompose()
         val city = page.locator("#road-trip-city-search")
         assertThat(city).isVisible()
-        page.waitForCondition { city.containsActiveElement() }
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         page.keyboard().insertText("Paris")
         assertThat(city).containsText("Paris")
     }
@@ -59,7 +83,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore") }
         val search = page.locator("#explore-omni-search")
         assertThat(search).isVisible()
-        page.waitForCondition { search.containsActiveElement() }
+        page.locator("#quick-capture-sheet").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         page.keyboard().insertText("Colosseum")
         assertThat(search).containsText("Colosseum")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
