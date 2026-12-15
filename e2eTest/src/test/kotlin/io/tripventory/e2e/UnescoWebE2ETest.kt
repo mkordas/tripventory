@@ -52,12 +52,17 @@ class UnescoWebE2ETest : WebE2ESupport() {
         worldIcons.clickCompose()
         assertThat(iconRows).hasCount(0)
         page.setViewportSize(390, 844)
+        // Start the independent collection-selection flow with settled phone layout.
+        // Do not carry the scroll offset from the previously expanded desktop world set.
+        page.reload()
+        page.locator("#world-set-toggle-unesco-heritage").waitFor()
 
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
         parks.waitFor()
         assertThat(page.locator("#collection-select-WORLD_UNESCO")).hasCount(0)
         assertThat(page.locator("#collection-select-WORLD_ICONS_250")).hasCount(0)
-        parks.clickCompose()
+        parks.clickCompose(bottomInset = 112.0)
+        assertThat(page.locator("#collection-picker")).containsText("National Parks")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
         assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest")).first()).containsText("UNESCO · Natural")
@@ -65,7 +70,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#collection-place-search")).hasCount(0)
         assertThat(page.locator("#collection-edit-members")).hasCount(0)
         assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
-        page.locator("#collection-picker").scrollComposeIntoView()
+        page.locator("#collection-picker").scrollComposeIntoView(bottomInset = 112.0)
         captureEvidence("collections-members-phone")
         page.setViewportSize(1440, 1000)
         page.locator("#collection-picker").scrollComposeIntoView()

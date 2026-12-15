@@ -103,17 +103,19 @@ abstract class WebE2ESupport {
      * forced clicks to miss on slower runners. Wheel-scrolling the canvas instead updates Compose
      * first and flushes the overlay coordinates afterward, keeping canvas and overlay aligned.
      */
-    protected fun Locator.scrollComposeIntoView() {
+    /** [bottomInset] reserves screen space occupied by fixed chrome, not part of the scrollable canvas. */
+    protected fun Locator.scrollComposeIntoView(bottomInset: Double = 10.0) {
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val viewportWidth = (page().viewportSize()?.width ?: 1440).toDouble()
         val viewportHeight = (page().viewportSize()?.height ?: 1000).toDouble()
         for (step in 1..25) {
             val box = boundingBox() ?: return
-            if (box.y >= 20.0 && box.y + box.height <= viewportHeight - 10.0) {
+            val visibleBottom = viewportHeight - bottomInset
+            if (box.y >= 20.0 && box.y + box.height <= visibleBottom) {
                 return
             }
-            val targetDelta = if (box.y + box.height > viewportHeight - 10.0) {
-                ((box.y + box.height) - (viewportHeight - 160.0)).coerceAtLeast(120.0)
+            val targetDelta = if (box.y + box.height > visibleBottom) {
+                ((box.y + box.height) - (visibleBottom - 120.0)).coerceAtLeast(120.0)
             } else {
                 (box.y - 160.0).coerceAtMost(-120.0)
             }
@@ -135,8 +137,8 @@ abstract class WebE2ESupport {
         }
     }
 
-    protected fun Locator.clickCompose() {
-        scrollComposeIntoView()
+    protected fun Locator.clickCompose(bottomInset: Double = 10.0) {
+        scrollComposeIntoView(bottomInset)
         page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         click(Locator.ClickOptions().setForce(true))
     }
