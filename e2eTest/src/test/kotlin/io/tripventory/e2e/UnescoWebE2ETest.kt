@@ -54,6 +54,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val heritageDetails = page.locator("[id^=related-unesco-details-world-unesco-sights-]")
         val fallsRow = iconRows.filter(Locator.FilterOptions().setHasText("Iguazú Falls"))
         val rowHeight = requireNotNull(fallsRow.boundingBox()).height
+        val triggerBounds = requireNotNull(heritageTrigger.boundingBox())
+        val memberBounds = requireNotNull(fallsRow.boundingBox())
+        assertTrue(triggerBounds.height >= 48.0 && triggerBounds.width >= 48.0, "UNESCO action must have a 48 dp touch target")
+        assertTrue(memberBounds.x + memberBounds.width <= triggerBounds.x + 1.0,
+            "UNESCO action must be a separate target beside the navigation row")
         heritageTrigger.clickCompose()
         assertThat(heritageDetails).containsText("Related UNESCO properties")
         assertThat(heritageDetails).containsText("UNESCO #303")
@@ -81,6 +86,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
             first != null && second != null && kotlin.math.abs(first.x - second.x) < 1.0 && second.y > first.y
         })
         heritageTrigger.clickCompose(bottomInset = 112.0)
+        val phoneTrigger = requireNotNull(heritageTrigger.boundingBox())
+        assertTrue(phoneTrigger.height >= 48.0 && phoneTrigger.width >= 48.0)
         assertThat(heritageDetails).containsText("Iguaçu National Park · Brazil")
         heritageDetails.scrollComposeIntoView(bottomInset = 112.0)
         captureEvidence("collections-related-unesco-phone")
@@ -96,7 +103,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Do not carry the scroll offset from the previously expanded desktop world set.
         page.reload()
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
-        assertThat(page.locator("#global-quick-capture")).hasCount(1)
+        val capture = page.locator("#global-quick-capture")
+        assertThat(capture).hasCount(1)
+        assertThat(capture).containsText("Quick capture")
+        if (evidenceRequested("collections-explore-header-phone")) {
+            capture.scrollComposeIntoView(bottomInset = 112.0)
+            captureEvidence("collections-explore-header-phone")
+        }
 
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
         parks.waitFor()

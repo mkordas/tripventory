@@ -839,52 +839,52 @@ private fun CollectionMemberRow(
         shape = RoundedCornerShape(12.dp)
     ) {
         Row(
-                modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier.weight(1f).heightIn(min = 64.dp)
+                    .let { if (onOpen != null) it.clickable(role = Role.Button, onClick = onOpen) else it }
+                    .testTag("collection-member-row-${member.geoEntityId}${if (published) "-published" else ""}")
+                    .semantics { stateDescription = status }
+                    .padding(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.weight(1f).heightIn(min = 64.dp)
-                        .let { if (onOpen != null) it.clickable(role = Role.Button, onClick = onOpen) else it }
-                        .testTag("collection-member-row-${member.geoEntityId}${if (published) "-published" else ""}")
-                        .semantics { stateDescription = status }
-                        .padding(8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    CollectionArtwork(member.artKey, member.categoryCode, unescoKind(member.unescoKind ?: member.relatedUnescoKind),
-                        member.visited, member.entityType, onPublishedArt = { published = it },
-                        thumbnailCategoryCode = member.thumbnailCategoryCode)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(member.name, style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium)
-                        val kind = unescoKind(member.unescoKind)
-                        if (kind != null) Text("UNESCO · ${strings.text(kind.labelKey())}",
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        else if (relatedKind == null && showType) Text(
-                            localizedEntityType(strings, member.entityType),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        member.countryName?.takeIf { it.isNotBlank() }?.let {
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                CollectionArtwork(member.artKey, member.categoryCode, unescoKind(member.unescoKind ?: member.relatedUnescoKind),
+                    member.visited, member.entityType, onPublishedArt = { published = it },
+                    thumbnailCategoryCode = member.thumbnailCategoryCode)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(member.name, style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium)
+                    val kind = unescoKind(member.unescoKind)
+                    if (kind != null) Text("UNESCO · ${strings.text(kind.labelKey())}",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else if (relatedKind == null && showType) Text(
+                        localizedEntityType(strings, member.entityType),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    member.countryName?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (member.visited) CollectionVisitMark()
                 }
-                if (relatedKind != null) {
-                    RelatedUnescoLabel(relatedKind, member.relatedUnescoRefs, relatedExpanded,
-                        "collection-${member.geoEntityId}", onToggleRelated,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp).widthIn(max = 132.dp))
-                }
-                if (onRemove != null) IconButton(
-                    onClick = onRemove,
-                    enabled = removalEnabled,
-                    modifier = Modifier.testTag("collection-remove-${member.geoEntityId}")
-                ) {
-                    Icon(Icons.Filled.Delete, contentDescription = "${strings.text(UiText.REMOVE)}: ${member.name}",
-                        tint = MaterialTheme.colorScheme.error)
-                }
+                if (member.visited) CollectionVisitMark()
             }
+            if (relatedKind != null) {
+                RelatedUnescoLabel(relatedKind, member.relatedUnescoRefs, relatedExpanded,
+                    "collection-${member.geoEntityId}", onToggleRelated,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp).widthIn(max = 132.dp))
+            }
+            if (onRemove != null) IconButton(
+                onClick = onRemove,
+                enabled = removalEnabled,
+                modifier = Modifier.testTag("collection-remove-${member.geoEntityId}")
+            ) {
+                Icon(Icons.Filled.Delete, contentDescription = "${strings.text(UiText.REMOVE)}: ${member.name}",
+                    tint = MaterialTheme.colorScheme.error)
+            }
+        }
     }
 }
 
