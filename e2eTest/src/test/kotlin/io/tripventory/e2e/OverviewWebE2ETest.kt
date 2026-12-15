@@ -102,6 +102,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val ids = rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))") as List<*>
         assertEquals(expectedIds, ids, "All three lifetime finds must be rendered in server rank order")
         val id = checkNotNull(first.getAttribute("id")).removePrefix("overview-rarest-find-")
+        val wideCards = (0 until rows.count()).map { checkNotNull(rows.nth(it).boundingBox()) }
+        assertEquals(3, wideCards.size)
+        assertTrue(wideCards.all { kotlin.math.abs(it.y - wideCards.first().y) <= 1.0 }, "Desktop trophies must share a row")
+        assertTrue(wideCards.all { kotlin.math.abs(it.height - wideCards.first().height) <= 1.0 }, "Desktop trophies must have equal heights")
         captureEvidence("rarest-finds-wide-dark")
         // Coordinates have been verified in the viewport. A forced locator click would implicitly
         // scroll the accessibility overlay without scrolling the Compose canvas.
@@ -123,6 +127,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
         revealShelf()
+        val phoneCards = (0 until rows.count()).map { checkNotNull(rows.nth(it).boundingBox()) }
+        assertEquals(3, phoneCards.size)
+        assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column")
+        assertTrue(phoneCards.zipWithNext().all { (above, below) -> below.y >= above.y + above.height - 1.0 }, "Phone trophies must not overlap")
         captureEvidence("rarest-finds-phone-dark")
     }
 
@@ -354,16 +362,25 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(0, detailRequests, "Collected pins must not request individual entity details")
 
         // Recreate the screen from persisted catalogue data while its network endpoint is unavailable.
-        var unavailableRequests = 0
+        val simulatedFailures = mutableListOf<String>()
         page.route("**/api/v1/sights/top-1000") { route ->
-            unavailableRequests++
+            simulatedFailures += "503 GET ${route.request().url()}"
             route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(503).setBody("Unavailable"))
         }
         page.reload()
-        page.waitForCondition { unavailableRequests > 0 }
+        page.waitForCondition {
+            simulatedFailures.isNotEmpty() && simulatedFailures.all { it in serverErrorResponses }
+        }
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
         landmarks.waitFor()
         assertEquals(0, detailRequests)
+        // The deliberately injected response is not a production error. Remove only matching
+        // diagnostics, once per intercepted response; all other errors still fail teardown.
+        assertEquals(1, simulatedFailures.size, "One catalogue refresh should be attempted")
+        simulatedFailures.forEach { detail ->
+            assertTrue(serverErrorResponses.remove(detail), "Expected simulated catalogue response: $detail")
+            consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
+        }
     }
 
     @Test
