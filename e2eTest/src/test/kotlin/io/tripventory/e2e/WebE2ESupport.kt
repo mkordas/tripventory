@@ -115,7 +115,7 @@ abstract class WebE2ESupport {
                 return
             }
             val targetDelta = if (box.y + box.height > visibleBottom) {
-                ((box.y + box.height) - (visibleBottom - 120.0)).coerceAtLeast(120.0)
+                ((box.y + box.height) - (visibleBottom - 150.0)).coerceAtLeast(120.0)
             } else {
                 (box.y - 160.0).coerceAtMost(-120.0)
             }
