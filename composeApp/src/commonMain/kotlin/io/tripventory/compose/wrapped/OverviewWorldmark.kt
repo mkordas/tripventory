@@ -4,10 +4,16 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,7 +27,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
@@ -41,7 +50,7 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun OverviewWorldmark(
     api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String, airportCatalogue: AirportOfflineCatalogue?,
-    aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?, refreshKey: Any?, localRevision: Int = 0, onOpen: () -> Unit
+    aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?, refreshKey: Any?, localRevision: Int = 0, showLabel: Boolean = false, onOpen: () -> Unit
 ) {
     val strings = LocalUiStrings.current
     var rings by remember(accountNamespace) { mutableStateOf<List<AtlasRing>>(emptyList()) }
@@ -67,20 +76,44 @@ internal fun OverviewWorldmark(
     }
     if (rings.isEmpty()) return
     val title = strings.text(UiTextWrapped.WORLDMARK_OPEN)
-    Box(
-        Modifier.size(60.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-            .clickable(role = Role.Button, onClick = onOpen, onClickLabel = strings.text(UiTextWrapped.WORLDMARK_OPEN_HINT))
+    val focus = LocalFocusManager.current
+    val labeled = showLabel && LocalDensity.current.fontScale <= 1.3f
+    Row(
+        modifier = Modifier.clip(RoundedCornerShape(28.dp))
+            .clickable(
+                role = Role.Button,
+                onClickLabel = strings.text(UiTextWrapped.WORLDMARK_OPEN_HINT),
+                onClick = { focus.clearFocus(force = true); onOpen() }
+            )
             .semantics {
                 contentDescription = (listOf(title) + rings.map { worldmarkRingDescription(it, strings) }).joinToString(". ")
             }
             .testTag("overview-worldmark"),
-        contentAlignment = Alignment.Center
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Canvas(Modifier.size(46.dp).testTag("overview-worldmark-rings")) {
-            drawWorldmark(rings, Offset(size.width / 2f, size.height / 2f), minOf(size.width, size.height) / 2f, 0.1f)
+        if (labeled) {
+            Text(
+                title,
+                modifier = Modifier.padding(start = 12.dp).widthIn(max = 160.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+        Box(
+            Modifier.size(72.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(Modifier.size(62.dp).testTag("overview-worldmark-rings")) {
+                drawWorldmark(
+                    rings, Offset(size.width / 2f, size.height / 2f), minOf(size.width, size.height) / 2f,
+                    scale = 0.75f * density, trackAlpha = 0.46f
+                )
+            }
         }
     }
 }
