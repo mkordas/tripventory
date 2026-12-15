@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -12,19 +14,9 @@ class CountriesWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `requested collections preview uses a seeded collection`() = withFailureArtifact {
         if (!evidenceRequested("collections-wide") && !evidenceRequested("collections-phone")) return@withFailureArtifact
-        page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.selectPlacesTab("Explore")
-        page.fillCompose("New collection", "Places I loved")
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Create")).clickCompose()
-        page.getByText("Places I loved · 0/0 visited").waitFor()
-        page.fillCompose("Add a place", "Paris")
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("+ Paris · City")).clickComposeAndDismiss()
-        val collection = page.getByText("Places I loved · 0/1 visited")
-        collection.waitFor()
-        captureResponsiveEvidence("collections-wide", "collections-phone", collection)
+        page.navigate("$webBaseUrl/#/explore/collections")
+        createParisCollection()
+        captureResponsiveEvidence("collections-wide", "collections-phone", page.locator("#collection-picker"))
     }
 
     @Test
@@ -53,15 +45,8 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.fillCompose("Search a city, attraction or place", "Paris")
 
         page.selectPlacesTab("Explore")
-        page.fillCompose("New collection", "Places I loved")
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Create")).clickCompose()
-        page.getByText("Places I loved · 0/0 visited").waitFor()
-        page.fillCompose("Add a place", "Paris")
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("+ Paris · City")).clickComposeAndDismiss()
-        page.getByText("Places I loved · 0/1 visited").waitFor()
-        page.getByLabel("Not visited: Paris").waitFor()
+        val collectionId = createParisCollection()
+        assertParisMembership(collectionId, visited = false)
 
         page.selectPlacesTab("Visits")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-place-search")).hasText("Paris")
@@ -74,8 +59,54 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Visit · Paris · November 10, 2025 · Exact day", Page.GetByTextOptions().setExact(true)).waitFor()
 
         page.selectPlacesTab("Explore")
-        page.getByText("Places I loved · 1/1 visited").waitFor()
-        page.getByLabel("Visited: Paris", Page.GetByLabelOptions().setExact(true)).waitFor()
+        assertCollectionProgress("1 / 1")
+        assertParisMembership(collectionId, visited = true)
+    }
+
+    /** The create form is intentionally collapsed until the user opens it. */
+    private fun createParisCollection(): String {
+        page.locator("#world-set-toggle-unesco-heritage").waitFor()
+        page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
+        page.locator("#collection-new-toggle").clickCompose()
+        page.locator("#collection-name").waitFor()
+        page.fillCompose("New collection", "Places I loved")
+        val created = page.waitForResponse(
+            { it.url().endsWith("/api/v1/collections") && it.request().method() == "POST" },
+            { page.locator("#collection-create").clickCompose() }
+        )
+        assertTrue(created.ok(), created.text())
+        val collectionId = page.evaluate("raw => JSON.parse(raw).id", created.text()) as String
+        assertCollectionProgress("0 / 0")
+        page.fillCompose("Add a place", "Paris")
+        val option = page.locator("[id^=collection-add-]")
+            .filter(Locator.FilterOptions().setHasText("+ Paris · City")).first()
+        val added = page.waitForResponse(
+            { it.url().contains("/api/v1/collections/$collectionId/members/") && it.request().method() == "PUT" },
+            { option.clickComposeAndDismiss() }
+        )
+        assertTrue(added.ok(), added.text())
+        assertCollectionProgress("0 / 1")
+        assertParisMembership(collectionId, visited = false)
+        return collectionId
+    }
+
+    private fun assertCollectionProgress(progress: String) {
+        val picker = page.locator("#collection-picker")
+        assertThat(picker).containsText("Places I loved")
+        assertThat(picker).containsText(progress)
+    }
+
+    private fun assertParisMembership(collectionId: String, visited: Boolean) {
+        val rows = page.locator("[id^=collection-member-row-]")
+        assertThat(rows).hasCount(1)
+        assertThat(rows.first()).containsText("Paris")
+        val response = page.request().get("$backendBaseUrl/api/v1/collections/$collectionId/members?filter=ALL&limit=30")
+        assertTrue(response.ok(), response.text())
+        val matches = page.evaluate(
+            "raw => JSON.parse(raw).items.length === 1 && JSON.parse(raw).items[0].name === 'Paris' && JSON.parse(raw).items[0].visited === $visited",
+            response.text()
+        ) as Boolean
+        assertTrue(matches, "Collection membership and visited status must match the backend: ${response.text()}")
     }
 
     @Test
