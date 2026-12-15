@@ -2,7 +2,7 @@
 # Run only prebuilt web/API artifacts on a private, reusable Codespace. No build toolchain.
 set -euo pipefail
 
-command=${1:?run, deploy, check or cached}; shift
+command=${1:?run, deploy, check, cached, inspect or publish}; shift
 pr=${1:?PR number}; sha=${2:?head SHA}; key=${3:?backend fingerprint}; shift 3
 [[ "$pr" =~ ^[0-9]+$ && "$sha" =~ ^[a-f0-9]{40}$ && "$key" =~ ^[a-f0-9]{64}$ ]] || exit 2
 state=${TRIPVENTORY_PREVIEW_HOME:-"$HOME/.tripventory-preview"}
@@ -53,6 +53,17 @@ stop_current() {
 case "$command" in
   cached) cached; exit ;;
   check) ready && cat "$state/scope"; exit ;;
+  inspect)
+    if ready; then cat "$state/scope"
+    elif cached; then echo CACHED
+    else echo MISS
+    fi
+    exit ;;
+  publish)
+    # stdout is exclusively the verified path; startup logs remain in Actions.
+    bash "$0" deploy "$pr" "$sha" "$key" "${1:--}" >&2
+    ready && cat "$state/scope"
+    exit ;;
   deploy)
     archive=${1:--}
     exec 8>"$state/deploy.lock"

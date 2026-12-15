@@ -161,7 +161,30 @@ elif a[:2] == ["codespace","ssh"]:
         payload = sys.stdin.buffer.read()
         if mode == "transfer-corrupt" or (mode == "bundle-corrupt" and "incoming-" in command):
             payload += b"corruption"
-        sys.exit(subprocess.run(["bash", "-c", command], input=payload).returncode)
+        # Execute the real checksum/rename pipeline before emulating the
+        # application command. Corruption must prevent reaching that command.
+        transfer, sep, follow_up = command.rpartition("; bash ")
+        if not sep:
+            transfer, follow_up = command, ""
+        rc = subprocess.run(["bash", "-c", transfer], input=payload).returncode
+        if rc:
+            sys.exit(rc)
+        if " inspect " in follow_up:
+            if mode in ("probe-corrupt", "bundle-transfer", "bundle-corrupt") and not s.get("deployed"):
+                print("MISS")
+            elif mode == "cached-restart" and not s.get("deployed"):
+                print("CACHED")
+            elif mode == "invalid-inspect":
+                print("invalid")
+            else:
+                print("/preview/p5-"+"1"*40+"-"+"a"*32)
+        elif " publish " in follow_up:
+            s["deployed"] = True
+            save()
+            print("/preview/p5-"+"1"*40+"-"+"a"*32)
+        elif follow_up:
+            sys.exit(9)
+        sys.exit(0)
     if s["state"] != "Available":
         print("SSH attempted before machine is Available", file=sys.stderr)
         sys.exit(1)
@@ -180,9 +203,10 @@ elif a[:2] == ["codespace","ssh"]:
         print("/preview/p5-"+"1"*40+"-"+"a"*32)
     elif " cached " in a[-1] and mode in ("probe-corrupt", "bundle-transfer", "bundle-corrupt"):
         sys.exit(1)
-    elif " deploy " in a[-1]:
+    elif " publish " in a[-1]:
         s["deployed"] = True
         save()
+        print("/preview/p5-"+"1"*40+"-"+"a"*32)
 elif a[:2] == ["codespace","stop"]:
     if mode == "stop-denied":
         print("HTTP 403", file=sys.stderr)
@@ -319,12 +343,47 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertEqual((ROOT / "scripts" / "preview-runtime.sh").read_bytes(), script.read_bytes())
         self.assertEqual(0o600, script.stat().st_mode & 0o777)
         self.assertFalse(list(script.parent.glob("*.part.*")))
+        self.assertEqual(4, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"]]))
+        self.assertFalse(any(c[:3] == ["codespace", "ports", "visibility"] for c in self.commands()))
+
+    def test_cached_restart_batches_deploy_and_readiness_without_archive(self):
+        self.succeeded(self.run_script("preview-launch.sh", "cached-restart", PREVIEW_MODE="preview"))
+        self.assertTrue(json.loads(self.state.read_text())["deployed"])
+        self.assertEqual(1, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"] and "mktemp" in c[-1]]))
+        self.assertEqual(5, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"]]))
+        self.assertIn("url=", self.output.read_text())
+
+    def test_invalid_inspection_result_fails_closed(self):
+        result = self.run_script("preview-launch.sh", "invalid-inspect", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Unexpected runtime inspection result", result.stderr)
+        self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_runtime_inspect_reports_missing_then_exact_cached_bundle(self):
+        home = self.directory / "runtime-home"
+        args = ["bash", str(ROOT / "scripts" / "preview-runtime.sh"), "inspect", "5", SHA, "4"*64]
+        env = self.env | {"TRIPVENTORY_PREVIEW_HOME": str(home)}
+        def inspect():
+            result = subprocess.run(args, env=env, text=True, capture_output=True, timeout=5)
+            self.succeeded(result)
+            return result.stdout.strip()
+        self.assertEqual("MISS", inspect())
+        bundle = home / "bundle"
+        (bundle / "web").mkdir(parents=True)
+        for path, content in (("app.jar", "jar"), ("web/index.html", "html"), ("web/composeApp.js", "js"), ("head", SHA), ("backend-key", "4"*64)):
+            (bundle / path).write_text(content)
+        self.assertEqual("CACHED", inspect())
+        (bundle / "head").write_text("0"*40)
+        self.assertEqual("MISS", inspect())
 
     def test_binary_bundle_upload_is_byte_exact_and_uses_no_scp(self):
         self.succeeded(self.run_script("preview-launch.sh", "bundle-transfer", PREVIEW_MODE="preview"))
         self.assertEqual(self.archive.read_bytes(), (self.directory / "remote" / "incoming-123-1.tar.gz").read_bytes())
         self.assertFalse(any(c[:2] == ["codespace", "cp"] for c in self.commands()))
-        self.assertTrue(any(" deploy " in c[-1] for c in self.commands()))
+        self.assertTrue(json.loads(self.state.read_text())["deployed"])
+        self.assertEqual(5, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"]]))
+        self.assertFalse(any(c[:3] == ["codespace", "ports", "visibility"] for c in self.commands()))
         self.assertIn("url=", self.output.read_text())
 
     def test_corrupted_transfer_never_deploys_or_publishes_url(self):
@@ -338,7 +397,7 @@ class PreviewControlsTest(unittest.TestCase):
                 remote = self.directory / "remote"
                 self.assertFalse((remote / target).exists())
                 self.assertFalse(list(remote.glob("*.part.*")))
-                self.assertFalse(any(" deploy " in c[-1] for c in self.commands()))
+                self.assertFalse(json.loads(self.state.read_text()).get("deployed", False))
                 self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
                 self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
 

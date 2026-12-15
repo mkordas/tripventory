@@ -159,11 +159,11 @@ wait_available() {
 }
 wait_available
 echo "Connecting to prebuilt runtime."
-remote() { timeout -k 5 90 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$1" </dev/null; }
+remote() { timeout -k 5 "${2:-90}" gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$1" </dev/null; }
 # Use an unallocated PTY-free SSH channel, not gh codespace cp: its shell
 # quoting is incompatible with modern scp's default SFTP transport.
 upload() {
-  local source=$1 destination=$2 digest command
+  local source=$1 destination=$2 after=${3:-:} limit=${4:-120} digest command
   [[ -f "$source" && "$destination" =~ ^(/tmp/tripventory-preview-runtime-[0-9]+-[0-9]+\.sh|/home/dev/\.tripventory-preview/incoming-[0-9]+-[0-9]+\.tar\.gz)$ ]] || return 1
   digest="$(sha256sum <"$source")" || return 1
   digest=${digest%% *}
@@ -171,8 +171,11 @@ upload() {
   # The destination and digest are validated literals; never interpolate PR content.
   # A unique staged file is removed on failure, and only verified bytes are published.
   command="set -eu; umask 077; stage=\$(mktemp '${destination}.part.XXXXXX'); trap 'rm -f -- \"\$stage\"' EXIT; trap 'exit 1' HUP INT TERM; cat >\"\$stage\"; printf '%s  %s\\n' '$digest' \"\$stage\" | sha256sum --check --status; mv -fT -- \"\$stage\" '$destination'"
-  if ! timeout -k 5 120 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$command" <"$source"; then
-    echo "::error::SSH transfer or integrity verification failed for ${destination##*/}." >&2
+  # Only the trusted controller supplies the follow-up command.
+  # set -e prevents execution after an unsuccessful checksum or rename.
+  command="$command; $after"
+  if ! timeout -k 5 "$limit" gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$command" <"$source"; then
+    echo "::error::SSH transfer or integrity verification failed for ${destination##*/}, or the verified follow-up command failed." >&2
     return 1
   fi
 }
@@ -202,40 +205,44 @@ remote 'test "$(id -un)" = dev && test "$(cat /opt/tripventory-preview-runtime-v
   exit 1
 }
 ports="$(gh codespace ports -c "$name" --json sourcePort,visibility)"
-if jq -e 'any(.[]; (.sourcePort|tonumber) == 8081)' <<<"$ports" >/dev/null; then
+if jq -e 'any(.[]; (.sourcePort|tonumber) == 8081 and (.visibility|ascii_downcase) != "private")' <<<"$ports" >/dev/null; then
   gh codespace ports visibility 8081:private -c "$name"
 fi
 script="/tmp/tripventory-preview-runtime-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.sh"
-echo "Installing runtime control script."
-upload "$(dirname "$0")/preview-runtime.sh" "$script"
 args="$pr $sha $key"
-scope=''
-if scope="$(remote "bash $script check $args")"; then
-  echo "Exact requested revision already running."
-else
-  incoming=-
-  if ! remote "bash $script cached $args"; then
+echo "Installing runtime control script and inspecting exact revision."
+# Inspect in the upload session. Deploy only after rechecking the owner request.
+status="$(upload "$(dirname "$0")/preview-runtime.sh" "$script" "bash $script inspect $args")"
+case "$status" in
+  /preview/*)
+    scope="$status"
+    echo "Exact requested revision already running." ;;
+  CACHED)
+    check_request
+    echo "Starting cached application and synthetic database."
+    scope="$(remote "bash $script publish $args -" 210)" ;;
+  MISS)
     if [[ "$mode" == preview-probe ]]; then
-      remote "rm -f $script" || true
-      # Keep the VM warm only across the fast job's artifact lookup.
-      # The workflow stops it before compilation or if that lookup fails.
+      # The same request can overwrite this tiny trusted script atomically.
       echo "Disk cache miss; keeping the same Codespace available for artifact lookup."
       printf 'miss=true\nprobe_active=true\n' >>"$GITHUB_OUTPUT"
       exit 0
     fi
     incoming="/home/dev/.tripventory-preview/incoming-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"
-    echo "Transferring verified application bundle."
-    upload "$PREVIEW_ARCHIVE" "$incoming"
-  fi
-  check_request
-  echo "Starting application and synthetic database."
-  timeout -k 5 210 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "bash $script deploy $args $incoming" </dev/null
-  scope="$(remote "bash $script check $args")"
-fi
+    check_request
+    echo "Transferring verified application bundle and starting application."
+    scope="$(upload "$PREVIEW_ARCHIVE" "$incoming" "bash $script publish $args $incoming" 330)" ;;
+  *) echo "::error::Unexpected runtime inspection result." >&2; exit 1 ;;
+esac
 [[ "$scope" =~ ^/preview/p$pr-$sha-[a-f0-9]{32}$ ]] || { echo "Invalid preview session path." >&2; exit 1; }
-gh codespace ports visibility 8081:private -c "$name"
-url="$(gh codespace ports -c "$name" --json sourcePort,visibility,browseUrl |
-  jq -er '.[] | select((.sourcePort|tonumber) == 8081 and (.visibility|ascii_downcase) == "private") | .browseUrl')"
+private_url() {
+  gh codespace ports -c "$name" --json sourcePort,visibility,browseUrl |
+    jq -er '.[] | select((.sourcePort|tonumber) == 8081 and (.visibility|ascii_downcase) == "private") | .browseUrl'
+}
+if ! url="$(private_url)"; then
+  gh codespace ports visibility 8081:private -c "$name"
+  url="$(private_url)"
+fi
 [[ "$url" == "https://$name-8081.app.github.dev" || "$url" == "https://$name-8081.app.github.dev/" ]] ||
   { echo "Expected a private forwarded HTTPS URL." >&2; exit 1; }
 [[ "$(remote "bash $script check $args && rm -f $script")" == "$scope" ]]
