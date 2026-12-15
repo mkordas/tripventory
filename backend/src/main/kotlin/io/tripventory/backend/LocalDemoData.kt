@@ -25,9 +25,9 @@ data class DemoAirport(
 )
 
 data class DemoFlight(val date: String, val time: LocalTime, val origin: String, val destination: String, val flightNumber: String) {
-    /** `+Nd` means N days after [today]; otherwise an ISO date. */
+    /** `+Nd` / `-Nd` mean days relative to [today]; otherwise an ISO date. */
     fun departureDate(today: LocalDate): LocalDate =
-        if (date.startsWith("+")) today.plusDays(date.drop(1).removeSuffix("d").toLong()) else LocalDate.parse(date)
+        if (date.startsWith("+") || date.startsWith("-")) today.plusDays(date.removeSuffix("d").toLong()) else LocalDate.parse(date)
     fun departureLocal(today: LocalDate): LocalDateTime = LocalDateTime.of(departureDate(today), time)
 }
 
@@ -74,6 +74,12 @@ object LocalDemoData {
             c[7].split(';').map { it.trim() }.filter { it.isNotEmpty() }.map { DemoStop(it.removeSuffix(":transit"), it.endsWith(":transit")) }
         )
     }
+
+    // Independent, small personal-history fixtures for on-demand PR previews. The geographic
+    // reference catalogue is intentionally shared with the full demo.
+    fun previewFlights(): List<DemoFlight> = flights(resource("preview-flights.tsv"))
+    fun previewVisits(): List<DemoVisit> = visits(resource("preview-visits.tsv"))
+    fun previewRoadTrips(): List<DemoRoadTrip> = roadTrips(resource("preview-road-trips.tsv"))
 
     /** Block time: great-circle distance at 830 km/h plus 35 minutes for taxi, climb and approach, rounded to 5 minutes. */
     fun blockMinutes(from: DemoPlace, to: DemoPlace): Long {

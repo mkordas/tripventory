@@ -249,7 +249,7 @@ fun App(
         return
     }
     val tokenProvider = googleAuthProvider ?: accessTokenProvider
-    val accountNamespace = googleAccount?.subject ?: "local"
+    val accountNamespace = googleAccount?.subject ?: previewAccountNamespace(platformApiBaseUrl()) ?: "local"
     val overviewPrefsStore = remember { OverviewSectionPrefsStore() }
     var overviewPrefs by remember(accountNamespace) { mutableStateOf(overviewPrefsStore.load(accountNamespace)) }
     var overviewVisitRevision by remember(accountNamespace) { mutableIntStateOf(0) }
@@ -340,8 +340,14 @@ fun App(
         }
     }
 
-    LaunchedEffect(airportCatalogue, accountNamespace) { airportCatalogue.refreshInBackground() }
-    LaunchedEffect(placeCatalogue, accountNamespace) { placeCatalogue.refreshInBackground() }
+    val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
+    val needsOfflineCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
+    LaunchedEffect(airportCatalogue, accountNamespace, needsOfflineCatalogue) {
+        if (needsOfflineCatalogue && (!previewScoped || !airportCatalogue.isAvailable())) airportCatalogue.refreshInBackground()
+    }
+    LaunchedEffect(placeCatalogue, accountNamespace, needsOfflineCatalogue) {
+        if (needsOfflineCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
+    }
 
     LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }
 
