@@ -13,6 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -247,9 +248,7 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
         strings.text(UiTextAviation.AIRPORT_RARITY_VAULTED).takeIf { rarity.isVaulted }
     ).joinToString(" · ")
     var showDetails by remember(airport.geoEntityId) { mutableStateOf(false) }
-    val focusManager = LocalFocusManager.current
     fun closeDetails() {
-        focusManager.clearFocus(force = true)
         showDetails = false
     }
     // Keep the shared static rarity frame; do not repeat the tier, explanation or history in the route.
@@ -272,37 +271,49 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
         }
     }
     if (showDetails) {
-        AlertDialog(
-            onDismissRequest = { closeDetails() },
-            title = { Text("$iata · ${airport.name}") },
-            text = {
-                Column(
-                    Modifier.testTag("flight-airport-details-$iata").verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOfNotNull(airport.cityName, airport.countryName).filter { it.isNotBlank() && it != airport.name }.distinct()
-                        .joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
-                            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DisableSelection {
+            AlertDialog(
+                onDismissRequest = { closeDetails() },
+                title = { Text("$iata · ${airport.name}") },
+                text = {
+                    Column(
+                        Modifier.testTag("flight-airport-details-$iata").verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOfNotNull(airport.cityName, airport.countryName).filter { it.isNotBlank() && it != airport.name }.distinct()
+                            .joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
+                                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        AirportRarityBadge(airport)
+                        airport.annualPassengers?.let { count ->
+                            Text(strings.passengersLine(count, airport.passengersYear), style = MaterialTheme.typography.bodyMedium)
                         }
-                    AirportRarityBadge(airport)
-                    airport.annualPassengers?.let { count ->
-                        Text(strings.passengersLine(count, airport.passengersYear), style = MaterialTheme.typography.bodyMedium)
+                        AirportCollectorDetails(airport, counters)
                     }
-                    AirportCollectorDetails(airport, counters)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    closeDetails()
-                    onOpenPlace?.invoke(airport.geoEntityId)
-                }) {
-                    Text(strings.text(if (onOpenPlace == null) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.AIRPORT_PROFILE))
-                }
-            },
-            dismissButton = if (onOpenPlace != null) {
-                { TextButton(onClick = { closeDetails() }) { Text(strings.text(UiTextAviation.FLIGHTD_CLOSE)) } }
-            } else null
-        )
+                },
+                confirmButton = {
+                    val dialogFocus = LocalFocusManager.current
+                    TextButton(onClick = {
+                        dialogFocus.clearFocus(force = true)
+                        closeDetails()
+                        onOpenPlace?.invoke(airport.geoEntityId)
+                    }, modifier = Modifier.testTag("flight-airport-confirm-$iata")) {
+                        Text(strings.text(if (onOpenPlace == null) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.AIRPORT_PROFILE))
+                    }
+                },
+                dismissButton = if (onOpenPlace != null) {
+                    {
+                        val dialogFocus = LocalFocusManager.current
+                        TextButton(onClick = {
+                            dialogFocus.clearFocus(force = true)
+                            closeDetails()
+                        }, modifier = Modifier.testTag("flight-airport-close-$iata")) {
+                            Text(strings.text(UiTextAviation.FLIGHTD_CLOSE))
+                        }
+                    }
+                } else null
+            )
+        }
     }
 }
 
