@@ -53,6 +53,20 @@ class PlaceArtStoreTest {
     }
 
     @Test
+    fun paddedAndUnpaddedUnescoKeysResolveTheSamePublishedDrawing() = runTest {
+        val store = PlaceArtStore(InMemoryPlaceArtByteSource(PlaceArtPack.write(listOf(
+            drawing("unesco-3"), drawing("unesco-0252"), drawing("unesco-4"), drawing("unesco-0004")
+        ))))
+        assertEquals("unesco-3", store.get("unesco-0003")?.artKey)
+        assertEquals("unesco-3", store.cachedOrNull("unesco-3")?.artKey)
+        assertEquals("unesco-0252", store.getSyncOrNull("unesco-252")?.artKey)
+        assertEquals("unesco-0004", store.get("unesco-0004")?.artKey)
+        assertEquals("unesco-4", store.get("unesco-4")?.artKey)
+        assertNull(store.get("unesco-0003-suffix"))
+        assertEquals(4, store.cachedDrawingCount)
+    }
+
+    @Test
     fun returnsNullCleanlyForMissingOrCorruptedPack() = runTest {
         val emptyStore = PlaceArtStore(InMemoryPlaceArtByteSource(emptyMap()))
         assertNull(emptyStore.get("sight-eiffel-tower"))
