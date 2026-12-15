@@ -19,9 +19,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
-import io.tripventory.compose.art.ArtLod
 import io.tripventory.compose.art.LocalPlaceArtStore
-import io.tripventory.compose.art.PlaceArtRasterizer
 import io.tripventory.compose.art.InkState as ArtInkState
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -333,13 +331,7 @@ fun MapNodeLayer(
         val retained = glyphs.filterKeys { it in requests }.toMutableMap()
         for (request in requests) {
             if (request in retained) continue
-            val drawing = store.get(request.key)
-            retained[request] = drawing?.let {
-                PlaceArtRasterizer.renderDrawing(
-                    drawing = it, state = ArtInkState.valueOf(request.state.name),
-                    sizePx = glyphSizePx, darkTheme = darkTheme, lod = ArtLod.GLYPH,
-                )
-            }
+            retained[request] = store.mapGlyph(request.key, ArtInkState.valueOf(request.state.name), glyphSizePx, darkTheme)
         }
         glyphs = retained.toMap()
     }
@@ -409,7 +401,7 @@ private fun DrawScope.drawMapNodes(
 ) {
     val placeRadius = 6.dp.toPx()
     val selectedPlaceRadius = 8.5.dp.toPx()
-    val haloRadius = 15.dp.toPx()
+    val haloRadius = 17.dp.toPx()
     val ringStroke = Stroke(width = 2.dp.toPx())
     val clusterRadius = 16.dp.toPx()
     val clusterRingWidth = 3.dp.toPx()

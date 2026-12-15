@@ -112,7 +112,9 @@ internal fun EntityGeometryMap(
             copies.map { buildProjectedAtlas(visible, widthPx, baseHeight, lonOffsetDegrees = 360.0 * it) }
         }
         Box(Modifier.fillMaxWidth().height(height).testTag("entity-geometry-map")) {
-            Canvas(Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)).background(ocean).semantics { contentDescription = description }) {
+            Canvas(Modifier.matchParentSize().then(
+                if (markerDrawing != null) Modifier.testTag("entity-geometry-art-ready-${artState.name.lowercase()}") else Modifier
+            ).clip(RoundedCornerShape(16.dp)).background(ocean).semantics { contentDescription = description }) {
                 clipRect {
                     withTransform({
                         translate(viewport.translateX, viewport.translateY)

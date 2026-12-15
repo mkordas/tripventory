@@ -18,6 +18,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -251,6 +252,16 @@ private fun ExploreHubContent(
     var setsError by remember(accountNamespace) { mutableStateOf<Throwable?>(null) }
     var setsReload by remember(accountNamespace) { mutableStateOf(0) }
     var lastMembers by remember(accountNamespace) { mutableStateOf(emptyList<LastMemberDto>()) }
+    val exploreStore = remember(accountNamespace, api, readCache, offlineOutbox) {
+        ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
+    }
+    val exploreSnapshot by exploreStore.snapshot.collectAsState()
+    LaunchedEffect(exploreStore, active, setsReload, countryPrefsVersion) {
+        if (active) {
+            exploreStore.loadCached()
+            exploreStore.refresh()
+        }
+    }
 
     LaunchedEffect(api, airportCatalogue, accountNamespace, countryPrefsVersion, active, setsReload) {
         if (!active) return@LaunchedEffect
@@ -329,14 +340,17 @@ private fun ExploreHubContent(
         if (included.isEmpty()) progress.countries else progress.countries.filter { it.counts(included) }
     }
 
-    val allSights = remember(unescoSights, sights) {
+    val allSights = remember(unescoSights, sights, exploreSnapshot) {
         val curated = sights.associateBy { it.geoEntityId }
         (unescoSights + sights).distinctBy { it.geoEntityId }.map { sight ->
             val other = curated[sight.geoEntityId]
-            if (other == null || other === sight) sight else sight.copy(
+            val merged = if (other == null || other === sight) sight else sight.copy(
                 illustrationAssetKey = sight.illustrationAssetKey ?: other.illustrationAssetKey,
                 latitude = sight.latitude ?: other.latitude,
                 longitude = sight.longitude ?: other.longitude,
+            )
+            if (exploreSnapshot.serverRevision == null) merged else merged.copy(
+                visited = exploreSnapshot.state.project(merged.geoEntityId).isBeen,
             )
         }
     }
@@ -510,6 +524,7 @@ private fun ExploreHubContent(
         if (onOpenEntity != null && mapSights.isNotEmpty()) {
             ExploreSightMap(
                 sights = mapSights,
+                snapshot = exploreSnapshot,
                 query = query,
                 title = strings.text(UiTextWorld.COUNTRY_MAP),
                 onOpen = { id ->

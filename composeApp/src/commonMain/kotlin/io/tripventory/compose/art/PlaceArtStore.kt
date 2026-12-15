@@ -1,6 +1,9 @@
 package io.tripventory.compose.art
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.ImageBitmap
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import io.tripventory.compose.resources.readBundledResourceBytes
 import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
 import io.tripventory.shared.art.PlaceArtCompiledPack
@@ -59,6 +62,40 @@ class PlaceArtStore(
 
     private val drawingCache = LinkedHashMap<String, PlaceArtDrawing>()
     private val chunkCache = LinkedHashMap<Int, ByteArray>()
+    private data class GlyphKey(val artKey: String, val state: InkState, val sizePx: Int, val darkTheme: Boolean)
+    private val glyphCache = LinkedHashMap<GlyphKey, ImageBitmap>()
+    private val glyphMutex = Mutex()
+    private var glyphBytes = 0L
+
+    /** Shared, bounded raster cache for map surfaces; vectors remain the canonical assets. */
+    internal suspend fun mapGlyph(artKey: String, state: InkState, sizePx: Int, darkTheme: Boolean): ImageBitmap? =
+        glyphMutex.withLock {
+            val canonical = canonicalArtKey(artKey) ?: return@withLock null
+            val key = GlyphKey(canonical, state, sizePx, darkTheme)
+            glyphCache.remove(key)?.let { image ->
+                glyphCache[key] = image
+                return@withLock image
+            }
+            val drawing = get(canonical) ?: return@withLock null
+            val image = PlaceArtRasterizer.renderDrawing(drawing, state, sizePx, darkTheme, ArtLod.GLYPH)
+            val bytes = sizePx.toLong() * sizePx * 4
+            if (bytes <= MAX_GLYPH_BYTES) {
+                glyphCache[key] = image
+                glyphBytes += bytes
+                val iterator = glyphCache.entries.iterator()
+                while ((glyphCache.size > MAX_GLYPH_ENTRIES || glyphBytes > MAX_GLYPH_BYTES) && iterator.hasNext()) {
+                    val evicted = iterator.next().key
+                    glyphBytes -= evicted.sizePx.toLong() * evicted.sizePx * 4
+                    iterator.remove()
+                }
+            }
+            image
+        }
+
+    private fun clearGlyphCache() {
+        glyphCache.clear()
+        glyphBytes = 0L
+    }
 
     var chunkLoadCount: Int = 0
         private set
@@ -112,6 +149,7 @@ class PlaceArtStore(
     /** Drops chunk buffers and evicts least-recently-used drawings down to [keepDrawings]. */
     fun onLowMemory(keepDrawings: Int = 0) {
         chunkCache.clear()
+        clearGlyphCache()
         evictDrawingsTo(keepDrawings.coerceAtLeast(0))
     }
 
@@ -128,13 +166,14 @@ class PlaceArtStore(
     fun clear() {
         drawingCache.clear()
         chunkCache.clear()
+        clearGlyphCache()
     }
 
     private fun loadIndexSyncOrNull(): PlaceArtPackIndex? {
         if (indexLoaded) return index
         val bytes = source.readBytesSyncOrNull(PlaceArtPackIndex.INDEX_FILE_NAME) ?: return null
         index = runCatching { PlaceArtPackIndex.decode(bytes) }.getOrNull()
-        indexLoaded = true
+        indexLoaded = index != null
         return index
     }
 
@@ -175,6 +214,8 @@ class PlaceArtStore(
     }
 
     companion object {
+        private const val MAX_GLYPH_ENTRIES = 256
+        private const val MAX_GLYPH_BYTES = 4L * 1024 * 1024
         const val DEFAULT_MAX_CACHED_DRAWINGS: Int = 128
         const val DEFAULT_MAX_CACHED_CHUNKS: Int = 4
 

@@ -12,10 +12,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.withTransform
-import io.tripventory.compose.art.ArtLod
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.LocalPlaceArtStore
-import io.tripventory.compose.art.PlaceArtRasterizer
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
@@ -86,13 +84,12 @@ internal fun rememberCollectedLandmarkPins(
 @Composable
 internal fun rememberCollectedLandmarkGlyphs(pins: List<CollectedLandmarkPin>, darkTheme: Boolean, sizePx: Int): Map<String, ImageBitmap> {
     val store = LocalPlaceArtStore.current
-    val keys = remember(pins) { pins.mapNotNull { it.artKey }.distinct().sorted() }
+    val keys = remember(pins) { pins.mapNotNull { it.artKey }.distinct().sorted().take(120) }
     var glyphs by remember(store, darkTheme, sizePx, keys) { mutableStateOf<Map<String, ImageBitmap>>(emptyMap()) }
     LaunchedEffect(store, keys, darkTheme, sizePx) {
         glyphs = buildMap {
             for (key in keys) {
-                val drawing = store.get(key) ?: continue
-                put(key, PlaceArtRasterizer.renderDrawing(drawing, InkState.INKED, sizePx, darkTheme, ArtLod.GLYPH))
+                store.mapGlyph(key, InkState.INKED, sizePx, darkTheme)?.let { put(key, it) }
             }
         }
     }

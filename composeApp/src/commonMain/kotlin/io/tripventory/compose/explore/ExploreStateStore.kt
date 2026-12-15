@@ -127,6 +127,8 @@ class ExploreStateStore(
                 }
             }
             emitProjectedLocked()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             offlineStale = true
             lastError = error.message ?: "Explore state could not be refreshed"

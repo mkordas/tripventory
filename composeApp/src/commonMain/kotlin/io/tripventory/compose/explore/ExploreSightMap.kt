@@ -37,10 +37,11 @@ import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.ExploreQuery
-import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.MapNode
+import io.tripventory.shared.explore.InkState
+import io.tripventory.compose.UiText
 
 /** The existing catalogue snapshot supplies real coordinates, identity and visit progress.
  * Serial components not supplied by this endpoint are not synthesized. */
@@ -59,6 +60,7 @@ internal fun sightMapPlaces(sights: List<SightCatalogItemDto>): List<ExplorePlac
 @Composable
 internal fun ExploreSightMap(
     sights: List<SightCatalogItemDto>,
+    snapshot: ExploreStoreSnapshot,
     query: String,
     title: String,
     onOpen: (String) -> Unit,
@@ -66,24 +68,30 @@ internal fun ExploreSightMap(
 ) {
     val strings = LocalUiStrings.current
     val places = remember(sights) { sightMapPlaces(sights) }
-    val index = remember(places) { ExploreIndex(places) }
-    val state = remember(sights) {
-        ExploreState(footprintBeenIds = sights.filter { it.visited }.mapTo(HashSet()) { it.geoEntityId })
-    }
+    // The marker background is 30 dp; include its stroke and touch spacing.
+    val index = remember(places) { ExploreIndex(places, minMarkerSpacingDp = 36.0) }
+    val state = snapshot.state
     val camera = remember { MapCameraState(center = GeoPoint(25.0, 15.0), zoom = 1.0) }
     var viewport by remember { mutableStateOf(GeoBounds.WORLD to 1) }
+    var previousQuery by remember { mutableStateOf("") }
+    var beforeSearch by remember { mutableStateOf(camera.center to camera.zoom) }
     var overlapMembers by remember(places) { mutableStateOf<List<String>>(emptyList()) }
     val mappedPoints = remember(places) { places.mapNotNull { it.primaryPoint } }
     val mappedVisited = remember(places, state) {
-        places.count { it.isMappable && state.inkStateOf(it.id) == io.tripventory.shared.explore.InkState.INKED }
+        places.count { it.isMappable && state.inkStateOf(it.id) in setOf(InkState.INKED, InkState.GO_AGAIN) }
     }
     // Fit a search once after its results and viewport are known. Panning only
     // updates the settled viewport, never refits on each frame.
     LaunchedEffect(query, mappedPoints, camera.viewportSize) {
         if (camera.viewportSize.width <= 0 || mappedPoints.isEmpty()) return@LaunchedEffect
-        if (query.isNotBlank()) {
+        val currentQuery = query.trim()
+        if (currentQuery.isNotEmpty()) {
+            if (previousQuery.isEmpty()) beforeSearch = camera.center to camera.zoom
             camera.fit(GeoBounds.fromPoints(mappedPoints))
+        } else if (previousQuery.isNotEmpty()) {
+            camera.moveTo(beforeSearch.first, beforeSearch.second)
         }
+        previousQuery = currentQuery
         viewport = camera.visibleBounds to camera.integerZoom
     }
     val nodes = remember(index, state, viewport) {
@@ -111,7 +119,12 @@ internal fun ExploreSightMap(
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text("$mappedVisited / ${mappedPoints.size}", style = MaterialTheme.typography.labelMedium,
+                Text(if (snapshot.serverRevision == null) strings.text(UiText.STATE_UNKNOWN)
+                    else "$mappedVisited / ${mappedPoints.size}", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (snapshot.isStale) {
+                Text(strings.text(UiText.STATE_UNKNOWN), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Box(Modifier.fillMaxWidth().height(340.dp).clip(RoundedCornerShape(14.dp))) {

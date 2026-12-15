@@ -139,9 +139,11 @@ internal fun EntityDetailPage(
                             val wide = maxWidth >= 520.dp
                             val artSize = if (wide) 208.dp else 144.dp
                             val artwork: @Composable () -> Unit = {
-                                PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
-                                    if (card.visited) InkState.INKED else InkState.GHOST, artSize,
-                                    modifier = Modifier.testTag("entity-place-art"))
+                                androidx.compose.foundation.layout.Box(Modifier.testTag("entity-place-art")) {
+                                    PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
+                                        if (card.visited) InkState.INKED else InkState.GHOST, artSize,
+                                        readyTestTag = "entity-place-art-ready")
+                                }
                             }
                             val information: @Composable () -> Unit = {
                                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.vector.VectorGroup
 import androidx.compose.ui.graphics.vector.VectorNode
 import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.toPath
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -163,7 +164,8 @@ fun PlaceArt(
     modifier: Modifier = Modifier,
     darkTheme: Boolean = true,
     reducedMotion: Boolean = false,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    readyTestTag: String? = null,
 ) {
     val store = LocalPlaceArtStore.current
     var drawing by remember(store, artKey) { mutableStateOf(store.getSyncOrNull(artKey)) }
@@ -180,7 +182,10 @@ fun PlaceArt(
         modifier
     }
 
-    Canvas(modifier = semanticsModifier.size(size)) {
+    val readyModifier = if (drawing != null && readyTestTag != null) {
+        semanticsModifier.testTag("$readyTestTag-${state.name.lowercase()}")
+    } else semanticsModifier
+    Canvas(modifier = readyModifier.size(size)) {
         drawPlaceArt(
             drawing = drawing,
             category = category,
