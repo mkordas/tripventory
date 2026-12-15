@@ -35,6 +35,18 @@ class AchievementCatalogueTest {
     }
 
     @Test
+    fun polishAndEnglishFamilyTitlesMatchTheUi() {
+        val uiDir = File("../composeApp/src/commonMain/composeResources/files/i18n")
+        listOf("en", "pl").forEach { locale ->
+            val backend = Utf8Properties.parseStrict(File(catalogueDir, "achievements-i18n/$locale.properties").readText())
+            val ui = Utf8Properties.parseStrict(File(uiDir, "$locale.properties").readText())
+            manifest.families.forEach { family ->
+                assertEquals(backend.getValue(family.titleKey), ui.getValue(family.titleKey), "$locale: ${family.id}")
+            }
+        }
+    }
+
+    @Test
     fun everyFamilyTitleKeyIsTranslatedInAllSevenLocales() {
         val locales = listOf("en", "pl", "de", "es", "fr", "it", "pt")
         val keysByLocale = locales.associateWith { locale ->
