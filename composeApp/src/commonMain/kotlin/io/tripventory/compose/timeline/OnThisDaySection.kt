@@ -1,5 +1,6 @@
 package io.tripventory.compose.timeline
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,7 +62,7 @@ fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache? = null, onOpe
 @Composable
 internal fun OnThisDaySection(
     api: LogbookApi, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?, memory: LogbookMemoryNavigation,
-    refreshKey: Int = 0, showIndependentFailure: Boolean = true
+    refreshKey: Int = 0, showIndependentFailure: Boolean = true, featured: Boolean = false
 ) {
     var today by remember { mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()) }
     LaunchedEffect(Unit) {
@@ -72,7 +73,7 @@ internal fun OnThisDaySection(
     }
     // Cancel old requests and reset state on date, API or account-cache changes.
     key(today, api, readCache) {
-        AnniversaryContent(api, today, readCache, onOpen, memory, refreshKey, showIndependentFailure)
+        AnniversaryContent(api, today, readCache, onOpen, memory, refreshKey, showIndependentFailure, featured)
     }
 }
 
@@ -81,7 +82,7 @@ private const val PAGE_SIZE = 8
 @Composable
 private fun AnniversaryContent(
     api: LogbookApi, today: String, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?,
-    memory: LogbookMemoryNavigation, refreshKey: Int, showIndependentFailure: Boolean
+    memory: LogbookMemoryNavigation, refreshKey: Int, showIndependentFailure: Boolean, featured: Boolean
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -135,7 +136,8 @@ private fun AnniversaryContent(
 
     Card(
         modifier = Modifier.fillMaxWidth().testTag("logbook-on-this-day"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+        colors = CardDefaults.cardColors(containerColor = if (featured) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer),
+        border = if (featured) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .28f)) else null
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -154,14 +156,14 @@ private fun AnniversaryContent(
                 ) {
                     items(state.shown, key = { it.activityId }) { entry ->
                         val route = memoryRoute(entry)
-                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null)
+                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null, featured)
                     }
                 }
             } else {
                 state.shown.forEach { entry ->
                     key(entry.activityId) {
                         val route = memoryRoute(entry)
-                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null)
+                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null, featured)
                     }
                 }
             }
@@ -215,7 +217,7 @@ private fun AnniversaryContent(
 }
 
 @Composable
-private fun OnThisDayRow(entry: OnThisDayEntryDto, onOpen: (() -> Unit)?) {
+private fun OnThisDayRow(entry: OnThisDayEntryDto, onOpen: (() -> Unit)?, featured: Boolean) {
     val strings = LocalUiStrings.current
     val kind = strings.text(when (entry.kind) {
         "FLIGHT" -> UiTextWorld.LOGBOOK_KIND_FLIGHT
@@ -238,7 +240,8 @@ private fun OnThisDayRow(entry: OnThisDayEntryDto, onOpen: (() -> Unit)?) {
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(strings.text(yearsAgoKey(entry.yearsAgo), entry.yearsAgo), style = MaterialTheme.typography.labelMedium)
-                Text(entry.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                if (featured && entry.kind == "FLIGHT") LogbookFlightRoute(entry.title)
+                else Text(entry.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(listOfNotNull(kind, entry.subtitle?.takeIf { it.isNotBlank() }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                 if (entry.countryFlags.isNotEmpty()) TripFlagRow(entry.countryFlags.take(3))
                 if (entry.echoes.isNotEmpty()) {

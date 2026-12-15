@@ -141,7 +141,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
     Column(Modifier.fillMaxWidth().testTag("logbook-panel"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OnThisDaySection(api, readCache, onOpenMemory, memory,
-            refreshKey = attempt, showIndependentFailure = state.loaded)
+            refreshKey = attempt, showIndependentFailure = state.loaded, featured = true)
         if (onWrapUp != null && (state.loaded || state.entries.isNotEmpty())) {
             TextButton(
                 onClick = { focus.clearFocus(force = true); wrapExpanded = !wrapExpanded },
@@ -169,11 +169,27 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
         // A failed first page is a retryable error, never an empty logbook (TV-403).
         when (resolveScreenState(count = if (state.loaded || state.entries.isNotEmpty()) state.entries.size else null, loading = !state.loaded && error == null, error = error)) {
             ScreenStateKind.LOADING -> LoadingState()
-            ScreenStateKind.ERROR -> error?.let { ErrorBanner(it, quiet = true, onRetry = ::retryFirstPage) }
+            ScreenStateKind.ERROR -> error?.let {
+                ErrorBanner(
+                    it.copy(message = strings.text(UiTextWorld.LOGBOOK_ERROR_HELP)),
+                    quiet = true,
+                    onRetry = ::retryFirstPage,
+                    heading = strings.text(UiTextWorld.LOGBOOK_ERROR_TITLE),
+                    retryLabel = strings.text(UiTextWorld.LOGBOOK_ERROR_RELOAD)
+                )
+            }
             ScreenStateKind.EMPTY -> Text(strings.text(UiTextWorld.LOGBOOK_EMPTY), modifier = Modifier.testTag("logbook-empty"))
             else -> error?.let { ErrorBanner(it, quiet = true, onRetry = if (state.loaded) null else ::retryFirstPage) }
         }
-        state.entries.forEach { entry -> key(entry.activityId) { LogbookRow(entry, logbookRoute(entry)?.takeIf { onOpenMemory != null }?.let { route -> { onOpenMemory?.invoke(route) } }) } }
+        Column(Modifier.fillMaxWidth().testTag("logbook-timeline")) {
+            state.entries.forEachIndexed { index, entry ->
+                key(entry.activityId) {
+                    LogbookTimelineItem(first = index == 0, last = index == state.entries.lastIndex) {
+                        LogbookRow(entry, logbookRoute(entry)?.takeIf { onOpenMemory != null }?.let { route -> { onOpenMemory?.invoke(route) } })
+                    }
+                }
+            }
+        }
         if (state.canLoadMore) {
             Button(
                 enabled = !loadingMore,
@@ -220,9 +236,16 @@ private fun LogbookRow(entry: LogbookEntryDto, onOpen: (() -> Unit)?) {
                 else -> StatIcons.Place
             }, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(kind, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(entry.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(listOfNotNull(date, entry.subtitle?.takeIf { entry.kind == "FLIGHT" && it.isNotBlank() }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (entry.kind == "FLIGHT") {
+                    Text(listOfNotNull(kind, entry.subtitle?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    LogbookFlightRoute(entry.title)
+                    Text(date, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    Text(kind, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(entry.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(date, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (entry.relations.isNotEmpty()) {
                     Text(
                         strings.text(UiTextWorld.LOGBOOK_LINKED, entry.relations.joinToString { it.relatedTitle ?: it.relatedKind }),
