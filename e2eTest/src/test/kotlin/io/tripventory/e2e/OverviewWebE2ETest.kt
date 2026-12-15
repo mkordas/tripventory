@@ -411,7 +411,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText(name)).first()
             row.waitFor()
             captureEvidence("signature-$key-search-dark")
-            val mapMarker = page.locator("[id^='explore-map-art-']").first()
+            val mapMarker = page.locator(
+                if (key == "eiffel") "#explore-map-art-sight-eiffel-tower"
+                else "#explore-map-art-sight-taj-mahal, #explore-map-art-unesco-252, #explore-map-art-unesco-0252"
+            ).first()
             mapMarker.waitFor()
             page.locator("#explore-sight-map").scrollIntoViewIfNeeded()
             captureEvidence("signature-explore-$key-map-dark")

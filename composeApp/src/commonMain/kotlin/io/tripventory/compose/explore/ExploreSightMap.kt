@@ -74,6 +74,9 @@ internal fun ExploreSightMap(
     var viewport by remember { mutableStateOf(GeoBounds.WORLD to 1) }
     var overlapMembers by remember(places) { mutableStateOf<List<String>>(emptyList()) }
     val mappedPoints = remember(places) { places.mapNotNull { it.primaryPoint } }
+    val mappedVisited = remember(places, state) {
+        places.count { it.isMappable && state.inkStateOf(it.id) == io.tripventory.shared.explore.InkState.INKED }
+    }
     // Fit a search once after its results and viewport are known. Panning only
     // updates the settled viewport, never refits on each frame.
     LaunchedEffect(query, mappedPoints, camera.viewportSize) {
@@ -108,31 +111,31 @@ internal fun ExploreSightMap(
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text("${sights.count { it.visited }} / ${sights.size}", style = MaterialTheme.typography.labelMedium,
+                Text("$mappedVisited / ${mappedPoints.size}", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Box(Modifier.fillMaxWidth().height(340.dp).clip(RoundedCornerShape(14.dp))) {
                 ExploreMap(
-                camera = camera, nodes = nodes, selectedId = null,
-                modifier = Modifier.matchParentSize().testTag("explore-sight-map"),
-                nodeMetadata = metadata,
-                onSettled = { bounds, zoom -> viewport = bounds to zoom; overlapMembers = emptyList() },
-                onTap = { node ->
-                    when (node) {
-                        is MapNode.Place -> onOpen(node.id)
-                        is MapNode.Cluster -> {
-                            if (node.isOverlap || camera.integerZoom == MapCameraState.MAX_ZOOM.toInt()) {
-                                overlapMembers = node.memberIds
-                            } else {
-                                val previousZoom = camera.zoom
-                                camera.fit(node.bounds)
-                                if (camera.zoom <= previousZoom) camera.moveTo(GeoPoint(node.lat, node.lon), previousZoom + 1.0)
-                                viewport = camera.visibleBounds to camera.integerZoom
-                                overlapMembers = emptyList()
+                    camera = camera, nodes = nodes, selectedId = null,
+                    modifier = Modifier.matchParentSize().testTag("explore-sight-map"),
+                    nodeMetadata = metadata,
+                    onSettled = { bounds, zoom -> viewport = bounds to zoom; overlapMembers = emptyList() },
+                    onTap = { node ->
+                        when (node) {
+                            is MapNode.Place -> onOpen(node.id)
+                            is MapNode.Cluster -> {
+                                if (node.isOverlap || camera.integerZoom == MapCameraState.MAX_ZOOM.toInt()) {
+                                    overlapMembers = node.memberIds
+                                } else {
+                                    val previousZoom = camera.zoom
+                                    camera.fit(node.bounds)
+                                    if (camera.zoom <= previousZoom) camera.moveTo(GeoPoint(node.lat, node.lon), previousZoom + 1.0)
+                                    viewport = camera.visibleBounds to camera.integerZoom
+                                    overlapMembers = emptyList()
+                                }
                             }
                         }
-                    }
-                },
+                    },
                 )
                 Surface(
                     modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),

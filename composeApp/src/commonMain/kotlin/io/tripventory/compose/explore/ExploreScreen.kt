@@ -329,7 +329,17 @@ private fun ExploreHubContent(
         if (included.isEmpty()) progress.countries else progress.countries.filter { it.counts(included) }
     }
 
-    val allSights = remember(unescoSights, sights) { (unescoSights + sights).distinctBy { it.geoEntityId } }
+    val allSights = remember(unescoSights, sights) {
+        val curated = sights.associateBy { it.geoEntityId }
+        (unescoSights + sights).distinctBy { it.geoEntityId }.map { sight ->
+            val other = curated[sight.geoEntityId]
+            if (other == null || other === sight) sight else sight.copy(
+                illustrationAssetKey = sight.illustrationAssetKey ?: other.illustrationAssetKey,
+                latitude = sight.latitude ?: other.latitude,
+                longitude = sight.longitude ?: other.longitude,
+            )
+        }
+    }
     val sightMetadata = remember(allSights) { allSights.associateBy { it.geoEntityId } }
     val mapSights = remember(query, selectedCategory, selectedRarities, selectedUnescoKinds, allSights) {
         if (selectedCategory == OmniSearchCategory.ALL || selectedCategory == OmniSearchCategory.UNESCO_NATURE) {
