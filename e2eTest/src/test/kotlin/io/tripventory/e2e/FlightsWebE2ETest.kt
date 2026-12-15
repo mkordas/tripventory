@@ -133,6 +133,44 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
+    fun `nearby sights show compact explorable questions on wide and phone layouts`() = withFailureArtifact {
+        // KRK is present in the deterministic airport fixture; the UNESCO catalogue supplies actual nearby sights.
+        seedManualFlight("LH1363", "FRA", "KRK", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LH1364", "KRK", "FRA", "2020-05-08T17:40", "2020-05-08T19:20")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        val flight = page.locator("[id^='flight-item-']").first()
+        revealBelow(flight)
+        flight.clickCompose()
+        page.locator("#flight-detail-number").waitFor()
+        val question = page.locator("#flight-discovery-nearby_wonder").first()
+        revealBelow(question)
+        val sight = question.locator("#discovery-chip-sight")
+        val airport = question.locator("#discovery-chip-airport-KRK")
+        sight.waitFor()
+        airport.waitFor()
+        captureEvidence("flight-nearby-sights-wide-dark")
+        sight.clickCompose()
+        page.locator("#discovery-sight-card").waitFor()
+        page.locator("#discovery-card-close").clickCompose()
+
+        page.setViewportSize(390, 844)
+        page.reload()
+        page.locator("#flight-detail-number").waitFor()
+        revealBelow(question)
+        sight.waitFor()
+        val bounds = sight.boundingBox()
+        assertTrue(bounds != null && bounds.x >= 0 && bounds.x + bounds.width <= 390)
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        captureEvidence("flight-nearby-sights-phone-dark")
+        val visit = question.locator("#flight-discovery-visited")
+        revealBelow(visit)
+        visit.clickCompose()
+        page.locator("#discovery-visit-save").waitFor()
+    }
+
+    @Test
     fun `my flights has its filters on top and no separate history timeline`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
