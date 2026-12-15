@@ -157,6 +157,7 @@ abstract class WebE2ESupport {
 
     protected fun Page.selectPlacesTab(label: String) {
         getByRole(com.microsoft.playwright.options.AriaRole.TAB, Page.GetByRoleOptions().setName(label).setExact(true))
+            .and(locator("[id^=\"explore-tab-\"]"))
             .clickCompose()
     }
 
