@@ -58,6 +58,8 @@ class ScreenshotSelectionTest(unittest.TestCase):
         code = "\n".join(f.read_text() for f in root.glob("*.kt"))
         import re
         checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"\)', code)
+        for wide, phone in re.findall(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', code):
+            checkpoints.extend([wide, phone])
         self.assertEqual(sorted(ids), sorted(checkpoints))
 
 if __name__ == "__main__":
