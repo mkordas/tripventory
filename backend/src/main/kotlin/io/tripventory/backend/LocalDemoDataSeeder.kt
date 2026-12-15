@@ -124,9 +124,13 @@ class LocalDemoDataSeeder(
 
     /** Adds the other airports of demo cities (all of London's, for example); idempotent, so existing databases get them on the next start. */
     private fun seedExtraAirports() {
-        // Idempotent: also moves airports of databases seeded earlier to their real position (Istanbul Airport is ~40 km from the old city-centre point).
+        // Heal earlier synthetic airport rows without overwriting an imported canonical airport or a city geometry.
         LocalDemoData.airportCoordinates().forEach { (iata, position) ->
-            jdbc.update("UPDATE airport_detail SET latitude = ?, longitude = ? WHERE current_iata_code = ?", position.first, position.second, iata)
+            val demoId = UUID.nameUUIDFromBytes("LOCAL_DEMO:AIRPORT:$iata".toByteArray())
+            jdbc.update(
+                "UPDATE airport_detail SET latitude = ?, longitude = ? WHERE geo_entity_id = ? AND current_iata_code = ? AND (latitude IS DISTINCT FROM ? OR longitude IS DISTINCT FROM ?)",
+                position.first, position.second, demoId, iata, position.first, position.second
+            )
         }
         LocalDemoData.extraAirports().forEach { airport ->
             val country = countryId(airport.iso2) ?: return@forEach
@@ -147,11 +151,12 @@ class LocalDemoDataSeeder(
         val airportId = UUID.nameUUIDFromBytes("LOCAL_DEMO:AIRPORT:$iata".toByteArray())
         val taken = jdbc.queryForObject("SELECT count(*) FROM airport_detail WHERE current_iata_code = ?", Int::class.java, iata) ?: 0
         if (taken == 0) {
+            val (latitude, longitude) = LocalDemoData.airportPosition(place)
             jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'AIRPORT', ?) ON CONFLICT (id) DO NOTHING", airportId, place.airportName)
             jdbc.update(
                 """INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, city_geo_entity_id, country_geo_entity_id, latitude, longitude, timezone_id)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (geo_entity_id) DO NOTHING""".trimIndent(),
-                airportId, iata, place.icao, cityId, countryId, place.latitude, place.longitude, place.timeZone
+                airportId, iata, place.icao, cityId, countryId, latitude, longitude, place.timeZone
             )
             jdbc.update("INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'IATA', ?, 'LOCAL_DEMO') ON CONFLICT (id) DO NOTHING", UUID.nameUUIDFromBytes("$airportId:IATA".toByteArray()), airportId, iata)
             jdbc.update("INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'ICAO', ?, 'LOCAL_DEMO') ON CONFLICT (id) DO NOTHING", UUID.nameUUIDFromBytes("$airportId:ICAO".toByteArray()), airportId, place.icao)
