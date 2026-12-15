@@ -53,6 +53,14 @@ class PlaceArtRendererTest {
         assertTrue(indexFile.isFile, "Expected compiled pack index at ${indexFile.absolutePath}")
         val index = PlaceArtPackIndex.decode(indexFile.readBytes())
         assertEquals(fixtureKeys, index.artKeys())
+        val compiled = PlaceArtPack.write(fixtureKeys.map { key ->
+            PlaceArtSvgSubset.parse(key, File(locateFixturesDir(), "$key.svg").readText(Charsets.UTF_8))
+        })
+        assertTrue(compiled.indexBytes.contentEquals(indexFile.readBytes()), "Bundled index must match source SVGs")
+        for (chunk in compiled.chunks) {
+            assertTrue(chunk.bytes.contentEquals(File(artDir, chunk.fileName).readBytes()),
+                "Bundled art chunk must match source SVGs: ${chunk.fileName}")
+        }
         for (i in 0 until index.chunkCount) {
             val chunkFile = File(artDir, PlaceArtPackIndex.chunkFileName(i))
             assertTrue(chunkFile.isFile, "Missing chunk ${chunkFile.absolutePath}")

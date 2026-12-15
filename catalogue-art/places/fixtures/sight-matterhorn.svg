@@ -4,15 +4,15 @@
     <path d="M12 76 L32 54 L46 66 L70 50 L84 76 Z" class="t-mid" />
   </g>
   <g id="subject">
-    <path d="M14 80 L38 42 L50 14 L58 26 L68 50 L82 80 Z" class="t-ink" />
+    <path d="M10 80 L23 65 L33 48 L43 28 L52 9 L56 13 L54 19 L61 32 L66 49 L75 62 L86 80 Z" class="t-ink" />
   </g>
   <g id="detail">
-    <path d="M50 14 L46 44 L36 80 L14 80 L38 42 Z" class="t-shade" />
-    <path d="M50 14 L56 34 L48 54 L58 80 L68 50 L58 26 Z" class="t-paper" />
-    <polyline points="26,64 38,52 46,58 58,44 70,62" class="t-ink" fill="none" stroke-width="1.5" />
+    <path d="M52 9 L46 39 L34 80 L10 80 L33 48 L43 28 Z" class="t-shade" />
+    <path d="M52 9 L54 19 L61 32 L54 48 L61 80 L34 80 L49 55 L46 39 Z" class="t-paper" />
+    <polyline points="24,66 35,51 44,59 55,42 69,61" class="t-ink" fill="none" stroke-width="1.5" />
   </g>
   <g id="accent">
-    <path d="M50 14 L58 26 L53 32 L48 24 Z" class="t-a2" />
+    <path d="M52 9 L56 13 L54 19 L51 25 L49 21 Z" class="t-a2" />
     <path d="M18 82 L78 82" class="t-a1" fill="none" stroke-width="2" />
   </g>
 </svg>
