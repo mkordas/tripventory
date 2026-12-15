@@ -106,7 +106,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         val capture = page.locator("#global-quick-capture")
         assertThat(capture).hasCount(1)
-        assertThat(capture).containsText("Quick capture")
+        assertThat(capture).containsText("Add to your history")
         if (evidenceRequested("collections-explore-header-phone")) {
             capture.scrollComposeIntoView(bottomInset = 112.0)
             captureEvidence("collections-explore-header-phone")
@@ -203,8 +203,16 @@ class UnescoWebE2ETest : WebE2ESupport() {
         removes.first().scrollComposeIntoView()
         captureEvidence("collections-personal-edit-wide")
         page.setViewportSize(390, 844)
-        // The fixed bottom navigation overlays canvas semantics at phone width.
-        // Keep both the evidence and the actual pointer target above that bar.
+        // Enter edit mode again from a fresh phone layout. Resizing a deeply scrolled
+        // desktop hub can leave the Compose canvas and semantic overlay on different frames.
+        page.reload()
+        assertThat(page.locator("#collection-picker")).containsText("Collection UI regression")
+        assertThat(rows).hasCount(1)
+        assertThat(removes).hasCount(0)
+        page.locator("#collection-edit-members").clickCompose(bottomInset = 112.0)
+        assertThat(removes).hasCount(1)
+        assertThat(page.locator("#collection-edit-members")).containsText("Done")
+        // Keep both the evidence and pointer target above fixed bottom navigation.
         removes.first().scrollComposeIntoView(bottomInset = 112.0)
         captureEvidence("collections-personal-edit-phone")
         val removed = page.waitForResponse(
