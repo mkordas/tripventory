@@ -430,6 +430,17 @@ jobs:
         with:
           name: web-e2e-wasm-dist
           path: build/ci-web-e2e/web
+      - name: Download exact bundle revision
+        uses: actions/download-artifact@v5
+        with:
+          name: web-e2e-revision
+          path: build/ci-web-e2e/revision
+      - name: Verify browser checkout matches prebuilt bundle
+        run: |
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$(cat build/ci-web-e2e/revision/web-e2e-revision.txt)" == "$GITHUB_SHA" ]] || {
+            echo "Browser checkout or bundle does not match the tested revision"
+            exit 1
+          }
       - name: Install Mesa software WebGL and Xvfb libraries
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
       - name: Select current PR screenshot views
@@ -439,11 +450,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           dir="$RUNNER_TEMP/pr-screenshots"
           mkdir -p "$dir"
-          [[ "$(git cat-file -p HEAD | sed -n 's/^parent //p' | sed -n '1p')" == "$BASE_SHA" && "$(git cat-file -p HEAD | sed -n 's/^parent //p' | sed -n '2p')" == "$HEAD_SHA" ]] || { echo "Unexpected tested merge parents"; exit 1; }
+          BASE_SHA="$(bash scripts/tested-pr-base.sh "$GITHUB_SHA" "$HEAD_SHA")"
           rc=0
           views="$(python3 scripts/pr-screenshots.py plan --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --base "$BASE_SHA" --revision "$GITHUB_SHA" --dir "$dir")" || rc=$?
           if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot request"; exit 0; fi
@@ -518,5 +528,6 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"
+        run: |
+          BASE_SHA="$(bash scripts/tested-pr-base.sh "$GITHUB_SHA" "$HEAD_SHA")"
+          bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"
