@@ -35,6 +35,13 @@ class FlightAirlinePackTest {
             assertEquals(identity.slug, resolved.identity?.slug)
             assertNotNull(airlineRasterFor(rasters, resolved, markDate))
         }
+        val market = parseMarketCarriers(readBundledResourceBytes("files/catalogue/airline-polish-market.tsv").decodeToString())
+        val marketCatalogue = FlightAirlineIdentities(combined.carriers, market)
+        val marketDate = assertNotNull(airlineDepartureDate("2026-12-15"))
+        market.forEach { carrier ->
+            val resolved = assertNotNull(marketCatalogue.resolve(carrier.icao, "", marketDate))
+            assertEquals(carrier.name, resolved.name)
+        }
         val ink = parseAirlineInkBounds(readBundledResourceBytes(AIRLINE_INK_PACK).decodeToString())
         assertEquals(rasters.values.map { it.sha }.toSet(), ink.keys)
         val quality = parseAirlineQuality(readBundledResourceBytes(AIRLINE_QUALITY_PACK).decodeToString())
