@@ -613,35 +613,26 @@ private fun ExploreHubContent(
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val twoColumns = maxWidth >= 640.dp
-                if (twoColumns) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        // Expandable heritage and landmark lists own the full width; compact stats share rows.
-                        val featured = worldSetEntries.filter { it.first.id == "unesco-heritage" || it.first.id == "unesco-sights" }
-                        featured.forEach { (summary, action) ->
-                            key(summary.id) {
-                                WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
-                                    onBrowseUnesco = if (summary.id == "unesco-heritage") ::browseUnesco else null)
-                            }
-                        }
-                        worldSetEntries.filterNot { it in featured }.chunked(2).forEach { pair ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.Top) {
-                                pair.forEach { (summary, action) ->
-                                    key(summary.id) {
-                                        WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
-                                            modifier = Modifier.weight(1f))
-                                    }
-                                }
-                                if (pair.size == 1) Spacer(Modifier.weight(1f))
-                            }
-                        }
-                    }
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        worldSetEntries.forEach { (summary, action) ->
+                val columns = if (maxWidth >= 640.dp) 2 else 1
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // Same composition/order at every width, including when a device rotates.
+                    val featured = worldSetEntries.filter { it.first.id == "unesco-heritage" || it.first.id == "unesco-sights" }
+                    featured.forEach { (summary, action) ->
+                        key(summary.id) {
                             WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
                                 onBrowseUnesco = if (summary.id == "unesco-heritage") ::browseUnesco else null)
+                        }
+                    }
+                    worldSetEntries.filterNot { it in featured }.chunked(columns).forEach { pair ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.Top) {
+                            pair.forEach { (summary, action) ->
+                                key(summary.id) {
+                                    WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
+                                        modifier = Modifier.weight(1f))
+                                }
+                            }
+                            if (pair.size < columns) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
