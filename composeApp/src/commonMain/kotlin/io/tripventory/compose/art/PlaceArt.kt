@@ -187,7 +187,7 @@ fun PlaceArt(
     }
 
     if (drawing == null && missingArt != null) {
-        Box(modifier = semanticsModifier.size(size), contentAlignment = Alignment.Center) { missingArt() }
+        Box(modifier = semanticsModifier, contentAlignment = Alignment.Center) { missingArt() }
         return
     }
 

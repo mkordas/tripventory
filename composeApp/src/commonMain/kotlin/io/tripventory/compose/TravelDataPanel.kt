@@ -63,6 +63,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 import io.tripventory.compose.explore.CollectionArtwork
+import io.tripventory.compose.explore.CollectionPageControls
 import io.tripventory.compose.explore.WorldSetProgressBar
 import io.tripventory.compose.explore.WhenPick
 import io.tripventory.compose.explore.WORLD_SET_PAGE_SIZE
@@ -409,7 +410,9 @@ internal fun CollectionsCard(
     var memberQuery by remember(accountNamespace, selectedCollection) { mutableStateOf("") }
     var placeOptions by remember(accountNamespace, selectedCollection) { mutableStateOf(emptyList<PlaceDto>()) }
     var members by remember(accountNamespace, selectedCollection) { mutableStateOf(emptyList<CollectionMemberDto>()) }
-    var visibleCount by remember(accountNamespace, selectedCollection) { mutableStateOf(WORLD_SET_PAGE_SIZE) }
+    var memberPageCursors by remember(accountNamespace, selectedCollection, strings.language.code) { mutableStateOf(listOf<String?>(null)) }
+    var memberNextCursor by remember(accountNamespace, selectedCollection, strings.language.code) { mutableStateOf<String?>(null) }
+    var memberReload by remember(accountNamespace, selectedCollection) { mutableStateOf(0) }
     var editingMembers by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
     var memberBusy by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
@@ -430,17 +433,38 @@ internal fun CollectionsCard(
             }
         }.onFailure { if (version == collectionsLoadVersion && collections.isEmpty()) message = strings.text(UiText.LOAD_COLLECTIONS_FAILED) }
     }
-    suspend fun refreshMembers() {
-        val id = selectedCollection ?: return
-        val version = ++memberLoadVersion
+    fun requestMemberPage(cursors: List<String?> = listOf(null)) {
+        // Invalidate immediately, before the next effect starts, so a late reply cannot restore old rows.
+        memberLoadVersion++
+        memberPageCursors = cursors
+        memberNextCursor = null
+        members = emptyList()
+        membersLoaded = false
         memberLoadError = false
-        cancellableRunCatching { api.listCollectionMembers(id) }
-            .onSuccess { if (selectedCollection == id && version == memberLoadVersion) { members = it; membersLoaded = true } }
-            .onFailure { if (selectedCollection == id && version == memberLoadVersion) memberLoadError = true }
+        memberReload++
     }
+
     LaunchedEffect(api, active) { if (active) refreshCollections() }
-    LaunchedEffect(api, active, selectedCollection, selected?.id, strings.language.code) {
-        if (active && selected != null) refreshMembers()
+    LaunchedEffect(api, active, selected?.id, memberFilter, memberPageCursors, memberReload, strings.language.code) {
+        val id = selected?.id ?: return@LaunchedEffect
+        if (!active) return@LaunchedEffect
+        val version = ++memberLoadVersion
+        val cursor = memberPageCursors.last()
+        val query = memberFilter.trim()
+        members = emptyList()
+        membersLoaded = false
+        memberLoadError = false
+        memberNextCursor = null
+        if (query.isNotEmpty()) delay(250)
+        cancellableRunCatching { api.collectionMembersPage(id, cursor, query, WORLD_SET_PAGE_SIZE) }
+            .onSuccess { page ->
+                if (selectedCollection == id && version == memberLoadVersion) {
+                    members = page.items
+                    memberNextCursor = page.nextCursor
+                    membersLoaded = true
+                }
+            }
+            .onFailure { if (selectedCollection == id && version == memberLoadVersion) memberLoadError = true }
     }
     LaunchedEffect(representedSystemCodes, availableCollections, selectedCollection) {
         if (selectedCollection != null && collections.any { it.id == selectedCollection } && selected == null) {
@@ -553,7 +577,7 @@ internal fun CollectionsCard(
                                         .onSuccess {
                                             refreshCollections()
                                             if (selectedCollection == collectionId) {
-                                                memberQuery = ""; placeOptions = emptyList(); refreshMembers()
+                                                memberQuery = ""; placeOptions = emptyList(); requestMemberPage()
                                                 message = strings.text(UiText.PLACE_ADDED, place.name)
                                             }
                                         }
@@ -574,9 +598,10 @@ internal fun CollectionsCard(
             }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (selected != null && !choosing) {
-                if (members.size > WORLD_SET_PAGE_SIZE || memberFilter.isNotBlank()) OutlinedTextField(
+                if (selected.memberCount > WORLD_SET_PAGE_SIZE || memberFilter.isNotBlank()) OutlinedTextField(
                     value = memberFilter,
-                    onValueChange = { memberFilter = it; visibleCount = WORLD_SET_PAGE_SIZE },
+                    onValueChange = { memberFilter = it.take(160); requestMemberPage() },
+                    enabled = !memberBusy,
                     label = { Text(strings.text(UiText.SEARCH_PLACE)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("collection-filter-members")
@@ -584,26 +609,22 @@ internal fun CollectionsCard(
                 if (memberLoadError) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(strings.text(UiText.LOAD_MEMBERS_FAILED), modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = { scope.launch { refreshMembers() } }) { Text(strings.text(UiText.STATE_RETRY)) }
+                    TextButton(onClick = { requestMemberPage() }, enabled = !memberBusy) { Text(strings.text(UiText.STATE_RETRY)) }
                 } else if (!membersLoaded) Text(strings.text(UiText.STATE_LOADING), style = MaterialTheme.typography.bodyMedium)
-                val filtered = remember(members, memberFilter) {
-                    members.filter { it.name.contains(memberFilter.trim(), ignoreCase = true) }
-                }
-                val showMemberType = remember(members) { members.any { it.entityType != members.firstOrNull()?.entityType } }
-                if (membersLoaded && !memberLoadError && filtered.isEmpty()) Text(
+                if (membersLoaded && !memberLoadError && members.isEmpty()) Text(
                     strings.text(UiText.STATE_EMPTY), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 840.dp) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        filtered.take(visibleCount).chunked(columns).forEach { group ->
+                        members.chunked(columns).forEach { group ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 group.forEach { member ->
                                     key(member.geoEntityId) {
                                         CollectionMemberRow(
                                             member = member,
-                                            showType = showMemberType,
+                                            showType = member.entityType != "ATTRACTION",
                                             modifier = Modifier.weight(1f),
                                             onOpen = onOpenEntity?.let { open -> { focus.clearFocus(force = true); open(member.geoEntityId) } },
                                             onRemove = if (editable && editingMembers) ({
@@ -615,11 +636,10 @@ internal fun CollectionsCard(
                                                         cancellableRunCatching { api.removeCollectionMember(id, member.geoEntityId) }
                                                             .onSuccess {
                                                                 if (selectedCollection == id) {
-                                                                    members = members.filterNot { it.geoEntityId == member.geoEntityId }
-                                                                    if (members.isEmpty()) editingMembers = false
+                                                                    if (selected.memberCount <= 1) editingMembers = false
+                                                                    requestMemberPage()
                                                                 }
                                                                 refreshCollections()
-                                                                if (selectedCollection == id) refreshMembers()
                                                             }
                                                             .onFailure { if (selectedCollection == id) message = strings.text(UiText.REMOVE_MEMBER_FAILED) }
                                                     } finally { memberBusy = false }
@@ -634,13 +654,22 @@ internal fun CollectionsCard(
                         }
                     }
                 }
-                if (filtered.size > visibleCount) TextButton(
-                    onClick = {
-                        focus.clearFocus(force = true)
-                        visibleCount += WORLD_SET_PAGE_SIZE
-                    },
-                    modifier = Modifier.align(Alignment.CenterHorizontally).testTag("collection-more-members")
-                ) { Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, filtered.size - visibleCount)) }
+                if (membersLoaded && (memberPageCursors.size > 1 || memberNextCursor != null)) {
+                    CollectionPageControls(
+                        offset = (memberPageCursors.size - 1) * WORLD_SET_PAGE_SIZE,
+                        count = members.size,
+                        total = selected.memberCount.takeIf { memberFilter.isBlank() },
+                        previousTag = "collection-previous-members",
+                        nextTag = "collection-more-members",
+                        onPrevious = if (memberPageCursors.size > 1 && !memberBusy) ({
+                            focus.clearFocus(force = true)
+                            requestMemberPage(memberPageCursors.dropLast(1))
+                        }) else null,
+                        onNext = memberNextCursor?.takeUnless { memberBusy }?.let { cursor ->
+                            { focus.clearFocus(force = true); requestMemberPage(memberPageCursors + cursor) }
+                        }
+                    )
+                }
             }
         }
     }

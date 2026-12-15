@@ -101,12 +101,15 @@ internal fun WorldSetCard(
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     var expanded by remember(summary.id) { mutableStateOf(false) }
-    var visibleCount by remember(summary.id) { mutableStateOf(WORLD_SET_PAGE_SIZE) }
+    var pageIndex by remember(summary.id) { mutableStateOf(0) }
     var selectedKind by remember(summary.id) { mutableStateOf<UnescoKind?>(null) }
     val classified = summary.id == "unesco-heritage" && summary.members.any { it.unescoKind != null }
     val filteredMembers = remember(summary.members, selectedKind) {
         summary.members.filter { selectedKind == null || it.unescoKind == selectedKind }
     }
+    val currentPage = pageIndex.coerceIn(0, (filteredMembers.size - 1).coerceAtLeast(0) / WORLD_SET_PAGE_SIZE)
+    val offset = currentPage * WORLD_SET_PAGE_SIZE
+    val pageMembers = remember(filteredMembers, offset) { filteredMembers.drop(offset).take(WORLD_SET_PAGE_SIZE) }
     val tint = summary.accentTier?.accent() ?: MaterialTheme.colorScheme.primary
 
     Surface(
@@ -202,7 +205,7 @@ internal fun WorldSetCard(
                                                 focus.clearFocus(force = true)
                                                 selectedKind = if (selected) null else kind
                                                 expanded = true
-                                                visibleCount = WORLD_SET_PAGE_SIZE
+                                                pageIndex = 0
                                             }.testTag("unesco-filter-${kind.name.lowercase()}"),
                                         color = color.copy(alpha = if (selected) 0.18f else 0.06f),
                                         shape = RoundedCornerShape(10.dp),
@@ -234,7 +237,7 @@ internal fun WorldSetCard(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     if (classified && selectedKind != null) TextButton(
-                        onClick = { focus.clearFocus(force = true); selectedKind = null; visibleCount = WORLD_SET_PAGE_SIZE }
+                        onClick = { focus.clearFocus(force = true); selectedKind = null; pageIndex = 0 }
                     ) { Text(strings.text(UiTextWorld.UNESCO_ALL)) }
                     if (classified && onBrowseUnesco != null) TextButton(
                         onClick = { focus.clearFocus(force = true); onBrowseUnesco(selectedKind) },
@@ -253,7 +256,7 @@ internal fun WorldSetCard(
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 840.dp) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        filteredMembers.take(visibleCount).chunked(columns).forEach { group ->
+                        pageMembers.chunked(columns).forEach { group ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 group.forEach { member ->
                                     key(member.entityId ?: member.label) {
@@ -265,13 +268,18 @@ internal fun WorldSetCard(
                         }
                     }
                 }
-                val remaining = filteredMembers.size - visibleCount
-                if (remaining > 0) TextButton(
-                    onClick = { focus.clearFocus(force = true); visibleCount += WORLD_SET_PAGE_SIZE },
-                    modifier = Modifier.align(Alignment.CenterHorizontally).testTag("world-set-more-${summary.id}")
-                ) {
-                    Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, remaining), style = MaterialTheme.typography.labelMedium)
-                }
+                if (pageMembers.isEmpty()) Text(strings.text(UiText.STATE_EMPTY), style = MaterialTheme.typography.bodyMedium)
+                if (filteredMembers.size > WORLD_SET_PAGE_SIZE) CollectionPageControls(
+                    offset = offset,
+                    count = pageMembers.size,
+                    total = filteredMembers.size,
+                    previousTag = "world-set-previous-${summary.id}",
+                    nextTag = "world-set-more-${summary.id}",
+                    onPrevious = if (currentPage > 0) ({ focus.clearFocus(force = true); pageIndex = currentPage - 1 }) else null,
+                    onNext = if (offset + pageMembers.size < filteredMembers.size) ({
+                        focus.clearFocus(force = true); pageIndex = currentPage + 1
+                    }) else null
+                )
             }
         }
     }
@@ -336,6 +344,35 @@ private fun WorldSetMemberRow(
                 tint = tint,
                 modifier = Modifier.size(16.dp)
             )
+        }
+    }
+}
+
+/** A fixed window keeps the composed row count bounded even after browsing the entire set. */
+@Composable
+internal fun CollectionPageControls(
+    offset: Int,
+    count: Int,
+    total: Int?,
+    previousTag: String,
+    nextTag: String,
+    onPrevious: (() -> Unit)?,
+    onNext: (() -> Unit)?
+) {
+    val strings = LocalUiStrings.current
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        val range = "${offset + 1}–${offset + count}"
+        Text(if (total != null) "$range / $total" else range,
+            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            TextButton(onClick = { onPrevious?.invoke() }, enabled = onPrevious != null,
+                modifier = Modifier.weight(1f).testTag(previousTag)) {
+                Text(strings.text(UiTextWorld.EXPLORE_SET_PREVIOUS_PAGE))
+            }
+            TextButton(onClick = { onNext?.invoke() }, enabled = onNext != null,
+                modifier = Modifier.weight(1f).testTag(nextTag)) {
+                Text(strings.text(UiTextWorld.EXPLORE_SET_NEXT_PAGE))
+            }
         }
     }
 }

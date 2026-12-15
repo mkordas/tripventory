@@ -488,6 +488,8 @@ object UiTextWorld {
     const val EXPLORE_SET_UNESCO_COUNTRIES = "explore.set_unesco_countries"
     const val EXPLORE_SET_UNESCO_COMPONENTS = "explore.set_unesco_components"
     const val EXPLORE_SET_SHOW_MORE = "explore.set_show_more"
+    const val EXPLORE_SET_PREVIOUS_PAGE = "explore.set_previous_page"
+    const val EXPLORE_SET_NEXT_PAGE = "explore.set_next_page"
     const val EXPLORE_SET_PROGRESS = "explore.set_progress"
     const val EXPLORE_SET_SHOW_MEMBERS = "explore.set_show_members"
     const val EXPLORE_SET_HIDE_MEMBERS = "explore.set_hide_members"

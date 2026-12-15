@@ -25,8 +25,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         unescoRows.nth(5).scrollComposeIntoView()
         captureEvidence("collections-unesco-phone")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        val firstUnesco = unescoRows.first().getAttribute("id")
         page.locator("#world-set-more-unesco-heritage").clickCompose()
-        assertThat(unescoRows).hasCount(60)
+        assertThat(unescoRows).hasCount(30)
+        assertTrue(unescoRows.first().getAttribute("id") != firstUnesco)
+        page.locator("#world-set-previous-unesco-heritage").clickCompose()
+        assertThat(unescoRows.first()).hasAttribute("id", firstUnesco)
         toggle.clickCompose()
         assertThat(unescoRows).hasCount(0)
 
@@ -64,8 +68,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         rows.nth(5).scrollComposeIntoView()
         captureEvidence("collections-members-wide")
+        val firstPark = rows.first().getAttribute("id")
         page.locator("#collection-more-members").clickCompose()
-        assertThat(rows).hasCount(32)
+        assertThat(rows).hasCount(2)
+        page.locator("#collection-previous-members").clickCompose()
+        assertThat(rows).hasCount(30)
+        assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
         page.fillCompose("Search a city, attraction or place", "Yellowstone", testTagOverride = "collection-filter-members")
         assertThat(rows).hasCount(1)
@@ -100,11 +108,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         removes.first().clickComposeAndDismiss()
         assertThat(rows).hasCount(0)
         val membersAfterReload = page.waitForResponse(
-            { it.url().contains("/api/v1/collections/") && it.url().endsWith("/members") && it.request().method() == "GET" },
+            { it.url().contains("/api/v1/collections/") && it.url().contains("/members?") &&
+                it.url().contains("filter=ALL") && it.request().method() == "GET" },
             { page.reload() }
         )
         assertTrue(membersAfterReload.ok())
-        assertTrue(membersAfterReload.text().trim() == "[]")
+        assertTrue(Regex("\"items\"\\s*:\\s*\\[\\s*]").containsMatchIn(membersAfterReload.text()))
         page.locator("#collection-place-search").waitFor()
         assertThat(rows).hasCount(0)
     }
