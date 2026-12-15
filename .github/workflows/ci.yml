@@ -187,14 +187,37 @@ jobs:
             bash scripts/place-art.sh validate --shard "$shard"
             echo "::endgroup::"
           done
+      # A stale review is precisely when reviewers need fresh renders. Keep validation
+      # failing, but publish evidence even after its failure (never after cancellation).
       - name: Render fixture contact sheet for visual review
-        if: github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01')
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
         run: bash scripts/place-art.sh sheet --shard fixtures/01 --out build/place-art/review/fixtures-01.png
       - uses: actions/upload-artifact@v5
-        if: github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01')
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
         with:
           name: place-art-contact-sheet
           path: build/place-art/review/fixtures-01.png
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+      - name: Prepare independent recognition review after validation failure
+        if: ${{ failure() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+        run: bash scripts/place-art.sh recognize prepare --shard fixtures/01 --out build/place-art/recognition/fixtures-01
+      - uses: actions/upload-artifact@v5
+        if: ${{ failure() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+        with:
+          name: place-art-blind-review
+          path: |
+            build/place-art/recognition/fixtures-01/blind-packet.json
+            build/place-art/recognition/fixtures-01/images/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+      - uses: actions/upload-artifact@v5
+        if: ${{ failure() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+        with:
+          name: place-art-review-answer-key
+          path: build/place-art/recognition/fixtures-01/answer-key.json
           if-no-files-found: error
           overwrite: true
           retention-days: 14
