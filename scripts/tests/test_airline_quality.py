@@ -18,6 +18,16 @@ class AirlineQualityTest(unittest.TestCase):
             "airline-polish-market.tsv", "airline-remote-market.tsv", "airlines.properties",
             "airline-icao-names.properties", "airline-recent-history.tsv", "airline-non-passenger-slugs.txt")))
 
+    def test_thin_wordmarks_have_more_ink_at_one_x_and_qualified_four_x(self):
+        for sha, bounds, geometry, pixels in (
+            ("8c9d852737c8b8559cc10e38fa8c88d2b454e742", (0, 0, 160, 30), (128, 40, 5), 472),
+            ("61141a19b20bdc8ddde2f30abf14a59e3848a186", (0, 0, 160, 23), (144, 40, 5), 536),
+            ("a6360975ede82f8b392a49598059295e68d4e023", (0, 0, 160, 97), (56, 48, 5), 184),
+        ):
+            with self.subTest(sha=sha):
+                self.assertEqual(geometry, Q["badge_geometry"](bounds, False, Q["badge_overrides"]()[sha]))
+                self.assertAlmostEqual(pixels, Q["required_pixels"](bounds, sha))
+
     def test_exact_solid_fill_geometry_and_inherited_color(self):
         raw = (SVG + PATH + '</svg>').encode()
         result = Q["vector_data"](raw, 160, 160, (0, 40, 160, 80)).decode()

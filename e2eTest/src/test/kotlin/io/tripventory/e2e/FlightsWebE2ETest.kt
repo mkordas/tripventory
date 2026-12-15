@@ -246,6 +246,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
                     val n = requireNotNull(name.boundingBox())
                     assertTrue(b.width >= 39 && b.height >= 39, "Clipped badge for " + fixture.name)
                     when (fixture.code) {
+                        "PQ" -> assertTrue(b.width >= 127 && b.height >= 39, "SkyUp needs more space for its thin lettering")
+                        "QS" -> assertTrue(b.width >= 143 && b.height >= 39, "Smartwings needs more space for its thin lettering")
+                        "GQ" -> assertTrue(b.width >= 55 && b.height >= 47, "SKY express needs more space for its second line")
                         "W6" -> assertTrue(b.width >= 107 && b.height >= 47, "Wizz outline needs its reviewed display area")
                         "OL" -> assertTrue(b.width >= 99 && b.height >= 39, "Official Samoa wordmark needs its reviewed display area")
                         "TY" -> assertTrue(b.width >= 111 && b.height >= 39, "Official horizontal Air Calédonie mark needs wordmark space")

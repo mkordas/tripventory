@@ -155,7 +155,8 @@ def runtime_projection():
             reviewed = override.get(side + "_bg")
             if reviewed and override.get("matte_required", "") in ("", tone[side]):
                 return reviewed
-            return MATTE[tone[side]]
+            # Bright neutral on dark headers avoids muting dark brand ink.
+            return "FFF1F3F7" if side == "dark" and tone[side] == "L" else MATTE[tone[side]]
         def number(value):
             return f"{value:.6f}".rstrip("0").rstrip(".")
         rows.append(dict(mark_sha=sha, format=fmt, left=i["left"], top=i["top"], width=i["width"], height=i["height"],
