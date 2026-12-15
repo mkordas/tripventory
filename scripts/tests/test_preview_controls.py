@@ -82,8 +82,12 @@ if a[0] == "api":
     elif "/actions/workflows/ci.yml/runs?" in path:
         out({"workflow_runs":[{"id":42,"head_repository":{"full_name":"owner/repo"}}]})
     elif path.startswith("repos/") and "/codespaces/machines?" in path:
-        out({"machines":[{"cpus":2,"storage_in_bytes":100,"name":"basicLinux"}]})
+        print("Must have admin rights to Repository. (HTTP 403)", file=sys.stderr)
+        sys.exit(1)
     elif path == "repos/owner/repo/codespaces" and "-X" in a:
+        if os.environ.get("MOCK_CREATE_DENIED") == "1":
+            print("HTTP 403", file=sys.stderr)
+            sys.exit(1)
         s["display_name"] = next(x.split("=",1)[1] for x in a if x.startswith("display_name="))
         save()
         print("tv-managed")
@@ -325,9 +329,20 @@ class PreviewControlsTest(unittest.TestCase):
         self.succeeded(self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview"))
         creates = [c for c in self.commands() if "repos/owner/repo/codespaces" in c and "POST" in c]
         self.assertEqual(1, len(creates))
+        self.assertIn("machine=basicLinux32gb", creates[0])
+        self.assertFalse(any(any("/codespaces/machines" in arg for arg in c) for c in self.commands()))
         self.assertIn("devcontainer_path=.devcontainer/preview-cached/devcontainer.json", creates[0])
         self.assertIn("idle_timeout_minutes=5", creates[0])
         self.assertIn("url=https://tv-managed-8081.app.github.dev/", self.output.read_text())
+
+    def test_machine_creation_failure_never_falls_back_to_larger_machine(self):
+        result = self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview", MOCK_CREATE_DENIED="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("No fallback to a larger machine", result.stderr)
+        creates = [c for c in self.commands() if "repos/owner/repo/codespaces" in c and "POST" in c]
+        self.assertEqual(1, len(creates))
+        self.assertIn("machine=basicLinux32gb", creates[0])
+        self.assertFalse(any(c[:2] == ["codespace", "ssh"] for c in self.commands()))
 
     def test_fine_grained_token_never_contacts_codespaces(self):
         result = self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview", GH_TOKEN="github_pat_fake")
