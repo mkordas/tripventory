@@ -195,33 +195,56 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.fillCompose("Actual destination IATA, only if diverted", "CDG")
         val save = page.locator("#flight-actual-save")
         revealBelow(save)
-        save.clickCompose()
-        // The flight count is unchanged; the actual endpoint and elapsed duration must update.
+        val correction = page.waitForResponse(
+            { it.request().method() == "PATCH" && it.url().contains("/api/v1/flights/") },
+            { save.clickCompose() }
+        )
+        assertTrue(correction.ok(), "Flight correction must be accepted by the real API")
+        // Reload only after persistence, not while the correction is in flight.
         page.reload()
         page.locator("#flight-detail-number").waitFor()
         page.locator("#airport-card-CDG").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#flight-map-label-CDG").waitFor()
         assertEquals(0, page.locator("#airport-card-FRA").count())
+        page.locator("#flight-detail-duration").waitFor()
         page.getByText("2h 10m", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.locator("#flight-detail-booking").waitFor()
+        // A longer non-English locale must still fit a normal phone route.
+        page.evaluate("localStorage.setItem('tripventory.ui.language', 'de')")
+        page.setViewportSize(390, 844)
+        page.reload()
+        page.locator("#flight-detail-route-horizontal").waitFor()
+        val countdown = page.locator("#flight-detail-countdown")
+        countdown.waitFor()
+        page.waitForCondition { countdown.textContent().orEmpty().contains("Jahren") }
+        val origin = page.locator("#airport-card-KRK")
+        val destination = page.locator("#airport-card-CDG")
+        origin.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        destination.waitFor()
+        val left = origin.boundingBox()!!
+        val right = destination.boundingBox()!!
+        assertTrue(left.x + left.width <= right.x && right.x + right.width <= 390, "Localized route stays within the phone viewport")
     }
 
     @Test
     @Tag("smoke")
     fun `date only flight remains readable with unavailable offline catalogue`() = withFailureArtifact {
         // A syntactically valid but empty snapshot is rejected by the catalogue; no fabricated airport coordinates.
+        var snapshotRequests = 0
         page.route("**/api/v1/airports/snapshot") { route ->
+            snapshotRequests++
             route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
                 .setBody("""{"version":"empty-fixture","airports":[]}"""))
         }
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01", "2020-05-01", timePrecision = "DATE_ONLY")
         openSeededFlight()
         page.locator("#flight-detail-route-horizontal").waitFor()
-        revealBelow(page.locator("#flight-detail-date-only-note"))
+        page.waitForCondition({ snapshotRequests > 0 }, Page.WaitForConditionOptions().setTimeout(100_000.0))
         assertEquals(0, page.locator("#flight-detail-duration").count())
         assertEquals(0, page.locator("#flight-detail-map").count())
-        assertEquals(0, page.locator("#flight-actual-toggle").count())
         assertEquals(0, page.locator("#airport-card-KRK").count())
+        revealBelow(page.locator("#flight-detail-date-only-note"))
+        assertEquals(0, page.locator("#flight-actual-toggle").count())
     }
 
     @Test
