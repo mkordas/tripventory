@@ -67,6 +67,7 @@ import io.tripventory.compose.explore.CollectionArtwork
 import io.tripventory.compose.explore.WhenPick
 import io.tripventory.compose.explore.WORLD_SET_PAGE_SIZE
 import io.tripventory.compose.explore.labelKey
+import io.tripventory.compose.explore.setDisplayName
 import io.tripventory.compose.explore.setEmblemCategory
 import io.tripventory.compose.explore.tint
 import io.tripventory.compose.explore.unescoKind
@@ -655,7 +656,11 @@ private fun CollectionChoice(
     showArrow: Boolean = false
 ) {
     val strings = LocalUiStrings.current
-    val title = collection.nameKey?.let { key -> strings.text(key).takeIf { it != key } } ?: collection.name
+    val title = when (val code = collection.systemCode) {
+        "WORLD_UNESCO", "WORLD_ICONS_250", "TOP_1000_SIGHTS", "WORLD_ISLANDS",
+        "WORLD_NATIONAL_PARKS", "WORLD_PEAKS_VOLCANOES", "WORLD_WATERFALLS_CAVES_DESERTS" -> setDisplayName(code)
+        else -> collection.nameKey?.let { key -> strings.text(key).takeIf { it != key } } ?: collection.name
+    }
     val tint = MaterialTheme.colorScheme.primary
     Surface(
         modifier = modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = onClick)
