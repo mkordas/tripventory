@@ -450,3 +450,29 @@ Seven scope substitutions and seven additional selections; 2 new nomination IDs.
 | New selection | bangaan-rice-terraces | Distinct village and inscribed terrace cluster; not a second name for Batad. |
 
 Structural JavaScript checks: 3015 unique shortlist IDs, 10496 unique pool IDs, no shared pool IDs, no row mismatches, no normalized shortlist name collisions. 1001 URLs, 221 catalogue references, 1793 editorial markers. Python CI required. Source presence is not independent full verification.
+
+## December 16 growth audit: bounded parks and islands
+
+Screened park, island and desert entries by name/category; targeted decisions below (not a complete individual source review). Twelve scope substitutions, five additional selections, one redundant umbrella removal (La Digue, with Anse Source d'Argent already selected); net +4. 0 new nomination IDs. Displaced nominations remain in the pool. Identity references retrieved from official tourism and park authorities. Jim Jim Falls remains closed in 2026 per Parks Australia; nomination indicates intrinsic significance, not current access. Angels Landing requires a permit for the hike. Loh Liang is a named guided viewing area, not guaranteed dragon sightings. The Narrows and Paradise Meadows require final visit-boundary calibration. Padar narrowed to its signature panorama, Anse Source d'Argent and Padar gained source references. Corrected four categories (Padar, Remarkable Rocks, Scărișoara Ice Cave and El Ghriba Synagogue). No scores, runtime edits or forced expansion.
+
+| Removed ID (if any) | Selected ID | Rationale |
+|---|---|---|
+| abel-tasman-national-park | split-apple-rock | Named split granite boulder. |
+| cape-le-grand-national-park | esperance-cape-le-grand-lucky-bay | Named white-sand bay. |
+| hallasan-national-park | jeju-hallasan | Named summit crater. |
+| kakadu | ubirr-rock-art | Specific Aboriginal rock art galleries. |
+| karijini-national-park | hamersley-gorge-spa-pool | Named gorge and pool, not whole park. |
+| litchfield-national-park | magnetic-termite-mounds-litchfield | Named mound viewing site. |
+| koh-phi-phi | koh-phi-phi-maya-bay | Coherent limestone-framed bay. |
+| komodo | komodo-island-dragon-habitat | Named ranger-guided wildlife visitor area, not general island arrival or guaranteed sighting. |
+| mount-rainier-national-park | mount-rainier-paradise | Specific alpine meadow and mountain-view experience. |
+| quill-national-park-sint-eustatius | sint-eustatius-the-quill | Named volcano crater and rim; not general park entry. |
+| talampaya-national-park | talampaya-canyon | Named canyon and defined excursion sector. |
+| zion | zion-narrows | Named slot canyon experience; anchor visit to a verified trail segment, not arbitrary park entry. |
+| New selection | angels-landing | Independent ridge hike and panorama; permit required for hike. |
+| New selection | nourlangie-rock-art | Separate rock art site, not another name for Ubirr. |
+| New selection | komodo-pink-beach | Distinct beach; competing pink-beach-komodo nomination retained outside shortlist. |
+| New selection | florence-falls-litchfield | Independent waterfall and plunge pool. |
+| New selection | kakadu-jim-jim-falls | Specific escarpment waterfall; official 2026 closure, not an access recommendation. |
+
+Structural JavaScript checks: 3019 unique shortlist IDs, 10496 unique pool IDs, no shared pool IDs, no row mismatches, no normalized shortlist name collisions. 1016 URLs, 216 catalogue references, 1787 editorial markers. Python CI required. Source presence is not independent full verification.
