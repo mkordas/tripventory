@@ -1,84 +1,77 @@
 #!/usr/bin/env bash
-# Runs only on the trusted default branch. No PR code, arbitrary commands or secrets.
+# Trusted metadata controller; no checkout or execution of PR code.
 set -euo pipefail
 repo="$GITHUB_REPOSITORY"
 pr="$PR"
 [[ "$pr" =~ ^[0-9]+$ ]]
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+output() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
 gh api "repos/$repo/pulls/$pr" > "$work/pr.json"
-if ! jq -e --arg repo "$repo" '.state == "open" and .head.repo.full_name == $repo' "$work/pr.json" >/dev/null; then
-  echo "Ignore closed or fork PR."
-  exit 0
-fi
+if ! jq -e --arg repo "$repo" '.state == "open" and .head.repo.full_name == $repo' "$work/pr.json" >/dev/null; then exit 0; fi
 head="$(jq -er .head.sha "$work/pr.json")"
+base="$(jq -er .base.sha "$work/pr.json")"
 jq -r '.body // ""' "$work/pr.json" > "$work/body"
-event_action="$(jq -r .action "$GITHUB_EVENT_PATH")"
+action="$(jq -r .action "$GITHUB_EVENT_PATH")"
 if [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
-  # Association is only a cheap initial filter; verify actual write permission.
   actor="$(jq -er .comment.user.login "$GITHUB_EVENT_PATH")"
   [[ "$actor" =~ ^[A-Za-z0-9-]+$ ]] || exit 0
   permission="$(gh api "repos/$repo/collaborators/$actor/permission" --jq .permission)"
-  case "$permission" in admin|maintain|write) ;; *) echo "Ignore non-writer."; exit 0 ;; esac
+  case "$permission" in admin|maintain|write) ;; *) exit 0 ;; esac
   command="$(jq -er .comment.body "$GITHUB_EVENT_PATH")"
   case "$command" in
     /screenshots) ;;
     "/screenshots "*)
       spec="${command#/screenshots }"
-      # The Python parser validates a closed catalogue; never interpret command text as code.
       python3 scripts/pr-screenshots.py set-body --body "$work/body" --spec "$spec" > "$work/new-body"
-      gh api -X PATCH "repos/$repo/pulls/$pr" -f body="$(cat "$work/new-body")" >/dev/null
       ;;
     *) exit 0 ;;
   esac
-elif [[ "$event_action" == edited ]]; then
+elif [[ "$action" == edited ]]; then
   jq -r '.changes.body.from // ""' "$GITHUB_EVENT_PATH" > "$work/old-body"
+  jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$work/event-body"
   old="$(python3 scripts/pr-screenshots.py field --body "$work/old-body" || true)"
   new="$(python3 scripts/pr-screenshots.py field --body "$work/body")"
-  [[ "$old" != "$new" ]] || exit 0
+  event_spec="$(python3 scripts/pr-screenshots.py field --body "$work/event-body")"
+  [[ "$old" != "$new" && "$event_spec" == "$new" ]] || exit 0
+elif [[ "$action" != synchronize ]]; then
+  exit 0
 fi
-
-# Hide stale images immediately; only the publisher may put images back.
-existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c \
-  '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0] // empty')"
-pending="<!-- pr-evidence -->"$'\n'"### UI evidence · PR #$pr · $head"$'\n'"Current screenshots pending. Previous captures are not evidence for this request."
+# Non-qualifying edits never contend for the shared comment lock.
+if [[ "${1:-}" == inspect ]]; then output needed true; exit 0; fi
+if [[ -f "$work/new-body" ]]; then
+  # Read the current body again before changing only the selector.
+  gh api "repos/$repo/pulls/$pr" --jq '.body // ""' > "$work/body"
+  python3 scripts/pr-screenshots.py set-body --body "$work/body" --spec "$spec" > "$work/new-body"
+  gh api -X PATCH "repos/$repo/pulls/$pr" -f body="$(cat "$work/new-body")" >/dev/null
+fi
+# Resolve the live merge revision, not the historical workflow event.
+gh api "repos/$repo/pulls/$pr" > "$work/current.json"
+if ! jq -e --arg h "$head" --arg b "$base" --arg repo "$repo" '.state == "open" and .head.sha == $h and .base.sha == $b and .head.repo.full_name == $repo' "$work/current.json" >/dev/null; then exit 0; fi
+revision="$(jq -r '.merge_commit_sha // ""' "$work/current.json")"
+existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0] // empty')"
+if [[ "$action" == synchronize ]]; then
+  # Current CI owns generation. Never hide evidence already published for this exact merge.
+  [[ -n "$existing" ]] || exit 0
+  if [[ -n "$revision" ]] && jq -e --arg rev "$revision" --arg base "$base" '.body | contains("Base: " + $base + " · Tested revision: " + $rev)' <<<"$existing" >/dev/null; then exit 0; fi
+fi
+pending="<!-- pr-evidence -->"$'\n'"### UI evidence · PR #$pr · $head"$'\n'"Base: $base · Current screenshots pending. Previous captures are not evidence for this request."
 if [[ -n "$existing" ]]; then
-  if [[ "$event_action" == synchronize ]] && jq -e --arg head "$head" '.body | contains($head)' <<<"$existing" >/dev/null; then
-    # Current CI may already have published while this control job queued.
-    exit 0
-  fi
-  id="$(jq -er .id <<<"$existing")"
-  gh api -X PATCH "repos/$repo/issues/comments/$id" -f body="$pending" >/dev/null
-elif [[ "$event_action" != synchronize ]]; then
+  gh api -X PATCH "repos/$repo/issues/comments/$(jq -er .id <<<"$existing")" -f body="$pending" >/dev/null
+elif [[ "$action" != synchronize ]]; then
   gh api -X POST "repos/$repo/issues/$pr/comments" -f body="$pending" >/dev/null
 fi
-# A new commit has its own normal CI run, no extra build.
-[[ "$event_action" != synchronize ]] || exit 0
-
-# Reuse the current PR CI run and its exact built JAR/Wasm artifacts.
-# A rerun reads the *live* PR body in ci.yml, not the original event body.
-run=""
-for attempt in $(seq 1 12); do
-  run="$(gh api "repos/$repo/actions/workflows/ci.yml/runs?event=pull_request&head_sha=$head&per_page=100" |
-    jq -r --argjson pr "$pr" '[.workflow_runs[] | select(any(.pull_requests[]?; .number == $pr))][0].id // empty')"
-  [[ -z "$run" ]] || break
-  sleep 5
+[[ "$action" != synchronize ]] || exit 0
+# GitHub may still be calculating the merge commit. Resolve only the current head/base pair.
+for attempt in $(seq 1 10); do
+  gh api "repos/$repo/pulls/$pr" > "$work/current.json"
+  jq -e --arg h "$head" --arg b "$base" '.state == "open" and .head.sha == $h and .base.sha == $b' "$work/current.json" >/dev/null || exit 0
+  revision="$(jq -r '.merge_commit_sha // ""' "$work/current.json")"
+  if [[ "$revision" =~ ^[0-9a-f]{40}$ ]] && jq -e '.mergeable == true' "$work/current.json" >/dev/null; then break; fi
+  revision=""
+  sleep 2
 done
-[[ -n "$run" ]] || { echo "No CI run for the current PR head." >&2; exit 1; }
-# GitHub only permits a rerun once the original run has completed.
-while [[ "$(gh api "repos/$repo/actions/runs/$run" --jq .status)" != completed ]]; do
-  [[ "$(gh api "repos/$repo/pulls/$pr" --jq .head.sha)" == "$head" ]] || exit 0
-  sleep 30
-done
-[[ "$(gh api "repos/$repo/pulls/$pr" --jq .head.sha)" == "$head" ]] || exit 0
-job="$(gh api --paginate --slurp "repos/$repo/actions/runs/$run/jobs?filter=latest&per_page=100" |
-  jq -r '[.[] .jobs[] | select(.name == "Web E2E (chromium)" and .conclusion == "success")][0].id // empty')"
-bundles="$(gh api --paginate --slurp "repos/$repo/actions/runs/$run/artifacts?per_page=100" |
-  jq -r '[.[] .artifacts[] | select(.expired == false and (.name == "web-e2e-backend-jar" or .name == "web-e2e-wasm-dist"))] | length')"
-if [[ -n "$job" && "$bundles" == 2 ]]; then
-  # Only the browser job and dependent publisher; no JVM/native jobs or recompilation.
-  gh api -X POST "repos/$repo/actions/jobs/$job/rerun" >/dev/null
-else
-  # E.g. first request on a non-UI PR, failed browser, or expired (one-day) build artifacts.
-  gh api -X POST "repos/$repo/actions/runs/$run/rerun" >/dev/null
-fi
-echo "Requested current screenshot evidence from CI run $run."
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo "No mergeable current revision; resolve PR conflicts first." >&2; exit 1; }
+output head "$head"
+output base "$base"
+output revision "$revision"
+output refresh true

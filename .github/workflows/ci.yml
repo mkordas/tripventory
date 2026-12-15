@@ -38,7 +38,7 @@ jobs:
       - name: Verify path-rule table and screenshot selection tests
         run: |
           bash scripts/test-ci-changes.sh
-          python3 -m unittest discover -s scripts/tests -p test_pr_screenshots.py
+          python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'
       - name: Protect pinned art ownership against PR base
         if: github.event_name == 'pull_request'
         env:
@@ -287,6 +287,14 @@ jobs:
             yarn
       - name: Build backend JAR, Compose Wasm dist, and E2E test classes
         run: ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution :e2eTest:testClasses
+      - name: Record exact bundle revision
+        run: git rev-parse HEAD > "$RUNNER_TEMP/web-e2e-revision.txt"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: web-e2e-revision
+          path: ${{ runner.temp }}/web-e2e-revision.txt
+          retention-days: 1
+          overwrite: true
       - uses: actions/upload-artifact@v5
         with:
           name: web-e2e-backend-jar
@@ -307,6 +315,8 @@ jobs:
   verify-browser:
     name: Web E2E (${{ matrix.browser }})
     needs: [changes, build-web-e2e]
+    outputs:
+      screenshot-ready: ${{ steps.screenshot-plan.outputs.ready }}
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -352,15 +362,22 @@ jobs:
       - name: Install Mesa software WebGL and Xvfb libraries
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
       - name: Select current PR screenshot views
+        id: screenshot-plan
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && matrix.browser == 'chromium'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           dir="$RUNNER_TEMP/pr-screenshots"
           mkdir -p "$dir"
-          views="$(python3 scripts/pr-screenshots.py plan --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --revision "$GITHUB_SHA" --dir "$dir")"
+          [[ "$(git cat-file -p HEAD | sed -n 's/^parent //p' | sed -n '1p')" == "$BASE_SHA" && "$(git cat-file -p HEAD | sed -n 's/^parent //p' | sed -n '2p')" == "$HEAD_SHA" ]] || { echo "Unexpected tested merge parents"; exit 1; }
+          rc=0
+          views="$(python3 scripts/pr-screenshots.py plan --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --base "$BASE_SHA" --revision "$GITHUB_SHA" --dir "$dir")" || rc=$?
+          if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot request"; exit 0; fi
+          [[ "$rc" == 0 ]] || exit "$rc"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
           printf 'TRIPVENTORY_SCREENSHOT_DIR=%s\nTRIPVENTORY_SCREENSHOT_VIEWS=%s\n' "$dir" "$views" >> "$GITHUB_ENV"
       - name: Run PostGIS-backed web E2E
         run: |
@@ -397,7 +414,7 @@ jobs:
           retention-days: 14
 
       - uses: actions/upload-artifact@v5
-        if: success() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && matrix.browser == 'chromium'
+        if: success() && steps.screenshot-plan.outputs.ready == 'true'
         with:
           name: pr-ui-evidence
           path: ${{ runner.temp }}/pr-screenshots/
@@ -409,10 +426,10 @@ jobs:
     name: Publish UI evidence to the PR
     needs: [changes, verify-browser]
     # Same-repository PRs only; render job has read-only permissions. Never publish fork artifacts.
-    if: needs.changes.outputs.web == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: needs.verify-browser.outputs.screenshot-ready == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     concurrency:
-      group: pr-screenshot-publish-${{ github.event.pull_request.number }}
-      cancel-in-progress: false
+      group: pr-screenshot-write-${{ github.event.pull_request.number }}
+      queue: max
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -430,4 +447,5 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA"
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"

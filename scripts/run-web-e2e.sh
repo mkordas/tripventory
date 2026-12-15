@@ -174,14 +174,15 @@ run_e2e() {
 
 # Compose Wasm text entry is timing-sensitive on Firefox/WebKit; in CI retry once
 # (fresh browser contexts, reset database) before reporting a failure.
-if ! run_e2e; then
+FILTER_ARGS=("$@")
+if ! run_e2e "${FILTER_ARGS[@]}"; then
   if [[ "${CI:-}" == "true" ]]; then
     printf 'E2E failed; retrying once to filter timing flakes...\n'
     # Retry must not mix images from the failed attempt with the fresh run.
     if [[ -n "${TRIPVENTORY_SCREENSHOT_DIR:-}" ]]; then
       find "$TRIPVENTORY_SCREENSHOT_DIR" -maxdepth 1 -type f -name '*.png' -delete
     fi
-    run_e2e --rerun
+    run_e2e --rerun "${FILTER_ARGS[@]}"
   else
     exit 1
   fi

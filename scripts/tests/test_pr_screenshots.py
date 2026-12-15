@@ -28,7 +28,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
 
     def test_unknown_ui_is_not_silently_approved(self):
         names, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/Foo.kt"])
-        self.assertTrue(names)
+        self.assertEqual(names, [])
         self.assertEqual(len(unknown), 1)
 
     def test_body_override_roundtrip(self):
@@ -71,23 +71,39 @@ class ScreenshotSelectionTest(unittest.TestCase):
         head = "a" * 40
         revision = "b" * 40
         repo = "owner/repo"
-        data = {"state": "open", "head": {"sha": head, "repo": {"full_name": repo}}, "changed_files": 1, "body": "Screenshots: flights mobile"}
+        base = "d" * 40
+        data = {"base": {"sha": base}, "state": "open", "head": {"sha": head, "repo": {"full_name": repo}}, "changed_files": 1, "body": "Screenshots: flights mobile"}
         pages = [[{"filename": "composeApp/src/commonMain/kotlin/FlightDetailPage.kt"}]]
         with patch.object(screens, "gh", side_effect=[data, pages]):
-            first = screens.live(repo, 42, head, revision)
+            first = screens.live(repo, 42, head, revision, base)
         self.assertEqual(first["views"], ["flight-list-phone"])
         data["body"] = "Screenshots: flight-detail mobile"
         with patch.object(screens, "gh", side_effect=[data, pages]):
-            second = screens.live(repo, 42, head, revision)
+            second = screens.live(repo, 42, head, revision, base)
         self.assertNotEqual(first["key"], second["key"])
         with patch.object(screens, "gh", side_effect=[data, pages]):
-            another = screens.live(repo, 43, head, revision)
+            another = screens.live(repo, 43, head, revision, base)
         self.assertNotEqual(second["key"], another["key"])
         with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
-            screens.live(repo, 42, "c" * 40, revision)
+            screens.live(repo, 42, "c" * 40, revision, base)
+        data["base"]["sha"] = "e" * 40
+        with patch.object(screens, "gh", return_value=data), self.assertRaises(screens.StalePlan):
+            screens.live(repo, 42, head, revision, base)
+        data["base"]["sha"] = base
         data["head"]["repo"]["full_name"] = "other/fork"
         with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
-            screens.live(repo, 42, head, revision)
+            screens.live(repo, 42, head, revision, base)
+
+    def test_scenario_filters_are_exact_and_deduplicated(self):
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        names = screens.scenario_filters(root, ["dark-only-overview-wide", "dark-only-overview-phone", "flight-list-phone"])
+        self.assertEqual(len(names), 2)
+        self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
+        self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
+        all_views = [name for group in screens.VIEWS.values() for name, _ in group]
+        self.assertEqual(len(screens.scenario_filters(root, all_views)), 11)
+        with self.assertRaises(ValueError):
+            screens.scenario_filters(root, ["unknown-view"])
 
     def test_catalogue_has_unique_checkpoint_names(self):
         ids = [name for views in screens.VIEWS.values() for name, _ in views]

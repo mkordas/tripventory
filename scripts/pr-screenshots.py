@@ -36,7 +36,8 @@ RULES = [
     (r"countrycomparison|countrycategorycomparison|countrycompare", ("country-compare",)),
     (r"airportcontact", ("airport-contacts",)),
     (r"airportweather|airportweathercard", ("airport-weather",)),
-    (r"overviewworldmark|homeworldcollections|worldmark", ("atlas-header",)),
+    (r"overviewworldmark|worldmark", ("atlas-header",)),
+    (r"homeworldcollections", ("atlas-header", "collections")),
     (r"airportconnection", ("airport-connections",)),
     (r"flightdetail|aviationweather|airlineLogo|flightweather", ("flight-detail",)),
     (r"flightlist|flightscreen|flightpage|/flights?/|flightsweb", ("flights", "flight-detail")),
@@ -97,10 +98,7 @@ def select(spec, files):
                     add(group)
             else:
                 unknown.append(path)
-        # Do not silently claim coverage for an unknown screen.
-        if unknown and not selected:
-            add("overview")
-            add("flights")
+        # Unknown paths require explicit evidence; never capture unrelated screens.
     elif spec == "none":
         pass
     else:
@@ -133,19 +131,23 @@ def select(spec, files):
 def gh(*args):
     return json.loads(subprocess.check_output(["gh", "api", *args], text=True))
 
-def live(repo, pr, head, revision):
-    if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(r"[0-9a-f]{40}", revision):
+class StalePlan(ValueError):
+    """An obsolete request is not a functional CI failure."""
+
+
+def live(repo, pr, head, revision, base):
+    if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(r"[0-9a-f]{40}", base):
         raise ValueError("Invalid PR or revision.")
     data = gh(f"repos/{repo}/pulls/{pr}")
-    if data["state"] != "open" or data["head"]["sha"] != head or data["head"]["repo"]["full_name"] != repo:
-        raise ValueError("PR closed, head changed or not a same-repository PR.")
+    if data["state"] != "open" or data["head"]["sha"] != head or data["head"]["repo"]["full_name"] != repo or data["base"]["sha"] != base:
+        raise StalePlan("PR closed, head/base changed or not a same-repository PR.")
     pages = gh("--paginate", "--slurp", f"repos/{repo}/pulls/{pr}/files?per_page=100")
     files = [p for page in pages for f in page for p in (f["filename"], f.get("previous_filename", f["filename"]))]
     if sum(map(len, pages)) != data["changed_files"]:
         raise ValueError("Incomplete PR file list; cannot select screenshots.")
     spec = field(data.get("body") or "")
     names, unknown = select(spec, files)
-    plan = {"pr": int(pr), "head": head, "revision": revision, "spec": spec, "views": names, "unmapped": unknown}
+    plan = {"pr": int(pr), "head": head, "base": base, "revision": revision, "spec": spec, "views": names, "unmapped": unknown}
     plan["key"] = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:16]
     return plan
 
@@ -171,6 +173,27 @@ def validate_files(directory, plan):
     if expected != actual:
         raise ValueError(f"Screenshot mismatch: missing {sorted(expected - actual)}, unexpected {sorted(actual - expected)}")
 
+def scenario_filters(root, views):
+    """Find exact JUnit methods for selected checkpoints; reject ambiguous owners."""
+    owners = {}
+    for path in sorted(root.glob("*WebE2ETest.kt")):
+        method = None
+        for line in path.read_text().splitlines():
+            match = re.search(r"fun \x60([^\x60]+)\x60\(", line)
+            if match:
+                method = path.stem + "." + match[1]
+            capture = re.search(r'captureEvidence\("([a-z0-9-]+)"\)', line)
+            responsive = re.search(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', line)
+            for view in (capture.groups() if capture else responsive.groups() if responsive else ()):
+                if not method or view in owners:
+                    raise ValueError("Ambiguous checkpoint owner: " + view)
+                owners[view] = method
+    missing = set(views) - owners.keys()
+    if missing:
+        raise ValueError("No scenario for " + ", ".join(sorted(missing)))
+    return list(dict.fromkeys("io.tripventory.e2e." + owners[view] for view in views))
+
+
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="action", required=True)
@@ -180,27 +203,34 @@ def main():
         cmd.add_argument("--pr", required=True, type=int)
         cmd.add_argument("--head", required=True)
         cmd.add_argument("--revision", required=True)
+        cmd.add_argument("--base", required=True)
         cmd.add_argument("--dir", required=True, type=Path)
     cmd = sub.add_parser("set-body")
     cmd.add_argument("--body", required=True, type=Path)
     cmd.add_argument("--spec", required=True)
     cmd = sub.add_parser("field")
     cmd.add_argument("--body", required=True, type=Path)
+    cmd = sub.add_parser("filters")
+    cmd.add_argument("--plan", required=True, type=Path)
+    cmd.add_argument("--root", type=Path, default=Path("e2eTest/src/test/kotlin/io/tripventory/e2e"))
     args = parser.parse_args()
-    if args.action == "set-body":
+    if args.action == "filters":
+        for name in scenario_filters(args.root, json.loads(args.plan.read_text())["views"]):
+            print(name)
+    elif args.action == "set-body":
         print(set_field(args.body.read_text(), args.spec.strip().lower()), end="")
     elif args.action == "field":
         value = field(args.body.read_text())
         select(value, [])
         print(value)
     elif args.action == "plan":
-        plan = live(args.repo, args.pr, args.head, args.revision)
+        plan = live(args.repo, args.pr, args.head, args.revision, args.base)
         args.dir.mkdir(parents=True, exist_ok=True)
         (args.dir / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
         print(",".join(plan["views"]))
     else:
         stored = json.loads((args.dir / "plan.json").read_text())
-        if stored != live(args.repo, args.pr, args.head, args.revision):
+        if stored != live(args.repo, args.pr, args.head, args.revision, args.base):
             print("Screenshot plan is stale; refusing publication.", file=sys.stderr)
             return 3
         validate_files(args.dir, stored)
@@ -209,6 +239,9 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
+    except StalePlan as error:
+        print(error, file=sys.stderr)
+        sys.exit(3)
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         sys.exit(1)

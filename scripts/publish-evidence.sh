@@ -5,10 +5,14 @@ dir="$(realpath "$1")"
 pr="$2"
 head="$3"
 revision="$4"
+base="$5"
 repo="$REPO"
 [[ "$pr" =~ ^[0-9]+$ && "$head" =~ ^[0-9a-f]{40}$ && "$revision" =~ ^[0-9a-f]{40}$ ]]
 check() {
-  python3 scripts/pr-screenshots.py check --repo "$repo" --pr "$pr" --head "$head" --revision "$revision" --dir "$dir"
+  local rc=0
+  python3 scripts/pr-screenshots.py check --repo "$repo" --pr "$pr" --head "$head" --base "$base" --revision "$revision" --dir "$dir" || rc=$?
+  if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot plan; not publishing."; exit 0; fi
+  [[ "$rc" == 0 ]] || exit "$rc"
 }
 check
 key="$(jq -er .key "$dir/plan.json")"
@@ -22,6 +26,7 @@ comment_id() {
 comment() {
   local existing
   existing="$(comment_id)"
+  check
   if [[ -n "$existing" ]]; then
     gh api -X PATCH "repos/$repo/issues/comments/$existing" -f body="$1" >/dev/null
   else
@@ -30,12 +35,12 @@ comment() {
 }
 mapfile -t views < <(jq -r '.views[]' "$dir/plan.json")
 body="$marker"$'\n'"### UI evidence · PR #$pr · $head"$'\n'
-body+="Tested revision: $revision · [CI run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'
+body+="Base: $base · Tested revision: $revision · Selection: $key · [CI run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'
 if (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
   body+=$'\n'"**Visual coverage incomplete:** automatic mapping did not cover every changed UI path. Specify affected views or add a reusable scenario. This is not a design pass."$'\n'
 fi
 if ((${#views[@]} == 0)); then
-  if [[ -n "$(comment_id)" ]]; then
+  if [[ -n "$(comment_id)" ]] || (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
     check
     comment "$body"$'\n'"No screenshots requested for this revision. This is not visual approval."
   fi
