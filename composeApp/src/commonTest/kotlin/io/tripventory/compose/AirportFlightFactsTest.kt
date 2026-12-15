@@ -16,13 +16,14 @@ import kotlin.test.assertEquals
 class AirportFlightFactsTest {
     private val departure = FlightTimeDto("2020-05-01T08:00", "Europe/Warsaw", "+02:00", "2020-05-01T06:00:00Z")
     private val arrival = FlightTimeDto("2020-05-01T09:40", "Europe/Berlin", "+02:00", "2020-05-01T07:40:00Z")
-    private val flight = FlightActivityDto("flight", "COMPLETED", FlightCandidateDto(
+    private val flight = FlightActivityDto("flight", "PLANNED", FlightCandidateDto(
         "manual", "flight", "LH1363", "LH", "LH", "KRK", "FRA", departure, arrival, null, "MANUAL"
     ), "2020-05-01T00:00:00Z", rowVersion = 3)
     private fun correction(version: Long = 3, state: MutationState = MutationState.PENDING): PendingMutation =
         PendingMutation("123e4567-e89b-42d3-a456-426614174000", "FLIGHT_MANUAL_CORRECTION",
             Json.encodeToString(FlightCorrectionSyncPayload.serializer(), FlightCorrectionSyncPayload("flight",
                 FlightCorrectionRequestDto(version, "DIVERTED",
+                    actualDeparture = FlightMomentInputDto("2020-05-01T08:00", "Europe/Warsaw", "+02:00"),
                     actualArrival = FlightMomentInputDto("2020-05-01T10:10", "Europe/Paris", "+02:00"), actualDestinationIata = "CDG"))),
             version, 0, state)
 
@@ -45,5 +46,7 @@ class AirportFlightFactsTest {
         val base = airportFlightFacts(listOf(flight), emptyList(), emptyList())
         assertEquals(base, airportFlightFacts(listOf(flight), emptyList(), listOf(correction(version = 2))))
         assertEquals(base, airportFlightFacts(listOf(flight), emptyList(), listOf(correction(state = MutationState.CONFLICT))))
+        val completed = flight.copy(status = "COMPLETED")
+        assertEquals(airportFlightFacts(listOf(completed), emptyList(), emptyList()), airportFlightFacts(listOf(completed), emptyList(), listOf(correction())))
     }
 }

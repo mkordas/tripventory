@@ -146,9 +146,16 @@ internal fun airportFlightFacts(flights: List<FlightActivityDto>, dateOnly: List
         val correction = payload.flightCorrection
         if (versions[payload.flightId] != correction.expectedVersion) continue
         val status = correction.status ?: current.status
+        // Match the server's terminal-state and paired-actual-time contract. A rejected
+        // or stale optimistic command must not award airport visits.
+        if (status != current.status && current.status in setOf("COMPLETED", "DIVERTED", "CANCELLED")) continue
+        if ((correction.actualDeparture == null) != (correction.actualArrival == null)) continue
         val departure = correction.actualDeparture?.millis()
         val arrival = correction.actualArrival?.millis()
-        if (correction.actualDeparture != null && departure == null || correction.actualArrival != null && arrival == null) continue
+        if ((correction.actualDeparture != null && departure == null) || (correction.actualArrival != null && arrival == null)) continue
+        if (departure != null && arrival != null && (departure >= arrival || status !in setOf("COMPLETED", "DIVERTED"))) continue
+        if (status == "DIVERTED" && (correction.actualDestinationIata ?: current.actualDestinationIata).let { it.isNullOrBlank() || it.equals(current.destinationIata, ignoreCase = true) }) continue
+        if (status != "DIVERTED" && correction.actualDestinationIata != null) continue
         byId[payload.flightId] = current.copy(
             status = status,
             actualDestinationIata = if (status == "DIVERTED") correction.actualDestinationIata ?: current.actualDestinationIata else null,
