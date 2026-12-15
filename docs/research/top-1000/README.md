@@ -51,7 +51,7 @@ Publication is a separate approved task: reconcile with canonical GeoEntity/UNES
 
 ## December 15 thematic audit: natural history and marine life
 
-12 shortlist replacements; seven editorial nominations gained direct evidence (Apo Reef is on the tentative list, not inscribed). Existing UNESCO references for Joggins, Mistaken Point, Miguasha and Chengjiang were reviewed. No quotas; conventional beach entries remain in the nomination pool, and broad Greenland/Danakil entries remain available outside the shortlist. Dallol and Erta Ale remain distinct experiences. White Pocket is distinct from the Wave. Scores remain blank.
+12 shortlist replacements; eight editorial nominations gained direct evidence (Apo Reef is on the tentative list, not inscribed). Existing UNESCO references for Joggins, Mistaken Point, Miguasha and Chengjiang were reviewed. No quotas; conventional beach entries remain in the nomination pool, and broad Greenland/Danakil entries remain available outside the shortlist. Dallol and Erta Ale remain distinct experiences. White Pocket is distinct from the Wave. Scores remain blank.
 
 | Removed ID | Selected ID | Editorial rationale |
 |---|---|---|
