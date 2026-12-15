@@ -14,6 +14,8 @@ VIEWS = {
     "overview": [("dark-only-overview-wide", "desktop"), ("dark-only-overview-phone", "mobile")],
     "flights": [("flight-list-wide", "desktop"), ("flight-list-phone", "mobile")],
     "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile")],
+    "flight-questions": [("flight-questions-wide-dark", "desktop"), ("flight-questions-phone-dark", "mobile")],
+    "flight-nearby-sights": [("flight-nearby-sights-wide-dark", "desktop"), ("flight-nearby-sight-dialog-dark", "desktop"), ("flight-nearby-sights-phone-dark", "mobile"), ("flight-nearby-visit-dialog-phone-dark", "mobile")],
     "airport-weather": [("airport-weather-wide", "desktop"), ("airport-weather-phone", "mobile")],
     "atlas-header": [("atlas-header-wide-dark", "desktop"), ("atlas-header-phone-dark", "mobile")],
     "airport-card": [("airport-card-wide", "desktop"), ("airport-card-phone", "mobile")],
@@ -39,6 +41,7 @@ RULES = [
     (r"overviewworldmark|worldmark", ("atlas-header",)),
     (r"homeworldcollections", ("atlas-header", "collections")),
     (r"airportconnection", ("airport-connections",)),
+    (r"discoveryprompt|flightdiscovery", ("flight-questions", "flight-nearby-sights")),
     (r"flightdetail|aviationweather|airlineLogo|flightweather", ("flight-detail",)),
     (r"flightlist|flightscreen|flightpage|/flights?/|flightsweb", ("flights", "flight-detail")),
     (r"airport", ("airport-card",)),
@@ -182,7 +185,7 @@ def scenario_filters(root, views):
             match = re.search(r"fun \x60([^\x60]+)\x60\(", line)
             if match:
                 method = path.stem + "." + match[1]
-            capture = re.search(r'captureEvidence\("([a-z0-9-]+)"\)', line)
+            capture = re.search(r'captureEvidence\("([a-z0-9-]+)"(?:, stable = true)?\)', line)
             responsive = re.search(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', line)
             for view in (capture.groups() if capture else responsive.groups() if responsive else ()):
                 if not method or view in owners:

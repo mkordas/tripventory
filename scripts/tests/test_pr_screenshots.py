@@ -101,7 +101,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
         self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
         all_views = [name for group in screens.VIEWS.values() for name, _ in group]
-        self.assertEqual(len(screens.scenario_filters(root, all_views)), 11)
+        self.assertEqual(len(screens.scenario_filters(root, all_views)), 13)
         with self.assertRaises(ValueError):
             screens.scenario_filters(root, ["unknown-view"])
 
@@ -111,7 +111,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
         code = "\n".join(f.read_text() for f in root.glob("*.kt"))
         import re
-        checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"\)', code)
+        checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"(?:, stable = true)?\)', code)
         for wide, phone in re.findall(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', code):
             checkpoints.extend([wide, phone])
         self.assertEqual(len(checkpoints), len(set(checkpoints)), "Duplicate capture checkpoints")
