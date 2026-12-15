@@ -39,6 +39,31 @@ class DataDoctorTest(unittest.TestCase):
             self.assertTrue(doctor.country_metric_evidence_errors([bad], figures))
         self.assertTrue(doctor.country_metric_evidence_errors([row, row], figures))
 
+    def test_coordinate_evidence_detects_stale_sidecar_and_displaced_source(self):
+        facts = {"peak": ("PEAK", "USA", "10.0000", "20.0000", "100")}
+        def evidence():
+            return {"peak": {"coordinates": {"latitude": "10", "longitude": "20"},
+                             "elevationMeters": "100", "elevationSemantics": "FEATURE_MAXIMUM",
+                             "verification": {"status": "SOURCE_MATCHED", "source": {
+                                 "system": "TEST", "featureId": "123", "url": "https://example.org/point",
+                                 "crs": "EPSG:4326", "coordinates": {"latitude": "10.00001", "longitude": "20"},
+                                 "matchToleranceMeters": 10}},
+                             "elevationSource": {"status": "SOURCE_MATCHED", "valueMeters": 100,
+                                 "url": "https://example.org/elevation", "semantics": "FEATURE_MAXIMUM"}}}
+        self.assertEqual([], doctor.coordinate_evidence_errors(facts, evidence()))
+        bad = evidence()
+        bad["peak"]["coordinates"]["longitude"] = "21"
+        self.assertTrue(doctor.coordinate_evidence_errors(facts, bad))
+        bad = evidence()
+        bad["peak"]["verification"]["source"]["coordinates"]["latitude"] = "11"
+        self.assertTrue(doctor.coordinate_evidence_errors(facts, bad))
+        bad = evidence()
+        bad["peak"]["elevationSource"]["valueMeters"] = 101
+        self.assertTrue(doctor.coordinate_evidence_errors(facts, bad))
+        bad = evidence()
+        bad["peak"]["verification"]["source"]["url"] = ""
+        self.assertTrue(doctor.coordinate_evidence_errors(facts, bad))
+
     def test_quality_floors_detect_lost_source_coverage(self):
         floor = {"minimum_counts": {"airport_passenger_direct_source_rows": 100}}
         self.assertEqual([], doctor.quality_floor_errors({"airport_passenger_direct_source_rows": 101}, floor))

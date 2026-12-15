@@ -90,6 +90,62 @@ def country_metric_evidence_errors(rows, catalogues):
     return errors
 
 
+def coordinate_evidence_errors(places, records):
+    """Check that the sidecar still describes the shipped feature, not a stale coordinate.
+
+    Source-matched points remain distinct from final reviewer approval. This is
+    an offline consistency check, not an external geographic verification.
+    """
+    errors = []
+    for slug, facts in places.items():
+        record = records.get(slug)
+        if record is None:
+            continue  # Coverage is checked separately.
+        coordinates = record.get("coordinates") or {}
+        if not point_ok({"latitude": coordinates.get("latitude"), "longitude": coordinates.get("longitude")}):
+            errors.append(f"{slug}: invalid sidecar point")
+            continue
+        if (float(coordinates["latitude"]), float(coordinates["longitude"])) != (float(facts[2]), float(facts[3])):
+            errors.append(f"{slug}: sidecar point differs from catalogue")
+        if str(record.get("elevationMeters") if record.get("elevationMeters") is not None else "") != facts[4]:
+            errors.append(f"{slug}: sidecar elevation differs from catalogue")
+        verification = record.get("verification") or {}
+        status = verification.get("status")
+        if status not in {"UNVERIFIED", "SOURCE_MATCHED", "VERIFIED"}:
+            errors.append(f"{slug}: invalid coordinate evidence status")
+        if status in {"SOURCE_MATCHED", "VERIFIED"}:
+            source = verification.get("source") or {}
+            source_point = source.get("coordinates") or {}
+            tolerance = source.get("matchToleranceMeters")
+            if (not source.get("system") or not source.get("featureId")
+                    or not re.fullmatch(r"https://[^\s]+", source.get("url") or "")
+                    or not source.get("crs")
+                    or not point_ok({"latitude": source_point.get("latitude"), "longitude": source_point.get("longitude")})
+                    or type(tolerance) not in (int, float) or not math.isfinite(tolerance) or tolerance <= 0):
+                errors.append(f"{slug}: incomplete matched coordinate evidence")
+            elif source["crs"] in {"EPSG:4326", "EPSG:4269"}:
+                if source["crs"] == "EPSG:4269" and not source.get("coordinateTransform"):
+                    errors.append(f"{slug}: missing datum transform documentation")
+                lat1, lon1 = map(math.radians, (float(facts[2]), float(facts[3])))
+                lat2, lon2 = map(math.radians, (float(source_point["latitude"]), float(source_point["longitude"])))
+                h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+                distance = 6_371_008.8 * 2 * math.asin(math.sqrt(min(1, max(0, h))))
+                # NAD83 coordinate comparison here is a consistency check on the
+                # documented near-identity transformation, not a new CRS conversion.
+                if distance > tolerance:
+                    errors.append(f"{slug}: source point exceeds recorded tolerance")
+            else:
+                errors.append(f"{slug}: unsupported matched source CRS")
+        elevation = record.get("elevationSource") or {}
+        if elevation.get("status") == "SOURCE_MATCHED":
+            if (type(elevation.get("valueMeters")) is not int
+                    or str(elevation["valueMeters"]) != facts[4]
+                    or not re.fullmatch(r"https://[^\s]+", elevation.get("url") or "")
+                    or elevation.get("semantics") != record.get("elevationSemantics")):
+                errors.append(f"{slug}: elevation evidence differs from catalogue or has incomplete metadata")
+    return errors
+
+
 def audit(root, as_of):
     cat = root / CAT
     findings = []
@@ -297,6 +353,10 @@ def audit(root, as_of):
     record("COORDINATE_COVERAGE", set(provenance) == set(places), "Coordinate sidecar does not match canonical sights")
     states = collections.Counter(r["verification"]["status"] for r in provenance.values())
     metrics["coordinate_status"] = dict(states)
+    coordinate_errors = coordinate_evidence_errors(places, provenance)
+    record("COORDINATE_EVIDENCE_MATCH", not coordinate_errors, "; ".join(coordinate_errors))
+    metrics["coordinate_source_matched_records"] = states.get("SOURCE_MATCHED", 0) + states.get("VERIFIED", 0)
+    metrics["coordinate_sidecar_consistent_records"] = len(set(provenance) & set(places)) - len({error.split(":", 1)[0] for error in coordinate_errors})
     record("COORDINATE_VERIFICATION", states.get("VERIFIED", 0) == len(places),
            f"{len(places) - states.get('VERIFIED', 0)} coordinates lack final verification", review=True)
     metrics["unreviewed_elevations"] = sum(bool(r.get("elevationMeters")) and
