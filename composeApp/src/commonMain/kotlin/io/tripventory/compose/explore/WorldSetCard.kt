@@ -296,14 +296,14 @@ private fun WorldSetMemberRow(
             .let {
                 if (memberId != null && onOpenMember != null) {
                     it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
-                        .testTag("world-set-member-$memberId")
+                        .testTag("world-set-member-${summary.id}-$memberId")
                 } else it
             }.semantics { stateDescription = status }.padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind, member.visited,
-            member.entityType, summary.category)
+            member.entityType, summary.category, publishedArtTag = memberId?.let { "world-set-art-${summary.id}-$it" })
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = member.label,

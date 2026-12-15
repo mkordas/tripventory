@@ -1,6 +1,9 @@
 package io.tripventory.compose.art
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import io.tripventory.compose.resources.readBundledResourceBytes
 import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
 import io.tripventory.shared.art.PlaceArtCompiledPack
@@ -20,7 +23,13 @@ object BundledPlaceArtByteSource : PlaceArtByteSource {
     private const val PREFIX = "files/art/"
 
     override suspend fun readBytes(fileName: String): ByteArray? =
-        runCatching { readBundledResourceBytes(PREFIX + fileName) }.getOrNull()
+        try {
+            readBundledResourceBytes(PREFIX + fileName)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
 
     override fun readBytesSyncOrNull(fileName: String): ByteArray? =
         runCatching { readBundledResourceBytesSyncOrNull(PREFIX + fileName) }.getOrNull()
@@ -55,6 +64,8 @@ class PlaceArtStore(
         require(maxCachedChunks > 0) { "maxCachedChunks must be > 0" }
     }
 
+    // Compose callers share one asynchronous loader; recheck caches after acquiring the lock.
+    private val loadMutex = Mutex()
     private var indexLoaded: Boolean = false
     private var index: PlaceArtPackIndex? = null
 
@@ -89,21 +100,21 @@ class PlaceArtStore(
     }
 
     /** Asynchronous lookup for every platform including Web/Wasm. */
-    suspend fun get(artKey: String?): PlaceArtDrawing? {
-        val key = artKey?.trim().takeUnless { it.isNullOrEmpty() } ?: return null
-        touchDrawing(key)?.let { return it }
-        val idx = loadIndex() ?: return null
-        val entry = idx.resolveEntry(key) ?: return null
-        touchDrawing(entry.artKey)?.let { return it }
+    suspend fun get(artKey: String?): PlaceArtDrawing? = loadMutex.withLock {
+        val key = artKey?.trim().takeUnless { it.isNullOrEmpty() } ?: return@withLock null
+        touchDrawing(key)?.let { return@withLock it }
+        val idx = loadIndex() ?: return@withLock null
+        val entry = idx.resolveEntry(key) ?: return@withLock null
+        touchDrawing(entry.artKey)?.let { return@withLock it }
         val chunkBytes = touchChunk(entry.chunkIndex) ?: run {
-            val loaded = source.readBytes(PlaceArtPackIndex.chunkFileName(entry.chunkIndex)) ?: return null
+            val loaded = source.readBytes(PlaceArtPackIndex.chunkFileName(entry.chunkIndex)) ?: return@withLock null
             chunkLoadCount++
             putChunk(entry.chunkIndex, loaded)
             loaded
         }
-        val drawing = runCatching { PlaceArtPack.decodeEntry(chunkBytes, entry) }.getOrNull() ?: return null
+        val drawing = runCatching { PlaceArtPack.decodeEntry(chunkBytes, entry) }.getOrNull() ?: return@withLock null
         putDrawing(entry.artKey, drawing)
-        return drawing
+        drawing
     }
 
     /** Drops chunk buffers and evicts least-recently-used drawings down to [keepDrawings]. */
@@ -151,8 +162,9 @@ class PlaceArtStore(
 
     private suspend fun loadIndex(): PlaceArtPackIndex? {
         if (indexLoaded) return index
-        val bytes = source.readBytes(PlaceArtPackIndex.INDEX_FILE_NAME)
-        index = bytes?.let { runCatching { PlaceArtPackIndex.decode(it) }.getOrNull() }
+        // A missing/transient read is not a permanent negative cache entry.
+        val bytes = source.readBytes(PlaceArtPackIndex.INDEX_FILE_NAME) ?: return null
+        index = runCatching { PlaceArtPackIndex.decode(bytes) }.getOrNull()
         indexLoaded = true
         return index
     }

@@ -25,7 +25,8 @@ internal fun CollectionArtwork(
     kind: UnescoKind?,
     visited: Boolean,
     entityType: String = "ATTRACTION",
-    fallbackCategory: CollectibleCategory = CollectibleCategory.LANDMARK
+    fallbackCategory: CollectibleCategory = CollectibleCategory.LANDMARK,
+    publishedArtTag: String? = null
 ) {
     val category = CollectibleCategory.fromPlaceCode(categoryCode)
         ?.takeUnless { it == CollectibleCategory.LANDMARK && (kind != null || fallbackCategory != CollectibleCategory.LANDMARK) }
@@ -46,6 +47,6 @@ internal fun CollectionArtwork(
     }
     if (entityType == "ATTRACTION") {
         PlaceArt(artKey, category, if (visited) InkState.INKED else InkState.GHOST, 48.dp,
-            reducedMotion = true, missingArt = fallback)
+            reducedMotion = true, missingArt = fallback, publishedArtTag = publishedArtTag)
     } else fallback()
 }

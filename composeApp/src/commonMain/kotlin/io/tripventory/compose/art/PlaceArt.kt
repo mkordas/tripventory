@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -166,7 +167,9 @@ fun PlaceArt(
     darkTheme: Boolean = true,
     reducedMotion: Boolean = false,
     contentDescription: String? = null,
-    missingArt: (@Composable () -> Unit)? = null
+    missingArt: (@Composable () -> Unit)? = null,
+    showMissingArt: Boolean = true,
+    publishedArtTag: String? = null
 ) {
     val store = LocalPlaceArtStore.current
     var drawing by remember(store, artKey) { mutableStateOf(store.getSyncOrNull(artKey)) }
@@ -188,7 +191,11 @@ fun PlaceArt(
         return
     }
 
-    Canvas(modifier = semanticsModifier.size(size)) {
+    if (drawing == null && !showMissingArt) return
+    val renderedModifier = if (drawing != null && publishedArtTag != null) {
+        semanticsModifier.testTag(publishedArtTag)
+    } else semanticsModifier
+    Canvas(modifier = renderedModifier.size(size)) {
         drawPlaceArt(
             drawing = drawing,
             category = category,

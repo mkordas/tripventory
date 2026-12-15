@@ -2,8 +2,13 @@ package io.tripventory.compose.art
 
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.art.PlaceArtPack
+import io.tripventory.shared.art.PlaceArtPackIndex
 import io.tripventory.shared.art.PlaceArtSvgSubset
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -76,6 +81,45 @@ class PlaceArtStoreTest {
         assertEquals("sight-taj-mahal", current.get("unesco-0252")?.artKey)
         assertEquals("sight-taj-mahal", current.getSyncOrNull("sight-taj-mahal")?.artKey)
         assertEquals(1, current.cachedDrawingCount)
+    }
+
+    @Test
+    fun concurrentLookupsShareIndexAndChunkAndCancellationDoesNotPoisonIndex() = runTest {
+        val pack = PlaceArtPack.write(listOf(drawing("unesco-0252"), drawing("sight-matterhorn")))
+        val delegate = InMemoryPlaceArtByteSource(pack)
+        var indexReads = 0
+        var chunkReads = 0
+        val source = object : PlaceArtByteSource {
+            override suspend fun readBytes(fileName: String): ByteArray? {
+                if (fileName == PlaceArtPackIndex.INDEX_FILE_NAME) indexReads++ else chunkReads++
+                delay(10)
+                return delegate.readBytes(fileName)
+            }
+        }
+        val store = PlaceArtStore(source)
+        val cancelled = async { store.get("sight-taj-mahal") }
+        yield()
+        cancelled.cancelAndJoin()
+        val first = async { store.get("sight-taj-mahal") }
+        val second = async { store.get("sight-matterhorn") }
+        assertEquals("unesco-0252", first.await()?.artKey)
+        assertEquals("sight-matterhorn", second.await()?.artKey)
+        assertEquals(2, indexReads)
+        assertEquals(1, chunkReads)
+    }
+
+    @Test
+    fun transientMissingIndexCanBeRetried() = runTest {
+        val delegate = InMemoryPlaceArtByteSource(PlaceArtPack.write(listOf(drawing("sight-matterhorn"))))
+        var fail = true
+        val source = object : PlaceArtByteSource {
+            override suspend fun readBytes(fileName: String): ByteArray? =
+                if (fail) null else delegate.readBytes(fileName)
+        }
+        val store = PlaceArtStore(source)
+        assertNull(store.get("sight-matterhorn"))
+        fail = false
+        assertEquals("sight-matterhorn", store.get("sight-matterhorn")?.artKey)
     }
 
     @Test

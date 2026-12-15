@@ -540,6 +540,14 @@ internal fun OmniSearchResultRow(
         if (item.unescoKind != null) {
             PlaceArt(item.artKey, CollectibleCategory.fromPlaceCode(item.attractionCategory),
                 if (item.visited) InkState.INKED else InkState.GHOST, 48.dp)
+        } else if (item.artKey != null) {
+            PlaceArt(item.artKey, CollectibleCategory.fromPlaceCode(item.attractionCategory),
+                if (item.visited) InkState.INKED else InkState.GHOST, 48.dp,
+                missingArt = {
+                    item.emblem?.let { emblem ->
+                        CollectibleEmblem(category = emblem, tint = tint, modifier = Modifier.size(20.dp))
+                    }
+                })
         } else item.emblem?.let { emblem ->
             CollectibleEmblem(category = emblem, tint = tint, modifier = Modifier.size(20.dp))
         }

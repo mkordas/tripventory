@@ -720,7 +720,7 @@ private fun CollectionMemberRow(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CollectionArtwork(member.artKey, member.categoryCode, unescoKind(member.unescoKind),
-                    member.visited, member.entityType)
+                    member.visited, member.entityType, publishedArtTag = "collection-art-${member.geoEntityId}")
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(member.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                     val kind = unescoKind(member.unescoKind)
