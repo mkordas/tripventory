@@ -359,6 +359,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val landmarks = page.getByLabel("Collected landmarks", Page.GetByLabelOptions().setExact(true))
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
         landmarks.waitFor()
+        val canvas = page.locator("#country-map-canvas")
+        val popup = page.locator("#collected-landmark-popup")
+        fun tapColosseum() {
+            val box = checkNotNull(canvas.boundingBox())
+            // Rome at zoom 1, normalized Robinson projection; the pin hit target is 9 dp.
+            page.mouse().click(box.x + box.width * 0.531, box.y + box.height * 0.253)
+        }
+        tapColosseum()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")
+        landmarks.clickCompose()
+        popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        tapColosseum()
+        popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        landmarks.clickCompose()
+        tapColosseum()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")
         assertEquals(0, detailRequests, "Collected pins must not request individual entity details")
 
         // Recreate the screen from persisted catalogue data while its network endpoint is unavailable.
