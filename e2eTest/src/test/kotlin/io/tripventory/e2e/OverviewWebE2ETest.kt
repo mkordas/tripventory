@@ -533,16 +533,20 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#entity-place-art-ready-ghost").waitFor()
         page.locator("#entity-name").filter(Locator.FilterOptions().setHasText("Matterhorn")).waitFor()
+        // Verify map-to-detail return independently of deep screenshot scrolling.
+        page.locator("#entity-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        page.locator("#explore-omni-search").waitFor()
     }
 
     @Test
     @Tag("smoke")
     fun `signature art is visible for the three approved sights`() = withFailureArtifact {
         resetDemoTravelData()
-        page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         for ((name, key) in listOf("Eiffel Tower" to "eiffel", "Taj Mahal" to "taj-mahal")) {
-            // Returning from detail already opens Explore; do not click the active navigation item again.
+            // Each artwork scenario starts on the canonical hub at a known viewport.
+            page.setViewportSize(1440, 1000)
+            page.navigate("$webBaseUrl/#/explore")
             page.waitForCondition { page.url().endsWith("#/explore") }
             page.locator("#explore-omni-search").waitFor()
             page.fillCompose("Search countries, cities, sights or airports", name)
@@ -591,22 +595,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
             prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
             if (key == "eiffel") captureEvidence("signature-eiffel-detail-map-phone-dark")
             else captureEvidence("signature-taj-mahal-detail-map-phone-dark")
-            // Return on the same viewport as the evidence, after scrolling to the
-            // real top of the list. Resize only after the hub has been restored.
-            val back = page.locator("#entity-back")
-            val list = page.locator("#main-scroll-list")
-            val listBounds = checkNotNull(list.boundingBox())
-            page.mouse().move(listBounds.x + listBounds.width / 2.0, listBounds.y + listBounds.height / 2.0)
-            page.mouse().wheel(0.0, -10000.0)
-            page.waitForCondition {
-                val bounds = back.boundingBox()
-                bounds != null && bounds.y >= listBounds.y && bounds.y + bounds.height <= listBounds.y + listBounds.height
-            }
-            back.clickCompose()
-            page.waitForCondition { page.url().endsWith("#/explore") }
-            page.locator("#explore-omni-search").waitFor()
-            page.setViewportSize(1440, 1000)
-            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         }
     }
 
