@@ -3,6 +3,8 @@ package io.tripventory.shared.offline.airports
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -18,6 +20,10 @@ class AirportOfflineCatalogue(
 ) {
     private val lock = Mutex()
     private var index: AirportSearchIndex? = null
+    private val _revision = MutableStateFlow(0L)
+
+    /** Changes only after a new verified snapshot invalidates the index. Active readers can reload their projections. */
+    val revision = _revision.asStateFlow()
 
     /** Empty when no verified local copy exists yet. */
     suspend fun search(query: String, limit: Int = 8): List<AirportSnapshotEntryDto> =
@@ -31,7 +37,12 @@ class AirportOfflineCatalogue(
 
     /** Refreshes from the server; a changed copy invalidates the in-memory index so the next search reloads it. */
     suspend fun refresh(): AirportRefreshResult = withContext(dispatcher) {
-        sync.refresh().also { if (it is AirportRefreshResult.Updated) lock.withLock { index = null } }
+        sync.refresh().also {
+            if (it is AirportRefreshResult.Updated) lock.withLock {
+                index = null
+                _revision.value++
+            }
+        }
     }
 
     private suspend fun index(): AirportSearchIndex = lock.withLock {
