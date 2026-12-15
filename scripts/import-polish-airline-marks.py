@@ -6,12 +6,15 @@ import argparse
 import csv
 import datetime
 import hashlib
+import io
 import pathlib
 import re
 import runpy
 import tempfile
 import time
 import xml.etree.ElementTree as ET
+
+from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 P = runpy.run_path(str(ROOT / "scripts/prepare-airline-brand-rasters.py"))
@@ -29,8 +32,22 @@ def read(path):
 def source(candidate, market):
     if market["asset_url"]:
         raw = S["get"](market["asset_url"])
-        return raw, raw, dict(source_page=market["candidate_source"], source_url=market["asset_url"],
-            source_revision="Reviewed direct operator or tour-operator asset, acquired "+datetime.date.today().isoformat(),
+        raster = raw
+        revision = "Reviewed direct operator or airport asset, acquired " + datetime.date.today().isoformat()
+        if market["icao"] == "VTA":
+            # Exact official airport image: remove the document canvas, preserve the complete red brand tile.
+            if S["sha256"](raw) != "6399e5c76d6ccbf395737ae0b9fba5f211154fe32b05c6dd94bd44becc6e6cb6":
+                raise ValueError("Air Tahiti source changed; re-review crop")
+            with Image.open(io.BytesIO(raw)) as im:
+                if im.size != (1000, 563):
+                    raise ValueError("Air Tahiti source dimensions changed")
+                crop = im.crop((114, 201, 887, 362))
+                out = io.BytesIO()
+                crop.save(out, format="PNG")
+                raster = out.getvalue()
+            revision += "; reviewed crop 114,201,887,362 (white document canvas only)"
+        return raw, raster, dict(source_page=market["candidate_source"], source_url=market["asset_url"],
+            source_revision=revision,
             license="Owner-authorized referential use; no third-party licence asserted", license_url="",
             author=market["name"], valid_from=datetime.date.today().isoformat())
     if not candidate["candidate_source"].startswith("https://commons.wikimedia.org/wiki/File:"):
@@ -60,7 +77,8 @@ def main():
             if not m or (selected is not None and code not in selected):
                 continue
             old = next((r for r in entries if r["icao"] == code), None)
-            replace = code == "NMA" and old and m["asset_url"] and old["source_url"] != m["asset_url"]
+            replace = bool(old and ((code == "NMA" and m["asset_url"] and old["source_url"] != m["asset_url"])
+                or (code == "VTA" and old["raster_input_sha256"] == old["source_sha256"])))
             if candidate["status"] == "IMPORTED" and not replace:
                 continue
             try:
@@ -75,7 +93,7 @@ def main():
                 base = S["png"](raster)
                 w,h,ink = P["png_info"](base)
                 sha = hashlib.sha1(raw).hexdigest()
-                if sha in marks:
+                if sha in marks and not (replace and old["mark_sha"] == sha):
                     raise ValueError("Shared source needs a reviewed alias, not duplicate output")
                 vector = None
                 if raw.lstrip().startswith((b"<", b"\xef\xbb\xbf<")):
@@ -108,7 +126,8 @@ def main():
                     old_sha = old["mark_sha"]
                     for folder, ext in (("airline-marks", ".png"), ("airline-hd", ".png"), ("airline-vectors", ".tsv")):
                         for root in (CAT, P["ARCHIVE"]):
-                            (root/folder/(old_sha+ext)).unlink(missing_ok=True)
+                            if old_sha != sha:
+                                (root/folder/(old_sha+ext)).unlink(missing_ok=True)
                     entries.remove(old)
                     quality = [r for r in quality if r["mark_sha"] != old_sha]
                     marks.remove(old_sha)
