@@ -1143,7 +1143,7 @@ eze-exotic-garden	Èze Exotic Garden	FRA	LANDMARK	nomination:editorial
 factory-butte	Factory Butte	USA	NATURAL_SITE	nomination:editorial						
 fagradalsfjall	Fagradalsfjall	ISL	NATURAL_SITE	nomination:editorial						
 fairy-pools	Fairy Pools	GBR	NATURAL_SITE	nomination:editorial						
-faisal-mosque	Faisal Mosque	PAK	LANDMARK	nomination:editorial						
+faisal-mosque	Faisal Mosque	PAK	LANDMARK	https://salampakistan.gov.pk/where-to-go/category/islamabad/location/faisal-mosque						
 fall-creek-falls-tennessee	Fall Creek Falls Tennessee	USA	NATURAL_SITE	nomination:editorial						
 fallingwater	Fallingwater	USA	LANDMARK	https://whc.unesco.org/en/list/1496/maps/						
 fanal-forest	Fanal Forest	PRT	NATURAL_SITE	https://visitmadeira.com/en/what-to-do/nature-seekers/laurissilva-forest/fanal/						
@@ -1315,7 +1315,7 @@ gokayama-ainokura	Gokayama Ainokura	JPN	LANDMARK	nomination:editorial
 gokyo-lakes	Gokyo Lakes	NPL	NATURAL_SITE	nomination:editorial						
 golconda-fort	Golconda Fort	IND	LANDMARK	nomination:editorial						
 gold-butte-little-finland	Gold Butte Little Finland	USA	NATURAL_SITE	nomination:editorial						
-gold-museum-bogota	Gold Museum Bogotá	COL	LANDMARK	nomination:editorial						
+gold-museum-bogota	Gold Museum, Bogotá	COL	LANDMARK	https://www.banrepcultural.org/bogota/museo-del-oro	Museo del Oro					
 golghar-patna	Golghar Patna	IND	LANDMARK	nomination:editorial						
 gonbad-e-qabus-tower	Gonbad-e Qabus Tower	IRN	LANDMARK	nomination:editorial						
 gongga-mountain	Gongga Mountain	CHN	NATURAL_SITE	nomination:editorial						
@@ -1370,7 +1370,7 @@ green-gardens-gros-morne	Green Gardens Gros Morne	CAN	NATURAL_SITE	nomination:ed
 green-island-zhaori-hot-spring	Green Island Zhaori Hot Spring	TWN	NATURAL_SITE	nomination:editorial						
 green-mountains-mount-mansfield	Green Mountains Mount Mansfield	USA	NATURAL_SITE	nomination:editorial						
 grey-glacier	Grey Glacier	CHL	NATURAL_SITE	https://parquetorresdelpaine.cl/recomendaciones-para-su-viaje-2026/						
-griffith-observatory	Griffith Observatory	USA	LANDMARK	nomination:editorial						
+griffith-observatory	Griffith Observatory	USA	LANDMARK	https://griffithobservatory.lacity.gov/visit/						
 grishneshwar-temple	Grishneshwar Temple	IND	LANDMARK	nomination:editorial						
 gros-morne-tablelands	Gros Morne Tablelands	CAN	NATURAL_SITE	nomination:editorial						
 gros-morne-western-brook-pond	Gros Morne Western Brook Pond	CAN	NATURAL_SITE	nomination:editorial						
@@ -1917,7 +1917,7 @@ katas-raj-temples	Katas Raj Temples	PAK	LANDMARK	nomination:editorial
 kathleen-lake	Kathleen Lake	CAN	NATURAL_SITE	nomination:editorial						
 katiki-waterfall	Katiki Waterfall	IND	NATURAL_SITE	nomination:editorial						
 katmai-brooks-falls	Brooks Falls, Katmai	USA	WATERFALL	https://www.nps.gov/katm/planyourvisit/hiking-in-brooks-camp.htm						
-katskhi-pillar	Katskhi Pillar	GEO	LANDMARK	nomination:editorial						
+katskhi-pillar	Katskhi Pillar	GEO	LANDMARK	https://georgia.travel/katskhi-pillar						
 katsuren-castle	Katsuren Castle	JPN	LANDMARK	nomination:editorial						
 katun-ridge-kazakhstan	Katun Ridge Kazakhstan	KAZ	NATURAL_SITE	nomination:editorial						
 katutau-mountains	Katutau Mountains	KAZ	NATURAL_SITE	nomination:editorial						
@@ -2207,7 +2207,7 @@ lake-pichola-jag-mandir	Lake Pichola Jag Mandir	IND	LANDMARK	nomination:editoria
 lake-salda	Lake Salda	TUR	NATURAL_SITE	nomination:editorial						
 lake-saroma	Lake Saroma	JPN	NATURAL_SITE	nomination:editorial						
 lake-shikotsu	Lake Shikotsu	JPN	NATURAL_SITE	nomination:editorial						
-lake-tahoe-emerald-bay	Lake Tahoe Emerald Bay	USA	NATURAL_SITE	nomination:editorial						
+lake-tahoe-emerald-bay	Emerald Bay, Lake Tahoe	USA	NATURAL_SITE	https://visitlaketahoe.com/parks/emerald-bay/						
 lake-tazawa	Lake Tazawa	JPN	NATURAL_SITE	nomination:editorial						
 lake-toya	Lake Toya	JPN	NATURAL_SITE	nomination:editorial						
 lake-tuz	Lake Tuz	TUR	NATURAL_SITE	nomination:editorial						
@@ -2603,7 +2603,7 @@ mono-lake-tufa	Mono Lake Tufa	USA	NATURAL_SITE	nomination:editorial
 monreale-cathedral	Monreale Cathedral	ITA	LANDMARK	https://whc.unesco.org/en/list/1487/						
 monsaraz-castle	Monsaraz Castle	PRT	LANDMARK	nomination:editorial						
 monserrate-palace	Monserrate Palace	PRT	LANDMARK	nomination:editorial						
-monserrate-sanctuary-bogota	Monserrate Sanctuary Bogotá	COL	LANDMARK	nomination:editorial						
+monserrate-sanctuary-bogota	Monserrate Sanctuary, Bogotá	COL	LANDMARK	https://www.idrd.gov.co/parques-y-escenarios/sendero-de-monserrate	Cerro de Monserrate					
 monsoon-palace-udaipur	Monsoon Palace Udaipur	IND	LANDMARK	nomination:editorial						
 montanita-coast	Montañita Coast	ECU	NATURAL_SITE	nomination:editorial						
 montauk-point-lighthouse	Montauk Point Lighthouse	USA	LANDMARK	nomination:editorial						
@@ -3121,7 +3121,7 @@ pichavaram-mangrove-forest	Pichavaram Mangrove Forest	IND	NATURAL_SITE	nominatio
 pichincha-rucu	Pichincha Rucu	ECU	NATURAL_SITE	nomination:editorial						
 pico-da-bandeira	Pico da Bandeira	BRA	NATURAL_SITE	nomination:editorial						
 pico-da-neblina	Pico da Neblina	BRA	NATURAL_SITE	nomination:editorial						
-pico-de-orizaba	Pico de Orizaba	MEX	NATURAL_SITE	nomination:editorial						
+pico-de-orizaba	Pico de Orizaba	MEX	VOLCANO	https://volcano.si.edu/volcano.cfm?vn=341100	Citlaltépetl					
 pico-do-arieiro	Pico do Arieiro	PRT	NATURAL_SITE	nomination:editorial						
 pico-mountain	Mount Pico	PRT	PEAK	https://parquesnaturais.azores.gov.pt/en/parques/5/trilho/37	Ponta do Pico|Montanha do Pico					
 pico-ruivo	Pico Ruivo	PRT	NATURAL_SITE	nomination:editorial						
@@ -3197,7 +3197,7 @@ porto-moniz-natural-pools	Porto Moniz Natural Pools	PRT	NATURAL_SITE	nomination:
 porto-timoni	Porto Timoni	GRC	NATURAL_SITE	nomination:editorial						
 portofino-castello-brown	Portofino Castello Brown	ITA	LANDMARK	nomination:editorial						
 positano	Positano	ITA	LANDMARK	https://whc.unesco.org/en/list/830/						
-potosi-cerro-rico	Potosí Cerro Rico	BOL	LANDMARK	nomination:editorial						
+potosi-cerro-rico	Cerro Rico, Potosí	BOL	LANDMARK	https://whc.unesco.org/en/intassistance/2002						
 potrerillos-reservoir	Potrerillos Reservoir	ARG	NATURAL_SITE	nomination:editorial						
 poyang-lake	Poyang Lake	CHN	NATURAL_SITE	nomination:editorial						
 prado-museum	Prado Museum	ESP	LANDMARK	nomination:editorial						
@@ -3357,7 +3357,7 @@ ria-lagartos	Ría Lagartos	MEX	NATURAL_SITE	nomination:editorial
 rialto-beach	Rialto Beach	USA	NATURAL_SITE	nomination:editorial						
 rialto-bridge	Rialto Bridge	ITA	LANDMARK	nomination:editorial						
 ricketts-glen-falls-trail	Ricketts Glen Falls Trail	USA	NATURAL_SITE	nomination:editorial						
-rideau-canal-locks	Rideau Canal Locks	CAN	LANDMARK	nomination:editorial						
+rideau-canal-locks	Ottawa Locks, Rideau Canal	CAN	LANDMARK	https://parks.canada.ca/lhn-nhs/on/rideau/visit/posteeclusage-lockstation/ecluse-lock-ottawa?wbdisable=true						
 riding-mountain-national-park	Riding Mountain National Park	CAN	NATURAL_SITE	nomination:editorial						
 riffelsee	Riffelsee	CHE	NATURAL_SITE	nomination:editorial						
 rih-dil-view	Rih Dil View	IND	NATURAL_SITE	nomination:editorial						
