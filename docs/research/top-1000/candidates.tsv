@@ -1,0 +1,302 @@
+id	name	countries	category	source	aliases	wow	unique	significance	appeal	iconic
+abu-simbel	Abu Simbel	EGY	LANDMARK	catalogue:abu-simbel						
+aconcagua	Aconcagua	ARG	PEAK	catalogue:aconcagua						
+acropolis	Acropolis of Athens	GRC	LANDMARK	catalogue:acropolis						
+ajanta-caves	Ajanta Caves	IND	LANDMARK	catalogue:ajanta-caves						
+alcatraz	Alcatraz Island	USA	LANDMARK	catalogue:alcatraz						
+alhambra	Alhambra	ESP	LANDMARK	catalogue:alhambra						
+amber-fort	Amber Fort	IND	LANDMARK	catalogue:amber-fort						
+amboseli	Amboseli National Park	KEN	PARK	catalogue:amboseli						
+angel-falls	Angel Falls	VEN	WATERFALL	catalogue:angel-falls						
+angkor-wat	Angkor Wat	KHM	LANDMARK	catalogue:angkor-wat						
+annapurna	Annapurna I	NPL	PEAK	catalogue:annapurna						
+antarctic-polar-desert	Antarctic Polar Desert	ATA	DESERT	catalogue:antarctic-polar-desert						
+arabian-rub-al-khali	Rub' al Khali	ARE|OMN|SAU|YEM	DESERT	catalogue:arabian-rub-al-khali						
+arches	Arches National Park	USA	PARK	catalogue:arches						
+atacama	Atacama Desert	CHL	DESERT	catalogue:atacama						
+auschwitz-birkenau	Auschwitz-Birkenau Memorial	POL	LANDMARK	catalogue:auschwitz-birkenau						
+azores-sao-miguel	São Miguel, Azores	PRT	ISLAND	catalogue:azores-sao-miguel						
+bagan-temples	Bagan Temples	MMR	LANDMARK	catalogue:bagan-temples						
+bali	Bali	IDN	ISLAND	catalogue:bali						
+banff	Banff National Park	CAN	PARK	catalogue:banff						
+belem-tower	Belém Tower	PRT	LANDMARK	catalogue:belem-tower						
+ben-nevis	Ben Nevis	GBR	PEAK	catalogue:ben-nevis						
+bialowieza	Białowieża Forest	BLR|POL	PARK	catalogue:bialowieza						
+big-ben	Big Ben and Palace of Westminster	GBR	LANDMARK	catalogue:big-ben						
+blue-grotto	Blue Grotto, Capri	ITA	CAVE	catalogue:blue-grotto						
+blue-mosque	Blue Mosque	TUR	LANDMARK	catalogue:blue-mosque						
+blue-nile-falls	Blue Nile Falls	ETH	WATERFALL	catalogue:blue-nile-falls						
+bora-bora	Bora Bora	PYF	ISLAND	catalogue:bora-bora						
+borneo	Borneo	BRN|IDN|MYS	ISLAND	catalogue:borneo						
+borobudur	Borobudur	IDN	LANDMARK	catalogue:borobudur						
+brandenburg-gate	Brandenburg Gate	DEU	LANDMARK	catalogue:brandenburg-gate						
+broad-peak	Broad Peak	CHN|PAK	PEAK	catalogue:broad-peak						
+buda-castle	Buda Castle	HUN	LANDMARK	catalogue:buda-castle						
+bund-shanghai	The Bund, Shanghai	CHN	LANDMARK	catalogue:bund-shanghai						
+burj-khalifa	Burj Khalifa	ARE	LANDMARK	catalogue:burj-khalifa						
+bwindi	Bwindi Impenetrable National Park	UGA	PARK	catalogue:bwindi						
+cappadocia-fairy-chimneys	Cappadocia Fairy Chimneys	TUR	LANDMARK	catalogue:cappadocia-fairy-chimneys						
+carlsbad-caverns	Carlsbad Caverns	USA	CAVE	catalogue:carlsbad-caverns						
+cartagena-old-town	Cartagena Walled City	COL	LANDMARK	catalogue:cartagena-old-town						
+carthage	Ruins of Carthage	TUN	LANDMARK	catalogue:carthage						
+cave-of-crystals	Cave of the Crystals	MEX	CAVE	catalogue:cave-of-crystals						
+charles-bridge	Charles Bridge	CZE	LANDMARK	catalogue:charles-bridge						
+chichen-itza	Chichén Itzá	MEX	LANDMARK	catalogue:chichen-itza						
+chitwan	Chitwan National Park	NPL	PARK	catalogue:chitwan						
+cho-oyu	Cho Oyu	CHN|NPL	PEAK	catalogue:cho-oyu						
+chobe	Chobe National Park	BWA	PARK	catalogue:chobe						
+christ-the-redeemer	Christ the Redeemer	BRA	LANDMARK	catalogue:christ-the-redeemer						
+cn-tower	CN Tower	CAN	LANDMARK	catalogue:cn-tower						
+cologne-cathedral	Cologne Cathedral	DEU	LANDMARK	catalogue:cologne-cathedral						
+colosseum	Colosseum	ITA	LANDMARK	catalogue:colosseum						
+corsica	Corsica	FRA	ISLAND	catalogue:corsica						
+cotopaxi	Cotopaxi	ECU	VOLCANO	catalogue:cotopaxi						
+crete	Crete	GRC	ISLAND	catalogue:crete						
+cuba	Cuba	CUB	ISLAND	catalogue:cuba						
+cyprus	Cyprus	CYP	ISLAND	catalogue:cyprus						
+dachstein-ice-cave	Dachstein Giant Ice Cave	AUT	CAVE	catalogue:dachstein-ice-cave						
+danakil	Danakil Depression	ETH	DESERT	catalogue:danakil						
+dead-sea	Dead Sea	ISR|JOR|PSE	LANDMARK	catalogue:dead-sea						
+death-valley	Death Valley	USA	DESERT	catalogue:death-valley						
+denali	Denali	USA	PEAK	catalogue:denali						
+denali-national-park	Denali National Park	USA	PARK	catalogue:denali-national-park						
+detian-falls	Detian-Ban Gioc Falls	CHN|VNM	WATERFALL	catalogue:detian-falls						
+dhaulagiri	Dhaulagiri I	NPL	PEAK	catalogue:dhaulagiri						
+doges-palace	Doge's Palace	ITA	LANDMARK	catalogue:doges-palace						
+dubrovnik-old-town	Dubrovnik Old Town	HRV	LANDMARK	catalogue:dubrovnik-old-town						
+duomo-florence	Florence Cathedral	ITA	LANDMARK	catalogue:duomo-florence						
+easter-island	Easter Island	CHL	ISLAND	catalogue:easter-island						
+easter-island-moai	Easter Island Moai	CHL	LANDMARK	catalogue:easter-island-moai						
+eiffel-tower	Eiffel Tower	FRA	LANDMARK	catalogue:eiffel-tower						
+eiger	Eiger	CHE	PEAK	catalogue:eiger						
+eisriesenwelt	Eisriesenwelt	AUT	CAVE	catalogue:eisriesenwelt						
+elbrus	Mount Elbrus	RUS	PEAK	catalogue:elbrus						
+ephesus	Ephesus	TUR	LANDMARK	catalogue:ephesus						
+etosha	Etosha National Park	NAM	PARK	catalogue:etosha						
+everest	Mount Everest	CHN|NPL	PEAK	catalogue:everest						
+everglades	Everglades National Park	USA	PARK	catalogue:everglades						
+eyjafjallajokull	Eyjafjallajökull	ISL	VOLCANO	catalogue:eyjafjallajokull						
+faroe-islands	Faroe Islands	FRO	ISLAND	catalogue:faroe-islands						
+fatehpur-sikri	Fatehpur Sikri	IND	LANDMARK	catalogue:fatehpur-sikri						
+fiji-viti-levu	Viti Levu	FJI	ISLAND	catalogue:fiji-viti-levu						
+fingal-cave	Fingal's Cave	GBR	CAVE	catalogue:fingal-cave						
+fiordland	Fiordland National Park	NZL	PARK	catalogue:fiordland						
+fitz-roy	Fitz Roy	ARG|CHL	PEAK	catalogue:fitz-roy						
+forbidden-city	Forbidden City	CHN	LANDMARK	catalogue:forbidden-city						
+fuji	Mount Fuji	JPN	VOLCANO	catalogue:fuji						
+fushimi-inari	Fushimi Inari Shrine	JPN	LANDMARK	catalogue:fushimi-inari						
+galapagos-santa-cruz	Galápagos Islands	ECU	ISLAND	catalogue:galapagos-santa-cruz						
+gardens-by-the-bay	Gardens by the Bay	SGP	LANDMARK	catalogue:gardens-by-the-bay						
+gasherbrum-i	Gasherbrum I	CHN|PAK	PEAK	catalogue:gasherbrum-i						
+gasherbrum-ii	Gasherbrum II	CHN|PAK	PEAK	catalogue:gasherbrum-ii						
+gerlach	Gerlach Peak	SVK	PEAK	catalogue:gerlach						
+glacier-national-park	Glacier National Park	USA	PARK	catalogue:glacier-national-park						
+gobi	Gobi Desert	CHN|MNG	DESERT	catalogue:gobi						
+gocta	Gocta Falls	PER	WATERFALL	catalogue:gocta						
+golden-gate-bridge	Golden Gate Bridge	USA	LANDMARK	catalogue:golden-gate-bridge						
+golden-temple-amritsar	Golden Temple, Amritsar	IND	LANDMARK	catalogue:golden-temple-amritsar						
+gotland	Gotland	SWE	ISLAND	catalogue:gotland						
+grand-canyon	Grand Canyon	USA	CANYON	catalogue:grand-canyon						
+grand-palace-bangkok	Grand Palace, Bangkok	THA	LANDMARK	catalogue:grand-palace-bangkok						
+great-barrier-reef	Great Barrier Reef	AUS	LANDMARK	catalogue:great-barrier-reef						
+great-mosque-djenne	Great Mosque of Djenné	MLI	LANDMARK	catalogue:great-mosque-djenne						
+great-victoria-desert	Great Victoria Desert	AUS	DESERT	catalogue:great-victoria-desert						
+great-wall	Great Wall of China	CHN	LANDMARK	catalogue:great-wall						
+greenland	Greenland	GRL	ISLAND	catalogue:greenland						
+grossglockner	Grossglockner	AUT	PEAK	catalogue:grossglockner						
+gullfoss	Gullfoss	ISL	WATERFALL	catalogue:gullfoss						
+gyeongbokgung	Gyeongbokgung Palace	KOR	LANDMARK	catalogue:gyeongbokgung						
+ha-long-bay	Ha Long Bay	VNM	LANDMARK	catalogue:ha-long-bay						
+hagia-sophia	Hagia Sophia	TUR	LANDMARK	catalogue:hagia-sophia						
+hassan-ii-mosque	Hassan II Mosque	MAR	LANDMARK	catalogue:hassan-ii-mosque						
+hawaii-big-island	Hawai'i Island	USA	ISLAND	catalogue:hawaii-big-island						
+hekla	Hekla	ISL	VOLCANO	catalogue:hekla						
+hermitage-winter-palace	Winter Palace and Hermitage	RUS	LANDMARK	catalogue:hermitage-winter-palace						
+himeji-castle	Himeji Castle	JPN	LANDMARK	catalogue:himeji-castle						
+hobbiton	Hobbiton Movie Set	NZL	LANDMARK	catalogue:hobbiton						
+hokkaido	Hokkaido	JPN	ISLAND	catalogue:hokkaido						
+hollywood-sign	Hollywood Sign	USA	LANDMARK	catalogue:hollywood-sign						
+huayna-picchu	Huayna Picchu	PER	PEAK	catalogue:huayna-picchu						
+hungarian-parliament	Hungarian Parliament Building	HUN	LANDMARK	catalogue:hungarian-parliament						
+iceland	Iceland	ISL	ISLAND	catalogue:iceland						
+iguazu-falls	Iguazú Falls	ARG|BRA	WATERFALL	catalogue:iguazu-falls						
+itsukushima-shrine	Itsukushima Shrine	JPN	LANDMARK	catalogue:itsukushima-shrine						
+jamaica	Jamaica	JAM	ISLAND	catalogue:jamaica						
+jasper	Jasper National Park	CAN	PARK	catalogue:jasper						
+jeju	Jeju	KOR	ISLAND	catalogue:jeju						
+jemaa-el-fnaa	Jemaa el-Fnaa	MAR	LANDMARK	catalogue:jemaa-el-fnaa						
+jim-corbett	Jim Corbett National Park	IND	PARK	catalogue:jim-corbett						
+jog-falls	Jog Falls	IND	WATERFALL	catalogue:jog-falls						
+jungfrau	Jungfrau	CHE	PEAK	catalogue:jungfrau						
+k2	K2	CHN|PAK	PEAK	catalogue:k2						
+kaieteur-falls	Kaieteur Falls	GUY	WATERFALL	catalogue:kaieteur-falls						
+kakadu	Kakadu National Park	AUS	PARK	catalogue:kakadu						
+kalahari	Kalahari Desert	BWA|NAM|ZAF	DESERT	catalogue:kalahari						
+kangchenjunga	Kangchenjunga	IND|NPL	PEAK	catalogue:kangchenjunga						
+karnak-luxor	Karnak and Luxor Temples	EGY	LANDMARK	catalogue:karnak-luxor						
+kilauea	Kīlauea	USA	VOLCANO	catalogue:kilauea						
+kilimanjaro	Mount Kilimanjaro	TZA	VOLCANO	catalogue:kilimanjaro						
+kinkaku-ji	Kinkaku-ji, Golden Pavilion	JPN	LANDMARK	catalogue:kinkaku-ji						
+koh-phi-phi	Phi Phi Islands	THA	ISLAND	catalogue:koh-phi-phi						
+komodo	Komodo Island	IDN	ISLAND	catalogue:komodo						
+krakatoa	Krakatoa	IDN	VOLCANO	catalogue:krakatoa						
+kremlin-red-square	Red Square and the Kremlin	RUS	LANDMARK	catalogue:kremlin-red-square						
+krka-falls	Krka Waterfalls	HRV	WATERFALL	catalogue:krka-falls						
+kruger	Kruger National Park	ZAF	PARK	catalogue:kruger						
+kuang-si	Kuang Si Falls	LAO	WATERFALL	catalogue:kuang-si						
+lake-titicaca	Lake Titicaca	BOL|PER	LANDMARK	catalogue:lake-titicaca						
+lalibela	Lalibela Rock Churches	ETH	LANDMARK	catalogue:lalibela						
+leaning-tower-pisa	Leaning Tower of Pisa	ITA	LANDMARK	catalogue:leaning-tower-pisa						
+lhotse	Lhotse	CHN|NPL	PEAK	catalogue:lhotse						
+lincoln-memorial	Lincoln Memorial	USA	LANDMARK	catalogue:lincoln-memorial						
+lofoten	Lofoten	NOR	ISLAND	catalogue:lofoten						
+louvre	Louvre Museum	FRA	LANDMARK	catalogue:louvre						
+machu-picchu	Machu Picchu	PER	LANDMARK	catalogue:machu-picchu						
+madagascar	Madagascar	MDG	ISLAND	catalogue:madagascar						
+madeira	Madeira	PRT	ISLAND	catalogue:madeira						
+makalu	Makalu	CHN|NPL	PEAK	catalogue:makalu						
+maldives-male-atoll	Maldives	MDV	ISLAND	catalogue:maldives-male-atoll						
+mallorca	Mallorca	ESP	ISLAND	catalogue:mallorca						
+malta	Malta	MLT	ISLAND	catalogue:malta						
+mammoth-cave	Mammoth Cave	USA	CAVE	catalogue:mammoth-cave						
+manaslu	Manaslu	NPL	PEAK	catalogue:manaslu						
+marina-bay-sands	Marina Bay Sands	SGP	LANDMARK	catalogue:marina-bay-sands						
+masada	Masada	ISR	LANDMARK	catalogue:masada						
+masai-mara	Maasai Mara National Reserve	KEN	PARK	catalogue:masai-mara						
+matterhorn	Matterhorn	CHE|ITA	PEAK	catalogue:matterhorn						
+mauna-kea	Mauna Kea	USA	VOLCANO	catalogue:mauna-kea						
+mauritius	Mauritius	MUS	ISLAND	catalogue:mauritius						
+meteora	Meteora Monasteries	GRC	LANDMARK	catalogue:meteora						
+mezquita-cordoba	Mosque-Cathedral of Córdoba	ESP	LANDMARK	catalogue:mezquita-cordoba						
+milford-sound	Milford Sound	NZL	LANDMARK	catalogue:milford-sound						
+mojave	Mojave Desert	USA	DESERT	catalogue:mojave						
+mont-blanc	Mont Blanc	FRA|ITA	PEAK	catalogue:mont-blanc						
+mont-saint-michel	Mont-Saint-Michel	FRA	LANDMARK	catalogue:mont-saint-michel						
+mount-ararat	Mount Ararat	TUR	VOLCANO	catalogue:mount-ararat						
+mount-bromo	Mount Bromo	IDN	VOLCANO	catalogue:mount-bromo						
+mount-cook	Aoraki / Mount Cook	NZL	PEAK	catalogue:mount-cook						
+mount-damavand	Mount Damavand	IRN	VOLCANO	catalogue:mount-damavand						
+mount-erebus	Mount Erebus	ATA	VOLCANO	catalogue:mount-erebus						
+mount-etna	Mount Etna	ITA	VOLCANO	catalogue:mount-etna						
+mount-kenya	Mount Kenya	KEN	PEAK	catalogue:mount-kenya						
+mount-kosciuszko	Mount Kosciuszko	AUS	PEAK	catalogue:mount-kosciuszko						
+mount-olympus	Mount Olympus	GRC	PEAK	catalogue:mount-olympus						
+mount-roraima	Mount Roraima	BRA|GUY|VEN	PEAK	catalogue:mount-roraima						
+mount-rushmore	Mount Rushmore	USA	LANDMARK	catalogue:mount-rushmore						
+mount-sinai	Mount Sinai	EGY	PEAK	catalogue:mount-sinai						
+mount-st-helens	Mount St. Helens	USA	VOLCANO	catalogue:mount-st-helens						
+namib	Namib Desert	AGO|NAM|ZAF	DESERT	catalogue:namib						
+nanga-parbat	Nanga Parbat	PAK	PEAK	catalogue:nanga-parbat						
+nazca-lines	Nazca Lines	PER	LANDMARK	catalogue:nazca-lines						
+neuschwanstein	Neuschwanstein Castle	DEU	LANDMARK	catalogue:neuschwanstein						
+newfoundland	Newfoundland	CAN	ISLAND	catalogue:newfoundland						
+ngorongoro	Ngorongoro Crater	TZA	PARK	catalogue:ngorongoro						
+niagara-falls	Niagara Falls	CAN|USA	WATERFALL	catalogue:niagara-falls						
+notre-dame-paris	Notre-Dame de Paris	FRA	LANDMARK	catalogue:notre-dame-paris						
+oahu	Oʻahu	USA	ISLAND	catalogue:oahu						
+okavango-delta	Okavango Delta	BWA	PARK	catalogue:okavango-delta						
+okinawa	Okinawa	JPN	ISLAND	catalogue:okinawa						
+palawan	Palawan	PHL	ISLAND	catalogue:palawan						
+park-guell	Park Güell	ESP	LANDMARK	catalogue:park-guell						
+pena-palace	Pena Palace	PRT	LANDMARK	catalogue:pena-palace						
+persepolis	Persepolis	IRN	LANDMARK	catalogue:persepolis						
+petra	Petra	JOR	LANDMARK	catalogue:petra						
+petronas-towers	Petronas Towers	MYS	LANDMARK	catalogue:petronas-towers						
+phuket	Phuket	THA	ISLAND	catalogue:phuket						
+plitvice-lakes	Plitvice Lakes National Park	HRV	PARK	catalogue:plitvice-lakes						
+pompeii	Pompeii	ITA	LANDMARK	catalogue:pompeii						
+popocatepetl	Popocatépetl	MEX	VOLCANO	catalogue:popocatepetl						
+postojna	Postojna Cave	SVN	CAVE	catalogue:postojna						
+potala-palace	Potala Palace	CHN	LANDMARK	catalogue:potala-palace						
+prague-castle	Prague Castle	CZE	LANDMARK	catalogue:prague-castle						
+prambanan	Prambanan	IDN	LANDMARK	catalogue:prambanan						
+puncak-jaya	Puncak Jaya	IDN	PEAK	catalogue:puncak-jaya						
+pyramids-giza	Pyramids of Giza	EGY	LANDMARK	catalogue:pyramids-giza						
+pyramids-of-meroe	Pyramids of Meroë	SDN	LANDMARK	catalogue:pyramids-of-meroe						
+ranthambore	Ranthambore National Park	IND	PARK	catalogue:ranthambore						
+reed-flute-cave	Reed Flute Cave	CHN	CAVE	catalogue:reed-flute-cave						
+registan-samarkand	Registan, Samarkand	UZB	LANDMARK	catalogue:registan-samarkand						
+rhine-falls	Rhine Falls	CHE	WATERFALL	catalogue:rhine-falls						
+robben-island	Robben Island	ZAF	LANDMARK	catalogue:robben-island						
+rugen	Rügen	DEU	ISLAND	catalogue:rugen						
+rysy	Rysy	POL|SVK	PEAK	catalogue:rysy						
+sagarmatha	Sagarmatha National Park	NPL	PARK	catalogue:sagarmatha						
+sagrada-familia	Sagrada Família	ESP	LANDMARK	catalogue:sagrada-familia						
+sahara	Sahara	DZA|EGY|ESH|LBY|MAR|MLI|MRT|NER|SDN|TCD|TUN	DESERT	catalogue:sahara						
+saint-lucia	Saint Lucia	LCA	ISLAND	catalogue:saint-lucia						
+salar-de-uyuni	Salar de Uyuni	BOL	LANDMARK	catalogue:salar-de-uyuni						
+santorini	Santorini	GRC	ISLAND	catalogue:santorini						
+santorini-oia	Oia, Santorini	GRC	LANDMARK	catalogue:santorini-oia						
+sardinia	Sardinia	ITA	ISLAND	catalogue:sardinia						
+schonbrunn	Schönbrunn Palace	AUT	LANDMARK	catalogue:schonbrunn						
+senso-ji	Sensō-ji	JPN	LANDMARK	catalogue:senso-ji						
+serengeti	Serengeti National Park	TZA	PARK	catalogue:serengeti						
+seychelles-la-digue	La Digue, Seychelles	SYC	ISLAND	catalogue:seychelles-la-digue						
+sheikh-zayed-mosque	Sheikh Zayed Grand Mosque	ARE	LANDMARK	catalogue:sheikh-zayed-mosque						
+shishapangma	Shishapangma	CHN	PEAK	catalogue:shishapangma						
+shwedagon-pagoda	Shwedagon Pagoda	MMR	LANDMARK	catalogue:shwedagon-pagoda						
+sicily	Sicily	ITA	ISLAND	catalogue:sicily						
+sigiriya	Sigiriya	LKA	LANDMARK	catalogue:sigiriya						
+skocjan-caves	Škocjan Caves	SVN	CAVE	catalogue:skocjan-caves						
+skogafoss	Skógafoss	ISL	WATERFALL	catalogue:skogafoss						
+skye	Isle of Skye	GBR	ISLAND	catalogue:skye						
+son-doong	Sơn Đoòng Cave	VNM	CAVE	catalogue:son-doong						
+sonoran	Sonoran Desert	MEX|USA	DESERT	catalogue:sonoran						
+sossusvlei	Sossusvlei Dunes	NAM	DESERT	catalogue:sossusvlei						
+south-island-nz	South Island, New Zealand	NZL	ISLAND	catalogue:south-island-nz						
+space-needle	Space Needle	USA	LANDMARK	catalogue:space-needle						
+sri-lanka	Sri Lanka	LKA	ISLAND	catalogue:sri-lanka						
+st-peters-basilica	St. Peter's Basilica	VAT	LANDMARK	catalogue:st-peters-basilica						
+statue-of-liberty	Statue of Liberty	USA	LANDMARK	catalogue:statue-of-liberty						
+stonehenge	Stonehenge	GBR	LANDMARK	catalogue:stonehenge						
+stromboli	Stromboli	ITA	VOLCANO	catalogue:stromboli						
+sugarloaf-mountain	Sugarloaf Mountain	BRA	PEAK	catalogue:sugarloaf-mountain						
+sutherland-falls	Sutherland Falls	NZL	WATERFALL	catalogue:sutherland-falls						
+svalbard	Svalbard	SJM	ISLAND	catalogue:svalbard						
+swiss-national-park	Swiss National Park	CHE	PARK	catalogue:swiss-national-park						
+sydney-harbour-bridge	Sydney Harbour Bridge	AUS	LANDMARK	catalogue:sydney-harbour-bridge						
+sydney-opera-house	Sydney Opera House	AUS	LANDMARK	catalogue:sydney-opera-house						
+table-mountain	Table Mountain	ZAF	PEAK	catalogue:table-mountain						
+tahiti	Tahiti	PYF	ISLAND	catalogue:tahiti						
+taj-mahal	Taj Mahal	IND	LANDMARK	catalogue:taj-mahal						
+taklamakan	Taklamakan Desert	CHN	DESERT	catalogue:taklamakan						
+tasmania	Tasmania	AUS	ISLAND	catalogue:tasmania						
+tatra	Tatra National Park	POL|SVK	PARK	catalogue:tatra						
+teide	Teide	ESP	VOLCANO	catalogue:teide						
+tenerife	Tenerife	ESP	ISLAND	catalogue:tenerife						
+teotihuacan	Teotihuacan	MEX	LANDMARK	catalogue:teotihuacan						
+terracotta-army	Terracotta Army	CHN	LANDMARK	catalogue:terracotta-army						
+thar	Thar Desert	IND|PAK	DESERT	catalogue:thar						
+tierra-del-fuego	Tierra del Fuego	ARG|CHL	ISLAND	catalogue:tierra-del-fuego						
+tiger-nest-monastery	Tiger's Nest Monastery	BTN	LANDMARK	catalogue:tiger-nest-monastery						
+tikal	Tikal	GTM	LANDMARK	catalogue:tikal						
+times-square	Times Square	USA	LANDMARK	catalogue:times-square						
+tonga-tongatapu	Tongatapu	TON	ISLAND	catalogue:tonga-tongatapu						
+tongariro	Tongariro National Park	NZL	PARK	catalogue:tongariro						
+torres-del-paine	Torres del Paine	CHL	PARK	catalogue:torres-del-paine						
+tower-of-london	Tower of London	GBR	LANDMARK	catalogue:tower-of-london						
+trevi-fountain	Trevi Fountain	ITA	LANDMARK	catalogue:trevi-fountain						
+triglav	Triglav National Park	SVN	PARK	catalogue:triglav						
+uluru	Uluru	AUS	LANDMARK	catalogue:uluru						
+valley-of-the-kings	Valley of the Kings	EGY	LANDMARK	catalogue:valley-of-the-kings						
+varanasi-ghats	Varanasi Ghats	IND	LANDMARK	catalogue:varanasi-ghats						
+vatnajokull	Vatnajökull National Park	ISL	PARK	catalogue:vatnajokull						
+versailles	Palace of Versailles	FRA	LANDMARK	catalogue:versailles						
+vesuvius	Mount Vesuvius	ITA	VOLCANO	catalogue:vesuvius						
+victoria-falls	Victoria Falls	ZMB|ZWE	WATERFALL	catalogue:victoria-falls						
+vinson-massif	Vinson Massif	ATA	PEAK	catalogue:vinson-massif						
+virunga	Virunga National Park	COD	PARK	catalogue:virunga						
+wadi-rum	Wadi Rum	JOR	LANDMARK	catalogue:wadi-rum						
+wahiba-sands	Wahiba Sands	OMN	DESERT	catalogue:wahiba-sands						
+waitomo	Waitomo Glowworm Caves	NZL	CAVE	catalogue:waitomo						
+wat-arun	Wat Arun	THA	LANDMARK	catalogue:wat-arun						
+wawel-castle	Wawel Castle	POL	LANDMARK	catalogue:wawel-castle						
+western-wall-jerusalem	Western Wall and Old City of Jerusalem	ISR	LANDMARK	catalogue:western-wall-jerusalem						
+white-desert	White Desert	EGY	DESERT	catalogue:white-desert						
+white-house	The White House	USA	LANDMARK	catalogue:white-house						
+wieliczka-salt-mine	Wieliczka Salt Mine	POL	LANDMARK	catalogue:wieliczka-salt-mine						
+yellowstone	Yellowstone National Park	USA	PARK	catalogue:yellowstone						
+yosemite	Yosemite National Park	USA	PARK	catalogue:yosemite						
+yosemite-falls	Yosemite Falls	USA	WATERFALL	catalogue:yosemite-falls						
+zanzibar	Zanzibar	TZA	ISLAND	catalogue:zanzibar						
+zion	Zion National Park	USA	PARK	catalogue:zion						
