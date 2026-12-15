@@ -11,6 +11,7 @@ import unicodedata
 from urllib.parse import urlsplit
 
 FIELDS = "id name countries category source aliases wow unique significance appeal iconic".split()
+MAX_SHORTLIST_SIZE = 5000
 WEIGHTS = (30, 25, 20, 15, 10)
 SCORES = {Decimal(i) / 2 for i in range(21)}
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -126,8 +127,8 @@ def inspect_shortlist(directory, require_sources=False):
     for key in sorted(candidates.keys() & reserve.keys()):
         errors.append(f"nomination pools share ID: {key}")
     pool = candidates | reserve
-    if len(shortlist) != 3000 or results[2][3] != 3000:
-        errors.append(f"shortlist must contain exactly 3000 unique rows, got {len(shortlist)} IDs / {results[2][3]} rows")
+    if not 1 <= len(shortlist) <= MAX_SHORTLIST_SIZE or results[2][3] != len(shortlist):
+        errors.append(f"shortlist must contain 1..{MAX_SHORTLIST_SIZE} unique rows, got {len(shortlist)} IDs / {results[2][3]} rows")
     for key, row in shortlist.items():
         if pool.get(key) != row:
             errors.append(f"shortlist row missing or differs from nomination: {key}")

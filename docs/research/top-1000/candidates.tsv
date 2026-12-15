@@ -69,7 +69,7 @@ akaroa-french-village	Akaroa French Village	NZL	LANDMARK	nomination:editorial
 akchour-god-s-bridge	Akchour God's Bridge	MAR	NATURAL_SITE	nomination:editorial						
 akchour-waterfalls	Akchour Waterfalls	MAR	WATERFALL	nomination:editorial						
 akko-crusader-halls	Akko Crusader Halls	ISR	LANDMARK	nomination:editorial						
-akrotiri-archaeological-site	Akrotiri Archaeological Site	GRC	LANDMARK	nomination:editorial						
+akrotiri-archaeological-site	Akrotiri Archaeological Site	GRC	LANDMARK	https://www.visitgreece.gr/en/experiences/culture/archaeological-sites-monuments/archaeological-sites-of-santorini						
 aksu-canyon	Aksu Canyon	KAZ	NATURAL_SITE	nomination:editorial						
 aksum-obelisks	Aksum Obelisks	ETH	NATURAL_SITE	https://whc.unesco.org/en/list/15/						
 al-ahsa-oasis	Al Ahsa Oasis	SAU	NATURAL_SITE	https://whc.unesco.org/en/list/1563/						
@@ -985,6 +985,7 @@ christmas-island-red-crab-migration	Christmas Island Red Crab Migration	CXR	NATU
 christoffel-mountain	Christoffel Mountain	CUW	NATURAL_SITE	nomination:editorial						
 christoffel-national-park	Christoffel National Park	CUW	PARK	nomination:editorial						
 chumbe-island-coral-park	Chumbe Island Coral Park	TZA	NATURAL_SITE	nomination:editorial						
+church-of-peace-jawor	Church of Peace, Jawor	POL	LANDMARK	https://whc.unesco.org/en/list/1054/						
 church-of-peace-swidnica	Church of Peace Świdnica	POL	LANDMARK	https://whc.unesco.org/en/list/1054/						
 church-of-saint-sava	Church of Saint Sava	SRB	LANDMARK	nomination:editorial						
 church-of-st-john-at-kaneo	Church of St John at Kaneo	MKD	LANDMARK	nomination:editorial						
@@ -1364,7 +1365,7 @@ ekom-nkam-falls	Ekom Nkam Falls	CMR	WATERFALL	nomination:editorial
 ekom-nkam-waterfalls	Ekom Nkam Waterfalls	CMR	NATURAL_SITE	nomination:editorial						
 el-badi-palace	El Badi Palace	MAR	LANDMARK	nomination:editorial						
 el-boqueron	El Boqueron	SLV	NATURAL_SITE	nomination:editorial						
-el-capitan	El Capitan	USA	NATURAL_SITE	nomination:editorial						
+el-capitan	El Capitan	USA	NATURAL_SITE	https://www.nps.gov/yose/planyourvisit/viewpoints.htm						
 el-golea-old-ksar	El Goléa Old Ksar	DZA	LANDMARK	nomination:editorial						
 el-imposible-national-park	El Imposible National Park	SLV	NATURAL_SITE	nomination:editorial						
 el-jadida-portuguese-cistern	El Jadida Portuguese Cistern	MAR	LANDMARK	nomination:editorial						
@@ -1807,7 +1808,7 @@ haida-gwaii	Haida Gwaii	CAN	NATURAL_SITE	nomination:editorial
 haiti-sans-souci-palace	Sans-Souci Palace, Haiti	HTI	LANDMARK	https://whc.unesco.org/en/list/180/						
 haleakala-national-park	Haleakalā National Park	USA	PARK	https://www.nps.gov/hale/index.htm						
 halebidu-hoysaleswara-temple	Halebidu Hoysaleswara Temple	IND	LANDMARK	https://whc.unesco.org/en/list/1670/						
-half-dome	Half Dome	USA	NATURAL_SITE	nomination:editorial						
+half-dome	Half Dome	USA	PEAK	https://www.nps.gov/yose/planyourvisit/yosemite-valley-trails.htm						
 half-moon-bay-antigua	Half Moon Bay Antigua	ATG	NATURAL_SITE	nomination:editorial						
 half-moon-caye	Half Moon Caye	BLZ	NATURAL_SITE	nomination:editorial						
 half-moon-island-antarctica	Half Moon Island Antarctica	ATA	NATURAL_SITE	https://www.ats.aq/devAS/e/Ats/VisitorSiteGuidelines						
@@ -3400,7 +3401,7 @@ musawwarat-es-sufra	Musawwarat es Sufra	SDN	LANDMARK	nomination:editorial
 museum-of-contemporary-art-sydney	Museum of Contemporary Art Sydney	AUS	LANDMARK	nomination:editorial						
 museum-of-islamic-art-doha	Museum of Islamic Art Doha	QAT	LANDMARK	nomination:editorial						
 museum-of-modern-art	Museum of Modern Art	USA	LANDMARK	https://www.moma.org/						
-museum-of-the-future	Museum of the Future	ARE	LANDMARK	nomination:editorial						
+museum-of-the-future	Museum of the Future	ARE	LANDMARK	https://www.visitdubai.com/places-to-visit/museum-of-the-future						
 mustique-macaroni-beach	Mustique Macaroni Beach	VCT	NATURAL_SITE	nomination:editorial						
 mutarazi-falls	Mutarazi Falls	ZWE	NATURAL_SITE	nomination:editorial						
 mutawintji-national-park	Mutawintji National Park	AUS	NATURAL_SITE	nomination:editorial						
@@ -4092,8 +4093,8 @@ ranomafana-national-park	Ranomafana National Park	MDG	PARK	nomination:editorial
 ranthambore	Ranthambore National Park	IND	PARK	catalogue:ranthambore						
 raouche-pigeon-rocks	Raouché Pigeon Rocks	LBN	NATURAL_SITE	nomination:editorial						
 rapa-iti-bay-of-ahurei	Rapa Iti Bay of Ahurei	PYF	NATURAL_SITE	nomination:editorial						
-rapa-nui-ahu-tongariki	Rapa Nui Ahu Tongariki	CHL	NATURAL_SITE	nomination:editorial						
-rapa-nui-rano-raraku	Rapa Nui Rano Raraku	CHL	NATURAL_SITE	nomination:editorial						
+rapa-nui-ahu-tongariki	Ahu Tongariki	CHL	LANDMARK	https://whc.unesco.org/en/list/715/						
+rapa-nui-rano-raraku	Rano Raraku Moai Quarry	CHL	LANDMARK	https://whc.unesco.org/en/list/715/						
 rarawa-beach	Rarawa Beach	NZL	NATURAL_SITE	nomination:editorial						
 rarotonga-aroa-marine-reserve	Rarotonga Aroa Marine Reserve	COK	NATURAL_SITE	nomination:editorial						
 rarotonga-black-rock	Rarotonga Black Rock	COK	NATURAL_SITE	nomination:editorial						
@@ -4167,7 +4168,7 @@ robert-louis-stevenson-museum	Robert Louis Stevenson Museum	WSM	LANDMARK	nominat
 robertsport-beaches	Robertsport Beaches	LBR	NATURAL_SITE	nomination:editorial						
 roche-ecrite	Roche Écrite	REU	NATURAL_SITE	nomination:editorial						
 rochester-falls	Rochester Falls	MUS	NATURAL_SITE	nomination:editorial						
-rock-of-cashel	Rock of Cashel	IRL	LANDMARK	nomination:editorial						
+rock-of-cashel	Rock of Cashel	IRL	LANDMARK	https://heritageireland.ie/visit/places-to-visit/the-rock-of-cashel/						
 rock-of-gibraltar	Rock of Gibraltar	GIB	LANDMARK	nomination:editorial						
 rocky-cape-national-park	Rocky Cape National Park	AUS	NATURAL_SITE	nomination:editorial						
 rocky-mountain-national-park	Rocky Mountain National Park	USA	PARK	https://www.nps.gov/romo/index.htm						

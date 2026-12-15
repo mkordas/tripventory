@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from validate import FIELDS, inspect_shortlist
+from validate import FIELDS, MAX_SHORTLIST_SIZE, inspect_shortlist
 
 
 class ShortlistTest(unittest.TestCase):
@@ -30,9 +30,34 @@ class ShortlistTest(unittest.TestCase):
         self.assertEqual([], warnings)
         self.assertEqual(3000, count)
 
-    def test_wrong_size(self):
-        self.write(shortlist=self.rows[:-1])
-        self.assertTrue(any("exactly 3000" in e for e in inspect_shortlist(self.root)[0]))
+    def test_smaller_snapshot(self):
+        for count in (1, 2999):
+            with self.subTest(count=count):
+                self.write(shortlist=self.rows[:count])
+                errors, _, _, actual, _ = inspect_shortlist(self.root)
+                self.assertEqual([], errors)
+                self.assertEqual(count, actual)
+
+    def test_growth_and_capacity(self):
+        rows = [[f"site-{i:04d}", f"Site {i}", "USA", "LANDMARK",
+                 f"https://example.org/{i}", "", *[""] * 5]
+                for i in range(MAX_SHORTLIST_SIZE + 1)]
+        for count in (3001, MAX_SHORTLIST_SIZE):
+            with self.subTest(count=count):
+                self.write(candidates=rows, shortlist=rows[:count])
+                errors, _, _, actual, _ = inspect_shortlist(self.root)
+                self.assertEqual([], errors)
+                self.assertEqual(count, actual)
+        self.write(candidates=rows, shortlist=rows)
+        self.assertTrue(any("1..5000 unique rows" in e for e in inspect_shortlist(self.root)[0]))
+
+    def test_empty_shortlist(self):
+        self.write(shortlist=[])
+        self.assertTrue(any("1..5000 unique rows" in e for e in inspect_shortlist(self.root)[0]))
+
+    def test_duplicate_shortlist_id(self):
+        self.write(shortlist=[self.rows[0], self.rows[0]])
+        self.assertTrue(any("duplicate ID" in e for e in inspect_shortlist(self.root)[0]))
 
     def test_missing_nomination(self):
         self.write(candidates=self.rows[:-1])

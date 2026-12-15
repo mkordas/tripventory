@@ -1,12 +1,12 @@
-# Tripventory Top 1000 research (draft)
+# Tripventory world sights research (draft; capacity 5,000)
 
-Goal: maintain a provisional shortlist of exactly 3,000 credible world-class candidates, then select and rank 1,000. This is editorial staging, not a production catalogue, visit authority, rarity/TP input, or replacement for World Icons. No user-visible changes yet.
+Goal: maintain a quality-driven provisional shortlist of up to 5,000 exceptional attractions, then calibrate and rank the reviewed catalogue. The flagship Top 1000 remains a nested collection. No fixed 3,000 target or obligation to fill all 5,000 slots. This is editorial staging, not a production catalogue, visit authority, rarity/TP input, or replacement for World Icons. No user-visible changes yet.
 
 ## Agent workflow
 
 1. Claim a narrow geography or category in the PR description; check other active PRs. Work in batches of 25–50. Use independent geographic and thematic sweeps, including underrepresented regions; no quotas or filler. Geography is a discovery/audit dimension only: never apply country-density penalties, country quotas or geographic bonuses to selection or scoring.
-2. Search existing candidate IDs, names, aliases and countries with targeted grep; also search existing World Sets and UNESCO mappings/entities. Do not load all 3,000 rows into the model. Reuse an existing canonical slug where available. For new places use a stable lowercase ASCII kebab-case ID (not a runtime UUID).
-3. Add one UTF-8 TSV row per distinct experience, in ID order (no global reformatting). Verify the place and its scope/countries from a credible source. Existing candidates: edit the row instead of appending. Use the existing category where available; new category codes must be specific and consistent. No city/country as a whole; no events or activities without a distinct place. Prefer bounded visit experiences over whole large islands, regions or serial properties. A coherent exceptional archipelago or protected area (e.g. Galápagos) may qualify as one place, with explicit visit semantics; do not rank its ordinary components separately. Keep transboundary sites together; list all sides. A viewpoint, summit or component is not a second candidate unless independently world-class with a substantially different experience. Never auto-merge ambiguous identities.
+2. Search existing candidate IDs, names, aliases and countries with targeted grep; also search existing World Sets and UNESCO mappings/entities. Do not load the entire shortlist into the model. Reuse an existing canonical slug where available. For new places use a stable lowercase ASCII kebab-case ID (not a runtime UUID).
+3. Add one UTF-8 TSV row per distinct experience, in ID order (no global reformatting). Verify the place and its scope/countries from a credible source. Existing candidates: edit the row instead of appending. Use the existing category where available; new category codes must be specific and consistent. No city/country as a whole; no events or activities without a distinct place. Prefer bounded visit experiences over whole large islands, regions or serial properties. Apply the mandatory concrete-place scope below; use named independently exceptional components for vast archipelagos or protected areas. Keep transboundary sites together; list all sides. A viewpoint, summit or component is not a second candidate unless independently world-class with a substantially different experience. Never auto-merge ambiguous identities.
 4. Run `python3 docs/research/top-1000/validate.py`. Resolve errors and review duplicate warnings; explain intentional overlaps in the PR. Small nonoverlapping PRs, no mass score churn. The discovery and reserve TSVs preserve nominations; `shortlist.tsv` is the current editorial selection snapshot. Update the corresponding source row whenever a shortlist row changes; recheck all three against the same branch head before writing. Never edit the shortlist concurrently. Git records authors and review; no per-row prose or duplicated metadata.
 5. During discovery leave all five scores blank. Score only after the calibration pilot below; evaluate a small mixed-category batch against fixed anchors. Uncertain evidence: leave blank. Independent reviewer checks disputed decisions and a sample of routine scores. Source URLs are evidence, not copied third-party rankings or descriptions.
 
@@ -29,8 +29,15 @@ The shortlist ranks concrete, photographable, independently visitable places, no
 
 - A seeded catalogue entry is not automatically entitled to a shortlist position. Compare iconic omissions and weak existing entries directly, regardless of country. Keep discarded nominations in the discovery/reserve pool; shortlist removals never delete runtime entities, memberships or visits.
 - Resolve duplicate aliases using evidence and reuse the canonical slug; broader UNESCO properties and nested experiences are scope relationships, not automatically synonyms. Keep a single ranking slot for substantially the same experience. No automatic entity merging.
-- Validate the selected snapshot with `python3 docs/research/top-1000/validate.py --shortlist --coverage`. Require exactly 3,000 unique IDs, matching rows in the nomination pool, no unresolved exact name/alias collisions and explicit review of semantic overlaps. Coverage counts are informational, not targets.
+- Validate the selected snapshot with `python3 docs/research/top-1000/validate.py --shortlist --coverage`. Require a nonempty selection of at most 5,000 unique IDs, matching rows in the nomination pool, no unresolved exact name/alias collisions and explicit review of semantic overlaps. Coverage counts are informational, not targets.
 - December 15 editorial audits: successive targeted passes challenge omitted icons, duplicate scopes and weaker entries. Replacement counts are tracked in Git history; no final ranking or independent exhaustive source verification yet.
+
+## Catalogue capacity and nested collections (owner-approved direction)
+
+- 5,000 is a hard maximum for the selected catalogue, not a target or quality threshold. The research nomination pool remains uncapped. Until scoring is calibrated, inclusion is provisional and must still satisfy concrete scope, independent experience, credible evidence and comparative quality. No automatic promotion of the reserve, and no removal solely to free a slot below the ceiling.
+- Proposed collection thresholds: 10, 100, 500, 1,000 and 5,000, all prefixes of one editioned ordering. Only enable a named Top N collection if at least N reviewed eligible entries exist; otherwise expose the actual count and never imply that the missing places are published. Top 1000 is the flagship; the additional thresholds are design proposals, not runtime changes.
+- Future runtime: one stable entity ID per place; one ranked edition; collection membership derived from rank <= threshold. Visits are stored once and count across nested collections without duplication. Persist edition and membership snapshots for reproducible achievements and Travel Wrapped; define edition migration before publication. No score, rank, quota or threshold inflation for marketing.
+- Design for 5,000 rows with indexed lookup, bounded pages or lazy rendering, filtered map queries/clustering and offline catalogue support; no requirement to render all markers or cards at once. Runtime implementation and performance tests are separate from this research PR. Preserve canonical IDs and existing visits.
 
 ## Scoring v0.1 (proposed; pilot before mass scoring)
 
@@ -50,7 +57,7 @@ Pilot: independently score 30–50 mixed places spanning score bands and contine
 
 ## Finish, not now
 
-Audit coverage by country/region and category; discover missing contenders and challenge weak entries. Aim for ~3,000 genuine candidates, not an arbitrary minimum per country. Independently rescore the boundary and top 100, compare neighbouring and cross-category contenders, and resolve material disagreements with human review. Keep provisional score ties; `--rank` sorts only scored rows, tie by ID for reproducibility, not quality. Later freeze a reviewed 1..1000 editorial ordering, keep reserve candidates, record edition and explicit tie decisions. No claim that small score differences are statistically meaningful or that a majority agrees absent representative evidence.
+Audit coverage by country/region and category; discover missing contenders and challenge weak entries. Add genuine quality-qualified candidates up to the 5,000 ceiling without filler, forced replacements or an arbitrary minimum per country. Independently rescore the boundary and top 100, compare neighbouring and cross-category contenders, and resolve material disagreements with human review. Keep provisional score ties; `--rank` sorts only scored rows, tie by ID for reproducibility, not quality. Later freeze a reviewed 1..N editorial ordering (N <= 5,000), keep reserve candidates, record edition and explicit tie decisions. The flagship Top 1000 is a prefix of that same ordering, not a separate ranking. No claim that small score differences are statistically meaningful or that a majority agrees absent representative evidence.
 
 Publication is a separate approved task: reconcile with canonical GeoEntity/UNESCO identities and verified coordinates/licences, reuse existing catalogue loader/collections and all locales, preserve visits and stable IDs, version the edition. Never use staging data to create or merge runtime entities automatically.
 
@@ -398,3 +405,25 @@ All eleven reported overlap groups were assessed (including the two pairs in the
 | malapascua-monad-shoal-thresher-sharks | malapascua-kimud-shoal | Thresher shark observations shifted principally from Monad to Kimud; preserve Monad as a separate nomination, not an alias or visit transfer. |
 
 Corrected the 16 reported LANDMARK categories: wat-pho, wat-rong-khun, swayambhunath, bukhara-poi-kalyan, ben-youssef-madrasa, chefchaouen-medina, casbah-of-algiers, hampi, jerash, intramuros-manila, old-san-juan, alexandria-bibliotheca, national-gallery-singapore, sultan-abdul-samad-building, shibam-hadramawt, djemila. Additionally corrected the three caves to CAVE, and Sanganeb to NATURAL_SITE with atoll scope. Panmunjom JSA now KOR|PRK, as it spans the military demarcation line; a visit on one side must not imply visits to both countries. Source references updated for selected named sites. No runtime edits or new scores. Structural JavaScript checks: 3000 unique shortlist IDs, 10493 unique pool IDs, no shared pool IDs, no row mismatches, no normalized shortlist name collisions. 974 URLs, 225 catalogue references, 1801 editorial markers. Python CI required. Targeted review, not exhaustive.
+
+## December 15 capacity expansion and first growth audit
+
+The owner removed the 3,000 limit and approved design capacity up to 5,000. The former 3,000 counts in historical audit sections are snapshots, not current requirements. Five scope corrections and eight additional distinct attractions; 1 new nomination IDs. Three existing reference upgrades. No filler, score calibration or runtime changes. Quito's official UNESCO property is 70.43 ha (0.7043 km²), so restore the coherent historic centre rather than a single church. Maligne Canyon is currently closed for rehabilitation; the source is for identity and no access promise is made. Huayna Picchu is a separate summit experience, not automatically visited with Machu Picchu. Named Rapa Nui and Hampi components are independent experiences, not entire serial properties. Kīlauea and Oia reuse existing canonical IDs. References for canonical additions: https://www.nps.gov/thingstodo/hike-crater-rim-trail.htm ; https://www.visitgreece.gr/en/routes/santorini-sunset-overlooking-the-caldera ; https://www.peru.travel/experiences/experiencing-the-view-from-huayna-picchu .
+
+| Removed ID (if any) | Selected ID | Rationale |
+|---|---|---|
+| santorini | santorini-oia | Compact sunset village; island remains a parent nomination. |
+| hawaii-volcanoes-national-park | kilauea | Distinct volcanic feature; summit caldera is the representative visit. |
+| easter-island-moai | rapa-nui-ahu-tongariki | Named platform of 15 moai, not an island-wide collection. |
+| hampi | hampi-vittala-temple-stone-chariot | Named temple ensemble rather than expansive archaeological landscape. |
+| quito-la-compania-de-jesus | unesco-2 | Restore coherent historic centre, UNESCO property 70.43 ha; the church remains a potential sub-place. |
+| New selection | rapa-nui-rano-raraku | Distinct quarry and carving history, not another viewpoint of Tongariki. |
+| New selection | hampi-virupaksha-temple | Independent living temple complex. |
+| New selection | hampi-lotus-mahal | Distinct architectural ensemble. |
+| New selection | huayna-picchu | Independent summit hike and panorama; does not follow automatically from a Machu Picchu visit. |
+| New selection | maligne-canyon | Named limestone gorge distinct from Maligne Lake; current closure is not an identity change. |
+| New selection | church-of-peace-jawor | Separate timber church, distinct from Świdnica. |
+| New selection | el-capitan | Distinct monumental rock face, not a second general valley panorama. |
+| New selection | half-dome | Distinct granite summit; summit ascent not automatically earned from viewing. |
+
+Structural JavaScript checks: 3008 unique shortlist IDs, 10494 unique pool IDs, no shared pool IDs, no row mismatches, no normalized shortlist name collisions. 984 URLs, 226 catalogue references, 1798 editorial markers. Python CI required. Source presence is not independent full verification.
