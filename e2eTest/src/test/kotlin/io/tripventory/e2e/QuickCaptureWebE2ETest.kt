@@ -68,11 +68,15 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         val mode = page.locator("#trip-mode")
         assertThat(mode).isVisible()
+        val city = page.locator("#road-trip-city-search")
+        assertThat(city).isDisabled()
         mode.clickCompose()
         page.locator("#trip-mode-TRAIN").clickCompose()
-        val city = page.locator("#road-trip-city-search")
         assertThat(city).isVisible()
-        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        assertThat(city).isEditable()
+        // The asynchronous bring-into-view and focus request must finish before typing.
+        // Do not click the city field: automatic focus is part of the quick-capture contract.
+        page.waitForCondition { city.containsActiveElement() }
         page.keyboard().insertText("Paris")
         assertThat(city).containsText("Paris")
     }
