@@ -37,7 +37,9 @@ data class CollectionMemberSummary(
     val artKey: String? = null,
     val unescoKind: String? = null,
     val countryName: String? = null,
-    val thumbnailCategoryCode: String? = null
+    val thumbnailCategoryCode: String? = null,
+    val relatedUnescoRefs: List<String> = emptyList(),
+    val relatedUnescoKind: String? = null
 )
 
 @Service
@@ -203,7 +205,9 @@ class CollectionService(
             rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }, rs.getString("country_name"),
             if (rs.getString("entity_type") == "ATTRACTION")
                 UnescoPinCategory.collectionHint(rs.getString("category_code"), rs.getString("canonical_name"))
-            else null
+            else null,
+            unesco.relatedRefs(rs.getString("curated_slug")),
+            unesco.relatedKind(rs.getString("curated_slug"))?.name
         )
     }
 
@@ -221,6 +225,9 @@ private val MEMBER_SELECT = """
     SELECT e.id, e.entity_type, e.canonical_name,
            COALESCE(local_name.name, e.canonical_name) AS display_name,
            cm.added_at, pd.category_code, pd.unesco_ref,
+           (SELECT ext.external_id FROM geo_entity_external_id ext
+             WHERE ext.geo_entity_id = e.id AND ext.source_code = 'TRIPVENTORY_CURATED_SIGHT'
+             ORDER BY ext.external_id LIMIT 1) AS curated_slug,
            ${placeArtKeySql("e.id", "pd.unesco_ref")} AS art_key,
            (SELECT NULLIF(txt.country_label, '') FROM sight_catalog_entry entry
                        JOIN sight_collection sc ON sc.id = entry.collection_id

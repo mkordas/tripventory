@@ -44,6 +44,26 @@ class UnescoCatalogLoader {
     /** The reviewed slug-to-UNESCO-id mapping (`unesco-curated-map.tsv`); never derived from names or distances. */
     val curatedLinks: List<UnescoCuratedLink> by lazy { loadCuratedLinks(sites.mapTo(hashSetOf()) { it.unescoRef }) }
 
+    /** Reviewed geographic associations; intentionally separate from identity links and progress. */
+    val relatedRefsBySlug: Map<String, List<String>> by lazy {
+        val records = rows("catalogue/sets/unesco-curated-related.tsv")
+        require(records.first() == listOf("slug", "unesco_ref", "source"))
+        val links = records.drop(1).map { cols ->
+            require(cols.size == 3 && cols[2] == "https://whc.unesco.org/en/list/${cols[1]}/")
+            require(cols[1] in kindsByRef)
+            UnescoCuratedLink(cols[0], cols[1])
+        }
+        require(links.distinct().size == links.size)
+        val identitySlugs = curatedLinks.mapTo(hashSetOf()) { it.slug }
+        require(links.none { it.slug in identitySlugs })
+        links.groupBy({ it.slug }, { it.unescoRef })
+    }
+
+    fun relatedRefs(slug: String?): List<String> = slug?.let { relatedRefsBySlug[it] }.orEmpty()
+
+    fun relatedKind(slug: String?): UnescoKind? =
+        relatedRefs(slug).map { kindsByRef.getValue(it) }.distinct().singleOrNull()
+
     fun loadCuratedLinks(knownRefs: Set<String>): List<UnescoCuratedLink> {
         val rows = rows("catalogue/sets/unesco-curated-map.tsv")
         require(rows.first().take(2) == listOf("slug", "unesco_ref")) { "Unexpected unesco-curated-map.tsv header" }

@@ -44,6 +44,21 @@ class UnescoCatalogLoaderTest {
     }
 
     @Test
+    fun geographicAssociationsUseRealPropertiesWithoutChangingIdentityMapping() {
+        val loader = UnescoCatalogLoader()
+        assertEquals(listOf("438"), loader.relatedRefs("great-wall"))
+        assertEquals(UnescoKind.CULTURAL, loader.relatedKind("great-wall"))
+        assertEquals(listOf("303", "355"), loader.relatedRefs("iguazu-falls"))
+        assertEquals(UnescoKind.NATURAL, loader.relatedKind("iguazu-falls"))
+        assertTrue(loader.curatedLinks.none { it.slug in loader.relatedRefsBySlug })
+        val slugs = CuratedSightCatalogLoader().catalogs.flatMap { it.entries }.map { it.slug }.toSet()
+        assertTrue(loader.relatedRefsBySlug.keys.all { it in slugs })
+        assertEquals(listOf("ARG"), sites.single { it.unescoRef == "303" }.countryCodes)
+        assertEquals(listOf("BRA"), sites.single { it.unescoRef == "355" }.countryCodes)
+        assertTrue(loader.relatedRefs("unknown").isEmpty())
+    }
+
+    @Test
     fun reviewedCuratedMappingIsOneToOneAndPointsAtRealSightsAndProperties() {
         val links = UnescoCatalogLoader().curatedLinks
         assertTrue(links.size > 50, "the reviewed mapping should cover the well-known UNESCO sights")

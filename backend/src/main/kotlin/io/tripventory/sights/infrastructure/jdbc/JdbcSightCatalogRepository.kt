@@ -113,6 +113,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
         """SELECT entry.id AS catalog_entry_id,
                   entry.geo_entity_id,
                   entry.rank,
+                  entry.slug AS curated_slug,
                   entry.category_code,
                   ge.canonical_name,
                   ${placeArtKeySql("entry.geo_entity_id", "pd.unesco_ref")} AS illustration_asset_key,
@@ -207,7 +208,9 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
                 unescoKind = rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name },
                 worldSetCodes = (rs.getArray("world_set_codes").array as Array<*>).map { it.toString() },
                 unescoRef = rs.getString("unesco_ref"),
-                thumbnailCategoryCode = UnescoPinCategory.collectionHint(rs.getString("category_code"), rs.getString("canonical_name"))
+                thumbnailCategoryCode = UnescoPinCategory.collectionHint(rs.getString("category_code"), rs.getString("canonical_name")),
+                relatedUnescoRefs = unesco.relatedRefs(rs.getString("curated_slug")),
+                relatedUnescoKind = unesco.relatedKind(rs.getString("curated_slug"))?.name
             )
         },
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,
