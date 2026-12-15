@@ -203,7 +203,10 @@ internal fun CountryMapPicker(
                                 panY = (panY + pan.y).coerceIn(-maxPanY, maxPanY)
                             }
                         }
-                        .pointerInput(countries, mapRings, includeUkConstituents, isoExpandedGroups, includeDisputedOverlays, flightRoutes, zoom, panX, panY) {
+                        .pointerInput(
+                            countries, mapRings, includeUkConstituents, isoExpandedGroups, includeDisputedOverlays,
+                            flightRoutes, landmarkPoints, showLandmarks, zoom, panX, panY
+                        ) {
                             detectTapGestures { tap ->
                                 val cx = size.width * 0.5f
                                 val cy = size.height * 0.5f
