@@ -78,6 +78,19 @@ jobs:
           gh api --silent -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/labels/preview" ||
             gh api "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/labels" |
               jq -e 'all(.[]; .name != "preview")' >/dev/null
+      - name: Acknowledge preview request in PR
+        if: steps.current.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          body="$(printf '<!-- tripventory-preview -->\n**Preview starting.** [Watch this deployment](%s). The label was consumed; do not re-add it while this request is running.\n\n[Manage Codespaces](https://github.com/codespaces)' "$run_url")"
+          comment="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/comments?per_page=100" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- tripventory-preview -->"))) | .id' | tail -n 1)"
+          if [[ -n "$comment" ]]; then
+            gh api --silent -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment" -f body="$body"
+          else
+            gh api --silent -X POST "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/comments" -f body="$body"
+          fi
       - name: Resolve exact compatible source and component fingerprints
         id: meta
         if: steps.current.outputs.current == 'true'
@@ -380,7 +393,7 @@ jobs:
           elif [[ "$STOP_RESULT" == success && "$LABEL" == preview-stop ]]; then
             body="**Shared preview stop requested.** [Manage Codespaces](https://github.com/codespaces). Add **preview** to request it again."
           else
-            body="**Preview request failed or was superseded.** [Inspect the run]($run_url). No ready link is published. Check setup, quota, merge compatibility or build/runtime errors and re-add the label."
+            body="**Preview request failed or was superseded.** [Inspect the run]($run_url). No ready link is published. Check the failed step for the specific reason. If cleanup failed, [stop the managed machine manually](https://github.com/codespaces) before retrying."
           fi
           body="$(printf '<!-- tripventory-preview -->\n%s\n\n[Request run](%s)' "$body" "$run_url")"
           comment="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/comments?per_page=100" \

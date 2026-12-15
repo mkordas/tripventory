@@ -69,8 +69,14 @@ if a[0] == "api":
         out({"event":"pull_request_target","actor":{"login":"owner"},"path":".github/workflows/pr-preview.yml","display_title":"TV preview request preview PR 2"})
     elif "/actions/workflows/ci.yml/runs?" in path:
         out({"workflow_runs":[{"id":42,"head_repository":{"full_name":"owner/repo"}}]})
+    elif path.startswith("repos/") and "/codespaces/machines?" in path:
+        out({"machines":[{"cpus":2,"storage_in_bytes":100,"name":"basicLinux"}]})
+    elif path == "repos/owner/repo/codespaces" and "-X" in a:
+        s["display_name"] = next(x.split("=",1)[1] for x in a if x.startswith("display_name="))
+        save()
+        print("tv-managed")
     elif path.startswith("repos/") and "/codespaces?" in path:
-        if mode != "absent":
+        if mode != "absent" or state_file.exists():
             print("tv-managed")
     elif path == "user/codespaces/tv-managed":
         if "-X" in a and a[a.index("-X")+1] == "PATCH":
@@ -127,6 +133,9 @@ class PreviewControlsTest(unittest.TestCase):
         gh = self.directory / "gh"
         gh.write_text(MOCK)
         gh.chmod(0o755)
+        docker = self.directory / "docker"
+        docker.write_text('#!/bin/sh\n[ "$MOCK_IMAGE_MISSING" != 1 ]\n')
+        docker.chmod(0o755)
         self.log = self.directory / "log"
         self.output = self.directory / "output"
         self.archive = self.directory / "input.tar.gz"
@@ -285,6 +294,20 @@ class PreviewControlsTest(unittest.TestCase):
         result = self.run_script("preview-launch.sh", "stop-denied", PREVIEW_MODE="preview-stop")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("Stop it manually", result.stderr)
+
+    def test_missing_image_prevents_allocating_codespace(self):
+        result = self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview", MOCK_IMAGE_MISSING="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("no Codespace was allocated", result.stderr)
+        self.assertFalse(any("repos/owner/repo/codespaces" in c and "POST" in c for c in self.commands()))
+
+    def test_fresh_machine_uses_prebuilt_config_and_private_port(self):
+        self.succeeded(self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview"))
+        creates = [c for c in self.commands() if "repos/owner/repo/codespaces" in c and "POST" in c]
+        self.assertEqual(1, len(creates))
+        self.assertIn("devcontainer_path=.devcontainer/preview-cached/devcontainer.json", creates[0])
+        self.assertIn("idle_timeout_minutes=5", creates[0])
+        self.assertIn("url=https://tv-managed-8081.app.github.dev/", self.output.read_text())
 
     def test_missing_personal_token_does_not_contact_codespaces(self):
         self.assertNotEqual(0, self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview", GH_TOKEN="").returncode)

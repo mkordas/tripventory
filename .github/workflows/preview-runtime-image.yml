@@ -27,7 +27,7 @@ jobs:
         run: |
           image="ghcr.io/$GITHUB_REPOSITORY-preview:runtime-v1"
           npx --yes @devcontainers/cli@0.82.0 build --workspace-folder . --config .devcontainer/preview/devcontainer.json --image-name "$image"
-          docker run --rm --entrypoint bash "$image" -c 'test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v1 && test -x /usr/sbin/sshd && java -version && pg_config --version'
+          docker run --rm --entrypoint bash "$image" -c 'test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v1 && test -x /usr/sbin/sshd && java -version && postgres --version'
       - name: Publish runtime-only image (no application, user data or secrets)
         env:
           GHCR_TOKEN: ${{ github.token }}
