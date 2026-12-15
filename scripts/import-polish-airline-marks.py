@@ -123,6 +123,7 @@ def source(candidate, market):
 
 def main():
     P["check_installed"](True)
+    Q["project_runtime"]()
     Q["check"]()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--remote-only", action="store_true")
@@ -243,8 +244,8 @@ def main():
     (CAT/P["RASTER_INDEX"]).write_bytes(P["table"](P["RASTER_HEADER"],sorted(base_rows+P["supplemental_rasters"](entries),key=lambda r:r["slug"])))
     decoded={pathlib.Path(name).stem:P["png_info"](P["approved_asset"](CAT,"airline-marks",name).read_bytes(),include_tone=True)
              for name in P["approved_asset_names"](CAT,"airline-marks")}
-    (CAT/P["INK_INDEX"]).write_bytes(P["ink_table"]({key:v[2] for key,v in decoded.items()}))
-    (CAT/P["TONE_INDEX"]).write_bytes(P["tone_table"]({key:v[3] for key,v in decoded.items()}))
+    (META / P["INK_INDEX"]).write_bytes(P["ink_table"]({key:v[2] for key,v in decoded.items()}))
+    (META / P["TONE_INDEX"]).write_bytes(P["tone_table"]({key:v[3] for key,v in decoded.items()}))
     Q["INDEX"].write_bytes(P["table"](Q["HEADER"],quality))
     notices=["Supplemental airline marks: referential flight identification only.",
              "PNG derivatives: transparent-padding crop and proportional resize, no endorsement.",""]

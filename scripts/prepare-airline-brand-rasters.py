@@ -587,11 +587,11 @@ def check_installed(release=False):
             raise ValueError(f"Unapproved raster bytes: {path}")
     if total > MAX_PACK_BYTES:
         raise ValueError("Approved raster pack exceeds 4 MiB")
-    if (catalogue / INK_INDEX).read_bytes() != ink_table(bounds):
+    if (META / INK_INDEX).read_bytes() != ink_table(bounds):
         raise ValueError("Airline visible-ink metadata differs from approved PNG bytes")
     if not reviewed_dark_overrides().keys() <= tones.keys():
         raise ValueError("Contrast override without approved mark")
-    if (catalogue / TONE_INDEX).read_bytes() != tone_table(tones):
+    if (META / TONE_INDEX).read_bytes() != tone_table(tones):
         raise ValueError("Airline contrast metadata differs from approved PNG bytes")
     if release:
         # The existing draft vector pilot is separate from the full raster pack.

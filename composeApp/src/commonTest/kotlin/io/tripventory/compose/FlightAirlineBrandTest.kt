@@ -128,19 +128,6 @@ class FlightAirlineBrandTest {
     }
 
     @Test
-    fun marksUseTransparentBackgroundOrContrastMatte() {
-        val header = "mark_sha\tdark\tlight\tshape\n"
-        val row = "$sha\tN\tD\tcircle\n"
-        val tone = assertNotNull(parseAirlineMarkTones(header + row)[sha])
-        assertEquals(AirlineMatte.NONE, tone.matte(true))
-        assertEquals(AirlineMatte.DARK, tone.matte(false))
-        assertEquals(true, tone.circular)
-        assertFailsWith<IllegalArgumentException> { parseAirlineMarkTones(header + row + row) }
-        assertFailsWith<IllegalArgumentException> { parseAirlineMarkTones(header + "$sha\tW\tN\toriginal\n") }
-        assertFailsWith<IllegalArgumentException> { parseAirlineMarkTones(header + "$sha\tN\tN\tinvalid\n") }
-    }
-
-    @Test
     fun currentMarketAliasesAndReusedCodesAreSafe() {
         val market = parseMarketCarriers("iata\ticao\tname\tfrom\ttarget\n3Z\tTVP\tSmartwings Poland\t2012\textra-tvs\n4M\tMGH\tMavi Gök Airlines\t2022\t\n\tAMQ\tAMC Aviation\t\t\n")
         val identities = FlightAirlineIdentities(listOf(
@@ -172,24 +159,30 @@ class FlightAirlineBrandTest {
         val carrier = assertNotNull(catalogue.resolve("AF", "AF123", date))
         val rasters = parseAirlineRasters("slug\tmark_sha\tvalid_from\tvalid_through\nair-france\t$sha\t1933-01-01\t\n")
         val epochs = parseAirlineEpochs("slug\tfrom\tevidence\nair-france\t2009-01-01\thttps://example.invalid/review\n")
-        val meta = AirlineArtworkMetadata(rasters, emptyMap(), emptyMap(), emptyMap(), epochs)
+        val meta = AirlineArtworkMetadata(rasters, emptyMap(), epochs)
         assertNull(reviewedAirlineRaster(meta, carrier, airlineDepartureDate("2008-12-31")))
         assertNotNull(reviewedAirlineRaster(meta, carrier, date))
     }
 
     @Test
     fun vectorAndQualityMetadataRejectMalformedValues() {
-        val header = "mark_sha\tvector_sha256\thd_sha256\n"
-        val hash = "b".repeat(64)
-        val q = parseAirlineQuality(header + "$sha\t$hash\t\n").getValue(sha)
-        assertEquals("files/catalogue/airline-vectors/$sha.tsv", q.vectorPath)
-        assertFailsWith<IllegalArgumentException> { parseAirlineQuality(header + "$sha\tbad\t\n") }
+        val header = "mark_sha\tformat\tleft\ttop\twidth\theight\tdark_bg\tlight_bg\tshape\tbadge_width\tbadge_height\tpadding\n"
+        val row = "$sha\tV\t0\t0\t160\t80\t00000000\tFF202A3E\toriginal\t72\t40\t5\n"
+        val mark = parseAirlineArtwork(header + row).getValue(sha)
+        assertEquals("files/catalogue/airline-vectors/$sha.tsv", mark.path)
+        assertEquals(androidx.compose.ui.graphics.Color.Transparent, mark.badge(true).background)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFF202A3E), mark.badge(false).background)
+        assertEquals(AirlineInkBounds(0, 0, 160, 80), mark.ink)
+        assertFailsWith<IllegalArgumentException> { parseAirlineArtwork(header + row + row) }
+        assertFailsWith<IllegalArgumentException> { parseAirlineArtwork(header + row.replace("\tV\t", "\tX\t")) }
+        assertFailsWith<IllegalArgumentException> { parseAirlineArtwork(header + row.replace("00000000", "bad")) }
+        assertFailsWith<IllegalArgumentException> { parseAirlineArtwork(header + row.replace("\t160\t80\t", "\t161\t80\t")) }
+        assertFailsWith<IllegalArgumentException> { parseAirlineArtwork(header + row.replace("\t72\t", "\t999\t")) }
         val raw = "width\theight\tx\ty\n24\t12\t0\t6\nfill\tfill_rule\tpath\n#112233\tnonzero\tM0 6H24V18H0Z\n"
         val v = parseAirlineVector(raw)
         assertEquals(24f, v.viewportWidth)
         assertEquals(12f, v.viewportHeight)
         assertFailsWith<IllegalArgumentException> { parseAirlineVector(raw.replace("24\t12", "NaN\t12")) }
-        assertEquals(144f, airlineBadgeWidth(16f))
     }
 
     @Test
@@ -206,9 +199,6 @@ class FlightAirlineBrandTest {
 
     @Test
     fun highContrastVectorSymbolsAndRecentHistory() {
-        assertEquals(48f, airlineVectorBadgeWidth(1f, true))
-        assertEquals(40f, airlineVectorBadgeWidth(1f, false))
-        assertEquals(72f, airlineVectorBadgeWidth(2f, true))
         val historical = parseHistoricalCarriers("iata\ticao\tname\tcountry\tfrom_year\tthrough\tsource\n" +
             "NK\tNKS\tSpirit Airlines\tUS\t1992\t2026-05-01\thttps://example.com\n" +
             "UK\tVTI\tVistara\tIN\t2015\t2024-11-11\thttps://example.com\n")
@@ -221,21 +211,6 @@ class FlightAirlineBrandTest {
         assertEquals("Vistara", vistara.name)
         assertNull(vistara.identity)
         assertEquals("UK", catalogue.resolve("UK", "", airlineDepartureDate("2024-11-12"))?.name)
-    }
-
-    @Test
-    fun badgeOverridesAreValidatedAndAppliedToExactFormatAndMatte() {
-        val header = "mark_sha\twidth\theight\tpadding\tformat\tdark_bg\tlight_bg\tmatte_required\n"
-        val row = "$sha\t108\t48\t5\tV\tFFF7E8F0\t\tL\n"
-        val override = parseAirlineBadgeOverrides(header + row).getValue(sha)
-        val light = AirlineMatte.LIGHT
-        assertEquals(AirlineBadgeStyle(108f, 48f, 5f, androidx.compose.ui.graphics.Color(0xFFF7E8F0)),
-            airlineBadgeStyle(2f, true, light, override, true))
-        assertEquals(light.color, airlineBadgeStyle(2f, true, light, override, false).background)
-        assertEquals(AirlineMatte.NONE.color, airlineBadgeStyle(2f, true, AirlineMatte.NONE, override, true).background)
-        assertEquals(72f, airlineBadgeStyle(2f, false, light, override, true).width)
-        assertFailsWith<IllegalArgumentException> { parseAirlineBadgeOverrides(header + row + row) }
-        assertFailsWith<IllegalArgumentException> { parseAirlineBadgeOverrides(header + row.replace("108", "999")) }
     }
 
     @Test
@@ -269,20 +244,6 @@ class FlightAirlineBrandTest {
         assertEquals("Warsaw Cargo", name("WCG", "2026-12-15"))
         assertEquals(false, passengerArtworkEligible(list.last(), setOf("extra-wcg")))
         assertEquals(true, passengerArtworkEligible(list.first(), setOf("extra-wcg")))
-    }
-
-    @Test
-    fun badgeUsesVisibleInkAndAspectWithoutDistortion() {
-        val header = "mark_sha\tleft\ttop\twidth\theight\n"
-        val row = "$sha\t10\t72\t140\t16\n"
-        val ink = assertNotNull(parseAirlineInkBounds(header + row)[sha])
-        assertEquals(AirlineInkBounds(10, 72, 140, 16), ink)
-        assertEquals(112f, airlineBadgeWidth(ink.aspect))
-        assertEquals(40f, airlineBadgeWidth(1f))
-        assertEquals(72f, airlineBadgeWidth(2f))
-        assertFailsWith<IllegalArgumentException> { parseAirlineInkBounds(header + row + row) }
-        assertFailsWith<IllegalArgumentException> { parseAirlineInkBounds(header + "$sha\t30\t0\t140\t16\n") }
-        assertFailsWith<IllegalArgumentException> { parseAirlineInkBounds(header + "$sha\t0\t0\t0\t16\n") }
     }
 
 }

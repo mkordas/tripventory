@@ -201,8 +201,8 @@ def main():
     (CAT / P["RASTER_INDEX"]).write_bytes(P["table"](P["RASTER_HEADER"],
         sorted(existing + P["supplemental_rasters"](entries), key=lambda r: r["slug"])))
     decoded = {pathlib.Path(name).stem: P["png_info"](P["approved_asset"](CAT, "airline-marks", name).read_bytes(), include_tone=True) for name in P["approved_asset_names"](CAT, "airline-marks")}
-    (CAT / P["INK_INDEX"]).write_bytes(P["ink_table"]({key: value[2] for key, value in decoded.items()}))
-    (CAT / P["TONE_INDEX"]).write_bytes(P["tone_table"]({key: value[3] for key, value in decoded.items()}))
+    (META / P["INK_INDEX"]).write_bytes(P["ink_table"]({key: value[2] for key, value in decoded.items()}))
+    (META / P["TONE_INDEX"]).write_bytes(P["tone_table"]({key: value[3] for key, value in decoded.items()}))
     # Bundled human-readable credit for each asset. The derivative PNG is resized, not a new trademark.
     notices = ["Supplemental airline marks: referential flight identification only.",
                "PNG derivatives: transparent-padding crop and proportional resize, no endorsement.", ""]

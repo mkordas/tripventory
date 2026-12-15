@@ -16,7 +16,8 @@ import xml.etree.ElementTree as ET
 P = runpy.run_path(str(pathlib.Path(__file__).with_name("prepare-airline-brand-rasters.py")))
 CAT = P["RESOURCES"] / "files/catalogue"
 META = P["META"]
-INDEX = CAT / "airline-brand-quality.tsv"
+INDEX = META / "airline-brand-quality.tsv"
+RUNTIME_INDEX = CAT / "airline-artwork.tsv"
 HEADER = ("mark_sha", "vector_sha256", "hd_sha256")
 SVG = P["SVG"]
 MAX_EDGE = 640
@@ -95,7 +96,7 @@ BADGE_HEADER = ("mark_sha", "width", "height", "padding", "format", "dark_bg", "
 
 
 def badge_overrides():
-    rows = P["read_table"](CAT / "airline-badge-overrides.tsv", BADGE_HEADER)
+    rows = P["read_table"](META / "airline-badge-overrides.tsv", BADGE_HEADER)
     if len({r["mark_sha"] for r in rows}) != len(rows):
         raise ValueError("Duplicate reviewed badge")
     for row in rows:
@@ -111,15 +112,62 @@ def badge_overrides():
     return {r["mark_sha"]: r for r in rows}
 
 
-def required_pixels(ink, sha=None):
+def badge_geometry(ink, vector, override):
     _, _, w, h = ink
     aspect = w/h
-    badge = 144 if aspect >= 12 else min(112, max(56, aspect*30+12)) if aspect >= 1.8 else 40
-    override = badge_overrides().get(sha, {}) if sha else {}
-    width, height, pad = (tuple(float(override[k]) for k in ("width", "height", "padding"))
-                          if override.get("format") == "R" else (badge, 40, 5))
+    compact = vector and aspect < 1.8
+    width = 48 if compact else 144 if aspect >= 12 else min(112, max(56, aspect*30+12)) if aspect >= 1.8 else 40
+    if override.get("width") and override["format"] == ("V" if vector else "R"):
+        return tuple(float(override[k]) for k in ("width", "height", "padding"))
+    return width, 48 if compact else 40, 4 if compact else 5
+
+
+def required_pixels(ink, sha=None):
+    _, _, w, h = ink
+    width, height, pad = badge_geometry(ink, False, badge_overrides().get(sha, {}) if sha else {})
     scale = min((width-2*pad)/w, (height-2*pad)/h)
     return max(w, h)*scale*4
+
+
+RUNTIME_HEADER = tuple("mark_sha\tformat\tleft\ttop\twidth\theight\tdark_bg\tlight_bg\tshape\tbadge_width\tbadge_height\tpadding".split("\t"))
+MATTE = {"N": "00000000", "L": "FFB8C2D0", "D": "FF202A3E"}
+
+
+def runtime_projection():
+    quality = P["read_table"](INDEX, HEADER)
+    ink = {r["mark_sha"]: r for r in P["read_table"](META / P["INK_INDEX"], P["INK_HEADER"])}
+    tones = {r["mark_sha"]: r for r in P["read_table"](META / P["TONE_INDEX"], P["TONE_HEADER"])}
+    excluded = set((CAT / "airline-non-passenger-slugs.txt").read_text(encoding="utf-8").splitlines())
+    active = {r["mark_sha"] for r in approved_rows() if r["slug"] not in excluded}
+    overrides = badge_overrides()
+    if not overrides.keys() <= active:
+        raise ValueError("Stale reviewed badge override")
+    rows = []
+    for q in sorted(quality, key=lambda r: r["mark_sha"]):
+        sha = q["mark_sha"]
+        if sha not in active:
+            continue
+        i, tone, override = ink[sha], tones[sha], overrides.get(sha, {})
+        fmt = "V" if q["vector_sha256"] else "H" if q["hd_sha256"] else "B"
+        bounds = tuple(int(i[k]) for k in ("left", "top", "width", "height"))
+        width, height, padding = badge_geometry(bounds, fmt == "V", override)
+        def background(side):
+            reviewed = override.get(side + "_bg")
+            if reviewed and override.get("matte_required", "") in ("", tone[side]):
+                return reviewed
+            return MATTE[tone[side]]
+        def number(value):
+            return f"{value:.6f}".rstrip("0").rstrip(".")
+        rows.append(dict(mark_sha=sha, format=fmt, left=i["left"], top=i["top"], width=i["width"], height=i["height"],
+                         dark_bg=background("dark"), light_bg=background("light"), shape=tone["shape"],
+                         badge_width=number(width), badge_height=number(height), padding=number(padding)))
+    if {r["mark_sha"] for r in rows} != active or len(rows) != len(active):
+        raise ValueError("Incomplete runtime artwork projection")
+    return P["table"](RUNTIME_HEADER, rows)
+
+
+def project_runtime():
+    RUNTIME_INDEX.write_bytes(runtime_projection())
 
 
 def raster_high(raw, workspace, svg):
@@ -259,6 +307,7 @@ def prepare(checkout):
             rows.append(dict(mark_sha=sha, vector_sha256=digest(vector) if vector else "",
                              hd_sha256=digest(high) if high else ""))
     INDEX.write_bytes(P["table"](HEADER, rows))
+    project_runtime()
     check(checkout, enforce_density=False)
     print(f"QUALITY RESULT: {sum(bool(r['vector_sha256']) for r in rows)} vectors, {sum(bool(r['hd_sha256']) for r in rows)} HD fallbacks, {len(rows)} marks")
 
@@ -302,6 +351,7 @@ def repair_missing():
             except Exception as exc:
                 print(f"STILL MISSING {record['name']}: {exc}", flush=True)
     INDEX.write_bytes(P["table"](HEADER, rows))
+    project_runtime()
     check()
     print(f"RECOVERED RESULT: {recovered} additional native-resolution raster inputs")
 
@@ -362,6 +412,8 @@ def check(checkout=None, enforce_density=True):
     runtime_bytes = sum((CAT/folder/name).stat().st_size for folder,names in runtime.items() for name in names)
     if runtime_bytes > 3 * 1024 * 1024:
         raise ValueError("Passenger artwork exceeds 3 MiB raw budget")
+    if RUNTIME_INDEX.read_bytes() != runtime_projection():
+        raise ValueError("Runtime artwork manifest differs; run --project-runtime")
     print(f"Passenger runtime artwork: {len(passenger_shas)} unique marks, {runtime_bytes} bytes")
     if total > MAX_TOTAL:
         raise ValueError("Quality pack exceeds 8 MiB")
@@ -389,6 +441,7 @@ def main():
     parser.add_argument("--repair-missing", action="store_true")
     parser.add_argument("--compact-runtime", action="store_true")
     parser.add_argument("--checkout", type=pathlib.Path)
+    parser.add_argument("--project-runtime", action="store_true")
     args = parser.parse_args()
     if args.prepare:
         prepare(args.prepare)
@@ -396,6 +449,8 @@ def main():
         repair_missing()
     elif args.compact_runtime:
         compact_runtime()
+    elif args.project_runtime:
+        project_runtime()
     elif args.check:
         check(args.checkout)
     else:

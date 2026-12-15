@@ -12,23 +12,48 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 
-internal const val AIRLINE_QUALITY_PACK = "files/catalogue/airline-brand-quality.tsv"
+internal const val AIRLINE_ARTWORK_PACK = "files/catalogue/airline-artwork.tsv"
 private val artworkSha = Regex("[0-9a-f]{40}")
-private val outputHash = Regex("[0-9a-f]{64}")
 
-internal data class AirlineQuality(val sha: String, val vectorHash: String?, val rasterHash: String?) {
-    val vectorPath get() = "files/catalogue/airline-vectors/$sha.tsv"
-    val rasterPath get() = "files/catalogue/airline-hd/$sha.png"
+internal enum class AirlineMarkFormat { V, H, B }
+
+internal data class AirlineArtworkMark(
+    val sha: String, val format: AirlineMarkFormat, val ink: AirlineInkBounds,
+    val darkBackground: Color, val lightBackground: Color, val circular: Boolean,
+    val badgeWidth: Float, val badgeHeight: Float, val padding: Float
+) {
+    val path: String get() = when (format) {
+        AirlineMarkFormat.V -> "files/catalogue/airline-vectors/$sha.tsv"
+        AirlineMarkFormat.H -> "files/catalogue/airline-hd/$sha.png"
+        AirlineMarkFormat.B -> "files/catalogue/airline-marks/$sha.png"
+    }
+
+    fun badge(darkHeader: Boolean) = AirlineBadgeStyle(
+        badgeWidth, badgeHeight, padding, if (darkHeader) darkBackground else lightBackground
+    )
 }
 
-internal fun parseAirlineQuality(raw: String): Map<String, AirlineQuality> {
+/** Compact runtime projection. Exact source/derivative hashes are checked at build time. */
+internal fun parseAirlineArtwork(raw: String): Map<String, AirlineArtworkMark> {
     val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
-    require(lines.firstOrNull() == "mark_sha\tvector_sha256\thd_sha256")
+    require(lines.firstOrNull() == "mark_sha\tformat\tleft\ttop\twidth\theight\tdark_bg\tlight_bg\tshape\tbadge_width\tbadge_height\tpadding")
+    fun color(value: String): Color {
+        require(Regex("[0-9A-F]{8}").matches(value))
+        return Color(value.toLong(16))
+    }
     val rows = lines.drop(1).map { line ->
         val f = line.split('\t')
-        require(f.size == 3 && artworkSha.matches(f[0]))
-        fun hash(value: String) = value.takeIf { it.isNotEmpty() }?.also { require(outputHash.matches(it)) }
-        AirlineQuality(f[0], hash(f[1]), hash(f[2]))
+        require(f.size == 12 && artworkSha.matches(f[0]))
+        val ink = AirlineInkBounds(f[2].toInt(), f[3].toInt(), f[4].toInt(), f[5].toInt())
+        require(ink.left in 0..159 && ink.top in 0..159 && ink.width in 1..160 && ink.height in 1..160)
+        require(ink.left + ink.width <= 160 && ink.top + ink.height <= 160)
+        require(f[8] in setOf("original", "circle"))
+        val width = f[9].toFloat()
+        val height = f[10].toFloat()
+        val padding = f[11].toFloat()
+        require(width in 40f..144f && height in 40f..48f && padding in 4f..5f)
+        AirlineArtworkMark(f[0], AirlineMarkFormat.valueOf(f[1]), ink, color(f[6]), color(f[7]),
+            f[8] == "circle", width, height, padding)
     }
     require(rows.map { it.sha }.distinct().size == rows.size)
     return rows.associateBy { it.sha }
@@ -60,12 +85,9 @@ internal fun parseAirlineVector(raw: String): ImageVector {
 
 internal data class AirlineArtworkMetadata(
     val rasters: Map<String, AirlineRaster>,
-    val ink: Map<String, AirlineInkBounds>,
-    val tones: Map<String, AirlineMarkTone>,
-    val quality: Map<String, AirlineQuality>,
+    val marks: Map<String, AirlineArtworkMark>,
     val epochs: Map<String, LocalDate>,
-    val excludedSlugs: Set<String> = emptySet(),
-    val badgeOverrides: Map<String, AirlineBadgeOverride> = emptyMap()
+    val excludedSlugs: Set<String> = emptySet()
 )
 
 internal fun parseAirlineEpochs(raw: String): Map<String, LocalDate> {
@@ -110,17 +132,13 @@ internal object FlightAirlineArtwork {
         try {
             suspend fun read(path: String) = readBundledResourceBytes(path).decodeToString()
             val rasters = parseAirlineRasters(read(AIRLINE_RASTER_PACK))
-            val ink = parseAirlineInkBounds(read(AIRLINE_INK_PACK))
-            val tones = parseAirlineMarkTones(read(AIRLINE_TONE_PACK))
-            val quality = parseAirlineQuality(read(AIRLINE_QUALITY_PACK))
+            val marks = parseAirlineArtwork(read(AIRLINE_ARTWORK_PACK))
             val epochs = parseAirlineEpochs(read("files/catalogue/airline-brand-epochs.tsv"))
-            val keys = rasters.values.map { it.sha }.toSet()
-            require(ink.keys == keys && tones.keys == keys && quality.keys == keys)
             val exclusions = parseNonPassengerSlugs(read("files/catalogue/airline-non-passenger-slugs.txt"))
             require(exclusions.all { it in rasters })
-            val overrides = parseAirlineBadgeOverrides(read("files/catalogue/airline-badge-overrides.tsv"))
-            require(overrides.keys.all { it in keys })
-            AirlineArtworkMetadata(rasters, ink, tones, quality, epochs, exclusions, overrides).also { cached = it }
+            val keys = rasters.values.filter { it.slug !in exclusions }.map { it.sha }.toSet()
+            require(marks.keys == keys)
+            AirlineArtworkMetadata(rasters, marks, epochs, exclusions).also { cached = it }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
