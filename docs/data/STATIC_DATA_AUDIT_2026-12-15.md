@@ -30,3 +30,5 @@
 ## Fourth pass
 - Fix CI territory client drift by synchronizing the four changed locale files byte-for-byte.
 - Add all 139 official Western Front component centre points from https://whc.unesco.org/archive/2023/whc23-45com-8B-en.pdf#page=151 (printed pp. 150–154). Keep the 1,273-property catalogue and existing identities; update the art edition fingerprint without changing ownership. Add hard count/ID checks and a regression fixture. No claims that these are surveyed entrances or authoritative polygons.
+
+- Fix deterministic nature-catalogue regeneration by updating the translation JSON source, not only its generated Polish properties. The CI generator comparison caught the drift.
