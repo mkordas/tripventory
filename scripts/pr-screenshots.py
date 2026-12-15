@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -39,10 +38,10 @@ RULES = [
     (r"unesco", ("unesco",)),
     (r"collection", ("collections",)),
     (r"overview|worldmark|dashboard", ("overview",)),
-    (r"trip|roadtrip", ("trips",)),
+    (r"roadtrip|(?:^|/)trips?/|trippage|triplist|tripdetail|tripcard", ("trips",)),
     (r"visit|checkin", ("visits",)),
     (r"explore|entitycard|attraction", ("explore",)),
-    (r"theme|typography|navigation|app\.kt|/components/|/designsystem/", ("overview", "flights")),
+    (r"theme|typography|navigation|app\.kt|(?:^|/)components/|(?:^|/)designsystem/", ("overview", "flights")),
 ]
 FIELD = re.compile(r"(?im)^[ \t]*Screenshots:[ \t]*([^\r\n]*)$")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -123,6 +122,8 @@ def gh(*args):
     return json.loads(subprocess.check_output(["gh", "api", *args], text=True))
 
 def live(repo, pr, head, revision):
+    if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Invalid PR or revision.")
     data = gh(f"repos/{repo}/pulls/{pr}")
     if data["state"] != "open" or data["head"]["sha"] != head or data["head"]["repo"]["full_name"] != repo:
         raise ValueError("PR closed, head changed or not a same-repository PR.")
@@ -138,6 +139,7 @@ def live(repo, pr, head, revision):
 
 def validate_files(directory, plan):
     expected = {name + ".png" for name in plan["views"]}
+    sizes = {name: (390, 844) if size == "mobile" else (1440, 1000) for views in VIEWS.values() for name, size in views}
     actual = set()
     for path in directory.iterdir():
         if path.name == "plan.json":
@@ -147,8 +149,12 @@ def validate_files(directory, plan):
         if path.stat().st_size > 20 * 1024 * 1024 or path.stat().st_size < 24:
             raise ValueError("Invalid screenshot size: " + path.name)
         with path.open("rb") as image:
-            if image.read(8) != b"\x89PNG\r\n\x1a\n":
-                raise ValueError("Invalid PNG: " + path.name)
+            header = image.read(24)
+            if header[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR":
+                raise ValueError("Invalid PNG header: " + path.name)
+            dimensions = (int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big"))
+            if path.stem not in sizes or dimensions != sizes[path.stem]:
+                raise ValueError("Unexpected screenshot viewport: " + path.name)
         actual.add(path.name)
     if expected != actual:
         raise ValueError(f"Screenshot mismatch: missing {sorted(expected - actual)}, unexpected {sorted(actual - expected)}")
@@ -172,7 +178,9 @@ def main():
     if args.action == "set-body":
         print(set_field(args.body.read_text(), args.spec.strip().lower()), end="")
     elif args.action == "field":
-        print(field(args.body.read_text()))
+        value = field(args.body.read_text())
+        select(value, [])
+        print(value)
     elif args.action == "plan":
         plan = live(args.repo, args.pr, args.head, args.revision)
         args.dir.mkdir(parents=True, exist_ok=True)
