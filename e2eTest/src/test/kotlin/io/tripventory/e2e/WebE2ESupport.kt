@@ -33,6 +33,7 @@ abstract class WebE2ESupport {
     protected lateinit var context: BrowserContext
     protected lateinit var page: Page
     protected var currentTestName = "unnamed"
+    protected open val recordBrowserEvidence: Boolean = true
     protected val pageErrors = mutableListOf<String>()
     protected val consoleErrors = mutableListOf<String>()
     protected val failedApiRequests = mutableListOf<String>()
@@ -50,21 +51,25 @@ abstract class WebE2ESupport {
         currentTestName = "add-flight-${System.nanoTime()}"
         val artifacts = artifactsDirectory().resolve(currentTestName)
         Files.createDirectories(artifacts.resolve("video"))
-        context = browser.newContext(
-            Browser.NewContextOptions()
-                .setViewportSize(1440, 1000)
-                .setLocale("en-GB")
-                .setTimezoneId("Europe/Warsaw")
-                .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
-                .setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE)
-                .setRecordVideoDir(artifacts.resolve("video"))
-        )
-        context.tracing().start(
-            com.microsoft.playwright.Tracing.StartOptions()
-                .setScreenshots(true)
-                .setSnapshots(true)
-                .setSources(true)
-        )
+        val options = Browser.NewContextOptions()
+            .setViewportSize(1440, 1000)
+            .setLocale("en-GB")
+            .setTimezoneId("Europe/Warsaw")
+            .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
+            .setReducedMotion(
+                if (recordBrowserEvidence) com.microsoft.playwright.options.ReducedMotion.REDUCE
+                else com.microsoft.playwright.options.ReducedMotion.NO_PREFERENCE
+            )
+        if (recordBrowserEvidence) options.setRecordVideoDir(artifacts.resolve("video"))
+        context = browser.newContext(options)
+        if (recordBrowserEvidence) {
+            context.tracing().start(
+                com.microsoft.playwright.Tracing.StartOptions()
+                    .setScreenshots(true)
+                    .setSnapshots(true)
+                    .setSources(true)
+            )
+        }
         page = context.newPage()
         attachBrowserDiagnostics(page, artifacts)
     }
@@ -73,7 +78,9 @@ abstract class WebE2ESupport {
     fun closeBrowserContext() {
         val artifacts = artifactsDirectory().resolve(currentTestName)
         bestEffortCapture { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
-        bestEffortCapture { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
+        if (recordBrowserEvidence) {
+            bestEffortCapture { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
+        }
         val capturedPageErrors = pageErrors.toList()
         val capturedConsoleErrors = consoleErrors.toList()
         val capturedFailedApiRequests = failedApiRequests.toList()
@@ -320,15 +327,34 @@ abstract class WebE2ESupport {
         }
     }
 
-    /**
-     * Saves a named final-state screenshot under `<artifacts>/<test>/evidence/` for the PR evidence job (`pr-evidence.yml`).
-     * Call it only for views a reviewer should see; it never fails the test.
-     */
+    /** Permanent, reusable review checkpoint. No request means no review images. */
+    protected fun evidenceRequested(view: String): Boolean =
+        System.getenv("TRIPVENTORY_SCREENSHOT_VIEWS").orEmpty().split(",").contains(view)
+
     protected fun captureEvidence(view: String) {
-        bestEffortCapture {
-            val target = artifactsDirectory().resolve(currentTestName).resolve("evidence").resolve("$view.png")
-            Files.createDirectories(target.parent)
-            page.screenshot(Page.ScreenshotOptions().setPath(target))
+        if (!evidenceRequested(view)) return
+        require(view.matches(Regex("[a-z0-9][a-z0-9-]*")))
+        val directory = Paths.get(requireNotNull(System.getenv("TRIPVENTORY_SCREENSHOT_DIR")))
+        Files.createDirectories(directory)
+        val target = directory.resolve("$view.png")
+        check(!Files.exists(target)) { "Duplicate screenshot checkpoint: $view" }
+        // Compose draws asynchronously. Flush the frame queue before taking the requested image.
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        page.screenshot(Page.ScreenshotOptions().setPath(target))
+    }
+
+    protected fun captureResponsiveEvidence(wide: String, phone: String, ready: Locator) {
+        if (evidenceRequested(wide)) {
+            ready.scrollComposeIntoView()
+            captureEvidence(wide)
+        }
+        if (evidenceRequested(phone)) {
+            val viewport = requireNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            ready.scrollComposeIntoView()
+            captureEvidence(phone)
+            page.setViewportSize(viewport.width, viewport.height)
+            ready.waitFor()
         }
     }
 

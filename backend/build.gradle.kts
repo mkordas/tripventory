@@ -5,8 +5,9 @@ plugins {
 }
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
-val backendOnly = providers.gradleProperty("tripventory.backendOnly").map(String::toBoolean).getOrElse(false)
-if (!webOnly && !backendOnly) {
+val enableCoverage = providers.gradleProperty("tripventory.coverage").map(String::toBoolean).getOrElse(false) ||
+    gradle.startParameter.taskNames.any { it.contains("kover", ignoreCase = true) }
+if (enableCoverage && !webOnly) {
     apply(plugin = libs.plugins.kover.get().pluginId)
 }
 
@@ -62,8 +63,16 @@ tasks.register("writeLocalDemoClasspath") {
     }
 }
 
+val excludePerfTests = providers.gradleProperty("tripventory.excludePerfTests")
+    .map(String::toBoolean)
+    .getOrElse(false)
+
 tasks.withType<Test>().configureEach {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        if (excludePerfTests) {
+            excludeTags("perf")
+        }
+    }
     systemProperty("junit.jupiter.execution.parallel.enabled", "false")
     // Each cached integration context retains a pool against the same PostGIS container.
     systemProperty("spring.test.context.cache.maxSize", "8")

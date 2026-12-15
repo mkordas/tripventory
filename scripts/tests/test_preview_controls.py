@@ -17,7 +17,7 @@ BASE = "6" * 40
 MARKER = "TV Preview 123.1 " + SHA[:12]
 
 MOCK = r'''#!/usr/bin/env python3
-import json, os, sys
+import json, os, sys, subprocess
 from pathlib import Path
 a = sys.argv[1:]
 with open(os.environ["MOCK_LOG"], "a") as f:
@@ -28,16 +28,30 @@ default = {"display_name":"Tripventory Preview Lite","state":"Available","name":
 s = json.loads(state_file.read_text()) if state_file.exists() else default.copy()
 if mode in ("probe-hit", "probe-corrupt"):
     s["display_name"] = "TV Preview 122.1 " + "1"*12
-if mode == "shutdown":
+if mode == "shutdown" and not state_file.exists():
     s["state"] = "Shutdown"
+if mode == "failed":
+    s["state"] = "Failed"
 def save():
     state_file.write_text(json.dumps(s))
 def out(x):
     print(json.dumps(x))
 if a[0] == "api":
-    path = next(x for x in a[1:] if x.startswith(("repos/", "user/")))
-    if "/actions/workflows/pr-preview.yml/runs?" in path:
-        latest = int(os.environ.get("MOCK_LATEST", "10"))
+    path = next(x for x in a[1:] if x == "user" or x.startswith(("repos/", "user/")))
+    if path == "user":
+        if "--include" in a:
+            print("HTTP/2.0 200 OK")
+            print("X-OAuth-Scopes: " + os.environ.get("MOCK_SCOPES", "codespace"))
+            print()
+            out({"login":"owner"})
+        else:
+            print(os.environ.get("MOCK_TOKEN_OWNER", "owner"))
+    elif path == "user/codespaces/tv-managed?internal=true&refresh=true":
+        print("HTTP/2.0 500 Internal Server Error")
+        print("sensitive fake response body")
+        sys.exit(1)
+    elif "/actions/workflows/pr-preview.yml/runs?" in path:
+        latest = 11 if s.get("newer_request") else int(os.environ.get("MOCK_LATEST", "10"))
         out({"workflow_runs":[
           {"run_number":999,"run_attempt":1,"id":999,"actor":{"login":"other"},"display_title":"TV preview request preview PR 1"},
           {"run_number":998,"run_attempt":1,"id":998,"actor":{"login":"owner"},"display_title":"Preview setup / ignored event"},
@@ -63,21 +77,69 @@ if a[0] == "api":
             out({"artifacts":[]})
     elif "/actions/runs/122/cancel" in path:
         pass
+    elif "/issues/5/comments" in path:
+        if os.environ.get("MOCK_REPORT_SUPERSEDED") == "1":
+            s["newer_request"] = True
+            save()
+        if "-X" not in a:
+            print("91")
+    elif "/issues/comments/91" in path:
+        s["comment_body"] = next(x.split("=", 1)[1] for x in a if x.startswith("body="))
+        save()
     elif "/actions/runs/43" in path:
         out({"event":"pull_request_target","actor":{"login":"owner"},"path":".github/workflows/pr-preview.yml","display_title":"TV preview request preview PR 2"})
     elif "/actions/workflows/ci.yml/runs?" in path:
         out({"workflow_runs":[{"id":42,"head_repository":{"full_name":"owner/repo"}}]})
+    elif path.startswith("repos/") and "/codespaces/machines?" in path:
+        print("Must have admin rights to Repository. (HTTP 403)", file=sys.stderr)
+        sys.exit(1)
+    elif path == "repos/owner/repo/codespaces" and "-X" in a:
+        if os.environ.get("MOCK_CREATE_DENIED") == "1":
+            print("HTTP 403", file=sys.stderr)
+            sys.exit(1)
+        s["display_name"] = next(x.split("=",1)[1] for x in a if x.startswith("display_name="))
+        save()
+        print("tv-managed")
     elif path.startswith("repos/") and "/codespaces?" in path:
-        if mode != "absent":
+        if mode != "absent" or state_file.exists():
             print("tv-managed")
+    elif path == "user/codespaces/tv-managed/stop":
+        if mode == "stop-denied":
+            print("HTTP 403", file=sys.stderr)
+            sys.exit(1)
+        s["state"] = "ShuttingDown" if os.environ.get("MOCK_ASYNC_STOP") == "1" else "Shutdown"
+        s["shutdown_polls"] = 0
+        save()
+    elif path == "user/codespaces/tv-managed/start":
+        if s["state"] != "Shutdown" or s.get("start_count", 0):
+            print("Unexpected duplicate or premature start", file=sys.stderr)
+            sys.exit(1)
+        if os.environ.get("MOCK_START_DENIED") == "1":
+            print("HTTP 403", file=sys.stderr)
+            sys.exit(1)
+        s["start_count"] = 1
+        s["start_polls"] = 0
+        save()
     elif path == "user/codespaces/tv-managed":
         if "-X" in a and a[a.index("-X")+1] == "PATCH":
             s["display_name"] = next(x.split("=",1)[1] for x in a if x.startswith("display_name="))
             save()
             print(s["display_name"])
         else:
+            if s["state"] == "ShuttingDown":
+                s["shutdown_polls"] = s.get("shutdown_polls", 0) + 1
+                if s["shutdown_polls"] >= 4:
+                    s["state"] = "Shutdown"
+                save()
+            if s.get("start_count") and s["state"] in ("Shutdown", "Queued"):
+                s["start_polls"] += 1
+                if s["start_polls"] == 2:
+                    s["state"] = "Queued"
+                elif s["start_polls"] >= 3:
+                    s["state"] = "Available"
+                save()
             out({"repository":{"full_name":"owner/repo"},
-                "devcontainer_path":".devcontainer/preview/devcontainer.json" if mode != "invalid" else "other.json",
+                "devcontainer_path":".devcontainer/preview/devcontainer.json" if mode == "legacy" else ("other.json" if mode == "invalid" else ".devcontainer/preview-cached/devcontainer.json"),
                 "display_name":s["display_name"],"machine":{"cpus":2},
                 "state":s["state"],"idle_timeout_minutes":10 if mode == "old-timeout" else 5})
     else:
@@ -98,16 +160,87 @@ elif a[:2] == ["run", "download"]:
 elif a[:2] == ["codespace","ports"] and "--json" in a:
     out([{"sourcePort":8081,"visibility":"private","browseUrl":"https://tv-managed-8081.app.github.dev"}])
 elif a[:2] == ["codespace","ssh"]:
-    if " check " in a[-1]:
+    if "mktemp" in a[-1] and "sha256sum --check --status" in a[-1]:
+        command = a[-1]
+        # Execute the actual remote shell command in a sandbox directory.
+        remote_dir = state_file.parent / "remote"
+        remote_dir.mkdir(exist_ok=True)
+        command = command.replace("/tmp/tripventory-preview-runtime-", str(remote_dir / "tripventory-preview-runtime-"))
+        command = command.replace("/home/dev/.tripventory-preview/incoming-", str(remote_dir / "incoming-"))
+        payload = sys.stdin.buffer.read()
+        if mode == "transfer-corrupt" or (mode == "bundle-corrupt" and "incoming-" in command):
+            payload += b"corruption"
+        # Run the entire streamed command, including shell sequencing and
+        # follow-up invocation. Only the application runtime is a test double.
+        fake_bin = remote_dir / "bin"
+        fake_bin.mkdir(exist_ok=True)
+        fake_bash = fake_bin / "bash"
+        fake_bash.write_text("""#!/usr/bin/env python3
+import os, sys, json
+from pathlib import Path
+assert sys.argv[1].endswith("tripventory-preview-runtime-123-1.sh")
+assert Path(sys.argv[1]).is_file()
+assert sys.argv[2] == "inspect"
+assert sys.argv[3:] == ["5", "1"*40, "4"*64]
+mode = os.environ["MOCK_MODE"]
+state_file = Path(os.environ["MOCK_STATE"])
+s = json.loads(state_file.read_text()) if state_file.exists() else {}
+if mode in ("probe-corrupt", "bundle-transfer", "bundle-corrupt", "superseded-upload") and not s.get("deployed"):
+    print("MISS")
+elif mode == "cached-restart" and not s.get("deployed"):
+    print("CACHED")
+elif mode == "invalid-inspect":
+    print("invalid")
+else:
+    print("/preview/p5-"+"1"*40+"-"+"a"*32)
+""")
+        fake_bash.chmod(0o755)
+        env = os.environ | {"PATH": str(fake_bin) + os.pathsep + os.environ["PATH"]}
+        rc = subprocess.run(["/bin/bash", "-c", command], input=payload, env=env).returncode
+        if rc == 0 and mode == "superseded-upload" and "incoming-" in command:
+            s["newer_request"] = True
+            save()
+        sys.exit(rc)
+    if s["state"] != "Available":
+        print("SSH attempted before machine is Available", file=sys.stderr)
+        sys.exit(1)
+    if mode == "tunnel-failed" and "RUNTIME_OK" in a[-1]:
+        sys.exit(1)
+    if mode == "tunnel-transient" and "RUNTIME_OK" in a[-1]:
+        if not s.get("first_handshake_failed"):
+            s["first_handshake_failed"] = True
+            save()
+            sys.exit(1)
+    if "RUNTIME_OK" in a[-1]:
+        print("RUNTIME_MISMATCH" if mode == "identity-mismatch" else "RUNTIME_OK")
+    elif " verify-https " in a[-1]:
+        if mode == "https-failed":
+            sys.exit(1)
+        if mode in ("bundle-transfer", "cached-restart") and not s.get("deployed"):
+            sys.exit(1)
+        print("/preview/p5-"+"1"*40+"-"+"a"*32)
+    elif " check " in a[-1]:
+        if mode in ("bundle-transfer", "bundle-corrupt") and not s.get("deployed"):
+            sys.exit(1)
         if mode == "probe-corrupt":
             sys.exit(1)
         print("/preview/p5-"+"1"*40+"-"+"a"*32)
-    elif " cached " in a[-1] and mode == "probe-corrupt":
+    elif " cached " in a[-1] and mode in ("probe-corrupt", "bundle-transfer", "bundle-corrupt"):
         sys.exit(1)
+    elif " publish " in a[-1]:
+        s["deployed"] = True
+        save()
+        print("/preview/p5-"+"1"*40+"-"+"a"*32)
 elif a[:2] == ["codespace","stop"]:
+    if mode == "stop-denied":
+        print("HTTP 403", file=sys.stderr)
+        sys.exit(1)
     s["state"] = "Shutdown"
     save()
-elif a[:2] in (["codespace","cp"], ["codespace","ports"]):
+elif a[:2] == ["codespace","cp"]:
+    print("SCP destination quoting regression", file=sys.stderr)
+    sys.exit(1)
+elif a[:2] == ["codespace","ports"]:
     pass
 else:
     sys.exit(9)
@@ -122,10 +255,16 @@ class PreviewControlsTest(unittest.TestCase):
         gh = self.directory / "gh"
         gh.write_text(MOCK)
         gh.chmod(0o755)
+        docker = self.directory / "docker"
+        docker.write_text('#!/bin/sh\n[ "$MOCK_IMAGE_MISSING" != 1 ]\n')
+        docker.chmod(0o755)
+        sleep = self.directory / "sleep"
+        sleep.write_text("#!/bin/sh\nexit 0\n")
+        sleep.chmod(0o755)
         self.log = self.directory / "log"
         self.output = self.directory / "output"
         self.archive = self.directory / "input.tar.gz"
-        self.archive.touch()
+        self.archive.write_bytes(bytes(range(256)) * 1024)
         self.state = self.directory / "state"
         self.env = os.environ | {
             "PATH": str(self.directory) + os.pathsep + os.environ["PATH"],
@@ -136,7 +275,7 @@ class PreviewControlsTest(unittest.TestCase):
             "GITHUB_RUN_NUMBER": "10",
             "GITHUB_RUN_ATTEMPT": "1",
             "RUNNER_TEMP": str(self.directory),
-            "GH_TOKEN": "fake-personal-token",
+            "GH_TOKEN": "ghp_fake-test-token",
             "PREVIEW_CONTROL_TOKEN": "fake-control-token",
             "MOCK_LOG": str(self.log),
             "MOCK_STATE": str(self.state),
@@ -196,13 +335,13 @@ class PreviewControlsTest(unittest.TestCase):
 
     def test_stop_never_creates_or_builds(self):
         self.succeeded(self.run_script("preview-launch.sh", "stop", PREVIEW_MODE="preview-stop"))
-        self.assertTrue(any(command[:2] == ["codespace", "stop"] for command in self.commands()))
-        self.assertFalse(any(command[:2] == ["codespace", "ssh"] or ("-X" in command and any("/codespaces" in arg for arg in command)) for command in self.commands()))
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in command for command in self.commands()))
+        self.assertFalse(any(command[:2] == ["codespace", "ssh"] or ("POST" in command and "repos/owner/repo/codespaces" in command) for command in self.commands()))
         self.assertTrue(any("repos/owner/repo/actions/runs/122/cancel" in c for c in self.commands()))
 
     def test_stop_refuses_unrelated_codespace(self):
         self.assertNotEqual(0, self.run_script("preview-launch.sh", "invalid", PREVIEW_MODE="preview-stop").returncode)
-        self.assertFalse(any(command[:2] == ["codespace", "stop"] for command in self.commands()))
+        self.assertFalse(any("user/codespaces/tv-managed/stop" in command for command in self.commands()))
 
     def test_stop_of_shutdown_machine_does_not_wake_it(self):
         self.succeeded(self.run_script("preview-launch.sh", "shutdown", PREVIEW_MODE="preview-stop"))
@@ -211,7 +350,7 @@ class PreviewControlsTest(unittest.TestCase):
     def test_launch_rejects_old_timeout_before_ssh(self):
         self.assertNotEqual(0, self.run_script("preview-launch.sh", "old-timeout", PREVIEW_MODE="preview").returncode)
         self.assertFalse(any(command[:2] in (["codespace", "ssh"], ["codespace", "cp"]) for command in self.commands()))
-        self.assertTrue(any(command[:2] == ["codespace", "stop"] for command in self.commands()))
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in command for command in self.commands()))
 
     def test_running_exact_revision_skips_bundle_transfer_and_records_lease(self):
         self.succeeded(self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview"))
@@ -221,9 +360,147 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertIn("marker="+MARKER, self.output.read_text())
         self.assertEqual(MARKER, json.loads(self.state.read_text())["display_name"])
         self.assertTrue(any("repos/owner/repo/actions/runs/122/cancel" in c for c in self.commands()))
-        transfers = [c for c in self.commands() if c[:2] == ["codespace","cp"]]
-        self.assertEqual(1,len(transfers))
-        self.assertTrue(any(arg.endswith("/preview-runtime.sh") for arg in transfers[0]))
+        transfers = [c for c in self.commands() if c[:2] == ["codespace","ssh"] and "mktemp" in c[-1]]
+        self.assertEqual(1, len(transfers))
+        self.assertFalse(any(c[:2] == ["codespace","cp"] for c in self.commands()))
+        script = self.directory / "remote" / "tripventory-preview-runtime-123-1.sh"
+        self.assertEqual((ROOT / "scripts" / "preview-runtime.sh").read_bytes(), script.read_bytes())
+        self.assertEqual(0o600, script.stat().st_mode & 0o777)
+        self.assertFalse(list(script.parent.glob("*.part.*")))
+        self.assertEqual(3, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"]]))
+        self.assertFalse(any(c[:3] == ["codespace", "ports", "visibility"] for c in self.commands()))
+
+    def test_cached_restart_batches_deploy_and_readiness_without_archive(self):
+        self.succeeded(self.run_script("preview-launch.sh", "cached-restart", PREVIEW_MODE="preview"))
+        self.assertTrue(json.loads(self.state.read_text())["deployed"])
+        self.assertEqual(1, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"] and "mktemp" in c[-1]]))
+        self.assertEqual(4, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"]]))
+        self.assertIn("url=", self.output.read_text())
+
+    def test_superseded_during_archive_upload_never_starts_app(self):
+        result = self.run_script("preview-launch.sh", "superseded-upload", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertFalse(any(" publish " in c[-1] for c in self.commands()))
+        self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_identity_mismatch_never_uploads(self):
+        result = self.run_script("preview-launch.sh", "identity-mismatch", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("runtime image/user verification failed", result.stderr)
+        self.assertFalse(any("mktemp" in c[-1] for c in self.commands()))
+
+    def test_private_https_failure_never_publishes_url(self):
+        result = self.run_script("preview-launch.sh", "https-failed", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Private HTTPS verification failed", result.stderr)
+        self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_report_rechecks_request_after_comment_lookup(self):
+        env = dict(GITHUB_SERVER_URL="https://github.com", LABEL="preview", STOP_RESULT="skipped",
+                   SHA=SHA, URL="https://tv-managed-8081.app.github.dev/preview/",
+                   SOURCE="Codespace disk", EXPIRES_AT="2000000000", CODESPACE="tv-managed")
+        self.succeeded(self.run_script("preview-report.sh", "exact", MOCK_REPORT_SUPERSEDED="1", **env))
+        self.assertFalse(any("repos/owner/repo/issues/comments/91" in c for c in self.commands()))
+        self.state.unlink()
+        self.succeeded(self.run_script("preview-report.sh", "exact", **env))
+        self.assertIn("Open Preview", json.loads(self.state.read_text())["comment_body"])
+
+    def test_invalid_inspection_result_fails_closed(self):
+        result = self.run_script("preview-launch.sh", "invalid-inspect", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Unexpected runtime inspection result", result.stderr)
+        self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_runtime_inspect_reports_missing_then_exact_cached_bundle(self):
+        home = self.directory / "runtime-home"
+        args = ["bash", str(ROOT / "scripts" / "preview-runtime.sh"), "inspect", "5", SHA, "4"*64]
+        env = self.env | {"TRIPVENTORY_PREVIEW_HOME": str(home)}
+        def inspect():
+            result = subprocess.run(args, env=env, text=True, capture_output=True, timeout=5)
+            self.succeeded(result)
+            return result.stdout.strip()
+        self.assertEqual("MISS", inspect())
+        bundle = home / "bundle"
+        (bundle / "web").mkdir(parents=True)
+        for path, content in (("app.jar", "jar"), ("web/index.html", "html"), ("web/composeApp.js", "js"), ("head", SHA), ("backend-key", "4"*64)):
+            (bundle / path).write_text(content)
+        self.assertEqual("CACHED", inspect())
+        (bundle / "head").write_text("0"*40)
+        self.assertEqual("MISS", inspect())
+
+    def test_runtime_private_https_checks_actual_route_and_revision(self):
+        home = self.directory / "runtime-home"
+        home.mkdir()
+        scope = "/preview/p5-" + SHA + "-" + "a"*32
+        (home / "scope").write_text(scope)
+        (home / "ready").write_text("5:" + SHA + ":" + "4"*64)
+        curl = self.directory / "curl"
+        curl.write_text("""#!/usr/bin/env python3
+import sys, os, json
+from pathlib import Path
+a = sys.argv[1:]
+url = a[-1]
+doc = json.dumps({"branch": "PR #5", "revision": "1"*40})
+if url.startswith("https://"):
+    assert a[0] == "-q" and "--header" in a and a[a.index("--header")+1] == "@-"
+    assert "--location" not in a and "-L" not in a
+    assert sys.stdin.read() == "X-Github-Token: ghu_test_session\\n"
+    assert "ghu_test_session" not in a and "ghp_fake-test-token" not in a
+    mode = os.environ.get("HTTPS_TEST", "ok")
+    body = doc if url.endswith("/api/v1/dev/status") else "<script src='composeApp.js'></script>"
+    if mode == "wrong-revision" and url.endswith("/api/v1/dev/status"):
+        body = json.dumps({"branch": "PR #5", "revision": "0"*40})
+    Path(a[a.index("--output")+1]).write_text(body)
+    print("404" if mode == "404" else "200", end="")
+elif url.endswith("/api/v1/dev/status"):
+    print(doc)
+else:
+    print("OK")
+""")
+        curl.chmod(0o755)
+        args = ["bash", str(ROOT / "scripts" / "preview-runtime.sh"), "verify-https", "5", SHA, "4"*64,
+                "https://tv-managed-8081.app.github.dev"]
+        env = self.env | {"TRIPVENTORY_PREVIEW_HOME": str(home), "GITHUB_TOKEN": "ghu_test_session"}
+        for mode in ("ok", "404", "wrong-revision"):
+            result = subprocess.run(args, env=env | {"HTTPS_TEST": mode}, text=True, capture_output=True, timeout=5)
+            if mode == "ok":
+                self.succeeded(result)
+                self.assertEqual(scope, result.stdout.strip())
+            else:
+                self.assertNotEqual(0, result.returncode)
+                self.assertEqual("", result.stdout)
+            self.assertNotIn("ghu_test_session", result.stdout + result.stderr)
+            self.assertFalse(list(home.glob("https.*")))
+        result = subprocess.run(args, env=env | {"GITHUB_TOKEN": ""}, text=True, capture_output=True, timeout=5)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("session GITHUB_TOKEN is unavailable", result.stderr)
+
+    def test_binary_bundle_upload_is_byte_exact_and_uses_no_scp(self):
+        self.succeeded(self.run_script("preview-launch.sh", "bundle-transfer", PREVIEW_MODE="preview"))
+        self.assertEqual(self.archive.read_bytes(), (self.directory / "remote" / "incoming-123-1.tar.gz").read_bytes())
+        self.assertFalse(any(c[:2] == ["codespace", "cp"] for c in self.commands()))
+        self.assertTrue(json.loads(self.state.read_text())["deployed"])
+        self.assertEqual(5, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"]]))
+        self.assertFalse(any(c[:3] == ["codespace", "ports", "visibility"] for c in self.commands()))
+        self.assertIn("url=", self.output.read_text())
+
+    def test_corrupted_transfer_never_deploys_or_publishes_url(self):
+        for mode, target in (("transfer-corrupt", "tripventory-preview-runtime-123-1.sh"), ("bundle-corrupt", "incoming-123-1.tar.gz")):
+            with self.subTest(mode=mode):
+                self.log.unlink(missing_ok=True)
+                self.state.unlink(missing_ok=True)
+                result = self.run_script("preview-launch.sh", mode, PREVIEW_MODE="preview")
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("SSH transfer or integrity verification failed", result.stderr)
+                remote = self.directory / "remote"
+                self.assertFalse((remote / target).exists())
+                self.assertFalse(list(remote.glob("*.part.*")))
+                self.assertFalse(json.loads(self.state.read_text()).get("deployed", False))
+                self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
+                self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
 
     def test_disk_probe_same_revision_needs_no_archive(self):
         self.succeeded(self.run_script("preview-launch.sh", "probe-hit", PREVIEW_MODE="preview-probe", PREVIEW_ARCHIVE=""))
@@ -235,10 +512,40 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertIn("miss=true", self.output.read_text())
         self.assertFalse(any(c[0] == "codespace" for c in self.commands()))
 
-    def test_disk_probe_corrupt_cache_stops_before_fallback_build(self):
+    def test_disk_probe_miss_keeps_machine_warm_for_cached_artifact(self):
         self.succeeded(self.run_script("preview-launch.sh", "probe-corrupt", PREVIEW_MODE="preview-probe"))
         self.assertIn("miss=true", self.output.read_text())
-        self.assertTrue(any(c[:2] == ["codespace","stop"] for c in self.commands()))
+        self.assertIn("probe_active=true", self.output.read_text())
+        self.assertFalse(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+        self.succeeded(self.run_script("preview-launch.sh", "bundle-transfer", PREVIEW_MODE="preview"))
+        self.assertIn("url=", self.output.read_text())
+        self.assertFalse(any("user/codespaces/tv-managed/start" in c or "user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_disk_probe_miss_stops_before_slow_build_when_requested(self):
+        self.succeeded(self.run_script("preview-launch.sh", "probe-corrupt", PREVIEW_MODE="preview-probe"))
+        self.succeeded(self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview-stop"))
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_async_stop_followed_by_deploy_restarts_once_after_shutdown(self):
+        self.succeeded(self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview-stop", MOCK_ASYNC_STOP="1"))
+        self.assertEqual("ShuttingDown", json.loads(self.state.read_text())["state"])
+        self.log.unlink()
+        result = self.run_script("preview-launch.sh", "bundle-transfer", PREVIEW_MODE="preview")
+        self.succeeded(result)
+        self.assertIn("Codespace state: ShuttingDown", result.stderr)
+        self.assertIn("Codespace state: Shutdown", result.stderr)
+        self.assertIn("Codespace state: Queued", result.stderr)
+        self.assertIn("Codespace state: Available", result.stderr)
+        starts = [c for c in self.commands() if "user/codespaces/tv-managed/start" in c]
+        self.assertEqual(1, len(starts))
+        self.assertIn("url=", self.output.read_text())
+
+    def test_start_denied_fails_without_ssh_or_url(self):
+        result = self.run_script("preview-launch.sh", "shutdown", PREVIEW_MODE="preview", MOCK_START_DENIED="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("GitHub refused to restart", result.stderr)
+        self.assertFalse(any(c[:2] == ["codespace", "ssh"] for c in self.commands()))
+        self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
 
     def test_old_request_cannot_launch_or_stop_after_newer_request(self):
         for mode in ("preview", "preview-stop", "preview-probe"):
@@ -259,8 +566,91 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertFalse(any(c[0] == "codespace" for c in self.commands()))
         self.succeeded(self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview-expire",
             PREVIEW_EXPECTED_CODESPACE="tv-managed", PREVIEW_EXPECTED_MARKER=MARKER))
-        self.assertTrue(any(c[:2] == ["codespace","stop"] for c in self.commands()))
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
         self.assertFalse(any(c[:2] == ["codespace","ssh"] for c in self.commands()))
+
+    def test_legacy_machine_requires_explicit_migration_but_can_stop(self):
+        result = self.run_script("preview-launch.sh", "legacy", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Legacy managed Codespace", result.stderr)
+        self.assertFalse(any(c[:2] == ["codespace", "ssh"] for c in self.commands()))
+        self.succeeded(self.run_script("preview-launch.sh", "legacy", PREVIEW_MODE="preview-stop"))
+
+    def test_failed_provisioning_never_attempts_ssh_and_cleans_up(self):
+        result = self.run_script("preview-launch.sh", "failed", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Codespace entered Failed", result.stderr)
+        self.assertFalse(any(c[:2] == ["codespace", "ssh"] for c in self.commands()))
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_stop_denied_is_not_reported_as_success(self):
+        result = self.run_script("preview-launch.sh", "stop-denied", PREVIEW_MODE="preview-stop")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Stop it manually", result.stderr)
+
+    def test_missing_image_prevents_allocating_codespace(self):
+        result = self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview", MOCK_IMAGE_MISSING="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("no Codespace was allocated", result.stderr)
+        self.assertFalse(any("repos/owner/repo/codespaces" in c and "POST" in c for c in self.commands()))
+
+    def test_fresh_machine_uses_prebuilt_config_and_private_port(self):
+        self.succeeded(self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview"))
+        creates = [c for c in self.commands() if "repos/owner/repo/codespaces" in c and "POST" in c]
+        self.assertEqual(1, len(creates))
+        self.assertIn("machine=basicLinux32gb", creates[0])
+        self.assertFalse(any(any("/codespaces/machines" in arg for arg in c) for c in self.commands()))
+        self.assertIn("devcontainer_path=.devcontainer/preview-cached/devcontainer.json", creates[0])
+        self.assertIn("idle_timeout_minutes=5", creates[0])
+        self.assertIn("url=https://tv-managed-8081.app.github.dev/", self.output.read_text())
+
+    def test_machine_creation_failure_never_falls_back_to_larger_machine(self):
+        result = self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview", MOCK_CREATE_DENIED="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("No fallback to a larger machine", result.stderr)
+        creates = [c for c in self.commands() if "repos/owner/repo/codespaces" in c and "POST" in c]
+        self.assertEqual(1, len(creates))
+        self.assertIn("machine=basicLinux32gb", creates[0])
+        self.assertFalse(any(c[:2] == ["codespace", "ssh"] for c in self.commands()))
+
+    def test_fine_grained_token_never_contacts_codespaces(self):
+        result = self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview", GH_TOKEN="github_pat_fake")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("fine-grained", result.stderr)
+        self.assertFalse(any(any("/codespaces" in arg for arg in c) for c in self.commands()))
+
+    def test_classic_token_requires_full_codespace_scope(self):
+        result = self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview", MOCK_SCOPES="codespace:secrets, public_repo")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("full codespace scope", result.stderr)
+        self.assertFalse(any(any("/codespaces" in arg for arg in c) for c in self.commands()))
+
+    def test_classic_token_must_belong_to_owner(self):
+        result = self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview", MOCK_TOKEN_OWNER="other")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("does not belong", result.stderr)
+        self.assertFalse(any(any("/codespaces" in arg for arg in c) for c in self.commands()))
+
+    def test_standalone_token_check_does_not_allocate_or_wake(self):
+        self.succeeded(self.run_script("preview-auth.sh", "exact", MOCK_SCOPES="public_repo, codespace"))
+        self.assertFalse(any("POST" in c or c[0] == "codespace" for c in self.commands()))
+
+    def test_transient_tunnel_failure_retries_same_machine(self):
+        self.succeeded(self.run_script("preview-launch.sh", "tunnel-transient", PREVIEW_MODE="preview"))
+        attempts = [c for c in self.commands() if c[:2] == ["codespace", "ssh"] and "RUNTIME_OK" in c[-1]]
+        self.assertEqual(2, len(attempts))
+        self.assertFalse(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+        self.assertIn("url=", self.output.read_text())
+
+    def test_tunnel_failure_is_distinguished_and_cleanup_attempted(self):
+        result = self.run_script("preview-launch.sh", "tunnel-failed", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("handshake failed before any Tripventory command", result.stderr)
+        self.assertEqual(3, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"] and "RUNTIME_OK" in c[-1]]))
+        self.assertIn("HTTP/2.0 500", result.stderr)
+        self.assertNotIn("sensitive fake response body", result.stderr + result.stdout)
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+        self.assertFalse(any(c[:2] == ["codespace", "cp"] for c in self.commands()))
 
     def test_missing_personal_token_does_not_contact_codespaces(self):
         self.assertNotEqual(0, self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview", GH_TOKEN="").returncode)

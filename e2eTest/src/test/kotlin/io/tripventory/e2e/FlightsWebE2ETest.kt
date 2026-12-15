@@ -96,6 +96,25 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `requested flight list preview uses several seeded flights`() = withFailureArtifact {
+        if (!evidenceRequested("flight-list-wide") && !evidenceRequested("flight-list-phone")) return@withFailureArtifact
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LO3002", "FRA", "KRK", "2025-03-05T10:00", "2025-03-05T11:45")
+        seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        val card = page.locator("[id^='flight-item-']").first()
+        revealBelow(card)
+        captureEvidence("flight-list-wide")
+        if (evidenceRequested("flight-list-phone")) {
+            page.setViewportSize(390, 844)
+            revealBelow(card)
+            captureEvidence("flight-list-phone")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `a flight page asks its own connection question and Just transit answers it`() = withFailureArtifact {
         page.route("https://api.open-meteo.com/**") { route ->
             route.fulfill(
@@ -435,7 +454,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.getByText("Europe/Warsaw").first().waitFor()
         // The weather card sits below the fold; Compose only exposes off-screen semantics near the viewport.
         // Assert the card itself because its content depends on live NOAA coverage and must not make CI nondeterministic.
-        val weatherCardTitle = page.getByText("Aviation weather").first()
+        val weatherCardTitle = page.locator("#airport-weather-card")
         page.mouse().move(720.0, 500.0)
         repeat(12) {
             if (weatherCardTitle.count() == 0) {
@@ -458,7 +477,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             route.fulfill(
                 Route.FulfillOptions().setStatus(200).setContentType("application/json")
                     .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
-                    .setBody("""{"current":{"temperature_2m":4.0,"wind_speed_10m":12.0,"weather_code":2}}""")
+                    .setBody("""{"current":{"temperature_2m":4.0,"wind_speed_10m":12.0,"weather_code":2,"is_day":1,"apparent_temperature":1.0,"wind_gusts_10m":22.0,"relative_humidity_2m":84}}""")
             )
         }
         seedManualFlight("LO3001", "KRK", "FRA", "2025-03-01T08:00", "2025-03-01T09:45")
@@ -480,6 +499,86 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         page.fillCompose("Search airports", "EPKK")
         page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
+
+        val weatherCard = page.locator("#airport-weather-card")
+        revealBelow(weatherCard)
+        page.locator("#airport-weather-temperature").waitFor()
+        page.getByText("4°C", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("12 km/h", Page.GetByTextOptions().setExact(true)).waitFor()
+        assertEquals(0, weatherCard.getByText("KRK:").count())
+        assertEquals(0, weatherCard.getByText("Only this airport's public coordinates are sent to Open-Meteo.").count())
+        assertEquals(0, page.getByText("Live flight board is unavailable.", Page.GetByTextOptions().setExact(false)).count())
+        page.getByText("Current conditions at this airport", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#airport-weather-feels-like").waitFor()
+        page.locator("#airport-weather-gusts").waitFor()
+        page.locator("#airport-weather-humidity").waitFor()
+        page.getByText("Feels like 1°C", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Wind gusts 22 km/h", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("84%", Page.GetByTextOptions().setExact(true)).waitFor()
+        val identity = page.locator("#airport-profile-identity")
+        identity.waitFor()
+        page.locator("#airport-profile-country-flag").waitFor()
+        page.waitForCondition {
+            val airportBounds = identity.boundingBox()
+            val weatherBounds = weatherCard.boundingBox()
+            val temperature = page.locator("#airport-weather-temperature").boundingBox()
+            val feelsLike = page.locator("#airport-weather-feels-like").boundingBox()
+            val wind = page.locator("#airport-weather-wind").boundingBox()
+            val gusts = page.locator("#airport-weather-gusts").boundingBox()
+            val humidity = page.locator("#airport-weather-humidity").boundingBox()
+            airportBounds != null && weatherBounds != null && temperature != null && feelsLike != null &&
+                wind != null && gusts != null && humidity != null &&
+                weatherBounds.x >= airportBounds.x + airportBounds.width - 1 &&
+                kotlin.math.abs(weatherBounds.y - airportBounds.y) <= 2 &&
+                weatherBounds.width < airportBounds.width &&
+                kotlin.math.abs(weatherBounds.height - airportBounds.height) <= 2 &&
+                // This short seeded profile needs no tall, mostly empty desktop cards.
+                weatherBounds.height <= 290 &&
+                feelsLike.y > temperature.y && wind.y > feelsLike.y && gusts.y > wind.y &&
+                humidity.x > wind.x && kotlin.math.abs(humidity.y - wind.y) <= 4
+        }
+        captureEvidence("airport-card-wide")
+        captureEvidence("airport-weather-wide")
+        val details = page.locator("#airport-weather-details-toggle")
+        details.clickCompose()
+        page.getByText("Only this airport's public coordinates are sent to Open-Meteo.").waitFor()
+        details.clickCompose()
+        val viewport = requireNotNull(page.viewportSize())
+        page.setViewportSize(390, 844)
+        weatherCard.scrollComposeIntoView()
+        val temperature = page.locator("#airport-weather-temperature")
+        val wind = page.locator("#airport-weather-wind")
+        temperature.waitFor()
+        wind.waitFor()
+        page.waitForCondition {
+            val left = temperature.boundingBox()
+            val right = wind.boundingBox()
+            left != null && right != null && right.x >= left.x + left.width - 1 &&
+                right.x - (left.x + left.width) <= 90 &&
+                kotlin.math.abs((left.y + left.height / 2) - (right.y + right.height / 2)) <= 32
+        }
+        page.waitForCondition {
+            val airportBounds = identity.boundingBox()
+            val weatherBounds = weatherCard.boundingBox()
+            airportBounds != null && weatherBounds != null &&
+                weatherBounds.y >= airportBounds.y + airportBounds.height - 1 &&
+                kotlin.math.abs(weatherBounds.x - airportBounds.x) <= 2
+        }
+        page.locator("#airport-profile-country-flag").waitFor()
+        assertEquals(0, page.locator("#airport-weather-feels-like").count())
+        assertEquals(0, page.locator("#airport-weather-gusts").count())
+        assertEquals(0, page.locator("#airport-weather-humidity").count())
+        captureEvidence("airport-card-phone")
+        captureEvidence("airport-weather-phone")
+        // A compact viewport forces the accessible stacked fallback without clipping.
+        page.setViewportSize(260, 844)
+        revealBelow(weatherCard)
+        page.waitForCondition {
+            val left = temperature.boundingBox()
+            val right = wind.boundingBox()
+            left != null && right != null && right.y >= left.y + left.height
+        }
+        page.setViewportSize(viewport.width, viewport.height)
 
         val connections = page.locator("#airport-connections")
         page.mouse().move(720.0, 500.0)

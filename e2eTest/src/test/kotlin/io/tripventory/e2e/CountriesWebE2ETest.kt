@@ -9,6 +9,25 @@ import java.util.regex.Pattern
 
 class CountriesWebE2ETest : WebE2ESupport() {
     @Test
+    @Tag("smoke")
+    fun `requested collections preview uses a seeded collection`() = withFailureArtifact {
+        if (!evidenceRequested("collections-wide") && !evidenceRequested("collections-phone")) return@withFailureArtifact
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.selectPlacesTab("Explore")
+        page.fillCompose("New collection", "Places I loved")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Create")).clickCompose()
+        page.getByText("Places I loved · 0/0 visited").waitFor()
+        page.fillCompose("Add a place", "Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Paris · City")).clickComposeAndDismiss()
+        val collection = page.getByText("Places I loved · 0/1 visited")
+        collection.waitFor()
+        captureResponsiveEvidence("collections-wide", "collections-phone", collection)
+    }
+
+    @Test
     fun `CSV import visit history and dynamic collection progress form one travel data flow`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -79,14 +98,17 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Top Sights Collection").waitFor()
-        page.locator("#home-sights-progress").waitFor()
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#home-sights-progress"))
-            .hasText("1 / 15 visited")
-        page.getByText("Colosseum").first().waitFor()
-
+        page.locator("#home-sights-browse-all").waitFor()
+        val progress = page.request().get("$backendBaseUrl/api/v1/sights/top-1000/progress")
+        assertTrue(progress.ok(), progress.text())
+        val total = page.evaluate("raw => JSON.parse(raw).totalCount", progress.text()) as Number
+        assertTrue(total.toInt() > 0)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#home-sights-browse-all"))
+            .containsText("1 / ${total.toInt()} visited")
         page.locator("#home-sights-browse-all").clickCompose()
         page.getByText("Curated Top Sights").waitFor()
-        page.getByText("#6 · Iguazú Falls").waitFor()
+        page.getByText("Colosseum").first().waitFor()
+        page.getByText("Iguazú Falls").first().waitFor()
         page.getByText("Argentina, Brazil · Natural").waitFor()
     }
 

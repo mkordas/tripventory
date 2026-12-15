@@ -1,0 +1,41 @@
+name: Preview runtime image
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.devcontainer/preview/Dockerfile'
+      - '.devcontainer/preview/start-ssh.sh'
+      - '.devcontainer/preview/entrypoint.sh'
+      - 'scripts/preview-ssh-smoke.sh'
+      - '.devcontainer/preview/devcontainer.json'
+      - '.devcontainer/preview-cached/devcontainer.json'
+      - '.github/workflows/preview-runtime-image.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: tripventory-preview-runtime-image
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and verify runtime with SSH
+        run: |
+          image="ghcr.io/$GITHUB_REPOSITORY-preview:runtime-v3"
+          docker build -f .devcontainer/preview/Dockerfile -t "$image" .
+          bash scripts/preview-ssh-smoke.sh "$image"
+          docker run --rm --entrypoint bash "$image" -c 'test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v3 && test -x /usr/sbin/sshd && java -version && postgres --version'
+      - name: Publish runtime-only image (no application, user data or secrets)
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "ghcr.io/$GITHUB_REPOSITORY-preview:runtime-v3"
+          docker logout ghcr.io
