@@ -36,6 +36,7 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextAviation
+import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.VisitHistoryCard
 import io.tripventory.compose.WorldCountriesCard
@@ -409,11 +410,11 @@ private fun ExploreHubContent(
                 add(
                     WorldSetSummary(
                         id = "unesco-sights",
-                        title = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_TITLE),
+                        title = strings.text(UiTextEntity.SET_WORLD_ICONS),
                         subtitle = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_SUBTITLE),
                         collected = visitedSights,
                         total = sights.size,
-                        category = CollectibleCategory.UNESCO,
+                        category = CollectibleCategory.LANDMARK,
                         accentTier = RarityTier.EPIC,
                         members = sights.map { sight ->
                             WorldSetMemberPreview(
@@ -615,30 +616,24 @@ private fun ExploreHubContent(
                 val twoColumns = maxWidth >= 640.dp
                 if (twoColumns) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        worldSetEntries.chunked(2).forEach { pair ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                WorldSetCard(
-                                    summary = pair[0].first,
-                                    onAction = pair[0].second,
-                                    onOpenMember = onOpenEntity,
-                                    onBrowseUnesco = if (pair[0].first.id == "unesco-heritage") ::browseUnesco else null,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                if (pair.size > 1) {
-                                    WorldSetCard(
-                                        summary = pair[1].first,
-                                        onAction = pair[1].second,
-                                        onOpenMember = onOpenEntity,
-                                        onBrowseUnesco = if (pair[1].first.id == "unesco-heritage") ::browseUnesco else null,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                } else {
-                                    Spacer(Modifier.weight(1f))
+                        // Expandable heritage and landmark lists own the full width; compact stats share rows.
+                        val featured = worldSetEntries.filter { it.first.id == "unesco-heritage" || it.first.id == "unesco-sights" }
+                        featured.forEach { (summary, action) ->
+                            key(summary.id) {
+                                WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
+                                    onBrowseUnesco = if (summary.id == "unesco-heritage") ::browseUnesco else null)
+                            }
+                        }
+                        worldSetEntries.filterNot { it in featured }.chunked(2).forEach { pair ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.Top) {
+                                pair.forEach { (summary, action) ->
+                                    key(summary.id) {
+                                        WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
+                                            modifier = Modifier.weight(1f))
+                                    }
                                 }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
                             }
                         }
                     }
