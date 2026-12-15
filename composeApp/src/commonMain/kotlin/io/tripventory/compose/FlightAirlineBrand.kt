@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -26,16 +26,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.resources.readBundledResourceBytes
@@ -107,31 +106,27 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
                 ?: AirlineInkBounds(0, 0, image.width, image.height)
         }
     }
-    val painter = remember(bitmap, ink) {
-        if (bitmap != null && ink != null) BitmapPainter(bitmap, IntOffset(ink.left, ink.top), IntSize(ink.width, ink.height),
-            filterQuality = FilterQuality.High) else null
-    }
     val density = LocalDensity.current
     val fontScale = density.fontScale.coerceAtLeast(1f)
     val sourceWidth = ink?.width?.let { with(density) { it.toDp() } }
     val sourceHeight = ink?.height?.let { with(density) { it.toDp() } }
     val darkHeader = MaterialTheme.colorScheme.surfaceContainerLow.luminance() < 0.5f
-    val circular = mark?.circular == true && painter != null
+    val circular = mark?.circular == true && bitmap != null
     val badge = mark?.badge(darkHeader) ?: AirlineBadgeStyle(40f, 40f, 5f, Color.Transparent)
     BoxWithConstraints {
         val badgeWidth = minOf(airlineSourceLimitedBadgeWidth(badge, sourceWidth?.value, sourceHeight?.value).dp, maxWidth)
-        val hasMark = painter != null || vector != null
+        val hasMark = bitmap != null || vector != null
         // At large font sizes or very narrow widths, wrap the whole mark/name layout
         // instead of shrinking the brand to illegibility or squeezing the name.
         val stack = hasMark && airlineMarkStacks(maxWidth.value, badgeWidth.value, fontScale)
         if (stack) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                AirlineBrandBadge(painter, vector, badgeWidth, badge.height.dp, badge.padding.dp, badge.background, circular, sourceWidth, sourceHeight)
+                AirlineBrandBadge(bitmap, ink, vector, badgeWidth, badge.height.dp, badge.padding.dp, badge.background, circular)
                 AirlineBrandName(carrier.name, label)
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (hasMark) AirlineBrandBadge(painter, vector, badgeWidth, badge.height.dp, badge.padding.dp, badge.background, circular, sourceWidth, sourceHeight)
+                if (hasMark) AirlineBrandBadge(bitmap, ink, vector, badgeWidth, badge.height.dp, badge.padding.dp, badge.background, circular)
                 AirlineBrandName(carrier.name, label, Modifier.weight(1f, fill = false))
             }
         }
@@ -140,8 +135,8 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
 
 @Composable
 private fun AirlineBrandBadge(
-    painter: Painter?, vector: ImageVector?, width: Dp, height: Dp, padding: Dp, background: Color,
-    circular: Boolean, sourceWidth: Dp?, sourceHeight: Dp?
+    bitmap: ImageBitmap?, ink: AirlineInkBounds?, vector: ImageVector?, width: Dp, height: Dp, padding: Dp,
+    background: Color, circular: Boolean
 ) {
     Surface(
         color = background,
@@ -150,9 +145,19 @@ private fun AirlineBrandBadge(
     ) {
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             val modifier = Modifier.clipToBounds().let { if (circular) it.clip(CircleShape) else it }
-            if (painter != null && sourceWidth != null && sourceHeight != null) {
-                Image(painter = painter, contentDescription = null,
-                    modifier = modifier.sizeIn(maxWidth = sourceWidth, maxHeight = sourceHeight).fillMaxSize())
+            if (bitmap != null && ink != null) {
+                val density = LocalDensity.current
+                val available = with(density) {
+                    IntSize((width.roundToPx() - 2 * padding.roundToPx()).coerceAtLeast(1),
+                        (height.roundToPx() - 2 * padding.roundToPx()).coerceAtLeast(1))
+                }
+                val target = airlineRasterFit(IntSize(ink.width, ink.height), available)
+                val painter = remember(bitmap, ink, target) {
+                    BitmapPainter(prefilterAirlineRaster(bitmap, ink, target), filterQuality = FilterQuality.None)
+                }
+                // Place the already filtered physical pixels 1:1, including on 1x Wasm.
+                Image(painter = painter, contentDescription = null, contentScale = ContentScale.None,
+                    modifier = modifier.size(with(density) { target.width.toDp() }, with(density) { target.height.toDp() }))
             } else if (vector != null) {
                 Image(imageVector = vector, contentDescription = null, modifier = modifier.fillMaxSize())
             }
