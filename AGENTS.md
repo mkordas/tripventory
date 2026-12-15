@@ -1,5 +1,11 @@
 # Tripventory agent rules
 
+## Container-first development
+- Run all repository development commands inside the full development container documented in .devcontainer/README.md. This includes project scripts, builds, tests, linters, package installs and development services. Do not execute project toolchains on the host.
+- Start it with docker compose -f compose.yaml -f .devcontainer/compose.yaml -f .devcontainer/compose.cli.yaml up --build -d, then run commands through docker compose with the same files and exec dev. Use the full development configuration, not the runtime-only PR preview image.
+- Keep source edits in the mounted checkout. If Docker Engine access is blocked, request the narrow Docker permission required. If the full container cannot run, report the blocker instead of falling back to host execution.
+- Android emulator and iOS/Xcode workflows need platform tooling unavailable in the Linux container. Report these gates as unavailable and rely on CI rather than running host toolchains.
+
 ## Context
 Read ticket, touched code/tests, relevant pinned contracts and sections of:
 - [DOMAIN_RULES](docs/agent/DOMAIN_RULES.md): binding domain/engineering details.
