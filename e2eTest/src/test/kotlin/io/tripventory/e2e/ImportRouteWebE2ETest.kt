@@ -10,11 +10,7 @@ class ImportRouteWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `pasted route dates each leg and review sends the legs to the CSV preview`() = withFailureArtifact {
-        page.navigate(webBaseUrl)
-        page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Import")).clickCompose()
-        page.waitForCondition { page.url().endsWith("#/flights/import") }
-
+        page.navigate("$webBaseUrl/#/flights/import")
         page.fillCompose("Airport codes", "KRK → WAW → TPE")
         page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Build legs")).clickCompose()
         page.getByText("Leg 1: KRK → WAW", Page.GetByTextOptions().setExact(true)).waitFor()
