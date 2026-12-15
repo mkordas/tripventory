@@ -814,7 +814,9 @@ data class FlightLandingDto(
     /** COUNT or TRANSIT when the user overrode the rule for this landing. */
     val overrideMode: String? = null,
     /** The user's transit limit that applied to this decision, in minutes. */
-    val transitThresholdMinutes: Int = 360
+    val transitThresholdMinutes: Int = 360,
+    /** Key of the country in the localized territory names; `null` when unknown. */
+    val countryMapKey: String? = null
 )
 
 /** Why a country counts. No flights means trips or a manual mark count it. */
@@ -1010,7 +1012,9 @@ data class DiscoveryPromptDto(
     /** Sight prompts: one-way car minutes from the airport. */
     val driveMinutes: Int? = null,
     /** Open-jaw prompts: the arrival and departure airports' geo entity ids, for the airport-trip stop (TV-289). */
-    val airportIds: List<String> = emptyList()
+    val airportIds: List<String> = emptyList(),
+    /** Connection prompts: the stay already counts without an answer (the canonical decision for this gap and the user's transit limit); `null` for other kinds. */
+    val countedByDefault: Boolean? = null
 )
 
 @Serializable

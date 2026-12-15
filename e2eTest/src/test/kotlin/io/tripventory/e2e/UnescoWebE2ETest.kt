@@ -41,8 +41,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val worldIcons = page.locator("#world-set-toggle-unesco-sights")
         worldIcons.clickCompose()
         assertThat(iconRows).hasCount(30)
-        assertThat(page.locator("[id^=related-unesco-438-world-unesco-sights-]")).containsText("UNESCO · Cultural")
-        assertThat(page.locator("[id^=related-unesco-303-355-world-unesco-sights-]")).containsText("UNESCO · Natural · 2 properties")
+        assertThat(page.locator("[id^=related-unesco-438-world-unesco-sights-]")).containsText("UNESCO")
+        assertThat(page.locator("[id^=related-unesco-303-355-world-unesco-sights-]")).containsText("UNESCO · 2")
         for (name in listOf("Taj Mahal", "Matterhorn", "Eiffel Tower")) {
             val row = iconRows.filter(Locator.FilterOptions().setHasText(name))
             assertThat(row).hasCount(1)
@@ -61,6 +61,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             "UNESCO action must be a separate target beside the navigation row")
         heritageTrigger.clickCompose()
         assertThat(heritageDetails).containsText("Related UNESCO properties")
+        assertThat(heritageDetails).containsText("UNESCO · Natural")
         assertThat(heritageDetails).containsText("UNESCO #303")
         assertThat(heritageDetails).containsText("Iguazu National Park · Argentina")
         assertThat(heritageDetails).containsText("UNESCO #355")

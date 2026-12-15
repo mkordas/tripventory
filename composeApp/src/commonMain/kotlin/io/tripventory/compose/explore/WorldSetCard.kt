@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -56,9 +58,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.CountryFlag
+import io.tripventory.shared.api.CountryItemDto
+import kotlin.math.roundToInt
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.accent
@@ -84,7 +92,8 @@ internal data class WorldSetMemberPreview(
     val rank: Int? = null,
     val relatedUnescoKind: UnescoKind? = null,
     val relatedUnescoRefs: List<String> = emptyList(),
-    val relatedUnescoLabels: Map<String, String> = emptyMap()
+    val relatedUnescoLabels: Map<String, String> = emptyMap(),
+    val countryName: String? = null
 )
 
 /** Summary model for a curated collectible World Set card on Explore. */
@@ -112,7 +121,8 @@ internal fun WorldSetCard(
     onAction: (() -> Unit)? = null,
     onOpenMember: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier,
-    onBrowseUnesco: ((UnescoKind?) -> Unit)? = null
+    onBrowseUnesco: ((UnescoKind?) -> Unit)? = null,
+    countriesByName: Map<String, CountryItemDto> = emptyMap()
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -180,23 +190,6 @@ internal fun WorldSetCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = tint.copy(alpha = 0.12f)
-                ) {
-                    Text(
-                        text = "${summary.collected} / ${summary.total}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier
-                            .padding(horizontal = 9.dp, vertical = 4.dp)
-                            .semantics { stateDescription = strings.text(UiTextWorld.EXPLORE_SET_PROGRESS, summary.collected, summary.total) }
-                            .testTag("world-set-progress-${summary.id}")
-                    )
-                }
                 if (summary.members.isNotEmpty()) IconButton(
                     onClick = { focus.clearFocus(force = true); expanded = !expanded },
                     modifier = Modifier.testTag("world-set-toggle-${summary.id}")
@@ -212,6 +205,21 @@ internal fun WorldSetCard(
             summary.subtitle?.let { subtitle ->
                 Text(subtitle, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                val countStyle = MaterialTheme.typography.headlineSmall
+                val count = buildAnnotatedString {
+                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = countStyle.fontSize, fontWeight = FontWeight.Bold)) { append(summary.collected.toString()) }
+                    append(" / ${summary.total}")
+                }
+                Text(count, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics {
+                        stateDescription = strings.text(UiTextWorld.EXPLORE_SET_PROGRESS, summary.collected, summary.total)
+                    }.testTag("world-set-progress-${summary.id}"))
+                Text("${(summary.fraction() * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.labelLarge, color = tint)
             }
             WorldSetProgressBar(summary.fraction(), tint)
 
@@ -320,7 +328,8 @@ internal fun WorldSetCard(
                                         WorldSetMemberRow(
                                             member, summary, onOpenMember, Modifier.weight(1f).fillMaxHeight(),
                                             relatedExpanded = member.entityId != null && member.entityId == relatedExpandedId,
-                                            onToggleRelated = { member.entityId?.let(toggleRelated) }
+                                            onToggleRelated = { member.entityId?.let(toggleRelated) },
+                                            countriesByName = countriesByName
                                         )
                                     }
                                 }
@@ -331,7 +340,8 @@ internal fun WorldSetCard(
                                 RelatedUnescoDetails(
                                     member.label, member.relatedUnescoRefs, member.relatedUnescoLabels,
                                     "world-${summary.id}-${member.entityId}",
-                                    onClose = { toggleRelated(requireNotNull(member.entityId)) }
+                                    onClose = { toggleRelated(requireNotNull(member.entityId)) },
+                                    kind = member.relatedUnescoKind
                                 )
                             }
                         }
@@ -367,7 +377,8 @@ private fun WorldSetMemberRow(
     onOpenMember: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
     relatedExpanded: Boolean = false,
-    onToggleRelated: () -> Unit = {}
+    onToggleRelated: () -> Unit = {},
+    countriesByName: Map<String, CountryItemDto> = emptyMap()
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -401,23 +412,18 @@ private fun WorldSetMemberRow(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium
                 )
-                member.unescoKind?.let {
-                    if (summary.id == "unesco-heritage") {
-                        Text(strings.text(it.labelKey()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" }, member.worldSetCodes)
-                    } else {
-                        Text("UNESCO · ${strings.text(it.labelKey())}",
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
-                            member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
-                    }
+                val kindLabel = member.unescoKind?.let {
+                    if (summary.id == "unesco-heritage") strings.text(it.labelKey())
+                    else "UNESCO · ${strings.text(it.labelKey())}"
                 }
-                member.detail?.let { d ->
-                    Text(
-                        text = d,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                CollectionMemberMetadata(
+                    detail = listOfNotNull(member.detail, kindLabel).joinToString(" · ").ifBlank { null },
+                    countryName = member.countryName,
+                    countriesByName = countriesByName
+                )
+                member.unescoKind?.let {
+                    UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
+                        member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
                 }
             }
             if (member.rank != null || member.visited) {
@@ -429,12 +435,15 @@ private fun WorldSetMemberRow(
                     }
                     if (member.visited) CollectionVisitMark()
                 }
+            } else if (relatedKind == null && memberId != null && onOpenMember != null) {
+                Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             }
         }
         relatedKind?.let { kind ->
             RelatedUnescoLabel(kind, member.relatedUnescoRefs, relatedExpanded,
                 "world-${summary.id}-$memberId", onToggleRelated,
-                modifier = Modifier.padding(end = 8.dp, top = 4.dp, bottom = 4.dp).widthIn(max = 132.dp))
+                modifier = Modifier.padding(end = 8.dp, top = 4.dp, bottom = 4.dp).widthIn(max = 112.dp))
         }
     }
 }
@@ -452,23 +461,21 @@ internal fun CollectionPageControls(
     modifier: Modifier = Modifier.fillMaxWidth()
 ) {
     val strings = LocalUiStrings.current
-    Row(modifier, horizontalArrangement = Arrangement.Center,
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { onPrevious?.invoke() }, enabled = onPrevious != null,
+        FilledTonalIconButton(onClick = { onPrevious?.invoke() }, enabled = onPrevious != null,
             modifier = Modifier.testTag(previousTag)) {
             Icon(Icons.Filled.KeyboardArrowLeft,
-                contentDescription = strings.text(UiTextWorld.EXPLORE_SET_PREVIOUS_PAGE))
+                contentDescription = strings.text(UiTextWorld.EXPLORE_SET_PREVIOUS_PAGE), modifier = Modifier.size(28.dp))
         }
         val range = if (count == 0) "0" else "${offset + 1}–${offset + count}"
-        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Text(if (total != null) "$range / $total" else range,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
-                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
-        }
-        IconButton(onClick = { onNext?.invoke() }, enabled = onNext != null,
+        Text(if (total != null) "$range / $total" else range,
+            modifier = Modifier.padding(horizontal = 6.dp),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FilledTonalIconButton(onClick = { onNext?.invoke() }, enabled = onNext != null,
             modifier = Modifier.testTag(nextTag)) {
             Icon(Icons.Filled.KeyboardArrowRight,
-                contentDescription = strings.text(UiTextWorld.EXPLORE_SET_NEXT_PAGE))
+                contentDescription = strings.text(UiTextWorld.EXPLORE_SET_NEXT_PAGE), modifier = Modifier.size(28.dp))
         }
     }
 }
@@ -484,13 +491,16 @@ internal fun RelatedUnescoLabel(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
-    val count = if (refs.size > 1) " · ${strings.text(UiTextWorld.UNESCO_RELATED_COUNT, refs.size)}" else ""
-    val shape = RoundedCornerShape(12.dp)
+    val count = if (refs.size > 1) " · ${refs.size}" else ""
+    val description = "UNESCO · ${strings.text(kind.labelKey())}" +
+        if (refs.size > 1) " · ${strings.text(UiTextWorld.UNESCO_RELATED_COUNT, refs.size)}" else ""
+    val shape = RoundedCornerShape(24.dp)
     Surface(
         modifier = modifier.heightIn(min = 48.dp).clip(shape)
             .clickable(role = Role.Button,
                 onClickLabel = strings.text(if (expanded) UiTextWorld.UNESCO_RELATED_HIDE else UiTextWorld.UNESCO_RELATED_SHOW),
                 onClick = onToggle)
+            .semantics { stateDescription = description }
             .testTag("related-unesco-${refs.joinToString("-")}-$scope"),
         shape = shape,
         color = if (expanded) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
@@ -500,8 +510,9 @@ internal fun RelatedUnescoLabel(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("UNESCO · ${strings.text(kind.labelKey())}$count",
-                style = MaterialTheme.typography.labelMedium,
+            Text("UNESCO$count",
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1, softWrap = false,
                 color = if (expanded) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f, fill = false))
             Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
@@ -518,7 +529,8 @@ internal fun RelatedUnescoDetails(
     labels: Map<String, String>,
     scope: String,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    kind: UnescoKind? = null
 ) {
     val strings = LocalUiStrings.current
     val uriHandler = LocalUriHandler.current
@@ -539,6 +551,8 @@ internal fun RelatedUnescoDetails(
                     Text(strings.text(UiText.DONE))
                 }
             }
+            kind?.let { Text("UNESCO · ${strings.text(it.labelKey())}",
+                style = MaterialTheme.typography.labelMedium, color = it.tint()) }
             Text(strings.text(UiTextWorld.UNESCO_RELATED_EXPLANATION),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             refs.filter { it.isNotEmpty() && it.all(Char::isDigit) }.forEach { ref ->
@@ -564,6 +578,39 @@ internal fun RelatedUnescoDetails(
                 }
             }
         }
+    }
+}
+
+/** Use only unique names from the localized country catalogue. Unknown or ambiguous geography stays text-only. */
+internal fun collectionCountriesByName(countries: List<CountryItemDto>): Map<String, CountryItemDto> =
+    countries.groupBy { it.name.trim() }.mapNotNull { (name, matches) ->
+        matches.singleOrNull()?.let { name to it }
+    }.toMap()
+
+@Composable
+internal fun CollectionMemberMetadata(
+    detail: String?,
+    countryName: String?,
+    countriesByName: Map<String, CountryItemDto>
+) {
+    if (detail.isNullOrBlank()) return
+    val flags = remember(countryName, countriesByName) {
+        val name = countryName?.trim().orEmpty()
+        val exact = countriesByName[name]
+        if (exact != null) listOf(exact)
+        else {
+            val names = name.split(",").map(String::trim)
+            val matches = names.mapNotNull(countriesByName::get)
+            if (names.size in 2..3 && matches.size == names.size && matches.distinctBy { it.geoEntityId }.size == matches.size)
+                matches else emptyList()
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        flags.forEach { item ->
+            CountryFlag(item, modifier = Modifier.width(20.dp).height(16.dp),
+                emojiSize = MaterialTheme.typography.labelMedium.fontSize)
+        }
+        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

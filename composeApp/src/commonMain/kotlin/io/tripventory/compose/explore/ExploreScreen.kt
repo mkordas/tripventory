@@ -391,6 +391,7 @@ private fun ExploreHubContent(
         scope.launch { searchInView.bringIntoView() }
     }
 
+    val countriesByName = remember(countryProgress) { collectionCountriesByName(countryProgress?.countries.orEmpty()) }
     val worldSetEntries = remember(countryProgress, activeCountries, sights, unescoSights, airportSets, strings) {
         buildList<Pair<WorldSetSummary, (() -> Unit)?>> {
             countryProgress?.let { progress ->
@@ -421,6 +422,7 @@ private fun ExploreHubContent(
                                 label = sight.name,
                                 rank = sight.rank,
                                 detail = sight.countryName,
+                                countryName = sight.countryName,
                                 visited = sight.visited,
                                 entityId = sight.geoEntityId,
                                 unescoKind = unescoKind(sight.unescoKind),
@@ -624,7 +626,7 @@ private fun ExploreHubContent(
                     val featured = worldSetEntries.filter { it.first.id == "unesco-heritage" || it.first.id == "unesco-sights" }
                     featured.forEach { (summary, action) ->
                         key(summary.id) {
-                            WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
+                            WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity, countriesByName = countriesByName,
                                 onBrowseUnesco = if (summary.id == "unesco-heritage") ::browseUnesco else null)
                         }
                     }
@@ -633,7 +635,7 @@ private fun ExploreHubContent(
                             verticalAlignment = Alignment.Top) {
                             pair.forEach { (summary, action) ->
                                 key(summary.id) {
-                                    WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
+                                    WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity, countriesByName = countriesByName,
                                         modifier = Modifier.weight(1f))
                                 }
                             }
@@ -646,7 +648,7 @@ private fun ExploreHubContent(
 
         ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections", collectionsInView)
         CollectionsCard(api = api, accountNamespace = accountNamespace, active = active, placeCatalogue = placeCatalogue,
-            onOpenEntity = onOpenEntity, showHeading = false, representedSystemCodes = buildSet {
+            onOpenEntity = onOpenEntity, showHeading = false, countriesByName = countriesByName, representedSystemCodes = buildSet {
                 if (sights.isNotEmpty()) add("WORLD_ICONS_250")
                 if (unescoSights.isNotEmpty()) add("WORLD_UNESCO")
             })

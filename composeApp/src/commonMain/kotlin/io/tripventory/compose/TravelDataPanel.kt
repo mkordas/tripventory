@@ -62,6 +62,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.compose.explore.CollectionMemberMetadata
 import io.tripventory.shared.api.CollectionDto
 import io.tripventory.shared.api.CollectionMemberDto
 import io.tripventory.shared.api.CreateCollectionRequestDto
@@ -404,7 +406,8 @@ internal fun CollectionsCard(
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     onOpenEntity: ((String) -> Unit)? = null,
     showHeading: Boolean = true,
-    representedSystemCodes: Set<String> = emptySet()
+    representedSystemCodes: Set<String> = emptySet(),
+    countriesByName: Map<String, CountryItemDto> = emptyMap()
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -681,6 +684,7 @@ internal fun CollectionsCard(
                                         CollectionMemberRow(
                                             member = member,
                                             showType = member.entityType != "ATTRACTION",
+                                            countriesByName = countriesByName,
                                             modifier = Modifier.weight(1f).fillMaxHeight(),
                                             onOpen = onOpenEntity?.let { open -> { focus.clearFocus(force = true); open(member.geoEntityId) } },
                                             onRemove = if (editable && editingMembers) ({
@@ -714,7 +718,8 @@ internal fun CollectionsCard(
                                 unescoKind(it.relatedUnescoKind) != null && it.relatedUnescoRefs.isNotEmpty() }?.let { member ->
                                 RelatedUnescoDetails(
                                     member.name, member.relatedUnescoRefs, member.relatedUnescoLabels,
-                                    "collection-${member.geoEntityId}", onClose = { toggleRelated(member.geoEntityId) }
+                                    "collection-${member.geoEntityId}", onClose = { toggleRelated(member.geoEntityId) },
+                                    kind = unescoKind(member.relatedUnescoKind)
                                 )
                             }
                         }
@@ -826,7 +831,8 @@ private fun CollectionMemberRow(
     removalEnabled: Boolean,
     modifier: Modifier = Modifier,
     relatedExpanded: Boolean = false,
-    onToggleRelated: () -> Unit = {}
+    onToggleRelated: () -> Unit = {},
+    countriesByName: Map<String, CountryItemDto> = emptyMap()
 ) {
     val strings = LocalUiStrings.current
     val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
@@ -858,23 +864,21 @@ private fun CollectionMemberRow(
                     Text(member.name, style = MaterialTheme.typography.bodyMedium,
                         fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium)
                     val kind = unescoKind(member.unescoKind)
-                    if (kind != null) Text("UNESCO · ${strings.text(kind.labelKey())}",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    else if (relatedKind == null && showType) Text(
-                        localizedEntityType(strings, member.entityType),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    val classification = if (kind != null) "UNESCO · ${strings.text(kind.labelKey())}"
+                        else if (relatedKind == null && showType) localizedEntityType(strings, member.entityType) else null
+                    CollectionMemberMetadata(
+                        detail = listOfNotNull(member.countryName?.takeIf { it.isNotBlank() }, classification)
+                            .joinToString(" · ").ifBlank { null },
+                        countryName = member.countryName,
+                        countriesByName = countriesByName
                     )
-                    member.countryName?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
                 }
                 if (member.visited) CollectionVisitMark()
             }
             if (relatedKind != null) {
                 RelatedUnescoLabel(relatedKind, member.relatedUnescoRefs, relatedExpanded,
                     "collection-${member.geoEntityId}", onToggleRelated,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp).widthIn(max = 132.dp))
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp).widthIn(max = 112.dp))
             }
             if (onRemove != null) IconButton(
                 onClick = onRemove,

@@ -35,8 +35,17 @@ internal fun CollectionArtwork(
             (thumbnailCategoryCode != null || kind != null || fallbackCategory != CollectibleCategory.LANDMARK) }
         ?: CollectibleCategory.fromPlaceCode(thumbnailCategoryCode)
         ?: kind?.emblem() ?: fallbackCategory
-    // Heritage colour communicates classification; ordinary category icons use a neutral accent.
-    val tint = kind?.tint() ?: MaterialTheme.colorScheme.onSurfaceVariant
+    // Heritage classification has priority. Otherwise use the existing semantic palette for recognisable category families.
+    val tint = kind?.tint() ?: when (category) {
+        CollectibleCategory.NATIONAL_PARK, CollectibleCategory.LANDSCAPE, CollectibleCategory.ISLAND ->
+            io.tripventory.compose.TripventorySemanticColors.success
+        CollectibleCategory.CASTLE, CollectibleCategory.MONUMENT, CollectibleCategory.SACRED,
+        CollectibleCategory.RUINS, CollectibleCategory.OLD_TOWN, CollectibleCategory.PREHISTORIC,
+        CollectibleCategory.DESERT -> MaterialTheme.colorScheme.tertiary
+        CollectibleCategory.WATERFALL, CollectibleCategory.GLACIER, CollectibleCategory.TRANSPORT_HUB ->
+            MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
     val pictogram = if (entityType == "ATTRACTION") CollectibleEmblems.collectionPictogram(artKey) else null
     val fallback: @Composable () -> Unit = {
         if (pictogram != null) {

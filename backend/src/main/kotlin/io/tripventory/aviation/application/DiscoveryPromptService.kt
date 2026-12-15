@@ -79,7 +79,8 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
                    + EXTRACT(MINUTE FROM COALESCE(f.actual_arrival_local, f.scheduled_arrival_local))::int) AS arrival_minute,
                   COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) AS departure_day,
                   COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) AS arrival_day,
-                  EXISTS (SELECT 1 FROM flight_country_stay_override s WHERE s.activity_id = a.id AND s.user_id = a.user_id) AS stay_decided
+                  EXISTS (SELECT 1 FROM flight_country_stay_override s WHERE s.activity_id = a.id AND s.user_id = a.user_id) AS stay_decided,
+                  (SELECT s.mode FROM flight_country_stay_override s WHERE s.activity_id = a.id AND s.user_id = a.user_id) AS stay_mode
              FROM activity a
              JOIN flight_activity f ON f.activity_id = a.id
              JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id
@@ -97,6 +98,7 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
                 departureAtMillis = if (dateOnly) null else rs.getTimestamp("departure_at")?.toInstant()?.toEpochMilli(),
                 arrivalAtMillis = if (dateOnly) null else rs.getTimestamp("arrival_at")?.toInstant()?.toEpochMilli(),
                 stayDecided = rs.getBoolean("stay_decided"),
+                stayMode = rs.getString("stay_mode"),
                 arrivalMinuteOfDay = if (dateOnly) null else rs.getObject("arrival_minute")?.let { (it as Number).toInt() }
             )
         },

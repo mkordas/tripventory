@@ -9,6 +9,13 @@ package io.tripventory.shared.domain
  * `LANDSCAPE`, `MONUMENT`, `NATIONAL_PARK`, `VOLCANO`, `GLACIER`, `CAVE`, `WATERFALL`, `ISLAND`, `MOUNTAIN_PEAK`, `DESERT`).
  */
 object UnescoPinCategory {
+    // Curated presentation hints from the official property descriptions; never stored as catalogue facts.
+    private val verifiedNames = mapOf(
+        "mathildenhöhe darmstadt" to "MONUMENT", // whc.unesco.org/en/list/1614/
+        "shum sites of speyer, worms and mainz" to "SACRED", // whc.unesco.org/en/list/1636/
+        "messel pit fossil site" to "LANDSCAPE" // whc.unesco.org/en/list/720/ (geological site)
+    )
+
     private val rules: List<Pair<String, List<String>>> = listOf(
         "PREHISTORIC" to listOf("rock art", "rock-art", "rock drawing", "petroglyph", "megalith", "stonehenge", "prehistoric", "neolithic", "paleolithic", "palaeolithic", "mounds", "dolmen", "cave painting"),
         "NATIONAL_PARK" to listOf("national park", "nature reserve", "natural reserve", "forest", "wilderness", "biosphere", "natural park", "game reserve"),
@@ -22,7 +29,7 @@ object UnescoPinCategory {
         "SACRED" to listOf("cathedral", "church", "basilica", "abbey", "monaster", "convent", "mosque", "temple", "pagoda", "synagogue", "shrine", "mission", "sanctuary", "priory", "minster", "stupa", "pilgrimage"),
         "RUINS" to listOf("ruins", "archaeological", "archeological", "ancient", "roman", "necropolis", "limes", "acropolis", "forum", "amphitheatre", "pompeii", "petra", "carthage"),
         "CASTLE" to listOf("castle", "fortress", "fort ", "forts", "citadel", "fortification", "kremlin", "walls", "walled", "bastion", "defensive"),
-        "INDUSTRIAL" to listOf("bridge", "canal", "aqueduct", "railway", "industrial", "mining", "mines", "saltworks", "ironworks", "viaduct", "lighthouse", "dam "),
+        "INDUSTRIAL" to listOf("bridge", "canal", "aqueduct", "railway", "industrial", "mining", "mines", " mine ", "saltworks", "ironworks", "viaduct", "lighthouse", "dam "),
         "OLD_TOWN" to listOf("historic centre", "historic center", "old town", "medina", "historic town", "city of", "town of", "old city", "historic district", "historic city", "quarter", "bazaar", "villages"),
         "MONUMENT" to listOf("palace", "monument", "tomb", "mausole", "pyramid", "memorial", "opera", "theatre", "museum", "library", "university", "architecture", "works of", "tower", "gate", "house"),
         "LANDSCAPE" to listOf("landscape", "garden", "vineyard", "terraces", "cultural", "lake", "delta", "coast", "reef", "wadden", "bay", "wetland", "park", "valley", "river")
@@ -42,7 +49,11 @@ object UnescoPinCategory {
 
     /** The pin category code for [englishName], or `null` when no rule matches. First matching rule wins; the order above is deliberate. */
     fun classify(englishName: String): String? {
-        val name = " " + englishName.lowercase() + " "
+        val normalized = englishName.trim().lowercase()
+        verifiedNames[normalized]?.let { return it }
+        val name = " " + normalized + " "
+        // A named wooden church in a mountain region is still a church, not a peak.
+        if ("wooden church" in name || "wooden tserkva" in name) return "SACRED"
         return rules.firstOrNull { (_, words) -> words.any { it in name } }?.first
     }
 }

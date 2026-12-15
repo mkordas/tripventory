@@ -89,6 +89,23 @@ class ScreenshotSelectionTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 screens.validate_files(directory, plan)
 
+    def test_tested_merge_base_uses_raw_parents_not_event_base(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        raw = f"tree {'d' * 40}\nparent {base}\nparent {head}\n\nparent {'e' * 40}\n"
+        with patch.object(screens.subprocess, "check_output", side_effect=[revision + "\n", raw]):
+            self.assertEqual(screens.tested_merge_base(head, revision), base)
+        with patch.object(screens.subprocess, "check_output", side_effect=[revision + "\n", raw]):
+            with self.assertRaisesRegex(ValueError, "merge parents"):
+                screens.tested_merge_base("f" * 40, revision)
+        with patch.object(screens.subprocess, "check_output", return_value="e" * 40 + "\n"):
+            with self.assertRaisesRegex(ValueError, "Checked-out revision"):
+                screens.tested_merge_base(head, revision)
+        for malformed in (f"tree {'d' * 40}\nparent {head}\n\nmessage",
+                          f"tree {'d' * 40}\nparent {base}\nparent {head}\nparent {'e' * 40}\n\nmessage"):
+            with patch.object(screens.subprocess, "check_output", side_effect=[revision + "\n", malformed]):
+                with self.assertRaisesRegex(ValueError, "merge parents"):
+                    screens.tested_merge_base(head, revision)
+
     def test_live_pr_scope_and_plan_changes(self):
         head = "a" * 40
         revision = "b" * 40
@@ -123,7 +140,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
         self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
         all_views = [name for group in screens.VIEWS.values() for name, _ in group]
-        self.assertEqual(len(screens.scenario_filters(root, all_views)), 18)
+        self.assertEqual(len(screens.scenario_filters(root, all_views)), 20)
         startup = ["web-startup-wide", "web-startup-phone", "web-startup-error"]
         owners = screens.scenario_filters(root, startup)
         self.assertEqual(len(owners), 2)
@@ -142,7 +159,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
         code = "\n".join(f.read_text() for f in root.glob("*.kt"))
         import re
-        checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"\)', code)
+        checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"(?:, stable = true)?\)', code)
         for wide, phone in re.findall(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', code):
             checkpoints.extend([wide, phone])
         self.assertEqual(len(checkpoints), len(set(checkpoints)), "Duplicate capture checkpoints")

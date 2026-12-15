@@ -36,7 +36,7 @@ internal object UnescoSetSummary {
             WorldSetMemberPreview(label = it.name, detail = detail(it, countries, components), visited = it.visited, entityId = it.geoEntityId,
                 unescoKind = unescoKind(it.unescoKind), artKey = it.illustrationAssetKey,
                 categoryCode = it.categoryCode, worldSetCodes = it.worldSetCodes,
-                thumbnailCategoryCode = it.thumbnailCategoryCode)
+                thumbnailCategoryCode = it.thumbnailCategoryCode, countryName = it.countryName)
         }
     )
 }
