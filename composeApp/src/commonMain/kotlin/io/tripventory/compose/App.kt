@@ -357,10 +357,17 @@ fun App(
             androidx.compose.foundation.text.selection.SelectionContainer {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val expandedLayout = maxWidth >= 840.dp
+                val railWidth = if (expandedLayout) 96.dp else 0.dp
+                val mainContentMaxWidth = 1040.dp
+                val bodyWidth = maxWidth - railWidth
+                val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
+                // The centered list already clears the 56 dp FAB in the side gutter on wide screens.
+                // Keep 8 dp between the FAB and the content, or reserve vertical scroll clearance.
+                val bottomContentPadding = if (hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp) 96.dp else 20.dp
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
-                            modifier = Modifier.width(96.dp),
+                            modifier = Modifier.width(railWidth),
                             containerColor = MaterialTheme.colorScheme.surface,
                             header = {
                                 Text(
@@ -403,8 +410,8 @@ fun App(
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = 1040.dp).fillMaxSize().testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 96.dp),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item {
@@ -797,7 +804,7 @@ fun App(
                     }
                 }
             }}
-                            if (pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }) {
+                            if (hasSyncConflicts) {
                                 OutlinedButton(
                                     onClick = { showConflictDrawer = true },
                                     modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
