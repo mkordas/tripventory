@@ -62,17 +62,13 @@ import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
-import io.tripventory.compose.art.InkState
-import io.tripventory.compose.art.LocalPlaceArtStore
-import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.explore.CollectionArtwork
 import io.tripventory.compose.explore.WhenPick
 import io.tripventory.compose.explore.WORLD_SET_PAGE_SIZE
-import io.tripventory.compose.explore.entityTypeIcon
-import io.tripventory.compose.explore.emblem
+import io.tripventory.compose.explore.labelKey
 import io.tripventory.compose.explore.setEmblemCategory
 import io.tripventory.compose.explore.tint
 import io.tripventory.compose.explore.unescoKind
-import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblem
 import io.tripventory.shared.domain.CheckInDates
 import kotlinx.coroutines.delay
@@ -388,7 +384,8 @@ internal fun CollectionsCard(
     active: Boolean,
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     onOpenEntity: ((String) -> Unit)? = null,
-    showHeading: Boolean = true
+    showHeading: Boolean = true,
+    representedSystemCodes: Set<String> = emptySet()
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -399,7 +396,9 @@ internal fun CollectionsCard(
         mutableStateOf(readCache.load(OfflineReadCache.KEY_COLLECTIONS, ListSerializer(CollectionDto.serializer())).orEmpty())
     }
     var selectedCollection by remember(accountNamespace) { mutableStateOf<String?>(null) }
-    val selected = collections.firstOrNull { it.id == selectedCollection }
+    // World Sets already present in this screen are not repeated in the general picker.
+    val availableCollections = collections.filterNot { it.systemCode in representedSystemCodes }
+    val selected = availableCollections.firstOrNull { it.id == selectedCollection }
     val editable = selected?.editable == true
     var choosing by remember(accountNamespace) { mutableStateOf(false) }
     var creating by remember(accountNamespace) { mutableStateOf(false) }
@@ -412,25 +411,40 @@ internal fun CollectionsCard(
     var editingMembers by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
     var memberBusy by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    var memberLoadError by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
+    var memberLoadVersion by remember(accountNamespace, selectedCollection) { mutableStateOf(0) }
+    var collectionsLoadVersion by remember(accountNamespace) { mutableStateOf(0) }
     LaunchedEffect(strings.language.code) { message = null }
 
     suspend fun refreshCollections() {
+        val version = ++collectionsLoadVersion
         cancellableRunCatching { api.listCollections() }.onSuccess { list ->
-            collections = list
-            readCache.save(OfflineReadCache.KEY_COLLECTIONS, ListSerializer(CollectionDto.serializer()), list)
-            if (selectedCollection == null || list.none { it.id == selectedCollection }) {
-                selectedCollection = list.firstOrNull { it.editable }?.id
+            if (version == collectionsLoadVersion) {
+                collections = list
+                readCache.save(OfflineReadCache.KEY_COLLECTIONS, ListSerializer(CollectionDto.serializer()), list)
+                if (selectedCollection == null || list.none { it.id == selectedCollection }) {
+                    selectedCollection = list.firstOrNull { it.editable }?.id
+                }
             }
-        }.onFailure { if (collections.isEmpty()) message = strings.text(UiText.LOAD_COLLECTIONS_FAILED) }
+        }.onFailure { if (version == collectionsLoadVersion && collections.isEmpty()) message = strings.text(UiText.LOAD_COLLECTIONS_FAILED) }
     }
     suspend fun refreshMembers() {
         val id = selectedCollection ?: return
+        val version = ++memberLoadVersion
+        memberLoadError = false
         cancellableRunCatching { api.listCollectionMembers(id) }
-            .onSuccess { if (selectedCollection == id) { members = it; membersLoaded = true } }
-            .onFailure { if (selectedCollection == id) message = strings.text(UiText.LOAD_MEMBERS_FAILED) }
+            .onSuccess { if (selectedCollection == id && version == memberLoadVersion) { members = it; membersLoaded = true } }
+            .onFailure { if (selectedCollection == id && version == memberLoadVersion) memberLoadError = true }
     }
     LaunchedEffect(api, active) { if (active) refreshCollections() }
-    LaunchedEffect(api, active, selectedCollection, strings.language.code) { if (active) refreshMembers() }
+    LaunchedEffect(api, active, selectedCollection, selected?.id, strings.language.code) {
+        if (active && selected != null) refreshMembers()
+    }
+    LaunchedEffect(representedSystemCodes, availableCollections, selectedCollection) {
+        if (selectedCollection != null && collections.any { it.id == selectedCollection } && selected == null) {
+            selectedCollection = availableCollections.firstOrNull { it.editable }?.id
+        }
+    }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -449,7 +463,7 @@ internal fun CollectionsCard(
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 640.dp) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        collections.filter { it.id != selectedCollection }.chunked(columns).forEach { group ->
+                        availableCollections.filter { it.id != selectedCollection }.chunked(columns).forEach { group ->
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 group.forEach { collection ->
                                     CollectionChoice(
@@ -461,6 +475,7 @@ internal fun CollectionsCard(
                                             message = null
                                             selectedCollection = collection.id
                                             choosing = false
+                                            creating = false
                                         },
                                         modifier = Modifier.weight(1f).testTag("collection-select-${collection.systemCode ?: collection.id}")
                                     )
@@ -501,7 +516,7 @@ internal fun CollectionsCard(
                     }
                 }, enabled = name.isNotBlank() && !memberBusy, modifier = Modifier.testTag("collection-create")) { Text(strings.text(UiText.CREATE)) }
             }
-            if (selected != null && editable) {
+            if (selected != null && editable && !choosing) {
                 OutlinedTextField(memberQuery, { value ->
                     memberQuery = value
                     placeOptions = emptyList()
@@ -551,18 +566,23 @@ internal fun CollectionsCard(
                 ) { Text(strings.text(if (editingMembers) UiText.DISMISS else UiText.EDIT)) }
             }
             if (selected != null && !choosing) {
-                if (members.size > WORLD_SET_PAGE_SIZE) OutlinedTextField(
+                if (members.size > WORLD_SET_PAGE_SIZE || memberFilter.isNotBlank()) OutlinedTextField(
                     value = memberFilter,
                     onValueChange = { memberFilter = it; visibleCount = WORLD_SET_PAGE_SIZE },
                     label = { Text(strings.text(UiText.SEARCH_PLACE)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("collection-member-filter")
                 )
+                if (memberLoadError) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(strings.text(UiText.LOAD_MEMBERS_FAILED), modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { scope.launch { refreshMembers() } }) { Text(strings.text(UiText.STATE_RETRY)) }
+                } else if (!membersLoaded) Text(strings.text(UiText.STATE_LOADING), style = MaterialTheme.typography.bodyMedium)
                 val filtered = remember(members, memberFilter) {
                     members.filter { it.name.contains(memberFilter.trim(), ignoreCase = true) }
                 }
                 val showMemberType = remember(members) { members.any { it.entityType != members.firstOrNull()?.entityType } }
-                if (membersLoaded && filtered.isEmpty()) Text(
+                if (membersLoaded && !memberLoadError && filtered.isEmpty()) Text(
                     strings.text(UiText.STATE_EMPTY), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -676,17 +696,13 @@ private fun CollectionMemberRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (member.entityType == "ATTRACTION") {
-                    CollectionMemberArtwork(member)
-                } else {
-                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                        Icon(entityTypeIcon(member.entityType), contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
-                    }
-                }
+                CollectionArtwork(member.artKey, member.categoryCode, unescoKind(member.unescoKind),
+                    member.visited, member.entityType)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(member.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    if (showType) Text(
+                    Text(member.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    val kind = unescoKind(member.unescoKind)
+                    if (kind != null) Text(strings.text(kind.labelKey()), style = MaterialTheme.typography.labelSmall, color = kind.tint())
+                    else if (showType) Text(
                         localizedEntityType(strings, member.entityType),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -703,31 +719,6 @@ private fun CollectionMemberRow(
                 Icon(Icons.Filled.Delete, contentDescription = "${strings.text(UiText.REMOVE)}: ${member.name}",
                     tint = MaterialTheme.colorScheme.error)
             }
-        }
-    }
-}
-
-/** Real art when published; otherwise a category emblem, never a fake individual illustration. */
-@Composable
-private fun CollectionMemberArtwork(member: CollectionMemberDto) {
-    val store = LocalPlaceArtStore.current
-    var drawing by remember(store, member.artKey) { mutableStateOf(store.getSyncOrNull(member.artKey)) }
-    LaunchedEffect(store, member.artKey) {
-        if (drawing == null && !member.artKey.isNullOrBlank()) drawing = store.get(member.artKey)
-    }
-    val kind = unescoKind(member.unescoKind)
-    val category = CollectibleCategory.fromPlaceCode(member.categoryCode)
-        ?.takeUnless { it == CollectibleCategory.LANDMARK && kind != null }
-        ?: kind?.emblem() ?: CollectibleCategory.LANDMARK
-    val tint = kind?.tint() ?: MaterialTheme.colorScheme.tertiary
-    if (drawing != null) {
-        PlaceArt(member.artKey, category, if (member.visited) InkState.INKED else InkState.GHOST, 48.dp, reducedMotion = true)
-    } else {
-        Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center
-        ) {
-            CollectibleEmblem(category, tint, Modifier.size(24.dp))
         }
     }
 }
