@@ -1,8 +1,10 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
@@ -20,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -35,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.layout.Layout
@@ -57,11 +63,17 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 import io.tripventory.compose.art.InkState
+import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.explore.WhenPick
 import io.tripventory.compose.explore.WORLD_SET_PAGE_SIZE
 import io.tripventory.compose.explore.entityTypeIcon
+import io.tripventory.compose.explore.emblem
+import io.tripventory.compose.explore.setEmblemCategory
+import io.tripventory.compose.explore.tint
+import io.tripventory.compose.explore.unescoKind
 import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.compose.icons.CollectibleEmblem
 import io.tripventory.shared.domain.CheckInDates
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -375,7 +387,8 @@ internal fun CollectionsCard(
     accountNamespace: String,
     active: Boolean,
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
-    onOpenEntity: ((String) -> Unit)? = null
+    onOpenEntity: ((String) -> Unit)? = null,
+    showHeading: Boolean = true
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -388,6 +401,10 @@ internal fun CollectionsCard(
     var selectedCollection by remember(accountNamespace) { mutableStateOf<String?>(null) }
     val selected = collections.firstOrNull { it.id == selectedCollection }
     val editable = selected?.editable == true
+    var choosing by remember(accountNamespace) { mutableStateOf(false) }
+    var creating by remember(accountNamespace) { mutableStateOf(false) }
+    var memberFilter by remember(accountNamespace, selectedCollection) { mutableStateOf("") }
+    var membersLoaded by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
     var memberQuery by remember(accountNamespace, selectedCollection) { mutableStateOf("") }
     var placeOptions by remember(accountNamespace, selectedCollection) { mutableStateOf(emptyList<PlaceDto>()) }
     var members by remember(accountNamespace, selectedCollection) { mutableStateOf(emptyList<CollectionMemberDto>()) }
@@ -409,16 +426,60 @@ internal fun CollectionsCard(
     suspend fun refreshMembers() {
         val id = selectedCollection ?: return
         cancellableRunCatching { api.listCollectionMembers(id) }
-            .onSuccess { if (selectedCollection == id) members = it }
+            .onSuccess { if (selectedCollection == id) { members = it; membersLoaded = true } }
             .onFailure { if (selectedCollection == id) message = strings.text(UiText.LOAD_MEMBERS_FAILED) }
     }
     LaunchedEffect(api, active) { if (active) refreshCollections() }
     LaunchedEffect(api, active, selectedCollection, strings.language.code) { if (active) refreshMembers() }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text(strings.text(UiText.COLLECTIONS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (showHeading) Text(strings.text(UiText.COLLECTIONS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (selected != null) {
+                CollectionChoice(
+                    collection = selected,
+                    selected = true,
+                    enabled = !memberBusy,
+                    onClick = { focus.clearFocus(force = true); choosing = !choosing },
+                    showArrow = true,
+                    modifier = Modifier.testTag("collection-picker")
+                )
+            }
+            if (selected == null || choosing) {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val columns = if (maxWidth >= 640.dp) 2 else 1
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        collections.filter { it.id != selectedCollection }.chunked(columns).forEach { group ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                group.forEach { collection ->
+                                    CollectionChoice(
+                                        collection = collection,
+                                        selected = false,
+                                        enabled = !memberBusy,
+                                        onClick = {
+                                            focus.clearFocus(force = true)
+                                            message = null
+                                            selectedCollection = collection.id
+                                            choosing = false
+                                        },
+                                        modifier = Modifier.weight(1f).testTag("collection-select-${collection.systemCode ?: collection.id}")
+                                    )
+                                }
+                                if (group.size < columns) Box(Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+            }
+            TextButton(
+                onClick = { focus.clearFocus(force = true); creating = !creating },
+                enabled = !memberBusy,
+                modifier = Modifier.testTag("collection-new-toggle")
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(strings.text(if (creating) UiText.COMMON_CANCEL else UiText.NEW_COLLECTION), modifier = Modifier.padding(start = 6.dp))
+            }
+            if (creating) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(name, { name = it }, modifier = Modifier.weight(1f).testTag("collection-name"), label = { Text(strings.text(UiText.NEW_COLLECTION)) }, singleLine = true)
                 Button(onClick = {
                     focus.clearFocus(force = true)
@@ -428,6 +489,8 @@ internal fun CollectionsCard(
                             cancellableRunCatching { api.createCollection(CreateCollectionRequestDto(name)) }
                                 .onSuccess { created ->
                                     name = ""
+                                    creating = false
+                                    choosing = false
                                     collections = listOf(created) + collections
                                     selectedCollection = created.id
                                     refreshCollections()
@@ -437,27 +500,6 @@ internal fun CollectionsCard(
                         } finally { memberBusy = false }
                     }
                 }, enabled = name.isNotBlank() && !memberBusy, modifier = Modifier.testTag("collection-create")) { Text(strings.text(UiText.CREATE)) }
-            }
-            collections.forEach { collection ->
-                val title = collection.nameKey?.let { key -> strings.text(key).takeIf { it != key } } ?: collection.name
-                val label = strings.text(UiText.COLLECTION_PROGRESS, title, collection.visitedCount, collection.memberCount)
-                val tag = "collection-select-${collection.systemCode ?: collection.id}"
-                if (selectedCollection == collection.id) Button(
-                    onClick = { selectedCollection = collection.id },
-                    modifier = Modifier.fillMaxWidth().testTag(tag)
-                ) {
-                    Text(label)
-                } else OutlinedButton(
-                    onClick = {
-                        focus.clearFocus(force = true)
-                        message = null
-                        selectedCollection = collection.id
-                    },
-                    enabled = !memberBusy,
-                    modifier = Modifier.fillMaxWidth().testTag(tag)
-                ) {
-                    Text(label)
-                }
             }
             if (selected != null && editable) {
                 OutlinedTextField(memberQuery, { value ->
@@ -508,10 +550,24 @@ internal fun CollectionsCard(
                     modifier = Modifier.align(Alignment.End).testTag("collection-edit-members")
                 ) { Text(strings.text(if (editingMembers) UiText.DISMISS else UiText.EDIT)) }
             }
-            if (selected != null) {
+            if (selected != null && !choosing) {
+                if (members.size > WORLD_SET_PAGE_SIZE) OutlinedTextField(
+                    value = memberFilter,
+                    onValueChange = { memberFilter = it; visibleCount = WORLD_SET_PAGE_SIZE },
+                    label = { Text(strings.text(UiText.SEARCH_PLACE)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("collection-member-filter")
+                )
+                val filtered = remember(members, memberFilter) {
+                    members.filter { it.name.contains(memberFilter.trim(), ignoreCase = true) }
+                }
                 val showMemberType = remember(members) { members.any { it.entityType != members.firstOrNull()?.entityType } }
+                if (membersLoaded && filtered.isEmpty()) Text(
+                    strings.text(UiText.STATE_EMPTY), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    members.take(visibleCount).forEach { member ->
+                    filtered.take(visibleCount).forEach { member ->
                         key(member.geoEntityId) {
                             CollectionMemberRow(
                                 member = member,
@@ -537,15 +593,56 @@ internal fun CollectionsCard(
                         }
                     }
                 }
-                if (members.size > visibleCount) TextButton(
+                if (filtered.size > visibleCount) TextButton(
                     onClick = {
                         focus.clearFocus(force = true)
                         visibleCount += WORLD_SET_PAGE_SIZE
                     },
                     modifier = Modifier.align(Alignment.CenterHorizontally).testTag("collection-more-members")
-                ) { Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, members.size - visibleCount)) }
+                ) { Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, filtered.size - visibleCount)) }
             }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+        }
+    }
+}
+
+@Composable
+private fun CollectionChoice(
+    collection: CollectionDto,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    showArrow: Boolean = false
+) {
+    val strings = LocalUiStrings.current
+    val title = collection.nameKey?.let { key -> strings.text(key).takeIf { it != key } } ?: collection.name
+    val tint = MaterialTheme.colorScheme.primary
+    Surface(
+        modifier = modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick)
+            .semantics { stateDescription = strings.text(UiText.COLLECTION_PROGRESS, title, collection.visitedCount, collection.memberCount) },
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Row(
+            Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(tint.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                if (collection.editable) Icon(StatIcons.Favorite, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                else CollectibleEmblem(setEmblemCategory(collection.systemCode.orEmpty()), tint, Modifier.size(20.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text("${collection.visitedCount} / ${collection.memberCount}", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (selected && collection.memberCount > 0) LinearProgressIndicator(
+                    progress = { (collection.visitedCount.toFloat() / collection.memberCount).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(50)),
+                    color = tint
+                )
+            }
+            if (showArrow) Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = tint)
         }
     }
 }
@@ -580,13 +677,7 @@ private fun CollectionMemberRow(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (member.entityType == "ATTRACTION") {
-                    PlaceArt(
-                        artKey = member.artKey,
-                        category = CollectibleCategory.fromPlaceCode(member.categoryCode) ?: CollectibleCategory.LANDMARK,
-                        state = if (member.visited) InkState.INKED else InkState.GHOST,
-                        size = 48.dp,
-                        reducedMotion = true
-                    )
+                    CollectionMemberArtwork(member)
                 } else {
                     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                         Icon(entityTypeIcon(member.entityType), contentDescription = null,
@@ -612,6 +703,31 @@ private fun CollectionMemberRow(
                 Icon(Icons.Filled.Delete, contentDescription = "${strings.text(UiText.REMOVE)}: ${member.name}",
                     tint = MaterialTheme.colorScheme.error)
             }
+        }
+    }
+}
+
+/** Real art when published; otherwise a category emblem, never a fake individual illustration. */
+@Composable
+private fun CollectionMemberArtwork(member: CollectionMemberDto) {
+    val store = LocalPlaceArtStore.current
+    var drawing by remember(store, member.artKey) { mutableStateOf(store.getSyncOrNull(member.artKey)) }
+    LaunchedEffect(store, member.artKey) {
+        if (drawing == null && !member.artKey.isNullOrBlank()) drawing = store.get(member.artKey)
+    }
+    val kind = unescoKind(member.unescoKind)
+    val category = CollectibleCategory.fromPlaceCode(member.categoryCode)
+        ?.takeUnless { it == CollectibleCategory.LANDMARK && kind != null }
+        ?: kind?.emblem() ?: CollectibleCategory.LANDMARK
+    val tint = kind?.tint() ?: MaterialTheme.colorScheme.tertiary
+    if (drawing != null) {
+        PlaceArt(member.artKey, category, if (member.visited) InkState.INKED else InkState.GHOST, 48.dp, reducedMotion = true)
+    } else {
+        Box(
+            Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center
+        ) {
+            CollectibleEmblem(category, tint, Modifier.size(24.dp))
         }
     }
 }
