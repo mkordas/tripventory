@@ -36,6 +36,7 @@ class ConstituentAirportCountingIntegrationTest {
     @Autowired private lateinit var countries: CountryCatalogService
     @Autowired private lateinit var flights: ManualFlightService
     @Autowired private lateinit var linker: ConstituentAirportLinker
+    @Autowired private lateinit var airportCatalog: io.tripventory.geography.application.AirportCatalogService
 
     private val userId: UUID = UUID.fromString("55555555-5555-4555-8555-555555555555")
 
@@ -111,6 +112,18 @@ class ConstituentAirportCountingIntegrationTest {
         assertEquals("SAINT_HELENA_ISLAND", parentOf("HLE"))
         assertNull(parentOf("KRK"))
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM geo_entity WHERE entity_type = 'ADMIN_REGION'", Int::class.java))
+    }
+
+    @Test
+    fun `airport profile flag uses the linked constituent rather than the composite ISO country`() {
+        val saba = airportCatalog.requireByIdentifier("SAB", "en").countryFlag
+        val bonaire = airportCatalog.requireByIdentifier("BON", "en").countryFlag
+        val scotland = airportCatalog.requireByIdentifier("EDI", "en").countryFlag
+        assertEquals(unitId(mapKey = "SABA"), saba?.geoEntityId)
+        assertEquals("SABA", saba?.flagAssetKey)
+        assertEquals("BONAIRE", bonaire?.mapKey)
+        assertEquals("SCOTLAND", scotland?.mapKey)
+        assertEquals("PL", airportCatalog.requireByIdentifier("KRK", "en").countryFlag?.isoAlpha2)
     }
 
     @Test

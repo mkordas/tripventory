@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -26,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +41,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Density
+import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.AirportBoardFlightDto
 import io.tripventory.shared.api.AirportDirectoryItemDto
 import io.tripventory.shared.api.AirportProfileDto
@@ -308,10 +312,24 @@ private fun AirportIdentityCard(
                 }
             }
             Text(airport.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(
-                listOfNotNull(airport.cityName, airport.countryName).joinToString(", "),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            val flag = airport.countryFlag
+            val location = listOfNotNull(airport.cityName, flag?.name, airport.countryName)
+                .filter { it.isNotBlank() }.distinct().joinToString(", ")
+            if (location.isNotEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (flag != null && (flag.flagEmoji != null || flag.mapKey in CUSTOM_FLAGS || flag.flagAssetKey in CUSTOM_FLAGS)) {
+                        val density = LocalDensity.current
+                        CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
+                            CountryFlag(
+                                CountryItemDto(geoEntityId = flag.geoEntityId, name = flag.name, isoAlpha2 = flag.isoAlpha2,
+                                    mapKey = flag.mapKey, flagEmoji = flag.flagEmoji, flagAssetKey = flag.flagAssetKey),
+                                Modifier.size(width = 32.dp, height = 24.dp).testTag("airport-profile-country-flag")
+                            )
+                        }
+                    }
+                    Text(location, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
             Text(
                 listOfNotNull(airport.timeZoneId, localizedAirportLifecycleStatus(strings, airport.lifecycleStatus)).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,

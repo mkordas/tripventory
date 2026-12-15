@@ -1,6 +1,7 @@
 package io.tripventory.geography.application
 
 import io.tripventory.geography.api.AirportDirectoryItemResponse
+import io.tripventory.geography.api.AirportCountryFlagResponse
 import io.tripventory.geography.api.AirportProfileResponse
 import io.tripventory.geography.domain.Airport
 import org.springframework.beans.factory.ObjectProvider
@@ -44,7 +45,13 @@ class AirportIntelligenceService(
         lifecycleStatus = lifecycleStatus,
         timeZoneId = timeZoneId,
         websiteUrl = safeWebUrl(websiteUrl),
-        wikipediaUrl = safeWebUrl(wikipediaUrl)
+        wikipediaUrl = safeWebUrl(wikipediaUrl),
+        countryFlag = countryFlag?.let { flag ->
+            AirportCountryFlagResponse(flag.geoEntityId, flag.name, flag.mapKey, flag.isoAlpha2,
+                flag.isoAlpha2?.takeIf { it.length == 2 && it.all { c -> c in 'A'..'Z' } }
+                    ?.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }?.joinToString(""),
+                flag.flagAssetKey)
+        }
     )
 
     private fun safeWebUrl(value: String?): String? =
