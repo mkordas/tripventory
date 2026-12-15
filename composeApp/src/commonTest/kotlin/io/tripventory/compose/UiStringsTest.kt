@@ -18,9 +18,36 @@ class UiStringsTest {
 
         UiLanguages.supported.forEach { locale ->
             val strings = UiStrings(locale)
+            val raw = strings.ownTranslations()
+            assertEquals(UiStrings.requiredKeys, raw.keys, "Key parity for ${locale.code}")
             UiStrings.requiredKeys.forEach { key ->
-                assertFalse(strings.text(key) == key, "Missing ${locale.code} translation for $key")
+                val value = raw.getValue(key)
+                assertTrue(value.isNotBlank() && value != key, "Missing ${locale.code} translation for $key")
             }
+        }
+    }
+
+    @Test
+    fun `Polish and English templates preserve parameter positions without fallback`() {
+        val english = UiStrings(UiLanguages.fromTag("en")).ownTranslations()
+        val polish = UiStrings(UiLanguages.fromTag("pl")).ownTranslations()
+        val placeholder = Regex("\\{\\d+}")
+        english.forEach { (key, value) ->
+            val expected = placeholder.findAll(value).map { it.value }.toList().sorted()
+            val actual = placeholder.findAll(polish.getValue(key)).map { it.value }.toList().sorted()
+            assertEquals(expected, actual, "PL parameters for $key")
+        }
+    }
+
+    @Test
+    fun `compact counts read correctly for zero singular and plural values`() {
+        val pl = UiStrings(UiLanguages.fromTag("pl"))
+        val en = UiStrings(UiLanguages.fromTag("en"))
+        listOf(0, 1, 2, 5, 12, 21, 22, 101).forEach { count ->
+            assertEquals("Loty: $count", pl.text("records.value_times", count))
+            assertEquals("Flights: $count", en.text("records.value_times", count))
+            assertEquals("Kraje: $count", pl.text("road.hl_countries", count))
+            assertEquals("Countries: $count", en.text("road.hl_countries", count))
         }
     }
 
