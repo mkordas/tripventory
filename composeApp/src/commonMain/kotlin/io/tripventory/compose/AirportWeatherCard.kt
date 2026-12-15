@@ -95,15 +95,16 @@ internal fun AirportWeatherCard(weather: AirportWeatherDto?, latitude: Double?, 
 private fun WeatherReading(weather: AirportWeather, strings: UiStrings) {
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-weather-open-meteo")) {
         val fontScale = LocalDensity.current.fontScale
-        if (maxWidth.value / fontScale >= 300f) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CurrentCondition(weather, strings, Modifier.weight(1f))
-                WindMetric(weather, strings)
+        // The explorer and card have their own insets: use content width, not device width.
+        if (maxWidth.value / fontScale >= 228f) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CurrentCondition(weather, strings, Modifier.weight(1.65f))
+                WindMetric(weather, strings, Modifier.weight(1f))
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CurrentCondition(weather, strings, Modifier.fillMaxWidth())
-                WindMetric(weather, strings)
+                WindMetric(weather, strings, Modifier.fillMaxWidth())
             }
         }
     }
@@ -113,17 +114,17 @@ private fun WeatherReading(weather: AirportWeather, strings: UiStrings) {
 private fun CurrentCondition(weather: AirportWeather, strings: UiStrings, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val sunny = weather.conditionKey == UiTextAviation.WEATHER_CLEAR
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Surface(
             color = if (sunny) colors.tertiaryContainer else colors.surfaceContainerHigh,
             shape = MaterialTheme.shapes.medium
         ) {
-            WeatherIllustration(weather.conditionKey, Modifier.padding(8.dp))
+            WeatherIllustration(weather.conditionKey, Modifier.padding(6.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 "${strings.decimal(weather.temperatureC, 0)}°C",
-                style = MaterialTheme.typography.headlineLarge,
+                style = MaterialTheme.typography.headlineMedium,
                 color = colors.onSurface,
                 modifier = Modifier.testTag("airport-weather-temperature")
             )
@@ -133,10 +134,10 @@ private fun CurrentCondition(weather: AirportWeather, strings: UiStrings, modifi
 }
 
 @Composable
-private fun WindMetric(weather: AirportWeather, strings: UiStrings) {
+private fun WindMetric(weather: AirportWeather, strings: UiStrings, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    Surface(color = colors.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Surface(modifier = modifier, color = colors.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
+        Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Canvas(Modifier.size(18.dp)) {
                     listOf(0.25f, 0.5f, 0.75f).forEachIndexed { index, y ->
@@ -147,7 +148,7 @@ private fun WindMetric(weather: AirportWeather, strings: UiStrings) {
                 }
                 Text(strings.text(UiTextAviation.AIRPORT_WIND), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             }
-            Text("${strings.decimal(weather.windKmh, 0)} km/h", style = MaterialTheme.typography.titleMedium)
+            Text("${strings.decimal(weather.windKmh, 0)} km/h", style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("airport-weather-wind"))
         }
     }
 }
@@ -156,7 +157,7 @@ private fun WindMetric(weather: AirportWeather, strings: UiStrings) {
 @Composable
 private fun WeatherIllustration(condition: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    Canvas(modifier.size(48.dp)) {
+    Canvas(modifier.size(32.dp)) {
         scale(size.width / 64f, size.height / 64f, pivot = Offset.Zero) {
             if (condition == UiTextAviation.WEATHER_CLEAR) {
                 drawCircle(colors.tertiary, 13f, Offset(32f, 32f))

@@ -410,6 +410,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
         weatherCard.scrollComposeIntoView()
+        val temperature = page.locator("#airport-weather-temperature")
+        val wind = page.locator("#airport-weather-wind")
+        temperature.waitFor()
+        wind.waitFor()
+        page.waitForCondition {
+            val left = temperature.boundingBox()
+            val right = wind.boundingBox()
+            left != null && right != null && right.x >= left.x + left.width - 1 &&
+                kotlin.math.abs((left.y + left.height / 2) - (right.y + right.height / 2)) <= 32
+        }
         captureEvidence("airport-weather-phone")
         page.setViewportSize(viewport.width, viewport.height)
 
