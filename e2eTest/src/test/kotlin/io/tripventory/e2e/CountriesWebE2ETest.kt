@@ -171,7 +171,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         // Year only, then year and month, then nothing picked (the lazy default is "some time in the past"): precision follows the picks.
         ensureOpen()
         page.locator("#country-visit-when-year-2024").clickCompose()
-        assertTrue(saveVisit("Add visit to history").contains("\"precision\":\"YEAR\""))
+        assertTrue(saveVisit("Save visit").contains("\"precision\":\"YEAR\""))
         ensureOpen()
         page.locator("#country-visit-when-year-2025").clickCompose()
         page.locator("#country-visit-when-month-2").clickCompose()

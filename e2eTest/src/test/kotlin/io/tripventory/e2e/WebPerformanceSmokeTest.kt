@@ -86,26 +86,47 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
 
     @Test
     fun `measure map wheel interaction frame gaps`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/explore")
-        val map = page.getByLabel("Tap a country on the map.", Page.GetByLabelOptions().setExact(false)).first()
+        // Explore places the same CountryMapPicker after a long, dynamic collections list.
+        // Measure the primary Overview atlas instead: the rendering and wheel handler are shared,
+        // without charging unrelated Explore scrolling to map interaction.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/overview")
+        overviewReady()
+        val map = page.locator("#country-map-canvas")
         map.waitFor()
-        map.scrollComposeIntoView()
-        val bounds = checkNotNull(map.boundingBox()) { "World map must be laid out" }
+        page.waitForCondition {
+            val box = map.boundingBox() ?: return@waitForCondition false
+            val viewport = checkNotNull(page.viewportSize())
+            val left = maxOf(0.0, box.x)
+            val top = maxOf(0.0, box.y)
+            val right = minOf(viewport.width.toDouble(), box.x + box.width)
+            val bottom = minOf(viewport.height.toDouble(), box.y + box.height)
+            right - left >= 160.0 && bottom - top >= 120.0
+        }
+        nextFrame()
+        val bounds = checkNotNull(map.boundingBox()) { "Overview atlas must be laid out" }
         val viewport = checkNotNull(page.viewportSize())
-        val x = bounds.x + bounds.width / 2.0
-        val y = bounds.y + bounds.height / 2.0
-        assertTrue(x in 0.0..viewport.width.toDouble() && y in 0.0..viewport.height.toDouble())
+        val left = maxOf(0.0, bounds.x)
+        val top = maxOf(0.0, bounds.y)
+        val right = minOf(viewport.width.toDouble(), bounds.x + bounds.width)
+        val bottom = minOf(viewport.height.toDouble(), bounds.y + bounds.height)
+        val x = (left + right) / 2.0
+        val y = (top + bottom) / 2.0
+        val clip = Page.ScreenshotOptions().setClip(left, top, right - left, bottom - top)
         page.mouse().move(x, y)
         nextFrame()
-        val before = page.screenshot()
+        val before = page.screenshot(clip)
         startFrames()
         repeat(8) {
             page.mouse().wheel(0.0, -120.0)
             nextFrame()
         }
         val zoomed = stopFrames()
-        val after = page.screenshot()
-        assertTrue(!before.contentEquals(after), "Zoom interaction must visibly change the rendered page")
+        val afterBounds = checkNotNull(map.boundingBox())
+        assertTrue(kotlin.math.abs(afterBounds.y - bounds.y) <= 2.0 && kotlin.math.abs(afterBounds.x - bounds.x) <= 2.0,
+            "Wheel interaction must zoom the map rather than scroll the page")
+        val after = page.screenshot(clip)
+        assertTrue(!before.contentEquals(after), "Zoom interaction must visibly change the rendered map")
         startFrames()
         repeat(8) {
             page.mouse().wheel(0.0, 120.0)

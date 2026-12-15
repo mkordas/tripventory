@@ -583,7 +583,8 @@ private fun ExploreHubContent(
             Text(
                 text = strings.text(UiTextWorld.EXPLORE_WORLD_SETS_TITLE),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.testTag("explore-world-collections-title")
             )
 
             val setsFailure = setsError

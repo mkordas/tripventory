@@ -52,6 +52,34 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("polish")
+    fun `Polish flight detail has readable labels and header capture`() = withFailureArtifact {
+        page.route("https://api.open-meteo.com/**") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
+        }
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByText("Loty", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        val card = page.locator("[id^='flight-item-']").first()
+        revealBelow(card)
+        card.clickCompose()
+        page.waitForCondition { page.url().contains("#/flights/") }
+        page.setViewportSize(390, 844)
+        page.reload()
+        page.locator("#flight-detail-number").waitFor()
+        page.locator("#flight-detail-booking-edit").waitFor()
+        page.locator("#airport-card-KRK").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        page.locator("#airport-card-FRA").waitFor()
+        assertEquals(1, page.locator("#flight-detail-navigation #global-quick-capture").count())
+        assertEquals(0, page.locator("#global-action-dock").count())
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        captureEvidence("flight-detail-polish-phone")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `flight list is compact and its page shows route time zones aircraft weather and actions without a history button`() = withFailureArtifact {
         // Keep the visual fixture independent of the current weather/provider availability.
         page.route("https://api.open-meteo.com/**") { route ->
@@ -721,11 +749,53 @@ class FlightsWebE2ETest : WebE2ESupport() {
     /** Opens a flight from the list, going back to the list first when a flight page is open. */
     private fun openFlight(number: String) {
         if (page.locator("#flight-detail-back").count() > 0) page.locator("#flight-detail-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/flights") }
         val card = page.locator("[id^='flight-item-']").filter(Locator.FilterOptions().setHasText(number)).first()
-        card.waitFor()
-        revealBelow(card)
-        card.clickCompose()
-        page.waitForCondition { page.url().contains("#/flights/") }
+        val list = page.locator("#main-scroll-list")
+        list.waitFor()
+        // The semantic DOM can report a card below the actual Compose scroll viewport,
+        // especially with a fixed capture dock. Scroll the list gutter and click only
+        // inside the visible intersection, never the independent DOM overlay.
+        fun visibleCardPoint(): Pair<Double, Double>? {
+            val viewport = list.boundingBox() ?: return null
+            val bounds = card.boundingBox() ?: return null
+            val left = maxOf(viewport.x, bounds.x)
+            val top = maxOf(viewport.y, bounds.y)
+            val right = minOf(viewport.x + viewport.width, bounds.x + bounds.width)
+            val bottom = minOf(viewport.y + viewport.height, bounds.y + bounds.height)
+            if (right - left < 80.0 || bottom - top < 48.0) return null
+            return (left + right) / 2.0 to (top + bottom) / 2.0
+        }
+        var point: Pair<Double, Double>? = null
+        for (step in 1..30) {
+            val viewport = checkNotNull(list.boundingBox())
+            val bounds = card.boundingBox()
+            if (bounds != null && visibleCardPoint() != null) {
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                val settled = card.boundingBox()
+                if (settled != null && kotlin.math.abs(settled.y - bounds.y) < 1.0) {
+                    point = visibleCardPoint()
+                    if (point != null) break
+                }
+            }
+            val delta = when {
+                bounds == null -> viewport.height * 0.6
+                bounds.y < viewport.y -> bounds.y - viewport.y - 32.0
+                bounds.y + bounds.height > viewport.y + viewport.height -> bounds.y + bounds.height - viewport.y - viewport.height + 32.0
+                else -> 0.0
+            }
+            if (delta != 0.0) {
+                page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+                page.mouse().wheel(0.0, delta)
+            }
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        }
+        val target = checkNotNull(point) { "Flight $number must be visible inside the real scroll viewport" }
+        val id = checkNotNull(card.getAttribute("id")).removePrefix("flight-item-")
+        page.mouse().click(target.first, target.second)
+        page.waitForCondition { page.url().substringBefore('?').endsWith("#/flights/$id") }
+        page.locator("#flight-detail-number").waitFor()
+        page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()
     }
 
     @Test
@@ -745,10 +815,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1364", "KRK", "FRA", "2020-05-08T17:40", "2020-05-08T19:20")
         page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
-        val flight = page.locator("[id^='flight-item-']").first()
-        revealBelow(flight)
-        flight.clickCompose()
-        page.locator("#flight-detail-number").waitFor()
+        // Open the inbound leg explicitly: this is the arrival that generated the nearby sight suggestions.
+        openFlight("LH1363")
         val question = page.locator("#flight-discovery-nearby_wonder").first()
         revealBelow(page.locator("#flight-discovery-prompts"))
         val sight = question.locator("#discovery-chip-sight")

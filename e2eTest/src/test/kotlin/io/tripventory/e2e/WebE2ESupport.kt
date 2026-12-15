@@ -59,7 +59,7 @@ abstract class WebE2ESupport {
         val options = Browser.NewContextOptions()
             .setViewportSize(if (hiDpi) 390 else 1440, if (hiDpi) 844 else 1000)
             .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
-            .setLocale("en-GB")
+            .setLocale(if ("polish" in testInfo.tags) "pl-PL" else "en-GB")
             .setTimezoneId("Europe/Warsaw")
             .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
             .setReducedMotion(

@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -204,7 +205,8 @@ internal fun WorldSetCard(
 
             summary.subtitle?.let { subtitle ->
                 Text(subtitle, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().testTag("world-set-description-${summary.id}"))
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
@@ -229,8 +231,9 @@ internal fun WorldSetCard(
                     summary.members.groupBy { it.unescoKind }.mapValues { (_, rows) -> rows.count { it.visited } to rows.size }
                 }
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val compact = maxWidth >= 280.dp && maxWidth < 640.dp
-                    val columns = if (maxWidth >= 280.dp) 3 else 1
+                    val normalFont = LocalDensity.current.fontScale <= 1.3f
+                    val compact = normalFont && maxWidth >= 280.dp && maxWidth < 640.dp
+                    val columns = if (normalFont && maxWidth >= 280.dp) 3 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         UnescoKind.entries.chunked(columns).forEach { group ->
                             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),

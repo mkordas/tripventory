@@ -142,6 +142,44 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                     self.assertIn("TRIPVENTORY_BACKEND_JAR=", (self.root / "env").read_text())
                     self.assertIn("TRIPVENTORY_WEB_DIST_DIR=", (self.root / "env").read_text())
 
+    def test_tested_base_comes_from_merge_even_if_event_base_is_stale(self):
+        repo = self.root / "git-repo"
+        repo.mkdir()
+
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+
+        git("init", "-q")
+        git("config", "user.name", "CI test")
+        git("config", "user.email", "ci@example.invalid")
+        tree = git("write-tree")
+        old_base = git("commit-tree", tree, "-m", "event base")
+        tested_base = git("commit-tree", tree, "-p", old_base, "-m", "advanced base")
+        head = git("commit-tree", tree, "-p", old_base, "-m", "PR head")
+        revision = git("commit-tree", tree, "-p", tested_base, "-p", head, "-m", "tested merge")
+        git("update-ref", "HEAD", revision)
+        helper = str(ROOT / "scripts" / "pr-screenshots.py")
+
+        def resolve(rev, expected_head):
+            return subprocess.run(["python3", helper, "tested-base", "--revision", rev, "--head", expected_head], cwd=repo,
+                                  env=dict(self.env, BASE_SHA=old_base),
+                                  capture_output=True, text=True)
+
+        result = resolve(revision, head)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), tested_base)
+        self.assertNotEqual(tested_base, old_base)
+        self.assertNotEqual(resolve(revision, old_base).returncode, 0)
+        self.assertNotEqual(resolve(old_base, head).returncode, 0)
+        git("update-ref", "HEAD", head)
+        self.assertNotEqual(resolve(head, old_base).returncode, 0)
+        # Shallow checkouts still expose raw commit headers, even when parents are absent.
+        git("update-ref", "HEAD", revision)
+        (repo / ".git" / "shallow").write_text(revision + "\n")
+        result = resolve(revision, head)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), tested_base)
+
     def test_publisher_does_not_write_on_stale_base_or_selection(self):
         self.prepare({"action": "created"})
         directory = self.root / "evidence"
