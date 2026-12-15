@@ -201,7 +201,7 @@ private fun AirportProfileContent(
                             ),
                             color = when (delay.level) {
                                 "LOW" -> MaterialTheme.colorScheme.primary
-                                "MODERATE" -> MaterialTheme.colorScheme.tertiary
+                                "MODERATE" -> TripventorySemanticColors.warning
                                 else -> MaterialTheme.colorScheme.error
                             },
                             fontWeight = FontWeight.Bold
