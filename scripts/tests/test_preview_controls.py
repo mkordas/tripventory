@@ -119,7 +119,7 @@ if a[0] == "api":
         else:
             if s["state"] == "ShuttingDown":
                 s["shutdown_polls"] = s.get("shutdown_polls", 0) + 1
-                if s["shutdown_polls"] >= 3:
+                if s["shutdown_polls"] >= 4:
                     s["state"] = "Shutdown"
                 save()
             if s.get("start_count") and s["state"] in ("Shutdown", "Queued"):
