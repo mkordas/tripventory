@@ -1,3 +1,4 @@
+import base64
 import importlib.util
 import pathlib
 import tempfile
@@ -26,6 +27,11 @@ class ScreenshotSelectionTest(unittest.TestCase):
             with self.subTest(spec=spec), self.assertRaises(ValueError):
                 screens.select(spec, [])
 
+    def test_explicit_group_requires_available_viewport(self):
+        with self.assertRaisesRegex(ValueError, "No mobile-3x checkpoint"):
+            screens.select("flights mobile-3x", [])
+        self.assertEqual(screens.select("flights mobile, flights mobile", [])[0], ["flight-list-phone"])
+
     def test_unknown_ui_is_not_silently_approved(self):
         names, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/Foo.kt"])
         self.assertEqual(names, [])
@@ -36,6 +42,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.field(screens.set_field(body, "flights mobile")), "flights mobile")
         self.assertEqual(screens.field(screens.set_field(body, "auto")), "auto")
         self.assertEqual(screens.field("No override"), "auto")
+        self.assertEqual(screens.field("Screenshots: "), "auto")
         with self.assertRaises(ValueError):
             screens.field("Screenshots: auto\nScreenshots: none")
 
@@ -104,21 +111,79 @@ class ScreenshotSelectionTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "merge parents"):
                     screens.tested_merge_base(head, revision)
 
-    def test_live_pr_scope_and_plan_changes(self):
+    def test_registry_at_reads_literal_data_without_executing_code(self):
+        def response(source):
+            return {"encoding": "base64", "type": "file", "size": len(source), "content": base64.b64encode(source).decode()}
+        revision = "a" * 40
+        source = b'VIEWS = {"new": [("new-phone", "mobile")]}\nraise RuntimeError("not executed")\n'
+        with patch.object(screens, "gh", return_value=response(source)):
+            catalogue = screens.registry_at("owner/repo", revision)
+        self.assertEqual(screens.select("new mobile", [], views=catalogue), (["new-phone"], []))
+        for invalid in (b'VIEWS = dict()', b'VIEWS = {"x": [("../bad", "mobile")]}', b'VIEWS = {"x": [("same", "mobile"), ("same", "desktop")]}'):
+            with self.subTest(invalid=invalid), patch.object(screens, "gh", return_value=response(invalid)), self.assertRaises(ValueError):
+                screens.registry_at("owner/repo", revision)
+
+    def test_registry_cache_preserves_mapping_and_fetches_once(self):
+        registry = screens.parse_manifests({
+            "new-screen": b'{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"],"rules":[]}'
+        })
+        changed = "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(screens.os.environ, {"SCREENSHOT_REGISTRY_CACHE": tmp}), \
+             patch.object(screens, "fetch_registry", return_value=registry) as fetch:
+            first = screens.registry_at("owner/repo", "a" * 40)
+            second = screens.registry_at("owner/repo", "a" * 40)
+            self.assertEqual(screens.select("auto", [changed], views=first), screens.select("auto", [changed], views=second))
+            self.assertEqual(second.paths, registry.paths)
+            fetch.assert_called_once_with("owner/repo", "a" * 40)
+
+    def test_additive_paths_do_not_hide_priority_rules(self):
+        registry = screens.parse_manifests({
+            "new-screen": b'{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/FlightDetailPage.kt"]}',
+            "flight-detail": b'{"checkpoints":[["old-phone","mobile"]],"paths":[],"rules":[{"priority":10,"patterns":["*flightdetail*"]}]}'
+        })
+        changed = "composeApp/src/commonMain/kotlin/io/tripventory/FlightDetailPage.kt"
+        self.assertEqual(screens.select("auto", [changed], views=registry), (["new-phone", "old-phone"], []))
+
+    def test_distributed_manifest_auto_mapping(self):
+        registry = screens.parse_manifests({
+            "new-screen": b'{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"]}'
+        })
+        changed = "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"
+        self.assertEqual(screens.select("auto", [changed], views=registry), (["new-phone"], []))
+        self.assertEqual(screens.select("auto", ["scripts/screenshot-views/new-screen.json"], views=registry), (["new-phone"], []))
+        self.assertEqual(screens.select("new-screen mobile", [], views=registry), (["new-phone"], []))
+        deleted = "scripts/screenshot-views/deleted.json"
+        self.assertEqual(screens.select("auto", [deleted], views=registry), ([], [deleted]))
+        for invalid in (
+            b'{"checkpoints":[["new-phone","mobile"]],"paths":["/etc/*"]}',
+            b'{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/../*"]}',
+            b'{"checkpoints":[["new-phone","mobile"]],"paths":[],"paths":[]}',
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                screens.parse_manifests({"new-screen": invalid})
+
+    @patch.object(screens, "registry_at", return_value=screens.VIEWS)
+    def test_live_pr_scope_and_plan_changes(self, _registry):
         head = "a" * 40
         revision = "b" * 40
         repo = "owner/repo"
         base = "d" * 40
-        data = {"base": {"sha": base}, "state": "open", "head": {"sha": head, "repo": {"full_name": repo}}, "changed_files": 1, "body": "Screenshots: flights mobile"}
+        data = {"base": {"sha": base, "ref": "main"}, "state": "open", "head": {"sha": head, "ref": "feature", "repo": {"full_name": repo}}, "merge_commit_sha": revision, "mergeable": True, "changed_files": 1, "body": "Screenshots: flights mobile"}
+        refs = patch.object(screens, "branch_tip", side_effect=lambda _repo, ref: data["base" if ref == "main" else "head"]["sha"])
+        parents = patch.object(screens, "merge_parents", side_effect=lambda _repo, _rev: [data["base"]["sha"], data["head"]["sha"]])
+        refs.start()
+        self.addCleanup(refs.stop)
+        parents.start()
+        self.addCleanup(parents.stop)
         pages = [[{"filename": "composeApp/src/commonMain/kotlin/FlightDetailPage.kt"}]]
-        with patch.object(screens, "gh", side_effect=[data, pages]):
+        with patch.object(screens, "gh", side_effect=[data, pages, data]):
             first = screens.live(repo, 42, head, revision, base)
         self.assertEqual(first["views"], ["flight-list-phone"])
         data["body"] = "Screenshots: flight-detail mobile"
-        with patch.object(screens, "gh", side_effect=[data, pages]):
+        with patch.object(screens, "gh", side_effect=[data, pages, data]):
             second = screens.live(repo, 42, head, revision, base)
         self.assertNotEqual(first["key"], second["key"])
-        with patch.object(screens, "gh", side_effect=[data, pages]):
+        with patch.object(screens, "gh", side_effect=[data, pages, data]):
             another = screens.live(repo, 43, head, revision, base)
         self.assertNotEqual(second["key"], another["key"])
         with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
@@ -127,9 +192,40 @@ class ScreenshotSelectionTest(unittest.TestCase):
         with patch.object(screens, "gh", return_value=data), self.assertRaises(screens.StalePlan):
             screens.live(repo, 42, head, revision, base)
         data["base"]["sha"] = base
+        data["merge_commit_sha"] = "f" * 40
+        with patch.object(screens, "gh", return_value=data), self.assertRaises(screens.StalePlan):
+            screens.live(repo, 42, head, revision, base)
+        data["merge_commit_sha"] = revision
+        data["mergeable"] = False
+        with patch.object(screens, "gh", return_value=data), self.assertRaises(screens.StalePlan):
+            screens.live(repo, 42, head, revision, base)
+        data["mergeable"] = True
         data["head"]["repo"]["full_name"] = "other/fork"
         with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
             screens.live(repo, 42, head, revision, base)
+
+    def test_live_rejects_selection_changed_during_planning(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        data = {"state": "open", "head": {"sha": head, "ref": "feature", "repo": {"full_name": "owner/repo"}},
+                "base": {"ref": "main"}, "merge_commit_sha": revision, "mergeable": True,
+                "changed_files": 0, "body": "Screenshots: none"}
+        changed = dict(data, body="Screenshots: flights")
+        with patch.object(screens, "gh", side_effect=[data, [[]], changed]), \
+             patch.object(screens, "branch_tip", side_effect=lambda _repo, ref: head if ref == "feature" else base), \
+             patch.object(screens, "merge_parents", return_value=[base, head]), \
+             patch.object(screens, "registry_at", return_value=screens.VIEWS):
+            with self.assertRaisesRegex(screens.StalePlan, "selection changed"):
+                screens.live("owner/repo", 42, head, revision, base)
+
+    def test_exact_snapshot_retries_temporary_merge_calculation(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        data = {"base": {"ref": "main"}, "merge_commit_sha": revision, "mergeable": True}
+        with patch.object(screens, "pr_snapshot", side_effect=[dict(data, mergeable=None), data]), \
+             patch.object(screens, "branch_tip", return_value=base), \
+             patch.object(screens, "merge_parents", return_value=[base, head]), \
+             patch.object(screens.time, "sleep") as pause:
+            self.assertEqual(screens.exact_snapshot("owner/repo", 42, head, revision, base), data)
+            pause.assert_called_once_with(2)
 
     def test_scenario_filters_are_exact_and_deduplicated(self):
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
@@ -161,7 +257,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
         code = "\n".join(f.read_text() for f in root.glob("*.kt"))
         import re
-        checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"(?:, stable = true)?\)', code)
+        checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"(?:\s*,|\))', code)
         for wide, phone in re.findall(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', code):
             checkpoints.extend([wide, phone])
         self.assertEqual(len(checkpoints), len(set(checkpoints)), "Duplicate capture checkpoints")

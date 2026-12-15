@@ -1,0 +1,23 @@
+{
+  "checkpoints": [
+    [
+      "airport-weather-wide",
+      "desktop"
+    ],
+    [
+      "airport-weather-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 80,
+      "order": 0,
+      "patterns": [
+        "*airportweather*",
+        "*airportweathercard*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "checkpoints": [
+    [
+      "atlas-header-wide-dark",
+      "desktop"
+    ],
+    [
+      "atlas-header-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 90,
+      "order": 0,
+      "patterns": [
+        "*overviewworldmark*",
+        "*worldmark*"
+      ]
+    },
+    {
+      "priority": 100,
+      "order": 0,
+      "patterns": [
+        "*homeworldcollections*"
+      ]
+    }
+  ]
+}
