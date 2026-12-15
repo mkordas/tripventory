@@ -162,6 +162,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-nearby-sights-wide-dark")
         sight.clickCompose()
         page.locator("#discovery-sight-card").waitFor()
+        captureEvidence("flight-nearby-sight-dialog-dark")
         page.locator("#discovery-card-close").clickCompose()
 
         page.setViewportSize(390, 844)
@@ -177,6 +178,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(visit)
         visit.clickCompose()
         page.locator("#discovery-visit-save").waitFor()
+        captureEvidence("flight-nearby-visit-dialog-phone-dark")
     }
 
     @Test
