@@ -54,7 +54,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.getByText("Your travel in numbers").waitFor()
         page.locator("#overview-worldmark").waitFor()
-        page.locator("#home-sights-progress").waitFor()
+        page.locator("#home-sights-browse-all").waitFor()
         captureEvidence("atlas-header-wide-dark")
         page.setViewportSize(390, 844)
         page.locator("#overview-worldmark").waitFor()
