@@ -42,6 +42,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val worldIcons = page.locator("#world-set-toggle-unesco-sights")
         worldIcons.clickCompose()
         assertThat(iconRows).hasCount(30)
+        assertThat(iconRows.filter(Locator.FilterOptions().setHasText("Great Wall of China"))).containsText("UNESCO · Cultural")
+        assertThat(iconRows.filter(Locator.FilterOptions().setHasText("Iguazú Falls"))).containsText("UNESCO · Natural (2)")
         for (name in listOf("Taj Mahal", "Matterhorn", "Eiffel Tower")) {
             val row = iconRows.filter(Locator.FilterOptions().setHasText(name))
             assertThat(row).hasCount(1)

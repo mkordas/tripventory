@@ -78,7 +78,9 @@ internal data class WorldSetMemberPreview(
     val worldSetCodes: List<String> = emptyList(),
     val entityType: String = "ATTRACTION",
     val thumbnailCategoryCode: String? = null,
-    val rank: Int? = null
+    val rank: Int? = null,
+    val relatedUnescoKind: UnescoKind? = null,
+    val relatedUnescoRefs: List<String> = emptyList()
 )
 
 /** Summary model for a curated collectible World Set card on Explore. */
@@ -364,7 +366,7 @@ private fun WorldSetMemberRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind, member.visited,
+        CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind ?: member.relatedUnescoKind, member.visited,
             member.entityType, summary.category, onPublishedArt = { published = it },
             thumbnailCategoryCode = member.thumbnailCategoryCode)
         Column(modifier = Modifier.weight(1f)) {
@@ -383,6 +385,9 @@ private fun WorldSetMemberRow(
                     UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
                         member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
                 }
+            }
+            if (member.unescoKind == null && member.relatedUnescoRefs.isNotEmpty()) member.relatedUnescoKind?.let { kind ->
+                RelatedUnescoLabel(kind, member.relatedUnescoRefs)
             }
             member.detail?.let { d ->
                 Text(
@@ -437,6 +442,15 @@ internal fun CollectionPageControls(
                 contentDescription = strings.text(UiTextWorld.EXPLORE_SET_NEXT_PAGE))
         }
     }
+}
+
+/** Geographic association, not a collected UNESCO property. */
+@Composable
+internal fun RelatedUnescoLabel(kind: UnescoKind, refs: List<String>) {
+    val strings = LocalUiStrings.current
+    val count = if (refs.size > 1) " (${refs.size})" else ""
+    Text("UNESCO · ${strings.text(kind.labelKey())}$count",
+        style = MaterialTheme.typography.labelSmall, color = kind.tint())
 }
 
 /** A collected place is distinct even when its individual illustration is still pending. */

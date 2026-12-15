@@ -77,6 +77,7 @@ import kotlin.time.Clock
 import io.tripventory.compose.explore.CollectionArtwork
 import io.tripventory.compose.explore.CollectionPageControls
 import io.tripventory.compose.explore.CollectionVisitMark
+import io.tripventory.compose.explore.RelatedUnescoLabel
 import io.tripventory.compose.explore.WorldSetProgressBar
 import io.tripventory.compose.explore.WhenPick
 import io.tripventory.compose.explore.WORLD_SET_PAGE_SIZE
@@ -834,7 +835,7 @@ private fun CollectionMemberRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CollectionArtwork(member.artKey, member.categoryCode, unescoKind(member.unescoKind),
+                CollectionArtwork(member.artKey, member.categoryCode, unescoKind(member.unescoKind ?: member.relatedUnescoKind),
                     member.visited, member.entityType, onPublishedArt = { published = it },
                     thumbnailCategoryCode = member.thumbnailCategoryCode)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -843,7 +844,9 @@ private fun CollectionMemberRow(
                     val kind = unescoKind(member.unescoKind)
                     if (kind != null) Text("UNESCO · ${strings.text(kind.labelKey())}",
                         style = MaterialTheme.typography.labelSmall, color = kind.tint())
-                    else if (showType) Text(
+                    else if (member.relatedUnescoRefs.isNotEmpty() && unescoKind(member.relatedUnescoKind) != null) {
+                        RelatedUnescoLabel(requireNotNull(unescoKind(member.relatedUnescoKind)), member.relatedUnescoRefs)
+                    } else if (showType) Text(
                         localizedEntityType(strings, member.entityType),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
