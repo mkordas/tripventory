@@ -7,6 +7,8 @@ cross-browser functional matrix is unchanged. No new dependencies, services, or 
 The three journeys report:
 - Fresh browser context to Overview ready (actual semantic content and two animation frames),
   same-origin Wasm resource transfer bytes, and five repeated Flights/Overview navigations.
+  Flights readiness is the visible search form plus two animation frames; the seeded lazy card
+  is revealed and verified separately so list scrolling does not inflate the navigation sample.
 - Real wheel zoom in/out on the world map, with a rendered screenshot change check.
 - Real wheel scrolling on a deterministic 40-flight fixture, checking actual list movement.
 

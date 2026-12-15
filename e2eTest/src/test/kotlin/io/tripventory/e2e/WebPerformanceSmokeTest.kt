@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.options.WaitUntilState
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -40,9 +42,11 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
                 page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
                 page.waitForCondition { page.url().endsWith("#/flights") }
                 page.getByLabel("Origin airport").waitFor()
-                page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
                 nextFrame()
             }
+            // The flight list is below the search form and lazily composed. Verify
+            // the actual card separately, without charging scrolling to navigation.
+            revealFlightCard()
             toOverview += elapsedMs {
                 page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
                 overviewReady()
@@ -93,17 +97,7 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
         val cards = page.locator("[id^='flight-item-']")
-        val first = cards.first()
-        repeat(15) {
-            if (!first.isVisible) {
-                val viewport = checkNotNull(page.viewportSize())
-                page.mouse().move(viewport.width / 2.0, viewport.height / 2.0)
-                page.mouse().wheel(0.0, 350.0)
-                nextFrame()
-            }
-        }
-        first.waitFor()
-        first.scrollComposeIntoView()
+        val first = revealFlightCard()
         val id = checkNotNull(first.getAttribute("id"))
         val anchor = page.locator("#$id")
         val initial = checkNotNull(anchor.boundingBox())
@@ -119,11 +113,39 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         }
         val gaps = stopFrames()
         page.waitForCondition {
-            val current = anchor.boundingBox()
-            current == null || kotlin.math.abs(current.y - initial.y) > 10.0
+            // evaluateAll is an atomic snapshot, including the valid empty case.
+            // boundingBox() would wait 30s for an evicted lazy row to reappear.
+            val currentY = anchor.evaluateAll("nodes => nodes.length ? nodes[0].getBoundingClientRect().y : null") as? Number
+            currentY == null || kotlin.math.abs(currentY.toDouble() - initial.y) > 10.0
         }
+        cards.first().waitFor()
         assertTrue(cards.count() > 0, "Scrolled history must still contain flight cards")
         writeMetrics("scroll", frameMetrics("flights.scroll_40", gaps))
+    }
+
+    private fun revealFlightCard(): Locator {
+        // Match the canonical card tag used by FlightsWebE2ETest. Its clickable
+        // semantics merge descendants, so the flight number is not a text locator.
+        val card = page.locator("[id^='flight-item-']").first()
+        val viewport = checkNotNull(page.viewportSize())
+        page.mouse().move(viewport.width / 2.0, viewport.height / 2.0)
+        repeat(24) {
+            if (card.isVisible) {
+                card.scrollComposeIntoView()
+                return card
+            }
+            page.mouse().wheel(0.0, viewport.height * 0.4)
+            try {
+                card.waitFor(Locator.WaitForOptions().setTimeout(750.0))
+                card.scrollComposeIntoView()
+                return card
+            } catch (_: TimeoutError) {
+                // More of the lazy list is composed on the next wheel step.
+            }
+        }
+        card.waitFor()
+        card.scrollComposeIntoView()
+        return card
     }
 
     private fun overviewReady() {
