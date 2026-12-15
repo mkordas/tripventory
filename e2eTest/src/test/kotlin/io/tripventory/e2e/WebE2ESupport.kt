@@ -222,6 +222,8 @@ abstract class WebE2ESupport {
             "Actual departure UTC offset" -> "flight-actual-departure-offset"
             "Local arrival (YYYY-MM-DDTHH:MM:SS)" -> "flight-actual-arrival-local"
             "Actual arrival UTC offset" -> "flight-actual-arrival-offset"
+            "Actual destination IATA, only if diverted" -> "flight-actual-destination"
+            "Booking code" -> "flight-detail-booking-field"
             "Search airports" -> "airport-search"
             "Search flights" -> "flight-filter-search"
             "Search countries, cities, sights or airports" -> "explore-omni-search"

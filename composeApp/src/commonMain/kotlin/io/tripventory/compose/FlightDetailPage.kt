@@ -283,9 +283,9 @@ private fun FlightHeaderRoute(
             val routeWidth = minOf(maxWidth, 608.dp * scale)
             val connectorWidth = (routeWidth * (if (wide) 0.32f else 0.20f)).coerceIn(48.dp * scale, (if (wide) 184.dp else 120.dp) * scale)
             val cardWidth = (routeWidth - connectorWidth) / 2
-            Row(Modifier.width(routeWidth).testTag("flight-detail-route-horizontal"), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.width(routeWidth).testTag("flight-detail-route-horizontal"), verticalAlignment = Alignment.Top) {
                 AirportColumn(origin, airports, counters[airports[origin]?.geoEntityId], departure, Modifier.width(cardWidth), onOpenPlace, wide)
-                FlightDetailConnector(Modifier.width(connectorWidth), duration, strings, emphasis = wide)
+                FlightDetailConnector(Modifier.width(connectorWidth).align(Alignment.CenterVertically), duration, strings, emphasis = wide)
                 AirportColumn(destination, airports, counters[airports[destination]?.geoEntityId], arrival, Modifier.width(cardWidth), onOpenPlace, wide)
             }
         }
