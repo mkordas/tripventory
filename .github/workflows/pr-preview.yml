@@ -247,8 +247,11 @@ jobs:
           test "$(git rev-parse 'HEAD^{tree}')" = "$PREVIEW_SOURCE_TREE"
           tasks=()
           [[ "$HAVE_BACKEND" == true ]] || tasks+=(:backend:bootJar)
-          [[ "$HAVE_WEB" == true ]] || tasks+=(:composeApp:wasmJsBrowserDevelopmentExecutableDistribution)
+          [[ "$HAVE_WEB" == true ]] || tasks+=(:composeApp:wasmJsBrowserDistribution)
           ./gradlew --no-daemon -Ptripventory.webOnly=true "${tasks[@]}"
+          if [[ "$HAVE_WEB" != true ]]; then
+            printf '%s\n' production-v1 > composeApp/build/dist/wasmJs/productionExecutable/preview-web-mode.txt
+          fi
       - name: Recheck request before publishing
         id: still-current
         if: steps.current.outputs.current == 'true'
@@ -269,7 +272,7 @@ jobs:
         if: steps.still-current.outputs.current == 'true' && steps.components.outputs.web != 'true'
         with:
           name: preview-web-${{ needs.fast.outputs.web_key }}
-          path: source/composeApp/build/dist/wasmJs/developmentExecutable/
+          path: source/composeApp/build/dist/wasmJs/productionExecutable/
           if-no-files-found: error
           retention-days: 3
           overwrite: true
@@ -281,7 +284,7 @@ jobs:
           HAVE_WEB: ${{ steps.components.outputs.web }}
         run: |
           backend=source/backend/build/libs
-          web=source/composeApp/build/dist/wasmJs/developmentExecutable
+          web=source/composeApp/build/dist/wasmJs/productionExecutable
           [[ "$HAVE_BACKEND" != true ]] || backend="$RUNNER_TEMP/preview-components/backend"
           [[ "$HAVE_WEB" != true ]] || web="$RUNNER_TEMP/preview-components/web"
           bash control/scripts/preview-prepare.sh pack "$backend" "$web" "$PREVIEW_EFFECTIVE_SHA" "$PREVIEW_BACKEND_KEY"
@@ -289,7 +292,7 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: steps.packed.outputs.ready == 'true'
         with:
-          name: preview-${{ needs.fast.outputs.sha }}
+          name: preview-prod-${{ needs.fast.outputs.sha }}
           path: ${{ runner.temp }}/preview.tar.gz
           if-no-files-found: error
           compression-level: 0
@@ -329,7 +332,7 @@ jobs:
       - uses: actions/download-artifact@v5
         if: steps.current.outputs.current == 'true'
         with:
-          name: preview-${{ needs.fast.outputs.sha }}
+          name: preview-prod-${{ needs.fast.outputs.sha }}
           path: ${{ runner.temp }}/preview
       - name: Deploy exact built artifact
         id: deploy

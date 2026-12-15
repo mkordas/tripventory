@@ -149,7 +149,8 @@ private fun FlightHeaderCard(
     airports: Map<String, AirportSnapshotEntryDto>, airportCounters: Map<String, AirportCounters>, api: FlightApi, strings: UiStrings, namesLoaded: Boolean,
     onOpenPlace: ((String) -> Unit)? = null
 ) {
-    val airline = if (namesLoaded) FlightReferenceNames.airlineName(flight.carrierCode, flight.flightNumber) else null
+    val airlineDate = airlineDepartureDate(departureLocal)
+    val airline = if (namesLoaded) FlightReferenceNames.airlineIdentity(flight.carrierCode, flight.flightNumber, airlineDate) else null
     val departureMillis = flight.scheduledDepartureInstant?.let(::parseInstantMillis)
     val arrivalMillis = flight.scheduledArrivalInstant?.let(::parseInstantMillis)
     val countdown = departureMillis?.let { millis ->
@@ -176,7 +177,9 @@ private fun FlightHeaderCard(
                 FlightStatusPill(flight.status, strings)
             }
             countdown?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-countdown")) }
-            airline?.let { Text("${strings.text(UiTextAviation.FLIGHTD_AIRLINE)}: $it", modifier = Modifier.testTag("flight-detail-airline")) }
+            airline?.let {
+                FlightAirlineBrandRow(it, airlineDate, "${strings.text(UiTextAviation.FLIGHTD_AIRLINE)}: ${it.name}")
+            }
             BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 if (maxWidth < 560.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
