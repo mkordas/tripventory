@@ -84,8 +84,13 @@ elif "/pulls/" in endpoint:
         print(json.dumps(state["pr"]))
 elif "/issues/" in endpoint and "/comments" in endpoint:
     if "POST" in args or "PATCH" in args:
-        state["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"},
-                              "body": next(a[5:] for a in args if a.startswith("body="))}]
+        body = next(a[5:] for a in args if a.startswith("body="))
+        if "POST" in args:
+            state["comments"].append({"id": max([41] + [comment["id"] for comment in state["comments"]]) + 1,
+                                      "user": {"login": "github-actions[bot]"}, "body": body})
+        else:
+            comment_id = int(endpoint.rsplit("/", 1)[-1])
+            next(comment for comment in state["comments"] if comment["id"] == comment_id)["body"] = body
         state_path.write_text(json.dumps(state))
         print("{}")
     else:
@@ -280,24 +285,24 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertEqual(len(state["dispatches"]), 1)
         self.assertIn("inputs[attempt]=1", state["dispatches"][0])
         self.assertIn("inputs[head]=" + HEAD, state["dispatches"][0])
-        self.assertFalse(state["comments"])
+        self.assertFalse(any(c["body"].startswith("<!-- pr-evidence -->") for c in state["comments"]))
         # A successful but now obsolete render also retries, without publishing PNGs.
         self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "true"
         result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
         self.assertEqual(result.returncode, 0, result.stderr)
         state = json.loads(self.state.read_text())
-        self.assertEqual(len(state["dispatches"]), 2)
-        self.assertFalse(state["comments"])
+        self.assertEqual(len(state["dispatches"]), 1)
+        self.assertFalse(any(c["body"].startswith("<!-- pr-evidence -->") for c in state["comments"]))
         self.env["SCREENSHOT_RETRY_ATTEMPT"] = "1"
         result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(json.loads(self.state.read_text())["dispatches"]), 2)
+        self.assertEqual(len(json.loads(self.state.read_text())["dispatches"]), 1)
         self.env["SCREENSHOT_RETRY_ATTEMPT"] = "0"
         state["pr"]["body"] = "Screenshots: overview"
         self.state.write_text(json.dumps(state))
         result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(json.loads(self.state.read_text())["dispatches"]), 2)
+        self.assertEqual(len(json.loads(self.state.read_text())["dispatches"]), 1)
 
     def test_retry_skips_before_dispatch_workflow_is_available(self):
         self.data["pr"]["body"] = "Screenshots: flights mobile"
@@ -326,6 +331,10 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("base=" + "d" * 40, self.outputs.read_text())
         self.assertIn("refresh=true", self.outputs.read_text())
         self.assertNotIn('"PATCH", "repos/owner/repo/pulls/42"', self.log.read_text())
+        self.outputs.unlink()
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.outputs.exists())
 
     def test_publisher_does_not_write_on_stale_base_or_selection(self):
         self.prepare({"action": "created"})

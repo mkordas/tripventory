@@ -9,5 +9,14 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 210,
+      "patterns": [
+        "*visit*",
+        "*checkin*"
+      ]
+    }
+  ]
 }

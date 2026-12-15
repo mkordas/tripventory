@@ -9,5 +9,14 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 80,
+      "patterns": [
+        "*airportweather*",
+        "*airportweathercard*"
+      ]
+    }
+  ]
 }

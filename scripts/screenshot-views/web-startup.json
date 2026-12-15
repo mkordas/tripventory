@@ -13,5 +13,15 @@
       "desktop"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 20,
+      "patterns": [
+        "compose/main.kt",
+        "*wasmjsmain/resources/index.html",
+        "*startupwebe2etest*"
+      ]
+    }
+  ]
 }

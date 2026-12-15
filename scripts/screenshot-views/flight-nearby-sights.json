@@ -17,5 +17,14 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 120,
+      "patterns": [
+        "*discoveryprompt*",
+        "*flightdiscovery*"
+      ]
+    }
+  ]
 }

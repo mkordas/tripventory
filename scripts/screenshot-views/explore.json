@@ -9,5 +9,15 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 220,
+      "patterns": [
+        "*explore*",
+        "*entitycard*",
+        "*attraction*"
+      ]
+    }
+  ]
 }

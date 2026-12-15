@@ -9,5 +9,20 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 90,
+      "patterns": [
+        "*overviewworldmark*",
+        "*worldmark*"
+      ]
+    },
+    {
+      "priority": 100,
+      "patterns": [
+        "*homeworldcollections*"
+      ]
+    }
+  ]
 }

@@ -9,5 +9,31 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 150,
+      "patterns": [
+        "*flightlist*",
+        "*flightscreen*",
+        "*flightpage*",
+        "*/flight/*",
+        "*/flights/*",
+        "*flightsweb*"
+      ]
+    },
+    {
+      "priority": 230,
+      "patterns": [
+        "*theme*",
+        "*typography*",
+        "*navigation*",
+        "*app.kt*",
+        "components/*",
+        "*/components/*",
+        "designsystem/*",
+        "*/designsystem/*"
+      ]
+    }
+  ]
 }

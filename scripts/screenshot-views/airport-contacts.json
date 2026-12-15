@@ -13,5 +13,13 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 70,
+      "patterns": [
+        "*airportcontact*"
+      ]
+    }
+  ]
 }

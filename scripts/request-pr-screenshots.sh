@@ -79,12 +79,31 @@ if [[ -v spec ]]; then
   gh api -X PATCH "repos/$repo/pulls/$pr" -f body="$(cat "$work/new-body")" >/dev/null
 fi
 existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0] // empty')"
+if [[ "$action" == retry ]]; then
+  target="$(python3 scripts/pr-screenshots.py target-key --pr "$pr" --head "$head" --base "$base" --spec "$expected_spec")"
+  if [[ -n "$existing" ]] && jq -e --arg marker "<!-- pr-screenshot-target: $target -->" '.body | contains($marker)' <<<"$existing" >/dev/null; then
+    echo "Current screenshot target already pending or published."
+    exit 0
+  fi
+fi
 if [[ "$action" == synchronize ]]; then
   # Current CI owns generation. Never hide evidence already published for this exact merge.
   [[ -n "$existing" ]] || exit 0
   if [[ -n "$revision" ]] && jq -e --arg rev "$revision" --arg base "$base" '.body | contains("Base: " + $base + " · Tested revision: " + $rev)' <<<"$existing" >/dev/null; then exit 0; fi
 fi
 pending="<!-- pr-evidence -->"$'\n'"### UI evidence · PR #$pr · $head"$'\n'"Base: $base · Current screenshots pending. Previous captures are not evidence for this request."
+if [[ "$action" == retry ]]; then
+  pending+= "repos/$repo/issues/comments/$(jq -er .id <<<"$existing")" -f body="$pending" >/dev/null
+elif [[ "$action" != synchronize ]]; then
+  gh api -X POST "repos/$repo/issues/$pr/comments" -f body="$pending" >/dev/null
+fi
+[[ "$action" != synchronize ]] || exit 0
+output head "$head"
+output base "$base"
+output revision "$revision"
+output refresh true
+\n'"<!-- pr-screenshot-target: $target -->"
+fi
 if [[ -n "$existing" ]]; then
   gh api -X PATCH "repos/$repo/issues/comments/$(jq -er .id <<<"$existing")" -f body="$pending" >/dev/null
 elif [[ "$action" != synchronize ]]; then

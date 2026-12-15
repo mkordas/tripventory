@@ -21,5 +21,26 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 140,
+      "patterns": [
+        "*flightdetail*",
+        "*aviationweather*",
+        "*flightweather*"
+      ]
+    },
+    {
+      "priority": 150,
+      "patterns": [
+        "*flightlist*",
+        "*flightscreen*",
+        "*flightpage*",
+        "*/flight/*",
+        "*/flights/*",
+        "*flightsweb*"
+      ]
+    }
+  ]
 }

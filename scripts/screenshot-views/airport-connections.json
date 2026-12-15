@@ -9,5 +9,13 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 110,
+      "patterns": [
+        "*airportconnection*"
+      ]
+    }
+  ]
 }

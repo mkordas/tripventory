@@ -534,7 +534,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - uses: actions/download-artifact@v5
         with:
@@ -553,5 +553,12 @@ jobs:
           SCREENSHOT_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           SCREENSHOT_RENDER_SUCCEEDED: ${{ needs.verify-browser.result == 'success' }}
         run: |
-          [[ "$SCREENSHOT_BASE" == "$BASE_SHA" && "$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
+          # During rollout, never run the PR's privileged publisher as a fallback.
+          if ! grep -q '^PUBLISH_PROTOCOL = 2
+          bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"
+ scripts/pr-screenshots.py; then
+            echo "Trusted publisher protocol not yet available on default branch; skipping evidence publication."
+            exit 0
+          fi
+          [[ "$SCREENSHOT_BASE" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
           bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"

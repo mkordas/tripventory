@@ -9,5 +9,15 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 30,
+      "patterns": [
+        "*previewcontrols*",
+        "*devlivereloadbar*",
+        "*devenvironmentbridge*"
+      ]
+    }
+  ]
 }

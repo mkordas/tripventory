@@ -17,5 +17,14 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 0,
+      "patterns": [
+        "*quickcapture*",
+        "*pastetraveltextcard*"
+      ]
+    }
+  ]
 }

@@ -9,5 +9,27 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 10,
+      "patterns": [
+        "*travelmodeicons*"
+      ]
+    },
+    {
+      "priority": 200,
+      "patterns": [
+        "*roadtrip*",
+        "trip/*",
+        "trips/*",
+        "*/trip/*",
+        "*/trips/*",
+        "*trippage*",
+        "*triplist*",
+        "*tripdetail*",
+        "*tripcard*"
+      ]
+    }
+  ]
 }

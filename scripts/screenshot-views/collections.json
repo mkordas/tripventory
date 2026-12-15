@@ -9,5 +9,19 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 100,
+      "patterns": [
+        "*homeworldcollections*"
+      ]
+    },
+    {
+      "priority": 180,
+      "patterns": [
+        "*collection*"
+      ]
+    }
+  ]
 }

@@ -7,6 +7,7 @@ import hashlib
 from fnmatch import fnmatchcase
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -14,35 +15,9 @@ import sys
 import time
 from urllib.parse import quote
 
-# Legacy auto rules are retained for existing screens. New groups declare their own paths.
+# Manifest rules preserve legacy priority; explicit path globs are additive.
 REGISTRY_DIR = "scripts/screenshot-views"
-# Ordered: specific names win over generic names. Shared UI changes deliberately fan out.
-RULES = [
-    (r"quickcapture|pastetraveltextcard", ("quick-capture",)),
-    (r"travelmodeicons", ("trips",)),
-    (r"(?:^compose/main\.kt$|wasmjsmain/resources/index\.html$|startupwebe2etest)", ("web-startup",)),
-    (r"previewcontrols|devlivereloadbar|devenvironmentbridge", ("preview-controls",)),
-    (r"rarest|rarityvault", ("rarest-finds",)),
-    (r"memoryhunt", ("memory-hunt",)),
-    (r"countrycomparison|countrycategorycomparison|countrycompare", ("country-compare",)),
-    (r"airportcontact", ("airport-contacts",)),
-    (r"airportweather|airportweathercard", ("airport-weather",)),
-    (r"overviewworldmark|worldmark", ("atlas-header",)),
-    (r"homeworldcollections", ("atlas-header", "collections")),
-    (r"airportconnection", ("airport-connections",)),
-    (r"discoveryprompt|flightdiscovery", ("flight-questions", "flight-nearby-sights")),
-    (r"flightairline|airlineraster|airlineLogo|catalogue/airline-", ("airline-brand",)),
-    (r"flightdetail|aviationweather|flightweather", ("flight-detail",)),
-    (r"flightlist|flightscreen|flightpage|/flights?/|flightsweb", ("flights", "flight-detail")),
-    (r"airport", ("airport-card",)),
-    (r"unesco", ("unesco",)),
-    (r"collection", ("collections",)),
-    (r"overview|worldmark|dashboard", ("overview",)),
-    (r"roadtrip|(?:^|/)trips?/|trippage|triplist|tripdetail|tripcard", ("trips",)),
-    (r"visit|checkin", ("visits",)),
-    (r"explore|entitycard|attraction", ("explore",)),
-    (r"theme|typography|navigation|app\.kt|(?:^|/)components/|(?:^|/)designsystem/", ("overview", "flights")),
-]
+PUBLISH_PROTOCOL = 2
 FIELD = re.compile(r"(?im)^[ \t]*Screenshots:[ \t]*([^\r\n]*)$")
 LEGACY = re.compile(r"(?m)^[ \t]*<!-- pr-evidence-views:[ \t]*(.*?)[ \t]*-->[ \t]*\r?$")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -56,6 +31,8 @@ class Registry(dict):
     def __init__(self):
         super().__init__()
         self.paths = {}
+        self.rules = {}
+        self.legacy = False
 
 
 def validate_registry(table):
@@ -90,7 +67,7 @@ def parse_manifests(documents):
         if not 0 < len(raw) <= MAX_MANIFEST:
             raise ValueError("Missing or oversized screenshot manifest: " + group)
         document = json.loads(raw, object_pairs_hook=unique_object)
-        if not isinstance(document, dict) or set(document) != {"checkpoints", "paths"}:
+        if not isinstance(document, dict) or not {"checkpoints", "paths"} <= set(document) <= {"checkpoints", "paths", "rules"}:
             raise ValueError("Invalid screenshot manifest fields: " + group)
         checkpoints, patterns = document["checkpoints"], document["paths"]
         if not isinstance(checkpoints, list) or any(not isinstance(entry, list) or len(entry) != 2 for entry in checkpoints):
@@ -104,6 +81,19 @@ def parse_manifests(documents):
             raise ValueError("Invalid screenshot path patterns: " + group)
         registry[group] = [tuple(entry) for entry in checkpoints]
         registry.paths[group] = [pattern.lower() for pattern in patterns]
+        rules = document.get("rules", [])
+        if not isinstance(rules, list) or len(rules) > 32:
+            raise ValueError("Invalid screenshot priority rules: " + group)
+        for rule in rules:
+            if not isinstance(rule, dict) or set(rule) != {"priority", "patterns"}:
+                raise ValueError("Invalid screenshot priority rule.")
+            priority, globs = rule["priority"], rule["patterns"]
+            if type(priority) is not int or not 0 <= priority <= 10000 or not isinstance(globs, list) or not 0 < len(globs) <= 32 or any(
+                not isinstance(glob, str) or not PATH_PATTERN.fullmatch(glob) or glob.count("*") > 6 or ".." in glob.split("/")
+                for glob in globs
+            ):
+                raise ValueError("Invalid screenshot priority or pattern.")
+            registry.rules.setdefault(group, []).append((priority, [glob.lower() for glob in globs]))
     return validate_registry(registry)
 
 
@@ -161,19 +151,23 @@ def select(spec, files, views=None):
                 continue
             mapped = [group for group, patterns in getattr(catalogue, "paths", {}).items()
                       if any(fnmatchcase(path.lower(), pattern) for pattern in patterns)]
-            if mapped:
-                for group in mapped:
-                    add(group)
-                continue
+            for group in mapped:
+                add(group)
             if not ui_path(path):
                 continue
-            # Match source-relative path, not repository/package name.
-            relative = re.sub(r"^.*?/io/tripventory/", "", path)
-            match = next((groups for pattern, groups in RULES if re.search(pattern, relative, re.I)), None)
-            if match and all(group in catalogue for group in match):
-                for group in match:
-                    add(group)
-            else:
+            relative = re.sub(r"^.*?/io/tripventory/", "", path).lower()
+            rules = VIEWS.rules if not isinstance(catalogue, Registry) or catalogue.legacy else catalogue.rules
+            matches = [(priority, group) for group, ruleset in rules.items()
+                       for priority, globs in ruleset if any(fnmatchcase(relative, glob) for glob in globs)]
+            if matches:
+                priority = min(rank for rank, _ in matches)
+                groups = sorted({group for rank, group in matches if rank == priority}, key=lambda group: (group != "flights", group != "flight-questions", group))
+                for group in groups:
+                    if group in catalogue:
+                        add(group)
+                    else:
+                        unknown.append(path)
+            elif not mapped:
                 unknown.append(path)
         # Unknown paths require explicit evidence; never capture unrelated screens.
     elif spec == "none":
@@ -219,7 +213,7 @@ def decode_file(response, limit):
     return source
 
 
-def registry_at(repo, revision):
+def fetch_registry(repo, revision):
     """Read immutable declarations as data, supporting old literal registries."""
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Invalid registry revision.")
@@ -258,7 +252,31 @@ def registry_at(repo, revision):
         table = ast.literal_eval(value)
     except (ValueError, TypeError, RecursionError) as error:
         raise ValueError("Tested screenshot registry must contain only literal data.") from error
-    return validate_registry(table)
+    registry = Registry()
+    registry.update(validate_registry(table))
+    registry.legacy = True
+    return registry
+
+
+def registry_at(repo, revision):
+    """Cache only validated immutable data in a publisher-owned temporary directory."""
+    cache_dir = os.environ.get("SCREENSHOT_REGISTRY_CACHE")
+    if not cache_dir:
+        return fetch_registry(repo, revision)
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Invalid registry revision.")
+    cache = Path(cache_dir) / (hashlib.sha256(repo.encode()).hexdigest() + "-" + revision + ".json")
+    if cache.exists():
+        data = json.loads(cache.read_text())
+        registry = parse_manifests({group: json.dumps(doc).encode() for group, doc in data["manifests"].items()})
+        registry.legacy = data["legacy"]
+        return registry
+    registry = fetch_registry(repo, revision)
+    documents = {group: {"checkpoints": checkpoints, "paths": getattr(registry, "paths", {}).get(group, []),
+                         "rules": [{"priority": priority, "patterns": globs} for priority, globs in getattr(registry, "rules", {}).get(group, [])]}
+                 for group, checkpoints in registry.items()}
+    cache.write_text(json.dumps({"manifests": documents, "legacy": getattr(registry, "legacy", False)}))
+    return registry
 
 
 class StalePlan(ValueError):
@@ -326,6 +344,15 @@ def resolve_current(repo, pr, head, attempts=10):
     raise ValueError("No consistent test merge. GitHub may be recomputing it or the PR has conflicts.")
 
 
+def target_key(pr, head, base, spec):
+    return hashlib.sha256(json.dumps([pr, head, base, spec], separators=(",", ":")).encode()).hexdigest()[:32]
+
+
+def bot_comments(repo, pr):
+    pages = gh("--paginate", "--slurp", f"repos/{repo}/issues/{pr}/comments?per_page=100")
+    return [comment for page in pages for comment in page if comment.get("user", {}).get("login") == "github-actions[bot]"]
+
+
 def retry_if_advanced(repo, pr, head, base, plan, attempt, default_branch):
     """Retry a stale render once, and only for the same open PR and selection."""
     if attempt != 0:
@@ -355,6 +382,19 @@ def retry_if_advanced(repo, pr, head, base, plan, attempt, default_branch):
     if not re.search(rb"(?m)^  workflow_dispatch:\s*$", workflow) or b"previous_base:" not in workflow:
         print("Screenshot retry workflow is not yet available on the default branch.")
         return False
+    key = target_key(pr, head, current_base, spec)
+    marker = "<!-- pr-screenshot-retry -->"
+    target = "<!-- pr-screenshot-target: " + key + " -->"
+    comments = bot_comments(repo, pr)
+    if any(target in comment["body"] for comment in comments if comment["body"].startswith("<!-- pr-evidence -->")):
+        print("Current screenshot target already pending or published.")
+        return False
+    record = next((comment for comment in comments if comment["body"].startswith(marker)), None)
+    keys = re.findall(r"(?m)^[0-9a-f]{32}$", record["body"]) if record else []
+    if key in keys:
+        print("Screenshot retry already dispatched for this target.")
+        return False
+    # Publishers and request controllers share a per-PR write lock.
     # workflow_dispatch is a GitHub App token exception to recursive workflow suppression.
     subprocess.check_call(["gh", "api", "-X", "POST",
                            f"repos/{repo}/actions/workflows/pr-screenshots.yml/dispatches",
@@ -362,6 +402,9 @@ def retry_if_advanced(repo, pr, head, base, plan, attempt, default_branch):
                            "-f", f"inputs[pr]={pr}", "-f", f"inputs[head]={head}",
                            "-f", f"inputs[previous_base]={base}", "-f", f"inputs[spec]={spec}",
                            "-f", "inputs[attempt]=1"])
+    body = marker + "\nScreenshot retry deduplication (managed by CI).\n" + "\n".join((keys + [key])[-32:])
+    endpoint = f"repos/{repo}/issues/comments/{record['id']}" if record else f"repos/{repo}/issues/{pr}/comments"
+    gh("-X", "PATCH" if record else "POST", endpoint, "-f", "body=" + body)
     print("Default branch advanced; requested one fresh screenshot render.")
     return True
 
@@ -460,6 +503,11 @@ def main():
         cmd.add_argument("--revision", required=True)
         cmd.add_argument("--base", required=True)
         cmd.add_argument("--dir", required=True, type=Path)
+    cmd = sub.add_parser("target-key")
+    cmd.add_argument("--pr", required=True, type=int)
+    cmd.add_argument("--head", required=True)
+    cmd.add_argument("--base", required=True)
+    cmd.add_argument("--spec", required=True)
     cmd = sub.add_parser("retry")
     cmd.add_argument("--repo", required=True)
     cmd.add_argument("--pr", required=True, type=int)
@@ -490,6 +538,8 @@ def main():
     if args.action == "filters":
         for name in scenario_filters(args.root, json.loads(args.plan.read_text())["views"]):
             print(name)
+    elif args.action == "target-key":
+        print(target_key(args.pr, args.head, args.base, args.spec))
     elif args.action == "retry":
         retry_if_advanced(args.repo, args.pr, args.head, args.base, json.loads(args.plan.read_text()), args.attempt, args.default_branch)
     elif args.action == "resolve":

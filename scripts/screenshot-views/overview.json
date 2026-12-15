@@ -9,5 +9,28 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 190,
+      "patterns": [
+        "*overview*",
+        "*worldmark*",
+        "*dashboard*"
+      ]
+    },
+    {
+      "priority": 230,
+      "patterns": [
+        "*theme*",
+        "*typography*",
+        "*navigation*",
+        "*app.kt*",
+        "components/*",
+        "*/components/*",
+        "designsystem/*",
+        "*/designsystem/*"
+      ]
+    }
+  ]
 }

@@ -123,6 +123,14 @@ class ScreenshotSelectionTest(unittest.TestCase):
             with self.subTest(invalid=invalid), patch.object(screens, "gh", return_value=response(invalid)), self.assertRaises(ValueError):
                 screens.registry_at("owner/repo", revision)
 
+    def test_additive_paths_do_not_hide_priority_rules(self):
+        registry = screens.parse_manifests({
+            "new-screen": b'{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/FlightDetailPage.kt"]}',
+            "flight-detail": b'{"checkpoints":[["old-phone","mobile"]],"paths":[],"rules":[{"priority":10,"patterns":["*flightdetail*"]}]}'
+        })
+        changed = "composeApp/src/commonMain/kotlin/io/tripventory/FlightDetailPage.kt"
+        self.assertEqual(screens.select("auto", [changed], views=registry), (["new-phone", "old-phone"], []))
+
     def test_distributed_manifest_auto_mapping(self):
         registry = screens.parse_manifests({
             "new-screen": b'{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"]}'

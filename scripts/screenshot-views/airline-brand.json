@@ -13,5 +13,16 @@
       "mobile-3x"
     ]
   ],
-  "paths": []
+  "paths": [],
+  "rules": [
+    {
+      "priority": 130,
+      "patterns": [
+        "*flightairline*",
+        "*airlineraster*",
+        "*airlinelogo*",
+        "*catalogue/airline-*"
+      ]
+    }
+  ]
 }
