@@ -3,6 +3,7 @@
 # Source: wikidata-p3872-<query date> (unverified) or a direct report URL. ULC 2025 figures cover scheduled and charter passenger traffic, excluding transit and general aviation. ACI World final 2025 figures use enplaned and deplaned passengers, counting transit once.
 # CBS 2025 annual passenger transport figures are provisional; Finavia excludes through-transit passengers who do not change aircraft. See audit documentation for scope.
 # Aena December 2025 definitive cumulative report: embarked/disembarked passengers (arrivals and departures), not aircraft movements.
+# Sweden SOU 2026:60: Table 8.12 official Trafikanalys totals for Swedavia airports; Tables 6.1/6.2 domestic plus international for selected other airports.
 iata	passengers	year	source
 ATL	106302208	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
 DXB	95192160	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
@@ -121,7 +122,7 @@ HYD	19042499	2022	wikidata-p3872-2026-12-07
 BRU	18930698	2022	wikidata-p3872-2026-12-07
 YYC	18803183	2025	wikidata-p3872-2026-12-07
 PDX	18563132	2025	wikidata-p3872-2026-12-07
-ARN	18387268	2022	wikidata-p3872-2026-12-07
+ARN	24319739	2025	https://data.riksdagen.se/dokument/HEB360
 CGH	24491178	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 GVA	17796333	2024	wikidata-p3872-2026-12-07
 CGQ	17759299	2025	wikidata-p3872-2026-12-07
@@ -352,7 +353,7 @@ MRV	4600000	2025	wikidata-p3872-2026-12-07
 CZX	4562400	2024	wikidata-p3872-2026-12-07
 NUE	4508700	2025	wikidata-p3872-2026-12-07
 LHE	4490182	2018	wikidata-p3872-2026-12-07
-GOT	4447037	2022	wikidata-p3872-2026-12-07
+GOT	5440193	2025	https://data.riksdagen.se/dokument/HEB360
 TAS	4430000	2019	wikidata-p3872-2026-12-07
 YWG	4412013	2025	wikidata-p3872-2026-12-07
 AHB	4368153	2019	wikidata-p3872-2026-12-07
@@ -717,7 +718,7 @@ SPC	1533415	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&
 RYG	1304379	2016	wikidata-p3872-2026-12-07
 VAN	1296467	2022	wikidata-p3872-2026-12-07
 LCG	1292166	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
-MMX	1290763	2022	wikidata-p3872-2026-12-07
+MMX	856286	2025	https://data.riksdagen.se/dokument/HEB360
 AEP	1287415	2022	wikidata-p3872-2026-12-07
 SAP	1270997	2023	wikidata-p3872-2026-12-07
 SBA	1268000	2023	wikidata-p3872-2026-12-07
@@ -762,7 +763,7 @@ FAI	1124840	2019	wikidata-p3872-2026-12-07
 KIJ	1121775	2024	wikidata-p3872-2026-12-07
 PPS	1121373	2022	wikidata-p3872-2026-12-07
 YBP	1119552	2022	wikidata-p3872-2026-12-07
-BMA	1119102	2022	wikidata-p3872-2026-12-07
+BMA	27853	2025	https://data.riksdagen.se/dokument/HEB360
 BTU	1114326	2019	wikidata-p3872-2026-12-07
 WEH	1108242	2022	wikidata-p3872-2026-12-07
 CHA	1106284	2019	wikidata-p3872-2026-12-07
@@ -839,7 +840,7 @@ LFW	916659	2019	wikidata-p3872-2026-12-07
 XRY	884539	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 AGU	914879	2023	wikidata-p3872-2026-12-07
 HUX	914714	2023	wikidata-p3872-2026-12-07
-LLA	912169	2022	wikidata-p3872-2026-12-07
+LLA	1104751	2025	https://data.riksdagen.se/dokument/HEB360
 REU	1336970	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 TTE	911487	2018	wikidata-p3872-2026-12-07
 TGG	910801	2019	wikidata-p3872-2026-12-07
@@ -1012,7 +1013,7 @@ OUA	619370	2019	wikidata-p3872-2026-12-07
 BVC	617595	2024	wikidata-p3872-2026-12-07
 BUS	616885	2022	wikidata-p3872-2026-12-07
 ASE	616286	2019	wikidata-p3872-2026-12-07
-UME	608742	2022	wikidata-p3872-2026-12-07
+UME	721355	2025	https://data.riksdagen.se/dokument/HEB360
 AOI	606633	2025	wikidata-p3872-2026-12-07
 WXN	605582	2022	wikidata-p3872-2026-12-07
 FNT	605212	2019	wikidata-p3872-2026-12-07
@@ -1335,7 +1336,7 @@ BSG	296398	2017	wikidata-p3872-2026-12-07
 LLW	296190	2009	wikidata-p3872-2026-12-07
 CBO	295801	2022	wikidata-p3872-2026-12-07
 PAS	295088	2022	wikidata-p3872-2026-12-07
-VBY	294760	2022	wikidata-p3872-2026-12-07
+VBY	262135	2025	https://data.riksdagen.se/dokument/HEB360
 GDZ	294533	2018	wikidata-p3872-2026-12-07
 IQN	294222	2022	wikidata-p3872-2026-12-07
 JSR	294000	2018	wikidata-p3872-2026-12-07
@@ -1380,7 +1381,7 @@ IFP	268996	2019	wikidata-p3872-2026-12-07
 CCJ	268868	2022	wikidata-p3872-2026-12-07
 MBS	268818	2019	wikidata-p3872-2026-12-07
 VVC	268598	2022	wikidata-p3872-2026-12-07
-SFT	267262	2022	wikidata-p3872-2026-12-07
+SFT	312328	2025	https://data.riksdagen.se/dokument/HEB360
 MKK	266780	2019	wikidata-p3872-2026-12-07
 MST	151990	2025	https://www.cbs.nl/en-gb/figures/detail/37478eng
 GCW	265768	2019	wikidata-p3872-2026-12-07
@@ -1476,7 +1477,7 @@ HHH	221216	2019	wikidata-p3872-2026-12-07
 ISA	221161	2022	wikidata-p3872-2026-12-07
 HSC	219943	2025	wikidata-p3872-2026-12-07
 BZR	219762	2022	wikidata-p3872-2026-12-07
-OSD	219595	2022	wikidata-p3872-2026-12-07
+OSD	246956	2025	https://data.riksdagen.se/dokument/HEB360
 SBH	218984	2022	wikidata-p3872-2026-12-07
 ITH	218504	2019	wikidata-p3872-2026-12-07
 ALY	218026	2022	wikidata-p3872-2026-12-07
@@ -1529,7 +1530,7 @@ JAU	197397	2022	wikidata-p3872-2026-12-07
 MAQ	197132	2019	wikidata-p3872-2026-12-07
 JXA	196858	2022	wikidata-p3872-2026-12-07
 SZH	195955	2025	wikidata-p3872-2026-12-07
-KRN	195894	2022	wikidata-p3872-2026-12-07
+KRN	251519	2025	https://data.riksdagen.se/dokument/HEB360
 AEY	195763	2022	wikidata-p3872-2026-12-07
 YZV	195161	2019	wikidata-p3872-2026-12-07
 ONJ	194904	2024	wikidata-p3872-2026-12-07
@@ -1787,7 +1788,7 @@ BBU	107087	2024	wikidata-p3872-2026-12-07
 BBK	107078	2018	wikidata-p3872-2026-12-07
 TWT	106711	2022	wikidata-p3872-2026-12-07
 USH	106505	2022	wikidata-p3872-2026-12-07
-KLR	106136	2022	wikidata-p3872-2026-12-07
+KLR	88183	2025	https://data.riksdagen.se/dokument/HEB360
 MVY	105584	2019	wikidata-p3872-2026-12-07
 YQL	105568	2019	wikidata-p3872-2026-12-07
 ENV	105496	2019	wikidata-p3872-2026-12-07
@@ -1816,7 +1817,7 @@ GPA	101845	2022	wikidata-p3872-2026-12-07
 TCG	101844	2022	wikidata-p3872-2026-12-07
 VOZ	101244	2019	wikidata-p3872-2026-12-07
 SYY	101121	2022	wikidata-p3872-2026-12-07
-RNB	101101	2022	wikidata-p3872-2026-12-07
+RNB	97187	2025	https://data.riksdagen.se/dokument/HEB360
 HID	100743	2018	wikidata-p3872-2026-12-07
 VDS	100645	2022	wikidata-p3872-2026-12-07
 LDS	100491	2022	wikidata-p3872-2026-12-07
@@ -1839,7 +1840,7 @@ GMZ	128341	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&b
 SUX	94232	2019	wikidata-p3872-2026-12-07
 SYM	93959	2022	wikidata-p3872-2026-12-07
 YBG	93750	2019	wikidata-p3872-2026-12-07
-VST	93080	2022	wikidata-p3872-2026-12-07
+VST	87925	2025	https://data.riksdagen.se/dokument/HEB360
 TER	92941	2022	wikidata-p3872-2026-12-07
 EGS	92795	2023	wikidata-p3872-2026-12-07
 HOM	92734	2019	wikidata-p3872-2026-12-07
@@ -1916,7 +1917,7 @@ TJK	81046	2022	wikidata-p3872-2026-12-07
 SPS	80836	2019	wikidata-p3872-2026-12-07
 LWS	80810	2019	wikidata-p3872-2026-12-07
 TMM	80781	2018	wikidata-p3872-2026-12-07
-LPI	80735	2022	wikidata-p3872-2026-12-07
+LPI	115892	2025	https://data.riksdagen.se/dokument/HEB360
 JTC	80578	2022	wikidata-p3872-2026-12-07
 BOC	80378	2015	wikidata-p3872-2026-12-07
 IEG	80210	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf
@@ -1935,7 +1936,7 @@ HMB	76870	2022	wikidata-p3872-2026-12-07
 CWC	76832	2019	wikidata-p3872-2026-12-07
 THS	76680	2017	wikidata-p3872-2026-12-07
 YXH	76552	2019	wikidata-p3872-2026-12-07
-HAD	76517	2022	wikidata-p3872-2026-12-07
+HAD	71649	2025	https://data.riksdagen.se/dokument/HEB360
 YYY	76259	2019	wikidata-p3872-2026-12-07
 BGM	76182	2019	wikidata-p3872-2026-12-07
 DBQ	76072	2019	wikidata-p3872-2026-12-07
@@ -1977,7 +1978,7 @@ DIE	68505	2018	wikidata-p3872-2026-12-07
 SCW	68198	2019	wikidata-p3872-2026-12-07
 BWT	68187	2022	wikidata-p3872-2026-12-07
 NLK	67959	2022	wikidata-p3872-2026-12-07
-ORB	67712	2022	wikidata-p3872-2026-12-07
+ORB	48655	2025	https://data.riksdagen.se/dokument/HEB360
 GFF	67664	2022	wikidata-p3872-2026-12-07
 YYE	67550	2012	wikidata-p3872-2026-12-07
 UVE	67509	2022	wikidata-p3872-2026-12-07
@@ -2119,7 +2120,7 @@ CFB	48566	2022	wikidata-p3872-2026-12-07
 EAU	48536	2019	wikidata-p3872-2026-12-07
 SMX	48532	2019	wikidata-p3872-2026-12-07
 CDC	48504	2019	wikidata-p3872-2026-12-07
-AJR	48470	2022	wikidata-p3872-2026-12-07
+AJR	61560	2025	https://data.riksdagen.se/dokument/HEB360
 OVS	48338	2017	wikidata-p3872-2026-12-07
 NRR	48312	2019	wikidata-p3872-2026-12-07
 RKS	48112	2019	wikidata-p3872-2026-12-07
@@ -2129,7 +2130,7 @@ ESM	47876	2018	wikidata-p3872-2026-12-07
 KNS	47694	2022	wikidata-p3872-2026-12-07
 DIK	47670	2019	wikidata-p3872-2026-12-07
 JZH	47485	2022	wikidata-p3872-2026-12-07
-SDL	47367	2022	wikidata-p3872-2026-12-07
+SDL	56898	2025	https://data.riksdagen.se/dokument/HEB360
 ALO	47006	2019	wikidata-p3872-2026-12-07
 BZL	47000	2018	wikidata-p3872-2026-12-07
 PSG	46958	2019	wikidata-p3872-2026-12-07
@@ -2191,7 +2192,7 @@ YBC	40437	2019	wikidata-p3872-2026-12-07
 IQM	40284	2022	wikidata-p3872-2026-12-07
 SPB	40276	2019	wikidata-p3872-2026-12-07
 SDN	40240	2022	wikidata-p3872-2026-12-07
-NRK	40186	2022	wikidata-p3872-2026-12-07
+NRK	38233	2025	https://data.riksdagen.se/dokument/HEB360
 TLU	40135	2022	wikidata-p3872-2026-12-07
 VIN	40124	2019	wikidata-p3872-2026-12-07
 PUZ	40100	2015	wikidata-p3872-2026-12-07
@@ -2474,7 +2475,7 @@ SKH	19941	2019	wikidata-p3872-2026-12-07
 ITB	19920	2022	wikidata-p3872-2026-12-07
 KLV	19908	2017	wikidata-p3872-2026-12-07
 DTU	19897	2022	wikidata-p3872-2026-12-07
-KSD	19840	2022	wikidata-p3872-2026-12-07
+KSD	29172	2025	https://data.riksdagen.se/dokument/HEB360
 RGL	19836	2022	wikidata-p3872-2026-12-07
 BHS	19809	2019	wikidata-p3872-2026-12-07
 THX	19684	2017	wikidata-p3872-2026-12-07
@@ -2512,7 +2513,7 @@ SWS	18037	2004	wikidata-p3872-2026-12-07
 GLF	18024	2015	wikidata-p3872-2026-12-07
 LLK	18000	2019	wikidata-p3872-2026-12-07
 WYS	17976	2019	wikidata-p3872-2026-12-07
-SCR	17961	2022	wikidata-p3872-2026-12-07
+SCR	26495	2025	https://data.riksdagen.se/dokument/HEB360
 AYX	17799	2022	wikidata-p3872-2026-12-07
 PMY	17731	2022	wikidata-p3872-2026-12-07
 CHH	17707	2022	wikidata-p3872-2026-12-07
@@ -2547,7 +2548,7 @@ BEK	15807	2022	wikidata-p3872-2026-12-07
 YBK	15774	2010	wikidata-p3872-2026-12-07
 FRG	15720	2019	wikidata-p3872-2026-12-07
 KLF	15713	2019	wikidata-p3872-2026-12-07
-JKG	15604	2022	wikidata-p3872-2026-12-07
+JKG	12384	2025	https://data.riksdagen.se/dokument/HEB360
 VRI	15569	2017	wikidata-p3872-2026-12-07
 CBQ	15555	2018	wikidata-p3872-2026-12-07
 GCT	15534	2019	wikidata-p3872-2026-12-07
@@ -2669,7 +2670,7 @@ VAL	11085	2019	wikidata-p3872-2026-12-07
 IRG	11054	2022	wikidata-p3872-2026-12-07
 TEX	11038	2019	wikidata-p3872-2026-12-07
 RWN	11031	2019	wikidata-p3872-2026-12-07
-BLE	11027	2022	wikidata-p3872-2026-12-07
+BLE	15777	2025	https://data.riksdagen.se/dokument/HEB360
 HAY	11025	2022	wikidata-p3872-2026-12-07
 TME	11020	2022	wikidata-p3872-2026-12-07
 TRE	10982	2022	wikidata-p3872-2026-12-07
@@ -2699,7 +2700,7 @@ IRK	10488	2019	wikidata-p3872-2026-12-07
 CYF	10470	2019	wikidata-p3872-2026-12-07
 CNM	10448	2019	wikidata-p3872-2026-12-07
 KLH	10434	2022	wikidata-p3872-2026-12-07
-OER	10419	2022	wikidata-p3872-2026-12-07
+OER	26953	2025	https://data.riksdagen.se/dokument/HEB360
 VHM	10397	2022	wikidata-p3872-2026-12-07
 OZG	10394	2022	wikidata-p3872-2026-12-07
 ONK	10388	2017	wikidata-p3872-2026-12-07
@@ -2777,7 +2778,7 @@ DOU	8845	2012	wikidata-p3872-2026-12-07
 IOR	8831	2019	wikidata-p3872-2026-12-07
 AIN	8786	2019	wikidata-p3872-2026-12-07
 SDP	8770	2019	wikidata-p3872-2026-12-07
-PJA	8768	2022	wikidata-p3872-2026-12-07
+PJA	7511	2025	https://data.riksdagen.se/dokument/HEB360
 TAY	8653	2022	wikidata-p3872-2026-12-07
 ZND	8650	2017	wikidata-p3872-2026-12-07
 EWB	8642	2019	wikidata-p3872-2026-12-07

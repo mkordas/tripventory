@@ -104,6 +104,42 @@ class AirportPassengerCatalogTest {
     }
 
     @Test
+    fun swedishOfficial2025PassengerFiguresUseThePublishedScopes() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).filter { it.source == "https://data.riksdagen.se/dokument/HEB360" }
+        val expected = mapOf(
+            "GOT" to 5_440_193L,
+            "KRN" to 251_519L,
+            "LLA" to 1_104_751L,
+            "MMX" to 856_286L,
+            "RNB" to 97_187L,
+            "ARN" to 24_319_739L,
+            "BMA" to 27_853L,
+            "UME" to 721_355L,
+            "VBY" to 262_135L,
+            "OSD" to 246_956L,
+            "AJR" to 61_560L,
+            "BLE" to 15_777L,
+            "HAD" to 71_649L,
+            "JKG" to 12_384L,
+            "KLR" to 88_183L,
+            "KSD" to 29_172L,
+            "LPI" to 115_892L,
+            "NRK" to 38_233L,
+            "PJA" to 7_511L,
+            "SFT" to 312_328L,
+            "VST" to 87_925L,
+            "SDL" to 56_898L,
+            "SCR" to 26_495L,
+            "ORB" to 48_655L,
+            "OER" to 26_953L
+        )
+        assertEquals(expected, rows.associate { it.iataCode to it.passengers })
+        assertEquals(expected.size, rows.size)
+        assertTrue(rows.all { it.year == 2025 })
+    }
+
+    @Test
     fun shippedCatalogueFileParses() {
         val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
         AirportPassengerCatalog.parse(text)
