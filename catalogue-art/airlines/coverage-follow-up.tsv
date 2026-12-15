@@ -36,14 +36,14 @@ NE	NMA	Nesma Airlines / flyplus	https://commons.wikimedia.org/wiki/File:Nesma_Ai
 NO	NOS	Neos	https://www.itaka.pl/linie-lotnicze/neos-air/	IMPORTED	Exact source and output hashes verified; visual review required
 PU	PUE	Plus Ultra Líneas Aéreas	https://commons.wikimedia.org/wiki/File:Plus_Ultra_Líneas_Aéreas_Logo.svg	IMPORTED	Exact source and output hashes verified; visual review required
 	LAV	AlbaStar	https://commons.wikimedia.org/wiki/File:Alba_Star_Logo.svg	IMPORTED	Exact source and output hashes verified; visual review required
-IZ	AIZ	Arkia Israeli Airlines	https://commons.wikimedia.org/wiki/File:Arkia_logo.png	BLOCKED	Native source too small for 4x target; need a better original
+IZ	AIZ	Arkia Israeli Airlines	https://commons.wikimedia.org/wiki/File:Arkia_Israeli_logo.svg	BLOCKED	Native source too small for 4x target; need a better original
 2W	WFL	World2Fly	https://commons.wikimedia.org/wiki/File:W2fly_logo.svg	IMPORTED	Exact source and output hashes verified; visual review required
 	SVI	Sky Vision Airlines	https://www.itaka.pl/linie-lotnicze/sky-vision-airlines/	IMPORTED	Exact source and output hashes verified; visual review required
 NP	NIA	Nile Air	https://commons.wikimedia.org/wiki/File:Nile_air.png	IMPORTED	Exact source and output hashes verified; visual review required
 5O	FPO	ASL Airlines France	https://commons.wikimedia.org/wiki/File:ASL_Airlines_France_logo.svg	IMPORTED	Exact source and output hashes verified; visual review required
 SR	SDR	Sundair	https://commons.wikimedia.org/wiki/File:Logo-SundAir.svg	IMPORTED	Exact source and output hashes verified; visual review required
 GW	GJT	GetJet Airlines	https://commons.wikimedia.org/wiki/File:Getjet-logo.png	IMPORTED	Exact source and output hashes verified; visual review required
-	CAT	Copenhagen AirTaxi	https://commons.wikimedia.org/wiki/File:Copenhagen_AirTaxi_logo.png	BLOCKED	Native source too small for 4x target; need a better original
+	CAT	Copenhagen AirTaxi	https://aircat.dk/	BLOCKED	Native source too small for 4x target; need a better original
 GQ	SEH	SKY express	https://commons.wikimedia.org/wiki/File:Sky_Express_(Greece)_logo.svg	IMPORTED	Exact source and output hashes verified; visual review required
 TI	TWI	Tailwind Airlines	https://commons.wikimedia.org/wiki/File:Tailwind_Airlines_Logo.svg	IMPORTED	Exact source and output hashes verified; visual review required
 ED	AXE	AirExplore	https://commons.wikimedia.org/wiki/File:AirExplore_logo.svg	IMPORTED	Exact source and output hashes verified; visual review required
@@ -53,6 +53,6 @@ TE	IGA	SkyTaxi	https://www.skytaxi.aero/	BLOCKED	Exact source image not yet qual
 	AMQ	AMC Aviation	https://www.amcaviation.eu/	BLOCKED	Exact source image not yet qualified; text fallback retained
 	JDI	Jet Story	https://jetstory.com/	BLOCKED	Exact source image not yet qualified; text fallback retained
 	BNI	Bartolini Air Regional	https://bartoliniair.com/	BLOCKED	Exact source image not yet qualified; text fallback retained
-	SAH	Smart Jet	https://smartjet.pl/	BLOCKED	Exact source image not yet qualified; text fallback retained
+	SAH	Smart Jet	https://smart-jet.pl/	BLOCKED	Exact source image not yet qualified; text fallback retained
 	WCG	Warsaw Cargo	https://www.warsawcargo.com/	BLOCKED	Exact source image not yet qualified; text fallback retained
 	HEY	ZondaJet.com	https://zondajet.com/	BLOCKED	Exact source image not yet qualified; text fallback retained

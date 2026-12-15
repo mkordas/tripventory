@@ -28,7 +28,7 @@ def source(candidate, market):
     if market["asset_url"]:
         raw = S["get"](market["asset_url"])
         return raw, raw, dict(source_page=market["candidate_source"], source_url=market["asset_url"],
-            source_revision="Reviewed direct tour-operator asset, acquired "+datetime.date.today().isoformat(),
+            source_revision="Reviewed direct operator or tour-operator asset, acquired "+datetime.date.today().isoformat(),
             license="Owner-authorized referential use; no third-party licence asserted", license_url="",
             author=market["name"], valid_from=datetime.date.today().isoformat())
     if not candidate["candidate_source"].startswith("https://commons.wikimedia.org/wiki/File:"):
@@ -50,10 +50,16 @@ def main():
         for candidate in candidates:
             code = candidate["icao"]
             m = market.get(code)
-            if not m or candidate["status"] == "IMPORTED":
+            if not m:
+                continue
+            old = next((r for r in entries if r["icao"] == code), None)
+            replace = code == "NMA" and old and m["asset_url"] and old["source_url"] != m["asset_url"]
+            if candidate["status"] == "IMPORTED" and not replace:
                 continue
             try:
                 raw, raster, provenance = source(candidate, m)
+                if m["asset_url"] and raw.lstrip().startswith((b"<", b"\xef\xbb\xbf<")):
+                    raster = Q["raster_high"](raw, workspace, True)
                 # Source raster must not be smaller than the selected primary representation.
                 base = S["png"](raster)
                 w,h,ink = P["png_info"](base)
@@ -87,6 +93,14 @@ def main():
                 directory, ext, data = ("airline-vectors",".tsv",vector) if vector else ("airline-hd",".png",hd)
                 (CAT/directory).mkdir(exist_ok=True)
                 (CAT/directory/(sha+ext)).write_bytes(data)
+                if replace:
+                    old_sha = old["mark_sha"]
+                    for folder, ext in (("airline-marks", ".png"), ("airline-hd", ".png"), ("airline-vectors", ".tsv")):
+                        for root in (CAT, P["ARCHIVE"]):
+                            (root/folder/(old_sha+ext)).unlink(missing_ok=True)
+                    entries.remove(old)
+                    quality = [r for r in quality if r["mark_sha"] != old_sha]
+                    marks.remove(old_sha)
                 entries.append(entry)
                 quality.append(dict(mark_sha=sha,vector_sha256=Q["digest"](vector) if vector else "",
                     hd_sha256=Q["digest"](hd) if hd else ""))
@@ -96,7 +110,8 @@ def main():
                 imported.append(code)
                 print("IMPORTED",code,m["name"],directory,len(data),flush=True)
             except Exception as exc:
-                candidate.update(status="BLOCKED",next_check=S["clean"](str(exc))[:300] or type(exc).__name__)
+                if not replace:
+                    candidate.update(status="BLOCKED",next_check=S["clean"](str(exc))[:300] or type(exc).__name__)
                 print("BLOCKED",code,m["name"],candidate["next_check"],flush=True)
             time.sleep(2)
     entries.sort(key=lambda r:r["slug"])

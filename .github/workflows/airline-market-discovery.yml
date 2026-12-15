@@ -15,7 +15,7 @@ jobs:
           python3 - <<'PY'
           import concurrent.futures, re, urllib.request, urllib.parse
           from html.parser import HTMLParser
-          pages = {"SRN":"https://sprintair.eu/", "IGA":"https://www.skytaxi.aero/", "AMQ":"https://www.amcaviation.eu/", "JDI":"https://jetstory.com/", "BNI":"https://bartoliniair.com/", "SAH":"https://smartjet.pl/", "WCG":"https://www.warsawcargo.com/", "HEY":"https://www.zondajet.com/", "CAT":"https://aircat.dk/", "LIL":"https://www.flylili.com/en", "NMA":"https://www.flyplus.com/"}
+          pages = {"SRN":"https://www.sprintair.eu/", "SR2":"https://sprintair.eu/pl/", "IGA":"https://www.skytaxi.aero/", "AMQ":"https://www.amcaviation.eu/", "JDI":"https://jetstory.com/", "BNI":"https://bartoliniair.com/", "SAH":"https://smart-jet.pl/", "WCG":"https://www.warsawcargo.com/", "HEY":"https://www.zondajet.com/", "CAT":"https://aircat.dk/", "LIL":"https://www.flylili.com/en/discover-us", "NMA":"https://www.flyplus.com/"}
           class Images(HTMLParser):
               def __init__(self):
                   super().__init__()

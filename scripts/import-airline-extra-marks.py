@@ -22,7 +22,7 @@ CAT = P["RESOURCES"] / "files/catalogue"
 OWNER = "https://github.com/mkordas/tripventory/pull/239#issuecomment-7717993715"
 AIRASIA_PAGE = "https://newsroom.airasia.com/airline-airasia-logo"
 AIRASIA_ASSET = "https://images.squarespace-cdn.com/content/v1/5a5dbe4632601eb31977f947/1671769512767-0NFZTG7EO28QS8K8J5V3/AirAsiaX-2022-NEW-LOGO.jpg"
-HOSTS = {"commons.wikimedia.org", "upload.wikimedia.org", "thumb.wikimedia.org", "images.squarespace-cdn.com", "apis.airportthai.co.th", "www.shanghaiairport.com", "kos.cambodia-airports.aero", "s.content4travel.com"}
+HOSTS = {"commons.wikimedia.org", "upload.wikimedia.org", "thumb.wikimedia.org", "images.squarespace-cdn.com", "apis.airportthai.co.th", "www.shanghaiairport.com", "kos.cambodia-airports.aero", "s.content4travel.com", "www.skytaxi.aero", "jetstory.com", "www.amcaviation.eu", "www.warsawcargo.com", "aircat.dk", "irp.cdn-website.com"}
 UA = "Tripventory-Airline-Mark-Import/1.0 (https://github.com/mkordas/tripventory; one-time source review)"
 # These lower bounds refer to explicit source dates; otherwise use the exact uploaded file timestamp.
 KNOWN_DATES = {"9C": "2021-10-02", "F3": "2024-01-03", "U6": "2018-01-01",
