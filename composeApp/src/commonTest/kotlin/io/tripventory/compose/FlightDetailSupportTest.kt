@@ -15,6 +15,24 @@ class FlightDetailSupportTest {
         assertNotNull(weather)
         assertEquals(3.4, weather.temperatureC)
         assertEquals(UiTextAviation.WEATHER_RAIN, weather.conditionKey)
+        assertNull(weather.apparentTemperatureC)
+        assertNull(weather.windGustKmh)
+        assertNull(weather.humidityPercent)
+    }
+
+    @Test
+    fun `extra current weather metrics are optional and validated independently`() {
+        val weather = assertNotNull(parseOpenMeteo("""{"current":{"temperature_2m":4.0,"wind_speed_10m":12.0,"weather_code":2,"apparent_temperature":1.0,"wind_gusts_10m":22.0,"relative_humidity_2m":84}}"""))
+        assertEquals(1.0, weather.apparentTemperatureC)
+        assertEquals(22.0, weather.windGustKmh)
+        assertEquals(84.0, weather.humidityPercent)
+        val invalid = assertNotNull(parseOpenMeteo("""{"current":{"temperature_2m":4.0,"wind_speed_10m":12.0,"weather_code":2,"wind_gusts_10m":-1.0,"relative_humidity_2m":101}}"""))
+        assertNull(invalid.windGustKmh)
+        assertNull(invalid.humidityPercent)
+        val zero = assertNotNull(parseOpenMeteo("""{"current":{"temperature_2m":4.0,"wind_speed_10m":0.0,"weather_code":2,"apparent_temperature":0.0,"wind_gusts_10m":0.0,"relative_humidity_2m":0}}"""))
+        assertEquals(0.0, zero.apparentTemperatureC)
+        assertEquals(0.0, zero.windGustKmh)
+        assertEquals(0.0, zero.humidityPercent)
     }
 
     @Test

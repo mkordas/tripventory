@@ -21,7 +21,14 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** Weather right now at one airport; [conditionKey] is a UiText key. */
-data class AirportWeather(val temperatureC: Double, val windKmh: Double, val conditionKey: String)
+data class AirportWeather(
+    val temperatureC: Double,
+    val windKmh: Double,
+    val conditionKey: String,
+    val apparentTemperatureC: Double? = null,
+    val windGustKmh: Double? = null,
+    val humidityPercent: Double? = null
+)
 
 fun interface AirportWeatherSource {
     /** null when the weather cannot be fetched (offline, provider down): the page then says so and stays usable. */
@@ -35,7 +42,10 @@ private data class OpenMeteoResponse(val current: OpenMeteoCurrent? = null)
 private data class OpenMeteoCurrent(
     val temperature_2m: Double? = null,
     val wind_speed_10m: Double? = null,
-    val weather_code: Int? = null
+    val weather_code: Int? = null,
+    val apparent_temperature: Double? = null,
+    val wind_gusts_10m: Double? = null,
+    val relative_humidity_2m: Double? = null
 )
 
 private val weatherJson = Json { ignoreUnknownKeys = true }
@@ -44,9 +54,12 @@ private val weatherJson = Json { ignoreUnknownKeys = true }
 internal fun parseOpenMeteo(body: String): AirportWeather? {
     val current = runCatching { weatherJson.decodeFromString<OpenMeteoResponse>(body).current }.getOrNull() ?: return null
     return AirportWeather(
-        temperatureC = current.temperature_2m ?: return null,
+        temperatureC = current.temperature_2m?.takeIf { it.isFinite() } ?: return null,
         windKmh = current.wind_speed_10m?.takeIf { it.isFinite() && it >= 0.0 } ?: return null,
-        conditionKey = weatherConditionKey(current.weather_code ?: return null)
+        conditionKey = weatherConditionKey(current.weather_code ?: return null),
+        apparentTemperatureC = current.apparent_temperature?.takeIf { it.isFinite() },
+        windGustKmh = current.wind_gusts_10m?.takeIf { it.isFinite() && it >= 0.0 },
+        humidityPercent = current.relative_humidity_2m?.takeIf { it in 0.0..100.0 }
     )
 }
 
@@ -74,7 +87,9 @@ internal class OpenMeteoWeatherSource(
         val body = client.get("$baseUrl/v1/forecast") {
             parameter("latitude", latitude)
             parameter("longitude", longitude)
-            parameter("current", "temperature_2m,wind_speed_10m,weather_code")
+            parameter("current", "temperature_2m,wind_speed_10m,weather_code,apparent_temperature,wind_gusts_10m,relative_humidity_2m")
+            parameter("temperature_unit", "celsius")
+            parameter("wind_speed_unit", "kmh")
         }.bodyAsText()
         parseOpenMeteo(body)
     }.getOrNull()

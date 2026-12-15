@@ -371,7 +371,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             route.fulfill(
                 Route.FulfillOptions().setStatus(200).setContentType("application/json")
                     .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
-                    .setBody("""{"current":{"temperature_2m":4.0,"wind_speed_10m":12.0,"weather_code":2}}""")
+                    .setBody("""{"current":{"temperature_2m":4.0,"wind_speed_10m":12.0,"weather_code":2,"apparent_temperature":1.0,"wind_gusts_10m":22.0,"relative_humidity_2m":84}}""")
             )
         }
         seedManualFlight("LO3001", "KRK", "FRA", "2025-03-01T08:00", "2025-03-01T09:45")
@@ -402,6 +402,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, weatherCard.getByText("KRK:").count())
         assertEquals(0, weatherCard.getByText("Only this airport's public coordinates are sent to Open-Meteo.").count())
         assertEquals(0, page.getByText("Live flight board is unavailable.", Page.GetByTextOptions().setExact(false)).count())
+        page.getByText("Current conditions at this airport", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#airport-weather-feels-like").waitFor()
+        page.locator("#airport-weather-gusts").waitFor()
+        page.locator("#airport-weather-humidity").waitFor()
+        page.getByText("1°C", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("22 km/h", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("84%", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.waitForCondition {
+            val temperature = page.locator("#airport-weather-temperature").boundingBox()
+            val wind = page.locator("#airport-weather-wind").boundingBox()
+            temperature != null && wind != null && wind.x - temperature.x < 260
+        }
         captureEvidence("airport-weather-wide")
         val details = page.locator("#airport-weather-details-toggle")
         details.clickCompose()
@@ -420,6 +432,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
             left != null && right != null && right.x >= left.x + left.width - 1 &&
                 kotlin.math.abs((left.y + left.height / 2) - (right.y + right.height / 2)) <= 32
         }
+        assertEquals(0, page.locator("#airport-weather-feels-like").count())
+        assertEquals(0, page.locator("#airport-weather-gusts").count())
+        assertEquals(0, page.locator("#airport-weather-humidity").count())
         captureEvidence("airport-weather-phone")
         page.setViewportSize(viewport.width, viewport.height)
 

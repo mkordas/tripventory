@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -56,7 +57,14 @@ internal fun AirportWeatherCard(weather: AirportWeatherDto?, latitude: Double?, 
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        strings.text(UiTextAviation.AIRPORT_WEATHER_CURRENT),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 IconToggleButton(
                     checked = expanded, onCheckedChange = { expanded = it },
                     modifier = Modifier.testTag("airport-weather-details-toggle")
@@ -85,21 +93,53 @@ internal fun AirportWeatherCard(weather: AirportWeatherDto?, latitude: Double?, 
                     Text(strings.text(UiTextAviation.AIRPORT_WEATHER_UNAVAILABLE), style = MaterialTheme.typography.bodySmall)
                 }
                 Text("Open-Meteo", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (current != null) {
+                    weatherExtras(current, strings).forEach { extra ->
+                        Text("${extra.label}: ${extra.value}", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
                 Text(strings.text(UiTextAviation.AIRPORT_WEATHER_PRIVACY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
 }
 
+private data class WeatherExtra(val label: String, val value: String, val tag: String)
+
+private fun weatherExtras(weather: AirportWeather, strings: UiStrings): List<WeatherExtra> = buildList {
+    weather.apparentTemperatureC?.let {
+        add(WeatherExtra(strings.text(UiTextAviation.AIRPORT_WEATHER_FEELS_LIKE), "${strings.decimal(it, 0)}°C", "feels-like"))
+    }
+    weather.windGustKmh?.let {
+        add(WeatherExtra(strings.text(UiTextAviation.AIRPORT_WEATHER_GUSTS), "${strings.decimal(it, 0)} km/h", "gusts"))
+    }
+    weather.humidityPercent?.let {
+        add(WeatherExtra(strings.text(UiTextAviation.AIRPORT_WEATHER_HUMIDITY), "${strings.decimal(it, 0)}%", "humidity"))
+    }
+}
+
 @Composable
 private fun WeatherReading(weather: AirportWeather, strings: UiStrings) {
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-weather-open-meteo")) {
-        val fontScale = LocalDensity.current.fontScale
-        // The explorer and card have their own insets: use content width, not device width.
-        if (maxWidth.value / fontScale >= 228f) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale
+        val extras = if (effectiveWidth >= 560f) weatherExtras(weather, strings) else emptyList()
+        if (effectiveWidth >= 228f) {
+            // Keep the main reading and wind together even in a very wide explorer card.
+            // Expand only for real extra measurements, never for placeholder tiles.
+            val preferredWidth = (344 + extras.size * 156).dp
+            Row(
+                Modifier.widthIn(max = preferredWidth).fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 CurrentCondition(weather, strings, Modifier.weight(1.65f))
-                WindMetric(weather, strings, Modifier.weight(1f))
+                WindMetric(weather, strings, Modifier.weight(1f), expanded = extras.isNotEmpty())
+                extras.forEach { extra ->
+                    WeatherMetric(
+                        value = extra.value, label = extra.label, tag = "airport-weather-${extra.tag}",
+                        modifier = Modifier.weight(1f), expanded = true
+                    )
+                }
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -134,21 +174,40 @@ private fun CurrentCondition(weather: AirportWeather, strings: UiStrings, modifi
 }
 
 @Composable
-private fun WindMetric(weather: AirportWeather, strings: UiStrings, modifier: Modifier) {
+private fun WindMetric(weather: AirportWeather, strings: UiStrings, modifier: Modifier, expanded: Boolean = false) {
+    WeatherMetric(
+        value = "${strings.decimal(weather.windKmh, 0)} km/h",
+        label = strings.text(UiTextAviation.AIRPORT_WIND),
+        tag = "airport-weather-wind",
+        modifier = modifier,
+        expanded = expanded,
+        wind = true
+    )
+}
+
+/** Same hierarchy for every measurement: value above, bodyMedium label below. */
+@Composable
+private fun WeatherMetric(value: String, label: String, tag: String, modifier: Modifier, expanded: Boolean, wind: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     Surface(modifier = modifier, color = colors.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
         Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                value,
+                style = if (expanded) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+                modifier = Modifier.testTag(tag)
+            )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Canvas(Modifier.size(18.dp)) {
-                    listOf(0.25f, 0.5f, 0.75f).forEachIndexed { index, y ->
-                        val end = if (index == 1) 0.95f else 0.7f
-                        drawLine(colors.secondary, Offset(size.width * 0.1f, size.height * y),
-                            Offset(size.width * end, size.height * y), strokeWidth = 1.8.dp.toPx(), cap = StrokeCap.Round)
+                if (wind) {
+                    Canvas(Modifier.size(16.dp)) {
+                        listOf(0.25f, 0.5f, 0.75f).forEachIndexed { index, y ->
+                            val end = if (index == 1) 0.95f else 0.7f
+                            drawLine(colors.secondary, Offset(size.width * 0.1f, size.height * y),
+                                Offset(size.width * end, size.height * y), strokeWidth = 1.8.dp.toPx(), cap = StrokeCap.Round)
+                        }
                     }
                 }
-                Text(strings.text(UiTextAviation.AIRPORT_WIND), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
-            Text("${strings.decimal(weather.windKmh, 0)} km/h", style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("airport-weather-wind"))
         }
     }
 }
