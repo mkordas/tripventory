@@ -39,6 +39,25 @@ class ExploreSightMapTest {
     }
 
     @Test
+    fun embeddedMapNeverRepeatsTheWorldAtInitialZoomOrAfterResizeAndReset() {
+        val camera = MapCameraState(zoom = 1.0, preventRepeatedWorld = true)
+        for (size in listOf(IntSize(320, 256), IntSize(976, 360), IntSize(1200, 360))) {
+            camera.updateViewport(size, 1f)
+            camera.moveTo(GeoPoint(15.0, 0.0), 1.0)
+            assertTrue(camera.worldSizePx >= size.width - 0.000001)
+            camera.zoomTo(1.0)
+            assertTrue(camera.worldSizePx >= size.width - 0.000001)
+            assertEquals(camera.minimumZoom, camera.zoom)
+        }
+        camera.updateViewport(IntSize(1952, 720), 2f)
+        camera.moveTo(GeoPoint(15.0, 0.0), 1.0)
+        assertTrue(camera.worldSizePx >= 1952 - 0.000001)
+        val ordinary = MapCameraState(zoom = 1.0)
+        ordinary.updateViewport(IntSize(976, 360), 1f)
+        assertEquals(1.0, ordinary.zoom)
+    }
+
+    @Test
     fun mapUsesCanonicalIdsCoordinatesAndArtworkWithoutInventingMissingLocations() {
         val mountain = sight("mountain", 45.9766, 7.6585, "sight-matterhorn")
         val missing = sight("missing", null, null, null)

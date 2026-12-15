@@ -84,7 +84,7 @@ internal fun ExploreSightMap(
     // Keep the 44 dp illustrated markers and their hit targets separated.
     val index = remember(places) { ExploreIndex(places, minMarkerSpacingDp = 52.0) }
     val state = snapshot.state
-    val camera = remember { MapCameraState(center = GeoPoint(25.0, 15.0), zoom = 1.0) }
+    val camera = remember { MapCameraState(center = GeoPoint(15.0, 0.0), zoom = 1.0, preventRepeatedWorld = true) }
     var viewport by remember { mutableStateOf(GeoBounds.WORLD to 1) }
     var previousQuery by remember { mutableStateOf("") }
     var beforeSearch by remember { mutableStateOf(camera.center to camera.zoom) }
@@ -158,7 +158,7 @@ internal fun ExploreSightMap(
                 val mapHeight = if (query.isNotBlank()) {
                     if (compact) 204.dp else 232.dp
                 } else {
-                    if (compact) 256.dp else 288.dp
+                    if (compact) 256.dp else 360.dp
                 }
                 Box(Modifier.fillMaxWidth().height(mapHeight).clip(RoundedCornerShape(14.dp))) {
                     ExploreMap(
@@ -185,11 +185,18 @@ internal fun ExploreSightMap(
                             }
                         },
                     )
-                    Surface(
-                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
-                    ) {
+                    Box(Modifier.align(Alignment.TopEnd).padding(6.dp)) {
+                        val controlFace: @Composable (String) -> Unit = { symbol ->
+                            Surface(
+                                modifier = Modifier.size(32.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(symbol, style = MaterialTheme.typography.titleMedium)
+                                }
+                            }
+                        }
                         val controls: @Composable () -> Unit = {
                             IconButton(
                                 onClick = {
@@ -199,25 +206,25 @@ internal fun ExploreSightMap(
                                 },
                                 enabled = camera.zoom < MapCameraState.MAX_ZOOM,
                                 modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN) }.testTag("explore-map-zoom-in"),
-                            ) { Text("+", style = MaterialTheme.typography.titleMedium) }
+                            ) { controlFace("+") }
                             IconButton(
                                 onClick = {
                                     camera.moveTo(camera.center, camera.zoom - 1.0)
                                     viewport = camera.visibleBounds to camera.integerZoom
                                     overlapMembers = emptyList()
                                 },
-                                enabled = camera.zoom > MapCameraState.MIN_ZOOM,
+                                enabled = camera.zoom > camera.minimumZoom + 0.000001,
                                 modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT) }.testTag("explore-map-zoom-out"),
-                            ) { Text("−", style = MaterialTheme.typography.titleMedium) }
+                            ) { controlFace("−") }
                             IconButton(
                                 onClick = {
                                     if (query.isNotBlank()) fitSightSearch(camera, mappedPoints)
-                                    else camera.moveTo(GeoPoint(25.0, 15.0), 1.0)
+                                    else camera.moveTo(GeoPoint(15.0, 0.0), camera.minimumZoom)
                                     viewport = camera.visibleBounds to camera.integerZoom
                                     overlapMembers = emptyList()
                                 },
                                 modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }.testTag("explore-map-reset"),
-                            ) { Text("↺", style = MaterialTheme.typography.titleMedium) }
+                            ) { controlFace("↺") }
                         }
                         if (compact) Row { controls() } else Column { controls() }
                     }

@@ -34,6 +34,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.heightIn
@@ -369,10 +371,10 @@ fun App(
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
                 // The centered list already clears the 56 dp FAB in the side gutter on wide screens.
                 // Keep 8 dp between the FAB and the content, or reserve vertical scroll clearance.
-                // Map browsing must never place a fixed action over a map or its markers.
-                // Keep the action globally reachable in a compact reserved strip on narrow Explore screens.
-                val captureStrip = !expandedLayout && (selectedDestination == AppDestination.EXPLORE || route is AppRoute.EntityCard)
-                val bottomContentPadding = if (captureStrip) 16.dp
+                // Dock capture in the existing navigation bar on compact Explore routes:
+                // no marker obstruction and no permanently empty strip in the scroll viewport.
+                val dockCapture = !expandedLayout && (selectedDestination == AppDestination.EXPLORE || route is AppRoute.EntityCard)
+                val bottomContentPadding = if (dockCapture && !hasSyncConflicts) 20.dp
                     else if (hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp) 96.dp else 20.dp
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
@@ -420,8 +422,7 @@ fun App(
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize()
-                    .padding(bottom = if (captureStrip) 80.dp else 0.dp).testTag("main-scroll-list"),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -821,11 +822,11 @@ fun App(
                                     modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
                                 ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
                             }
-                            FloatingActionButton(
+                            if (!dockCapture) FloatingActionButton(
                                 onClick = { showQuickCapture = true },
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)
-                                    .padding(end = 20.dp, bottom = if (captureStrip) 8.dp else 20.dp)
+                                    .padding(20.dp)
                                     .testTag("global-quick-capture")
                             ) {
                                 Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
@@ -845,6 +846,14 @@ fun App(
                                         alwaysShowLabel = true,
                                         modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
                                     )
+                                }
+                                if (dockCapture) {
+                                    SmallFloatingActionButton(
+                                        onClick = { showQuickCapture = true },
+                                        modifier = Modifier.padding(end = 8.dp).size(48.dp).testTag("global-quick-capture"),
+                                    ) {
+                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                                    }
                                 }
                             }
                         }
