@@ -9,6 +9,7 @@ abemama-lagoon	Abemama Lagoon	KIR	NATURAL_SITE	nomination:editorial
 aberdare-national-park	Aberdare National Park	KEN	NATURAL_SITE	nomination:editorial						
 abidjan-st-paul-s-cathedral	Abidjan St Paul's Cathedral	CIV	LANDMARK	nomination:editorial						
 abisko-national-park	Abisko National Park	SWE	NATURAL_SITE	nomination:editorial						
+abraham-lake	Abraham Lake Ice Bubbles	CAN	NATURAL_SITE	https://www.travelalberta.com/listings/abraham-lake-8562	Abraham Lake					
 absheron-national-park	Absheron National Park	AZE	NATURAL_SITE	nomination:editorial						
 abu-simbel	Abu Simbel	EGY	LANDMARK	catalogue:abu-simbel						
 abu-simbel-temples	Abu Simbel Temples	EGY	LANDMARK	nomination:editorial						
@@ -624,6 +625,7 @@ bonaire-salt-pans	Bonaire Salt Pans	BES	NATURAL_SITE	nomination:editorial
 bondi-beach	Bondi Beach	AUS	NATURAL_SITE	https://www.dcceew.gov.au/parks-heritage/heritage/places/national/bondi						
 bondi-icebergs	Bondi Icebergs	AUS	LANDMARK	nomination:editorial						
 bonifacio-citadel	Bonifacio Citadel	FRA	LANDMARK	nomination:editorial						
+bonneville-salt-flats	Bonneville Salt Flats (Visitor Access)	USA	NATURAL_SITE	https://www.blm.gov/visit/bonneville-salt-flats	Bonneville Salt Flats					
 bontebok-national-park	Bontebok National Park	ZAF	NATURAL_SITE	nomination:editorial						
 booderee-national-park	Booderee National Park	AUS	NATURAL_SITE	nomination:editorial						
 boodjamulla-lawn-hill-gorge	Boodjamulla Lawn Hill Gorge	AUS	NATURAL_SITE	nomination:editorial						
@@ -897,6 +899,7 @@ central-kalahari-game-reserve	Central Kalahari Game Reserve	BWA	PARK	nomination:
 central-kalahari-game-reserve-deception-valley	Central Kalahari Game Reserve Deception Valley	BWA	NATURAL_SITE	nomination:editorial						
 central-park	Central Park	USA	LANDMARK	https://nycgovparks.org/parks/central-park						
 central-suriname-nature-reserve-raleighvallen	Central Suriname Nature Reserve Raleighvallen	SUR	NATURAL_SITE	nomination:editorial						
+centre-pompidou	Centre Pompidou	FRA	LANDMARK	https://www.centrepompidou.fr/en/centre-pompidou-is-transforming-itself/renovation-project-centre-pompidou-2030						
 cerro-arequita	Cerro Arequita	URY	NATURAL_SITE	nomination:editorial						
 cerro-cora-national-park	Cerro Corá National Park	PRY	NATURAL_SITE	nomination:editorial						
 cerro-negro	Cerro Negro	NIC	NATURAL_SITE	nomination:editorial						
@@ -1591,7 +1594,7 @@ garrison-savannah	Garrison Savannah	BRB	LANDMARK	nomination:editorial
 gashaka-gumti-national-park	Gashaka Gumti National Park	NGA	NATURAL_SITE	nomination:editorial						
 gasherbrum-i	Gasherbrum I	CHN|PAK	PEAK	catalogue:gasherbrum-i						
 gasherbrum-ii	Gasherbrum II	CHN|PAK	PEAK	catalogue:gasherbrum-ii						
-gateway-of-india	Gateway of India	IND	NATURAL_SITE	nomination:editorial						
+gateway-of-india	Gateway of India	IND	LANDMARK	nomination:editorial						
 gaua-lake-letas	Gaua Lake Letas	VUT	NATURAL_SITE	nomination:editorial						
 gaua-mount-garet	Gaua Mount Garet	VUT	NATURAL_SITE	nomination:editorial						
 gcwihaba-caves	Gcwihaba Caves	BWA	NATURAL_SITE	nomination:editorial						
@@ -1639,6 +1642,7 @@ girraween-national-park	Girraween National Park	AUS	NATURAL_SITE	nomination:edit
 girringun-national-park	Girringun National Park	AUS	NATURAL_SITE	nomination:editorial						
 gishwati-mukura-national-park	Gishwati Mukura National Park	RWA	NATURAL_SITE	nomination:editorial						
 gitgit-waterfall	Gitgit Waterfall	IDN	NATURAL_SITE	nomination:editorial						
+giverny-monet-gardens	Claude Monet's House and Gardens, Giverny	FRA	LANDMARK	https://claudemonetgiverny.fr/en/	Monet Gardens					
 gizo-kennedy-island	Gizo Kennedy Island	SLB	NATURAL_SITE	nomination:editorial						
 gjipe-beach	Gjipe Beach	ALB	NATURAL_SITE	nomination:editorial						
 gjirokaster-castle	Gjirokastër Castle	ALB	LANDMARK	nomination:editorial						
@@ -2698,6 +2702,7 @@ laswitan-lagoon	Laswitan Lagoon	PHL	NATURAL_SITE	nomination:editorial
 lata-kinjang-waterfall	Lata Kinjang Waterfall	MYS	NATURAL_SITE	nomination:editorial						
 lau-islands-bay-of-islands	Lau Islands Bay of Islands	FJI	NATURAL_SITE	nomination:editorial						
 lauca-national-park	Lauca National Park	CHL	PARK	https://www.conaf.cl/parque_nacionales/parque-nacional-lauca/						
+lavaux-chexbres-photo-spot	Lavaux Vineyard Terraces at Chexbres	CHE	LANDMARK	https://www.myswitzerland.com/en-ca/experiences/photo-spot-lavaux/	Lavaux Photo Spot					
 lavena-coastal-walk	Lavena Coastal Walk	FJI	NATURAL_SITE	nomination:editorial						
 lawachara-national-park	Lawachara National Park	BGD	NATURAL_SITE	nomination:editorial						
 lawang-sewu-semarang	Lawang Sewu Semarang	IDN	LANDMARK	nomination:editorial						
@@ -3105,6 +3110,7 @@ mentawai-siberut-island	Mentawai Siberut Island	IDN	NATURAL_SITE	nomination:edit
 meratus-mountains	Meratus Mountains	IDN	NATURAL_SITE	nomination:editorial						
 mercer-bay-loop	Mercer Bay Loop	NZL	NATURAL_SITE	nomination:editorial						
 mercury-bay	Mercury Bay	NZL	NATURAL_SITE	nomination:editorial						
+merdeka-118	Merdeka 118	MYS	LANDMARK	https://merdeka118.com/experience/main-attraction/view-at-118/						
 merdeka-square-kuala-lumpur	Merdeka Square Kuala Lumpur	MYS	LANDMARK	nomination:editorial						
 merida-mukumbari-cable-car	Mérida Mukumbarí Cable Car	VEN	NATURAL_SITE	nomination:editorial						
 merlion-park	Merlion Park	SGP	LANDMARK	nomination:editorial						
@@ -3290,6 +3296,7 @@ mount-kosciuszko	Mount Kosciuszko	AUS	PEAK	catalogue:mount-kosciuszko
 mount-kumgang	Mount Kumgang	PRK	NATURAL_SITE	nomination:editorial						
 mount-lamlam	Mount Lamlam	GUM	NATURAL_SITE	nomination:editorial						
 mount-liamuiga	Mount Liamuiga	KNA	NATURAL_SITE	nomination:editorial						
+mount-logan	Mount Logan	CAN	PEAK	https://www.parks.canada.ca/pn-np/yt/kluane/nature/geomorph						
 mount-lokon	Mount Lokon	IDN	NATURAL_SITE	nomination:editorial						
 mount-longonot	Mount Longonot	KEN	NATURAL_SITE	nomination:editorial						
 mount-loura	Mount Loura	GIN	NATURAL_SITE	nomination:editorial						
@@ -3778,6 +3785,7 @@ paradise-cave-vietnam	Paradise Cave Vietnam	VNM	NATURAL_SITE	nomination:editoria
 paradise-valley-agadir	Paradise Valley Agadir	MAR	NATURAL_SITE	nomination:editorial						
 parangtritis-sand-dunes	Parangtritis Sand Dunes	IDN	NATURAL_SITE	nomination:editorial						
 parc-des-grandes-fougeres	Parc des Grandes Fougères	NCL	NATURAL_SITE	nomination:editorial						
+paris-catacombs	Paris Catacombs	FRA	LANDMARK	https://www.catacombes.paris.fr/en						
 paritutu-rock	Paritutu Rock	NZL	NATURAL_SITE	nomination:editorial						
 park-guell	Park Güell	ESP	LANDMARK	catalogue:park-guell						
 parliament-house-canberra	Parliament House Canberra	AUS	LANDMARK	nomination:editorial						
@@ -4048,6 +4056,7 @@ quitinday-green-hills	Quitinday Green Hills	PHL	NATURAL_SITE	nomination:editoria
 quituinan-hill	Quituinan Hill	PHL	NATURAL_SITE	nomination:editorial						
 quiver-tree-forest	Quiver Tree Forest	NAM	NATURAL_SITE	nomination:editorial						
 quiver-tree-forest-keetmanshoop	Quiver Tree Forest Keetmanshoop	NAM	NATURAL_SITE	nomination:editorial						
+qumran-archaeological-site	Qumran Archaeological Site	PSE	LANDMARK	https://en.parks.org.il/reserve-park/qumran-park	Qumran|Kumran					
 qutub-minar	Qutub Minar	IND	NATURAL_SITE	nomination:editorial						
 raa-atoll-manta-reef	Raa Atoll Manta Reef	MDV	NATURAL_SITE	nomination:editorial						
 rabat-hassan-tower	Rabat Hassan Tower	MAR	LANDMARK	nomination:editorial						
@@ -4419,6 +4428,7 @@ sevanavank	Sevanavank	ARM	LANDMARK	nomination:editorial
 seven-brothers-islands	Seven Brothers Islands	DJI	NATURAL_SITE	nomination:editorial						
 seven-lakes-haft-kul	Seven Lakes Haft Kul	TJK	NATURAL_SITE	nomination:editorial						
 seven-mile-beach-grand-cayman	Seven Mile Beach Grand Cayman	CYM	NATURAL_SITE	nomination:editorial						
+seven-mile-bridge	Seven Mile Bridge	USA	LANDMARK	https://visitfloridakeys.com/plan-your-trip/plan-book/getting-here-around/seven-mile-bridge	Overseas Highway Seven Mile Bridge					
 seven-rila-lakes	Seven Rila Lakes	BGR	NATURAL_SITE	nomination:editorial						
 seven-sisters-falls-grenada	Seven Sisters Falls Grenada	GRD	NATURAL_SITE	nomination:editorial						
 seven-sisters-waterfall	Seven Sisters Waterfall	NOR	NATURAL_SITE	nomination:editorial						
@@ -4447,7 +4457,7 @@ shibam-hadramawt	Shibam Hadramawt	YEM	LANDMARK	nomination:editorial	Shibam Mudbr
 shibam-mudbrick-towers	Shibam Mudbrick Towers	YEM	LANDMARK	nomination:editorial						
 shifen-waterfall-railway	Shifen Waterfall Railway	TWN	LANDMARK	nomination:editorial						
 shigar-cold-desert	Shigar Cold Desert	PAK	NATURAL_SITE	nomination:editorial						
-shilin-stone-forest	Shilin Stone Forest	CHN	LANDMARK	nomination:editorial						
+shilin-stone-forest	Shilin Stone Forest	CHN	NATURAL_SITE	https://www.unesco.org/en/iggp/shilin-unesco-global-geopark						
 shimba-hills-national-reserve	Shimba Hills National Reserve	KEN	NATURAL_SITE	nomination:editorial						
 shimizu-island	Shimizu Island	PHL	NATURAL_SITE	nomination:editorial						
 ship-creek	Ship Creek	NZL	NATURAL_SITE	nomination:editorial						
@@ -4652,6 +4662,7 @@ subic-beach-matnog	Subic Beach Matnog	PHL	NATURAL_SITE	nomination:editorial
 suchitoto-santa-lucia-church	Suchitoto Santa Lucía Church	SLV	LANDMARK	nomination:editorial						
 sudd-wetlands	Sudd Wetlands	SSD	NATURAL_SITE	nomination:editorial						
 sudwala-caves	Sudwala Caves	ZAF	NATURAL_SITE	nomination:editorial						
+suez-canal-port-said	Suez Canal at Port Said	EGY	LANDMARK	https://sis.gov.eg/en/egypt/tourism/famous-cities/port-said/	Suez Canal					
 sugar-beach-saint-lucia	Sugar Beach Saint Lucia	LCA	NATURAL_SITE	nomination:editorial						
 sugar-loaf-islands	Sugar Loaf Islands	NZL	NATURAL_SITE	nomination:editorial						
 sugarloaf-mountain	Sugarloaf Mountain	BRA	PEAK	catalogue:sugarloaf-mountain						
@@ -4701,6 +4712,7 @@ sutherland-falls	Sutherland Falls	NZL	WATERFALL	catalogue:sutherland-falls
 sutjeska-perucica-forest	Sutjeska Perućica Forest	BIH	NATURAL_SITE	nomination:editorial						
 suzhou-classical-gardens	Suzhou Classical Gardens	CHN	LANDMARK	https://whc.unesco.org/en/list/813/						
 svalbard	Svalbard	SJM	ISLAND	catalogue:svalbard						
+svalbard-global-seed-vault	Svalbard Global Seed Vault (Exterior)	SJM	LANDMARK	https://www.visitsvalbard.com/en/things-to-do/sights-and-attractions/outdoors/svalbard-global-seed-vault	Global Seed Vault					
 svartisen-glacier	Svartisen Glacier	NOR	NATURAL_SITE	nomination:editorial						
 sveti-stefan	Sveti Stefan	MNE	LANDMARK	nomination:editorial						
 svetitskhoveli-cathedral	Svetitskhoveli Cathedral	GEO	LANDMARK	nomination:editorial						
