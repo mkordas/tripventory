@@ -949,7 +949,7 @@ chief-roi-mata-s-domain	Chief Roi Mata's Domain	VUT	NATURAL_SITE	nomination:edit
 chief-s-island-okavango	Chief's Island Okavango	BWA	NATURAL_SITE	nomination:editorial						
 chilbo-mountains	Chilbo Mountains	PRK	NATURAL_SITE	nomination:editorial						
 chilika-lake	Chilika Lake	IND	NATURAL_SITE	nomination:editorial						
-chiloe-churches	Chiloe Churches	CHL	LANDMARK	nomination:editorial						
+chiloe-churches	Churches of Chiloé	CHL	LANDMARK	https://whc.unesco.org/en/list/971	Chiloe Churches					
 chimanimani-mountains	Chimanimani Mountains	ZWE	NATURAL_SITE	nomination:editorial						
 chimborazo	Chimborazo	ECU	NATURAL_SITE	nomination:editorial						
 chimtarga-pass	Chimtarga Pass	TJK	NATURAL_SITE	nomination:editorial						
@@ -2007,7 +2007,7 @@ independence-palace-ho-chi-minh-city	Independence Palace Ho Chi Minh City	VNM	LA
 indian-river-dominica	Indian River Dominica	DMA	NATURAL_SITE	nomination:editorial						
 indio-maiz-biological-reserve	Indio Maíz Biological Reserve	NIC	NATURAL_SITE	nomination:editorial						
 inhaca-island	Inhaca Island	MOZ	NATURAL_SITE	nomination:editorial						
-inhotim	Inhotim	BRA	LANDMARK	nomination:editorial						
+inhotim	Inhotim	BRA	LANDMARK	https://www.inhotim.org.br/en/institucional/sobre-o-inhotim/						
 inishmore-wormhole	Inishmore Wormhole	IRL	NATURAL_SITE	nomination:editorial						
 injidup-natural-spa	Injidup Natural Spa	AUS	NATURAL_SITE	nomination:editorial						
 inle-lake	Inle Lake	MMR	NATURAL_SITE	nomination:editorial						
@@ -4820,6 +4820,7 @@ tasmania	Tasmania	AUS	ISLAND	catalogue:tasmania
 tassili-du-hoggar	Tassili du Hoggar	DZA	NATURAL_SITE	nomination:editorial						
 tatacoa-desert	Tatacoa Desert	COL	NATURAL_SITE	nomination:editorial						
 tatakoto-atoll	Tatakoto Atoll	PYF	NATURAL_SITE	nomination:editorial						
+tate-modern	Tate Modern	GBR	LANDMARK	nomination:editorial						
 tatev-monastery	Tatev Monastery	ARM	LANDMARK	nomination:editorial						
 tateyama-kurobe-alpine-route	Tateyama Kurobe Alpine Route	JPN	NATURAL_SITE	nomination:editorial						
 tatra	Tatra National Park	POL|SVK	PARK	catalogue:tatra						
