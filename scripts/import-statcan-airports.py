@@ -16,10 +16,22 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 CAT = ROOT / "backend/src/main/resources/catalogue"
 SOURCE = "https://doi.org/10.25318/2310025301-eng"
 DOWNLOAD = "https://www150.statcan.gc.ca/n1/en/tbl/csv/23100253-eng.zip"
+WDS = "https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/23100253/en"
+ALLOWED_DOWNLOADS = {DOWNLOAD, "https://www150.statcan.gc.ca/n1/tbl/csv/23100253-eng.zip"}
 LICENCE = "https://www.statcan.gc.ca/en/terms-conditions/open-licence"
 METRIC = "Total, passengers enplaned and deplaned"
 PIN = "fc01f53f6bf92a1082836cc6d0c80d4cb35182c8003555f4e56ec60c90765921"
 MAX_BYTES = 50_000_000
+
+
+def resolve_download(response):
+    """The documented WDS endpoint must return the expected product, not an arbitrary URL."""
+    if not isinstance(response, dict) or response.get("status") != "SUCCESS":
+        raise ValueError("Statistics Canada WDS did not return SUCCESS")
+    url = response.get("object")
+    if not isinstance(url, str) or url not in ALLOWED_DOWNLOADS:
+        raise ValueError("unexpected Statistics Canada download URL")
+    return url
 
 
 def tsv(text):
@@ -124,10 +136,16 @@ def main():
     airport_bytes = args.airports.read_bytes()
     if hashlib.sha256(airport_bytes).hexdigest() != PIN:
         raise ValueError("OurAirports checksum mismatch")
+    download = DOWNLOAD
     if args.snapshot:
         raw = args.snapshot.read_bytes()
     else:
-        with urllib.request.urlopen(DOWNLOAD, timeout=90) as response:
+        with urllib.request.urlopen(WDS, timeout=30) as response:
+            payload = response.read(65_537)
+        if len(payload) > 65_536:
+            raise ValueError("Statistics Canada WDS response too large")
+        download = resolve_download(json.loads(payload))
+        with urllib.request.urlopen(download, timeout=90) as response:
             raw = response.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
         raise ValueError("archive too large")
@@ -144,7 +162,7 @@ def main():
     if out == CAT or CAT in out.parents:
         raise ValueError("output must not be in runtime catalogue")
     out.mkdir(parents=True, exist_ok=False)
-    report = {"source": SOURCE, "download": DOWNLOAD, "licence": LICENCE,
+    report = {"source": SOURCE, "download": download, "licence": LICENCE,
               "retrieved_on": (args.retrieved_on or datetime.datetime.now(datetime.timezone.utc).date()).isoformat(),
               "year": args.year, "metric": "ENPLANED_DEPLANED", "snapshot_sha256": hashlib.sha256(raw).hexdigest(),
               "airport_snapshot_sha256": PIN, "base_catalogue_sha256": hashlib.sha256(catalogue.encode()).hexdigest(),

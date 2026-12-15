@@ -21,6 +21,15 @@ class StatcanTest(unittest.TestCase):
     def plan(self, text, mapping=MAP, airports=AIRPORTS, catalogue=CAT, history=HISTORY):
         return mod.plan(HEADER + text, 2025, mapping, airports, catalogue, history)
 
+    def test_wds_link_is_product_specific(self):
+        for url in mod.ALLOWED_DOWNLOADS:
+            self.assertEqual(url, mod.resolve_download({"status": "SUCCESS", "object": url}))
+        for result in ({"status": "FAILED"}, {"status": "SUCCESS", "object": "https://example.org/23100253-eng.zip"},
+                       {"status": "SUCCESS", "object": "https://www150.statcan.gc.ca/n1/tbl/csv/00000000-eng.zip"},
+                       {"status": "SUCCESS", "object": []}):
+            with self.subTest(result=result), self.assertRaises(ValueError):
+                mod.resolve_download(result)
+
     def test_only_exact_total_and_identity(self):
         candidates, review = self.plan(row() + row(metric="Domestic sector") + row(name="Canada", value="1000"))
         self.assertEqual(["AAA"], [x["iata"] for x in candidates])
