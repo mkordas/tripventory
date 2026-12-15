@@ -29,6 +29,8 @@ object UiTextDiscovery {
     const val ACTION_ACCEPT = "discovery.action_accept"
     const val NEARBY_WONDER_UNESCO = "discovery.nearby_wonder_unesco"
     const val NEARBY_CONTEXT = "discovery.nearby_context"
+    const val NEARBY_INTERVAL = "discovery.nearby_interval"
+    const val NEARBY_DISTANCE = "discovery.nearby_distance"
     const val TYPE_UNESCO = "discovery.type_unesco"
     const val CARD_CLOSE = "discovery.card_close"
     const val CARD_OPEN_FULL = "discovery.card_open_full"
