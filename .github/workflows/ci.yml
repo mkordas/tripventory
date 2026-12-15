@@ -30,12 +30,15 @@ jobs:
       android: ${{ steps.flags.outputs.android }}
       ios: ${{ steps.flags.outputs.ios }}
       ui: ${{ steps.flags.outputs.ui }}
+      art_shards: ${{ steps.art.outputs.shards }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - name: Verify path-rule table test
         run: bash scripts/test-ci-changes.sh
+      - name: Verify art-shard path-rule table test
+        run: bash scripts/test-ci-art-shards.sh
       - name: Protect pinned art ownership against PR base
         if: github.event_name == 'pull_request'
         env:
@@ -57,6 +60,18 @@ jobs:
             # schedule and workflow_dispatch keep the full matrix.
             *) printf 'jvm=true\nweb=true\nandroid=true\nios=true\nui=false\n' ;;
           esac | tee -a "$GITHUB_OUTPUT"
+      - name: Compute changed place-art shards
+        id: art
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            shards="$(bash scripts/ci-art-shards.sh "$BASE_SHA")"
+          else
+            shards="$(printf 'catalogue-art/STYLE.md\n' | bash scripts/ci-art-shards.sh --stdin)"
+          fi
+          printf 'shards=%s\n' "$shards" | tee -a "$GITHUB_OUTPUT"
 
   digest:
     name: Agent context digest
@@ -104,6 +119,34 @@ jobs:
             **/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
+
+  validate-place-art:
+    name: Place-art validator
+    needs: [changes]
+    if: needs.changes.outputs.art_shards != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Cache pinned Gradle distribution
+        uses: actions/cache@v5
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Validate changed place-art shards
+        env:
+          ART_SHARDS: ${{ needs.changes.outputs.art_shards }}
+        run: |
+          for shard in $ART_SHARDS; do
+            echo "::group::Validate shard $shard"
+            bash scripts/place-art.sh validate --shard "$shard"
+            echo "::endgroup::"
+          done
 
   verify-android:
     name: Android build and instrumentation

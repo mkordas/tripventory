@@ -148,4 +148,19 @@ class PlaceArtSvgSubsetTest {
             PlaceArtSvgSubset.parse("bad-accent", """<svg viewBox="0 0 96 96" data-accents="neonpink"><g id="subject"><rect x="1" y="1" width="5" height="5" class="t-ink"/></g></svg>""")
         }
     }
+
+    @Test
+    fun parsesAndPacksCanonicalManifestAccents() {
+        val expected = listOf("ochre", "terracotta", "crimson", "amber", "olive", "forest", "teal", "cobalt", "slate", "plum", "copper", "ice")
+        assertEquals(expected.toSet(), PlaceArtAccentHue.CANONICAL_ATLAS_KEYS)
+        for (pair in listOf("amber,forest", "copper,ice")) {
+            val svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="$pair"><g id="subject"><rect x="10" y="10" width="20" height="20" class="t-ink"/></g></svg>"""
+            val parsed = PlaceArtSvgSubset.parse("sight-$pair", svg)
+            val pack = PlaceArtPack.write(listOf(parsed))
+            val index = PlaceArtPackIndex.decode(pack.indexBytes)
+            val decoded = PlaceArtPack.decodeEntry(pack.chunks.single().bytes, index.entryFor(parsed.artKey)!!)
+            assertEquals(parsed.accent1, decoded.accent1)
+            assertEquals(parsed.accent2, decoded.accent2)
+        }
+    }
 }
