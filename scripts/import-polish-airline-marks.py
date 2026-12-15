@@ -2,6 +2,7 @@
 """Explicit developer-side Poland-market acquisition. No runtime network.
 Only exact Commons public-domain/CC files or reviewed direct source assets qualify.
 """
+import argparse
 import csv
 import datetime
 import hashlib
@@ -40,7 +41,10 @@ def source(candidate, market):
 def main():
     P["check_installed"](True)
     Q["check"]()
-    market = {r["icao"]:r for r in read(META/"polish-market.tsv") if r["icao"]}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--remote-only", action="store_true")
+    args = parser.parse_args()
+    market = {r["icao"]:r for r in P["market_rows"]() if (r["scope"] == "REMOTE_PASSENGER") == args.remote_only}
     candidates = read(META/"coverage-follow-up.tsv")
     entries = P["supplemental_rows"]()
     quality = P["read_table"](Q["INDEX"], Q["HEADER"])
@@ -90,7 +94,7 @@ def main():
                 entry = dict(slug="extra-"+code.lower(),name=m["name"],iata=m["iata"],icao=code,
                     mark_sha=sha,source_sha256=S["sha256"](raw),raster_input_sha256=S["sha256"](raster),
                     png_sha256=S["sha256"](base),renderer=f'Pillow {S["PILLOW_VERSION"]} (RGBA, aspect-preserving resize)',
-                    approved_on=datetime.date.today().isoformat(),owner_evidence=OWNER,scope=P["REVIEW_SCOPE"],**provenance)
+                    approved_on=datetime.date.today().isoformat(),owner_evidence=P["REMOTE_OWNER"] if m["scope"] == "REMOTE_PASSENGER" else OWNER,scope=P["REVIEW_SCOPE"],**provenance)
                 # Exact source and output bytes are preserved; only the primary format ships.
                 archive = P["ARCHIVE"]/"airline-marks"
                 archive.mkdir(parents=True,exist_ok=True)
@@ -140,7 +144,7 @@ def main():
     (META/"AIRLINE_EXTRA_CREDITS.txt").write_bytes(credits)
     P["check_installed"](True)
     Q["check"]()
-    print("POLAND RESULT",len(imported),"new source-qualified marks",",".join(imported),flush=True)
+    print("MARKET RESULT",len(imported),"new source-qualified marks",",".join(imported),flush=True)
 
 
 if __name__=="__main__":

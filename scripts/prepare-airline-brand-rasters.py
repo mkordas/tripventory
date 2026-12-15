@@ -470,13 +470,25 @@ EXTRA_HEADER = ("slug", "name", "iata", "icao", "valid_from", "mark_sha",
 IDENTITY_HEADER = ("slug", "name", "iata", "icao", "founded", "ceased", "brand_since", "mark_sha")
 
 
+REMOTE_OWNER = "https://github.com/mkordas/tripventory/pull/239#issuecomment-7732618993"
+
+
+def market_rows():
+    rows = []
+    for filename in ("polish-market.tsv", "remote-island-carriers.tsv"):
+        with (META / filename).open(encoding="utf-8", newline="") as stream:
+            rows.extend(r for r in csv.DictReader(stream, delimiter="\t") if r["icao"])
+    if len({r["icao"] for r in rows}) != len(rows):
+        raise ValueError("Duplicate ICAO across market registries")
+    return rows
+
+
 def supplemental_rows():
     rows = read_table(EXTRA_APPROVALS, EXTRA_HEADER)
     with (META / "coverage-follow-up.tsv").open(encoding="utf-8", newline="") as stream:
         candidates = {r["icao"]: r for r in csv.DictReader(stream, delimiter="\t")}
     sources = source_rows()
-    with (META / "polish-market.tsv").open(encoding="utf-8", newline="") as stream:
-        market = {r["icao"]: r for r in csv.DictReader(stream, delimiter="\t") if r["icao"]}
+    market = {r["icao"]: r for r in market_rows()}
     slugs = set(sources)
     codes = {code for row in sources.values() for code in (row["iata"], row["icao"])}
     for row in rows:
@@ -497,7 +509,7 @@ def supplemental_rows():
                 or date(row["approved_on"]) > datetime.date.today()
                 or date(row["valid_from"]) > date(row["approved_on"])
                 or row["scope"] != REVIEW_SCOPE
-                or row["owner_evidence"] != ("https://github.com/mkordas/tripventory/pull/239#issuecomment-7729933532" if current else "https://github.com/mkordas/tripventory/pull/239#issuecomment-7717993715")
+                or row["owner_evidence"] != (REMOTE_OWNER if current and current["scope"] == "REMOTE_PASSENGER" else "https://github.com/mkordas/tripventory/pull/239#issuecomment-7729933532" if current else "https://github.com/mkordas/tripventory/pull/239#issuecomment-7717993715")
                 or not row["source_page"].startswith("https://")
                 or not (current and current["asset_url"] and row["source_url"] == current["asset_url"] or row["source_url"].startswith(("https://upload.wikimedia.org/", "https://images.squarespace-cdn.com/", "https://apis.airportthai.co.th/",
                                                     "https://www.shanghaiairport.com/", "https://kos.cambodia-airports.aero/", "https://s.content4travel.com/")))
@@ -512,8 +524,7 @@ def supplemental_rows():
 
 
 def supplemental_identities(rows):
-    with (META / "polish-market.tsv").open(encoding="utf-8", newline="") as stream:
-        market = {r["icao"]: r["active_from"] for r in csv.DictReader(stream, delimiter="\t") if r["icao"]}
+    market = {r["icao"]: r["active_from"] for r in market_rows()}
     return table(IDENTITY_HEADER, [dict(slug=r["slug"], name=r["name"], iata=r["iata"], icao=r["icao"],
                                        founded=market.get(r["icao"], ""), ceased="", brand_since=r["valid_from"][:4],
                                        mark_sha=r["mark_sha"]) for r in rows])
