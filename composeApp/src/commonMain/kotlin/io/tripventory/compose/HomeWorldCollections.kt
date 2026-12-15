@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -17,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -108,41 +111,49 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
             TextButton(onClick = state.retry) { Text(strings.text(UiTextWorld.DASHBOARD_RETRY)) }
         }
     } else if (sights != null) {
-        TextButton(
-            onClick = { focus.clearFocus(force = true); expanded = true },
-            modifier = Modifier.fillMaxWidth().testTag("home-sights-browse-all")
-        ) {
-            val title: @Composable () -> Unit = {
-                Column {
-                    Text(strings.text(UiTextWorld.HOME_TOP_SIGHTS_TITLE), style = MaterialTheme.typography.labelLarge)
-                    if (lifetimeOutsidePeriod) {
-                        Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME), style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            TextButton(
+                onClick = { focus.clearFocus(force = true); expanded = true },
+                modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth().testTag("home-sights-browse-all"),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.textButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
+            ) {
+                val title: @Composable () -> Unit = {
+                    Column {
+                        Text(strings.text(UiTextWorld.HOME_TOP_SIGHTS_TITLE), style = MaterialTheme.typography.labelLarge)
+                        if (lifetimeOutsidePeriod) {
+                            Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME), style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
-            }
-            val progress: @Composable () -> Unit = {
-                Text(
-                    strings.text(UiTextWorld.HOME_SIGHTS_PROGRESS, visitedSights.size.toString(), sights.size.toString()),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.testTag("home-sights-progress")
-                )
-            }
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (LocalDensity.current.fontScale > 1.3f) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        title()
+                val progress: @Composable () -> Unit = {
+                    Text(
+                        strings.text(UiTextWorld.HOME_SIGHTS_PROGRESS, visitedSights.size.toString(), sights.size.toString()),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.testTag("home-sights-progress")
+                    )
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (LocalDensity.current.fontScale > 1.3f) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            title()
+                            progress()
+                        }
+                    } else {
+                        Column(Modifier.weight(1f)) { title() }
                         progress()
                     }
-                } else {
-                    Column(Modifier.weight(1f)) { title() }
-                    progress()
+                    Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
-                Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null)
             }
         }
     }
