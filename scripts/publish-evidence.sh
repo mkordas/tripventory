@@ -32,7 +32,11 @@ if [ "$spec" != auto ]; then
         if [ "$(basename "$f" .png)" = "$name" ]; then found="$f"; break; fi
       done
       [ -n "$found" ] || { echo "Missing requested screenshot: $name" >&2; exit 1; }
-      if [[ ! " ${selected[*]} " == *" $found "* ]]; then selected+=("$found"); fi
+      duplicate=false
+      for f in "${selected[@]}"; do
+        if [ "$f" = "$found" ]; then duplicate=true; break; fi
+      done
+      if [ "$duplicate" = false ]; then selected+=("$found"); fi
     done
     shots=("${selected[@]}")
   fi
@@ -41,32 +45,7 @@ if [ "${#shots[@]}" -eq 0 ]; then
   if [ "$spec" = none ]; then
     existing="$(gh api "repos/$repo/issues/$pr/comments?per_page=100" --jq '[.[] | select(.body | startswith("<!-- pr-evidence -->"))][0].id // empty')"
     if [ -n "$existing" ]; then
-      gh api -X PATCH "repos/$repo/issues/comments/$existing" -f body="<!-- pr-evidence -->"
-tv="$(printf '%s' "$title" | grep -oE 'TV-[0-9]+' | head -n 1 || true)"; tv="${tv:-PR-$pr}"
-url="https://x-access-token:${token}@github.com/${repo}.git"
-work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
-git clone -q --depth 1 --branch pr-evidence "$url" "$work/ev" 2>/dev/null || {
-  git init -q -b pr-evidence "$work/ev"; git -C "$work/ev" remote add origin "$url"
-}
-mkdir -p "$work/ev/$tv"
-body="<!-- pr-evidence -->"$'\n'"### UI evidence for \`$sha\` (captured by the web E2E, chromium)"$'\n'
-for f in "${shots[@]}"; do
-  name="$(basename "$f" .png)"
-  cp "$f" "$work/ev/$tv/$sha-$name.png"
-  body+=$'\n'"**$name**"$'\n'"![$name](https://github.com/$repo/blob/pr-evidence/$tv/$sha-$name.png?raw=true)"$'\n'
-done
-git -C "$work/ev" config user.name "${GIT_AUTHOR_NAME:-evidence-bot}"
-git -C "$work/ev" config user.email "${GIT_AUTHOR_EMAIL:-evidence-bot@users.noreply.github.com}"
-git -C "$work/ev" add "$tv"; git -C "$work/ev" commit -q -m "evidence($tv): $sha"
-for attempt in 1 2 3; do
-  git -C "$work/ev" push -q origin HEAD:pr-evidence && break
-  git -C "$work/ev" pull -q --rebase origin pr-evidence
-done
-existing="$(gh api "repos/$repo/issues/$pr/comments?per_page=100" --jq '[.[] | select(.body | startswith("<!-- pr-evidence -->"))][0].id // empty')"
-if [ -n "$existing" ]; then gh api -X PATCH "repos/$repo/issues/comments/$existing" -f body="$body" >/dev/null
-else gh api -X POST "repos/$repo/issues/$pr/comments" -f body="$body" >/dev/null; fi
-echo "Published ${#shots[@]} screenshot(s) for $tv at $sha."
-\n'"No screenshots requested for `$sha`." >/dev/null
+      gh api -X PATCH "repos/$repo/issues/comments/$existing" -f body="$(printf '<!-- pr-evidence -->\nNo screenshots requested for %s.' "$sha")" >/dev/null
     fi
   fi
   echo "No requested evidence screenshots under $dir."
