@@ -32,6 +32,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val action = capture.boundingBox() ?: return@waitForCondition false
             viewport.y + viewport.height <= action.y - 7.0
         }
+        val eraEnd = page.locator("#overview-era-all-time")
+        val eraHint = page.locator("#overview-era-hint")
+        eraEnd.waitFor()
+        eraHint.waitFor()
+        page.waitForCondition {
+            val end = eraEnd.boundingBox() ?: return@waitForCondition false
+            val hint = eraHint.boundingBox() ?: return@waitForCondition false
+            end.height <= 36.0 && end.width >= 80.0 && hint.y >= end.y + end.height - 1.0 && hint.height <= 60.0
+        }
         captureEvidence("overview-polish-phone")
         page.locator("#navigation-explore").clickCompose()
         page.getByLabel("Szukaj krajów, miast, atrakcji lub lotnisk").waitFor()
@@ -74,6 +83,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(201, visit.statusCode(), visit.body())
         page.setViewportSize(390, 844)
         page.navigate("$webBaseUrl/#/explore/$italy")
+        val because = page.locator("#entity-because")
+        because.waitFor()
+        assertTrue(because.innerText().contains("szacunek katalogowy"))
+        assertTrue(!because.innerText().contains("leisure visitors"))
         page.locator("#memory-hunt-start").clickCompose()
         val mark = page.locator("[id^='memory-hunt-mark-']").first()
         mark.waitFor()
