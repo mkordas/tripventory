@@ -8,10 +8,22 @@ revision="$4"
 base="$5"
 repo="$REPO"
 [[ "$pr" =~ ^[0-9]+$ && "$head" =~ ^[0-9a-f]{40}$ && "$revision" =~ ^[0-9a-f]{40}$ ]]
+retry() {
+  [[ "${SCREENSHOT_RETRY_ENABLED:-false}" == true ]] || return 0
+  python3 scripts/pr-screenshots.py retry --repo "$repo" --pr "$pr" --head "$head" --base "$base" \
+    --plan "$dir/plan.json" --attempt "${SCREENSHOT_RETRY_ATTEMPT:-0}" --default-branch "$SCREENSHOT_DEFAULT_BRANCH"
+}
+# Failed Playwright attempts may have partial artifacts. They are never published.
+# They may be retried if the default branch moved while the tests were running.
+if [[ "${SCREENSHOT_RENDER_SUCCEEDED:-true}" != true ]]; then
+  retry
+  echo "Render did not succeed; not publishing partial evidence."
+  exit 0
+fi
 check() {
   local rc=0
   python3 scripts/pr-screenshots.py check --repo "$repo" --pr "$pr" --head "$head" --base "$base" --revision "$revision" --dir "$dir" || rc=$?
-  if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot plan; not publishing."; exit 0; fi
+  if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot plan; not publishing."; retry; exit 0; fi
   [[ "$rc" == 0 ]] || exit "$rc"
 }
 check

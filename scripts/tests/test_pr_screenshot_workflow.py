@@ -33,7 +33,10 @@ if args[:2] == ["run", "download"]:
 if args[0] != "api":
     raise SystemExit(2)
 endpoint = next((a for a in args if a.startswith("repos/")), "")
-if "/actions/workflows/" in endpoint:
+if endpoint.endswith("/dispatches") and "POST" in args:
+    state["dispatches"] = state.get("dispatches", []) + [args]
+    state_path.write_text(json.dumps(state))
+elif "/actions/workflows/" in endpoint:
     print(json.dumps([{"workflow_runs": [{"id": 123, "pull_requests": [{"number": 42}]}]}]))
 elif "/contents/scripts/pr-screenshots.py?ref=" in endpoint:
     source = Path(os.environ["FAKE_REGISTRY"]).read_bytes()
@@ -255,6 +258,48 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         result = resolve(revision, head)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), tested_base)
+
+    def test_stale_render_dispatches_only_one_retry(self):
+        self.data["pr"]["body"] = "Screenshots: flights mobile"
+        self.prepare({"action": "created"})
+        directory = self.root / "evidence"
+        result = subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "plan",
+                                 "--repo", "owner/repo", "--pr", "42", "--head", HEAD,
+                                 "--base", BASE, "--revision", REV, "--dir", str(directory)],
+                                cwd=ROOT, env=self.env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.data["actual_base"] = "d" * 40
+        self.state.write_text(json.dumps(self.data))
+        self.env.update(SCREENSHOT_RETRY_ENABLED="true", SCREENSHOT_DEFAULT_BRANCH="main", SCREENSHOT_RENDER_SUCCEEDED="false")
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        state = json.loads(self.state.read_text())
+        self.assertEqual(len(state["dispatches"]), 1)
+        self.assertIn("inputs[attempt]=1", state["dispatches"][0])
+        self.assertIn("inputs[head]=" + HEAD, state["dispatches"][0])
+        self.assertFalse(state["comments"])
+        self.env["SCREENSHOT_RETRY_ATTEMPT"] = "1"
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(json.loads(self.state.read_text())["dispatches"]), 1)
+        self.env["SCREENSHOT_RETRY_ATTEMPT"] = "0"
+        state["pr"]["body"] = "Screenshots: overview"
+        self.state.write_text(json.dumps(state))
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(json.loads(self.state.read_text())["dispatches"]), 1)
+
+    def test_dispatch_retry_uses_fresh_merge_and_preserves_selection(self):
+        self.data["actual_base"] = "d" * 40
+        self.data["pr"]["body"] = "Screenshots: flights mobile"
+        self.env["GITHUB_EVENT_NAME"] = "workflow_dispatch"
+        self.prepare({"inputs": {"pr": "42", "head": HEAD, "previous_base": BASE,
+                                 "spec": "flights mobile", "attempt": "1"}})
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("base=" + "d" * 40, self.outputs.read_text())
+        self.assertIn("refresh=true", self.outputs.read_text())
+        self.assertNotIn('"PATCH", "repos/owner/repo/pulls/42"', self.log.read_text())
 
     def test_publisher_does_not_write_on_stale_base_or_selection(self):
         self.prepare({"action": "created"})

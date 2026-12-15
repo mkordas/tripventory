@@ -19,7 +19,14 @@ head="$(jq -er .head.sha "$work/pr.json")"
 base="$(jq -er .base.sha "$work/pr.json")"
 jq -r '.body // ""' "$work/pr.json" > "$work/body"
 action="$(jq -r .action "$GITHUB_EVENT_PATH")"
-if [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
+if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+  action=retry
+  expected_head="$(jq -er .inputs.head "$GITHUB_EVENT_PATH")"
+  previous_base="$(jq -er .inputs.previous_base "$GITHUB_EVENT_PATH")"
+  expected_spec="$(jq -er .inputs.spec "$GITHUB_EVENT_PATH")"
+  [[ "$(jq -er .inputs.attempt "$GITHUB_EVENT_PATH")" == 1 && "$expected_head" == "$head" && "$previous_base" =~ ^[0-9a-f]{40}$ ]] || exit 0
+  [[ "$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/body")" == "$expected_spec" ]] || exit 0
+elif [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
   actor="$(jq -er .comment.user.login "$GITHUB_EVENT_PATH")"
   [[ "$actor" =~ ^[A-Za-z0-9-]+$ ]] || exit 0
   permission="$(gh api "repos/$repo/collaborators/$actor/permission" --jq .permission)"
@@ -57,6 +64,11 @@ else
   [[ "$rc" == 0 ]] || exit "$rc"
   base="$(jq -er .base <<<"$identity")"
   revision="$(jq -er .revision <<<"$identity")"
+fi
+if [[ "$action" == retry ]]; then
+  [[ "$base" != "$previous_base" ]] || exit 0
+  gh api "repos/$repo/pulls/$pr" --jq '.body // ""' > "$work/body"
+  [[ "$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/body")" == "$expected_spec" ]] || exit 0
 fi
 if [[ -v spec ]]; then
   # The exact test merge can introduce groups not yet known to the trusted main engine.

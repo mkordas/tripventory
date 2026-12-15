@@ -324,6 +324,37 @@ def resolve_current(repo, pr, head, attempts=10):
     raise ValueError("No consistent test merge. GitHub may be recomputing it or the PR has conflicts.")
 
 
+def retry_if_advanced(repo, pr, head, base, plan, attempt, default_branch):
+    """Retry a stale render once, and only for the same open PR and selection."""
+    if attempt != 0:
+        print("Screenshot retry budget exhausted.")
+        return False
+    if not plan.get("views"):
+        return False
+    if pr <= 0 or not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (head, base)):
+        raise ValueError("Invalid screenshot retry identity.")
+    if (plan.get("pr"), plan.get("head"), plan.get("base")) != (pr, head, base):
+        raise ValueError("Screenshot retry plan identity mismatch.")
+    try:
+        current = pr_snapshot(repo, pr, head)
+    except StalePlan:
+        return False
+    if current["base"]["ref"] != default_branch or branch_tip(repo, default_branch) == base:
+        return False
+    spec = field(current.get("body") or "")
+    if spec != plan.get("spec") or len(spec) > 1024:
+        return False
+    # workflow_dispatch is a GitHub App token exception to recursive workflow suppression.
+    subprocess.check_call(["gh", "api", "-X", "POST",
+                           f"repos/{repo}/actions/workflows/pr-screenshots.yml/dispatches",
+                           "-f", f"ref={default_branch}",
+                           "-f", f"inputs[pr]={pr}", "-f", f"inputs[head]={head}",
+                           "-f", f"inputs[previous_base]={base}", "-f", f"inputs[spec]={spec}",
+                           "-f", "inputs[attempt]=1"])
+    print("Default branch advanced; requested one fresh screenshot render.")
+    return True
+
+
 def exact_snapshot(repo, pr, head, revision, base):
     """Allow transient merge calculation, but never substitute a different revision."""
     for attempt in range(3):
@@ -415,6 +446,14 @@ def main():
         cmd.add_argument("--revision", required=True)
         cmd.add_argument("--base", required=True)
         cmd.add_argument("--dir", required=True, type=Path)
+    cmd = sub.add_parser("retry")
+    cmd.add_argument("--repo", required=True)
+    cmd.add_argument("--pr", required=True, type=int)
+    cmd.add_argument("--head", required=True)
+    cmd.add_argument("--base", required=True)
+    cmd.add_argument("--plan", required=True, type=Path)
+    cmd.add_argument("--attempt", required=True, type=int)
+    cmd.add_argument("--default-branch", required=True)
     cmd = sub.add_parser("resolve")
     cmd.add_argument("--repo", required=True)
     cmd.add_argument("--pr", required=True, type=int)
@@ -437,6 +476,8 @@ def main():
     if args.action == "filters":
         for name in scenario_filters(args.root, json.loads(args.plan.read_text())["views"]):
             print(name)
+    elif args.action == "retry":
+        retry_if_advanced(args.repo, args.pr, args.head, args.base, json.loads(args.plan.read_text()), args.attempt, args.default_branch)
     elif args.action == "resolve":
         print(json.dumps(resolve_current(args.repo, args.pr, args.head)))
     elif args.action == "tested-base":
