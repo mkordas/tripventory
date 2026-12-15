@@ -134,6 +134,7 @@ ambon-liang-beach	Ambon Liang Beach	IDN	NATURAL_SITE	nomination:editorial
 ambon-pintu-kota	Ambon Pintu Kota	IDN	NATURAL_SITE	nomination:editorial						
 amboro-national-park	Amboró National Park	BOL	NATURAL_SITE	nomination:editorial						
 amboseli	Amboseli National Park	KEN	PARK	catalogue:amboseli						
+amboseli-observation-hill	Observation Hill, Amboseli	KEN	NATURAL_SITE	https://kws.go.ke/park/amboseli-national-park/						
 ambrym-mount-benbow	Ambrym Mount Benbow	VUT	NATURAL_SITE	nomination:editorial						
 ambrym-mount-marum	Ambrym Mount Marum	VUT	NATURAL_SITE	nomination:editorial						
 ambua-tari-valley	Ambua Tari Valley	PNG	NATURAL_SITE	nomination:editorial						
@@ -732,6 +733,7 @@ buxa-tiger-reserve	Buxa Tiger Reserve	IND	NATURAL_SITE	nomination:editorial
 buzludzha-monument	Buzludzha Monument	BGR	LANDMARK	nomination:editorial						
 bwabwata-national-park	Bwabwata National Park	NAM	NATURAL_SITE	nomination:editorial						
 bwindi	Bwindi Impenetrable National Park	UGA	PARK	catalogue:bwindi						
+bwindi-buhoma-gorilla-trekking	Buhoma Gorilla Trekking, Bwindi	UGA	NATURAL_SITE	https://ugandawildlife.org/activities/gorilla-tracking/						
 byblos	Byblos	LBN	LANDMARK	https://whc.unesco.org/en/list/295/						
 byblos-crusader-castle	Byblos Crusader Castle	LBN	LANDMARK	nomination:editorial						
 byron-bay-cape-byron	Byron Bay Cape Byron	AUS	NATURAL_SITE	nomination:editorial						
@@ -1196,6 +1198,8 @@ debed-canyon	Debed Canyon	ARM	NATURAL_SITE	nomination:editorial
 debre-berhan-selassie-church	Debre Berhan Selassie Church	ETH	LANDMARK	nomination:editorial						
 debre-damo-monastery	Debre Damo Monastery	ETH	LANDMARK	nomination:editorial						
 deception-island	Deception Island	ATA	NATURAL_SITE	https://www.ats.aq/devAS/e/Ats/VisitorSiteGuidelines						
+deception-island-baily-head	Baily Head, Deception Island	ATA	NATURAL_SITE	https://www.ats.aq/devAS/e/Ats/Guideline/b509e543-a156-4ac7-a824-c2503b2a3d85						
+deception-island-whalers-bay	Whalers Bay, Deception Island	ATA	LANDMARK	https://www.ats.aq/devAS/e/Ats/Guideline/30c44ada-60be-404c-9665-331b79c81ecf						
 dedza-mountain	Dedza Mountain	MWI	NATURAL_SITE	nomination:editorial						
 deep-creek-national-park	Deep Creek National Park	AUS	NATURAL_SITE	nomination:editorial						
 defensores-del-chaco-national-park	Defensores del Chaco National Park	PRY	NATURAL_SITE	nomination:editorial						
@@ -1407,7 +1411,7 @@ eqip-sermia-glacier	Eqip Sermia Glacier	GRL	NATURAL_SITE	nomination:editorial
 eravikulam-national-park	Eravikulam National Park	IND	NATURAL_SITE	nomination:editorial						
 erawan-falls	Erawan Falls	THA	WATERFALL	nomination:editorial						
 erdap-iron-gates	Đerdap Iron Gates	SRB	NATURAL_SITE	nomination:editorial						
-erdene-zuu-monastery	Erdene Zuu Monastery	MNG	LANDMARK	nomination:editorial						
+erdene-zuu-monastery	Erdene Zuu Monastery	MNG	LANDMARK	https://whc.unesco.org/en/documents/209467						
 erg-admer	Erg Admer	DZA	NATURAL_SITE	nomination:editorial						
 erg-chebbi-dunes	Erg Chebbi Dunes	MAR	DESERT	nomination:editorial						
 erg-chigaga-dunes	Erg Chigaga Dunes	MAR	DESERT	nomination:editorial						
@@ -1826,6 +1830,7 @@ hang-mua-viewpoint	Hang Mua Viewpoint	VNM	NATURAL_SITE	nomination:editorial
 hang-va-cave	Hang Va Cave	VNM	CAVE	nomination:editorial						
 hanifaru-bay	Hanifaru Bay	MDV	NATURAL_SITE	nomination:editorial						
 hanmer-springs-thermal-pools	Hanmer Springs Thermal Pools	NZL	NATURAL_SITE	nomination:editorial						
+hannah-point	Hannah Point, Livingston Island	ATA	NATURAL_SITE	https://www.ats.aq/devAS/e/Ats/Guideline/d84cdccc-6a2a-4fc2-81f4-841af179724c						
 hanoi-temple-of-literature	Hanoi Temple of Literature	VNM	LANDMARK	nomination:editorial						
 hanoi-train-street	Hanoi Train Street	VNM	LANDMARK	nomination:editorial						
 harar-jugol	Harar Jugol	ETH	NATURAL_SITE	https://whc.unesco.org/en/list/1189/						
@@ -2159,7 +2164,7 @@ kakadu-jim-jim-falls	Kakadu Jim Jim Falls	AUS	NATURAL_SITE	nomination:editorial
 kakamega-forest	Kakamega Forest	KEN	NATURAL_SITE	nomination:editorial						
 kakku-pagodas	Kakku Pagodas	MMR	LANDMARK	nomination:editorial						
 kakum-national-park	Kakum National Park	GHA	PARK	nomination:editorial						
-kakum-national-park-canopy-walk	Kakum National Park Canopy Walk	GHA	NATURAL_SITE	nomination:editorial						
+kakum-national-park-canopy-walk	Kakum Canopy Walkway	GHA	LANDMARK	https://www.kakumpark.com/explore-kakum-park/						
 kalahari	Kalahari Desert	BWA|NAM|ZAF	DESERT	catalogue:kalahari						
 kalahari-desert-namibia	Kalahari Desert Namibia	NAM	NATURAL_SITE	nomination:editorial						
 kalambo-falls	Kalambo Falls	TZA|ZMB	WATERFALL	https://www.nor.gov.zm/?page_id=1480						
@@ -2204,6 +2209,7 @@ kano-emir-s-palace	Kano Emir's Palace	NGA	LANDMARK	nomination:editorial
 kanto-lampo-waterfall	Kanto Lampo Waterfall	IDN	NATURAL_SITE	nomination:editorial						
 kanuku-mountains	Kanuku Mountains	GUY	NATURAL_SITE	nomination:editorial						
 kanyakumari-vivekananda-rock	Kanyakumari Vivekananda Rock	IND	NATURAL_SITE	nomination:editorial						
+kanyanchu-primate-walk	Kanyanchu Primate Walk, Kibale	UGA	NATURAL_SITE	https://ugandawildlife.org/national-parks/kibale-national-park/						
 kaokoveld-hartmann-valley	Kaokoveld Hartmann Valley	NAM	NATURAL_SITE	nomination:editorial						
 kaolin-lake-belitung	Kaolin Lake Belitung	IDN	NATURAL_SITE	nomination:editorial						
 kapalai-reef	Kapalai Reef	MYS	NATURAL_SITE	nomination:editorial						
@@ -2273,7 +2279,7 @@ kayangel-atoll	Kayangel Atoll	PLW	NATURAL_SITE	nomination:editorial
 kayu-aro-tea-plantation	Kayu Aro Tea Plantation	IDN	NATURAL_SITE	nomination:editorial						
 kazanlak-thracian-tomb	Kazanlak Thracian Tomb	BGR	LANDMARK	https://whc.unesco.org/en/list/44/	Thracian Tomb of Kazanlak					
 kazarman-makmal-mountains	Kazarman Makmal Mountains	KGZ	NATURAL_SITE	nomination:editorial						
-kazinga-channel	Kazinga Channel	UGA	NATURAL_SITE	nomination:editorial						
+kazinga-channel	Kazinga Channel	UGA	NATURAL_SITE	https://ugandawildlife.org/national-parks/queen-elizabeth-national-park/						
 kbal-spean-river-of-a-thousand-lingas	Kbal Spean River of a Thousand Lingas	KHM	NATURAL_SITE	nomination:editorial						
 kebnekaise	Kebnekaise	SWE	NATURAL_SITE	nomination:editorial						
 kedarnath-temple	Kedarnath Temple	IND	LANDMARK	nomination:editorial						
@@ -2456,6 +2462,7 @@ krka-falls	Krka Waterfalls	HRV	WATERFALL	catalogue:krka-falls
 krka-skradinski-buk	Krka Skradinski Buk	HRV	NATURAL_SITE	nomination:editorial						
 kroombit-tops-national-park	Kroombit Tops National Park	AUS	NATURAL_SITE	nomination:editorial						
 kruger	Kruger National Park	ZAF	PARK	catalogue:kruger						
+kruger-lake-panic-hide	Lake Panic Bird Hide	ZAF	NATURAL_SITE	https://www.sanparks.org/news/would-you-share-a-bird-hide-with-a-snake						
 ksamil-islands	Ksamil Islands	ALB	NATURAL_SITE	nomination:editorial						
 ksar-ghilane-oasis	Ksar Ghilane Oasis	TUN	NATURAL_SITE	nomination:editorial						
 ksar-hadada	Ksar Hadada	TUN	LANDMARK	nomination:editorial						
@@ -3377,7 +3384,7 @@ mungo-national-park-walls-of-china	Mungo National Park Walls of China	AUS	NATURA
 munnar-tea-plantations	Munnar Tea Plantations	IND	NATURAL_SITE	nomination:editorial						
 mupa-national-park	Mupa National Park	AGO	NATURAL_SITE	nomination:editorial						
 muradiye-waterfall	Muradiye Waterfall	TUR	NATURAL_SITE	nomination:editorial						
-murchison-falls	Murchison Falls	UGA	NATURAL_SITE	nomination:editorial						
+murchison-falls	Murchison Falls	UGA	WATERFALL	https://ugandawildlife.org/national-parks/murchison-falls-national-park/						
 murchison-falls-national-park	Murchison Falls National Park	UGA	PARK	https://ugandawildlife.org/national-parks/murchison-falls-national-park/						
 muriwai-gannet-colony	Muriwai Gannet Colony	NZL	NATURAL_SITE	nomination:editorial						
 murphy-s-haystacks	Murphy's Haystacks	AUS	NATURAL_SITE	nomination:editorial						
@@ -3619,6 +3626,7 @@ ohope-beach	Ohope Beach	NZL	NATURAL_SITE	nomination:editorial
 oirase-gorge	Oirase Gorge	JPN	CANYON	nomination:editorial						
 okarito-lagoon	Okarito Lagoon	NZL	NATURAL_SITE	nomination:editorial						
 okatse-canyon	Okatse Canyon	GEO	NATURAL_SITE	nomination:editorial						
+okaukuejo-waterhole	Okaukuejo Waterhole	NAM	NATURAL_SITE	https://www.nwr.com.na/resorts/okaukuejo-resort/						
 okavango-delta	Okavango Delta	BWA	PARK	catalogue:okavango-delta						
 okere-falls	Okere Falls	NZL	NATURAL_SITE	nomination:editorial						
 okinawa	Okinawa	JPN	ISLAND	catalogue:okinawa						
@@ -4904,6 +4912,7 @@ thean-hou-temple	Thean Hou Temple	MYS	LANDMARK	nomination:editorial
 theth-blue-eye	Theth Blue Eye	ALB	NATURAL_SITE	nomination:editorial						
 thien-mu-pagoda	Thien Mu Pagoda	VNM	LANDMARK	nomination:editorial						
 thiksey-monastery	Thiksey Monastery	IND	LANDMARK	nomination:editorial						
+thingvellir-almannagja	Almannagjá Gorge, Þingvellir	ISL	NATURAL_SITE	https://www.thingvellir.is/en/things-to-do/visitor-centre						
 thingvellir-national-park	Þingvellir National Park	ISL	PARK	https://whc.unesco.org/en/list/1152/						
 thistlegorm-wreck	Thistlegorm Wreck	EGY	NATURAL_SITE	nomination:editorial						
 thorsmork	Þórsmörk	ISL	NATURAL_SITE	https://www.visiticeland.com/article/iceland-in-the-summer/						
@@ -5022,7 +5031,7 @@ tortum-waterfall	Tortum Waterfall	TUR	NATURAL_SITE	nomination:editorial
 totaranui-beach	Totaranui Beach	NZL	NATURAL_SITE	nomination:editorial						
 tottori-sand-dunes	Tottori Sand Dunes	JPN	NATURAL_SITE	nomination:editorial						
 touba-grand-mosque	Touba Grand Mosque	SEN	LANDMARK	nomination:editorial						
-tovkhon-monastery	Tövkhön Monastery	MNG	LANDMARK	nomination:editorial						
+tovkhon-monastery	Tövkhön Monastery	MNG	LANDMARK	https://whc.unesco.org/en/list/1081/						
 tower-of-london	Tower of London	GBR	LANDMARK	catalogue:tower-of-london						
 tozeur-oasis	Tozeur Oasis	TUN	NATURAL_SITE	nomination:editorial						
 tra-su-cajuput-forest	Tra Su Cajuput Forest	VNM	NATURAL_SITE	nomination:editorial						
@@ -5131,6 +5140,7 @@ uganda-national-mosque-kampala	Uganda National Mosque Kampala	UGA	LANDMARK	nomin
 ugarit-ruins	Ugarit Ruins	SYR	LANDMARK	nomination:editorial						
 ujjayanta-palace	Ujjayanta Palace	IND	LANDMARK	nomination:editorial						
 ukhahlamba-drakensberg-amphitheatre	uKhahlamba Drakensberg Amphitheatre	ZAF	NATURAL_SITE	nomination:editorial						
+ukko-koli	Ukko-Koli Viewpoint	FIN	NATURAL_SITE	https://www.koli.fi/en/love/national-landscape/						
 ulithi-atoll	Ulithi Atoll	FSM	NATURAL_SITE	nomination:editorial						
 ulong-channel	Ulong Channel	PLW	NATURAL_SITE	nomination:editorial						
 ulu-temburong-national-park	Ulu Temburong National Park	BRN	NATURAL_SITE	nomination:editorial						

@@ -347,3 +347,31 @@ Owner clarification: approximately 1 km² is an acceptable scale, not a hard lim
 | saguaro-national-park | saguaro-signal-hill | Specific desert landscape and named visitor site. |
 
 Structural JavaScript checks: 3000 unique shortlist IDs, 10479 unique pool IDs, no shared pool IDs, no row mismatches, no normalized shortlist name collisions. 951 URLs, 228 catalogue references, 1821 editorial markers. Python CI required. Targeted batch, not exhaustive scope review.
+
+## December 15 concrete-area audit: wildlife, Asia and polar regions
+
+19 shortlist substitutions, 10 newly nominated IDs and two reference upgrades to existing Mongolian landmarks. Sources inspected from park authorities, tourism offices, heritage institutions, CONAF and Antarctic Treaty Secretariat. Source checks establish identity and visitor experience, not present access, permissions, guaranteed sightings or superiority to every other candidate. Wildlife spots are geographically anchored visitor experiences: do not infer a visit from an arbitrary park entry or record the current location of a particular animal. Kazinga Channel is a coherent linear experience; Buhoma is a named trekking sector and Kanyanchu a named departure hub, not exact sighting coordinates. These scopes and competing wildlife sectors need final visit-semantics and rank calibration. Keep compact historic towns and coherent natural features. All displaced nominations retained; no country quotas or runtime edits. Orkhon remains represented by selected monastery and waterfall entries, and two overly broad polar nominations are replaced by specific independently visitable sites. No final scores.
+
+| Removed ID | Selected ID | Rationale |
+|---|---|---|
+| amboseli | amboseli-observation-hill | Named panoramic hill; not a claim that every elephant sighting takes place here. |
+| etosha | okaukuejo-waterhole | Specific wildlife-viewing waterhole. |
+| kruger | kruger-lake-panic-hide | Named photographic wildlife site with its own experience, not all of Kruger. |
+| murchison-falls-national-park | murchison-falls | Individual signature waterfall. |
+| kibale-national-park | kanyanchu-primate-walk | Named visitor hub and guided primate encounter, not general park entry. |
+| bwindi | bwindi-buhoma-gorilla-trekking | Named trekking sector; other sectors remain valid separate future nominations, not automatically visited. |
+| queen-elizabeth-national-park | kazinga-channel | One coherent linear wildlife-viewing waterway rather than entire park; future visit boundaries require reconciliation. |
+| kakum-national-park | kakum-national-park-canopy-walk | Specific suspended walkway, not the forest reserve. |
+| hunza-valley | baltit-fort | Historic fort above Karimabad, specific visit. |
+| nubra-valley | nubra-valley-hunder-dunes | Named visitor dune area rather than entire valley. |
+| gorkhi-terelj-national-park | gorkhi-terelj-turtle-rock | Specific granite formation. |
+| koli-national-park | ukko-koli | Named summit panorama. |
+| thingvellir-national-park | thingvellir-almannagja | Named fissure walk, distinct from Silfra diving. |
+| deception-island | deception-island-whalers-bay | Bounded volcanic shore and historic whaling remains; not whole island. |
+| south-shetland-islands | hannah-point | Named peninsula and wildlife site; other islands already represented. |
+| salar-de-atacama | laguna-chaxa | Named lagoon in salt flat; precise visitor site. |
+| orkhon-valley | galapagos-fernandina-punta-espinoza | Orkhon already represented by Erdene Zuu, Tövkhön and waterfall; freed slot goes to distinct volcanic coastal wildlife site. |
+| ross-ice-shelf | deception-island-baily-head | Specific wildlife site, distinct from Whalers Bay; the enormous Ross Ice Shelf remains a research nomination. |
+| northeast-greenland-national-park | galapagos-santa-cruz-tortuga-bay | Extremely broad Greenland park slot replaced by a named coastal visitor site; no geographical quota. |
+
+Structural JavaScript checks: 3000 unique shortlist IDs, 10489 unique pool IDs, no shared pool IDs, no row mismatches, no normalized shortlist name collisions. 964 URLs, 224 catalogue references, 1812 editorial markers. Python CI required. Other broad areas (including Serengeti, Chobe, McMurdo Dry Valleys and numerous UNESCO ensembles) still require individually justified comparisons; this is not an exhaustive audit.
