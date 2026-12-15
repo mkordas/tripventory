@@ -114,6 +114,10 @@ private fun FlightAircraftFacts(flightId: String, row: FlightDetailRow, strings:
     val source = row.source?.let { strings.text(UiTextAviation.FLIGHT_DETAIL_SOURCE, sourceKey(it)?.let(strings::text) ?: it) }
     Column(Modifier.fillMaxWidth().testTag("flight-detail-aircraft-$flightId"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(strings.text(UiTextAviation.FLIGHT_DETAIL_AIRCRAFT), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        if (type.isNullOrBlank() && row.actualText.isNullOrBlank()) {
+            Text(strings.text(UiTextAviation.FLIGHTD_PLANE_UNKNOWN), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-aircraft-unrecorded"))
+            return@Column
+        }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val sideBySide = maxWidth >= 280.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
             FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (sideBySide) 2 else 1, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

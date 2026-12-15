@@ -89,7 +89,8 @@ internal fun AutoWeatherLine(
     source: AirportWeatherSource,
     strings: UiStrings,
     tag: String,
-    stacked: Boolean = false
+    stacked: Boolean = false,
+    render: (@Composable (AirportWeather?, Boolean) -> Unit)? = null
 ) {
     // null = still loading; a present value with null weather = unavailable.
     var result by remember(latitude, longitude) { mutableStateOf<Pair<AirportWeather?, Boolean>?>(null) }
@@ -97,6 +98,10 @@ internal fun AutoWeatherLine(
         result = if (latitude != null && longitude != null) source.current(latitude, longitude) to true else null to true
     }
     val done = result
+    if (render != null) {
+        render(done?.first, done == null)
+        return
+    }
     val text = when {
         done == null -> strings.text(UiTextAviation.FLIGHTD_WEATHER_LOADING)
         done.first == null -> strings.text(UiTextAviation.FLIGHTD_WEATHER_UNAVAILABLE)
