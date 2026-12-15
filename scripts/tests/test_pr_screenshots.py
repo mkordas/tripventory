@@ -116,7 +116,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
         self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
         all_views = [name for group in screens.VIEWS.values() for name, _ in group]
-        self.assertEqual(len(screens.scenario_filters(root, all_views)), 13)
+        self.assertEqual(len(screens.scenario_filters(root, all_views)), 14)
         with self.assertRaises(ValueError):
             screens.scenario_filters(root, ["unknown-view"])
 
