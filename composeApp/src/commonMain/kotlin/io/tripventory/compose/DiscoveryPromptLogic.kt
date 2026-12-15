@@ -44,6 +44,20 @@ object DiscoveryPromptLogic {
      */
     fun segments(strings: UiStrings, prompt: DiscoveryPromptDto): List<Segment> {
         val marked = render(strings, prompt) { role, value -> "$OPEN${role.code}$value$CLOSE" }
+        return parseSegments(marked, prompt)
+    }
+
+    /** Short supporting context for a sight displayed as the title, not a long inline chip. */
+    fun nearbyContextSegments(strings: UiStrings, prompt: DiscoveryPromptDto): List<Segment> {
+        val args = prompt.args
+        val airport = "$OPEN${ArgRole.AIRPORT.code}${args.getOrElse(1) { "?" }}$CLOSE"
+        return parseSegments(
+            strings.text(UiTextDiscovery.NEARBY_CONTEXT, duration(args.getOrNull(3)?.toIntOrNull() ?: 0), args.getOrElse(2) { "?" }, airport),
+            prompt
+        )
+    }
+
+    private fun parseSegments(marked: String, prompt: DiscoveryPromptDto): List<Segment> {
         val result = mutableListOf<Segment>()
         var cursor = 0
         while (cursor < marked.length) {

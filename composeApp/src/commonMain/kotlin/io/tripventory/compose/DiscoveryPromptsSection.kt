@@ -377,8 +377,9 @@ private fun PromptCard(
                 IconBadge(icon, container, content)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     val pin = DiscoveryPromptLogic.pinOf(prompt)
-                    PromptSentence(
-                        segments = DiscoveryPromptLogic.segments(strings, prompt),
+                    DiscoveryPromptContent(
+                        prompt = prompt,
+                        strings = strings,
                         sightCategory = pin,
                         airportTier = airportTier,
                         onAirport = onAirport,
@@ -413,11 +414,12 @@ private fun PromptCard(
                                 }
                             }
                             if (DiscoveryPromptLogic.canRegisterVisit(prompt)) {
-                                CompactButton(
+                                DiscoveryVisitButton(
                                     enabled = !busy,
                                     onClick = onVisited,
+                                    label = strings.text(UiTextDiscovery.ACTION_VISITED),
                                     modifier = Modifier.testTag("discovery-visited")
-                                ) { Text(strings.text(UiTextDiscovery.ACTION_VISITED)) }
+                                )
                             }
                             if (onOpenFlight != null) {
                                 CompactOutlinedButton(

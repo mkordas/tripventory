@@ -16,12 +16,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,11 +43,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.api.PlaceDto
+import io.tripventory.shared.api.DiscoveryPromptDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.domain.RarityTier
@@ -72,14 +76,16 @@ internal fun PromptSentence(
     airportTier: (String) -> RarityTier?,
     onAirport: (String) -> Unit,
     onSight: (DiscoveryPromptLogic.Segment.Sight) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
+    textColor: Color = MaterialTheme.colorScheme.onSurface
 ) {
     // Punctuation straight after a chip ("FRA," / "FRA.") stays glued to it, so a wrapped line never starts with a lone comma.
     val units = glueTrailingPunctuation(segments)
     FlowRow(modifier, verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
         units.forEach { unit ->
             when (unit) {
-                is SentenceUnit.Word -> Text(unit.text, style = MaterialTheme.typography.bodyMedium)
+                is SentenceUnit.Word -> Text(unit.text, style = textStyle, color = textColor)
                 is SentenceUnit.Chip -> Row(verticalAlignment = Alignment.CenterVertically) {
                     when (val segment = unit.segment) {
                         is DiscoveryPromptLogic.Segment.Airport ->
@@ -88,9 +94,49 @@ internal fun PromptSentence(
                             PlaceChip(CollectibleEmblems.of(sightCategory), segment.name, "discovery-chip-sight") { onSight(segment) }
                         is DiscoveryPromptLogic.Segment.Words -> Unit
                     }
-                    if (unit.trailing.isNotEmpty()) Text(unit.trailing, style = MaterialTheme.typography.bodyMedium)
+                    if (unit.trailing.isNotEmpty()) Text(unit.trailing, style = textStyle, color = textColor)
                 }
             }
+        }
+    }
+}
+
+/** Shared prompt presentation: a long attraction name is the title, never an unbreakable island in prose. */
+@Composable
+internal fun DiscoveryPromptContent(
+    prompt: DiscoveryPromptDto,
+    strings: UiStrings,
+    sightCategory: CollectibleCategory,
+    airportTier: (String) -> RarityTier?,
+    onAirport: (String) -> Unit,
+    onSight: (DiscoveryPromptLogic.Segment.Sight) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val segments = DiscoveryPromptLogic.segments(strings, prompt)
+    val sight = segments.filterIsInstance<DiscoveryPromptLogic.Segment.Sight>().singleOrNull()
+    if (sight == null) {
+        PromptSentence(segments, sightCategory, airportTier, onAirport, onSight, modifier)
+        return
+    }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        PlaceChip(CollectibleEmblems.of(sightCategory), sight.name, "discovery-chip-sight") { onSight(sight) }
+        if (sight.unesco) {
+            Text(strings.text(UiTextDiscovery.TYPE_UNESCO), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        PromptSentence(
+            DiscoveryPromptLogic.nearbyContextSegments(strings, prompt), sightCategory, airportTier, onAirport, onSight,
+            textStyle = MaterialTheme.typography.bodySmall, textColor = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** A quiet Material 3 tonal action, without shrinking the default touch target or fixing the text height. */
+@Composable
+internal fun DiscoveryVisitButton(enabled: Boolean, onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
+    FilledTonalButton(onClick = onClick, enabled = enabled, modifier = modifier, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

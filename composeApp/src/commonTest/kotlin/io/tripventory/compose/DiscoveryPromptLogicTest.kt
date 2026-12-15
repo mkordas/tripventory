@@ -46,7 +46,7 @@ class DiscoveryPromptLogicTest {
             UiTextDiscovery.LOAD_FAILED, UiTextDiscovery.ASK_MORE, UiTextDiscovery.NOTHING_MORE,
             UiTextDiscovery.ACTION_VISITED, UiTextDiscovery.ALL_DONE, UiTextDiscovery.PROGRESS, UiTextDiscovery.VISIT_TITLE, UiTextDiscovery.VISIT_HINT_SAME_DAY, UiTextDiscovery.VISIT_HINT_NEXT_DAY,
             UiTextDiscovery.VISIT_HINT_LATER, UiTextDiscovery.ACTION_ADD_FLIGHT, UiTextDiscovery.ACTION_ADD_TRIP, UiTextDiscovery.ACTION_ACCEPT,
-            UiTextDiscovery.CARD_CLOSE, UiTextDiscovery.CARD_OPEN_FULL, UiTextDiscovery.NEARBY_WONDER_UNESCO, UiTextDiscovery.TYPE_UNESCO, UiTextDiscovery.VISIT_HINT_DATE, UiTextDiscovery.VISIT_DATE, UiTextDiscovery.VISIT_SAVE, UiTextDiscovery.VISIT_SAVED,
+            UiTextDiscovery.CARD_CLOSE, UiTextDiscovery.CARD_OPEN_FULL, UiTextDiscovery.NEARBY_WONDER_UNESCO, UiTextDiscovery.NEARBY_CONTEXT, UiTextDiscovery.TYPE_UNESCO, UiTextDiscovery.VISIT_HINT_DATE, UiTextDiscovery.VISIT_DATE, UiTextDiscovery.VISIT_SAVE, UiTextDiscovery.VISIT_SAVED,
             UiTextDiscovery.VISIT_DATE_INVALID
         )
         UiLanguages.supported.forEach { language ->
@@ -62,6 +62,20 @@ class DiscoveryPromptLogicTest {
         "NEARBY_WONDER|sight-1", "NEARBY_WONDER", "a", "b", sightId, category, false, listOf("Sintra", "LIS", "28", "4320"), date, time,
         arrivalDate, arrivalTime, drive
     )
+
+    @Test
+    fun `compact nearby context preserves airport identity and explains straight line distance in every locale`() {
+        UiLanguages.supported.forEach { language ->
+            val strings = UiStrings(language)
+            val segments = DiscoveryPromptLogic.nearbyContextSegments(strings, wonder())
+            assertEquals(listOf(DiscoveryPromptLogic.Segment.Airport("LIS")), segments.filterIsInstance<DiscoveryPromptLogic.Segment.Airport>())
+            assertTrue(segments.none { it is DiscoveryPromptLogic.Segment.Sight })
+            val words = segments.filterIsInstance<DiscoveryPromptLogic.Segment.Words>().joinToString("") { it.text }
+            assertTrue(words.contains("28") && words.contains("3 d"), language.code)
+        }
+        val words = DiscoveryPromptLogic.nearbyContextSegments(en, wonder()).filterIsInstance<DiscoveryPromptLogic.Segment.Words>().joinToString("") { it.text }
+        assertTrue(words.contains("straight line"))
+    }
 
     @Test
     fun `only a sight prompt with a sight id can register a visit`() {

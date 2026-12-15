@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -87,46 +90,52 @@ internal fun FlightDiscoveryPrompts(
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(strings.text(UiTextDiscovery.CONTEXT_TITLE), style = MaterialTheme.typography.titleMedium)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            prompts.forEach { prompt ->
-                Column(Modifier.testTag("flight-discovery-${prompt.kind.lowercase()}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    // The same tappable airport and sight chips (with their popups) as in the Discovery Inbox.
-                    val pin = DiscoveryPromptLogic.pinOf(prompt)
-                    PromptSentence(
-                        segments = DiscoveryPromptLogic.segments(strings, prompt),
-                        sightCategory = pin,
-                        airportTier = { iata -> airports[iata]?.displayRarity()?.tier },
-                        onAirport = { airportCard = it },
-                        onSight = { sight -> sightCard = sight; sightCardCategory = pin },
-                        modifier = Modifier.testTag("flight-discovery-sentence")
-                    )
-                    DiscoveryPromptLogic.defaultNote(prompt)?.let {
-                        Text(strings.text(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (DiscoveryPromptLogic.canAnswerStay(prompt)) {
-                            Button(
-                                enabled = !busy,
-                                onClick = { run({ api.setFlightStayOverride(prompt.flightId, "COUNT") }, changed = true) },
-                                modifier = Modifier.testTag("flight-discovery-count")
-                            ) { Text(strings.text(UiTextDiscovery.ACTION_STAY)) }
-                            OutlinedButton(
-                                enabled = !busy,
-                                onClick = { run({ api.setFlightStayOverride(prompt.flightId, "TRANSIT") }, changed = true) },
-                                modifier = Modifier.testTag("flight-discovery-transit")
-                            ) { Text(strings.text(UiTextDiscovery.ACTION_TRANSIT)) }
+            prompts.forEachIndexed { index, prompt ->
+                key(prompt.key) {
+                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Column(Modifier.fillMaxWidth().testTag("flight-discovery-${prompt.kind.lowercase()}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        // The same tappable airport and sight chips (with their popups) as in the Discovery Inbox.
+                        val pin = DiscoveryPromptLogic.pinOf(prompt)
+                        DiscoveryPromptContent(
+                            prompt = prompt,
+                            strings = strings,
+                            sightCategory = pin,
+                            airportTier = { iata -> airports[iata]?.displayRarity()?.tier },
+                            onAirport = { airportCard = it },
+                            onSight = { sight -> sightCard = sight; sightCardCategory = pin },
+                            modifier = Modifier.testTag("flight-discovery-sentence")
+                        )
+                        DiscoveryPromptLogic.defaultNote(prompt)?.let {
+                            Text(strings.text(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        if (DiscoveryPromptLogic.canRegisterVisit(prompt)) {
-                            Button(
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (DiscoveryPromptLogic.canAnswerStay(prompt)) {
+                                FilledTonalButton(
+                                    enabled = !busy,
+                                    onClick = { run({ api.setFlightStayOverride(prompt.flightId, "COUNT") }, changed = true) },
+                                    modifier = Modifier.testTag("flight-discovery-count")
+                                ) { Text(strings.text(UiTextDiscovery.ACTION_STAY)) }
+                                OutlinedButton(
+                                    enabled = !busy,
+                                    onClick = { run({ api.setFlightStayOverride(prompt.flightId, "TRANSIT") }, changed = true) },
+                                    modifier = Modifier.testTag("flight-discovery-transit")
+                                ) { Text(strings.text(UiTextDiscovery.ACTION_TRANSIT)) }
+                            }
+                            if (DiscoveryPromptLogic.canRegisterVisit(prompt)) {
+                                DiscoveryVisitButton(
+                                    enabled = !busy,
+                                    onClick = { visitFor = prompt },
+                                    label = strings.text(UiTextDiscovery.ACTION_VISITED),
+                                    modifier = Modifier.testTag("flight-discovery-visited")
+                                )
+                            }
+                            TextButton(
                                 enabled = !busy,
-                                onClick = { visitFor = prompt },
-                                modifier = Modifier.testTag("flight-discovery-visited")
-                            ) { Text(strings.text(UiTextDiscovery.ACTION_VISITED)) }
+                                onClick = { run({ api.dismissDiscoveryPrompt(prompt.key) }, changed = false) },
+                                modifier = Modifier.testTag("flight-discovery-dismiss"),
+                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+                            ) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
                         }
-                        TextButton(
-                            enabled = !busy,
-                            onClick = { run({ api.dismissDiscoveryPrompt(prompt.key) }, changed = false) },
-                            modifier = Modifier.testTag("flight-discovery-dismiss")
-                        ) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
                     }
                 }
             }
