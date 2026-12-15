@@ -803,7 +803,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-country-definition").waitFor()
         val savedBefore = page.locator("#overview-country-counted").innerText()
 
-        page.locator("#overview-country-compare-toggle").clickCompose()
+        page.locator("#overview-country-compare-toggle").clickComposeInMainList()
         page.locator("#overview-country-compare").waitFor()
         assertEquals(0, page.locator("#overview-country-compare-unavailable").count())
         page.locator("#overview-country-compare-saved").waitFor()

@@ -163,13 +163,12 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.navigate("$webBaseUrl/#/explore")
         val shelf = page.locator("#airport-contacts-shelf")
         shelf.waitFor()
-        shelf.scrollIntoViewIfNeeded()
-        val rows = page.locator("[id^='airport-contact-']:not([id^='airport-contact-flight-']):not([id='airport-contact-explain'])")
+        val rows = shelf.locator("[id^='airport-contact-']:not([id^='airport-contact-flight-']):not([id='airport-contact-explain'])")
         rows.first().waitFor()
         assertTrue(rows.count() >= 1, "expected at least one airport-only country")
-        rows.first().clickCompose()
+        rows.first().clickComposeInMainList()
         page.locator("#airport-contact-explain").waitFor()
-        page.locator("#airport-contacts-layer").clickCompose()
+        page.locator("#airport-contacts-layer").clickComposeInMainList()
         captureEvidence("airport-contacts-wide-dark")
 
         // The same session-only layer on the world map: Poland is marked, nothing else changes.
