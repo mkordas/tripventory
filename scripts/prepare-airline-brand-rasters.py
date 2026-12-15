@@ -525,7 +525,9 @@ def supplemental_rows():
                 or row["scope"] != REVIEW_SCOPE
                 or row["owner_evidence"] != (REMOTE_OWNER if current and current["scope"] == "REMOTE_PASSENGER" else "https://github.com/mkordas/tripventory/pull/239#issuecomment-7729933532" if current else "https://github.com/mkordas/tripventory/pull/239#issuecomment-7717993715")
                 or not row["source_page"].startswith("https://")
-                or not (current and current["asset_url"] and row["source_url"] == current["asset_url"] or row["source_url"].startswith(("https://upload.wikimedia.org/", "https://images.squarespace-cdn.com/", "https://apis.airportthai.co.th/",
+                or not (current and current["asset_url"] and row["source_url"] == current["asset_url"]
+                        or (row["icao"] == "MXD" and row["source_url"] == "https://cms-cdn.batikair.com/66472e6388f4647bd5f90f87/assets/custom_images/OD-logo.png")
+                        or row["source_url"].startswith(("https://upload.wikimedia.org/", "https://images.squarespace-cdn.com/", "https://apis.airportthai.co.th/",
                                                     "https://www.shanghaiairport.com/", "https://kos.cambodia-airports.aero/", "https://s.content4travel.com/")))
                 or not row["source_revision"] or not row["license"] or not row["author"]
                 or not row["renderer"].startswith("Pillow ")):

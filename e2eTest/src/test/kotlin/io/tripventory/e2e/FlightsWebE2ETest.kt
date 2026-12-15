@@ -202,7 +202,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         MarkFixture("4Y", "Discover Airlines", "airline-hd/34cc401f6fbbafa54f8d3aa204430e37ac100132.png"),
         MarkFixture("NP", "Nile Air", "airline-hd/fc0b18583c91fd7783b18176638ee6699c5ca558.png"),
         MarkFixture("3M", "Silver Airways", "airline-vectors/d24cc9732d167f139212fc2f750a35352557cf40.tsv", "2025-12-01"),
-        MarkFixture("OD", "Batik Air Malaysia", "airline-hd/e397a224eff5a7421855f2804bbd282abec19f8c.png"),
+        MarkFixture("OD", "Batik Air Malaysia", "airline-hd/5513bd985027ffa5c597c2dc1da4f29d8462f9ef.png"),
         MarkFixture("MI", "Freebird Airlines Europe", "airline-hd/15c01c91c72eb480be5555bbf7738adf1421120e.png"),
         MarkFixture("3E", "Electra Airways", "airline-hd/465c6c27b22ade533c31293ce11d7e76d088b9e7.png"),
         MarkFixture("VA", "Virgin Australia", "airline-vectors/ee457f19047e4de61a1e2fb793883a5ee3121b73.tsv"),

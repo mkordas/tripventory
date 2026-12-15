@@ -22,8 +22,8 @@ HEADER = ("mark_sha", "vector_sha256", "hd_sha256")
 SVG = P["SVG"]
 MAX_EDGE = 640
 MAX_TOTAL = 8 * 1024 * 1024
-# Exact airport-directory JPEGs with only 249px native long edge. Runtime never upscales.
-NATIVE_LIMITS = {"42476497422489fc9d0a221129fa79f2966fb0b1", "e397a224eff5a7421855f2804bbd282abec19f8c"}
+# Exact airport-directory JPEG with only 249px native long edge. Runtime never upscales.
+NATIVE_LIMITS = {"42476497422489fc9d0a221129fa79f2966fb0b1"}
 # Exact previously approved derivatives: nominal wordmarks are 3x-qualified.
 # At higher density the renderer caps the physical ink to these bytes; no upscale.
 # Regenerate from the pinned original and remove the exception when available.

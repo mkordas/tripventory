@@ -192,7 +192,7 @@ Public domain
 No third-party licence asserted
 
 Batik Air Malaysia — Batik Air Malaysia
-https://donmueang.airportthai.co.th/service/airport-guide/detail/Airlineinformation_DMK
+https://dev-cas.batikair.com.my/login/
 Owner-authorized referential use; no third-party licence asserted
 No third-party licence asserted
 
