@@ -186,9 +186,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.reload()
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
         assertTrue(page.url().endsWith("#/explore/visits"), page.url())
-        captureResponsiveEvidence("visits-wide", "visits-phone", page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first())
+        captureResponsiveEvidence("visits-wide", "visits-phone", page.locator("#visit-place-search"))
 
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.locator("#explore-tab-discover").clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.getByLabel("Search countries, cities, sights or airports").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
