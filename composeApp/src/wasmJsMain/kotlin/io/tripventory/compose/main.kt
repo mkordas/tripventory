@@ -18,11 +18,11 @@ import org.w3c.dom.HTMLElement
 private external fun markStartup(name: String)
 
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("() => { performance.mark('tv:first-compose-frame'); document.getElementById('tripventory-startup')?.remove(); }")
+@JsFun("() => { performance.mark('tv:first-compose-frame'); document.getElementById('tripventory-startup')?.remove(); window.dispatchEvent(new Event('tripventory-startup-finished')); }")
 private external fun finishStartup()
 
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("() => window.dispatchEvent(new Event('tripventory-startup-failed'))")
+@JsFun("() => { window.dispatchEvent(new Event('tripventory-startup-failed')); }")
 private external fun failStartup()
 
 @OptIn(ExperimentalComposeUiApi::class)

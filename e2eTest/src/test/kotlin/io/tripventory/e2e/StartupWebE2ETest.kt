@@ -33,4 +33,24 @@ class StartupWebE2ETest : WebE2ESupport() {
         page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByLabel("Origin airport").waitFor()
     }
+
+    @Test
+    fun `startup failure explains the error and reload recovers`() = withFailureArtifact {
+        // Inject the same failure event used by the real bootstrap; do not
+        // generate an unrelated console or API error in the smoke suite.
+        page.route("**/composeApp.js") { route ->
+            route.fulfill(Route.FulfillOptions()
+                .setContentType("application/javascript")
+                .setBody("window.dispatchEvent(new Event('tripventory-startup-failed'));"))
+        }
+        page.navigate(webBaseUrl)
+        page.getByText("Could not start Tripventory.").waitFor()
+        val retry = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("Reload"))
+        retry.waitFor()
+        captureEvidence("web-startup-error")
+        page.unroute("**/composeApp.js")
+        retry.click()
+        page.locator("#tripventory-startup").waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        page.getByText("Your travel in numbers").waitFor()
+    }
 }

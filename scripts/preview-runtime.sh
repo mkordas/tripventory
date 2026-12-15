@@ -216,6 +216,7 @@ pg_started=false
 cleanup() {
   local rc=$?
   trap - EXIT INT TERM
+  if [[ -n "${headers:-}" ]]; then rm -f -- "$headers"; fi
   if [[ -n "$backend_pid" ]]; then
     kill "$backend_pid" 2>/dev/null || true
     wait "$backend_pid" 2>/dev/null || true
@@ -300,7 +301,6 @@ if [[ "$smoke" == "--smoke" ]]; then
   # The real preview server, not a local development static server, must gzip
   # Wasm and cache only scoped static Wasm, never HTML or the application API.
   headers="$(mktemp "$state/http-headers.XXXXXX")"
-  trap 'rm -f -- "$headers"; cleanup' EXIT
   mapfile -t modules < <(find "$bundle/web" -maxdepth 1 -type f -name '*.wasm' | sort)
   (( ${#modules[@]} > 0 ))
   for module in "${modules[@]}"; do
@@ -311,7 +311,9 @@ if [[ "$smoke" == "--smoke" ]]; then
     grep -qi '^Content-Encoding: gzip' "$headers"
     grep -qi '^Cache-Control:.*private' "$headers"
     grep -qi '^Cache-Control:.*max-age=' "$headers"
-    ! grep -qi '^Cache-Control:.*no-store' "$headers"
+    if grep -qi '^Cache-Control:.*no-store' "$headers"; then
+      echo "Scoped Wasm unexpectedly disables caching." >&2; exit 1
+    fi
     (( compressed < raw ))
     echo "Preview Wasm ${module##*/}: $raw bytes raw, $compressed bytes gzip"
   done
