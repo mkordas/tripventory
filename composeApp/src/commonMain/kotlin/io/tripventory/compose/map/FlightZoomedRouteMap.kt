@@ -24,6 +24,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
@@ -36,6 +38,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import kotlin.math.abs
 import io.tripventory.shared.flight.FlightRouteMap
+import io.tripventory.shared.flight.FlightRouteStyle
+import io.tripventory.shared.domain.GeoCoordinate
 
 /** The route of one flight, zoomed in so both airports and the great-circle arc fill the card. Offline, like the world map. */
 @Composable
@@ -71,6 +75,7 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                                 drawPath(it.path, border.copy(alpha = 0.48f), style = Stroke(width = 0.75.dp.toPx() / viewport.zoom))
                             }
                             drawFlightRoutes(map, palette, scale = 1f / viewport.zoom)
+                            drawSingleFlightDirection(map, palette, 1f / viewport.zoom)
                         }
                     }
                 }
@@ -102,4 +107,44 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
             }
         }
     } }
+}
+
+/** A single segment has a known direction, unlike an aggregated bidirectional map.
+ * Keep the departure outlined and the arrival solid; use a chevron following the actual projected arc.
+ * The overlay changes only the drawing, not airport visit or status semantics.
+ */
+private fun DrawScope.drawSingleFlightDirection(map: FlightRouteMap, palette: FlightRoutePalette, scale: Float) {
+    val route = map.routes.singleOrNull() ?: return
+    fun project(point: GeoCoordinate): Offset {
+        val (x, y) = WorldMapProjection.project(point.longitude, point.latitude)
+        return Offset(x * size.width, y * size.height)
+    }
+    val start = map.airports[route.originIata]?.let(::project) ?: return
+    val end = map.airports[route.destinationIata]?.let(::project) ?: return
+    val distance = (end - start).getDistance()
+    if (distance < 24.dp.toPx() * scale) return
+    drawCircle(palette.airportDot, radius = 4.5.dp.toPx() * scale, center = start, style = Stroke(width = 1.dp.toPx() * scale))
+    drawCircle(palette.airportDot, radius = 3.8.dp.toPx() * scale, center = end)
+
+    // Choose a contiguous segment, so the arrow never bridges the antimeridian split.
+    val segment = route.segments.maxByOrNull { it.size } ?: return
+    if (segment.size < 2 || (project(segment.last()) - project(segment.first())).getDistance() < 48.dp.toPx() * scale) return
+    val index = (segment.lastIndex - 1) / 2
+    val before = project(segment[index])
+    val after = project(segment[index + 1])
+    val tangent = after - before
+    val length = tangent.getDistance()
+    if (length <= 0.001f) return
+    val direction = tangent / length
+    val normal = Offset(-direction.y, direction.x)
+    val tip = (before + after) / 2f + direction * (4.dp.toPx() * scale)
+    val base = tip - direction * (8.dp.toPx() * scale)
+    val wing = normal * (4.dp.toPx() * scale)
+    val color = when (route.style) {
+        FlightRouteStyle.COMPLETED -> palette.completed
+        FlightRouteStyle.PLANNED -> palette.planned
+        FlightRouteStyle.UNCONFIRMED -> palette.unconfirmed
+    }
+    drawLine(color, base + wing, tip, strokeWidth = 1.8.dp.toPx() * scale, cap = StrokeCap.Round)
+    drawLine(color, base - wing, tip, strokeWidth = 1.8.dp.toPx() * scale, cap = StrokeCap.Round)
 }

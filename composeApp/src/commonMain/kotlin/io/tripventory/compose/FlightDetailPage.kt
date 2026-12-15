@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -539,7 +540,15 @@ private fun FlightAircraftCard(flight: SavedFlightOption, strings: UiStrings, na
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlightWeatherCard(origin: String, destination: String, airports: Map<String, AirportSnapshotEntryDto>, source: AirportWeatherSource, strings: UiStrings) {
-    FlightDetailPanel(Modifier.testTag("flight-detail-weather"), strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), weatherHeading = true) {
+    var showPrivacy by remember { mutableStateOf(false) }
+    FlightDetailPanel(
+        Modifier.testTag("flight-detail-weather"), strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), weatherHeading = true,
+        headerAction = {
+            IconToggleButton(checked = showPrivacy, onCheckedChange = { showPrivacy = it }, modifier = Modifier.testTag("flight-weather-privacy-toggle")) {
+                Icon(StatIcons.Info, contentDescription = strings.text(UiTextAviation.FLIGHTD_WEATHER_PRIVACY_DETAILS), modifier = Modifier.size(20.dp))
+            }
+        }
+    ) {
         // Compare both current readings without widening their internal line lengths.
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val codes = listOf(origin, destination).filter { it.isNotBlank() }.distinct()
@@ -551,7 +560,8 @@ private fun FlightWeatherCard(origin: String, destination: String, airports: Map
                 }
             }
         }
-        Text(strings.text(UiTextAviation.FLIGHTD_WEATHER_NOTE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (showPrivacy) Text(strings.text(UiTextAviation.FLIGHTD_WEATHER_NOTE), style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-weather-privacy-note"))
     }
 }
 
@@ -695,6 +705,7 @@ private fun FlightDetailPanel(
     title: String? = null,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     weatherHeading: Boolean = false,
+    headerAction: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     Card(
@@ -711,6 +722,7 @@ private fun FlightDetailPanel(
                         Icon(glyph, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }
                     Text(it, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    headerAction?.invoke()
                 }
             }
             content()

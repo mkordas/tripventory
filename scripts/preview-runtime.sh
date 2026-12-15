@@ -2,7 +2,7 @@
 # Run only prebuilt web/API artifacts on a private, reusable Codespace. No build toolchain.
 set -euo pipefail
 
-command=${1:?run, deploy, check or cached}; shift
+command=${1:?run, deploy, check, cached, inspect, publish or verify-https}; shift
 pr=${1:?PR number}; sha=${2:?head SHA}; key=${3:?backend fingerprint}; shift 3
 [[ "$pr" =~ ^[0-9]+$ && "$sha" =~ ^[a-f0-9]{40}$ && "$key" =~ ^[a-f0-9]{64}$ ]] || exit 2
 state=${TRIPVENTORY_PREVIEW_HOME:-"$HOME/.tripventory-preview"}
@@ -53,6 +53,49 @@ stop_current() {
 case "$command" in
   cached) cached; exit ;;
   check) ready && cat "$state/scope"; exit ;;
+  inspect)
+    if ready; then cat "$state/scope"
+    elif cached; then echo CACHED
+    else echo MISS
+    fi
+    exit ;;
+  verify-https)
+    base=${1:?private HTTPS origin}
+    [[ "$base" =~ ^https://[a-z0-9-]+-8081\.app\.github\.dev$ ]] || exit 2
+    # GitHub documents the automatically injected Codespace session GITHUB_TOKEN
+    # for X-Github-Token access to private forwarded ports. Never use the owner PAT.
+    [[ "${GITHUB_TOKEN:-}" =~ ^[A-Za-z0-9_-]+$ ]] || {
+      echo "Codespace session GITHUB_TOKEN is unavailable; cannot verify private HTTPS." >&2
+      exit 1
+    }
+    ready || exit 1
+    verified_scope="$(cat "$state/scope")"
+    body="$(mktemp "$state/https.XXXXXX")"
+    trap 'rm -f -- "$body"' EXIT
+    fetch_private() {
+      local status
+      # -q ignores curlrc; no redirects, no header/token in argv or logs.
+      status="$(printf 'X-Github-Token: %s\n' "$GITHUB_TOKEN" |
+        curl -q --silent --proto '=https' --connect-timeout 3 --max-time 5 --max-filesize 1048576 \
+          --header @- --output "$body" --write-out '%{http_code}' "$1")" || return 1
+      [[ "$status" == 200 ]]
+    }
+    for attempt in 1 2 3; do
+      if fetch_private "$base$verified_scope/" && grep -q 'composeApp.js' "$body" &&
+         fetch_private "$base$verified_scope/api/v1/dev/status" &&
+         jq -e --arg branch "PR #$pr" --arg revision "$sha" '.branch == $branch and .revision == $revision' "$body" >/dev/null 2>&1; then
+        printf '%s\n' "$verified_scope"
+        exit 0
+      fi
+      if (( attempt < 3 )); then sleep 3; fi
+    done
+    echo "Authenticated HTTPS did not return the expected app page and exact revision." >&2
+    exit 1 ;;
+  publish)
+    # stdout is exclusively the verified path; startup logs remain in Actions.
+    bash "$0" deploy "$pr" "$sha" "$key" "${1:--}" >&2
+    ready && cat "$state/scope"
+    exit ;;
   deploy)
     archive=${1:--}
     exec 8>"$state/deploy.lock"

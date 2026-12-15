@@ -258,6 +258,7 @@ object UiTextAviation {
     const val FLIGHTD_DATE_ONLY_BADGE = "flightd.date_only_badge"
     const val FLIGHTD_WEATHER_TITLE = "flightd.weather_title"
     const val FLIGHTD_WEATHER_NOTE = "flightd.weather_note"
+    const val FLIGHTD_WEATHER_PRIVACY_DETAILS = "flightd.weather_privacy_details"
     const val FLIGHTD_WEATHER_LOADING = "flightd.weather_loading"
     const val FLIGHTD_WEATHER_UNAVAILABLE = "flightd.weather_unavailable"
     const val FLIGHTD_WEATHER_LINE = "flightd.weather_line"

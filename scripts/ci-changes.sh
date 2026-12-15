@@ -2,7 +2,7 @@
 # Decides which CI job groups a change can affect.
 #   scripts/ci-changes.sh <base>     reads `git diff --name-only --no-renames <base>...HEAD`
 #   scripts/ci-changes.sh --stdin    reads newline-separated paths from stdin (used by the table test)
-# Prints jvm=, web=, android=, ios= (true|false), one per line, ready for >> "$GITHUB_OUTPUT".
+# Prints jvm=, web=, android=, ios=, ui= (true|false), one per line, ready for >> "$GITHUB_OUTPUT".
 # Single source of the path rules: docs/architecture/REFACTOR_PLAN.md step 10a. Unknown paths enable everything.
 set -eu
 if [ "${1:-}" = "--stdin" ]; then
@@ -19,13 +19,16 @@ while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
-    .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml) ;; # own workflows only
-    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/check-digest.sh|scripts/check-pr-body.sh|scripts/test-check-pr-body.sh) ;; # tested by digest/pr-body jobs
+    .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/performance.yml|.github/workflows/preview-runtime-image.yml) ;; # own workflows only
+    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/check-digest.sh|scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-failures.sh|scripts/wait-ci.sh|scripts/test-wait-ci.sh|scripts/test-ci-changes.sh|scripts/test-check-changed.sh|scripts/test-release-plan.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh) ;; # checked by digest/changes/own self-tests
+    scripts/place-art.sh|scripts/check.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py|scripts/owner-decision-doctor.py|scripts/tests/*) jvm=true ;;
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;
     scripts/run-ios-xcode-tests.sh) ios=true ;;
     *.gradle.kts|gradle/*|gradle.properties|.github/workflows/*|scripts/*) all ;; # build and CI plumbing
     # Owner decision 2026-12-14: PRs run iOS only on iOS-specific or build/workflow changes; common KMP changes are verified on iOS nightly.
+    shared/src/commonTest/*|shared/src/jvmTest/*) jvm=true ;;
     shared/*) jvm=true; web=true; android=true ;;
+    composeApp/src/jvmMain/*|composeApp/src/jvmTest/*|composeApp/src/commonTest/*) jvm=true ;;
     composeApp/src/commonMain/*) jvm=true; web=true; android=true; ui=true ;;
     composeApp/src/androidMain/*) jvm=true; android=true; ui=true ;;
     androidApp/*) jvm=true; android=true ;;
@@ -33,6 +36,8 @@ while IFS= read -r f; do
     iosApp/*) jvm=true; ios=true ;;
     composeApp/src/wasmJsMain/*|e2eTest/*) jvm=true; web=true; ui=true ;;
     backend/*) jvm=true; web=true ;;
+    catalogue-art/places/fixtures/*|catalogue-art/fixtures/*|catalogue-art/manifest.json) jvm=true ;;
+    catalogue-art/*) ;; # verified by changes (generate-art-registry.py --check) + validate-place-art
     *) all ;;                                                           # unknown: fail safe
   esac
 done <<EOF2

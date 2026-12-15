@@ -70,7 +70,7 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
     val tag = "flight-detail-${row.field.name.lowercase()}-$flightId"
     val scheduled = row.scheduledMoment?.format(strings, referenceDate) ?: row.scheduledText
     val actual = row.actualMoment?.format(strings, referenceDate) ?: row.actualText
-    val source = row.source?.let { strings.text(UiTextAviation.FLIGHT_DETAIL_SOURCE, sourceKey(it)?.let(strings::text) ?: it) }
+    val source = row.source?.let { strings.flightSourceLabel(it) }
     if (wide) {
         Row(Modifier.fillMaxWidth().testTag(tag), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
             Text(strings.text(row.field.labelKey()), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(0.65f))
@@ -114,7 +114,7 @@ private fun FlightAircraftFacts(flightId: String, row: FlightDetailRow, strings:
         val name = if (namesLoaded) FlightReferenceNames.aircraftName(code) else null
         if (name.isNullOrBlank() || name == code) code else "$name ($code)"
     }
-    val source = row.source?.let { strings.text(UiTextAviation.FLIGHT_DETAIL_SOURCE, sourceKey(it)?.let(strings::text) ?: it) }
+    val source = row.source?.let { strings.flightSourceLabel(it) }
     Column(Modifier.fillMaxWidth().testTag("flight-detail-aircraft-$flightId"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(strings.text(UiTextAviation.FLIGHT_DETAIL_AIRCRAFT), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         if (type.isNullOrBlank() && row.actualText.isNullOrBlank()) {
@@ -157,10 +157,13 @@ private fun FlightDetailField.labelKey() = when (this) {
     FlightDetailField.DESTINATION -> UiTextAviation.FLIGHT_DETAIL_DESTINATION
 }
 
+private fun UiStrings.flightSourceLabel(source: String): String =
+    if (source == "MANUAL_USER") text(UiTextAviation.FLIGHT_SOURCE_MANUAL_USER)
+    else text(UiTextAviation.FLIGHT_DETAIL_SOURCE, sourceKey(source)?.let { text(it) } ?: source)
+
 private fun sourceKey(source: String): String? = when (source) {
     "PROVIDER" -> UiTextAviation.FLIGHT_SOURCE_PROVIDER
     "CSV_IMPORT" -> UiTextAviation.FLIGHT_SOURCE_CSV_IMPORT
-    "MANUAL_USER" -> UiTextAviation.FLIGHT_SOURCE_MANUAL_USER
     else -> null
 }
 
