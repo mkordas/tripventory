@@ -38,6 +38,12 @@ case "${1:-}" in
       echo "Release stopped: configuration is absent. Nothing was built, signed or published."
       exit 1
     fi
+    # Check exact asset approvals in addition to the existing owner release gate.
+    root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    if ! python3 "$root/scripts/prepare-airline-brand-rasters.py" --check-release ||
+       ! python3 "$root/scripts/prepare-airline-quality.py" --check; then
+      echo "::error::Airline mark release gate is not satisfied."
+    fi
     echo "::error::Real release is not enabled. TV-275 requires explicit owner approval."
     exit 1
     ;;
