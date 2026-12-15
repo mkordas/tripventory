@@ -1349,7 +1349,7 @@ eiger	Eiger	CHE	PEAK	catalogue:eiger
 eighty-mile-beach	Eighty Mile Beach	AUS	NATURAL_SITE	nomination:editorial						
 ein-gedi	Ein Gedi	ISR	NATURAL_SITE	nomination:editorial	Ein Gedi Oasis					
 ein-gedi-oasis	Ein Gedi Oasis	ISR	NATURAL_SITE	nomination:editorial						
-eisriesenwelt	Eisriesenwelt	AUT	CAVE	catalogue:eisriesenwelt						
+eisriesenwelt	Eisriesenwelt	AUT	CAVE	catalogue:eisriesenwelt	Eisriesenwelt Ice Cave					
 eisriesenwelt-ice-cave	Eisriesenwelt Ice Cave	AUT	NATURAL_SITE	nomination:editorial						
 ekom-nkam-falls	Ekom Nkam Falls	CMR	WATERFALL	nomination:editorial						
 ekom-nkam-waterfalls	Ekom Nkam Waterfalls	CMR	NATURAL_SITE	nomination:editorial						
@@ -1835,7 +1835,7 @@ hassan-ii-mosque	Hassan II Mosque	MAR	LANDMARK	catalogue:hassan-ii-mosque
 hassan-tower-rabat	Hassan Tower Rabat	MAR	LANDMARK	nomination:editorial						
 hastings-caves	Hastings Caves	AUS	NATURAL_SITE	nomination:editorial						
 hat-head-national-park	Hat Head National Park	AUS	NATURAL_SITE	nomination:editorial						
-hatra	Hatra	IRQ	NATURAL_SITE	nomination:editorial						
+hatra	Hatra	IRQ	NATURAL_SITE	nomination:editorial	Hatra Ruins					
 hatra-ruins	Hatra Ruins	IRQ	LANDMARK	nomination:editorial						
 hatshepsut-temple	Hatshepsut Temple	EGY	LANDMARK	nomination:editorial						
 hatta-dam	Hatta Dam	ARE	NATURAL_SITE	nomination:editorial						
@@ -2087,7 +2087,7 @@ jermuk-waterfall	Jermuk Waterfall	ARM	NATURAL_SITE	nomination:editorial
 jeronimos-monastery	Jerónimos Monastery	PRT	LANDMARK	nomination:editorial						
 jervis-bay-hyams-beach	Jervis Bay Hyams Beach	AUS	NATURAL_SITE	nomination:editorial						
 jesus-de-tavarangue	Jesús de Tavarangue	PRY	LANDMARK	nomination:editorial						
-jeti-oguz	Jeti Oguz	KGZ	NATURAL_SITE	nomination:editorial						
+jeti-oguz	Jeti Oguz	KGZ	NATURAL_SITE	nomination:editorial	Jeti Oguz Seven Bulls					
 jeti-oguz-seven-bulls	Jeti Oguz Seven Bulls	KGZ	NATURAL_SITE	nomination:editorial						
 jewel-cave	Jewel Cave	AUS	NATURAL_SITE	nomination:editorial						
 jewel-changi-rain-vortex	Jewel Changi Rain Vortex	SGP	NATURAL_SITE	nomination:editorial						
@@ -3150,7 +3150,7 @@ mochima-national-park	Mochima National Park	VEN	NATURAL_SITE	nomination:editoria
 moeraki-boulders	Moeraki Boulders	NZL	NATURAL_SITE	nomination:editorial						
 mogadishu-cathedral-ruins	Mogadishu Cathedral Ruins	SOM	LANDMARK	nomination:editorial						
 moheli-marine-park	Moheli Marine Park	COM	PARK	nomination:editorial						
-mohenjo-daro	Mohenjo-daro	PAK	LANDMARK	nomination:editorial						
+mohenjo-daro	Mohenjo-daro	PAK	LANDMARK	https://whc.unesco.org/en/list/138/	Archaeological Ruins at Moenjodaro					
 mojave	Mojave Desert	USA	DESERT	catalogue:mojave						
 moke-lake	Moke Lake	NZL	NATURAL_SITE	nomination:editorial						
 mokolodi-nature-reserve	Mokolodi Nature Reserve	BWA	NATURAL_SITE	nomination:editorial						
@@ -3703,7 +3703,7 @@ padar-island	Padar Island	IDN	ISLAND	nomination:editorial
 pagaruyung-palace	Pagaruyung Palace	IDN	LANDMARK	nomination:editorial						
 pagat-cave	Pagat Cave	GUM	NATURAL_SITE	nomination:editorial						
 pagsanjan-falls	Pagsanjan Falls	PHL	NATURAL_SITE	nomination:editorial						
-paharpur-buddhist-monastery	Paharpur Buddhist Monastery	BGD	LANDMARK	nomination:editorial						
+paharpur-buddhist-monastery	Paharpur Buddhist Monastery	BGD	LANDMARK	https://whc.unesco.org/en/list/322/	Ruins of the Buddhist Vihara at Paharpur					
 pahawang-island	Pahawang Island	IDN	NATURAL_SITE	nomination:editorial						
 pai-canyon	Pai Canyon	THA	NATURAL_SITE	nomination:editorial						
 pailon-del-diablo	Pailón del Diablo	ECU	NATURAL_SITE	nomination:editorial						
@@ -4420,7 +4420,7 @@ shell-beach-guyana	Shell Beach Guyana	GUY	NATURAL_SITE	nomination:editorial
 shell-beach-shark-bay	Shell Beach Shark Bay	AUS	NATURAL_SITE	nomination:editorial						
 shete-boka-national-park	Shete Boka National Park	CUW	NATURAL_SITE	nomination:editorial						
 shewula-mountain-camp	Shewula Mountain Camp	SWZ	NATURAL_SITE	nomination:editorial						
-shibam-hadramawt	Shibam Hadramawt	YEM	NATURAL_SITE	nomination:editorial						
+shibam-hadramawt	Shibam Hadramawt	YEM	NATURAL_SITE	nomination:editorial	Shibam Mudbrick Towers					
 shibam-mudbrick-towers	Shibam Mudbrick Towers	YEM	LANDMARK	nomination:editorial						
 shifen-waterfall-railway	Shifen Waterfall Railway	TWN	LANDMARK	nomination:editorial						
 shigar-cold-desert	Shigar Cold Desert	PAK	NATURAL_SITE	nomination:editorial						
@@ -4498,10 +4498,10 @@ situ-patenggang	Situ Patenggang	IDN	NATURAL_SITE	nomination:editorial
 sivasagar-rang-ghar	Sivasagar Rang Ghar	IND	LANDMARK	nomination:editorial						
 siwa-oasis	Siwa Oasis	EGY	NATURAL_SITE	nomination:editorial						
 siwa-salt-lakes	Siwa Salt Lakes	EGY	NATURAL_SITE	nomination:editorial						
-sixty-dome-mosque	Sixty Dome Mosque	BGD	LANDMARK	nomination:editorial						
+sixty-dome-mosque	Sixty Dome Mosque	BGD	LANDMARK	https://whc.unesco.org/en/list/321						
 skadar-lake-pavlova-strana	Skadar Lake Pavlova Strana	MNE	NATURAL_SITE	nomination:editorial						
 skardu-katpana-desert	Skardu Katpana Desert	PAK	NATURAL_SITE	nomination:editorial						
-skazka-canyon	Skazka Canyon	KGZ	CANYON	nomination:editorial						
+skazka-canyon	Skazka Canyon	KGZ	CANYON	nomination:editorial	Skazka Fairy Tale Canyon					
 skazka-fairy-tale-canyon	Skazka Fairy Tale Canyon	KGZ	NATURAL_SITE	nomination:editorial						
 skeleton-coast	Skeleton Coast	NAM	NATURAL_SITE	nomination:editorial						
 skeleton-coast-shipwrecks	Skeleton Coast Shipwrecks	NAM	NATURAL_SITE	nomination:editorial						
@@ -4526,7 +4526,7 @@ socotra-arher-sand-dunes	Socotra Arher Sand Dunes	YEM	NATURAL_SITE	nomination:ed
 socotra-detwah-lagoon	Socotra Detwah Lagoon	YEM	NATURAL_SITE	nomination:editorial						
 socotra-dihamri-marine-reserve	Socotra Dihamri Marine Reserve	YEM	NATURAL_SITE	nomination:editorial						
 socotra-diksam-plateau	Socotra Diksam Plateau	YEM	NATURAL_SITE	nomination:editorial						
-socotra-dragon-blood-trees	Socotra Dragon Blood Trees	YEM	NATURAL_SITE	nomination:editorial						
+socotra-dragon-blood-trees	Socotra Dragon Blood Trees	YEM	NATURAL_SITE	nomination:editorial	Socotra Firmhin Dragon Blood Forest					
 socotra-firmhin-dragon-blood-forest	Socotra Firmhin Dragon Blood Forest	YEM	NATURAL_SITE	nomination:editorial						
 socotra-homhil-plateau	Socotra Homhil Plateau	YEM	NATURAL_SITE	nomination:editorial						
 socotra-hoq-cave	Socotra Hoq Cave	YEM	NATURAL_SITE	nomination:editorial						
@@ -5091,7 +5091,7 @@ turtle-islands-sabah	Turtle Islands Sabah	MYS	NATURAL_SITE	nomination:editorial
 turtle-islands-sierra-leone	Turtle Islands Sierra Leone	SLE	NATURAL_SITE	nomination:editorial						
 tusheti-national-park	Tusheti National Park	GEO	NATURAL_SITE	nomination:editorial						
 tutukaka-coast-matapouri-bay	Tutukaka Coast Matapouri Bay	NZL	NATURAL_SITE	nomination:editorial						
-tuzbair-salt-flat	Tuzbair Salt Flat	KAZ	NATURAL_SITE	nomination:editorial						
+tuzbair-salt-flat	Tuzbair Salt Flat	KAZ	NATURAL_SITE	nomination:editorial	Tuzbair Salt Flats					
 tuzbair-salt-flats	Tuzbair Salt Flats	KAZ	NATURAL_SITE	nomination:editorial						
 twelve-apostles	Twelve Apostles	AUS	NATURAL_SITE	nomination:editorial						
 twilight-beach-esperance	Twilight Beach Esperance	AUS	NATURAL_SITE	nomination:editorial						
