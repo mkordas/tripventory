@@ -43,6 +43,7 @@ internal object UiTextQuickCapture {
     const val TITLE = "quick.title"
     const val ADD_TRIP = "quick.add_trip"
     const val CHECK_IN = "quick.check_in"
+    const val IMPORT_FLIGHTS = "quick.import_flights"
     const val STORY_TITLE = "quick.story_title"
     const val STORY_HINT = "quick.story_hint"
     const val STORY_INPUT = "quick.story_input"
@@ -122,14 +123,17 @@ internal fun QuickCaptureSheet(
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.fillMaxWidth().testTag("quick-capture-paste-text")
                 ) {
-                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(StatIcons.Bolt, contentDescription = null, modifier = Modifier.size(28.dp))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(strings.text(UiTextQuickCapture.STORY_TITLE), style = MaterialTheme.typography.titleMedium)
-                            Text(strings.text(UiTextQuickCapture.STORY_HINT), style = MaterialTheme.typography.bodyMedium)
-                            if (voiceSupported) Text(strings.text(UiTextQuickCapture.STORY_VOICE), style = MaterialTheme.typography.labelMedium)
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(QuickCaptureIcons.Sparkles, contentDescription = null, modifier = Modifier.size(24.dp))
+                            Text(strings.text(UiTextQuickCapture.STORY_TITLE), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            Icon(Icons.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(20.dp))
                         }
-                        Icon(Icons.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Text(strings.text(UiTextQuickCapture.STORY_HINT), style = MaterialTheme.typography.bodyMedium)
+                        if (voiceSupported) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(QuickCaptureIcons.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Text(strings.text(UiTextQuickCapture.STORY_VOICE), style = MaterialTheme.typography.labelMedium)
+                        }
                     }
                 }
                 Text(strings.text(UiTextQuickCapture.MANUAL), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
@@ -138,7 +142,7 @@ internal fun QuickCaptureSheet(
             QuickCaptureAction(strings.text(UiTextQuickCapture.ADD_TRIP), "quick-capture-add-trip", TripventoryIcons.Route, !closing) { leave(onAddTrip) }
             QuickCaptureAction(strings.text(UiTextQuickCapture.CHECK_IN), "quick-capture-check-in", StatIcons.Place, !closing) { leave(onCheckIn) }
             HorizontalDivider()
-            QuickCaptureAction(strings.text(UiTextAviation.IMPORT_FLIGHTS), "quick-capture-import", StatIcons.Luggage, !closing) { leave(onImport) }
+            QuickCaptureAction(strings.text(UiTextQuickCapture.IMPORT_FLIGHTS), "quick-capture-import", QuickCaptureIcons.FileUpload, !closing) { leave(onImport) }
         }
     }
 }

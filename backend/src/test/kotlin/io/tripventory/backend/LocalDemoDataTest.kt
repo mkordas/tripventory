@@ -36,6 +36,23 @@ class LocalDemoDataTest {
     }
 
     @Test
+    fun airportReferencePointsAreCompleteAndIndependentOfCityCentres() {
+        val codes = places.mapNotNull { it.iata }.toSet() + LocalDemoData.extraAirports().map { it.iata } + setOf("KRK", "FRA")
+        val coordinates = LocalDemoData.airportCoordinates()
+        assertEquals(codes, coordinates.keys)
+        coordinates.forEach { (code, position) ->
+            assertTrue(position.first in -90.0..90.0 && position.second in -180.0..180.0, code)
+        }
+        val london = airports.getValue("LHR")
+        val (lat, lon) = LocalDemoData.airportPosition(london)
+        assertTrue(LocalDemoData.distanceKm(lat, lon, 51.5082, -0.0762) in 26.0..28.0)
+        assertTrue(LocalDemoData.distanceKm(lat, lon, london.latitude, london.longitude) > 20.0)
+        val narita = airports.getValue("NRT")
+        val (naritaLat, naritaLon) = LocalDemoData.airportPosition(narita)
+        assertTrue(LocalDemoData.distanceKm(naritaLat, naritaLon, narita.latitude, narita.longitude) > 50.0)
+    }
+
+    @Test
     fun placesAreWellFormed() {
         assertTrue(places.size >= 60)
         assertEquals(places.size, places.map { it.city to it.iso2 }.toSet().size)

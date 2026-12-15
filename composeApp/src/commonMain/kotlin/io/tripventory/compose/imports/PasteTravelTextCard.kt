@@ -43,7 +43,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -65,8 +64,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.FlightApi
@@ -174,9 +171,7 @@ fun PasteTravelTextCard(
                 Text(strings.text(UiTextDiscovery.PASTE_INFO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("paste-travel-text-info-note"))
             }
             Text(strings.text(if (storyMode) UiTextQuickCapture.STORY_HINT else UiTextDiscovery.PASTE_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (storyMode && voiceSupported) Text(strings.text(UiTextQuickCapture.STORY_VOICE), style = MaterialTheme.typography.labelMedium)
-            Box(Modifier.fillMaxWidth()) {
-                OutlinedTextField(
+            OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     isError = text.length > MAX_TEXT,
@@ -193,39 +188,39 @@ fun PasteTravelTextCard(
                         }
                         .testTag("paste-travel-text-input")
                 )
-            if (voiceSupported) {
-                OutlinedIconButton(
-                    enabled = !busy,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 30.dp).size(48.dp).testTag("paste-travel-text-voice"),
-                    border = BorderStroke(1.dp, if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
-                    onClick = {
-                        if (!recording) {
-                            platformStartVoiceInput { started ->
-                                recording = started
-                                if (!started) onError(strings.text(UiTextDiscovery.PASTE_VOICE_DENIED))
-                            }
-                        } else {
-                            recording = false
-                            busy = true
-                            platformStopVoiceInput { clip ->
-                                busy = false
-                                if (clip == null) onError(strings.text(UiTextDiscovery.PASTE_FAILED))
-                                else parse(ParseTravelTextRequestDto(optedIn = true, audioBase64 = clip.base64, audioMimeType = clip.mimeType))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (voiceSupported) {
+                    OutlinedButton(
+                        enabled = !busy,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("paste-travel-text-voice"),
+                        border = BorderStroke(1.dp, if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
+                        onClick = {
+                            if (!recording) {
+                                platformStartVoiceInput { started ->
+                                    recording = started
+                                    if (!started) onError(strings.text(UiTextDiscovery.PASTE_VOICE_DENIED))
+                                }
+                            } else {
+                                recording = false
+                                busy = true
+                                platformStopVoiceInput { clip ->
+                                    busy = false
+                                    if (clip == null) onError(strings.text(UiTextDiscovery.PASTE_FAILED))
+                                    else parse(ParseTravelTextRequestDto(optedIn = true, audioBase64 = clip.base64, audioMimeType = clip.mimeType))
+                                }
                             }
                         }
+                    ) {
+                        val label = strings.text(if (recording) UiTextDiscovery.PASTE_VOICE_STOP else UiTextDiscovery.PASTE_VOICE)
+                        MicGlyph(
+                            recording = recording,
+                            color = if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, style = MaterialTheme.typography.labelLarge)
                     }
-                ) {
-                    // The label is for screen readers; sighted users see only the small glyph (a square while recording).
-                    val label = strings.text(if (recording) UiTextDiscovery.PASTE_VOICE_STOP else UiTextDiscovery.PASTE_VOICE)
-                    MicGlyph(
-                        recording = recording,
-                        color = if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(16.dp).semantics { contentDescription = label }
-                    )
                 }
-            }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (busy) {
                     OutlinedButton(
                         shape = RoundedCornerShape(50),

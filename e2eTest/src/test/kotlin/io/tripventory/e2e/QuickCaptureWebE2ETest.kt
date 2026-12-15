@@ -23,9 +23,12 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.locator("#global-quick-capture").clickCompose()
         val story = page.locator("#quick-capture-paste-text")
         assertThat(story).containsText("Tell your travel story")
+        assertThat(page.locator("#quick-capture-import")).containsText("Import flights")
         captureResponsiveEvidence("quick-capture-wide", "quick-capture-phone", story)
         story.clickCompose()
-        assertThat(page.locator("#paste-travel-text-input")).isVisible()
+        val input = page.locator("#paste-travel-text-input")
+        assertThat(input).isVisible()
+        captureResponsiveEvidence("quick-story-wide", "quick-story-phone", input)
         page.locator("#quick-capture-back").clickCompose()
         assertThat(page.locator("#quick-capture-add-flight")).isVisible()
     }

@@ -59,6 +59,15 @@ object LocalDemoData {
         DemoAirport(c[0], c[1], c[2], c[3], c[4], c[5].toDouble(), c[6].toDouble(), c[7], c[8].toLongOrNull(), c[9].toIntOrNull(), c[10] != "false")
     }
 
+    /** IATA code to the airport's own reference point; never substitute a city centre. */
+    fun airportCoordinates(text: String = resource("demo-airport-coordinates.tsv")): Map<String, Pair<Double, Double>> =
+        rows(text, 3).associate { it[0] to (it[1].toDouble() to it[2].toDouble()) }
+
+    private val referencePoints by lazy { airportCoordinates() }
+
+    fun airportPosition(place: DemoPlace): Pair<Double, Double> =
+        referencePoints.getValue(requireNotNull(place.iata))
+
     fun flights(text: String = resource("demo-flights.tsv")): List<DemoFlight> = rows(text, 5).map { c ->
         DemoFlight(c[0], LocalTime.parse(c[1]), c[2], c[3], c[4])
     }
@@ -83,7 +92,9 @@ object LocalDemoData {
 
     /** Block time: great-circle distance at 830 km/h plus 35 minutes for taxi, climb and approach, rounded to 5 minutes. */
     fun blockMinutes(from: DemoPlace, to: DemoPlace): Long {
-        val minutes = distanceKm(from.latitude, from.longitude, to.latitude, to.longitude) / 830.0 * 60.0 + 35.0
+        val (fromLat, fromLon) = airportPosition(from)
+        val (toLat, toLon) = airportPosition(to)
+        val minutes = distanceKm(fromLat, fromLon, toLat, toLon) / 830.0 * 60.0 + 35.0
         return (minutes / 5.0).roundToLong() * 5
     }
 

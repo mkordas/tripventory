@@ -76,7 +76,9 @@ data class FlightLanding(
     val transitThresholdMinutes: Int = DEFAULT_TRANSIT_THRESHOLD_MINUTES,
     /** The constituent unit the airport sits in (England, Saba, ...) when its ISO country is split; null otherwise. */
     val constituentId: UUID? = null,
-    val constituentName: String? = null
+    val constituentName: String? = null,
+    /** The country's key in the localized territory names, so a client can show its name in the user's language. */
+    val countryMapKey: String? = null
 ) {
     /** Every country entry this landing can count for: the ISO country and, when there is one, its constituent. */
     val countryEntityIds: Set<UUID> get() = setOfNotNull(countryId, constituentId)
