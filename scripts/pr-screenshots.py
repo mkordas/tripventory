@@ -13,6 +13,7 @@ VIEWS = {
     "web-startup": [("web-startup-wide", "desktop"), ("web-startup-phone", "mobile"), ("web-startup-error", "desktop")],
     "preview-controls": [("preview-controls-wide-light", "desktop"), ("preview-controls-phone-dark", "mobile")],
     "overview": [("dark-only-overview-wide", "desktop"), ("dark-only-overview-phone", "mobile")],
+    "localization-pl": [("overview-polish-phone", "mobile"), ("explore-polish-phone", "mobile"), ("explore-polish-wide", "desktop")],
     "flights": [("flight-list-wide", "desktop"), ("flight-list-phone", "mobile")],
     "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile")],
     "airline-brand": [("flight-detail-wordmark-wide-dark", "desktop"), ("flight-detail-wordmark-phone-dark", "mobile"), ("flight-detail-wordmark-phone-dark-3x", "mobile-3x")],

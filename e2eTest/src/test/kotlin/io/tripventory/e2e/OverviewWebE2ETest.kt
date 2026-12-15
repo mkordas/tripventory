@@ -17,6 +17,40 @@ import java.util.regex.Pattern
 class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    @Tag("polish")
+    fun `Polish mobile and desktop collections have readable copy and unobstructed controls`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate(webBaseUrl)
+        page.getByText("Twoje podróże w liczbach", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.setViewportSize(390, 844)
+        val dock = page.locator("#global-action-dock")
+        val list = page.locator("#main-scroll-list")
+        val capture = page.locator("#global-quick-capture")
+        dock.waitFor()
+        page.waitForCondition {
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            val action = capture.boundingBox() ?: return@waitForCondition false
+            viewport.y + viewport.height <= action.y - 7.0
+        }
+        captureEvidence("overview-polish-phone")
+        page.locator("#navigation-explore").clickCompose()
+        page.getByLabel("Szukaj krajów, miast, atrakcji lub lotnisk").waitFor()
+        page.getByText("Kolekcje świata", Page.GetByTextOptions().setExact(true)).waitFor()
+        val unesco = page.locator("#world-set-unesco-heritage")
+        val description = page.locator("#world-set-description-unesco-heritage")
+        description.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        assertTrue(description.innerText().contains("kulturowe, przyrodnicze i mieszane"))
+        captureEvidence("explore-polish-phone")
+        page.setViewportSize(1440, 1000)
+        page.waitForCondition {
+            val box = unesco.boundingBox() ?: return@waitForCondition false
+            box.width >= 900.0
+        }
+        captureEvidence("explore-polish-wide")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `rarest finds use actual lifetime visits and preserve overview history navigation`() = withFailureArtifact {
         // The minimal local profile seeds all ISO countries, but only KRK/FRA/CDG airports.
         // Resolve canonical IDs from the real country catalogue; do not assume optional demo airport imports.

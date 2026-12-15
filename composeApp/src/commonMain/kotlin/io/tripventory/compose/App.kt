@@ -367,9 +367,9 @@ fun App(
                 val mainContentMaxWidth = 1040.dp
                 val bodyWidth = maxWidth - railWidth
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
-                // The centered list already clears the 56 dp FAB in the side gutter on wide screens.
-                // Keep 8 dp between the FAB and the content, or reserve vertical scroll clearance.
-                val bottomContentPadding = if (hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp) 96.dp else 20.dp
+                // Use a dedicated action dock whenever the side gutter cannot fit the FAB.
+                // Unlike end padding, the dock never covers a card while scrolling.
+                val dockCapture = hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
@@ -417,7 +417,7 @@ fun App(
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = bottomContentPadding),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item {
@@ -810,20 +810,42 @@ fun App(
                     }
                 }
             }}
-                            if (hasSyncConflicts) {
-                                OutlinedButton(
-                                    onClick = { showConflictDrawer = true },
-                                    modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
-                                ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
+                            if (!dockCapture) {
+                                FloatingActionButton(
+                                    onClick = { showQuickCapture = true },
+                                    modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("global-quick-capture")
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                                }
                             }
-                            FloatingActionButton(
-                                onClick = { showQuickCapture = true },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(20.dp)
-                                    .testTag("global-quick-capture")
-                            ) {
-                                Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                        }
+                        if (dockCapture) {
+                            Surface(color = MaterialTheme.colorScheme.surface) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                                        .testTag("global-action-dock"),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    if (hasSyncConflicts) {
+                                        OutlinedButton(
+                                            onClick = { showConflictDrawer = true },
+                                            modifier = Modifier.weight(1f).testTag("open-sync-conflicts")
+                                        ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
+                                        FloatingActionButton(
+                                            onClick = { showQuickCapture = true },
+                                            modifier = Modifier.testTag("global-quick-capture")
+                                        ) { Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE)) }
+                                    } else {
+                                        Spacer(Modifier.weight(1f))
+                                        androidx.compose.material3.ExtendedFloatingActionButton(
+                                            onClick = { showQuickCapture = true },
+                                            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                                            text = { Text(strings.text(UiTextQuickCapture.TITLE)) },
+                                            modifier = Modifier.testTag("global-quick-capture")
+                                        )
+                                    }
+                                }
                             }
                         }
                         if (!expandedLayout) {
