@@ -123,14 +123,14 @@ def coordinate_evidence_errors(places, records):
                     or not point_ok({"latitude": source_point.get("latitude"), "longitude": source_point.get("longitude")})
                     or type(tolerance) not in (int, float) or not math.isfinite(tolerance) or tolerance <= 0):
                 errors.append(f"{slug}: incomplete matched coordinate evidence")
-            elif source["crs"] in {"EPSG:4326", "EPSG:4269"}:
-                if source["crs"] == "EPSG:4269" and not source.get("coordinateTransform"):
+            elif source["crs"] in {"EPSG:4326", "EPSG:4269", "EPSG:6668"}:
+                if source["crs"] != "EPSG:4326" and not source.get("coordinateTransform"):
                     errors.append(f"{slug}: missing datum transform documentation")
                 lat1, lon1 = map(math.radians, (float(facts[2]), float(facts[3])))
                 lat2, lon2 = map(math.radians, (float(source_point["latitude"]), float(source_point["longitude"])))
                 h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
                 distance = 6_371_008.8 * 2 * math.asin(math.sqrt(min(1, max(0, h))))
-                # NAD83 coordinate comparison here is a consistency check on the
+                # NAD83/JGD2011 coordinate comparison here is a consistency check on the
                 # documented near-identity transformation, not a new CRS conversion.
                 if distance > tolerance:
                     errors.append(f"{slug}: source point exceeds recorded tolerance")

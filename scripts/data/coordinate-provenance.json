@@ -2354,29 +2354,61 @@
     },
     "fuji": {
       "coordinates": {
-        "latitude": "35.3606",
-        "longitude": "138.7274"
+        "latitude": "35.3608",
+        "longitude": "138.7275"
       },
       "sets": [
         "peaks-volcanoes.tsv",
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "UNVERIFIED",
-        "pointRole": "UNREVIEWED",
-        "source": null,
-        "verifiedAt": null,
-        "reviewedBy": null,
-        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+        "status": "SOURCE_MATCHED",
+        "pointRole": "SUMMIT",
+        "source": {
+          "system": "GSI_JAPAN",
+          "featureId": "Fujisan Kengamine",
+          "url": "https://maps.gsi.go.jp/3d/mountain/mountain.html",
+          "crs": "EPSG:6668",
+          "retrievedAt": "2026-12-16",
+          "derivation": "DIRECT_SOURCE_POINT",
+          "coordinates": {
+            "latitude": "35.3608333333",
+            "longitude": "138.7275000000"
+          },
+          "matchToleranceMeters": 10,
+          "coordinateTransform": "GSI Maps domestic coordinates are JGD2011 (https://cyberjapandata.gsi.go.jp/help/howtouse.html); EPSG:9936 JGD2011 to WGS 84 (1), zero translation, 1 m operation accuracy. DMS converted to decimal degrees and rounded to four decimals for display. Published whole-arcsecond point is not a centimetre survey.",
+          "precisionMeters": 31,
+          "license": {
+            "name": "GSI website Public Data License 1.0; only individual published numeric facts used",
+            "url": "https://www.gsi.go.jp/ENGLISH/page_e30286.html",
+            "attribution": "Tripventory, based on the GSI list of principal mountain elevations (Fujisan Kengamine); DMS converted and rounded.",
+            "shareAlike": false
+          }
+        },
+        "matchedAt": "2026-12-16",
+        "matchedBy": "editorial-audit: GSI summit point and JMA corroboration",
+        "reviewNote": "GSI lists the named Kengamine highest point at 35°21′39″ N, 138°43′39″ E, 3776 m. JMA independently publishes the same point (https://www.data.jma.go.jp/vois/data/tokyo/314_Fujisan/314_index.html). The old catalogue point was 27.5 m from the published coordinates. New rounded point is 3.7 m away. A source match, not final reviewer approval."
       },
       "elevationMeters": "3776",
-      "elevationSemantics": "UNREVIEWED",
+      "elevationSemantics": "FEATURE_MAXIMUM",
       "pointDecision": {
-        "status": "EDITORIAL_SELECTION",
+        "status": "SOURCE_SELECTED",
         "role": "SUMMIT",
-        "label": "Summit/high-point anchor",
-        "rationale": "Tripventory's VOLCANO collection uses the main summit/crater high point as its default achievement anchor. Multi-island or multi-cone volcanic complexes may use a representative point where a single summit would misrepresent the attraction. This role does not verify the stored coordinate.",
-        "decidedAt": "2026-12-10"
+        "label": "Fujisan Kengamine summit",
+        "rationale": "The GSI and JMA named measured highest point is the summit achievement anchor, rather than a nearby triangulation point or crater centre.",
+        "decidedAt": "2026-12-16"
+      },
+      "elevationSource": {
+        "status": "SOURCE_MATCHED",
+        "system": "JMA",
+        "featureId": "Fujisan Kengamine summit",
+        "url": "https://www.data.jma.go.jp/vois/data/tokyo/314_Fujisan/314_index.html",
+        "retrievedAt": "2026-12-16",
+        "valueMeters": 3776,
+        "semantics": "FEATURE_MAXIMUM",
+        "attribution": "Japan Meteorological Agency, Fujisan volcano profile; elevation also published by GSI.",
+        "rightsStatus": "JAPAN_PUBLIC_DATA_LICENSE_1_0",
+        "note": "Official rounded summit elevation in metres. JMA terms https://www.jma.go.jp/jma/en/copyright.html allow reuse with attribution. No source map or photograph reused."
       }
     },
     "fushimi-inari": {
