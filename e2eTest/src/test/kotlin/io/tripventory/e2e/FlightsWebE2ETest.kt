@@ -81,6 +81,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("[id^='airport-collector-state-']").count(), "Personal airport history must not clutter the route")
         page.locator("#flight-header-wide").waitFor()
         val headerBounds = page.locator("#flight-detail-header").boundingBox()!!
+        val navBounds = page.locator("#flight-detail-navigation").boundingBox()!!
+        assertTrue(headerBounds.y - navBounds.y - navBounds.height <= 36, "Detail hero follows one compact navigation row")
+        assertEquals(0, page.locator("#global-quick-capture").count(), "Quick capture must not cover the flight details")
         val routeBounds = page.locator("#flight-detail-route-horizontal").boundingBox()!!
         val bookingBounds = page.locator("#flight-header-booking-region").boundingBox()!!
         val map = page.locator("#flight-detail-map")
@@ -135,6 +138,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(kotlin.math.abs(originBounds.y - destinationBounds.y) < 20.0, "Mobile route endpoints must share a row")
         page.locator("#flight-header-compact").waitFor()
         val phoneHeader = page.locator("#flight-detail-header").boundingBox()!!
+        page.locator("#navigation-options").waitFor()
+        assertEquals(0, page.locator("#global-quick-capture").count(), "Phone details must not be obscured by quick capture")
         assertTrue(phoneHeader.height <= 300, "Compact mobile header must leave room for details: ${phoneHeader.height}")
         assertTrue(originBounds.x - phoneHeader.x >= 0 && destinationBounds.x + destinationBounds.width <= phoneHeader.x + phoneHeader.width + 1, "Route stays inside the padded header")
         val mobileMap = page.locator("#flight-detail-map")
@@ -179,6 +184,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.locator("#flight-header-wide").waitFor()
 
+        page.locator("#flight-detail-booking-edit").clickCompose()
+        page.locator("#flight-detail-booking-field").waitFor()
+        page.locator("#flight-detail-booking-cancel").clickCompose()
+        page.locator("#flight-detail-booking-edit").waitFor()
         page.locator("#flight-detail-booking-edit").clickCompose()
         page.locator("#flight-detail-booking-field").waitFor()
         page.fillCompose("Booking code", "ABC123")

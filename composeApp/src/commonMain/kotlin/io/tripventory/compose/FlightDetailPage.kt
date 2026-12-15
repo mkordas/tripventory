@@ -10,6 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -95,10 +101,22 @@ internal fun FlightDetailPage(
     onCountriesChanged: () -> Unit,
     airportCounters: Map<String, AirportCounters> = emptyMap(),
     backLabel: String? = null,
-    onOpenPlace: ((String) -> Unit)? = null
+    onOpenPlace: ((String) -> Unit)? = null,
+    onOpenOptions: (() -> Unit)? = null
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.testTag("flight-detail-back")) { Text("← " + (backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK))) }
+        Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            TextButton(onClick = onBack, modifier = Modifier.weight(1f, fill = false).testTag("flight-detail-back"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
+                Icon(Icons.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK), modifier = Modifier.padding(start = 8.dp))
+            }
+            onOpenOptions?.let {
+                IconButton(onClick = it, modifier = Modifier.testTag("navigation-options")) {
+                    Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                }
+            }
+        }
         if (flight == null) {
             Text(strings.text(UiTextAviation.FLIGHTD_NOT_FOUND), modifier = Modifier.testTag("flight-detail-not-found"))
             return@Column
@@ -209,7 +227,6 @@ private fun FlightHeaderCard(
                         }
                         FlightStatusPill(flight.status, strings)
                     }
-                    if (!heroWide) FlightFirstTimeMarks(flight, strings)
                     FlightHeaderRoute(
                         origin, destination, airports, airportCounters, timeOf(times.departure), timeOf(times.arrival),
                         duration, strings, Modifier.fillMaxWidth(), onOpenPlace, heroWide
@@ -217,17 +234,15 @@ private fun FlightHeaderCard(
                     if (times.showBasis) {
                         Text(strings.text(if (times.actual) UiTextAviation.FLIGHT_DETAIL_ACTUAL else UiTextAviation.FLIGHT_DETAIL_SCHEDULED), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (heroWide) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     FlowRow(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         itemVerticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (heroWide) {
-                            FlightFirstTimeMarks(flight, strings, Modifier.width((infoWidth - 13.dp) * 0.50f))
-                        }
-                        BookingCodeRow(flight.id, api, strings, Modifier.width(if (heroWide) (infoWidth - 13.dp) * 0.50f else infoWidth).testTag("flight-header-booking-region"))
+                        FlightFirstTimeMarks(flight, strings, Modifier.width(if (heroWide) (infoWidth - 13.dp) * 0.46f else infoWidth))
+                        BookingCodeRow(flight.id, api, strings, Modifier.width(if (heroWide) (infoWidth - 13.dp) * 0.54f else infoWidth).testTag("flight-header-booking-region"))
                     }
                 }
                 if (heroWide) {
@@ -397,6 +412,7 @@ private fun AirportRouteCode(iata: String, vaulted: Boolean, hero: Boolean, modi
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BookingCodeRow(flightId: String, api: FlightApi, strings: UiStrings, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
@@ -404,7 +420,10 @@ private fun BookingCodeRow(flightId: String, api: FlightApi, strings: UiStrings,
     var editing by remember(flightId) { mutableStateOf(false) }
     var draft by remember(flightId) { mutableStateOf("") }
     var problem by remember(flightId) { mutableStateOf<String?>(null) }
-    LaunchedEffect(flightId) { code = runCatching { api.flightBooking(flightId) }.getOrNull() }
+    var saving by remember(flightId) { mutableStateOf(false) }
+    LaunchedEffect(flightId, api) {
+        code = runCatching { api.flightBooking(flightId) }.getOrNull()
+    }
     if (editing) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             OutlinedTextField(
@@ -412,21 +431,36 @@ private fun BookingCodeRow(flightId: String, api: FlightApi, strings: UiStrings,
                 label = { Text(strings.text(UiTextAviation.FLIGHTD_BOOKING)) }, supportingText = { Text(problem ?: strings.text(UiTextAviation.FLIGHTD_BOOKING_HINT)) },
                 isError = problem != null, modifier = Modifier.fillMaxWidth().testTag("flight-detail-booking-field")
             )
-            Button(onClick = {
-                scope.launch {
-                    runCatching { api.setFlightBooking(flightId, draft) }
-                        .onSuccess { code = it; editing = false; problem = null }
-                        .onFailure { problem = strings.text(UiTextAviation.FLIGHTD_BOOKING_HINT) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = {
+                    saving = true
+                    scope.launch {
+                        try {
+                            runCatching { api.setFlightBooking(flightId, draft) }
+                                .onSuccess { code = it; editing = false; problem = null }
+                                .onFailure { problem = strings.text(UiTextAviation.FLIGHTD_BOOKING_HINT) }
+                        } finally {
+                            saving = false
+                        }
+                    }
+                }, enabled = !saving && (draft.isBlank() || draft.matches(Regex("[A-Z0-9]{5,8}"))),
+                    modifier = Modifier.testTag("flight-detail-booking-save")) { Text(strings.text(UiTextAviation.FLIGHTD_SAVE)) }
+                TextButton(onClick = { editing = false; problem = null }, enabled = !saving, modifier = Modifier.testTag("flight-detail-booking-cancel")) {
+                    Text(strings.text(UiTextAviation.FLIGHTD_CLOSE))
                 }
-            }, modifier = Modifier.testTag("flight-detail-booking-save")) { Text(strings.text(UiTextAviation.FLIGHTD_SAVE)) }
+            }
         }
     } else {
-        Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             code?.let { value ->
                 FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_BOOKING), value, Modifier.testTag("flight-detail-booking"))
             }
-            TextButton(onClick = { draft = code.orEmpty(); editing = true }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp), modifier = Modifier.testTag("flight-detail-booking-edit")) {
-                Text(if (code == null) strings.text(UiTextAviation.FLIGHTD_BOOKING_ADD) else strings.text(UiTextAviation.FLIGHTD_BOOKING_EDIT))
+            OutlinedButton(onClick = { draft = code.orEmpty(); problem = null; editing = true },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                modifier = Modifier.testTag("flight-detail-booking-edit")) {
+                Icon(if (code == null) Icons.Filled.Add else Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                Text(strings.text(if (code == null) UiTextAviation.FLIGHTD_BOOKING_ADD else UiTextAviation.FLIGHTD_BOOKING_EDIT),
+                    style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
             }
         }
     }

@@ -419,7 +419,7 @@ fun App(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                item {
+                if (route !is AppRoute.FlightDetail) item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -534,7 +534,8 @@ fun App(
                             },
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
                             airportCounters = airportCounters,
-                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) }
+                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
+                            onOpenOptions = if (expandedLayout) null else ({ showOptionsDialog = true })
                         )
                     }
                 }
@@ -804,7 +805,7 @@ fun App(
                                     modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
                                 ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
                             }
-                            FloatingActionButton(
+                            if (route !is AppRoute.FlightDetail) FloatingActionButton(
                                 onClick = { showQuickCapture = true },
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)
