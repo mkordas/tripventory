@@ -69,3 +69,28 @@ Publication is a separate approved task: reconcile with canonical GeoEntity/UNES
 | santa-maria-beach-sal | unesco-1388 | Cambrian fossil record |
 
 Validation: programmatic JavaScript structural and pool-consistency checks, 3,000 rows, zero shortlist normalized label collisions; Python validator not executed in this session. Remaining editorial-source markers: 2316.
+
+## December 15 thematic audit: overlapping visit scopes
+
+16 replacements. Keep distinct experiences even if they share a UNESCO property (e.g. Segovia aqueduct and Alcázar, Giza and Saqqara, Saint Sophia and Kyiv Pechersk Lavra). A shared source URL alone is not a duplicate. Scope decisions below affect editorial ranking slots only, not runtime identities, catalogue membership or visits. Selected replacements are existing UNESCO nominations with property references corroborated by the World Heritage Centre index or its property/document pages. No new scores or geographic quotas. Both nomination files are unchanged.
+
+| Removed ID | Selected ID | Reason |
+|---|---|---|
+| port-royal-archaeological-site | unesco-1502 | Same archaeological ensemble as unesco-1595; retain sourced entry. |
+| lope-national-park | unesco-1570 | Same Lopé landscape as unesco-1147; retain sourced entry. |
+| odzala-kokoua-national-park | unesco-1592 | Same forest massif as unesco-692; retain sourced entry. |
+| split-diocletian-s-palace | unesco-1736 | Palace is the nucleus of the listed Split historical complex unesco-97. |
+| old-havana | unesco-1101 | Same historic district as unesco-204. |
+| dubrovnik-city-walls | unesco-1277 | Walls are the signature experience of dubrovnik-old-town; keep canonical umbrella. |
+| vaavu-atoll-alimatha | unesco-1593 | Alimatha island and adjacent shark reef overlap; retain the more distinctive shark experience. |
+| socotra-homhil-plateau | unesco-1686 | Overlaps the signature dragon-blood-tree experience; keep dragon-blood trees, dunes, lagoon and cave. |
+| unesco-1263 | unesco-1724 | Whole Socotra archipelago overlaps four individually selected bounded experiences. |
+| unesco-145 | unesco-219 | Los Glaciares umbrella overlaps distinct Perito Moreno and Fitz Roy experiences; keep both. |
+| unesco-701 | unesco-942 | Canaima umbrella overlaps Angel Falls and Canaima Lagoon; retain these distinct destinations. |
+| unesco-100 | unesco-1488 | Durmitor umbrella overlaps Black Lake and Tara River Canyon; keep concrete experiences. |
+| unesco-1012 | unesco-1808 | Retain the concrete Mount Kinabalu summit experience rather than additionally ranking its containing park. |
+| unesco-527 | unesco-1534 | Retain Saint Sophia Cathedral and Kyiv Pechersk Lavra as distinct sites; remove combined UNESCO umbrella. |
+| morne-trois-pitons-valley-of-desolation | unesco-1591 | Valley is on the standard Boiling Lake route; retain Boiling Lake and park for other independent features. |
+| pendjari-national-park | unesco-663 | Pendjari is part of the selected W-Arly-Pendjari transboundary complex; retain whole complex. |
+
+Validation: JavaScript structural and nomination-pool checks; exactly 3,000 unique IDs, no normalized name/alias collisions or structural errors, 2306 editorial-source markers. Python validator and CI not yet verified. Semantic review is targeted, not exhaustive.
