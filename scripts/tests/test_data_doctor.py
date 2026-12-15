@@ -39,6 +39,15 @@ class DataDoctorTest(unittest.TestCase):
             self.assertTrue(doctor.country_metric_evidence_errors([bad], figures))
         self.assertTrue(doctor.country_metric_evidence_errors([row, row], figures))
 
+    def test_quality_floors_detect_lost_source_coverage(self):
+        floor = {"minimum_counts": {"airport_passenger_direct_source_rows": 100}}
+        self.assertEqual([], doctor.quality_floor_errors({"airport_passenger_direct_source_rows": 101}, floor))
+        self.assertEqual([], doctor.quality_floor_errors({"airport_passenger_direct_source_rows": 100}, floor))
+        self.assertEqual(1, len(doctor.quality_floor_errors({"airport_passenger_direct_source_rows": 99}, floor)))
+        self.assertEqual(1, len(doctor.quality_floor_errors({}, floor)))
+        with self.assertRaises(ValueError):
+            doctor.quality_floor_errors({}, {"minimum_counts": {"x": True}})
+
     def test_shipped_catalogue_has_no_integrity_errors(self):
         report = doctor.audit(doctor.ROOT, datetime.date(2026, 12, 12))
         errors = [f for f in report["findings"] if f["severity"] == "ERROR"]

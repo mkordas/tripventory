@@ -475,15 +475,35 @@ def audit(root, as_of):
     return {"as_of": as_of.isoformat(), "metrics": metrics, "findings": findings}
 
 
+def quality_floor_errors(metrics, baseline):
+    """Minimum verified source coverage. Corrections may lower floors only with explicit reviewed baseline changes."""
+    floors = baseline.get("minimum_counts")
+    if not isinstance(floors, dict) or not floors:
+        raise ValueError("quality baseline must contain minimum_counts")
+    failures = []
+    for key, floor in sorted(floors.items()):
+        if type(floor) is not int or floor < 0:
+            raise ValueError("invalid quality floor " + key)
+        actual = metrics.get(key)
+        if type(actual) is not int or actual < floor:
+            failures.append(f"{key}: {actual!r} below required {floor}")
+    return failures
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--as-of", type=datetime.date.fromisoformat, default=datetime.date.today())
     parser.add_argument("--strict", action="store_true", help="Fail on unresolved review findings as well as structural errors")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable metrics and findings")
+    parser.add_argument("--baseline", type=Path, help="Enforce reviewed minimum source coverage")
     args = parser.parse_args()
     try:
         report = audit(args.root, args.as_of)
+        if args.baseline:
+            baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
+            for message in quality_floor_errors(report["metrics"], baseline):
+                report["findings"].append({"severity": "ERROR", "code": "QUALITY_FLOOR", "message": message})
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"Data Doctor could not read the catalogue: {error}", file=sys.stderr)
         return 2

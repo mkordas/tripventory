@@ -15,7 +15,7 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CAT = ROOT / "backend/src/main/resources/catalogue"
 SOURCE = "https://doi.org/10.25318/2310025301-eng"
-DOWNLOAD = "https://www150.statcan.gc.ca/n1/tbl/csv/23100253-eng.zip"
+DOWNLOAD = "https://www150.statcan.gc.ca/n1/en/tbl/csv/23100253-eng.zip"
 LICENCE = "https://www.statcan.gc.ca/en/terms-conditions/open-licence"
 METRIC = "Total, passengers enplaned and deplaned"
 PIN = "fc01f53f6bf92a1082836cc6d0c80d4cb35182c8003555f4e56ec60c90765921"
