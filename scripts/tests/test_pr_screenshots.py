@@ -1,3 +1,4 @@
+import base64
 import importlib.util
 import pathlib
 import tempfile
@@ -82,7 +83,20 @@ class ScreenshotSelectionTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 screens.validate_files(directory, plan)
 
-    def test_live_pr_scope_and_plan_changes(self):
+    def test_registry_at_reads_literal_data_without_executing_code(self):
+        def response(source):
+            return {"encoding": "base64", "type": "file", "size": len(source), "content": base64.b64encode(source).decode()}
+        revision = "a" * 40
+        source = b'VIEWS = {"new": [("new-phone", "mobile")]}\nraise RuntimeError("not executed")\n'
+        with patch.object(screens, "gh", return_value=response(source)):
+            catalogue = screens.registry_at("owner/repo", revision)
+        self.assertEqual(screens.select("new mobile", [], views=catalogue), (["new-phone"], []))
+        for invalid in (b'VIEWS = dict()', b'VIEWS = {"x": [("../bad", "mobile")]}', b'VIEWS = {"x": [("same", "mobile"), ("same", "desktop")]}'):
+            with self.subTest(invalid=invalid), patch.object(screens, "gh", return_value=response(invalid)), self.assertRaises(ValueError):
+                screens.registry_at("owner/repo", revision)
+
+    @patch.object(screens, "registry_at", return_value=screens.VIEWS)
+    def test_live_pr_scope_and_plan_changes(self, _registry):
         head = "a" * 40
         revision = "b" * 40
         repo = "owner/repo"

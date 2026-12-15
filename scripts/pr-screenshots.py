@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Deterministic PR screenshot selection. No model, shell evaluation or arbitrary URLs."""
 import argparse
+import ast
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -72,19 +74,20 @@ def field(body):
         raise ValueError("Use exactly one legacy pr-evidence-views marker.")
     return legacy[0].strip().lower() if legacy and legacy[0].strip() else "auto"
 
-def set_field(body, spec):
+def set_field(body, spec, views=None):
     # Validate before modifying PR metadata. 'auto' is explicit, 'none' is not a visual pass.
-    select(spec, [])
+    select(spec, [], views=views)
     field(body)
     line = "Screenshots: " + spec
     return FIELD.sub(lambda _: line, body, count=1) if FIELD.search(body) else body.rstrip() + "\n\n" + line + "\n"
 
-def select(spec, files):
+def select(spec, files, views=None):
+    catalogue = VIEWS if views is None else views
     spec = spec.strip().lower()
     unknown = []
     selected = []
     def add(group, viewport=None):
-        for name, size in VIEWS[group]:
+        for name, size in catalogue[group]:
             if viewport is None or size == viewport:
                 if name not in selected:
                     selected.append(name)
@@ -95,7 +98,7 @@ def select(spec, files):
             # Match source-relative path, not repository/package name.
             relative = re.sub(r"^.*?/io/tripventory/", "", path)
             match = next((groups for pattern, groups in RULES if re.search(pattern, relative, re.I)), None)
-            if match:
+            if match and all(group in catalogue for group in match):
                 for group in match:
                     add(group)
             else:
@@ -114,13 +117,13 @@ def select(spec, files):
             viewport = aliases.get(tokens[1], tokens[1]) if len(tokens) == 2 else None
             if viewport not in (None, "mobile", "desktop", "mobile-3x"):
                 raise ValueError("Unknown viewport: " + str(viewport))
-            if group in VIEWS:
+            if group in catalogue:
                 add(group, viewport)
-            elif viewport is None and any(group == n for views in VIEWS.values() for n, _ in views):
+            elif viewport is None and any(group == n for entries in catalogue.values() for n, _ in entries):
                 if group not in selected:
                     selected.append(group)
             else:
-                raise ValueError("Unknown screenshot view: " + group + ". Available: " + ", ".join(VIEWS))
+                raise ValueError("Unknown screenshot view: " + group + ". Available: " + ", ".join(catalogue))
     if len(selected) > MAX_IMAGES:
         if spec in ("", "auto"):
             # Never silently truncate; explicitly mark unreviewed coverage.
@@ -132,6 +135,47 @@ def select(spec, files):
 
 def gh(*args):
     return json.loads(subprocess.check_output(["gh", "api", *args], text=True))
+
+def registry_at(repo, revision):
+    """Read only the literal VIEWS data from the tested commit, never execute its Python.
+
+    The trusted engine retains its automatic path rules. New PR-only groups can
+    be explicitly selected without first merging their code into the default branch.
+    """
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Invalid registry revision.")
+    response = gh(f"repos/{repo}/contents/scripts/pr-screenshots.py?ref={revision}")
+    if response.get("encoding") != "base64" or response.get("type") != "file" or not 0 < response.get("size", 0) <= 128 * 1024:
+        raise ValueError("Missing or oversized tested screenshot registry.")
+    source = base64.b64decode(response["content"])
+    if len(source) != response["size"]:
+        raise ValueError("Incomplete tested screenshot registry.")
+    tree = ast.parse(source)
+    values = [
+        node.value for node in tree.body
+        if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "VIEWS" for target in node.targets)
+    ]
+    if len(values) != 1:
+        raise ValueError("Tested screenshot registry must declare one literal VIEWS table.")
+    try:
+        table = ast.literal_eval(values[0])
+    except (ValueError, TypeError, RecursionError) as error:
+        raise ValueError("Tested screenshot registry must contain only literal data.") from error
+    if not isinstance(table, dict) or not 0 < len(table) <= 128:
+        raise ValueError("Invalid screenshot group count.")
+    seen = set()
+    for group, entries in table.items():
+        if not isinstance(group, str) or len(group) > 80 or not ID.fullmatch(group) or not isinstance(entries, list) or not entries or len(entries) > 32:
+            raise ValueError("Invalid screenshot group.")
+        for entry in entries:
+            if not isinstance(entry, tuple) or len(entry) != 2:
+                raise ValueError("Invalid screenshot checkpoint.")
+            name, viewport = entry
+            if not isinstance(name, str) or len(name) > 100 or not ID.fullmatch(name) or name in seen or viewport not in ("desktop", "mobile", "mobile-3x"):
+                raise ValueError("Invalid or duplicate screenshot checkpoint.")
+            seen.add(name)
+    return table
+
 
 class StalePlan(ValueError):
     """An obsolete request is not a functional CI failure."""
@@ -150,15 +194,18 @@ def live(repo, pr, head, revision, base):
     if sum(map(len, pages)) != data["changed_files"]:
         raise ValueError("Incomplete PR file list; cannot select screenshots.")
     spec = field(data.get("body") or "")
-    names, unknown = select(spec, files)
-    plan = {"pr": int(pr), "head": head, "base": base, "revision": revision, "spec": spec, "views": names, "unmapped": unknown}
+    catalogue = registry_at(repo, revision)
+    names, unknown = select(spec, files, views=catalogue)
+    viewports = {name: viewport for entries in catalogue.values() for name, viewport in entries if name in names}
+    plan = {"pr": int(pr), "head": head, "base": base, "revision": revision, "spec": spec, "views": names, "unmapped": unknown, "viewports": viewports}
     plan["key"] = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:16]
     return plan
 
 def validate_files(directory, plan):
     expected = {name + ".png" for name in plan["views"]}
     viewport_sizes = {"mobile": (390, 844), "desktop": (1440, 1000), "mobile-3x": (1170, 2532)}
-    sizes = {name: viewport_sizes[size] for views in VIEWS.values() for name, size in views}
+    viewports = plan.get("viewports", {name: size for views in VIEWS.values() for name, size in views})
+    sizes = {name: viewport_sizes[size] for name, size in viewports.items()}
     actual = set()
     for path in directory.iterdir():
         if path.name == "plan.json":
@@ -213,8 +260,11 @@ def main():
     cmd = sub.add_parser("set-body")
     cmd.add_argument("--body", required=True, type=Path)
     cmd.add_argument("--spec", required=True)
+    cmd.add_argument("--repo")
+    cmd.add_argument("--revision")
     cmd = sub.add_parser("field")
     cmd.add_argument("--body", required=True, type=Path)
+    cmd.add_argument("--syntax-only", action="store_true")
     cmd = sub.add_parser("filters")
     cmd.add_argument("--plan", required=True, type=Path)
     cmd.add_argument("--root", type=Path, default=Path("e2eTest/src/test/kotlin/io/tripventory/e2e"))
@@ -223,10 +273,14 @@ def main():
         for name in scenario_filters(args.root, json.loads(args.plan.read_text())["views"]):
             print(name)
     elif args.action == "set-body":
-        print(set_field(args.body.read_text(), args.spec.strip().lower()), end="")
+        if bool(args.repo) != bool(args.revision):
+            raise ValueError("Specify repo and registry revision together.")
+        views = registry_at(args.repo, args.revision) if args.repo else None
+        print(set_field(args.body.read_text(), args.spec.strip().lower(), views=views), end="")
     elif args.action == "field":
         value = field(args.body.read_text())
-        select(value, [])
+        if not args.syntax_only:
+            select(value, [])
         print(value)
     elif args.action == "plan":
         plan = live(args.repo, args.pr, args.head, args.revision, args.base)
@@ -247,6 +301,6 @@ if __name__ == "__main__":
     except StalePlan as error:
         print(error, file=sys.stderr)
         sys.exit(3)
-    except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
+    except (ValueError, KeyError, OSError, SyntaxError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         sys.exit(1)

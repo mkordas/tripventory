@@ -9,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 HEAD, BASE, REV = "a" * 40, "b" * 40, "c" * 40
 FAKE_GH = r'''#!/usr/bin/env python3
-import json, os, sys
+import base64, json, os, sys
 from pathlib import Path
 args = sys.argv[1:]
 state_path = Path(os.environ["FAKE_STATE"])
@@ -35,6 +35,11 @@ if args[0] != "api":
 endpoint = next((a for a in args if a.startswith("repos/")), "")
 if "/actions/workflows/" in endpoint:
     print(json.dumps([{"workflow_runs": [{"id": 123, "pull_requests": [{"number": 42}]}]}]))
+elif "/contents/scripts/pr-screenshots.py?ref=" in endpoint:
+    source = Path(os.environ["FAKE_REGISTRY"]).read_bytes()
+    if state.get("registry_source"):
+        source = state["registry_source"].encode()
+    print(json.dumps({"encoding": "base64", "type": "file", "size": len(source), "content": base64.b64encode(source).decode()}))
 elif "/git/commits/" in endpoint:
     rev = endpoint.rsplit("/", 1)[-1]
     pr = state["pr"]
@@ -87,6 +92,7 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                             "changed_files": 0, "body": "## What you can try\nScreenshots: none"}}
         self.env = dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ["PATH"],
                         FAKE_STATE=str(self.state), FAKE_LOG=str(self.log),
+                        FAKE_REGISTRY=str(ROOT / "scripts/pr-screenshots.py"),
                         GITHUB_REPOSITORY="owner/repo", REPO="owner/repo", PR="42",
                         GITHUB_EVENT_PATH=str(self.event), GITHUB_OUTPUT=str(self.outputs),
                         GITHUB_RUN_ID="1", GITHUB_EVENT_NAME="issue_comment",
@@ -125,6 +131,20 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("Screenshots: flights mobile", state["pr"]["body"])
         self.assertIn("pending", state["comments"][0]["body"])
         self.assertNotIn("/rerun", self.log.read_text())
+
+    def test_command_accepts_new_view_registered_only_in_test_merge(self):
+        self.data["registry_source"] = 'VIEWS = {"new-group": [("new-phone", "mobile")]}\nraise RuntimeError("must not execute")\n'
+        self.prepare({"action": "created", "comment": {"user": {"login": "owner"}, "body": "/screenshots new-group mobile"}})
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("refresh=true", self.outputs.read_text())
+        directory = self.root / "evidence"
+        result = subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "plan",
+                                 "--repo", "owner/repo", "--pr", "42", "--head", HEAD,
+                                 "--base", BASE, "--revision", REV, "--dir", str(directory)],
+                                cwd=ROOT, env=self.env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads((directory / "plan.json").read_text())["viewports"], {"new-phone": "mobile"})
 
     def test_command_retries_when_test_merge_has_newer_base(self):
         new_base = "d" * 40

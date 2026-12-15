@@ -22,28 +22,21 @@ if [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
     /screenshots) ;;
     "/screenshots "*)
       spec="${command#/screenshots }"
-      python3 scripts/pr-screenshots.py set-body --body "$work/body" --spec "$spec" > "$work/new-body"
       ;;
     *) exit 0 ;;
   esac
 elif [[ "$action" == edited ]]; then
   jq -r '.changes.body.from // ""' "$GITHUB_EVENT_PATH" > "$work/old-body"
   jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$work/event-body"
-  old="$(python3 scripts/pr-screenshots.py field --body "$work/old-body" || true)"
-  new="$(python3 scripts/pr-screenshots.py field --body "$work/body")"
-  event_spec="$(python3 scripts/pr-screenshots.py field --body "$work/event-body")"
+  old="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/old-body" || true)"
+  new="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/body")"
+  event_spec="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/event-body")"
   [[ "$old" != "$new" && "$event_spec" == "$new" ]] || exit 0
 elif [[ "$action" != synchronize ]]; then
   exit 0
 fi
 # Non-qualifying edits never contend for the shared comment lock.
 if [[ "${1:-}" == inspect ]]; then output needed true; exit 0; fi
-if [[ -f "$work/new-body" ]]; then
-  # Read the current body again before changing only the selector.
-  gh api "repos/$repo/pulls/$pr" --jq '.body // ""' > "$work/body"
-  python3 scripts/pr-screenshots.py set-body --body "$work/body" --spec "$spec" > "$work/new-body"
-  gh api -X PATCH "repos/$repo/pulls/$pr" -f body="$(cat "$work/new-body")" >/dev/null
-fi
 # Resolve the live merge revision, not the historical workflow event.
 gh api "repos/$repo/pulls/$pr" > "$work/current.json"
 if ! jq -e --arg h "$head" --arg repo "$repo" '.state == "open" and .head.sha == $h and .head.repo.full_name == $repo' "$work/current.json" >/dev/null; then exit 0; fi
@@ -69,6 +62,12 @@ if [[ "$action" != synchronize ]]; then
     if [[ "$attempt" != 10 ]]; then sleep 2; fi
   done
   "$resolved" || { echo "No consistent test merge for PR #$pr. GitHub may be recomputing the merge or the PR has conflicts." >&2; exit 1; }
+fi
+if [[ -v spec ]]; then
+  # The exact test merge can introduce groups not yet known to the trusted main engine.
+  gh api "repos/$repo/pulls/$pr" --jq '.body // ""' > "$work/body"
+  python3 scripts/pr-screenshots.py set-body --body "$work/body" --spec "$spec" --repo "$repo" --revision "$revision" > "$work/new-body"
+  gh api -X PATCH "repos/$repo/pulls/$pr" -f body="$(cat "$work/new-body")" >/dev/null
 fi
 existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0] // empty')"
 if [[ "$action" == synchronize ]]; then
