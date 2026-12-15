@@ -62,7 +62,7 @@ def country_metric_evidence_errors(rows, catalogues):
     """Check that each claimed source is bound to the exact shipped figure."""
     errors = []
     seen = set()
-    allowed = {"OFFICIAL", "OFFICIAL_ROUNDED", "OFFICIAL_DERIVED", "OFFICIAL_PROVISIONAL", "NO_PERMANENT_RESIDENTS"}
+    allowed = {"OFFICIAL", "OFFICIAL_ROUNDED", "OFFICIAL_DERIVED", "OFFICIAL_PROVISIONAL", "OFFICIAL_ESTIMATE", "NO_PERMANENT_RESIDENTS"}
     for row in rows:
         metric, key = row["metric"], row["key"]
         identity = (metric, key)

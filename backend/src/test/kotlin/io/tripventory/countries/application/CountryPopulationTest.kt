@@ -36,4 +36,12 @@ class CountryPopulationTest {
         assertEquals(total, CountryPopulation.of("BQ", null))
         assertEquals(37_333_000L, CountryPopulation.of("PL", null))
     }
+    @Test
+    fun currentWorldBankPopulationSnapshotUsesMatchedIsoCodes() {
+        assertEquals(1_463_865_525L, CountryPopulation.of("IN", null))
+        assertEquals(1_406_585_000L, CountryPopulation.of("CN", null))
+        assertEquals(341_784_857L, CountryPopulation.of("US", null))
+        assertEquals(17_663L, CountryPopulation.of("PW", null))
+        assertEquals(12_025L, CountryPopulation.of("NR", null))
+    }
 }
