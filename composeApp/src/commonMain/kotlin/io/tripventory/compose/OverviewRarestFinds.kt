@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,6 +36,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
@@ -128,12 +130,15 @@ internal fun OverviewRarestFindsBand(
             }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val scale = LocalDensity.current.fontScale
+                // A gallery of three trophies stays a full row on wide screens and a full-width list on phones.
+                // Keep enough text width for localized names, UNESCO labels and evidence.
                 val columns = when {
                     scale > 1.3f -> 1
-                    maxWidth >= 456.dp -> 3
-                    maxWidth >= 288.dp -> 2
+                    maxWidth >= 840.dp && finds.size == 3 -> 3
+                    maxWidth >= 580.dp && finds.size >= 2 && finds.size % 2 == 0 -> 2
                     else -> 1
                 }
+                val stackedArtwork = maxWidth < 280.dp || scale > 1.5f
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     finds.chunked(columns).forEach { group ->
                         Row(
@@ -142,7 +147,7 @@ internal fun OverviewRarestFindsBand(
                         ) {
                             group.forEach { find ->
                                 key(find.geoEntityId) {
-                                    RarestFindTile(find, Modifier.weight(1f).fillMaxHeight(), compactRow = columns == 1, onOpen = onOpen)
+                                    RarestFindTile(find, Modifier.weight(1f).fillMaxHeight(), stackedArtwork = stackedArtwork, onOpen = onOpen)
                                 }
                             }
                             repeat(columns - group.size) { Spacer(Modifier.weight(1f)) }
@@ -166,7 +171,7 @@ internal fun OverviewRarestFindsBand(
 }
 
 @Composable
-private fun RarestFindTile(find: RarestFindDto, modifier: Modifier, compactRow: Boolean, onOpen: (String) -> Unit) {
+private fun RarestFindTile(find: RarestFindDto, modifier: Modifier, stackedArtwork: Boolean, onOpen: (String) -> Unit) {
     val focusManager = LocalFocusManager.current
     Surface(
         onClick = {
@@ -178,10 +183,10 @@ private fun RarestFindTile(find: RarestFindDto, modifier: Modifier, compactRow: 
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, find.tier.accent().copy(alpha = 0.22f))
     ) {
-        if (compactRow) {
+        if (!stackedArtwork) {
             Row(
-                Modifier.fillMaxWidth().padding(10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.fillMaxWidth().padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RarestFindArtwork(find)
@@ -190,7 +195,7 @@ private fun RarestFindTile(find: RarestFindDto, modifier: Modifier, compactRow: 
         } else {
             Column(
                 Modifier.fillMaxWidth().padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 RarestFindArtwork(find)
                 RarestFindText(find)
@@ -201,7 +206,10 @@ private fun RarestFindTile(find: RarestFindDto, modifier: Modifier, compactRow: 
 
 @Composable
 private fun RarestFindArtwork(find: RarestFindDto) {
-    Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.size(64.dp).background(find.tier.accent().copy(alpha = 0.09f), RoundedCornerShape(14.dp)),
+        contentAlignment = Alignment.Center
+    ) {
         when (find.kind) {
             RarestFindKind.COUNTRY -> {
                 // Flag artwork is a fixed-size glyph, not body text; keep the full flag at large text settings.
@@ -210,16 +218,16 @@ private fun RarestFindArtwork(find: RarestFindDto) {
                     CountryFlag(
                         CountryItemDto(find.geoEntityId, find.name, mapKey = find.flagMapKey.orEmpty(),
                             flagEmoji = find.flagEmoji, flagAssetKey = find.flagAssetKey, visited = true),
-                        Modifier.size(44.dp, 30.dp)
+                        Modifier.size(52.dp, 40.dp), emojiSize = 30.sp
                     )
                 }
             }
             RarestFindKind.AIRPORT -> Icon(StatIcons.FlightTakeoff, contentDescription = null,
-                tint = find.tier.accent(), modifier = Modifier.size(32.dp))
+                tint = find.tier.accent(), modifier = Modifier.size(36.dp))
             RarestFindKind.SIGHT -> PlaceArt(
                 artKey = find.artKey,
                 category = CollectibleCategory.fromPlaceCode(find.categoryCode) ?: CollectibleCategory.LANDMARK,
-                state = InkState.INKED, size = 52.dp
+                state = InkState.INKED, size = 60.dp
             )
         }
     }
