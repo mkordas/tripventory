@@ -42,6 +42,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.field(screens.set_field(body, "flights mobile")), "flights mobile")
         self.assertEqual(screens.field(screens.set_field(body, "auto")), "auto")
         self.assertEqual(screens.field("No override"), "auto")
+        self.assertEqual(screens.field("Screenshots: "), "auto")
         with self.assertRaises(ValueError):
             screens.field("Screenshots: auto\nScreenshots: none")
 
@@ -130,6 +131,8 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.select("auto", [changed], views=registry), (["new-phone"], []))
         self.assertEqual(screens.select("auto", ["scripts/screenshot-views/new-screen.json"], views=registry), (["new-phone"], []))
         self.assertEqual(screens.select("new-screen mobile", [], views=registry), (["new-phone"], []))
+        deleted = "scripts/screenshot-views/deleted.json"
+        self.assertEqual(screens.select("auto", [deleted], views=registry), ([], [deleted]))
         for invalid in (
             b'{"checkpoints":[["new-phone","mobile"]],"paths":["/etc/*"]}',
             b'{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/../*"]}',

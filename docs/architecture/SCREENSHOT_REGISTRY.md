@@ -16,3 +16,5 @@ The trusted controller reads bounded JSON from the exact tested commit, validate
 ## Bounded retry
 
 When the default branch advances during rendering, the publisher rejects the obsolete evidence and dispatches one fresh manual workflow for the unchanged PR head and screenshot selector. The retry resolves the current merge and runs the selected scenarios from scratch (an exact-revision build bundle may be reused). Failed renders never publish partial evidence. A second obsolete attempt stops without dispatching another run. A changed selector, head, closed PR, or unchanged base does not trigger a retry. The dispatch workflow is available once this infrastructure is merged to the default branch.
+
+Disabled evidence and non-UI automatic plans skip remote manifest reads. A deleted manifest is marked as unmapped rather than silently approved. The retry dispatcher checks that the default branch already supports its input contract before attempting a dispatch.

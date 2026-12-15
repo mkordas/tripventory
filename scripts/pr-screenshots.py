@@ -126,7 +126,7 @@ def field(body):
     if len(matches) > 1:
         raise ValueError("Use exactly one Screenshots: line.")
     if matches:
-        return matches[0].strip().lower()
+        return matches[0].strip().lower() or "auto"
     legacy = LEGACY.findall(body or "")
     if len(legacy) > 1:
         raise ValueError("Use exactly one legacy pr-evidence-views marker.")
@@ -156,6 +156,8 @@ def select(spec, files, views=None):
                 group = Path(path).stem
                 if group in catalogue:
                     add(group)
+                else:
+                    unknown.append(path)
                 continue
             mapped = [group for group, patterns in getattr(catalogue, "paths", {}).items()
                       if any(fnmatchcase(path.lower(), pattern) for pattern in patterns)]
@@ -339,10 +341,19 @@ def retry_if_advanced(repo, pr, head, base, plan, attempt, default_branch):
         current = pr_snapshot(repo, pr, head)
     except StalePlan:
         return False
-    if current["base"]["ref"] != default_branch or branch_tip(repo, default_branch) == base:
+    if current["base"]["ref"] != default_branch:
+        return False
+    current_base = branch_tip(repo, default_branch)
+    if current_base == base:
         return False
     spec = field(current.get("body") or "")
     if spec != plan.get("spec") or len(spec) > 1024:
+        return False
+    # During the infrastructure rollout the default branch may not yet accept
+    # the retry dispatch. Do not turn obsolete evidence into a failing CI job.
+    workflow = decode_file(gh(f"repos/{repo}/contents/.github/workflows/pr-screenshots.yml?ref={current_base}"), 128 * 1024)
+    if not re.search(rb"(?m)^  workflow_dispatch:\s*$", workflow) or b"previous_base:" not in workflow:
+        print("Screenshot retry workflow is not yet available on the default branch.")
         return False
     # workflow_dispatch is a GitHub App token exception to recursive workflow suppression.
     subprocess.check_call(["gh", "api", "-X", "POST",
@@ -378,7 +389,10 @@ def live(repo, pr, head, revision, base):
     if sum(map(len, pages)) != data["changed_files"]:
         raise ValueError("Incomplete PR file list; cannot select screenshots.")
     spec = field(data.get("body") or "")
-    catalogue = registry_at(repo, revision)
+    # Infrastructure-only or explicitly disabled evidence does not need to fetch
+    # dozens of immutable manifests. Explicit/auto UI requests still validate them.
+    relevant = any(path.startswith(("composeApp/src/", "e2eTest/src/", REGISTRY_DIR + "/")) for path in files)
+    catalogue = registry_at(repo, revision) if spec != "none" and (spec != "auto" or relevant) else {}
     names, unknown = select(spec, files, views=catalogue)
     viewports = {name: viewport for entries in catalogue.values() for name, viewport in entries if name in names}
     # PR files and body are mutable API resources. Reject a mixed snapshot if the

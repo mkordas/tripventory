@@ -38,6 +38,9 @@ if endpoint.endswith("/dispatches") and "POST" in args:
     state_path.write_text(json.dumps(state))
 elif "/actions/workflows/" in endpoint:
     print(json.dumps([{"workflow_runs": [{"id": 123, "pull_requests": [{"number": 42}]}]}]))
+elif "/contents/.github/workflows/pr-screenshots.yml?ref=" in endpoint:
+    source = state.get("retry_workflow", "on:\\n  workflow_dispatch:\\n    inputs:\\n      previous_base:\\n").encode()
+    print(json.dumps({"encoding": "base64", "type": "file", "size": len(source), "content": base64.b64encode(source).decode()}))
 elif "/contents/scripts/pr-screenshots.py?ref=" in endpoint:
     source = Path(os.environ["FAKE_REGISTRY"]).read_bytes()
     if state.get("registry_source"):
@@ -278,16 +281,39 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("inputs[attempt]=1", state["dispatches"][0])
         self.assertIn("inputs[head]=" + HEAD, state["dispatches"][0])
         self.assertFalse(state["comments"])
+        # A successful but now obsolete render also retries, without publishing PNGs.
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "true"
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        state = json.loads(self.state.read_text())
+        self.assertEqual(len(state["dispatches"]), 2)
+        self.assertFalse(state["comments"])
         self.env["SCREENSHOT_RETRY_ATTEMPT"] = "1"
         result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(json.loads(self.state.read_text())["dispatches"]), 1)
+        self.assertEqual(len(json.loads(self.state.read_text())["dispatches"]), 2)
         self.env["SCREENSHOT_RETRY_ATTEMPT"] = "0"
         state["pr"]["body"] = "Screenshots: overview"
         self.state.write_text(json.dumps(state))
         result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(json.loads(self.state.read_text())["dispatches"]), 1)
+        self.assertEqual(len(json.loads(self.state.read_text())["dispatches"]), 2)
+
+    def test_retry_skips_before_dispatch_workflow_is_available(self):
+        self.data["pr"]["body"] = "Screenshots: flights mobile"
+        self.prepare({"action": "created"})
+        directory = self.root / "evidence"
+        result = subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "plan",
+                                 "--repo", "owner/repo", "--pr", "42", "--head", HEAD,
+                                 "--base", BASE, "--revision", REV, "--dir", str(directory)],
+                                cwd=ROOT, env=self.env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.data.update(actual_base="d" * 40, retry_workflow="on: issue_comment")
+        self.state.write_text(json.dumps(self.data))
+        self.env.update(SCREENSHOT_RETRY_ENABLED="true", SCREENSHOT_DEFAULT_BRANCH="main", SCREENSHOT_RENDER_SUCCEEDED="false")
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("dispatches", json.loads(self.state.read_text()))
 
     def test_dispatch_retry_uses_fresh_merge_and_preserves_selection(self):
         self.data["actual_base"] = "d" * 40
