@@ -1,71 +1,90 @@
 #!/usr/bin/env bash
-# Publish only selected UI evidence for a PR's current head; never reuse another PR's images.
-# scripts/publish-evidence.sh <artifacts-dir> <pr-number> [full-head-sha]
+# Publish only the validated current PR plan, never the diagnostic/test artifact tree.
 set -euo pipefail
-dir="${1:?artifacts directory required}"; pr="${2:?PR number required}"
-repo="${REPO:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
-token="${GH_TOKEN:-$(gh auth token)}"
-full_sha="${3:-$(git rev-parse HEAD)}"
-[[ "$pr" =~ ^[0-9]+$ && "$full_sha" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid PR or SHA." >&2; exit 1; }
-sha="${full_sha:0:12}"
-folder="PR-$pr"
-current() { [ "$(gh api "repos/$repo/pulls/$pr" --jq .head.sha)" = "$full_sha" ]; }
-if ! current; then echo "Skipping stale evidence for $full_sha."; exit 0; fi
-pr_body="$(gh api "repos/$repo/pulls/$pr" --jq '.body // ""')"
-selection_error=0
-selected="$(printf '%s' "$pr_body" | python3 "$(dirname "$0")/select-evidence-views.py" "$dir")" || selection_error=1
-shots=()
-if [ "$selection_error" -eq 0 ] && [ -n "$selected" ]; then mapfile -t shots <<< "$selected"; fi
-# Paginate comments; don't create noisy comments for non-opted-in PRs.
-existing="$(gh api --paginate "repos/$repo/issues/$pr/comments?per_page=100" --jq '.[] | select(.body | startswith("<!-- pr-evidence -->")) | .id' | sed -n '1p')"
-body="<!-- pr-evidence -->"$'\n'"### UI evidence for \`$sha\` (captured by the web E2E, chromium)"$'\n'
-if [ "$selection_error" -ne 0 ]; then
-  body+=$'\n'"Selected views are missing, ambiguous or invalid; inspect the CI log and correct the PR evidence selection."$'\n'
-elif [ "${#shots[@]}" -eq 0 ]; then
-  if [ -z "$existing" ]; then echo "No inline views selected; full artifacts remain available."; exit 0; fi
-  body+=$'\n'"No inline views selected for this revision. Set exact view names in the PR body; full browser evidence remains in CI artifacts."$'\n'
-else
-  work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
-  url="https://x-access-token:${token}@github.com/${repo}.git"
-  git init -q "$work/ev"
-  git -C "$work/ev" remote add origin "$url"
-  git -C "$work/ev" config user.name "${GIT_AUTHOR_NAME:-evidence-bot}"
-  git -C "$work/ev" config user.email "${GIT_AUTHOR_EMAIL:-evidence-bot@users.noreply.github.com}"
-  pushed=0
-  for attempt in 1 2 3 4 5; do
-    if ! current; then echo "Skipping stale evidence for $full_sha."; exit 0; fi
-    # Distinguish an absent branch from failed authentication/network access.
-    remote="$(git -C "$work/ev" ls-remote --heads origin refs/heads/pr-evidence)" || { echo "Unable to resolve remote evidence branch." >&2; exit 1; }
-    if [ -z "$remote" ]; then
-      if ! git -C "$work/ev" rev-parse --verify HEAD >/dev/null 2>&1; then
-        git -C "$work/ev" symbolic-ref HEAD refs/heads/evidence-root
-      fi
-    else
-      git -C "$work/ev" fetch -q --depth=1 origin refs/heads/pr-evidence
-      git -C "$work/ev" checkout -q --detach FETCH_HEAD
-    fi
-    mkdir -p "$work/ev/$folder"
-    for f in "${shots[@]}"; do
-      name="$(basename "$f" .png)"
-      cp "$f" "$work/ev/$folder/$sha-$name.png"
-    done
-    git -C "$work/ev" add "$folder"
-    if ! git -C "$work/ev" diff --cached --quiet; then git -C "$work/ev" commit -q -m "evidence($folder): $sha"; fi
-    if git -C "$work/ev" push -q origin HEAD:pr-evidence; then pushed=1; break; fi
-    git -C "$work/ev" reset --hard -q HEAD
-    sleep "$attempt"
-  done
-  [ "$pushed" -eq 1 ] || { echo "Evidence push failed." >&2; exit 1; }
-  for f in "${shots[@]}"; do
-    name="$(basename "$f" .png)"
-    body+=$'\n'"**$name**"$'\n'"![$name](https://github.com/$repo/blob/pr-evidence/$folder/$sha-$name.png?raw=true)"$'\n'
-  done
+dir="$(realpath "$1")"
+pr="$2"
+head="$3"
+revision="$4"
+base="$5"
+repo="$REPO"
+[[ "$pr" =~ ^[0-9]+$ && "$head" =~ ^[0-9a-f]{40}$ && "$revision" =~ ^[0-9a-f]{40}$ ]]
+check() {
+  local rc=0
+  python3 scripts/pr-screenshots.py check --repo "$repo" --pr "$pr" --head "$head" --base "$base" --revision "$revision" --dir "$dir" || rc=$?
+  if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot plan; not publishing."; exit 0; fi
+  [[ "$rc" == 0 ]] || exit "$rc"
+}
+check
+key="$(jq -er .key "$dir/plan.json")"
+[[ "$key" =~ ^[0-9a-f]{16}$ ]]
+prefix="PR-$pr/$head/$revision/$key"
+marker='<!-- pr-evidence -->'
+comment_id() {
+  gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -r \
+    '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0].id // empty'
+}
+comment() {
+  local existing
+  existing="$(comment_id)"
+  check
+  if [[ -n "$existing" ]]; then
+    gh api -X PATCH "repos/$repo/issues/comments/$existing" -f body="$1" >/dev/null
+  else
+    gh api -X POST "repos/$repo/issues/$pr/comments" -f body="$1" >/dev/null
+  fi
+}
+mapfile -t views < <(jq -r '.views[]' "$dir/plan.json")
+body="$marker"$'\n'"### UI evidence · PR #$pr · $head"$'\n'
+body+="Base: $base · Tested revision: $revision · Selection: $key · [CI run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'
+if (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
+  body+=$'\n'"**Visual coverage incomplete:** automatic mapping did not cover every changed UI path. Specify affected views or add a reusable scenario. This is not a design pass."$'\n'
 fi
-# Recheck both the head and the selection, in case the PR was edited during publishing.
-if ! current || [ "$(gh api "repos/$repo/pulls/$pr" --jq '.body // ""')" != "$pr_body" ]; then
-  echo "Skipping stale comment; PR head or description changed."; exit 0
+if ((${#views[@]} == 0)); then
+  if [[ -n "$(comment_id)" ]] || (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
+    check
+    comment "$body"$'\n'"No screenshots requested for this revision. This is not visual approval."
+  fi
+  exit 0
 fi
-if [ -n "$existing" ]; then gh api -X PATCH "repos/$repo/issues/comments/$existing" -f body="$body" >/dev/null
-else gh api -X POST "repos/$repo/issues/$pr/comments" -f body="$body" >/dev/null; fi
-echo "Published ${#shots[@]} screenshot(s) for $folder at $sha."
-exit "$selection_error"
+gh auth setup-git
+work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+url="https://github.com/$repo.git"
+git init -q "$work/ev"
+git -C "$work/ev" remote add origin "$url"
+git -C "$work/ev" config user.name "github-actions[bot]"
+git -C "$work/ev" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+pushed=false
+for attempt in 1 2 3 4 5; do
+  check
+  remote="$(git -C "$work/ev" ls-remote --heads origin refs/heads/pr-evidence)"
+  if [[ -n "$remote" ]]; then
+    git -C "$work/ev" fetch -q --depth=1 origin refs/heads/pr-evidence
+    git -C "$work/ev" checkout -q --detach FETCH_HEAD
+  else
+    git -C "$work/ev" symbolic-ref HEAD refs/heads/evidence-root
+  fi
+  mkdir -p "$work/ev/$prefix"
+  find "$work/ev/PR-$pr" -mindepth 1 -maxdepth 1 -type d ! -name "$head" -exec rm -rf {} +
+  find "$work/ev/PR-$pr/$head" -mindepth 1 -maxdepth 1 -type d ! -name "$revision" -exec rm -rf {} +
+  find "$work/ev/PR-$pr/$head/$revision" -mindepth 1 -maxdepth 1 -type d ! -name "$key" -exec rm -rf {} +
+  for view in "${views[@]}"; do
+    cp "$dir/$view.png" "$work/ev/$prefix/$view.png"
+  done
+  cp "$dir/plan.json" "$work/ev/$prefix/plan.json"
+  git -C "$work/ev" add "PR-$pr"
+  if ! git -C "$work/ev" diff --cached --quiet; then
+    git -C "$work/ev" commit -q -m "evidence(PR-$pr): $head/$key"
+  fi
+  check
+  if git -C "$work/ev" push -q origin HEAD:pr-evidence; then pushed=true; break; fi
+  git -C "$work/ev" reset --hard -q HEAD
+  sleep "$attempt"
+done
+"$pushed" || { echo "Evidence push failed" >&2; exit 1; }
+image_commit="$(git -C "$work/ev" rev-parse HEAD)"
+for view in "${views[@]}"; do
+  body+=$'\n'"**$view**"$'\n'"![$view](https://github.com/$repo/blob/$image_commit/$prefix/$view.png?raw=true)"$'\n'
+done
+check
+comment "$body"
+echo "Published requested screenshots for PR #$pr at $head/$key."

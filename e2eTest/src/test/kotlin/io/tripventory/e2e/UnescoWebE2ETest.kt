@@ -1,7 +1,6 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
-import com.microsoft.playwright.Page
 import java.util.regex.Pattern
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
@@ -194,12 +193,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `UNESCO category progress opens the matching Explore filter and captures responsive UI`() = withFailureArtifact {
-        val artifacts = artifactsDirectory().resolve(currentTestName)
         page.navigate("$webBaseUrl/#/explore/collections")
         val mixed = page.locator("#unesco-filter-mixed")
         mixed.waitFor()
         mixed.scrollComposeIntoView()
-        page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("unesco-collection-desktop.png")))
+        captureEvidence("unesco-collection-desktop")
         mixed.clickCompose()
         page.locator("#unesco-browse-explore").clickCompose()
         val mixedChip = page.locator("#unesco-kind-mixed")
@@ -208,12 +206,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val firstResult = page.locator("[id^=explore-result-]").first()
         assertThat(firstResult).containsText("UNESCO · Mixed")
         mixedChip.scrollComposeIntoView()
-        page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("unesco-filtered-desktop.png")))
+        captureEvidence("unesco-filtered-desktop")
 
         page.setViewportSize(390, 844)
         mixedChip.scrollComposeIntoView()
         assertThat(firstResult).containsText("UNESCO · Mixed")
-        page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("unesco-filtered-mobile-dark.png")))
+        captureEvidence("unesco-filtered-mobile-dark")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
     }
 }

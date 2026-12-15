@@ -1,4 +1,5 @@
 """Contract tests for the owner-only on-demand control plane, using a stateful fake gh."""
+import base64
 import json
 import os
 from pathlib import Path
@@ -51,7 +52,7 @@ if a[0] == "api":
         print("sensitive fake response body")
         sys.exit(1)
     elif "/actions/workflows/pr-preview.yml/runs?" in path:
-        latest = int(os.environ.get("MOCK_LATEST", "10"))
+        latest = 11 if s.get("newer_request") else int(os.environ.get("MOCK_LATEST", "10"))
         out({"workflow_runs":[
           {"run_number":999,"run_attempt":1,"id":999,"actor":{"login":"other"},"display_title":"TV preview request preview PR 1"},
           {"run_number":998,"run_attempt":1,"id":998,"actor":{"login":"owner"},"display_title":"Preview setup / ignored event"},
@@ -77,6 +78,15 @@ if a[0] == "api":
             out({"artifacts":[]})
     elif "/actions/runs/122/cancel" in path:
         pass
+    elif "/issues/5/comments" in path:
+        if os.environ.get("MOCK_REPORT_SUPERSEDED") == "1":
+            s["newer_request"] = True
+            save()
+        if "-X" not in a:
+            print("91")
+    elif "/issues/comments/91" in path:
+        s["comment_body"] = next(x.split("=", 1)[1] for x in a if x.startswith("body="))
+        save()
     elif "/actions/runs/43" in path:
         out({"event":"pull_request_target","actor":{"login":"owner"},"path":".github/workflows/pr-preview.yml","display_title":"TV preview request preview PR 2"})
     elif "/actions/workflows/ci.yml/runs?" in path:
@@ -161,18 +171,56 @@ elif a[:2] == ["codespace","ssh"]:
         payload = sys.stdin.buffer.read()
         if mode == "transfer-corrupt" or (mode == "bundle-corrupt" and "incoming-" in command):
             payload += b"corruption"
-        sys.exit(subprocess.run(["bash", "-c", command], input=payload).returncode)
+        # Run the entire streamed command, including shell sequencing and
+        # follow-up invocation. Only the application runtime is a test double.
+        fake_bin = remote_dir / "bin"
+        fake_bin.mkdir(exist_ok=True)
+        fake_bash = fake_bin / "bash"
+        fake_bash.write_text("""#!/usr/bin/env python3
+import os, sys, json
+from pathlib import Path
+assert sys.argv[1].endswith("tripventory-preview-runtime-123-1.sh")
+assert Path(sys.argv[1]).is_file()
+assert sys.argv[2] == "inspect"
+assert sys.argv[3:] == ["5", "1"*40, "4"*64]
+mode = os.environ["MOCK_MODE"]
+state_file = Path(os.environ["MOCK_STATE"])
+s = json.loads(state_file.read_text()) if state_file.exists() else {}
+if mode in ("probe-corrupt", "bundle-transfer", "bundle-corrupt", "superseded-upload") and not s.get("deployed"):
+    print("MISS")
+elif mode == "cached-restart" and not s.get("deployed"):
+    print("CACHED")
+elif mode == "invalid-inspect":
+    print("invalid")
+else:
+    print("/preview/p5-"+"1"*40+"-"+"a"*32)
+""")
+        fake_bash.chmod(0o755)
+        env = os.environ | {"PATH": str(fake_bin) + os.pathsep + os.environ["PATH"]}
+        rc = subprocess.run(["/bin/bash", "-c", command], input=payload, env=env).returncode
+        if rc == 0 and mode == "superseded-upload" and "incoming-" in command:
+            s["newer_request"] = True
+            save()
+        sys.exit(rc)
     if s["state"] != "Available":
         print("SSH attempted before machine is Available", file=sys.stderr)
         sys.exit(1)
-    if mode == "tunnel-failed" and a[-1] == "true":
+    if mode == "tunnel-failed" and "RUNTIME_OK" in a[-1]:
         sys.exit(1)
-    if mode == "tunnel-transient" and a[-1] == "true":
+    if mode == "tunnel-transient" and "RUNTIME_OK" in a[-1]:
         if not s.get("first_handshake_failed"):
             s["first_handshake_failed"] = True
             save()
             sys.exit(1)
-    if " check " in a[-1]:
+    if "RUNTIME_OK" in a[-1]:
+        print("RUNTIME_MISMATCH" if mode == "identity-mismatch" else "RUNTIME_OK")
+    elif " verify-https " in a[-1]:
+        if mode == "https-failed":
+            sys.exit(1)
+        if mode in ("bundle-transfer", "cached-restart") and not s.get("deployed"):
+            sys.exit(1)
+        print("/preview/p5-"+"1"*40+"-"+"a"*32)
+    elif " check " in a[-1]:
         if mode in ("bundle-transfer", "bundle-corrupt") and not s.get("deployed"):
             sys.exit(1)
         if mode == "probe-corrupt":
@@ -180,9 +228,10 @@ elif a[:2] == ["codespace","ssh"]:
         print("/preview/p5-"+"1"*40+"-"+"a"*32)
     elif " cached " in a[-1] and mode in ("probe-corrupt", "bundle-transfer", "bundle-corrupt"):
         sys.exit(1)
-    elif " deploy " in a[-1]:
+    elif " publish " in a[-1]:
         s["deployed"] = True
         save()
+        print("/preview/p5-"+"1"*40+"-"+"a"*32)
 elif a[:2] == ["codespace","stop"]:
     if mode == "stop-denied":
         print("HTTP 403", file=sys.stderr)
@@ -319,12 +368,217 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertEqual((ROOT / "scripts" / "preview-runtime.sh").read_bytes(), script.read_bytes())
         self.assertEqual(0o600, script.stat().st_mode & 0o777)
         self.assertFalse(list(script.parent.glob("*.part.*")))
+        self.assertEqual(3, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"]]))
+        self.assertFalse(any(c[:3] == ["codespace", "ports", "visibility"] for c in self.commands()))
+
+    def test_cached_restart_batches_deploy_and_readiness_without_archive(self):
+        self.succeeded(self.run_script("preview-launch.sh", "cached-restart", PREVIEW_MODE="preview"))
+        self.assertTrue(json.loads(self.state.read_text())["deployed"])
+        self.assertEqual(1, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"] and "mktemp" in c[-1]]))
+        self.assertEqual(4, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"]]))
+        self.assertIn("url=", self.output.read_text())
+
+    def test_superseded_during_archive_upload_never_starts_app(self):
+        result = self.run_script("preview-launch.sh", "superseded-upload", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertFalse(any(" publish " in c[-1] for c in self.commands()))
+        self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_identity_mismatch_never_uploads(self):
+        result = self.run_script("preview-launch.sh", "identity-mismatch", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("runtime image/user verification failed", result.stderr)
+        self.assertFalse(any("mktemp" in c[-1] for c in self.commands()))
+
+    def test_private_https_failure_never_publishes_url(self):
+        result = self.run_script("preview-launch.sh", "https-failed", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Private HTTPS verification failed", result.stderr)
+        self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_report_rechecks_request_after_comment_lookup(self):
+        env = dict(GITHUB_SERVER_URL="https://github.com", LABEL="preview", STOP_RESULT="skipped",
+                   SHA=SHA, URL="https://tv-managed-8081.app.github.dev/preview/",
+                   SOURCE="Codespace disk", EXPIRES_AT="2000000000", CODESPACE="tv-managed")
+        self.succeeded(self.run_script("preview-report.sh", "exact", MOCK_REPORT_SUPERSEDED="1", **env))
+        self.assertFalse(any("repos/owner/repo/issues/comments/91" in c for c in self.commands()))
+        self.state.unlink()
+        self.succeeded(self.run_script("preview-report.sh", "exact", **env))
+        self.assertIn("Open Preview", json.loads(self.state.read_text())["comment_body"])
+
+    def test_invalid_inspection_result_fails_closed(self):
+        result = self.run_script("preview-launch.sh", "invalid-inspect", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Unexpected runtime inspection result", result.stderr)
+        self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_runtime_inspect_reports_missing_then_exact_cached_bundle(self):
+        home = self.directory / "runtime-home"
+        args = ["bash", str(ROOT / "scripts" / "preview-runtime.sh"), "inspect", "5", SHA, "4"*64]
+        env = self.env | {"TRIPVENTORY_PREVIEW_HOME": str(home)}
+        def inspect():
+            result = subprocess.run(args, env=env, text=True, capture_output=True, timeout=5)
+            self.succeeded(result)
+            return result.stdout.strip()
+        self.assertEqual("MISS", inspect())
+        bundle = home / "bundle"
+        (bundle / "web").mkdir(parents=True)
+        for path, content in (("app.jar", "jar"), ("web/index.html", "html"), ("web/composeApp.js", "js"), ("head", SHA), ("backend-key", "4"*64)):
+            (bundle / path).write_text(content)
+        self.assertEqual("CACHED", inspect())
+        (bundle / "head").write_text("0"*40)
+        self.assertEqual("MISS", inspect())
+
+    def test_runtime_private_https_checks_actual_route_and_revision(self):
+        home = self.directory / "runtime-home"
+        home.mkdir()
+        scope = "/preview/p5-" + SHA + "-" + "a"*32
+        (home / "scope").write_text(scope)
+        (home / "ready").write_text("5:" + SHA + ":" + "4"*64)
+        curl = self.directory / "curl"
+        curl.write_text("""#!/usr/bin/env python3
+import sys, os, json
+from pathlib import Path
+a = sys.argv[1:]
+url = a[-1]
+doc = json.dumps({"branch": "PR #5", "revision": "1"*40})
+if url.startswith("https://"):
+    assert a[0] == "-q" and "--header" in a and a[a.index("--header")+1] == "@-"
+    assert "--location" not in a and "-L" not in a
+    header = sys.stdin.read()
+    assert "ghu_test_session" not in a and "ghp_fake-test-token" not in a
+    assert "GITHUB_TOKEN" not in os.environ
+    assert "session_token" not in os.environ and "ambient_token" not in os.environ
+    mode = os.environ.get("HTTPS_TEST", "ok")
+    if mode == "rotate" and header == "X-Github-Token: ghu_stale_session\\n":
+        import base64
+        Path(os.environ["SESSION_ENV_FIXTURE"]).write_text(
+            "GITHUB_TOKEN=" + base64.b64encode(b"ghu_test_session").decode())
+        print("401", end="")
+        sys.exit(0)
+    assert header == "X-Github-Token: ghu_test_session\\n"
+    if mode == "transport":
+        sys.exit(28)
+    body = doc if url.endswith("/api/v1/dev/status") else "<script src='composeApp.js'></script>"
+    if mode == "wrong-revision" and url.endswith("/api/v1/dev/status"):
+        body = json.dumps({"branch": "PR #5", "revision": "0"*40})
+    Path(a[a.index("--output")+1]).write_text(body)
+    if mode == "wrong-page":
+        Path(a[a.index("--output")+1]).write_text("not the app")
+    print(mode if mode in ("302", "401", "403", "404", "503") else "200", end="")
+elif url.endswith("/api/v1/dev/status"):
+    print(doc)
+else:
+    print("OK")
+""")
+        curl.chmod(0o755)
+        # Simulate the agent's shared environment file without reading any real credentials.
+        session_env = self.directory / "session-env"
+        runtime = self.directory / "preview-runtime.sh"
+        runtime.write_text((ROOT / "scripts" / "preview-runtime.sh").read_text().replace(
+            "/workspaces/.codespaces/shared/.env-secrets", str(session_env)))
+        args = ["bash", str(runtime), "verify-https", "5", SHA, "4"*64,
+                "https://tv-managed-8081.app.github.dev"]
+        env = self.env | {"TRIPVENTORY_PREVIEW_HOME": str(home), "GITHUB_TOKEN": "ghu_test_session"}
+        diagnostics = {"302": "unexpected redirect", "401": "authentication/authorization",
+                       "403": "authentication/authorization", "404": "route not found",
+                       "503": "upstream/server error", "transport": "curl exit 28",
+                       "wrong-page": "expected application page missing",
+                       "wrong-revision": "unexpected application revision"}
+        for mode in ("ok", *diagnostics):
+            result = subprocess.run(args, env=env | {"HTTPS_TEST": mode}, text=True, capture_output=True, timeout=5)
+            if mode == "ok":
+                self.succeeded(result)
+                self.assertEqual(scope, result.stdout.strip())
+            else:
+                self.assertNotEqual(0, result.returncode)
+                self.assertEqual("", result.stdout)
+                self.assertIn(diagnostics[mode], result.stderr)
+            self.assertNotIn("ghu_test_session", result.stdout + result.stderr)
+            self.assertFalse(list(home.glob("https.*")))
+        result = subprocess.run(args, env=env | {"GITHUB_TOKEN": ""}, text=True, capture_output=True, timeout=5)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("session GITHUB_TOKEN is unavailable", result.stderr)
+
+        encoded = base64.b64encode(b"ghu_test_session").decode()
+        # A non-login SSH session has no ambient token. A stale ambient token
+        # must also not override the fresh token supplied by the agent.
+        session_env.write_text("OTHER_SECRET=not-a-token\nGITHUB_TOKEN=" + encoded)
+        for ambient in ("", "ghu_stale_session"):
+            result = subprocess.run(args, env=env | {"GITHUB_TOKEN": ambient},
+                                    text=True, capture_output=True, timeout=5)
+            self.succeeded(result)
+            self.assertEqual(scope, result.stdout.strip())
+            self.assertNotIn("ghu_test_session", result.stdout + result.stderr)
+        # A stale agent token is replaced between the first and second HTTPS attempts.
+        # This token deliberately has Base64 padding (including without final newline).
+        stale_encoded = base64.b64encode(b"ghu_stale_session").decode()
+        self.assertTrue(stale_encoded.endswith("="))
+        session_env.write_text("GITHUB_TOKEN=" + stale_encoded)
+        result = subprocess.run(args, env=env | {"GITHUB_TOKEN": "", "HTTPS_TEST": "rotate",
+                                                "SESSION_ENV_FIXTURE": str(session_env)},
+                                text=True, capture_output=True, timeout=5)
+        self.succeeded(result)
+        self.assertEqual(scope, result.stdout.strip())
+        self.assertIn("HTTP 401", result.stderr)
+        self.assertNotIn("ghu_stale_session", result.stdout + result.stderr)
+
+        # Missing entry, missing credentials and unusable file are distinct.
+        session_env.write_text("OTHER_SECRET=not-a-token")
+        self.succeeded(subprocess.run(args, env=env, text=True, capture_output=True, timeout=5))
+        result = subprocess.run(args, env=env | {"GITHUB_TOKEN": ""}, text=True,
+                                capture_output=True, timeout=5)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("source: environment", result.stderr)
+        session_env.chmod(0)
+        try:
+            if not os.access(session_env, os.R_OK):
+                result = subprocess.run(args, env=env, text=True, capture_output=True, timeout=5)
+                self.succeeded(result)
+                self.assertIn("not a readable regular file", result.stderr)
+        finally:
+            session_env.chmod(0o600)
+        session_env.unlink()
+        session_env.mkdir()
+        result = subprocess.run(args, env=env, text=True, capture_output=True, timeout=5)
+        self.succeeded(result)
+        self.assertIn("not a readable regular file", result.stderr)
+        result = subprocess.run(args, env=env | {"GITHUB_TOKEN": ""}, text=True,
+                                capture_output=True, timeout=5)
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual("", result.stdout)
+        session_env.rmdir()
+
+        for content in (
+            "GITHUB_TOKEN=invalid!",
+            "GITHUB_TOKEN=" + encoded + "\nGITHUB_TOKEN=" + encoded,
+            "GITHUB_TOKEN=" + base64.b64encode(b"ghp_fake-test-token").decode(),
+            "GITHUB_TOKEN=" + base64.b64encode(b"ghu_test_session\n").decode(),
+            "GITHUB_TOKEN=",
+        ):
+            session_env.write_text(content)
+            result = subprocess.run(args, env=env, text=True, capture_output=True, timeout=5)
+            self.assertNotEqual(0, result.returncode)
+            self.assertEqual("", result.stdout)
+            self.assertNotIn("ghu_test_session", result.stderr)
+            self.assertNotIn("ghp_fake-test-token", result.stderr)
+        session_env.unlink()
+        result = subprocess.run(args, env=env | {"GITHUB_TOKEN": "ghp_fake-test-token"},
+                                text=True, capture_output=True, timeout=5)
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertNotIn("ghp_fake-test-token", result.stderr)
 
     def test_binary_bundle_upload_is_byte_exact_and_uses_no_scp(self):
         self.succeeded(self.run_script("preview-launch.sh", "bundle-transfer", PREVIEW_MODE="preview"))
         self.assertEqual(self.archive.read_bytes(), (self.directory / "remote" / "incoming-123-1.tar.gz").read_bytes())
         self.assertFalse(any(c[:2] == ["codespace", "cp"] for c in self.commands()))
-        self.assertTrue(any(" deploy " in c[-1] for c in self.commands()))
+        self.assertTrue(json.loads(self.state.read_text())["deployed"])
+        self.assertEqual(5, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"]]))
+        self.assertFalse(any(c[:3] == ["codespace", "ports", "visibility"] for c in self.commands()))
         self.assertIn("url=", self.output.read_text())
 
     def test_corrupted_transfer_never_deploys_or_publishes_url(self):
@@ -338,7 +592,7 @@ class PreviewControlsTest(unittest.TestCase):
                 remote = self.directory / "remote"
                 self.assertFalse((remote / target).exists())
                 self.assertFalse(list(remote.glob("*.part.*")))
-                self.assertFalse(any(" deploy " in c[-1] for c in self.commands()))
+                self.assertFalse(json.loads(self.state.read_text()).get("deployed", False))
                 self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
                 self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
 
@@ -477,7 +731,7 @@ class PreviewControlsTest(unittest.TestCase):
 
     def test_transient_tunnel_failure_retries_same_machine(self):
         self.succeeded(self.run_script("preview-launch.sh", "tunnel-transient", PREVIEW_MODE="preview"))
-        attempts = [c for c in self.commands() if c[:2] == ["codespace", "ssh"] and c[-1] == "true"]
+        attempts = [c for c in self.commands() if c[:2] == ["codespace", "ssh"] and "RUNTIME_OK" in c[-1]]
         self.assertEqual(2, len(attempts))
         self.assertFalse(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
         self.assertIn("url=", self.output.read_text())
@@ -486,7 +740,7 @@ class PreviewControlsTest(unittest.TestCase):
         result = self.run_script("preview-launch.sh", "tunnel-failed", PREVIEW_MODE="preview")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("handshake failed before any Tripventory command", result.stderr)
-        self.assertEqual(3, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"] and c[-1] == "true"]))
+        self.assertEqual(3, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"] and "RUNTIME_OK" in c[-1]]))
         self.assertIn("HTTP/2.0 500", result.stderr)
         self.assertNotIn("sensitive fake response body", result.stderr + result.stdout)
         self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))

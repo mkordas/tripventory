@@ -1,0 +1,130 @@
+import importlib.util
+import pathlib
+import tempfile
+import unittest
+from unittest.mock import patch
+
+path = pathlib.Path(__file__).resolve().parents[1] / "pr-screenshots.py"
+spec = importlib.util.spec_from_file_location("pr_screenshots", path)
+screens = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(screens)
+
+class ScreenshotSelectionTest(unittest.TestCase):
+    def test_auto_only_affected_views(self):
+        names, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/flight/FlightDetailPage.kt", "docs/a.md"])
+        self.assertEqual(names, [n for n, _ in screens.VIEWS["flight-detail"]])
+        self.assertEqual(unknown, [])
+        self.assertEqual(screens.select("auto", ["backend/src/main/Foo.kt"]), ([], []))
+
+    def test_override_deduplicates_and_filters(self):
+        names, unknown = screens.select("flights mobile, flight-list-phone, airport-card:desktop", [])
+        self.assertEqual(names, ["flight-list-phone", "airport-card-wide"])
+        self.assertFalse(unknown)
+
+    def test_invalid_and_oversized_requests(self):
+        for spec in ("https://example.com", "flights; echo x", "flights giant", "not-a-view", ",".join(screens.VIEWS)):
+            with self.subTest(spec=spec), self.assertRaises(ValueError):
+                screens.select(spec, [])
+
+    def test_unknown_ui_is_not_silently_approved(self):
+        names, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/Foo.kt"])
+        self.assertEqual(names, [])
+        self.assertEqual(len(unknown), 1)
+
+    def test_body_override_roundtrip(self):
+        body = "## What you can try\nDescription\nScreenshots: overview\n## Tests\n"
+        self.assertEqual(screens.field(screens.set_field(body, "flights mobile")), "flights mobile")
+        self.assertEqual(screens.field(screens.set_field(body, "auto")), "auto")
+        self.assertEqual(screens.field("No override"), "auto")
+        with self.assertRaises(ValueError):
+            screens.field("Screenshots: auto\nScreenshots: none")
+
+    def test_legacy_marker_compatibility(self):
+        old = "<!-- pr-evidence-views: airport-weather-wide, atlas-header-phone-dark -->"
+        self.assertEqual(screens.select(screens.field(old), [])[0], ["airport-weather-wide", "atlas-header-phone-dark"])
+        self.assertEqual(screens.field("<!-- pr-evidence-views: -->"), "auto")
+        self.assertEqual(screens.field(old + "\nScreenshots: none"), "none")
+        with self.assertRaises(ValueError):
+            screens.field(old + "\n" + old)
+
+    def test_preview_controls_are_selectable(self):
+        names = ["preview-controls-wide-light", "preview-controls-phone-dark"]
+        self.assertEqual(screens.select("preview-controls", [])[0], names)
+        self.assertEqual(screens.select("preview-controls mobile", [])[0], names[1:])
+        self.assertEqual(screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/DevLiveReloadBar.kt"]), (names, []))
+        self.assertEqual(screens.select("auto", ["e2eTest/src/test/kotlin/io/tripventory/e2e/PreviewControlsWebE2ETest.kt"]), (names, []))
+
+    def test_collection_checkpoints_are_selectable(self):
+        names = ["collections-related-unesco-wide", "collections-related-unesco-phone"]
+        self.assertEqual(screens.select("collection-related-unesco", [])[0], names)
+        self.assertEqual(screens.select("collection-related-unesco mobile", [])[0], names[1:])
+        self.assertEqual(screens.select("collections-world-icons-wide, collections-members-phone", [])[0],
+                         ["collections-world-icons-wide", "collections-members-phone"])
+
+    def test_artifacts_must_be_exact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = pathlib.Path(tmp)
+            plan = {"views": ["flight-list-phone"]}
+            (directory / "plan.json").write_text("{}")
+            with self.assertRaises(ValueError):
+                screens.validate_files(directory, plan)
+            (directory / "flight-list-phone.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR" + (390).to_bytes(4, "big") + (844).to_bytes(4, "big") + bytes(16))
+            screens.validate_files(directory, plan)
+            (directory / "old-view.png").write_bytes(b"\x89PNG\r\n\x1a\n" + bytes(32))
+            with self.assertRaises(ValueError):
+                screens.validate_files(directory, plan)
+
+    def test_live_pr_scope_and_plan_changes(self):
+        head = "a" * 40
+        revision = "b" * 40
+        repo = "owner/repo"
+        base = "d" * 40
+        data = {"base": {"sha": base}, "state": "open", "head": {"sha": head, "repo": {"full_name": repo}}, "changed_files": 1, "body": "Screenshots: flights mobile"}
+        pages = [[{"filename": "composeApp/src/commonMain/kotlin/FlightDetailPage.kt"}]]
+        with patch.object(screens, "gh", side_effect=[data, pages]):
+            first = screens.live(repo, 42, head, revision, base)
+        self.assertEqual(first["views"], ["flight-list-phone"])
+        data["body"] = "Screenshots: flight-detail mobile"
+        with patch.object(screens, "gh", side_effect=[data, pages]):
+            second = screens.live(repo, 42, head, revision, base)
+        self.assertNotEqual(first["key"], second["key"])
+        with patch.object(screens, "gh", side_effect=[data, pages]):
+            another = screens.live(repo, 43, head, revision, base)
+        self.assertNotEqual(second["key"], another["key"])
+        with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
+            screens.live(repo, 42, "c" * 40, revision, base)
+        data["base"]["sha"] = "e" * 40
+        with patch.object(screens, "gh", return_value=data), self.assertRaises(screens.StalePlan):
+            screens.live(repo, 42, head, revision, base)
+        data["base"]["sha"] = base
+        data["head"]["repo"]["full_name"] = "other/fork"
+        with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
+            screens.live(repo, 42, head, revision, base)
+
+    def test_scenario_filters_are_exact_and_deduplicated(self):
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        names = screens.scenario_filters(root, ["dark-only-overview-wide", "dark-only-overview-phone", "flight-list-phone"])
+        self.assertEqual(len(names), 2)
+        self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
+        self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
+        all_views = [name for group in screens.VIEWS.values() for name, _ in group]
+        self.assertEqual(len(screens.scenario_filters(root, all_views)), 14)
+        self.assertEqual(len(screens.scenario_filters(root, screens.select("collection-related-unesco", [])[0])), 1)
+        with self.assertRaises(ValueError):
+            screens.scenario_filters(root, ["unknown-view"])
+
+    def test_catalogue_has_unique_checkpoint_names(self):
+        ids = [name for views in screens.VIEWS.values() for name, _ in views]
+        self.assertEqual(len(ids), len(set(ids)))
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        code = "\n".join(f.read_text() for f in root.glob("*.kt"))
+        import re
+        checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"\)', code)
+        for wide, phone in re.findall(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', code):
+            checkpoints.extend([wide, phone])
+        self.assertEqual(len(checkpoints), len(set(checkpoints)), "Duplicate capture checkpoints")
+        self.assertEqual(set(ids) - set(checkpoints), set(), "Registered views without a capture")
+        self.assertEqual(set(checkpoints) - set(ids), set(), "Capture checkpoints missing from registry")
+
+if __name__ == "__main__":
+    unittest.main()

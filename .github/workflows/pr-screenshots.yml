@@ -1,0 +1,174 @@
+name: PR screenshot requests
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [edited, synchronize]
+permissions: {}
+jobs:
+  inspect:
+    if: >-
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+        (github.event.comment.body == '/screenshots' || startsWith(github.event.comment.body, '/screenshots ')) &&
+        (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'COLLABORATOR')) ||
+      (github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository &&
+        (github.event.action == 'synchronize' || github.event.changes.body))
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      needed: ${{ steps.inspect.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - id: inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: bash scripts/request-pr-screenshots.sh inspect
+  request:
+    needs: inspect
+    if: needs.inspect.outputs.needed == 'true'
+    concurrency:
+      group: pr-screenshot-write-${{ github.event.pull_request.number || github.event.issue.number }}
+      queue: max
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      refresh: ${{ steps.request.outputs.refresh }}
+      head: ${{ steps.request.outputs.head }}
+      base: ${{ steps.request.outputs.base }}
+      revision: ${{ steps.request.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: bash scripts/request-pr-screenshots.sh
+  render:
+    needs: request
+    if: needs.request.outputs.refresh == 'true'
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    concurrency:
+      group: pr-screenshot-render-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      ready: ${{ steps.plan.outputs.ready }}
+    env:
+      PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+      HEAD_SHA: ${{ needs.request.outputs.head }}
+      BASE_SHA: ${{ needs.request.outputs.base }}
+      REVISION: ${{ needs.request.outputs.revision }}
+      TRIPVENTORY_E2E_BROWSER: chromium
+      TRIPVENTORY_E2E_INCLUDE_TAGS: smoke
+      TRIPVENTORY_E2E_INSTALL_DEPS: "true"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: engine
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.request.outputs.revision }}
+          path: target
+          persist-credentials: false
+      - name: Validate current merge and plan
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          parents="$(git -C target cat-file -p HEAD | sed -n 's/^parent //p' | paste -sd ' ' -)"
+          [[ "$parents" == "$BASE_SHA $HEAD_SHA" && "$(git -C target rev-parse HEAD)" == "$REVISION" ]]
+          dir="$RUNNER_TEMP/pr-screenshots"
+          mkdir -p "$dir"
+          rc=0
+          views="$(python3 engine/scripts/pr-screenshots.py plan --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --base "$BASE_SHA" --revision "$REVISION" --dir "$dir")" || rc=$?
+          if [[ "$rc" == 3 ]]; then exit 0; fi
+          [[ "$rc" == 0 ]] || exit "$rc"
+          printf 'TRIPVENTORY_SCREENSHOT_DIR=%s\nTRIPVENTORY_SCREENSHOT_VIEWS=%s\n' "$dir" "$views" >> "$GITHUB_ENV"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          if [[ -n "$views" ]]; then
+            python3 engine/scripts/pr-screenshots.py filters --plan "$dir/plan.json" --root target/e2eTest/src/test/kotlin/io/tripventory/e2e > "$RUNNER_TEMP/filters"
+            echo "capture=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v5
+        if: steps.plan.outputs.capture == 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.plan.outputs.capture == 'true'
+        with:
+          cache-disabled: true
+      - name: Reuse only bundles built from the exact merge revision
+        if: steps.plan.outputs.capture == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash engine/scripts/reuse-screenshot-bundle.sh
+      - name: Install software WebGL
+        if: steps.plan.outputs.capture == 'true'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
+      - name: Capture only requested scenarios
+        if: steps.plan.outputs.capture == 'true'
+        working-directory: target
+        run: |
+          args=()
+          while IFS= read -r method; do args+=(--tests "$method"); done < "$RUNNER_TEMP/filters"
+          (( ${#args[@]} > 0 ))
+          bash scripts/run-web-e2e.sh "${args[@]}"
+      - uses: actions/upload-artifact@v5
+        if: steps.plan.outputs.ready == 'true'
+        with:
+          name: pr-ui-evidence
+          path: ${{ runner.temp }}/pr-screenshots/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+  publish:
+    needs: [request, render]
+    if: needs.render.outputs.ready == 'true'
+    concurrency:
+      group: pr-screenshot-write-${{ github.event.pull_request.number || github.event.issue.number }}
+      queue: max
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: pr-ui-evidence
+          path: evidence-in
+      - name: Publish current validated evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+          HEAD_SHA: ${{ needs.request.outputs.head }}
+          BASE_SHA: ${{ needs.request.outputs.base }}
+          REVISION: ${{ needs.request.outputs.revision }}
+        run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$REVISION" "$BASE_SHA"
