@@ -69,8 +69,10 @@ object DiscoveryPromptLogic {
         return NearbyInterval(prompt.flightId, next, airport, minutes)
     }
 
-    fun nearbyDistanceSegments(strings: UiStrings, prompt: DiscoveryPromptDto): List<Segment> =
-        listOf(Segment.Words(strings.text(UiTextDiscovery.NEARBY_DISTANCE, prompt.args.getOrElse(2) { "?" })))
+    fun nearbyDistanceSegments(strings: UiStrings, prompt: DiscoveryPromptDto): List<Segment> {
+        val airport = "$OPEN${ArgRole.AIRPORT.code}${prompt.args.getOrElse(1) { "?" }}$CLOSE"
+        return parseSegments(strings.text(UiTextDiscovery.NEARBY_DISTANCE, prompt.args.getOrElse(2) { "?" }, airport), prompt)
+    }
 
     private fun parseSegments(marked: String, prompt: DiscoveryPromptDto): List<Segment> {
         val result = mutableListOf<Segment>()

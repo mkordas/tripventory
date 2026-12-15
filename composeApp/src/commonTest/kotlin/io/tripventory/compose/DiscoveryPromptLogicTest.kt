@@ -92,7 +92,10 @@ class DiscoveryPromptLogicTest {
         UiLanguages.supported.forEach { language ->
             val strings = UiStrings(language)
             val distance = DiscoveryPromptLogic.nearbyDistanceSegments(strings, first)
-            assertEquals(listOf(DiscoveryPromptLogic.Segment.Words("28 km")), distance, language.code)
+            assertEquals(listOf(DiscoveryPromptLogic.Segment.Airport("LIS")), distance.filterIsInstance<DiscoveryPromptLogic.Segment.Airport>())
+            val words = distance.filterIsInstance<DiscoveryPromptLogic.Segment.Words>().joinToString("") { it.text }
+            assertTrue(words.contains("28 km") && !words.contains("3 d"), language.code)
+            if (language == en.language) assertEquals(listOf(DiscoveryPromptLogic.Segment.Words("About 28 km from "), DiscoveryPromptLogic.Segment.Airport("LIS")), distance)
             assertTrue(strings.text(UiTextDiscovery.NEARBY_INTERVAL, "3 d").contains("3 d"), language.code)
         }
     }
