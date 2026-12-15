@@ -5,6 +5,7 @@ import io.tripventory.compose.resources.readBundledResourceBytes
 import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
 import io.tripventory.shared.art.PlaceArtCompiledPack
 import io.tripventory.shared.art.PlaceArtDrawing
+import io.tripventory.shared.art.PlaceArtIndexEntry
 import io.tripventory.shared.art.PlaceArtPack
 import io.tripventory.shared.art.PlaceArtPackIndex
 
@@ -67,13 +68,15 @@ class PlaceArtStore(
     val cachedChunkCount: Int get() = chunkCache.size
 
     fun cachedOrNull(artKey: String): PlaceArtDrawing? = touchDrawing(artKey)
+        ?: index?.resolveEntry(artKey)?.artKey?.let(::touchDrawing)
 
     /** Synchronous lookup for JVM/Android/iOS and rasterization; returns null on Web/Wasm if not cached. */
     fun getSyncOrNull(artKey: String?): PlaceArtDrawing? {
         val key = artKey?.trim().takeUnless { it.isNullOrEmpty() } ?: return null
         touchDrawing(key)?.let { return it }
         val idx = loadIndexSyncOrNull() ?: return null
-        val entry = idx.entryFor(key) ?: return null
+        val entry = idx.resolveEntry(key) ?: return null
+        touchDrawing(entry.artKey)?.let { return it }
         val chunkBytes = touchChunk(entry.chunkIndex) ?: run {
             val loaded = source.readBytesSyncOrNull(PlaceArtPackIndex.chunkFileName(entry.chunkIndex)) ?: return null
             chunkLoadCount++
@@ -81,7 +84,7 @@ class PlaceArtStore(
             loaded
         }
         val drawing = runCatching { PlaceArtPack.decodeEntry(chunkBytes, entry) }.getOrNull() ?: return null
-        putDrawing(key, drawing)
+        putDrawing(entry.artKey, drawing)
         return drawing
     }
 
@@ -90,7 +93,8 @@ class PlaceArtStore(
         val key = artKey?.trim().takeUnless { it.isNullOrEmpty() } ?: return null
         touchDrawing(key)?.let { return it }
         val idx = loadIndex() ?: return null
-        val entry = idx.entryFor(key) ?: return null
+        val entry = idx.resolveEntry(key) ?: return null
+        touchDrawing(entry.artKey)?.let { return it }
         val chunkBytes = touchChunk(entry.chunkIndex) ?: run {
             val loaded = source.readBytes(PlaceArtPackIndex.chunkFileName(entry.chunkIndex)) ?: return null
             chunkLoadCount++
@@ -98,7 +102,7 @@ class PlaceArtStore(
             loaded
         }
         val drawing = runCatching { PlaceArtPack.decodeEntry(chunkBytes, entry) }.getOrNull() ?: return null
-        putDrawing(key, drawing)
+        putDrawing(entry.artKey, drawing)
         return drawing
     }
 
@@ -121,6 +125,16 @@ class PlaceArtStore(
     fun clear() {
         drawingCache.clear()
         chunkCache.clear()
+    }
+
+    /** Published legacy packs pad UNESCO refs; the art registry uses unpadded numeric refs. Exact keys win. */
+    private fun PlaceArtPackIndex.resolveEntry(key: String): PlaceArtIndexEntry? {
+        entryFor(key)?.let { return it }
+        if (!key.startsWith("unesco-")) return null
+        val digits = key.removePrefix("unesco-")
+        if (digits.isEmpty() || digits.any { it !in '0'..'9' }) return null
+        val canonical = digits.trimStart('0').ifEmpty { "0" }
+        return entryFor("unesco-$canonical") ?: entryFor("unesco-${canonical.padStart(4, '0')}")
     }
 
     private fun loadIndexSyncOrNull(): PlaceArtPackIndex? {
