@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -69,6 +70,7 @@ import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 import io.tripventory.compose.explore.CollectionArtwork
 import io.tripventory.compose.explore.CollectionPageControls
+import io.tripventory.compose.explore.CollectionVisitMark
 import io.tripventory.compose.explore.WorldSetProgressBar
 import io.tripventory.compose.explore.WhenPick
 import io.tripventory.compose.explore.WORLD_SET_PAGE_SIZE
@@ -501,17 +503,39 @@ internal fun CollectionsCard(
             }
     }
 
-    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+    ) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (showHeading) Text(strings.text(UiText.COLLECTIONS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            TextButton(
-                onClick = { focus.clearFocus(force = true); creating = !creating },
-                enabled = !memberBusy,
-                modifier = Modifier.testTag("collection-new-toggle")
-            ) {
-                if (!creating) Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(strings.text(if (creating) UiText.COMMON_CANCEL else UiText.NEW_COLLECTION),
-                    modifier = Modifier.padding(start = if (creating) 0.dp else 6.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically) {
+                TextButton(
+                    onClick = { focus.clearFocus(force = true); creating = !creating },
+                    enabled = !memberBusy,
+                    modifier = Modifier.testTag("collection-new-toggle")
+                ) {
+                    if (!creating) Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(strings.text(if (creating) UiText.COMMON_CANCEL else UiText.NEW_COLLECTION),
+                        modifier = Modifier.padding(start = if (creating) 0.dp else 6.dp))
+                }
+                if (selected != null && editable && !choosing && (selected.memberCount > 0 || editingMembers)) {
+                    TextButton(
+                        onClick = {
+                            focus.clearFocus(force = true)
+                            message = null
+                            editingMembers = !editingMembers
+                        },
+                        enabled = !memberBusy,
+                        modifier = Modifier.testTag("collection-edit-members")
+                    ) {
+                        if (editingMembers) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(strings.text(if (editingMembers) UiText.DISMISS else UiText.EDIT),
+                            modifier = Modifier.padding(start = if (editingMembers) 4.dp else 0.dp))
+                    }
+                }
             }
             if (creating) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(name, { name = it }, modifier = Modifier.weight(1f).testTag("collection-name"), label = { Text(strings.text(UiText.NEW_COLLECTION)) }, singleLine = true, enabled = !memberBusy)
@@ -601,14 +625,6 @@ internal fun CollectionsCard(
                         }
                     ) { Text("+ ${place.name} · ${localizedEntityType(strings, place.entityType)}") }
                 }
-                if (members.isNotEmpty()) TextButton(
-                    onClick = {
-                        focus.clearFocus(force = true)
-                        editingMembers = !editingMembers
-                    },
-                    enabled = !memberBusy,
-                    modifier = Modifier.align(Alignment.End).testTag("collection-edit-members")
-                ) { Text(strings.text(if (editingMembers) UiText.DISMISS else UiText.EDIT)) }
             }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (selected != null && !choosing) {
@@ -646,7 +662,7 @@ internal fun CollectionsCard(
                     )
                 }
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val columns = if (maxWidth >= 840.dp) 2 else 1
+                    val columns = if (maxWidth >= 840.dp && members.size > 1) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         members.chunked(columns).forEachIndexed { index, group ->
                             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).let { if (index == 0) it.bringIntoViewRequester(memberPageStart) else it },
@@ -764,7 +780,8 @@ private fun CollectionMemberRow(
     var published by remember(member.artKey) { mutableStateOf(false) }
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = if (member.visited) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+            else MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(12.dp)
     ) {
         Row(
@@ -783,7 +800,8 @@ private fun CollectionMemberRow(
                 CollectionArtwork(member.artKey, member.categoryCode, unescoKind(member.unescoKind),
                     member.visited, member.entityType, onPublishedArt = { published = it })
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(member.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    Text(member.name, style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium)
                     val kind = unescoKind(member.unescoKind)
                     if (kind != null) Text("UNESCO · ${strings.text(kind.labelKey())}",
                         style = MaterialTheme.typography.labelSmall, color = kind.tint())
@@ -796,8 +814,7 @@ private fun CollectionMemberRow(
                         Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (member.visited) Icon(Icons.Filled.Check, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                if (member.visited) CollectionVisitMark()
             }
             if (onRemove != null) IconButton(
                 onClick = onRemove,

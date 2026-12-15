@@ -65,10 +65,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#collection-place-search")).hasCount(0)
         assertThat(page.locator("#collection-edit-members")).hasCount(0)
         assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
-        rows.nth(5).scrollComposeIntoView()
+        page.locator("#collection-picker").scrollComposeIntoView()
         captureEvidence("collections-members-phone")
         page.setViewportSize(1440, 1000)
-        rows.nth(5).scrollComposeIntoView()
+        page.locator("#collection-picker").scrollComposeIntoView()
         captureEvidence("collections-members-wide")
         val firstPark = requireNotNull(rows.first().getAttribute("id"))
         page.locator("#collection-more-members").clickCompose()
@@ -108,6 +108,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         taj.scrollComposeIntoView()
         captureEvidence("collections-visited-wide")
         page.setViewportSize(390, 844)
+        // The floating add button and bottom navigation must not obscure the collected tile.
+        val nextRow = page.locator("[id^=world-set-member-unesco-sights-]")
+            .filter(Locator.FilterOptions().setHasText("Colosseum"))
+        nextRow.scrollComposeIntoView()
         taj.scrollComposeIntoView()
         captureEvidence("collections-visited-phone")
     }

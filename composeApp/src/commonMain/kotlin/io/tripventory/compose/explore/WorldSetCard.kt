@@ -23,8 +23,11 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -333,14 +336,14 @@ private fun WorldSetMemberRow(
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
-    val tint = summary.accentTier?.accent() ?: MaterialTheme.colorScheme.primary
     val memberId = member.entityId
     val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
     var published by remember(member.artKey) { mutableStateOf(false) }
     Row(
         modifier = modifier.fillMaxWidth().heightIn(min = 64.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(if (member.visited) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                else MaterialTheme.colorScheme.surfaceContainer)
             .let {
                 if (memberId != null && onOpenMember != null) {
                     it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
@@ -376,14 +379,7 @@ private fun WorldSetMemberRow(
                 )
             }
         }
-        if (member.visited) {
-            Icon(
-                imageVector = Icons.Filled.Check,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(16.dp)
-            )
-        }
+        if (member.visited) CollectionVisitMark()
     }
 }
 
@@ -399,19 +395,34 @@ internal fun CollectionPageControls(
     onNext: (() -> Unit)?
 ) {
     val strings = LocalUiStrings.current
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { onPrevious?.invoke() }, enabled = onPrevious != null,
+            modifier = Modifier.testTag(previousTag)) {
+            Icon(Icons.Filled.KeyboardArrowLeft,
+                contentDescription = strings.text(UiTextWorld.EXPLORE_SET_PREVIOUS_PAGE))
+        }
         val range = if (count == 0) "0" else "${offset + 1}–${offset + count}"
-        Text(if (total != null) "$range / $total" else range,
-            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            TextButton(onClick = { onPrevious?.invoke() }, enabled = onPrevious != null,
-                modifier = Modifier.weight(1f).testTag(previousTag)) {
-                Text(strings.text(UiTextWorld.EXPLORE_SET_PREVIOUS_PAGE))
-            }
-            TextButton(onClick = { onNext?.invoke() }, enabled = onNext != null,
-                modifier = Modifier.weight(1f).testTag(nextTag)) {
-                Text(strings.text(UiTextWorld.EXPLORE_SET_NEXT_PAGE))
-            }
+        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Text(if (total != null) "$range / $total" else range,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+        }
+        IconButton(onClick = { onNext?.invoke() }, enabled = onNext != null,
+            modifier = Modifier.testTag(nextTag)) {
+            Icon(Icons.Filled.KeyboardArrowRight,
+                contentDescription = strings.text(UiTextWorld.EXPLORE_SET_NEXT_PAGE))
+        }
+    }
+}
+
+/** A collected place is distinct even when its individual illustration is still pending. */
+@Composable
+internal fun CollectionVisitMark() {
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.17f)) {
+        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Check, contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
         }
     }
 }
