@@ -89,6 +89,21 @@ class AirportPassengerCatalogTest {
     }
 
     @Test
+    fun aenaDefinitive2025PassengerFiguresReconcileToPublishedTotals() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).filter { it.source == "https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true" }
+        assertEquals(62, rows.size)
+        assertTrue(rows.all { it.year == 2025 })
+        val brazil = setOf("CGH", "CGR", "UDI", "STM", "MAB", "MOC", "CKS", "ATM", "UBA", "PMG", "CMG", "REC", "MCZ", "JPA", "AJU", "JDO", "CPV")
+        assertEquals(45_687_441L, rows.filter { it.iataCode in brazil }.sumOf { it.passengers })
+        assertEquals(253_396_653L, rows.filter { it.iataCode !in brazil }.sumOf { it.passengers })
+        assertEquals(57_481_990L, rows.single { it.iataCode == "BCN" }.passengers)
+        assertEquals(13_969_638L, rows.single { it.iataCode == "TFS" }.passengers)
+        assertEquals(24_491_178L, rows.single { it.iataCode == "CGH" }.passengers)
+        assertTrue(rows.none { it.iataCode == "MAD" })
+    }
+
+    @Test
     fun shippedCatalogueFileParses() {
         val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
         AirportPassengerCatalog.parse(text)

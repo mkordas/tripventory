@@ -2,6 +2,7 @@
 # Per airport the latest year is used, skipping 2020-2021 (pandemic) when another year exists; the largest value for that year wins.
 # Source: wikidata-p3872-<query date> (unverified) or a direct report URL. ULC 2025 figures cover scheduled and charter passenger traffic, excluding transit and general aviation. ACI World final 2025 figures use enplaned and deplaned passengers, counting transit once.
 # CBS 2025 annual passenger transport figures are provisional; Finavia excludes through-transit passengers who do not change aircraft. See audit documentation for scope.
+# Aena December 2025 definitive cumulative report: embarked/disembarked passengers (arrivals and departures), not aircraft movements.
 iata	passengers	year	source
 ATL	106302208	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
 DXB	95192160	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
@@ -27,7 +28,7 @@ BKK	62902183	2025	wikidata-p3872-2026-12-07
 JFK	62440306	2023	wikidata-p3872-2026-12-07
 FRA	61564957	2024	wikidata-p3872-2026-12-07
 MCO	57675573	2025	wikidata-p3872-2026-12-07
-BCN	57483036	2025	wikidata-p3872-2026-12-07
+BCN	57481990	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 MIA	55314661	2025	wikidata-p3872-2026-12-07
 LAS	54989185	2025	wikidata-p3872-2026-12-07
 TFU	54905784	2024	wikidata-p3872-2026-12-07
@@ -62,7 +63,7 @@ BOG	36478591	2022	wikidata-p3872-2026-12-07
 MSP	36071627	2025	wikidata-p3872-2026-12-07
 DOH	35734243	2022	wikidata-p3872-2026-12-07
 GRU	34393588	2022	wikidata-p3872-2026-12-07
-PMI	33806427	2025	wikidata-p3872-2026-12-07
+PMI	33806263	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 CTU	33518945	2025	wikidata-p3872-2026-12-07
 DTW	33372682	2025	wikidata-p3872-2026-12-07
 LGA	32791050	2025	wikidata-p3872-2026-12-07
@@ -86,7 +87,7 @@ SYD	28983874	2022	wikidata-p3872-2026-12-07
 SLC	28158007	2025	wikidata-p3872-2026-12-07
 YVR	26913561	2025	wikidata-p3872-2026-12-07
 TAO	26896534	2025	wikidata-p3872-2026-12-07
-AGP	26760549	2025	wikidata-p3872-2026-12-07
+AGP	26760639	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 FUK	26755262	2024	wikidata-p3872-2026-12-07
 BNA	25715851	2025	wikidata-p3872-2026-12-07
 MEL	25690854	2022	wikidata-p3872-2026-12-07
@@ -114,14 +115,14 @@ OKA	21119768	2024	wikidata-p3872-2026-12-07
 LED	20700000	2025	wikidata-p3872-2026-12-07
 TNA	20329972	2025	wikidata-p3872-2026-12-07
 TLV	20008532	2022	wikidata-p3872-2026-12-07
-ALC	19950394	2025	wikidata-p3872-2026-12-07
+ALC	19950345	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 MDW	19379940	2025	wikidata-p3872-2026-12-07
 HYD	19042499	2022	wikidata-p3872-2026-12-07
 BRU	18930698	2022	wikidata-p3872-2026-12-07
 YYC	18803183	2025	wikidata-p3872-2026-12-07
 PDX	18563132	2025	wikidata-p3872-2026-12-07
 ARN	18387268	2022	wikidata-p3872-2026-12-07
-CGH	18158375	2022	wikidata-p3872-2026-12-07
+CGH	24491178	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 GVA	17796333	2024	wikidata-p3872-2026-12-07
 CGQ	17759299	2025	wikidata-p3872-2026-12-07
 PRG	17750528	2025	wikidata-p3872-2026-12-07
@@ -140,7 +141,7 @@ NGB	16125459	2025	wikidata-p3872-2026-12-07
 FOC	16118000	2025	wikidata-p3872-2026-12-07
 ISL	16072534	2019	wikidata-p3872-2026-12-07
 DUS	16071936	2022	wikidata-p3872-2026-12-07
-LPA	15826553	2025	wikidata-p3872-2026-12-07
+LPA	15826412	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 PTY	15779103	2022	wikidata-p3872-2026-12-07
 RDU	15644658	2025	wikidata-p3872-2026-12-07
 DAD	15504650	2019	wikidata-p3872-2026-12-07
@@ -182,7 +183,7 @@ VCP	11917144	2022	wikidata-p3872-2026-12-07
 EZE	11911000	2025	wikidata-p3872-2026-12-07
 MED	11891855	2025	wikidata-p3872-2026-12-07
 VCE	11850336	2025	wikidata-p3872-2026-12-07
-VLC	11847527	2025	wikidata-p3872-2026-12-07
+VLC	11848069	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 WUH	11606393	2022	wikidata-p3872-2026-12-07
 MCI	11459954	2025	wikidata-p3872-2026-12-07
 ALA	11426650	2024	wikidata-p3872-2026-12-07
@@ -197,7 +198,7 @@ HAK	11162161	2022	wikidata-p3872-2026-12-07
 BLQ	11138013	2025	wikidata-p3872-2026-12-07
 LIN	11131764	2025	wikidata-p3872-2026-12-07
 WUX	10967778	2025	wikidata-p3872-2026-12-07
-TFS	10821703	2022	wikidata-p3872-2026-12-07
+TFS	13969638	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 LYS	10709883	2025	wikidata-p3872-2026-12-07
 SAT	10676570	2023	wikidata-p3872-2026-12-07
 SJC	10675167	2025	wikidata-p3872-2026-12-07
@@ -215,7 +216,7 @@ CLE	10003833	2025	wikidata-p3872-2026-12-07
 CXR	10000000	2019	wikidata-p3872-2026-12-07
 PIT	9848440	2025	wikidata-p3872-2026-12-07
 KWE	9797755	2022	wikidata-p3872-2026-12-07
-SVQ	9686487	2025	wikidata-p3872-2026-12-07
+SVQ	9686469	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 OVB	9680000	2025	wikidata-p3872-2026-12-07
 BHX	9595557	2022	wikidata-p3872-2026-12-07
 CNX	9517206	2025	wikidata-p3872-2026-12-07
@@ -229,16 +230,16 @@ OAK	9210509	2025	wikidata-p3872-2026-12-07
 PUJ	9162782	2023	wikidata-p3872-2026-12-07
 NBO	9149147	2019	wikidata-p3872-2026-12-07
 MRS	9148306	2022	wikidata-p3872-2026-12-07
-IBZ	9138224	2025	wikidata-p3872-2026-12-07
+IBZ	9138347	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 STR	9100000	2024	wikidata-p3872-2026-12-07
 SSH	9046690	2025	wikidata-p3872-2026-12-07
 CMH	9014264	2025	wikidata-p3872-2026-12-07
 CVG	8971128	2025	wikidata-p3872-2026-12-07
-ACE	8920901	2025	wikidata-p3872-2026-12-07
+ACE	8921019	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 MHD	8861319	2019	wikidata-p3872-2026-12-07
 ADL	8731244	2025	wikidata-p3872-2026-12-07
 PBI	8657372	2025	wikidata-p3872-2026-12-07
-REC	8631385	2022	wikidata-p3872-2026-12-07
+REC	9938051	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 JOG	8430622	2018	wikidata-p3872-2026-12-07
 BEG	8367931	2024	wikidata-p3872-2026-12-07
 PEN	8316050	2019	wikidata-p3872-2026-12-07
@@ -271,7 +272,7 @@ CLO	7217373	2022	wikidata-p3872-2026-12-07
 PMO	7117822	2022	wikidata-p3872-2026-12-07
 CTG	7087788	2022	wikidata-p3872-2026-12-07
 NLU	7079303	2025	wikidata-p3872-2026-12-07
-BIO	7062681	2025	wikidata-p3872-2026-12-07
+BIO	7062677	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 BSL	7050905	2022	wikidata-p3872-2026-12-07
 EAP	7050905	2022	wikidata-p3872-2026-12-07
 MLH	7050905	2022	wikidata-p3872-2026-12-07
@@ -279,7 +280,7 @@ TLS	7037150	2022	wikidata-p3872-2026-12-07
 BEY	7011129	2025	wikidata-p3872-2026-12-07
 KHH	6971162	2025	wikidata-p3872-2026-12-07
 BAH	6900000	2022	wikidata-p3872-2026-12-07
-FUE	6886935	2025	wikidata-p3872-2026-12-07
+FUE	6886938	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 EIN	7018660	2025	https://www.cbs.nl/en-gb/figures/detail/37478eng
 PVR	6726336	2023	wikidata-p3872-2026-12-07
 POA	6654062	2022	wikidata-p3872-2026-12-07
@@ -309,7 +310,7 @@ BOD	5704455	2022	wikidata-p3872-2026-12-07
 SRG	5669282	2018	wikidata-p3872-2026-12-07
 KOJ	5638677	2024	wikidata-p3872-2026-12-07
 DLM	5637067	2024	wikidata-p3872-2026-12-07
-TFN	5566243	2022	wikidata-p3872-2026-12-07
+TFN	7175152	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 CEB	5560258	2022	wikidata-p3872-2026-12-07
 SJO	5541577	2019	wikidata-p3872-2026-12-07
 TYN	5526997	2022	wikidata-p3872-2026-12-07
@@ -378,7 +379,7 @@ CRK	4000211	2019	wikidata-p3872-2026-12-07
 IKT	4000000	2025	wikidata-p3872-2026-12-07
 CIA	3987517	2025	wikidata-p3872-2026-12-07
 VNO	3915960	2022	wikidata-p3872-2026-12-07
-MAH	3900935	2022	wikidata-p3872-2026-12-07
+MAH	4210152	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 MRU	3884056	2019	wikidata-p3872-2026-12-07
 CCS	3883572	2018	wikidata-p3872-2026-12-07
 YHZ	3881661	2024	wikidata-p3872-2026-12-07
@@ -427,7 +428,7 @@ CHQ	3290802	2022	wikidata-p3872-2026-12-07
 LBA	3287968	2022	wikidata-p3872-2026-12-07
 VVO	3260000	2025	wikidata-p3872-2026-12-07
 DSM	3254107	2025	wikidata-p3872-2026-12-07
-SCQ	3236619	2022	wikidata-p3872-2026-12-07
+SCQ	3120945	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 KIH	3206496	2019	wikidata-p3872-2026-12-07
 FMM	3200000	2024	wikidata-p3872-2026-12-07
 BJX	3195946	2023	wikidata-p3872-2026-12-07
@@ -526,7 +527,7 @@ MPH	2308195	2022	wikidata-p3872-2026-12-07
 HBA	2303538	2022	wikidata-p3872-2026-12-07
 NAT	2300069	2022	wikidata-p3872-2026-12-07
 DIY	2292693	2025	wikidata-p3872-2026-12-07
-MCZ	2285153	2022	wikidata-p3872-2026-12-07
+MCZ	2976558	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 ASR	2281624	2022	wikidata-p3872-2026-12-07
 CJS	2275153	2023	wikidata-p3872-2026-12-07
 ABJ	2271700	2019	wikidata-p3872-2026-12-07
@@ -538,7 +539,7 @@ ORK	2235260	2022	wikidata-p3872-2026-12-07
 LWO	2217400	2019	wikidata-p3872-2026-12-07
 TOS	2212225	2022	wikidata-p3872-2026-12-07
 PNS	2197778	2019	wikidata-p3872-2026-12-07
-GRO	2185561	2025	wikidata-p3872-2026-12-07
+GRO	2185623	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 LIT	2173480	2019	wikidata-p3872-2026-12-07
 CEK	2166689	2025	wikidata-p3872-2026-12-07
 HMO	2155149	2023	wikidata-p3872-2026-12-07
@@ -552,7 +553,7 @@ PGK	2089803	2018	wikidata-p3872-2026-12-07
 MVD	2084836	2025	wikidata-p3872-2026-12-07
 PTP	2077233	2022	wikidata-p3872-2026-12-07
 KWJ	2068625	2022	wikidata-p3872-2026-12-07
-OVD	2051342	2025	wikidata-p3872-2026-12-07
+OVD	2051514	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 TAK	2042634	2024	wikidata-p3872-2026-12-07
 YTZ	2036000	2023	wikidata-p3872-2026-12-07
 KOE	2033039	2018	wikidata-p3872-2026-12-07
@@ -701,7 +702,7 @@ SJJ	1377348	2022	wikidata-p3872-2026-12-07
 BTV	1374872	2019	wikidata-p3872-2026-12-07
 OPO	1367192	2022	wikidata-p3872-2026-12-07
 PLW	1366673	2018	wikidata-p3872-2026-12-07
-CGR	1358736	2022	wikidata-p3872-2026-12-07
+CGR	1584934	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 XUZ	1347458	2022	wikidata-p3872-2026-12-07
 MAF	1344764	2019	wikidata-p3872-2026-12-07
 CID	1344386	2019	wikidata-p3872-2026-12-07
@@ -712,10 +713,10 @@ MLG	1332000	2018	wikidata-p3872-2026-12-07
 BCD	1322149	2022	wikidata-p3872-2026-12-07
 FEZ	1319192	2022	wikidata-p3872-2026-12-07
 EOH	1317319	2022	wikidata-p3872-2026-12-07
-SPC	1306947	2022	wikidata-p3872-2026-12-07
+SPC	1533415	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 RYG	1304379	2016	wikidata-p3872-2026-12-07
 VAN	1296467	2022	wikidata-p3872-2026-12-07
-LCG	1292166	2025	wikidata-p3872-2026-12-07
+LCG	1292166	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 MMX	1290763	2022	wikidata-p3872-2026-12-07
 AEP	1287415	2022	wikidata-p3872-2026-12-07
 SAP	1270997	2023	wikidata-p3872-2026-12-07
@@ -727,7 +728,7 @@ GCM	1247345	2018	wikidata-p3872-2026-12-07
 AXT	1244741	2024	wikidata-p3872-2026-12-07
 LZO	1243170	2022	wikidata-p3872-2026-12-07
 ITO	1237285	2019	wikidata-p3872-2026-12-07
-JPA	1229079	2022	wikidata-p3872-2026-12-07
+JPA	1890382	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 SZF	1228398	2022	wikidata-p3872-2026-12-07
 AOJ	1226628	2024	wikidata-p3872-2026-12-07
 RZE	1225029	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf
@@ -754,7 +755,7 @@ FSD	1152708	2019	wikidata-p3872-2026-12-07
 KGL	1144144	2019	wikidata-p3872-2026-12-07
 SPN	1139024	2019	wikidata-p3872-2026-12-07
 XFN	1133075	2022	wikidata-p3872-2026-12-07
-VGO	1128578	2023	wikidata-p3872-2026-12-07
+VGO	1114810	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 AKJ	1125378	2024	wikidata-p3872-2026-12-07
 LIR	1125000	2018	wikidata-p3872-2026-12-07
 FAI	1124840	2019	wikidata-p3872-2026-12-07
@@ -766,7 +767,7 @@ BTU	1114326	2019	wikidata-p3872-2026-12-07
 WEH	1108242	2022	wikidata-p3872-2026-12-07
 CHA	1106284	2019	wikidata-p3872-2026-12-07
 MPM	1103000	2019	wikidata-p3872-2026-12-07
-SDR	1102439	2022	wikidata-p3872-2026-12-07
+SDR	1069390	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 ZAD	1102381	2022	wikidata-p3872-2026-12-07
 DWC	1100000	2024	wikidata-p3872-2026-12-07
 JAN	1098014	2019	wikidata-p3872-2026-12-07
@@ -815,7 +816,7 @@ IQT	956933	2022	wikidata-p3872-2026-12-07
 CIT	955412	2019	wikidata-p3872-2026-12-07
 LPB	950000	2008	wikidata-p3872-2026-12-07
 REN	950000	2025	wikidata-p3872-2026-12-07
-AJU	947500	2022	wikidata-p3872-2026-12-07
+AJU	1377686	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 WDH	940284	2019	wikidata-p3872-2026-12-07
 THD	939000	2018	wikidata-p3872-2026-12-07
 AKU	938056	2022	wikidata-p3872-2026-12-07
@@ -835,16 +836,16 @@ THE	919232	2022	wikidata-p3872-2026-12-07
 JNU	918382	2019	wikidata-p3872-2026-12-07
 PXM	917400	2023	wikidata-p3872-2026-12-07
 LFW	916659	2019	wikidata-p3872-2026-12-07
-XRY	915269	2022	wikidata-p3872-2026-12-07
+XRY	884539	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 AGU	914879	2023	wikidata-p3872-2026-12-07
 HUX	914714	2023	wikidata-p3872-2026-12-07
 LLA	912169	2022	wikidata-p3872-2026-12-07
-REU	911827	2022	wikidata-p3872-2026-12-07
+REU	1336970	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 TTE	911487	2018	wikidata-p3872-2026-12-07
 TGG	910801	2019	wikidata-p3872-2026-12-07
 PVU	910438	2024	wikidata-p3872-2026-12-07
 HRL	908910	2023	wikidata-p3872-2026-12-07
-GRX	908713	2022	wikidata-p3872-2026-12-07
+GRX	1152871	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 MSO	907508	2019	wikidata-p3872-2026-12-07
 FSC	907102	2022	wikidata-p3872-2026-12-07
 TPP	901806	2022	wikidata-p3872-2026-12-07
@@ -876,7 +877,7 @@ TIV	848188	2023	wikidata-p3872-2026-12-07
 PMC	847830	2022	wikidata-p3872-2026-12-07
 UYN	845845	2022	wikidata-p3872-2026-12-07
 CPT	843148	2022	wikidata-p3872-2026-12-07
-RMU	838940	2022	wikidata-p3872-2026-12-07
+RMU	949046	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 DRS	838387	2022	wikidata-p3872-2026-12-07
 NDR	836742	2022	wikidata-p3872-2026-12-07
 CIF	836332	2022	wikidata-p3872-2026-12-07
@@ -887,7 +888,7 @@ FMO	830772	2022	wikidata-p3872-2026-12-07
 TLH	830544	2019	wikidata-p3872-2026-12-07
 KSC	827798	2025	wikidata-p3872-2026-12-07
 MKY	824704	2022	wikidata-p3872-2026-12-07
-UDI	819063	2022	wikidata-p3872-2026-12-07
+UDI	1060171	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 EFL	817216	2022	wikidata-p3872-2026-12-07
 CAK	815292	2019	wikidata-p3872-2026-12-07
 VCA	815000	2018	wikidata-p3872-2026-12-07
@@ -897,7 +898,7 @@ COK	808405	2022	wikidata-p3872-2026-12-07
 PNQ	806034	2022	wikidata-p3872-2026-12-07
 FWA	804800	2019	wikidata-p3872-2026-12-07
 BES	801854	2022	wikidata-p3872-2026-12-07
-LEI	801689	2025	wikidata-p3872-2026-12-07
+LEI	801949	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 XDS	800000	2016	wikidata-p3872-2026-12-07
 USN	799726	2022	wikidata-p3872-2026-12-07
 BTR	799182	2019	wikidata-p3872-2026-12-07
@@ -1003,7 +1004,7 @@ PCL	630684	2022	wikidata-p3872-2026-12-07
 IOS	629056	2022	wikidata-p3872-2026-12-07
 KLO	628803	2022	wikidata-p3872-2026-12-07
 PNR	628582	2017	wikidata-p3872-2026-12-07
-ZAZ	627837	2022	wikidata-p3872-2026-12-07
+ZAZ	707385	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 DUD	626619	2022	wikidata-p3872-2026-12-07
 BIS	623236	2019	wikidata-p3872-2026-12-07
 HAU	621302	2023	wikidata-p3872-2026-12-07
@@ -1068,7 +1069,7 @@ AAE	515481	2019	wikidata-p3872-2026-12-07
 DGO	513246	2023	wikidata-p3872-2026-12-07
 JSI	511611	2022	wikidata-p3872-2026-12-07
 LKO	508563	2022	wikidata-p3872-2026-12-07
-MLN	507957	2024	wikidata-p3872-2026-12-07
+MLN	532494	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 VUP	507343	2022	wikidata-p3872-2026-12-07
 HTY	506499	2025	wikidata-p3872-2026-12-07
 XAP	504682	2022	wikidata-p3872-2026-12-07
@@ -1079,7 +1080,7 @@ GJT	500032	2019	wikidata-p3872-2026-12-07
 SKD	500000	2019	wikidata-p3872-2026-12-07
 CHC	497893	2022	wikidata-p3872-2026-12-07
 JAI	496770	2022	wikidata-p3872-2026-12-07
-JDO	496216	2022	wikidata-p3872-2026-12-07
+JDO	502525	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 KTA	494003	2022	wikidata-p3872-2026-12-07
 YZF	492510	2024	wikidata-p3872-2026-12-07
 LCJ	489450	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf
@@ -1102,7 +1103,7 @@ BHH	476076	2019	wikidata-p3872-2026-12-07
 GAU	474624	2022	wikidata-p3872-2026-12-07
 YXS	474485	2019	wikidata-p3872-2026-12-07
 TZL	474336	2022	wikidata-p3872-2026-12-07
-EAS	474140	2024	wikidata-p3872-2026-12-07
+EAS	472667	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 CJA	473567	2022	wikidata-p3872-2026-12-07
 BRQ	471811	2022	wikidata-p3872-2026-12-07
 COO	471288	2019	wikidata-p3872-2026-12-07
@@ -1142,7 +1143,7 @@ ABT	441601	2019	wikidata-p3872-2026-12-07
 NAV	441089	2022	wikidata-p3872-2026-12-07
 MJT	439185	2022	wikidata-p3872-2026-12-07
 EHU	438562	2024	wikidata-p3872-2026-12-07
-STM	438175	2022	wikidata-p3872-2026-12-07
+STM	507581	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 GIB	437172	2025	wikidata-p3872-2026-12-07
 BME	436029	2022	wikidata-p3872-2026-12-07
 GSM	435193	2019	wikidata-p3872-2026-12-07
@@ -1303,7 +1304,7 @@ YNJ	315867	2022	wikidata-p3872-2026-12-07
 IPH	315673	2018	wikidata-p3872-2026-12-07
 TLK	313737	2018	wikidata-p3872-2026-12-07
 SPD	313000	2018	wikidata-p3872-2026-12-07
-MAB	312135	2022	wikidata-p3872-2026-12-07
+MAB	379347	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 AYP	312128	2022	wikidata-p3872-2026-12-07
 LZN	311653	2019	wikidata-p3872-2026-12-07
 DLH	311062	2019	wikidata-p3872-2026-12-07
@@ -1314,7 +1315,7 @@ LCK	307700	2019	wikidata-p3872-2026-12-07
 UPG	307516	2019	wikidata-p3872-2026-12-07
 YIC	307242	2022	wikidata-p3872-2026-12-07
 JJD	307168	2022	wikidata-p3872-2026-12-07
-VIT	307163	2025	wikidata-p3872-2026-12-07
+VIT	307284	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 DEB	306095	2023	wikidata-p3872-2026-12-07
 BBA	304207	2022	wikidata-p3872-2026-12-07
 EYP	303140	2022	wikidata-p3872-2026-12-07
@@ -1368,7 +1369,7 @@ PLQ	274879	2022	wikidata-p3872-2026-12-07
 CFS	274405	2022	wikidata-p3872-2026-12-07
 TEN	274356	2022	wikidata-p3872-2026-12-07
 KTN	274180	2019	wikidata-p3872-2026-12-07
-VDE	273687	2022	wikidata-p3872-2026-12-07
+VDE	313223	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 URA	273095	2018	wikidata-p3872-2026-12-07
 OHE	271443	2025	wikidata-p3872-2026-12-07
 MUB	271414	2018	wikidata-p3872-2026-12-07
@@ -1405,7 +1406,7 @@ BJM	257806	2019	wikidata-p3872-2026-12-07
 RFP	253927	2022	wikidata-p3872-2026-12-07
 NDG	252451	2022	wikidata-p3872-2026-12-07
 KVA	251615	2022	wikidata-p3872-2026-12-07
-MOC	251495	2022	wikidata-p3872-2026-12-07
+MOC	355389	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 OZC	251333	2022	wikidata-p3872-2026-12-07
 PBG	250998	2019	wikidata-p3872-2026-12-07
 BZX	250848	2022	wikidata-p3872-2026-12-07
@@ -1447,7 +1448,7 @@ LRD	235373	2023	wikidata-p3872-2026-12-07
 GFK	234964	2019	wikidata-p3872-2026-12-07
 PSM	233806	2019	wikidata-p3872-2026-12-07
 RFD	233534	2019	wikidata-p3872-2026-12-07
-PNA	233398	2025	wikidata-p3872-2026-12-07
+PNA	233528	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 BRC	232703	2022	wikidata-p3872-2026-12-07
 OHD	232232	2022	wikidata-p3872-2026-12-07
 IGT	231633	2018	wikidata-p3872-2026-12-07
@@ -1595,7 +1596,7 @@ DED	172972	2022	wikidata-p3872-2026-12-07
 WGA	172850	2022	wikidata-p3872-2026-12-07
 ACV	172294	2019	wikidata-p3872-2026-12-07
 ZLO	172212	2023	wikidata-p3872-2026-12-07
-VLL	172006	2022	wikidata-p3872-2026-12-07
+VLL	87542	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 ADQ	171310	2019	wikidata-p3872-2026-12-07
 ELM	171000	2024	wikidata-p3872-2026-12-07
 CRV	170898	2022	wikidata-p3872-2026-12-07
@@ -1657,7 +1658,7 @@ HUH	147435	2022	wikidata-p3872-2026-12-07
 FRS	146764	2022	wikidata-p3872-2026-12-07
 JAE	146604	2022	wikidata-p3872-2026-12-07
 LIJ	146302	2025	wikidata-p3872-2026-12-07
-CKS	146019	2022	wikidata-p3872-2026-12-07
+CKS	254400	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 MZL	145949	2022	wikidata-p3872-2026-12-07
 TET	144000	2019	wikidata-p3872-2026-12-07
 YRT	143928	2024	wikidata-p3872-2026-12-07
@@ -1702,7 +1703,7 @@ LXR	132668	2022	wikidata-p3872-2026-12-07
 CWJ	132344	2022	wikidata-p3872-2026-12-07
 BLB	131930	2016	wikidata-p3872-2026-12-07
 STV	131453	2022	wikidata-p3872-2026-12-07
-CPV	130672	2022	wikidata-p3872-2026-12-07
+CPV	148556	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 IXA	130570	2022	wikidata-p3872-2026-12-07
 OME	130174	2019	wikidata-p3872-2026-12-07
 TMJ	130000	2019	wikidata-p3872-2026-12-07
@@ -1794,7 +1795,7 @@ ETZ	105288	2024	wikidata-p3872-2026-12-07
 BDQ	105094	2022	wikidata-p3872-2026-12-07
 DCY	105061	2022	wikidata-p3872-2026-12-07
 LKN	104890	2022	wikidata-p3872-2026-12-07
-UBA	104849	2022	wikidata-p3872-2026-12-07
+UBA	76509	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 LAW	104820	2019	wikidata-p3872-2026-12-07
 CSG	104702	2019	wikidata-p3872-2026-12-07
 IFO	104700	2019	wikidata-p3872-2026-12-07
@@ -1834,7 +1835,7 @@ JLN	96010	2019	wikidata-p3872-2026-12-07
 TIS	95957	2022	wikidata-p3872-2026-12-07
 TDX	95406	2017	wikidata-p3872-2026-12-07
 RDO	95343	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf
-GMZ	95163	2022	wikidata-p3872-2026-12-07
+GMZ	128341	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 SUX	94232	2019	wikidata-p3872-2026-12-07
 SYM	93959	2022	wikidata-p3872-2026-12-07
 YBG	93750	2019	wikidata-p3872-2026-12-07
@@ -1870,7 +1871,7 @@ TAT	88387	2019	wikidata-p3872-2026-12-07
 VLD	88360	2019	wikidata-p3872-2026-12-07
 KRO	87691	2018	wikidata-p3872-2026-12-07
 BSC	87354	2022	wikidata-p3872-2026-12-07
-JCU	87310	2025	wikidata-p3872-2026-12-07
+JCU	87313	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 PIH	87252	2019	wikidata-p3872-2026-12-07
 KKX	87226	2024	wikidata-p3872-2026-12-07
 GRQ	102589	2025	https://www.cbs.nl/en-gb/figures/detail/37478eng
@@ -1894,7 +1895,7 @@ ILP	84591	2022	wikidata-p3872-2026-12-07
 TIR	84381	2022	wikidata-p3872-2026-12-07
 YUY	84336	2019	wikidata-p3872-2026-12-07
 RJH	84000	2018	wikidata-p3872-2026-12-07
-ATM	83853	2022	wikidata-p3872-2026-12-07
+ATM	87518	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 BZO	83668	2023	wikidata-p3872-2026-12-07
 OXB	83616	2016	wikidata-p3872-2026-12-07
 CKB	83604	2019	wikidata-p3872-2026-12-07
@@ -1988,7 +1989,7 @@ YEV	66430	2019	wikidata-p3872-2026-12-07
 PDA	66282	2022	wikidata-p3872-2026-12-07
 YGK	65830	2012	wikidata-p3872-2026-12-07
 MJF	65569	2022	wikidata-p3872-2026-12-07
-BJZ	65564	2022	wikidata-p3872-2026-12-07
+BJZ	107324	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 CPQ	65494	2010	wikidata-p3872-2026-12-07
 NVI	65000	2019	wikidata-p3872-2026-12-07
 TBT	64808	2022	wikidata-p3872-2026-12-07
@@ -2041,7 +2042,7 @@ HGR	58210	2019	wikidata-p3872-2026-12-07
 CLV	58177	2022	wikidata-p3872-2026-12-07
 BPT	58136	2019	wikidata-p3872-2026-12-07
 PLN	58100	2019	wikidata-p3872-2026-12-07
-PMG	58001	2022	wikidata-p3872-2026-12-07
+PMG	29301	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 LLF	57851	2022	wikidata-p3872-2026-12-07
 MZV	57505	2018	wikidata-p3872-2026-12-07
 KZR	57370	2022	wikidata-p3872-2026-12-07
@@ -2106,7 +2107,7 @@ CMX	49908	2019	wikidata-p3872-2026-12-07
 ACI	49823	2023	wikidata-p3872-2026-12-07
 HSF	49647	2025	wikidata-p3872-2026-12-07
 GDX	49507	2019	wikidata-p3872-2026-12-07
-CMG	49483	2022	wikidata-p3872-2026-12-07
+CMG	27355	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 GMQ	49247	2022	wikidata-p3872-2026-12-07
 BOY	49200	2019	wikidata-p3872-2026-12-07
 FOG	48972	2023	wikidata-p3872-2026-12-07
@@ -2151,7 +2152,7 @@ BKZ	45450	2019	wikidata-p3872-2026-12-07
 VOL	45244	2022	wikidata-p3872-2026-12-07
 BRD	45102	2019	wikidata-p3872-2026-12-07
 ART	45024	2019	wikidata-p3872-2026-12-07
-LEN	44941	2022	wikidata-p3872-2026-12-07
+LEN	74143	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 DRT	44878	2019	wikidata-p3872-2026-12-07
 JLR	44781	2022	wikidata-p3872-2026-12-07
 MMD	44548	2024	wikidata-p3872-2026-12-07
@@ -2178,7 +2179,7 @@ FAV	41907	2022	wikidata-p3872-2026-12-07
 SLD	41866	2018	wikidata-p3872-2026-12-07
 CZS	41101	2022	wikidata-p3872-2026-12-07
 ENU	41086	2018	wikidata-p3872-2026-12-07
-AEI	40912	2022	wikidata-p3872-2026-12-07
+AEI	38486	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 IPT	40884	2019	wikidata-p3872-2026-12-07
 YTW	40815	2022	wikidata-p3872-2026-12-07
 SPY	40814	2019	wikidata-p3872-2026-12-07
@@ -2303,7 +2304,7 @@ UNK	31822	2019	wikidata-p3872-2026-12-07
 DMU	31223	2022	wikidata-p3872-2026-12-07
 LDH	31133	2022	wikidata-p3872-2026-12-07
 HDF	31038	2018	wikidata-p3872-2026-12-07
-ODB	30797	2025	wikidata-p3872-2026-12-07
+ODB	30775	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 CAW	30773	2022	wikidata-p3872-2026-12-07
 CAH	30698	2014	wikidata-p3872-2026-12-07
 SAB	32400	2025	https://www.cbs.nl/en-gb/figures/detail/82332ENG?q=keyword%3Aair+transport
@@ -2609,7 +2610,7 @@ DRK	13105	2015	wikidata-p3872-2026-12-07
 SZD	13104	2002	wikidata-p3872-2026-12-07
 BRR	13102	2022	wikidata-p3872-2026-12-07
 MTB	13037	2022	wikidata-p3872-2026-12-07
-SLM	13021	2022	wikidata-p3872-2026-12-07
+SLM	25677	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 FUT	13009	2022	wikidata-p3872-2026-12-07
 KGT	12948	2022	wikidata-p3872-2026-12-07
 APJ	12909	2025	wikidata-p3872-2026-12-07
@@ -2706,7 +2707,7 @@ SHL	10365	2022	wikidata-p3872-2026-12-07
 NRA	10362	2022	wikidata-p3872-2026-12-07
 WLK	10346	2019	wikidata-p3872-2026-12-07
 ORV	10304	2019	wikidata-p3872-2026-12-07
-RJL	10304	2022	wikidata-p3872-2026-12-07
+RJL	22615	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 CPD	10289	2019	wikidata-p3872-2026-12-07
 MMO	10286	2024	wikidata-p3872-2026-12-07
 PGH	10256	2022	wikidata-p3872-2026-12-07
@@ -2907,7 +2908,7 @@ GDV	6120	2019	wikidata-p3872-2026-12-07
 SNP	6112	2019	wikidata-p3872-2026-12-07
 NPR	6087	2006	wikidata-p3872-2026-12-07
 BTI	6076	2019	wikidata-p3872-2026-12-07
-QSA	6070	2022	wikidata-p3872-2026-12-07
+QSA	4899	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 FNL	6046	2019	wikidata-p3872-2026-12-07
 AUK	6038	2019	wikidata-p3872-2026-12-07
 LDG	6026	2017	wikidata-p3872-2026-12-07
@@ -3184,7 +3185,7 @@ REA	2115	2019	wikidata-p3872-2026-12-07
 EJN	2110	2022	wikidata-p3872-2026-12-07
 KGX	2110	2019	wikidata-p3872-2026-12-07
 CIK	2106	2019	wikidata-p3872-2026-12-07
-RGS	2098	2022	wikidata-p3872-2026-12-07
+RGS	2463	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 TPJ	2097	2019	wikidata-p3872-2026-12-07
 AIR	2095	2022	wikidata-p3872-2026-12-07
 ZPB	2085	2020	wikidata-p3872-2026-12-07
@@ -3361,7 +3362,7 @@ TEK	874	2019	wikidata-p3872-2026-12-07
 PYB	873	2022	wikidata-p3872-2026-12-07
 FWH	862	2019	wikidata-p3872-2026-12-07
 KCL	860	2019	wikidata-p3872-2026-12-07
-ABC	857	2022	wikidata-p3872-2026-12-07
+ABC	2136	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 CLD	848	2019	wikidata-p3872-2026-12-07
 KBC	836	2019	wikidata-p3872-2026-12-07
 SVS	836	2019	wikidata-p3872-2026-12-07
@@ -3534,7 +3535,7 @@ IXW	328	2022	wikidata-p3872-2026-12-07
 PSX	328	2019	wikidata-p3872-2026-12-07
 CYU	327	2022	wikidata-p3872-2026-12-07
 ANB	324	2019	wikidata-p3872-2026-12-07
-HSK	324	2022	wikidata-p3872-2026-12-07
+HSK	1010	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 UDD	324	2019	wikidata-p3872-2026-12-07
 VQQ	322	2019	wikidata-p3872-2026-12-07
 CSU	320	2023	wikidata-p3872-2026-12-07

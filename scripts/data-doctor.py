@@ -374,7 +374,11 @@ def audit(root, as_of):
     metrics["airport_passenger_at_most_ten"] = very_low
     record("PASSENGER_FRESHNESS", not stale, f"{stale} passenger figures are more than three calendar years old", review=True)
     record("PASSENGER_LOW_OUTLIERS", not very_low, f"{very_low} figures have at most ten annual passengers; verify metric and service", review=True)
-    record("PASSENGER_PROVENANCE", False, "Wikidata query date is not a measurement source, scope or airport identity", review=True)
+    direct_sources = sum(bool(re.fullmatch(r"https://[^\s]+", r["source"])) for r in passengers)
+    metrics["airport_passenger_direct_source_rows"] = direct_sources
+    metrics["airport_passenger_without_direct_source"] = len(passengers) - direct_sources
+    record("PASSENGER_PROVENANCE", direct_sources == len(passengers),
+           f"{len(passengers) - direct_sources} rows lack a direct report URL; a URL alone does not certify scope or airport identity", review=True)
 
     aircraft = tsv(cat / "aircraft-types.tsv")
     airlines = tsv(cat / "airlines.tsv")
