@@ -340,6 +340,30 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-set-filter-collected").clickCompose()
         page.locator("#entity-set-member-collected").filter(Locator.FilterOptions().setHasText("Colosseum")).first().waitFor()
         page.locator("#entity-set-close").clickCompose()
+
+        val sightId = page.url().substringAfterLast("/")
+        var detailRequests = 0
+        page.onRequest { request ->
+            if (request.method() == "GET" && request.url().endsWith("/api/v1/entities/$sightId")) detailRequests++
+        }
+        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        val sights = page.locator("#home-sights-browse-all")
+        val landmarks = page.getByLabel("Collected landmarks", Page.GetByLabelOptions().setExact(true))
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
+        landmarks.waitFor()
+        assertEquals(0, detailRequests, "Collected pins must not request individual entity details")
+
+        // Recreate the screen from persisted catalogue data while its network endpoint is unavailable.
+        var unavailableRequests = 0
+        page.route("**/api/v1/sights/top-1000") { route ->
+            unavailableRequests++
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(503).setBody("Unavailable"))
+        }
+        page.reload()
+        page.waitForCondition { unavailableRequests > 0 }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
+        landmarks.waitFor()
+        assertEquals(0, detailRequests)
     }
 
     @Test
