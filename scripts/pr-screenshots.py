@@ -16,6 +16,7 @@ VIEWS = {
     "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile")],
     "flight-questions": [("flight-questions-wide-dark", "desktop"), ("flight-questions-phone-dark", "mobile")],
     "flight-nearby-sights": [("flight-nearby-sights-wide-dark", "desktop"), ("flight-nearby-sight-dialog-dark", "desktop"), ("flight-nearby-sights-phone-dark", "mobile"), ("flight-nearby-visit-dialog-phone-dark", "mobile")],
+    "airline-brand": [("flight-detail-wordmark-wide-dark", "desktop"), ("flight-detail-wordmark-phone-dark", "mobile"), ("flight-detail-wordmark-phone-dark-3x", "mobile-3x")],
     "airport-weather": [("airport-weather-wide", "desktop"), ("airport-weather-phone", "mobile")],
     "atlas-header": [("atlas-header-wide-dark", "desktop"), ("atlas-header-phone-dark", "mobile")],
     "airport-card": [("airport-card-wide", "desktop"), ("airport-card-phone", "mobile")],
@@ -42,7 +43,8 @@ RULES = [
     (r"homeworldcollections", ("atlas-header", "collections")),
     (r"airportconnection", ("airport-connections",)),
     (r"discoveryprompt|flightdiscovery", ("flight-questions", "flight-nearby-sights")),
-    (r"flightdetail|aviationweather|airlineLogo|flightweather", ("flight-detail",)),
+    (r"flightairline|airlineraster|airlineLogo|catalogue/airline-", ("airline-brand",)),
+    (r"flightdetail|aviationweather|flightweather", ("flight-detail",)),
     (r"flightlist|flightscreen|flightpage|/flights?/|flightsweb", ("flights", "flight-detail")),
     (r"airport", ("airport-card",)),
     (r"unesco", ("unesco",)),
@@ -113,7 +115,7 @@ def select(spec, files):
                 raise ValueError("Use comma-separated view IDs with optional mobile/desktop.")
             group = tokens[0]
             viewport = aliases.get(tokens[1], tokens[1]) if len(tokens) == 2 else None
-            if viewport not in (None, "mobile", "desktop"):
+            if viewport not in (None, "mobile", "desktop", "mobile-3x"):
                 raise ValueError("Unknown viewport: " + str(viewport))
             if group in VIEWS:
                 add(group, viewport)
@@ -156,7 +158,8 @@ def live(repo, pr, head, revision, base):
 
 def validate_files(directory, plan):
     expected = {name + ".png" for name in plan["views"]}
-    sizes = {name: (390, 844) if size == "mobile" else (1440, 1000) for views in VIEWS.values() for name, size in views}
+    viewport_sizes = {"mobile": (390, 844), "desktop": (1440, 1000), "mobile-3x": (1170, 2532)}
+    sizes = {name: viewport_sizes[size] for views in VIEWS.values() for name, size in views}
     actual = set()
     for path in directory.iterdir():
         if path.name == "plan.json":

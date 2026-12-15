@@ -5,24 +5,28 @@ import io.tripventory.shared.art.PlaceArtPack
 import io.tripventory.shared.art.PlaceArtPackIndex
 import io.tripventory.shared.art.PlaceArtSvgSubset
 import java.io.File
+import java.time.LocalDate
 import kotlin.system.exitProcess
 
 /**
  * CLI entry point for `:composeApp:placeArt` (`scripts/place-art.sh`).
- * TV-813 implements `pack`; TV-870 extends this CLI with `validate` and `sheet`.
+ * TV-813 implements `pack`; TV-870 adds `validate`, `sheet`, and `recognize`.
  */
 fun main(args: Array<String>) {
     val exitCode = runPlaceArtCli(args.toList())
     if (exitCode != 0) exitProcess(exitCode)
 }
 
-internal fun runPlaceArtCli(args: List<String>): Int {
+internal fun runPlaceArtCli(args: List<String>, repoRoot: File = File(".")): Int {
     if (args.isEmpty() || args.first() == "--help" || args.first() == "-h") {
         println(USAGE)
         return if (args.isEmpty()) 2 else 0
     }
     return when (val cmd = args.first()) {
         "pack" -> runPackCommand(args.drop(1))
+        "validate" -> runValidateCommand(args.drop(1), repoRoot)
+        "sheet" -> runSheetCommand(args.drop(1), repoRoot)
+        "recognize" -> runRecognizeCommand(args.drop(1), repoRoot)
         else -> {
             System.err.println("Unknown place-art subcommand '$cmd'.\n$USAGE")
             2
@@ -38,12 +42,8 @@ internal fun runPackCommand(args: List<String>): Int {
     var i = 0
     while (i < args.size) {
         when (val arg = args[i]) {
-            "--src" -> {
-                srcDir = File(args.getOrNull(++i) ?: return failArg("Missing value for --src"))
-            }
-            "--out" -> {
-                outDir = File(args.getOrNull(++i) ?: return failArg("Missing value for --out"))
-            }
+            "--src" -> srcDir = File(args.getOrNull(++i) ?: return failArg("Missing value for --src"))
+            "--out" -> outDir = File(args.getOrNull(++i) ?: return failArg("Missing value for --out"))
             "--max-chunk-bytes" -> {
                 val raw = args.getOrNull(++i) ?: return failArg("Missing value for --max-chunk-bytes")
                 maxChunkBytes = raw.toIntOrNull() ?: return failArg("Invalid integer for --max-chunk-bytes: $raw")
@@ -111,6 +111,235 @@ internal fun runPackCommand(args: List<String>): Int {
     return 0
 }
 
+internal fun runValidateCommand(args: List<String>, repoRoot: File = File(".")): Int {
+    var shardArg: String? = null
+    var finalMode = false
+    var artRootOverride: File? = null
+
+    var i = 0
+    while (i < args.size) {
+        when (val arg = args[i]) {
+            "--shard" -> shardArg = args.getOrNull(++i) ?: return failArg("Missing value for --shard")
+            "--final" -> finalMode = true
+            "--art-root" -> artRootOverride = File(args.getOrNull(++i) ?: return failArg("Missing value for --art-root"))
+            else -> return failArg("Unknown flag '$arg' for validate")
+        }
+        i++
+    }
+
+    if ((shardArg == null) == !finalMode) {
+        return failArg("validate requires exactly one of --shard <name> or --final")
+    }
+
+    val mode = if (finalMode) ValidateMode.Final else ValidateMode.Shard(shardArg!!)
+    val resolvedArtRoot = PlaceArtEditionLoader.resolveArtRoot(repoRoot, artRootOverride, shardArg)
+    val report = try {
+        val edition = if (shardArg == "pilot" && !File(resolvedArtRoot, "manifest.json").isFile) {
+            LoadedEdition(repoRoot, resolvedArtRoot, emptySet(), emptySet(), emptyMap(), emptyMap())
+        } else {
+            PlaceArtEditionLoader.load(repoRoot, resolvedArtRoot)
+        }
+        PlaceArtValidator.validate(edition, mode)
+    } catch (e: Exception) {
+        System.err.println("Place-art validate error: ${e.message}")
+        return 1
+    }
+
+    if (!report.passed) {
+        System.err.println("Place-art validate (${report.modeLabel}) FAILED with ${report.errors.size} error(s):")
+        report.errors.forEach { System.err.println("  - $it") }
+        return 1
+    }
+
+    println(
+        "OK validate (${report.modeLabel}): ${report.totalTargetRows} place(s) " +
+            "[REVIEWED=${report.reviewedCount}, DRAWN=${report.drawnCount}, " +
+            "BRIEFED=${report.briefedCount}, REJECTED=${report.rejectedCount}], " +
+            "renderer=${PlaceArtRendererIdentity.currentVersion()}"
+    )
+    return 0
+}
+
+internal fun runSheetCommand(args: List<String>, repoRoot: File = File(".")): Int {
+    var shardArg: String? = null
+    var outFile: File? = null
+    var artRootOverride: File? = null
+
+    var i = 0
+    while (i < args.size) {
+        when (val arg = args[i]) {
+            "--shard" -> shardArg = args.getOrNull(++i) ?: return failArg("Missing value for --shard")
+            "--out" -> outFile = File(args.getOrNull(++i) ?: return failArg("Missing value for --out"))
+            "--art-root" -> artRootOverride = File(args.getOrNull(++i) ?: return failArg("Missing value for --art-root"))
+            else -> return failArg("Unknown flag '$arg' for sheet")
+        }
+        i++
+    }
+
+    val targetShard = shardArg ?: return failArg("sheet requires --shard <name>")
+    val resolvedArtRoot = PlaceArtEditionLoader.resolveArtRoot(repoRoot, artRootOverride, targetShard)
+    val slug = targetShard.replace('/', '-')
+    val targetOut = outFile ?: File(repoRoot, "build/place-art/sheets/$slug.png")
+
+    return try {
+        val edition = if (targetShard == "pilot" && !File(resolvedArtRoot, "manifest.json").isFile) {
+            LoadedEdition(repoRoot, resolvedArtRoot, emptySet(), emptySet(), emptyMap(), emptyMap())
+        } else {
+            PlaceArtEditionLoader.load(repoRoot, resolvedArtRoot)
+        }
+        val (title, items) = PlaceArtContactSheetGenerator.collectItems(edition, targetShard)
+        PlaceArtContactSheetGenerator.generate(title, items, targetOut)
+        println("Generated contact sheet (${items.size} place(s)) -> ${targetOut.path}")
+        0
+    } catch (e: Exception) {
+        System.err.println("Place-art sheet failed: ${e.message}")
+        1
+    }
+}
+
+internal fun runRecognizeCommand(args: List<String>, repoRoot: File = File(".")): Int {
+    if (args.isEmpty()) return failArg("recognize requires subcommand 'prepare' or 'record'")
+    return when (val sub = args.first()) {
+        "prepare" -> runRecognizePrepare(args.drop(1), repoRoot)
+        "record" -> runRecognizeRecord(args.drop(1), repoRoot)
+        else -> failArg("Unknown recognize subcommand '$sub' (expected prepare|record)")
+    }
+}
+
+private fun runRecognizePrepare(args: List<String>, repoRoot: File): Int {
+    var shardArg: String? = null
+    var artKeyFilter: String? = null
+    var outDir: File? = null
+    var seed: String? = null
+    var artRootOverride: File? = null
+
+    var i = 0
+    while (i < args.size) {
+        when (val arg = args[i]) {
+            "--shard" -> shardArg = args.getOrNull(++i) ?: return failArg("Missing value for --shard")
+            "--art-key" -> artKeyFilter = args.getOrNull(++i) ?: return failArg("Missing value for --art-key")
+            "--out" -> outDir = File(args.getOrNull(++i) ?: return failArg("Missing value for --out"))
+            "--seed" -> seed = args.getOrNull(++i) ?: return failArg("Missing value for --seed")
+            "--art-root" -> artRootOverride = File(args.getOrNull(++i) ?: return failArg("Missing value for --art-root"))
+            else -> return failArg("Unknown flag '$arg' for recognize prepare")
+        }
+        i++
+    }
+
+    val targetShard = shardArg ?: return failArg("recognize prepare requires --shard <name>")
+    val resolvedArtRoot = PlaceArtEditionLoader.resolveArtRoot(repoRoot, artRootOverride, targetShard)
+    val slug = targetShard.replace('/', '-')
+    val targetOut = outDir ?: File(repoRoot, "build/place-art/recognition/$slug")
+
+    return try {
+        val edition = PlaceArtEditionLoader.load(repoRoot, resolvedArtRoot)
+        val res = PlaceArtRecognitionEngine.prepare(
+            edition = edition,
+            shardArg = targetShard,
+            outDir = targetOut,
+            artKeyFilter = artKeyFilter,
+            seed = seed
+        )
+        println(
+            "Prepared G4 blind recognition packet ${res.testId} (${res.itemCount} item(s)): " +
+                "packet=${res.packetFile.path} key=${res.keyFile.path}"
+        )
+        0
+    } catch (e: Exception) {
+        System.err.println("Place-art recognize prepare failed: ${e.message}")
+        1
+    }
+}
+
+private fun runRecognizeRecord(args: List<String>, repoRoot: File): Int {
+    var keyFile: File? = null
+    var answersFile: File? = null
+    var reviewer: String? = null
+    var authorOverride: String? = null
+    var reviewedOn = LocalDate.now().toString()
+    var updateRegistry = false
+    var artRootOverride: File? = null
+    var shardHint: String? = null
+    val itemIds = mutableListOf<String>()
+    val choices = mutableListOf<String>()
+
+    var i = 0
+    while (i < args.size) {
+        when (val arg = args[i]) {
+            "--key" -> keyFile = File(args.getOrNull(++i) ?: return failArg("Missing value for --key"))
+            "--answers" -> answersFile = File(args.getOrNull(++i) ?: return failArg("Missing value for --answers"))
+            "--item" -> itemIds += args.getOrNull(++i) ?: return failArg("Missing value for --item")
+            "--choice" -> choices += args.getOrNull(++i) ?: return failArg("Missing value for --choice")
+            "--reviewer" -> reviewer = args.getOrNull(++i) ?: return failArg("Missing value for --reviewer")
+            "--author" -> authorOverride = args.getOrNull(++i) ?: return failArg("Missing value for --author")
+            "--date" -> reviewedOn = args.getOrNull(++i) ?: return failArg("Missing value for --date")
+            "--update-registry" -> updateRegistry = true
+            "--art-root" -> artRootOverride = File(args.getOrNull(++i) ?: return failArg("Missing value for --art-root"))
+            "--shard" -> shardHint = args.getOrNull(++i) ?: return failArg("Missing value for --shard")
+            else -> return failArg("Unknown flag '$arg' for recognize record")
+        }
+        i++
+    }
+
+    val resolvedKey = keyFile ?: return failArg("recognize record requires --key <answer-key.json>")
+    val resolvedReviewer = reviewer ?: return failArg("recognize record requires --reviewer <id>")
+    if (itemIds.size != choices.size) {
+        return failArg("Each --item must be paired with a --choice")
+    }
+
+    val submissions = linkedMapOf<String, String>()
+    if (answersFile != null) {
+        try {
+            submissions.putAll(PlaceArtRecognitionEngine.readSubmissionsFile(answersFile))
+        } catch (e: Exception) {
+            System.err.println("Cannot read --answers file: ${e.message}")
+            return 1
+        }
+    }
+    for (idx in itemIds.indices) {
+        submissions[itemIds[idx]] = choices[idx]
+    }
+    if (submissions.isEmpty()) {
+        return failArg("recognize record requires --item/--choice or --answers <file>")
+    }
+
+    val effectiveShardHint = shardHint ?: runCatching {
+        if (resolvedKey.isFile) {
+            kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+                .decodeFromString<RecognitionAnswerKey>(resolvedKey.readText(Charsets.UTF_8)).shard
+        } else null
+    }.getOrNull()
+    val resolvedArtRoot = PlaceArtEditionLoader.resolveArtRoot(repoRoot, artRootOverride, effectiveShardHint)
+    return try {
+        val edition = PlaceArtEditionLoader.load(repoRoot, resolvedArtRoot)
+        val res = PlaceArtRecognitionEngine.record(
+            edition = edition,
+            keyFile = resolvedKey,
+            submissions = submissions,
+            reviewer = resolvedReviewer,
+            authorOverride = authorOverride,
+            reviewedOn = reviewedOn,
+            updateRegistry = updateRegistry
+        )
+        for (o in res.outcomes) {
+            println(
+                "Recorded ${o.artKey} attempt #${o.attemptNumber}: " +
+                    "correct=${o.correct}, registryUpdated=${o.registryUpdated}"
+            )
+        }
+        if (!res.passed) {
+            System.err.println("Place-art recognize record reported ${res.errors.size} issue(s):")
+            res.errors.forEach { System.err.println("  - $it") }
+            1
+        } else {
+            0
+        }
+    } catch (e: Exception) {
+        System.err.println("Place-art recognize record failed: ${e.message}")
+        1
+    }
+}
+
 private fun failArg(message: String): Int {
     System.err.println("$message\n$USAGE")
     return 2
@@ -121,4 +350,20 @@ private const val USAGE = """Usage: scripts/place-art.sh <subcommand> [options]
 Subcommands:
   pack [--src <dir>] [--out <dir>] [--max-chunk-bytes <bytes>]
        Validates every SVG in <src> against the strict place-art subset and compiles
-       deterministic <512 KB binary pack chunks + places-index.bin into <out>."""
+       deterministic <512 KB binary pack chunks + places-index.bin into <out>.
+
+  validate (--shard <name> | --final) [--art-root <dir>]
+       Runs G1 (structure + 24dp silhouette legibility), G2 (32x32 whole-edition
+       silhouette IoU + sibling ICON distinction), factual review checks, and bound
+       artwork-review evidence verification (plus rendererVersion).
+
+  sheet --shard <name> [--out <file>] [--art-root <dir>]
+       Renders a deterministic PNG contact sheet (24/48/128 dp x ghost/inked x dark/light).
+
+  recognize prepare --shard <name> [--art-key <key>] [--out <dir>] [--seed <seed>] [--art-root <dir>]
+       Emits blind ICON renders + 5 shuffled nearest candidates without answer leakage.
+
+  recognize record --key <answer-key.json> (--item <id> --choice <1..5|text> | --answers <json>)
+                   --reviewer <id> [--author <id>] [--date <yyyy-MM-dd>] [--update-registry] [--art-root <dir>]
+       Records the independent reviewer's G4 answer in artwork-reviews and optionally promotes
+       the registry row to REVIEWED once all G1-G4 checks and bindings pass."""

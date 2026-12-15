@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-matterhorn",
+  "placeSha256": "5fba6955c0f9d05143d3faf02095dd8593287a3452cc8d49e9694b5b118e4c6c",
+  "briefSha256": "31adb6ce01c83bab850c5c2f2ba1b1533aa817fea02f4033f3038ddc6b4462fb",
+  "author": "fixture-brief-author",
+  "reviewer": "fixture-factual-reviewer",
+  "reviewedOn": "2026-12-15",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Matterhorn_from_Domh%C3%BCtte_-_2.jpg",
+      "title": "Matterhorn Zermatt profile",
+      "author": "Zermatt Contributor",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Wikimedia Commons, CC BY-SA 4.0",
+      "features": [
+        "asymmetric pointed mountain horn with sweeping ridge",
+        "steep dark rock face contrasting with snow"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://www.swisstopo.admin.ch/en/matterhorn",
+      "title": "swisstopo Matterhorn elevation profile",
+      "author": "swisstopo",
+      "licence": "CC BY 4.0",
+      "attribution": "Federal Office of Topography swisstopo, CC BY 4.0",
+      "features": [
+        "asymmetric pointed mountain horn with sweeping ridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
