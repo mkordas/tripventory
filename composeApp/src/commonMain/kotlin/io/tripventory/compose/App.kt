@@ -803,7 +803,6 @@ fun App(
                 if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
                     item {
                         Spacer(Modifier.height(8.dp))
-                        Text(strings.text(UiText.SHARED_UI_NOTE), style = MaterialTheme.typography.labelSmall)
                         TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
                             Text(strings.text(UiText.GEO_CREDIT), style = MaterialTheme.typography.labelSmall)
                         }
