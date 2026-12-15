@@ -134,13 +134,13 @@ internal fun FlightDetailPage(
                 }
                 Column(Modifier.width(secondaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     FlightCountryStayCard(flight, api, strings, onCountriesChanged)
-                    FlightDiscoveryPrompts(flight.id, api, strings, airports, travelApi, onOpenPlace, onCountriesChanged)
                     FlightTimeZoneCard(flight, origin, destination, strings)
                     FlightAircraftCard(flight, strings, names)
                     FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                 }
             }
         }
+        FlightDiscoveryPrompts(flight.id, api, strings, airports, travelApi, onOpenPlace, onCountriesChanged)
         FlightActionsRow(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, onRemoved)
     }
 }
