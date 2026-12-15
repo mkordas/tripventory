@@ -140,7 +140,7 @@ internal fun AirportRarityCard(airport: AirportSnapshotEntryDto, modifier: Modif
         modifier = modifier.rarityGlow(tier).testTag("airport-card-${airport.iataCode}")
     ) {
         Column(
-            Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0f)))).padding(if (compact) 8.dp else 14.dp),
+            Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0f)))).padding(if (compact) 12.dp else 14.dp),
             verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)
         ) { content() }
     }

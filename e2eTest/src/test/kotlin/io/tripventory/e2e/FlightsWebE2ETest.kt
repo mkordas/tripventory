@@ -79,11 +79,20 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(page.locator("#flight-detail-countdown").textContent().orEmpty().contains("years"))
         assertEquals(0, page.locator("[id^='airport-rarity-explanation-']").count(), "Rarity explanation belongs in the airport details")
         assertEquals(0, page.locator("[id^='airport-collector-state-']").count(), "Personal airport history must not clutter the route")
+        page.locator("#flight-header-wide").waitFor()
+        val headerBounds = page.locator("#flight-detail-header").boundingBox()!!
+        val identityBounds = page.locator("#flight-detail-number").boundingBox()!!
+        val routeBounds = page.locator("#flight-detail-route-horizontal").boundingBox()!!
+        val bookingBounds = page.locator("#flight-header-booking-region").boundingBox()!!
+        assertTrue(headerBounds.width >= 1100, "Wide flight detail should use the available desktop canvas")
+        assertTrue(headerBounds.height <= 200, "Wide header must not consume a full vertical section: ${headerBounds.height}")
+        assertTrue(identityBounds.x + identityBounds.width < routeBounds.x, "Identity must precede route")
+        assertTrue(routeBounds.x + routeBounds.width <= bookingBounds.x, "Booking belongs beside the route on desktop")
+        assertTrue(kotlin.math.abs(routeBounds.y + routeBounds.height / 2 - bookingBounds.y - bookingBounds.height / 2) <= 24, "Desktop regions share a row")
         captureEvidence("flight-detail-wide-dark")
         departureTile.clickCompose()
         val airportDetails = page.locator("#flight-airport-details-KRK")
         airportDetails.waitFor()
-        captureEvidence("flight-detail-airport-details-wide-dark")
         page.locator("#flight-airport-close-KRK").clickComposeAndDismiss()
         airportDetails.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         arrivalTile.clickCompose()
@@ -99,7 +108,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.getByText("No time change: both airports are on UTC+2.").waitFor()
         revealBelow(page.locator("#flight-detail-aircraft"))
         revealBelow(weather)
-        captureEvidence("flight-detail-wide-dark-sections")
         revealBelow(page.locator("#flight-detail-share"))
         revealBelow(page.locator("#flight-detail-calendar"))
         revealBelow(remove)
@@ -114,6 +122,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val destinationBounds = arrivalTile.boundingBox()!!
         assertTrue(originBounds.x + originBounds.width <= destinationBounds.x, "Mobile route endpoints must be side by side")
         assertTrue(kotlin.math.abs(originBounds.y - destinationBounds.y) < 20.0, "Mobile route endpoints must share a row")
+        page.locator("#flight-header-compact").waitFor()
+        val phoneHeader = page.locator("#flight-detail-header").boundingBox()!!
+        assertTrue(phoneHeader.height <= 300, "Compact mobile header must leave room for details: ${phoneHeader.height}")
+        assertTrue(originBounds.x - phoneHeader.x >= 0 && destinationBounds.x + destinationBounds.width <= phoneHeader.x + phoneHeader.width + 1, "Route stays inside the padded header")
         captureEvidence("flight-detail-phone-dark")
         revealBelow(country)
         revealBelow(counted)

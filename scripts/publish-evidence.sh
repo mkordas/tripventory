@@ -12,7 +12,29 @@ title="${TITLE:-$(gh api "repos/$repo/pulls/$pr" --jq .title)}"
 sha="$(printf '%s' "${3:-$(git rev-parse HEAD)}" | cut -c1-7)"
 # One file per view name: the same PNG can appear under several artifact paths.
 mapfile -t shots < <(find "$dir" -path '*/evidence/*.png' | sort | awk -F/ '!seen[$NF]++')
-if [ "${#shots[@]}" -eq 0 ]; then echo "No evidence screenshots under $dir."; exit 0; fi
+# Explicit checkpoint IDs are PR metadata, not edits to the test suite. Until the
+# full PR-scoped selector lands, leave legacy behaviour unchanged without a field.
+spec="$(gh api "repos/$repo/pulls/$pr" --jq '.body // ""' | tr -d '\r' | sed -n 's/^[[:space:]]*Screenshots:[[:space:]]*//p')"
+if [ -n "$spec" ] && [ "$spec" != auto ]; then
+  if [ "$spec" = none ]; then
+    shots=()
+  else
+    IFS=',' read -r -a requested <<< "$spec"
+    selected=()
+    for entry in "${requested[@]}"; do
+      name="$(printf '%s' "$entry" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+      [[ "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "Use exact screenshot checkpoint IDs: $name" >&2; exit 1; }
+      found=""
+      for f in "${shots[@]}"; do
+        if [ "$(basename "$f" .png)" = "$name" ]; then found="$f"; break; fi
+      done
+      [ -n "$found" ] || { echo "Missing requested screenshot: $name" >&2; exit 1; }
+      if [[ ! " ${selected[*]} " == *" $found "* ]]; then selected+=("$found"); fi
+    done
+    shots=("${selected[@]}")
+  fi
+fi
+if [ "${#shots[@]}" -eq 0 ]; then echo "No requested evidence screenshots under $dir."; exit 0; fi
 tv="$(printf '%s' "$title" | grep -oE 'TV-[0-9]+' | head -n 1 || true)"; tv="${tv:-PR-$pr}"
 url="https://x-access-token:${token}@github.com/${repo}.git"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
