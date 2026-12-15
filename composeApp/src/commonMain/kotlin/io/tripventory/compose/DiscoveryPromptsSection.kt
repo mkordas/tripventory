@@ -155,14 +155,14 @@ fun DiscoveryPromptsSection(
             Modifier
                 .background(
                     Brush.verticalGradient(
-                        listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), Color.Transparent)
+                        listOf(MaterialTheme.colorScheme.surfaceContainerHigh, Color.Transparent)
                     )
                 )
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconBadge(Icons.Default.Star, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
+                IconBadge(Icons.Default.Star, MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant)
                 Column(Modifier.weight(1f)) {
                     Text(strings.text(UiTextDiscovery.TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
@@ -172,12 +172,12 @@ fun DiscoveryPromptsSection(
                     )
                 }
                 if (prompts.isNotEmpty()) {
-                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
                         Text(
                             prompts.size.toString(),
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -355,7 +355,7 @@ private fun PromptCard(
     val (icon, container, content) = when (kind) {
         DiscoveryPromptKind.NEARBY_WONDER -> Triple(
             CollectibleEmblems.of(DiscoveryPromptLogic.pinOf(prompt)),
-            MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer
+            MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant
         )
         DiscoveryPromptKind.OPEN_JAW_GAP -> Triple(TripventoryIcons.Route, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
         else -> Triple(TripventoryIcons.Flight, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
@@ -384,7 +384,8 @@ private fun PromptCard(
                         airportTier = airportTier,
                         onAirport = onAirport,
                         onSight = { sight -> onSight(sight, pin) },
-                        modifier = Modifier.testTag("discovery-sentence")
+                        modifier = Modifier.testTag("discovery-sentence"),
+                        showSightIcon = false
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (DiscoveryPromptLogic.canAnswerStay(prompt)) {
@@ -463,8 +464,8 @@ internal fun VisitSheet(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(strings.text(UiTextDiscovery.VISIT_TITLE), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     DiscoveryPromptLogic.visitHint(strings, prompt)?.let {
-                        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-                            Text(it, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                            Text(it, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     StepDateField(value = date, onValueChange = { date = it }, label = strings.text(UiTextDiscovery.VISIT_DATE), tag = "discovery-visit-date", optional = false)
