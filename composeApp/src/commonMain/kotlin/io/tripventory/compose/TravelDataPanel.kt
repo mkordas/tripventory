@@ -356,17 +356,17 @@ internal fun VisitHistoryCard(
                 )
             }
         }
-            justDeleted.forEach { gone ->
-                VisitUndoRow(strings, gone.placeName) {
-                    scope.launch {
-                        runCatching { api.restoreActivity(gone.activityId) }
-                            .onSuccess { justDeleted = justDeleted - gone; message = strings.text(UiTextVisitEdit.RESTORED); refreshTimeline() }
-                            .onFailure { message = strings.text(UiTextVisitEdit.RESTORE_FAILED) }
-                    }
+        justDeleted.forEach { gone ->
+            VisitUndoRow(strings, gone.placeName) {
+                scope.launch {
+                    runCatching { api.restoreActivity(gone.activityId) }
+                        .onSuccess { justDeleted = justDeleted - gone; message = strings.text(UiTextVisitEdit.RESTORED); refreshTimeline() }
+                        .onFailure { message = strings.text(UiTextVisitEdit.RESTORE_FAILED) }
                 }
             }
-            timeline.take(50).forEach { entry ->
-                key(entry.id) {
+        }
+        timeline.take(50).forEach { entry ->
+            key(entry.id) {
                 var details by remember { mutableStateOf(false) }
                 val startsOn = entry.startsOn
                 val endsOn = entry.endsOn
@@ -392,60 +392,60 @@ internal fun VisitHistoryCard(
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                 ) {
-                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                            Icon(
-                                if (entry.eventType == "TRANSPORT_STOP") TripventoryIcons.Route else StatIcons.Place,
-                                contentDescription = null, tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(12.dp).size(24.dp)
-                            )
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                                Icon(
+                                    if (entry.eventType == "TRANSPORT_STOP") TripventoryIcons.Route else StatIcons.Place,
+                                    contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(12.dp).size(24.dp)
+                                )
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    entry.placeName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.testTag("visit-timeline-entry-${entry.id}")
+                                )
+                                Text(dateSummary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (entry.eventType == "TRANSPORT_STOP") {
+                                    Text(eventLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            IconButton(onClick = { details = !details }) {
+                                Icon(StatIcons.Info, contentDescription = strings.text(UiTextSightAchievements.DETAILS))
+                            }
                         }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        entry.notes?.takeIf(String::isNotBlank)?.let {
+                            Text(it, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        if (details) {
                             Text(
-                                entry.placeName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.testTag("visit-timeline-entry-${entry.id}")
+                                "$eventLabel · $dateSummary$precisionLabel$activity$mode$ordinal",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Text(dateSummary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            if (entry.eventType == "TRANSPORT_STOP") {
-                                Text(eventLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
+                            Text(
+                                "${entry.source} · ${entry.confidence}",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                        IconButton(onClick = { details = !details }) {
-                            Icon(StatIcons.Info, contentDescription = strings.text(UiTextSightAchievements.DETAILS))
-                        }
+                        val episodeId = VisitEditLogic.episodeId(entry)
+                        if (episodeId != null && VisitEditLogic.isEditable(entry)) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            TextButton(onClick = { editing = entry }, modifier = Modifier.testTag("visit-edit-${entry.id}")) { Text(strings.text(UiText.EDIT)) }
+                            TextButton(
+                                onClick = {
+                                    scope.launch {
+                                        runCatching { api.deleteVisit(episodeId) }
+                                            .onSuccess { justDeleted = justDeleted + entry; message = null; refreshTimeline() }
+                                            .onFailure { message = strings.text(UiTextVisitEdit.DELETE_FAILED) }
+                                    }
+                                },
+                                modifier = Modifier.testTag("visit-delete-${entry.id}")
+                            ) { Text(strings.text(UiTextVisitEdit.DELETE)) }
                     }
-                    entry.notes?.takeIf(String::isNotBlank)?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium)
-                    }
-                    if (details) {
-                        Text(
-                            "$eventLabel · $dateSummary$precisionLabel$activity$mode$ordinal",
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            "${entry.source} · ${entry.confidence}",
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                val episodeId = VisitEditLogic.episodeId(entry)
-                if (episodeId != null && VisitEditLogic.isEditable(entry)) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = { editing = entry }, modifier = Modifier.testTag("visit-edit-${entry.id}")) { Text(strings.text(UiText.EDIT)) }
-                    TextButton(
-                        onClick = {
-                            scope.launch {
-                                runCatching { api.deleteVisit(episodeId) }
-                                    .onSuccess { justDeleted = justDeleted + entry; message = null; refreshTimeline() }
-                                    .onFailure { message = strings.text(UiTextVisitEdit.DELETE_FAILED) }
-                            }
-                        },
-                        modifier = Modifier.testTag("visit-delete-${entry.id}")
-                    ) { Text(strings.text(UiTextVisitEdit.DELETE)) }
-                }
-                }
-                }
                 }
             }
+            }
+        }
     }
     editing?.let { target ->
         VisitEditSheet(api, target, onDismiss = { editing = null }, onSaved = {
