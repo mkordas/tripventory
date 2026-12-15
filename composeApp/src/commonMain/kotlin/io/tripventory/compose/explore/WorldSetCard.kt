@@ -219,7 +219,8 @@ internal fun WorldSetCard(
                         stateDescription = strings.text(UiTextWorld.EXPLORE_SET_PROGRESS, summary.collected, summary.total)
                     }.testTag("world-set-progress-${summary.id}"))
                 Text("${(summary.fraction() * 100).roundToInt()}%",
-                    style = MaterialTheme.typography.labelLarge, color = tint)
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (summary.collected == 0) MaterialTheme.colorScheme.onSurfaceVariant else tint)
             }
             WorldSetProgressBar(summary.fraction(), tint)
 

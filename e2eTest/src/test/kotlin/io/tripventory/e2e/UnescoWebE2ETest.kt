@@ -106,7 +106,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         val capture = page.locator("#global-quick-capture")
         assertThat(capture).hasCount(1)
-        assertThat(capture).containsText("Add to your history")
+        assertThat(capture).hasText("Add")
+        val captureBounds = requireNotNull(capture.boundingBox())
+        assertTrue(captureBounds.height >= 48.0 && captureBounds.width <= 128.0,
+            "The phone header should expose a compact, single-line add action")
         if (evidenceRequested("collections-explore-header-phone")) {
             capture.scrollComposeIntoView(bottomInset = 112.0)
             captureEvidence("collections-explore-header-phone")

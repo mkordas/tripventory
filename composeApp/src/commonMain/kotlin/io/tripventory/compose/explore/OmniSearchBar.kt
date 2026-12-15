@@ -542,8 +542,8 @@ internal fun OmniSearchResultRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (item.unescoKind != null) {
-            PlaceArt(item.artKey, CollectibleCategory.fromPlaceCode(item.attractionCategory),
-                if (item.visited) InkState.INKED else InkState.GHOST, 48.dp)
+            CollectionArtwork(item.artKey, item.attractionCategory, item.unescoKind, item.visited,
+                fallbackCategory = item.unescoKind.emblem())
         } else if (item.artKey != null) {
             PlaceArt(item.artKey, CollectibleCategory.fromPlaceCode(item.attractionCategory),
                 if (item.visited) InkState.INKED else InkState.GHOST, 48.dp,
@@ -560,22 +560,21 @@ internal fun OmniSearchResultRow(
                 text = item.title,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            item.unescoKind?.let {
-                UnescoKindLabel(it)
-                UnescoAttractionMetadata(item.attractionCategory, item.worldSetCodes)
-            }
+            item.unescoKind?.let { UnescoKindLabel(it) }
+            // The official classification already identifies heritage; don't repeat the search filter.
+            // Full taxonomy and cross-listed sets remain available in the entity detail.
             val meta = listOfNotNull(
-                strings.text(item.category.labelKey()),
+                strings.text(item.category.labelKey()).takeIf { item.unescoKind == null },
                 item.subtitle
             ).joinToString(" · ")
-            Text(
+            if (meta.isNotBlank()) Text(
                 text = meta,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }

@@ -481,15 +481,15 @@ fun App(
                                 if (selectedDestination == AppDestination.EXPLORE) {
                                     FilledTonalButton(
                                         onClick = { showQuickCapture = true },
-                                        modifier = Modifier.widthIn(max = 160.dp).heightIn(min = 48.dp)
+                                        modifier = Modifier.heightIn(min = 48.dp)
                                             .testTag("global-quick-capture"),
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                                     ) {
                                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text(strings.text(UiTextQuickCapture.TITLE),
+                                        Text(strings.text(UiTextQuickCapture.ACTION),
                                             style = MaterialTheme.typography.labelLarge,
-                                            maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
                                 if (!expandedLayout) {
@@ -498,7 +498,7 @@ fun App(
                                         modifier = Modifier.testTag("navigation-options")
                                     ) {
                                         Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
-                                }
+                                    }
                                 }
                             }
                         }

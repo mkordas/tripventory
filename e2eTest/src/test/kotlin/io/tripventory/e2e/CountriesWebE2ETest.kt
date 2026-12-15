@@ -16,7 +16,7 @@ class CountriesWebE2ETest : WebE2ESupport() {
         if (!evidenceRequested("collections-wide") && !evidenceRequested("collections-phone")) return@withFailureArtifact
         page.navigate("$webBaseUrl/#/explore/collections")
         createParisCollection()
-        captureResponsiveEvidence("collections-wide", "collections-phone", page.locator("#collection-picker"))
+        captureResponsiveEvidence("collections-wide", "collections-phone", page.locator("[id^=collection-member-row-]").first())
     }
 
     @Test
