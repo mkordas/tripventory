@@ -1,0 +1,15 @@
+# Only reviewed records; absence means an unverified legacy estimate, not zero or verified data.
+# period = observation year/date, or undated for a structural fact; reviewed_on is the review date, not the measurement date.
+metric	key	value	period	status	scope	source	reviewed_on
+ARRIVALS	ES	96770515	2025	OFFICIAL_PROVISIONAL	INE FRONTUR international tourist arrivals, December 2025 cumulative table; provisional release, separate from leisure-share estimate	https://www.ine.es/dyngs/Prensa/en/FRONTUR1225.htm	2026-12-15
+ARRIVALS	MV	2246516	2025	OFFICIAL	Visit Maldives annual tourist arrivals, as published in quarterly insights Q1 2026; no independent leisure-share revision	https://corporate.visitmaldives.com/news/quarterly-insights-q1-2026-tourism-performance-and-demand-outlook/	2026-12-15
+POPULATION	AQ	0	undated	NO_PERMANENT_RESIDENTS	No permanent human inhabitants; research personnel excluded	https://legacy.bas.ac.uk/about_antarctica/environment/waste/index.php	2026-12-15
+POPULATION	BONAIRE	27611	2026-01-01	OFFICIAL	Registered residents	https://www.cbs.nl/en-gb/news/2026/22/population-of-the-caribbean-netherlands-up-by-over-1-2-thousand-in-2025	2026-12-15
+POPULATION	BQ	33229	2026-01-01	OFFICIAL_DERIVED	Sum of the three CBS registered resident counts; not an additional territory population	https://www.cbs.nl/en-gb/news/2026/22/population-of-the-caribbean-netherlands-up-by-over-1-2-thousand-in-2025	2026-12-15
+POPULATION	GS	0	undated	NO_PERMANENT_RESIDENTS	Government and research staff are not permanent residents	https://gov.gs/about-sgssi/	2026-12-15
+POPULATION	IO	0	undated	NO_PERMANENT_RESIDENTS	UK government profile; temporary base personnel excluded; no assertion about sovereignty or Chagossian rights	https://www.gov.uk/government/publications/british-indian-ocean-territory-knowledge-base-profile/british-indian-ocean-territory-knowledge-base-profile	2026-12-15
+POPULATION	PL	37333000	2025-12-31	OFFICIAL_ROUNDED	GUS year-end population; published in thousands	https://plwliczbach.stat.gov.pl/PL/index.html	2026-12-15
+POPULATION	SABA	2270	2026-01-01	OFFICIAL	Registered residents	https://www.cbs.nl/en-gb/news/2026/22/population-of-the-caribbean-netherlands-up-by-over-1-2-thousand-in-2025	2026-12-15
+POPULATION	SINT_EUSTATIUS	3348	2026-01-01	OFFICIAL	Registered residents	https://www.cbs.nl/en-gb/news/2026/22/population-of-the-caribbean-netherlands-up-by-over-1-2-thousand-in-2025	2026-12-15
+POPULATION	TF	0	undated	NO_PERMANENT_RESIDENTS	TAAF authority; rotating scientific and technical staff excluded	https://taaf.fr/collectivites/presentation/	2026-12-15
+POPULATION	UM	0	undated	NO_PERMANENT_RESIDENTS	Census island-area description; Midway and Wake staff and contractors are not permanent residents	https://www.census.gov/about/history/stories/monthly/2024/august-2024.html	2026-12-15

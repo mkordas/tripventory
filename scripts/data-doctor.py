@@ -58,6 +58,38 @@ def point_ok(row):
         return False
 
 
+def country_metric_evidence_errors(rows, catalogues):
+    """Check that each claimed source is bound to the exact shipped figure."""
+    errors = []
+    seen = set()
+    allowed = {"OFFICIAL", "OFFICIAL_ROUNDED", "OFFICIAL_DERIVED", "OFFICIAL_PROVISIONAL", "NO_PERMANENT_RESIDENTS"}
+    for row in rows:
+        metric, key = row["metric"], row["key"]
+        identity = (metric, key)
+        if identity in seen:
+            errors.append(f"{metric}/{key}: duplicate provenance")
+        seen.add(identity)
+        if catalogues.get(metric, {}).get(key) != row["value"]:
+            errors.append(f"{metric}/{key}: value differs from catalogue or key is unknown")
+        if row["status"] not in allowed or not row["scope"].strip() or not re.fullmatch(r"https://[^\\s]+", row["source"]):
+            errors.append(f"{metric}/{key}: invalid evidence metadata")
+        try:
+            reviewed = datetime.date.fromisoformat(row["reviewed_on"])
+            period = row["period"]
+            if period == "undated":
+                if row["status"] != "NO_PERMANENT_RESIDENTS":
+                    raise ValueError("undated numerical observation")
+            else:
+                observed = datetime.date(int(period), 12, 31) if re.fullmatch(r"[0-9]{4}", period) else datetime.date.fromisoformat(period)
+                if observed > reviewed:
+                    raise ValueError("observation after review")
+        except ValueError:
+            errors.append(f"{metric}/{key}: invalid observation/review date")
+        if row["status"] == "NO_PERMANENT_RESIDENTS" and (metric != "POPULATION" or row["value"] != "0"):
+            errors.append(f"{metric}/{key}: invalid no-permanent-residents claim")
+    return errors
+
+
 def audit(root, as_of):
     cat = root / CAT
     findings = []
@@ -187,8 +219,17 @@ def audit(root, as_of):
            "Leisure or safety record references an unknown country")
     record("LEISURE_ESTIMATES", not (set(arrivals) - set(shares)),
            f"{len(set(arrivals) - set(shares))} territories rely on a default leisure share", review=True)
-    record("COUNTRY_METRIC_PROVENANCE", False,
-           "Population, arrivals, leisure and safety snapshots lack per-record observation dates and citations", review=True)
+    evidence_catalogues = {"POPULATION": population, "ARRIVALS": arrivals, "LEISURE_SHARE": {k: v for k, v in shares.items() if k != "DEFAULT"}, "SAFETY": safety}
+    evidence = tsv(root / "scripts/data/country-metric-provenance.tsv")
+    evidence_errors = country_metric_evidence_errors(evidence, evidence_catalogues)
+    record("COUNTRY_METRIC_EVIDENCE", not evidence_errors, "; ".join(evidence_errors))
+    proven = {(row["metric"], row["key"]) for row in evidence}
+    for metric, figures in evidence_catalogues.items():
+        covered = sum((metric, key) in proven for key in figures)
+        metrics[f"{metric.lower()}_sourced_records"] = covered
+        missing = len(figures) - covered
+        record("COUNTRY_METRIC_PROVENANCE", missing == 0,
+               f"{metric}: {missing}/{len(figures)} records without reviewed per-record evidence", review=True)
 
     capitals = tsv(cat / "sets/world-capitals.tsv")
     top_cities = tsv(cat / "sets/top-cities.tsv")

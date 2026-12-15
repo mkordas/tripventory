@@ -57,4 +57,8 @@ class TouristArrivalsTest {
         val tiers = (isoCodes.mapNotNull { TouristArrivals.of(it, null) }).mapNotNull { CountryRarity.of(it) }.toSet()
         assertEquals(CountryRarity.entries.toSet(), tiers)
     }
+    @Test
+    fun reviewedRawArrivalsStillUseTheExistingLeisureSharePolicy() {
+        assertEquals(96_770_515L * 85 / 100, TouristArrivals.of("ES", null))
+    }
 }

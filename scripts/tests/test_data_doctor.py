@@ -26,6 +26,18 @@ class DataDoctorTest(unittest.TestCase):
         for value in ("nan", "inf", "91", ""):
             self.assertFalse(doctor.point_ok({"latitude": value, "longitude": "0"}))
 
+    def test_country_metric_evidence_matches_value_and_period(self):
+        row = dict(metric="POPULATION", key="PL", value="100", period="2025-12-31",
+                   status="OFFICIAL_ROUNDED", scope="Year-end population", source="https://example.org/stats",
+                   reviewed_on="2026-01-01")
+        figures = {"POPULATION": {"PL": "100"}}
+        self.assertEqual([], doctor.country_metric_evidence_errors([row], figures))
+        for bad in (dict(row, value="101"), dict(row, key="XX"), dict(row, period="2027"),
+                    dict(row, period="undated"), dict(row, source="not-a-url"),
+                    dict(row, status="NO_PERMANENT_RESIDENTS")):
+            self.assertTrue(doctor.country_metric_evidence_errors([bad], figures))
+        self.assertTrue(doctor.country_metric_evidence_errors([row, row], figures))
+
     def test_shipped_catalogue_has_no_integrity_errors(self):
         report = doctor.audit(doctor.ROOT, datetime.date(2026, 12, 12))
         errors = [f for f in report["findings"] if f["severity"] == "ERROR"]

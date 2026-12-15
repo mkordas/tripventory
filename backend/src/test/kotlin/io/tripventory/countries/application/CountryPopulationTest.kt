@@ -20,4 +20,20 @@ class CountryPopulationTest {
         assertNull(CountryPopulation.of(null, "ATLANTIS"))
         assertTrue(CountryPopulation.of(null, "ALDERNEY")!! < CountryPopulation.of(null, "GUERNSEY_ISLAND")!!)
     }
+    @Test
+    fun populationExcludesTemporaryResearchAndMilitaryStaff() {
+        listOf("AQ", "GS", "IO", "TF", "UM").forEach {
+            assertEquals(0L, CountryPopulation.of(it, null), it)
+        }
+    }
+
+    @Test
+    fun caribbeanNetherlandsPopulationMatchesTheThreeIslandCounts() {
+        val total = listOf("BONAIRE", "SINT_EUSTATIUS", "SABA").sumOf {
+            checkNotNull(CountryPopulation.of("BQ", it))
+        }
+        assertEquals(33_229L, total)
+        assertEquals(total, CountryPopulation.of("BQ", null))
+        assertEquals(37_333_000L, CountryPopulation.of("PL", null))
+    }
 }
