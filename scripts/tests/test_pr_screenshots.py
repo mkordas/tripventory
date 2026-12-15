@@ -54,6 +54,21 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/DevLiveReloadBar.kt"]), (names, []))
         self.assertEqual(screens.select("auto", ["e2eTest/src/test/kotlin/io/tripventory/e2e/PreviewControlsWebE2ETest.kt"]), (names, []))
 
+    def test_airline_wordmark_hidpi_requires_physical_pixels(self):
+        names = [name for name, _ in screens.VIEWS["airline-brand"]]
+        self.assertEqual(screens.select("airline-brand", [])[0], names)
+        self.assertEqual(screens.select("airline-brand mobile-3x", [])[0], [names[2]])
+        self.assertEqual(screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/AirlineRasterSampling.kt"]), (names, []))
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = pathlib.Path(tmp)
+            target = directory / (names[2] + ".png")
+            header = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
+            target.write_bytes(header + (390).to_bytes(4, "big") + (844).to_bytes(4, "big"))
+            with self.assertRaises(ValueError):
+                screens.validate_files(directory, {"views": [names[2]]})
+            target.write_bytes(header + (1170).to_bytes(4, "big") + (2532).to_bytes(4, "big"))
+            screens.validate_files(directory, {"views": [names[2]]})
+
     def test_artifacts_must_be_exact(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = pathlib.Path(tmp)
@@ -101,7 +116,20 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
         self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
         all_views = [name for group in screens.VIEWS.values() for name, _ in group]
-        self.assertEqual(len(screens.scenario_filters(root, all_views)), 11)
+        self.assertEqual(len(screens.scenario_filters(root, all_views)), 16)
+        quick = ["quick-capture-wide", "quick-capture-phone"]
+        quick_owners = screens.scenario_filters(root, quick)
+        self.assertEqual(len(quick_owners), 1)
+        self.assertTrue(quick_owners[0].startswith("io.tripventory.e2e.QuickCaptureWebE2ETest."))
+        self.assertEqual(screens.select("auto", ["e2eTest/src/test/kotlin/io/tripventory/e2e/QuickCaptureWebE2ETest.kt"]), (quick, []))
+        startup = ["web-startup-wide", "web-startup-phone", "web-startup-error"]
+        owners = screens.scenario_filters(root, startup)
+        self.assertEqual(len(owners), 2)
+        self.assertTrue(all(name.startswith("io.tripventory.e2e.StartupWebE2ETest.") for name in owners))
+        for changed in ("composeApp/src/wasmJsMain/resources/index.html",
+                        "composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/main.kt",
+                        "e2eTest/src/test/kotlin/io/tripventory/e2e/StartupWebE2ETest.kt"):
+            self.assertEqual(screens.select("auto", [changed]), (startup, []))
         with self.assertRaises(ValueError):
             screens.scenario_filters(root, ["unknown-view"])
 

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextSightAchievements
 import io.tripventory.shared.api.AchievementObservationDto
 import io.tripventory.shared.api.AttractionAchievementDto
@@ -123,7 +124,7 @@ internal fun AttractionAchievementChecklist(
         if (failed) Text(strings.text(UiTextSightAchievements.FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("sightach-failed"))
         list.forEach { item ->
             val confirmation = item.confirmation
-            val accent = MaterialTheme.colorScheme.primary
+            val accent = TripventorySemanticColors.success
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = if (confirmation != null) accent.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceContainerHigh,

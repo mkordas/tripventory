@@ -722,6 +722,7 @@ fun RoadTripPanel(
                     }
                 }
                 fun addCity(place: PlaceDto) {
+                    if (quickModeRequired || quickFinishRequired) return
                     selectedCities += place
                     cityQuery = ""
                     cityOptions = emptyList()
@@ -730,7 +731,7 @@ fun RoadTripPanel(
                 }
                 OutlinedTextField(
                     value = cityQuery,
-                    enabled = !quickModeRequired,
+                    enabled = !quickModeRequired && !quickFinishRequired,
                     onValueChange = { cityQuery = it; searchCities(it) },
                     modifier = Modifier.fillMaxWidth().bringIntoViewRequester(cityPosition).testTag("road-trip-city-search").focusRequester(cityFocus).onPreviewKeyEvent { event ->
                         val first = cityOptions.firstOrNull()
@@ -745,7 +746,7 @@ fun RoadTripPanel(
                     // Live preview: how far this place is from the last one on the route.
                     val previewKm = selectedCities.lastOrNull()?.let { routeDistance(listOf(it, place)).legsKm.firstOrNull() }
                     OutlinedButton(
-                        onClick = { addCity(place) }, modifier = Modifier.fillMaxWidth()
+                        onClick = { addCity(place) }, enabled = !quickModeRequired && !quickFinishRequired, modifier = Modifier.fillMaxWidth()
                     ) { Text("+ ${place.name}${place.countryName?.takeUnless { it.equals(place.name, true) }?.let { " · $it" } ?: ""}" + (previewKm?.let { " · +${strings.decimal(it, 0)} km" } ?: "") + if (optionIndex == 0) "   ⇥ Tab" else "") }
                 }
                 if (selectedCities.isNotEmpty()) {

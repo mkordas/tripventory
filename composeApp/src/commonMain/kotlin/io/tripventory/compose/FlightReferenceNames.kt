@@ -2,28 +2,42 @@ package io.tripventory.compose
 
 import io.tripventory.compose.resources.readBundledResourceBytes
 import io.tripventory.shared.resources.Utf8Properties
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.LocalDate
 
-/**
- * Offline names for airline designators and aircraft type codes, bundled as flat `.properties` maps
- * (`composeResources/files/catalogue/`). An unknown code simply has no name: the UI then shows the bare code and never guesses.
- */
+/** Offline immutable reference snapshot; retry if loading fails, without mixing partial catalogues. */
 internal object FlightReferenceNames {
-    private var airlines: Map<String, String> = emptyMap()
-    private var aircraft: Map<String, String> = emptyMap()
-    private var loaded = false
+    private data class Snapshot(
+        val airlines: Map<String, String>,
+        val aircraft: Map<String, String>,
+        val identities: FlightAirlineIdentities
+    )
+    private val lock = Mutex()
+    private var snapshot: Snapshot? = null
 
-    suspend fun ensureLoaded() {
-        if (loaded) return
-        airlines = runCatching { Utf8Properties.parseStrict(readBundledResourceBytes("files/catalogue/airlines.properties").decodeToString()) }.getOrDefault(emptyMap())
-        aircraft = runCatching { Utf8Properties.parseStrict(readBundledResourceBytes("files/catalogue/aircraft-types.properties").decodeToString()) }.getOrDefault(emptyMap())
-        loaded = true
+    suspend fun ensureLoaded() = lock.withLock {
+        if (snapshot != null) return@withLock
+        try {
+            suspend fun read(path: String) = readBundledResourceBytes(path).decodeToString()
+            val aircraft = Utf8Properties.parseStrict(read("files/catalogue/aircraft-types.properties"))
+            val identities = parseFlightAirlineIdentities(read(AIRLINE_IDENTITY_PACK)).carriers
+            val names = parseAirlineNameExceptions(read(AIRLINE_NAME_PACK), identities)
+            snapshot = Snapshot(names.legacy, aircraft, FlightAirlineIdentities(identities, names.market, names.historical))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Bare designators remain visible; a subsequent load can retry the whole snapshot.
+        }
     }
 
-    /** Airline from the carrier code when the schedule has one, otherwise from the letters that start the flight number. */
-    fun airlineName(carrierCode: String?, flightNumber: String): String? {
-        val candidates = listOfNotNull(carrierCode?.uppercase(), flightNumber.take(2).uppercase(), flightNumber.take(3).uppercase())
-        return candidates.firstNotNullOfOrNull { airlines[it] }
-    }
+    fun airlineIdentity(carrierCode: String?, flightNumber: String, departure: LocalDate?): ResolvedFlightCarrier? =
+        snapshot?.let { it.identities.resolve(carrierCode, flightNumber, departure, it.airlines) }
+            ?: airlineBrandCode(carrierCode, flightNumber)?.let { ResolvedFlightCarrier(it, it, null) }
 
-    fun aircraftName(typeCode: String?): String? = typeCode?.uppercase()?.let { aircraft[it] }
+    fun airlineName(carrierCode: String?, flightNumber: String): String? =
+        airlineIdentity(carrierCode, flightNumber, null)?.name
+
+    fun aircraftName(typeCode: String?): String? = typeCode?.uppercase()?.let { snapshot?.aircraft?.get(it) }
 }
