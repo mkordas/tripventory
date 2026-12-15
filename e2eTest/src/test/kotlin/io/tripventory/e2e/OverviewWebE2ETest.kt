@@ -245,19 +245,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("cross-browser")
     fun `overview dashboard loads live summary without errors`() = withFailureArtifact {
-        page.navigate(webBaseUrl)
-        val loadedCollections = mutableSetOf<String>()
+        var catalogueRequests = 0
+        var catalogueResponses = 0
+        page.onRequest { request ->
+            if (request.method() == "GET" && request.url().endsWith("/api/v1/sights/top-1000")) catalogueRequests++
+        }
         page.onResponse { response ->
-            if (response.ok() && response.request().method() == "GET") {
-                listOf("/api/v1/sights/top-1000")
-                    .firstOrNull { response.url().endsWith(it) }
-                    ?.let(loadedCollections::add)
+            if (response.ok() && response.request().method() == "GET" && response.url().endsWith("/api/v1/sights/top-1000")) {
+                catalogueResponses++
             }
         }
-        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.navigate(webBaseUrl)
         page.getByText("Your atlas starts with one real memory").waitFor()
         page.getByText("Your travel in numbers").waitFor()
-        page.waitForCondition { loadedCollections.size == 1 }
+        page.waitForCondition { catalogueResponses > 0 }
+        page.locator("#home-sights-browse-all").waitFor()
+        assertEquals(1, catalogueRequests, "Overview should fetch the catalogue once, not once per consumer")
     }
 
     @Test
