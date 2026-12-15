@@ -2,6 +2,8 @@ package io.tripventory.geography.infrastructure.jdbc
 
 import io.tripventory.geography.application.AirportCatalog
 import io.tripventory.geography.domain.Airport
+import io.tripventory.geography.domain.AirportCountryFlag
+import io.tripventory.countries.infrastructure.jdbc.AIRPORT_CONSTITUENT_LATERAL
 import io.tripventory.geography.api.LanguagePreferences
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
@@ -22,7 +24,7 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
     override fun findByIdentifier(identifier: String, languageTag: String): Airport? {
         val language = LanguagePreferences.fromAcceptLanguage(languageTag)
         return jdbc.query(
-            selectSql() + "\n" + """
+            selectSql(includeFlag = true) + "\n" + """
                 WHERE e.lifecycle_status IN ('ACTIVE', 'HISTORICAL', 'CLOSED')
                   AND (
                       upper(trim(a.current_iata_code)) = ?
@@ -38,8 +40,9 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
                 e.id
                 LIMIT 1
             """.trimIndent(),
-            { rs, _ -> mapAirport(rs) },
+            { rs, _ -> mapAirport(rs).copy(countryFlag = mapCountryFlag(rs)) },
             *languageParams(language),
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag,
             identifier, identifier, identifier, identifier, identifier
         ).firstOrNull()
     }
@@ -138,13 +141,20 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
         language.exactTag, language.baseTag, language.exactTag, language.baseTag
     )
 
-    private fun selectSql() = """
+    private fun selectSql(includeFlag: Boolean = false) = """
         SELECT e.id, a.current_iata_code, a.current_icao_code,
                COALESCE(airport_label.name, e.canonical_name) AS canonical_name,
                COALESCE(city_label.name, city.canonical_name) AS city_name,
                COALESCE(country_label.name, country.canonical_name) AS country_name,
                a.latitude, a.longitude, e.lifecycle_status, a.timezone_id,
                a.source_ident, a.website_url, a.wikipedia_url
+               ${if (includeFlag) """,
+                   flag_unit.geo_entity_id AS flag_country_id,
+                   COALESCE(flag_label.name, flag_entity.canonical_name) AS flag_country_name,
+                   flag_unit.map_key AS flag_map_key,
+                   flag_unit.iso_3166_1_alpha2 AS flag_iso_alpha2,
+                   flag_unit.flag_asset_key AS flag_asset_key
+               """ else ""}
           FROM airport_detail a
           JOIN geo_entity e ON e.id = a.geo_entity_id
           LEFT JOIN geo_entity city ON city.id = a.city_geo_entity_id
@@ -167,7 +177,32 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
                ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
                         n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
           ) country_label ON TRUE
+          ${if (includeFlag) flagJoins() else ""}
     """.trimIndent()
+
+    // Reuse the same source-qualified constituent edge as country counting, without
+    // changing the airport's country or any visit/credit semantics.
+    private fun flagJoins() = """
+          ${AIRPORT_CONSTITUENT_LATERAL.replace("airport.geo_entity_id", "a.geo_entity_id")}
+          LEFT JOIN territorial_unit_detail flag_unit
+            ON flag_unit.geo_entity_id = COALESCE(constituent.constituent_id, country.id)
+          LEFT JOIN geo_entity flag_entity ON flag_entity.id = flag_unit.geo_entity_id
+          LEFT JOIN LATERAL (
+              SELECT n.name FROM geo_entity_name n
+               WHERE n.geo_entity_id = flag_entity.id AND lower(n.language_tag) IN (?, ?, 'en')
+               ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                        n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
+          ) flag_label ON TRUE
+    """.trimIndent()
+
+    private fun mapCountryFlag(rs: java.sql.ResultSet): AirportCountryFlag? {
+        val id = rs.getObject("flag_country_id", UUID::class.java) ?: return null
+        val name = rs.getString("flag_country_name") ?: return null
+        val iso = rs.getString("flag_iso_alpha2")?.trim()?.uppercase()?.takeIf { it.length == 2 && it.all { c -> c in 'A'..'Z' } }
+        val asset = rs.getString("flag_asset_key")?.trim()?.takeIf(String::isNotBlank)
+        val key = rs.getString("flag_map_key")?.takeIf(String::isNotBlank) ?: iso ?: asset ?: return null
+        return AirportCountryFlag(id, name, key, iso, asset)
+    }
 
     private fun mapAirport(rs: java.sql.ResultSet) = Airport(
         geoEntityId = rs.getObject("id", UUID::class.java),

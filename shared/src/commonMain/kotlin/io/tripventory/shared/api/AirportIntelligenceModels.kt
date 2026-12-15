@@ -16,11 +16,23 @@ data class AirportDirectoryItemDto(
     val lifecycleStatus: String,
     val timeZoneId: String? = null,
     val websiteUrl: String? = null,
-    val wikipediaUrl: String? = null
+    val wikipediaUrl: String? = null,
+    val countryFlag: AirportCountryFlagDto? = null
 ) {
     val lookupIdentifier: String?
         get() = iataCode ?: icaoCode ?: sourceIdent
 }
+
+/** Display-only canonical territory; not a visited-country assertion. */
+@Serializable
+data class AirportCountryFlagDto(
+    val geoEntityId: String,
+    val name: String,
+    val mapKey: String,
+    val isoAlpha2: String? = null,
+    val flagEmoji: String? = null,
+    val flagAssetKey: String? = null
+)
 
 @Serializable
 data class AirportProfileDto(

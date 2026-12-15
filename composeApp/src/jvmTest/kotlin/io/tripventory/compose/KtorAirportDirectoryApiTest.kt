@@ -57,6 +57,7 @@ class KtorAirportDirectoryApiTest {
             assertEquals("EPKP", results.single().lookupIdentifier)
             assertEquals("PL-0001", results.single().sourceIdent)
             assertNull(results.single().iataCode)
+            assertNull(results.single().countryFlag) // older responses remain compatible
         } finally {
             client.close()
         }
@@ -77,7 +78,8 @@ class KtorAirportDirectoryApiTest {
                         "icaoCode": "EPKK",
                         "name": "Kraków Airport",
                         "lifecycleStatus": "ACTIVE",
-                        "timeZoneId": "Europe/Warsaw"
+                        "timeZoneId": "Europe/Warsaw",
+                        "countryFlag": {"geoEntityId":"pol-id","name":"Poland","mapKey":"POL","isoAlpha2":"PL","flagEmoji":"🇵🇱"}
                       },
                       "mapUrl": "https://www.openstreetmap.org/?mlat=50.0777&mlon=19.7848#map=12/50.0777/19.7848",
                       "weather": {
@@ -119,6 +121,8 @@ class KtorAirportDirectoryApiTest {
             val profile = KtorAirportDirectoryApi(client, "https://api.tripventory.test").airportProfile("KRK")
             assertEquals("/api/v1/airports/KRK", path)
             assertEquals("KRK", profile.airport.iataCode)
+            assertEquals("🇵🇱", profile.airport.countryFlag?.flagEmoji)
+            assertEquals("POL", profile.airport.countryFlag?.mapKey)
             assertEquals(240, profile.weather?.windDirectionDegrees)
             assertEquals("LOW", profile.flightBoard?.delayIndex?.level)
             assertEquals("LO3902", profile.flightBoard?.departures?.single()?.flightNumber)
