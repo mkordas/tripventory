@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Read-only checks for the editorial candidate pool. Python standard library only."""
+import argparse
+import csv
+from collections import defaultdict
+from decimal import Decimal
+from pathlib import Path
+import re
+import sys
+import unicodedata
+from urllib.parse import urlsplit
+
+FIELDS = "id name countries category source aliases wow unique significance appeal iconic".split()
+WEIGHTS = (30, 25, 20, 15, 10)
+SCORES = {Decimal(i) / 2 for i in range(21)}
+SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+def normalized(value):
+    decomposed = unicodedata.normalize("NFKD", value.casefold())
+    return "".join(c for c in decomposed if c.isalnum())
+
+
+def total(values):
+    return sum(value * weight for value, weight in zip(values, WEIGHTS)) / 100
+
+
+def inspect(path):
+    errors, warnings, ranked = [], [], []
+    ids, labels, country_counts = {}, defaultdict(list), defaultdict(int)
+    count = 0
+    with path.open(encoding="utf-8", newline="") as stream:
+        reader = csv.reader(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
+        if next(reader, None) != FIELDS:
+            return ["Invalid TSV header"], [], [], 0, {}
+        previous = ""
+        for line, row in enumerate(reader, 2):
+            count += 1
+            if len(row) != len(FIELDS):
+                errors.append(f"line {line}: expected {len(FIELDS)} fields, got {len(row)}")
+                continue
+            key, name, countries, category, source, aliases, *scores = row
+            if any(value != value.strip() for value in row):
+                errors.append(f"line {line}: surrounding whitespace")
+            if not SLUG.fullmatch(key):
+                errors.append(f"line {line}: invalid ID {key!r}")
+            if key in ids:
+                errors.append(f"line {line}: duplicate ID {key} (line {ids[key]})")
+            ids[key] = line
+            if previous > key:
+                errors.append(f"line {line}: IDs must be sorted")
+            previous = key
+            if not normalized(name):
+                errors.append(f"line {line}: missing name")
+            sides = countries.split("|")
+            if sides != sorted(set(sides)) or not all(re.fullmatch(r"[A-Z]{3}", c) for c in sides):
+                errors.append(f"line {line}: invalid or unsorted territory codes")
+            for country in set(sides):
+                country_counts[country] += 1
+            if not re.fullmatch(r"[A-Z][A-Z0-9_]*", category):
+                errors.append(f"line {line}: invalid category code")
+            if source.startswith("catalogue:"):
+                if source != f"catalogue:{key}":
+                    errors.append(f"line {line}: reuse canonical catalogue slug")
+            else:
+                try:
+                    url = urlsplit(source)
+                    valid_url = url.scheme == "https" and bool(url.hostname) and not any(c.isspace() for c in source)
+                except ValueError:
+                    valid_url = False
+                if not valid_url:
+                    errors.append(f"line {line}: source must be catalogue:ID or HTTPS URL")
+            names = [name] + (aliases.split("|") if aliases else [])
+            for label in names:
+                norm = normalized(label)
+                if not norm:
+                    errors.append(f"line {line}: empty alias")
+                    continue
+                labels[norm].append((key, frozenset(sides)))
+            if any(scores):
+                if not all(re.fullmatch(r"(?:[0-9]|10)(?:\.[05])?", score) for score in scores):
+                    errors.append(f"line {line}: all five scores must be 0..10 in half steps")
+                    continue
+                values = [Decimal(score) for score in scores]
+                if not all(value in SCORES for value in values):
+                    errors.append(f"line {line}: score out of range")
+                    continue
+                ranked.append((total(values), key, name))
+    pairs = set()
+    for entries in labels.values():
+        for i, (left, left_sides) in enumerate(entries):
+            for right, right_sides in entries[i + 1:]:
+                if left != right:
+                    pair = tuple(sorted((left, right)))
+                    if pair not in pairs:
+                        pairs.add(pair)
+                        scope = "overlapping territories" if left_sides & right_sides else "different territories"
+                        warnings.append(f"possible duplicate/name collision ({scope}): {pair[0]} / {pair[1]}")
+    return errors, sorted(warnings), sorted(ranked, key=lambda x: (-x[0], x[1])), count, country_counts
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--file", type=Path, default=Path(__file__).with_name("candidates.tsv"))
+    parser.add_argument("--rank", action="store_true", help="print provisional scored rows only")
+    parser.add_argument("--coverage", action="store_true", help="print territory counts")
+    args = parser.parse_args()
+    try:
+        errors, warnings, ranked, count, countries = inspect(args.file)
+    except (OSError, UnicodeError, csv.Error) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    for message in errors:
+        print(f"ERROR: {message}", file=sys.stderr)
+    for message in warnings:
+        print(f"REVIEW: {message}", file=sys.stderr)
+    print(f"{count} candidates; {len(ranked)} scored; {len(countries)} territories; "
+          f"{len(errors)} errors; {len(warnings)} duplicate warnings", file=sys.stderr)
+    if errors:
+        return 1
+    if args.coverage:
+        for country, amount in sorted(countries.items()):
+            print(f"{country}\t{amount}")
+    if args.rank:
+        for score, key, name in ranked:
+            print(f"{score:.3f}\t{key}\t{name}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
