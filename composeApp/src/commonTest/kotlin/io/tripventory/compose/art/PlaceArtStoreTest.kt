@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.art.PlaceArtPack
 import io.tripventory.shared.art.PlaceArtPackIndex
 import io.tripventory.shared.art.PlaceArtSvgSubset
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -106,6 +107,35 @@ class PlaceArtStoreTest {
         assertEquals("sight-matterhorn", second.await()?.artKey)
         assertEquals(2, indexReads)
         assertEquals(1, chunkReads)
+    }
+
+    @Test
+    fun synchronousReadAndEvictionDuringAsyncLoadDoNotRestoreEvictedCache() = runTest {
+        val delegate = InMemoryPlaceArtByteSource(PlaceArtPack.write(listOf(drawing("sight-matterhorn"))))
+        val chunkStarted = CompletableDeferred<Unit>()
+        val resumeChunk = CompletableDeferred<Unit>()
+        val source = object : PlaceArtByteSource {
+            override suspend fun readBytes(fileName: String): ByteArray? {
+                if (fileName != PlaceArtPackIndex.INDEX_FILE_NAME) {
+                    chunkStarted.complete(Unit)
+                    resumeChunk.await()
+                }
+                return delegate.readBytes(fileName)
+            }
+            override fun readBytesSyncOrNull(fileName: String): ByteArray? = delegate.readBytesSyncOrNull(fileName)
+        }
+        val store = PlaceArtStore(source)
+        val pending = async { store.get("sight-matterhorn") }
+        chunkStarted.await()
+        assertNotNull(store.getSyncOrNull("sight-matterhorn"))
+        assertEquals(1, store.cachedDrawingCount)
+        store.onLowMemory()
+        resumeChunk.complete(Unit)
+        assertNotNull(pending.await())
+        assertEquals(0, store.cachedDrawingCount)
+        assertEquals(0, store.cachedChunkCount)
+        assertNotNull(store.getSyncOrNull("sight-matterhorn"))
+        assertEquals(1, store.cachedDrawingCount)
     }
 
     @Test

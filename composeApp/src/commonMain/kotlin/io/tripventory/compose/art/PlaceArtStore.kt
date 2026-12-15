@@ -2,6 +2,9 @@ package io.tripventory.compose.art
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import io.tripventory.compose.resources.readBundledResourceBytes
@@ -64,78 +67,99 @@ class PlaceArtStore(
         require(maxCachedChunks > 0) { "maxCachedChunks must be > 0" }
     }
 
-    // Compose callers share one asynchronous loader; recheck caches after acquiring the lock.
+    // Async resource reads are serialized. All cache metadata, including synchronous callers and
+    // evictions, is published atomically as immutable snapshots. No lock is held across resource I/O.
     private val loadMutex = Mutex()
-    private var indexLoaded: Boolean = false
-    private var index: PlaceArtPackIndex? = null
+    private class CacheState(
+        val indexLoaded: Boolean = false,
+        val index: PlaceArtPackIndex? = null,
+        val drawings: Map<String, PlaceArtDrawing> = emptyMap(),
+        val chunks: Map<Int, ByteArray> = emptyMap(),
+        val chunkLoadCount: Int = 0,
+        val generation: Long = 0
+    ) {
+        fun copy(
+            indexLoaded: Boolean = this.indexLoaded,
+            index: PlaceArtPackIndex? = this.index,
+            drawings: Map<String, PlaceArtDrawing> = this.drawings,
+            chunks: Map<Int, ByteArray> = this.chunks,
+            chunkLoadCount: Int = this.chunkLoadCount,
+            generation: Long = this.generation
+        ) = CacheState(indexLoaded, index, drawings, chunks, chunkLoadCount, generation)
+    }
 
-    private val drawingCache = LinkedHashMap<String, PlaceArtDrawing>()
-    private val chunkCache = LinkedHashMap<Int, ByteArray>()
+    private val cache = MutableStateFlow(CacheState())
+    val chunkLoadCount: Int get() = cache.value.chunkLoadCount
+    val cachedDrawingCount: Int get() = cache.value.drawings.size
+    val cachedChunkCount: Int get() = cache.value.chunks.size
 
-    var chunkLoadCount: Int = 0
-        private set
+    fun cachedOrNull(artKey: String): PlaceArtDrawing? {
+        val previous = cache.getAndUpdate { state ->
+            val key = state.drawingKey(artKey)
+            val touched = state.drawings.touch(key)
+            if (touched === state.drawings) state else state.copy(drawings = touched)
+        }
+        return previous.drawings[previous.drawingKey(artKey)]
+    }
 
-    val cachedDrawingCount: Int get() = drawingCache.size
-    val cachedChunkCount: Int get() = chunkCache.size
-
-    fun cachedOrNull(artKey: String): PlaceArtDrawing? = touchDrawing(artKey)
-        ?: index?.resolveEntry(artKey)?.artKey?.let(::touchDrawing)
+    private fun CacheState.drawingKey(key: String): String =
+        if (drawings.containsKey(key)) key else index?.resolveEntry(key)?.artKey ?: key
 
     /** Synchronous lookup for JVM/Android/iOS and rasterization; returns null on Web/Wasm if not cached. */
     fun getSyncOrNull(artKey: String?): PlaceArtDrawing? {
         val key = artKey?.trim().takeUnless { it.isNullOrEmpty() } ?: return null
-        touchDrawing(key)?.let { return it }
+        val generation = cache.value.generation
+        cachedOrNull(key)?.let { return it }
         val idx = loadIndexSyncOrNull() ?: return null
         val entry = idx.resolveEntry(key) ?: return null
-        touchDrawing(entry.artKey)?.let { return it }
+        cachedOrNull(entry.artKey)?.let { return it }
         val chunkBytes = touchChunk(entry.chunkIndex) ?: run {
             val loaded = source.readBytesSyncOrNull(PlaceArtPackIndex.chunkFileName(entry.chunkIndex)) ?: return null
-            chunkLoadCount++
-            putChunk(entry.chunkIndex, loaded)
+            putChunk(entry.chunkIndex, loaded, generation)
             loaded
         }
         val drawing = runCatching { PlaceArtPack.decodeEntry(chunkBytes, entry) }.getOrNull() ?: return null
-        putDrawing(entry.artKey, drawing)
+        putDrawing(entry.artKey, drawing, generation)
         return drawing
     }
 
     /** Asynchronous lookup for every platform including Web/Wasm. */
     suspend fun get(artKey: String?): PlaceArtDrawing? = loadMutex.withLock {
         val key = artKey?.trim().takeUnless { it.isNullOrEmpty() } ?: return@withLock null
-        touchDrawing(key)?.let { return@withLock it }
+        val generation = cache.value.generation
+        cachedOrNull(key)?.let { return@withLock it }
         val idx = loadIndex() ?: return@withLock null
         val entry = idx.resolveEntry(key) ?: return@withLock null
-        touchDrawing(entry.artKey)?.let { return@withLock it }
+        cachedOrNull(entry.artKey)?.let { return@withLock it }
         val chunkBytes = touchChunk(entry.chunkIndex) ?: run {
             val loaded = source.readBytes(PlaceArtPackIndex.chunkFileName(entry.chunkIndex)) ?: return@withLock null
-            chunkLoadCount++
-            putChunk(entry.chunkIndex, loaded)
+            putChunk(entry.chunkIndex, loaded, generation)
             loaded
         }
         val drawing = runCatching { PlaceArtPack.decodeEntry(chunkBytes, entry) }.getOrNull() ?: return@withLock null
-        putDrawing(entry.artKey, drawing)
+        putDrawing(entry.artKey, drawing, generation)
         drawing
     }
 
     /** Drops chunk buffers and evicts least-recently-used drawings down to [keepDrawings]. */
     fun onLowMemory(keepDrawings: Int = 0) {
-        chunkCache.clear()
-        evictDrawingsTo(keepDrawings.coerceAtLeast(0))
+        cache.update { state ->
+            state.copy(chunks = emptyMap(), drawings = state.drawings.trimTo(keepDrawings),
+                generation = state.generation + 1)
+        }
     }
 
     /** Evicts least-recently-used drawings until at most [targetSize] remain. */
     fun evictDrawingsTo(targetSize: Int) {
-        val limit = targetSize.coerceAtLeast(0)
-        val iter = drawingCache.entries.iterator()
-        while (drawingCache.size > limit && iter.hasNext()) {
-            iter.next()
-            iter.remove()
+        cache.update { state ->
+            state.copy(drawings = state.drawings.trimTo(targetSize), generation = state.generation + 1)
         }
     }
 
     fun clear() {
-        drawingCache.clear()
-        chunkCache.clear()
+        cache.update { state ->
+            state.copy(drawings = emptyMap(), chunks = emptyMap(), generation = state.generation + 1)
+        }
     }
 
     /** Published legacy packs pad UNESCO refs; the art registry uses unpadded numeric refs. Exact keys win. */
@@ -153,47 +177,67 @@ class PlaceArtStore(
     }
 
     private fun loadIndexSyncOrNull(): PlaceArtPackIndex? {
-        if (indexLoaded) return index
+        val state = cache.value
+        if (state.indexLoaded) return state.index
         val bytes = source.readBytesSyncOrNull(PlaceArtPackIndex.INDEX_FILE_NAME) ?: return null
-        index = runCatching { PlaceArtPackIndex.decode(bytes) }.getOrNull()
-        indexLoaded = true
-        return index
+        return publishIndex(bytes)
     }
 
     private suspend fun loadIndex(): PlaceArtPackIndex? {
-        if (indexLoaded) return index
+        val state = cache.value
+        if (state.indexLoaded) return state.index
         // A missing/transient read is not a permanent negative cache entry.
         val bytes = source.readBytes(PlaceArtPackIndex.INDEX_FILE_NAME) ?: return null
-        index = runCatching { PlaceArtPackIndex.decode(bytes) }.getOrNull()
-        indexLoaded = true
-        return index
+        return publishIndex(bytes)
     }
 
-    private fun touchDrawing(key: String): PlaceArtDrawing? {
-        val existing = drawingCache.remove(key) ?: return null
-        drawingCache[key] = existing
-        return existing
+    private fun publishIndex(bytes: ByteArray): PlaceArtPackIndex? {
+        val decoded = runCatching { PlaceArtPackIndex.decode(bytes) }.getOrNull()
+        cache.update { state ->
+            if (state.indexLoaded) state else state.copy(index = decoded, indexLoaded = true)
+        }
+        return cache.value.index
     }
 
-    private fun putDrawing(key: String, drawing: PlaceArtDrawing) {
-        drawingCache.remove(key)
-        drawingCache[key] = drawing
-        evictDrawingsTo(maxCachedDrawings)
+    private fun putDrawing(key: String, drawing: PlaceArtDrawing, generation: Long) {
+        cache.update { state ->
+            if (state.generation != generation) state
+            else state.copy(drawings = state.drawings.insert(key, drawing, maxCachedDrawings))
+        }
     }
 
     private fun touchChunk(chunkIndex: Int): ByteArray? {
-        val existing = chunkCache.remove(chunkIndex) ?: return null
-        chunkCache[chunkIndex] = existing
-        return existing
+        val previous = cache.getAndUpdate { state ->
+            val touched = state.chunks.touch(chunkIndex)
+            if (touched === state.chunks) state else state.copy(chunks = touched)
+        }
+        return previous.chunks[chunkIndex]
     }
 
-    private fun putChunk(chunkIndex: Int, bytes: ByteArray) {
-        chunkCache.remove(chunkIndex)
-        chunkCache[chunkIndex] = bytes
-        val iter = chunkCache.entries.iterator()
-        while (chunkCache.size > maxCachedChunks && iter.hasNext()) {
-            iter.next()
-            iter.remove()
+    private fun putChunk(chunkIndex: Int, bytes: ByteArray, generation: Long) {
+        cache.update { state ->
+            state.copy(
+                chunks = if (state.generation == generation) state.chunks.insert(chunkIndex, bytes, maxCachedChunks) else state.chunks,
+                chunkLoadCount = state.chunkLoadCount + 1
+            )
+        }
+    }
+
+    private fun <K, V : Any> Map<K, V>.touch(key: K): Map<K, V> {
+        val value = this[key] ?: return this
+        if (keys.lastOrNull() == key) return this
+        return LinkedHashMap(this).apply { remove(key); put(key, value) }
+    }
+
+    private fun <K, V : Any> Map<K, V>.insert(key: K, value: V, capacity: Int): Map<K, V> =
+        LinkedHashMap(this).apply { remove(key); put(key, value) }.trimTo(capacity)
+
+    private fun <K, V> Map<K, V>.trimTo(capacity: Int): Map<K, V> {
+        val limit = capacity.coerceAtLeast(0)
+        if (size <= limit) return this
+        return LinkedHashMap(this).apply {
+            val iter = entries.iterator()
+            while (size > limit && iter.hasNext()) { iter.next(); iter.remove() }
         }
     }
 

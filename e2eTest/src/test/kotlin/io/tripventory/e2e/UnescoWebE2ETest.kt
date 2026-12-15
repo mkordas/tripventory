@@ -41,8 +41,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val worldIcons = page.locator("#world-set-toggle-unesco-sights")
         worldIcons.clickCompose()
         assertThat(iconRows).hasCount(30)
-        assertThat(iconRows.filter(Locator.FilterOptions().setHasText("Great Wall of China"))).containsText("UNESCO · Cultural")
-        assertThat(iconRows.filter(Locator.FilterOptions().setHasText("Iguazú Falls"))).containsText("UNESCO · Natural · 2 properties")
+        assertThat(page.locator("[id^=related-unesco-438-world-unesco-sights-]")).containsText("UNESCO · Cultural")
+        assertThat(page.locator("[id^=related-unesco-303-355-world-unesco-sights-]")).containsText("UNESCO · Natural · 2 properties")
         for (name in listOf("Taj Mahal", "Matterhorn", "Eiffel Tower")) {
             val row = iconRows.filter(Locator.FilterOptions().setHasText(name))
             assertThat(row).hasCount(1)
@@ -74,6 +74,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         heritageTrigger.clickCompose()
         assertThat(heritageDetails).hasCount(0)
         page.setViewportSize(390, 844)
+        // The phone layout has one member per row, rather than the desktop two-column grid.
+        page.waitForCondition({
+            val first = iconRows.nth(0).boundingBox()
+            val second = iconRows.nth(1).boundingBox()
+            first != null && second != null && kotlin.math.abs(first.x - second.x) < 1.0 && second.y > first.y
+        })
         heritageTrigger.clickCompose(bottomInset = 112.0)
         assertThat(heritageDetails).containsText("Iguaçu National Park · Brazil")
         heritageDetails.scrollComposeIntoView(bottomInset = 112.0)
@@ -133,6 +139,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         toggle.clickCompose()
         val taj = page.locator("[id^=world-set-member-unesco-sights-]")
             .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
+        assertThat(taj).hasCount(1, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
         taj.clickCompose()
         page.locator("#entity-page").waitFor()
@@ -144,6 +151,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/collections")
         toggle.clickCompose()
         assertThat(page.locator("#world-set-progress-unesco-sights")).containsText("1 / 250")
+        assertThat(page.locator("[id^=world-set-member-unesco-sights-]")).hasCount(30,
+            com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
+        assertThat(taj).hasCount(1)
         assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
         taj.scrollComposeIntoView()
         captureEvidence("collections-visited-wide")

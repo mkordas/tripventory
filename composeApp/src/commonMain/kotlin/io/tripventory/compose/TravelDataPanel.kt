@@ -455,8 +455,7 @@ internal fun CollectionsCard(
         memberLoadVersion++
         memberPageCursors = cursors
         scrollToMemberPage = scrollToStart
-        memberNextCursor = null
-        members = emptyList()
+        // Keep the last successful rows visible until the requested page replaces them.
         membersLoaded = false
         memberLoadError = false
         memberReload++
@@ -469,10 +468,8 @@ internal fun CollectionsCard(
         val version = ++memberLoadVersion
         val cursor = memberPageCursors.last()
         val query = memberFilter.trim()
-        members = emptyList()
         membersLoaded = false
         memberLoadError = false
-        memberNextCursor = null
         if (query.isNotEmpty()) delay(250)
         cancellableRunCatching { api.collectionMembersPage(id, cursor, query, WORLD_SET_PAGE_SIZE) }
             .onSuccess { page ->
@@ -646,7 +643,7 @@ internal fun CollectionsCard(
                 if (memberLoadError) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(strings.text(UiText.LOAD_MEMBERS_FAILED), modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = { requestMemberPage() }, enabled = !memberBusy) { Text(strings.text(UiText.STATE_RETRY)) }
+                    TextButton(onClick = { requestMemberPage(memberPageCursors, scrollToMemberPage) }, enabled = !memberBusy) { Text(strings.text(UiText.STATE_RETRY)) }
                 } else if (!membersLoaded) Text(strings.text(UiText.STATE_LOADING), style = MaterialTheme.typography.bodyMedium)
                 if (membersLoaded && !memberLoadError && members.isEmpty()) Text(
                     strings.text(UiText.STATE_EMPTY), style = MaterialTheme.typography.bodyMedium,
@@ -672,7 +669,6 @@ internal fun CollectionsCard(
                     val columns = if (maxWidth >= 840.dp && members.size > 1) 2 else 1
                     var relatedExpandedId by remember(selected.id, members.map { it.geoEntityId }) { mutableStateOf<String?>(null) }
                     val toggleRelated: (String) -> Unit = { id ->
-                        focus.clearFocus(force = true)
                         relatedExpandedId = if (relatedExpandedId == id) null else id
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -696,6 +692,7 @@ internal fun CollectionsCard(
                                                             .onSuccess {
                                                                 if (selectedCollection == id) {
                                                                     if (selected.memberCount <= 1) editingMembers = false
+                                                                    members = members.filterNot { it.geoEntityId == member.geoEntityId }
                                                                     requestMemberPage()
                                                                 }
                                                                 refreshCollections()
@@ -840,49 +837,52 @@ private fun CollectionMemberRow(
             else MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(12.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center) {
             Row(
-                modifier = Modifier.weight(1f).heightIn(min = 64.dp)
-                    .let { if (onOpen != null) it.clickable(role = Role.Button, onClick = onOpen) else it }
-                    .testTag("collection-member-row-${member.geoEntityId}${if (published) "-published" else ""}")
-                    .semantics { stateDescription = status }
-                    .padding(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CollectionArtwork(member.artKey, member.categoryCode, unescoKind(member.unescoKind ?: member.relatedUnescoKind),
-                    member.visited, member.entityType, onPublishedArt = { published = it },
-                    thumbnailCategoryCode = member.thumbnailCategoryCode)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(member.name, style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium)
-                    val kind = unescoKind(member.unescoKind)
-                    if (kind != null) Text("UNESCO · ${strings.text(kind.labelKey())}",
-                        style = MaterialTheme.typography.labelSmall, color = kind.tint())
-                    else if (relatedKind != null) {
-                        RelatedUnescoLabel(relatedKind, member.relatedUnescoRefs, relatedExpanded,
-                            "collection-${member.geoEntityId}", onToggleRelated)
-                    } else if (showType) Text(
-                        localizedEntityType(strings, member.entityType),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    member.countryName?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(
+                    modifier = Modifier.weight(1f).heightIn(min = 64.dp)
+                        .let { if (onOpen != null) it.clickable(role = Role.Button, onClick = onOpen) else it }
+                        .testTag("collection-member-row-${member.geoEntityId}${if (published) "-published" else ""}")
+                        .semantics { stateDescription = status }
+                        .padding(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CollectionArtwork(member.artKey, member.categoryCode, unescoKind(member.unescoKind ?: member.relatedUnescoKind),
+                        member.visited, member.entityType, onPublishedArt = { published = it },
+                        thumbnailCategoryCode = member.thumbnailCategoryCode)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(member.name, style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium)
+                        val kind = unescoKind(member.unescoKind)
+                        if (kind != null) Text("UNESCO · ${strings.text(kind.labelKey())}",
+                            style = MaterialTheme.typography.labelSmall, color = kind.tint())
+                        else if (relatedKind == null && showType) Text(
+                            localizedEntityType(strings, member.entityType),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        member.countryName?.takeIf { it.isNotBlank() }?.let {
+                            Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
+                    if (member.visited) CollectionVisitMark()
                 }
-                if (member.visited) CollectionVisitMark()
+                if (onRemove != null) IconButton(
+                    onClick = onRemove,
+                    enabled = removalEnabled,
+                    modifier = Modifier.testTag("collection-remove-${member.geoEntityId}")
+                ) {
+                    Icon(Icons.Filled.Delete, contentDescription = "${strings.text(UiText.REMOVE)}: ${member.name}",
+                        tint = MaterialTheme.colorScheme.error)
+                }
             }
-            if (onRemove != null) IconButton(
-                onClick = onRemove,
-                enabled = removalEnabled,
-                modifier = Modifier.testTag("collection-remove-${member.geoEntityId}")
-            ) {
-                Icon(Icons.Filled.Delete, contentDescription = "${strings.text(UiText.REMOVE)}: ${member.name}",
-                    tint = MaterialTheme.colorScheme.error)
+            if (relatedKind != null) Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+                RelatedUnescoLabel(relatedKind, member.relatedUnescoRefs, relatedExpanded,
+                    "collection-${member.geoEntityId}", onToggleRelated)
             }
         }
     }

@@ -105,41 +105,61 @@ abstract class WebE2ESupport {
      */
     protected fun Locator.scrollComposeIntoView(bottomInset: Double = 10.0) {
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
-        val viewportWidth = (page().viewportSize()?.width ?: 1440).toDouble()
-        val viewportHeight = (page().viewportSize()?.height ?: 1000).toDouble()
-        for (step in 1..25) {
-            val box = boundingBox() ?: return
-            val visibleBottom = viewportHeight - bottomInset
-            if (box.y >= 20.0 && box.y + box.height <= visibleBottom) {
-                return
-            }
-            val targetDelta = if (box.y + box.height > visibleBottom) {
-                ((box.y + box.height) - (visibleBottom - 150.0)).coerceAtLeast(120.0)
+        val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
+        var lastBox: com.microsoft.playwright.options.BoundingBox? = null
+        while (System.nanoTime() < deadline) {
+            page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            val viewport = requireNotNull(page().viewportSize())
+            val visibleBottom = viewport.height - bottomInset
+            val box = boundingBox() ?: continue
+            lastBox = box
+            val targetY = box.y + minOf(box.height / 2.0, (visibleBottom - 20.0) / 2.0)
+            val fits = if (box.height <= visibleBottom - 20.0) {
+                box.y >= 20.0 && box.y + box.height <= visibleBottom
             } else {
-                (box.y - 160.0).coerceAtMost(-120.0)
+                box.y >= 20.0 && box.y < visibleBottom / 2.0
             }
-            val prevY = box.y
-            page().mouse().move(viewportWidth / 2.0, viewportHeight / 2.0)
-            page().mouse().wheel(0.0, targetDelta)
-            val moved = runCatching {
+            if (fits && box.x >= 0.0 && box.x + box.width <= viewport.width + 1.0) {
+                page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                val settled = boundingBox()
+                if (settled != null && kotlin.math.abs(settled.y - box.y) < 1.0 &&
+                    kotlin.math.abs(settled.x - box.x) < 1.0 &&
+                    kotlin.math.abs(settled.width - box.width) < 1.0 &&
+                    kotlin.math.abs(settled.height - box.height) < 1.0) return
+                continue
+            }
+            val delta = (targetY - (20.0 + visibleBottom) / 2.0)
+                .coerceIn(-viewport.height.toDouble(), viewport.height.toDouble())
+            page().mouse().move(viewport.width / 2.0, (20.0 + visibleBottom) / 2.0)
+            page().mouse().wheel(0.0, if (kotlin.math.abs(delta) < 60.0) {
+                if (box.y < 20.0) -60.0 else 60.0
+            } else delta)
+            // A resize or Compose's smooth scroll may delay the semantic bounds by several frames.
+            // A single missed movement is not evidence that the target cannot be reached.
+            runCatching {
                 page().waitForCondition(
                     {
                         val current = boundingBox()
-                        current != null && kotlin.math.abs(current.y - prevY) >= 1.0
+                        current != null && kotlin.math.abs(current.y - box.y) >= 1.0
                     },
-                    Page.WaitForConditionOptions().setTimeout(500.0)
+                    Page.WaitForConditionOptions().setTimeout(650.0)
                 )
-            }.isSuccess
-            if (!moved) {
-                return
             }
         }
+        error("Compose target did not settle inside the viewport: $this, last bounds=$lastBox")
     }
 
     protected fun Locator.clickCompose(bottomInset: Double = 10.0) {
         scrollComposeIntoView(bottomInset)
-        page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        click(Locator.ClickOptions().setForce(true))
+        val box = requireNotNull(boundingBox()) { "Compose target disappeared before click: $this" }
+        val viewport = requireNotNull(page().viewportSize())
+        val x = box.x + box.width / 2.0
+        val y = box.y + box.height / 2.0
+        check(isEnabled() && x >= 0.0 && x < viewport.width && y >= 20.0 && y < viewport.height - bottomInset) {
+            "Compose target is not actionable inside the viewport: $this, bounds=$box"
+        }
+        // The semantic DOM mirrors the canvas; send pointer input to the validated canvas location.
+        page().mouse().click(x, y)
     }
 
     /**

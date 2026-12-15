@@ -132,7 +132,6 @@ internal fun WorldSetCard(
     }
     var relatedExpandedId by remember(summary.id, currentPage, selectedKind, expanded) { mutableStateOf<String?>(null) }
     val toggleRelated: (String) -> Unit = { id ->
-        focus.clearFocus(force = true)
         relatedExpandedId = if (relatedExpandedId == id) null else id
     }
     LaunchedEffect(currentPage, expanded, scrollToPage) {
@@ -380,60 +379,66 @@ private fun WorldSetMemberRow(
     val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
     var published by remember(member.artKey) { mutableStateOf(false) }
     val relatedKind = member.relatedUnescoKind.takeIf { memberId != null && member.unescoKind == null && member.relatedUnescoRefs.isNotEmpty() }
-    Row(
-        modifier = modifier.fillMaxWidth().heightIn(min = 64.dp)
-            .clip(RoundedCornerShape(10.dp))
+    Column(
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
             .background(if (member.visited) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
-                else MaterialTheme.colorScheme.surfaceContainer)
-            .let {
-                if (memberId != null && onOpenMember != null) {
-                    it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
-                        .testTag("world-set-member-${summary.id}-$memberId${if (published) "-published" else ""}")
-                } else it
-            }.semantics { stateDescription = status }.padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically
+                else MaterialTheme.colorScheme.surfaceContainer),
+        verticalArrangement = Arrangement.Center
     ) {
-        CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind ?: member.relatedUnescoKind, member.visited,
-            member.entityType, summary.category, onPublishedArt = { published = it },
-            thumbnailCategoryCode = member.thumbnailCategoryCode)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = member.label,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium
-            )
-            member.unescoKind?.let {
-                if (summary.id == "unesco-heritage") {
-                    Text(strings.text(it.labelKey()), style = MaterialTheme.typography.labelSmall, color = it.tint())
-                    UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" }, member.worldSetCodes)
-                } else {
-                    Text("UNESCO · ${strings.text(it.labelKey())}",
-                        style = MaterialTheme.typography.labelSmall, color = it.tint())
-                    UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
-                        member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                .let {
+                    if (memberId != null && onOpenMember != null) {
+                        it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
+                            .testTag("world-set-member-${summary.id}-$memberId${if (published) "-published" else ""}")
+                    } else it
+                }.semantics { stateDescription = status }.padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind ?: member.relatedUnescoKind, member.visited,
+                member.entityType, summary.category, onPublishedArt = { published = it },
+                thumbnailCategoryCode = member.thumbnailCategoryCode)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = member.label,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium
+                )
+                member.unescoKind?.let {
+                    if (summary.id == "unesco-heritage") {
+                        Text(strings.text(it.labelKey()), style = MaterialTheme.typography.labelSmall, color = it.tint())
+                        UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" }, member.worldSetCodes)
+                    } else {
+                        Text("UNESCO · ${strings.text(it.labelKey())}",
+                            style = MaterialTheme.typography.labelSmall, color = it.tint())
+                        UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
+                            member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
+                    }
+                }
+                 member.detail?.let { d ->
+                    Text(
+                        text = d,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
-            relatedKind?.let { kind ->
-                RelatedUnescoLabel(kind, member.relatedUnescoRefs, relatedExpanded,
-                    "world-${summary.id}-$memberId", onToggleRelated)
-            }
-            member.detail?.let { d ->
-                Text(
-                    text = d,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (member.rank != null || member.visited) {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    member.rank?.let { rank ->
+                        Text("#$rank", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.Medium)
+                    }
+                    if (member.visited) CollectionVisitMark()
+                }
             }
         }
-        if (member.rank != null || member.visited) {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                member.rank?.let { rank ->
-                    Text("#$rank", style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.Medium)
-                }
-                if (member.visited) CollectionVisitMark()
+        relatedKind?.let { kind ->
+            Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+                RelatedUnescoLabel(kind, member.relatedUnescoRefs, relatedExpanded,
+                    "world-${summary.id}-$memberId", onToggleRelated)
             }
         }
     }
@@ -479,12 +484,12 @@ internal fun RelatedUnescoLabel(kind: UnescoKind, refs: List<String>, expanded: 
     val strings = LocalUiStrings.current
     val count = if (refs.size > 1) " · ${strings.text(UiTextWorld.UNESCO_RELATED_COUNT, refs.size)}" else ""
     Row(
-        modifier = Modifier.clip(RoundedCornerShape(6.dp))
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(6.dp))
             .clickable(role = Role.Button,
                 onClickLabel = strings.text(if (expanded) UiTextWorld.UNESCO_RELATED_HIDE else UiTextWorld.UNESCO_RELATED_SHOW),
                 onClick = onToggle)
             .testTag("related-unesco-${refs.joinToString("-")}-$scope")
-            .padding(vertical = 3.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
