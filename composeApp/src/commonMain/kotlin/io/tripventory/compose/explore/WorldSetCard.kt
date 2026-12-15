@@ -135,17 +135,13 @@ internal fun WorldSetCard(
                     Text(
                         text = summary.title,
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        fontWeight = FontWeight.SemiBold
                     )
                     summary.subtitle?.let { sub ->
                         Text(
                             text = sub,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -162,6 +158,7 @@ internal fun WorldSetCard(
                         softWrap = false,
                         modifier = Modifier
                             .padding(horizontal = 9.dp, vertical = 4.dp)
+                            .semantics { stateDescription = strings.text(UiTextWorld.EXPLORE_SET_PROGRESS, summary.collected, summary.total) }
                             .testTag("world-set-progress-${summary.id}")
                     )
                 }
@@ -211,14 +208,9 @@ internal fun WorldSetCard(
             if (summary.members.isNotEmpty() || (onAction != null && summary.actionLabel != null)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = strings.text(UiTextWorld.EXPLORE_SET_PROGRESS, summary.collected, summary.total),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (summary.members.isNotEmpty()) {
                             TextButton(
@@ -331,7 +323,7 @@ private fun WorldSetMemberRow(
         if (member.visited) {
             Icon(
                 imageVector = Icons.Filled.Check,
-                contentDescription = strings.text(UiText.VISITED),
+                contentDescription = null,
                 tint = tint,
                 modifier = Modifier.size(16.dp)
             )
