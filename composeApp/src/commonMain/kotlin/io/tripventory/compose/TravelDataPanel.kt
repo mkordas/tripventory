@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -626,18 +629,34 @@ internal fun CollectionsCard(
                     strings.text(UiText.STATE_EMPTY), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (membersLoaded && (memberPageCursors.size > 1 || memberNextCursor != null)) {
+                    CollectionPageControls(
+                        offset = (memberPageCursors.size - 1) * WORLD_SET_PAGE_SIZE,
+                        count = members.size,
+                        total = selected.memberCount.takeIf { memberFilter.isBlank() },
+                        previousTag = "collection-previous-members",
+                        nextTag = "collection-more-members",
+                        onPrevious = if (memberPageCursors.size > 1 && !memberBusy) ({
+                            focus.clearFocus(force = true)
+                            requestMemberPage(memberPageCursors.dropLast(1))
+                        }) else null,
+                        onNext = memberNextCursor?.takeUnless { memberBusy }?.let { cursor ->
+                            { focus.clearFocus(force = true); requestMemberPage(memberPageCursors + cursor) }
+                        }
+                    )
+                }
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 840.dp) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         members.chunked(columns).forEachIndexed { index, group ->
-                            Row(Modifier.fillMaxWidth().let { if (index == 0) it.bringIntoViewRequester(memberPageStart) else it },
+                            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).let { if (index == 0) it.bringIntoViewRequester(memberPageStart) else it },
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 group.forEach { member ->
                                     key(member.geoEntityId) {
                                         CollectionMemberRow(
                                             member = member,
                                             showType = member.entityType != "ATTRACTION",
-                                            modifier = Modifier.weight(1f),
+                                            modifier = Modifier.weight(1f).fillMaxHeight(),
                                             onOpen = onOpenEntity?.let { open -> { focus.clearFocus(force = true); open(member.geoEntityId) } },
                                             onRemove = if (editable && editingMembers) ({
                                                 val id = selected.id
@@ -671,8 +690,8 @@ internal fun CollectionsCard(
                         offset = (memberPageCursors.size - 1) * WORLD_SET_PAGE_SIZE,
                         count = members.size,
                         total = selected.memberCount.takeIf { memberFilter.isBlank() },
-                        previousTag = "collection-previous-members",
-                        nextTag = "collection-more-members",
+                        previousTag = "collection-previous-footer-members",
+                        nextTag = "collection-more-footer-members",
                         onPrevious = if (memberPageCursors.size > 1 && !memberBusy) ({
                             focus.clearFocus(force = true)
                             requestMemberPage(memberPageCursors.dropLast(1), scrollToStart = true)
@@ -742,6 +761,7 @@ private fun CollectionMemberRow(
 ) {
     val strings = LocalUiStrings.current
     val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
+    var published by remember(member.artKey) { mutableStateOf(false) }
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -754,14 +774,14 @@ private fun CollectionMemberRow(
             Row(
                 modifier = Modifier.weight(1f).heightIn(min = 64.dp)
                     .let { if (onOpen != null) it.clickable(role = Role.Button, onClick = onOpen) else it }
-                    .testTag("collection-member-row-${member.geoEntityId}")
+                    .testTag("collection-member-row-${member.geoEntityId}${if (published) "-published" else ""}")
                     .semantics { stateDescription = status }
                     .padding(8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CollectionArtwork(member.artKey, member.categoryCode, unescoKind(member.unescoKind),
-                    member.visited, member.entityType, publishedArtTag = "collection-art-${member.geoEntityId}")
+                    member.visited, member.entityType, onPublishedArt = { published = it })
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(member.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                     val kind = unescoKind(member.unescoKind)

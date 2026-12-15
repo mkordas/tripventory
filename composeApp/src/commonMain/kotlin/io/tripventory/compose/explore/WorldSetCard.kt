@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -266,15 +268,32 @@ internal fun WorldSetCard(
 
             if (expanded && summary.members.isNotEmpty()) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                if (filteredMembers.size > WORLD_SET_PAGE_SIZE) CollectionPageControls(
+                    offset = offset,
+                    count = pageMembers.size,
+                    total = filteredMembers.size,
+                    previousTag = "world-set-previous-${summary.id}",
+                    nextTag = "world-set-more-${summary.id}",
+                    onPrevious = if (currentPage > 0) ({
+                        focus.clearFocus(force = true)
+                        pageIndex = currentPage - 1
+                        scrollToPage = false
+                    }) else null,
+                    onNext = if (offset + pageMembers.size < filteredMembers.size) ({
+                        focus.clearFocus(force = true)
+                        pageIndex = currentPage + 1
+                        scrollToPage = false
+                    }) else null
+                )
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 840.dp) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         pageMembers.chunked(columns).forEachIndexed { index, group ->
-                            Row(Modifier.fillMaxWidth().let { if (index == 0) it.bringIntoViewRequester(pageStart) else it },
+                            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).let { if (index == 0) it.bringIntoViewRequester(pageStart) else it },
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 group.forEach { member ->
                                     key(member.entityId ?: member.label) {
-                                        WorldSetMemberRow(member, summary, onOpenMember, Modifier.weight(1f))
+                                        WorldSetMemberRow(member, summary, onOpenMember, Modifier.weight(1f).fillMaxHeight())
                                     }
                                 }
                                 if (group.size < columns) Box(Modifier.weight(1f))
@@ -287,8 +306,8 @@ internal fun WorldSetCard(
                     offset = offset,
                     count = pageMembers.size,
                     total = filteredMembers.size,
-                    previousTag = "world-set-previous-${summary.id}",
-                    nextTag = "world-set-more-${summary.id}",
+                    previousTag = "world-set-previous-footer-${summary.id}",
+                    nextTag = "world-set-more-footer-${summary.id}",
                     onPrevious = if (currentPage > 0) ({
                         focus.clearFocus(force = true)
                         pageIndex = currentPage - 1
@@ -317,6 +336,7 @@ private fun WorldSetMemberRow(
     val tint = summary.accentTier?.accent() ?: MaterialTheme.colorScheme.primary
     val memberId = member.entityId
     val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
+    var published by remember(member.artKey) { mutableStateOf(false) }
     Row(
         modifier = modifier.fillMaxWidth().heightIn(min = 64.dp)
             .clip(RoundedCornerShape(10.dp))
@@ -324,14 +344,14 @@ private fun WorldSetMemberRow(
             .let {
                 if (memberId != null && onOpenMember != null) {
                     it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
-                        .testTag("world-set-member-${summary.id}-$memberId")
+                        .testTag("world-set-member-${summary.id}-$memberId${if (published) "-published" else ""}")
                 } else it
             }.semantics { stateDescription = status }.padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind, member.visited,
-            member.entityType, summary.category, publishedArtTag = memberId?.let { "world-set-art-${summary.id}-$it" })
+            member.entityType, summary.category, onPublishedArt = { published = it })
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = member.label,
@@ -344,7 +364,8 @@ private fun WorldSetMemberRow(
                     UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" }, member.worldSetCodes)
                 } else {
                     UnescoKindLabel(it)
-                    UnescoAttractionMetadata(member.categoryCode, member.worldSetCodes)
+                    UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
+                        member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
                 }
             }
             member.detail?.let { d ->
@@ -352,8 +373,6 @@ private fun WorldSetMemberRow(
                     text = d,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

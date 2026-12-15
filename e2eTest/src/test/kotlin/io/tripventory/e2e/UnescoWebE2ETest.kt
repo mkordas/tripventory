@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import java.util.regex.Pattern
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -29,6 +30,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#world-set-more-unesco-heritage").clickCompose()
         assertThat(unescoRows).hasCount(30)
         assertThat(unescoRows.first()).not().hasAttribute("id", firstUnesco)
+        page.locator("#world-set-more-unesco-heritage").scrollComposeIntoView()
+        captureEvidence("collections-pagination-phone")
         page.locator("#world-set-previous-unesco-heritage").clickCompose()
         assertThat(unescoRows.first()).hasAttribute("id", firstUnesco)
         toggle.clickCompose()
@@ -42,8 +45,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         for (name in listOf("Taj Mahal", "Matterhorn", "Eiffel Tower")) {
             val row = iconRows.filter(Locator.FilterOptions().setHasText(name))
             assertThat(row).hasCount(1)
-            val entityId = requireNotNull(row.getAttribute("id")).removePrefix("world-set-member-unesco-sights-")
-            assertThat(page.locator("#world-set-art-unesco-sights-$entityId")).hasCount(1)
+            assertThat(row).hasAttribute("id", Pattern.compile("world-set-member-unesco-sights-.*-published"))
         }
         iconRows.filter(Locator.FilterOptions().setHasText("Eiffel Tower")).first().scrollComposeIntoView()
         captureEvidence("collections-world-icons-wide")
@@ -105,6 +107,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(removes).hasCount(0)
         page.locator("#collection-edit-members").clickCompose()
         assertThat(removes).hasCount(1)
+        removes.first().scrollComposeIntoView()
+        captureEvidence("collections-personal-edit-wide")
+        page.setViewportSize(390, 844)
+        removes.first().scrollComposeIntoView()
+        captureEvidence("collections-personal-edit-phone")
         removes.first().clickComposeAndDismiss()
         assertThat(rows).hasCount(0)
         val membersAfterReload = page.waitForResponse(

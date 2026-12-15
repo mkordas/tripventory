@@ -5,13 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -169,7 +169,8 @@ fun PlaceArt(
     contentDescription: String? = null,
     missingArt: (@Composable () -> Unit)? = null,
     showMissingArt: Boolean = true,
-    publishedArtTag: String? = null
+    emphasizeGhost: Boolean = false,
+    onPublishedArt: ((Boolean) -> Unit)? = null
 ) {
     val store = LocalPlaceArtStore.current
     var drawing by remember(store, artKey) { mutableStateOf(store.getSyncOrNull(artKey)) }
@@ -178,6 +179,7 @@ fun PlaceArt(
             drawing = store.get(artKey)
         }
     }
+    SideEffect { onPublishedArt?.invoke(drawing != null) }
     val lod = ArtLod.forSize(size)
     val effectiveProgress = if (reducedMotion) 1f else progress.coerceIn(0f, 1f)
     val semanticsModifier = if (contentDescription != null) {
@@ -192,10 +194,7 @@ fun PlaceArt(
     }
 
     if (drawing == null && !showMissingArt) return
-    val renderedModifier = if (drawing != null && publishedArtTag != null) {
-        semanticsModifier.testTag(publishedArtTag)
-    } else semanticsModifier
-    Canvas(modifier = renderedModifier.size(size)) {
+    Canvas(modifier = semanticsModifier.size(size)) {
         drawPlaceArt(
             drawing = drawing,
             category = category,
@@ -204,7 +203,8 @@ fun PlaceArt(
             darkTheme = darkTheme,
             rarity = rarity,
             postmark = postmark,
-            progress = effectiveProgress
+            progress = effectiveProgress,
+            emphasizeGhost = emphasizeGhost
         )
     }
 }
@@ -220,7 +220,8 @@ internal fun DrawScope.drawPlaceArt(
     darkTheme: Boolean,
     rarity: RarityTier? = null,
     postmark: Postmark? = null,
-    progress: Float = 1f
+    progress: Float = 1f,
+    emphasizeGhost: Boolean = false
 ) {
     val clampedProgress = progress.coerceIn(0f, 1f)
     val palette = PlaceArtPalette.forTheme(
@@ -259,7 +260,7 @@ internal fun DrawScope.drawPlaceArt(
             translate(left = originX + inset, top = originY + inset)
             scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero)
         }) {
-            drawPlaceArtLayers(drawing, state, lod, palette, clampedProgress)
+            drawPlaceArtLayers(drawing, state, lod, palette, clampedProgress, emphasizeGhost)
         }
     } else {
         drawMissingArtPlaceholder(
@@ -291,7 +292,8 @@ private fun DrawScope.drawPlaceArtLayers(
     state: InkState,
     lod: ArtLod,
     palette: PlaceArtPalette,
-    progress: Float
+    progress: Float,
+    emphasizeGhost: Boolean
 ) {
     val isGhost = state == InkState.GHOST || state == InkState.WANT
     if (isGhost) {
@@ -301,10 +303,11 @@ private fun DrawScope.drawPlaceArtLayers(
             ArtLod.ICON -> 2.0f
             ArtLod.PLATE -> 1.6f
         }
-        val ghostStroke = Stroke(width = pencilWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val ghostStroke = Stroke(width = if (emphasizeGhost) pencilWidth * 1.65f else pencilWidth,
+            cap = StrokeCap.Round, join = StrokeJoin.Round)
         for (shape in subject.shapes) {
             val path = shape.toComposePath()
-            drawPath(path = path, color = palette.pencil.copy(alpha = 0.78f), style = ghostStroke)
+            drawPath(path = path, color = if (emphasizeGhost) palette.ink.copy(alpha = 0.96f) else palette.pencil.copy(alpha = 0.78f), style = ghostStroke)
         }
         return
     }

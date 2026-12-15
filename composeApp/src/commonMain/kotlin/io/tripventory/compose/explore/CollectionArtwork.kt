@@ -26,7 +26,7 @@ internal fun CollectionArtwork(
     visited: Boolean,
     entityType: String = "ATTRACTION",
     fallbackCategory: CollectibleCategory = CollectibleCategory.LANDMARK,
-    publishedArtTag: String? = null
+    onPublishedArt: ((Boolean) -> Unit)? = null
 ) {
     val category = CollectibleCategory.fromPlaceCode(categoryCode)
         ?.takeUnless { it == CollectibleCategory.LANDMARK && (kind != null || fallbackCategory != CollectibleCategory.LANDMARK) }
@@ -46,7 +46,15 @@ internal fun CollectionArtwork(
         }
     }
     if (entityType == "ATTRACTION") {
-        PlaceArt(artKey, category, if (visited) InkState.INKED else InkState.GHOST, 48.dp,
-            reducedMotion = true, missingArt = fallback, publishedArtTag = publishedArtTag)
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
+            .background(tint.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
+            PlaceArt(artKey, category, if (visited) InkState.INKED else InkState.GHOST, 44.dp,
+                reducedMotion = true, missingArt = {
+                    if (kind == UnescoKind.MIXED && (categoryCode == null || categoryCode == "LANDMARK"))
+                        UnescoKindIcon(kind, Modifier.size(24.dp))
+                    else CollectibleEmblem(category, tint, Modifier.size(24.dp))
+                },
+                emphasizeGhost = true, onPublishedArt = onPublishedArt)
+        }
     } else fallback()
 }
