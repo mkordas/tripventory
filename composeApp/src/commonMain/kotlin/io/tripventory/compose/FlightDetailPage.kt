@@ -144,16 +144,16 @@ internal fun FlightDetailPage(
                                 // No scheduled/actual times to compare or correct: editing would invent a clock time.
                                 Text(strings.text(UiTextAviation.FLIGHTD_DATE_ONLY_NOTE), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("flight-detail-date-only-note"))
                             } else {
-                                FlightDetailSummary(flight, strings)
+                                FlightDetailSummary(flight, strings, namesLoaded = names)
                                 if (flight.status != "CANCELLED") HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                                FlightActualEditor(flight, strings, onComplete, onCancel)
+                                FlightActualEditor(flight, strings, onComplete, onCancel, compact = wide)
                             }
                         }
                     }
                     Column(Modifier.width(secondaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         FlightCountryStayCard(flight, api, strings, onCountriesChanged, compactDesktop = heroWide)
                         FlightTimeZoneCard(flight, origin, destination, strings)
-                        FlightAircraftCard(flight, strings, names)
+                        if (flight.dateOnly) FlightAircraftCard(flight, strings, names)
                         FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                     }
                 }

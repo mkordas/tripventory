@@ -2,6 +2,8 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -21,12 +23,14 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.SavedFlightOption
 
 /** Records what actually happened on a flight (real times, aircraft, diversion) or marks it cancelled. Lives on the flight page. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FlightActualEditor(
     flight: SavedFlightOption,
     strings: UiStrings,
     onComplete: (SavedFlightOption, FlightCompletionInput) -> Unit,
-    onCancel: (SavedFlightOption) -> Unit
+    onCancel: (SavedFlightOption) -> Unit,
+    compact: Boolean = false
 ) {
     if (flight.status == "CANCELLED") return
     var editing by remember(flight.id) { mutableStateOf(false) }
@@ -37,8 +41,11 @@ internal fun FlightActualEditor(
     var aircraft by remember(flight.id) { mutableStateOf(flight.actualAircraftRegistration.orEmpty()) }
     var divertedTo by remember(flight.id) { mutableStateOf(flight.actualDestinationIata.orEmpty()) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FilledTonalButton(onClick = { editing = !editing }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-toggle")) {
-            Text(if (editing) strings.text(UiTextAviation.ACTUAL_DETAILS_CLOSE) else strings.text(UiTextAviation.ACTUAL_DETAILS_OPEN))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            FilledTonalButton(onClick = { editing = !editing }, modifier = (if (compact) Modifier else Modifier.fillMaxWidth()).testTag("flight-actual-toggle")) {
+                Text(if (editing) strings.text(UiTextAviation.ACTUAL_DETAILS_CLOSE) else strings.text(UiTextAviation.ACTUAL_DETAILS_OPEN))
+            }
+            if (compact) TextButton(onClick = { onCancel(flight) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(strings.text(UiText.MARK_CANCELLED)) }
         }
         if (editing) {
             Text(strings.text(UiTextAviation.ACTUAL_DEPARTURE, flight.departureZone), style = MaterialTheme.typography.labelMedium)
@@ -55,6 +62,6 @@ internal fun FlightActualEditor(
                 modifier = Modifier.fillMaxWidth()
             ) { Text(if (divertedTo.isBlank()) strings.text(UiText.SAVE_COMPLETED) else strings.text(UiText.SAVE_DIVERTED)) }
         }
-        TextButton(onClick = { onCancel(flight) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(strings.text(UiText.MARK_CANCELLED)) }
+        if (!compact) TextButton(onClick = { onCancel(flight) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(strings.text(UiText.MARK_CANCELLED)) }
     }
 }

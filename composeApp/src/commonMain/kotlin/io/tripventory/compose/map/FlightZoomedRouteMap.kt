@@ -57,7 +57,7 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
         }
         val baseHeight = widthPx / WorldMapProjection.ASPECT_RATIO
         val atlas = remember(allRings, widthPx) { buildProjectedAtlas(WorldMapData.visibleRings(sourceRings = allRings), widthPx, baseHeight) }
-        val border = MaterialTheme.colorScheme.outlineVariant
+        val border = MaterialTheme.colorScheme.onSurfaceVariant
         Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(16.dp)).testTag("flight-detail-map")) {
             Canvas(Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)).background(ocean).semantics { contentDescription = description }) {
                 clipRect {
@@ -68,7 +68,7 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
                             atlas.rings.forEach {
                                 drawPath(it.path, land)
-                                if (hero) drawPath(it.path, border.copy(alpha = 0.65f), style = Stroke(width = 0.65.dp.toPx() / viewport.zoom))
+                                if (hero) drawPath(it.path, border.copy(alpha = 0.32f), style = Stroke(width = 0.65.dp.toPx() / viewport.zoom))
                             }
                             drawFlightRoutes(map, palette, scale = 1f / viewport.zoom)
                         }
