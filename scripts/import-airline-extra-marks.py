@@ -22,7 +22,7 @@ CAT = P["RESOURCES"] / "files/catalogue"
 OWNER = "https://github.com/mkordas/tripventory/pull/239#issuecomment-7717993715"
 AIRASIA_PAGE = "https://newsroom.airasia.com/airline-airasia-logo"
 AIRASIA_ASSET = "https://images.squarespace-cdn.com/content/v1/5a5dbe4632601eb31977f947/1671769512767-0NFZTG7EO28QS8K8J5V3/AirAsiaX-2022-NEW-LOGO.jpg"
-HOSTS = {"commons.wikimedia.org", "upload.wikimedia.org", "thumb.wikimedia.org", "images.squarespace-cdn.com"}
+HOSTS = {"commons.wikimedia.org", "upload.wikimedia.org", "thumb.wikimedia.org", "images.squarespace-cdn.com", "apis.airportthai.co.th", "www.shanghaiairport.com", "kos.cambodia-airports.aero"}
 UA = "Tripventory-Airline-Mark-Import/1.0 (https://github.com/mkordas/tripventory; one-time source review)"
 # These lower bounds refer to explicit source dates; otherwise use the exact uploaded file timestamp.
 KNOWN_DATES = {"9C": "2021-10-02", "F3": "2024-01-03", "U6": "2018-01-01",
@@ -60,7 +60,7 @@ def get(url):
         except HTTPError as exc:
             if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
                 raise
-            time.sleep(2 ** attempt + 1)
+            time.sleep(max(15, min(90, int(exc.headers.get("Retry-After", "15")) if exc.headers.get("Retry-After", "").isdigit() else 15)))
 
 
 def clean(text):
@@ -73,9 +73,30 @@ def sha256(data):
 
 def source(candidate):
     page = candidate["candidate_source"]
-    if candidate["iata"] in ("D7", "XJ"):
-        raw = get(AIRASIA_ASSET)
-        return raw, raw, dict(source_page=AIRASIA_PAGE, source_url=AIRASIA_ASSET,
+    airport_assets = {
+        "ID": ("https://kos.cambodia-airports.aero/airlines/id",
+               "https://kos.cambodia-airports.aero/sites/kos.site/files/styles/large/public/2026-03/batik_info.png.webp?itok=UVpLHDjR",
+               "Batik Air", "2026-03-01"),
+        "OD": ("https://donmueang.airportthai.co.th/service/airport-guide/detail/Airlineinformation_DMK",
+               "https://apis.airportthai.co.th/microsite/images/post/ckeditor/OD_MG.jpg",
+               "Batik Air Malaysia", "2026-10-25"),
+        "FM": ("https://www.shanghaiairport.com/ensh/airlines/index.html",
+               "https://www.shanghaiairport.com/uploadfiles/2022/10/20221014170108126.png",
+               "Shanghai Airlines", "2022-10-14"),
+        "XJ": ("https://donmueang.airportthai.co.th/service/airport-guide/detail/Airlineinformation_DMK",
+               "https://apis.airportthai.co.th/microsite/images/post/ckeditor/XJ_MG.jpg",
+               "Thai AirAsia X", "2026-10-25"),
+    }
+    if candidate["iata"] in airport_assets:
+        source_page, asset, author, valid = airport_assets[candidate["iata"]]
+        raw = get(asset)
+        return raw, raw, dict(source_page=source_page, source_url=asset,
+            source_revision="Official airport directory; exact bytes retrieved " + datetime.date.today().isoformat(),
+            license="Owner-authorized referential use; no third-party licence asserted",
+            license_url="", author=author, valid_from=valid)
+    if candidate["iata"] == "D7":
+        raw = get(AIRASIA_ASSET + "?format=750w")
+        return raw, raw, dict(source_page=AIRASIA_PAGE, source_url=AIRASIA_ASSET + "?format=750w",
             source_revision="2022-12-23 official brand publication", license="Owner-authorized referential use; no third-party licence asserted",
             license_url="", author="AirAsia", valid_from=KNOWN_DATES[candidate["iata"]])
     if not page.startswith("https://commons.wikimedia.org/wiki/File:"):
@@ -115,8 +136,8 @@ def source(candidate):
 
 def png(raster):
     with Image.open(io.BytesIO(raster)) as image:
-        if image.format not in ("PNG", "JPEG"):
-            raise ValueError("Expected PNG/JPEG raster")
+        if image.format not in ("PNG", "JPEG", "WEBP"):
+            raise ValueError("Expected PNG/JPEG/WebP raster")
         image = ImageOps.exif_transpose(image).convert("RGBA")
     ink = image.getchannel("A").getbbox()
     if ink is None:
@@ -133,15 +154,17 @@ def png(raster):
 
 
 def main():
-    if P["supplemental_rows"]():
-        raise ValueError("One-time acquisition expects empty supplemental ledger")
+    previous = P["supplemental_rows"]()
     P["check_installed"](True)
     with (META / "coverage-follow-up.tsv").open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream, delimiter="\t")
         columns = tuple(reader.fieldnames)
         candidates = list(reader)
-    entries, images, failures = [], {}, []
+    entries, images, failures = list(previous), {}, []
+    previous_count = len(entries)
     for candidate in candidates:
+        if candidate["status"] == "IMPORTED":
+            continue
         try:
             raw, raster, provenance = source(candidate)
             data = png(raster)
@@ -154,6 +177,7 @@ def main():
                 mark_sha=sha, source_sha256=sha256(raw), raster_input_sha256=sha256(raster),
                 png_sha256=sha256(data), renderer=f"Pillow {PILLOW_VERSION} (RGBA, aspect-preserving resize)",
                 approved_on=datetime.date.today().isoformat(), owner_evidence=OWNER, scope=P["REVIEW_SCOPE"], **provenance))
+            candidate["candidate_source"] = provenance["source_page"]
             candidate["status"] = "IMPORTED"
             candidate["next_check"] = "Exact source and output hashes in supplemental approval ledger; visual review required"
             print(f"IMPORTED {candidate['iata']} {candidate['name']}: {len(data)} bytes")
@@ -162,11 +186,11 @@ def main():
             candidate["next_check"] = clean(str(error))[:300] or type(error).__name__
             failures.append(candidate["iata"])
             print(f"BLOCKED {candidate['iata']} {candidate['name']}: {candidate['next_check']}")
-        time.sleep(0.35)
-    if not entries:
-        raise ValueError("No supplemental assets acquired; do not mutate resources")
+        time.sleep(3)
+    if len(entries) == previous_count:
+        raise ValueError("No additional assets acquired; do not mutate resources")
     entries.sort(key=lambda r: r["slug"])
-    existing = P["read_table"](CAT / P["RASTER_INDEX"], P["RASTER_HEADER"])
+    existing = P["approvals"](P["source_rows"]())
     if any((CAT / "airline-marks" / (key + ".png")).exists() for key in images):
         raise ValueError("Source hash collision with original pack")
     for key, data in images.items():

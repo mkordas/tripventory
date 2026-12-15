@@ -1,11 +1,11 @@
-name: Import supplemental airline marks (one-time)
+name: Complete supplemental airline marks (one-time)
 on:
   pull_request:
     types: [synchronize]
     paths: ['.github/workflows/airline-extra-promote.yml']
 permissions: {}
 concurrency:
-  group: airline-extra-239
+  group: airline-extra-complete-239
   cancel-in-progress: false
 jobs:
   render:
@@ -21,7 +21,7 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
       - name: Confirm exact approved starting revision
-        run: test "$(git rev-parse HEAD^)" = a291e18dfac9f041462117f94ef469c9f67581b7
+        run: test "$(git rev-parse HEAD^)" = 386502f06787d31eb2a0f8c75a82e81047049588
       - name: Fetch and verify exact supplemental artwork
         run: |
           if ! python3 -c 'import PIL'; then

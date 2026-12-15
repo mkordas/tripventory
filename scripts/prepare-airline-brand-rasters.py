@@ -355,7 +355,8 @@ def supplemental_rows():
                 or row["scope"] != REVIEW_SCOPE
                 or row["owner_evidence"] != "https://github.com/mkordas/tripventory/pull/239#issuecomment-7717993715"
                 or not row["source_page"].startswith("https://")
-                or not row["source_url"].startswith(("https://upload.wikimedia.org/", "https://images.squarespace-cdn.com/"))
+                or not row["source_url"].startswith(("https://upload.wikimedia.org/", "https://images.squarespace-cdn.com/", "https://apis.airportthai.co.th/",
+                                                    "https://www.shanghaiairport.com/", "https://kos.cambodia-airports.aero/"))
                 or not row["source_revision"] or not row["license"] or not row["author"]
                 or not row["renderer"].startswith("Pillow ")):
             raise ValueError(f"Missing exact supplemental approval: {row['slug']}")
