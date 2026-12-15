@@ -151,9 +151,47 @@ internal fun airlineVectorBadgeWidth(aspect: Float, vector: Boolean): Float =
     if (vector && aspect < 1.8f) 48f else airlineBadgeWidth(aspect)
 
 internal fun airlineBadgeBackground(matte: AirlineMatte, markSha: String?): Color =
-    // Exact approved navy-only Lufthansa crane: stronger neutral backing, no logo recoloring.
-    if (matte == AirlineMatte.LIGHT && markSha == "220df903291006f6913b9915f50e75aec55880a8")
-        Color(0xFFDCE3ED) else matte.color
+    when {
+        matte == AirlineMatte.LIGHT && markSha == "220df903291006f6913b9915f50e75aec55880a8" ->
+            Color(0xFFDCE3ED) // Lufthansa navy crane
+        matte == AirlineMatte.LIGHT && markSha == "201f69278f64daabd88517b8cca230e83844af61" ->
+            Color(0xFFF1F3F7) // Qatar: preserve the grey stripes on a brighter neutral
+        else -> matte.color
+    }
+
+// Source-keyed presentation only. Never remove white brand pixels, recolor paths,
+// or upscale a bitmap beyond its original physical pixels.
+private val whiteCanvasMarks = setOf(
+    "e2638b66ce99f316d8d4b7f4cd727ecc949da6a8", // Divi Divi Air
+    "5dc57e420708d9911bb90c9ad050517b8afb7a95", // Air Moana
+    "7acc08047ea0c328f55ac845701588cf6266c433", // Cape Air
+    "9558219500ea4edfda9085a07d717c0a5d8c12d7", // Air Calédonie
+    "4d41e61f3166658d6187fb1206bad53e04850767"  // Air Century
+)
+private val smallDetailedMarks = setOf(
+    "9558219500ea4edfda9085a07d717c0a5d8c12d7", // Air Calédonie
+    "5d67e44bf203df25c8967f878875508adb51d493"  // Samoa Airways
+)
+private const val WIZZ_OUTLINE_SHA = "c82fc285e5f0853f5090ca6679d873b9a3e1710a"
+
+internal data class AirlineBadgeStyle(val width: Float, val height: Float, val padding: Float, val background: Color)
+
+internal fun airlineBadgeStyle(
+    aspect: Float, vector: Boolean, matte: AirlineMatte, markSha: String?, darkHeader: Boolean
+): AirlineBadgeStyle {
+    val compact = (vector && aspect < 1.8f) || markSha in smallDetailedMarks
+    val width = if (compact) 48f else airlineVectorBadgeWidth(aspect, vector)
+    val height = if (compact) 48f else 40f
+    val padding = if (compact) 4f else 5f
+    val background = when {
+        markSha in whiteCanvasMarks -> Color.White
+        markSha == WIZZ_OUTLINE_SHA && darkHeader -> Color(0xFFF7E8F0)
+        else -> airlineBadgeBackground(matte, markSha)
+    }
+    // The thin original Wizz outline benefits from width as well as a contrasting matte.
+    return if (markSha == WIZZ_OUTLINE_SHA && vector) AirlineBadgeStyle(108f, 48f, 5f, background)
+    else AirlineBadgeStyle(width, height, padding, background)
+}
 
 internal fun airlineMarkStacks(available: Float, badge: Float, fontScale: Float): Boolean =
     available - badge - 10f < 120f * fontScale.coerceAtLeast(1f)
@@ -210,8 +248,6 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
         if (bitmap != null && ink != null) BitmapPainter(bitmap, IntOffset(ink.left, ink.top), IntSize(ink.width, ink.height),
             filterQuality = FilterQuality.High) else null
     }
-    val compactVector = vector != null && (originalInk?.aspect ?: 1f) < 1.8f
-    val desiredWidth = airlineVectorBadgeWidth(originalInk?.aspect ?: 1f, vector != null).dp
     val density = LocalDensity.current
     val fontScale = density.fontScale.coerceAtLeast(1f)
     val sourceWidth = ink?.width?.let { with(density) { it.toDp() } }
@@ -220,20 +256,21 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
     val tone = raster?.sha?.let { metadata?.tones?.get(it) }
     val matte = tone?.matte(darkHeader) ?: if (darkHeader) AirlineMatte.LIGHT else AirlineMatte.DARK
     val circular = tone?.circular == true && painter != null
+    val badge = airlineBadgeStyle(originalInk?.aspect ?: 1f, vector != null, matte, raster?.sha, darkHeader)
     BoxWithConstraints {
-        val badgeWidth = minOf(desiredWidth, maxWidth)
+        val badgeWidth = minOf(badge.width.dp, maxWidth)
         val hasMark = painter != null || vector != null
         // At large font sizes or very narrow widths, wrap the whole mark/name layout
         // instead of shrinking the brand to illegibility or squeezing the name.
         val stack = hasMark && airlineMarkStacks(maxWidth.value, badgeWidth.value, fontScale)
         if (stack) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                AirlineBrandBadge(painter, vector, badgeWidth, airlineBadgeBackground(matte, raster?.sha), compactVector, circular, sourceWidth, sourceHeight)
+                AirlineBrandBadge(painter, vector, badgeWidth, badge.height.dp, badge.padding.dp, badge.background, circular, sourceWidth, sourceHeight)
                 AirlineBrandName(carrier.name, label)
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (hasMark) AirlineBrandBadge(painter, vector, badgeWidth, airlineBadgeBackground(matte, raster?.sha), compactVector, circular, sourceWidth, sourceHeight)
+                if (hasMark) AirlineBrandBadge(painter, vector, badgeWidth, badge.height.dp, badge.padding.dp, badge.background, circular, sourceWidth, sourceHeight)
                 AirlineBrandName(carrier.name, label, Modifier.weight(1f, fill = false))
             }
         }
@@ -241,14 +278,16 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
 }
 
 @Composable
-private fun AirlineBrandBadge(painter: Painter?, vector: ImageVector?, width: Dp, background: Color, compactVector: Boolean, circular: Boolean,
-    sourceWidth: Dp?, sourceHeight: Dp?) {
+private fun AirlineBrandBadge(
+    painter: Painter?, vector: ImageVector?, width: Dp, height: Dp, padding: Dp, background: Color,
+    circular: Boolean, sourceWidth: Dp?, sourceHeight: Dp?
+) {
     Surface(
         color = background,
         shape = MaterialTheme.shapes.small,
-        modifier = Modifier.width(width).height(if (compactVector) 48.dp else 40.dp).testTag("flight-detail-airline-logo")
+        modifier = Modifier.width(width).height(height).testTag("flight-detail-airline-logo")
     ) {
-        Box(Modifier.fillMaxSize().padding(if (compactVector) 4.dp else 5.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             val modifier = Modifier.clipToBounds().let { if (circular) it.clip(CircleShape) else it }
             if (painter != null && sourceWidth != null && sourceHeight != null) {
                 Image(painter = painter, contentDescription = null,

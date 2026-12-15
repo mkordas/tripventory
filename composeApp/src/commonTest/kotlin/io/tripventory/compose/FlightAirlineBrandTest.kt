@@ -228,6 +228,38 @@ class FlightAirlineBrandTest {
     }
 
     @Test
+    fun reviewedBadgePresentationPreservesBrandAndImprovesSmallMarks() {
+        val wizz = airlineBadgeStyle(160f / 74, true, AirlineMatte.NONE,
+            "c82fc285e5f0853f5090ca6679d873b9a3e1710a", true)
+        assertEquals(108f, wizz.width)
+        assertEquals(48f, wizz.height)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFF7E8F0), wizz.background)
+        assertEquals(AirlineMatte.NONE.color, airlineBadgeStyle(160f / 74, true, AirlineMatte.NONE,
+            "c82fc285e5f0853f5090ca6679d873b9a3e1710a", false).background)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFF1F3F7), airlineBadgeBackground(AirlineMatte.LIGHT,
+            "201f69278f64daabd88517b8cca230e83844af61"))
+        val caledonie = airlineBadgeStyle(160f / 143, false, AirlineMatte.NONE,
+            "9558219500ea4edfda9085a07d717c0a5d8c12d7", true)
+        assertEquals(AirlineBadgeStyle(48f, 48f, 4f, androidx.compose.ui.graphics.Color.White), caledonie)
+        val samoa = airlineBadgeStyle(1f, false, AirlineMatte.NONE,
+            "5d67e44bf203df25c8967f878875508adb51d493", true)
+        assertEquals(AirlineBadgeStyle(48f, 48f, 4f, AirlineMatte.NONE.color), samoa)
+        for (white in listOf(
+            "e2638b66ce99f316d8d4b7f4cd727ecc949da6a8",
+            "5dc57e420708d9911bb90c9ad050517b8afb7a95",
+            "7acc08047ea0c328f55ac845701588cf6266c433",
+            "4d41e61f3166658d6187fb1206bad53e04850767"
+        )) {
+            val style = airlineBadgeStyle(2.4f, false, AirlineMatte.NONE, white, true)
+            assertEquals(androidx.compose.ui.graphics.Color.White, style.background)
+            assertEquals(40f, style.height)
+        }
+        assertEquals(AirlineBadgeStyle(72f, 40f, 5f, AirlineMatte.NONE.color),
+            airlineBadgeStyle(2f, true, AirlineMatte.NONE, sha, true))
+        assertTrue(airlineMarkStacks(200f, wizz.width, 2f))
+    }
+
+    @Test
     fun reusedCodesAndCargoDivisionsKeepPassengerIdentity() {
         val history = listOf(
             HistoricalCarrier("KM", "AMC", "Air Malta", 1974, kotlinx.datetime.LocalDate(2024, 3, 30)),

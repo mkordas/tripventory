@@ -245,6 +245,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
                     val b = requireNotNull(badge.boundingBox())
                     val n = requireNotNull(name.boundingBox())
                     assertTrue(b.width >= 39 && b.height >= 39, "Clipped badge for " + fixture.name)
+                    when (fixture.code) {
+                        "W6" -> assertTrue(b.width >= 107 && b.height >= 47, "Wizz outline needs its reviewed display area")
+                        "TY", "OL" -> assertTrue(b.width >= 47 && b.height >= 47, "Detailed island logo needs its reviewed display area")
+                    }
                     val shot = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(page.screenshot()))
                     val scale = shot.width / 390.0
                     assertEquals(dpr.toDouble(), scale, "Screenshot must preserve device pixels")

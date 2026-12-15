@@ -87,3 +87,7 @@ Second-pass identity checks: the registered Etihad passenger operator EY/ETD (ht
 ## Remote passenger connectivity
 
 Include publicly bookable passenger services important for reaching isolated islands and regions, even if not in a particular metasearch engine. Mixed passenger/cargo carriers qualify on passenger service; courier, freight-only, and private-only services do not. `remote-island-carriers.tsv` records route and code evidence; the client projection supports offline text identification while exact source artwork is qualified. Unknown inception years remain blank instead of inventing dates. Preserve logged flight facts.
+
+### Final dark badge polish
+
+Source-keyed presentation for the eight weaker marks found in the actual 40-carrier Chromium sweep: Wizz outline receives a larger contrasting pastel matte; Qatar's grey stripes receive a brighter neutral matte; opaque white-source Divi Divi Air, Air Moana, Cape Air, Air Century and Air Calédonie use a matching rounded white container rather than a floating rectangular image. Air Calédonie and Samoa Airways receive the 48dp detailed-mark layout. Source-pixel caps still apply at high density; no source pixels removed, no recolouring, no new artwork bytes. See final previous-head evidence `f7ccfcd-airline-audit-{global,remote}-{1,3}x.png`. A higher-quality official horizontal Air Calédonie variant is available in its [press kit](https://www.air-caledonie.nc/en/news/press-room/); qualify the exact file before replacement, not an arbitrary crop or synthetic mark.
