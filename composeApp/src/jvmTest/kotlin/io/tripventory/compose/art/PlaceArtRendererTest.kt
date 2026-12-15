@@ -175,10 +175,20 @@ class PlaceArtRendererTest {
                     "Matterhorn must retain contrasting faces rather than a flat triangle at $size dp ($state)")
                 val taj = PlaceArtRasterizer.bitmap("unesco-0252", state, size, store = store)
                 val entrance = sample(taj, 12, 15)
-                val marble = sample(taj, 8, 15)
+                val marble = sample(taj, 9, 12)
                 assertTrue(alpha(entrance) > 180 && alpha(marble) > 180)
                 assertTrue(brightness(marble) - brightness(entrance) > 90,
                     "Taj Mahal central entrance must be distinct from marble at $size dp ($state)")
+                // At the level of the rear shafts, all four towers are separated
+                // from the central building by actual transparent pixels.
+                val pixels = IntArray(size * size)
+                taj.readPixels(pixels)
+                val y = size * 13 / 24
+                val runs = (0 until size).fold(0 to false) { (count, inside), x ->
+                    val filled = alpha(pixels[y * size + x]) >= 128
+                    (count + if (filled && !inside) 1 else 0) to filled
+                }.first
+                assertEquals(5, runs, "Expected four separate minarets and one central building at $size dp ($state)")
             }
         }
     }
