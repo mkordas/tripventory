@@ -1,4 +1,5 @@
 """Contract tests for the owner-only on-demand control plane, using a stateful fake gh."""
+import base64
 import json
 import os
 from pathlib import Path
@@ -447,24 +448,47 @@ doc = json.dumps({"branch": "PR #5", "revision": "1"*40})
 if url.startswith("https://"):
     assert a[0] == "-q" and "--header" in a and a[a.index("--header")+1] == "@-"
     assert "--location" not in a and "-L" not in a
-    assert sys.stdin.read() == "X-Github-Token: ghu_test_session\\n"
+    header = sys.stdin.read()
     assert "ghu_test_session" not in a and "ghp_fake-test-token" not in a
+    assert "GITHUB_TOKEN" not in os.environ
+    assert "session_token" not in os.environ and "ambient_token" not in os.environ
     mode = os.environ.get("HTTPS_TEST", "ok")
+    if mode == "rotate" and header == "X-Github-Token: ghu_stale_session\\n":
+        import base64
+        Path(os.environ["SESSION_ENV_FIXTURE"]).write_text(
+            "GITHUB_TOKEN=" + base64.b64encode(b"ghu_test_session").decode())
+        print("401", end="")
+        sys.exit(0)
+    assert header == "X-Github-Token: ghu_test_session\\n"
+    if mode == "transport":
+        sys.exit(28)
     body = doc if url.endswith("/api/v1/dev/status") else "<script src='composeApp.js'></script>"
     if mode == "wrong-revision" and url.endswith("/api/v1/dev/status"):
         body = json.dumps({"branch": "PR #5", "revision": "0"*40})
     Path(a[a.index("--output")+1]).write_text(body)
-    print("404" if mode == "404" else "200", end="")
+    if mode == "wrong-page":
+        Path(a[a.index("--output")+1]).write_text("not the app")
+    print(mode if mode in ("302", "401", "403", "404", "503") else "200", end="")
 elif url.endswith("/api/v1/dev/status"):
     print(doc)
 else:
     print("OK")
 """)
         curl.chmod(0o755)
-        args = ["bash", str(ROOT / "scripts" / "preview-runtime.sh"), "verify-https", "5", SHA, "4"*64,
+        # Simulate the agent's shared environment file without reading any real credentials.
+        session_env = self.directory / "session-env"
+        runtime = self.directory / "preview-runtime.sh"
+        runtime.write_text((ROOT / "scripts" / "preview-runtime.sh").read_text().replace(
+            "/workspaces/.codespaces/shared/.env-secrets", str(session_env)))
+        args = ["bash", str(runtime), "verify-https", "5", SHA, "4"*64,
                 "https://tv-managed-8081.app.github.dev"]
         env = self.env | {"TRIPVENTORY_PREVIEW_HOME": str(home), "GITHUB_TOKEN": "ghu_test_session"}
-        for mode in ("ok", "404", "wrong-revision"):
+        diagnostics = {"302": "unexpected redirect", "401": "authentication/authorization",
+                       "403": "authentication/authorization", "404": "route not found",
+                       "503": "upstream/server error", "transport": "curl exit 28",
+                       "wrong-page": "expected application page missing",
+                       "wrong-revision": "unexpected application revision"}
+        for mode in ("ok", *diagnostics):
             result = subprocess.run(args, env=env | {"HTTPS_TEST": mode}, text=True, capture_output=True, timeout=5)
             if mode == "ok":
                 self.succeeded(result)
@@ -472,11 +496,81 @@ else:
             else:
                 self.assertNotEqual(0, result.returncode)
                 self.assertEqual("", result.stdout)
+                self.assertIn(diagnostics[mode], result.stderr)
             self.assertNotIn("ghu_test_session", result.stdout + result.stderr)
             self.assertFalse(list(home.glob("https.*")))
         result = subprocess.run(args, env=env | {"GITHUB_TOKEN": ""}, text=True, capture_output=True, timeout=5)
         self.assertNotEqual(0, result.returncode)
         self.assertIn("session GITHUB_TOKEN is unavailable", result.stderr)
+
+        encoded = base64.b64encode(b"ghu_test_session").decode()
+        # A non-login SSH session has no ambient token. A stale ambient token
+        # must also not override the fresh token supplied by the agent.
+        session_env.write_text("OTHER_SECRET=not-a-token\nGITHUB_TOKEN=" + encoded)
+        for ambient in ("", "ghu_stale_session"):
+            result = subprocess.run(args, env=env | {"GITHUB_TOKEN": ambient},
+                                    text=True, capture_output=True, timeout=5)
+            self.succeeded(result)
+            self.assertEqual(scope, result.stdout.strip())
+            self.assertNotIn("ghu_test_session", result.stdout + result.stderr)
+        # A stale agent token is replaced between the first and second HTTPS attempts.
+        # This token deliberately has Base64 padding (including without final newline).
+        stale_encoded = base64.b64encode(b"ghu_stale_session").decode()
+        self.assertTrue(stale_encoded.endswith("="))
+        session_env.write_text("GITHUB_TOKEN=" + stale_encoded)
+        result = subprocess.run(args, env=env | {"GITHUB_TOKEN": "", "HTTPS_TEST": "rotate",
+                                                "SESSION_ENV_FIXTURE": str(session_env)},
+                                text=True, capture_output=True, timeout=5)
+        self.succeeded(result)
+        self.assertEqual(scope, result.stdout.strip())
+        self.assertIn("HTTP 401", result.stderr)
+        self.assertNotIn("ghu_stale_session", result.stdout + result.stderr)
+
+        # Missing entry, missing credentials and unusable file are distinct.
+        session_env.write_text("OTHER_SECRET=not-a-token")
+        self.succeeded(subprocess.run(args, env=env, text=True, capture_output=True, timeout=5))
+        result = subprocess.run(args, env=env | {"GITHUB_TOKEN": ""}, text=True,
+                                capture_output=True, timeout=5)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("source: environment", result.stderr)
+        session_env.chmod(0)
+        try:
+            if not os.access(session_env, os.R_OK):
+                result = subprocess.run(args, env=env, text=True, capture_output=True, timeout=5)
+                self.succeeded(result)
+                self.assertIn("not a readable regular file", result.stderr)
+        finally:
+            session_env.chmod(0o600)
+        session_env.unlink()
+        session_env.mkdir()
+        result = subprocess.run(args, env=env, text=True, capture_output=True, timeout=5)
+        self.succeeded(result)
+        self.assertIn("not a readable regular file", result.stderr)
+        result = subprocess.run(args, env=env | {"GITHUB_TOKEN": ""}, text=True,
+                                capture_output=True, timeout=5)
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual("", result.stdout)
+        session_env.rmdir()
+
+        for content in (
+            "GITHUB_TOKEN=invalid!",
+            "GITHUB_TOKEN=" + encoded + "\nGITHUB_TOKEN=" + encoded,
+            "GITHUB_TOKEN=" + base64.b64encode(b"ghp_fake-test-token").decode(),
+            "GITHUB_TOKEN=" + base64.b64encode(b"ghu_test_session\n").decode(),
+            "GITHUB_TOKEN=",
+        ):
+            session_env.write_text(content)
+            result = subprocess.run(args, env=env, text=True, capture_output=True, timeout=5)
+            self.assertNotEqual(0, result.returncode)
+            self.assertEqual("", result.stdout)
+            self.assertNotIn("ghu_test_session", result.stderr)
+            self.assertNotIn("ghp_fake-test-token", result.stderr)
+        session_env.unlink()
+        result = subprocess.run(args, env=env | {"GITHUB_TOKEN": "ghp_fake-test-token"},
+                                text=True, capture_output=True, timeout=5)
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertNotIn("ghp_fake-test-token", result.stderr)
 
     def test_binary_bundle_upload_is_byte_exact_and_uses_no_scp(self):
         self.succeeded(self.run_script("preview-launch.sh", "bundle-transfer", PREVIEW_MODE="preview"))

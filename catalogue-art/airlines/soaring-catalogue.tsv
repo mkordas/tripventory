@@ -1,0 +1,234 @@
+slug	name	iata	icao	founded	ceased	brand_since	mark_path	upstream_blob	bytes	iata_collision	icao_collision	rights_status	brand_guidelines
+aegean-airlines	Aegean Airlines	A3	AEE	1995			airlines/aegean-airlines/icon.svg	d082c030d076dacd96da8bc2e9944696f16e32ea	953	NO	NO	REVIEW_REQUIRED	
+aer-lingus	Aer Lingus	EI	EIN	1936			airlines/aer-lingus/icon.svg	03c633123a739f9bcba4bcd0c2aab66c55b3bf0e	1856	NO	NO	REVIEW_REQUIRED	
+aerolineas-argentinas	Aerolíneas Argentinas	AR	ARG	1949			airlines/aerolineas-argentinas/icon.svg	1c3116104d7ae01cbcfa293e4af4cd6cb802f90a	520	NO	NO	REVIEW_REQUIRED	
+aeromexico	Aeroméxico	AM	AMX	1934			airlines/aeromexico/icon.svg	21d92ec14f6ab74ebe8c800b4d05c4b34881aacb	1658	NO	NO	REVIEW_REQUIRED	
+afriqiyah-airways	Afriqiyah Airways	8U	AAW	2001			airlines/afriqiyah-airways/icon.svg	d0ec3ff16baf1eef019e316e527f36945df46b67	491	NO	NO	REVIEW_REQUIRED	
+air-albania	Air Albania	ZB	ABN	2018	2025		airlines/air-albania/icon.svg	d20411c5202cd3bae15cf20b29645ec22fcf81cd	855	NO	NO	REVIEW_REQUIRED	
+air-algerie	Air Algérie	AH	DAH	1947			airlines/air-algerie/icon.svg	dfe948015da94b07a03908d23b8faec3e184cb91	925	NO	NO	REVIEW_REQUIRED	
+air-arabia	Air Arabia	G9	ABY	2003		2018	airlines/air-arabia/icon.svg	8fb69ff359c484c74e82c0053f7d3ade6e8e3324	1065	NO	NO	REVIEW_REQUIRED	
+air-arabia-abu-dhabi	Air Arabia Abu Dhabi	3L	ADY	2019			airlines/air-arabia/icon.svg	8fb69ff359c484c74e82c0053f7d3ade6e8e3324	1065	NO	NO	REVIEW_REQUIRED	
+air-arabia-egypt	Air Arabia Egypt	E5	RBG	2009			airlines/air-arabia/icon.svg	8fb69ff359c484c74e82c0053f7d3ade6e8e3324	1065	NO	NO	REVIEW_REQUIRED	
+air-arabia-maroc	Air Arabia Maroc	3O	MAC	2009			airlines/air-arabia/icon.svg	8fb69ff359c484c74e82c0053f7d3ade6e8e3324	1065	NO	NO	REVIEW_REQUIRED	
+air-astana	Air Astana	KC	KZR	2001			airlines/air-astana/icon.svg	25f9d878e744c9db065cf5f2ad2ba980db915fed	1253	NO	NO	REVIEW_REQUIRED	
+air-berlin	Air Berlin	AB	BER	1978	2017		airlines/air-berlin/icon.svg	b76096b19e01d51c71cba69dce83bca823b85620	1464	NO	NO	REVIEW_REQUIRED	
+air-botswana	Air Botswana	BP	BOT	1972			airlines/air-botswana/icon.svg	7bb7402f64918f3786da4af3aff667a2734d91f4	1086	NO	NO	REVIEW_REQUIRED	
+air-burkina	Air Burkina	2J	VBW	1967			airlines/air-burkina/icon.svg	3cbd4152f6d6b4f387ec54d73f2abc2637cfd9bf	5330	NO	NO	REVIEW_REQUIRED	
+air-busan	Air Busan	BX	ABL	2007			airlines/air-busan/logo.svg	95067da72ea8a397f2ba6112bae7f166cddf79ca	5444	NO	NO	REVIEW_REQUIRED	
+air-canada	Air Canada	AC	ACA	1937			airlines/air-canada/icon.svg	a1955fb9533c60e9b3492c6315d0e9c5fb54e59b	1428	NO	NO	REVIEW_REQUIRED	
+air-china	Air China	CA	CCA	1988			airlines/air-china/icon.svg	1fc982f1ca01fcba267ad4313905319c6143974a	1276	NO	NO	REVIEW_REQUIRED	
+air-dolomiti	Air Dolomiti	EN	DLA	1989			airlines/air-dolomiti/icon.svg	961e99836f6b51e258be1fbe8c88c0fbabe46e36	247	NO	NO	REVIEW_REQUIRED	
+air-europa	Air Europa	UX	AEA	1986			airlines/air-europa/icon.svg	25369230273c4e9b0e485a83cd29becfd805846b	1048	NO	NO	REVIEW_REQUIRED	
+air-france	Air France	AF	AFR	1933			airlines/air-france/icon.svg	884d26b0db25c0e252706a831bd1accd2cf87ed5	249	NO	NO	REVIEW_REQUIRED	https://design.airfrance.com
+air-greenland	Air Greenland	GL	GRL	1960			airlines/air-greenland/icon.svg	d0b00d5918ed1a4857d2b41cfb1f87c8c0506e2b	2172	NO	NO	REVIEW_REQUIRED	https://www.airgreenland.com/about-us/logo
+air-india	Air India	AI	AIC	1932		2023	airlines/air-india/icon.svg	13f4a39dca6df32ee1c20e339e144f75ccb6f4e7	1478	YES	YES	REVIEW_REQUIRED	
+air-india-cargo	Air India Cargo	AI	AIC				airlines/air-india/icon.svg	13f4a39dca6df32ee1c20e339e144f75ccb6f4e7	1478	YES	YES	REVIEW_REQUIRED	
+air-macau	Air Macau	NX	AMU	1994			airlines/air-macau/icon.svg	24873fb4b49ad02634e48f6c5acc3380fdf8df1a	497	NO	NO	REVIEW_REQUIRED	
+air-madagascar	Air Madagascar	MD	MGY	1947		2026	airlines/air-madagascar/icon.svg	f4eeb83a48032fe1537c2d5969798df3f03a62ff	2271	NO	NO	REVIEW_REQUIRED	
+air-malta	Air Malta	KM	AMC	1973	2024		airlines/air-malta/icon.svg	c43db7f6685fc8ca74123d30445e5fde1840fb5a	1145	YES	NO	REVIEW_REQUIRED	
+air-mauritius	Air Mauritius	MK	MAU	1967			airlines/air-mauritius/icon.svg	8d16205a8020bba00a934b17e73f65917784ee54	644	NO	NO	REVIEW_REQUIRED	
+air-mozambique	Air Mozambique	TM	LAM	1936		2026	airlines/air-mozambique/icon.svg	ed984bb195c85321a7290c04b0ba87c1443ed8ae	935	NO	NO	REVIEW_REQUIRED	
+air-new-zealand	Air New Zealand	NZ	ANZ	1940			airlines/air-new-zealand/icon.svg	e018fff1e7b1dea4f8e8d9433545cccb29e87a27	860	NO	NO	REVIEW_REQUIRED	
+air-niugini	Air Niugini	PX	ANG	1973			airlines/air-niugini/icon.svg	8d11622e7c69f3b70d682cb55ee3275d385126a3	5166	NO	NO	REVIEW_REQUIRED	
+air-seoul	Air Seoul	RS	ASV	2015			airlines/air-seoul/icon.svg	27aae43f21910d7b167201c38edc782c7ece5ec6	570	NO	NO	REVIEW_REQUIRED	https://flyairseoul.com/CW/en/ci.do
+air-serbia	Air Serbia	JU	ASL	1927			airlines/air-serbia/icon.svg	d1784a3ca80b64b5ac52da8a7778c77f51a8a404	3108	NO	NO	REVIEW_REQUIRED	https://blog.airserbia.com/Documents/air-serbia-brand-book.pdf
+air-tahiti-nui	Air Tahiti Nui	TN	THT	1996		2018	airlines/air-tahiti-nui/icon.svg	ab09121f463cd96e106e9b0f7fb42224012075a0	3157	NO	NO	REVIEW_REQUIRED	
+air-tanzania	Air Tanzania	TC	ATC	1977			airlines/air-tanzania/icon.svg	227823d319bb632d268bbfe88d89d2ad636943f3	1755	NO	NO	REVIEW_REQUIRED	
+air-transat	Air Transat	TS	TSC	1986			airlines/air-transat/icon.svg	acc6bbd47ff94daf2316749ddbfee46b38b2afcf	757	NO	NO	REVIEW_REQUIRED	https://www.airtransat.com/en-CA/legal-notice/website-trademark-guidelines
+airasia	AirAsia	AK	AXM	1993			airlines/airasia/logo.svg	cfd0723410c09ea914132aa3bcf6cc4307a2ec04	4480	NO	NO	REVIEW_REQUIRED	https://static1.squarespace.com/static/5a5dbe4632601eb31977f947/t/5dcbc4558471b34943a228ed/1573635280142/AirAsia+Style+Guideline+2018_shared_compressed.pdf
+airasia-cambodia	AirAsia Cambodia	KT	KTC	2022			airlines/airasia/logo.svg	cfd0723410c09ea914132aa3bcf6cc4307a2ec04	4480	NO	NO	REVIEW_REQUIRED	
+airbaltic	airBaltic	BT	BTI	1995			airlines/airbaltic/logo.svg	0a38bda62a6edf8d7d8f725108c81241fd8cb646	2111	NO	NO	REVIEW_REQUIRED	
+ajet	AJet	VF	TKJ	2008			airlines/ajet/icon.svg	0e004e8730da88c53f51dedec6be417d2f866b10	631	NO	NO	REVIEW_REQUIRED	
+akasa-air	Akasa Air	QP	AKJ	2021			airlines/akasa-air/icon.svg	9618a8390bde9cb3e132e194292049a2e0e10c1e	674	NO	NO	REVIEW_REQUIRED	
+alaska-airlines	Alaska Airlines	AS	ASA	1932			airlines/alaska-airlines/logo.svg	1eac56964a98685afb1ee54a441e8720f5dec5a0	3204	YES	YES	REVIEW_REQUIRED	https://relayto.com/explore/alaska-airlines-brand-book-4o336xkz1krid
+alitalia	Alitalia	AZ	AZA	1946	2021		airlines/alitalia/logo.svg	cf48d3065f3e5185bed362d190ddc1ca6a1a4727	1685	YES	NO	REVIEW_REQUIRED	
+all-nippon-airways	All Nippon Airways	NH	ANA	1952			airlines/all-nippon-airways/logo.svg	307547f06c986f11597e94b4d72fd24830383255	863	NO	NO	REVIEW_REQUIRED	
+allegiant-air	Allegiant Air	G4	AAY	1997			airlines/allegiant-air/icon.svg	0e843d175cde8f4f59114e6f524f5eee4e6a1570	2938	NO	NO	REVIEW_REQUIRED	
+american-airlines	American Airlines	AA	AAL	1930			airlines/american-airlines/icon.svg	48e23709fb55018a3efd465adc6ddf3dad3bfa89	775	NO	NO	REVIEW_REQUIRED	
+ariana-afghan-airlines	Ariana Afghan Airlines	FG	AFG	1955			airlines/ariana-afghan-airlines/icon.svg	1d76564fd206630df05932a2f5d01d0530f47e50	2648	NO	NO	REVIEW_REQUIRED	
+asiana-airlines	Asiana Airlines	OZ	AAR	1988			airlines/asiana-airlines/icon.svg	8937c4c4ff767b5f83ef621fbdb72e7885a7da4f	548	NO	NO	REVIEW_REQUIRED	https://flyasiana.com/C/VN/EN/contents/ci
+atlantic-airways	Atlantic Airways	RC	FLI	1987			airlines/atlantic-airways/icon.svg	b120b5eb1f69a30c31b1b552a087259a0f836134	719	NO	NO	REVIEW_REQUIRED	
+atlas-air	Atlas Air	5Y	GTI	1992			airlines/atlas-air/icon.svg	ca6cd97e515f76493ebe449322d871516de547a3	6780	NO	NO	REVIEW_REQUIRED	
+aurigny-air-services	Aurigny Air Services	GR	AUR	1968			airlines/aurigny-air-services/logo.svg	591de8de1570d3e664ca88911917ab552bf00bfa	5101	NO	NO	REVIEW_REQUIRED	
+austrian-airlines	Austrian Airlines	OS	AUA	1923		2018	airlines/austrian-airlines/icon.svg	dafea68107bad16f7bc5cbc8b48ecc040bacf55c	708	NO	NO	REVIEW_REQUIRED	
+avianca	Avianca	AV	AVA	1919			airlines/avianca/icon.svg	371aeca172d0396dd89ecc2f9bc87b33896b95c1	486	YES	NO	REVIEW_REQUIRED	
+avianca-costa-rica	Avianca Costa Rica	LR	LRC	1945			airlines/avianca/icon.svg	371aeca172d0396dd89ecc2f9bc87b33896b95c1	486	NO	NO	REVIEW_REQUIRED	
+avianca-ecuador	Avianca Ecuador	2K	GLG	1985			airlines/avianca/icon.svg	371aeca172d0396dd89ecc2f9bc87b33896b95c1	486	NO	NO	REVIEW_REQUIRED	
+avianca-el-salvador	Avianca El Salvador	AV	TAI	1931			airlines/avianca/icon.svg	371aeca172d0396dd89ecc2f9bc87b33896b95c1	486	YES	NO	REVIEW_REQUIRED	
+azerbaijan-airlines	Azerbaijan Airlines	J2	AHY	1992		2015	airlines/azerbaijan-airlines/icon.svg	6c87b170ff4a299c52b270568d974189a62a2840	1000	NO	NO	REVIEW_REQUIRED	https://www.azal.az/_next/static/media/pdf/press_room123.pdf
+azul-brazilian-airlines	Azul Brazilian Airlines	AD	AZU	2008			airlines/azul-brazilian-airlines/icon.svg	42bd0efec3cf252c059dcf57d257fd41034dfc00	2035	NO	NO	REVIEW_REQUIRED	
+bahamasair	Bahamasair	UP	BHS	1973			airlines/bahamasair/logo.svg	1e9cb3344738868f0b5279b24299b259c47f2c2a	2889	NO	NO	REVIEW_REQUIRED	
+bamboo-airways	Bamboo Airways	QH	BAV	2017			airlines/bamboo-airways/icon.svg	57c7e3204a29fcb9b2b36ee925fd8d325f00c9f0	2117	NO	NO	REVIEW_REQUIRED	https://www.bambooairways.com/documents/d/global/bamboo-airway-guideline-new
+bangkok-airways	Bangkok Airways	PG	BKP	1968			airlines/bangkok-airways/icon.svg	c3f43281661e4653299e647793bd20d8e3962b83	2824	NO	NO	REVIEW_REQUIRED	
+belavia	Belavia	B2	BRU	1996			airlines/belavia/icon.svg	32fdd0eff36fb6b834041d1ac852ea3ba38cd9ac	4247	NO	NO	REVIEW_REQUIRED	
+bermudair	BermudAir	2T	BMA	2023			airlines/bermudair/icon.svg	db7c8b6e765c78ba946609d155592138719d04b3	268	NO	NO	REVIEW_REQUIRED	
+biman-bangladesh-airlines	Biman Bangladesh Airlines	BG	BBC	1972			airlines/biman-bangladesh-airlines/icon.svg	77306e29a4bef6b39194f2ecb0a0c0a11febf5e2	1473	NO	NO	REVIEW_REQUIRED	
+binter-canarias	Binter Canarias	NT	IBB	1988			airlines/binter-canarias/logo.svg	71b5dc67775eeb2c657c07393810896762e2c40c	3732	NO	NO	REVIEW_REQUIRED	
+boliviana-de-aviacion	Boliviana de Aviación	OB	BOV	2007			airlines/boliviana-de-aviacion/icon.svg	288c275e88e820fa27d098f29c236a8dad9921a5	1658	NO	NO	REVIEW_REQUIRED	
+breeze-airways	Breeze Airways	MX	MXY	2018			airlines/breeze-airways/icon.svg	e659a7195a762d885dec605645cff033fa6f2b7a	372	NO	NO	REVIEW_REQUIRED	
+british-airways	British Airways	BA	BAW	1974			airlines/british-airways/icon.svg	573b40d68c762415231339f5a59a904040593410	1589	NO	NO	REVIEW_REQUIRED	
+brussels-airlines	Brussels Airlines	SN	BEL	2006			airlines/brussels-airlines/icon.svg	84b7ce0318b174633c448bafb58aa2b4b8031346	1466	NO	NO	REVIEW_REQUIRED	
+bulgaria-air	Bulgaria Air	FB	LZB	2002			airlines/bulgaria-air/icon.svg	207ebd455aaf7d253d3649958fd33dbac2dcacc0	2726	NO	NO	REVIEW_REQUIRED	
+cabo-verde-airlines	Cabo Verde Airlines	VR	TCV	1958			airlines/cabo-verde-airlines/logo.svg	d3478951be2d3575bd97eab965dc26c24dea0f48	3426	NO	NO	REVIEW_REQUIRED	
+cargolux	Cargolux	CV	CLX	1970			airlines/cargolux/icon.svg	ac6ebce6cbe325524ec9ea85b122551c4f1f0abc	625	NO	NO	REVIEW_REQUIRED	
+cargolux-italia	Cargolux Italia	C8	ICV	2008			airlines/cargolux/icon.svg	ac6ebce6cbe325524ec9ea85b122551c4f1f0abc	625	NO	NO	REVIEW_REQUIRED	
+cathay-pacific	Cathay Pacific	CX	CPA	1946			airlines/cathay-pacific/icon.svg	075faef97dc437529e55f6835e9e022c634dfdb2	25336	NO	NO	REVIEW_REQUIRED	https://www.cxagents.com/content/dam/cathay-agents/media-library/nl/logo/Logo%20usage%20guidelines%20-%20Please%20read.pdf
+cebu-pacific	Cebu Pacific	5J	CEB	1988			airlines/cebu-pacific/icon.svg	20181dd127c30990133869a73b80fb580a541865	2181	NO	NO	REVIEW_REQUIRED	
+ceiba-intercontinental	CEIBA Intercontinental	C2	CEL	2007			airlines/ceiba-intercontinental/icon.svg	994d476436d8158eb26d9a011481577d69fab816	5694	NO	NO	REVIEW_REQUIRED	
+china-airlines	China Airlines	CI	CAL	1959			airlines/china-airlines/icon.svg	984fff3d71795616bafba0638dc0a892abaff537	34074	NO	NO	REVIEW_REQUIRED	
+china-eastern-airlines	China Eastern Airlines	MU	CES	1988			airlines/china-eastern-airlines/icon.svg	f84e0b3cb821673ef2a4c3f6dbd2a6000c6541b8	817	NO	NO	REVIEW_REQUIRED	
+china-express-airlines	China Express Airlines	G5	HXA	2006			airlines/china-express-airlines/icon.svg	64193ccec3dc93a808bc34450b5212cf11bfea90	1163	NO	NO	REVIEW_REQUIRED	
+china-southern-airlines	China Southern Airlines	CZ	CSN	1988			airlines/china-southern-airlines/icon.svg	4e2a31cba2eb2b42b80732477e2984625339106a	2188	NO	NO	REVIEW_REQUIRED	
+condor	Condor	DE	CFG	1955			airlines/condor/icon.svg	9a74c65dfb4dd16a681077d7d9b20b18c36aa883	574	NO	NO	REVIEW_REQUIRED	
+copa-airlines	Copa Airlines	CM	CMP	1944			airlines/copa-airlines/icon.svg	4ad6f1baf1b2ddab419e9803a72b7e63f9df4ae0	1790	NO	NO	REVIEW_REQUIRED	
+cubana-de-aviacion	Cubana de Aviación	CU	CUB	1929			airlines/cubana-de-aviacion/icon.svg	a26dc644eee99f38699be4f0c1ad38e84a595d19	355	NO	NO	REVIEW_REQUIRED	
+cyprus-airways	Cyprus Airways	CY	CYP	2016			airlines/cyprus-airways/icon.svg	f0a3af81f18c3d896be4bee5805a63c3a5fdfe13	1819	NO	NO	REVIEW_REQUIRED	
+delta-air-lines	Delta Air Lines	DL	DAL	1925			airlines/delta-air-lines/icon.svg	e55dadcc4663f55071e5251782eaaf42f48ca9a1	264	NO	NO	REVIEW_REQUIRED	https://news.delta.com/delta-air-lines-logos-and-brand-guidelines
+eastar-jet	Eastar Jet	ZE	ESR	2007			airlines/eastar-jet/logo.svg	30095f7e9f2c56e441b47017c0b32fd98782ff18	2047	NO	NO	REVIEW_REQUIRED	https://main.eastarjet.com/company/about-ci
+easyjet	easyJet	U2	EZY	1995			airlines/easyjet/icon.svg	cbed9a60064b328aa4d69e59b7005cc14af5fb28	605	NO	NO	REVIEW_REQUIRED	https://easy.com/easygroup_brand_manual_mar_2022.pdf
+egyptair	EgyptAir	MS	MSR	1932			airlines/egyptair/icon.svg	e84dbea6d857f788ba076149b87dbeb80f68c11c	1271	NO	NO	REVIEW_REQUIRED	
+el-al	El Al	LY	ELY	1948			airlines/el-al/icon.svg	0a775881e2bc9e0b719cc8779caa9a0cbb77a7f2	680	NO	NO	REVIEW_REQUIRED	
+emirates	Emirates	EK	UAE	1985			airlines/emirates/icon.svg	116e87a2925fabccda5aeacc8bf1852a4a484d3e	2432	NO	NO	REVIEW_REQUIRED	
+ethiopian-airlines	Ethiopian Airlines	ET	ETH	1945			airlines/ethiopian-airlines/icon.svg	0d91304ea70c14ec74fe4bb77f9053e31db369d8	713	NO	NO	REVIEW_REQUIRED	
+etihad-airways	Etihad Airways	EY	ETD	2003			airlines/etihad-airways/logo.svg	9d574435a092ff89a3677b3961e53239ef14f224	4798	YES	YES	REVIEW_REQUIRED	https://strapi.wasmenia.com/uploads/Etihad_Airlines_Guideline_5a7d17b7d6.pdf
+etihad-cargo	Etihad Cargo	EY	ETD				airlines/etihad-cargo/logo.svg	b047a941214dfba8b6d74bedfdb34ec0678f61e2	4756	YES	YES	REVIEW_REQUIRED	
+eurowings	Eurowings	EW	EWG	1993			airlines/eurowings/icon.svg	84c446342bf81e214c5224a461125c622335a8de	577	NO	NO	REVIEW_REQUIRED	
+eva-air	EVA Air	BR	EVA	1989			airlines/eva-air/icon.svg	12d5fac48216dd717deac94104c78550888776dd	6049	NO	NO	REVIEW_REQUIRED	
+ewa-air	Ewa Air	ZD	EWR	2013			airlines/ewa-air/logo.svg	439ea84e94fa767deec80c923ace162c6baa5ebb	3245	NO	NO	REVIEW_REQUIRED	
+fiji-airways	Fiji Airways	FJ	FJI	1947			airlines/fiji-airways/icon.svg	e729109c814e1774f355f482e5bae4d7ca3d46e1	15553	NO	NO	REVIEW_REQUIRED	
+finnair	Finnair	AY	FIN	1923			airlines/finnair/icon.svg	d62522a54e3daed7efed926f91a07192caebdc4b	812	NO	NO	REVIEW_REQUIRED	https://web.archive.org/web/20260118112610/https://brand.finnair.com/en
+firefly	Firefly	FY	FFM	2007			airlines/firefly/icon.svg	88617e0366852c101860df5e63abf1ac4d80e2de	1298	NO	NO	REVIEW_REQUIRED	
+flybe	Flybe	BE	BEE	1979	2020		airlines/flybe/logo.svg	efbe6fce3fd45d42b8ec59785fede6f55dd9b25e	3790	NO	NO	REVIEW_REQUIRED	
+flydubai	flydubai	FZ	FDB	2008			airlines/flydubai/logo.svg	6d53b7806208b3ae43f65cb1d08792dcfe4d474a	2354	NO	NO	REVIEW_REQUIRED	
+flynas	flynas	XY	KNE	2007			airlines/flynas/icon.svg	4c499888ac39063d4de87b5a77f7795dd149893d	577	NO	NO	REVIEW_REQUIRED	
+frontier-airlines	Frontier Airlines	F9	FFT	1994			airlines/frontier-airlines/icon.svg	1f6530b3fae67ceffe91d84a280e04f4d9c95b51	670	NO	NO	REVIEW_REQUIRED	
+garuda-indonesia	Garuda Indonesia	GA	GIA	1949			airlines/garuda-indonesia/icon.svg	e0993607a721b304d8644684ae3f1aec5dd3cedb	1804	NO	NO	REVIEW_REQUIRED	
+georgian-airways	Georgian Airways	A9	TGZ	1993			airlines/georgian-airways/icon.svg	ff976f3d7dce2efa43262c87d7c8d30ae3e3cca2	1619	NO	NO	REVIEW_REQUIRED	
+gol-linhas-aereas	Gol Linhas Aéreas	G3	GLO	2000			airlines/gol-linhas-aereas/icon.svg	5d3adb16a29cf9e3d61c880dcd12dc9e84b161c7	804	NO	NO	REVIEW_REQUIRED	
+gulf-air	Gulf Air	GF	GFA	1950			airlines/gulf-air/icon.svg	e424f47aa807febf019c0380d083b307109cf031	4372	NO	NO	REVIEW_REQUIRED	https://bahrainlibrary.com/wp-content/uploads/bl/guides/gulf-air-brand-guidelines.pdf
+hainan-airlines	Hainan Airlines	HU	CHH	1989			airlines/hainan-airlines/icon.svg	a1f013c9a43b955b3d166e909e4800b7a55948b2	3977	NO	NO	REVIEW_REQUIRED	
+hawaiian-airlines	Hawaiian Airlines	AS	ASA	1929			airlines/hawaiian-airlines/icon.svg	1eeaa476e398cf3108b768e48fe4165b16f6f45d	7078	YES	YES	REVIEW_REQUIRED	
+hk-express	HK Express	UO	HKE	2004			airlines/hk-express/icon.svg	d53efb3de3bc4a459752bfff21a93bb1e8bdcd28	798	NO	NO	REVIEW_REQUIRED	
+iberia	Iberia	IB	IBE	1927			airlines/iberia/icon.svg	b43bfeb2644167611916acac9a0757a1962abe50	1010	NO	NO	REVIEW_REQUIRED	
+icelandair	Icelandair	FI	ICE	1937			airlines/icelandair/icon.svg	e4718e9cfb5860289cd586cd6eaef9ec4aadcc14	1026	NO	NO	REVIEW_REQUIRED	
+indigo	IndiGo	6E	IGO	2005			airlines/indigo/icon.svg	264c0cdb1d864745647d508c2c49d43f21d84728	1886	NO	NO	REVIEW_REQUIRED	
+indonesia-airasia	Indonesia AirAsia	QZ	AWQ	1999			airlines/airasia/logo.svg	cfd0723410c09ea914132aa3bcf6cc4307a2ec04	4480	NO	NO	REVIEW_REQUIRED	
+ita-airways	ITA Airways	AZ	ITY	2020			airlines/ita-airways/logo.svg	729fe22ecc7ab376fdd956475b6ce0b361875442	1575	YES	NO	REVIEW_REQUIRED	
+japan-airlines	Japan Airlines	JL	JAL	1951			airlines/japan-airlines/icon.svg	3e24f4080494c00530e219a73543d46fa210de6f	1955	NO	NO	REVIEW_REQUIRED	
+jazeera-airways	Jazeera Airways	J9	JZR	2004			airlines/jazeera-airways/logo.svg	f665b238b3cac31b3596a9c60dfb80d73ac62aa1	5564	NO	NO	REVIEW_REQUIRED	https://www.jazeeraairways.com/content/dam/jazeeraairwaysprogram/media-library/arabic/brand-kit/Brand-Toolkit-Jan-2024.pdf
+jeju-air	Jeju Air	7C	JJA	2005			airlines/jeju-air/logo.svg	48134d40a4586c843b8ae8c0af74d780a724308d	1387	NO	NO	REVIEW_REQUIRED	https://www.jejuair.net/en/about/corp/page.do
+jet2com	Jet2.com	LS	EXS	2003			airlines/jet2com/icon.svg	d31714dadb5acb1f056c8bf8d2e19accc10899dc	983	NO	NO	REVIEW_REQUIRED	https://www.jet2holidays.com/-/media/pdfs/brand-guides/trade_marketing_brand_guidelines_2024.pdf
+jetblue-airways	JetBlue Airways	B6	JBU	1998			airlines/jetblue-airways/logo.svg	328054b9feaf7ff9fd011f12261a99dc4df92efe	1403	NO	NO	REVIEW_REQUIRED	
+jetstar	Jetstar	JQ	JST	2003			airlines/jetstar/icon.svg	54d0045d7bf787c74f1fa14da7731e568ee10374	230	NO	NO	REVIEW_REQUIRED	
+jetstar-japan	Jetstar Japan	GK	JJP	2011			airlines/jetstar/icon.svg	54d0045d7bf787c74f1fa14da7731e568ee10374	230	NO	NO	REVIEW_REQUIRED	
+jetstar-pacific	Jetstar Pacific	BL	PIC	2008	2020		airlines/jetstar/icon.svg	54d0045d7bf787c74f1fa14da7731e568ee10374	230	YES	YES	REVIEW_REQUIRED	
+jin-air	Jin Air	LJ	JNA	2008			airlines/jin-air/icon.svg	1205ece55dbeb5dbb0c423be0dfd881021664b2b	2184	NO	NO	REVIEW_REQUIRED	
+juneyao-air	Juneyao Air	HO	DKH	2005			airlines/juneyao-air/icon.svg	f6e77450f7dce8e6ff8b4308cacc47f68d358ba9	11643	NO	NO	REVIEW_REQUIRED	
+k-mile-air	K-Mile Air	8K	KMI	2004			airlines/k-mile-air/logo.svg	00dbde95633097c1128dfa0c343241c1899fad0a	1441	NO	NO	REVIEW_REQUIRED	
+kenya-airways	Kenya Airways	KQ	KQA	1977			airlines/kenya-airways/icon.svg	a61926fca340dc5b2beda5cbc973a9162cc13bd0	1038	YES	YES	REVIEW_REQUIRED	
+kenya-airways-cargo	Kenya Airways Cargo	KQ	KQA				airlines/kenya-airways/icon.svg	a61926fca340dc5b2beda5cbc973a9162cc13bd0	1038	YES	YES	REVIEW_REQUIRED	
+klm	KLM	KL	KLM	1919			airlines/klm/icon.svg	edccfb64b2f35465d6128833e3f1a13ca798002a	919	NO	NO	REVIEW_REQUIRED	https://design.klm.com/latest
+km-malta-airlines	KM Malta Airlines	KM	KMM	2023			airlines/km-malta-airlines/icon.svg	73b6166cc13d0b6e9deb3ca90fd437fed824ac05	484	YES	NO	REVIEW_REQUIRED	
+korean-air	Korean Air	KE	KAL	1962		2025	airlines/korean-air/icon.svg	d7605d104dd479b041808ac5e8f5ed6c5a7c373a	821	NO	NO	REVIEW_REQUIRED	
+kuwait-airways	Kuwait Airways	KU	KAC	1953			airlines/kuwait-airways/icon.svg	0adc7e78eca4d2f7600df2cc5b0bff2b9393287f	578	NO	NO	REVIEW_REQUIRED	
+latam-airlines-argentina	LATAM Airlines Argentina	4M	DSM	2005	2020		airlines/latam-airlines-chile/icon.svg	c327d7c4dcdee25b3485875f474d56ae30e8e8a6	1210	NO	NO	REVIEW_REQUIRED	
+latam-airlines-brasil	LATAM Airlines Brasil	JJ	TAM	1961			airlines/latam-airlines-chile/icon.svg	c327d7c4dcdee25b3485875f474d56ae30e8e8a6	1210	NO	NO	REVIEW_REQUIRED	
+latam-airlines-chile	LATAM Airlines Chile	LA	LAN	1929		2016	airlines/latam-airlines-chile/icon.svg	c327d7c4dcdee25b3485875f474d56ae30e8e8a6	1210	NO	NO	REVIEW_REQUIRED	
+latam-airlines-colombia	LATAM Airlines Colombia	4C	ARE	1980			airlines/latam-airlines-chile/icon.svg	c327d7c4dcdee25b3485875f474d56ae30e8e8a6	1210	NO	NO	REVIEW_REQUIRED	
+latam-airlines-ecuador	LATAM Airlines Ecuador	XL	LNE	2002			airlines/latam-airlines-chile/icon.svg	c327d7c4dcdee25b3485875f474d56ae30e8e8a6	1210	NO	NO	REVIEW_REQUIRED	
+latam-airlines-paraguay	LATAM Airlines Paraguay	PZ	LAP	1962			airlines/latam-airlines-chile/icon.svg	c327d7c4dcdee25b3485875f474d56ae30e8e8a6	1210	NO	NO	REVIEW_REQUIRED	
+latam-airlines-peru	LATAM Airlines Perú	LP	LPE	1998			airlines/latam-airlines-chile/icon.svg	c327d7c4dcdee25b3485875f474d56ae30e8e8a6	1210	NO	NO	REVIEW_REQUIRED	
+latam-cargo-brasil	LATAM Cargo Brasil	M3	LTG	1995			airlines/latam-airlines-chile/icon.svg	c327d7c4dcdee25b3485875f474d56ae30e8e8a6	1210	NO	NO	REVIEW_REQUIRED	
+latam-cargo-chile	LATAM Cargo Chile	UC	LCO	1970		2016	airlines/latam-airlines-chile/icon.svg	c327d7c4dcdee25b3485875f474d56ae30e8e8a6	1210	NO	NO	REVIEW_REQUIRED	
+latam-cargo-colombia	LATAM Cargo Colombia	L7	LAE	2009			airlines/latam-airlines-chile/icon.svg	c327d7c4dcdee25b3485875f474d56ae30e8e8a6	1210	NO	NO	REVIEW_REQUIRED	
+level	Level	LL	LVL	2017			airlines/level/icon.svg	4eded9079e79a140d10b52f60324e315afa85c2e	178	NO	NO	REVIEW_REQUIRED	
+lion-air	Lion Air	JT	LNI	1999			airlines/lion-air/icon.svg	08fe905488b9152e2d3c31958ecd0c5f3b518f8a	5571	NO	NO	REVIEW_REQUIRED	
+lot-polish-airlines	LOT Polish Airlines	LO	LOT	1928			airlines/lot-polish-airlines/icon.svg	087b8b898e3875b841d7b3ab79426dc8b8187b15	710	NO	NO	REVIEW_REQUIRED	
+lufthansa	Lufthansa	LH	DLH	1953		2018	airlines/lufthansa/icon.svg	220df903291006f6913b9915f50e75aec55880a8	1068	YES	NO	REVIEW_REQUIRED	https://frontify.lufthansa.com/d/jKOh3AHXtyml/en/guidelines
+lufthansa-cargo	Lufthansa Cargo	LH	GEC	1977			airlines/lufthansa/icon.svg	220df903291006f6913b9915f50e75aec55880a8	1068	YES	NO	REVIEW_REQUIRED	
+luxair	Luxair	LG	LGL	1948			airlines/luxair/icon.svg	360f569352f082a5aff5f242db7f01c4de6f3bad	679	NO	NO	REVIEW_REQUIRED	
+malaysia-airlines	Malaysia Airlines	MH	MAS	1947			airlines/malaysia-airlines/icon.svg	c8c5e6e96ab606bb132f5a77f2c8e47232d7729a	1428	NO	NO	REVIEW_REQUIRED	
+middle-east-airlines	Middle East Airlines	ME	MEA	1945			airlines/middle-east-airlines/icon.svg	ee255b6e6dabb25f3dadbf83b61078df3fd76e9f	31126	NO	NO	REVIEW_REQUIRED	
+myanmar-national-airlines	Myanmar National Airlines	UB	UBA	1948			airlines/myanmar-national-airlines/icon.svg	9ae44eca276f1158d6c3492bb2fa6dd143d2093a	10625	NO	NO	REVIEW_REQUIRED	
+nordwind-airlines	Nordwind Airlines	N4	NWS	2008			airlines/nordwind-airlines/icon.svg	c0e862a9b6bdf4b31c4323a31428dd73b79ba2c5	352	NO	NO	REVIEW_REQUIRED	
+norwegian-air-shuttle	Norwegian Air Shuttle	DY	NOZ	1993		2024	airlines/norwegian-air-shuttle/icon.svg	5b19f7c7249bc23e548c0636496bc261a05ebfcc	864	NO	NO	REVIEW_REQUIRED	
+norwegian-air-sweden	Norwegian Air Sweden	D8	NSZ	2018			airlines/norwegian-air-shuttle/icon.svg	5b19f7c7249bc23e548c0636496bc261a05ebfcc	864	NO	NO	REVIEW_REQUIRED	
+olympic-air	Olympic Air	OA	OAL	2006			airlines/olympic-air/icon.svg	7ec7a9e7432568b86952fc43673291a0ea1ea53f	4097	NO	NO	REVIEW_REQUIRED	
+oman-air	Oman Air	WY	OMA	1970			airlines/oman-air/icon.svg	5e8f5a5fcaed4eb150b35243c0e79b45f76f4520	2218	NO	NO	REVIEW_REQUIRED	
+pacific-airlines	Pacific Airlines	BL	PIC	1990			airlines/pacific-airlines/icon.svg	6350d7f7bc929577daf092c9317e071c6662695d	538	YES	YES	REVIEW_REQUIRED	
+pakistan-international-airlines	Pakistan International Airlines	PK	PIA	1946			airlines/pakistan-international-airlines/icon.svg	c221de6d420bbdd9968a68903cbc9432585ccdb6	4603	NO	NO	REVIEW_REQUIRED	
+paranair	Paranair	ZP	AZP	2015			airlines/paranair/icon.svg	049fa7e293951ff0973e9a01b91a3b513c466e13	656	NO	NO	REVIEW_REQUIRED	
+parata-air	Parata Air	WE	PTA	2016			airlines/parata-air/icon.svg	a9bc410d0f10c97062408ccafb25bccb885cc5fa	889	NO	NO	REVIEW_REQUIRED	
+peach-aviation	Peach Aviation	MM	APJ	2011		2026	airlines/peach-aviation/logo.svg	f55b1a16bea8ad171fe09c05cd6a686d5a09f9b6	1737	NO	NO	REVIEW_REQUIRED	
+pegasus-airlines	Pegasus Airlines	PC	PGT	1991			airlines/pegasus-airlines/icon.svg	adf5c1520a9806bccc222a83c742857a2c7b8110	818	NO	NO	REVIEW_REQUIRED	
+philippine-airlines	Philippine Airlines	PR	PAL	1941			airlines/philippine-airlines/icon.svg	2232c13ff2eb13105502d650282b5ac0ae4b7712	1206	NO	NO	REVIEW_REQUIRED	
+philippines-airasia	Philippines AirAsia	Z2	APG	2010			airlines/airasia/logo.svg	cfd0723410c09ea914132aa3bcf6cc4307a2ec04	4480	NO	NO	REVIEW_REQUIRED	
+qantas	Qantas	QF	QFA	1920			airlines/qantas/icon.svg	377fd947a05a651ceb85340e8f3c08b40ff4ef45	615	NO	NO	REVIEW_REQUIRED	
+qatar-airways	Qatar Airways	QR	QTR	1993			airlines/qatar-airways/icon.svg	201f69278f64daabd88517b8cca230e83844af61	4615	YES	YES	REVIEW_REQUIRED	https://www.qatarairways.com/content/dam/tradepartners/pdf-files/Brand-Elements_Section-1.pdf
+qatar-airways-cargo	Qatar Airways Cargo	QR	QTR				airlines/qatar-airways/icon.svg	201f69278f64daabd88517b8cca230e83844af61	4615	YES	YES	REVIEW_REQUIRED	
+riyadh-air	Riyadh Air	RX	RXI	2023			airlines/riyadh-air/icon.svg	b74c9ed4ecfc37daf57ce7cab5f0e4bdf1ccad83	1592	NO	NO	REVIEW_REQUIRED	https://www.riyadhair.com/en/toolkit
+royal-air-maroc	Royal Air Maroc	AT	RAM	1953			airlines/royal-air-maroc/icon.svg	fad3f0f031e88d252587a5e30f073cfc80723d84	3835	NO	NO	REVIEW_REQUIRED	
+royal-brunei-airlines	Royal Brunei Airlines	BI	RBA	1974			airlines/royal-brunei-airlines/logo.svg	7edac672d966ac5ccaea7e294a0211e9b47a537a	17044	NO	NO	REVIEW_REQUIRED	https://www.flyroyalbrunei.com/wp-content/uploads/2025/12/1.0-Visual-System.pdf
+rwandair	RwandAir	WB	RWD	2002			airlines/rwandair/icon.svg	81522af8e9e9db81d76bea8eae043d06bec1bb82	2610	NO	NO	REVIEW_REQUIRED	
+ryanair	Ryanair	FR	RYR	1984			airlines/ryanair/icon.svg	76c048505e5612efd43bbd11318f217012d82eec	2243	NO	NO	REVIEW_REQUIRED	
+s7-airlines	S7 Airlines	S7	SBI	1992			airlines/s7-airlines/icon.svg	c036f4ef010cab5339bbf3c865f70126938cee06	1034	NO	NO	REVIEW_REQUIRED	
+sas-connect	SAS Connect	SL	SZS	2017			airlines/scandinavian-airlines/logo.svg	c43d65b70942ceddb4f3db798a50eafc4536cc3f	1428	YES	NO	REVIEW_REQUIRED	
+saudia	Saudia	SV	SVA	1945			airlines/saudia/icon.svg	a4532e98b69e52c5cc70948b5e5cac188df545b5	2685	NO	NO	REVIEW_REQUIRED	
+scandinavian-airlines	Scandinavian Airlines	SK	SAS	1946			airlines/scandinavian-airlines/logo.svg	c43d65b70942ceddb4f3db798a50eafc4536cc3f	1428	NO	NO	REVIEW_REQUIRED	
+scoot	Scoot	TR	TGW	2011			airlines/scoot/logo.svg	f65c87ec8de108222cde8659a860c6111249c04e	1655	NO	NO	REVIEW_REQUIRED	
+shandong-airlines	Shandong Airlines	SC	CDG	1994			airlines/shandong-airlines/icon.svg	17a5f4607fb58255b2535b761ba8e00b0cb56e9e	2033	NO	NO	REVIEW_REQUIRED	
+shenzhen-airlines	Shenzhen Airlines	ZH	CSZ	1992			airlines/shenzhen-airlines/icon.svg	7813a13aea08c938f01fec87cd57bce168d8042f	2564	NO	NO	REVIEW_REQUIRED	
+sichuan-airlines	Sichuan Airlines	3U	CSC	1986			airlines/sichuan-airlines/icon.svg	64100e02fecc76016801407911d51e883016bf07	2420	NO	NO	REVIEW_REQUIRED	
+silver-airways	Silver Airways	3M	SIL	2011	2025		airlines/silver-airways/icon.svg	d24cc9732d167f139212fc2f750a35352557cf40	7650	NO	NO	REVIEW_REQUIRED	
+singapore-airlines	Singapore Airlines	SQ	SIA	1947			airlines/singapore-airlines/icon.svg	1e50632ca3f22c7d978f158188f6d688a98b5bca	824	NO	NO	REVIEW_REQUIRED	
+solomon-airlines	Solomon Airlines	IE	SOL	1962			airlines/solomon-airlines/icon.svg	34e00324f1850b2a14f1ecc19005ba42b253df44	2377	NO	NO	REVIEW_REQUIRED	
+somon-air	Somon Air	SZ	SMR	2007			airlines/somon-air/icon.svg	6e513fc76274c5f7686775e658c08f85c241d3df	4149	NO	NO	REVIEW_REQUIRED	
+southwest-airlines	Southwest Airlines	WN	SWA	1967		2014	airlines/southwest-airlines/icon.svg	fbda413008532930ee435c9b36d2deecdd360617	1765	YES	YES	REVIEW_REQUIRED	https://relayto.com/explore/southwest-airlines-brand-book-oencohq6wqro8
+southwest-cargo	Southwest Cargo	WN	SWA				airlines/southwest-airlines/icon.svg	fbda413008532930ee435c9b36d2deecdd360617	1765	YES	YES	REVIEW_REQUIRED	
+spicejet	SpiceJet	SG	SEJ	2005			airlines/spicejet/icon.svg	d3cefc0c81b6b0d04b9aca5b3471b690049da2ca	2795	NO	NO	REVIEW_REQUIRED	
+spirit-airlines	Spirit Airlines	NK	NKS	1964	2026		airlines/spirit-airlines/logo.svg	bfd80712a7dff1d5bd8c806c7668fff93c2fff4d	2966	NO	NO	REVIEW_REQUIRED	
+srilankan-airlines	SriLankan Airlines	UL	ALK	1979			airlines/srilankan-airlines/icon.svg	79071f89be8be8b0f2f1ddcb5a6abd534599b2e5	1839	NO	NO	REVIEW_REQUIRED	
+starlux-airlines	Starlux Airlines	JX	SJX	2018			airlines/starlux-airlines/icon.svg	524a03b950ac0d49208a959a5d570c02201a277b	1036	NO	NO	REVIEW_REQUIRED	
+sun-phuquoc-airways	Sun PhuQuoc Airways	9G	SPQ	2025		2026	airlines/sun-phuquoc-airways/icon.svg	267c3b010210b0dc1976afeaaa1ac74952863d83	4629	NO	NO	REVIEW_REQUIRED	
+surinam-airways	Surinam Airways	PY	SLM	1953			airlines/surinam-airways/icon.svg	d6025434ac99b26e2310218ba44a76383db9eb71	473	NO	NO	REVIEW_REQUIRED	
+swiss-international-air-lines	Swiss International Air Lines	LX	SWR	2002			airlines/swiss-international-air-lines/icon.svg	4a455c0c113e65202aa7c5882e7e84e4b35b78bd	265	NO	NO	REVIEW_REQUIRED	
+syrian-airlines	Syrian Airlines	RB	SYR	1946		2026	airlines/syrian-airlines/icon.svg	408773d79b62a0bd5908cfa457edef9c46c1ac2d	1578	NO	NO	REVIEW_REQUIRED	
+taag-angola-airlines	TAAG Angola Airlines	DT	DTA	1938			airlines/taag-angola-airlines/icon.svg	3c26107f9f433e2b89ae8795ff32db21da35766a	1082	NO	NO	REVIEW_REQUIRED	
+tap-air-portugal	TAP Air Portugal	TP	TAP	1945			airlines/tap-air-portugal/icon.svg	467422ee1d000b150a4efe192dabdb3715c51173	537	NO	NO	REVIEW_REQUIRED	
+tarom	TAROM	RO	ROT	1920			airlines/tarom/icon.svg	6964a8102cfeb38f38df5ae3830891fa981e87b8	706	NO	NO	REVIEW_REQUIRED	
+thai-airasia	Thai AirAsia	FD	AIQ	2003			airlines/airasia/logo.svg	cfd0723410c09ea914132aa3bcf6cc4307a2ec04	4480	NO	NO	REVIEW_REQUIRED	
+thai-airways-international	Thai Airways International	TG	THA	1960			airlines/thai-airways-international/icon.svg	1b846df2397a056ddb6651925590a43eebc5a85f	7924	NO	NO	REVIEW_REQUIRED	
+thai-lion-air	Thai Lion Air	SL	TLM	2013			airlines/thai-lion-air/icon.svg	e1ebdf5aaa9c00e44155528f1c535560ee73ea33	3739	YES	NO	REVIEW_REQUIRED	
+transavia	Transavia	HV	TRA	1966		2025	airlines/transavia/icon.svg	56ece0527e37aaabab023340a149fc8a75d8db94	1249	NO	NO	REVIEW_REQUIRED	
+trinity-airways	Trinity Airways	TW	TWB	2005		2026	airlines/trinity-airways/icon.svg	726b2e9ed45026b8ebc65278760b0ad68b465461	1178	NO	NO	REVIEW_REQUIRED	
+tui-airways	TUI Airways	BY	TOM	1962		2017	airlines/tui-airways/icon.svg	33ebf2065168b2226f5fb948f80fc88050a00bc9	547	NO	NO	REVIEW_REQUIRED	
+tui-fly-belgium	TUI fly Belgium	TB	JAF	2003			airlines/tui-airways/icon.svg	33ebf2065168b2226f5fb948f80fc88050a00bc9	547	NO	NO	REVIEW_REQUIRED	
+tui-fly-deutschland	TUI fly Deutschland	X3	TUI	2007			airlines/tui-airways/icon.svg	33ebf2065168b2226f5fb948f80fc88050a00bc9	547	NO	NO	REVIEW_REQUIRED	
+tui-fly-netherlands	TUI fly Netherlands	OR	TFL	2005			airlines/tui-airways/icon.svg	33ebf2065168b2226f5fb948f80fc88050a00bc9	547	NO	NO	REVIEW_REQUIRED	
+tui-fly-nordic	TUI fly Nordic	6B	BLX	1996			airlines/tui-airways/icon.svg	33ebf2065168b2226f5fb948f80fc88050a00bc9	547	NO	NO	REVIEW_REQUIRED	
+tunisair	Tunisair	TU	TAR	1948			airlines/tunisair/icon.svg	fbe999e80357ea41270f5a3e6852a8932631648b	1975	NO	NO	REVIEW_REQUIRED	
+turkish-airlines	Turkish Airlines	TK	THY	1933			airlines/turkish-airlines/icon.svg	6fc16f4e6d8c9ec4428ec06694b95934d01a8779	1204	YES	YES	REVIEW_REQUIRED	https://www.turkishairlines.com/en-int/press-room/logo-archive
+turkish-cargo	Turkish Cargo	TK	THY				airlines/turkish-airlines/icon.svg	6fc16f4e6d8c9ec4428ec06694b95934d01a8779	1204	YES	YES	REVIEW_REQUIRED	
+turkmenistan-airlines	Turkmenistan Airlines	T5	TUA	1992			airlines/turkmenistan-airlines/icon.svg	a440b29ef2fa2ef14a9d26a405bdc0f82397663d	1316	NO	NO	REVIEW_REQUIRED	
+united-airlines	United Airlines	UA	UAL	1931			airlines/united-airlines/icon.svg	2893237d73406cd95b875af1f53f056c20ffdb5d	9859	NO	NO	REVIEW_REQUIRED	https://brand.united.com/
+ups-airlines	UPS Airlines	5X	UPS	1988			airlines/ups-airlines/icon.svg	9347413c700b532bbc8e44cb67a1324a2a376ef1	2152	NO	NO	REVIEW_REQUIRED	
+uzbekistan-airways	Uzbekistan Airways	HY	UZB	1992			airlines/uzbekistan-airways/icon.svg	e6534e65cac587cd0d1ae000b3aa8f67539a4c3e	1556	NO	NO	REVIEW_REQUIRED	https://corp.uzairways.com/en/corporate-identity
+vanilla-air	Vanilla Air	JW	VNL	2011	2019		airlines/vanilla-air/icon.svg	10fcd8f1cb495a418def4abda2d44ac4fbcafe96	1094	NO	NO	REVIEW_REQUIRED	
+vietjet-air	VietJet Air	VJ	VJC	2007			airlines/vietjet-air/logo.svg	fa79884ee8c718d431dcc0ffb29a46176313c1fd	3091	NO	NO	REVIEW_REQUIRED	
+vietnam-airlines	Vietnam Airlines	VN	HVN	1956			airlines/vietnam-airlines/icon.svg	6d24ad1e60702a1bc7add0082330d71c637c79d8	1898	NO	NO	REVIEW_REQUIRED	https://web.archive.org/web/20210515192059/https://www.vietnamairlines.com/~/media/FilesDownload/AboutUs/Corporate-Identity/GSM-2017-Web1.pdf
+vietravel-airlines	Vietravel Airlines	VU	VAG	2019			airlines/vietravel-airlines/icon.svg	8270ed8026fb32c8f80ed5b035987eb219fe33f2	606	NO	NO	REVIEW_REQUIRED	
+virgin-atlantic	Virgin Atlantic	VS	VIR	1984			airlines/virgin-atlantic/icon.svg	1cc9e10b7bf3cc72911c5350afa036563e237266	3183	YES	YES	REVIEW_REQUIRED	
+virgin-atlantic-cargo	Virgin Atlantic Cargo	VS	VIR				airlines/virgin-atlantic/icon.svg	1cc9e10b7bf3cc72911c5350afa036563e237266	3183	YES	YES	REVIEW_REQUIRED	
+virgin-australia	Virgin Australia	VA	VOZ	2000			airlines/virgin-australia/icon.svg	ee457f19047e4de61a1e2fb793883a5ee3121b73	32075	NO	NO	REVIEW_REQUIRED	
+viva	Viva	VB	VIV	2006		2024	airlines/viva/icon.svg	2e8debe7e6de9a1586b5da6ebd65bf16ba2ffa41	628	NO	NO	REVIEW_REQUIRED	
+volaris	Volaris	Y4	VOI	2005			airlines/volaris/icon.svg	b2536ca930d9307ff76d667f87eec447a79be885	867	NO	NO	REVIEW_REQUIRED	
+volaris-costa-rica	Volaris Costa Rica	Q6	VOC	2016			airlines/volaris/icon.svg	b2536ca930d9307ff76d667f87eec447a79be885	867	NO	NO	REVIEW_REQUIRED	
+volaris-el-salvador	Volaris El Salvador	N3	VOS	2019			airlines/volaris/icon.svg	b2536ca930d9307ff76d667f87eec447a79be885	867	NO	NO	REVIEW_REQUIRED	
+volotea	Volotea	V7	VOE	2011			airlines/volotea/icon.svg	266c19fce543f8aadb0bcd96875730338a9ec10f	1188	NO	NO	REVIEW_REQUIRED	
+vueling	Vueling	VY	VLG	2004			airlines/vueling/logo.svg	b6d02d16ab80a264216f5d06ccdb4ae94330498a	5539	NO	NO	REVIEW_REQUIRED	
+westjet	WestJet	WS	WJA	1994			airlines/westjet/icon.svg	926eda291b3184832882e2f49cc406bf90dd28bb	1149	NO	NO	REVIEW_REQUIRED	
+winair	Winair	WM	WIA	1961			airlines/winair/logo.svg	6adcc394af516c65571ab1807803de62bca6c65a	1928	NO	NO	REVIEW_REQUIRED	
+wizz-air	Wizz Air	W6	WZZ	2003		2015	airlines/wizz-air/logo.svg	c82fc285e5f0853f5090ca6679d873b9a3e1710a	2675	NO	NO	REVIEW_REQUIRED	
+wizz-air-abu-dhabi	Wizz Air Abu Dhabi	5W	WAZ	2019	2025		airlines/wizz-air/logo.svg	c82fc285e5f0853f5090ca6679d873b9a3e1710a	2675	NO	NO	REVIEW_REQUIRED	
+wizz-air-uk	Wizz Air UK	W9	WUK	2017			airlines/wizz-air/logo.svg	c82fc285e5f0853f5090ca6679d873b9a3e1710a	2675	NO	NO	REVIEW_REQUIRED	
+xiamenair	XiamenAir	MF	CXA	1984			airlines/xiamenair/icon.svg	775fcf6b332f94235105c5649c51d6c739bfc2df	526	NO	NO	REVIEW_REQUIRED	
