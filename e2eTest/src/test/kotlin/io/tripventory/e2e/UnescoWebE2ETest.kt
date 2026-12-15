@@ -25,7 +25,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         unescoRows.nth(5).scrollComposeIntoView()
         captureEvidence("collections-unesco-phone")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
-        val firstUnesco = unescoRows.first().getAttribute("id")
+        val firstUnesco = requireNotNull(unescoRows.first().getAttribute("id"))
         page.locator("#world-set-more-unesco-heritage").clickCompose()
         assertThat(unescoRows).hasCount(30)
         assertThat(unescoRows.first()).not().hasAttribute("id", firstUnesco)
@@ -42,7 +42,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         for (name in listOf("Taj Mahal", "Matterhorn", "Eiffel Tower")) {
             val row = iconRows.filter(Locator.FilterOptions().setHasText(name))
             assertThat(row).hasCount(1)
-            val entityId = row.getAttribute("id").removePrefix("world-set-member-unesco-sights-")
+            val entityId = requireNotNull(row.getAttribute("id")).removePrefix("world-set-member-unesco-sights-")
             assertThat(page.locator("#world-set-art-unesco-sights-$entityId")).hasCount(1)
         }
         iconRows.filter(Locator.FilterOptions().setHasText("Eiffel Tower")).first().scrollComposeIntoView()
@@ -68,7 +68,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         rows.nth(5).scrollComposeIntoView()
         captureEvidence("collections-members-wide")
-        val firstPark = rows.first().getAttribute("id")
+        val firstPark = requireNotNull(rows.first().getAttribute("id"))
         page.locator("#collection-more-members").clickCompose()
         assertThat(rows).hasCount(2)
         page.locator("#collection-previous-members").clickCompose()
