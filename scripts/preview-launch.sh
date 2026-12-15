@@ -9,7 +9,7 @@ mode=${PREVIEW_MODE:?}
 display='Tripventory Preview Lite'
 config='.devcontainer/preview-cached/devcontainer.json'
 legacy_config='.devcontainer/preview/devcontainer.json'
-image="ghcr.io/$repo-preview:runtime-v1"
+image="ghcr.io/$repo-preview:runtime-v2"
 marker_re='^TV Preview [0-9]+[.][0-9]+ [a-f0-9]{12}$'
 check_request() {
   local rc=0
@@ -43,8 +43,10 @@ stop_managed() {
   status="$(jq -er .state <<<"$details")"
   case "$status" in
     Shutdown|ShuttingDown) ;;
-    *) if ! gh codespace stop -c "$name"; then
-         echo "::error::Could not stop the managed Codespace. Stop it manually at https://github.com/codespaces (check token codespace scope and account policy)." >&2
+    *) if ! gh api --silent -X POST "user/codespaces/$name/stop"; then
+         echo "::error::Could not stop the managed Codespace. Stop it manually at https://github.com/codespaces. Classic PAT requires codespace; fine-grained requires Codespaces lifecycle admin (write)." >&2
+         # Only emit permission headers, never the response body or token.
+         gh api --include --silent user 2>/dev/null | grep -iE '^x-oauth-scopes:' >&2 || true
          return 1
        fi ;;
   esac
@@ -142,8 +144,9 @@ if [[ "$(jq -er .state <<<"$details")" == Shutdown ]]; then
 fi
 wait_available
 echo "Connecting to prebuilt runtime."
-remote() { timeout 90 gh codespace ssh -c "$name" -- -o BatchMode=yes "$1"; }
-remote 'test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v1 && mkdir -p /home/dev/.tripventory-preview' || {
+remote() { timeout 90 gh codespace ssh -c "$name" -- -o BatchMode=yes -o ConnectTimeout=15 "$1"; }
+# First connection emits OpenSSH diagnostics (not gh HTTP debug logs, which may contain credentials).
+timeout 90 gh codespace ssh -c "$name" -- -v -o BatchMode=yes -o ConnectTimeout=15 'test "$(id -un)" = dev && test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v2 && mkdir -p /home/dev/.tripventory-preview' || {
   echo "::error::SSH or runtime verification failed. Inspect the Codespace creation log; recovery containers are not supported." >&2
   exit 1
 }
