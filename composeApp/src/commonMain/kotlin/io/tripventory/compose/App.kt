@@ -287,6 +287,11 @@ fun App(
     var roadTripPrefill by remember { mutableStateOf<List<PlaceDto>?>(null) }
     val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
+    val overviewRefreshKey = listOf(state.savedFlights.size, pendingMutations.size, pendingMutations.map { it.state }, overviewVisitRevision)
+    val overviewSights = rememberOverviewSights(
+        api = activeTravelDataApi, readCache = readCache, languageTag = activeLanguageTag,
+        accountNamespace = accountNamespace, refreshKey = overviewRefreshKey, enabled = route == AppRoute.Overview
+    )
     val rarestFinds = rememberRarestFinds(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
         languageTag = activeLanguageTag,
@@ -472,12 +477,12 @@ fun App(
                     item {
                         OverviewTravelCard(
                             api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
-                            accountNamespace = accountNamespace, year = selectedRecapYear,
+                            accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
                             onYearSelected = controller::selectRecapYear,
                             onOpenSettings = { showOptionsDialog = true },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
-                            refreshKey = listOf(state.savedFlights.size, pendingMutations.size, pendingMutations.map { it.state }, overviewVisitRevision),
+                            refreshKey = overviewRefreshKey,
                             countryPrefsVersion = countryPrefsVersion,
                             onCountryPreferencesChanged = { countryPrefsVersion++ },
                             logbook = activeLogbookApi,
@@ -491,7 +496,7 @@ fun App(
                             onOpenMarginNoteRoute = { navigate(it) }
                         )
                     }
-                    item {
+                    if (dashboardOverviewPanelVisible(dashboardState)) item {
                         DashboardOverviewPanel(
                             dashboardState = dashboardState,
                             strings = strings,
