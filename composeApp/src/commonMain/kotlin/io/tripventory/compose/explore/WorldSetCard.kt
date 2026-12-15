@@ -7,6 +7,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -247,70 +249,95 @@ internal fun WorldSetCard(
 
             if (expanded && summary.members.isNotEmpty()) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    filteredMembers.take(visibleCount).forEach { member ->
-                        val memberId = member.entityId
-                        val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
-                        Row(
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainer)
-                                .let {
-                                    if (memberId != null && onOpenMember != null) {
-                                        it.clickable { focus.clearFocus(force = true); onOpenMember(memberId) }
-                                            .testTag("world-set-member-$memberId")
-                                    } else it
-                                }.semantics { stateDescription = status }.padding(8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind, member.visited,
-                                member.entityType, summary.category)
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = member.label,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium
-                                )
-                                member.unescoKind?.let {
-                                    UnescoKindLabel(it)
-                                    UnescoAttractionMetadata(member.categoryCode, member.worldSetCodes)
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val columns = if (maxWidth >= 840.dp) 2 else 1
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        filteredMembers.take(visibleCount).chunked(columns).forEach { group ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                group.forEach { member ->
+                                    key(member.entityId ?: member.label) {
+                                        WorldSetMemberRow(member, summary, onOpenMember, Modifier.weight(1f))
+                                    }
                                 }
-                                member.detail?.let { d ->
-                                    Text(
-                                        text = d,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            if (member.visited) {
-                                Icon(
-                                    imageVector = Icons.Filled.Check,
-                                    contentDescription = strings.text(UiText.VISITED),
-                                    tint = tint,
-                                    modifier = Modifier.size(16.dp)
-                                )
+                                if (group.size < columns) Box(Modifier.weight(1f))
                             }
                         }
                     }
-                    val remaining = filteredMembers.size - visibleCount
-                    if (remaining > 0) {
-                        TextButton(
-                            onClick = { focus.clearFocus(force = true); visibleCount += WORLD_SET_PAGE_SIZE },
-                            modifier = Modifier.testTag("world-set-more-${summary.id}")
-                        ) {
-                            Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, remaining), style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
+                }
+                val remaining = filteredMembers.size - visibleCount
+                if (remaining > 0) TextButton(
+                    onClick = { focus.clearFocus(force = true); visibleCount += WORLD_SET_PAGE_SIZE },
+                    modifier = Modifier.align(Alignment.CenterHorizontally).testTag("world-set-more-${summary.id}")
+                ) {
+                    Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, remaining), style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
     }
 }
 
+@Composable
+private fun WorldSetMemberRow(
+    member: WorldSetMemberPreview,
+    summary: WorldSetSummary,
+    onOpenMember: ((String) -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    val tint = summary.accentTier?.accent() ?: MaterialTheme.colorScheme.primary
+    val memberId = member.entityId
+    val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
+    Row(
+        modifier = modifier.fillMaxWidth().heightIn(min = 64.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .let {
+                if (memberId != null && onOpenMember != null) {
+                    it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
+                        .testTag("world-set-member-$memberId")
+                } else it
+            }.semantics { stateDescription = status }.padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind, member.visited,
+            member.entityType, summary.category)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = member.label,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium
+            )
+            member.unescoKind?.let {
+                if (summary.id == "unesco-heritage") {
+                    Text(strings.text(it.labelKey()), style = MaterialTheme.typography.labelSmall, color = it.tint())
+                    UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" }, member.worldSetCodes)
+                } else {
+                    UnescoKindLabel(it)
+                    UnescoAttractionMetadata(member.categoryCode, member.worldSetCodes)
+                }
+            }
+            member.detail?.let { d ->
+                Text(
+                    text = d,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        if (member.visited) {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = strings.text(UiText.VISITED),
+                tint = tint,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+    }
+}
 
 /** Shared accessible progress treatment for World Sets and the entity card. */
 @Composable
