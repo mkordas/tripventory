@@ -4,6 +4,7 @@
 # CBS 2025 annual passenger transport figures are provisional; Finavia excludes through-transit passengers who do not change aircraft. See audit documentation for scope.
 # Aena December 2025 definitive cumulative report: embarked/disembarked passengers (arrivals and departures), not aircraft movements.
 # Sweden SOU 2026:60: Table 8.12 official Trafikanalys totals for Swedavia airports; Tables 6.1/6.2 domestic plus international for selected other airports.
+# STATISTIK AUSTRIA (edited extract; exact values): commercial aviation including transit; FSO/FOCA Swiss T5.1: local and transfer passengers, scheduled and charter, excluding direct transit.
 iata	passengers	year	source
 ATL	106302208	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
 DXB	95192160	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
@@ -69,8 +70,8 @@ CTU	33518945	2025	wikidata-p3872-2026-12-07
 DTW	33372682	2025	wikidata-p3872-2026-12-07
 LGA	32791050	2025	wikidata-p3872-2026-12-07
 CUN	32750413	2023	wikidata-p3872-2026-12-07
-ZRH	32593966	2025	wikidata-p3872-2026-12-07
-VIE	32559115	2025	wikidata-p3872-2026-12-07
+ZRH	32537285	2025	https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master
+VIE	32559135	2025	https://www.statistik.at/fileadmin/announcement/2026/02/20260219Zivilluftfahrt2025EN.pdf
 CPH	32433694	2025	wikidata-p3872-2026-12-07
 ORY	32294167	2023	wikidata-p3872-2026-12-07
 FLL	32208419	2025	wikidata-p3872-2026-12-07
@@ -124,9 +125,9 @@ YYC	18803183	2025	wikidata-p3872-2026-12-07
 PDX	18563132	2025	wikidata-p3872-2026-12-07
 ARN	24319739	2025	https://data.riksdagen.se/dokument/HEB360
 CGH	24491178	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
-GVA	17796333	2024	wikidata-p3872-2026-12-07
+GVA	17708425	2025	https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master
 CGQ	17759299	2025	wikidata-p3872-2026-12-07
-PRG	17750528	2025	wikidata-p3872-2026-12-07
+PRG	17750528	2025	https://www.prg.aero/en/history-vaclav-havel-airport-prague
 LHW	17734885	2025	wikidata-p3872-2026-12-07
 GDL	17710200	2023	wikidata-p3872-2026-12-07
 BUD	17574413	2024	wikidata-p3872-2026-12-07
@@ -597,7 +598,7 @@ HKD	1796905	2024	wikidata-p3872-2026-12-07
 STI	1796209	2022	wikidata-p3872-2026-12-07
 UBP	1790734	2019	wikidata-p3872-2026-12-07
 KBR	1789516	2019	wikidata-p3872-2026-12-07
-SZG	1787169	2024	wikidata-p3872-2026-12-07
+SZG	1774454	2025	https://www.statistik.at/fileadmin/announcement/2026/02/20260219Zivilluftfahrt2025EN.pdf
 TUU	1786960	2019	wikidata-p3872-2026-12-07
 XNA	1782474	2019	wikidata-p3872-2026-12-07
 AGA	1774605	2022	wikidata-p3872-2026-12-07
@@ -859,7 +860,7 @@ YCU	890982	2022	wikidata-p3872-2026-12-07
 TNR	890591	2017	wikidata-p3872-2026-12-07
 CCP	885529	2022	wikidata-p3872-2026-12-07
 ASU	885052	2022	wikidata-p3872-2026-12-07
-INN	882876	2025	wikidata-p3872-2026-12-07
+INN	882876	2025	https://www.statistik.at/fileadmin/announcement/2026/02/20260219Zivilluftfahrt2025EN.pdf
 GOI	881843	2022	wikidata-p3872-2026-12-07
 IQQ	877212	2022	wikidata-p3872-2026-12-07
 YNZ	876131	2022	wikidata-p3872-2026-12-07
@@ -884,7 +885,7 @@ NDR	836742	2022	wikidata-p3872-2026-12-07
 CIF	836332	2022	wikidata-p3872-2026-12-07
 ATW	832780	2022	wikidata-p3872-2026-12-07
 SBN	832280	2019	wikidata-p3872-2026-12-07
-GRZ	831095	2025	wikidata-p3872-2026-12-07
+GRZ	831095	2025	https://www.statistik.at/fileadmin/announcement/2026/02/20260219Zivilluftfahrt2025EN.pdf
 FMO	830772	2022	wikidata-p3872-2026-12-07
 TLH	830544	2019	wikidata-p3872-2026-12-07
 KSC	827798	2025	wikidata-p3872-2026-12-07
@@ -1289,7 +1290,7 @@ SRY	325763	2019	wikidata-p3872-2026-12-07
 YDF	325316	2019	wikidata-p3872-2026-12-07
 BLD	323704	2019	wikidata-p3872-2026-12-07
 PMR	323615	2022	wikidata-p3872-2026-12-07
-OSR	323320	2019	wikidata-p3872-2026-12-07
+OSR	506201	2025	https://www.airport-ostrava.cz/p/letiste-leose-janacka-ostrava-opet-prekonalo-historicke-maximum-poctu-cestujicich
 AQI	321891	2019	wikidata-p3872-2026-12-07
 BET	321748	2019	wikidata-p3872-2026-12-07
 IVC	321000	2019	wikidata-p3872-2026-12-07
@@ -1574,7 +1575,7 @@ SIT	181678	2019	wikidata-p3872-2026-12-07
 POG	181145	2016	wikidata-p3872-2026-12-07
 YXC	181072	2019	wikidata-p3872-2026-12-07
 LRH	180993	2022	wikidata-p3872-2026-12-07
-LNZ	180694	2024	wikidata-p3872-2026-12-07
+LNZ	262347	2025	https://www.statistik.at/fileadmin/announcement/2026/02/20260219Zivilluftfahrt2025EN.pdf
 PWQ	180204	2018	wikidata-p3872-2026-12-07
 GNA	180145	2018	wikidata-p3872-2026-12-07
 BDU	179853	2022	wikidata-p3872-2026-12-07
@@ -1682,7 +1683,7 @@ FLA	138251	2022	wikidata-p3872-2026-12-07
 TRZ	138240	2022	wikidata-p3872-2026-12-07
 IMK	138104	2019	wikidata-p3872-2026-12-07
 TLM	137907	2010	wikidata-p3872-2026-12-07
-KLU	137844	2024	wikidata-p3872-2026-12-07
+KLU	175724	2025	https://www.statistik.at/fileadmin/announcement/2026/02/20260219Zivilluftfahrt2025EN.pdf
 ERF	137779	2022	wikidata-p3872-2026-12-07
 SHF	137222	2022	wikidata-p3872-2026-12-07
 LUA	137207	2025	wikidata-p3872-2026-12-07
@@ -2257,7 +2258,7 @@ MDQ	36116	2022	wikidata-p3872-2026-12-07
 MWZ	36096	2017	wikidata-p3872-2026-12-07
 PAH	35964	2019	wikidata-p3872-2026-12-07
 LPP	35792	2015	wikidata-p3872-2026-12-07
-BRN	35787	2019	wikidata-p3872-2026-12-07
+BRN	45962	2025	https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master
 XQP	35752	2017	wikidata-p3872-2026-12-07
 INL	35488	2019	wikidata-p3872-2026-12-07
 BFF	35414	2019	wikidata-p3872-2026-12-07
@@ -2300,7 +2301,7 @@ LBF	32240	2019	wikidata-p3872-2026-12-07
 SLN	32052	2019	wikidata-p3872-2026-12-07
 WLS	31961	2022	wikidata-p3872-2026-12-07
 RIA	31900	2022	wikidata-p3872-2026-12-07
-SIR	31842	2024	wikidata-p3872-2026-12-07
+SIR	5072	2025	https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master
 UNK	31822	2019	wikidata-p3872-2026-12-07
 DMU	31223	2022	wikidata-p3872-2026-12-07
 LDH	31133	2022	wikidata-p3872-2026-12-07
@@ -2619,7 +2620,7 @@ ILI	12892	2019	wikidata-p3872-2026-12-07
 AHJ	12866	2022	wikidata-p3872-2026-12-07
 LUP	12830	2019	wikidata-p3872-2026-12-07
 WPU	12828	2022	wikidata-p3872-2026-12-07
-ACH	12806	2019	wikidata-p3872-2026-12-07
+ACH	60645	2025	https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master
 JGA	12798	2022	wikidata-p3872-2026-12-07
 AUU	12793	2022	wikidata-p3872-2026-12-07
 ILR	12764	2018	wikidata-p3872-2026-12-07

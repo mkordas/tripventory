@@ -140,6 +140,59 @@ class AirportPassengerCatalogTest {
     }
 
     @Test
+    fun centralEuropean2025PassengerFiguresUseTheirRespectiveSources() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val austrian = mapOf(
+            "VIE" to 32_559_135L,
+            "GRZ" to 831_095L,
+            "INN" to 882_876L,
+            "KLU" to 175_724L,
+            "LNZ" to 262_347L,
+            "SZG" to 1_774_454L
+        )
+        austrian.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.statistik.at/fileadmin/announcement/2026/02/20260219Zivilluftfahrt2025EN.pdf", row.source, code)
+        }
+        val swiss = mapOf(
+            "ZRH" to 32_537_285L,
+            "GVA" to 17_708_425L,
+            "BRN" to 45_962L,
+            "SIR" to 5_072L,
+            "ACH" to 60_645L
+        )
+        swiss.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master", row.source, code)
+        }
+        val prague = mapOf(
+            "PRG" to 17_750_528L
+        )
+        prague.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.prg.aero/en/history-vaclav-havel-airport-prague", row.source, code)
+        }
+        val ostrava = mapOf(
+            "OSR" to 506_201L
+        )
+        ostrava.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.airport-ostrava.cz/p/letiste-leose-janacka-ostrava-opet-prekonalo-historicke-maximum-poctu-cestujicich", row.source, code)
+        }
+        assertEquals(36_485_631L, austrian.values.sum())
+        assertEquals(50_357_389L, swiss.values.sum())
+    }
+
+    @Test
     fun shippedCatalogueFileParses() {
         val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
         AirportPassengerCatalog.parse(text)
