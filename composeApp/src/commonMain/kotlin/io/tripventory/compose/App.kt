@@ -432,12 +432,20 @@ fun App(
                             } else {
                                 Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
-                            if (!expandedLayout) {
-                                IconButton(
-                                    onClick = { showOptionsDialog = true },
-                                    modifier = Modifier.testTag("navigation-options")
-                                ) {
-                                    Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                // On a detail page the capture action belongs in chrome, not over reading or action targets.
+                                if (route is AppRoute.FlightDetail) {
+                                    IconButton(onClick = { showQuickCapture = true }, modifier = Modifier.testTag("global-quick-capture")) {
+                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                                    }
+                                }
+                                if (!expandedLayout) {
+                                    IconButton(
+                                        onClick = { showOptionsDialog = true },
+                                        modifier = Modifier.testTag("navigation-options")
+                                    ) {
+                                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                                    }
                                 }
                             }
                         }
@@ -817,14 +825,16 @@ fun App(
                                     modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
                                 ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
                             }
-                            FloatingActionButton(
-                                onClick = { showQuickCapture = true },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(20.dp)
-                                    .testTag("global-quick-capture")
-                            ) {
-                                Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                            if (route !is AppRoute.FlightDetail) {
+                                FloatingActionButton(
+                                    onClick = { showQuickCapture = true },
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(20.dp)
+                                        .testTag("global-quick-capture")
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                                }
                             }
                         }
                         if (!expandedLayout) {

@@ -131,12 +131,13 @@ internal fun FlightDetailPage(
                             FlightActualEditor(flight, strings, onComplete, onCancel)
                         }
                     }
+                    if (wide) FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                 }
                 Column(Modifier.width(secondaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     FlightCountryStayCard(flight, api, strings, onCountriesChanged)
                     FlightTimeZoneCard(flight, origin, destination, strings)
                     FlightAircraftCard(flight, strings, names)
-                    FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
+                    if (!wide) FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                 }
             }
         }
@@ -410,7 +411,7 @@ private fun FlightActionsRow(
     )
     notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-notice")) }
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FilledTonalButton(onClick = { scope.launch { shareText = FlightShareText.build(facts()) } }, modifier = Modifier.testTag("flight-detail-share")) { Text(strings.text(UiTextAviation.FLIGHTD_SHARE)) }
+        FilledTonalButton(onClick = { scope.launch { shareText = FlightShareText.build(facts()) } }, modifier = Modifier.testTag("flight-detail-share"), colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface)) { Text(strings.text(UiTextAviation.FLIGHTD_SHARE)) }
         OutlinedButton(onClick = {
             scope.launch {
                 val ics = FlightCalendarFile.build(facts())

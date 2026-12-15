@@ -331,7 +331,7 @@ abstract class WebE2ESupport {
     protected fun evidenceRequested(view: String): Boolean =
         System.getenv("TRIPVENTORY_SCREENSHOT_VIEWS").orEmpty().split(",").contains(view)
 
-    protected fun captureEvidence(view: String) {
+    protected fun captureEvidence(view: String, stable: Boolean = false) {
         if (!evidenceRequested(view)) return
         require(view.matches(Regex("[a-z0-9][a-z0-9-]*")))
         val directory = Paths.get(requireNotNull(System.getenv("TRIPVENTORY_SCREENSHOT_DIR")))
@@ -340,7 +340,21 @@ abstract class WebE2ESupport {
         check(!Files.exists(target)) { "Duplicate screenshot checkpoint: $view" }
         // Compose draws asynchronously. Flush the frame queue before taking the requested image.
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        page.screenshot(Page.ScreenshotOptions().setPath(target))
+        if (stable) {
+            // Compose draws animation on the canvas, not through CSS. Wait for identical
+            // rendered frames rather than trusting DOM visibility or disabling CSS animations.
+            var previous: ByteArray? = null
+            var matches = 0
+            page.waitForCondition {
+                val frame = page.screenshot()
+                matches = if (previous?.contentEquals(frame) == true) matches + 1 else 0
+                previous = frame
+                matches >= 2
+            }
+            Files.write(target, checkNotNull(previous))
+        } else {
+            page.screenshot(Page.ScreenshotOptions().setPath(target))
+        }
     }
 
     protected fun captureResponsiveEvidence(wide: String, phone: String, ready: Locator) {
