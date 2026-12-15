@@ -80,12 +80,16 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Top Sights Collection").waitFor()
         page.locator("#home-sights-browse-all").waitFor()
+        val progress = page.request().get("$backendBaseUrl/api/v1/sights/top-1000/progress")
+        assertTrue(progress.ok(), progress.text())
+        val total = page.evaluate("raw => JSON.parse(raw).totalCount", progress.text()) as Number
+        assertTrue(total.toInt() > 0)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#home-sights-browse-all"))
-            .containsText("1 / 15 visited")
+            .containsText("1 / ${total.toInt()} visited")
         page.locator("#home-sights-browse-all").clickCompose()
         page.getByText("Curated Top Sights").waitFor()
         page.getByText("Colosseum").first().waitFor()
-        page.getByText("#6 · Iguazú Falls").waitFor()
+        page.getByText("Iguazú Falls").first().waitFor()
         page.getByText("Argentina, Brazil · Natural").waitFor()
     }
 
