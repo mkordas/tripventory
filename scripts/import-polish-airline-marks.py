@@ -34,6 +34,28 @@ def source(candidate, market):
         raw = S["get"](market["asset_url"])
         raster = raw
         revision = "Reviewed direct operator or airport asset, acquired " + datetime.date.today().isoformat()
+        if market["icao"] == "TPC" and market["asset_url"] == "https://www.air-caledonie.nc/wp-content/uploads/2022/09/2020-06-Charte-TY-Logo-Horizontal-1.pdf":
+            # Official one-page press-kit logo. Render vector page with alpha, crop
+            # only the blank document canvas, then export at the supported density.
+            import pymupdf
+            with pymupdf.open(stream=raw, filetype="pdf") as doc:
+                if len(doc) != 1 or doc[0].get_images() or doc[0].get_links():
+                    raise ValueError("Expected standalone vector press logo")
+                page = doc[0]
+                pix = page.get_pixmap(matrix=pymupdf.Matrix(3, 3), alpha=True)
+                im = Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGBA")
+                box = im.getchannel("A").getbbox()
+                if not box:
+                    raise ValueError("Empty PDF mark")
+                w, h = box[2]-box[0], box[3]-box[1]
+                if not 3.2 < w/h < 4.0 or w < 500 or h < 100:
+                    raise ValueError(f"Unexpected horizontal press logo bounds {box}")
+                im = im.crop(box)
+                im.thumbnail((640, 640), Image.Resampling.LANCZOS)
+                out = io.BytesIO()
+                im.save(out, format="PNG")
+                raster = out.getvalue()
+                revision += f"; official horizontal PDF, alpha-cropped bounds {box}, no geometry changes"
         if market["icao"] == "VTA":
             # Exact official airport image: remove the document canvas, preserve the complete red brand tile.
             if S["sha256"](raw) != "6399e5c76d6ccbf395737ae0b9fba5f211154fe32b05c6dd94bd44becc6e6cb6":
@@ -92,11 +114,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--remote-only", action="store_true")
     parser.add_argument("--codes", help="Comma-separated ICAO codes; only these candidates are attempted")
+    parser.add_argument("--official-final-sources", action="store_true", help="Use the explicitly reviewed official replacement sources")
     args = parser.parse_args()
     selected = set(args.codes.split(",")) if args.codes else None
     market = {r["icao"]:r for r in P["market_rows"]() if (r["scope"] == "REMOTE_PASSENGER") == args.remote_only}
     candidates = read(META/"coverage-follow-up.tsv")
     entries = P["supplemental_rows"]()
+    if args.official_final_sources:
+        if not args.remote_only:
+            raise ValueError("Official final sources are remote carriers only")
+        replacements = {
+            "TPC": ("https://www.air-caledonie.nc/en/news/press-room/", "https://www.air-caledonie.nc/wp-content/uploads/2022/09/2020-06-Charte-TY-Logo-Horizontal-1.pdf"),
+        }
+        market_path = META/"remote-island-carriers.tsv"
+        registry = read(market_path)
+        for row in registry:
+            if row["icao"] in replacements and (selected is None or row["icao"] in selected):
+                row["candidate_source"], row["asset_url"] = replacements[row["icao"]]
+                market[row["icao"]] = row
+        market_path.write_bytes(P["table"](tuple(registry[0]), registry))
     quality = P["read_table"](Q["INDEX"], Q["HEADER"])
     marks = {r["mark_sha"] for r in quality}
     imported = []
@@ -108,7 +144,7 @@ def main():
             if not m or (selected is not None and code not in selected):
                 continue
             old = next((r for r in entries if r["icao"] == code), None)
-            replace = bool(old and ((code == "NMA" and m["asset_url"] and old["source_url"] != m["asset_url"])
+            replace = bool(old and ((code in {"NMA", "TPC"} and m["asset_url"] and old["source_url"] != m["asset_url"])
                 or (code in {"VTA", "CEY"} and old["raster_input_sha256"] == old["source_sha256"])))
             if candidate["status"] == "IMPORTED" and not replace:
                 continue
@@ -140,7 +176,7 @@ def main():
                         raise ValueError("Native source too small for 4x target; need a better original")
                     # Always keep native-quality bytes for new raster-only marks, without a second runtime copy.
                     hd = Q["compact_raster"](original, ink)
-                if replace and old["source_sha256"] == S["sha256"](raw):
+                if replace and (old["source_sha256"] == S["sha256"](raw) or code == "TPC"):
                     provenance["valid_from"] = old["valid_from"]
                 if m["active_from"] and provenance["valid_from"][:4] < m["active_from"]:
                     provenance["valid_from"] = m["active_from"]+"-01-01"
@@ -161,6 +197,11 @@ def main():
                         for root in (CAT, P["ARCHIVE"]):
                             if old_sha != sha:
                                 (root/folder/(old_sha+ext)).unlink(missing_ok=True)
+                    # Overrides are tied to the exact replaced artwork, not to the airline.
+                    overrides = META / "airline-dark-contrast-review.tsv"
+                    if old_sha != sha:
+                        lines = overrides.read_text(encoding="utf-8").splitlines()
+                        overrides.write_text("\n".join(line for line in lines if not line.startswith(old_sha+"\t"))+"\n", encoding="utf-8")
                     entries.remove(old)
                     quality = [r for r in quality if r["mark_sha"] != old_sha]
                     marks.remove(old_sha)

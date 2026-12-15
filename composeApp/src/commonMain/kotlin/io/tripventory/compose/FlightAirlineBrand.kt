@@ -165,16 +165,15 @@ private val whiteCanvasMarks = setOf(
     "e2638b66ce99f316d8d4b7f4cd727ecc949da6a8", // Divi Divi Air
     "5dc57e420708d9911bb90c9ad050517b8afb7a95", // Air Moana
     "7acc08047ea0c328f55ac845701588cf6266c433", // Cape Air
-    "9558219500ea4edfda9085a07d717c0a5d8c12d7", // Air Calédonie
     "4d41e61f3166658d6187fb1206bad53e04850767"  // Air Century
 )
 private val smallDetailedMarks = setOf(
-    "9558219500ea4edfda9085a07d717c0a5d8c12d7", // Air Calédonie
     "5d67e44bf203df25c8967f878875508adb51d493"  // Samoa Airways
 )
 private const val WIZZ_OUTLINE_SHA = "c82fc285e5f0853f5090ca6679d873b9a3e1710a"
 private const val FLY_MONTSERRAT_SHA = "6b8802236273dbc36ab2cf9169137fd8e62043b1"
 private const val AIR_RAROTONGA_WORDMARK_SHA = "21ec06a60c9c02e7aa1d987cf5813d067446ee5a"
+private const val AIR_CALEDONIE_HORIZONTAL_SHA = "030f901e671c8e0c35c00a6761e3f8447a02b6a7"
 
 internal data class AirlineBadgeStyle(val width: Float, val height: Float, val padding: Float, val background: Color)
 
@@ -189,7 +188,7 @@ internal fun airlineBadgeStyle(
         markSha in whiteCanvasMarks -> Color.White
         markSha == WIZZ_OUTLINE_SHA && darkHeader -> Color(0xFFF7E8F0)
         markSha == FLY_MONTSERRAT_SHA && darkHeader -> Color(0xFF9BAAC0)
-        markSha == AIR_RAROTONGA_WORDMARK_SHA && darkHeader -> Color(0xFFE0E7F0)
+        (markSha == AIR_RAROTONGA_WORDMARK_SHA || markSha == AIR_CALEDONIE_HORIZONTAL_SHA) && darkHeader -> Color(0xFFE0E7F0)
         else -> airlineBadgeBackground(matte, markSha)
     }
     // The thin original Wizz outline benefits from width as well as a contrasting matte.
