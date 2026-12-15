@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
@@ -155,38 +156,43 @@ internal fun FlightDetailProvenance(flight: SavedFlightOption, strings: UiString
         Icon(StatIcons.Info, contentDescription = strings.text(UiTextAviation.FLIGHT_DETAIL_PROVENANCE),
             modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    if (open) AlertDialog(
-        onDismissRequest = { open = false },
-        title = { Text(strings.text(UiTextAviation.FLIGHT_DETAIL_PROVENANCE)) },
-        text = {
-            Column(
-                Modifier.fillMaxWidth().testTag("flight-detail-source-dialog").verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                sourcedRows.forEach { row ->
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(strings.text(if (row.field == FlightDetailField.AIRCRAFT) UiTextAviation.FLIGHTD_PLANE_REGISTRATION else row.field.labelKey()),
-                            style = MaterialTheme.typography.titleSmall)
-                        Text(strings.flightSourceLabel(requireNotNull(row.source)), style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (open) {
+        // Match the airport dialogs: selection must not intercept modal button clicks on web.
+        DisableSelection {
+            AlertDialog(
+                onDismissRequest = { open = false },
+                title = { Text(strings.text(UiTextAviation.FLIGHT_DETAIL_PROVENANCE)) },
+                text = {
+                    Column(
+                        Modifier.fillMaxWidth().testTag("flight-detail-source-dialog").verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        sourcedRows.forEach { row ->
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(strings.text(if (row.field == FlightDetailField.AIRCRAFT) UiTextAviation.FLIGHTD_PLANE_REGISTRATION else row.field.labelKey()),
+                                    style = MaterialTheme.typography.titleSmall)
+                                Text(strings.flightSourceLabel(requireNotNull(row.source)), style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        flight.manualCorrectionAt?.let {
+                            if (sourcedRows.isNotEmpty()) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Text(strings.text(UiTextAviation.FLIGHT_DETAIL_CORRECTED_AT, strings.dateTime(utcWallClock(it))),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("flight-detail-corrected-${flight.id}"))
+                        }
                     }
+                },
+                confirmButton = {
+                    val dialogFocus = LocalFocusManager.current
+                    TextButton(onClick = {
+                        dialogFocus.clearFocus(force = true)
+                        open = false
+                    }, modifier = Modifier.testTag("flight-detail-source-close")) { Text(strings.text(UiTextAviation.FLIGHTD_CLOSE)) }
                 }
-                flight.manualCorrectionAt?.let {
-                    if (sourcedRows.isNotEmpty()) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Text(strings.text(UiTextAviation.FLIGHT_DETAIL_CORRECTED_AT, strings.dateTime(utcWallClock(it))),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("flight-detail-corrected-${flight.id}"))
-                }
-            }
-        },
-        confirmButton = {
-            val dialogFocus = LocalFocusManager.current
-            TextButton(onClick = {
-                dialogFocus.clearFocus(force = true)
-                open = false
-            }, modifier = Modifier.testTag("flight-detail-source-close")) { Text(strings.text(UiTextAviation.FLIGHTD_CLOSE)) }
+            )
         }
-    )
+    }
 }
 
 private fun FlightDetailMoment.format(strings: UiStrings, referenceDate: String?): String =
