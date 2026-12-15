@@ -191,16 +191,12 @@ def main():
     if len(entries) == previous_count:
         raise ValueError("No additional assets acquired; do not mutate resources")
     entries.sort(key=lambda r: r["slug"])
-    existing = P["approvals"](P["source_rows"]())
     if any(P["approved_asset"](CAT, "airline-marks", key + ".png").exists() for key in images):
         raise ValueError("Source hash collision with original pack")
     for key, data in images.items():
         (CAT / "airline-marks" / (key + ".png")).write_bytes(data)
     (META / "coverage-follow-up.tsv").write_bytes(P["table"](columns, candidates))
     P["EXTRA_APPROVALS"].write_bytes(P["table"](P["EXTRA_HEADER"], entries))
-    (META / P["EXTRA_IDENTITIES"]).write_bytes(P["supplemental_identities"](entries))
-    (META / P["RASTER_INDEX"]).write_bytes(P["table"](P["RASTER_HEADER"],
-        sorted(existing + P["supplemental_rasters"](entries), key=lambda r: r["slug"])))
     decoded = {pathlib.Path(name).stem: P["png_info"](P["approved_asset"](CAT, "airline-marks", name).read_bytes(), include_tone=True) for name in P["approved_asset_names"](CAT, "airline-marks")}
     (META / P["INK_INDEX"]).write_bytes(P["ink_table"]({key: value[2] for key, value in decoded.items()}))
     (META / P["TONE_INDEX"]).write_bytes(P["tone_table"]({key: value[3] for key, value in decoded.items()}))

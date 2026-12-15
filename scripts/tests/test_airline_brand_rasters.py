@@ -66,16 +66,14 @@ class AirlineBrandRastersTest(unittest.TestCase):
         sources = PACK.source_rows()
         self.assertEqual(233, len(sources))
         self.assertEqual(194, len({r["upstream_blob"] for r in sources.values()}))
-        path = PACK.META / "airline-brand-identities.tsv"
+        path = PACK.RESOURCES / "files/catalogue/airline-reference.tsv"
         with path.open(encoding="utf-8", newline="") as stream:
-            actual = list(csv.DictReader(stream, delimiter="\t"))
+            actual = [r for r in csv.DictReader(stream, delimiter="\t") if not r["slug"].startswith("extra-")]
         expected = [dict(slug=r["slug"], name=r["name"], iata=r["iata"], icao=r["icao"],
                          founded=r["founded"], ceased=r["ceased"], brand_since=r["brand_since"],
                          mark_sha=r["upstream_blob"]) for r in sources.values()]
-        self.assertEqual(expected, actual)
+        self.assertEqual(expected, [{k: row[k] for k in expected[0]} for row in actual])
         self.assertEqual("2018", sources["lufthansa-cargo"]["brand_since"])
-        importer = runpy.run_path(str(ROOT / "scripts/import-airline-brand-icons.py"))
-        self.assertEqual(path.read_bytes(), importer["identity_index"](PACK.CATALOGUE.read_bytes()))
 
     def test_approval_is_source_and_scope_qualified(self):
         sources = PACK.source_rows()

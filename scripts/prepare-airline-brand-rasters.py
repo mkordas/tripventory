@@ -537,11 +537,15 @@ def supplemental_rows():
     return sorted(rows, key=lambda r: r["slug"])
 
 
-def supplemental_identities(rows):
+def supplemental_identity_rows(rows):
     market = {r["icao"]: r["active_from"] for r in market_rows()}
-    return table(IDENTITY_HEADER, [dict(slug=r["slug"], name=r["name"], iata=r["iata"], icao=r["icao"],
-                                       founded=market.get(r["icao"], ""), ceased="", brand_since=r["valid_from"][:4],
-                                       mark_sha=r["mark_sha"]) for r in rows])
+    return [dict(slug=r["slug"], name=r["name"], iata=r["iata"], icao=r["icao"],
+                 founded=market.get(r["icao"], ""), ceased="", brand_since=r["valid_from"][:4],
+                 mark_sha=r["mark_sha"]) for r in rows]
+
+
+def supplemental_identities(rows):
+    return table(IDENTITY_HEADER, supplemental_identity_rows(rows))
 
 
 def supplemental_rasters(rows):
@@ -563,11 +567,6 @@ def check_installed(release=False):
         credits = ("\n".join(notices) + "\n").encode()
         if (catalogue / "airline-extra-credits.txt").read_bytes() != credits or (META / "AIRLINE_EXTRA_CREDITS.txt").read_bytes() != credits:
             raise ValueError("Supplemental artwork credits differ from approvals")
-    if (META / EXTRA_IDENTITIES).read_bytes() != supplemental_identities(extras):
-        raise ValueError("Supplemental identity index differs from approvals")
-    expected = table(RASTER_HEADER, rows)
-    if (META / RASTER_INDEX).read_bytes() != expected:
-        raise ValueError("Runtime raster index is not the approved projection")
     directory = catalogue / "airline-marks"
     expected_files = {r["mark_sha"] + ".png": r["png_sha256"] for r in rows}
     if any(expected_files[r["mark_sha"] + ".png"] != r["png_sha256"] for r in rows):

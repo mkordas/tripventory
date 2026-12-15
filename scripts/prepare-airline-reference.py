@@ -25,8 +25,11 @@ IDENTITY_HEADER = HEADER[:8]
 
 
 def identity_rows():
-    return [*P["read_table"](META / "airline-brand-identities.tsv", IDENTITY_HEADER),
-            *P["read_table"](META / P["EXTRA_IDENTITIES"], IDENTITY_HEADER)]
+    sources = P["source_rows"]()
+    base = [dict(slug=r["slug"], name=r["name"], iata=r["iata"], icao=r["icao"],
+                 founded=r["founded"], ceased=r["ceased"], brand_since=r["brand_since"],
+                 mark_sha=r["upstream_blob"]) for r in sources.values()]
+    return base + P["supplemental_identity_rows"](P["supplemental_rows"]())
 
 
 def name_inputs(identities):
@@ -75,7 +78,7 @@ def projection(raster_rows=None):
     identities = identity_rows()
     flags, _ = name_inputs(identities)
     if raster_rows is None:
-        raster_rows = P["read_table"](META / P["RASTER_INDEX"], P["RASTER_HEADER"])
+        raster_rows = P["approvals"](P["source_rows"]()) + P["supplemental_rasters"](P["supplemental_rows"]())
     rasters = {r["slug"]: r for r in raster_rows}
     epochs = {r["slug"]: r["from"] for r in P["read_table"](META / "airline-brand-epochs.tsv", ("slug", "from", "evidence"))}
     excluded = set((META / "airline-non-passenger-slugs.txt").read_text(encoding="utf-8").splitlines())

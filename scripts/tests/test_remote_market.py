@@ -27,7 +27,7 @@ class RemoteMarketTest(unittest.TestCase):
         for column in ("iata", "icao"):
             codes = [r[column] for r in rows if r[column]]
             self.assertEqual(len(codes), len(set(codes)))
-            original = {r[column] for r in read(META / "airline-brand-identities.tsv") if r[column]}
+            original = {r[column] for r in read(CAT / "airline-reference.tsv") if r[column] and not r["slug"].startswith("extra-")}
             original |= {r[column] for r in read(META / "polish-market.tsv") if r[column]}
             self.assertFalse(original.intersection(codes))
         for row in rows:
@@ -37,9 +37,10 @@ class RemoteMarketTest(unittest.TestCase):
 
     def test_excluded_assets_not_shipped_unless_shared(self):
         excluded = set((META / "airline-non-passenger-slugs.txt").read_text().splitlines())
-        identities = read(META / "airline-brand-rasters.tsv")
-        passenger = {r["mark_sha"] for r in identities if r["slug"] not in excluded}
-        cargo = {r["mark_sha"] for r in identities if r["slug"] in excluded} - passenger
+        identities = read(CAT / "airline-reference.tsv")
+        self.assertEqual(excluded, {r["slug"] for r in identities if not r["valid_from"]})
+        passenger = {r["mark_sha"] for r in identities if r["valid_from"]}
+        cargo = {r["mark_sha"] for r in identities if not r["valid_from"]} - passenger
         self.assertTrue(cargo)
         for folder in ("airline-marks", "airline-vectors", "airline-hd"):
             self.assertFalse(cargo.intersection(p.stem for p in (CAT / folder).glob("*")))

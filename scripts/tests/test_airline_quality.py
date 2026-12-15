@@ -13,7 +13,10 @@ class AirlineQualityTest(unittest.TestCase):
         self.assertEqual(Q["RUNTIME_INDEX"].read_bytes(), Q["runtime_projection"]())
         self.assertFalse(any((Q["CAT"] / name).exists() for name in (
             "airline-brand-ink.tsv", "airline-brand-tone.tsv", "airline-brand-quality.tsv",
-            "airline-badge-overrides.tsv", "airline-brand-icons.tsv")))
+            "airline-badge-overrides.tsv", "airline-brand-icons.tsv", "airline-brand-identities.tsv",
+            "airline-brand-extra-identities.tsv", "airline-brand-rasters.tsv", "airline-brand-epochs.tsv",
+            "airline-polish-market.tsv", "airline-remote-market.tsv", "airlines.properties",
+            "airline-icao-names.properties", "airline-recent-history.tsv", "airline-non-passenger-slugs.txt")))
 
     def test_exact_solid_fill_geometry_and_inherited_color(self):
         raw = (SVG + PATH + '</svg>').encode()

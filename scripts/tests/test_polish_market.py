@@ -40,12 +40,11 @@ class PolandMarketTest(unittest.TestCase):
         rows = read(META / "polish-aoc-2026-12-08.tsv")
         self.assertEqual(35, len(rows))
         self.assertEqual(35, len({r["aoc"] for r in rows}))
-        base_codes = {r["icao"] for r in read(META / "airline-brand-identities.tsv")}
-        extra_codes = {r["icao"] for r in read(META / "airline-brand-extra-identities.tsv")}
+        identity_codes = {r["icao"] for r in read(CAT / "airline-reference.tsv")}
         market_codes = {r["icao"] for r in runtime_market()}
         for row in rows:
             if row["icao"]:
-                self.assertIn(row["icao"], base_codes | extra_codes | market_codes)
+                self.assertIn(row["icao"], identity_codes | market_codes)
 
     def test_no_claim_of_artwork_without_approved_bytes(self):
         marks = {r["icao"] for r in read(META / "airline-extra-approvals.tsv")}
