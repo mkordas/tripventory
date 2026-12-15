@@ -460,7 +460,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#airport-weather-humidity").count())
         captureEvidence("airport-weather-phone")
         // A compact viewport forces the accessible stacked fallback without clipping.
-        page.setViewportSize(300, 844)
+        page.setViewportSize(260, 844)
         revealBelow(weatherCard)
         page.waitForCondition {
             val left = temperature.boundingBox()

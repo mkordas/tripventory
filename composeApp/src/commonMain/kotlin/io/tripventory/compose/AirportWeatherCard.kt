@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -30,6 +31,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportWeatherDto
@@ -122,17 +126,33 @@ private fun weatherExtras(weather: AirportWeather, strings: UiStrings): List<Wea
     }
 }
 
+/** The fixed icon, gaps and wind padding are included before allocating flexible text space. */
+internal fun airportWeatherUsesInline(widthDp: Float, fontScale: Float, conditionTextDp: Float, windTileDp: Float): Boolean =
+    widthDp / fontScale.coerceAtLeast(1f) >= 228f && widthDp >= 44f + 8f + conditionTextDp + 8f + windTileDp
+
 @Composable
 private fun WeatherReading(weather: AirportWeather, strings: UiStrings, expandedLayout: Boolean) {
     if (expandedLayout) {
         DesktopWeatherReading(weather, strings)
     } else {
         BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-weather-open-meteo")) {
-            if (maxWidth.value / LocalDensity.current.fontScale >= 228f) {
+            val density = LocalDensity.current
+            val measurer = rememberTextMeasurer()
+            val typography = MaterialTheme.typography
+            fun textWidth(text: String, style: TextStyle): Dp = with(density) {
+                measurer.measure(AnnotatedString(text), style = style, maxLines = 1, softWrap = false).size.width.toDp()
+            }
+            val temperatureWidth = textWidth("${strings.decimal(weather.temperatureC, 0)}°C", typography.headlineMedium)
+            val longestConditionWord = strings.text(weather.conditionKey).split(' ').maxOf { textWidth(it, typography.bodyMedium) }
+            val conditionWidth = maxOf(temperatureWidth, longestConditionWord) + 2.dp
+            val windValueWidth = textWidth("${strings.decimal(weather.windKmh, 0)} km/h", typography.titleMedium)
+            val windLabelWidth = textWidth(strings.text(UiTextAviation.AIRPORT_WIND), typography.bodyMedium) + 20.dp
+            val windTileWidth = maxOf(windValueWidth, windLabelWidth) + 18.dp
+            if (airportWeatherUsesInline(maxWidth.value, density.fontScale, conditionWidth.value, windTileWidth.value)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CurrentCondition(weather, strings, Modifier.weight(1.65f))
+                    CurrentCondition(weather, strings, Modifier.weight(1f))
                     Surface(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.width(windTileWidth),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         shape = MaterialTheme.shapes.medium
                     ) {

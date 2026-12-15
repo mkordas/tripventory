@@ -35,15 +35,14 @@ else
   for attempt in 1 2 3 4 5; do
     if ! current; then echo "Skipping stale evidence for $full_sha."; exit 0; fi
     # Distinguish an absent branch from failed authentication/network access.
-    if remote="$(git -C "$work/ev" ls-remote --heads origin refs/heads/pr-evidence)" && [ -z "$remote" ]; then
+    remote="$(git -C "$work/ev" ls-remote --heads origin refs/heads/pr-evidence)" || { echo "Unable to resolve remote evidence branch." >&2; exit 1; }
+    if [ -z "$remote" ]; then
       if ! git -C "$work/ev" rev-parse --verify HEAD >/dev/null 2>&1; then
         git -C "$work/ev" symbolic-ref HEAD refs/heads/evidence-root
       fi
-    elif [ -n "$remote" ]; then
+    else
       git -C "$work/ev" fetch -q --depth=1 origin refs/heads/pr-evidence
       git -C "$work/ev" checkout -q --detach FETCH_HEAD
-    else
-      echo "Unable to resolve remote evidence branch." >&2; exit 1
     fi
     mkdir -p "$work/ev/$folder"
     for f in "${shots[@]}"; do
