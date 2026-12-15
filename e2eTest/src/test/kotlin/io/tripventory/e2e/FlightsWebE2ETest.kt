@@ -52,6 +52,32 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("polish")
+    fun `Polish flight detail has readable labels and header capture`() = withFailureArtifact {
+        page.route("https://api.open-meteo.com/**") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
+        }
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByText("Loty", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        val card = page.locator("[id^='flight-item-']").first()
+        revealBelow(card)
+        card.clickCompose()
+        page.waitForCondition { page.url().contains("#/flights/") }
+        page.setViewportSize(390, 844)
+        page.reload()
+        page.locator("#flight-detail-number").waitFor()
+        page.getByText("Dodaj kod rezerwacji", Page.GetByTextOptions().setExact(true)).waitFor()
+        assertEquals(1, page.locator("#global-quick-capture").count())
+        assertEquals(0, page.locator("#global-action-dock").count())
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        captureEvidence("flight-detail-polish-phone")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `flight list is compact and its page shows route time zones aircraft weather and actions without a history button`() = withFailureArtifact {
         // Keep the visual fixture independent of the current weather/provider availability.
         page.route("https://api.open-meteo.com/**") { route ->

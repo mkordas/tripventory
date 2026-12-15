@@ -46,7 +46,41 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val box = unesco.boundingBox() ?: return@waitForCondition false
             box.width >= 900.0
         }
+        val cultural = page.locator("#unesco-filter-cultural")
+        val natural = page.locator("#unesco-filter-natural")
+        page.waitForCondition {
+            val first = cultural.boundingBox() ?: return@waitForCondition false
+            val second = natural.boundingBox() ?: return@waitForCondition false
+            kotlin.math.abs(first.y - second.y) <= 2.0 && first.x < second.x
+        }
         captureEvidence("explore-polish-wide")
+
+        // Seed a real collected country; the suggestions remain read-only until confirmed.
+        enableManualCountryMarking()
+        val client = HttpClient.newHttpClient()
+        val countries = client.send(
+            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/countries"))
+                .timeout(Duration.ofSeconds(10)).header("Accept-Language", "pl").GET().build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(200, countries.statusCode(), countries.body())
+        val italy = page.evaluate("raw => JSON.parse(raw).countries.find(c => c.isoAlpha2 === 'IT').geoEntityId", countries.body()) as String
+        val visit = client.send(
+            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/visits"))
+                .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("""{"geoEntityId":"$italy","precision":"UNKNOWN"}""")).build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(201, visit.statusCode(), visit.body())
+        page.setViewportSize(390, 844)
+        page.navigate("$webBaseUrl/#/explore/$italy")
+        page.locator("#memory-hunt-start").clickCompose()
+        val mark = page.locator("[id^='memory-hunt-mark-']").first()
+        mark.waitFor()
+        mark.scrollComposeIntoView()
+        assertTrue(page.locator("#memory-hunt-category").count() <= page.locator("#memory-hunt-name").count(),
+            "Show at most one contextual category per suggestion")
+        captureEvidence("memory-hunt-polish-phone")
     }
 
     @Test
@@ -494,6 +528,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         rows.first().waitFor()
         val before = rows.count()
         assertTrue(before >= 2, "expected several unmarked places in Italy, got $before")
+        assertTrue(page.locator("#memory-hunt-category").count() <= before, "Secondary categories belong on the detail page")
         // The place that was just marked is never offered again.
         assertEquals(0, page.locator("#memory-hunt-name").filter(Locator.FilterOptions().setHasText("Colosseum")).count())
         captureEvidence("memory-hunt-wide-dark")
