@@ -138,13 +138,24 @@ internal fun MemoryHuntSection(
                 Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().clickable(enabled = !saving, role = Role.Button) { onOpenEntity(id) },
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
                         ) {
                             PlaceArt(artKey = item.artKey, category = CollectibleCategory.fromPlaceCode(item.categoryCode), state = InkState.GHOST, size = 56.dp, rarity = tier)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.testTag("memory-hunt-name"))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().clickable(enabled = !saving, role = Role.Button) { onOpenEntity(id) }
+                                        .testTag("memory-hunt-name"),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.weight(1f))
+                                    androidx.compose.material3.Icon(
+                                        androidx.compose.material.icons.Icons.Filled.KeyboardArrowRight,
+                                        contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                                 // One category supplies context. All secondary categories and set
                                 // memberships remain on the entity card opened by this row.
                                 (item.categoryCode ?: item.categoryCodes.firstOrNull())?.let { code ->
@@ -160,10 +171,6 @@ internal fun MemoryHuntSection(
                                     item.tp?.let { Text(strings.text(UiTextEntity.TP, it), style = MaterialTheme.typography.labelMedium) }
                                 }
                             }
-                            androidx.compose.material3.Icon(
-                                androidx.compose.material.icons.Icons.Filled.KeyboardArrowRight,
-                                contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             ActionPill(text = strings.text(UiTextEntity.HUNT_MARK), icon = StatIcons.Check, filled = true,
