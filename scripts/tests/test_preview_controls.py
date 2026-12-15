@@ -1,4 +1,5 @@
 """Contract tests for the owner-only on-demand control plane, using a stateful fake gh."""
+import base64
 import json
 import os
 from pathlib import Path
@@ -449,6 +450,7 @@ if url.startswith("https://"):
     assert "--location" not in a and "-L" not in a
     assert sys.stdin.read() == "X-Github-Token: ghu_test_session\\n"
     assert "ghu_test_session" not in a and "ghp_fake-test-token" not in a
+    assert "GITHUB_TOKEN" not in os.environ
     mode = os.environ.get("HTTPS_TEST", "ok")
     body = doc if url.endswith("/api/v1/dev/status") else "<script src='composeApp.js'></script>"
     if mode == "wrong-revision" and url.endswith("/api/v1/dev/status"):
@@ -461,7 +463,12 @@ else:
     print("OK")
 """)
         curl.chmod(0o755)
-        args = ["bash", str(ROOT / "scripts" / "preview-runtime.sh"), "verify-https", "5", SHA, "4"*64,
+        # Simulate the agent's shared environment file without reading any real credentials.
+        session_env = self.directory / "session-env"
+        runtime = self.directory / "preview-runtime.sh"
+        runtime.write_text((ROOT / "scripts" / "preview-runtime.sh").read_text().replace(
+            "/workspaces/.codespaces/shared/.env-secrets", str(session_env)))
+        args = ["bash", str(runtime), "verify-https", "5", SHA, "4"*64,
                 "https://tv-managed-8081.app.github.dev"]
         env = self.env | {"TRIPVENTORY_PREVIEW_HOME": str(home), "GITHUB_TOKEN": "ghu_test_session"}
         for mode in ("ok", "404", "wrong-revision"):
@@ -477,6 +484,35 @@ else:
         result = subprocess.run(args, env=env | {"GITHUB_TOKEN": ""}, text=True, capture_output=True, timeout=5)
         self.assertNotEqual(0, result.returncode)
         self.assertIn("session GITHUB_TOKEN is unavailable", result.stderr)
+
+        encoded = base64.b64encode(b"ghu_test_session").decode()
+        # A non-login SSH session has no ambient token. A stale ambient token
+        # must also not override the fresh token supplied by the agent.
+        session_env.write_text("OTHER_SECRET=not-a-token\nGITHUB_TOKEN=" + encoded)
+        for ambient in ("", "ghu_stale_session"):
+            result = subprocess.run(args, env=env | {"GITHUB_TOKEN": ambient},
+                                    text=True, capture_output=True, timeout=5)
+            self.succeeded(result)
+            self.assertEqual(scope, result.stdout.strip())
+            self.assertNotIn("ghu_test_session", result.stdout + result.stderr)
+        for content in (
+            "GITHUB_TOKEN=invalid!",
+            "GITHUB_TOKEN=" + encoded + "\nGITHUB_TOKEN=" + encoded,
+            "GITHUB_TOKEN=" + base64.b64encode(b"ghp_fake-test-token").decode(),
+            "GITHUB_TOKEN=",
+        ):
+            session_env.write_text(content)
+            result = subprocess.run(args, env=env, text=True, capture_output=True, timeout=5)
+            self.assertNotEqual(0, result.returncode)
+            self.assertEqual("", result.stdout)
+            self.assertNotIn("ghu_test_session", result.stderr)
+            self.assertNotIn("ghp_fake-test-token", result.stderr)
+        session_env.unlink()
+        result = subprocess.run(args, env=env | {"GITHUB_TOKEN": "ghp_fake-test-token"},
+                                text=True, capture_output=True, timeout=5)
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertNotIn("ghp_fake-test-token", result.stderr)
 
     def test_binary_bundle_upload_is_byte_exact_and_uses_no_scp(self):
         self.succeeded(self.run_script("preview-launch.sh", "bundle-transfer", PREVIEW_MODE="preview"))

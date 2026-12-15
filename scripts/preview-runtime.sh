@@ -62,10 +62,34 @@ case "$command" in
   verify-https)
     base=${1:?private HTTPS origin}
     [[ "$base" =~ ^https://[a-z0-9-]+-8081\.app\.github\.dev$ ]] || exit 2
-    # GitHub documents the automatically injected Codespace session GITHUB_TOKEN
-    # for X-Github-Token access to private forwarded ports. Never use the owner PAT.
-    [[ "${GITHUB_TOKEN:-}" =~ ^[A-Za-z0-9_-]+$ ]] || {
-      echo "Codespace session GITHUB_TOKEN is unavailable; cannot verify private HTTPS." >&2
+    # Bare OpenSSH sessions do not inherit the Codespaces agent's injected
+    # terminal environment. Read only the current session token from its shared
+    # environment file, if available; the agent refreshes it during the session.
+    # Do not source the file, export other secrets, use the owner PAT, or log values.
+    set +x
+    session_token=''
+    session_env=/workspaces/.codespaces/shared/.env-secrets
+    if [[ -r "$session_env" ]]; then
+      found=false
+      while IFS='=' read -r name encoded || [[ -n "$name" ]]; do
+        [[ "$name" == GITHUB_TOKEN ]] || continue
+        if $found; then
+          echo "Duplicate Codespace session token entry; refusing HTTPS verification." >&2
+          exit 1
+        fi
+        found=true
+        session_token="$(printf '%s' "$encoded" | base64 --decode 2>/dev/null)" || {
+          echo "Invalid Codespace session token encoding." >&2; exit 1;
+        }
+      done <"$session_env"
+      if ! $found; then session_token="${GITHUB_TOKEN:-}"; fi
+    else
+      session_token="${GITHUB_TOKEN:-}"
+    fi
+    unset GITHUB_TOKEN
+    # Only the Codespace user-session token is accepted, not classic or fine-grained PATs.
+    [[ "$session_token" =~ ^ghu_[A-Za-z0-9_-]+$ ]] || {
+      echo "Codespace session GITHUB_TOKEN is unavailable or invalid; cannot verify private HTTPS." >&2
       exit 1
     }
     ready || exit 1
@@ -75,7 +99,7 @@ case "$command" in
     fetch_private() {
       local status
       # -q ignores curlrc; no redirects, no header/token in argv or logs.
-      status="$(printf 'X-Github-Token: %s\n' "$GITHUB_TOKEN" |
+      status="$(printf 'X-Github-Token: %s\n' "$session_token" |
         curl -q --silent --proto '=https' --connect-timeout 3 --max-time 5 --max-filesize 1048576 \
           --header @- --output "$body" --write-out '%{http_code}' "$1")" || return 1
       [[ "$status" == 200 ]]
