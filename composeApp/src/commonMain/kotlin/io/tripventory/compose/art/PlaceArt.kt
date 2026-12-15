@@ -1,7 +1,6 @@
 package io.tripventory.compose.art
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -162,7 +161,7 @@ fun PlaceArt(
     postmark: Postmark? = null,
     progress: Float = 1f,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     reducedMotion: Boolean = false,
     contentDescription: String? = null
 ) {
