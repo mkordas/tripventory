@@ -582,7 +582,7 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
         val stay = landing
         if (stay == null) {
             val message = when {
-                flight.status == "PLANNED" || flight.status == "UNCONFIRMED" -> UiTextAviation.FLIGHTD_STAY_NOT_COMPLETED
+                flight.status !in setOf("COMPLETED", "DIVERTED") -> UiTextAviation.FLIGHTD_STAY_NOT_COMPLETED
                 loading -> UiText.STATE_LOADING
                 else -> UiText.GENERIC_ERROR
             }
