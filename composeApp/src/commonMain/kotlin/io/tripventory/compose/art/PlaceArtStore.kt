@@ -68,7 +68,7 @@ class PlaceArtStore(
     }
 
     // Async resource reads are serialized. All cache metadata, including synchronous callers and
-    // evictions, is published atomically as immutable snapshots. No lock is held across resource I/O.
+    // evictions, is published atomically as immutable snapshots. Synchronous readers do not take the mutex.
     private val loadMutex = Mutex()
     private class CacheState(
         val indexLoaded: Boolean = false,
@@ -76,7 +76,8 @@ class PlaceArtStore(
         val drawings: Map<String, PlaceArtDrawing> = emptyMap(),
         val chunks: Map<Int, ByteArray> = emptyMap(),
         val chunkLoadCount: Int = 0,
-        val generation: Long = 0
+        val generation: Long = 0,
+        val indexDecodeFailures: Int = 0
     ) {
         fun copy(
             indexLoaded: Boolean = this.indexLoaded,
@@ -84,8 +85,9 @@ class PlaceArtStore(
             drawings: Map<String, PlaceArtDrawing> = this.drawings,
             chunks: Map<Int, ByteArray> = this.chunks,
             chunkLoadCount: Int = this.chunkLoadCount,
-            generation: Long = this.generation
-        ) = CacheState(indexLoaded, index, drawings, chunks, chunkLoadCount, generation)
+            generation: Long = this.generation,
+            indexDecodeFailures: Int = this.indexDecodeFailures
+        ) = CacheState(indexLoaded, index, drawings, chunks, chunkLoadCount, generation, indexDecodeFailures)
     }
 
     private val cache = MutableStateFlow(CacheState())
@@ -158,7 +160,8 @@ class PlaceArtStore(
 
     fun clear() {
         cache.update { state ->
-            state.copy(drawings = emptyMap(), chunks = emptyMap(), generation = state.generation + 1)
+            state.copy(drawings = emptyMap(), chunks = emptyMap(), generation = state.generation + 1,
+                indexLoaded = state.index != null, indexDecodeFailures = 0)
         }
     }
 
@@ -194,7 +197,15 @@ class PlaceArtStore(
     private fun publishIndex(bytes: ByteArray): PlaceArtPackIndex? {
         val decoded = runCatching { PlaceArtPackIndex.decode(bytes) }.getOrNull()
         cache.update { state ->
-            if (state.indexLoaded) state else state.copy(index = decoded, indexLoaded = true)
+            when {
+                state.index != null -> state
+                decoded != null -> state.copy(index = decoded, indexLoaded = true, indexDecodeFailures = 0)
+                state.indexLoaded -> state
+                else -> {
+                    val failures = state.indexDecodeFailures + 1
+                    state.copy(indexDecodeFailures = failures, indexLoaded = failures >= MAX_INDEX_DECODE_ATTEMPTS)
+                }
+            }
         }
         return cache.value.index
     }
@@ -242,6 +253,8 @@ class PlaceArtStore(
     }
 
     companion object {
+        // Permit one fresh read after malformed bytes, but do not hammer a broken bundled pack.
+        private const val MAX_INDEX_DECODE_ATTEMPTS = 2
         const val DEFAULT_MAX_CACHED_DRAWINGS: Int = 128
         const val DEFAULT_MAX_CACHED_CHUNKS: Int = 4
 
