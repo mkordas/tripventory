@@ -182,10 +182,15 @@ upload() {
 # Report the transport failure separately from the remote image verification.
 # No HTTP debug output or tunnel response bodies: those may contain credentials.
 ssh_ready=false
+identity_guard='if test "$(id -un)" = dev && test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v3 && mkdir -p /home/dev/.tripventory-preview; then echo RUNTIME_OK; else echo RUNTIME_MISMATCH; fi'
 for attempt in 1 2 3; do
   check_request
   echo "SSH handshake attempt $attempt/3."
-  if timeout -k 5 25 gh codespace ssh -c "$name" -- -T -v -o BatchMode=yes -o ConnectTimeout=10 'true'; then
+  if identity="$(timeout -k 5 25 gh codespace ssh -c "$name" -- -T -v -o BatchMode=yes -o ConnectTimeout=10 "$identity_guard" </dev/null)"; then
+    [[ "$identity" == RUNTIME_OK ]] || {
+      echo "::error::SSH handshake succeeded but the runtime image/user verification failed. Delete the old managed Codespace and retry." >&2
+      exit 1
+    }
     ssh_ready=true
     break
   fi
@@ -200,10 +205,6 @@ if [[ "$ssh_ready" != true ]]; then
   echo "Inspect the Codespace creation log and GitHub service status. No app bundle was transferred." >&2
   exit 1
 fi
-remote 'test "$(id -un)" = dev && test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v3 && mkdir -p /home/dev/.tripventory-preview' || {
-  echo "::error::SSH handshake succeeded but the runtime image/user verification failed. Delete the old managed Codespace and retry." >&2
-  exit 1
-}
 ports="$(gh codespace ports -c "$name" --json sourcePort,visibility)"
 if jq -e 'any(.[]; (.sourcePort|tonumber) == 8081 and (.visibility|ascii_downcase) != "private")' <<<"$ports" >/dev/null; then
   gh codespace ports visibility 8081:private -c "$name"
@@ -230,8 +231,12 @@ case "$status" in
     fi
     incoming="/home/dev/.tripventory-preview/incoming-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"
     check_request
-    echo "Transferring verified application bundle and starting application."
-    scope="$(upload "$PREVIEW_ARCHIVE" "$incoming" "bash $script publish $args $incoming" 330)" ;;
+    echo "Transferring verified application bundle."
+    upload "$PREVIEW_ARCHIVE" "$incoming"
+    # The upload may take minutes. Never start a superseded request.
+    check_request
+    echo "Starting application and synthetic database."
+    scope="$(remote "bash $script publish $args $incoming" 210)" ;;
   *) echo "::error::Unexpected runtime inspection result." >&2; exit 1 ;;
 esac
 [[ "$scope" =~ ^/preview/p$pr-$sha-[a-f0-9]{32}$ ]] || { echo "Invalid preview session path." >&2; exit 1; }
@@ -245,7 +250,15 @@ if ! url="$(private_url)"; then
 fi
 [[ "$url" == "https://$name-8081.app.github.dev" || "$url" == "https://$name-8081.app.github.dev/" ]] ||
   { echo "Expected a private forwarded HTTPS URL." >&2; exit 1; }
-[[ "$(remote "bash $script check $args && rm -f $script")" == "$scope" ]]
+# Validate the actual authenticated HTTPS route, not merely localhost.
+# The owner PAT stays on the controller; only the Codespace session token
+# is used inside the VM, and no credentials or HTTP bodies are returned.
+check_request
+echo "Checking private forwarded HTTPS route."
+[[ "$(remote "bash $script verify-https $args ${url%/} && rm -f $script" 60)" == "$scope" ]] || {
+  echo "::error::Private HTTPS verification failed; no preview link will be published." >&2
+  exit 1
+}
 check_request
 # Persist lease identity outside the VM. Expiry compares the exact marker without SSH or wake-up.
 [[ "$(gh api -X PATCH "user/codespaces/$name" -f display_name="$marker" --jq .display_name)" == "$marker" ]]

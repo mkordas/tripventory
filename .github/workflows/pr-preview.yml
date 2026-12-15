@@ -417,7 +417,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     concurrency:
-      group: tripventory-preview-comment-${{ github.event.pull_request.number }}
+      group: tripventory-preview-control
       queue: max
     permissions:
       contents: read
