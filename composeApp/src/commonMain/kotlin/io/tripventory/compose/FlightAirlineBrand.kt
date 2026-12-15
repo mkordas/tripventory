@@ -1,8 +1,8 @@
 package io.tripventory.compose
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,9 +18,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.PathFillType
@@ -109,6 +111,33 @@ internal fun parseAirlineInkBounds(raw: String): Map<String, AirlineInkBounds> {
     return rows.toMap()
 }
 
+
+internal const val AIRLINE_TONE_PACK = "files/catalogue/airline-brand-tone.tsv"
+
+internal enum class AirlineMatte(val code: String, val color: Color) {
+    NONE("N", Color.Transparent),
+    LIGHT("L", Color(0xFFB8C2D0)),
+    DARK("D", Color(0xFF202A3E))
+}
+
+internal data class AirlineMarkTone(val dark: AirlineMatte, val light: AirlineMatte, val circular: Boolean) {
+    fun matte(darkHeader: Boolean): AirlineMatte = if (darkHeader) dark else light
+}
+
+internal fun parseAirlineMarkTones(raw: String): Map<String, AirlineMarkTone> {
+    val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
+    require(lines.firstOrNull() == "mark_sha\tdark\tlight\tshape")
+    fun matte(code: String): AirlineMatte = requireNotNull(AirlineMatte.entries.singleOrNull { it.code == code })
+    val rows = lines.drop(1).map { line ->
+        val f = line.split('\t')
+        require(f.size == 4 && Regex("[0-9a-f]{40}").matches(f[0]))
+        require(f[3] in setOf("original", "circle"))
+        f[0] to AirlineMarkTone(matte(f[1]), matte(f[2]), f[3] == "circle")
+    }
+    require(rows.map { it.first }.distinct().size == rows.size)
+    return rows.toMap()
+}
+
 /** A symbol uses a compact square; a wordmark gets horizontal space without stretching. */
 internal fun airlineBadgeWidth(aspect: Float): Float =
     if (aspect >= 1.8f) (aspect * 30f + 12f).coerceIn(56f, 112f) else 40f
@@ -125,7 +154,7 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
             emptyMap()
         }
     }
-    val rasterPack by produceState(emptyMap<String, AirlineRaster>() to emptyMap<String, AirlineInkBounds>()) {
+    val rasterPack by produceState(Triple(emptyMap<String, AirlineRaster>(), emptyMap<String, AirlineInkBounds>(), emptyMap<String, AirlineMarkTone>())) {
         val rasters = try {
             parseAirlineRasters(readBundledResourceBytes(AIRLINE_RASTER_PACK).decodeToString())
         } catch (cancelled: CancellationException) {
@@ -140,7 +169,14 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
         } catch (_: Exception) {
             emptyMap()
         }
-        value = rasters to ink
+        val tones = try {
+            parseAirlineMarkTones(readBundledResourceBytes(AIRLINE_TONE_PACK).decodeToString())
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            emptyMap()
+        }
+        value = Triple(rasters, ink, tones)
     }
     val raster = airlineRasterFor(rasterPack.first, carrier, date)
     val decoded by produceState<Pair<String, ImageBitmap>?>(null, raster?.path) {
@@ -173,6 +209,10 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
     }
     val desiredWidth = airlineBadgeWidth(ink?.aspect ?: 1f).dp
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val darkHeader = MaterialTheme.colorScheme.surfaceContainerLow.luminance() < 0.5f
+    val tone = raster?.sha?.let { rasterPack.third[it] }
+    val matte = tone?.matte(darkHeader) ?: if (darkHeader) AirlineMatte.LIGHT else AirlineMatte.DARK
+    val circular = tone?.circular == true && painter != null
     BoxWithConstraints {
         val badgeWidth = minOf(desiredWidth, maxWidth)
         val hasMark = painter != null || vector != null
@@ -181,12 +221,12 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
         val stack = hasMark && maxWidth - badgeWidth - 10.dp < 120.dp * fontScale
         if (stack) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                AirlineBrandBadge(painter, vector, badgeWidth)
+                AirlineBrandBadge(painter, vector, badgeWidth, matte, circular)
                 AirlineBrandName(carrier.name, label)
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (hasMark) AirlineBrandBadge(painter, vector, badgeWidth)
+                if (hasMark) AirlineBrandBadge(painter, vector, badgeWidth, matte, circular)
                 AirlineBrandName(carrier.name, label, Modifier.weight(1f, fill = false))
             }
         }
@@ -194,14 +234,13 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
 }
 
 @Composable
-private fun AirlineBrandBadge(painter: Painter?, vector: ImageVector?, width: Dp) {
+private fun AirlineBrandBadge(painter: Painter?, vector: ImageVector?, width: Dp, matte: AirlineMatte, circular: Boolean) {
     Surface(
-        color = Color(0xFFF8FAFC),
+        color = matte.color,
         shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.width(width).height(40.dp).testTag("flight-detail-airline-logo")
     ) {
-        val modifier = Modifier.fillMaxSize().padding(5.dp)
+        val modifier = Modifier.fillMaxSize().padding(5.dp).let { if (circular) it.clip(CircleShape) else it }
         if (painter != null) {
             Image(painter = painter, contentDescription = null, modifier = modifier)
         } else if (vector != null) {

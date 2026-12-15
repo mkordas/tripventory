@@ -46,6 +46,15 @@ class AirlineBrandRastersTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 PACK.png_dimensions(data)
 
+    def test_contrast_uses_transparent_first_and_preserves_opaque_brand_fields(self):
+        # A transparent pixel alongside visible ink exercises the contrast policy.
+        def scanline(rgb):
+            return bytes((0, *rgb, 255, 0, 0, 0, 0))
+        self.assertEqual(("L", "N"), PACK.logo_tone(scanline((0, 0, 0)), 2, 1))
+        self.assertEqual(("N", "D"), PACK.logo_tone(scanline((255, 255, 255)), 2, 1))
+        self.assertEqual(("N", "N"), PACK.logo_tone(bytes((0, 255, 0, 0, 255)), 1, 1))
+        self.assertEqual(("N", "N"), PACK.logo_tone(scanline((255, 0, 0)), 2, 1))
+
     def test_complete_source_and_runtime_identity_projection(self):
         sources = PACK.source_rows()
         self.assertEqual(233, len(sources))

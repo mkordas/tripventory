@@ -36,6 +36,12 @@ class FlightAirlinePackTest {
         }
         val ink = parseAirlineInkBounds(readBundledResourceBytes(AIRLINE_INK_PACK).decodeToString())
         assertEquals(rasters.values.map { it.sha }.toSet(), ink.keys)
+        val tones = parseAirlineMarkTones(readBundledResourceBytes(AIRLINE_TONE_PACK).decodeToString())
+        assertEquals(ink.keys, tones.keys)
+        assertTrue(tones.values.any { it.dark == AirlineMatte.NONE })
+        assertTrue(tones.values.any { it.dark == AirlineMatte.LIGHT })
+        assertTrue(tones.values.any { it.light == AirlineMatte.DARK })
+        assertEquals(1, tones.values.count { it.circular })
         val lhDate = assertNotNull(airlineDepartureDate("2020-05-01"))
         val lufthansa = assertNotNull(identities.resolve("LH", "LH1363", lhDate))
         assertNotNull(airlineRasterFor(rasters, lufthansa, lhDate))

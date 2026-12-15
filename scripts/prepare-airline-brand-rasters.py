@@ -139,7 +139,93 @@ def svg_dimensions(raw):
     return width, height
 
 
-def png_info(data):
+
+# Header colors from TripventoryTheme, then muted light and dark brand mattes.
+TONE_PALETTE = ((17, 24, 39), (250, 250, 253), (184, 194, 208), (32, 42, 62))
+TONE_INDEX = "airline-brand-tone.tsv"
+TONE_HEADER = ("mark_sha", "dark", "light", "shape")
+# Exact official AirAsia X circular lockup arrives as an opaque square photo.
+# Clip only this verified circle's exterior corners in the UI, never chroma-key white artwork.
+CIRCULAR_SOURCES = {"2a76f70a35af8ef5417bf02a93f0b25c465f4e7b"}
+
+
+def srgb_linear(channel):
+    value = channel / 255
+    return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+
+
+LINEAR_RGB = tuple(srgb_linear(i) for i in range(256))
+
+
+def luminance(r, g, b):
+    return 0.2126 * LINEAR_RGB[r] + 0.7152 * LINEAR_RGB[g] + 0.0722 * LINEAR_RGB[b]
+
+
+TONE_LUMINANCES = tuple(luminance(*color) for color in TONE_PALETTE)
+
+
+def logo_tone(raw, width, height):
+    """Select a matte only when core ink loses contrast against the real header surface."""
+    stride = 1 + width * 4
+    previous = bytearray(width * 4)
+    core = [0] * 4
+    all_ink = [0] * 4
+    core_mass = all_mass = 0
+    opaque = True
+    for y in range(height):
+        start = y * stride
+        method = raw[start]
+        current = bytearray(raw[start + 1:start + stride])
+        if method:
+            for i in range(len(current)):
+                left = current[i - 4] if i >= 4 else 0
+                above = previous[i]
+                upper_left = previous[i - 4] if i >= 4 else 0
+                if method == 4:
+                    estimate = left + above - upper_left
+                    a, b, c = abs(estimate - left), abs(estimate - above), abs(estimate - upper_left)
+                    predict = left if a <= b and a <= c else above if b <= c else upper_left
+                elif method == 1:
+                    predict = left
+                elif method == 2:
+                    predict = above
+                elif method == 3:
+                    predict = (left + above) // 2
+                else:
+                    raise ValueError("Unsupported PNG scanline")
+                current[i] = (current[i] + predict) & 255
+        previous = current
+        for i in range(0, len(current), 4):
+            r, g, b, alpha = current[i:i + 4]
+            opaque &= alpha == 255
+            if not alpha:
+                continue
+            value = luminance(r, g, b)
+            all_mass += alpha
+            if alpha >= 160:
+                core_mass += alpha
+            for j, backdrop in enumerate(TONE_LUMINANCES):
+                if (max(value, backdrop) + 0.05) / (min(value, backdrop) + 0.05) >= 2.5:
+                    all_ink[j] += alpha
+                    if alpha >= 160:
+                        core[j] += alpha
+    if opaque:
+        return ("N", "N")
+    mass, visible = (core_mass, core) if core_mass else (all_mass, all_ink)
+    if not mass:
+        raise ValueError("Fully transparent mark")
+    scores = [count / mass for count in visible]
+    best = 2 if scores[2] >= scores[3] else 3
+    return tuple("N" if scores[i] >= 0.80 or scores[best] - scores[i] < 0.12
+                 else "L" if best == 2 else "D" for i in (0, 1))
+
+
+def tone_table(tones):
+    return table(TONE_HEADER, [dict(zip(TONE_HEADER, (sha, *tone,
+        "circle" if sha in CIRCULAR_SOURCES else "original"))) for sha, tone in sorted(tones.items())])
+
+
+def png_info(data, include_tone=False):
     if len(data) < 33 or not data.startswith(PNG) or data[12:16] != b"IHDR":
         raise ValueError("Not a PNG")
     width, height, depth, colour, compression, filtering, interlace = struct.unpack(">IIBBBBB", data[16:29])
@@ -199,7 +285,8 @@ def png_info(data):
         previous = current
     if right_bound < left_bound or bottom_bound < top_bound:
         raise ValueError("Fully transparent PNG")
-    return width, height, (left_bound, top_bound, right_bound - left_bound + 1, bottom_bound - top_bound + 1)
+    result = (width, height, (left_bound, top_bound, right_bound - left_bound + 1, bottom_bound - top_bound + 1))
+    return (*result, logo_tone(raw, width, height)) if include_tone else result
 
 
 def png_dimensions(data):
@@ -277,6 +364,7 @@ def prepare(checkout, output, inkscape, preview):
         selected = sorted(selected, key=lambda row: row["slug"])
         rendered = {}
         bounds = {}
+        tones = {}
         evidence = []
         for row in selected:
             source = sources[row["slug"]]
@@ -284,7 +372,8 @@ def prepare(checkout, output, inkscape, preview):
             if mark_sha not in rendered:
                 target = marks / (mark_sha + ".png")
                 data = render(payloads[source["mark_path"]], target, inkscape, tmp)
-                width, height, ink = png_info(data)
+                width, height, ink, tone = png_info(data, include_tone=True)
+                tones[mark_sha] = tone
                 rendered[mark_sha] = (sha256(data), width, height, len(data))
                 bounds[mark_sha] = ink
             digest, width, height, size = rendered[mark_sha]
@@ -303,14 +392,16 @@ def prepare(checkout, output, inkscape, preview):
             data = (RESOURCES / "files/catalogue/airline-marks" / (mark + ".png")).read_bytes()
             if sha256(data) != row["png_sha256"] or mark in rendered:
                 raise ValueError("Invalid supplemental mark or source-hash collision")
-            _, _, ink = png_info(data)
+            _, _, ink, tone = png_info(data, include_tone=True)
             bounds[mark] = ink
+            tones[mark] = tone
             (marks / (mark + ".png")).write_bytes(data)
         if sum(p.stat().st_size for p in marks.glob("*.png")) > MAX_PACK_BYTES:
             raise ValueError("Combined raster pack exceeds 4 MiB")
         (catalogue / RASTER_INDEX).write_bytes(table(RASTER_HEADER,
             sorted(selected + supplemental_rasters(extras), key=lambda r: r["slug"])))
         (catalogue / INK_INDEX).write_bytes(ink_table(bounds))
+        (catalogue / TONE_INDEX).write_bytes(tone_table(tones))
         (catalogue / EXTRA_IDENTITIES).write_bytes(supplemental_identities(extras))
         (stage / "render-evidence.tsv").write_bytes(table(
             ("slug", "mark_sha", "png_sha256", "renderer", "width", "height", "bytes"), evidence))
@@ -400,11 +491,13 @@ def check_installed(release=False):
         raise ValueError("Unexpected or missing raster assets")
     total = 0
     bounds = {}
+    tones = {}
     for filename, digest in expected_files.items():
         path = directory / filename
         data = path.read_bytes()
-        _, _, ink = png_info(data)
+        _, _, ink, tone = png_info(data, include_tone=True)
         bounds[path.stem] = ink
+        tones[path.stem] = tone
         total += len(data)
         if sha256(data) != digest:
             raise ValueError(f"Unapproved raster bytes: {path}")
@@ -412,6 +505,8 @@ def check_installed(release=False):
         raise ValueError("Approved raster pack exceeds 4 MiB")
     if (catalogue / INK_INDEX).read_bytes() != ink_table(bounds):
         raise ValueError("Airline visible-ink metadata differs from approved PNG bytes")
+    if (catalogue / TONE_INDEX).read_bytes() != tone_table(tones):
+        raise ValueError("Airline contrast metadata differs from approved PNG bytes")
     if release:
         # The existing draft vector pilot is separate from the full raster pack.
         with (META / "soaring-symbols.tsv").open(encoding="utf-8", newline="") as stream:

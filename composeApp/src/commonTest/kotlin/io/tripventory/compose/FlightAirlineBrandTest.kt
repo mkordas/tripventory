@@ -129,6 +129,19 @@ class FlightAirlineBrandTest {
     }
 
     @Test
+    fun marksUseTransparentBackgroundOrContrastMatte() {
+        val header = "mark_sha\tdark\tlight\tshape\n"
+        val row = "$sha\tN\tD\tcircle\n"
+        val tone = assertNotNull(parseAirlineMarkTones(header + row)[sha])
+        assertEquals(AirlineMatte.NONE, tone.matte(true))
+        assertEquals(AirlineMatte.DARK, tone.matte(false))
+        assertEquals(true, tone.circular)
+        assertFailsWith<IllegalArgumentException> { parseAirlineMarkTones(header + row + row) }
+        assertFailsWith<IllegalArgumentException> { parseAirlineMarkTones(header + "$sha\tW\tN\toriginal\n") }
+        assertFailsWith<IllegalArgumentException> { parseAirlineMarkTones(header + "$sha\tN\tN\tinvalid\n") }
+    }
+
+    @Test
     fun badgeUsesVisibleInkAndAspectWithoutDistortion() {
         val header = "mark_sha\tleft\ttop\twidth\theight\n"
         val row = "$sha\t10\t72\t140\t16\n"
