@@ -1,6 +1,7 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -132,46 +133,68 @@ internal fun EntityDetailPage(
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 ) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
-                            Text(
-                                entityKindLabel(card, strings), style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                            )
-                        }
-                        if (card.entityType == "ATTRACTION" && (card.artKey != null || card.unescoKind != null)) {
-                            PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
-                                if (card.visited) InkState.INKED else InkState.GHOST, 96.dp,
-                                modifier = Modifier.align(Alignment.CenterHorizontally).testTag("entity-place-art"))
-                        }
-                        unescoKind(card.unescoKind)?.let { UnescoKindLabel(it, Modifier.testTag("entity-unesco-kind")) }
-                        Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
-                        if (tier != null) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                RarityBadge(tier)
-                                card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("entity-tp")) }
+                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        val hasArt = card.entityType == "ATTRACTION" && (card.artKey != null || card.unescoKind != null)
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val wide = maxWidth >= 520.dp
+                            val artSize = if (wide) 208.dp else 144.dp
+                            val artwork: @Composable () -> Unit = {
+                                PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
+                                    if (card.visited) InkState.INKED else InkState.GHOST, artSize,
+                                    modifier = Modifier.testTag("entity-place-art"))
                             }
-                            card.rarityBecause?.let { Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-because")) }
-                        } else {
-                            Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-rarity"))
-                        }
-                        val latitude = card.latitude
-                        val longitude = card.longitude
-                        if (latitude != null && longitude != null) {
-                            // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
-                                    .padding(vertical = 4.dp).testTag("entity-location")
-                            ) {
-                                Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                                Text(
-                                    strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
-                                )
+                            val information: @Composable () -> Unit = {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                                        Text(
+                                            entityKindLabel(card, strings), style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                        )
+                                    }
+                                    unescoKind(card.unescoKind)?.let { UnescoKindLabel(it, Modifier.testTag("entity-unesco-kind")) }
+                                    Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
+                                    if (tier != null) {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            RarityBadge(tier)
+                                            card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("entity-tp")) }
+                                        }
+                                        card.rarityBecause?.let { Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-because")) }
+                                    } else {
+                                        Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-rarity"))
+                                    }
+                                    val latitude = card.latitude
+                                    val longitude = card.longitude
+                                    if (latitude != null && longitude != null) {
+                                        // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
+                                                .padding(vertical = 4.dp).testTag("entity-location")
+                                        ) {
+                                            Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                            Text(
+                                                strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
+                                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
+                                            )
+                                        }
+                                    }
+                                    notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
+                                }
+                            }
+                            if (wide && hasArt) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) { information() }
+                                    artwork()
+                                }
+                            } else {
+                                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    if (hasArt) {
+                                        androidx.compose.foundation.layout.Box(Modifier.align(Alignment.CenterHorizontally)) { artwork() }
+                                    }
+                                    information()
+                                }
                             }
                         }
-                        notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
                         // The form opens right here under the button; at the page bottom it sat below the whole achievements list and looked like a dead tap.
                         if (!sheetOpen) ActionPill(
                             text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,

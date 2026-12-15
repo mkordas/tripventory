@@ -279,23 +279,8 @@ private fun DrawScope.drawPlaceArtLayers(
     progress: Float
 ) {
     val isGhost = state == InkState.GHOST || state == InkState.WANT
-    if (isGhost) {
-        val subject = drawing.layer(PlaceArtLayerId.SUBJECT) ?: return
-        val pencilWidth = when (lod) {
-            ArtLod.GLYPH -> 2.8f
-            ArtLod.ICON -> 2.0f
-            ArtLod.PLATE -> 1.6f
-        }
-        val ghostStroke = Stroke(width = pencilWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        for (shape in subject.shapes) {
-            val path = shape.toComposePath()
-            drawPath(path = path, color = palette.pencil.copy(alpha = 0.78f), style = ghostStroke)
-        }
-        return
-    }
-
     // INKED or GO_AGAIN: draw ghost under-sketch while ink-in progress < 1f.
-    if (progress < 1f) {
+    if (!isGhost && progress < 1f) {
         val subject = drawing.layer(PlaceArtLayerId.SUBJECT)
         if (subject != null) {
             val underStroke = Stroke(width = 1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -318,12 +303,25 @@ private fun DrawScope.drawPlaceArtLayers(
     }
     if (activeShapes.isEmpty()) return
 
+    // Unvisited art preserves the same geometry and detail in a muted pencil palette.
+    // The full-colour inked state and the existing bookmark remain distinct.
+    fun artColor(token: PlaceArtToken): Color {
+        val color = palette.resolve(token)
+        if (!isGhost) return color
+        val grey = color.red * 0.2126f + color.green * 0.7152f + color.blue * 0.0722f
+        return Color(
+            red = grey * 0.72f + palette.paper.red * 0.28f,
+            green = grey * 0.72f + palette.paper.green * 0.28f,
+            blue = grey * 0.72f + palette.paper.blue * 0.28f
+        )
+    }
+
     val total = activeShapes.size
     for ((index, shape) in activeShapes.withIndex()) {
         val shapeStart = index.toFloat() / total
         val shapeEnd = (index + 1).toFloat() / total
         val localProgress = when {
-            progress >= 1f -> 1f
+            isGhost || progress >= 1f -> 1f
             progress <= shapeStart -> 0f
             progress >= shapeEnd -> 1f
             else -> (progress - shapeStart) / (shapeEnd - shapeStart)
@@ -335,14 +333,14 @@ private fun DrawScope.drawPlaceArtLayers(
         val strokeToken = shape.stroke
         val strokeWidth = shape.strokeWidth
         if (fillToken != null) {
-            val fillColor = palette.resolve(fillToken)
+            val fillColor = artColor(fillToken)
             val fillAlpha = if (localProgress >= 1f) 1f else ((localProgress - 0.35f) / 0.65f).coerceIn(0f, 1f)
             if (fillAlpha > 0f) {
                 drawPath(path = path, color = fillColor.copy(alpha = fillColor.alpha * fillAlpha))
             }
         }
         if (strokeToken != null && strokeWidth != null) {
-            val strokeColor = palette.resolve(strokeToken)
+            val strokeColor = artColor(strokeToken)
             val strokeStyle = Stroke(
                 width = strokeWidth.units,
                 cap = shape.lineCap.toCompose(),

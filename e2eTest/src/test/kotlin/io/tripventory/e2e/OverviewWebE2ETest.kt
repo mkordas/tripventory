@@ -382,6 +382,33 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `signature art is visible for the three approved sights`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.navigate(webBaseUrl)
+        for ((name, key) in listOf("Eiffel Tower" to "eiffel", "Taj Mahal" to "taj-mahal")) {
+            page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+            page.fillCompose("Search countries, cities, sights or airports", name)
+            val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText(name)).first()
+            row.waitFor()
+            captureEvidence("signature-$key-search-dark")
+            row.clickCompose()
+            page.locator("#entity-place-art").waitFor()
+            page.locator("#entity-no-visits").waitFor()
+            captureEvidence("signature-$key-ghost-detail-dark")
+            page.locator("#entity-mark-visited").clickCompose()
+            page.locator("#checkin-confirm").clickCompose()
+            page.getByText("Marked as visited").waitFor()
+            page.locator("#entity-place-art").waitFor()
+            captureEvidence("signature-$key-inked-detail-dark")
+            page.setViewportSize(390, 844)
+            captureEvidence("signature-$key-phone-dark")
+            page.setViewportSize(1440, 1000)
+            page.locator("#entity-back").clickCompose()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `a border sight can be marked visited in both countries as one visit that can be edited`() = withFailureArtifact {
         resetDemoTravelData()
         page.navigate(webBaseUrl)
