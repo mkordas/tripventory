@@ -228,6 +228,34 @@ class FlightAirlineBrandTest {
     }
 
     @Test
+    fun reusedCodesAndCargoDivisionsKeepPassengerIdentity() {
+        val history = listOf(
+            HistoricalCarrier("KM", "AMC", "Air Malta", 1974, kotlinx.datetime.LocalDate(2024, 3, 30)),
+            HistoricalCarrier("AZ", "AZA", "Alitalia", 1947, kotlinx.datetime.LocalDate(2021, 10, 14))
+        )
+        val list = listOf(
+            AirlineIdentity("air-malta", "Air Malta", "KM", "AMC", 1973, 2024, null, sha),
+            AirlineIdentity("km-malta-airlines", "KM Malta Airlines", "KM", "KMM", 2023, null, null, "b".repeat(40)),
+            AirlineIdentity("alitalia", "Alitalia", "AZ", "AZA", 1946, 2021, null, sha),
+            AirlineIdentity("ita-airways", "ITA Airways", "AZ", "ITY", 2020, null, null, "b".repeat(40)),
+            AirlineIdentity("etihad-airways", "Etihad Airways", "EY", "ETD", 2003, null, null, sha),
+            AirlineIdentity("etihad-cargo", "Etihad Cargo", "EY", "ETD", null, null, null, "b".repeat(40)),
+            AirlineIdentity("extra-wcg", "Warsaw Cargo", "", "WCG", 2025, null, null, sha)
+        )
+        val identities = FlightAirlineIdentities(list, historical = history)
+        fun name(code: String, date: String) = identities.resolve(code, "", airlineDepartureDate(date))?.name
+        assertEquals("Air Malta", name("KM", "2024-03-30"))
+        assertEquals("KM Malta Airlines", name("KM", "2024-03-31"))
+        assertEquals("Alitalia", name("AZ", "2021-10-14"))
+        assertEquals("ITA Airways", name("AZ", "2021-10-15"))
+        assertEquals("Etihad Airways", name("EY", "2026-12-15"))
+        assertEquals("Etihad Airways", name("ETD", "2026-12-15"))
+        assertEquals("Warsaw Cargo", name("WCG", "2026-12-15"))
+        assertEquals(false, passengerArtworkEligible(list.last()))
+        assertEquals(true, passengerArtworkEligible(list.first()))
+    }
+
+    @Test
     fun badgeUsesVisibleInkAndAspectWithoutDistortion() {
         val header = "mark_sha\tleft\ttop\twidth\theight\n"
         val row = "$sha\t10\t72\t140\t16\n"

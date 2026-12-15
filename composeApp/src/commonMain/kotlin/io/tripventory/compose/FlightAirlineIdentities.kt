@@ -77,7 +77,15 @@ internal class FlightAirlineIdentities(
     private val market: List<MarketCarrier> = emptyList(),
     private val historical: List<HistoricalCarrier> = emptyList()
 ) {
-    private val byCode = carriers.flatMap { listOf(it.iata to it, it.icao to it).filter { (code, _) -> code.isNotEmpty() } }
+    // These are divisions of the same passenger airline, not separate ticketable designators.
+    // Keep the source rows, but resolve their identical code pair to the carrier brand.
+    private val cargoDivisions = setOf("air-india-cargo", "etihad-cargo", "kenya-airways-cargo",
+        "qatar-airways-cargo", "southwest-cargo", "turkish-cargo", "virgin-atlantic-cargo")
+    private val byCode = carriers.filterNot { division ->
+        division.slug in cargoDivisions && carriers.any {
+            it.slug !in cargoDivisions && it.iata == division.iata && it.icao == division.icao
+        }
+    }.flatMap { listOf(it.iata to it, it.icao to it).filter { (code, _) -> code.isNotEmpty() } }
         .groupBy({ it.first }, { it.second })
 
     // The pinned upstream row reflects the combined Alaska/Hawaiian certificate, not historic codes.
@@ -87,6 +95,8 @@ internal class FlightAirlineIdentities(
     private val hawaiianMarketingCutover = LocalDate(2026, 4, 22)
     private val hawaiianOperatingCutover = LocalDate(2025, 10, 29)
     private val wizzMaltaStart = LocalDate(2022, 9, 27)
+    private val successorStarts = mapOf("km-malta-airlines" to LocalDate(2024, 3, 31),
+        "ita-airways" to LocalDate(2021, 10, 15))
 
     private fun candidatesFor(code: String, date: LocalDate?): List<AirlineIdentity> {
         val hawaiian = bySlug["hawaiian-airlines"]
@@ -122,10 +132,11 @@ internal class FlightAirlineIdentities(
         }
         val datedHistory = historical.filter { it.matches(code) }
         val candidates = candidatesFor(code, departure).filter { candidate ->
-            departure == null || historical.none { it.icao == candidate.icao && !it.existsOn(departure) }
+            departure == null || (historical.none { it.icao == candidate.icao && !it.existsOn(departure) } &&
+                successorStarts[candidate.slug]?.let { departure >= it } != false)
         }
         // New historical records are text-only until their artwork is individually approved.
-        val historicalMatch = datedHistory.singleOrNull { departure != null && it.existsOn(departure) }
+        val historicalMatch = datedHistory.singleOrNull { departure == null || it.existsOn(departure) }
         if (candidates.isEmpty()) {
             val current = market.singleOrNull { (it.iata == code || it.icao == code) && (departure == null || it.from == null || departure.year >= it.from) }
             if (current != null) return ResolvedFlightCarrier(code, current.name, null)

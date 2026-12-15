@@ -65,8 +65,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         openSeededFlight()
-        // Lufthansa was not in the pilot pack: this requires the actual bundled PNG.
-        page.locator("#flight-detail-airline-logo").waitFor()
+        // The exact local Lufthansa vector must fit a 48dp compact badge.
+        val airlineBadge = page.locator("#flight-detail-airline-logo")
+        airlineBadge.waitFor()
+        page.waitForCondition { (airlineBadge.boundingBox()?.width ?: 0.0) >= 47.0 && (airlineBadge.boundingBox()?.height ?: 0.0) >= 47.0 }
         val country = page.locator("#flight-detail-country")
         val timeZones = page.locator("#flight-detail-timezones")
         val weather = page.locator("#flight-detail-weather")
@@ -89,7 +91,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         page.reload()
         page.locator("#flight-detail-number").waitFor()
-        page.locator("#flight-detail-airline-logo").waitFor()
+        airlineBadge.waitFor()
+        page.waitForCondition { (airlineBadge.boundingBox()?.width ?: 0.0) >= 47.0 }
         captureEvidence("flight-detail-phone-dark")
         revealBelow(country)
         revealBelow(counted)

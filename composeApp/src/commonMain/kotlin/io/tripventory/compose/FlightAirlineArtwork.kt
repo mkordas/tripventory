@@ -78,12 +78,22 @@ internal fun parseAirlineEpochs(raw: String): Map<String, LocalDate> {
     return rows.toMap()
 }
 
+// Retain the identity and source archive for actual logged flights, but do not
+// promote independent freight/private operators to passenger-airline artwork.
+private val nonPassengerMarkSlugs = setOf(
+    "atlas-air", "cargolux", "cargolux-italia", "k-mile-air", "latam-cargo-brasil",
+    "latam-cargo-chile", "latam-cargo-colombia", "ups-airlines", "extra-fdx",
+    "extra-iga", "extra-jdi", "extra-bni", "extra-wcg"
+)
+
+internal fun passengerArtworkEligible(identity: AirlineIdentity): Boolean = identity.slug !in nonPassengerMarkSlugs
+
 internal fun reviewedAirlineRaster(
     metadata: AirlineArtworkMetadata, carrier: ResolvedFlightCarrier, date: LocalDate?
 ): AirlineRaster? {
     if (date == null) return null
     val candidates = carrier.identity?.let(::listOf) ?: carrier.sharedIdentities
-    if (candidates.any { metadata.epochs[it.slug]?.let { from -> date < from } == true }) return null
+    if (candidates.any { !passengerArtworkEligible(it) || metadata.epochs[it.slug]?.let { from -> date < from } == true }) return null
     return airlineRasterFor(metadata.rasters, carrier, date)
 }
 
