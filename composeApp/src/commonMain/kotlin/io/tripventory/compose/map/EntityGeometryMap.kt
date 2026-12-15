@@ -30,6 +30,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.art.ArtLod
+import io.tripventory.compose.art.InkState
+import io.tripventory.compose.art.LocalPlaceArtStore
+import io.tripventory.compose.art.drawPlaceArt
+import io.tripventory.shared.art.PlaceArtDrawing
 import io.tripventory.shared.api.EntityGeometryDto
 import io.tripventory.shared.api.GeoPointDto
 import io.tripventory.shared.domain.GeoCoordinate
@@ -57,7 +62,18 @@ internal class EntityShape(val points: List<UnwrappedPoint>, val outlines: List<
  * `COMPONENT_POINT` of a serial place. Zoomed to fit, never closer than a small area so a lone point stays readable.
  */
 @Composable
-internal fun EntityGeometryMap(geometry: EntityGeometryDto, description: String, modifier: Modifier = Modifier) {
+internal fun EntityGeometryMap(
+    geometry: EntityGeometryDto,
+    description: String,
+    modifier: Modifier = Modifier,
+    artKey: String? = null,
+    artState: InkState = InkState.GHOST,
+) {
+    val store = LocalPlaceArtStore.current
+    var drawing by remember(store, artKey) { mutableStateOf(store.getSyncOrNull(artKey)) }
+    LaunchedEffect(store, artKey) {
+        if (drawing == null && !artKey.isNullOrBlank()) drawing = store.get(artKey)
+    }
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = WorldMapData.ensureLoaded() }
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -101,7 +117,7 @@ internal fun EntityGeometryMap(geometry: EntityGeometryDto, description: String,
                     }) {
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
                             atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, land) } }
-                            drawEntity(shape, accent, scale = 1f / viewport.zoom)
+                            drawEntity(shape, accent, scale = 1f / viewport.zoom, drawing = drawing, artState = artState, dark = dark)
                         }
                     }
                 }
@@ -110,7 +126,14 @@ internal fun EntityGeometryMap(geometry: EntityGeometryDto, description: String,
     }
 }
 
-private fun DrawScope.drawEntity(shape: EntityShape, color: Color, scale: Float) {
+private fun DrawScope.drawEntity(
+    shape: EntityShape,
+    color: Color,
+    scale: Float,
+    drawing: PlaceArtDrawing?,
+    artState: InkState,
+    dark: Boolean,
+) {
     fun at(p: UnwrappedPoint): Offset {
         val (nx, ny) = WorldMapProjection.projectUnwrapped(p.longitude, p.latitude)
         return Offset(nx * size.width, ny * size.height)
@@ -124,8 +147,21 @@ private fun DrawScope.drawEntity(shape: EntityShape, color: Color, scale: Float)
     }
     (shape.points + shape.components).forEach { p ->
         val c = at(p)
-        drawCircle(Color.White, 6.dp.toPx() * scale, c)
-        drawCircle(color, 4.dp.toPx() * scale, c)
+        // Only a single point can represent a place's signature art; component
+        // markers and polygon outlines retain their existing cartographic meaning.
+        if (drawing != null && shape.points.size == 1 && shape.components.isEmpty() && shape.outlines.isEmpty()) {
+            val side = 24.dp.toPx() * scale
+            val left = c.x - side / 2f
+            val top = c.y - side / 2f
+            drawCircle(if (dark) Color(0xFF182336) else Color(0xFFF7F4EC), side * 0.65f, c)
+            drawCircle(color, side * 0.65f, c, style = Stroke(width = 1.dp.toPx() * scale))
+            inset(left, top, size.width - left - side, size.height - top - side) {
+                drawPlaceArt(drawing = drawing, category = null, state = artState, lod = ArtLod.GLYPH, darkTheme = dark)
+            }
+        } else {
+            drawCircle(Color.White, 6.dp.toPx() * scale, c)
+            drawCircle(color, 4.dp.toPx() * scale, c)
+        }
     }
 }
 
