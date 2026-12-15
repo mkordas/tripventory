@@ -488,10 +488,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         target.waitFor()
         val viewport = checkNotNull(page.viewportSize())
         if (viewport.width < 840) {
+            page.waitForCondition {
+                val list = page.locator("#main-scroll-list").boundingBox()
+                val capture = page.locator("#global-quick-capture").boundingBox()
+                list != null && capture != null && list.y + list.height <= capture.y + 1.0
+            }
             val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
-            val capture = checkNotNull(page.locator("#global-quick-capture").boundingBox())
-            assertTrue(list.y + list.height <= capture.y + 1.0,
-                "The scroll viewport must not overlap the quick capture action")
             // Bring the target into the actual scroll viewport, not merely the browser window.
             for (attempt in 0 until 8) {
                 val box = target.boundingBox() ?: break

@@ -73,7 +73,8 @@ internal fun countryLabelRegions(rings: List<WorldMapRing>): List<CountryLabelRe
                     if (right - left < 0.2) continue
                     for (position in listOf(0.5, 0.25, 0.75)) {
                         val point = GeoPoint(lat, left + (right - left) * position)
-                        add(CountryLabelAnchor(point, countryLabelClearance(ring, point)))
+                        val clearance = countryLabelClearance(ring, point)
+                        if (clearance > 1e-8) add(CountryLabelAnchor(point, clearance))
                     }
                 }
             }
