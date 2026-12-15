@@ -60,5 +60,6 @@ class TouristArrivalsTest {
     @Test
     fun reviewedRawArrivalsStillUseTheExistingLeisureSharePolicy() {
         assertEquals(96_770_515L * 85 / 100, TouristArrivals.of("ES", null))
+        assertEquals(21_400_000L * 40 / 100, TouristArrivals.of("PL", null))
     }
 }

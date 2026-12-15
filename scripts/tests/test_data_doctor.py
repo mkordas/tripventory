@@ -33,7 +33,8 @@ class DataDoctorTest(unittest.TestCase):
         figures = {"POPULATION": {"PL": "100"}}
         self.assertEqual([], doctor.country_metric_evidence_errors([row], figures))
         for bad in (dict(row, value="101"), dict(row, key="XX"), dict(row, period="2027"),
-                    dict(row, period="undated"), dict(row, source="not-a-url"),
+                    dict(row, period="undated"), dict(row, source="not-a-url"), dict(row, source="https://example.org/a b"),
+                    dict(row, source="https://example.org/a\tb"),
                     dict(row, status="NO_PERMANENT_RESIDENTS")):
             self.assertTrue(doctor.country_metric_evidence_errors([bad], figures))
         self.assertTrue(doctor.country_metric_evidence_errors([row, row], figures))

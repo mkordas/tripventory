@@ -71,7 +71,7 @@ def country_metric_evidence_errors(rows, catalogues):
         seen.add(identity)
         if catalogues.get(metric, {}).get(key) != row["value"]:
             errors.append(f"{metric}/{key}: value differs from catalogue or key is unknown")
-        if row["status"] not in allowed or not row["scope"].strip() or not re.fullmatch(r"https://[^\\s]+", row["source"]):
+        if row["status"] not in allowed or not row["scope"].strip() or not re.fullmatch(r"https://[^\s]+", row["source"]):
             errors.append(f"{metric}/{key}: invalid evidence metadata")
         try:
             reviewed = datetime.date.fromisoformat(row["reviewed_on"])

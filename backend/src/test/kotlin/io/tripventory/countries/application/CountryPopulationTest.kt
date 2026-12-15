@@ -44,4 +44,14 @@ class CountryPopulationTest {
         assertEquals(17_663L, CountryPopulation.of("PW", null))
         assertEquals(12_025L, CountryPopulation.of("NR", null))
     }
+    @Test
+    fun ukPopulationMatchesConstituentCountriesInSameRelease() {
+        val total = listOf("ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND").sumOf {
+            checkNotNull(CountryPopulation.of("GB", it))
+        }
+        assertEquals(69_483_900L, total)
+        assertEquals(total, CountryPopulation.of("GB", null))
+        assertEquals(323_153L, CountryPopulation.of("YT", null))
+        assertEquals(23_299_132L, CountryPopulation.of("TW", null))
+    }
 }
