@@ -1,0 +1,33 @@
+name: Eurostat airport import review
+on:
+  pull_request:
+    paths:
+      - 'scripts/import-eurostat-airports.py'
+      - 'scripts/tests/test_import_eurostat_airports.py'
+      - '.github/workflows/eurostat-airport-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Test importer
+        run: python3 -m unittest discover -s scripts/tests -p 'test_import_eurostat_airports.py'
+      - name: Fetch pinned identity snapshot
+        run: |
+          source scripts/lib/ourairports-offline.sh
+          ourairports_fetch "$RUNNER_TEMP/ourairports"
+      - name: Prepare reviewable airport catalogue
+        run: |
+          python3 scripts/import-eurostat-airports.py --year 2025 --airports "$RUNNER_TEMP/ourairports/airports.csv" --out "$RUNNER_TEMP/eurostat-review"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: eurostat-airport-review
+          path: ${{ runner.temp }}/eurostat-review/
+          retention-days: 7
+          if-no-files-found: error
