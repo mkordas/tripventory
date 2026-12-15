@@ -338,6 +338,7 @@ fun App(
         val target = capturePending ?: return@LaunchedEffect
         if (route != target.route) return@LaunchedEffect
         mainListState.scrollToItem(0)
+        withFrameNanos { }
         captureFocus = target.takeUnless { it == QuickCaptureTarget.IMPORT }
         capturePending = null
     }

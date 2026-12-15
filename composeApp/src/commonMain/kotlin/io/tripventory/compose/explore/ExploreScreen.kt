@@ -238,6 +238,7 @@ private fun ExploreHubContent(
     var searchingRemote by remember(accountNamespace) { mutableStateOf(false) }
     LaunchedEffect(quickCapture, active) {
         if (quickCapture && active) {
+            query = ""
             selectedCategory = OmniSearchCategory.ALL
             selectedRarities = emptySet()
             selectedUnescoKinds = emptySet()

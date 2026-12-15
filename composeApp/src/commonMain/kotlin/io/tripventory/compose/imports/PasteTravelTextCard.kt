@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.FlightApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextDiscovery
+import io.tripventory.compose.UiTextQuickCapture
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.platformStartVoiceInput
 import io.tripventory.compose.platformStopVoiceInput
@@ -97,10 +98,12 @@ fun PasteTravelTextCard(
     strings: UiStrings,
     onAdded: () -> Unit = {},
     onMessage: (String) -> Unit = {},
-    onError: (String) -> Unit = {}
+    onError: (String) -> Unit = {},
+    storyMode: Boolean = false,
+    availabilityKnown: Boolean = false
 ) {
     val scope = rememberCoroutineScope()
-    var available by remember(api) { mutableStateOf(false) }
+    var available by remember(api, availabilityKnown) { mutableStateOf(availabilityKnown) }
     var lookupAvailable by remember(api) { mutableStateOf(false) }
     var text by remember(api) { mutableStateOf("") }
     var showInfo by remember(api) { mutableStateOf(false) }
@@ -147,8 +150,8 @@ fun PasteTravelTextCard(
 
     val canSubmit = !busy && !recording && text.isNotBlank() && text.length <= MAX_TEXT
     fun submit() = parse(ParseTravelTextRequestDto(text, optedIn = true))
-    LaunchedEffect(api) {
-        available = runCatching { api.travelParserAvailable() }.getOrDefault(false)
+    LaunchedEffect(api, availabilityKnown) {
+        available = availabilityKnown || runCatching { api.travelParserAvailable() }.getOrDefault(false)
         lookupAvailable = available && runCatching { api.proposalFlightLookupAvailable() }.getOrDefault(false)
         if (available) proposals = runCatching { api.stagedProposals() }.getOrDefault(emptyList())
     }
@@ -162,22 +165,23 @@ fun PasteTravelTextCard(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(strings.text(UiTextDiscovery.PASTE_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                IconButton(onClick = { showInfo = !showInfo }, modifier = Modifier.size(24.dp).testTag("paste-travel-text-info-button")) {
+                Text(strings.text(if (storyMode) UiTextQuickCapture.STORY_TITLE else UiTextDiscovery.PASTE_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                IconButton(onClick = { showInfo = !showInfo }, modifier = Modifier.size(48.dp).testTag("paste-travel-text-info-button")) {
                     Icon(Icons.Filled.Info, contentDescription = strings.text(UiTextDiscovery.PASTE_INFO), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (showInfo) {
                 Text(strings.text(UiTextDiscovery.PASTE_INFO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("paste-travel-text-info-note"))
             }
-            Text(strings.text(UiTextDiscovery.PASTE_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(strings.text(if (storyMode) UiTextQuickCapture.STORY_HINT else UiTextDiscovery.PASTE_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (storyMode && voiceSupported) Text(strings.text(UiTextQuickCapture.STORY_VOICE), style = MaterialTheme.typography.labelMedium)
             Box(Modifier.fillMaxWidth()) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     isError = text.length > MAX_TEXT,
                     supportingText = { Text("${text.length} / $MAX_TEXT") },
-                    label = { Text(strings.text(UiTextDiscovery.PASTE_TEXT_LABEL)) },
+                    label = { Text(strings.text(if (storyMode) UiTextQuickCapture.STORY_INPUT else UiTextDiscovery.PASTE_TEXT_LABEL)) },
                     minLines = 4,
                     // A long text scrolls inside the box instead of growing past the sheet and hiding the buttons.
                     maxLines = 8,
@@ -192,7 +196,7 @@ fun PasteTravelTextCard(
             if (voiceSupported) {
                 OutlinedIconButton(
                     enabled = !busy,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 30.dp).size(36.dp).testTag("paste-travel-text-voice"),
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 30.dp).size(48.dp).testTag("paste-travel-text-voice"),
                     border = BorderStroke(1.dp, if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
                     onClick = {
                         if (!recording) {
@@ -226,7 +230,7 @@ fun PasteTravelTextCard(
                     OutlinedButton(
                         shape = RoundedCornerShape(50),
                         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-                        modifier = Modifier.height(40.dp).testTag("paste-travel-text-stop"),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("paste-travel-text-stop"),
                         onClick = { job?.cancel() }
                     ) { Text(strings.text(UiTextDiscovery.PASTE_STOP), style = MaterialTheme.typography.labelLarge) }
                 }
@@ -234,7 +238,7 @@ fun PasteTravelTextCard(
                     enabled = canSubmit,
                     shape = RoundedCornerShape(50),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-                    modifier = Modifier.height(40.dp).testTag("paste-travel-text-submit"),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("paste-travel-text-submit"),
                     // Pressing the button is the opt-in; the (i) note explains what happens to the text.
                     onClick = { submit() }
                 ) {
