@@ -140,7 +140,12 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
         self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
         all_views = [name for group in screens.VIEWS.values() for name, _ in group]
-        self.assertEqual(len(screens.scenario_filters(root, all_views)), 20)
+        self.assertEqual(len(screens.scenario_filters(root, all_views)), 21)
+        quick = ["quick-capture-wide", "quick-capture-phone", "quick-story-wide", "quick-story-phone"]
+        quick_owners = screens.scenario_filters(root, quick)
+        self.assertEqual(len(quick_owners), 1)
+        self.assertTrue(quick_owners[0].startswith("io.tripventory.e2e.QuickCaptureWebE2ETest."))
+        self.assertEqual(screens.select("auto", ["e2eTest/src/test/kotlin/io/tripventory/e2e/QuickCaptureWebE2ETest.kt"]), (quick, []))
         startup = ["web-startup-wide", "web-startup-phone", "web-startup-error"]
         owners = screens.scenario_filters(root, startup)
         self.assertEqual(len(owners), 2)

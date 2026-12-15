@@ -317,7 +317,7 @@ private fun HumidityIllustration() {
 
 /** Original weather pictograms using the shared theme instead of an icon dependency. */
 @Composable
-private fun WeatherIllustration(condition: String, isDay: Boolean?, modifier: Modifier = Modifier, iconSize: Dp = 32.dp) {
+internal fun WeatherIllustration(condition: String, isDay: Boolean?, modifier: Modifier = Modifier, iconSize: Dp = 32.dp) {
     val colors = MaterialTheme.colorScheme
     if (condition == UiTextAviation.WEATHER_UNKNOWN) {
         Icon(StatIcons.Info, contentDescription = null, modifier = modifier.size(iconSize), tint = colors.onSurfaceVariant)

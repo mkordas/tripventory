@@ -59,8 +59,6 @@ object MarginaliaEngine {
         "DIAGONAL_EARTH" to MarginGroup.DISTANCE,
     )
 
-    private val OFFSET_FORMAT = Regex("[+-][0-9]{2}:?[0-9]{2}")
-
     const val EARTH_CIRCUMFERENCE_KM = 40_075.0
     const val EARTH_DIAMETER_KM = 12_742.0
     const val MOON_KM = 384_400.0
@@ -306,8 +304,8 @@ object MarginaliaEngine {
 
         fun propellers(): MarginFact? {
             val props = flights.filter {
-                val propulsion = it.aircraft?.propulsion
-                propulsion.equals("TURBOPROP", ignoreCase = true) || propulsion.equals("PISTON", ignoreCase = true)
+                val propulsion = it.aircraft?.propulsion?.uppercase()
+                propulsion == "TURBOPROP" || propulsion == "PISTON"
             }
             if (props.isEmpty()) return null
             return fact("PROPELLERS", mapOf("n" to num(props.size)), flightEv(props), props.size.toDouble(), oneIf(props.size))
@@ -475,6 +473,15 @@ object MarginaliaEngine {
         private fun earliest(candidates: List<JourneyFlight>): JourneyFlight? =
             candidates.minWithOrNull(compareBy<JourneyFlight> { it.departure.localDate }.thenBy { it.segmentId })
 
+        // For three ASCII letters, min, max and sum uniquely identify the multiset.
+        // This replaces two list allocations and sorts per candidate without changing ties.
+        private fun threeLetterSignature(code: String): Int {
+            val a = code[0] - 'A'
+            val b = code[1] - 'A'
+            val c = code[2] - 'A'
+            return minOf(a, b, c) * 2048 + maxOf(a, b, c) * 64 + (a + b + c - minOf(a, b, c) - maxOf(a, b, c))
+        }
+
         fun alphabetTwins(): MarginFact? {
             val f = earliest(flights.filter {
                 val a = it.departure.airport
@@ -484,7 +491,7 @@ object MarginaliaEngine {
                 a.airportId != b.airportId && from != to &&
                     from.length == 3 && to.length == 3 &&
                     from.all { ch -> ch in 'A'..'Z' } && to.all { ch -> ch in 'A'..'Z' } &&
-                    from.toList().sorted() == to.toList().sorted()
+                    threeLetterSignature(from) == threeLetterSignature(to)
             }) ?: return null
             return fact("ALPHABET_TWINS", mapOf("route" to MarginValue.Text(route(f))), flightEv(listOf(f)), 1.0)
         }
@@ -771,11 +778,16 @@ object MarginaliaEngine {
         val s = text?.trim() ?: return null
         if (s == "Z") return 0
         val sign = when (s.firstOrNull()) { '+' -> 1; '-' -> -1; else -> return null }
-        if (!OFFSET_FORMAT.matches(s)) return null
-        val digits = s.drop(1).replace(":", "")
-        if (digits.length != 4 || !digits.all { it.isDigit() }) return null
-        val hours = digits.take(2).toInt()
-        val minutes = digits.drop(2).toInt()
+        val minuteIndex = when (s.length) {
+            5 -> 3
+            6 -> if (s[3] == ':') 4 else return null
+            else -> return null
+        }
+        // ASCII digits only, exactly as the previous regex. Avoid temporary strings and
+        // match objects on the hot path for large histories.
+        if (s[1] !in '0'..'9' || s[2] !in '0'..'9' || s[minuteIndex] !in '0'..'9' || s[minuteIndex + 1] !in '0'..'9') return null
+        val hours = (s[1] - '0') * 10 + (s[2] - '0')
+        val minutes = (s[minuteIndex] - '0') * 10 + (s[minuteIndex + 1] - '0')
         if (hours > 18 || minutes >= 60 || (hours == 18 && minutes != 0)) return null
         return sign * (hours * 60 + minutes)
     }
