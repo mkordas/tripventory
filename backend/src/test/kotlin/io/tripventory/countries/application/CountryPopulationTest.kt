@@ -54,4 +54,11 @@ class CountryPopulationTest {
         assertEquals(323_153L, CountryPopulation.of("YT", null))
         assertEquals(23_299_132L, CountryPopulation.of("TW", null))
     }
+    @Test
+    fun svalbardJanMayenAggregateExcludesRotatingJanMayenStaff() {
+        assertEquals(2_933L, CountryPopulation.of("SJ", "SVALBARD"))
+        assertEquals(0L, CountryPopulation.of("SJ", "JAN_MAYEN"))
+        assertEquals(2_933L, CountryPopulation.of("SJ", null))
+        assertEquals(882L, CountryPopulation.of("VA", null))
+    }
 }
