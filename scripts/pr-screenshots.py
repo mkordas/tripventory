@@ -28,7 +28,7 @@ VIEWS = {
     "unesco": [("unesco-collection-desktop", "desktop"), ("unesco-filtered-desktop", "desktop"), ("unesco-filtered-mobile-dark", "mobile")],
     "explore": [("explore-wide", "desktop"), ("explore-phone", "mobile")],
     "trips": [("trips-wide", "desktop"), ("trips-phone", "mobile")],
-    "visits": [("visits-wide", "desktop"), ("visits-phone", "mobile")],
+    "visits": [("visits-wide", "desktop"), ("visits-phone", "mobile"), ("visits-filled-wide", "desktop"), ("visits-filled-phone", "mobile")],
 }
 # Ordered: specific names win over generic names. Shared UI changes deliberately fan out.
 RULES = [
