@@ -97,10 +97,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(mapBounds.width >= 400 && mapBounds.height <= 260, "Map must use a meaningful horizontal area")
         assertTrue(bookingBounds.x + bookingBounds.width <= mapBounds.x, "Booking remains a secondary action within the route region")
         assertTrue(mapBounds.y >= headerBounds.y && mapBounds.y + mapBounds.height <= headerBounds.y + headerBounds.height + 1, "Map must be inside the hero")
+        page.locator("#flight-weather-temperature-KRK").waitFor()
+        page.locator("#flight-weather-temperature-FRA").waitFor()
+        val weatherOrigin = page.locator("#flight-detail-weather-KRK").boundingBox()!!
+        val weatherDestination = page.locator("#flight-detail-weather-FRA").boundingBox()!!
+        assertTrue(weatherOrigin.x + weatherOrigin.width <= weatherDestination.x, "Desktop weather compares the two airports side by side")
+        assertTrue(kotlin.math.abs(weatherOrigin.y - weatherDestination.y) < 10, "Weather readings share a row")
         captureEvidence("flight-detail-wide-dark")
         departureTile.clickCompose()
         val airportDetails = page.locator("#flight-airport-details-KRK")
         airportDetails.waitFor()
+        page.locator("#airport-collector-stat-grid").waitFor()
         captureEvidence("flight-detail-airport-details-wide-dark")
         page.locator("#flight-airport-close-KRK").clickComposeAndDismiss()
         airportDetails.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
@@ -118,6 +125,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val aircraft = page.locator("[id^='flight-detail-aircraft-']")
         revealBelow(aircraft)
         assertEquals(1, aircraft.count(), "Aircraft information has one canonical comparison row")
+        page.locator("#flight-aircraft-unrecorded").waitFor()
+        assertEquals(0, aircraft.getByText("Not recorded", Page.GetByTextOptions().setExact(true)).count(), "Missing aircraft data needs one concise message, not two placeholders")
         assertEquals(0, page.locator("#flight-detail-aircraft").count(), "Do not repeat the aircraft in a separate empty panel")
         page.locator("#flight-detail-comparison-headings").waitFor()
         revealBelow(weather)
@@ -147,6 +156,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-map-label-KRK").waitFor()
         page.locator("#flight-map-label-FRA").waitFor()
         assertTrue(mobileMap.boundingBox()!!.y >= phoneHeader.y + phoneHeader.height, "Mobile map must remain below the route")
+        val mark = page.locator("[id^='flight-first-time-']").first().boundingBox()!!
+        val booking = page.locator("#flight-detail-booking-edit").boundingBox()!!
+        assertTrue(kotlin.math.abs(mark.y + mark.height / 2 - booking.y - booking.height / 2) <= 12, "Single first-country mark and booking action share a mobile row")
         captureEvidence("flight-detail-phone-dark")
         revealBelow(country)
         revealBelow(counted)

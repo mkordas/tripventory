@@ -3,6 +3,7 @@ package io.tripventory.compose
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
@@ -34,15 +36,39 @@ internal fun FlightWeatherTile(code: String, airport: AirportSnapshotEntryDto?, 
                 if (weather == null) {
                     Text(strings.text(if (loading) UiTextAviation.FLIGHTD_WEATHER_LOADING else UiTextAviation.FLIGHTD_WEATHER_UNAVAILABLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("${weather.temperatureC.roundToInt()}°C", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("flight-weather-temperature-$code"))
-                        FlightWeatherGlyph(weather.conditionKey)
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val inline = maxWidth >= 224.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+                        if (inline) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                FlightWeatherTemperature(code, weather)
+                                FlightWeatherSecondary(weather, strings, Modifier.weight(1f))
+                            }
+                        } else {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                FlightWeatherTemperature(code, weather)
+                                FlightWeatherSecondary(weather, strings)
+                            }
+                        }
                     }
-                    Text(strings.text(weather.conditionKey), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("${strings.text(UiTextAviation.AIRPORT_WIND)} · ${weather.windKmh.roundToInt()} km/h", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             })
         }
+    }
+}
+
+@Composable
+private fun FlightWeatherTemperature(code: String, weather: AirportWeather) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("${weather.temperatureC.roundToInt()}°C", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("flight-weather-temperature-$code"))
+        FlightWeatherGlyph(weather.conditionKey)
+    }
+}
+
+@Composable
+private fun FlightWeatherSecondary(weather: AirportWeather, strings: UiStrings, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(strings.text(weather.conditionKey), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("${strings.text(UiTextAviation.AIRPORT_WIND)} · ${weather.windKmh.roundToInt()} km/h", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -81,6 +107,7 @@ private fun FlightWeatherGlyph(condition: String) {
                     moveTo(17f * u, 20f * u); lineTo(12f * u, 27f * u); lineTo(17f * u, 27f * u)
                     lineTo(14f * u, 32f * u); lineTo(23f * u, 24f * u); lineTo(18f * u, 24f * u); close()
                 }, colors.tertiary)
+                else -> Unit
             }
         }
     }
