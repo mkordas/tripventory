@@ -1,5 +1,6 @@
 package io.tripventory.compose.overview
 
+import io.tripventory.compose.dashboardOverviewPanelVisible
 import io.tripventory.compose.common.ScreenStateKind
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.resolveScreenState
@@ -9,6 +10,8 @@ import io.tripventory.shared.domain.DashboardUiState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+import kotlin.test.assertFalse
 
 /** Overview fixtures for the shared screen states (TV-400): loading, error, loaded zero and content. */
 class OverviewScreenStatesTest {
@@ -65,4 +68,17 @@ class OverviewScreenStatesTest {
         assertEquals(ScreenStateKind.CONTENT, resolveScreenState(count = 2))
         assertNotEquals(DashboardDisplayState.EMPTY, state.displayState)
     }
+    @Test
+    fun dashboardBandExistsOnlyForVisibleNoticesOrEntryStates() {
+        val ready = DashboardUiState(summary = emptySummary().copy(totalFlights = 2, completedFlights = 2))
+        assertFalse(dashboardOverviewPanelVisible(ready))
+        assertTrue(dashboardOverviewPanelVisible(ready.copy(errorMessage = "Refresh failed")))
+        assertTrue(dashboardOverviewPanelVisible(ready.copy(summary = ready.summary!!.copy(
+            partialAirDistance = true, flightsMissingDistance = 1
+        ))))
+        assertTrue(dashboardOverviewPanelVisible(DashboardUiState(summary = emptySummary())))
+        assertTrue(dashboardOverviewPanelVisible(DashboardUiState(loading = true)))
+        assertTrue(dashboardOverviewPanelVisible(DashboardUiState(errorMessage = "Unavailable")))
+    }
+
 }

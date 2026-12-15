@@ -1,5 +1,6 @@
 package io.tripventory.roadtrips.application
 
+import io.tripventory.common.regionalFlagEmoji
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -73,11 +74,11 @@ class RoadTripRulesTest {
 
     @Test
     fun `country codes become flag emoji and anything else is ignored`() {
-        assertEquals("\uD83C\uDDEB\uD83C\uDDF7", flagEmoji("fr"))
-        assertEquals("\uD83C\uDDE9\uD83C\uDDEA", flagEmoji(" DE "))
-        assertEquals(null, flagEmoji("FRA"))
-        assertEquals(null, flagEmoji("1A"))
-        assertEquals(null, flagEmoji(null))
+        assertEquals("\uD83C\uDDEB\uD83C\uDDF7", regionalFlagEmoji("fr"))
+        assertEquals("\uD83C\uDDE9\uD83C\uDDEA", regionalFlagEmoji(" DE "))
+        assertEquals(null, regionalFlagEmoji("FRA"))
+        assertEquals(null, regionalFlagEmoji("1A"))
+        assertEquals(null, regionalFlagEmoji(null))
     }
 
     @Test

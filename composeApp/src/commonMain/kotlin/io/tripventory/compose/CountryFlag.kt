@@ -17,12 +17,13 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.shared.api.CountryItemDto
 
 @Composable
-internal fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier) {
+internal fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier, emojiSize: TextUnit = 23.sp) {
     val strings = LocalUiStrings.current
     val flagDescription = strings.text(UiTextWorld.COUNTRY_FLAG, item.name)
     // Ascension and Tristan da Cunha share Saint Helena's catalogue flag key but fly their own ensigns.
@@ -35,7 +36,7 @@ internal fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier) {
         Text(
             text = item.flagEmoji ?: "🌍",
             modifier = modifier.semantics { contentDescription = flagDescription },
-            fontSize = 23.sp,
+            fontSize = emojiSize,
             maxLines = 1
         )
     }

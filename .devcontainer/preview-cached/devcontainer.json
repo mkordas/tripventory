@@ -1,7 +1,7 @@
 {
   "name": "Tripventory Preview Lite (prebuilt runtime)",
   "remoteUser": "dev",
-  "overrideCommand": true,
+  "overrideCommand": false,
   "forwardPorts": [
     8081
   ],
@@ -14,6 +14,7 @@
   "otherPortsAttributes": {
     "onAutoForward": "ignore"
   },
-  "image": "ghcr.io/mkordas/tripventory-preview:runtime-v2",
-  "postStartCommand": "sudo -n /usr/local/sbin/tripventory-preview-start-ssh"
+  "image": "ghcr.io/mkordas/tripventory-preview:runtime-v3",
+  "postStartCommand": "sudo -n /usr/local/sbin/tripventory-preview-start-ssh",
+  "waitFor": "postStartCommand"
 }

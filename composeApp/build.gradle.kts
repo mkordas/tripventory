@@ -10,8 +10,13 @@ plugins {
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
 val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
-if (!webOnly && !iosSimOnly) {
+val jvmOnly = providers.gradleProperty("tripventory.jvmOnly").map(String::toBoolean).getOrElse(false)
+val enableCoverage = providers.gradleProperty("tripventory.coverage").map(String::toBoolean).getOrElse(false) ||
+    gradle.startParameter.taskNames.any { it.contains("kover", ignoreCase = true) }
+if (!webOnly && !iosSimOnly && !jvmOnly) {
     apply(plugin = libs.plugins.android.kotlin.multiplatform.library.get().pluginId)
+}
+if (enableCoverage && !webOnly && !iosSimOnly) {
     apply(plugin = libs.plugins.kover.get().pluginId)
 }
 
@@ -21,7 +26,9 @@ kotlin {
     if (!webOnly && !iosSimOnly) {
         // JVM target enables fast client/UI state tests without a device or browser.
         jvm()
+    }
 
+    if (!webOnly && !iosSimOnly && !jvmOnly) {
         (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryExtension>("android") {
             namespace = "io.tripventory.compose"
             compileSdk {
@@ -45,7 +52,7 @@ kotlin {
         }
     }
 
-    if (!iosSimOnly) {
+    if (!iosSimOnly && !jvmOnly) {
         wasmJs {
             browser {
                 if (webOnly) {
@@ -79,7 +86,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.multiplatform.settings.no.arg)
         }
-        if (!webOnly && !iosSimOnly) {
+        if (!webOnly && !iosSimOnly && !jvmOnly) {
             named("androidMain").dependencies {
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.core)
@@ -88,7 +95,7 @@ kotlin {
                 implementation(libs.googleid)
             }
         }
-        if (!iosSimOnly) {
+        if (!iosSimOnly && !jvmOnly) {
             wasmJsMain.dependencies {
             }
         }
@@ -139,6 +146,31 @@ if (!webOnly && !iosSimOnly) {
         mainClass.set("io.tripventory.compose.motion.host.MotionHostMainKt")
         javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
         classpath = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
+    }
+    tasks.register("writePlaceArtClasspath") {
+        group = "application"
+        description = "Writes @argfile and Java launcher path so scripts/place-art.sh can launch without Gradle startup overhead."
+        val runtimeFiles = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
+        val argfileOut = layout.buildDirectory.file("place-art/classpath.argfile")
+        val javaBinOut = layout.buildDirectory.file("place-art/java-bin.txt")
+        val javaExecutable = javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(21))
+        }.map { it.executablePath.asFile.absolutePath }
+        dependsOn(tasks.named("jvmMainClasses"))
+        inputs.files(runtimeFiles).withPropertyName("placeArtClasspath")
+        inputs.property("javaExecutable", javaExecutable)
+        outputs.file(argfileOut)
+        outputs.file(javaBinOut)
+        doLast {
+            val argFile = argfileOut.get().asFile
+            argFile.parentFile.mkdirs()
+            val cp = runtimeFiles.files
+                .filter { it.exists() }
+                .joinToString(File.pathSeparator) { it.absolutePath }
+            val escaped = cp.replace("\\", "\\\\").replace("\"", "\\\"")
+            argFile.writeText("-cp\n\"$escaped\"\n", Charsets.UTF_8)
+            javaBinOut.get().asFile.writeText(javaExecutable.get() + "\n", Charsets.UTF_8)
+        }
     }
     // Place-art pack compiler & tooling (TV-813): ./gradlew -q :composeApp:placeArt --args="pack"
     tasks.register<JavaExec>("placeArt") {
