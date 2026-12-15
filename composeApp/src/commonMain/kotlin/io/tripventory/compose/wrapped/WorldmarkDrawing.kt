@@ -24,7 +24,9 @@ private val NEUTRAL = Color(0xFF9FB3C8)
  * clockwise arc from 12 o'clock in the colour of the rarest item; a known zero is the empty track; an unknown figure or denominator
  * is a dashed outline for unknown denominator or a dotted outline for unknown count, distinct from a known zero. [scale] is slide px per design px (1 for a small mark).
  */
-internal fun DrawScope.drawWorldmark(rings: List<AtlasRing>, center: Offset, radius: Float, scale: Float) {
+internal fun DrawScope.drawWorldmark(
+    rings: List<AtlasRing>, center: Offset, radius: Float, scale: Float, trackAlpha: Float = 0.28f
+) {
     if (rings.isEmpty() || radius <= 0f) return
     val band = radius * 0.62f / rings.size
     val stroke = (band * 0.62f).coerceAtLeast(1.5f * scale)
@@ -43,7 +45,7 @@ internal fun DrawScope.drawWorldmark(rings: List<AtlasRing>, center: Offset, rad
             drawCircle(color.copy(alpha = 0.85f), r, center, style = Stroke(outlineWidth,
                 cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(pattern)))
         } else {
-            drawCircle(NEUTRAL.copy(alpha = 0.28f), r, center, style = Stroke(stroke))
+            drawCircle(NEUTRAL.copy(alpha = trackAlpha), r, center, style = Stroke(stroke))
             if (ring.sweepDegrees > 0f) {
                 val cap = if (ring.sweepDegrees >= AtlasRing.FULL_TURN) StrokeCap.Butt else StrokeCap.Round
                 drawArc(color.copy(alpha = 0.16f), -90f, ring.sweepDegrees, false, topLeft, box, style = Stroke(stroke * 1.3f, cap = cap))
