@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.pow
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -171,6 +172,7 @@ internal fun CountryMapPicker(
                 Canvas(
                     Modifier.matchParentSize()
                         .semantics { contentDescription = description }
+                        .testTag("country-map-canvas")
                         .pointerInput(Unit) {
                             awaitPointerEventScope {
                                 while (true) {
@@ -365,7 +367,7 @@ internal fun CountryMapPicker(
                         shape = RoundedCornerShape(8.dp),
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
                         tonalElevation = 2.dp,
-                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
+                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp).testTag("collected-landmark-popup")
                     ) {
                         Text(
                             text = landmark.name,
