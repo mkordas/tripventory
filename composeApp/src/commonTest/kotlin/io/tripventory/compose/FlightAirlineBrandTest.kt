@@ -142,6 +142,25 @@ class FlightAirlineBrandTest {
     }
 
     @Test
+    fun largeTextStacksWithoutCompressingWordmark() {
+        assertEquals(false, airlineMarkStacks(340f, 112f, 1f))
+        assertEquals(true, airlineMarkStacks(340f, 112f, 2f))
+        assertEquals(true, airlineMarkStacks(240f, 144f, 1f))
+        assertEquals(false, airlineMarkStacks(800f, 144f, 2f))
+    }
+
+    @Test
+    fun exactEpochGatesEveryArtworkRepresentation() {
+        val date = assertNotNull(airlineDepartureDate("2026-03-01"))
+        val carrier = assertNotNull(catalogue.resolve("AF", "AF123", date))
+        val rasters = parseAirlineRasters("slug\tmark_sha\tvalid_from\tvalid_through\nair-france\t$sha\t1933-01-01\t\n")
+        val epochs = parseAirlineEpochs("slug\tfrom\tevidence\nair-france\t2009-01-01\thttps://example.invalid/review\n")
+        val meta = AirlineArtworkMetadata(rasters, emptyMap(), emptyMap(), emptyMap(), epochs)
+        assertNull(reviewedAirlineRaster(meta, carrier, airlineDepartureDate("2008-12-31")))
+        assertNotNull(reviewedAirlineRaster(meta, carrier, date))
+    }
+
+    @Test
     fun vectorAndQualityMetadataRejectMalformedValues() {
         val header = "mark_sha\tvector_sha256\thd_sha256\n"
         val hash = "b".repeat(64)

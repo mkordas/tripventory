@@ -102,7 +102,7 @@ internal object FlightAirlineArtwork {
             val quality = parseAirlineQuality(read(AIRLINE_QUALITY_PACK))
             val epochs = parseAirlineEpochs(read("files/catalogue/airline-brand-epochs.tsv"))
             val keys = rasters.values.map { it.sha }.toSet()
-            require(ink.keys == keys && tones.keys == keys && quality.keys.all { it in keys })
+            require(ink.keys == keys && tones.keys == keys && quality.keys == keys)
             AirlineArtworkMetadata(rasters, ink, tones, quality, epochs).also { cached = it }
         } catch (cancelled: CancellationException) {
             throw cancelled

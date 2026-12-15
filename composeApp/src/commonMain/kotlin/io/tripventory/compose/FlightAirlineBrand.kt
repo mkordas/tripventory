@@ -4,6 +4,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -144,6 +146,9 @@ internal fun parseAirlineMarkTones(raw: String): Map<String, AirlineMarkTone> {
 internal fun airlineBadgeWidth(aspect: Float): Float =
     if (aspect >= 12f) 144f else if (aspect >= 1.8f) (aspect * 30f + 12f).coerceIn(56f, 112f) else 40f
 
+internal fun airlineMarkStacks(available: Float, badge: Float, fontScale: Float): Boolean =
+    available - badge - 10f < 120f * fontScale.coerceAtLeast(1f)
+
 private data class LoadedAirlineArtwork(val sha: String, val vector: ImageVector?, val bitmap: ImageBitmap?, val highResolution: Boolean)
 
 @OptIn(ExperimentalResourceApi::class)
@@ -196,7 +201,10 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
             filterQuality = FilterQuality.High) else null
     }
     val desiredWidth = airlineBadgeWidth(originalInk?.aspect ?: 1f).dp
-    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val density = LocalDensity.current
+    val fontScale = density.fontScale.coerceAtLeast(1f)
+    val sourceWidth = ink?.width?.let { with(density) { it.toDp() } }
+    val sourceHeight = ink?.height?.let { with(density) { it.toDp() } }
     val darkHeader = MaterialTheme.colorScheme.surfaceContainerLow.luminance() < 0.5f
     val tone = raster?.sha?.let { metadata?.tones?.get(it) }
     val matte = tone?.matte(darkHeader) ?: if (darkHeader) AirlineMatte.LIGHT else AirlineMatte.DARK
@@ -206,15 +214,15 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
         val hasMark = painter != null || vector != null
         // At large font sizes or very narrow widths, wrap the whole mark/name layout
         // instead of shrinking the brand to illegibility or squeezing the name.
-        val stack = hasMark && maxWidth - badgeWidth - 10.dp < 120.dp * fontScale
+        val stack = hasMark && airlineMarkStacks(maxWidth.value, badgeWidth.value, fontScale)
         if (stack) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                AirlineBrandBadge(painter, vector, badgeWidth, matte, circular)
+                AirlineBrandBadge(painter, vector, badgeWidth, matte, circular, sourceWidth, sourceHeight)
                 AirlineBrandName(carrier.name, label)
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (hasMark) AirlineBrandBadge(painter, vector, badgeWidth, matte, circular)
+                if (hasMark) AirlineBrandBadge(painter, vector, badgeWidth, matte, circular, sourceWidth, sourceHeight)
                 AirlineBrandName(carrier.name, label, Modifier.weight(1f, fill = false))
             }
         }
@@ -222,17 +230,21 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
 }
 
 @Composable
-private fun AirlineBrandBadge(painter: Painter?, vector: ImageVector?, width: Dp, matte: AirlineMatte, circular: Boolean) {
+private fun AirlineBrandBadge(painter: Painter?, vector: ImageVector?, width: Dp, matte: AirlineMatte, circular: Boolean,
+    sourceWidth: Dp?, sourceHeight: Dp?) {
     Surface(
         color = matte.color,
         shape = MaterialTheme.shapes.small,
         modifier = Modifier.width(width).height(40.dp).testTag("flight-detail-airline-logo")
     ) {
-        val modifier = Modifier.fillMaxSize().padding(5.dp).clipToBounds().let { if (circular) it.clip(CircleShape) else it }
-        if (painter != null) {
-            Image(painter = painter, contentDescription = null, modifier = modifier)
-        } else if (vector != null) {
-            Image(imageVector = vector, contentDescription = null, modifier = modifier)
+        Box(Modifier.fillMaxSize().padding(5.dp), contentAlignment = Alignment.Center) {
+            val modifier = Modifier.clipToBounds().let { if (circular) it.clip(CircleShape) else it }
+            if (painter != null && sourceWidth != null && sourceHeight != null) {
+                Image(painter = painter, contentDescription = null,
+                    modifier = modifier.sizeIn(maxWidth = sourceWidth, maxHeight = sourceHeight).fillMaxSize())
+            } else if (vector != null) {
+                Image(imageVector = vector, contentDescription = null, modifier = modifier.fillMaxSize())
+            }
         }
     }
 }

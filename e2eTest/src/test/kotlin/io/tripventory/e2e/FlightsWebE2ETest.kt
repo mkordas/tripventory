@@ -71,7 +71,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val timeZones = page.locator("#flight-detail-timezones")
         val weather = page.locator("#flight-detail-weather")
         val remove = page.locator("#flight-detail-remove")
-        captureEvidence("flight-detail-wide-light")
+        captureEvidence("flight-detail-wide-dark")
         revealBelow(country)
         val counted = page.locator("#flight-detail-stay-counted")
         revealBelow(counted)
@@ -80,7 +80,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.getByText("No time change: both airports are on UTC+2.").waitFor()
         revealBelow(page.locator("#flight-detail-aircraft"))
         revealBelow(weather)
-        captureEvidence("flight-detail-wide-light-sections")
+        captureEvidence("flight-detail-wide-dark-sections")
         revealBelow(page.locator("#flight-detail-share"))
         revealBelow(page.locator("#flight-detail-calendar"))
         revealBelow(remove)
@@ -115,6 +115,30 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.waitForCondition { (badge.boundingBox()?.width ?: 0.0) >= 80.0 }
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
         captureEvidence("flight-detail-wordmark-phone-dark")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("hidpi")
+    fun `vector wordmark stays sharp at three physical pixels per dp`() = withFailureArtifact {
+        val vectorRequests = mutableListOf<String>()
+        val rasterRequests = mutableListOf<String>()
+        page.onRequest { request ->
+            if (request.url().contains("/airline-vectors/")) vectorRequests += request.url()
+            if (request.url().contains("/airline-marks/") || request.url().contains("/airline-hd/")) rasterRequests += request.url()
+        }
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
+        seedManualFlight("VJ1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        openSeededFlight("VJ1363")
+        val badge = page.locator("#flight-detail-airline-logo")
+        badge.waitFor()
+        page.waitForCondition { (badge.boundingBox()?.width ?: 0.0) >= 80.0 }
+        assertEquals(3.0, (page.evaluate("window.devicePixelRatio") as Number).toDouble())
+        assertTrue(vectorRequests.any { it.contains("fa79884ee8c718d431dcc0ffb29a46176313c1fd.tsv") },
+            "VietJet must read its exact local vector")
+        assertTrue(rasterRequests.isEmpty(), "A supported vector must not be replaced by a bitmap")
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        captureEvidence("flight-detail-wordmark-phone-dark-3x")
     }
 
     @Test

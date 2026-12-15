@@ -1,0 +1,32 @@
+"""Fail-closed vector conversion and density planning tests."""
+import pathlib
+import runpy
+import unittest
+
+Q = runpy.run_path(str(pathlib.Path(__file__).resolve().parents[1] / "prepare-airline-quality.py"))
+SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#123">'
+PATH = '<path d="M0 6H24V18H0Z" fill-rule="evenodd"/>'
+
+
+class AirlineQualityTest(unittest.TestCase):
+    def test_exact_solid_fill_geometry_and_inherited_color(self):
+        raw = (SVG + PATH + '</svg>').encode()
+        result = Q["vector_data"](raw, 160, 160, (0, 40, 160, 80)).decode()
+        self.assertIn("#112233\tevenodd\tM0 6H24V18H0Z", result)
+        self.assertTrue(result.startswith("width\theight\tx\ty\n24\t12.3\t0\t5.85\n"))
+
+    def test_unsupported_effects_fail_closed(self):
+        for body in ('<g transform="scale(2)">' + PATH + '</g>',
+                     '<path d="M0 0H24V24Z" opacity=".5"/>',
+                     '<path d="M0 0H24V24Z" stroke="#fff"/>',
+                     '<defs><linearGradient id="a"/></defs><path fill="url(#a)" d="M0 0H24V24Z"/>'):
+            with self.subTest(body=body):
+                self.assertIsNone(Q["vector_data"]((SVG+body+'</svg>').encode(), 160, 160, (0,0,160,160)))
+
+    def test_wide_wordmark_needs_density_not_upscaled_thumbnail(self):
+        self.assertEqual(120, Q["required_pixels"]((0,0,160,160)))
+        self.assertEqual(536, Q["required_pixels"]((0,0,160,10)))
+
+
+if __name__ == "__main__":
+    unittest.main()

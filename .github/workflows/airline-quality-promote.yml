@@ -1,11 +1,11 @@
-name: Prepare vector-first airline quality (one-time)
+name: Recover exact high-density originals (one-time)
 on:
   pull_request:
     types: [synchronize]
     paths: ['.github/workflows/airline-quality-promote.yml']
 permissions: {}
 concurrency:
-  group: airline-quality-239
+  group: airline-quality-repair-239
   cancel-in-progress: false
 jobs:
   render:
@@ -20,7 +20,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - run: test "$(git rev-parse HEAD^)" = 6083daa787a8918b26cfd307d79997fe6ccde010
+      - run: test "$(git rev-parse HEAD^)" = ca3d820433b80a12f65842bf9558e6e332a773b7
       - uses: actions/checkout@v5
         with:
           repository: soaring-symbols/soaring-symbols
@@ -33,7 +33,8 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends inkscape python3-pil
           fi
-          python3 scripts/prepare-airline-quality.py --prepare .local/soaring-symbols
+          python3 scripts/prepare-airline-quality.py --repair-missing
+          python3 scripts/prepare-airline-quality.py --check --checkout .local/soaring-symbols
           python3 scripts/prepare-airline-brand-rasters.py --check-release
       - uses: actions/upload-artifact@v5
         with:
@@ -71,5 +72,5 @@ jobs:
           git add -- "$RES/airline-brand-quality.tsv" "$RES/airline-vectors" "$RES/airline-hd"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "feat(flights): bundle vector and high-density airline marks (TV-412)"
+          git commit -m "fix(flights): recover exact supplemental high-density marks (TV-412)"
           git push origin HEAD:refs/heads/flight-airline-brand-icons

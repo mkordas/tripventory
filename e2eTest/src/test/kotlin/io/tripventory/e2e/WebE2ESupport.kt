@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInfo
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -40,7 +41,7 @@ abstract class WebE2ESupport {
     protected var allowExpectedConflictConsoleError = false
 
     @BeforeEach
-    fun openBrowserContext() {
+    fun openBrowserContext(testInfo: TestInfo) {
         resetDemoTravelData()
         pageErrors.clear()
         consoleErrors.clear()
@@ -50,9 +51,11 @@ abstract class WebE2ESupport {
         currentTestName = "add-flight-${System.nanoTime()}"
         val artifacts = artifactsDirectory().resolve(currentTestName)
         Files.createDirectories(artifacts.resolve("video"))
+        val hiDpi = "hidpi" in testInfo.tags
         context = browser.newContext(
             Browser.NewContextOptions()
-                .setViewportSize(1440, 1000)
+                .setViewportSize(if (hiDpi) 390 else 1440, if (hiDpi) 844 else 1000)
+                .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
                 .setLocale("en-GB")
                 .setTimezoneId("Europe/Warsaw")
                 .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)

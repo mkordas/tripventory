@@ -179,6 +179,49 @@ def prepare(checkout):
     print(f"QUALITY RESULT: {sum(bool(r['vector_sha256']) for r in rows)} vectors, {sum(bool(r['hd_sha256']) for r in rows)} HD fallbacks, {len(rows)} marks")
 
 
+def repair_missing():
+    """Recover the exact previously-approved Commons raster input, not an untrusted SVG.
+    Only entries with insufficient base resolution and no vector/HD are candidates.
+    """
+    import csv
+    rows = P["read_table"](INDEX, HEADER)
+    extras = {r["mark_sha"]: r for r in P["supplemental_rows"]()}
+    with (META/"coverage-follow-up.tsv").open(encoding="utf-8", newline="") as stream:
+        candidates = {r["iata"]:r for r in csv.DictReader(stream, delimiter="\t")}
+    acquisition = runpy.run_path(str(pathlib.Path(__file__).with_name("import-airline-extra-marks.py")))
+    recovered = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        workspace = pathlib.Path(tmp)
+        for row in rows:
+            sha = row["mark_sha"]
+            if row["vector_sha256"] or row["hd_sha256"] or sha not in extras:
+                continue
+            _, _, ink = P["png_info"]((CAT/"airline-marks"/(sha+".png")).read_bytes())
+            if required_pixels(ink) <= max(ink[2:]) + 0.1:
+                continue
+            record = extras[sha]
+            try:
+                raw, raster, _ = acquisition["source"](candidates[record["iata"]])
+                if digest(raw) != record["source_sha256"] or digest(raster) != record["raster_input_sha256"]:
+                    raise ValueError("Approved source or raster input has changed")
+                data = raster_high(raster, workspace, False)
+                _, _, hi_ink = P["png_info"](data, max_edge=MAX_EDGE, require_full=False)
+                if max(hi_ink[2:]) < required_pixels(ink) - 1:
+                    raise ValueError("Original approved raster does not have enough physical pixels")
+                target = CAT/"airline-hd"/(sha+".png")
+                if target.exists():
+                    raise ValueError("Unexpected existing HD asset")
+                target.write_bytes(data)
+                row["hd_sha256"] = digest(data)
+                recovered += 1
+                print(f"RECOVERED {record['name']} {max(hi_ink[2:])} px", flush=True)
+            except Exception as exc:
+                print(f"STILL MISSING {record['name']}: {exc}", flush=True)
+    INDEX.write_bytes(P["table"](HEADER, rows))
+    check()
+    print(f"RECOVERED RESULT: {recovered} additional native-resolution raster inputs")
+
+
 def check(checkout=None):
     rows = P["read_table"](INDEX, HEADER)
     expected = {r["mark_sha"] for r in approved_rows()}
@@ -226,14 +269,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepare", type=pathlib.Path)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--repair-missing", action="store_true")
     parser.add_argument("--checkout", type=pathlib.Path)
     args = parser.parse_args()
     if args.prepare:
         prepare(args.prepare)
+    elif args.repair_missing:
+        repair_missing()
     elif args.check:
         check(args.checkout)
     else:
-        parser.error("Choose --prepare or --check")
+        parser.error("Choose --prepare, --repair-missing or --check")
 
 
 if __name__ == "__main__":
