@@ -35,6 +35,7 @@ internal fun FlightActualEditor(
     if (flight.status == "CANCELLED") return
     val canChangeStatus = flight.status != "COMPLETED" && flight.status != "DIVERTED"
     val canEditDiversion = canChangeStatus || flight.status == "DIVERTED"
+    val hasActualDetails = listOf(flight.actualDepartureLocal, flight.actualArrivalLocal, flight.actualAircraftRegistration, flight.actualDestinationIata).any { !it.isNullOrBlank() }
     var editing by remember(flight.id) { mutableStateOf(false) }
     var departureLocal by remember(flight.id) { mutableStateOf(flight.actualDepartureLocal.orEmpty()) }
     var departureOffset by remember(flight.id) { mutableStateOf(flight.actualDepartureOffset.orEmpty()) }
@@ -45,7 +46,11 @@ internal fun FlightActualEditor(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilledTonalButton(onClick = { editing = !editing }, modifier = (if (compact) Modifier else Modifier.fillMaxWidth()).testTag("flight-actual-toggle")) {
-                Text(if (editing) strings.text(UiTextAviation.ACTUAL_DETAILS_CLOSE) else strings.text(UiTextAviation.ACTUAL_DETAILS_OPEN))
+                Text(strings.text(when {
+                    editing -> UiTextAviation.ACTUAL_DETAILS_CLOSE
+                    hasActualDetails -> UiTextAviation.ACTUAL_DETAILS_EDIT
+                    else -> UiTextAviation.ACTUAL_DETAILS_OPEN
+                }))
             }
             if (compact && canChangeStatus) TextButton(onClick = { onCancel(flight) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(strings.text(UiText.MARK_CANCELLED)) }
         }

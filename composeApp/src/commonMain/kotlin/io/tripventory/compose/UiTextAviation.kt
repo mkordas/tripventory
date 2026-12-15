@@ -8,6 +8,7 @@ object UiTextAviation {
     const val FLIGHT_HELP = "flight.help"
     const val AIRPORT_SEARCH = "flight.airport_search"
     const val ACTUAL_DETAILS_OPEN = "flight.actual_details_open"
+    const val ACTUAL_DETAILS_EDIT = "flight.actual_details_edit"
     const val ACTUAL_DETAILS_CLOSE = "flight.actual_details_close"
     const val FLIGHT_DETAIL_SCHEDULED = "flight.detail_scheduled"
     const val FLIGHT_DETAIL_ACTUAL = "flight.detail_actual"
