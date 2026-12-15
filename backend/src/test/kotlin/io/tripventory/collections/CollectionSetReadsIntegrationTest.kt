@@ -104,6 +104,17 @@ class CollectionSetReadsIntegrationTest {
         assertEquals("sight-taj-mahal", taj.artKey)
         assertEquals("CULTURAL", taj.unescoKind)
         assertEquals("India", taj.countryName)
+        val falls = full.single { it.artKey == "sight-iguazu-falls" }
+        val wall = full.single { it.artKey == "sight-great-wall" }
+        assertNull(falls.unescoKind)
+        assertEquals(listOf("303", "355"), falls.relatedUnescoRefs)
+        assertEquals("NATURAL", falls.relatedUnescoKind)
+        assertEquals("Iguaçu National Park · Brazil", falls.relatedUnescoLabels["355"])
+        assertNull(wall.unescoKind)
+        assertEquals(listOf("438"), wall.relatedUnescoRefs)
+        assertEquals("CULTURAL", wall.relatedUnescoKind)
+        assertEquals(falls, collections.pagedMembers(userId, icons.id, "ALL", null, 30, query = falls.name).items.single())
+        assertEquals(wall, collections.pagedMembers(userId, icons.id, "ALL", null, 30, query = wall.name).items.single())
         val paged = collections.pagedMembers(userId, icons.id, "ALL", null, 200).items
         assertEquals(eiffel, paged.single { it.geoEntityId == eiffel.geoEntityId })
         val localized = collections.pagedMembers(userId, icons.id, "ALL", null, 30,

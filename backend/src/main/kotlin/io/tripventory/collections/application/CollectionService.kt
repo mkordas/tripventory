@@ -39,7 +39,8 @@ data class CollectionMemberSummary(
     val countryName: String? = null,
     val thumbnailCategoryCode: String? = null,
     val relatedUnescoRefs: List<String> = emptyList(),
-    val relatedUnescoKind: String? = null
+    val relatedUnescoKind: String? = null,
+    val relatedUnescoLabels: Map<String, String> = emptyMap()
 )
 
 @Service
@@ -118,7 +119,7 @@ class CollectionService(
         val visited = footprint.visitedEntityIds(userId)
         return jdbc.query(
             MEMBER_SELECT + " WHERE cm.collection_id = ? AND cm.removed_at IS NULL ORDER BY e.canonical_name, e.id",
-            { rs, _ -> mapMember(rs, visited) }, *(memberLanguageParams(language) + collectionId).toTypedArray()
+            { rs, _ -> mapMember(rs, visited, language) }, *(memberLanguageParams(language) + collectionId).toTypedArray()
         )
     }
 
@@ -186,7 +187,7 @@ class CollectionService(
         val sql = MEMBER_SELECT + " WHERE ${predicates.joinToString(" AND ")} ORDER BY e.canonical_name, e.id LIMIT ?"
         val params = memberLanguageParams(language) + args + (pageSize + 1)
         val rows = jdbc.query(sql, { rs, _ ->
-            PageRow(rs.getString("canonical_name"), mapMember(rs, collected))
+            PageRow(rs.getString("canonical_name"), mapMember(rs, collected, language))
         }, *params.toTypedArray())
         val page = rows.take(pageSize)
         val nextCursor = if (rows.size > pageSize) {
@@ -196,7 +197,7 @@ class CollectionService(
         return CollectionMemberPage(page.map { it.member }, nextCursor, edition)
     }
 
-    private fun mapMember(rs: java.sql.ResultSet, collected: Set<UUID>): CollectionMemberSummary {
+    private fun mapMember(rs: java.sql.ResultSet, collected: Set<UUID>, language: LanguagePreferences): CollectionMemberSummary {
         val id = rs.getObject("id", UUID::class.java)
         return CollectionMemberSummary(
             id, rs.getString("entity_type"), rs.getString("display_name"),
@@ -207,7 +208,8 @@ class CollectionService(
                 UnescoPinCategory.collectionHint(rs.getString("category_code"), rs.getString("canonical_name"))
             else null,
             unesco.relatedRefs(rs.getString("curated_slug")),
-            unesco.relatedKind(rs.getString("curated_slug"))?.name
+            unesco.relatedKind(rs.getString("curated_slug"))?.name,
+            unesco.relatedLabels(rs.getString("curated_slug"), language.baseTag)
         )
     }
 

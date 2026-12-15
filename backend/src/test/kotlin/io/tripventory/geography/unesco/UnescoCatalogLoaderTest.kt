@@ -56,6 +56,11 @@ class UnescoCatalogLoaderTest {
         assertEquals(listOf("ARG"), sites.single { it.unescoRef == "303" }.countryCodes)
         assertEquals(listOf("BRA"), sites.single { it.unescoRef == "355" }.countryCodes)
         assertTrue(loader.relatedRefs("unknown").isEmpty())
+        assertEquals(mapOf("303" to "Iguazu National Park · Argentina", "355" to "Iguaçu National Park · Brazil"),
+            loader.relatedLabels("iguazu-falls", "en"))
+        assertTrue(loader.relatedLabels("iguazu-falls", "pl").getValue("355").endsWith("Brazylia"))
+        assertEquals(loader.relatedLabels("great-wall", "en"), loader.relatedLabels("great-wall", "unsupported"))
+        assertTrue(loader.relatedLabels("unknown", "en").isEmpty())
     }
 
     @Test

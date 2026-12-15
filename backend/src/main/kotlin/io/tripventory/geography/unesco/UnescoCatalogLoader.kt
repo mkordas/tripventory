@@ -64,6 +64,33 @@ class UnescoCatalogLoader {
     fun relatedKind(slug: String?): UnescoKind? =
         relatedRefs(slug).map { kindsByRef.getValue(it) }.distinct().singleOrNull()
 
+    private val relatedSitesByRef: Map<String, UnescoSite> by lazy {
+        val refs = relatedRefsBySlug.values.flatten().toSet()
+        sites.filter { it.unescoRef in refs }.associateBy { it.unescoRef }
+    }
+
+    private val relatedCountryNames: Map<String, Map<String, String>> by lazy {
+        val countries = relatedSitesByRef.values.flatMap { it.countryCodes }.toSet()
+        LOCALES.associateWith { lang ->
+            Utf8Properties.parseStrict(resource("catalogue/territories-i18n/$lang.properties"))
+                .filterKeys { it in countries }
+        }
+    }
+
+    /** Localized labels for the explicit associations, retaining each property's own country. */
+    fun relatedLabels(slug: String?, language: String): Map<String, String> {
+        val refs = relatedRefs(slug)
+        if (refs.isEmpty()) return emptyMap()
+        val lang = language.takeIf { it in LOCALES } ?: "en"
+        val countries = relatedCountryNames.getValue(lang)
+        return refs.associateWith { ref ->
+            val site = relatedSitesByRef.getValue(ref)
+            val name = site.localizedNames.getValue(lang)
+            val countryLabel = site.countryCodes.joinToString(", ") { countries[it] ?: it }
+            "$name · $countryLabel"
+        }
+    }
+
     fun loadCuratedLinks(knownRefs: Set<String>): List<UnescoCuratedLink> {
         val rows = rows("catalogue/sets/unesco-curated-map.tsv")
         require(rows.first().take(2) == listOf("slug", "unesco_ref")) { "Unexpected unesco-curated-map.tsv header" }

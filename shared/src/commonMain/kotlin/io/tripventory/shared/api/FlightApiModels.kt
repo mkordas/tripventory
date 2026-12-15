@@ -552,7 +552,9 @@ data class CollectionMemberDto(
     val thumbnailCategoryCode: String? = null,
     /** Geographic association only, not UNESCO membership or collected progress. */
     val relatedUnescoRefs: List<String> = emptyList(),
-    val relatedUnescoKind: String? = null
+    val relatedUnescoKind: String? = null,
+    /** Localized official property name and country, keyed by UNESCO reference. */
+    val relatedUnescoLabels: Map<String, String> = emptyMap()
 )
 
 @Serializable
@@ -784,7 +786,9 @@ data class SightCatalogItemDto(
     val thumbnailCategoryCode: String? = null,
     /** Geographic association only, not UNESCO membership or collected progress. */
     val relatedUnescoRefs: List<String> = emptyList(),
-    val relatedUnescoKind: String? = null
+    val relatedUnescoKind: String? = null,
+    /** Localized official property name and country, keyed by UNESCO reference. */
+    val relatedUnescoLabels: Map<String, String> = emptyMap()
 )
 
 @Serializable

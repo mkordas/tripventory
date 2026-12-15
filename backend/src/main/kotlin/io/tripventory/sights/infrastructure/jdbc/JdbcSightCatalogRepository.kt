@@ -210,7 +210,8 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
                 unescoRef = rs.getString("unesco_ref"),
                 thumbnailCategoryCode = UnescoPinCategory.collectionHint(rs.getString("category_code"), rs.getString("canonical_name")),
                 relatedUnescoRefs = unesco.relatedRefs(rs.getString("curated_slug")),
-                relatedUnescoKind = unesco.relatedKind(rs.getString("curated_slug"))?.name
+                relatedUnescoKind = unesco.relatedKind(rs.getString("curated_slug"))?.name,
+                relatedUnescoLabels = unesco.relatedLabels(rs.getString("curated_slug"), language.baseTag)
             )
         },
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,
