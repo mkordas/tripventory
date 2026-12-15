@@ -128,3 +128,15 @@ MON	ZB	Monarch Airlines	GB	1968	2017	https://www.planespotters.net/airline/Monar
 GOW	G8	GoAir / Go First	IN	2005	2023	https://www.planespotters.net/airline/Go-First
 NBT	N0	Norse Atlantic Airways	NO	2022	2026	https://www.flightradar24.com/blog/aviation-news/airline-news/norse-atlantic-airways-ceases-operations/
 UBT	Z0	Norse Atlantic UK	GB	2023	2026	https://www.caa.co.uk/newsroom/news/uk-civil-aviation-authority-statement-norse-atlantic-uk-limited-norse/
+# Remote passenger operators with known first service year; other verified names are in the client registry.
+DVR	3R	Divi Divi Air	CW	2000		https://bonaireisland.com/flight-schedule/
+BWA	BW	Caribbean Airlines	TT	2007		https://www.passrider.com/destination-information/everything-you-need-to-know-about-the-caribbean/
+KAP	9K	Cape Air	US	1989		https://www.capeair.com/press_room/index.html
+CAY	KX	Cayman Airways	KY	1968		https://www.passrider.com/destination-information/everything-you-need-to-know-about-the-caribbean/
+MNT	5M	FlyMontserrat	MS	2009		https://www.visitmontserrat.com/air/
+GAO	5L	LIAT Air (LIAT 2020)	AG	2024		https://www.flightradar24.com/data/airlines/gao/routes
+FWI	TX	Air Caraïbes	GP	2000		https://www.passrider.com/destination-information/everything-you-need-to-know-about-the-caribbean/
+LNK	4Z	Airlink	ZA	1992		https://www.sainthelena.gov.sh/airlink-flight-schedule-to-march-2027-announced/
+SEY	HM	Air Seychelles	SC	1978		https://www.transport.gov.sc/entities/air-seychelles
+NTR	NM	Air Moana	PF	2023		https://en.airmoana.com/en/air-moana/our-company/our-story
+SPM	PJ	Air Saint-Pierre	PM	1964		https://www.airsaintpierre.com/

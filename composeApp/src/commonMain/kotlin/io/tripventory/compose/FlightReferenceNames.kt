@@ -27,7 +27,8 @@ internal object FlightReferenceNames {
             val base = parseFlightAirlineIdentities(read(AIRLINE_IDENTITY_PACK))
             val extra = parseFlightAirlineIdentities(read("files/catalogue/airline-brand-extra-identities.tsv"))
             val identities = base.carriers + extra.carriers
-            val market = parseMarketCarriers(read("files/catalogue/airline-polish-market.tsv"))
+            val market = parseMarketCarriers(read("files/catalogue/airline-polish-market.tsv")) +
+                parseMarketCarriers(read("files/catalogue/airline-remote-market.tsv"))
             require(identities.map { it.slug }.distinct().size == identities.size)
             val historical = parseHistoricalCarriers(read("files/catalogue/airline-recent-history.tsv"))
             snapshot = Snapshot(airlines, aircraft, FlightAirlineIdentities(identities, market, historical))

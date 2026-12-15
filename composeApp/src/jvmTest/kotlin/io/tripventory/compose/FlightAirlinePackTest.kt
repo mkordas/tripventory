@@ -35,7 +35,8 @@ class FlightAirlinePackTest {
             assertEquals(identity.slug, resolved.identity?.slug)
             assertNotNull(airlineRasterFor(rasters, resolved, markDate))
         }
-        val market = parseMarketCarriers(readBundledResourceBytes("files/catalogue/airline-polish-market.tsv").decodeToString())
+        val market = parseMarketCarriers(readBundledResourceBytes("files/catalogue/airline-polish-market.tsv").decodeToString()) +
+            parseMarketCarriers(readBundledResourceBytes("files/catalogue/airline-remote-market.tsv").decodeToString())
         val marketCatalogue = FlightAirlineIdentities(combined.carriers, market)
         val marketDate = assertNotNull(airlineDepartureDate("2026-12-15"))
         market.forEach { carrier ->
