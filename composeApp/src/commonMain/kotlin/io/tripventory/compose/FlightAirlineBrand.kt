@@ -19,9 +19,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
@@ -140,77 +142,63 @@ internal fun parseAirlineMarkTones(raw: String): Map<String, AirlineMarkTone> {
 
 /** A symbol uses a compact square; a wordmark gets horizontal space without stretching. */
 internal fun airlineBadgeWidth(aspect: Float): Float =
-    if (aspect >= 1.8f) (aspect * 30f + 12f).coerceIn(56f, 112f) else 40f
+    if (aspect >= 12f) 144f else if (aspect >= 1.8f) (aspect * 30f + 12f).coerceIn(56f, 112f) else 40f
+
+private data class LoadedAirlineArtwork(val sha: String, val vector: ImageVector?, val bitmap: ImageBitmap?, val highResolution: Boolean)
 
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDate?, label: String) {
-    val brands by produceState(emptyMap<String, AirlineBrand>()) {
-        value = try {
-            parseAirlineBrands(readBundledResourceBytes(BRAND_PACK).decodeToString())
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            emptyMap()
-        }
+    val metadata by produceState<AirlineArtworkMetadata?>(null, carrier.code, date) {
+        value = FlightAirlineArtwork.load()
     }
-    val rasterPack by produceState(Triple(emptyMap<String, AirlineRaster>(), emptyMap<String, AirlineInkBounds>(), emptyMap<String, AirlineMarkTone>())) {
-        val rasters = try {
-            parseAirlineRasters(readBundledResourceBytes(AIRLINE_RASTER_PACK).decodeToString())
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            emptyMap()
-        }
-        val ink = try {
-            parseAirlineInkBounds(readBundledResourceBytes(AIRLINE_INK_PACK).decodeToString())
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            emptyMap()
-        }
-        val tones = try {
-            parseAirlineMarkTones(readBundledResourceBytes(AIRLINE_TONE_PACK).decodeToString())
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            emptyMap()
-        }
-        value = Triple(rasters, ink, tones)
-    }
-    val raster = airlineRasterFor(rasterPack.first, carrier, date)
-    val decoded by produceState<Pair<String, ImageBitmap>?>(null, raster?.path) {
+    val raster = metadata?.let { reviewedAirlineRaster(it, carrier, date) }
+    val quality = raster?.sha?.let { metadata?.quality?.get(it) }
+    val loaded by produceState<LoadedAirlineArtwork?>(null, raster?.sha, quality) {
         value = null
         if (raster != null) {
-            value = try {
-                raster.path to readBundledResourceBytes(raster.path).decodeToImageBitmap()
+            suspend fun <T> safely(load: suspend () -> T): T? = try {
+                load()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 null
             }
+            val vector = quality?.takeIf { it.vectorHash != null }?.let {
+                safely { parseAirlineVector(readBundledResourceBytes(it.vectorPath).decodeToString()) }
+            }
+            if (vector != null) {
+                value = LoadedAirlineArtwork(raster.sha, vector, null, false)
+            } else {
+                val high = quality?.takeIf { it.rasterHash != null }?.let {
+                    safely { readBundledResourceBytes(it.rasterPath).decodeToImageBitmap() }
+                }
+                val bitmap = high ?: safely { readBundledResourceBytes(raster.path).decodeToImageBitmap() }
+                value = LoadedAirlineArtwork(raster.sha, null, bitmap, high != null)
+            }
         }
     }
-    // A previous flight's async bitmap cannot appear for the new carrier.
-    val bitmap = decoded?.takeIf { it.first == raster?.path }?.second
-    val brand = airlineBrandFor(brands, carrier, date)
-    val vector = remember(brand) { brand?.let { runCatching { it.vector() }.getOrNull() } }
-    val ink = remember(bitmap, raster?.sha, rasterPack.second) {
+    // Never paint a previous flight's image, even while a replacement is loading.
+    val art = loaded?.takeIf { it.sha == raster?.sha }
+    val bitmap = art?.bitmap
+    val vector = art?.vector
+    val originalInk = raster?.sha?.let { metadata?.ink?.get(it) }
+    val ink = remember(bitmap, originalInk, art?.highResolution) {
         bitmap?.let { image ->
-            rasterPack.second[raster?.sha]?.takeIf {
-                it.left + it.width <= image.width && it.top + it.height <= image.height
-            } ?: AirlineInkBounds(0, 0, image.width, image.height)
+            // High-resolution variants are exported with transparent padding cropped at import.
+            if (art?.highResolution == true) AirlineInkBounds(0, 0, image.width, image.height)
+            else originalInk?.takeIf { it.left + it.width <= image.width && it.top + it.height <= image.height }
+                ?: AirlineInkBounds(0, 0, image.width, image.height)
         }
     }
     val painter = remember(bitmap, ink) {
-        if (bitmap != null && ink != null) {
-            BitmapPainter(bitmap, IntOffset(ink.left, ink.top), IntSize(ink.width, ink.height))
-        } else null
+        if (bitmap != null && ink != null) BitmapPainter(bitmap, IntOffset(ink.left, ink.top), IntSize(ink.width, ink.height),
+            filterQuality = FilterQuality.High) else null
     }
-    val desiredWidth = airlineBadgeWidth(ink?.aspect ?: 1f).dp
+    val desiredWidth = airlineBadgeWidth(originalInk?.aspect ?: 1f).dp
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     val darkHeader = MaterialTheme.colorScheme.surfaceContainerLow.luminance() < 0.5f
-    val tone = raster?.sha?.let { rasterPack.third[it] }
+    val tone = raster?.sha?.let { metadata?.tones?.get(it) }
     val matte = tone?.matte(darkHeader) ?: if (darkHeader) AirlineMatte.LIGHT else AirlineMatte.DARK
     val circular = tone?.circular == true && painter != null
     BoxWithConstraints {
@@ -240,7 +228,7 @@ private fun AirlineBrandBadge(painter: Painter?, vector: ImageVector?, width: Dp
         shape = MaterialTheme.shapes.small,
         modifier = Modifier.width(width).height(40.dp).testTag("flight-detail-airline-logo")
     ) {
-        val modifier = Modifier.fillMaxSize().padding(5.dp).let { if (circular) it.clip(CircleShape) else it }
+        val modifier = Modifier.fillMaxSize().padding(5.dp).clipToBounds().let { if (circular) it.clip(CircleShape) else it }
         if (painter != null) {
             Image(painter = painter, contentDescription = null, modifier = modifier)
         } else if (vector != null) {

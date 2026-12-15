@@ -6,6 +6,7 @@ on:
       - 'scripts/import-airline-brand-icons.py'
       - 'scripts/prepare-airline-brand-rasters.py'
       - 'scripts/import-airline-extra-marks.py'
+      - 'scripts/prepare-airline-quality.py'
       - 'scripts/tests/test_airline_brand_rasters.py'
       - 'composeApp/src/commonMain/composeResources/files/catalogue/airline-**'
       - '.github/workflows/airline-brand-import.yml'
@@ -42,3 +43,4 @@ jobs:
           fi
           python3 scripts/prepare-airline-brand-rasters.py --preview-all .local/soaring-symbols
           python3 scripts/prepare-airline-brand-rasters.py --check
+          python3 scripts/prepare-airline-quality.py --check --checkout .local/soaring-symbols

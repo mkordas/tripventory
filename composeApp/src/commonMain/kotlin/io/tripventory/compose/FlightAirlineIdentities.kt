@@ -95,6 +95,8 @@ internal class FlightAirlineIdentities(val carriers: List<AirlineIdentity>) {
             val historicalHawaiian = (code == "HA" || code == "HAL") && bySlug.containsKey("hawaiian-airlines")
             return ResolvedFlightCarrier(code, if (historicalHawaiian) code else legacy[code] ?: code, null)
         }
+        // SL is an official IATA controlled duplicate (Thai Lion Air / SAS Connect).
+        // Date alone cannot disambiguate overlapping operation; explicit ICAO can.
         val eligible = if (departure == null) candidates else candidates.filter { it.existsIn(departure.year) }
         val identity = eligible.singleOrNull()
         if (identity != null) return ResolvedFlightCarrier(code, identity.name, identity)

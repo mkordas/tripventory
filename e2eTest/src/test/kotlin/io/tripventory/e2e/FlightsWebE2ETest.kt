@@ -106,7 +106,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val badge = page.locator("#flight-detail-airline-logo")
         badge.waitFor()
         page.waitForCondition { (badge.boundingBox()?.width ?: 0.0) >= 80.0 }
-        captureEvidence("flight-detail-wordmark-wide-light")
+        captureEvidence("flight-detail-wordmark-wide-dark")
         page.setViewportSize(390, 844)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         page.reload()

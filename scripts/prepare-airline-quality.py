@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Build/check vector-first carrier marks and source-qualified high-density fallback.
+Only supported solid-fill paths are projected into common Compose vectors.
+Unknown SVG semantics never get stripped or guessed. Original approvals stay immutable.
+"""
+import argparse
+import hashlib
+import pathlib
+import re
+import runpy
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+
+P = runpy.run_path(str(pathlib.Path(__file__).with_name("prepare-airline-brand-rasters.py")))
+CAT = P["RESOURCES"] / "files/catalogue"
+META = P["META"]
+INDEX = CAT / "airline-brand-quality.tsv"
+HEADER = ("mark_sha", "vector_sha256", "hd_sha256")
+SVG = P["SVG"]
+MAX_EDGE = 640
+MAX_TOTAL = 8 * 1024 * 1024
+PATH = re.compile(r"[MmZzLlHhVvCcSsQqTtAa0-9eE+., \-]+")
+NUM = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?")
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def approved_rows():
+    return P["approvals"](P["source_rows"]()) + P["supplemental_rasters"](P["supplemental_rows"]())
+
+
+def vector_data(raw, width, height, ink):
+    """Conservative path-only projection, preserving order, inherited fills and fill rules."""
+    P["svg_dimensions"](raw)
+    root = ET.fromstring(raw)
+    if set(root.attrib) - {"role", "viewBox", "fill", "fill-rule", "width", "height", "version", "aria-label"}:
+        return None
+    box = list(map(float, root.get("viewBox").replace(",", " ").split()))
+    x, y, w, h = box
+    if abs(w / h - width / height) > 0.02 * w / h:
+        return None
+    for name in ("width", "height"):
+        value = root.get(name)
+        if value is not None and not NUM.fullmatch(value):
+            return None
+    if root.get("width") and root.get("height"):
+        if abs(float(root.get("width")) / float(root.get("height")) - w / h) > 0.0001:
+            return None
+    rows = []
+    def visit(node, fill, rule):
+        if node.tag in (SVG + "title", SVG + "desc") and not len(node):
+            return True
+        if node.tag in (SVG + "g", SVG + "path"):
+            allowed = {"fill", "fill-rule", "d"} if node.tag.endswith("path") else {"fill", "fill-rule"}
+            if set(node.attrib) - allowed:
+                return False
+            fill, rule = node.get("fill", fill), node.get("fill-rule", rule)
+            if node.tag.endswith("path"):
+                path = " ".join(node.get("d", "").split())
+                color = fill.lower()
+                if color == "none":
+                    return not len(node)
+                if color in ("black", "white"):
+                    color = "#000000" if color == "black" else "#ffffff"
+                if re.fullmatch(r"#[a-f0-9]{3}", color):
+                    color = "#" + "".join(c * 2 for c in color[1:])
+                if (len(node) or rule not in ("nonzero", "evenodd")
+                        or not re.fullmatch(r"#[a-f0-9]{6}", color)
+                        or not 0 < len(path) <= 32000 or not PATH.fullmatch(path)):
+                    return False
+                rows.append((color, rule, path))
+                return True
+            return all(visit(child, fill, rule) for child in node)
+        return False
+    if not all(visit(child, root.get("fill", "#000000"), root.get("fill-rule", "nonzero")) for child in root) or not rows:
+        return None
+    left, top, iw, ih = ink
+    # A one-pixel transparent margin prevents a 160px antialias bound from clipping exact paths.
+    l, t = max(0, left-1), max(0, top-1)
+    r, b = min(width, left+iw+1), min(height, top+ih+1)
+    values = ((r-l)*w/width, (b-t)*h/height, x+l*w/width, y+t*h/height)
+    result = ("width\theight\tx\ty\n" + "\t".join(format(v, ".9g") for v in values) +
+              "\nfill\tfill_rule\tpath\n" + "".join("\t".join(row)+"\n" for row in rows)).encode()
+    return result if len(result) <= 512*1024 else None
+
+
+def required_pixels(ink):
+    _, _, w, h = ink
+    aspect = w/h
+    badge = 144 if aspect >= 12 else min(112, max(56, aspect*30+12)) if aspect >= 1.8 else 40
+    scale = min((badge-10)/w, 30/h)
+    return max(w, h)*scale*4
+
+
+def raster_high(raw, workspace, svg):
+    from PIL import Image, ImageOps
+    import io
+    if svg:
+        w, h = P["svg_dimensions"](raw)
+        source = workspace / "quality-source.svg"
+        output = workspace / "quality-source.png"
+        source.write_bytes(raw)
+        subprocess.run(["inkscape", str(source), "--export-type=png", f"--export-filename={output}",
+                        "--export-area-page", "--export-background-opacity=0",
+                        "--export-width=640" if w >= h else "--export-height=640"],
+                       check=True, timeout=60, stdout=subprocess.DEVNULL)
+        raw = output.read_bytes()
+    with Image.open(io.BytesIO(raw)) as opened:
+        if opened.format not in ("PNG", "JPEG", "WEBP"):
+            raise ValueError("Unsupported raster source")
+        im = ImageOps.exif_transpose(opened).convert("RGBA")
+    box = im.getchannel("A").getbbox()
+    if box is None:
+        raise ValueError("Empty artwork")
+    im = im.crop(box)
+    # Never enlarge native raster sources.
+    im.thumbnail((MAX_EDGE, MAX_EDGE), Image.Resampling.LANCZOS)
+    output = io.BytesIO()
+    im.save(output, format="PNG", compress_level=9)
+    data = output.getvalue()
+    P["png_info"](data, max_edge=MAX_EDGE, require_full=False)
+    return data
+
+
+def prepare(checkout):
+    payloads = P["verify_checkout"](checkout)
+    sources = {r["upstream_blob"]: payloads[r["mark_path"]] for r in P["source_rows"]().values()}
+    extra = {r["mark_sha"]: r for r in P["supplemental_rows"]()}
+    # Fetch only supplemental originals with the exact previously approved source SHA-256.
+    acquisition = runpy.run_path(str(pathlib.Path(__file__).with_name("import-airline-extra-marks.py")))
+    vector_dir, hd_dir = CAT / "airline-vectors", CAT / "airline-hd"
+    vector_dir.mkdir(exist_ok=True)
+    hd_dir.mkdir(exist_ok=True)
+    if any(vector_dir.iterdir()) or any(hd_dir.iterdir()):
+        raise ValueError("Quality output directories must be empty; regenerate into a clean checkout")
+    rows = []
+    with tempfile.TemporaryDirectory() as tmp:
+        workspace = pathlib.Path(tmp)
+        for sha in sorted({r["mark_sha"] for r in approved_rows()}):
+            data = (CAT/"airline-marks"/(sha+".png")).read_bytes()
+            width, height, ink = P["png_info"](data)
+            raw = sources.get(sha)
+            if raw is None:
+                try:
+                    record = extra[sha]
+                    raw = acquisition["get"](record["source_url"])
+                    if digest(raw) != record["source_sha256"]:
+                        raise ValueError("Supplemental original changed since approval")
+                except Exception as exc:
+                    print(f"ORIGINAL UNAVAILABLE {sha}: {exc}")
+                    raw = None
+            is_svg = raw is not None and raw.lstrip().startswith((b"<", b"\xef\xbb\xbf<"))
+            vector = None
+            if is_svg:
+                try:
+                    vector = vector_data(raw, width, height, ink)
+                except (ValueError, ET.ParseError):
+                    vector = None
+            high = None
+            if raw is not None and required_pixels(ink) > max(ink[2:]) + 0.1:
+                try:
+                    candidate = raster_high(raw, workspace, is_svg)
+                    _, _, hi_ink = P["png_info"](candidate, max_edge=MAX_EDGE, require_full=False)
+                    if max(hi_ink[2:]) > max(ink[2:]):
+                        high = candidate
+                except (ValueError, ET.ParseError, subprocess.SubprocessError) as exc:
+                    print(f"HD UNAVAILABLE {sha}: {exc}")
+            if vector:
+                (vector_dir/(sha+".tsv")).write_bytes(vector)
+            if high:
+                (hd_dir/(sha+".png")).write_bytes(high)
+            rows.append(dict(mark_sha=sha, vector_sha256=digest(vector) if vector else "",
+                             hd_sha256=digest(high) if high else ""))
+    INDEX.write_bytes(P["table"](HEADER, rows))
+    check(checkout)
+    print(f"QUALITY RESULT: {sum(bool(r['vector_sha256']) for r in rows)} vectors, {sum(bool(r['hd_sha256']) for r in rows)} HD fallbacks, {len(rows)} marks")
+
+
+def check(checkout=None):
+    rows = P["read_table"](INDEX, HEADER)
+    expected = {r["mark_sha"] for r in approved_rows()}
+    if {r["mark_sha"] for r in rows} != expected or len(rows) != len(expected):
+        raise ValueError("Quality index must cover all approved marks")
+    paths = {}
+    total = 0
+    for row in rows:
+        sha = row["mark_sha"]
+        for field, directory, ext in (("vector_sha256", "airline-vectors", ".tsv"), ("hd_sha256", "airline-hd", ".png")):
+            if not row[field]:
+                continue
+            path = CAT/directory/(sha+ext)
+            data = path.read_bytes()
+            if digest(data) != row[field] or len(data) > 512*1024:
+                raise ValueError(f"Unapproved quality asset: {path}")
+            if ext == ".png":
+                P["png_info"](data, max_edge=MAX_EDGE, require_full=False)
+            paths[path] = True
+            total += len(data)
+    for folder in ("airline-vectors", "airline-hd"):
+        actual = set((CAT/folder).glob("*"))
+        if actual != {p for p in paths if p.parent == CAT/folder}:
+            raise ValueError("Unexpected quality files")
+    if total > MAX_TOTAL:
+        raise ValueError("Quality pack exceeds 8 MiB")
+    if checkout:
+        payloads = P["verify_checkout"](checkout)
+        sources = {r["upstream_blob"]: payloads[r["mark_path"]] for r in P["source_rows"]().values()}
+        for row in rows:
+            sha = row["mark_sha"]
+            if sha not in sources:
+                continue
+            width,height,ink = P["png_info"]((CAT/"airline-marks"/(sha+".png")).read_bytes())
+            try:
+                vector = vector_data(sources[sha],width,height,ink)
+            except (ValueError,ET.ParseError):
+                vector = None
+            if (digest(vector) if vector else "") != row["vector_sha256"]:
+                raise ValueError("Pinned vector projection drift: "+sha)
+    print(f"Verified quality index: {len(rows)} marks, {total} additional bytes")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prepare", type=pathlib.Path)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--checkout", type=pathlib.Path)
+    args = parser.parse_args()
+    if args.prepare:
+        prepare(args.prepare)
+    elif args.check:
+        check(args.checkout)
+    else:
+        parser.error("Choose --prepare or --check")
+
+
+if __name__ == "__main__":
+    main()

@@ -36,6 +36,15 @@ class FlightAirlinePackTest {
         }
         val ink = parseAirlineInkBounds(readBundledResourceBytes(AIRLINE_INK_PACK).decodeToString())
         assertEquals(rasters.values.map { it.sha }.toSet(), ink.keys)
+        val quality = parseAirlineQuality(readBundledResourceBytes(AIRLINE_QUALITY_PACK).decodeToString())
+        assertEquals(ink.keys, quality.keys)
+        quality.values.forEach { q ->
+            if (q.vectorHash != null) {
+                val vector = parseAirlineVector(readBundledResourceBytes(q.vectorPath).decodeToString())
+                assertTrue(vector.viewportWidth > 0 && vector.viewportHeight > 0)
+            }
+            if (q.rasterHash != null) assertTrue(readBundledResourceBytes(q.rasterPath).size > 24)
+        }
         val tones = parseAirlineMarkTones(readBundledResourceBytes(AIRLINE_TONE_PACK).decodeToString())
         assertEquals(ink.keys, tones.keys)
         assertTrue(tones.values.any { it.dark == AirlineMatte.NONE })

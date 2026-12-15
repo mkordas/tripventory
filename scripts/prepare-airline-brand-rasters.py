@@ -225,11 +225,11 @@ def tone_table(tones):
         "circle" if sha in CIRCULAR_SOURCES else "original"))) for sha, tone in sorted(tones.items())])
 
 
-def png_info(data, include_tone=False):
+def png_info(data, include_tone=False, max_edge=160, require_full=True):
     if len(data) < 33 or not data.startswith(PNG) or data[12:16] != b"IHDR":
         raise ValueError("Not a PNG")
     width, height, depth, colour, compression, filtering, interlace = struct.unpack(">IIBBBBB", data[16:29])
-    if not (0 < width <= 160 and 0 < height <= 160 and max(width, height) == 160
+    if not (0 < width <= max_edge and 0 < height <= max_edge and (not require_full or max(width, height) == max_edge)
             and len(data) <= 512 * 1024 and (depth, colour, compression, filtering, interlace) == (8, 6, 0, 0, 0)):
         raise ValueError("Unexpected PNG size or non-RGBA format")
     offset, idat, ended = 8, [], False

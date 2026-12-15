@@ -142,6 +142,33 @@ class FlightAirlineBrandTest {
     }
 
     @Test
+    fun vectorAndQualityMetadataRejectMalformedValues() {
+        val header = "mark_sha\tvector_sha256\thd_sha256\n"
+        val hash = "b".repeat(64)
+        val q = parseAirlineQuality(header + "$sha\t$hash\t\n").getValue(sha)
+        assertEquals("files/catalogue/airline-vectors/$sha.tsv", q.vectorPath)
+        assertFailsWith<IllegalArgumentException> { parseAirlineQuality(header + "$sha\tbad\t\n") }
+        val raw = "width\theight\tx\ty\n24\t12\t0\t6\nfill\tfill_rule\tpath\n#112233\tnonzero\tM0 6H24V18H0Z\n"
+        val v = parseAirlineVector(raw)
+        assertEquals(24f, v.viewportWidth)
+        assertEquals(12f, v.viewportHeight)
+        assertFailsWith<IllegalArgumentException> { parseAirlineVector(raw.replace("24\t12", "NaN\t12")) }
+        assertEquals(144f, airlineBadgeWidth(16f))
+    }
+
+    @Test
+    fun controlledDuplicateRequiresExplicitIdentity() {
+        val identities = FlightAirlineIdentities(listOf(
+            AirlineIdentity("sas-connect", "SAS Connect", "SL", "SZS", 2017, null, null, sha),
+            AirlineIdentity("thai-lion-air", "Thai Lion Air", "SL", "TLM", 2013, null, null, "b".repeat(40))
+        ))
+        val date = airlineDepartureDate("2026-01-01")
+        assertNull(identities.resolve("SL", "", date)?.identity)
+        assertEquals("sas-connect", identities.resolve("SZS", "", date)?.identity?.slug)
+        assertEquals("thai-lion-air", identities.resolve("TLM", "", date)?.identity?.slug)
+    }
+
+    @Test
     fun badgeUsesVisibleInkAndAspectWithoutDistortion() {
         val header = "mark_sha\tleft\ttop\twidth\theight\n"
         val row = "$sha\t10\t72\t140\t16\n"

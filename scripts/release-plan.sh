@@ -41,6 +41,7 @@ case "${1:-}" in
     # Check exact asset approvals in addition to the existing owner release gate.
     root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
     if ! python3 "$root/scripts/prepare-airline-brand-rasters.py" --check-release; then
+    python3 scripts/prepare-airline-quality.py --check
       echo "::error::Airline mark release gate is not satisfied."
     fi
     echo "::error::Real release is not enabled. TV-275 requires explicit owner approval."
