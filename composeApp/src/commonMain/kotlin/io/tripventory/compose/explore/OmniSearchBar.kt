@@ -1,6 +1,8 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -472,7 +474,7 @@ internal fun OmniSearchBar(
         }
 
         if (selectedCategory == OmniSearchCategory.UNESCO_NATURE && unescoCounts.isNotEmpty()) {
-            UnescoKindFilterBar(unescoCounts, selectedUnescoKinds, onUnescoKindsSelected)
+            UnescoKindFilterBar(unescoCounts, selectedUnescoKinds, onUnescoKindsSelected, compact = true)
         }
 
         if (searching) {
@@ -498,15 +500,7 @@ internal fun OmniSearchBar(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        results.forEachIndexed { index, item ->
-                            if (index > 0) {
-                                HorizontalDivider(
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                                    modifier = Modifier.padding(horizontal = 14.dp)
-                                )
-                            }
-                            OmniSearchResultRow(item = item, onClick = { onResultClick(item) })
-                        }
+                        OmniSearchResultList(results, onResultClick)
                         if (remainingUnescoResults > 0) androidx.compose.material3.TextButton(onClick = onShowMoreUnesco) {
                             Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, remainingUnescoResults))
                         }
@@ -520,6 +514,38 @@ internal fun OmniSearchBar(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
+        }
+    }
+}
+
+/** Two balanced results per row on a wide canvas; phones retain the familiar list. */
+@Composable
+internal fun OmniSearchResultList(items: List<OmniSearchResult>, onResultClick: (OmniSearchResult) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val wide = maxWidth >= 840.dp
+        if (wide) {
+            Column(Modifier.fillMaxWidth().padding(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                items.chunked(2).forEach { group ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        group.forEach { item ->
+                            OmniSearchResultRow(item, { onResultClick(item) },
+                                Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainer))
+                        }
+                        if (group.size == 1) Box(Modifier.weight(1f))
+                    }
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxWidth()) {
+                items.forEachIndexed { index, item ->
+                    if (index > 0) HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                        modifier = Modifier.padding(horizontal = 14.dp)
+                    )
+                    OmniSearchResultRow(item, { onResultClick(item) })
+                }
+            }
         }
     }
 }

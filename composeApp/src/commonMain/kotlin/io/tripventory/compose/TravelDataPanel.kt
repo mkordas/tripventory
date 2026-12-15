@@ -24,9 +24,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -530,21 +532,7 @@ internal fun CollectionsCard(
                     Text(strings.text(if (creating) UiText.COMMON_CANCEL else UiText.NEW_COLLECTION),
                         modifier = Modifier.padding(start = if (creating) 0.dp else 6.dp))
                 }
-                if (selected != null && editable && !choosing && (selected.memberCount > 0 || editingMembers)) {
-                    TextButton(
-                        onClick = {
-                            focus.clearFocus(force = true)
-                            message = null
-                            editingMembers = !editingMembers
-                        },
-                        enabled = !memberBusy,
-                        modifier = Modifier.testTag("collection-edit-members")
-                    ) {
-                        if (editingMembers) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(strings.text(if (editingMembers) UiText.DONE else UiText.EDIT),
-                            modifier = Modifier.padding(start = if (editingMembers) 4.dp else 0.dp))
-                    }
-                }
+
             }
             if (creating) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(name, { name = it }, modifier = Modifier.weight(1f).testTag("collection-name"), label = { Text(strings.text(UiText.NEW_COLLECTION)) }, singleLine = true, enabled = !memberBusy)
@@ -569,14 +557,34 @@ internal fun CollectionsCard(
                 }, enabled = name.isNotBlank() && !memberBusy, modifier = Modifier.testTag("collection-create")) { Text(strings.text(UiText.CREATE)) }
             }
             if (selected != null) {
-                CollectionChoice(
-                    collection = selected,
-                    selected = true,
-                    enabled = !memberBusy,
-                    onClick = { focus.clearFocus(force = true); choosing = !choosing },
-                    showArrow = true,
-                    modifier = Modifier.testTag("collection-picker")
-                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    CollectionChoice(
+                        collection = selected,
+                        selected = true,
+                        enabled = !memberBusy,
+                        onClick = { focus.clearFocus(force = true); choosing = !choosing },
+                        showArrow = true,
+                        modifier = Modifier.weight(1f).testTag("collection-picker")
+                    )
+                    if (editable && !choosing && (selected.memberCount > 0 || editingMembers)) {
+                        FilledTonalButton(
+                            onClick = {
+                                focus.clearFocus(force = true)
+                                message = null
+                                editingMembers = !editingMembers
+                            },
+                            enabled = !memberBusy,
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("collection-edit-members")
+                        ) {
+                            Icon(if (editingMembers) Icons.Filled.Check else Icons.Filled.Edit,
+                                contentDescription = null, modifier = Modifier.size(16.dp))
+                            Text(strings.text(if (editingMembers) UiText.DONE else UiText.EDIT),
+                                modifier = Modifier.padding(start = 4.dp))
+                        }
+                    }
+                }
             }
             if (selected == null || choosing) {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {

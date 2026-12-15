@@ -249,6 +249,16 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#unesco-browse-explore").clickCompose()
         val mixedChip = page.locator("#unesco-kind-mixed")
         mixedChip.waitFor()
+        // A wide results panel uses two cards per row rather than stretching one card across the screen.
+        val resultRows = page.locator("[id^=explore-result-]")
+        page.waitForCondition({
+            if (resultRows.count() < 2) false else {
+                val first = resultRows.nth(0).boundingBox()
+                val second = resultRows.nth(1).boundingBox()
+                first != null && second != null && second.x > first.x &&
+                    kotlin.math.abs(first.y - second.y) < 2.0
+            }
+        })
         // Compose merges the label and title into one accessible result button.
         val firstResult = page.locator("[id^=explore-result-]").first()
         assertThat(firstResult).containsText("UNESCO · Mixed")
@@ -257,6 +267,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
 
         page.setViewportSize(390, 844)
         mixedChip.scrollComposeIntoView()
+        page.waitForCondition({
+            val first = resultRows.nth(0).boundingBox()
+            val second = resultRows.nth(1).boundingBox()
+            first != null && second != null && kotlin.math.abs(first.x - second.x) < 2.0 &&
+                second.y > first.y
+        })
         assertThat(firstResult).containsText("UNESCO · Mixed")
         captureEvidence("unesco-filtered-mobile-dark")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)

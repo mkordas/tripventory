@@ -229,16 +229,18 @@ internal fun WorldSetCard(
                     summary.members.groupBy { it.unescoKind }.mapValues { (_, rows) -> rows.count { it.visited } to rows.size }
                 }
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val columns = if (maxWidth >= 640.dp) 3 else 1
+                    val compact = maxWidth >= 280.dp && maxWidth < 640.dp
+                    val columns = if (maxWidth >= 280.dp) 3 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         UnescoKind.entries.chunked(columns).forEach { group ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                                horizontalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 8.dp)) {
                                 group.forEach { kind ->
                                     val (collected, total) = counts[kind] ?: (0 to 0)
                                     val selected = selectedKind == kind
                                     val color = kind.tint()
                                     Surface(
-                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp)
                                             .clip(RoundedCornerShape(10.dp))
                                             .selectable(selected = selected, role = Role.Tab) {
                                                 focus.clearFocus(force = true)
@@ -250,13 +252,24 @@ internal fun WorldSetCard(
                                         shape = RoundedCornerShape(10.dp),
                                         border = if (selected) BorderStroke(1.dp, color.copy(alpha = 0.75f)) else null
                                     ) {
-                                        Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                UnescoKindIcon(kind, Modifier.size(20.dp))
-                                                Text(strings.text(kind.labelKey()), modifier = Modifier.weight(1f),
-                                                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-                                                Text("$collected / $total", style = MaterialTheme.typography.labelMedium,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false)
+                                        Column(Modifier.padding(horizontal = if (compact) 6.dp else 10.dp, vertical = 8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                                            horizontalAlignment = if (compact) Alignment.CenterHorizontally else Alignment.Start) {
+                                            if (compact) {
+                                                UnescoKindIcon(kind, Modifier.size(18.dp))
+                                                Text(strings.text(kind.labelKey()), style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                                Text("$collected / $total", style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            } else {
+                                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                    UnescoKindIcon(kind, Modifier.size(20.dp))
+                                                    Text(strings.text(kind.labelKey()), modifier = Modifier.weight(1f),
+                                                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                                                    Text("$collected / $total", style = MaterialTheme.typography.labelMedium,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false)
+                                                }
                                             }
                                             WorldSetProgressBar(if (total == 0) 0f else collected.toFloat() / total, color)
                                         }
