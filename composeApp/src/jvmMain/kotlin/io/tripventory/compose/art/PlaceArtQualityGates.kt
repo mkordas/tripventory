@@ -840,6 +840,7 @@ internal object PlaceArtValidator {
         }.getOrDefault("")
         val g4Reviewer = evidence.g4.reviewer.trim()
         if (!evidence.g4.passed) errors += prefix + "G4 recognition test must pass"
+        if (g4Reviewer.equals(g3Reviewer, ignoreCase = true)) errors += prefix + "G4 requires a separate reviewer session from G3"
         if (g4Reviewer.isEmpty() || g4Reviewer.lowercase() in NON_INDEPENDENT_NAMES ||
             g4Reviewer.equals(evidence.author.trim(), ignoreCase = true) ||
             (factualAuthor.isNotEmpty() && g4Reviewer.equals(factualAuthor, ignoreCase = true))
@@ -866,10 +867,11 @@ internal object PlaceArtValidator {
                 if (attempt.promptMode !in setOf("NAME", "MOTIF")) {
                     errors += prefix + "G4 attempt #${attempt.attemptNumber} invalid promptMode '${attempt.promptMode}'"
                 }
-                if (!BriefAndFactualReviewValidator.isStrictIsoDate(attempt.recordedAt.take(10))) {
+                if (!BriefAndFactualReviewValidator.isStrictIsoDate(attempt.recordedAt)) {
                     errors += prefix + "G4 attempt #${attempt.attemptNumber} invalid recordedAt date"
                 }
                 if (attempt.reviewer.isBlank() || attempt.reviewer.trim().lowercase() in NON_INDEPENDENT_NAMES ||
+                    attempt.reviewer.trim().equals(evidence.author.trim(), ignoreCase = true) ||
                     attempt.testId.isBlank() || attempt.inputBinding.size != 6 || attempt.expectedAnswer !in attempt.candidates ||
                     (!attempt.correct && !SHA256_RE.matches(attempt.iconSha256))
                 ) {

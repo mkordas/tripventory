@@ -54,13 +54,9 @@ else
   fail=1
 fi
 
-run_case "parser edit with drawn canonical shard" "fixtures/01 unesco-natural/04"  "all ci-art-shards cases passed" || { echo "ci-art-shards tests FAILED" >&2; exit 1; }
-shared/src/commonMain/kotlin/io/tripventory/shared/art/PlaceArtSvgSubset.kt'
-run_case "validator edit with drawn canonical shard" "fixtures/01 unesco-natural/04"  "all ci-art-shards cases passed" || { echo "ci-art-shards tests FAILED" >&2; exit 1; }
-composeApp/src/jvmMain/kotlin/io/tripventory/compose/art/PlaceArtQualityGates.kt'
-run_case "catalogue edit with drawn canonical shard" "fixtures/01 unesco-natural/04"  "all ci-art-shards cases passed" || { echo "ci-art-shards tests FAILED" >&2; exit 1; }
-backend/src/main/resources/catalogue/sets/unesco-sites.tsv'
-run_case "dependency edit with drawn canonical shard" "fixtures/01 unesco-natural/04"  "all ci-art-shards cases passed" || { echo "ci-art-shards tests FAILED" >&2; exit 1; }
-gradle/libs.versions.toml'
+run_case "parser edit with drawn canonical shard" "fixtures/01 unesco-natural/04" 'shared/src/commonMain/kotlin/io/tripventory/shared/art/PlaceArtSvgSubset.kt'
+run_case "validator edit with drawn canonical shard" "fixtures/01 unesco-natural/04" 'composeApp/src/jvmMain/kotlin/io/tripventory/compose/art/PlaceArtQualityGates.kt'
+run_case "catalogue edit with drawn canonical shard" "fixtures/01 unesco-natural/04" 'backend/src/main/resources/catalogue/sets/unesco-sites.tsv'
+run_case "dependency edit with drawn canonical shard" "fixtures/01 unesco-natural/04" 'gradle/libs.versions.toml'
 
 [ "$fail" -eq 0 ] && echo "all ci-art-shards cases passed" || { echo "ci-art-shards tests FAILED" >&2; exit 1; }

@@ -15,6 +15,30 @@ class PlaceArtValidatorTest {
     private val lenientJson = Json { ignoreUnknownKeys = true }
 
     @Test
+    fun rendererIdentityTracksSourceAndDependencyChanges() {
+        val tmp = Files.createTempDirectory("renderer-source-id").toFile()
+        try {
+            val common = File(tmp, "composeApp/src/commonMain/kotlin/io/tripventory/compose/art")
+            val shared = File(tmp, "shared/src/commonMain/kotlin/io/tripventory/shared/art")
+            common.mkdirs()
+            shared.mkdirs()
+            val renderer = File(common, "PlaceArt.kt").apply { writeText("fun draw() = 1\n") }
+            File(shared, "PlaceArtPack.kt").writeText("fun decode() = 1\n")
+            val versions = File(tmp, "gradle/libs.versions.toml")
+            versions.parentFile.mkdirs()
+            versions.writeText("[versions]\ncompose = \"1\"\n")
+            val original = PlaceArtRendererIdentity.sourceVersion(tmp)
+            renderer.writeText("fun draw() = 2\n")
+            val changed = PlaceArtRendererIdentity.sourceVersion(tmp)
+            assertTrue(original != changed)
+            versions.appendText("skiko = \"2\"\n")
+            assertTrue(changed != PlaceArtRendererIdentity.sourceVersion(tmp))
+        } finally {
+            tmp.deleteRecursively()
+        }
+    }
+
+    @Test
     fun fixtureShardPassesEvenWithIncompleteOtherShard() {
         val root = locateRepoRoot()
         val edition = PlaceArtEditionLoader.load(root, File(root, "catalogue-art/fixtures"))

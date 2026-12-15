@@ -319,6 +319,10 @@ internal object PlaceArtRecognitionEngine {
                 errors += "${keyItem.artKey}: G4 reviewer '$cleanReviewer' must differ from artwork author '$author'"
                 continue
             }
+            if (existing?.g3?.reviewer?.trim()?.equals(cleanReviewer, ignoreCase = true) == true) {
+                errors += "${keyItem.artKey}: G4 requires a separate reviewer session from G3"
+                continue
+            }
             val factualAuthor = if (factualFile.isFile) {
                 runCatching {
                     lenientJson.parseToJsonElement(factualFile.readText(Charsets.UTF_8))
@@ -373,7 +377,8 @@ internal object PlaceArtRecognitionEngine {
                 edition = edition.copy(shards = currentShards),
                 targetKey = keyItem.artKey,
                 targetDrawing = parsedDrawing,
-                existingG2 = existing?.takeIf { it.inputBinding() == binding }?.g2
+                existingReview = existing,
+                rendererVersion = expectedRendererVersion
             )
             val updatedG3 = existing?.g3?.takeIf { it.inputBinding == binding } ?: G3Evidence(
                 passed = false,
@@ -409,8 +414,8 @@ internal object PlaceArtRecognitionEngine {
             PlaceArtTsvCodec.atomicWriteText(artReviewFile, prettyJson.encodeToString(updatedEvidence) + "\n")
 
             var registryUpdated = false
-            if (row.status == "REVIEWED" && (!correct || !updatedG3.passed)) {
-                val downgraded = shardData.registryRows.map { r -> if (r.artKey == row.artKey) r.copy(status = "DRAWN") else r }
+            if (row.status == "REVIEWED" && (!correct || !updatedG3.passed || !updatedG1.passed || !updatedG2.passed)) {
+                val downgraded = shardData.registryRows.map { r -> if (r.artKey == row.artKey) r.copy(status = "DRAWN", sourceHash = actualSvgSha) else r }
                 PlaceArtTsvCodec.writeRegistryPreservingComments(shardData.registryFile, downgraded)
                 currentShards[keyItem.shard] = shardData.copy(registryRows = downgraded)
             }
@@ -520,33 +525,51 @@ internal object PlaceArtRecognitionEngine {
         edition: LoadedEdition,
         targetKey: String,
         targetDrawing: io.tripventory.shared.art.PlaceArtDrawing?,
-        existingG2: G2Evidence?
+        existingReview: ArtworkReviewEvidence?,
+        rendererVersion: String
     ): G2Evidence {
-        val siblingReviews = existingG2?.siblingReviews.orEmpty()
-        if (targetDrawing == null) {
-            return existingG2 ?: G2Evidence(passed = false, maxIoU = 0.0, siblingReviews = siblingReviews)
-        }
-        val targetMask = PlaceArtG2Gate.silhouetteMask32(targetDrawing)
-        var maxIoU = 0.0
-        var nearestKey: String? = null
+        val drawings = linkedMapOf<String, io.tripventory.shared.art.PlaceArtDrawing>()
+        val masks = linkedMapOf<String, PlaceArtG2Gate.SilhouetteMask>()
+        val hashes = linkedMapOf<String, String>()
+        val reviews = linkedMapOf<String, ArtworkReviewEvidence>()
         for ((shardName, shardData) in edition.shards) {
             for (row in shardData.registryRows) {
-                if (row.artKey == targetKey) continue
-                val peerSvg = edition.svgFile(shardName, row.artKey)
-                if (!peerSvg.isFile) continue
-                val peerDrawing = runCatching {
-                    PlaceArtSvgSubset.parse(row.artKey, peerSvg.readText(Charsets.UTF_8))
-                }.getOrNull() ?: continue
-                val iou = targetMask.iou(PlaceArtG2Gate.silhouetteMask32(peerDrawing))
-                if (iou > maxIoU) {
-                    maxIoU = iou
-                    nearestKey = row.artKey
+                val svg = edition.svgFile(shardName, row.artKey)
+                if (!svg.isFile) continue
+                val drawing = if (row.artKey == targetKey) {
+                    targetDrawing
+                } else {
+                    runCatching { PlaceArtSvgSubset.parse(row.artKey, svg.readText(Charsets.UTF_8)) }.getOrNull()
+                } ?: continue
+                drawings[row.artKey] = drawing
+                masks[row.artKey] = PlaceArtG2Gate.silhouetteMask32(drawing)
+                hashes[row.artKey] = sha256Hex(svg)
+                val reviewFile = edition.artworkReviewFile(shardName, row.artKey)
+                if (row.artKey == targetKey) {
+                    if (existingReview != null) reviews[row.artKey] = existingReview
+                } else if (reviewFile.isFile) {
+                    runCatching { lenientJson.decodeFromString<ArtworkReviewEvidence>(reviewFile.readText(Charsets.UTF_8)) }
+                        .onSuccess { reviews[row.artKey] = it }
                 }
             }
         }
-        val passed = maxIoU <= PlaceArtG2Gate.IOU_THRESHOLD || siblingReviews.any { it.approved }
+        // Keep only pair approvals still bound to both current drawings and the renderer.
+        val siblingReviews = existingReview?.g2?.siblingReviews.orEmpty().filter {
+            it.ownerSvgSha256 == hashes[targetKey] && it.peerSvgSha256 == hashes[it.peerArtKey] &&
+                it.rendererVersion == rendererVersion
+        }
+        if (existingReview != null) {
+            reviews[targetKey] = existingReview.copy(g2 = existingReview.g2.copy(siblingReviews = siblingReviews))
+        }
+        if (targetDrawing == null || targetKey !in masks) {
+            return G2Evidence(passed = false, maxIoU = 0.0, siblingReviews = siblingReviews)
+        }
+        val (groups, groupErrors) = PlaceArtG2Gate.buildSiblingGroups(edition.shards.values.flatMap { it.registryRows })
+        val (maxIoU, nearestKey, result) = PlaceArtG2Gate.evaluateTarget(
+            targetKey, targetDrawing, masks, drawings, groups, reviews, hashes, rendererVersion
+        )
         return G2Evidence(
-            passed = passed,
+            passed = groupErrors.isEmpty() && result.second.isEmpty(),
             maxIoU = maxIoU,
             nearestArtKey = nearestKey,
             siblingReviews = siblingReviews
