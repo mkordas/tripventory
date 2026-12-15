@@ -1,6 +1,9 @@
 # Commercial and notable passenger aircraft types (ICAO type designators). Produced = approximate total airframes built to date (all variants of the row).
 # Figures are rounded public totals used only to rank rarity tiers; they are not authoritative manufacturer delivery statistics.
+# A220 and 787: delivered airframes through November 2026 are a lower-bound proxy for production, not counts including undelivered/test airframes. MD-80: completed historical variant totals.
 icao	manufacturer	family	model	propulsion	produced	production_status	classic	source
+BCS1	Airbus	A220	A220-100	JET	75	IN_PRODUCTION	false	https://en.wikipedia.org/wiki/List_of_Airbus_A220_orders_and_deliveries#By_type
+BCS3	Airbus	A220	A220-300	JET	494	IN_PRODUCTION	false	https://en.wikipedia.org/wiki/List_of_Airbus_A220_orders_and_deliveries#By_type
 A306	Airbus	A300	A300-600	JET	313	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
 A30B	Airbus	A300	A300B2/B4	JET	248	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
 A310	Airbus	A310	A310	JET	255	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
@@ -61,9 +64,9 @@ B772	Boeing	777	777-200/200ER	JET	430	OUT_OF_PRODUCTION	false	public-production-
 B77L	Boeing	777	777-200LR	JET	60	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
 B773	Boeing	777	777-300	JET	60	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
 B77W	Boeing	777	777-300ER	JET	830	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
-B788	Boeing	787	787-8	JET	400	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
-B789	Boeing	787	787-9	JET	650	IN_PRODUCTION	false	public-production-totals-approx-2026
-B78X	Boeing	787	787-10	JET	60	IN_PRODUCTION	false	public-production-totals-approx-2026
+B788	Boeing	787	787-8	JET	401	IN_PRODUCTION	false	https://en.wikipedia.org/wiki/List_of_Boeing_787_orders_and_deliveries#Orders_and_deliveries_by_type_and_year
+B789	Boeing	787	787-9	JET	782	IN_PRODUCTION	false	https://en.wikipedia.org/wiki/List_of_Boeing_787_orders_and_deliveries#Orders_and_deliveries_by_type_and_year
+B78X	Boeing	787	787-10	JET	146	IN_PRODUCTION	false	https://en.wikipedia.org/wiki/List_of_Boeing_787_orders_and_deliveries#Orders_and_deliveries_by_type_and_year
 CONC	BAC/Aerospatiale	Concorde	Concorde	JET	20	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 T144	Tupolev	Tu-144	Tu-144	JET	16	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 B461	BAE Systems	BAe 146	146-100	JET	40	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
@@ -86,10 +89,11 @@ DC86	Douglas	DC-8	DC-8-60	JET	262	OUT_OF_PRODUCTION	true	public-production-total
 DC87	Douglas	DC-8	DC-8-70	JET	110	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 DC91	Douglas	DC-9	DC-9-10	JET	137	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 DC93	Douglas	DC-9	DC-9-30	JET	662	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
-MD82	McDonnell Douglas	MD-80	MD-82	JET	1191	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
-MD83	McDonnell Douglas	MD-80	MD-83	JET	264	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
-MD87	McDonnell Douglas	MD-80	MD-87	JET	75	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
-MD88	McDonnell Douglas	MD-80	MD-88	JET	160	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+MD81	McDonnell Douglas	MD-80	MD-81	JET	132	OUT_OF_PRODUCTION	false	https://www.md-80.com/mcdonnell-douglas-md-80/chronologie-der-md-80/1995-1999/
+MD82	McDonnell Douglas	MD-80	MD-82	JET	569	OUT_OF_PRODUCTION	false	https://www.md-80.com/mcdonnell-douglas-md-80/chronologie-der-md-80/1995-1999/
+MD83	McDonnell Douglas	MD-80	MD-83	JET	265	OUT_OF_PRODUCTION	false	https://www.md-80.com/mcdonnell-douglas-md-80/chronologie-der-md-80/1995-1999/
+MD87	McDonnell Douglas	MD-80	MD-87	JET	75	OUT_OF_PRODUCTION	false	https://www.md-80.com/mcdonnell-douglas-md-80/chronologie-der-md-80/1995-1999/
+MD88	McDonnell Douglas	MD-80	MD-88	JET	150	OUT_OF_PRODUCTION	false	https://www.md-80.com/mcdonnell-douglas-md-80/chronologie-der-md-80/1995-1999/
 MD90	McDonnell Douglas	MD-90	MD-90	JET	116	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
 DC3	Douglas	DC-3	DC-3/C-47	PISTON	16000	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 DC6	Douglas	DC-6	DC-6	PISTON	704	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026

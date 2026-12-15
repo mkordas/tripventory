@@ -87,6 +87,28 @@ class AircraftCatalogTest {
     }
 
     @Test
+    fun md80ProductionIsPartitionedByVariantRatherThanRepeated() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv")).filter { it.family == "MD-80" }
+        assertEquals(mapOf("MD81" to 132, "MD82" to 569, "MD83" to 265, "MD87" to 75, "MD88" to 150),
+            types.associate { it.icao to it.produced })
+        assertEquals(1191, types.sumOf { it.produced })
+        assertTrue(types.all { it.productionStatus == "OUT_OF_PRODUCTION" && it.source.startsWith("https://") })
+    }
+
+    @Test
+    fun a220AndDreamlinerHaveDatedVariantDeliveryProxies() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv")).associateBy { it.icao }
+        val expected = mapOf("BCS1" to 75, "BCS3" to 494, "B788" to 401, "B789" to 782, "B78X" to 146)
+        expected.forEach { (icao, count) ->
+            assertEquals(count, types.getValue(icao).produced)
+            assertEquals("IN_PRODUCTION", types.getValue(icao).productionStatus)
+            assertTrue(types.getValue(icao).source.startsWith("https://"))
+        }
+        assertEquals(569, types.getValue("BCS1").produced + types.getValue("BCS3").produced)
+        assertEquals(1329, listOf("B788", "B789", "B78X").sumOf { types.getValue(it).produced })
+    }
+
+    @Test
     fun charterCarriersHaveCanonicalOperatorRecords() {
         val airlines = AirlineCatalog.parse(resource("airlines.tsv")).associateBy { it.icao }
         val expected = mapOf("ENT" to "E4", "RYS" to "RR", "TVS" to "QS", "SQP" to "PQ", "SEH" to "GQ",

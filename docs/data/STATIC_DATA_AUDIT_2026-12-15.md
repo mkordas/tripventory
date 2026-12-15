@@ -45,3 +45,9 @@
 - Keep generator inputs and sorted backend projection synchronized. Add identity regression coverage. Merge current main without changes to the preview workflow.
 
 - Reject orphaned components, wrong parent-scoped IDs, globally duplicate geometry IDs, invalid coordinates and inconsistent declared counts in the actual backend loader before the importer writes anything. Mirror ID constraints in the offline audit; regression fixtures cover malformed inputs.
+
+## Eighth pass: aircraft variant data
+- Add missing Airbus A220-100 (BCS1) and A220-300 (BCS3), already present in the IATA display-name lookup; designators verified against https://www.faa.gov/air_traffic/publications/atpubs/foa_html/appendix_3.html. November 2026 delivery totals 75/494 from https://en.wikipedia.org/wiki/List_of_Airbus_A220_orders_and_deliveries#By_type serve as lower-bound proxies, not literal airframes manufactured. Boeing 787 values 401/782/146 from https://en.wikipedia.org/wiki/List_of_Boeing_787_orders_and_deliveries#Orders_and_deliveries_by_type_and_year; the -8 still has outstanding orders and 2026 deliveries, so it is not classified as discontinued. Verify against original manufacturer spreadsheets in a future source review.
+- MD-80 family total 1,191 was incorrectly assigned to MD-82 alone. Add MD-81 (132), correct MD-82 (569), MD-83 (265) and MD-88 (150), retain MD-87 (75), with per-row historical source https://www.md-80.com/mcdonnell-douglas-md-80/chronologie-der-md-80/1995-1999/. No double-counting between those variants. Existing type keys are preserved.
+- Airport/global population/tourism evidence and other aircraft variants remain open. No schema or rarity-policy change; the underlying numbers may affect derived rarity.
+- Latest airline brand workflow failed during apt update with Microsoft package repository HTTP 403 (not a catalogue assertion); do not disable the import gate. Current main merged with no overlapping files.
