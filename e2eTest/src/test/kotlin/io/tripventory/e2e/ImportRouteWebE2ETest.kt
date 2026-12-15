@@ -11,7 +11,8 @@ class ImportRouteWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `pasted route dates each leg and review sends the legs to the CSV preview`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights/import")
-        page.fillCompose("Airport codes", "KRK → WAW → TPE")
+        // ASCII hyphens: the arrow separators are accepted by the parser but are not reliably typed through the browser keyboard.
+        page.fillCompose("Airport codes", "KRK-WAW-TPE")
         page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Build legs")).clickCompose()
         page.getByText("Leg 1: KRK → WAW", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Leg 2: WAW → TPE", Page.GetByTextOptions().setExact(true)).waitFor()
