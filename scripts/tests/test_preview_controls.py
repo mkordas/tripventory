@@ -65,7 +65,7 @@ if a[0] == "api":
         if a[-1].startswith("[.parents"):
             print("6"*40+":"+("9" if mode == "wrong-parents" else "1")*40)
         else:
-            print("2"*40)
+            print(("9" if mode == "different" and path.endswith("8"*40) else "2")*40)
     elif "/git/trees/" in path:
         out({"tree":[{"path":p,"sha":"3"*40} for p in ["backend","composeApp","shared","gradle","build.gradle.kts","settings.gradle.kts","gradle.properties","gradlew","catalogue-art","kotlin-js-store",".gitattributes"]]})
     elif "/contents/" in path:
@@ -149,13 +149,15 @@ elif a[:2] == ["run", "download"]:
     name = a[a.index("-n")+1]
     d = Path(a[a.index("-D")+1])
     d.mkdir(parents=True, exist_ok=True)
-    if name == "web-e2e-preview-tree":
-        (d/"preview-tree.txt").write_text(("2" if mode == "exact" else "9")*40+"\n")
+    if name == "web-e2e-revision":
+        (d/"web-e2e-revision.txt").write_text("8"*40+"\n")
     elif name == "web-e2e-backend-jar" or name.startswith("preview-backend-"):
         (d/"backend-test.jar").write_bytes(b"jar")
     elif name == "web-e2e-wasm-dist" or name.startswith("preview-web-"):
         (d/"index.html").write_text("<html>")
         (d/"composeApp.js").write_text("bundle")
+        if mode != "development-artifact":
+            (d/"preview-web-mode.txt").write_text("production-v1\n")
     else:
         sys.exit(9)
 elif a[:2] == ["codespace","ports"] and "--json" in a:
@@ -311,6 +313,12 @@ class PreviewControlsTest(unittest.TestCase):
         with tarfile.open(self.directory / "preview.tar.gz", "r:gz") as archive:
             self.assertEqual(SHA, archive.extractfile("./head").read().decode().strip())
             self.assertEqual(b"jar", archive.extractfile("./app.jar").read())
+            self.assertEqual(b"production-v1\n", archive.extractfile("./web/preview-web-mode.txt").read())
+
+    def test_development_ci_artifact_is_not_reused(self):
+        self.succeeded(self.run_script("preview-prepare.sh", "development-artifact", "resolve"))
+        self.assertIn("cached=false", self.output.read_text())
+        self.assertFalse((self.directory / "preview.tar.gz").exists())
 
     def test_different_merge_tree_is_not_reused(self):
         self.succeeded(self.run_script("preview-prepare.sh", "different", "resolve"))
@@ -428,6 +436,8 @@ class PreviewControlsTest(unittest.TestCase):
         (bundle / "web").mkdir(parents=True)
         for path, content in (("app.jar", "jar"), ("web/index.html", "html"), ("web/composeApp.js", "js"), ("head", SHA), ("backend-key", "4"*64)):
             (bundle / path).write_text(content)
+        self.assertEqual("MISS", inspect())
+        (bundle / "web/preview-web-mode.txt").write_text("production-v1")
         self.assertEqual("CACHED", inspect())
         (bundle / "head").write_text("0"*40)
         self.assertEqual("MISS", inspect())
@@ -437,7 +447,7 @@ class PreviewControlsTest(unittest.TestCase):
         home.mkdir()
         scope = "/preview/p5-" + SHA + "-" + "a"*32
         (home / "scope").write_text(scope)
-        (home / "ready").write_text("5:" + SHA + ":" + "4"*64)
+        (home / "ready").write_text("5:" + SHA + ":" + "4"*64 + ":production-v1")
         curl = self.directory / "curl"
         curl.write_text("""#!/usr/bin/env python3
 import sys, os, json
