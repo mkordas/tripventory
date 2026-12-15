@@ -1,0 +1,471 @@
+name: On-demand PR preview
+run-name: ${{ github.event_name == 'pull_request_target' && github.event.sender.login == github.repository_owner && github.triggering_actor == github.repository_owner && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.ref == github.event.repository.default_branch && (github.event.label.name == 'preview' || github.event.label.name == 'preview-stop') && format('TV preview request {0} PR {1} {2}', github.event.label.name, github.event.pull_request.number, github.event.pull_request.head.sha) || 'Preview setup / ignored event' }}
+on:
+  pull_request_target:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Setup labels or verify the stored owner token without starting compute
+        type: choice
+        options: [setup-labels, check-token]
+        default: setup-labels
+permissions: {}
+# Only explicit owner requests run. Build work never holds the machine-control lock.
+env:
+  PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
+  PREVIEW_PR: ${{ github.event.pull_request.number }}
+  PREVIEW_BASE_SHA: ${{ github.sha }}
+  PREVIEW_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+
+jobs:
+  setup-labels:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'setup-labels' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    steps:
+      - name: Create request labels (no compute environment starts)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --silent "repos/$GITHUB_REPOSITORY/labels/preview" ||
+            gh api "repos/$GITHUB_REPOSITORY/labels" -f name=preview -f color=0E8A16 -f description='Request current PR revision in the shared preview'
+          gh api --silent "repos/$GITHUB_REPOSITORY/labels/preview-stop" ||
+            gh api "repos/$GITHUB_REPOSITORY/labels" -f name=preview-stop -f color=B60205 -f description='Stop the shared preview now'
+
+  check-token:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'check-token' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    environment: tripventory-preview
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify the actual stored owner token (no Codespace start)
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+        run: bash scripts/preview-auth.sh
+
+  fast:
+    if: >-
+      github.event_name == 'pull_request_target' &&
+      github.event.sender.login == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      github.event.label.name == 'preview'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: tripventory-preview-control
+      queue: max
+    environment: tripventory-preview
+    permissions:
+      contents: read
+      actions: write
+      issues: write
+      pull-requests: write
+    outputs:
+      sha: ${{ steps.meta.outputs.sha }}
+      tree: ${{ steps.meta.outputs.tree }}
+      backend_key: ${{ steps.meta.outputs.backend_key }}
+      web_key: ${{ steps.meta.outputs.web_key }}
+      needs_build: ${{ steps.resolve.outputs.cached == 'false' && 'true' || 'false' }}
+      url: ${{ steps.probe.outputs.url || steps.deploy.outputs.url }}
+      expires_at: ${{ steps.probe.outputs.expires_at || steps.deploy.outputs.expires_at }}
+      codespace: ${{ steps.probe.outputs.codespace || steps.deploy.outputs.codespace }}
+      marker: ${{ steps.probe.outputs.marker || steps.deploy.outputs.marker }}
+      source: ${{ steps.probe.outputs.url != '' && 'Codespace disk' || steps.resolve.outputs.source }}
+    steps:
+      # Trusted control code only; no PR checkout or execution of PR code on the runner.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify request is still latest
+        id: current
+        env:
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+        run: bash scripts/preview-request.sh
+      - name: Consume request label
+        if: steps.current.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --silent -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/labels/preview" ||
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/labels" |
+              jq -e 'all(.[]; .name != "preview")' >/dev/null
+      - name: Acknowledge preview request in PR
+        if: steps.current.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          body="$(printf '<!-- tripventory-preview -->\n**Preview starting.** [Watch this deployment](%s). The label was consumed; do not re-add it while this request is running.\n\n[Manage Codespaces](https://github.com/codespaces)' "$run_url")"
+          comment="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/comments?per_page=100" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- tripventory-preview -->"))) | .id' | tail -n 1)"
+          if [[ -n "$comment" ]]; then
+            gh api --silent -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment" -f body="$body"
+          else
+            gh api --silent -X POST "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/comments" -f body="$body"
+          fi
+      - name: Resolve exact compatible source and component fingerprints
+        id: meta
+        if: steps.current.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/preview-prepare.sh metadata
+      - name: Reuse the existing Codespace disk before downloading or building
+        id: probe
+        if: steps.current.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+          PREVIEW_MODE: preview-probe
+          PREVIEW_SHA: ${{ steps.meta.outputs.sha }}
+          PREVIEW_BACKEND_KEY: ${{ steps.meta.outputs.backend_key }}
+        run: bash scripts/preview-launch.sh
+      - name: Reuse exact retained or normal-CI artifacts
+        id: resolve
+        if: steps.probe.outputs.miss == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_EFFECTIVE_SHA: ${{ steps.meta.outputs.sha }}
+          PREVIEW_SOURCE_TREE: ${{ steps.meta.outputs.tree }}
+          PREVIEW_BACKEND_KEY: ${{ steps.meta.outputs.backend_key }}
+          PREVIEW_WEB_KEY: ${{ steps.meta.outputs.web_key }}
+        run: bash scripts/preview-prepare.sh resolve
+      - name: Stop the replaced preview before a slow cache-miss build
+        if: steps.resolve.outputs.cached == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+          PREVIEW_MODE: preview-stop
+        run: bash scripts/preview-launch.sh
+      - name: Deploy exact cached artifact without compiling
+        id: deploy
+        if: steps.resolve.outputs.cached == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+          PREVIEW_MODE: preview
+          PREVIEW_SHA: ${{ steps.meta.outputs.sha }}
+          PREVIEW_BACKEND_KEY: ${{ steps.meta.outputs.backend_key }}
+          PREVIEW_ARCHIVE: ${{ runner.temp }}/preview.tar.gz
+        run: bash scripts/preview-launch.sh
+
+  build:
+    needs: fast
+    if: needs.fast.result == 'success' && needs.fast.outputs.needs_build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    # Stale builds check request order at both ends; a late-arriving old build must not cancel a newer one.
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PREVIEW_EFFECTIVE_SHA: ${{ needs.fast.outputs.sha }}
+      PREVIEW_SOURCE_TREE: ${{ needs.fast.outputs.tree }}
+      PREVIEW_BACKEND_KEY: ${{ needs.fast.outputs.backend_key }}
+      PREVIEW_WEB_KEY: ${{ needs.fast.outputs.web_key }}
+    outputs:
+      ready: ${{ steps.packed.outputs.ready }}
+      source: ${{ steps.packed.outputs.source }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - name: Skip stale build requests
+        id: current
+        env:
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+        run: bash control/scripts/preview-request.sh
+      - name: Restore independently cached backend and Wasm components
+        id: components
+        if: steps.current.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash control/scripts/preview-prepare.sh components
+      - uses: actions/checkout@v5
+        if: steps.current.outputs.current == 'true' && (steps.components.outputs.backend != 'true' || steps.components.outputs.web != 'true')
+        with:
+          ref: ${{ needs.fast.outputs.sha }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        if: steps.current.outputs.current == 'true' && (steps.components.outputs.backend != 'true' || steps.components.outputs.web != 'true')
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache/restore@v5
+        if: steps.current.outputs.current == 'true' && (steps.components.outputs.backend != 'true' || steps.components.outputs.web != 'true')
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('source/gradle/wrapper/gradle-wrapper.properties') }}
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.current.outputs.current == 'true' && (steps.components.outputs.backend != 'true' || steps.components.outputs.web != 'true')
+        with:
+          cache-read-only: true
+      - name: Compile only missing components (no personal token or environment secrets)
+        if: steps.current.outputs.current == 'true' && (steps.components.outputs.backend != 'true' || steps.components.outputs.web != 'true')
+        working-directory: source
+        env:
+          HAVE_BACKEND: ${{ steps.components.outputs.backend }}
+          HAVE_WEB: ${{ steps.components.outputs.web }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$PREVIEW_EFFECTIVE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$PREVIEW_SOURCE_TREE"
+          tasks=()
+          [[ "$HAVE_BACKEND" == true ]] || tasks+=(:backend:bootJar)
+          [[ "$HAVE_WEB" == true ]] || tasks+=(:composeApp:wasmJsBrowserDevelopmentExecutableDistribution)
+          ./gradlew --no-daemon -Ptripventory.webOnly=true "${tasks[@]}"
+      - name: Recheck request before publishing
+        id: still-current
+        if: steps.current.outputs.current == 'true'
+        env:
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+        run: bash control/scripts/preview-request.sh
+      - uses: actions/upload-artifact@v5
+        if: steps.still-current.outputs.current == 'true' && steps.components.outputs.backend != 'true'
+        with:
+          name: preview-backend-${{ needs.fast.outputs.backend_key }}
+          path: |
+            source/backend/build/libs/backend-*.jar
+            !source/backend/build/libs/*-plain.jar
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+      - uses: actions/upload-artifact@v5
+        if: steps.still-current.outputs.current == 'true' && steps.components.outputs.web != 'true'
+        with:
+          name: preview-web-${{ needs.fast.outputs.web_key }}
+          path: source/composeApp/build/dist/wasmJs/developmentExecutable/
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+      - name: Pack exact preview bundle
+        id: packed
+        if: steps.still-current.outputs.current == 'true'
+        env:
+          HAVE_BACKEND: ${{ steps.components.outputs.backend }}
+          HAVE_WEB: ${{ steps.components.outputs.web }}
+        run: |
+          backend=source/backend/build/libs
+          web=source/composeApp/build/dist/wasmJs/developmentExecutable
+          [[ "$HAVE_BACKEND" != true ]] || backend="$RUNNER_TEMP/preview-components/backend"
+          [[ "$HAVE_WEB" != true ]] || web="$RUNNER_TEMP/preview-components/web"
+          bash control/scripts/preview-prepare.sh pack "$backend" "$web" "$PREVIEW_EFFECTIVE_SHA" "$PREVIEW_BACKEND_KEY"
+          printf 'ready=true\nsource=%s\n' "backend cache: $HAVE_BACKEND, web cache: $HAVE_WEB" >>"$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v5
+        if: steps.packed.outputs.ready == 'true'
+        with:
+          name: preview-${{ needs.fast.outputs.sha }}
+          path: ${{ runner.temp }}/preview.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
+
+  launch:
+    needs: [fast, build]
+    if: needs.build.result == 'success' && needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: tripventory-preview-control
+      queue: max
+    environment: tripventory-preview
+    permissions:
+      contents: read
+      actions: write
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+      expires_at: ${{ steps.deploy.outputs.expires_at }}
+      codespace: ${{ steps.deploy.outputs.codespace }}
+      marker: ${{ steps.deploy.outputs.marker }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Do not start a superseded build
+        id: current
+        env:
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+        run: bash scripts/preview-request.sh
+      - uses: actions/download-artifact@v5
+        if: steps.current.outputs.current == 'true'
+        with:
+          name: preview-${{ needs.fast.outputs.sha }}
+          path: ${{ runner.temp }}/preview
+      - name: Deploy exact built artifact
+        id: deploy
+        if: steps.current.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+          PREVIEW_MODE: preview
+          PREVIEW_SHA: ${{ needs.fast.outputs.sha }}
+          PREVIEW_BACKEND_KEY: ${{ needs.fast.outputs.backend_key }}
+          PREVIEW_ARCHIVE: ${{ runner.temp }}/preview/preview.tar.gz
+        run: bash scripts/preview-launch.sh
+
+  stop:
+    if: >-
+      github.event_name == 'pull_request_target' &&
+      github.event.sender.login == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      github.event.label.name == 'preview-stop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    concurrency:
+      group: tripventory-preview-control
+      queue: max
+    environment: tripventory-preview
+    permissions:
+      contents: read
+      actions: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify request is still latest
+        id: current
+        env:
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+        run: bash scripts/preview-request.sh
+      - name: Stop without waking, downloading or building
+        if: steps.current.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+          PREVIEW_MODE: preview-stop
+        run: bash scripts/preview-launch.sh
+      - name: Release stop label
+        if: '!cancelled() && steps.current.outputs.current == ''true'''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --silent -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/labels/preview-stop" ||
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/labels" |
+              jq -e 'all(.[]; .name != "preview-stop")' >/dev/null
+
+  report:
+    needs: [fast, build, launch, stop]
+    if: >-
+      !cancelled() && github.event_name == 'pull_request_target' &&
+      github.event.sender.login == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      (github.event.label.name == 'preview' || github.event.label.name == 'preview-stop')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    concurrency:
+      group: tripventory-preview-comment-${{ github.event.pull_request.number }}
+      queue: max
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Never publish stale success
+        id: current
+        env:
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+        run: bash scripts/preview-request.sh
+      - name: Update preview comment
+        if: steps.current.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ github.event.label.name }}
+          STOP_RESULT: ${{ needs.stop.result }}
+          SHA: ${{ needs.fast.outputs.sha }}
+          URL: ${{ needs.fast.outputs.url || needs.launch.outputs.url }}
+          SOURCE: ${{ needs.fast.outputs.url != '' && needs.fast.outputs.source || needs.build.outputs.source }}
+          EXPIRES_AT: ${{ needs.fast.outputs.expires_at || needs.launch.outputs.expires_at }}
+          CODESPACE: ${{ needs.fast.outputs.codespace || needs.launch.outputs.codespace }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [[ "$LABEL" == preview && -n "$URL" && "$EXPIRES_AT" =~ ^[0-9]+$ ]]; then
+            deadline="$(date -u -d "@$EXPIRES_AT" '+%H:%M UTC')"
+            body="**[Open Preview]($URL)** · **[Manage / stop now](https://github.com/codespaces)**
+
+          Requested PR head: **$PREVIEW_SHA** · effective revision: **$SHA** (may include the verified test merge with main) · artifact: $SOURCE · idle: 5 min · automatic stop requested at $deadline.
+
+          Native CLI stop: gh codespace stop -c $CODESPACE
+
+          Re-add **preview** to deploy or extend. Add **preview-stop** to request shutdown. Older links are scoped to their original app instance and cannot access a replacement database."
+          elif [[ "$STOP_RESULT" == success && "$LABEL" == preview-stop ]]; then
+            body="**Shared preview stop requested.** [Manage Codespaces](https://github.com/codespaces). Add **preview** to request it again."
+          else
+            body="**Preview request failed or was superseded.** [Inspect the run]($run_url). No ready link is published. Check the failed step for the specific reason. If cleanup failed, [stop the managed machine manually](https://github.com/codespaces) before retrying."
+          fi
+          body="$(printf '<!-- tripventory-preview -->\n%s\n\n[Request run](%s)' "$body" "$run_url")"
+          comment="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/comments?per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- tripventory-preview -->"))) | .id' | tail -n 1)"
+          if [[ -n "$comment" ]]; then
+            gh api --silent -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment" -f body="$body"
+          else
+            gh api --silent -X POST "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/comments" -f body="$body"
+          fi
+
+  session-lease:
+    needs: [fast, launch]
+    if: >-
+      !cancelled() && (needs.fast.outputs.url != '' || needs.launch.outputs.url != '')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    permissions: {}
+    outputs:
+      codespace: ${{ needs.fast.outputs.codespace || needs.launch.outputs.codespace }}
+      marker: ${{ needs.fast.outputs.marker || needs.launch.outputs.marker }}
+    steps:
+      - name: Wait until the session deadline outside the Codespace
+        env:
+          EXPIRES_AT: ${{ needs.fast.outputs.expires_at || needs.launch.outputs.expires_at }}
+        run: |
+          [[ "$EXPIRES_AT" =~ ^[0-9]+$ ]]
+          remaining=$((EXPIRES_AT - $(date +%s)))
+          if (( remaining > 0 )); then sleep "$remaining"; fi
+
+  expire:
+    needs: session-lease
+    if: '!cancelled() && needs.session-lease.result == ''success'''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    concurrency:
+      group: tripventory-preview-control
+      queue: max
+    environment: tripventory-preview
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Stop only the exact expired lease without waking the machine
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+          PREVIEW_MODE: preview-expire
+          PREVIEW_EXPECTED_CODESPACE: ${{ needs.session-lease.outputs.codespace }}
+          PREVIEW_EXPECTED_MARKER: ${{ needs.session-lease.outputs.marker }}
+        run: bash scripts/preview-launch.sh

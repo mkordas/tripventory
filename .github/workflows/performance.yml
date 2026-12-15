@@ -1,0 +1,57 @@
+name: Continuous performance comparison
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'backend/**'
+      - 'shared/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradle.properties'
+      - '*.gradle.kts'
+      - '.github/workflows/performance.yml'
+      - 'scripts/performance_compare.py'
+      - 'scripts/tests/test_performance_compare.py'
+permissions:
+  contents: read
+concurrency:
+  group: performance-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    name: Paired JVM / PostGIS benchmarks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@v5
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('candidate/gradle/wrapper/gradle-wrapper.properties', 'baseline/gradle/wrapper/gradle-wrapper.properties') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test comparison policy
+        working-directory: candidate
+        run: python3 -m unittest discover -s scripts/tests -p test_performance_compare.py
+      - name: Compare exact base and proposed merge on one runner
+        env:
+          TRIPVENTORY_PERF_ALIAS_ROWS: '200000'
+        run: python3 candidate/scripts/performance_compare.py baseline candidate "$RUNNER_TEMP/performance-results"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: performance-comparison
+          path: ${{ runner.temp }}/performance-results
+          if-no-files-found: warn
+          retention-days: 7

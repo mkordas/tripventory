@@ -1,6 +1,8 @@
 package io.tripventory.backend
 
 import io.tripventory.shared.domain.TravelMode
+import io.tripventory.visits.domain.VisitDatePrecision
+import io.tripventory.visits.domain.VisitDateRange
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -77,6 +79,31 @@ class LocalDemoDataTest {
             assertTrue(trip.cities.all { it.city in cities }, trip.cities.toString())
             if (trip.startTime != null) assertTrue(trip.startsOn !in flightDays && trip.endsOn !in flightDays)
         }
+    }
+
+    @Test
+    fun litePreviewHasTenNonOverlappingFlightsAndSmallRepresentativeHistory() {
+        val flights = LocalDemoData.previewFlights()
+        assertEquals(10, flights.size)
+        assertEquals(2, flights.count { it.departureDate(today).isAfter(today) })
+        assertEquals(2, flights.count { it.date.startsWith("-") })
+        val intervals = flights.map { flight ->
+            val from = airports.getValue(flight.origin)
+            val to = airports.getValue(flight.destination)
+            val departure = flight.departureLocal(today).atZone(ZoneId.of(from.timeZone!!)).toInstant()
+            departure to departure.plus(Duration.ofMinutes(LocalDemoData.blockMinutes(from, to)))
+        }.sortedBy { it.first }
+        intervals.zipWithNext().forEach { (left, right) -> assertTrue(!right.first.isBefore(left.second)) }
+        val visits = LocalDemoData.previewVisits()
+        assertEquals(6, visits.size)
+        assertEquals(setOf("UNKNOWN", "YEAR", "MONTH", "DATE_RANGE", "EXACT_DAY"), visits.map { it.precision }.toSet())
+        visits.forEach { visit ->
+            VisitDateRange.normalize(VisitDatePrecision.valueOf(visit.precision), visit.startsOn, visit.endsOn)
+        }
+        val trips = LocalDemoData.previewRoadTrips()
+        assertEquals(2, trips.size)
+        assertTrue(trips.any { trip -> trip.cities.any { it.transit } })
+        assertTrue(trips.flatMap { it.cities }.all { stop -> stop.city == "Kraków" || places.any { it.city == stop.city } })
     }
 
     @Test

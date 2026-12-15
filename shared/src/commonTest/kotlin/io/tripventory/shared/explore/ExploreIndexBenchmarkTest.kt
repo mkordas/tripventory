@@ -34,17 +34,17 @@ class ExploreIndexBenchmarkTest {
         val clock = TimeSource.Monotonic
         val buildMark = clock.markNow()
         val index = ExploreIndex(places)
-        val buildMs = buildMark.elapsedNow().inWholeMilliseconds
+        val buildMs = buildMark.elapsedNow().inWholeNanoseconds / 1_000_000.0
 
         val queryMark = clock.markNow()
         val viewportResult = index.query(viewportQuery, state)
         val viewportNodes = index.nodes(viewportQuery, state, zoom = 6)
-        val viewportMs = queryMark.elapsedNow().inWholeMilliseconds
+        val viewportMs = queryMark.elapsedNow().inWholeNanoseconds / 1_000_000.0
 
         val globalMark = clock.markNow()
         val globalResult = index.query(globalQuery, state)
         val globalNodes = index.nodes(globalQuery, state, zoom = 3)
-        val globalMs = globalMark.elapsedNow().inWholeMilliseconds
+        val globalMs = globalMark.elapsedNow().inWholeNanoseconds / 1_000_000.0
 
         // Correctness checks at 20k scale.
         assertEquals(20_000, index.size)
@@ -67,6 +67,29 @@ class ExploreIndexBenchmarkTest {
             }
         }
         assertEquals(globalResult.mappedCounts.total, coveredGlobal)
+
+        // Keep the original single-run guardrails and collect an independent steady-state median
+        // for paired CI comparison. Use the same catalogue and queries in both revisions.
+        fun medianMs(block: () -> Unit): Double = List(15) {
+            val mark = clock.markNow()
+            block()
+            mark.elapsedNow().inWholeNanoseconds / 1_000_000.0
+        }.sorted()[7]
+
+        val buildMedian = medianMs {
+            assertEquals(20_000, ExploreIndex(places).size)
+        }
+        val viewportMedian = medianMs {
+            index.query(viewportQuery, state)
+            index.nodes(viewportQuery, state, zoom = 6)
+        }
+        val globalMedian = medianMs {
+            index.query(globalQuery, state)
+            index.nodes(globalQuery, state, zoom = 3)
+        }
+        println("TRIPVENTORY_BENCHMARK explore.build.p50 $buildMedian")
+        println("TRIPVENTORY_BENCHMARK explore.viewport.p50 $viewportMedian")
+        println("TRIPVENTORY_BENCHMARK explore.global.p50 $globalMedian")
 
         // Guardrail ceilings (generous for slow CI runners, while logging real timings).
         println("ExploreIndex 20k benchmark: build=${buildMs}ms, viewport(query+nodes)=${viewportMs}ms, global(query+nodes)=${globalMs}ms")
