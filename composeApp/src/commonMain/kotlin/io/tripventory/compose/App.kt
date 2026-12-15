@@ -287,6 +287,11 @@ fun App(
     var roadTripPrefill by remember { mutableStateOf<List<PlaceDto>?>(null) }
     val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
+    val overviewRefreshKey = listOf(state.savedFlights.size, pendingMutations.size, pendingMutations.map { it.state }, overviewVisitRevision)
+    val overviewSights = rememberOverviewSights(
+        api = activeTravelDataApi, readCache = readCache, languageTag = activeLanguageTag,
+        accountNamespace = accountNamespace, refreshKey = overviewRefreshKey, enabled = route == AppRoute.Overview
+    )
     val rarestFinds = rememberRarestFinds(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
         languageTag = activeLanguageTag,
@@ -358,10 +363,17 @@ fun App(
             androidx.compose.foundation.text.selection.SelectionContainer {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val expandedLayout = maxWidth >= 840.dp
+                val railWidth = if (expandedLayout) 96.dp else 0.dp
+                val mainContentMaxWidth = 1040.dp
+                val bodyWidth = maxWidth - railWidth
+                val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
+                // The centered list already clears the 56 dp FAB in the side gutter on wide screens.
+                // Keep 8 dp between the FAB and the content, or reserve vertical scroll clearance.
+                val bottomContentPadding = if (hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp) 96.dp else 20.dp
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
-                            modifier = Modifier.width(96.dp),
+                            modifier = Modifier.width(railWidth),
                             containerColor = MaterialTheme.colorScheme.surface,
                             header = {
                                 Text(
@@ -404,8 +416,8 @@ fun App(
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = 1040.dp).fillMaxSize().testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item {
@@ -430,7 +442,27 @@ fun App(
                             }
                         }
                         if (selectedDestination == AppDestination.OVERVIEW) {
-                            Text(strings.text(UiText.APP_TAGLINE), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Text(
+                                    strings.text(UiText.APP_TAGLINE),
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                if (route != AppRoute.Trash) {
+                                    io.tripventory.compose.wrapped.OverviewWorldmark(
+                                        api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
+                                        aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState.summary, pendingMutations),
+                                        localRevision = offlineCopyStatus.worldmarkRevision,
+                                        showLabel = expandedLayout,
+                                        onOpen = { navigate(AppRoute.WrappedWorldmark) }
+                                    )
+                                }
+                            }
                             if (googleAuthProvider != null && googleAccount != null) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
@@ -458,12 +490,12 @@ fun App(
                     item {
                         OverviewTravelCard(
                             api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
-                            accountNamespace = accountNamespace, year = selectedRecapYear,
+                            accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
                             onYearSelected = controller::selectRecapYear,
                             onOpenSettings = { showOptionsDialog = true },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
-                            refreshKey = Triple(state.savedFlights.size, pendingMutations.size, pendingMutations.map { it.state }),
+                            refreshKey = overviewRefreshKey,
                             countryPrefsVersion = countryPrefsVersion,
                             onCountryPreferencesChanged = { countryPrefsVersion++ },
                             logbook = activeLogbookApi,
@@ -477,7 +509,7 @@ fun App(
                             onOpenMarginNoteRoute = { navigate(it) }
                         )
                     }
-                    item {
+                    if (dashboardOverviewPanelVisible(dashboardState)) item {
                         DashboardOverviewPanel(
                             dashboardState = dashboardState,
                             strings = strings,
@@ -486,18 +518,9 @@ fun App(
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlightImport = { navigate(AppRoute.FlightImport) },
                             firstAtlasDismissed = firstAtlasDismissed,
-                            onDismissFirstAtlas = { firstAtlasDismissed = true },
-                            header = {
-                                io.tripventory.compose.wrapped.OverviewWorldmark(
-                                    api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
-                                    aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState.summary, pendingMutations),
-                                    localRevision = offlineCopyStatus.worldmarkRevision,
-                                    onOpen = { navigate(AppRoute.WrappedWorldmark) }
-                                )
-                            }
+                            onDismissFirstAtlas = { firstAtlasDismissed = true }
                         )
                     }
-                    item { HomeWorldCollections(api = activeTravelDataApi, languageTag = activeLanguageTag, accountNamespace = accountNamespace) }
                     if (overviewPrefs.showRarityVaultPreview) {
                         item {
                             OverviewRarestFindsBand(
@@ -787,7 +810,7 @@ fun App(
                     }
                 }
             }}
-                            if (pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }) {
+                            if (hasSyncConflicts) {
                                 OutlinedButton(
                                     onClick = { showConflictDrawer = true },
                                     modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
