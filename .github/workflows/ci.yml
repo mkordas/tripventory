@@ -30,6 +30,7 @@ jobs:
       android: ${{ steps.flags.outputs.android }}
       ios: ${{ steps.flags.outputs.ios }}
       ui: ${{ steps.flags.outputs.ui }}
+      airline_visual: ${{ steps.airline-visual.outputs.enabled }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -57,6 +58,17 @@ jobs:
             # schedule and workflow_dispatch keep the full matrix.
             *) printf 'jvm=true\nweb=true\nandroid=true\nios=true\nui=false\n' ;;
           esac | tee -a "$GITHUB_OUTPUT"
+      - name: Select targeted airline visual sweep
+        id: airline-visual
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          enabled=false
+          if [ -n "$BASE_SHA" ]; then
+            changed="$(git diff --name-only --no-renames "$BASE_SHA"...HEAD)"
+            if grep -Eq '(^composeApp/src/commonMain/composeResources/files/catalogue/airline-|/FlightAirline(Artwork|Brand|Identities)\.kt$|/FlightsWebE2ETest\.kt$)' <<< "$changed"; then enabled=true; fi
+          fi
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
 
   digest:
     name: Agent context digest
@@ -299,6 +311,7 @@ jobs:
       TRIPVENTORY_E2E_BROWSER: ${{ matrix.browser }}
       TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || 'smoke' }}
       TRIPVENTORY_E2E_INSTALL_DEPS: "true"
+      TRIPVENTORY_AIRLINE_VISUAL_AUDIT: ${{ needs.changes.outputs.airline_visual }}
       TRIPVENTORY_WEB_DIST_DIR: ${{ github.workspace }}/build/ci-web-e2e/web
     steps:
       - uses: actions/checkout@v5

@@ -144,6 +144,162 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-detail-wordmark-phone-dark-3x")
     }
 
+    // Expensive evidence sweep only on airline artwork/renderer changes. Each cell is
+    // an unscaled crop from the actual Compose flight detail, not a reconstruction.
+    private data class MarkFixture(val code: String, val name: String, val asset: String, val date: String = "2026-12-15")
+
+    private val globalMarks = listOf(
+        MarkFixture("LH", "Lufthansa", "airline-vectors/220df903291006f6913b9915f50e75aec55880a8.tsv"),
+        MarkFixture("LO", "LOT Polish Airlines", "airline-vectors/087b8b898e3875b841d7b3ab79426dc8b8187b15.tsv"),
+        MarkFixture("FR", "Ryanair", "airline-vectors/76c048505e5612efd43bbd11318f217012d82eec.tsv"),
+        MarkFixture("W6", "Wizz Air", "airline-vectors/c82fc285e5f0853f5090ca6679d873b9a3e1710a.tsv"),
+        MarkFixture("EK", "Emirates", "airline-vectors/116e87a2925fabccda5aeacc8bf1852a4a484d3e.tsv"),
+        MarkFixture("QR", "Qatar Airways", "airline-vectors/201f69278f64daabd88517b8cca230e83844af61.tsv"),
+        MarkFixture("AF", "Air France", "airline-vectors/884d26b0db25c0e252706a831bd1accd2cf87ed5.tsv"),
+        MarkFixture("BA", "British Airways", "airline-hd/573b40d68c762415231339f5a59a904040593410.png"),
+        MarkFixture("U2", "easyJet", "airline-vectors/cbed9a60064b328aa4d69e59b7005cc14af5fb28.tsv"),
+        MarkFixture("NZ", "Air New Zealand", "airline-vectors/e018fff1e7b1dea4f8e8d9433545cccb29e87a27.tsv"),
+        MarkFixture("FJ", "Fiji Airways", "airline-vectors/e729109c814e1774f355f482e5bae4d7ca3d46e1.tsv"),
+        MarkFixture("WM", "Winair", "airline-vectors/6adcc394af516c65571ab1807803de62bca6c65a.tsv"),
+        MarkFixture("GL", "Air Greenland", "airline-vectors/d0b00d5918ed1a4857d2b41cfb1f87c8c0506e2b.tsv"),
+        MarkFixture("RC", "Atlantic Airways", "airline-vectors/b120b5eb1f69a30c31b1b552a087259a0f836134.tsv"),
+        MarkFixture("VJ", "VietJet Air", "airline-vectors/fa79884ee8c718d431dcc0ffb29a46176313c1fd.tsv"),
+        MarkFixture("NK", "Spirit Airlines", "airline-vectors/bfd80712a7dff1d5bd8c806c7668fff93c2fff4d.tsv", "2025-12-01"),
+        MarkFixture("AB", "Air Berlin", "airline-vectors/b76096b19e01d51c71cba69dce83bca823b85620.tsv", "2016-05-01"),
+        MarkFixture("E4", "Enter Air", "airline-vectors/df7c72a99ab4ce719b979c0fdea2df055c3fd56c.tsv"),
+        MarkFixture("GQ", "SKY express", "airline-hd/a6360975ede82f8b392a49598059295e68d4e023.png"),
+        MarkFixture("PQ", "SkyUp Airlines", "airline-hd/8c9d852737c8b8559cc10e38fa8c88d2b454e742.png"),
+        MarkFixture("RR", "Buzz", "airline-hd/5e42ef7c428c4538ff1762d04f7fb6abdc2cc7a2.png"),
+        MarkFixture("QS", "Smartwings", "airline-hd/61141a19b20bdc8ddde2f30abf14a59e3848a186.png"),
+        MarkFixture("NO", "Neos", "airline-hd/c91c04a63fa6587486cace0bd5820d4be546f44c.png")
+    )
+    private val remoteMarks = listOf(
+        MarkFixture("3R", "Divi Divi Air", "airline-hd/e2638b66ce99f316d8d4b7f4cd727ecc949da6a8.png"),
+        MarkFixture("4Z", "Airlink", "airline-hd/daa2f4556139f58df7f3baa502bdd8f2776fc66d.png"),
+        MarkFixture("GZ", "Air Rarotonga", "airline-hd/21ec06a60c9c02e7aa1d987cf5813d067446ee5a.png"),
+        MarkFixture("PV", "St Barth Commuter", "airline-hd/61668ecbbefdc26057379da2718201a7f559481f.png"),
+        MarkFixture("VT", "Air Tahiti", "airline-hd/bf93be5da6c5eecba830c922c4f63910b4ad8896.png"),
+        MarkFixture("NM", "Air Moana", "airline-hd/5dc57e420708d9911bb90c9ad050517b8afb7a95.png"),
+        MarkFixture("5M", "FlyMontserrat", "airline-hd/6b8802236273dbc36ab2cf9169137fd8e62043b1.png"),
+        MarkFixture("OL", "Samoa Airways", "airline-hd/5d67e44bf203df25c8967f878875508adb51d493.png"),
+        MarkFixture("TY", "Air Calédonie", "airline-hd/9558219500ea4edfda9085a07d717c0a5d8c12d7.png"),
+        MarkFixture("9K", "Cape Air", "airline-hd/7acc08047ea0c328f55ac845701588cf6266c433.png"),
+        MarkFixture("JY", "interCaribbean Airways", "airline-hd/ad4d55c118978d435b87bc095481c54ad1a6c53a.png"),
+        MarkFixture("SB", "Aircalin", "airline-hd/b7e4c9858d2c62e7b1590b3cfc2d5370c51dc5cd.png"),
+        MarkFixture("3C", "Air Chathams", "airline-hd/9b2b24bc3ac3423aef889ed68d776b27df0024af.png"),
+        MarkFixture("Y2", "Air Century", "airline-hd/4d41e61f3166658d6187fb1206bad53e04850767.png"),
+        MarkFixture("DO", "SKYhigh Dominicana", "airline-hd/a5a4bf12ed9cc52daa508c3340243c488a97277a.png"),
+        MarkFixture("TX", "Air Caraïbes", "airline-hd/3199dd342d733dfe472bc65e65f7a44df7cd4486.png"),
+        MarkFixture("SVD", "SVG Air", "airline-hd/f6a8e1649d84245c89075ed8909c58997c7863e4.png")
+    )
+
+    @Test
+    @Tag("smoke")
+    fun `airline artwork audit on narrow phone at one physical pixel per dp`() = withFailureArtifact {
+        auditAirlineArtwork(1)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("hidpi")
+    fun `airline artwork audit on narrow phone at three physical pixels per dp`() = withFailureArtifact {
+        auditAirlineArtwork(3)
+    }
+
+    private fun auditAirlineArtwork(dpr: Int) {
+        org.junit.jupiter.api.Assumptions.assumeTrue(System.getenv("TRIPVENTORY_AIRLINE_VISUAL_AUDIT") == "true",
+            "Enable only for airline artwork/renderer changes or explicit local review")
+        page.setViewportSize(390, 844)
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
+        assertEquals(dpr.toDouble(), (page.evaluate("window.devicePixelRatio") as Number).toDouble())
+        page.route("https://api.open-meteo.com/**") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
+        }
+        val assets = mutableSetOf<String>()
+        page.onResponse { response ->
+            if (response.ok() && response.url().contains("/airline-")) assets += response.url()
+        }
+        val failures = mutableListOf<String>()
+        for ((group, fixtures) in listOf("global" to globalMarks, "remote" to remoteMarks)) {
+            val cells = mutableListOf<Pair<String, java.awt.image.BufferedImage>>()
+            for (fixture in fixtures) {
+                try {
+                    // New document and isolated synthetic flight. Never confuse a previous mark with this one.
+                    page.navigate("about:blank")
+                    resetDemoTravelData()
+                    assets.clear()
+                    val number = fixture.code + "1363"
+                    seedManualFlight(number, "KRK", "FRA", fixture.date + "T01:00", fixture.date + "T02:40")
+                    openSeededFlight(number)
+                    val badge = page.locator("#flight-detail-airline-logo")
+                    val name = page.locator("#flight-detail-airline")
+                    badge.waitFor(Locator.WaitForOptions().setTimeout(10000.0))
+                    name.waitFor()
+                    page.waitForCondition({ assets.any { it.contains("/" + fixture.asset) } },
+                        Page.WaitForConditionOptions().setTimeout(10000.0))
+                    assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+                    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    val b = requireNotNull(badge.boundingBox())
+                    val n = requireNotNull(name.boundingBox())
+                    assertTrue(b.width >= 39 && b.height >= 39, "Clipped badge for " + fixture.name)
+                    val shot = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(page.screenshot()))
+                    val scale = shot.width / 390.0
+                    assertEquals(dpr.toDouble(), scale, "Screenshot must preserve device pixels")
+                    val x = kotlin.math.floor((minOf(b.x, n.x) - 6) * scale).toInt().coerceAtLeast(0)
+                    val y = kotlin.math.floor((minOf(b.y, n.y) - 6) * scale).toInt().coerceAtLeast(0)
+                    val right = kotlin.math.ceil((maxOf(b.x + b.width, n.x + n.width) + 6) * scale).toInt()
+                    val bottom = kotlin.math.ceil((maxOf(b.y + b.height, n.y + n.height) + 6) * scale).toInt()
+                    assertTrue(right <= shot.width && bottom <= shot.height, "Brand and name must fit viewport: " + fixture.name)
+                    cells += (fixture.code + " · " + fixture.name) to shot.getSubimage(x, y, right - x, bottom - y)
+                } catch (failure: Exception) {
+                    failures += fixture.code + " " + fixture.name + ": " + failure.message
+                    bestEffortCapture {
+                        val target = artifactsDirectory().resolve(currentTestName).resolve("audit-fail-" + fixture.code + ".png")
+                        page.screenshot(Page.ScreenshotOptions().setPath(target))
+                    }
+                } catch (failure: AssertionError) {
+                    failures += fixture.code + " " + fixture.name + ": " + failure.message
+                }
+            }
+            if (cells.isNotEmpty()) writeAirlineAuditSheet(cells, group, dpr)
+        }
+        assertTrue(failures.isEmpty(), "Airline visual sweep failures:\n" + failures.joinToString("\n"))
+    }
+
+    private fun writeAirlineAuditSheet(
+        cells: List<Pair<String, java.awt.image.BufferedImage>>, group: String, dpr: Int
+    ) {
+        // Four compact evidence PNGs total, not 80 full-page screenshots.
+        val padding = 10 * dpr
+        val labelHeight = 19 * dpr
+        val columnWidth = cells.maxOf { it.second.width } + 2 * padding
+        val rowHeight = cells.maxOf { it.second.height } + labelHeight + 2 * padding
+        val sheet = java.awt.image.BufferedImage(columnWidth * 2, rowHeight * ((cells.size + 1) / 2),
+            java.awt.image.BufferedImage.TYPE_INT_RGB)
+        val g = sheet.createGraphics()
+        try {
+            g.color = java.awt.Color(0x101318)
+            g.fillRect(0, 0, sheet.width, sheet.height)
+            g.font = java.awt.Font("SansSerif", java.awt.Font.PLAIN, 12 * dpr)
+            g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+            cells.forEachIndexed { index, (label, crop) ->
+                val x = index % 2 * columnWidth + padding
+                val y = index / 2 * rowHeight + padding
+                g.color = java.awt.Color(0xA8B1C0)
+                g.drawString(label, x, y + 12 * dpr)
+                g.drawImage(crop, x, y + labelHeight, null)
+            }
+        } finally {
+            g.dispose()
+        }
+        val target = artifactsDirectory().resolve(currentTestName).resolve("evidence")
+            .resolve("airline-audit-" + group + "-" + dpr + "x.png")
+        Files.createDirectories(target.parent)
+        assertTrue(javax.imageio.ImageIO.write(sheet, "png", target.toFile()), "Audit evidence must be written")
+    }
+
     @Test
     fun `my flights has its filters on top and no separate history timeline`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
