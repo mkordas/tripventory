@@ -473,7 +473,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                     assets.clear()
                     val number = fixture.code + "1363"
                     seedManualFlight(number, "KRK", "FRA", fixture.date + "T01:00", fixture.date + "T02:40")
-                    openSeededFlight(number)
+                    openSeededFlight(number = number)
                     val badge = page.locator("#flight-detail-airline-logo")
                     val name = page.locator("#flight-detail-airline")
                     badge.waitFor(Locator.WaitForOptions().setTimeout(10000.0))
