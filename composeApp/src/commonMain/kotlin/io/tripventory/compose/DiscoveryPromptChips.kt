@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +45,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -102,7 +105,7 @@ internal fun PromptSentence(
     }
 }
 
-/** Shared prompt presentation: a long attraction name is the title, never an unbreakable island in prose. */
+/** A sight name is ordinary wrapping text, with one accessible click target and no enclosing pill. */
 @Composable
 internal fun DiscoveryPromptContent(
     prompt: DiscoveryPromptDto,
@@ -111,7 +114,8 @@ internal fun DiscoveryPromptContent(
     airportTier: (String) -> RarityTier?,
     onAirport: (String) -> Unit,
     onSight: (DiscoveryPromptLogic.Segment.Sight) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showSightIcon: Boolean = true
 ) {
     val segments = DiscoveryPromptLogic.segments(strings, prompt)
     val sight = segments.filterIsInstance<DiscoveryPromptLogic.Segment.Sight>().singleOrNull()
@@ -120,21 +124,45 @@ internal fun DiscoveryPromptContent(
         return
     }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        PlaceChip(CollectibleEmblems.of(sightCategory), sight.name, "discovery-chip-sight") { onSight(sight) }
-        if (sight.unesco) {
-            Text(strings.text(UiTextDiscovery.TYPE_UNESCO), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+            if (showSightIcon) {
+                Icon(CollectibleEmblems.of(sightCategory), contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 3.dp).size(20.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    sight.name,
+                    modifier = Modifier.fillMaxWidth().testTag("discovery-chip-sight")
+                        .clickable(enabled = sight.sightId != null, role = Role.Button) { onSight(sight) }
+                        .padding(vertical = 4.dp),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    textDecoration = if (sight.sightId != null) TextDecoration.Underline else null,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (sight.unesco) {
+                    Text("UNESCO", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                PromptSentence(
+                    DiscoveryPromptLogic.nearbyContextSegments(strings, prompt), sightCategory, airportTier, onAirport, onSight,
+                    textStyle = MaterialTheme.typography.bodySmall, textColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
-        PromptSentence(
-            DiscoveryPromptLogic.nearbyContextSegments(strings, prompt), sightCategory, airportTier, onAirport, onSight,
-            textStyle = MaterialTheme.typography.bodySmall, textColor = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 
 /** A quiet Material 3 tonal action, without shrinking the default touch target or fixing the text height. */
 @Composable
 internal fun DiscoveryVisitButton(enabled: Boolean, onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
-    FilledTonalButton(onClick = onClick, enabled = enabled, modifier = modifier, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
+    FilledTonalButton(
+        onClick = onClick, enabled = enabled, modifier = modifier,
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
             Text(label, style = MaterialTheme.typography.labelLarge)
@@ -189,20 +217,20 @@ internal fun words(text: String): List<String> {
 /** A compact rounded chip that sits inside a sentence: tight padding, no touch-target inflation, so lines keep their rhythm. */
 @Composable
 private fun PlaceChip(icon: ImageVector, label: String, tag: String, accent: Color? = null, onClick: () -> Unit) {
-    val base = accent ?: MaterialTheme.colorScheme.secondary
+    val base = accent ?: MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         Modifier
             .padding(horizontal = 1.dp)
             .clip(RoundedCornerShape(50))
-            .background(if (accent != null) accent.copy(alpha = 0.18f) else MaterialTheme.colorScheme.secondaryContainer)
-            .border(1.dp, base.copy(alpha = if (accent != null) 0.8f else 0.4f), RoundedCornerShape(50))
+            .background(if (accent != null) accent.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceContainerHigh)
+            .border(1.dp, base.copy(alpha = if (accent != null) 0.45f else 0.25f), RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(start = 6.dp, end = 8.dp, top = 1.dp, bottom = 1.dp)
             .testTag(tag),
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, tint = accent ?: MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(13.dp))
+        Icon(icon, contentDescription = null, tint = accent ?: MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
         Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
     }
 }
@@ -224,18 +252,18 @@ private fun ChipCardShell(
             Surface(
                 shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.5.dp, accent.copy(alpha = 0.6f)),
+                border = BorderStroke(1.5.dp, accent.copy(alpha = 0.35f)),
                 modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth().testTag(tag)
             ) {
                 Column(
                     Modifier
-                        .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.28f), Color.Transparent)))
+                        .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.08f), Color.Transparent)))
                         .padding(horizontal = 24.dp, vertical = 28.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Box(
-                        Modifier.size(72.dp).clip(CircleShape).background(accent.copy(alpha = 0.2f)).border(1.5.dp, accent.copy(alpha = 0.7f), CircleShape),
+                        Modifier.size(72.dp).clip(CircleShape).background(accent.copy(alpha = 0.10f)).border(1.5.dp, accent.copy(alpha = 0.7f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) { Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(38.dp)) }
                     Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
