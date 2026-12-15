@@ -554,9 +554,7 @@ jobs:
           SCREENSHOT_RENDER_SUCCEEDED: ${{ needs.verify-browser.result == 'success' }}
         run: |
           # During rollout, never run the PR's privileged publisher as a fallback.
-          if ! grep -q '^PUBLISH_PROTOCOL = 2
-          bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"
- scripts/pr-screenshots.py; then
+          if ! grep -Fxq 'PUBLISH_PROTOCOL = 2' scripts/pr-screenshots.py; then
             echo "Trusted publisher protocol not yet available on default branch; skipping evidence publication."
             exit 0
           fi
