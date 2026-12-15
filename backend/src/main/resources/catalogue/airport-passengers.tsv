@@ -6,6 +6,7 @@
 # Sweden SOU 2026:60: Table 8.12 official Trafikanalys totals for Swedavia airports; Tables 6.1/6.2 domestic plus international for selected other airports.
 # STATISTIK AUSTRIA (edited extract; exact values): commercial aviation including transit; FSO/FOCA Swiss T5.1: local and transfer passengers, scheduled and charter, excluding direct transit.
 # Eurostat avia_paoa: annual passengers carried; direct transit excluded. Adapted by Tripventory; Eurostat is not responsible for the adaptation.
+# Statistics Canada table 23-10-0253-01: annual enplaned and deplaned passengers. Adapted from Statistics Canada, reference year 2025, released 2026-07-21. This does not constitute endorsement.
 iata	passengers	year	source
 ATL	106302208	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
 DXB	95192160	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
@@ -51,7 +52,7 @@ EWR	49160546	2023	wikidata-p3872-2026-12-07
 SAW	48407144	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTFJ
 IAH	48131213	2025	wikidata-p3872-2026-12-07
 TPE	47795969	2025	wikidata-p3872-2026-12-07
-YYZ	45998881	2025	wikidata-p3872-2026-12-07
+YYZ	45998881	2025	https://doi.org/10.25318/2310025301-eng
 MEX	44605576	2025	wikidata-p3872-2026-12-07
 BOS	43236013	2025	wikidata-p3872-2026-12-07
 SVO	43130000	2025	wikidata-p3872-2026-12-07
@@ -88,7 +89,7 @@ RUH	29084238	2019	wikidata-p3872-2026-12-07
 IAD	29008839	2025	wikidata-p3872-2026-12-07
 SYD	28983874	2022	wikidata-p3872-2026-12-07
 SLC	28158007	2025	wikidata-p3872-2026-12-07
-YVR	26913561	2025	wikidata-p3872-2026-12-07
+YVR	26013167	2025	https://doi.org/10.25318/2310025301-eng
 TAO	26896534	2025	wikidata-p3872-2026-12-07
 AGP	26760639	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 FUK	26755262	2024	wikidata-p3872-2026-12-07
@@ -112,7 +113,7 @@ ATH	22728750	2022	wikidata-p3872-2026-12-07
 OSL	22467510	2022	wikidata-p3872-2026-12-07
 CKG	21673547	2022	wikidata-p3872-2026-12-07
 AUS	21666852	2025	wikidata-p3872-2026-12-07
-YUL	21531258	2025	wikidata-p3872-2026-12-07
+YUL	21531258	2025	https://doi.org/10.25318/2310025301-eng
 HNL	21188678	2023	wikidata-p3872-2026-12-07
 OKA	21119768	2024	wikidata-p3872-2026-12-07
 LED	20700000	2025	wikidata-p3872-2026-12-07
@@ -122,7 +123,7 @@ ALC	19950345	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id
 MDW	19379940	2025	wikidata-p3872-2026-12-07
 HYD	19042499	2022	wikidata-p3872-2026-12-07
 BRU	23754209	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=BE_EBBR
-YYC	18803183	2025	wikidata-p3872-2026-12-07
+YYC	18803183	2025	https://doi.org/10.25318/2310025301-eng
 PDX	18563132	2025	wikidata-p3872-2026-12-07
 ARN	24319739	2025	https://data.riksdagen.se/dokument/HEB360
 CGH	24491178	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
@@ -258,7 +259,7 @@ AMM	7837501	2022	wikidata-p3872-2026-12-07
 KEF	8129930	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IS_BIKF
 OGG	7736001	2023	wikidata-p3872-2026-12-07
 IKA	7672152	2024	wikidata-p3872-2026-12-07
-YEG	7658691	2025	wikidata-p3872-2026-12-07
+YEG	7658691	2025	https://doi.org/10.25318/2310025301-eng
 MFM	7641495	2024	wikidata-p3872-2026-12-07
 CMN	7637643	2022	wikidata-p3872-2026-12-07
 BPN	7553190	2018	wikidata-p3872-2026-12-07
@@ -347,7 +348,7 @@ ORF	4892594	2025	wikidata-p3872-2026-12-07
 ECN	4842120	2024	wikidata-p3872-2026-12-07
 BFS	4818214	2022	wikidata-p3872-2026-12-07
 MEM	4751026	2025	wikidata-p3872-2026-12-07
-YOW	4732563	2025	wikidata-p3872-2026-12-07
+YOW	4732563	2025	https://doi.org/10.25318/2310025301-eng
 GYD	4730000	2019	wikidata-p3872-2026-12-07
 BVA	6675611	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFOB
 OKC	4605097	2025	wikidata-p3872-2026-12-07
@@ -357,7 +358,7 @@ NUE	4487554	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/
 LHE	4490182	2018	wikidata-p3872-2026-12-07
 GOT	5440193	2025	https://data.riksdagen.se/dokument/HEB360
 TAS	4430000	2019	wikidata-p3872-2026-12-07
-YWG	4412013	2025	wikidata-p3872-2026-12-07
+YWG	4274502	2025	https://doi.org/10.25318/2310025301-eng
 AHB	4368153	2019	wikidata-p3872-2026-12-07
 GEG	4350330	2025	wikidata-p3872-2026-12-07
 BOM	4338966	2022	wikidata-p3872-2026-12-07
@@ -385,7 +386,7 @@ VNO	5103156	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/
 MAH	4210152	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 MRU	3884056	2019	wikidata-p3872-2026-12-07
 CCS	3883572	2018	wikidata-p3872-2026-12-07
-YHZ	3881661	2024	wikidata-p3872-2026-12-07
+YHZ	4020914	2025	https://doi.org/10.25318/2310025301-eng
 BDJ	3854561	2018	wikidata-p3872-2026-12-07
 ELP	3838968	2025	wikidata-p3872-2026-12-07
 CNS	3807889	2022	wikidata-p3872-2026-12-07

@@ -202,6 +202,28 @@ class AirportPassengerCatalogTest {
     }
 
     @Test
+    fun canadianPassengerStatisticsUseOneOfficialEdition() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = mapOf(
+            "YYZ" to 45_998_881L,
+            "YVR" to 26_013_167L,
+            "YUL" to 21_531_258L,
+            "YYC" to 18_803_183L,
+            "YEG" to 7_658_691L,
+            "YHZ" to 4_020_914L,
+            "YOW" to 4_732_563L,
+            "YWG" to 4_274_502L
+        )
+        expected.forEach { (code, passengers) ->
+            val figure = rows.getValue(code)
+            assertEquals(passengers, figure.passengers, code)
+            assertEquals(2025, figure.year, code)
+            assertEquals("https://doi.org/10.25318/2310025301-eng", figure.source, code)
+        }
+    }
+
+    @Test
     fun shippedCatalogueFileParses() {
         val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
         AirportPassengerCatalog.parse(text)

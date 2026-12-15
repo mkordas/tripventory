@@ -1,0 +1,33 @@
+name: Statistics Canada airport import review
+on:
+  pull_request:
+    paths:
+      - 'scripts/import-statcan-airports.py'
+      - 'scripts/tests/test_import_statcan_airports.py'
+      - 'scripts/data/statcan-airport-identities.tsv'
+      - 'scripts/lib/ourairports-offline.sh'
+      - 'backend/src/main/resources/catalogue/airport-passengers.tsv'
+      - 'backend/src/main/resources/catalogue/airport-historical-codes.tsv'
+      - '.github/workflows/statcan-airport-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts/tests -p 'test_import_statcan_airports.py'
+      - run: |
+          source scripts/lib/ourairports-offline.sh
+          ourairports_fetch "$RUNNER_TEMP/ourairports"
+      - run: python3 scripts/import-statcan-airports.py --year 2025 --airports "$RUNNER_TEMP/ourairports/airports.csv" --out "$RUNNER_TEMP/statcan-review"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: statcan-airport-review
+          path: ${{ runner.temp }}/statcan-review/
+          retention-days: 30
+          if-no-files-found: error
