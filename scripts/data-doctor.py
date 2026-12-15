@@ -227,7 +227,10 @@ def audit(root, as_of):
     for metric, figures in evidence_catalogues.items():
         covered = sum((metric, key) in proven for key in figures)
         metrics[f"{metric.lower()}_sourced_records"] = covered
-        missing = len(figures) - covered
+        missing_keys = sorted(key for key in figures if (metric, key) not in proven)
+        missing = len(missing_keys)
+        if metric == "POPULATION":
+            metrics["population_unsourced_keys"] = missing_keys
         record("COUNTRY_METRIC_PROVENANCE", missing == 0,
                f"{metric}: {missing}/{len(figures)} records without reviewed per-record evidence", review=True)
 

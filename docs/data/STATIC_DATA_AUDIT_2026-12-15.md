@@ -74,3 +74,25 @@
 - Add nine population evidence records using Anguilla Statistics Department, Cook Islands Statistics Office, Falkland Islands Government, Montserrat Statistics Department, Niue Statistics Office and UN working paper A/AC.109/2025/13 p.3. Niue includes usual residents temporarily absent. Ascension has temporary residents but no permanent population; SH uses the permanent-population approximation of the two other islands, with October/November 2024 reference dates. Coverage 258/270. Older observations are dated, not claimed to be current.
 - Add 13 CTO tourist-arrival records from the February 2026 Aruba Tourism Authority report (p.38), preserving provisional status where marked. Skip entries with undefined footnotes or a changed methodology (especially Sint Maarten); keep the previously sourced Curaçao figure rather than silently replacing it with a different edition. Raw arrivals coverage 18/270. Cruise passengers are separate. No leisure-share or rarity-policy change.
 - Full CI on ec5c5aa passed; merge latest main, no overlapping changed files. Remaining data gaps must not be certified simply because they have a numeric placeholder.
+
+## Fourteenth pass: remaining small territories and evidence boundaries
+- Record Western Sahara's rounded UN 2025 projection, Tokelau's SPC 2025 estimate, Pitcairn's carried-forward 2021 SPC estimate, Sark's 2022 census and the northern Cyprus de facto administration's end-2024 projection. These are not uniformly census observations, and no sovereignty or classification decision follows from a statistical estimate. The population evidence ledger now covers 263/270 records. Expose the exact seven remaining keys in the machine-readable audit output.
+- Seven retained legacy estimates are deliberately not certified: GG and GUERNSEY_ISLAND (reported revisions to population figures; need separate, consistent island and bailiwick figures), ALDERNEY (need an explicitly dated and scoped count), ABKHAZIA and SOUTH_OSSETIA (contested estimates and uncertain resident definitions), TRANSNISTRIA (registered domicile data are not an enumeration of current residents and may cover a different area), SOMALILAND (conflicting population estimates and uncertain territorial coverage).
+- UN official member-state information records the change from Nauru to the Republic of Naoero on 26 June 2026: https://www.un.org/en/about-us/member-states . Existing locale choices are retained.
+
+## Remaining work and release limits
+Passing normal CI establishes structural integrity and tested behavior; it does not certify external facts. Run `python3 scripts/data-doctor.py --json` for current machine-readable coverage and `python3 scripts/data-doctor.py --strict` to include unresolved review findings. This is a bounded remediation, not a claim that the worldwide catalogue is factually complete.
+
+| Area | Remaining work / acceptance criterion |
+| --- | --- |
+| Population | 7 unsourced estimates listed above; obtain comparable dated resident statistics or an explicit policy for unknown values. |
+| Tourist arrivals | 252/270 raw counts lack reviewed per-record evidence; import only comparable annual overnight nonresident counts, with source, period, metric and reuse permission. Do not mix same-day border crossings, accommodation counts, cruise passengers and trips. |
+| Leisure share | Existing estimates/default remain editorial; require compatible survey definitions before changing rarity inputs. |
+| Safety | Existing ratings are not a current, independently verified travel advisory dataset; do not convert unknown into a low-risk rating. |
+| Airport passengers | 35 official 2025 figures refreshed; the other 4323 are legacy records. Source comparable total passenger movements, periods, airport identities and reuse rights. No bulk import of a source with unresolved commercial reuse restrictions. |
+| Attractions | Validate coordinate roles and elevations against reliable source records and applicable licences. Missing sub-achievement coordinates may be intentional; do not invent points. |
+| UNESCO | Complete component identity and count checks; shared-property/constituent relationships need a separately reviewed identity and pinned-art migration rather than a blanket merge. |
+| Aircraft and operators | Curated set corrected, but worldwide completeness, historical designation intervals, and manufacturer production-vs-delivery definitions need further source verification. |
+| Geography | Review disputed boundaries and territory geometry against the existing product definitions; no silent change of visited-country or achievement semantics. |
+
+No numerical placeholder, undocumented third-party copy, or speculative coordinate is added merely to reach 100% evidence coverage. No change to existing counting and rarity rules.
