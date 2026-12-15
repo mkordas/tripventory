@@ -164,6 +164,39 @@ internal object CollectibleEmblems {
         PathFillType.EvenOdd
     )
 
+    // Small collection-only pictograms. They do not claim to be approved PlaceArt drawings.
+    private val Pyramids = emblem("Pyramids",
+        "M1 20L9 4L17 20Z M13 11L17 5L24 20H19Z")
+    private val Amphitheatre = emblem("Amphitheatre",
+        "M2 21V10L6 8V5L12 3L22 7V21Z M5 13V16H7V12A1 1 0 0 0 5 13Z M10 12V16H12V11A1 1 0 0 0 10 12Z M15 12V16H17V11A1 1 0 0 0 15 12Z M19 13V16H21V12A1 1 0 0 0 19 13Z M5 18H7V20H5Z M10 18H12V20H10Z M15 18H17V20H15Z M19 18H21V20H19Z", PathFillType.EvenOdd)
+    private val KhmerTemple = emblem("KhmerTemple",
+        "M2 21H22V19H20V13L18 9L16 13V17H14V9L12 3L10 9V17H8V13L6 9L4 13V19H2Z")
+    private val BasilicaSpire = emblem("BasilicaSpire",
+        "M3 21V9L5 3L7 9V15H8V8L10 1L12 8V15H13V8L15 1L17 8V15H18V9L20 3L22 9V21Z M10 21V17H15V21Z", PathFillType.EvenOdd)
+    private val RockArch = emblem("RockArch",
+        "M2 21V14L4 8L8 4H16L20 8L22 14V21H16V15Q16 10 12 10Q8 10 8 15V21Z")
+    private val Savanna = emblem("Savanna",
+        "M2 21H22V22H2Z M11 20V10H13V20Z M2 10Q3 5 8 5Q12 1 16 5Q21 5 22 10Z")
+    private val ParkLakes = emblem("ParkLakes",
+        "M2 13L7 4L12 12L16 6L22 13Z M2 16Q7 13 12 16Q17 19 22 16V18Q17 21 12 18Q7 15 2 18Z M2 20H22V22H2Z")
+
+    /** Select by canonical catalogue key, never by translated text or a guessed visit. */
+    fun collectionPictogram(artKey: String?): ImageVector? = when (artKey) {
+        "sight-pyramids-giza" -> Pyramids
+        "sight-colosseum" -> Amphitheatre
+        "sight-angkor-wat" -> KhmerTemple
+        "sight-sagrada-familia" -> BasilicaSpire
+        "sight-arches" -> RockArch
+        "sight-amboseli", "sight-serengeti", "sight-masai-mara", "sight-kruger", "sight-etosha", "sight-chobe" -> Savanna
+        "sight-banff", "sight-jasper", "sight-plitvice-lakes", "sight-fiordland" -> ParkLakes
+        "sight-zion", "sight-ngorongoro" -> Canyon
+        "sight-denali-national-park", "sight-sagarmatha", "sight-triglav", "sight-tatra", "sight-swiss-national-park",
+        "sight-yosemite", "sight-torres-del-paine" -> MountainPeak
+        "sight-glacier-national-park", "sight-vatnajokull" -> Glacier
+        "sight-virunga", "sight-tongariro" -> Volcano
+        else -> null
+    }
+
     /** The emblem for [category]. */
     fun of(category: CollectibleCategory): ImageVector = when (category) {
         CollectibleCategory.UNESCO -> Unesco

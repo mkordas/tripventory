@@ -98,15 +98,36 @@ object MarginaliaEngine {
     }
 
     private class Computation(val flights: List<JourneyFlight>, val facts: JourneyFacts, val v: MarginaliaCatalogueValues) {
-        private val kmByFlight: Map<String, Double> = flights.mapNotNull { f ->
-            FlightDistanceCalculator.tryGreatCircleKm(
-                f.departure.airport.latitude, f.departure.airport.longitude, f.arrival.airport.latitude, f.arrival.airport.longitude,
-            )?.let { f.segmentId to it }
-        }.toMap()
+        // Repeated routes dominate large flight logs. Cache exact coordinate pairs (not airport IDs,
+        // which may have historical coordinate changes). Keep direction and null results intact.
+        private data class Coordinates(val lat: Double?, val lon: Double?)
+        private data class Leg(val from: Coordinates, val to: Coordinates)
+        private fun coordinates(a: JourneyAirport) = Coordinates(a.latitude, a.longitude)
+        private fun leg(f: JourneyFlight) = Leg(coordinates(f.departure.airport), coordinates(f.arrival.airport))
+        private val distances = HashMap<Leg, Double?>()
+        private val kmByFlight: Map<String, Double> = buildMap {
+            for (f in flights) {
+                val key = leg(f)
+                val distance = if (distances.containsKey(key)) distances[key] else
+                    FlightDistanceCalculator.tryGreatCircleKm(key.from.lat, key.from.lon, key.to.lat, key.to.lon)
+                        .also { distances[key] = it }
+                if (distance != null) put(f.segmentId, distance)
+            }
+        }
+        private val antimeridianByLeg = HashMap<Leg, Boolean>()
+        private val parsedOffsets = HashMap<String?, Int?>()
+        private fun cachedOffset(text: String?): Int? =
+            if (parsedOffsets.containsKey(text)) parsedOffsets[text] else offsetMinutes(text).also { parsedOffsets[text] = it }
         private val measured = flights.filter { it.segmentId in kmByFlight }
         private fun km(f: JourneyFlight) = kmByFlight.getValue(f.segmentId)
         private val totalKm = kmByFlight.values.sum()
-        private val airports: List<JourneyAirport> = flights.flatMap { listOf(it.departure.airport, it.arrival.airport) }.distinctBy { it.airportId }
+        private val airports: List<JourneyAirport> = buildList {
+            val seen = HashSet<String>()
+            for (f in flights) {
+                if (seen.add(f.departure.airport.airportId)) add(f.departure.airport)
+                if (seen.add(f.arrival.airport.airportId)) add(f.arrival.airport)
+            }
+        }
 
         private fun fact(id: String, values: Map<String, MarginValue>, evidence: List<MarginEvidence>, ratio: Double, variant: String? = null, notes: List<MarginNote> = emptyList()) =
             MarginFact(id, SPEC.first { it.first == id }.second, values, evidence.distinct().take(3), variant, notes, ratio)
@@ -178,8 +199,8 @@ object MarginaliaEngine {
 
         fun clockShift(): MarginFact? {
             val shifts = flights.filter { it.precision == FlightPrecision.TIMED }.mapNotNull { f ->
-                val d = offsetMinutes(f.departure.utcOffset) ?: return@mapNotNull null
-                val a = offsetMinutes(f.arrival.utcOffset) ?: return@mapNotNull null
+                val d = cachedOffset(f.departure.utcOffset) ?: return@mapNotNull null
+                val a = cachedOffset(f.arrival.utcOffset) ?: return@mapNotNull null
                 f to abs(a - d)
             }
             val hours = shifts.sumOf { it.second } / 60.0
@@ -188,7 +209,7 @@ object MarginaliaEngine {
         }
 
         fun dateLine(): MarginFact? {
-            val crossing = measured.filter { crossesAntimeridian(it) }
+            val crossing = measured.filter { f -> antimeridianByLeg.getOrPut(leg(f)) { crossesAntimeridian(f) } }
             if (crossing.isEmpty()) return null
             return fact("DATE_LINE", mapOf("n" to num(crossing.size)), flightEv(crossing), crossing.size.toDouble(), oneIf(crossing.size), distanceNotes())
         }
@@ -237,7 +258,7 @@ object MarginaliaEngine {
         fun nightShare(): MarginFact? {
             val timed = flights.filter { it.precision == FlightPrecision.TIMED }.mapNotNull { f ->
                 val utc = f.departure.utcMs ?: return@mapNotNull null
-                val off = offsetMinutes(f.departure.utcOffset) ?: return@mapNotNull null
+                val off = cachedOffset(f.departure.utcOffset) ?: return@mapNotNull null
                 f to ((((utc / 60_000 + off) % 1_440) + 1_440) % 1_440).toInt() / 60
             }
             if (timed.size < 5) return null
@@ -284,7 +305,10 @@ object MarginaliaEngine {
         }
 
         fun propellers(): MarginFact? {
-            val props = flights.filter { it.aircraft?.propulsion?.uppercase() in setOf("TURBOPROP", "PISTON") }
+            val props = flights.filter {
+                val propulsion = it.aircraft?.propulsion
+                propulsion.equals("TURBOPROP", ignoreCase = true) || propulsion.equals("PISTON", ignoreCase = true)
+            }
             if (props.isEmpty()) return null
             return fact("PROPELLERS", mapOf("n" to num(props.size)), flightEv(props), props.size.toDouble(), oneIf(props.size))
         }
@@ -469,7 +493,7 @@ object MarginaliaEngine {
         // resulting calendar day agrees with the recorded local date before comparing endpoints.
         private fun wallClock(endpoint: io.tripventory.shared.domain.journey.JourneyEndpoint): Long? {
             val utc = endpoint.utcMs ?: return null
-            val offset = offsetMinutes(endpoint.utcOffset) ?: return null
+            val offset = cachedOffset(endpoint.utcOffset) ?: return null
             val wall = utc + offset * 60_000L
             val day = floor(wall / 86_400_000.0).toLong()
             return wall.takeIf { day == endpoint.localDate.toEpochDays().toLong() }

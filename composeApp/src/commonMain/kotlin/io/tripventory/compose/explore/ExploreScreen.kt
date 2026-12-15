@@ -418,7 +418,8 @@ private fun ExploreHubContent(
                         accentTier = RarityTier.EPIC,
                         members = sights.map { sight ->
                             WorldSetMemberPreview(
-                                label = "#${sight.rank} · ${sight.name}",
+                                label = sight.name,
+                                rank = sight.rank,
                                 detail = sight.countryName,
                                 visited = sight.visited,
                                 entityId = sight.geoEntityId,

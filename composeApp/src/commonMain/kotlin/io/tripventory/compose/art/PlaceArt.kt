@@ -309,6 +309,14 @@ private fun DrawScope.drawPlaceArtLayers(
             val path = shape.toComposePath()
             drawPath(path = path, color = if (emphasizeGhost) palette.ink.copy(alpha = 0.96f) else palette.pencil.copy(alpha = 0.78f), style = ghostStroke)
         }
+        // A mountain needs its principal rock ridge even at thumbnail size.
+        // Use the source drawing's open detail strokes, not a second fabricated silhouette.
+        if (emphasizeGhost && drawing.artKey == "sight-matterhorn") {
+            drawing.layer(PlaceArtLayerId.DETAIL)?.shapes?.filter { it.stroke != null && it.fill == null }?.forEach { shape ->
+                drawPath(shape.toComposePath(), color = palette.ink.copy(alpha = 0.82f),
+                    style = Stroke(width = 3.2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+        }
         return
     }
 

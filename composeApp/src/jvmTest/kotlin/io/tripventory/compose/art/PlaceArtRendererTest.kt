@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.compose.motion.CollectorArtwork
 import io.tripventory.compose.motion.CollectorMark
 import io.tripventory.compose.motion.CollectorPalette
@@ -44,6 +45,15 @@ class PlaceArtRendererTest {
         }
         val pack = PlaceArtPack.write(drawings)
         return PlaceArtStore(InMemoryPlaceArtByteSource(pack))
+    }
+
+    @Test
+    fun collectionPictogramsDifferentiateCuratedLandmarksAndParkLandscapes() {
+        val landmarks = listOf("sight-pyramids-giza", "sight-colosseum", "sight-angkor-wat", "sight-sagrada-familia")
+        assertEquals(4, landmarks.map { assertNotNull(CollectibleEmblems.collectionPictogram(it)).name }.toSet().size)
+        val parks = listOf("sight-amboseli", "sight-arches", "sight-banff", "sight-tatra", "sight-vatnajokull")
+        assertEquals(5, parks.map { assertNotNull(CollectibleEmblems.collectionPictogram(it)).name }.toSet().size)
+        assertEquals(null, CollectibleEmblems.collectionPictogram("sight-unknown"))
     }
 
     @Test

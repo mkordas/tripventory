@@ -15,6 +15,7 @@ import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblem
+import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.explore.UnescoKind
 
 /** Published individual art first; a truthful category emblem while that art is unavailable. */
@@ -36,8 +37,11 @@ internal fun CollectionArtwork(
         ?: kind?.emblem() ?: fallbackCategory
     // Heritage colour communicates classification; ordinary category icons use a neutral accent.
     val tint = kind?.tint() ?: MaterialTheme.colorScheme.onSurfaceVariant
+    val pictogram = if (entityType == "ATTRACTION") CollectibleEmblems.collectionPictogram(artKey) else null
     val fallback: @Composable () -> Unit = {
-        if (entityType == "ATTRACTION" && kind == UnescoKind.MIXED &&
+        if (pictogram != null) {
+            Icon(pictogram, contentDescription = null, tint = tint, modifier = Modifier.size(26.dp))
+        } else if (entityType == "ATTRACTION" && kind == UnescoKind.MIXED &&
             thumbnailCategoryCode == null &&
             CollectibleCategory.fromPlaceCode(categoryCode).let { it == null || it == CollectibleCategory.LANDMARK }) {
             UnescoKindIcon(kind, Modifier.size(24.dp))

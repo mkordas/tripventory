@@ -77,7 +77,8 @@ internal data class WorldSetMemberPreview(
     val categoryCode: String? = null,
     val worldSetCodes: List<String> = emptyList(),
     val entityType: String = "ATTRACTION",
-    val thumbnailCategoryCode: String? = null
+    val thumbnailCategoryCode: String? = null,
+    val rank: Int? = null
 )
 
 /** Summary model for a curated collectible World Set card on Explore. */
@@ -391,7 +392,16 @@ private fun WorldSetMemberRow(
                 )
             }
         }
-        if (member.visited) CollectionVisitMark()
+        if (member.rank != null || member.visited) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                member.rank?.let { rank ->
+                    Text("#$rank", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Medium)
+                }
+                if (member.visited) CollectionVisitMark()
+            }
+        }
     }
 }
 
