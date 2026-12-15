@@ -146,10 +146,10 @@ if [[ "$(jq -er .state <<<"$details")" == Shutdown ]]; then
 fi
 wait_available
 echo "Connecting to prebuilt runtime."
-remote() { timeout -k 5 90 gh codespace ssh -c "$name" --server-port 2222 -- -T -o BatchMode=yes -o ConnectTimeout=15 "$1"; }
+remote() { timeout -k 5 90 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$1"; }
 # Report the transport failure separately from the remote image verification.
 # No HTTP debug output or tunnel response bodies: those may contain credentials.
-if ! timeout -k 5 90 gh codespace ssh -c "$name" --server-port 2222 -- -T -v -o BatchMode=yes -o ConnectTimeout=15 'true'; then
+if ! timeout -k 5 90 gh codespace ssh -c "$name" -- -T -v -o BatchMode=yes -o ConnectTimeout=15 'true'; then
   echo "::error::GitHub CLI tunnel/SSH handshake failed before any Tripventory command ran." >&2
   # The CLI historically polls an internal API; this is a diagnostic only, never a deployment dependency.
   diag="$(timeout 15 gh api --include "user/codespaces/$name?internal=true&refresh=true" 2>&1 || true)"
