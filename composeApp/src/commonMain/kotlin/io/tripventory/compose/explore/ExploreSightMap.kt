@@ -154,10 +154,11 @@ internal fun ExploreSightMap(
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val compact = maxWidth < 520.dp
                 val mapHeight = if (query.isNotBlank()) {
-                    if (maxWidth < 520.dp) 204.dp else 232.dp
+                    if (compact) 204.dp else 232.dp
                 } else {
-                    if (maxWidth < 520.dp) 256.dp else 288.dp
+                    if (compact) 256.dp else 288.dp
                 }
                 Box(Modifier.fillMaxWidth().height(mapHeight).clip(RoundedCornerShape(14.dp))) {
                     ExploreMap(
@@ -218,7 +219,7 @@ internal fun ExploreSightMap(
                                 modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }.testTag("explore-map-reset"),
                             ) { Text("↺", style = MaterialTheme.typography.titleMedium) }
                         }
-                        if (maxWidth < 520.dp) Row { controls() } else Column { controls() }
+                        if (compact) Row { controls() } else Column { controls() }
                     }
                 }
             }
