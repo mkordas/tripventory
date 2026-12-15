@@ -150,7 +150,23 @@ if [[ "$(jq -er .state <<<"$details")" == Shutdown ]]; then
 fi
 wait_available
 echo "Connecting to prebuilt runtime."
-remote() { timeout -k 5 90 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$1"; }
+remote() { timeout -k 5 90 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$1" </dev/null; }
+# Use an unallocated PTY-free SSH channel, not gh codespace cp: its shell
+# quoting is incompatible with modern scp's default SFTP transport.
+upload() {
+  local source=$1 destination=$2 digest command
+  [[ -f "$source" && "$destination" =~ ^(/tmp/tripventory-preview-runtime-[0-9]+-[0-9]+\.sh|/home/dev/\.tripventory-preview/incoming-[0-9]+-[0-9]+\.tar\.gz)$ ]] || return 1
+  digest="$(sha256sum <"$source")" || return 1
+  digest=${digest%% *}
+  [[ "$digest" =~ ^[a-f0-9]{64}$ ]] || return 1
+  # The destination and digest are validated literals; never interpolate PR content.
+  # A unique staged file is removed on failure, and only verified bytes are published.
+  command="set -eu; umask 077; stage=\$(mktemp '${destination}.part.XXXXXX'); trap 'rm -f -- \"\$stage\"' EXIT; trap 'exit 1' HUP INT TERM; cat >\"\$stage\"; printf '%s  %s\\n' '$digest' \"\$stage\" | sha256sum --check --status; mv -fT -- \"\$stage\" '$destination'"
+  if ! timeout -k 5 120 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$command" <"$source"; then
+    echo "::error::SSH transfer or integrity verification failed for ${destination##*/}." >&2
+    return 1
+  fi
+}
 # Report the transport failure separately from the remote image verification.
 # No HTTP debug output or tunnel response bodies: those may contain credentials.
 ssh_ready=false
@@ -182,7 +198,7 @@ if jq -e 'any(.[]; (.sourcePort|tonumber) == 8081)' <<<"$ports" >/dev/null; then
 fi
 script="/tmp/tripventory-preview-runtime-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.sh"
 echo "Installing runtime control script."
-timeout 90 gh codespace cp -c "$name" "$(dirname "$0")/preview-runtime.sh" "remote:$script"
+upload "$(dirname "$0")/preview-runtime.sh" "$script"
 args="$pr $sha $key"
 scope=''
 if scope="$(remote "bash $script check $args")"; then
@@ -198,11 +214,11 @@ else
     fi
     incoming="/home/dev/.tripventory-preview/incoming-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"
     echo "Transferring verified application bundle."
-    timeout 90 gh codespace cp -c "$name" "$PREVIEW_ARCHIVE" "remote:$incoming"
+    upload "$PREVIEW_ARCHIVE" "$incoming"
   fi
   check_request
   echo "Starting application and synthetic database."
-  remote "bash $script deploy $args $incoming"
+  timeout -k 5 210 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "bash $script deploy $args $incoming" </dev/null
   scope="$(remote "bash $script check $args")"
 fi
 [[ "$scope" =~ ^/preview/p$pr-$sha-[a-f0-9]{32}$ ]] || { echo "Invalid preview session path." >&2; exit 1; }
