@@ -371,7 +371,7 @@ fun App(
                 // Keep 8 dp between the FAB and the content, or reserve vertical scroll clearance.
                 // Map browsing must never place a fixed action over a map or its markers.
                 // Keep the action globally reachable in a compact reserved strip on narrow Explore screens.
-                val captureStrip = !expandedLayout && selectedDestination == AppDestination.EXPLORE
+                val captureStrip = !expandedLayout && (selectedDestination == AppDestination.EXPLORE || route is AppRoute.EntityCard)
                 val bottomContentPadding = if (captureStrip) 16.dp
                     else if (hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp) 96.dp else 20.dp
                 Row(modifier = Modifier.fillMaxSize()) {

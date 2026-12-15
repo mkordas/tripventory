@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ice,teal">
+  <g id="backdrop">
+    <rect x="8" y="12" width="80" height="72" rx="10" class="t-light" />
+    <path d="M10 78 L86 78 L86 84 L10 84 Z" class="t-a2" />
+  </g>
+  <g id="subject">
+    <path d="M48 14 C38 22 32 32 32 42 L64 42 C64 32 58 22 48 14 Z" class="t-ink" />
+    <rect x="22" y="42" width="52" height="34" class="t-ink" />
+    <rect x="11" y="24" width="6" height="52" class="t-ink" />
+    <rect x="79" y="24" width="6" height="52" class="t-ink" />
+  </g>
+  <g id="detail">
+    <path d="M40 76 L40 55 C40 48 56 48 56 55 L56 76 Z" class="t-paper" />
+    <path d="M27 76 L27 60 C27 56 35 56 35 60 L35 76 Z" class="t-shade" />
+    <path d="M61 76 L61 60 C61 56 69 56 69 60 L69 76 Z" class="t-shade" />
+    <line x1="22" y1="42" x2="74" y2="42" class="t-paper" fill="none" stroke-width="1.5" />
+  </g>
+  <g id="accent">
+    <line x1="48" y1="8" x2="48" y2="16" class="t-a1" fill="none" stroke-width="2" />
+    <line x1="40" y1="80" x2="56" y2="80" class="t-paper" fill="none" stroke-width="1.5" />
+  </g>
+</svg>

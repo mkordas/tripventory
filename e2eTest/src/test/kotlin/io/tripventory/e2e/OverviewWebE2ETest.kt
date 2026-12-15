@@ -178,6 +178,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         page.reload()
         page.getByLabel("Search a place you visited").waitFor()
+        captureResponsiveEvidence("trips-wide", "trips-phone", page.getByLabel("Search a place you visited"))
 
         page.navigate("$webBaseUrl/#/places/visits")
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
@@ -185,12 +186,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.reload()
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
         assertTrue(page.url().endsWith("#/explore/visits"), page.url())
+        captureResponsiveEvidence("visits-wide", "visits-phone", page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first())
 
         page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.getByLabel("Search countries, cities, sights or airports").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("World sets", Page.GetByTextOptions().setExact(true)).waitFor()
+        captureResponsiveEvidence("explore-wide", "explore-phone", page.getByLabel("Search countries, cities, sights or airports"))
     }
 
     private fun assertDarkCanvas() {
@@ -484,6 +487,26 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         target.waitFor()
         val viewport = checkNotNull(page.viewportSize())
+        if (viewport.width < 840) {
+            val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            val capture = checkNotNull(page.locator("#global-quick-capture").boundingBox())
+            assertTrue(list.y + list.height <= capture.y + 1.0,
+                "The scroll viewport must not overlap the quick capture action")
+            // Bring the target into the actual scroll viewport, not merely the browser window.
+            for (attempt in 0 until 8) {
+                val box = target.boundingBox() ?: break
+                val top = list.y + 8.0
+                val bottom = list.y + list.height - 8.0
+                if (box.y >= top && box.y + box.height <= bottom) break
+                val delta = if (box.y < top) box.y - top - 8.0 else box.y + box.height - bottom + 8.0
+                page.mouse().move(list.x + list.width / 2.0, list.y + list.height / 2.0)
+                page.mouse().wheel(0.0, delta)
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            }
+            val box = checkNotNull(target.boundingBox())
+            assertTrue(box.y >= list.y - 1.0 && box.y + box.height <= list.y + list.height + 1.0,
+                "Signature artwork must clear the capture strip before capturing $name")
+        }
         val box = checkNotNull(target.boundingBox())
         assertTrue(box.y >= -1.0 && box.y + box.height <= viewport.height + 1.0,
             "Signature artwork must be in the viewport before capturing $name")
@@ -503,8 +526,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         captureEvidence("signature-explore-matterhorn-map-wide-dark")
         page.setViewportSize(390, 844)
         marker.waitFor()
-        page.locator("#explore-sight-map").scrollComposeIntoView()
-        captureEvidence("signature-explore-matterhorn-map-phone-dark")
+        captureSignatureEvidence("signature-explore-matterhorn-map-phone-dark", page.locator("#explore-sight-map"))
         marker.clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#entity-place-art-ready-ghost").waitFor()
@@ -533,8 +555,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             captureEvidence("signature-explore-$key-map-dark")
             page.setViewportSize(390, 844)
             mapMarker.waitFor()
-            page.locator("#explore-sight-map").scrollComposeIntoView()
-            captureEvidence("signature-explore-$key-map-phone-dark")
+            captureSignatureEvidence("signature-explore-$key-map-phone-dark", page.locator("#explore-sight-map"))
             page.setViewportSize(1440, 1000)
             row.clickCompose()
             page.locator("#entity-place-art-ready-ghost").waitFor()
@@ -548,6 +569,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             captureSignatureEvidence("signature-$key-map-dark", page.locator("#entity-geometry-art-ready-inked"))
             page.setViewportSize(390, 844)
             captureSignatureEvidence("signature-$key-phone-dark", page.locator("#entity-place-art-ready-inked"))
+            captureSignatureEvidence("signature-$key-detail-map-phone-dark", page.locator("#entity-geometry-art-ready-inked"))
             page.setViewportSize(1440, 1000)
             page.locator("#entity-back").clickCompose()
         }
@@ -579,6 +601,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         captureSignatureEvidence("signature-matterhorn-map-dark", page.locator("#entity-geometry-art-ready-inked"))
         page.setViewportSize(390, 844)
         captureSignatureEvidence("signature-matterhorn-phone-dark", page.locator("#entity-place-art-ready-inked"))
+        captureSignatureEvidence("signature-matterhorn-detail-map-phone-dark", page.locator("#entity-geometry-art-ready-inked"))
         page.setViewportSize(1440, 1000)
         // One visit that lists both countries, not one visit per country.
         page.locator("#entity-visit-sides").waitFor()
