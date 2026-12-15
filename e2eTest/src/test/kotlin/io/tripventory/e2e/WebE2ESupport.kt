@@ -324,11 +324,25 @@ abstract class WebE2ESupport {
      * Saves a named final-state screenshot under `<artifacts>/<test>/evidence/` for the PR evidence job (`pr-evidence.yml`).
      * Call it only for views a reviewer should see; it never fails the test.
      */
-    protected fun captureEvidence(view: String) {
+    protected fun captureEvidence(view: String, stable: Boolean = false) {
         bestEffortCapture {
             val target = artifactsDirectory().resolve(currentTestName).resolve("evidence").resolve("$view.png")
             Files.createDirectories(target.parent)
-            page.screenshot(Page.ScreenshotOptions().setPath(target))
+            if (stable) {
+                // Compose draws animation on the canvas, not through CSS. Wait for identical
+                // rendered frames rather than trusting DOM visibility or disabling CSS animations.
+                var previous: ByteArray? = null
+                var matches = 0
+                page.waitForCondition {
+                    val frame = page.screenshot()
+                    matches = if (previous?.contentEquals(frame) == true) matches + 1 else 0
+                    previous = frame
+                    matches >= 2
+                }
+                Files.write(target, checkNotNull(previous))
+            } else {
+                page.screenshot(Page.ScreenshotOptions().setPath(target))
+            }
         }
     }
 
