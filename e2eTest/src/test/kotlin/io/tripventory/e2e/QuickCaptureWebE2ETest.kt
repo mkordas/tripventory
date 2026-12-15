@@ -77,16 +77,11 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         // The asynchronous bring-into-view and focus request must finish before typing.
         // Do not click the city field: automatic focus is part of the quick-capture contract.
         page.locator("#trip-mode-TRAIN").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        // Compose's keyboard backing input is not the accessibility mirror. Verify
-        // actual keyboard delivery without manually focusing the city field.
-        page.waitForCondition {
-            if (city.textContent().orEmpty().contains("Paris")) true
-            else {
-                page.keyboard().insertText("Paris")
-                city.textContent().orEmpty().contains("Paris")
-            }
-        }
-        assertThat(city).containsText("Paris")
+        // Compose's backing input is not the accessibility mirror. Wait for the
+        // actual focus handoff to settle, then type exactly once without a click.
+        page.locator("#road-trip-city-focus-ready").waitFor()
+        page.keyboard().insertText("Paris")
+        assertThat(city).hasText("Paris")
     }
 
     @Test

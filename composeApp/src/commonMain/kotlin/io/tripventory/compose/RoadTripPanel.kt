@@ -739,19 +739,23 @@ fun RoadTripPanel(
                     autosavePastTrip()
                     bestEffort { cityFocus.requestFocus() }
                 }
-                OutlinedTextField(
-                    value = cityQuery,
-                    enabled = !quickModeRequired && !quickFinishRequired,
-                    onValueChange = { cityQuery = it; searchCities(it) },
-                    modifier = Modifier.fillMaxWidth().bringIntoViewRequester(cityPosition).testTag("road-trip-city-search").focusRequester(cityFocus).onFocusChanged { cityFocused = it.isFocused }.onPreviewKeyEvent { event ->
-                        val first = cityOptions.firstOrNull()
-                        if (event.type == KeyEventType.KeyDown && (event.key == Key.Tab || event.key == Key.Enter) && first != null && !event.isShiftPressed) {
-                            addCity(first); true
-                        } else false
-                    },
-                    label = { Text(strings.text(UiTextWorld.CITY_SEARCH)) },
-                    placeholder = { Text(strings.text(UiTextWorld.CITY_ORDER_HELP)) }, singleLine = true
-                )
+                Box(Modifier.fillMaxWidth().then(
+                    if (cityFocused && !quickCityFocus) Modifier.testTag("road-trip-city-focus-ready") else Modifier
+                )) {
+                    OutlinedTextField(
+                        value = cityQuery,
+                        enabled = !quickModeRequired && !quickFinishRequired,
+                        onValueChange = { cityQuery = it; searchCities(it) },
+                        modifier = Modifier.fillMaxWidth().bringIntoViewRequester(cityPosition).testTag("road-trip-city-search").focusRequester(cityFocus).onFocusChanged { cityFocused = it.isFocused }.onPreviewKeyEvent { event ->
+                            val first = cityOptions.firstOrNull()
+                            if (event.type == KeyEventType.KeyDown && (event.key == Key.Tab || event.key == Key.Enter) && first != null && !event.isShiftPressed) {
+                                addCity(first); true
+                            } else false
+                        },
+                        label = { Text(strings.text(UiTextWorld.CITY_SEARCH)) },
+                        placeholder = { Text(strings.text(UiTextWorld.CITY_ORDER_HELP)) }, singleLine = true
+                    )
+                }
                 cityOptions.forEachIndexed { optionIndex, place ->
                     // Live preview: how far this place is from the last one on the route.
                     val previewKm = selectedCities.lastOrNull()?.let { routeDistance(listOf(it, place)).legsKm.firstOrNull() }
