@@ -9,18 +9,18 @@ extra-bni	Bartolini Air Regional		BNI			2026	4d5247d6d90f8e6e5c4c9dc8bcf0b51b976
 extra-btk	Batik Air	ID	BTK			2026	970470a5e666bf2886494b4387aa6323dbdf4e74
 extra-cai	Corendon Airlines	XC	CAI			2017	fac7f26e1609264a5500b916e7e18fc9466bac8e
 extra-cat	Copenhagen AirTaxi		CAT			2026	7a4f2c9e4afd04cc76e120d93c7e5b5b8cc848a8
-extra-cey	Air Century	Y2	CEY			2026	4d41e61f3166658d6187fb1206bad53e04850767
+extra-cey	Air Century	Y2	CEY			2025	4d41e61f3166658d6187fb1206bad53e04850767
 extra-cqh	Spring Airlines	9C	CQH			2021	89ab5c3e2936d4f4556de6c71b8a69bf9ca25a9e
 extra-csh	Shanghai Airlines	FM	CSH			2022	ea17a36d5e7ecbd6ef510cf24b2358060f326c8b
 extra-ctn	Croatia Airlines	OU	CTN			2024	a76b2fe348473cfc533886c04e9beed5e4dc5be1
 extra-ctv	Citilink	QG	CTV			2012	71df2e932fbf65cbf788e49005c8629ab61fb961
 extra-cva	Air Chathams	3C	CVA			2026	9b2b24bc3ac3423aef889ed68d776b27df0024af
-extra-dvr	Divi Divi Air	3R	DVR	2000		2026	e2638b66ce99f316d8d4b7f4cd727ecc949da6a8
+extra-dvr	Divi Divi Air	3R	DVR	2000		2025	e2638b66ce99f316d8d4b7f4cd727ecc949da6a8
 extra-eaf	Electra Airways	3E	EAF	2017		2024	465c6c27b22ade533c31293ce11d7e76d088b9e7
 extra-edw	Edelweiss Air	WK	EDW			2025	a380364c7b5050949ac22689bae0511921ac5387
 extra-ent	Enter Air	E4	ENT			2021	df7c72a99ab4ce719b979c0fdea2df055c3fd56c
 extra-eny	Envoy Air	MQ	ENY			2021	fd1b00f4afcf8e534683435135a3708cb5093b41
-extra-ezr	Z Air	7Z	EZR			2026	c31875940af223b284a6186ff05786322b77c225
+extra-ezr	Z Air	7Z	EZR			2025	c31875940af223b284a6186ff05786322b77c225
 extra-fad	flyadeal	F3	FAD			2024	cbbebbfe1d0ed1c48fea5106eb0d7e15318ce0e9
 extra-fdx	FedEx Express	FX	FDX			2025	86da52aae9474f1690bed98355a5df058457723b
 extra-fhm	Freebird Airlines Europe	MI	FHM	2019		2023	15c01c91c72eb480be5555bbf7738adf1421120e
@@ -34,7 +34,7 @@ extra-jdi	Jet Story		JDI			2026	ba586750fbce75ee2d05456cb9e73a69bce2d86a
 extra-lav	AlbaStar		LAV	2010		2021	9cc319e19e1aa9b34b3af6a5ab04cd37d6e8817b
 extra-lbt	Nouvelair	BJ	LBT			2016	02b74d3d1f89e9822c079370208b25918e4b7783
 extra-lil	Fly Lili		LIL	2021		2026	b446f2230911e04c14027038f22e89c6e498eb9f
-extra-lnk	Airlink	4Z	LNK	1992		2026	daa2f4556139f58df7f3baa502bdd8f2776fc66d
+extra-lnk	Airlink	4Z	LNK	1992		2020	daa2f4556139f58df7f3baa502bdd8f2776fc66d
 extra-mgh	Mavi Gök Airlines	4M	MGH	2022		2023	80cfad46050fc20b25119ba5964c60d194c2830c
 extra-msc	Air Cairo	SM	MSC			2021	0cb7dccd84568a844a1e2d6d1181f248b1323709
 extra-mxd	Batik Air Malaysia	OD	MXD			2026	e397a224eff5a7421855f2804bbd282abec19f8c
@@ -44,14 +44,14 @@ extra-nos	Neos	NO	NOS	2002		2026	c91c04a63fa6587486cace0bd5820d4be546f44c
 extra-ocn	Discover Airlines	4Y	OCN			2023	34cc401f6fbbafa54f8d3aa204430e37ac100132
 extra-pbd	Pobeda	DP	PBD			2025	283a6c991f0816f681a6217a7f48081e1b7a4f85
 extra-pue	Plus Ultra Líneas Aéreas	PU	PUE	2015		2024	46348cace219f427774c9664490e6877127387dd
-extra-rar	Air Rarotonga	GZ	RAR			2026	21ec06a60c9c02e7aa1d987cf5813d067446ee5a
+extra-rar	Air Rarotonga	GZ	RAR			2023	21ec06a60c9c02e7aa1d987cf5813d067446ee5a
 extra-rpa	Republic Airways	YX	RPA			2021	efdf2dbe0a972d4769bd5d4e4ebfdd3b455cf520
 extra-rys	Buzz	RR	RYS			2025	5e42ef7c428c4538ff1762d04f7fb6abdc2cc7a2
 extra-sbu	St Barth Commuter	PV	SBU			2025	61668ecbbefdc26057379da2718201a7f559481f
 extra-sdm	Rossiya Airlines	FV	SDM			2021	9963652ed61d10990b0b39db40f06899fe985724
 extra-sdr	Sundair	SR	SDR	2017		2021	20fcd9b28d92701f748c7e93508315a6d29a089f
 extra-seh	SKY express	GQ	SEH	2005		2024	a6360975ede82f8b392a49598059295e68d4e023
-extra-shh	SKYhigh Dominicana	DO	SHH			2026	a5a4bf12ed9cc52daa508c3340243c488a97277a
+extra-shh	SKYhigh Dominicana	DO	SHH			2025	a5a4bf12ed9cc52daa508c3340243c488a97277a
 extra-skw	SkyWest Airlines	OO	SKW			2026	afb0cb75834e737fbc23e282959593928b20d17b
 extra-sqp	SkyUp Airlines	PQ	SQP	2018		2018	8c9d852737c8b8559cc10e38fa8c88d2b454e742
 extra-svd	SVG Air		SVD			2026	f6a8e1649d84245c89075ed8909c58997c7863e4
