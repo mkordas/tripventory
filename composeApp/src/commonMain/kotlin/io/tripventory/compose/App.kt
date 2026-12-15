@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Card
@@ -409,7 +411,7 @@ fun App(
                 val bodyWidth = maxWidth - railWidth
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
                 // Flight detail uses its header action; other narrow screens use a dedicated dock.
-                val captureInHeader = route is AppRoute.FlightDetail
+                val captureInHeader = route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
                 val dockCapture = hasSyncConflicts || (!captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp)
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
@@ -471,14 +473,32 @@ fun App(
                             if (selectedDestination == AppDestination.OVERVIEW) {
                                 Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                             } else {
-                                Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                                Text(strings.text(selectedDestination.labelKey),
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
-                            if (!expandedLayout) {
-                                IconButton(
-                                    onClick = { showOptionsDialog = true },
-                                    modifier = Modifier.testTag("navigation-options")
-                                ) {
-                                    Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (selectedDestination == AppDestination.EXPLORE) {
+                                    FilledTonalButton(
+                                        onClick = { showQuickCapture = true },
+                                        modifier = Modifier.heightIn(min = 48.dp)
+                                            .testTag("global-quick-capture"),
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                                    ) {
+                                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(strings.text(UiTextQuickCapture.ACTION),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                                if (!expandedLayout) {
+                                    IconButton(
+                                        onClick = { showOptionsDialog = true },
+                                        modifier = Modifier.testTag("navigation-options")
+                                    ) {
+                                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                                    }
                                 }
                             }
                         }

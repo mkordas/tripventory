@@ -48,6 +48,7 @@ object UiText {
     const val SAVE_DIVERTED = "flight.save_diverted"
     const val MARK_CANCELLED = "flight.mark_cancelled"
     const val DISMISS = "common.dismiss"
+    const val DONE = "common.done"
     const val STATE_LOADING = "common.state.loading"
     const val STATE_EMPTY = "common.state.empty"
     const val STATE_UNKNOWN = "common.state.unknown"

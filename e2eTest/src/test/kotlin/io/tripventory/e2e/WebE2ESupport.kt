@@ -109,42 +109,73 @@ abstract class WebE2ESupport {
      * forced clicks to miss on slower runners. Wheel-scrolling the canvas instead updates Compose
      * first and flushes the overlay coordinates afterward, keeping canvas and overlay aligned.
      */
-    protected fun Locator.scrollComposeIntoView() {
+    protected fun Locator.scrollComposeIntoView(bottomInset: Double = 10.0) {
+        settleComposeTarget(bottomInset, requireWholeBounds = true)
+    }
+
+    private fun Locator.settleComposeTarget(bottomInset: Double, requireWholeBounds: Boolean): com.microsoft.playwright.options.BoundingBox {
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
-        val viewportWidth = (page().viewportSize()?.width ?: 1440).toDouble()
-        val viewportHeight = (page().viewportSize()?.height ?: 1000).toDouble()
-        for (step in 1..25) {
-            val box = boundingBox() ?: return
-            if (box.y >= 20.0 && box.y + box.height <= viewportHeight - 10.0) {
-                return
+        val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
+        var lastBounds = "unavailable"
+        var attempts = 0
+        fun fits(box: com.microsoft.playwright.options.BoundingBox): Boolean {
+            val viewport = requireNotNull(page().viewportSize())
+            val bottom = viewport.height - bottomInset
+            val centerX = box.x + box.width / 2.0
+            val centerY = box.y + box.height / 2.0
+            if (box.width <= 0 || box.height <= 0 || centerX < 0 || centerX >= viewport.width) return false
+            if (!requireWholeBounds) return centerY >= 0 && centerY < bottom
+            return if (box.height <= bottom) box.y >= 0 && box.y + box.height <= bottom
+            else box.y >= 0 && box.y < bottom / 2.0
+        }
+        while (System.nanoTime() < deadline) {
+            page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            val viewport = requireNotNull(page().viewportSize())
+            val bottom = viewport.height - bottomInset
+            val box = boundingBox() ?: continue
+            lastBounds = "x=${box.x}, y=${box.y}, w=${box.width}, h=${box.height}, viewport=${viewport.width}x${viewport.height}"
+            if (fits(box)) {
+                page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                val settled = boundingBox()
+                if (settled != null && fits(settled) &&
+                    kotlin.math.abs(settled.y - box.y) < 1.0 && kotlin.math.abs(settled.x - box.x) < 1.0 &&
+                    kotlin.math.abs(settled.width - box.width) < 1.0 && kotlin.math.abs(settled.height - box.height) < 1.0) return settled
+                continue
             }
-            val targetDelta = if (box.y + box.height > viewportHeight - 10.0) {
-                ((box.y + box.height) - (viewportHeight - 160.0)).coerceAtLeast(120.0)
-            } else {
-                (box.y - 160.0).coerceAtMost(-120.0)
+            val targetY = box.y + minOf(box.height / 2.0, bottom / 2.0)
+            val delta = (targetY - bottom / 2.0).coerceIn(-viewport.height.toDouble(), viewport.height.toDouble())
+            // The center of a page may be a zoomable map or a nested scroller. Start near the
+            // content's lower edge, then alternate positions if that region consumes the wheel.
+            val left = (box.x + 12.0).coerceIn(12.0, viewport.width - 12.0)
+            val right = (box.x + box.width - 12.0).coerceIn(12.0, viewport.width - 12.0)
+            val (wheelX, wheelY) = when (attempts++ % 4) {
+                0 -> right to (bottom - 40.0)
+                1 -> left to (bottom - 40.0)
+                2 -> right to (bottom / 2.0)
+                else -> viewport.width / 2.0 to (bottom / 2.0)
             }
-            val prevY = box.y
-            page().mouse().move(viewportWidth / 2.0, viewportHeight / 2.0)
-            page().mouse().wheel(0.0, targetDelta)
-            val moved = runCatching {
+            page().mouse().move(wheelX, wheelY)
+            page().mouse().wheel(0.0, if (kotlin.math.abs(delta) < 60.0) {
+                if (box.y < 0.0) -60.0 else 60.0
+            } else delta)
+            runCatching {
                 page().waitForCondition(
                     {
                         val current = boundingBox()
-                        current != null && kotlin.math.abs(current.y - prevY) >= 1.0
+                        current != null && kotlin.math.abs(current.y - box.y) >= 1.0
                     },
-                    Page.WaitForConditionOptions().setTimeout(500.0)
+                    Page.WaitForConditionOptions().setTimeout(650.0)
                 )
-            }.isSuccess
-            if (!moved) {
-                return
             }
         }
+        error("Compose target did not settle inside the viewport: $this, last bounds=$lastBounds")
     }
 
-    protected fun Locator.clickCompose() {
-        scrollComposeIntoView()
-        page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        click(Locator.ClickOptions().setForce(true))
+    protected fun Locator.clickCompose(bottomInset: Double = 10.0) {
+        val box = settleComposeTarget(bottomInset, requireWholeBounds = false)
+        check(isEnabled()) { "Compose target is disabled: $this" }
+        // The semantic DOM mirrors the canvas; send pointer input to the validated canvas location.
+        page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
     /**
@@ -206,9 +237,9 @@ abstract class WebE2ESupport {
      * accessibility mirror itself. Click the semantic node to focus Compose, then send
      * keyboard events through the page so focus remains on Compose's backing input.
      */
-    protected fun Page.fillCompose(label: String, value: String) {
+    protected fun Page.fillCompose(label: String, value: String, testTagOverride: String? = null) {
         // Stable Compose testTag values render as DOM id attributes inside the shadow tree.
-        val testTag = when (label) {
+        val testTag = testTagOverride ?: when (label) {
             "Origin airport" -> "origin-airport-field"
             "Destination airport" -> "destination-airport-field"
             "Trip name (optional)" -> "road-trip-title"

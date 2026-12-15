@@ -148,7 +148,8 @@ internal fun EntityDetailPage(
                         if (card.entityType == "ATTRACTION" && (card.artKey != null || card.unescoKind != null)) {
                             PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
                                 if (card.visited) InkState.INKED else InkState.GHOST, 96.dp,
-                                modifier = Modifier.align(Alignment.CenterHorizontally).testTag("entity-place-art"))
+                                modifier = Modifier.align(Alignment.CenterHorizontally).testTag("entity-place-art"),
+                                showMissingArt = card.unescoKind != null)
                         }
                         unescoKind(card.unescoKind)?.let { UnescoKindLabel(it, Modifier.testTag("entity-unesco-kind")) }
                         Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
