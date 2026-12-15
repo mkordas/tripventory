@@ -545,7 +545,8 @@ data class CollectionMemberDto(
     val visited: Boolean,
     val addedAt: String,
     val categoryCode: String? = null,
-    val artKey: String? = null
+    val artKey: String? = null,
+    val unescoKind: String? = null
 )
 
 @Serializable
