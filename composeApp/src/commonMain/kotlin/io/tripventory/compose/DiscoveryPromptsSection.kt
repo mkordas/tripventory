@@ -453,29 +453,32 @@ internal fun VisitSheet(
     var date by remember(prompt.key) { mutableStateOf(prompt.suggestedDate.orEmpty()) }
     val valid = parseIsoDate(date) != null
     val focus = LocalFocusManager.current
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        modifier = Modifier.testTag("discovery-visit-sheet"),
-        title = { Text(prompt.args.firstOrNull() ?: strings.text(UiTextDiscovery.VISIT_TITLE), fontWeight = FontWeight.SemiBold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(strings.text(UiTextDiscovery.VISIT_TITLE), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                DiscoveryPromptLogic.visitHint(strings, prompt)?.let {
-                    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-                        Text(it, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+    // Keep the modal layout outside the page's text selection hierarchy.
+    androidx.compose.foundation.text.selection.DisableSelection {
+        AlertDialog(
+            onDismissRequest = onDismissRequest,
+            modifier = Modifier.testTag("discovery-visit-sheet"),
+            title = { Text(prompt.args.firstOrNull() ?: strings.text(UiTextDiscovery.VISIT_TITLE), fontWeight = FontWeight.SemiBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(strings.text(UiTextDiscovery.VISIT_TITLE), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    DiscoveryPromptLogic.visitHint(strings, prompt)?.let {
+                        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                            Text(it, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        }
+                    }
+                    StepDateField(value = date, onValueChange = { date = it }, label = strings.text(UiTextDiscovery.VISIT_DATE), tag = "discovery-visit-date", optional = false)
+                    if (!valid) {
+                        Text(strings.text(UiTextDiscovery.VISIT_DATE_INVALID), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     }
                 }
-                StepDateField(value = date, onValueChange = { date = it }, label = strings.text(UiTextDiscovery.VISIT_DATE), tag = "discovery-visit-date", optional = false)
-                if (!valid) {
-                    Text(strings.text(UiTextDiscovery.VISIT_DATE_INVALID), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            },
+            confirmButton = {
+                Button(enabled = valid, onClick = { focus.clearFocus(force = true); onSave(date) }, modifier = Modifier.testTag("discovery-visit-save")) {
+                    Text(strings.text(UiTextDiscovery.VISIT_SAVE))
                 }
-            }
-        },
-        confirmButton = {
-            Button(enabled = valid, onClick = { focus.clearFocus(force = true); onSave(date) }, modifier = Modifier.testTag("discovery-visit-save")) {
-                Text(strings.text(UiTextDiscovery.VISIT_SAVE))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismissRequest) { Text(strings.text(UiText.COMMON_CANCEL)) } }
-    )
+            },
+            dismissButton = { TextButton(onClick = onDismissRequest) { Text(strings.text(UiText.COMMON_CANCEL)) } }
+        )
+    }
 }
