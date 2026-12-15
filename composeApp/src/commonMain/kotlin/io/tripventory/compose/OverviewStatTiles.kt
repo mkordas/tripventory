@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -174,6 +175,7 @@ private fun OverviewFlightHighlightDto.caption(strings: UiStrings): String =
 @Composable
 private fun StatTile(spec: StatTileSpec, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.dp)
+    val foregroundAccent = lerp(spec.accent, MaterialTheme.colorScheme.onSurface, 0.45f)
     Surface(shape = shape, color = Color.Transparent, border = BorderStroke(1.dp, spec.accent.copy(alpha = 0.25f)), modifier = modifier.testTag(spec.tag)) {
         // Everything is centred in the tile, so a short value such as "5" sits in the middle rather than in a corner.
         Column(
@@ -183,13 +185,13 @@ private fun StatTile(spec: StatTileSpec, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.Center
         ) {
             Box(Modifier.size(30.dp).clip(CircleShape).background(spec.accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                androidx.compose.material3.Icon(spec.icon, contentDescription = null, tint = spec.accent, modifier = Modifier.size(18.dp))
+                androidx.compose.material3.Icon(spec.icon, contentDescription = null, tint = foregroundAccent, modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.height(4.dp))
             Text(spec.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(spec.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
             spec.caption?.let {
-                Text(it, style = MaterialTheme.typography.labelSmall, color = spec.accent.copy(alpha = 0.95f), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.labelSmall, color = foregroundAccent, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

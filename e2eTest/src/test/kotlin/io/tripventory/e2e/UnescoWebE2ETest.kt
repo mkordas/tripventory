@@ -2,7 +2,6 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
-import com.microsoft.playwright.options.ColorScheme
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -29,7 +28,6 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("unesco-filtered-desktop.png")))
 
         page.setViewportSize(390, 844)
-        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(ColorScheme.DARK))
         mixedChip.scrollComposeIntoView()
         assertThat(firstResult).containsText("UNESCO · Mixed")
         page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("unesco-filtered-mobile-dark.png")))

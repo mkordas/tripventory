@@ -22,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,12 +44,13 @@ internal fun flightDateHeader(strings: UiStrings, localDateTime: String?): Strin
 /** The curved status label: ARRIVED, SCHEDULED, CANCELLED… */
 @Composable
 internal fun FlightStatusPill(status: String, strings: UiStrings, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
     val (label, container, content) = when (status.uppercase()) {
-        "COMPLETED" -> Triple(strings.text(UiTextAviation.FLIGHT_PILL_ARRIVED), Color(0xFFD7F0DD), Color(0xFF14532D))
-        "PLANNED", "CONFIRMED" -> Triple(strings.text(UiTextAviation.FLIGHT_PILL_SCHEDULED), Color(0xFFDCE9FB), Color(0xFF1E3A8A))
-        "CANCELLED" -> Triple(localizedFlightStatus(strings, status), Color(0xFFFBDADA), Color(0xFF7F1D1D))
-        "DIVERTED" -> Triple(localizedFlightStatus(strings, status), Color(0xFFFDE9C9), Color(0xFF7C3A06))
-        else -> Triple(localizedFlightStatus(strings, status), Color(0xFFE5E7EB), Color(0xFF374151))
+        "COMPLETED" -> Triple(strings.text(UiTextAviation.FLIGHT_PILL_ARRIVED), colors.secondaryContainer, colors.onSecondaryContainer)
+        "PLANNED", "CONFIRMED" -> Triple(strings.text(UiTextAviation.FLIGHT_PILL_SCHEDULED), colors.primaryContainer, colors.onPrimaryContainer)
+        "CANCELLED" -> Triple(localizedFlightStatus(strings, status), colors.errorContainer, colors.onErrorContainer)
+        "DIVERTED" -> Triple(localizedFlightStatus(strings, status), colors.tertiaryContainer, colors.onTertiaryContainer)
+        else -> Triple(localizedFlightStatus(strings, status), colors.surfaceVariant, colors.onSurfaceVariant)
     }
     Surface(shape = RoundedCornerShape(50), color = container, contentColor = content, modifier = modifier.testTag("flight-status-pill")) {
         Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))

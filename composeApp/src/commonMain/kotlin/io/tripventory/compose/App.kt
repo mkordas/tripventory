@@ -66,6 +66,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
 import io.tripventory.compose.map.TerritoryNames
@@ -248,7 +249,7 @@ fun App(
         return
     }
     val tokenProvider = googleAuthProvider ?: accessTokenProvider
-    val accountNamespace = googleAccount?.subject ?: "local"
+    val accountNamespace = googleAccount?.subject ?: previewAccountNamespace(platformApiBaseUrl()) ?: "local"
     val overviewPrefsStore = remember { OverviewSectionPrefsStore() }
     var overviewPrefs by remember(accountNamespace) { mutableStateOf(overviewPrefsStore.load(accountNamespace)) }
     var overviewVisitRevision by remember(accountNamespace) { mutableIntStateOf(0) }
@@ -339,8 +340,14 @@ fun App(
         }
     }
 
-    LaunchedEffect(airportCatalogue, accountNamespace) { airportCatalogue.refreshInBackground() }
-    LaunchedEffect(placeCatalogue, accountNamespace) { placeCatalogue.refreshInBackground() }
+    val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
+    val needsOfflineCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
+    LaunchedEffect(airportCatalogue, accountNamespace, needsOfflineCatalogue) {
+        if (needsOfflineCatalogue && (!previewScoped || !airportCatalogue.isAvailable())) airportCatalogue.refreshInBackground()
+    }
+    LaunchedEffect(placeCatalogue, accountNamespace, needsOfflineCatalogue) {
+        if (needsOfflineCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
+    }
 
     LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }
 
@@ -803,7 +810,10 @@ fun App(
                                         selected = selectedDestination == destination,
                                         onClick = { navigateTo(destination) },
                                         icon = { AppDestinationIcon(destination) },
-                                        label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
+                                        label = {
+                                            val labelKey = if (destination == AppDestination.ACHIEVEMENTS) UiText.NAV_ACHIEVEMENTS_COMPACT else destination.labelKey
+                                            Text(strings.text(labelKey), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        },
                                         alwaysShowLabel = true,
                                         modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
                                     )

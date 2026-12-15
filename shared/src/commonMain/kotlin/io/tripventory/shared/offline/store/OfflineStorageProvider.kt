@@ -45,10 +45,15 @@ object OfflineStorageProvider {
 
     private const val MAX_LISTENERS = 32
 
-    /** Opens the platform blob store. Safe to call more than once; when it is unavailable `Settings` is used. */
-    suspend fun prepare() {
+    /**
+     * Opens the platform blob store. The optional synthetic preview namespace isolates its whole database,
+     * so browser startup never loads every historical preview's chunks into memory. Normal accounts use the
+     * original store. Safe to call more than once in the same process; Settings remains the fallback.
+     */
+    suspend fun prepare(previewNamespace: String? = null) {
         if (blobs != null) return
-        val candidate = PlatformBlobStorage("tripventory-offline")
+        require(previewNamespace == null || previewNamespace.matches(Regex("preview-p[0-9]+-[a-f0-9]{40}-[a-f0-9]{32}")))
+        val candidate = PlatformBlobStorage(previewNamespace?.let { "tripventory-offline-$it" } ?: "tripventory-offline")
         if (runCatching { candidate.open() }.getOrDefault(false)) {
             candidate.onDeferredFailure = { key, reason ->
                 val result = if (reason.contains("quota", ignoreCase = true)) LocalWriteResult.QuotaExceeded

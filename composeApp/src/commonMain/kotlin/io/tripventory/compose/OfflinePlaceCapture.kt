@@ -21,7 +21,7 @@ private const val PLACE_REFRESH_TIMEOUT_MS = 90_000L
 /** Public World Sets and core cities reference copy, shared across accounts. Lazy until the first offline search. */
 @Composable
 internal fun rememberPlaceCatalogue(api: TravelDataApi, preferences: Settings): PlaceOfflineCatalogue = remember(api) {
-    val store = PlaceLocalStore(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(preferences)))
+    val store = PlaceLocalStore(previewReferenceStorage(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(preferences))))
     PlaceOfflineCatalogue(store, PlaceCatalogSync({ known -> api.placeSnapshot(known) }, store))
 }
 

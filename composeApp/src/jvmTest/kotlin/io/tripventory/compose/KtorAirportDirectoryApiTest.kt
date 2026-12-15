@@ -128,6 +128,33 @@ class KtorAirportDirectoryApiTest {
     }
 
     @Test
+    fun `airportConnections and connection flights call the scoped endpoints and decode`() = runBlocking {
+        val paths = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            paths += request.url.encodedPath + "?" + request.url.encodedQuery
+            val body = if (request.url.encodedPath.endsWith("/flights")) {
+                """{"items":[{"flightId":"f1","flightNumber":"LO281","direction":"OUTBOUND","status":"COMPLETED","originIata":"WAW","destinationIata":"LHR","effectiveDepartureDateLocal":"2025-03-01"}],"page":1,"pageSize":20,"totalCount":21,"hasNext":false}"""
+            } else {
+                """{"airportId":"a1","neighbors":[{"otherAirportId":"b1","otherIataCode":"LHR","outboundCount":2,"inboundCount":1},{"otherAirportId":"b2","otherIataCode":"CDG","outboundCount":1}],"remainingDistinct":3,"unknownEndpointFlights":1}"""
+            }
+            respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        val client = testClient(engine)
+        try {
+            val api = KtorAirportDirectoryApi(client, "https://api.tripventory.test")
+            val connections = api.airportConnections("a1")
+            assertEquals(3, connections.neighbors[0].totalCount)
+            assertEquals(0, connections.neighbors[1].inboundCount) // zero counts are omitted by the server
+            assertEquals(3, connections.remainingDistinct)
+            val page = api.airportConnectionFlights("a1", "b1", page = 1, size = 20)
+            assertEquals("LO281", page.items.single().flightNumber)
+            assertEquals(listOf("/api/v1/airports/a1/connections?", "/api/v1/airports/a1/connections/b1/flights?page=1&size=20"), paths)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun `airportProfile maps API problem responses to ApiCallException`() = runBlocking {
         val engine = MockEngine {
             respond(

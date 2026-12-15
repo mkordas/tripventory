@@ -88,7 +88,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val ids = rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))") as List<*>
         assertEquals(expectedIds, ids, "All three lifetime finds must be rendered in server rank order")
         val id = checkNotNull(first.getAttribute("id")).removePrefix("overview-rarest-find-")
-        captureEvidence("rarest-finds-wide-light")
+        captureEvidence("rarest-finds-wide-dark")
         // Coordinates have been verified in the viewport. A forced locator click would implicitly
         // scroll the accessibility overlay without scrolling the Compose canvas.
         val firstBounds = checkNotNull(first.boundingBox())
@@ -108,7 +108,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
-        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         revealShelf()
         captureEvidence("rarest-finds-phone-dark")
     }
@@ -119,6 +118,17 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { page.url().endsWith("#/overview") }
+        // WebE2ESupport deliberately starts with a light system preference.
+        assertDarkCanvas()
+        captureEvidence("dark-only-overview-wide")
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
+        page.setViewportSize(390, 844)
+        page.getByText("Your travel in numbers").waitFor()
+        assertDarkCanvas()
+        page.getByText("Awards", Page.GetByTextOptions().setExact(true)).waitFor()
+        captureEvidence("dark-only-overview-phone")
+        page.setViewportSize(1440, 1000)
+        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT))
 
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByLabel("Search a place you visited").waitFor()
@@ -138,6 +148,27 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByLabel("Search countries, cities, sights or airports").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("World sets", Page.GetByTextOptions().setExact(true)).waitFor()
+    }
+
+    private fun assertDarkCanvas() {
+        val image = javax.imageio.ImageIO.read(page.screenshot().inputStream())
+        // The HTML startup background alone is insufficient: require the actual Compose card too.
+        val background = 0x0D1220
+        val card = 0x202A3E
+        var matching = 0
+        var cardMatching = 0
+        var sampled = 0
+        for (y in 0 until image.height step 4) {
+            for (x in 0 until image.width step 4) {
+                when (image.getRGB(x, y) and 0xFFFFFF) {
+                    background -> matching++
+                    card -> cardMatching++
+                }
+                sampled++
+            }
+        }
+        assertTrue(matching > sampled / 100, "Expected the dark app canvas independently of system preference")
+        assertTrue(cardMatching > sampled / 100, "Expected the rendered dark Overview card, not only the HTML background")
     }
 
     @Test
@@ -319,7 +350,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(before >= 2, "expected several unmarked places in Italy, got $before")
         // The place that was just marked is never offered again.
         assertEquals(0, page.locator("#memory-hunt-name").filter(Locator.FilterOptions().setHasText("Colosseum")).count())
-        captureEvidence("memory-hunt-wide-light")
+        captureEvidence("memory-hunt-wide-dark")
 
         // Skip is only a hide: one row fewer, nothing saved.
         page.locator("[id^='memory-hunt-skip-']").first().clickCompose()
@@ -344,7 +375,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         // Evidence for the phone layout in the dark theme, taken last so the flow above is unaffected.
         page.setViewportSize(390, 844)
-        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         page.locator("#memory-hunt-list").waitFor()
         rows.first().waitFor()
         captureEvidence("memory-hunt-phone-dark")
@@ -448,11 +478,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Bring the open panel to the top of the view so the evidence shows the panel, not only its toggle. The toggle is
         // scrolled to, not a tile: the tiles are recreated when the layout switches between side by side and stacked.
         page.locator("#overview-country-compare-toggle").evaluate("el => el.scrollIntoView({ block: 'start' })")
-        captureEvidence("country-compare-wide-light")
+        captureEvidence("country-compare-wide-dark")
 
         // Phone width in the dark theme, the same open panel; wait for the stacked tiles to attach again before capturing.
         page.setViewportSize(390, 844)
-        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         page.locator("#overview-country-compare-other").waitFor()
         page.locator("#overview-country-compare-toggle").evaluate("el => el.scrollIntoView({ block: 'start' })")
         captureEvidence("country-compare-phone-dark")

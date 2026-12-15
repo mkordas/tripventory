@@ -11,6 +11,8 @@ import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
+import io.tripventory.shared.api.AirportConnectionFlightsPageDto
+import io.tripventory.shared.api.AirportConnectionsDto
 import io.tripventory.shared.api.AirportDirectoryItemDto
 import io.tripventory.shared.api.AirportProfileDto
 import kotlinx.serialization.json.Json
@@ -18,6 +20,11 @@ import kotlinx.serialization.json.Json
 interface AirportDirectoryApi {
     suspend fun searchDirectory(query: String, limit: Int = 15): List<AirportDirectoryItemDto>
     suspend fun airportProfile(identifier: String): AirportProfileDto
+    /** TV-358: the signed-in user's own top direct connections at one airport; throws offline so the caller falls back to its cache. */
+    suspend fun airportConnections(airportId: String): AirportConnectionsDto =
+        throw UnsupportedOperationException("Airport connections are not supported by this AirportDirectoryApi")
+    suspend fun airportConnectionFlights(airportId: String, otherAirportId: String, page: Int = 0, size: Int = 20): AirportConnectionFlightsPageDto =
+        throw UnsupportedOperationException("Airport connections are not supported by this AirportDirectoryApi")
 }
 
 class KtorAirportDirectoryApi(
@@ -37,6 +44,18 @@ class KtorAirportDirectoryApi(
 
     override suspend fun airportProfile(identifier: String): AirportProfileDto = call { token ->
         http.get("$baseUrl/api/v1/airports/$identifier") { auth(token) }.body()
+    }
+
+    override suspend fun airportConnections(airportId: String): AirportConnectionsDto = call { token ->
+        http.get("$baseUrl/api/v1/airports/$airportId/connections") { auth(token) }.body()
+    }
+
+    override suspend fun airportConnectionFlights(airportId: String, otherAirportId: String, page: Int, size: Int): AirportConnectionFlightsPageDto = call { token ->
+        http.get("$baseUrl/api/v1/airports/$airportId/connections/$otherAirportId/flights") {
+            auth(token)
+            parameter("page", page)
+            parameter("size", size)
+        }.body()
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.auth(token: String?) {
