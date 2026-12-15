@@ -364,12 +364,13 @@ fun App(
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val expandedLayout = maxWidth >= 840.dp
                 val railWidth = if (expandedLayout) 96.dp else 0.dp
-                val mainContentMaxWidth = 1040.dp
+                val isLogbook = route == AppRoute.Logbook
+                val mainContentMaxWidth = if (isLogbook) 760.dp else 1040.dp
                 val bodyWidth = maxWidth - railWidth
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
                 // The centered list already clears the 56 dp FAB in the side gutter on wide screens.
                 // Keep 8 dp between the FAB and the content, or reserve vertical scroll clearance.
-                val bottomContentPadding = if (hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp) 96.dp else 20.dp
+                val bottomContentPadding = if (!isLogbook && (hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp)) 96.dp else 20.dp
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
@@ -413,14 +414,28 @@ fun App(
                             modifier = Modifier.align(Alignment.End).padding(horizontal = 20.dp, vertical = 4.dp)
                         )
                         OfflineCopyNotice(offlineCopyStatus, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                        if (isLogbook) {
+                            io.tripventory.compose.timeline.LogbookHeader(
+                                onBack = { navigate(AppRoute.RoadTrips) },
+                                onCapture = { showQuickCapture = true },
+                                onSettings = if (expandedLayout) null else ({ showOptionsDialog = true }),
+                                modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = mainContentMaxWidth)
+                            )
+                            if (hasSyncConflicts) {
+                                OutlinedButton(
+                                    onClick = { showConflictDrawer = true },
+                                    modifier = Modifier.align(Alignment.CenterHorizontally).testTag("open-sync-conflicts")
+                                ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
+                            }
+                        }
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = bottomContentPadding),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = if (isLogbook) 8.dp else 20.dp, end = 20.dp, bottom = bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                item {
+                if (!isLogbook) item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -810,13 +825,13 @@ fun App(
                     }
                 }
             }}
-                            if (hasSyncConflicts) {
+                            if (!isLogbook && hasSyncConflicts) {
                                 OutlinedButton(
                                     onClick = { showConflictDrawer = true },
                                     modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
                                 ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
                             }
-                            FloatingActionButton(
+                            if (!isLogbook) FloatingActionButton(
                                 onClick = { showQuickCapture = true },
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)

@@ -5,6 +5,7 @@ import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.Route
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -30,6 +31,22 @@ class LogbookWebE2ETest : WebE2ESupport() {
         assertThat(row).containsText("LH1364")
         page.locator("#logbook-on-this-day-entry").first().waitFor()
         assertEquals(2, page.locator("[id='logbook-entry']").count())
+        val header = page.locator("#logbook-header")
+        val capture = page.locator("#global-quick-capture")
+        assertThat(page.locator("#logbook-title")).hasText("Life Logbook")
+        assertThat(capture).hasCount(1)
+        // The desktop reading column is deliberately narrower than the normal app canvas.
+        assertTrue(checkNotNull(row.boundingBox()).width <= 760.0)
+        val viewport = requireNotNull(page.viewportSize())
+        page.setViewportSize(390, 844)
+        page.waitForCondition {
+            val top = header.boundingBox() ?: return@waitForCondition false
+            val add = capture.boundingBox() ?: return@waitForCondition false
+            val entry = row.boundingBox() ?: return@waitForCondition false
+            top.y + top.height <= entry.y && add.y >= top.y &&
+                add.y + add.height <= top.y + top.height && add.x + add.width <= 390.0
+        }
+        page.setViewportSize(viewport.width, viewport.height)
         captureResponsiveEvidence("logbook-wide-dark", "logbook-phone-dark", page.locator("#logbook-back"))
         page.locator("#logbook-wrap-toggle").clickCompose()
         page.locator("#logbook-wrap-range").waitFor()
@@ -37,6 +54,10 @@ class LogbookWebE2ETest : WebE2ESupport() {
         page.locator("#logbook-wrap-range").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         row.clickCompose()
         assertThat(page.locator("#flight-detail-number")).hasText("LH1364")
+        page.locator("#flight-detail-back").clickCompose()
+        page.locator("#logbook-title").waitFor()
+        page.locator("#global-quick-capture").clickCompose()
+        page.locator("#quick-capture-add-flight").waitFor()
     }
 
     @Test

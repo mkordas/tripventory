@@ -6,6 +6,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledTonalIconButton
+import io.tripventory.compose.UiTextQuickCapture
 import androidx.compose.material3.Icon
 import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.platform.LocalFocusManager
@@ -50,11 +56,45 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
+/** The logbook has its own persistent, non-overlay chrome; the add and settings actions remain accessible while scrolling. */
+@Composable
+internal fun LogbookHeader(
+    onBack: () -> Unit,
+    onCapture: () -> Unit,
+    onSettings: (() -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    val strings = LocalUiStrings.current
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).testTag("logbook-header"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        IconButton(onClick = onBack, modifier = Modifier.testTag("logbook-back")) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = strings.text(UiTextWorld.LOGBOOK_BACK))
+        }
+        Text(
+            strings.text(UiTextWorld.LOGBOOK_TITLE),
+            modifier = Modifier.weight(1f).testTag("logbook-title"),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+        FilledTonalIconButton(onClick = onCapture, modifier = Modifier.testTag("global-quick-capture")) {
+            Icon(Icons.Default.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+        }
+        if (onSettings != null) {
+            IconButton(onClick = onSettings, modifier = Modifier.testTag("navigation-options")) {
+                Icon(Icons.Default.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+            }
+        }
+    }
+}
+
 /** Keep the route adapter out of App.kt and reset private state when the account cache changes. */
 @Composable
 internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, memory: LogbookMemoryNavigation, navigate: (AppRoute) -> Unit) {
     key(readCache, api) {
-        LifeLogbookPanel(api, onBack = { navigate(AppRoute.RoadTrips) },
+        LifeLogbookPanel(api,
             onWrapUp = { from, to -> navigate(AppRoute.WrappedJourney(from, to)) },
             readCache = readCache, onOpenMemory = navigate, memory = memory)
     }
@@ -62,7 +102,7 @@ internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, mem
 
 /** Life Logbook (`#/trips?view=logbook`): flights, trips and visits newest first, with an Era scrubber of cumulative years. */
 @Composable
-internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: String, to: String) -> Unit)? = null, readCache: OfflineReadCache? = null, onOpenMemory: ((AppRoute) -> Unit)? = null, memory: LogbookMemoryNavigation = remember { LogbookMemoryNavigation() }) {
+internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: String) -> Unit)? = null, readCache: OfflineReadCache? = null, onOpenMemory: ((AppRoute) -> Unit)? = null, memory: LogbookMemoryNavigation = remember { LogbookMemoryNavigation() }) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
@@ -99,10 +139,6 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
     }
 
     Column(Modifier.fillMaxWidth().testTag("logbook-panel"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(strings.text(UiTextWorld.LOGBOOK_TITLE), modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-            TextButton(onClick = onBack, modifier = Modifier.testTag("logbook-back")) { Text(strings.text(UiTextWorld.LOGBOOK_BACK)) }
-        }
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OnThisDaySection(api, readCache, onOpenMemory, memory,
             refreshKey = attempt, showIndependentFailure = state.loaded)
