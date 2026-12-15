@@ -16,7 +16,17 @@ data class AirportDirectoryItemResponse(
     val lifecycleStatus: String,
     val timeZoneId: String?,
     val websiteUrl: String?,
-    val wikipediaUrl: String?
+    val wikipediaUrl: String?,
+    val countryFlag: AirportCountryFlagResponse? = null
+)
+
+data class AirportCountryFlagResponse(
+    val geoEntityId: UUID,
+    val name: String,
+    val mapKey: String,
+    val isoAlpha2: String?,
+    val flagEmoji: String?,
+    val flagAssetKey: String?
 )
 
 data class AirportProfileResponse(

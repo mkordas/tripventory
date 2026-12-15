@@ -36,6 +36,8 @@ jobs:
           fetch-depth: 0
       - name: Verify path-rule table test
         run: bash scripts/test-ci-changes.sh
+      - name: Verify PR evidence selection
+        run: python3 -m unittest discover -s scripts/tests -p test_select_evidence_views.py
       - name: Protect pinned art ownership against PR base
         if: github.event_name == 'pull_request'
         env:
