@@ -34,27 +34,17 @@ internal fun CollectionArtwork(
     // Heritage colour communicates classification; ordinary category icons use a neutral accent.
     val tint = kind?.tint() ?: MaterialTheme.colorScheme.onSurfaceVariant
     val fallback: @Composable () -> Unit = {
-        Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center
-        ) {
-            if (entityType == "ATTRACTION" && kind == UnescoKind.MIXED &&
-                CollectibleCategory.fromPlaceCode(categoryCode).let { it == null || it == CollectibleCategory.LANDMARK }) {
-                UnescoKindIcon(kind, Modifier.size(24.dp))
-            } else if (entityType == "ATTRACTION") CollectibleEmblem(category, tint, Modifier.size(24.dp))
-            else Icon(entityTypeIcon(entityType), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
-        }
+        if (entityType == "ATTRACTION" && kind == UnescoKind.MIXED &&
+            CollectibleCategory.fromPlaceCode(categoryCode).let { it == null || it == CollectibleCategory.LANDMARK }) {
+            UnescoKindIcon(kind, Modifier.size(24.dp))
+        } else if (entityType == "ATTRACTION") CollectibleEmblem(category, tint, Modifier.size(24.dp))
+        else Icon(entityTypeIcon(entityType), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
     }
-    if (entityType == "ATTRACTION") {
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
-            .background(tint.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
+        .background(tint.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
+        if (entityType == "ATTRACTION") {
             PlaceArt(artKey, category, if (visited) InkState.INKED else InkState.GHOST, 44.dp,
-                reducedMotion = true, missingArt = {
-                    if (kind == UnescoKind.MIXED && (categoryCode == null || categoryCode == "LANDMARK"))
-                        UnescoKindIcon(kind, Modifier.size(24.dp))
-                    else CollectibleEmblem(category, tint, Modifier.size(24.dp))
-                },
-                emphasizeGhost = true, onPublishedArt = onPublishedArt)
-        }
-    } else fallback()
+                reducedMotion = true, missingArt = fallback, emphasizeGhost = true, onPublishedArt = onPublishedArt)
+        } else fallback()
+    }
 }

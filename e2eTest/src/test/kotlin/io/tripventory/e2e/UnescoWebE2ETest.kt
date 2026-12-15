@@ -87,6 +87,33 @@ class UnescoWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `collected world icon retains published art and contributes to progress`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        val toggle = page.locator("#world-set-toggle-unesco-sights")
+        toggle.clickCompose()
+        val taj = page.locator("[id^=world-set-member-unesco-sights-]")
+            .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
+        assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
+        taj.clickCompose()
+        page.locator("#entity-page").waitFor()
+        assertThat(page.locator("#entity-name")).containsText("Taj Mahal")
+        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+        page.navigate("$webBaseUrl/#/explore/collections")
+        toggle.clickCompose()
+        assertThat(page.locator("#world-set-progress-unesco-sights")).containsText("1 / 250")
+        assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
+        taj.scrollComposeIntoView()
+        captureEvidence("collections-visited-wide")
+        page.setViewportSize(390, 844)
+        taj.scrollComposeIntoView()
+        captureEvidence("collections-visited-phone")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `personal collection only exposes removal in edit mode`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
         // Wait for the loaded catalogue and featured set before interacting with the canvas.
