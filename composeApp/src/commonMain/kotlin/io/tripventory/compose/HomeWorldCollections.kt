@@ -58,25 +58,30 @@ internal fun rememberOverviewSights(
     readCache: OfflineReadCache,
     languageTag: String,
     accountNamespace: String,
-    refreshKey: Any?
+    refreshKey: Any?,
+    enabled: Boolean = true
 ): OverviewSightsState {
     val serializer = ListSerializer(SightCatalogItemDto.serializer())
+    var authorizationRejected by remember(accountNamespace, readCache) { mutableStateOf(false) }
     var sights by remember(accountNamespace, readCache, languageTag) {
-        mutableStateOf(readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, serializer))
+        mutableStateOf(if (authorizationRejected) null else readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, serializer))
     }
     var loadError by remember(accountNamespace, readCache, languageTag) { mutableStateOf(false) }
     var retryTick by remember(accountNamespace, readCache) { mutableIntStateOf(0) }
 
-    LaunchedEffect(api, accountNamespace, readCache, languageTag, refreshKey, retryTick) {
+    LaunchedEffect(api, accountNamespace, readCache, languageTag, refreshKey, retryTick, enabled) {
+        if (!enabled) return@LaunchedEffect
         loadError = false
         val result = cancellableRunCatching { api.listTopSights() }
         result.onSuccess {
             val sorted = it.sortedBy(SightCatalogItemDto::rank)
+            authorizationRejected = false
             sights = sorted
             readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, serializer, sorted)
         }
         val status = (result.exceptionOrNull() as? ApiCallException)?.statusCode
         if (status == 401 || status == 403) {
+            authorizationRejected = true
             sights = null
             runCatching { readCache.remove(OfflineReadCache.KEY_TOP_SIGHTS) }
         }
@@ -158,6 +163,9 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
         }
     }
 
+    LaunchedEffect(sights == null) {
+        if (sights == null) expanded = false
+    }
     if (expanded && sights != null) {
         val visibleSights = if (showVisitedOnly) visitedSights else sights
         androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
