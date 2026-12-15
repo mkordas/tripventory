@@ -215,7 +215,6 @@ abstract class WebE2ESupport {
             "Search a place you visited" -> "road-trip-city-search"
             "Search country or territory" -> "country-search"
             "CSV content" -> "flight-csv-input"
-            "Airport codes" -> "flight-route-input"
             "Search a city, attraction or place" -> "visit-place-search"
             "New collection" -> "collection-name"
             "Add a place" -> "collection-place-search"

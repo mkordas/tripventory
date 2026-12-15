@@ -29,7 +29,6 @@ VIEWS = {
     "explore": [("explore-wide", "desktop"), ("explore-phone", "mobile")],
     "trips": [("trips-wide", "desktop"), ("trips-phone", "mobile")],
     "visits": [("visits-wide", "desktop"), ("visits-phone", "mobile")],
-    "flight-import-route": [("flight-import-route-wide", "desktop"), ("flight-import-route-phone", "mobile")],
 }
 # Ordered: specific names win over generic names. Shared UI changes deliberately fan out.
 RULES = [
@@ -45,7 +44,6 @@ RULES = [
     (r"airportconnection", ("airport-connections",)),
     (r"flightairline|airlineraster|airlineLogo|catalogue/airline-", ("airline-brand",)),
     (r"flightdetail|aviationweather|flightweather", ("flight-detail",)),
-    (r"routechain|csvflightimport|flightimporthub|/imports/", ("flight-import-route",)),
     (r"flightlist|flightscreen|flightpage|/flights?/|flightsweb", ("flights", "flight-detail")),
     (r"airport", ("airport-card",)),
     (r"unesco", ("unesco",)),
