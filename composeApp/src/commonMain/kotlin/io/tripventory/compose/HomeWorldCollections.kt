@@ -2,6 +2,8 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -68,16 +72,23 @@ internal fun rememberOverviewSights(
             sights = sorted
             readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, serializer, sorted)
         }
+        val status = (result.exceptionOrNull() as? ApiCallException)?.statusCode
+        if (status == 401 || status == 403) {
+            sights = null
+            runCatching { readCache.remove(OfflineReadCache.KEY_TOP_SIGHTS) }
+        }
         loadError = result.isFailure && sights == null
     }
     return OverviewSightsState(sights, loadError, retry = { retryTick++ })
 }
 
 /** A single action in the map card, not a second dashboard section. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsidePeriod: Boolean) {
     val strings = LocalUiStrings.current
     val sights = state.sights
+    val focus = LocalFocusManager.current
     var expanded by remember { mutableStateOf(false) }
     var showVisitedOnly by remember { mutableStateOf(false) }
     val visitedSights = remember(sights) { sights.orEmpty().filter(SightCatalogItemDto::visited) }
@@ -98,39 +109,52 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
         }
     } else if (sights != null) {
         TextButton(
-            onClick = { expanded = true },
+            onClick = { focus.clearFocus(force = true); expanded = true },
             modifier = Modifier.fillMaxWidth().testTag("home-sights-browse-all")
         ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f)) {
+            val title: @Composable () -> Unit = {
+                Column {
                     Text(strings.text(UiTextWorld.HOME_TOP_SIGHTS_TITLE), style = MaterialTheme.typography.labelLarge)
                     if (lifetimeOutsidePeriod) {
                         Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME), style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+            }
+            val progress: @Composable () -> Unit = {
                 Text(
                     strings.text(UiTextWorld.HOME_SIGHTS_PROGRESS, visitedSights.size.toString(), sights.size.toString()),
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.testTag("home-sights-progress")
                 )
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (LocalDensity.current.fontScale > 1.3f) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        title()
+                        progress()
+                    }
+                } else {
+                    Column(Modifier.weight(1f)) { title() }
+                    progress()
+                }
                 Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null)
             }
         }
     }
 
-    if (expanded) {
-        val visibleSights = if (showVisitedOnly) visitedSights else sights.orEmpty()
+    if (expanded && sights != null) {
+        val visibleSights = if (showVisitedOnly) visitedSights else sights
         androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { expanded = false },
             title = { Text(strings.text(UiTextWorld.HOME_SIGHTS_DIALOG_TITLE)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
                             selected = !showVisitedOnly,
                             onClick = { showVisitedOnly = false },
