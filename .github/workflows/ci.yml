@@ -14,6 +14,7 @@ on:
         default: true
 permissions:
   contents: read
+  pull-requests: read
 concurrency:
   group: tripventory-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -57,14 +58,15 @@ jobs:
         run: |
           case "$EVENT" in
             pull_request)
-              bash scripts/ci-changes.sh "$BASE_SHA"
+              flags="$(bash scripts/ci-changes.sh "$BASE_SHA")"
               if [[ "$SAME_REPO" == true ]]; then
                 gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/pr-body"
                 spec="$(python3 scripts/pr-screenshots.py field --body "$RUNNER_TEMP/pr-body")"
                 if [[ -n "$spec" && "$spec" != auto && "$spec" != none ]]; then
-                  echo "web=true"
+                  flags="$(sed 's/^web=false$/web=true/' <<< "$flags")"
                 fi
               fi
+              printf '%s\n' "$flags"
               ;;
             # Owner decision 2026-12-07: pushes to main run JVM + web smoke only; Android device and iOS run nightly.
             push) printf 'jvm=true\nweb=true\nandroid=false\nios=false\nui=false\n' ;;
@@ -113,6 +115,7 @@ jobs:
         if: always()
         with:
           name: jvm-test-reports
+          overwrite: true
           path: |
             **/build/reports/tests/**
             **/build/test-results/**
@@ -163,6 +166,7 @@ jobs:
         if: always()
         with:
           name: android-build-and-test
+          overwrite: true
           path: |
             **/build/reports/**
             **/build/outputs/apk/**
@@ -239,6 +243,7 @@ jobs:
         if: always()
         with:
           name: ios-xcresult
+          overwrite: true
           path: iosApp/build/*.xcresult
           if-no-files-found: warn
           retention-days: 14
@@ -251,6 +256,7 @@ jobs:
         if: failure()
         with:
           name: ios-sim-logs
+          overwrite: true
           path: iosApp/build/sim-logs
           if-no-files-found: ignore
           retention-days: 7
@@ -284,6 +290,7 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: web-e2e-backend-jar
+          overwrite: true
           path: |
             backend/build/libs/backend-*.jar
             !backend/build/libs/*-plain.jar
@@ -292,6 +299,7 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: web-e2e-wasm-dist
+          overwrite: true
           path: composeApp/build/dist/wasmJs/developmentExecutable/
           if-no-files-found: error
           retention-days: 1
@@ -335,11 +343,13 @@ jobs:
         uses: actions/download-artifact@v5
         with:
           name: web-e2e-backend-jar
+          overwrite: true
           path: build/ci-web-e2e/backend
       - name: Download prebuilt Compose Wasm dist
         uses: actions/download-artifact@v5
         with:
           name: web-e2e-wasm-dist
+          overwrite: true
           path: build/ci-web-e2e/web
       - name: Install Mesa software WebGL and Xvfb libraries
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
