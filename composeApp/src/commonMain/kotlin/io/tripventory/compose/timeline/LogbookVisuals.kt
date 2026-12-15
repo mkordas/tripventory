@@ -3,6 +3,7 @@ package io.tripventory.compose.timeline
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +22,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,9 +42,20 @@ internal fun LogbookFlightRoute(title: String, modifier: Modifier = Modifier) {
         Text(title, modifier = modifier, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         return
     }
+    BoxWithConstraints(modifier.widthIn(max = 320.dp).fillMaxWidth().testTag("logbook-flight-route")) {
+        if (maxWidth.value < 156f * LocalDensity.current.fontScale) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            return@BoxWithConstraints
+        }
+        FlightCodeDiagram(codes)
+    }
+}
+
+@Composable
+private fun FlightCodeDiagram(codes: Pair<String, String>) {
     val accent = MaterialTheme.colorScheme.primary
     Row(
-        modifier.fillMaxWidth().testTag("logbook-flight-route"),
+        Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {

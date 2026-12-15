@@ -171,7 +171,10 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
             ScreenStateKind.LOADING -> LoadingState()
             ScreenStateKind.ERROR -> error?.let {
                 ErrorBanner(
-                    it.copy(message = strings.text(UiTextWorld.LOGBOOK_ERROR_HELP)),
+                    it.copy(message = listOfNotNull(
+                        it.message.takeUnless { message -> message == strings.text(UiText.GENERIC_ERROR) },
+                        strings.text(UiTextWorld.LOGBOOK_ERROR_HELP)
+                    ).joinToString("\n\n")),
                     quiet = true,
                     onRetry = ::retryFirstPage,
                     heading = strings.text(UiTextWorld.LOGBOOK_ERROR_TITLE),
