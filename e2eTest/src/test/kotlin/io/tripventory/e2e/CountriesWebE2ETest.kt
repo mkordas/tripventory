@@ -79,9 +79,9 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Top Sights Collection").waitFor()
-        page.locator("#home-sights-progress").waitFor()
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#home-sights-progress"))
-            .hasText("1 / 15 visited")
+        page.locator("#home-sights-browse-all").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#home-sights-browse-all"))
+            .containsText("1 / 15 visited")
         page.locator("#home-sights-browse-all").clickCompose()
         page.getByText("Curated Top Sights").waitFor()
         page.getByText("Colosseum").first().waitFor()
