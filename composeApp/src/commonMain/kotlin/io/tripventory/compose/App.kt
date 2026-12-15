@@ -369,7 +369,11 @@ fun App(
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
                 // The centered list already clears the 56 dp FAB in the side gutter on wide screens.
                 // Keep 8 dp between the FAB and the content, or reserve vertical scroll clearance.
-                val bottomContentPadding = if (hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp) 96.dp else 20.dp
+                // Map browsing must never place a fixed action over a map or its markers.
+                // Keep the action globally reachable in a compact reserved strip on narrow Explore screens.
+                val captureStrip = !expandedLayout && selectedDestination == AppDestination.EXPLORE
+                val bottomContentPadding = if (captureStrip) 16.dp
+                    else if (hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp) 96.dp else 20.dp
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
@@ -416,7 +420,8 @@ fun App(
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize()
+                    .padding(bottom = if (captureStrip) 72.dp else 0.dp).testTag("main-scroll-list"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -820,7 +825,7 @@ fun App(
                                 onClick = { showQuickCapture = true },
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)
-                                    .padding(20.dp)
+                                    .padding(end = 20.dp, bottom = if (captureStrip) 8.dp else 20.dp)
                                     .testTag("global-quick-capture")
                             ) {
                                 Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))

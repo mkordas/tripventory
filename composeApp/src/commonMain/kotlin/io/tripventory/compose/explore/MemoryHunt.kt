@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -132,10 +133,15 @@ internal fun MemoryHuntSection(
         notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("memory-hunt-notice")) }
         val shown = state.visible
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("memory-hunt-list")) {
-            shown.forEach { item -> key(item.geoEntityId) {
+            shown.forEachIndexed { index, item -> key(item.geoEntityId) {
                 val id = item.geoEntityId
                 val tier = RarityTier.entries.firstOrNull { it.name == item.rarityTier }
-                Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (index % 2 == 0) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.32f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         BoxWithConstraints(Modifier.fillMaxWidth()) {
                             val information: @Composable () -> Unit = {

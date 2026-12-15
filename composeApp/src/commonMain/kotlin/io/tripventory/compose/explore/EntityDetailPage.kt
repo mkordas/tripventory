@@ -155,11 +155,13 @@ internal fun EntityDetailPage(
                                 val summary: @Composable (Modifier) -> Unit = { summaryModifier ->
                                     BoxWithConstraints(summaryModifier) {
                                         val wide = maxWidth >= 460.dp
-                                        val artSize = when {
+                                        val baseArtSize = when {
                                             maxWidth >= 640.dp -> 176.dp
                                             wide -> 144.dp
                                             else -> 112.dp
                                         }
+                                        // Match the optical weight of the slim tower to the broader landmark silhouettes.
+                                        val artSize = if (card.artKey == "sight-eiffel-tower") baseArtSize * 1.10f else baseArtSize
                                         val artwork: @Composable () -> Unit = {
                                             androidx.compose.foundation.layout.Box(Modifier.testTag("entity-place-art")) {
                                                 PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
