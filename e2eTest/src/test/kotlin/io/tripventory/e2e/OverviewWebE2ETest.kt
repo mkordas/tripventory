@@ -507,7 +507,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
             val box = checkNotNull(target.boundingBox())
             assertTrue(box.y >= list.y - 1.0 && box.y + box.height <= list.y + list.height + 1.0,
-                "Signature artwork must clear the capture strip")
+                "Signature artwork must clear Quick Capture")
         }
         val box = checkNotNull(target.boundingBox())
         assertTrue(box.y >= -1.0 && box.y + box.height <= viewport.height + 1.0,

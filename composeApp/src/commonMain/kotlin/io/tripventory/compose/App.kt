@@ -373,9 +373,17 @@ fun App(
                 // Keep 8 dp between the FAB and the content, or reserve vertical scroll clearance.
                 // Dock capture in the existing navigation bar on compact Explore routes:
                 // no marker obstruction and no permanently empty strip in the scroll viewport.
-                val dockCapture = !expandedLayout && (selectedDestination == AppDestination.EXPLORE || route is AppRoute.EntityCard)
-                val bottomContentPadding = if (dockCapture && !hasSyncConflicts) 20.dp
+                val compactExplore = !expandedLayout && (selectedDestination == AppDestination.EXPLORE || route is AppRoute.EntityCard)
+                val dockCapture = compactExplore && maxWidth >= 360.dp
+                // Very narrow phones cannot fit six accessible actions in the navigation bar.
+                val captureFallback = compactExplore && !dockCapture
+                val bottomContentPadding = if (compactExplore) 20.dp
                     else if (hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp) 96.dp else 20.dp
+                val bottomControlClearance = when {
+                    captureFallback -> 64.dp
+                    dockCapture && hasSyncConflicts -> 64.dp
+                    else -> 0.dp
+                }
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
@@ -422,7 +430,8 @@ fun App(
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize()
+                    .padding(bottom = bottomControlClearance).testTag("main-scroll-list"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -819,14 +828,14 @@ fun App(
                             if (hasSyncConflicts) {
                                 OutlinedButton(
                                     onClick = { showConflictDrawer = true },
-                                    modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
+                                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 20.dp, bottom = if (compactExplore) 4.dp else 20.dp).testTag("open-sync-conflicts")
                                 ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
                             }
                             if (!dockCapture) FloatingActionButton(
                                 onClick = { showQuickCapture = true },
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)
-                                    .padding(20.dp)
+                                    .padding(end = 20.dp, bottom = if (captureFallback) 4.dp else 20.dp)
                                     .testTag("global-quick-capture")
                             ) {
                                 Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))

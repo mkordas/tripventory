@@ -186,14 +186,15 @@ internal fun ExploreSightMap(
                         },
                     )
                     Box(Modifier.align(Alignment.TopEnd).padding(6.dp)) {
-                        val controlFace: @Composable (String) -> Unit = { symbol ->
+                        val controlFace: @Composable (String, Boolean) -> Unit = { symbol, enabled ->
                             Surface(
                                 modifier = Modifier.size(32.dp),
                                 shape = RoundedCornerShape(10.dp),
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Text(symbol, style = MaterialTheme.typography.titleMedium)
+                                    Text(symbol, style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f))
                                 }
                             }
                         }
@@ -206,7 +207,7 @@ internal fun ExploreSightMap(
                                 },
                                 enabled = camera.zoom < MapCameraState.MAX_ZOOM,
                                 modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN) }.testTag("explore-map-zoom-in"),
-                            ) { controlFace("+") }
+                            ) { controlFace("+", camera.zoom < MapCameraState.MAX_ZOOM) }
                             IconButton(
                                 onClick = {
                                     camera.moveTo(camera.center, camera.zoom - 1.0)
@@ -215,7 +216,7 @@ internal fun ExploreSightMap(
                                 },
                                 enabled = camera.zoom > camera.minimumZoom + 0.000001,
                                 modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT) }.testTag("explore-map-zoom-out"),
-                            ) { controlFace("−") }
+                            ) { controlFace("−", camera.zoom > camera.minimumZoom + 0.000001) }
                             IconButton(
                                 onClick = {
                                     if (query.isNotBlank()) fitSightSearch(camera, mappedPoints)
@@ -224,7 +225,7 @@ internal fun ExploreSightMap(
                                     overlapMembers = emptyList()
                                 },
                                 modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }.testTag("explore-map-reset"),
-                            ) { controlFace("↺") }
+                            ) { controlFace("↺", true) }
                         }
                         if (compact) Row { controls() } else Column { controls() }
                     }

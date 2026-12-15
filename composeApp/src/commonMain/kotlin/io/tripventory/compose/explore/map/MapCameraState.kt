@@ -87,6 +87,7 @@ class MapCameraState(
 
     /** Updates the measured viewport dimensions and display density. */
     fun updateViewport(size: IntSize, density: Float = this.density) {
+        val wasAtOverviewZoom = preventRepeatedWorld && abs(zoom - minimumZoom) < 1e-6
         if (size.width >= 0 && size.height >= 0) {
             viewportSize = size
         }
@@ -94,7 +95,7 @@ class MapCameraState(
             this.density = density
         }
         // A wider viewport may require a higher minimum zoom to avoid repeated land without markers.
-        zoom = clampCameraZoom(zoom)
+        zoom = if (wasAtOverviewZoom) minimumZoom else clampCameraZoom(zoom)
         // Re-apply vertical clamp if the viewport height changed.
         if (viewportSize.height > 0) {
             center = clampCenterForViewport(center, zoom)
