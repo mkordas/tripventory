@@ -192,9 +192,9 @@ abstract class WebE2ESupport {
      * accessibility mirror itself. Click the semantic node to focus Compose, then send
      * keyboard events through the page so focus remains on Compose's backing input.
      */
-    protected fun Page.fillCompose(label: String, value: String) {
+    protected fun Page.fillCompose(label: String, value: String, testTagOverride: String? = null) {
         // Stable Compose testTag values render as DOM id attributes inside the shadow tree.
-        val testTag = when (label) {
+        val testTag = testTagOverride ?: when (label) {
             "Origin airport" -> "origin-airport-field"
             "Destination airport" -> "destination-airport-field"
             "Trip name (optional)" -> "road-trip-title"
