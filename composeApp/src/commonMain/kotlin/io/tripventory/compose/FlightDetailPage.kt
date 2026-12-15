@@ -121,13 +121,14 @@ internal fun FlightDetailPage(
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-            val heroWide = maxWidth >= 900.dp * scale && routeMap.routes.isNotEmpty()
+            val contentWidth = maxWidth
+            val heroWide = contentWidth >= 900.dp * scale && routeMap.routes.isNotEmpty()
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlightHeaderCard(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
-                val wide = maxWidth >= 760.dp * scale
+                val wide = contentWidth >= 760.dp * scale
                 // Measure the columns directly: weighted FlowRow children can request intrinsics
                 // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).
-                val available = if (wide) maxWidth - 17.dp else maxWidth
+                val available = if (wide) contentWidth - 17.dp else contentWidth
                 val primaryWidth = if (wide) available * 0.54f else available
                 val secondaryWidth = if (wide) available - primaryWidth else available
                 FlowRow(

@@ -47,9 +47,10 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
     val ocean = if (dark) Color(0xFF091524) else Color(0xFFEAF4FB)
     val palette = rememberFlightRoutePalette()
     androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(modifier.fillMaxWidth()) {
-        val height = if (hero) 244.dp else (maxWidth * 0.62f).coerceIn(220.dp, 380.dp)
+        val contentWidth = maxWidth
+        val height = if (hero) 244.dp else (contentWidth * 0.62f).coerceIn(220.dp, 380.dp)
         val density = LocalDensity.current
-        val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
+        val widthPx = with(density) { contentWidth.toPx() }.coerceAtLeast(1f)
         val heightPx = with(density) { height.toPx() }.coerceAtLeast(1f)
         val viewport = remember(map, widthPx, heightPx) {
             FlightRouteViewport.fit(map.airports.values.toList(), widthPx, heightPx)
@@ -89,7 +90,7 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                     val labelWidth = 56.dp
                     Surface(
                         modifier = Modifier.offset(
-                            x = (x - labelWidth / 2).coerceIn(0.dp, (maxWidth - labelWidth).coerceAtLeast(0.dp)),
+                            x = (x - labelWidth / 2).coerceIn(0.dp, (contentWidth - labelWidth).coerceAtLeast(0.dp)),
                             y = (y + 8.dp).coerceIn(0.dp, height - 32.dp)
                         ).width(labelWidth).testTag("flight-map-label-$iata"),
                         shape = MaterialTheme.shapes.small,
