@@ -28,7 +28,7 @@ internal fun CollectionArtwork(
     fallbackCategory: CollectibleCategory = CollectibleCategory.LANDMARK
 ) {
     val category = CollectibleCategory.fromPlaceCode(categoryCode)
-        ?.takeUnless { it == CollectibleCategory.LANDMARK && kind != null }
+        ?.takeUnless { it == CollectibleCategory.LANDMARK && (kind != null || fallbackCategory != CollectibleCategory.LANDMARK) }
         ?: kind?.emblem() ?: fallbackCategory
     val tint = kind?.tint() ?: MaterialTheme.colorScheme.tertiary
     val fallback: @Composable () -> Unit = {
