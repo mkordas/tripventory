@@ -8,9 +8,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class FlightAirlineBrandTest {
-    private val header = "slug\tfirst_year\tviewport\tfill\tfill_rule\tpath\n"
-    private val row = "air-france\t2009\t24\t#ff0000\tnonzero\tM0 0H24V24Z\n"
-    private val brands = parseAirlineBrands(header + row)
     private val sha = "a".repeat(40)
     private val catalogue = FlightAirlineIdentities(listOf(
         AirlineIdentity("air-france", "Air France", "AF", "AFR", 1933, null, null, sha),
@@ -21,10 +18,11 @@ class FlightAirlineBrandTest {
 
     @Test
     fun onlySupportedCarrierAndValidDateReceiveMark() {
-        fun mark(code: String?, number: String, rawDate: String?): AirlineBrand? {
+        fun mark(code: String?, number: String, rawDate: String?): AirlineRaster? {
             val date = airlineDepartureDate(rawDate)
             val carrier = catalogue.resolve(code, number, date) ?: return null
-            return airlineBrandFor(brands, carrier, date)
+            val rasters = parseAirlineRasters("slug\tmark_sha\tvalid_from\tvalid_through\nair-france\t$sha\t2009-01-01\t\n")
+            return airlineRasterFor(rasters, carrier, date)
         }
         assertNotNull(mark("af", "AF123", "2026-03-01"))
         assertNotNull(mark("AFR", "AF123", "2026-03-01T10:00"))
@@ -41,7 +39,7 @@ class FlightAirlineBrandTest {
         val date = airlineDepartureDate("2026-03-01")
         val carrier = assertNotNull(catalogue.resolve(" af ", "DL123", date))
         assertEquals("Air France", carrier.name)
-        assertNotNull(airlineBrandFor(brands, carrier, date))
+        assertEquals(sha, carrier.identity?.markSha)
         assertEquals("XX", catalogue.resolve("XX", "AF123", date)?.name)
         assertNull(catalogue.resolve("INVALID", "AF123", date))
         assertEquals("AFR", airlineBrandCode("AFR", "DL123"))
@@ -211,9 +209,6 @@ class FlightAirlineBrandTest {
         assertEquals(48f, airlineVectorBadgeWidth(1f, true))
         assertEquals(40f, airlineVectorBadgeWidth(1f, false))
         assertEquals(72f, airlineVectorBadgeWidth(2f, true))
-        assertEquals(androidx.compose.ui.graphics.Color(0xFFDCE3ED),
-            airlineBadgeBackground(AirlineMatte.LIGHT, "220df903291006f6913b9915f50e75aec55880a8"))
-        assertEquals(AirlineMatte.LIGHT.color, airlineBadgeBackground(AirlineMatte.LIGHT, sha))
         val historical = parseHistoricalCarriers("iata\ticao\tname\tcountry\tfrom_year\tthrough\tsource\n" +
             "NK\tNKS\tSpirit Airlines\tUS\t1992\t2026-05-01\thttps://example.com\n" +
             "UK\tVTI\tVistara\tIN\t2015\t2024-11-11\thttps://example.com\n")
@@ -229,39 +224,18 @@ class FlightAirlineBrandTest {
     }
 
     @Test
-    fun reviewedBadgePresentationPreservesBrandAndImprovesSmallMarks() {
-        val wizz = airlineBadgeStyle(160f / 74, true, AirlineMatte.NONE,
-            "c82fc285e5f0853f5090ca6679d873b9a3e1710a", true)
-        assertEquals(108f, wizz.width)
-        assertEquals(48f, wizz.height)
-        assertEquals(androidx.compose.ui.graphics.Color(0xFFF7E8F0), wizz.background)
-        assertEquals(AirlineMatte.NONE.color, airlineBadgeStyle(160f / 74, true, AirlineMatte.NONE,
-            "c82fc285e5f0853f5090ca6679d873b9a3e1710a", false).background)
-        assertEquals(androidx.compose.ui.graphics.Color(0xFFF1F3F7), airlineBadgeBackground(AirlineMatte.LIGHT,
-            "201f69278f64daabd88517b8cca230e83844af61"))
-        val caledonie = airlineBadgeStyle(160f / 46, false, AirlineMatte.LIGHT,
-            "030f901e671c8e0c35c00a6761e3f8447a02b6a7", true)
-        assertEquals(AirlineBadgeStyle(112f, 40f, 5f, androidx.compose.ui.graphics.Color(0xFFE0E7F0)), caledonie)
-        val samoa = airlineBadgeStyle(160f / 49, false, AirlineMatte.NONE,
-            "244cfe08f893ab373d623fc1ce1bb96fb0210da5", true)
-        assertEquals(AirlineBadgeStyle(100f, 40f, 5f, androidx.compose.ui.graphics.Color.White), samoa)
-        for (white in listOf(
-            "e2638b66ce99f316d8d4b7f4cd727ecc949da6a8",
-            "5dc57e420708d9911bb90c9ad050517b8afb7a95",
-            "7acc08047ea0c328f55ac845701588cf6266c433",
-            "4d41e61f3166658d6187fb1206bad53e04850767"
-        )) {
-            val style = airlineBadgeStyle(2.4f, false, AirlineMatte.NONE, white, true)
-            assertEquals(androidx.compose.ui.graphics.Color.White, style.background)
-            assertEquals(40f, style.height)
-        }
-        assertEquals(AirlineBadgeStyle(72f, 40f, 5f, AirlineMatte.NONE.color),
-            airlineBadgeStyle(2f, true, AirlineMatte.NONE, sha, true))
-        assertTrue(airlineMarkStacks(200f, wizz.width, 2f))
-        assertEquals(AirlineBadgeStyle(112f, 48f, 5f, androidx.compose.ui.graphics.Color(0xFF9BAAC0)),
-            airlineBadgeStyle(412f / 138, false, AirlineMatte.LIGHT, "6b8802236273dbc36ab2cf9169137fd8e62043b1", true))
-        assertEquals(AirlineBadgeStyle(128f, 40f, 5f, androidx.compose.ui.graphics.Color(0xFFE0E7F0)),
-            airlineBadgeStyle(543f / 118, false, AirlineMatte.LIGHT, "21ec06a60c9c02e7aa1d987cf5813d067446ee5a", true))
+    fun badgeOverridesAreValidatedAndAppliedToExactFormatAndMatte() {
+        val header = "mark_sha\twidth\theight\tpadding\tformat\tdark_bg\tlight_bg\tmatte_required\n"
+        val row = "$sha\t108\t48\t5\tV\tFFF7E8F0\t\tL\n"
+        val override = parseAirlineBadgeOverrides(header + row).getValue(sha)
+        val light = AirlineMatte.LIGHT
+        assertEquals(AirlineBadgeStyle(108f, 48f, 5f, androidx.compose.ui.graphics.Color(0xFFF7E8F0)),
+            airlineBadgeStyle(2f, true, light, override, true))
+        assertEquals(light.color, airlineBadgeStyle(2f, true, light, override, false).background)
+        assertEquals(AirlineMatte.NONE.color, airlineBadgeStyle(2f, true, AirlineMatte.NONE, override, true).background)
+        assertEquals(72f, airlineBadgeStyle(2f, false, light, override, true).width)
+        assertFailsWith<IllegalArgumentException> { parseAirlineBadgeOverrides(header + row + row) }
+        assertFailsWith<IllegalArgumentException> { parseAirlineBadgeOverrides(header + row.replace("108", "999")) }
     }
 
     @Test
@@ -311,14 +285,4 @@ class FlightAirlineBrandTest {
         assertFailsWith<IllegalArgumentException> { parseAirlineInkBounds(header + "$sha\t0\t0\t0\t16\n") }
     }
 
-    @Test
-    fun multiplePathsPreserveColorAndViewportAndRejectMalformedRows() {
-        val multi = parseAirlineBrands(header + row + "air-france\t2009\t24\t#112233\tevenodd\tM1 1L2 2Z\n")
-        assertEquals(2, multi.getValue("air-france").paths.size)
-        assertEquals("evenodd", multi.getValue("air-france").paths.last().rule)
-        assertEquals(64, parseAirlineBrands(header + row.replace("\t24\t", "\t64\t")).getValue("air-france").viewport)
-        assertFailsWith<IllegalArgumentException> { parseAirlineBrands(header + row + row.replace("\t24\t", "\t64\t")) }
-        assertFailsWith<IllegalArgumentException> { parseAirlineBrands(header + row.replace("#ff0000", "red")) }
-        assertFailsWith<IllegalArgumentException> { parseAirlineBrands(header + row + row.replace("2009", "2010")) }
-    }
 }

@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PIN = "3aba8178fd7da444dd0652a852655c4373efbd0b"
 MANIFEST = ROOT / "catalogue-art/airlines/soaring-symbols.tsv"
-OUTPUT = ROOT / "composeApp/src/commonMain/composeResources/files/catalogue/airline-brand-icons.tsv"
+OUTPUT = ROOT / "catalogue-art/airlines/airline-brand-icons.tsv"
 NS = "{http://www.w3.org/2000/svg}"
 
 CATALOGUE = ROOT / "catalogue-art/airlines/soaring-catalogue.tsv"
@@ -115,7 +115,7 @@ def check_or_stage_catalogue(checkout, stage):
     data, payloads = read_catalogue(checkout)
     if CATALOGUE.read_bytes() != data:
         raise ValueError("Full catalogue differs from the pinned upstream inventory")
-    identity = OUTPUT.parent / "airline-brand-identities.tsv"
+    identity = ROOT / "composeApp/src/commonMain/composeResources/files/catalogue/airline-brand-identities.tsv"
     if identity.read_bytes() != identity_index(data):
         raise ValueError("Runtime airline identity index differs from the catalogue")
     if stage:

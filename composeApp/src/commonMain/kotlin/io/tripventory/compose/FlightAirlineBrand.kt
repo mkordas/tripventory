@@ -29,10 +29,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -46,53 +43,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.decodeToImageBitmap
-
-private const val BRAND_PACK = "files/catalogue/airline-brand-icons.tsv"
-private val brandSlug = Regex("[a-z0-9-]+")
-
-internal data class AirlineBrandPath(val fill: String, val rule: String, val path: String)
-internal data class AirlineBrand(val firstYear: Int, val viewport: Int, val paths: List<AirlineBrandPath>)
-
-internal fun parseAirlineBrands(raw: String): Map<String, AirlineBrand> {
-    val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
-    require(lines.firstOrNull() == "slug\tfirst_year\tviewport\tfill\tfill_rule\tpath")
-    val rows = lines.drop(1).map { line ->
-        val fields = line.split('\t')
-        require(fields.size == 6 && brandSlug.matches(fields[0]))
-        val year = fields[1].toInt()
-        val viewport = fields[2].toInt()
-        require(year in 1900..2200 && viewport in setOf(24, 64) && Regex("#[0-9a-f]{6}").matches(fields[3]))
-        require(fields[4] == "nonzero" || fields[4] == "evenodd")
-        require(fields[5].isNotBlank() && fields[5].length <= 32000)
-        Triple(fields[0], year to viewport, AirlineBrandPath(fields[3], fields[4], fields[5]))
-    }
-    return rows.groupBy { it.first }.mapValues { (_, parts) ->
-        val (year, viewport) = parts.first().second
-        require(parts.all { it.second == (year to viewport) })
-        AirlineBrand(year, viewport, parts.map { it.third })
-    }
-}
-
-/** Existing draft vectors remain limited to the seven reviewed-source pilot identities. */
-internal fun airlineBrandFor(
-    brands: Map<String, AirlineBrand>, carrier: ResolvedFlightCarrier, date: LocalDate?
-): AirlineBrand? {
-    val identity = carrier.identity ?: return null
-    if (date == null || !identity.existsIn(date.year) || (identity.brandSince != null && date.year < identity.brandSince)) return null
-    return brands[identity.slug]?.takeIf { date.year >= it.firstYear }
-}
-
-internal fun AirlineBrand.vector(): ImageVector {
-    val builder = ImageVector.Builder("AirlineBrand", 24.dp, 24.dp, viewport.toFloat(), viewport.toFloat())
-    paths.forEach { part ->
-        builder.addPath(
-            pathData = PathParser().parsePathString(part.path).toNodes(),
-            pathFillType = if (part.rule == "evenodd") PathFillType.EvenOdd else PathFillType.NonZero,
-            fill = SolidColor(Color(0xff000000L or part.fill.removePrefix("#").toLong(16)))
-        )
-    }
-    return builder.build()
-}
 
 internal data class AirlineInkBounds(val left: Int, val top: Int, val width: Int, val height: Int) {
     val aspect: Float get() = width.toFloat() / height
@@ -150,56 +100,47 @@ internal fun airlineBadgeWidth(aspect: Float): Float =
 internal fun airlineVectorBadgeWidth(aspect: Float, vector: Boolean): Float =
     if (vector && aspect < 1.8f) 48f else airlineBadgeWidth(aspect)
 
-internal fun airlineBadgeBackground(matte: AirlineMatte, markSha: String?): Color =
-    when {
-        matte == AirlineMatte.LIGHT && markSha == "220df903291006f6913b9915f50e75aec55880a8" ->
-            Color(0xFFDCE3ED) // Lufthansa navy crane
-        matte == AirlineMatte.LIGHT && markSha == "201f69278f64daabd88517b8cca230e83844af61" ->
-            Color(0xFFF1F3F7) // Qatar: preserve the grey stripes on a brighter neutral
-        else -> matte.color
-    }
-
-// Source-keyed presentation only. Never remove white brand pixels, recolor paths,
-// or upscale a bitmap beyond its original physical pixels.
-private val whiteCanvasMarks = setOf(
-    "e2638b66ce99f316d8d4b7f4cd727ecc949da6a8", // Divi Divi Air
-    "5dc57e420708d9911bb90c9ad050517b8afb7a95", // Air Moana
-    "7acc08047ea0c328f55ac845701588cf6266c433", // Cape Air
-    "4d41e61f3166658d6187fb1206bad53e04850767", // Air Century
-    "244cfe08f893ab373d623fc1ce1bb96fb0210da5"  // Samoa Airways official horizontal header
+internal data class AirlineBadgeOverride(
+    val width: Float?, val height: Float?, val padding: Float?, val format: String,
+    val darkBackground: Color?, val lightBackground: Color?, val matteRequired: String
 )
-private const val WIZZ_OUTLINE_SHA = "c82fc285e5f0853f5090ca6679d873b9a3e1710a"
-private const val FLY_MONTSERRAT_SHA = "6b8802236273dbc36ab2cf9169137fd8e62043b1"
-private const val AIR_RAROTONGA_WORDMARK_SHA = "21ec06a60c9c02e7aa1d987cf5813d067446ee5a"
-private const val AIR_CALEDONIE_HORIZONTAL_SHA = "030f901e671c8e0c35c00a6761e3f8447a02b6a7"
-private const val SAMOA_HORIZONTAL_SHA = "244cfe08f893ab373d623fc1ce1bb96fb0210da5"
+
+internal fun parseAirlineBadgeOverrides(raw: String): Map<String, AirlineBadgeOverride> {
+    val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
+    require(lines.firstOrNull() == "mark_sha\twidth\theight\tpadding\tformat\tdark_bg\tlight_bg\tmatte_required")
+    fun color(value: String): Color? = value.takeIf { it.isNotEmpty() }?.let {
+        require(Regex("[0-9A-F]{8}").matches(it))
+        Color(it.toLong(16))
+    }
+    val rows = lines.drop(1).map { line ->
+        val f = line.split('\t')
+        require(f.size == 8 && Regex("[0-9a-f]{40}").matches(f[0]))
+        val width = f[1].takeIf { it.isNotEmpty() }?.toFloat()
+        val height = f[2].takeIf { it.isNotEmpty() }?.toFloat()
+        val padding = f[3].takeIf { it.isNotEmpty() }?.toFloat()
+        require(f[4] in setOf("", "V", "R") && f[7] in setOf("", "N", "L", "D"))
+        require((width == null && height == null && padding == null && f[4].isEmpty()) ||
+            (width != null && width in 40f..144f && height != null && height in 40f..48f &&
+                padding != null && padding in 4f..5f && f[4].isNotEmpty()))
+        f[0] to AirlineBadgeOverride(width, height, padding, f[4], color(f[5]), color(f[6]), f[7])
+    }
+    require(rows.map { it.first }.distinct().size == rows.size)
+    return rows.toMap()
+}
 
 internal data class AirlineBadgeStyle(val width: Float, val height: Float, val padding: Float, val background: Color)
 
 internal fun airlineBadgeStyle(
-    aspect: Float, vector: Boolean, matte: AirlineMatte, markSha: String?, darkHeader: Boolean
+    aspect: Float, vector: Boolean, matte: AirlineMatte, override: AirlineBadgeOverride?, darkHeader: Boolean
 ): AirlineBadgeStyle {
     val compact = vector && aspect < 1.8f
     val width = if (compact) 48f else airlineVectorBadgeWidth(aspect, vector)
     val height = if (compact) 48f else 40f
     val padding = if (compact) 4f else 5f
-    val background = when {
-        markSha in whiteCanvasMarks -> Color.White
-        markSha == WIZZ_OUTLINE_SHA && darkHeader -> Color(0xFFF7E8F0)
-        markSha == FLY_MONTSERRAT_SHA && darkHeader -> Color(0xFF9BAAC0)
-        (markSha == AIR_RAROTONGA_WORDMARK_SHA || markSha == AIR_CALEDONIE_HORIZONTAL_SHA) && darkHeader -> Color(0xFFE0E7F0)
-        else -> airlineBadgeBackground(matte, markSha)
-    }
-    // The thin original Wizz outline benefits from width as well as a contrasting matte.
-    return when {
-        markSha == WIZZ_OUTLINE_SHA && vector -> AirlineBadgeStyle(108f, 48f, 5f, background)
-        markSha == FLY_MONTSERRAT_SHA -> AirlineBadgeStyle(112f, 48f, 5f, background)
-        // Native 543px wordmark supports 118dp ink at 4x without upsampling.
-        markSha == AIR_RAROTONGA_WORDMARK_SHA -> AirlineBadgeStyle(128f, 40f, 5f, background)
-        // Exact 362px derivative supports 90dp ink at 4x.
-        markSha == SAMOA_HORIZONTAL_SHA -> AirlineBadgeStyle(100f, 40f, 5f, background)
-        else -> AirlineBadgeStyle(width, height, padding, background)
-    }
+    val background = override?.takeIf { it.matteRequired.isEmpty() || it.matteRequired == matte.code }
+        ?.let { if (darkHeader) it.darkBackground else it.lightBackground } ?: matte.color
+    val geometry = override?.takeIf { it.format == if (vector) "V" else "R" }
+    return AirlineBadgeStyle(geometry?.width ?: width, geometry?.height ?: height, geometry?.padding ?: padding, background)
 }
 
 internal fun airlineMarkStacks(available: Float, badge: Float, fontScale: Float): Boolean =
@@ -265,7 +206,7 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
     val tone = raster?.sha?.let { metadata?.tones?.get(it) }
     val matte = tone?.matte(darkHeader) ?: if (darkHeader) AirlineMatte.LIGHT else AirlineMatte.DARK
     val circular = tone?.circular == true && painter != null
-    val badge = airlineBadgeStyle(originalInk?.aspect ?: 1f, vector != null, matte, raster?.sha, darkHeader)
+    val badge = airlineBadgeStyle(originalInk?.aspect ?: 1f, vector != null, matte, raster?.sha?.let { metadata?.badgeOverrides?.get(it) }, darkHeader)
     BoxWithConstraints {
         val badgeWidth = minOf(badge.width.dp, maxWidth)
         val hasMark = painter != null || vector != null

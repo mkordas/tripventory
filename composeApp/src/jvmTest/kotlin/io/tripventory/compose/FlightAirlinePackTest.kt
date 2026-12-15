@@ -9,24 +9,14 @@ import kotlin.test.assertTrue
 
 class FlightAirlinePackTest {
     @Test
-    fun fullBundledCatalogueAndPilotVectorsAreUsable() = runTest {
+    fun fullBundledCatalogueAndPrimaryArtworkAreUsable() = runTest {
         val identities = parseFlightAirlineIdentities(readBundledResourceBytes(AIRLINE_IDENTITY_PACK).decodeToString())
-        val brands = parseAirlineBrands(readBundledResourceBytes("files/catalogue/airline-brand-icons.tsv").decodeToString())
         val rasters = parseAirlineRasters(readBundledResourceBytes(AIRLINE_RASTER_PACK).decodeToString())
         assertEquals(233, identities.carriers.size)
         val extra = parseFlightAirlineIdentities(readBundledResourceBytes("files/catalogue/airline-brand-extra-identities.tsv").decodeToString())
         val combined = FlightAirlineIdentities(identities.carriers + extra.carriers)
         assertEquals(combined.carriers.size, combined.carriers.map { it.slug }.distinct().size)
         assertEquals(194, identities.carriers.map { it.markSha }.distinct().size)
-        assertEquals(setOf("air-france", "finnair", "delta-air-lines", "klm", "lot-polish-airlines", "swiss-international-air-lines", "easyjet"), brands.keys)
-        assertEquals(64, brands.getValue("lot-polish-airlines").viewport)
-        assertEquals(2, brands.getValue("delta-air-lines").paths.size)
-        val date = assertNotNull(airlineDepartureDate("2026-12-14"))
-        brands.forEach { (slug, brand) ->
-            val identity = identities.carriers.single { it.slug == slug }
-            assertNotNull(airlineBrandFor(brands, assertNotNull(identities.resolve(identity.icao, "", date)), date))
-            assertEquals(brand.viewport.toFloat(), brand.vector().viewportWidth)
-        }
         assertEquals(combined.carriers.map { it.slug }.toSet(), rasters.keys)
         assertEquals(combined.carriers.map { it.markSha }.toSet(), rasters.values.map { it.sha }.toSet())
         extra.carriers.forEach { identity ->
@@ -63,6 +53,20 @@ class FlightAirlinePackTest {
         assertTrue(tones.values.any { it.dark == AirlineMatte.LIGHT })
         assertTrue(tones.values.any { it.light == AirlineMatte.DARK })
         assertEquals(1, tones.values.count { it.circular })
+        val overrides = parseAirlineBadgeOverrides(readBundledResourceBytes("files/catalogue/airline-badge-overrides.tsv").decodeToString())
+        assertTrue(overrides.keys.all { it in passengerShas })
+        fun style(sha: String) = airlineBadgeStyle(ink.getValue(sha).aspect, quality.getValue(sha).vectorHash != null,
+            tones.getValue(sha).dark, overrides[sha], true)
+        assertEquals(AirlineBadgeStyle(108f, 48f, 5f, androidx.compose.ui.graphics.Color(0xFFF7E8F0)),
+            style("c82fc285e5f0853f5090ca6679d873b9a3e1710a"))
+        assertEquals(AirlineBadgeStyle(112f, 48f, 5f, androidx.compose.ui.graphics.Color(0xFF9BAAC0)),
+            style("6b8802236273dbc36ab2cf9169137fd8e62043b1"))
+        assertEquals(AirlineBadgeStyle(128f, 40f, 5f, androidx.compose.ui.graphics.Color(0xFFE0E7F0)),
+            style("21ec06a60c9c02e7aa1d987cf5813d067446ee5a"))
+        assertEquals(AirlineBadgeStyle(100f, 40f, 5f, androidx.compose.ui.graphics.Color.White),
+            style("244cfe08f893ab373d623fc1ce1bb96fb0210da5"))
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFDCE3ED), style("220df903291006f6913b9915f50e75aec55880a8").background)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFF1F3F7), style("201f69278f64daabd88517b8cca230e83844af61").background)
         val lhDate = assertNotNull(airlineDepartureDate("2020-05-01"))
         val lufthansa = assertNotNull(identities.resolve("LH", "LH1363", lhDate))
         assertNotNull(airlineRasterFor(rasters, lufthansa, lhDate))

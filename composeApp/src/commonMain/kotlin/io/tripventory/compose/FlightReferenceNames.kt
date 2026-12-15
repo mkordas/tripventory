@@ -43,11 +43,8 @@ internal object FlightReferenceNames {
         snapshot?.let { it.identities.resolve(carrierCode, flightNumber, departure, it.airlines) }
             ?: airlineBrandCode(carrierCode, flightNumber)?.let { ResolvedFlightCarrier(it, it, null) }
 
-    fun airlineName(carrierCode: String?, flightNumber: String): String? {
-        val code = airlineBrandCode(carrierCode, flightNumber) ?: return null
-        val data = snapshot ?: return code
-        return data.airlines[code] ?: data.identities.resolve(code, "", null)?.name
-    }
+    fun airlineName(carrierCode: String?, flightNumber: String): String? =
+        airlineIdentity(carrierCode, flightNumber, null)?.name
 
     fun aircraftName(typeCode: String?): String? = typeCode?.uppercase()?.let { snapshot?.aircraft?.get(it) }
 }

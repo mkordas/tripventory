@@ -64,7 +64,8 @@ internal data class AirlineArtworkMetadata(
     val tones: Map<String, AirlineMarkTone>,
     val quality: Map<String, AirlineQuality>,
     val epochs: Map<String, LocalDate>,
-    val excludedSlugs: Set<String> = emptySet()
+    val excludedSlugs: Set<String> = emptySet(),
+    val badgeOverrides: Map<String, AirlineBadgeOverride> = emptyMap()
 )
 
 internal fun parseAirlineEpochs(raw: String): Map<String, LocalDate> {
@@ -117,7 +118,9 @@ internal object FlightAirlineArtwork {
             require(ink.keys == keys && tones.keys == keys && quality.keys == keys)
             val exclusions = parseNonPassengerSlugs(read("files/catalogue/airline-non-passenger-slugs.txt"))
             require(exclusions.all { it in rasters })
-            AirlineArtworkMetadata(rasters, ink, tones, quality, epochs, exclusions).also { cached = it }
+            val overrides = parseAirlineBadgeOverrides(read("files/catalogue/airline-badge-overrides.tsv"))
+            require(overrides.keys.all { it in keys })
+            AirlineArtworkMetadata(rasters, ink, tones, quality, epochs, exclusions, overrides).also { cached = it }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

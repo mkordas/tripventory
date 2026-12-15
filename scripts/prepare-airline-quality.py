@@ -90,20 +90,34 @@ def vector_data(raw, width, height, ink):
     return result if len(result) <= 512*1024 else None
 
 
-# Exact source-keyed raster geometry mirrors airlineBadgeStyle in Compose.
-# Never compact an enlarged reviewed wordmark to the old generic dimensions.
-REVIEWED_RASTER_BADGES = {
-    "6b8802236273dbc36ab2cf9169137fd8e62043b1": (112, 48, 5), # FlyMontserrat
-    "21ec06a60c9c02e7aa1d987cf5813d067446ee5a": (128, 40, 5), # Air Rarotonga
-    "244cfe08f893ab373d623fc1ce1bb96fb0210da5": (100, 40, 5), # official Samoa horizontal header
-}
+# Source-keyed presentation is shared with Compose, not copied into code.
+BADGE_HEADER = ("mark_sha", "width", "height", "padding", "format", "dark_bg", "light_bg", "matte_required")
+
+
+def badge_overrides():
+    rows = P["read_table"](CAT / "airline-badge-overrides.tsv", BADGE_HEADER)
+    if len({r["mark_sha"] for r in rows}) != len(rows):
+        raise ValueError("Duplicate reviewed badge")
+    for row in rows:
+        dims = [row[k] for k in ("width", "height", "padding")]
+        if (not re.fullmatch(r"[0-9a-f]{40}", row["mark_sha"]) or row["format"] not in ("", "V", "R")
+                or row["matte_required"] not in ("", "N", "L", "D")
+                or any(row[k] and not re.fullmatch(r"[0-9A-F]{8}", row[k]) for k in ("dark_bg", "light_bg"))):
+            raise ValueError("Invalid reviewed badge")
+        if (any(dims) and (not all(dims) or not row["format"] or
+                           not (40 <= float(dims[0]) <= 144 and 40 <= float(dims[1]) <= 48 and 4 <= float(dims[2]) <= 5))
+                or not any(dims) and row["format"]):
+            raise ValueError("Invalid reviewed badge geometry")
+    return {r["mark_sha"]: r for r in rows}
 
 
 def required_pixels(ink, sha=None):
     _, _, w, h = ink
     aspect = w/h
     badge = 144 if aspect >= 12 else min(112, max(56, aspect*30+12)) if aspect >= 1.8 else 40
-    width, height, pad = REVIEWED_RASTER_BADGES.get(sha, (badge, 40, 5))
+    override = badge_overrides().get(sha, {}) if sha else {}
+    width, height, pad = (tuple(float(override[k]) for k in ("width", "height", "padding"))
+                          if override.get("format") == "R" else (badge, 40, 5))
     scale = min((width-2*pad)/w, (height-2*pad)/h)
     return max(w, h)*scale*4
 
@@ -334,6 +348,8 @@ def check(checkout=None, enforce_density=True):
     if not excluded <= {r["slug"] for r in approved}:
         raise ValueError("Unknown passenger artwork exclusion")
     passenger_shas = {r["mark_sha"] for r in approved if r["slug"] not in excluded}
+    if not badge_overrides().keys() <= passenger_shas:
+        raise ValueError("Stale reviewed badge override")
     for row in rows:
         sha = row["mark_sha"]
         if sha not in passenger_shas:
