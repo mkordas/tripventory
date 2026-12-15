@@ -10,11 +10,12 @@ import sys
 
 # Stable view groups, in review order. Each entry is (checkpoint, viewport).
 VIEWS = {
+    "quick-capture": [("quick-capture-wide", "desktop"), ("quick-capture-phone", "mobile"), ("quick-story-wide", "desktop"), ("quick-story-phone", "mobile")],
     "web-startup": [("web-startup-wide", "desktop"), ("web-startup-phone", "mobile"), ("web-startup-error", "desktop")],
     "preview-controls": [("preview-controls-wide-light", "desktop"), ("preview-controls-phone-dark", "mobile")],
     "overview": [("dark-only-overview-wide", "desktop"), ("dark-only-overview-phone", "mobile")],
     "flights": [("flight-list-wide", "desktop"), ("flight-list-phone", "mobile")],
-    "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile")],
+    "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile"), ("flight-detail-airport-details-wide-dark", "desktop"), ("flight-detail-source-phone-dark", "mobile")],
     "flight-questions": [("flight-questions-wide-dark", "desktop"), ("flight-questions-phone-dark", "mobile")],
     "flight-nearby-sights": [("flight-nearby-sights-wide-dark", "desktop"), ("flight-nearby-sight-dialog-dark", "desktop"), ("flight-nearby-sights-phone-dark", "mobile"), ("flight-nearby-visit-dialog-phone-dark", "mobile")],
     "airline-brand": [("flight-detail-wordmark-wide-dark", "desktop"), ("flight-detail-wordmark-phone-dark", "mobile"), ("flight-detail-wordmark-phone-dark-3x", "mobile-3x")],
@@ -28,7 +29,6 @@ VIEWS = {
     "airport-contacts": [("airport-contacts-wide-dark", "desktop"), ("airport-contacts-map-marked-wide-dark", "desktop"), ("airport-contacts-phone-dark", "mobile")],
     "collections": [("collections-wide", "desktop"), ("collections-phone", "mobile")],
     "unesco": [("unesco-collection-desktop", "desktop"), ("unesco-filtered-desktop", "desktop"), ("unesco-filtered-mobile-dark", "mobile")],
-    "explore": [("explore-wide", "desktop"), ("explore-phone", "mobile")],
     "signature-matterhorn": [
         ("signature-explore-matterhorn-map-wide-dark", "desktop"),
         ("signature-explore-matterhorn-map-phone-dark", "mobile"),
@@ -58,11 +58,14 @@ VIEWS = {
         ("signature-taj-mahal-phone-dark", "mobile"),
         ("signature-taj-mahal-detail-map-phone-dark", "mobile"),
     ],
+    "explore": [("explore-wide", "desktop"), ("explore-phone", "mobile")],
     "trips": [("trips-wide", "desktop"), ("trips-phone", "mobile")],
     "visits": [("visits-wide", "desktop"), ("visits-phone", "mobile")],
 }
 # Ordered: specific names win over generic names. Shared UI changes deliberately fan out.
 RULES = [
+    (r"quickcapture|pastetraveltextcard", ("quick-capture",)),
+    (r"travelmodeicons", ("trips",)),
     (r"(?:^compose/main\.kt$|wasmjsmain/resources/index\.html$|startupwebe2etest)", ("web-startup",)),
     (r"previewcontrols|devlivereloadbar|devenvironmentbridge", ("preview-controls",)),
     (r"rarest|rarityvault", ("rarest-finds",)),

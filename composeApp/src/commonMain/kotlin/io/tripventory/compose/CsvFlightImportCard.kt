@@ -331,6 +331,12 @@ internal fun CsvFlightImportCard(
                 }
             }
 
+            io.tripventory.compose.imports.RouteChainPasteSection(
+                accountNamespace = accountNamespace,
+                enabled = !busy,
+                onReview = { csv -> submitCsvPreview(csv) }
+            )
+
             if (flightApi != null) {
                 FlightQualityCompactBanner(
                     openCount = openQualityCount + discoveryPromptCount,

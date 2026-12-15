@@ -2,6 +2,8 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -90,6 +92,8 @@ internal fun EntityDetailPage(
     onChanged: () -> Unit = {},
     setBrowseMemory: SetBrowseMemory = remember { SetBrowseMemory() },
     backLabel: String? = null,
+    openCheckIn: Boolean = false,
+    onCheckInOpened: () -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -101,7 +105,9 @@ internal fun EntityDetailPage(
     var missing by remember(entityId) { mutableStateOf(false) }
     var loadFailed by remember(entityId) { mutableStateOf(false) }
     var reload by remember { mutableStateOf(0) }
-    var sheetOpen by remember { mutableStateOf(false) }
+    var sheetOpen by remember(entityId) { mutableStateOf(openCheckIn) }
+    val checkInPosition = remember { BringIntoViewRequester() }
+    LaunchedEffect(openCheckIn) { if (openCheckIn) sheetOpen = true }
     var saving by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -259,25 +265,35 @@ internal fun EntityDetailPage(
                                 } else {
                                     summary(Modifier.fillMaxWidth())
                                 }
-                                if (sheetOpen) HumanCheckInSheet(
-                                    entity = card, today = today, busy = saving, failedMessage = saveFailed,
-                                    onDismiss = { sheetOpen = false },
-                                    onConfirm = { dates, countryIds ->
-                                        scope.launch {
-                                            saving = true; saveFailed = null
-                                            try {
-                                                api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn,
-                                                    countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }))
-                                                sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
-                                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                                                throw cancelled
-                                            } catch (error: Exception) {
-                                                saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
-                                            }
-                                            saving = false
+                                if (sheetOpen) {
+                                    LaunchedEffect(openCheckIn) {
+                                        if (openCheckIn) {
+                                            androidx.compose.runtime.withFrameNanos { }
+                                            checkInPosition.bringIntoView()
+                                            onCheckInOpened()
                                         }
                                     }
-                                )
+                                    HumanCheckInSheet(
+                                        entity = card, today = today, busy = saving, failedMessage = saveFailed,
+                                        modifier = Modifier.bringIntoViewRequester(checkInPosition),
+                                        onDismiss = { sheetOpen = false; if (openCheckIn) onCheckInOpened() },
+                                        onConfirm = { dates, countryIds ->
+                                            scope.launch {
+                                                saving = true; saveFailed = null
+                                                try {
+                                                    api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn,
+                                                        countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }))
+                                                    sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
+                                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                                    throw cancelled
+                                                } catch (error: Exception) {
+                                                    saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
+                                                }
+                                                saving = false
+                                            }
+                                        }
+                                    )
+                                }
                             }
                         }
                         if (!sideMap) locationMap(Modifier.fillMaxWidth(), false)

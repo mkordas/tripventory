@@ -83,19 +83,21 @@ internal fun TravelModeSelector(
     enabled: Boolean,
     tagPrefix: String,
     onSelect: (TravelMode) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    selectionRequired: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(false) }
     val current = if (selected == TravelMode.WALKING) TravelMode.HIKING else selected
     ExposedDropdownMenuBox(expanded = expanded && enabled, onExpandedChange = { expanded = it && enabled }, modifier = modifier.widthIn(max = MODE_FIELD_MAX_WIDTH).fillMaxWidth()) {
         OutlinedTextField(
-            value = localizedTravelMode(strings, current),
+            value = if (selectionRequired) "" else localizedTravelMode(strings, current),
+            placeholder = { Text(strings.text(UiTextQuickCapture.CHOOSE_MODE)) },
             onValueChange = {},
             readOnly = true,
             enabled = enabled,
             singleLine = true,
             label = { Text(strings.text(UiTextWorld.TRAVEL_MODE)) },
-            leadingIcon = { TravelModeBadge(current, size = 28) },
+            leadingIcon = { if (!selectionRequired) TravelModeBadge(current, size = 28) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled).fillMaxWidth().testTag(tagPrefix)
@@ -104,7 +106,7 @@ internal fun TravelModeSelector(
             androidx.compose.foundation.text.selection.DisableSelection {
                 selectableTravelModes.forEach { option ->
                     DropdownMenuItem(
-                        text = { Text(localizedTravelMode(strings, option), fontWeight = if (option == current) FontWeight.Bold else FontWeight.Normal) },
+                        text = { Text(localizedTravelMode(strings, option), fontWeight = if (!selectionRequired && option == current) FontWeight.Bold else FontWeight.Normal) },
                         leadingIcon = { TravelModeBadge(option, size = 28) },
                         onClick = { expanded = false; onSelect(option) },
                         contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
