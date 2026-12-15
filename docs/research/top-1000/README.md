@@ -10,6 +10,11 @@ Goal: maintain a provisional shortlist of exactly 3,000 credible world-class can
 4. Run `python3 docs/research/top-1000/validate.py`. Resolve errors and review duplicate warnings; explain intentional overlaps in the PR. Small nonoverlapping PRs, no mass score churn. The discovery and reserve TSVs preserve nominations; `shortlist.tsv` is the current editorial selection snapshot. Update the corresponding source row whenever a shortlist row changes; recheck all three against the same branch head before writing. Never edit the shortlist concurrently. Git records authors and review; no per-row prose or duplicated metadata.
 5. During discovery leave all five scores blank. Score only after the calibration pilot below; evaluate a small mixed-category batch against fixed anchors. Uncertain evidence: leave blank. Independent reviewer checks disputed decisions and a sample of routine scores. Source URLs are evidence, not copied third-party rankings or descriptions.
 
+
+## Mandatory concrete-place scope (owner clarification, December 15)
+
+The shortlist ranks concrete, photographable, independently visitable places, not cities, countries, regions, entire archipelagos, national parks or broad UNESCO properties merely because they are famous. A named landmark, natural feature (e.g. mountain, individual waterfall, bounded beach), archaeological complex, named viewpoint or clearly bounded wildlife/photo location qualifies. A mountain is a visible subject and does not imply summit access. Use a named visit location or representative view in the review rationale; do not invent coordinates, access or photography permission. Where a broad attraction already has a canonical runtime ID, preserve that ID in the nomination pool and nominate a separate concrete site; do not silently repurpose runtime IDs or transfer visits. Keep broad parents for navigation/collections and research only. For new selections and every subsequent shortlist review, require a specific named place, credible identity source and distinct on-site experience. Multiple views of the same subject normally occupy one slot; distinct subjects and independent experiences can qualify separately. A UNESCO property reference does not establish a separately inscribed component. Do not equate park entry or city arrival with visiting a concrete spot. This rule supersedes earlier permission to select broad coherent protected areas or archipelagos. Existing umbrella rows must be reviewed individually before publication; do not mechanically delete or rename them.
+
 ## Single-file schema
 
 `id  name  countries  category  source  aliases  wow  unique  significance  appeal  iconic` (TAB separators).
@@ -282,3 +287,27 @@ Screened the full 10,467-ID nomination pool and 3,000-row shortlist for the owne
 All 20 displaced rows remain in their original nomination pools, without deleting runtime attractions or visits. Exact staging duplicate IDs retired: `shanghai-bund` -> `bund-shanghai` (canonical), `great-rann-of-kutch-white-desert` -> `great-rann-of-kutch` (explicit White Rann scope). `haleakala-crater`, `bondi-icebergs`, both Quito churches, and `val-d-orcia-chapel-of-vitaleta` remain unselected narrower-scope nominations, not additional ranking slots; no automatic runtime merges. Copacabana and Ipanema are distinct beaches; Zócalo and Templo Mayor are distinct civic and archaeological experiences; the Yangtze gorges and dam are distinct natural and engineering experiences. UNESCO IDs reused for Quito, Lake District, Val d'Orcia and Bryggen. Full canonical reconciliation remains a publication gate.
 
 Structural cross-check (JavaScript against all three complete TSV files): 3000 unique shortlist rows; 10474 unique pool IDs; zero shared IDs between pools, zero shortlist/pool row differences and zero shortlist normalized label collisions; 937 URLs, 242 catalogue references, 1821 editorial-only markers. Python validator and CI must run on the new commit separately. This is a targeted omission pass, not completed per-place comparative evidence review of all 10k nominations. Keep draft and leave scores blank.
+
+## December 15 concrete photo-place audit (owner clarification)
+
+15 shortlist swaps, including six corrections to the previous Missing World Icons additions; White Rann scope explicitly bounded to Dhordo. The broad former selections remain in their original pools, including canonical/UNESCO parent IDs. New selected rows have specific official identity sources; no claims about access, photography permission, coordinates or final scores. Existing bounded beaches, landmarks, mountains and the Bryggen wharf remain eligible. The Gobi and Atacama umbrella slots are removed because concrete representatives are already selected; the two freed slots go to distinct sourced spots, without country quotas.
+
+| Removed ID | Selected ID | Rationale |
+|---|---|---|
+| crater-lake | crater-lake-watchman-overlook | Named overlook of Wizard Island and the caldera, not the whole park. |
+| haleakala-national-park | haleakala-crater | Crater panorama from a named overlook, not the summit-to-coast park. |
+| unesco-2 | quito-la-compania-de-jesus | Specific Baroque church rather than the whole historic city. |
+| unesco-422 | friars-crag-derwentwater | Named lake-and-mountain viewpoint rather than a region. |
+| unesco-1026 | val-d-orcia-chapel-of-vitaleta | Specific iconic chapel and cypress composition, not the whole Tuscan landscape. |
+| three-gorges-yangtze | baidicheng-white-emperor-city | Specific heritage complex at the gorge; retain the distinct dam. |
+| arches | arches-delicate-arch | Iconic freestanding arch rather than a national park. |
+| canyonlands-national-park | canyonlands-mesa-arch | Named arch framing the canyon. |
+| grand-teton-national-park | schwabacher-landing | Specific riverbank and mountain reflection spot. |
+| death-valley | death-valley-badwater-basin | Named salt-flat destination rather than the whole valley. |
+| antigua-guatemala | antigua-santa-catalina-arch | Restore the distinctive arch rather than a city-wide entry. |
+| old-quebec | chateau-frontenac | Specific iconic building rather than all of Old Québec. |
+| thar | sam-sand-dunes-jaisalmer | Bounded dune destination; do not imply it represents visits to Pakistan. |
+| gobi | zabriskie-point | Gobi's Flaming Cliffs and Khongoryn Els already selected; use freed slot for a distinct badlands viewpoint, not another Badwater view. |
+| atacama | castlerigg-stone-circle | Atacama's Valle de la Luna and Salar already selected; use freed slot for a distinct prehistoric monument and mountain setting. |
+
+Structural checks against the complete TSVs: 3000 unique shortlist IDs, 10477 unique pool IDs, no shared pool IDs, no row mismatches, no normalized shortlist name collisions. 942 URLs, 237 catalogue references, 1821 editorial markers. JavaScript checks only; Python workflow must validate the commit separately. Scope audit is a targeted first batch, not a complete 3,000-row semantic or source review. No runtime changes; keep draft.
