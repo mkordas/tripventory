@@ -20,6 +20,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         unescoRows.nth(5).scrollComposeIntoView()
         captureEvidence("collections-unesco-wide")
         page.setViewportSize(390, 844)
+        // Responsive composition can reset the expanded card; reopen if necessary.
+        if (unescoRows.count() == 0) toggle.clickCompose()
+        assertThat(unescoRows).hasCount(30)
         unescoRows.nth(5).scrollComposeIntoView()
         captureEvidence("collections-unesco-phone")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
@@ -44,6 +47,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#collection-more-members").clickCompose()
         assertThat(rows).hasCount(32)
         assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
+        val filter = page.locator("#collection-member-filter")
+        filter.clickCompose()
+        page.keyboard().type("Yellowstone")
+        assertThat(rows).hasCount(1)
+        assertThat(rows.first()).containsText("Yellowstone")
     }
 
     @Test
