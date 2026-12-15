@@ -61,7 +61,7 @@ fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache? = null, onOpe
 @Composable
 internal fun OnThisDaySection(
     api: LogbookApi, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?, memory: LogbookMemoryNavigation,
-    refreshKey: Int = 0, showUncachedFailure: Boolean = true
+    refreshKey: Int = 0, showIndependentFailure: Boolean = true
 ) {
     var today by remember { mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()) }
     LaunchedEffect(Unit) {
@@ -72,7 +72,7 @@ internal fun OnThisDaySection(
     }
     // Cancel old requests and reset state on date, API or account-cache changes.
     key(today, api, readCache) {
-        AnniversaryContent(api, today, readCache, onOpen, memory, refreshKey, showUncachedFailure)
+        AnniversaryContent(api, today, readCache, onOpen, memory, refreshKey, showIndependentFailure)
     }
 }
 
@@ -81,7 +81,7 @@ private const val PAGE_SIZE = 8
 @Composable
 private fun AnniversaryContent(
     api: LogbookApi, today: String, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?,
-    memory: LogbookMemoryNavigation, refreshKey: Int, showUncachedFailure: Boolean
+    memory: LogbookMemoryNavigation, refreshKey: Int, showIndependentFailure: Boolean
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -130,7 +130,8 @@ private fun AnniversaryContent(
             busy = false
         }
     }
-    if (!state.visible && (!failed || !showUncachedFailure)) return
+    // Cached memories stay visible, but the timeline owns the first-page retry until it has loaded.
+    if (!state.visible && (!failed || !showIndependentFailure)) return
 
     Card(
         modifier = Modifier.fillMaxWidth().testTag("logbook-on-this-day"),
@@ -201,7 +202,7 @@ private fun AnniversaryContent(
             if (state.expanded) {
                 TextButton(onClick = { focus.clearFocus(force = true); state = state.collapse() }, modifier = Modifier.testTag("logbook-on-this-day-less")) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_LESS)) }
             }
-            if (failed) {
+            if (failed && showIndependentFailure) {
                 Text(strings.text(UiTextWorld.LOGBOOK_TODAY_FAILED), style = MaterialTheme.typography.bodySmall)
                 if (!state.canLoadMore || cached) {
                     TextButton(enabled = !busy, onClick = { focus.clearFocus(force = true); attempt++ }, modifier = Modifier.testTag("logbook-on-this-day-retry")) {

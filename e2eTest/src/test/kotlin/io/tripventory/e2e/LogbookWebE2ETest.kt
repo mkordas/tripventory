@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
-import com.microsoft.playwright.Page
+import com.microsoft.playwright.Locator
+import com.microsoft.playwright.options.WaitForSelectorState
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.Route
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Tag
@@ -22,16 +24,19 @@ class LogbookWebE2ETest : WebE2ESupport() {
     fun `real history and anniversary endpoints render on the logbook`() = withFailureArtifact {
         seedHistory()
         page.navigate("$webBaseUrl/#/trips?view=logbook")
-        val row = page.locator("[id='logbook-entry']").first()
-        row.waitFor()
+        val rows = page.locator("[id='logbook-entry']")
+        assertThat(rows).hasCount(2)
+        val row = rows.first()
+        assertThat(row).containsText("LH1364")
         page.locator("#logbook-on-this-day-entry").first().waitFor()
         assertEquals(2, page.locator("[id='logbook-entry']").count())
         captureResponsiveEvidence("logbook-wide-dark", "logbook-phone-dark", page.locator("#logbook-back"))
         page.locator("#logbook-wrap-toggle").clickCompose()
         page.locator("#logbook-wrap-range").waitFor()
         page.locator("#logbook-wrap-toggle").clickCompose()
+        page.locator("#logbook-wrap-range").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         row.clickCompose()
-        page.getByText("LH1364", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertThat(page.locator("#flight-detail-number")).hasText("LH1364")
     }
 
     @Test
@@ -46,7 +51,7 @@ class LogbookWebE2ETest : WebE2ESupport() {
         val retry = page.locator("#error-banner-retry")
         retry.waitFor()
         page.waitForCondition({ serverErrorResponses.any { it.contains("/logbook/on-this-day") } })
-        assertEquals(0, page.locator("#logbook-on-this-day-retry").count())
+        assertThat(page.locator("#logbook-on-this-day-retry")).hasCount(0)
         if (evidenceRequested("logbook-error-phone-dark")) {
             page.setViewportSize(390, 844)
             retry.scrollComposeIntoView()
@@ -59,6 +64,6 @@ class LogbookWebE2ETest : WebE2ESupport() {
         retry.clickCompose()
         page.locator("[id='logbook-entry']").first().waitFor()
         page.locator("#logbook-on-this-day-entry").first().waitFor()
-        assertEquals(0, page.locator("#error-banner-retry").count())
+        assertThat(page.locator("#error-banner-retry")).hasCount(0)
     }
 }

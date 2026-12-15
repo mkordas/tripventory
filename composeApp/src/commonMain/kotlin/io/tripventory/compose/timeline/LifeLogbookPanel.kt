@@ -105,7 +105,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
         }
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OnThisDaySection(api, readCache, onOpenMemory, memory,
-            refreshKey = attempt, showUncachedFailure = state.loaded || state.entries.isNotEmpty())
+            refreshKey = attempt, showIndependentFailure = state.loaded)
         if (onWrapUp != null && (state.loaded || state.entries.isNotEmpty())) {
             TextButton(
                 onClick = { focus.clearFocus(force = true); wrapExpanded = !wrapExpanded },
