@@ -107,7 +107,7 @@ internal fun CountryMapPicker(
     // Collected-landmark pins are on by default; the pill in the control row switches them off.
     var showLandmarks by remember { mutableStateOf(true) }
     val attractionIcon = rememberVectorPainter(CollectibleEmblems.Attraction)
-    var tappedLandmark by remember { mutableStateOf<CollectedLandmarkPin?>(null) }
+    var tappedLandmark by remember(landmarkPins, showLandmarks) { mutableStateOf<CollectedLandmarkPin?>(null) }
     val landmarkPoints = remember(landmarkPins) {
         landmarkPins.map { it to WorldMapProjection.project(it.longitude, it.latitude) }
     }
