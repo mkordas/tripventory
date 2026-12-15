@@ -47,8 +47,15 @@ class AirlineQualityTest(unittest.TestCase):
         self.assertEqual(536, Q["required_pixels"]((0,0,160,10)))
 
     def test_reviewed_raster_display_geometry_keeps_four_x_resolution(self):
-        self.assertAlmostEqual(408, Q["required_pixels"]((0,0,160,54),
+        self.assertAlmostEqual(4 * (40 * 160 / 54), Q["required_pixels"]((0,0,160,54),
             "6b8802236273dbc36ab2cf9169137fd8e62043b1"))
+        self.assertAlmostEqual(480, Q["required_pixels"]((0,0,160,46), "030f901e671c8e0c35c00a6761e3f8447a02b6a7"))
+        self.assertAlmostEqual(4 * (40 * 160 / 62), Q["required_pixels"]((0,0,160,62), "9b2b24bc3ac3423aef889ed68d776b27df0024af"))
+        self.assertAlmostEqual(4 * (40 * 160 / 55), Q["required_pixels"]((0,0,160,55), "daa2f4556139f58df7f3baa502bdd8f2776fc66d"))
+        for sha, bounds in (("6b8802236273dbc36ab2cf9169137fd8e62043b1", (0,0,160,54)), ("030f901e671c8e0c35c00a6761e3f8447a02b6a7", (0,0,160,46))):
+            available = Q["DISPLAY_DENSITY_CAPS"][sha]
+            self.assertGreaterEqual(available, Q["required_pixels"](bounds, sha) * 0.75)
+            self.assertLess(available, Q["required_pixels"](bounds, sha))
         self.assertAlmostEqual(472, Q["required_pixels"]((0,0,160,35),
             "21ec06a60c9c02e7aa1d987cf5813d067446ee5a"))
         self.assertAlmostEqual(360, Q["required_pixels"]((0,0,160,49),

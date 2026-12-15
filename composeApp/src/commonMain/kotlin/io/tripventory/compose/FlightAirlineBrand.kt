@@ -53,6 +53,17 @@ internal data class AirlineBadgeStyle(val width: Float, val height: Float, val p
 internal fun airlineMarkStacks(available: Float, badge: Float, fontScale: Float): Boolean =
     available - badge - 10f < 120f * fontScale.coerceAtLeast(1f)
 
+// If physical source pixels limit a wide raster, reduce the backing with the ink.
+// Qualified marks at their nominal density retain exactly the requested badge.
+internal fun airlineSourceLimitedBadgeWidth(
+    badge: AirlineBadgeStyle, sourceWidth: Float?, sourceHeight: Float?
+): Float {
+    if (sourceWidth == null || sourceHeight == null || sourceWidth <= sourceHeight || sourceHeight <= 0f) return badge.width
+    val inset = 2f * badge.padding
+    val scale = minOf((badge.width - inset) / sourceWidth, (badge.height - inset) / sourceHeight)
+    return if (scale > 1f) minOf(badge.width, (sourceWidth + inset).coerceAtLeast(badge.height)) else badge.width
+}
+
 private data class LoadedAirlineArtwork(val sha: String, val vector: ImageVector?, val bitmap: ImageBitmap?, val highResolution: Boolean)
 
 @OptIn(ExperimentalResourceApi::class)
@@ -108,7 +119,7 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
     val circular = mark?.circular == true && painter != null
     val badge = mark?.badge(darkHeader) ?: AirlineBadgeStyle(40f, 40f, 5f, Color.Transparent)
     BoxWithConstraints {
-        val badgeWidth = minOf(badge.width.dp, maxWidth)
+        val badgeWidth = minOf(airlineSourceLimitedBadgeWidth(badge, sourceWidth?.value, sourceHeight?.value).dp, maxWidth)
         val hasMark = painter != null || vector != null
         // At large font sizes or very narrow widths, wrap the whole mark/name layout
         // instead of shrinking the brand to illegibility or squeezing the name.

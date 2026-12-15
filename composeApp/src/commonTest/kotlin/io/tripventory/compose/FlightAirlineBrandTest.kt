@@ -154,6 +154,18 @@ class FlightAirlineBrandTest {
     }
 
     @Test
+    fun wideRasterBadgeUsesAvailablePhysicalPixelsAtHighDensity() {
+        val style = AirlineBadgeStyle(128f, 48f, 4f, androidx.compose.ui.graphics.Color.Transparent)
+        assertEquals(128f, airlineSourceLimitedBadgeWidth(style, 410f, 117f))
+        assertEquals(128f, airlineSourceLimitedBadgeWidth(style, 410f / 3, 117f / 3))
+        assertEquals(110.5f, airlineSourceLimitedBadgeWidth(style, 410f / 4, 117f / 4))
+        assertEquals(111f, airlineSourceLimitedBadgeWidth(style, 412f / 4, 138f / 4))
+        assertEquals(128f, airlineSourceLimitedBadgeWidth(style, null, null))
+        assertEquals(128f, airlineSourceLimitedBadgeWidth(style, 20f, 40f))
+        assertEquals(128f, airlineSourceLimitedBadgeWidth(style, 100f, 45f)) // height already limits fitting
+    }
+
+    @Test
     fun exactEpochGatesEveryArtworkRepresentation() {
         val raw = "slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha\tvalid_from\tvalid_through\tlegacy_codes\tmarket_member\nair-france\tAir France\tAF\tAFR\t1933\t\t\t$sha\t2009-01-01\t\t\t\n"
         val identities = parseFlightAirlineIdentities(raw)

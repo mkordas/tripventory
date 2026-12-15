@@ -50,7 +50,7 @@ internal fun parseAirlineArtwork(raw: String): Map<String, AirlineArtworkMark> {
         val width = f[9].toFloat()
         val height = f[10].toFloat()
         val padding = f[11].toFloat()
-        require(width in 40f..144f && height in 40f..48f && padding in 4f..5f)
+        require(width in 40f..144f && height in 40f..56f && padding in 4f..5f)
         AirlineArtworkMark(f[0], AirlineMarkFormat.valueOf(f[1]), ink, color(f[6]), color(f[7]),
             f[8] == "circle", width, height, padding)
     }

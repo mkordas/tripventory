@@ -50,9 +50,9 @@ class FlightAirlinePackTest {
         assertTrue(marks.values.none { it.darkBackground == androidx.compose.ui.graphics.Color(0xFFB8C2D0) })
         assertEquals(1, marks.values.count { it.circular })
         fun badge(sha: String) = marks.getValue(sha).badge(true)
-        assertEquals(AirlineBadgeStyle(108f, 48f, 5f, androidx.compose.ui.graphics.Color(0xFFF7E8F0)),
+        assertEquals(AirlineBadgeStyle(112f, 56f, 4f, androidx.compose.ui.graphics.Color(0xFFFFF8FC)),
             badge("c82fc285e5f0853f5090ca6679d873b9a3e1710a"))
-        assertEquals(AirlineBadgeStyle(112f, 48f, 5f, androidx.compose.ui.graphics.Color(0xFF9BAAC0)),
+        assertEquals(AirlineBadgeStyle(128f, 48f, 4f, androidx.compose.ui.graphics.Color(0xFFF1F3F7)),
             badge("6b8802236273dbc36ab2cf9169137fd8e62043b1"))
         assertEquals(AirlineBadgeStyle(128f, 40f, 5f, androidx.compose.ui.graphics.Color(0xFFE0E7F0)),
             badge("21ec06a60c9c02e7aa1d987cf5813d067446ee5a"))
@@ -68,6 +68,9 @@ class FlightAirlinePackTest {
         assertEquals(AirlineBadgeStyle(128f, 40f, 5f, brightNeutral), badge("8c9d852737c8b8559cc10e38fa8c88d2b454e742"))
         assertEquals(AirlineBadgeStyle(144f, 40f, 5f, brightNeutral), badge("61141a19b20bdc8ddde2f30abf14a59e3848a186"))
         assertEquals(AirlineBadgeStyle(56f, 48f, 5f, brightNeutral), badge("a6360975ede82f8b392a49598059295e68d4e023"))
+        assertEquals(AirlineBadgeStyle(112f, 48f, 4f, brightNeutral), badge("9b2b24bc3ac3423aef889ed68d776b27df0024af"))
+        assertEquals(AirlineBadgeStyle(128f, 48f, 4f, brightNeutral), badge("daa2f4556139f58df7f3baa502bdd8f2776fc66d"))
+        assertEquals(AirlineBadgeStyle(128f, 48f, 4f, brightNeutral), badge("030f901e671c8e0c35c00a6761e3f8447a02b6a7"))
         val lhDate = assertNotNull(airlineDepartureDate("2020-05-01"))
         val lufthansa = assertNotNull(combined.resolve("LH", "LH1363", lhDate))
         assertNotNull(airlineRasterFor(lufthansa, lhDate))

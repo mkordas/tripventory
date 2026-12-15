@@ -24,6 +24,10 @@ MAX_EDGE = 640
 MAX_TOTAL = 8 * 1024 * 1024
 # Exact airport-directory JPEGs with only 249px native long edge. Runtime never upscales.
 NATIVE_LIMITS = {"42476497422489fc9d0a221129fa79f2966fb0b1", "e397a224eff5a7421855f2804bbd282abec19f8c"}
+# Exact previously approved derivatives: nominal wordmarks are 3x-qualified.
+# At higher density the renderer caps the physical ink to these bytes; no upscale.
+# Regenerate from the pinned original and remove the exception when available.
+DISPLAY_DENSITY_CAPS = {"6b8802236273dbc36ab2cf9169137fd8e62043b1": 412, "030f901e671c8e0c35c00a6761e3f8447a02b6a7": 410}
 PATH = re.compile(r"[MmZzLlHhVvCcSsQqTtAa0-9eE+., \-]+")
 NUM = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?")
 
@@ -106,7 +110,7 @@ def badge_overrides():
                 or any(row[k] and not re.fullmatch(r"[0-9A-F]{8}", row[k]) for k in ("dark_bg", "light_bg"))):
             raise ValueError("Invalid reviewed badge")
         if (any(dims) and (not all(dims) or not row["format"] or
-                           not (40 <= float(dims[0]) <= 144 and 40 <= float(dims[1]) <= 48 and 4 <= float(dims[2]) <= 5))
+                           not (40 <= float(dims[0]) <= 144 and 40 <= float(dims[1]) <= 56 and 4 <= float(dims[2]) <= 5))
                 or not any(dims) and row["format"]):
             raise ValueError("Invalid reviewed badge geometry")
     return {r["mark_sha"]: r for r in rows}
@@ -365,6 +369,7 @@ def check(checkout=None, enforce_density=True):
     paths = {}
     total = 0
     native_limited = set()
+    display_limited = set()
     for row in rows:
         sha = row["mark_sha"]
         _, _, base_ink = P["png_info"](P["approved_asset"](CAT, "airline-marks", sha+".png").read_bytes())
@@ -382,11 +387,18 @@ def check(checkout=None, enforce_density=True):
             paths[path] = True
             total += len(data)
         if enforce_density and not row["vector_sha256"] and available < required_pixels(base_ink, sha) - 1:
-            if sha not in NATIVE_LIMITS or not row["hd_sha256"] or available != 249:
+            if sha in DISPLAY_DENSITY_CAPS and row["hd_sha256"] and available == DISPLAY_DENSITY_CAPS[sha]:
+                if available < required_pixels(base_ink, sha) * 0.75 - 1:
+                    raise ValueError("Unqualified 3x reviewed display source: " + sha)
+                display_limited.add(sha)
+            elif sha in NATIVE_LIMITS and row["hd_sha256"] and available == 249:
+                native_limited.add(sha)
+            else:
                 raise ValueError("Unqualified 4x raster source: " + sha)
-            native_limited.add(sha)
     if enforce_density and native_limited != NATIVE_LIMITS:
         raise ValueError("Review native-resolution exceptions after source changes")
+    if enforce_density and display_limited != DISPLAY_DENSITY_CAPS.keys():
+        raise ValueError("Review source-capped display exceptions after source changes")
     for folder in ("airline-vectors", "airline-hd"):
         actual = {p.name for p in (CAT/folder).glob("*")}
         archived = {p.name for p in (P["ARCHIVE"]/folder).glob("*")}
