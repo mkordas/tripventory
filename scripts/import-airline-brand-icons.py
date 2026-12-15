@@ -115,7 +115,7 @@ def check_or_stage_catalogue(checkout, stage):
     data, payloads = read_catalogue(checkout)
     if CATALOGUE.read_bytes() != data:
         raise ValueError("Full catalogue differs from the pinned upstream inventory")
-    identity = ROOT / "composeApp/src/commonMain/composeResources/files/catalogue/airline-brand-identities.tsv"
+    identity = ROOT / "catalogue-art/airlines/airline-brand-identities.tsv"
     if identity.read_bytes() != identity_index(data):
         raise ValueError("Runtime airline identity index differs from the catalogue")
     if stage:

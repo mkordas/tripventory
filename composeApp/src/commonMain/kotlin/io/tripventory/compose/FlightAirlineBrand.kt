@@ -58,11 +58,11 @@ private data class LoadedAirlineArtwork(val sha: String, val vector: ImageVector
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDate?, label: String) {
-    val metadata by produceState<AirlineArtworkMetadata?>(null, carrier.code, date) {
+    val metadata by produceState<Map<String, AirlineArtworkMark>?>(null, carrier.code, date) {
         value = FlightAirlineArtwork.load()
     }
-    val raster = metadata?.let { reviewedAirlineRaster(it, carrier, date) }
-    val mark = raster?.sha?.let { metadata?.marks?.get(it) }
+    val raster = airlineRasterFor(carrier, date)
+    val mark = raster?.sha?.let { metadata?.get(it) }
     val loaded by produceState<LoadedAirlineArtwork?>(null, raster?.sha, mark) {
         value = null
         if (mark != null) {

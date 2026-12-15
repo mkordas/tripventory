@@ -155,6 +155,7 @@ def png(raster):
 
 def main():
     previous = P["supplemental_rows"]()
+    runpy.run_path(str(pathlib.Path(__file__).with_name("prepare-airline-reference.py")))["write"]()
     P["check_installed"](True)
     with (META / "coverage-follow-up.tsv").open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream, delimiter="\t")
@@ -197,8 +198,8 @@ def main():
         (CAT / "airline-marks" / (key + ".png")).write_bytes(data)
     (META / "coverage-follow-up.tsv").write_bytes(P["table"](columns, candidates))
     P["EXTRA_APPROVALS"].write_bytes(P["table"](P["EXTRA_HEADER"], entries))
-    (CAT / P["EXTRA_IDENTITIES"]).write_bytes(P["supplemental_identities"](entries))
-    (CAT / P["RASTER_INDEX"]).write_bytes(P["table"](P["RASTER_HEADER"],
+    (META / P["EXTRA_IDENTITIES"]).write_bytes(P["supplemental_identities"](entries))
+    (META / P["RASTER_INDEX"]).write_bytes(P["table"](P["RASTER_HEADER"],
         sorted(existing + P["supplemental_rasters"](entries), key=lambda r: r["slug"])))
     decoded = {pathlib.Path(name).stem: P["png_info"](P["approved_asset"](CAT, "airline-marks", name).read_bytes(), include_tone=True) for name in P["approved_asset_names"](CAT, "airline-marks")}
     (META / P["INK_INDEX"]).write_bytes(P["ink_table"]({key: value[2] for key, value in decoded.items()}))

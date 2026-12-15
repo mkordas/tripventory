@@ -10,7 +10,6 @@ import io.tripventory.compose.resources.readBundledResourceBytes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.datetime.LocalDate
 
 internal const val AIRLINE_ARTWORK_PACK = "files/catalogue/airline-artwork.tsv"
 private val artworkSha = Regex("[0-9a-f]{40}")
@@ -83,62 +82,15 @@ internal fun parseAirlineVector(raw: String): ImageVector {
     return builder.build()
 }
 
-internal data class AirlineArtworkMetadata(
-    val rasters: Map<String, AirlineRaster>,
-    val marks: Map<String, AirlineArtworkMark>,
-    val epochs: Map<String, LocalDate>,
-    val excludedSlugs: Set<String> = emptySet()
-)
-
-internal fun parseAirlineEpochs(raw: String): Map<String, LocalDate> {
-    val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
-    require(lines.firstOrNull() == "slug\tfrom\tevidence")
-    val rows = lines.drop(1).map { line ->
-        val f = line.split('\t')
-        require(f.size == 3 && Regex("[a-z0-9-]+").matches(f[0]) && f[2].startsWith("https://"))
-        f[0] to requireNotNull(airlineDepartureDate(f[1]))
-    }
-    require(rows.map { it.first }.distinct().size == rows.size)
-    return rows.toMap()
-}
-
-// Retain the identity and source archive for actual logged flights, but do not
-// promote independent freight/private operators to passenger-airline artwork.
-internal fun parseNonPassengerSlugs(raw: String): Set<String> {
-    val rows = raw.lineSequence().filter { it.isNotBlank() }.toList()
-    require(rows.all { Regex("[a-z0-9-]+").matches(it) } && rows.distinct().size == rows.size)
-    return rows.toSet()
-}
-
-internal fun passengerArtworkEligible(identity: AirlineIdentity, excludedSlugs: Set<String>): Boolean =
-    identity.slug !in excludedSlugs
-
-internal fun reviewedAirlineRaster(
-    metadata: AirlineArtworkMetadata, carrier: ResolvedFlightCarrier, date: LocalDate?
-): AirlineRaster? {
-    if (date == null) return null
-    val candidates = carrier.identity?.let(::listOf) ?: carrier.sharedIdentities
-    if (candidates.any { !passengerArtworkEligible(it, metadata.excludedSlugs) || metadata.epochs[it.slug]?.let { from -> date < from } == true }) return null
-    return airlineRasterFor(metadata.rasters, carrier, date)
-}
-
 /** Atomic, retryable metadata cache: no repeated table parse per flight and no eager bitmap loading. */
 internal object FlightAirlineArtwork {
     private val lock = Mutex()
-    private var cached: AirlineArtworkMetadata? = null
+    private var cached: Map<String, AirlineArtworkMark>? = null
 
-    suspend fun load(): AirlineArtworkMetadata? = lock.withLock {
+    suspend fun load(): Map<String, AirlineArtworkMark>? = lock.withLock {
         cached?.let { return@withLock it }
         try {
-            suspend fun read(path: String) = readBundledResourceBytes(path).decodeToString()
-            val rasters = parseAirlineRasters(read(AIRLINE_RASTER_PACK))
-            val marks = parseAirlineArtwork(read(AIRLINE_ARTWORK_PACK))
-            val epochs = parseAirlineEpochs(read("files/catalogue/airline-brand-epochs.tsv"))
-            val exclusions = parseNonPassengerSlugs(read("files/catalogue/airline-non-passenger-slugs.txt"))
-            require(exclusions.all { it in rasters })
-            val keys = rasters.values.filter { it.slug !in exclusions }.map { it.sha }.toSet()
-            require(marks.keys == keys)
-            AirlineArtworkMetadata(rasters, marks, epochs, exclusions).also { cached = it }
+            parseAirlineArtwork(readBundledResourceBytes(AIRLINE_ARTWORK_PACK).decodeToString()).also { cached = it }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

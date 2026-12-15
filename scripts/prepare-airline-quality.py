@@ -137,7 +137,7 @@ def runtime_projection():
     quality = P["read_table"](INDEX, HEADER)
     ink = {r["mark_sha"]: r for r in P["read_table"](META / P["INK_INDEX"], P["INK_HEADER"])}
     tones = {r["mark_sha"]: r for r in P["read_table"](META / P["TONE_INDEX"], P["TONE_HEADER"])}
-    excluded = set((CAT / "airline-non-passenger-slugs.txt").read_text(encoding="utf-8").splitlines())
+    excluded = set((META / "airline-non-passenger-slugs.txt").read_text(encoding="utf-8").splitlines())
     active = {r["mark_sha"] for r in approved_rows() if r["slug"] not in excluded}
     overrides = badge_overrides()
     if not overrides.keys() <= active:
@@ -393,7 +393,7 @@ def check(checkout=None, enforce_density=True):
             raise ValueError("Unexpected quality files")
     # Exactly one primary representation per mark in the application. Archive is developer-only.
     runtime = {"airline-marks": set(), "airline-hd": set(), "airline-vectors": set()}
-    excluded = set((CAT/"airline-non-passenger-slugs.txt").read_text(encoding="utf-8").splitlines())
+    excluded = set((META / "airline-non-passenger-slugs.txt").read_text(encoding="utf-8").splitlines())
     approved = approved_rows()
     if not excluded <= {r["slug"] for r in approved}:
         raise ValueError("Unknown passenger artwork exclusion")

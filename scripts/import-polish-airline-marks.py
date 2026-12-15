@@ -122,6 +122,7 @@ def source(candidate, market):
 
 
 def main():
+    runpy.run_path(str(pathlib.Path(__file__).with_name("prepare-airline-reference.py")))["write"]()
     P["check_installed"](True)
     Q["project_runtime"]()
     Q["check"]()
@@ -239,9 +240,9 @@ def main():
     quality.sort(key=lambda r:r["mark_sha"])
     (META/"coverage-follow-up.tsv").write_bytes(P["table"](tuple(candidates[0]),candidates))
     P["EXTRA_APPROVALS"].write_bytes(P["table"](P["EXTRA_HEADER"],entries))
-    (CAT/P["EXTRA_IDENTITIES"]).write_bytes(P["supplemental_identities"](entries))
+    (META / P["EXTRA_IDENTITIES"]).write_bytes(P["supplemental_identities"](entries))
     base_rows=P["approvals"](P["source_rows"]())
-    (CAT/P["RASTER_INDEX"]).write_bytes(P["table"](P["RASTER_HEADER"],sorted(base_rows+P["supplemental_rasters"](entries),key=lambda r:r["slug"])))
+    (META / P["RASTER_INDEX"]).write_bytes(P["table"](P["RASTER_HEADER"],sorted(base_rows+P["supplemental_rasters"](entries),key=lambda r:r["slug"])))
     decoded={pathlib.Path(name).stem:P["png_info"](P["approved_asset"](CAT,"airline-marks",name).read_bytes(),include_tone=True)
              for name in P["approved_asset_names"](CAT,"airline-marks")}
     (META / P["INK_INDEX"]).write_bytes(P["ink_table"]({key:v[2] for key,v in decoded.items()}))

@@ -24,9 +24,7 @@ internal object FlightReferenceNames {
             val airlines = Utf8Properties.parseStrict(read("files/catalogue/airlines.properties")) +
                 Utf8Properties.parseStrict(read("files/catalogue/airline-icao-names.properties"))
             val aircraft = Utf8Properties.parseStrict(read("files/catalogue/aircraft-types.properties"))
-            val base = parseFlightAirlineIdentities(read(AIRLINE_IDENTITY_PACK))
-            val extra = parseFlightAirlineIdentities(read("files/catalogue/airline-brand-extra-identities.tsv"))
-            val identities = base.carriers + extra.carriers
+            val identities = parseFlightAirlineIdentities(read(AIRLINE_IDENTITY_PACK)).carriers
             val market = parseMarketCarriers(read("files/catalogue/airline-polish-market.tsv")) +
                 parseMarketCarriers(read("files/catalogue/airline-remote-market.tsv"))
             require(identities.map { it.slug }.distinct().size == identities.size)

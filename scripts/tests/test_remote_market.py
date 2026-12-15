@@ -26,7 +26,7 @@ class RemoteMarketTest(unittest.TestCase):
             codes = [r[column] for r in rows if r[column]]
             self.assertEqual(len(codes), len(set(codes)))
             original = {r[column] for name in ("airline-brand-identities.tsv", "airline-polish-market.tsv")
-                        for r in read(CAT / name) if r[column]}
+                        for r in read((META if name == "airline-brand-identities.tsv" else CAT) / name) if r[column]}
             self.assertFalse(original.intersection(codes))
         for row in rows:
             self.assertEqual("REMOTE_PASSENGER", row["scope"])
@@ -34,8 +34,8 @@ class RemoteMarketTest(unittest.TestCase):
             self.assertTrue(row["code_evidence"].startswith("https://"))
 
     def test_excluded_assets_not_shipped_unless_shared(self):
-        excluded = set((CAT / "airline-non-passenger-slugs.txt").read_text().splitlines())
-        identities = read(CAT / "airline-brand-rasters.tsv")
+        excluded = set((META / "airline-non-passenger-slugs.txt").read_text().splitlines())
+        identities = read(META / "airline-brand-rasters.tsv")
         passenger = {r["mark_sha"] for r in identities if r["slug"] not in excluded}
         cargo = {r["mark_sha"] for r in identities if r["slug"] in excluded} - passenger
         self.assertTrue(cargo)

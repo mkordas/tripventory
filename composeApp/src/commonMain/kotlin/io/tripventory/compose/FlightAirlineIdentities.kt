@@ -3,8 +3,7 @@ package io.tripventory.compose
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
-internal const val AIRLINE_IDENTITY_PACK = "files/catalogue/airline-brand-identities.tsv"
-internal const val AIRLINE_RASTER_PACK = "files/catalogue/airline-brand-rasters.tsv"
+internal const val AIRLINE_IDENTITY_PACK = "files/catalogue/airline-reference.tsv"
 
 private val iataPattern = Regex("[A-Z0-9]{2}")
 private val icaoPattern = Regex("[A-Z]{3}")
@@ -39,7 +38,8 @@ internal data class AirlineIdentity(
     val founded: Int?,
     val ceased: Int?,
     val brandSince: Int?,
-    val markSha: String
+    val markSha: String,
+    val approval: AirlineRaster? = null
 ) {
     fun existsIn(year: Int): Boolean = (founded == null || year >= founded) && (ceased == null || year <= ceased)
 }
@@ -169,17 +169,25 @@ internal class FlightAirlineIdentities(
 
 internal fun parseFlightAirlineIdentities(raw: String): FlightAirlineIdentities {
     val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
-    require(lines.firstOrNull() == "slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha")
+    require(lines.firstOrNull() == "slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha\tvalid_from\tvalid_through")
     fun year(value: String): Int? = value.takeIf { it.isNotEmpty() }?.toInt()?.also { require(it in 1800..2200) }
     val seen = hashSetOf<String>()
     return FlightAirlineIdentities(lines.drop(1).map { line ->
         val f = line.split('\t')
-        require(f.size == 8 && slugPattern.matches(f[0]) && seen.add(f[0]) && f[1].isNotBlank())
+        require(f.size == 10 && slugPattern.matches(f[0]) && seen.add(f[0]) && f[1].isNotBlank())
         require((f[2].isEmpty() || (iataPattern.matches(f[2]) && validDesignator(f[2]))) && icaoPattern.matches(f[3]) && shaPattern.matches(f[7]))
         val founded = year(f[4])
         val ceased = year(f[5])
         require(founded == null || ceased == null || founded <= ceased)
-        AirlineIdentity(f[0], f[1], f[2], f[3], founded, ceased, year(f[6]), f[7])
+        val start = f[8].takeIf(String::isNotEmpty)?.let {
+            requireNotNull(airlineDepartureDate(it.takeIf { value -> value.length == 10 }))
+        }
+        val end = f[9].takeIf(String::isNotEmpty)?.let {
+            requireNotNull(airlineDepartureDate(it.takeIf { value -> value.length == 10 }))
+        }
+        require(end == null || (start != null && end >= start))
+        val approval = start?.let { AirlineRaster(f[0], f[7], it, end) }
+        AirlineIdentity(f[0], f[1], f[2], f[3], founded, ceased, year(f[6]), f[7], approval)
     })
 }
 
@@ -188,30 +196,16 @@ internal data class AirlineRaster(val slug: String, val sha: String, val from: L
     fun validOn(date: LocalDate) = date >= from && (through == null || date <= through)
 }
 
-internal fun parseAirlineRasters(raw: String): Map<String, AirlineRaster> {
-    val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
-    require(lines.firstOrNull() == "slug\tmark_sha\tvalid_from\tvalid_through")
-    val rows = lines.drop(1).map { line ->
-        val f = line.split('\t')
-        require(f.size == 4 && slugPattern.matches(f[0]) && shaPattern.matches(f[1]))
-        val from = requireNotNull(airlineDepartureDate(f[2].takeIf { it.length == 10 }))
-        val through = f[3].takeIf { it.isNotEmpty() }?.let {
-            requireNotNull(airlineDepartureDate(it.takeIf { it.length == 10 }))
-        }
-        require(through == null || through >= from)
-        AirlineRaster(f[0], f[1], from, through)
-    }
-    require(rows.map { it.slug }.distinct().size == rows.size)
-    return rows.associateBy { it.slug }
-}
-
-internal fun airlineRasterFor(rasters: Map<String, AirlineRaster>, carrier: ResolvedFlightCarrier, date: LocalDate?): AirlineRaster? {
+internal fun airlineRasterFor(
+    carrier: ResolvedFlightCarrier, date: LocalDate?,
+    approval: (AirlineIdentity) -> AirlineRaster? = { it.approval }
+): AirlineRaster? {
     if (date == null) return null
     val candidates = carrier.identity?.let { listOf(it) } ?: carrier.sharedIdentities
     if (candidates.isEmpty()) return null
     val marks = candidates.map { identity ->
         if (!identity.existsIn(date.year) || (identity.brandSince != null && date.year < identity.brandSince)) return null
-        rasters[identity.slug]?.takeIf { it.sha == identity.markSha && it.validOn(date) } ?: return null
+        approval(identity)?.takeIf { it.sha == identity.markSha && it.validOn(date) } ?: return null
     }
     // Every possible identity must have the same valid, approved source mark.
     return marks.firstOrNull()?.takeIf { first -> marks.all { it.sha == first.sha } }

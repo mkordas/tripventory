@@ -10,20 +10,17 @@ import kotlin.test.assertTrue
 class FlightAirlinePackTest {
     @Test
     fun fullBundledCatalogueAndPrimaryArtworkAreUsable() = runTest {
-        val identities = parseFlightAirlineIdentities(readBundledResourceBytes(AIRLINE_IDENTITY_PACK).decodeToString())
-        val rasters = parseAirlineRasters(readBundledResourceBytes(AIRLINE_RASTER_PACK).decodeToString())
-        assertEquals(233, identities.carriers.size)
-        val extra = parseFlightAirlineIdentities(readBundledResourceBytes("files/catalogue/airline-brand-extra-identities.tsv").decodeToString())
-        val combined = FlightAirlineIdentities(identities.carriers + extra.carriers)
+        val combined = parseFlightAirlineIdentities(readBundledResourceBytes(AIRLINE_IDENTITY_PACK).decodeToString())
+        val base = combined.carriers.filterNot { it.slug.startsWith("extra-") }
+        val extra = combined.carriers.filter { it.slug.startsWith("extra-") }
+        assertEquals(233, base.size)
+        assertEquals(194, base.map { it.markSha }.distinct().size)
         assertEquals(combined.carriers.size, combined.carriers.map { it.slug }.distinct().size)
-        assertEquals(194, identities.carriers.map { it.markSha }.distinct().size)
-        assertEquals(combined.carriers.map { it.slug }.toSet(), rasters.keys)
-        assertEquals(combined.carriers.map { it.markSha }.toSet(), rasters.values.map { it.sha }.toSet())
-        extra.carriers.forEach { identity ->
-            val markDate = rasters.getValue(identity.slug).from
+        extra.forEach { identity ->
+            val markDate = identity.approval?.from ?: return@forEach
             val resolved = assertNotNull(combined.resolve(identity.icao, "", markDate))
             assertEquals(identity.slug, resolved.identity?.slug)
-            assertNotNull(airlineRasterFor(rasters, resolved, markDate))
+            assertNotNull(airlineRasterFor(resolved, markDate))
         }
         val market = parseMarketCarriers(readBundledResourceBytes("files/catalogue/airline-polish-market.tsv").decodeToString()) +
             parseMarketCarriers(readBundledResourceBytes("files/catalogue/airline-remote-market.tsv").decodeToString())
@@ -33,9 +30,8 @@ class FlightAirlinePackTest {
             val resolved = assertNotNull(marketCatalogue.resolve(carrier.icao, "", marketDate))
             assertEquals(carrier.name, resolved.name)
         }
-        val excluded = parseNonPassengerSlugs(readBundledResourceBytes("files/catalogue/airline-non-passenger-slugs.txt").decodeToString())
-        val passengerShas = rasters.values.filter { it.slug !in excluded }.map { it.sha }.toSet()
-        assertTrue(excluded.all { it in rasters })
+        val passengerShas = combined.carriers.mapNotNull { it.approval?.sha }.toSet()
+        assertTrue(combined.carriers.any { it.approval == null })
         val marks = parseAirlineArtwork(readBundledResourceBytes(AIRLINE_ARTWORK_PACK).decodeToString())
         assertEquals(passengerShas, marks.keys)
         marks.values.forEach { mark ->
@@ -63,10 +59,7 @@ class FlightAirlinePackTest {
         assertEquals(androidx.compose.ui.graphics.Color(0xFFDCE3ED), badge("220df903291006f6913b9915f50e75aec55880a8").background)
         assertEquals(androidx.compose.ui.graphics.Color(0xFFF1F3F7), badge("201f69278f64daabd88517b8cca230e83844af61").background)
         val lhDate = assertNotNull(airlineDepartureDate("2020-05-01"))
-        val lufthansa = assertNotNull(identities.resolve("LH", "LH1363", lhDate))
-        assertNotNull(airlineRasterFor(rasters, lufthansa, lhDate))
-        rasters.values.forEach { raster ->
-            assertTrue(combined.carriers.any { it.slug == raster.slug && it.markSha == raster.sha })
-        }
+        val lufthansa = assertNotNull(combined.resolve("LH", "LH1363", lhDate))
+        assertNotNull(airlineRasterFor(lufthansa, lhDate))
     }
 }

@@ -467,6 +467,8 @@ def prepare(checkout, output, inkscape, preview):
         (stage / "render-evidence.tsv").write_bytes(table(
             ("slug", "mark_sha", "png_sha256", "renderer", "width", "height", "bytes"), evidence))
         if preview:
+            reference = runpy.run_path(str(ROOT / "scripts/prepare-airline-reference.py"))
+            (catalogue / "airline-reference.tsv").write_bytes(reference["projection"](selected + supplemental_rasters(extras)))
             # Preview is intentionally not an approved pack; leave normal sources untouched.
             (stage / "PREVIEW_ONLY.txt").write_text("Not for release or redistribution.\n", encoding="utf-8")
         stage.rename(output)
@@ -561,10 +563,10 @@ def check_installed(release=False):
         credits = ("\n".join(notices) + "\n").encode()
         if (catalogue / "airline-extra-credits.txt").read_bytes() != credits or (META / "AIRLINE_EXTRA_CREDITS.txt").read_bytes() != credits:
             raise ValueError("Supplemental artwork credits differ from approvals")
-    if (catalogue / EXTRA_IDENTITIES).read_bytes() != supplemental_identities(extras):
+    if (META / EXTRA_IDENTITIES).read_bytes() != supplemental_identities(extras):
         raise ValueError("Supplemental identity index differs from approvals")
     expected = table(RASTER_HEADER, rows)
-    if (catalogue / RASTER_INDEX).read_bytes() != expected:
+    if (META / RASTER_INDEX).read_bytes() != expected:
         raise ValueError("Runtime raster index is not the approved projection")
     directory = catalogue / "airline-marks"
     expected_files = {r["mark_sha"] + ".png": r["png_sha256"] for r in rows}
@@ -608,6 +610,7 @@ def check_installed(release=False):
             approved_pilots.add(key)
         if pilots != approved_pilots:
             raise ValueError(f"Release blocked: {len(pilots - approved_pilots)} pilot marks lack approval")
+    runpy.run_path(str(ROOT / "scripts/prepare-airline-reference.py"))["check"]()
     print(f"Verified approved runtime pack: {len(rows)} identities, {len(expected_files)} PNGs")
 
 

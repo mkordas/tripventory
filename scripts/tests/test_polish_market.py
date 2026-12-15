@@ -27,8 +27,8 @@ class PolandMarketTest(unittest.TestCase):
         rows = read(META / "polish-aoc-2026-12-08.tsv")
         self.assertEqual(35, len(rows))
         self.assertEqual(35, len({r["aoc"] for r in rows}))
-        base_codes = {r["icao"] for r in read(CAT / "airline-brand-identities.tsv")}
-        extra_codes = {r["icao"] for r in read(CAT / "airline-brand-extra-identities.tsv")}
+        base_codes = {r["icao"] for r in read(META / "airline-brand-identities.tsv")}
+        extra_codes = {r["icao"] for r in read(META / "airline-brand-extra-identities.tsv")}
         market_codes = {r["icao"] for r in read(CAT / "airline-polish-market.tsv")}
         for row in rows:
             if row["icao"]:

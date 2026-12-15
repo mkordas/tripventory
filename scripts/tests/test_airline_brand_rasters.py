@@ -66,7 +66,7 @@ class AirlineBrandRastersTest(unittest.TestCase):
         sources = PACK.source_rows()
         self.assertEqual(233, len(sources))
         self.assertEqual(194, len({r["upstream_blob"] for r in sources.values()}))
-        path = PACK.RESOURCES / "files/catalogue/airline-brand-identities.tsv"
+        path = PACK.META / "airline-brand-identities.tsv"
         with path.open(encoding="utf-8", newline="") as stream:
             actual = list(csv.DictReader(stream, delimiter="\t"))
         expected = [dict(slug=r["slug"], name=r["name"], iata=r["iata"], icao=r["icao"],

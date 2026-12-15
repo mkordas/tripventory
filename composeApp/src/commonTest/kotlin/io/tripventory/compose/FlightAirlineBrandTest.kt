@@ -141,7 +141,7 @@ class FlightAirlineBrandTest {
         assertEquals("Mavi Gök Airlines", identities.resolve("4M", "", current)?.name)
         assertEquals("AMC Aviation", identities.resolve("AMQ", "", current)?.name)
         assertNull(identities.resolve("AMQ", "", current)?.identity)
-        val parsed = parseFlightAirlineIdentities("slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha\nextra-amq\tAMC Aviation\t\tAMQ\t\t\t2026\t$sha\n")
+        val parsed = parseFlightAirlineIdentities("slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha\tvalid_from\tvalid_through\nextra-amq\tAMC Aviation\t\tAMQ\t\t\t2026\t$sha\t\t\n")
         assertEquals("AMC Aviation", parsed.resolve("AMQ", "", current)?.name)
     }
 
@@ -155,13 +155,15 @@ class FlightAirlineBrandTest {
 
     @Test
     fun exactEpochGatesEveryArtworkRepresentation() {
+        val raw = "slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha\tvalid_from\tvalid_through\nair-france\tAir France\tAF\tAFR\t1933\t\t\t$sha\t2009-01-01\t\n"
+        val identities = parseFlightAirlineIdentities(raw)
         val date = assertNotNull(airlineDepartureDate("2026-03-01"))
-        val carrier = assertNotNull(catalogue.resolve("AF", "AF123", date))
-        val rasters = parseAirlineRasters("slug\tmark_sha\tvalid_from\tvalid_through\nair-france\t$sha\t1933-01-01\t\n")
-        val epochs = parseAirlineEpochs("slug\tfrom\tevidence\nair-france\t2009-01-01\thttps://example.invalid/review\n")
-        val meta = AirlineArtworkMetadata(rasters, emptyMap(), epochs)
-        assertNull(reviewedAirlineRaster(meta, carrier, airlineDepartureDate("2008-12-31")))
-        assertNotNull(reviewedAirlineRaster(meta, carrier, date))
+        val carrier = assertNotNull(identities.resolve("AF", "AF123", date))
+        assertNull(airlineRasterFor(carrier, airlineDepartureDate("2008-12-31")))
+        assertNotNull(airlineRasterFor(carrier, date))
+        val excluded = parseFlightAirlineIdentities(raw.replace("2009-01-01", ""))
+        assertNull(airlineRasterFor(assertNotNull(excluded.resolve("AF", "AF123", date)), date))
+        assertFailsWith<IllegalArgumentException> { parseFlightAirlineIdentities(raw.replace("2009-01-01", "invalid")) }
     }
 
     @Test
@@ -240,10 +242,24 @@ class FlightAirlineBrandTest {
         assertEquals("Etihad Airways", name("ETD", "2026-12-15"))
         assertEquals("Lufthansa", name("LH", "2026-12-15"))
         assertEquals("Lufthansa Cargo", name("GEC", "2026-12-15"))
-        assertEquals(false, passengerArtworkEligible(list.single { it.slug == "lufthansa-cargo" }, setOf("lufthansa-cargo")))
         assertEquals("Warsaw Cargo", name("WCG", "2026-12-15"))
-        assertEquals(false, passengerArtworkEligible(list.last(), setOf("extra-wcg")))
-        assertEquals(true, passengerArtworkEligible(list.first(), setOf("extra-wcg")))
     }
 
+    private fun airlineRasterFor(rasters: Map<String, AirlineRaster>, carrier: ResolvedFlightCarrier, date: kotlinx.datetime.LocalDate?) =
+        airlineRasterFor(carrier, date) { rasters[it.slug] }
+
+    private fun parseAirlineRasters(raw: String): Map<String, AirlineRaster> {
+        val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
+        require(lines.first() == "slug\tmark_sha\tvalid_from\tvalid_through")
+        val rows = lines.drop(1).map { line ->
+            val f = line.split('\t')
+            require(f.size == 4 && Regex("[a-z0-9-]+").matches(f[0]) && Regex("[0-9a-f]{40}").matches(f[1]))
+            val from = requireNotNull(airlineDepartureDate(f[2]))
+            val through = f[3].takeIf(String::isNotEmpty)?.let { requireNotNull(airlineDepartureDate(it)) }
+            require(through == null || through >= from)
+            AirlineRaster(f[0], f[1], from, through)
+        }
+        require(rows.map { it.slug }.distinct().size == rows.size)
+        return rows.associateBy { it.slug }
+    }
 }
