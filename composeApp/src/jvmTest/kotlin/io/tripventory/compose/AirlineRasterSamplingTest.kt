@@ -1,16 +1,15 @@
 package io.tripventory.compose
 
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertSame
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
+/** Headless JVM verifies the exact sampling plan. Real alpha compositing and sampling
+ * are covered by the browser's actual rendered-pixel regression, not a mock GPU.
+ */
 class AirlineRasterSamplingTest {
     @Test
     fun fitsExactPhysicalPixelsWithoutUpscaling() {
@@ -23,36 +22,26 @@ class AirlineRasterSamplingTest {
     }
 
     @Test
-    fun thinAlternatingInkSurvivesLargeReductionAndTransparentPixelsStayTransparent() {
-        val image = ImageBitmap(8, 8)
-        val canvas = Canvas(image)
-        val paint = Paint().apply { color = Color.Transparent; isAntiAlias = false; blendMode = BlendMode.Src }
-        canvas.drawRect(0f, 0f, 8f, 8f, paint)
-        paint.color = Color.Black
-        for (y in 0 until 8) for (x in 0 until 8) {
-            if ((x + y) % 2 == 0) canvas.drawRect(x.toFloat(), y.toFloat(), x + 1f, y + 1f, paint)
-        }
-        val ink = AirlineInkBounds(0, 0, 8, 8)
-        val target = prefilterAirlineRaster(image, ink, IntSize(1, 1))
-        val pixels = IntArray(1)
-        target.readPixels(pixels)
-        val alpha = pixels[0] ushr 24
-        assertTrue(alpha in 120..135, "Half the ink coverage must remain, got alpha=$alpha")
-        assertEquals(0, pixels[0] and 0xffffff)
-        assertSame(image, prefilterAirlineRaster(image, ink, IntSize(8, 8)))
+    fun passesCropOnceThenReduceWithoutSkippingThinInk() {
+        val passes = airlineRasterPasses(IntSize(660, 140), AirlineInkBounds(10, 7, 640, 119), IntSize(118, 22))
+        assertEquals(listOf(
+            AirlineRasterPass(IntOffset(10, 7), IntSize(640, 119), IntSize(320, 60)),
+            AirlineRasterPass(IntOffset.Zero, IntSize(320, 60), IntSize(160, 30)),
+            AirlineRasterPass(IntOffset.Zero, IntSize(160, 30), IntSize(118, 22))
+        ), passes)
+        assertTrue(passes.all { it.source.width <= it.target.width * 2 && it.source.height <= it.target.height * 2 })
     }
 
     @Test
-    fun croppingNeverSamplesOutsideTheApprovedBounds() {
-        val image = ImageBitmap(4, 4)
-        val canvas = Canvas(image)
-        val paint = Paint().apply { color = Color.Red; isAntiAlias = false }
-        canvas.drawRect(0f, 0f, 4f, 4f, paint)
-        paint.color = Color.Blue
-        canvas.drawRect(1f, 1f, 3f, 3f, paint)
-        val target = prefilterAirlineRaster(image, AirlineInkBounds(1, 1, 2, 2), IntSize(2, 2))
-        val pixels = IntArray(4)
-        target.readPixels(pixels)
-        assertTrue(pixels.all { it == 0xff0000ff.toInt() })
+    fun cropOnlyIsOnePassAndExactFullSizeNeedsNoAllocation() {
+        assertEquals(listOf(AirlineRasterPass(IntOffset(1, 1), IntSize(2, 2), IntSize(2, 2))),
+            airlineRasterPasses(IntSize(4, 4), AirlineInkBounds(1, 1, 2, 2), IntSize(2, 2)))
+        assertTrue(airlineRasterPasses(IntSize(4, 4), AirlineInkBounds(0, 0, 4, 4), IntSize(4, 4)).isEmpty())
+        assertFailsWith<IllegalArgumentException> {
+            airlineRasterPasses(IntSize(4, 4), AirlineInkBounds(3, 3, 2, 2), IntSize(2, 2))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            airlineRasterPasses(IntSize(4, 4), AirlineInkBounds(0, 0, 4, 4), IntSize(5, 5))
+        }
     }
 }

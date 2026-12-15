@@ -33,24 +33,34 @@ internal fun airlineRasterReductionSizes(source: IntSize, target: IntSize): List
     return steps
 }
 
-/** The returned image contains only the approved ink, at the exact physical display size. */
-internal fun prefilterAirlineRaster(bitmap: ImageBitmap, ink: AirlineInkBounds, target: IntSize): ImageBitmap {
+internal data class AirlineRasterPass(val offset: IntOffset, val source: IntSize, val target: IntSize)
+
+/** The first pass crops to approved ink; subsequent passes operate on that output. */
+internal fun airlineRasterPasses(bitmap: IntSize, ink: AirlineInkBounds, target: IntSize): List<AirlineRasterPass> {
+    require(ink.left >= 0 && ink.top >= 0 && ink.left + ink.width <= bitmap.width && ink.top + ink.height <= bitmap.height)
     val source = IntSize(ink.width, ink.height)
     val steps = airlineRasterReductionSizes(source, target)
-    if (steps.isEmpty() && ink.left == 0 && ink.top == 0 &&
-        ink.width == bitmap.width && ink.height == bitmap.height) return bitmap
-
-    val paint = Paint().apply { filterQuality = FilterQuality.Low; blendMode = BlendMode.Src }
-    var current = bitmap
+    if (steps.isEmpty() && ink.left == 0 && ink.top == 0 && source == bitmap) return emptyList()
     var offset = IntOffset(ink.left, ink.top)
     var size = source
-    // A crop-only source still needs one pass, so padding cannot leak into the final image.
-    for (next in steps.ifEmpty { listOf(target) }) {
-        val output = ImageBitmap(next.width, next.height)
-        Canvas(output).drawImageRect(current, offset, size, IntOffset.Zero, next, paint)
+    return steps.ifEmpty { listOf(target) }.map { next ->
+        AirlineRasterPass(offset, size, next).also {
+            offset = IntOffset.Zero
+            size = next
+        }
+    }
+}
+
+/** The returned image contains only the approved ink, at the exact physical display size. */
+internal fun prefilterAirlineRaster(bitmap: ImageBitmap, ink: AirlineInkBounds, target: IntSize): ImageBitmap {
+    val passes = airlineRasterPasses(IntSize(bitmap.width, bitmap.height), ink, target)
+    if (passes.isEmpty()) return bitmap
+    val paint = Paint().apply { filterQuality = FilterQuality.Low; blendMode = BlendMode.Src }
+    var current = bitmap
+    for (pass in passes) {
+        val output = ImageBitmap(pass.target.width, pass.target.height)
+        Canvas(output).drawImageRect(current, pass.offset, pass.source, IntOffset.Zero, pass.target, paint)
         current = output
-        offset = IntOffset.Zero
-        size = next
     }
     return current
 }

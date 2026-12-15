@@ -1,0 +1,25 @@
+name: Batik official source qualification (temporary)
+on:
+  push:
+    branches: [flight-airline-brand-icons]
+    paths: ['.github/workflows/temporary-batik-source.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch direct official OD source
+        run: |
+          mkdir -p candidate
+          curl --fail --location --max-time 45 --max-filesize 2097152 --retry 1 'https://cms-cdn.batikair.com/66472e6388f4647bd5f90f87/assets/custom_images/OD-logo.png' -o candidate/OD-logo.png
+          file candidate/OD-logo.png
+          sha1sum candidate/OD-logo.png
+          sha256sum candidate/OD-logo.png
+      - uses: actions/upload-artifact@v5
+        with:
+          name: batik-official-source
+          path: candidate/OD-logo.png
+          retention-days: 7
+          if-no-files-found: error
