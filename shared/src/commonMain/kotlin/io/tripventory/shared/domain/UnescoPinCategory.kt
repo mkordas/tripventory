@@ -28,6 +28,10 @@ object UnescoPinCategory {
         "LANDSCAPE" to listOf("landscape", "garden", "vineyard", "terraces", "cultural", "lake", "delta", "coast", "reef", "wadden", "bay", "wetland", "park", "valley", "river")
     )
 
+    /** A collection thumbnail hint; never replaces a more specific stored category. */
+    fun collectionHint(categoryCode: String?, canonicalName: String): String? =
+        if (categoryCode == null || categoryCode == "LANDMARK") classify(canonicalName) else null
+
     /** The pin category code for [englishName], or `null` when no rule matches. First matching rule wins; the order above is deliberate. */
     fun classify(englishName: String): String? {
         val name = " " + englishName.lowercase() + " "

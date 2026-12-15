@@ -547,7 +547,9 @@ data class CollectionMemberDto(
     val categoryCode: String? = null,
     val artKey: String? = null,
     val unescoKind: String? = null,
-    val countryName: String? = null
+    val countryName: String? = null,
+    /** Presentation hint only; never used for classification, progress or rarity. */
+    val thumbnailCategoryCode: String? = null
 )
 
 @Serializable
@@ -774,7 +776,9 @@ data class SightCatalogItemDto(
     val componentCount: Int = 0,
     val unescoKind: String? = null,
     val worldSetCodes: List<String> = emptyList(),
-    val unescoRef: String? = null
+    val unescoRef: String? = null,
+    /** Optional presentation hint from the canonical name. */
+    val thumbnailCategoryCode: String? = null
 )
 
 @Serializable

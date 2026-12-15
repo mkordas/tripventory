@@ -76,7 +76,8 @@ internal data class WorldSetMemberPreview(
     val artKey: String? = null,
     val categoryCode: String? = null,
     val worldSetCodes: List<String> = emptyList(),
-    val entityType: String = "ATTRACTION"
+    val entityType: String = "ATTRACTION",
+    val thumbnailCategoryCode: String? = null
 )
 
 /** Summary model for a curated collectible World Set card on Explore. */
@@ -354,7 +355,8 @@ private fun WorldSetMemberRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind, member.visited,
-            member.entityType, summary.category, onPublishedArt = { published = it })
+            member.entityType, summary.category, onPublishedArt = { published = it },
+            thumbnailCategoryCode = member.thumbnailCategoryCode)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = member.label,
@@ -366,7 +368,8 @@ private fun WorldSetMemberRow(
                     Text(strings.text(it.labelKey()), style = MaterialTheme.typography.labelSmall, color = it.tint())
                     UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" }, member.worldSetCodes)
                 } else {
-                    UnescoKindLabel(it)
+                    Text("UNESCO · ${strings.text(it.labelKey())}",
+                        style = MaterialTheme.typography.labelSmall, color = it.tint())
                     UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
                         member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
                 }

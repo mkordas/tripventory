@@ -29,6 +29,16 @@ class UnescoPinCategoryTest {
     }
 
     @Test
+    fun `collection hint refines only generic categories`() {
+        assertEquals("ISLAND", UnescoPinCategory.collectionHint("LANDMARK", "Galápagos Islands"))
+        assertEquals("OLD_TOWN", UnescoPinCategory.collectionHint("LANDMARK", "City of Quito"))
+        assertEquals("SACRED", UnescoPinCategory.collectionHint("LANDMARK", "Aachen Cathedral"))
+        assertEquals("RUINS", UnescoPinCategory.collectionHint(null, "Petra"))
+        assertEquals(null, UnescoPinCategory.collectionHint("PARK", "Glacier National Park"))
+        assertEquals(null, UnescoPinCategory.collectionHint("LANDMARK", "Timgad"))
+    }
+
+    @Test
     fun `rule order puts ruins and churches apart`() {
         assertEquals("RUINS", UnescoPinCategory.classify("Archaeological Area of Pompeii"))
         assertEquals("SACRED", UnescoPinCategory.classify("Romanesque Churches of the Vall de Boí"))

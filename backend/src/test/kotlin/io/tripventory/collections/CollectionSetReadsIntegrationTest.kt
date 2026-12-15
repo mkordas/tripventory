@@ -111,6 +111,11 @@ class CollectionSetReadsIntegrationTest {
         assertEquals(eiffel.geoEntityId, localized.geoEntityId)
         assertEquals("Wieża Eiffla", localized.name)
         assertEquals("Francja", localized.countryName)
+        val unesco = collections.list(userId).single { it.systemCode == "WORLD_UNESCO" }
+        val quito = collections.pagedMembers(userId, unesco.id, "ALL", null, 30, query = "City of Quito").items.single()
+        assertEquals("LANDMARK", quito.categoryCode)
+        assertEquals("CULTURAL", quito.unescoKind)
+        assertEquals("OLD_TOWN", quito.thumbnailCategoryCode)
     }
 
     @Test

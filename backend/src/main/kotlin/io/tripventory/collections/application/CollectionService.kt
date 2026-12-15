@@ -3,6 +3,7 @@ package io.tripventory.collections.application
 import io.tripventory.common.NotFoundException
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.shared.domain.UnescoPinCategory
 import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import org.springframework.jdbc.core.JdbcTemplate
@@ -35,7 +36,8 @@ data class CollectionMemberSummary(
     val categoryCode: String? = null,
     val artKey: String? = null,
     val unescoKind: String? = null,
-    val countryName: String? = null
+    val countryName: String? = null,
+    val thumbnailCategoryCode: String? = null
 )
 
 @Service
@@ -198,7 +200,10 @@ class CollectionService(
             id, rs.getString("entity_type"), rs.getString("display_name"),
             id in collected, rs.getTimestamp("added_at").toInstant().toString(),
             rs.getString("category_code"), rs.getString("art_key"),
-            rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }, rs.getString("country_name")
+            rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }, rs.getString("country_name"),
+            if (rs.getString("entity_type") == "ATTRACTION" && rs.getString("unesco_ref") != null)
+                UnescoPinCategory.collectionHint(rs.getString("category_code"), rs.getString("canonical_name"))
+            else null
         )
     }
 

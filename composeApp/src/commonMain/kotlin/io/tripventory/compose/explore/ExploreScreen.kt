@@ -425,7 +425,8 @@ private fun ExploreHubContent(
                                 unescoKind = unescoKind(sight.unescoKind),
                                 artKey = sight.illustrationAssetKey,
                                 categoryCode = sight.categoryCode,
-                                worldSetCodes = sight.worldSetCodes
+                                worldSetCodes = sight.worldSetCodes,
+                                thumbnailCategoryCode = sight.thumbnailCategoryCode
                             )
                         }
                     ) to null

@@ -26,18 +26,25 @@ internal fun CollectionArtwork(
     visited: Boolean,
     entityType: String = "ATTRACTION",
     fallbackCategory: CollectibleCategory = CollectibleCategory.LANDMARK,
-    onPublishedArt: ((Boolean) -> Unit)? = null
+    onPublishedArt: ((Boolean) -> Unit)? = null,
+    thumbnailCategoryCode: String? = null
 ) {
     val category = CollectibleCategory.fromPlaceCode(categoryCode)
-        ?.takeUnless { it == CollectibleCategory.LANDMARK && (kind != null || fallbackCategory != CollectibleCategory.LANDMARK) }
+        ?.takeUnless { it == CollectibleCategory.LANDMARK &&
+            (thumbnailCategoryCode != null || kind != null || fallbackCategory != CollectibleCategory.LANDMARK) }
+        ?: CollectibleCategory.fromPlaceCode(thumbnailCategoryCode)
         ?: kind?.emblem() ?: fallbackCategory
     // Heritage colour communicates classification; ordinary category icons use a neutral accent.
     val tint = kind?.tint() ?: MaterialTheme.colorScheme.onSurfaceVariant
     val fallback: @Composable () -> Unit = {
         if (entityType == "ATTRACTION" && kind == UnescoKind.MIXED &&
+            thumbnailCategoryCode == null &&
             CollectibleCategory.fromPlaceCode(categoryCode).let { it == null || it == CollectibleCategory.LANDMARK }) {
             UnescoKindIcon(kind, Modifier.size(24.dp))
-        } else if (entityType == "ATTRACTION") CollectibleEmblem(category, tint, Modifier.size(24.dp))
+        } else if (entityType == "ATTRACTION") {
+            val neutralCategory = if (category == CollectibleCategory.SACRED) CollectibleCategory.MONUMENT else category
+            CollectibleEmblem(neutralCategory, tint, Modifier.size(24.dp))
+        }
         else Icon(entityTypeIcon(entityType), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
     }
     Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
