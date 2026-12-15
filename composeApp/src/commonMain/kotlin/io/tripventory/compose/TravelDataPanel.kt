@@ -398,7 +398,7 @@ internal fun CollectionsCard(
     }
     var selectedCollection by remember(accountNamespace) { mutableStateOf<String?>(null) }
     // World Sets already present in this screen are not repeated in the general picker.
-    val availableCollections = collections.filterNot { it.systemCode in representedSystemCodes }
+    val availableCollections = collections.filterNot { it.systemCode?.let(representedSystemCodes::contains) == true }
     val selected = availableCollections.firstOrNull { it.id == selectedCollection }
     val editable = selected?.editable == true
     var choosing by remember(accountNamespace) { mutableStateOf(false) }
@@ -445,6 +445,21 @@ internal fun CollectionsCard(
         if (selectedCollection != null && collections.any { it.id == selectedCollection } && selected == null) {
             selectedCollection = availableCollections.firstOrNull { it.editable }?.id
         }
+    }
+    LaunchedEffect(api, active, selected?.id, memberQuery, editable, choosing, memberBusy) {
+        val id = selected?.id
+        val trimmed = memberQuery.trim()
+        if (!active || !editable || choosing || memberBusy || id == null || trimmed.length < 2) return@LaunchedEffect
+        delay(250)
+        cancellableRunCatching { api.searchPlaces(trimmed) }
+            .onSuccess { if (selectedCollection == id && memberQuery.trim().equals(trimmed, true)) placeOptions = it }
+            .onFailure {
+                val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed)
+                if (selectedCollection == id && memberQuery.trim().equals(trimmed, true)) {
+                    if (offline != null) { placeOptions = offline; message = null }
+                    else message = strings.text(UiText.GENERIC_ERROR)
+                }
+            }
     }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
@@ -522,17 +537,6 @@ internal fun CollectionsCard(
                 OutlinedTextField(memberQuery, { value ->
                     memberQuery = value
                     placeOptions = emptyList()
-                    if (value.trim().length >= 2) scope.launch {
-                        val trimmed = value.trim()
-                        cancellableRunCatching { api.searchPlaces(trimmed) }
-                            .onSuccess { if (selectedCollection == selected.id && memberQuery.trim().equals(trimmed, true)) placeOptions = it }
-                            .onFailure {
-                                val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed)
-                                if (offline != null) {
-                                    if (selectedCollection == selected.id && memberQuery.trim().equals(trimmed, true)) { placeOptions = offline; message = null }
-                                } else if (selectedCollection == selected.id && memberQuery.trim().equals(trimmed, true)) message = strings.text(UiText.GENERIC_ERROR)
-                            }
-                    } else placeOptions = emptyList()
                 }, modifier = Modifier.fillMaxWidth().testTag("collection-place-search"), label = { Text(strings.text(UiText.ADD_PLACE)) }, singleLine = true, enabled = !memberBusy)
                 placeOptions.forEach { place ->
                     TextButton(
