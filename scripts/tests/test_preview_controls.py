@@ -514,7 +514,10 @@ else:
             self.assertEqual(scope, result.stdout.strip())
             self.assertNotIn("ghu_test_session", result.stdout + result.stderr)
         # A stale agent token is replaced between the first and second HTTPS attempts.
-        session_env.write_text("GITHUB_TOKEN=" + base64.b64encode(b"ghu_stale_session").decode())
+        # This token deliberately has Base64 padding (including without final newline).
+        stale_encoded = base64.b64encode(b"ghu_stale_session").decode()
+        self.assertTrue(stale_encoded.endswith("="))
+        session_env.write_text("GITHUB_TOKEN=" + stale_encoded)
         result = subprocess.run(args, env=env | {"GITHUB_TOKEN": "", "HTTPS_TEST": "rotate",
                                                 "SESSION_ENV_FIXTURE": str(session_env)},
                                 text=True, capture_output=True, timeout=5)

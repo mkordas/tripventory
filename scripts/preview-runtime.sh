@@ -73,11 +73,13 @@ case "$command" in
     unset GITHUB_TOKEN
     session_env=/workspaces/.codespaces/shared/.env-secrets
     resolve_session_token() {
-      local name encoded decoded found=false source=environment
+      local line encoded decoded found=false source=environment
       session_token=''
       if [[ -f "$session_env" && -r "$session_env" ]]; then
-        while IFS='=' read -r name encoded || [[ -n "$name" ]]; do
-          [[ "$name" == GITHUB_TOKEN ]] || continue
+        # Split only at the first '='; Bash read with IFS='=' strips Base64 padding.
+        while IFS= read -r line || [[ -n "$line" ]]; do
+          [[ "$line" == GITHUB_TOKEN=* ]] || continue
+          encoded="${line#GITHUB_TOKEN=}"
           if $found; then
             echo "Duplicate Codespace session token entry." >&2; return 1
           fi
