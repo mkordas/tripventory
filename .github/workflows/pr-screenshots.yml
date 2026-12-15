@@ -95,9 +95,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          parents="$(git -C target cat-file -p HEAD | sed -n 's/^parent //p' | paste -sd ' ' -)"
-          [[ "$parents" == "$BASE_SHA $HEAD_SHA" && "$(git -C target rev-parse HEAD)" == "$REVISION" ]] || {
-            echo "::error::Requested test merge identity mismatch: expected $BASE_SHA $HEAD_SHA at $REVISION; got parents $parents"
+          tested_base="$(cd target && python3 ../engine/scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$REVISION")"
+          [[ "$tested_base" == "$BASE_SHA" ]] || {
+            echo "::error::Requested test merge base mismatch: expected $BASE_SHA, got $tested_base"
             exit 1
           }
           dir="$RUNNER_TEMP/pr-screenshots"

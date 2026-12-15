@@ -47,32 +47,16 @@ if [[ "${1:-}" == inspect ]]; then output needed true; exit 0; fi
 # Resolve the live merge revision, not the historical workflow event.
 gh api "repos/$repo/pulls/$pr" > "$work/current.json"
 if ! jq -e --arg h "$head" --arg repo "$repo" '.state == "open" and .head.sha == $h and .head.repo.full_name == $repo' "$work/current.json" >/dev/null; then exit 0; fi
-base="$(tip "$(jq -er .base.ref "$work/current.json")")"
-revision="$(jq -r '.merge_commit_sha // ""' "$work/current.json")"
-if [[ "$action" != synchronize ]]; then
-  # The PR response can advertise a newer test merge before its base SHA has caught up.
-  # Never queue a revision unless the immutable Git object proves the exact pair.
-  resolved=false
-  for attempt in $(seq 1 10); do
-    gh api "repos/$repo/pulls/$pr" > "$work/current.json"
-    jq -e --arg h "$head" --arg repo "$repo" '.state == "open" and .head.sha == $h and .head.repo.full_name == $repo' "$work/current.json" >/dev/null || exit 0
-    # PR.base.sha can remain stale even after the test merge was regenerated.
-    # The actual branch refs and the immutable merge parents are authoritative.
-    live_head="$(tip "$(jq -er .head.ref "$work/current.json")")"
-    [[ "$live_head" == "$head" ]] || exit 0
-    base="$(tip "$(jq -er .base.ref "$work/current.json")")"
-    revision="$(jq -r '.merge_commit_sha // ""' "$work/current.json")"
-    if [[ "$base" =~ ^[0-9a-f]{40}$ && "$revision" =~ ^[0-9a-f]{40}$ ]] &&
-       jq -e '.mergeable == true' "$work/current.json" >/dev/null &&
-       gh api "repos/$repo/git/commits/$revision" > "$work/commit.json" &&
-       jq -e --arg r "$revision" --arg b "$base" --arg h "$head" '.sha == $r and [.parents[].sha] == [$b, $h]' "$work/commit.json" >/dev/null; then
-      resolved=true
-      break
-    fi
-    echo "Waiting for a consistent test merge (attempt $attempt): base=$base revision=$revision"
-    if [[ "$attempt" != 10 ]]; then sleep 2; fi
-  done
-  "$resolved" || { echo "No consistent test merge for PR #$pr. GitHub may be recomputing the merge or the PR has conflicts." >&2; exit 1; }
+if [[ "$action" == synchronize ]]; then
+  base="$(tip "$(jq -er .base.ref "$work/current.json")")"
+  revision="$(jq -r '.merge_commit_sha // ""' "$work/current.json")"
+else
+  rc=0
+  identity="$(python3 scripts/pr-screenshots.py resolve --repo "$repo" --pr "$pr" --head "$head")" || rc=$?
+  [[ "$rc" != 3 ]] || exit 0
+  [[ "$rc" == 0 ]] || exit "$rc"
+  base="$(jq -er .base <<<"$identity")"
+  revision="$(jq -er .revision <<<"$identity")"
 fi
 if [[ -v spec ]]; then
   # The exact test merge can introduce groups not yet known to the trusted main engine.

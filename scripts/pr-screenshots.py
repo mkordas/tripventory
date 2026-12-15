@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 from urllib.parse import quote
 
 # Stable view groups, in review order. Each entry is (checkpoint, viewport).
@@ -224,16 +225,54 @@ def merge_parents(repo, revision):
     return [parent["sha"] for parent in data["parents"]]
 
 
-def live(repo, pr, head, revision, base):
-    if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(r"[0-9a-f]{40}", base):
-        raise ValueError("Invalid PR or revision.")
+def pr_snapshot(repo, pr, head):
     data = gh(f"repos/{repo}/pulls/{pr}")
-    if data["state"] != "open" or data["head"]["sha"] != head or data["head"]["repo"]["full_name"] != repo:
+    if data["state"] != "open" or data["head"]["sha"] != head or (data["head"].get("repo") or {}).get("full_name") != repo:
         raise StalePlan("PR closed, head changed or not a same-repository PR.")
-    if branch_tip(repo, data["head"]["ref"]) != head or branch_tip(repo, data["base"]["ref"]) != base:
-        raise StalePlan("Live head or base branch advanced.")
-    if data.get("merge_commit_sha") != revision or data.get("mergeable") is not True or merge_parents(repo, revision) != [base, head]:
-        raise StalePlan("GitHub test merge changed or is not ready.")
+    if branch_tip(repo, data["head"]["ref"]) != head:
+        raise StalePlan("Live head branch advanced.")
+    return data
+
+
+def resolve_current(repo, pr, head, attempts=10):
+    """Resolve the current merge once GitHub's refs and immutable object agree."""
+    if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head):
+        raise ValueError("Invalid PR or head.")
+    for attempt in range(attempts):
+        data = pr_snapshot(repo, pr, head)
+        base = branch_tip(repo, data["base"]["ref"])
+        revision = data.get("merge_commit_sha") or ""
+        if re.fullmatch(r"[0-9a-f]{40}", revision) and data.get("mergeable") is True:
+            try:
+                parents = merge_parents(repo, revision)
+            except subprocess.CalledProcessError:
+                parents = []
+            if parents == [base, head]:
+                return {"base": base, "revision": revision}
+        print(f"Waiting for a consistent test merge (attempt {attempt + 1}): base={base} revision={revision}", file=sys.stderr)
+        if attempt + 1 < attempts:
+            time.sleep(2)
+    raise ValueError("No consistent test merge. GitHub may be recomputing it or the PR has conflicts.")
+
+
+def exact_snapshot(repo, pr, head, revision, base):
+    """Allow transient merge calculation, but never substitute a different revision."""
+    for attempt in range(3):
+        data = pr_snapshot(repo, pr, head)
+        if branch_tip(repo, data["base"]["ref"]) != base:
+            raise StalePlan("Live base branch advanced.")
+        if data.get("mergeable") is None and attempt < 2:
+            time.sleep(2)
+            continue
+        if data.get("merge_commit_sha") != revision or data.get("mergeable") is not True or merge_parents(repo, revision) != [base, head]:
+            raise StalePlan("GitHub test merge changed or is not ready.")
+        return data
+
+
+def live(repo, pr, head, revision, base):
+    if pr <= 0 or not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (head, revision, base)):
+        raise ValueError("Invalid PR or revision.")
+    data = exact_snapshot(repo, pr, head, revision, base)
     pages = gh("--paginate", "--slurp", f"repos/{repo}/pulls/{pr}/files?per_page=100")
     files = [p for page in pages for f in page for p in (f["filename"], f.get("previous_filename", f["filename"]))]
     if sum(map(len, pages)) != data["changed_files"]:
@@ -242,6 +281,11 @@ def live(repo, pr, head, revision, base):
     catalogue = registry_at(repo, revision)
     names, unknown = select(spec, files, views=catalogue)
     viewports = {name: viewport for entries in catalogue.values() for name, viewport in entries if name in names}
+    # PR files and body are mutable API resources. Reject a mixed snapshot if the
+    # merge identity or requested selection changed during catalogue discovery.
+    current = exact_snapshot(repo, pr, head, revision, base)
+    if field(current.get("body") or "") != spec or current["changed_files"] != data["changed_files"]:
+        raise StalePlan("Screenshot selection changed while preparing the plan.")
     plan = {"pr": int(pr), "head": head, "base": base, "revision": revision, "spec": spec, "views": names, "unmapped": unknown, "viewports": viewports}
     plan["key"] = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:16]
     return plan
@@ -302,6 +346,10 @@ def main():
         cmd.add_argument("--revision", required=True)
         cmd.add_argument("--base", required=True)
         cmd.add_argument("--dir", required=True, type=Path)
+    cmd = sub.add_parser("resolve")
+    cmd.add_argument("--repo", required=True)
+    cmd.add_argument("--pr", required=True, type=int)
+    cmd.add_argument("--head", required=True)
     cmd = sub.add_parser("tested-base")
     cmd.add_argument("--head", required=True)
     cmd.add_argument("--revision", required=True)
@@ -320,6 +368,8 @@ def main():
     if args.action == "filters":
         for name in scenario_filters(args.root, json.loads(args.plan.read_text())["views"]):
             print(name)
+    elif args.action == "resolve":
+        print(json.dumps(resolve_current(args.repo, args.pr, args.head)))
     elif args.action == "tested-base":
         print(tested_merge_base(args.head, args.revision))
     elif args.action == "set-body":

@@ -136,14 +136,14 @@ class ScreenshotSelectionTest(unittest.TestCase):
         parents.start()
         self.addCleanup(parents.stop)
         pages = [[{"filename": "composeApp/src/commonMain/kotlin/FlightDetailPage.kt"}]]
-        with patch.object(screens, "gh", side_effect=[data, pages]):
+        with patch.object(screens, "gh", side_effect=[data, pages, data]):
             first = screens.live(repo, 42, head, revision, base)
         self.assertEqual(first["views"], ["flight-list-phone"])
         data["body"] = "Screenshots: flight-detail mobile"
-        with patch.object(screens, "gh", side_effect=[data, pages]):
+        with patch.object(screens, "gh", side_effect=[data, pages, data]):
             second = screens.live(repo, 42, head, revision, base)
         self.assertNotEqual(first["key"], second["key"])
-        with patch.object(screens, "gh", side_effect=[data, pages]):
+        with patch.object(screens, "gh", side_effect=[data, pages, data]):
             another = screens.live(repo, 43, head, revision, base)
         self.assertNotEqual(second["key"], another["key"])
         with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
@@ -163,6 +163,29 @@ class ScreenshotSelectionTest(unittest.TestCase):
         data["head"]["repo"]["full_name"] = "other/fork"
         with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
             screens.live(repo, 42, head, revision, base)
+
+    def test_live_rejects_selection_changed_during_planning(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        data = {"state": "open", "head": {"sha": head, "ref": "feature", "repo": {"full_name": "owner/repo"}},
+                "base": {"ref": "main"}, "merge_commit_sha": revision, "mergeable": True,
+                "changed_files": 0, "body": "Screenshots: none"}
+        changed = dict(data, body="Screenshots: flights")
+        with patch.object(screens, "gh", side_effect=[data, [[]], changed]), \
+             patch.object(screens, "branch_tip", side_effect=lambda _repo, ref: head if ref == "feature" else base), \
+             patch.object(screens, "merge_parents", return_value=[base, head]), \
+             patch.object(screens, "registry_at", return_value=screens.VIEWS):
+            with self.assertRaisesRegex(screens.StalePlan, "selection changed"):
+                screens.live("owner/repo", 42, head, revision, base)
+
+    def test_exact_snapshot_retries_temporary_merge_calculation(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        data = {"base": {"ref": "main"}, "merge_commit_sha": revision, "mergeable": True}
+        with patch.object(screens, "pr_snapshot", side_effect=[dict(data, mergeable=None), data]), \
+             patch.object(screens, "branch_tip", return_value=base), \
+             patch.object(screens, "merge_parents", return_value=[base, head]), \
+             patch.object(screens.time, "sleep") as pause:
+            self.assertEqual(screens.exact_snapshot("owner/repo", 42, head, revision, base), data)
+            pause.assert_called_once_with(2)
 
     def test_scenario_filters_are_exact_and_deduplicated(self):
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"

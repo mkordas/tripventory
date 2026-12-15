@@ -157,7 +157,7 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.prepare({"action": "created", "comment": {"user": {"login": "owner"}, "body": "/screenshots"}})
         result = self.run_script("request-pr-screenshots.sh")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Waiting for a consistent test merge", result.stdout)
+        self.assertIn("Waiting for a consistent test merge", result.stderr)
         self.assertIn("base=" + new_base, self.outputs.read_text())
         self.assertIn("revision=" + REV, self.outputs.read_text())
         state = json.loads(self.state.read_text())
