@@ -226,7 +226,7 @@ baba-harbhajan-singh-temple	Baba Harbhajan Singh Temple	IND	NATURAL_SITE	nominat
 babusar-pass	Babusar Pass	PAK	NATURAL_SITE	nomination:editorial						
 bachalpsee	Bachalpsee	CHE	NATURAL_SITE	nomination:editorial						
 bada-bagh-cenotaphs	Bada Bagh Cenotaphs	IND	LANDMARK	nomination:editorial						
-badab-e-surt-terraces	Badab-e Surt Terraces	IRN	NATURAL_SITE	nomination:editorial						
+badab-e-surt-terraces	Badab-e Surt Terraces	IRN	NATURAL_SITE	https://visitiran.ir/attraction/Badab-Soort-%28Badab-e-Surt%29	Badab Soort					
 badaghagara-falls	Badaghagara Falls	IND	NATURAL_SITE	nomination:editorial						
 badain-jaran-desert-lakes	Badain Jaran Desert Lakes	CHN	NATURAL_SITE	nomination:editorial						
 badlands-national-park	Badlands National Park	USA	NATURAL_SITE	https://www.nps.gov/badl/index.htm						
@@ -1951,7 +1951,7 @@ keokradong-mountain	Keokradong Mountain	BGD	NATURAL_SITE	nomination:editorial
 kerala-munnar-tea-hills	Kerala Munnar Tea Hills	IND	NATURAL_SITE	nomination:editorial						
 kerama-islands-aka-beach	Kerama Islands Aka Beach	JPN	NATURAL_SITE	nomination:editorial						
 kew-gardens	Kew Gardens	GBR	LANDMARK	nomination:editorial						
-key-monastery	Key Monastery	IND	LANDMARK	nomination:editorial						
+key-monastery	Key Monastery	IND	LANDMARK	https://hplahaulspiti.nic.in/tourist-place/key-monastery/	Kye Gompa|Kee Monastery					
 key-west-ernest-hemingway-house	Key West Ernest Hemingway House	USA	LANDMARK	nomination:editorial						
 khajjiar-meadow	Khajjiar Meadow	IND	NATURAL_SITE	nomination:editorial						
 khaju-bridge	Khaju Bridge	IRN	LANDMARK	nomination:editorial						
@@ -2328,7 +2328,7 @@ los-gigantes-cliffs	Los Gigantes Cliffs	ESP	NATURAL_SITE	nomination:editorial
 los-hervideros	Los Hervideros	ESP	NATURAL_SITE	nomination:editorial						
 los-rapidos-bacalar	Los Rápidos Bacalar	MEX	NATURAL_SITE	nomination:editorial						
 lothal-archaeological-site	Lothal Archaeological Site	IND	LANDMARK	nomination:editorial						
-lotte-world-tower	Lotte World Tower	KOR	LANDMARK	nomination:editorial						
+lotte-world-tower	Lotte World Tower (Seoul Sky)	KOR	LANDMARK	https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=65854	Seoul Sky					
 lotus-temple-delhi	Lotus Temple Delhi	IND	LANDMARK	https://news.bahai.org/story/1560/houses-worship-bahai-temples-focal-points-centenary-commemorations						
 loulan-ancient-city	Loulan Ancient City	CHN	LANDMARK	nomination:editorial						
 lovatnet	Lovatnet	NOR	NATURAL_SITE	nomination:editorial						
@@ -2437,7 +2437,7 @@ manipur-yangoupokpi-lokchao-sanctuary	Manipur Yangoupokpi Lokchao Sanctuary	IND	
 manjolai-tea-estate	Manjolai Tea Estate	IND	NATURAL_SITE	nomination:editorial						
 mannar-adam-s-bridge-sandbanks	Mannar Adam's Bridge Sandbanks	LKA	NATURAL_SITE	nomination:editorial						
 mannavanur-lake	Mannavanur Lake	IND	NATURAL_SITE	nomination:editorial						
-manpupuner-rock-formations	Manpupuner Rock Formations	RUS	NATURAL_SITE	nomination:editorial						
+manpupuner-rock-formations	Manpupuner Rock Formations	RUS	NATURAL_SITE	https://tourism.rkomi.ru/en/treasures/manpupnyo	Manpupuner Weathering Pillars					
 manta-point-lankanfinolhu	Manta Point Lankanfinolhu	MDV	NATURAL_SITE	nomination:editorial						
 mantua-ducal-palace	Mantua Ducal Palace	ITA	LANDMARK	nomination:editorial						
 many-glacier-swiftcurrent-lake	Many Glacier Swiftcurrent Lake	USA	NATURAL_SITE	nomination:editorial						
@@ -2924,7 +2924,7 @@ old-man-of-storr	Old Man of Storr	GBR	NATURAL_SITE	https://www.visitscotland.com
 old-montreal-notre-dame-de-bon-secours	Old Montreal Notre-Dame-de-Bon-Secours	CAN	LANDMARK	nomination:editorial						
 olinda-alto-da-se	Olinda Alto da Sé	BRA	LANDMARK	nomination:editorial						
 olive-park-shodoshima	Olive Park Shodoshima	JPN	NATURAL_SITE	nomination:editorial						
-oludeniz-blue-lagoon	Ölüdeniz Blue Lagoon	TUR	NATURAL_SITE	nomination:editorial						
+oludeniz-blue-lagoon	Ölüdeniz Blue Lagoon	TUR	NATURAL_SITE	https://www.ktb.gov.tr/EN-36128/where-to-visit.html						
 olympic-hurricane-ridge	Olympic Hurricane Ridge	USA	NATURAL_SITE	nomination:editorial						
 olympos-ruins	Olympos Ruins	TUR	LANDMARK	nomination:editorial						
 omaha-beach-memorial	Omaha Beach Memorial	FRA	LANDMARK	nomination:editorial						
@@ -3051,7 +3051,7 @@ paraty-historic-waterfront	Paraty Historic Waterfront	BRA	LANDMARK	nomination:ed
 parc-national-de-la-jacques-cartier	Parc national de la Jacques-Cartier	CAN	NATURAL_SITE	nomination:editorial						
 paricutin-volcano	Paricutín Volcano	MEX	NATURAL_SITE	nomination:editorial						
 parinacota-volcano	Parinacota Volcano	CHL	NATURAL_SITE	nomination:editorial						
-parliament-hill-ottawa	Parliament Hill Ottawa	CAN	LANDMARK	nomination:editorial						
+parliament-hill-ottawa	Parliament Hill, Ottawa	CAN	LANDMARK	https://www.canada.ca/en/services/culture/events-celebrations-commemorations/experience-canada-capital/parliament-hill.html						
 paro-taktsang-tiger-s-nest	Paro Taktsang Tiger's Nest	BTN	LANDMARK	nomination:editorial						
 parrot-island	Parrot Island	IND	NATURAL_SITE	nomination:editorial						
 parthenon	Parthenon	GRC	LANDMARK	nomination:editorial						
@@ -3656,7 +3656,7 @@ sheki-khan-s-palace	Sheki Khan's Palace	AZE	LANDMARK	nomination:editorial
 shenandoah-skyline-drive	Shenandoah Skyline Drive	USA	NATURAL_SITE	nomination:editorial						
 shennongjia-forest	Shennongjia Forest	CHN	NATURAL_SITE	nomination:editorial						
 shenyang-imperial-palace	Shenyang Imperial Palace	CHN	LANDMARK	nomination:editorial						
-shenzhen-ping-an-finance-centre-observation-deck	Shenzhen Ping An Finance Centre Observation Deck	CHN	LANDMARK	nomination:editorial						
+shenzhen-ping-an-finance-centre-observation-deck	Ping An Finance Centre (Free Sky)	CHN	LANDMARK	https://w000007.tabccc.com/about-cn.html?id=6014	Free Sky Observation Deck					
 sheosar-lake	Sheosar Lake	PAK	NATURAL_SITE	nomination:editorial						
 sherkala-mountain	Sherkala Mountain	KAZ	NATURAL_SITE	nomination:editorial						
 sheshnag-lake	Sheshnag Lake	IND	NATURAL_SITE	nomination:editorial						
@@ -3790,7 +3790,7 @@ songaksan-mountain	Songaksan Mountain	KOR	NATURAL_SITE	nomination:editorial
 songdo-skywalk	Songdo Skywalk	KOR	LANDMARK	nomination:editorial						
 songnisan-munjangdae	Songnisan Munjangdae	KOR	NATURAL_SITE	nomination:editorial						
 soochipara-falls	Soochipara Falls	IND	NATURAL_SITE	nomination:editorial						
-sotano-de-las-golondrinas	Sótano de las Golondrinas	MEX	NATURAL_SITE	nomination:editorial						
+sotano-de-las-golondrinas	Sótano de las Golondrinas	MEX	CAVE	https://sic.gob.mx/ficha.php?table=otra_declaratoria&table_id=143	Cave of Swallows					
 sothavilai-beach	Sothavilai Beach	IND	NATURAL_SITE	nomination:editorial						
 sounkyo-gorge	Sounkyo Gorge	JPN	NATURAL_SITE	nomination:editorial						
 south-ari-dhigurah-sandbank	South Ari Dhigurah Sandbank	MDV	NATURAL_SITE	nomination:editorial						
@@ -4263,7 +4263,7 @@ urquhart-castle	Urquhart Castle	GBR	LANDMARK	nomination:editorial
 urubici-morro-da-igreja	Urubici Morro da Igreja	BRA	NATURAL_SITE	nomination:editorial						
 us-capitol	US Capitol	USA	LANDMARK	nomination:editorial						
 ushguli-svan-towers	Ushguli Svan Towers	GEO	LANDMARK	nomination:editorial						
-ushiku-daibutsu	Ushiku Daibutsu	JPN	LANDMARK	nomination:editorial						
+ushiku-daibutsu	Ushiku Daibutsu	JPN	LANDMARK	https://www.guinnessworldrecords.com/world-records/84499-tallest-bronze-sculpture						
 uss-constitution	USS Constitution	USA	LANDMARK	nomination:editorial						
 uss-midway-museum	USS Midway Museum	USA	LANDMARK	nomination:editorial						
 ussu-water-yadan	Ussu Water Yadan	CHN	NATURAL_SITE	nomination:editorial						
@@ -4534,7 +4534,7 @@ yufuin-mount-yufu	Yufuin Mount Yufu	JPN	NATURAL_SITE	nomination:editorial
 yuksom-goechala-trek	Yuksom Goechala Trek	IND	NATURAL_SITE	nomination:editorial						
 yulin-grottoes	Yulin Grottoes	CHN	LANDMARK	nomination:editorial						
 yumthang-valley-of-flowers	Yumthang Valley of Flowers	IND	NATURAL_SITE	nomination:editorial						
-yungas-death-road	Yungas Death Road	BOL	NATURAL_SITE	nomination:editorial						
+yungas-death-road	Old North Yungas Road	BOL	LANDMARK	https://travel.gc.ca/destinations/bolivia	Death Road|Camino de la Muerte					
 yuntai-mountain-red-stone-gorge	Yuntai Mountain Red Stone Gorge	CHN	NATURAL_SITE	nomination:editorial						
 yushan	Yushan Main Peak	TWN	PEAK	https://www.ysnp.gov.tw/En/Trail/7fa5c242-df1a-4a8e-bcab-32dc55b1f7b6?ID=980ec5de-bc0d-41a5-b479-add518f66181&Tab=2	Yushan|Jade Mountain					
 yusmarg-meadow	Yusmarg Meadow	IND	NATURAL_SITE	nomination:editorial						
