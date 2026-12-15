@@ -6,6 +6,8 @@ on:
       - 'scripts/import-airline-brand-icons.py'
       - 'scripts/prepare-airline-brand-rasters.py'
       - 'scripts/import-airline-extra-marks.py'
+      - 'scripts/import-polish-airline-marks.py'
+      - 'scripts/tests/test_polish_market.py'
       - 'scripts/prepare-airline-quality.py'
       - 'scripts/tests/test_airline_brand_rasters.py'
       - 'scripts/tests/test_airline_quality.py'
@@ -37,6 +39,7 @@ jobs:
           python3 scripts/import-airline-brand-icons.py .local/soaring-symbols --check
           python3 -m unittest discover -s scripts/tests -p test_airline_brand_rasters.py
           python3 -m unittest discover -s scripts/tests -p test_airline_quality.py
+          python3 -m unittest discover -s scripts/tests -p test_polish_market.py
       - name: Verify full offline conversion without publishing artwork
         run: |
           if ! command -v inkscape >/dev/null; then

@@ -30,9 +30,10 @@ class FlightAirlinePackTest {
         assertEquals(combined.carriers.map { it.slug }.toSet(), rasters.keys)
         assertEquals(combined.carriers.map { it.markSha }.toSet(), rasters.values.map { it.sha }.toSet())
         extra.carriers.forEach { identity ->
-            val resolved = assertNotNull(combined.resolve(identity.iata, "", date))
+            val markDate = rasters.getValue(identity.slug).from
+            val resolved = assertNotNull(combined.resolve(identity.icao, "", markDate))
             assertEquals(identity.slug, resolved.identity?.slug)
-            assertNotNull(airlineRasterFor(rasters, resolved, date))
+            assertNotNull(airlineRasterFor(rasters, resolved, markDate))
         }
         val ink = parseAirlineInkBounds(readBundledResourceBytes(AIRLINE_INK_PACK).decodeToString())
         assertEquals(rasters.values.map { it.sha }.toSet(), ink.keys)
