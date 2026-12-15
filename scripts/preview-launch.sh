@@ -11,7 +11,7 @@ mode=${PREVIEW_MODE:?}
 display='Tripventory Preview Lite'
 config='.devcontainer/preview-cached/devcontainer.json'
 legacy_config='.devcontainer/preview/devcontainer.json'
-image="ghcr.io/$repo-preview:runtime-v2"
+image="ghcr.io/$repo-preview:runtime-v3"
 marker_re='^TV Preview [0-9]+[.][0-9]+ [a-f0-9]{12}$'
 check_request() {
   local rc=0
@@ -126,7 +126,7 @@ check_request
 # Explicitly observe provisioning rather than leaving gh ssh silent for five minutes.
 # Do not SSH into a recovery/failed container; check the runtime marker too.
 wait_available() {
-  local deadline=$((SECONDS + 180)) state previous=''
+  local deadline=$((SECONDS + 180)) state previous='' start_requested=false
   while (( SECONDS < deadline )); do
     validate_managed || return 1
     state="$(jq -er .state <<<"$details")"
@@ -136,6 +136,19 @@ wait_available() {
     fi
     case "$state" in
       Available) return 0 ;;
+      Shutdown)
+        # A previous stop is asynchronous. Request start only once, after
+        # ShuttingDown has actually completed; stale polls must not repeat it.
+        if [[ "$start_requested" == false ]]; then
+          check_request || return 1
+          echo "Starting stopped Codespace." >&2
+          if ! timeout -k 5 20 gh api --silent -X POST "user/codespaces/$name/start"; then
+            echo "::error::GitHub refused to restart the managed Codespace." >&2
+            return 1
+          fi
+          start_requested=true
+        fi
+        sleep 5 ;;
       Failed|Deleted|Archived|Unavailable) echo "::error::Codespace entered $state. Inspect its creation log in https://github.com/codespaces." >&2; return 1 ;;
       *) sleep 5 ;;
     esac
@@ -144,16 +157,38 @@ wait_available() {
   echo "::error::Codespace did not become Available within 180 seconds. Inspect its creation log at https://github.com/codespaces." >&2
   return 1
 }
-if [[ "$(jq -er .state <<<"$details")" == Shutdown ]]; then
-  echo "Starting stopped Codespace."
-  gh api --silent -X POST "user/codespaces/$name/start"
-fi
 wait_available
 echo "Connecting to prebuilt runtime."
-remote() { timeout -k 5 90 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$1"; }
+remote() { timeout -k 5 90 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$1" </dev/null; }
+# Use an unallocated PTY-free SSH channel, not gh codespace cp: its shell
+# quoting is incompatible with modern scp's default SFTP transport.
+upload() {
+  local source=$1 destination=$2 digest command
+  [[ -f "$source" && "$destination" =~ ^(/tmp/tripventory-preview-runtime-[0-9]+-[0-9]+\.sh|/home/dev/\.tripventory-preview/incoming-[0-9]+-[0-9]+\.tar\.gz)$ ]] || return 1
+  digest="$(sha256sum <"$source")" || return 1
+  digest=${digest%% *}
+  [[ "$digest" =~ ^[a-f0-9]{64}$ ]] || return 1
+  # The destination and digest are validated literals; never interpolate PR content.
+  # A unique staged file is removed on failure, and only verified bytes are published.
+  command="set -eu; umask 077; stage=\$(mktemp '${destination}.part.XXXXXX'); trap 'rm -f -- \"\$stage\"' EXIT; trap 'exit 1' HUP INT TERM; cat >\"\$stage\"; printf '%s  %s\\n' '$digest' \"\$stage\" | sha256sum --check --status; mv -fT -- \"\$stage\" '$destination'"
+  if ! timeout -k 5 120 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$command" <"$source"; then
+    echo "::error::SSH transfer or integrity verification failed for ${destination##*/}." >&2
+    return 1
+  fi
+}
 # Report the transport failure separately from the remote image verification.
 # No HTTP debug output or tunnel response bodies: those may contain credentials.
-if ! timeout -k 5 90 gh codespace ssh -c "$name" -- -T -v -o BatchMode=yes -o ConnectTimeout=15 'true'; then
+ssh_ready=false
+for attempt in 1 2 3; do
+  check_request
+  echo "SSH handshake attempt $attempt/3."
+  if timeout -k 5 25 gh codespace ssh -c "$name" -- -T -v -o BatchMode=yes -o ConnectTimeout=10 'true'; then
+    ssh_ready=true
+    break
+  fi
+  if (( attempt < 3 )); then sleep 3; fi
+done
+if [[ "$ssh_ready" != true ]]; then
   echo "::error::GitHub CLI tunnel/SSH handshake failed before any Tripventory command ran." >&2
   # The CLI historically polls an internal API; this is a diagnostic only, never a deployment dependency.
   diag="$(timeout 15 gh api --include "user/codespaces/$name?internal=true&refresh=true" 2>&1 || true)"
@@ -162,7 +197,7 @@ if ! timeout -k 5 90 gh codespace ssh -c "$name" -- -T -v -o BatchMode=yes -o Co
   echo "Inspect the Codespace creation log and GitHub service status. No app bundle was transferred." >&2
   exit 1
 fi
-remote 'test "$(id -un)" = dev && test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v2 && mkdir -p /home/dev/.tripventory-preview' || {
+remote 'test "$(id -un)" = dev && test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v3 && mkdir -p /home/dev/.tripventory-preview' || {
   echo "::error::SSH handshake succeeded but the runtime image/user verification failed. Delete the old managed Codespace and retry." >&2
   exit 1
 }
@@ -172,7 +207,7 @@ if jq -e 'any(.[]; (.sourcePort|tonumber) == 8081)' <<<"$ports" >/dev/null; then
 fi
 script="/tmp/tripventory-preview-runtime-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.sh"
 echo "Installing runtime control script."
-timeout 90 gh codespace cp -c "$name" "$(dirname "$0")/preview-runtime.sh" "remote:$script"
+upload "$(dirname "$0")/preview-runtime.sh" "$script"
 args="$pr $sha $key"
 scope=''
 if scope="$(remote "bash $script check $args")"; then
@@ -182,17 +217,19 @@ else
   if ! remote "bash $script cached $args"; then
     if [[ "$mode" == preview-probe ]]; then
       remote "rm -f $script" || true
-      stop_managed
-      printf 'miss=true\n' >>"$GITHUB_OUTPUT"
+      # Keep the VM warm only across the fast job's artifact lookup.
+      # The workflow stops it before compilation or if that lookup fails.
+      echo "Disk cache miss; keeping the same Codespace available for artifact lookup."
+      printf 'miss=true\nprobe_active=true\n' >>"$GITHUB_OUTPUT"
       exit 0
     fi
     incoming="/home/dev/.tripventory-preview/incoming-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"
     echo "Transferring verified application bundle."
-    timeout 90 gh codespace cp -c "$name" "$PREVIEW_ARCHIVE" "remote:$incoming"
+    upload "$PREVIEW_ARCHIVE" "$incoming"
   fi
   check_request
   echo "Starting application and synthetic database."
-  remote "bash $script deploy $args $incoming"
+  timeout -k 5 210 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "bash $script deploy $args $incoming" </dev/null
   scope="$(remote "bash $script check $args")"
 fi
 [[ "$scope" =~ ^/preview/p$pr-$sha-[a-f0-9]{32}$ ]] || { echo "Invalid preview session path." >&2; exit 1; }

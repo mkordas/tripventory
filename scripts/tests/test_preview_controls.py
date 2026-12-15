@@ -17,7 +17,7 @@ BASE = "6" * 40
 MARKER = "TV Preview 123.1 " + SHA[:12]
 
 MOCK = r'''#!/usr/bin/env python3
-import json, os, sys
+import json, os, sys, subprocess
 from pathlib import Path
 a = sys.argv[1:]
 with open(os.environ["MOCK_LOG"], "a") as f:
@@ -28,7 +28,7 @@ default = {"display_name":"Tripventory Preview Lite","state":"Available","name":
 s = json.loads(state_file.read_text()) if state_file.exists() else default.copy()
 if mode in ("probe-hit", "probe-corrupt"):
     s["display_name"] = "TV Preview 122.1 " + "1"*12
-if mode == "shutdown":
+if mode == "shutdown" and not state_file.exists():
     s["state"] = "Shutdown"
 if mode == "failed":
     s["state"] = "Failed"
@@ -98,7 +98,18 @@ if a[0] == "api":
         if mode == "stop-denied":
             print("HTTP 403", file=sys.stderr)
             sys.exit(1)
-        s["state"] = "Shutdown"
+        s["state"] = "ShuttingDown" if os.environ.get("MOCK_ASYNC_STOP") == "1" else "Shutdown"
+        s["shutdown_polls"] = 0
+        save()
+    elif path == "user/codespaces/tv-managed/start":
+        if s["state"] != "Shutdown" or s.get("start_count", 0):
+            print("Unexpected duplicate or premature start", file=sys.stderr)
+            sys.exit(1)
+        if os.environ.get("MOCK_START_DENIED") == "1":
+            print("HTTP 403", file=sys.stderr)
+            sys.exit(1)
+        s["start_count"] = 1
+        s["start_polls"] = 0
         save()
     elif path == "user/codespaces/tv-managed":
         if "-X" in a and a[a.index("-X")+1] == "PATCH":
@@ -106,6 +117,18 @@ if a[0] == "api":
             save()
             print(s["display_name"])
         else:
+            if s["state"] == "ShuttingDown":
+                s["shutdown_polls"] = s.get("shutdown_polls", 0) + 1
+                if s["shutdown_polls"] >= 4:
+                    s["state"] = "Shutdown"
+                save()
+            if s.get("start_count") and s["state"] in ("Shutdown", "Queued"):
+                s["start_polls"] += 1
+                if s["start_polls"] == 2:
+                    s["state"] = "Queued"
+                elif s["start_polls"] >= 3:
+                    s["state"] = "Available"
+                save()
             out({"repository":{"full_name":"owner/repo"},
                 "devcontainer_path":".devcontainer/preview/devcontainer.json" if mode == "legacy" else ("other.json" if mode == "invalid" else ".devcontainer/preview-cached/devcontainer.json"),
                 "display_name":s["display_name"],"machine":{"cpus":2},
@@ -128,21 +151,48 @@ elif a[:2] == ["run", "download"]:
 elif a[:2] == ["codespace","ports"] and "--json" in a:
     out([{"sourcePort":8081,"visibility":"private","browseUrl":"https://tv-managed-8081.app.github.dev"}])
 elif a[:2] == ["codespace","ssh"]:
+    if "mktemp" in a[-1] and "sha256sum --check --status" in a[-1]:
+        command = a[-1]
+        # Execute the actual remote shell command in a sandbox directory.
+        remote_dir = state_file.parent / "remote"
+        remote_dir.mkdir(exist_ok=True)
+        command = command.replace("/tmp/tripventory-preview-runtime-", str(remote_dir / "tripventory-preview-runtime-"))
+        command = command.replace("/home/dev/.tripventory-preview/incoming-", str(remote_dir / "incoming-"))
+        payload = sys.stdin.buffer.read()
+        if mode == "transfer-corrupt" or (mode == "bundle-corrupt" and "incoming-" in command):
+            payload += b"corruption"
+        sys.exit(subprocess.run(["bash", "-c", command], input=payload).returncode)
+    if s["state"] != "Available":
+        print("SSH attempted before machine is Available", file=sys.stderr)
+        sys.exit(1)
     if mode == "tunnel-failed" and a[-1] == "true":
         sys.exit(1)
+    if mode == "tunnel-transient" and a[-1] == "true":
+        if not s.get("first_handshake_failed"):
+            s["first_handshake_failed"] = True
+            save()
+            sys.exit(1)
     if " check " in a[-1]:
+        if mode in ("bundle-transfer", "bundle-corrupt") and not s.get("deployed"):
+            sys.exit(1)
         if mode == "probe-corrupt":
             sys.exit(1)
         print("/preview/p5-"+"1"*40+"-"+"a"*32)
-    elif " cached " in a[-1] and mode == "probe-corrupt":
+    elif " cached " in a[-1] and mode in ("probe-corrupt", "bundle-transfer", "bundle-corrupt"):
         sys.exit(1)
+    elif " deploy " in a[-1]:
+        s["deployed"] = True
+        save()
 elif a[:2] == ["codespace","stop"]:
     if mode == "stop-denied":
         print("HTTP 403", file=sys.stderr)
         sys.exit(1)
     s["state"] = "Shutdown"
     save()
-elif a[:2] in (["codespace","cp"], ["codespace","ports"]):
+elif a[:2] == ["codespace","cp"]:
+    print("SCP destination quoting regression", file=sys.stderr)
+    sys.exit(1)
+elif a[:2] == ["codespace","ports"]:
     pass
 else:
     sys.exit(9)
@@ -160,10 +210,13 @@ class PreviewControlsTest(unittest.TestCase):
         docker = self.directory / "docker"
         docker.write_text('#!/bin/sh\n[ "$MOCK_IMAGE_MISSING" != 1 ]\n')
         docker.chmod(0o755)
+        sleep = self.directory / "sleep"
+        sleep.write_text("#!/bin/sh\nexit 0\n")
+        sleep.chmod(0o755)
         self.log = self.directory / "log"
         self.output = self.directory / "output"
         self.archive = self.directory / "input.tar.gz"
-        self.archive.touch()
+        self.archive.write_bytes(bytes(range(256)) * 1024)
         self.state = self.directory / "state"
         self.env = os.environ | {
             "PATH": str(self.directory) + os.pathsep + os.environ["PATH"],
@@ -259,9 +312,35 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertIn("marker="+MARKER, self.output.read_text())
         self.assertEqual(MARKER, json.loads(self.state.read_text())["display_name"])
         self.assertTrue(any("repos/owner/repo/actions/runs/122/cancel" in c for c in self.commands()))
-        transfers = [c for c in self.commands() if c[:2] == ["codespace","cp"]]
-        self.assertEqual(1,len(transfers))
-        self.assertTrue(any(arg.endswith("/preview-runtime.sh") for arg in transfers[0]))
+        transfers = [c for c in self.commands() if c[:2] == ["codespace","ssh"] and "mktemp" in c[-1]]
+        self.assertEqual(1, len(transfers))
+        self.assertFalse(any(c[:2] == ["codespace","cp"] for c in self.commands()))
+        script = self.directory / "remote" / "tripventory-preview-runtime-123-1.sh"
+        self.assertEqual((ROOT / "scripts" / "preview-runtime.sh").read_bytes(), script.read_bytes())
+        self.assertEqual(0o600, script.stat().st_mode & 0o777)
+        self.assertFalse(list(script.parent.glob("*.part.*")))
+
+    def test_binary_bundle_upload_is_byte_exact_and_uses_no_scp(self):
+        self.succeeded(self.run_script("preview-launch.sh", "bundle-transfer", PREVIEW_MODE="preview"))
+        self.assertEqual(self.archive.read_bytes(), (self.directory / "remote" / "incoming-123-1.tar.gz").read_bytes())
+        self.assertFalse(any(c[:2] == ["codespace", "cp"] for c in self.commands()))
+        self.assertTrue(any(" deploy " in c[-1] for c in self.commands()))
+        self.assertIn("url=", self.output.read_text())
+
+    def test_corrupted_transfer_never_deploys_or_publishes_url(self):
+        for mode, target in (("transfer-corrupt", "tripventory-preview-runtime-123-1.sh"), ("bundle-corrupt", "incoming-123-1.tar.gz")):
+            with self.subTest(mode=mode):
+                self.log.unlink(missing_ok=True)
+                self.state.unlink(missing_ok=True)
+                result = self.run_script("preview-launch.sh", mode, PREVIEW_MODE="preview")
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("SSH transfer or integrity verification failed", result.stderr)
+                remote = self.directory / "remote"
+                self.assertFalse((remote / target).exists())
+                self.assertFalse(list(remote.glob("*.part.*")))
+                self.assertFalse(any(" deploy " in c[-1] for c in self.commands()))
+                self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
+                self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
 
     def test_disk_probe_same_revision_needs_no_archive(self):
         self.succeeded(self.run_script("preview-launch.sh", "probe-hit", PREVIEW_MODE="preview-probe", PREVIEW_ARCHIVE=""))
@@ -273,10 +352,40 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertIn("miss=true", self.output.read_text())
         self.assertFalse(any(c[0] == "codespace" for c in self.commands()))
 
-    def test_disk_probe_corrupt_cache_stops_before_fallback_build(self):
+    def test_disk_probe_miss_keeps_machine_warm_for_cached_artifact(self):
         self.succeeded(self.run_script("preview-launch.sh", "probe-corrupt", PREVIEW_MODE="preview-probe"))
         self.assertIn("miss=true", self.output.read_text())
+        self.assertIn("probe_active=true", self.output.read_text())
+        self.assertFalse(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+        self.succeeded(self.run_script("preview-launch.sh", "bundle-transfer", PREVIEW_MODE="preview"))
+        self.assertIn("url=", self.output.read_text())
+        self.assertFalse(any("user/codespaces/tv-managed/start" in c or "user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_disk_probe_miss_stops_before_slow_build_when_requested(self):
+        self.succeeded(self.run_script("preview-launch.sh", "probe-corrupt", PREVIEW_MODE="preview-probe"))
+        self.succeeded(self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview-stop"))
         self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+
+    def test_async_stop_followed_by_deploy_restarts_once_after_shutdown(self):
+        self.succeeded(self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview-stop", MOCK_ASYNC_STOP="1"))
+        self.assertEqual("ShuttingDown", json.loads(self.state.read_text())["state"])
+        self.log.unlink()
+        result = self.run_script("preview-launch.sh", "bundle-transfer", PREVIEW_MODE="preview")
+        self.succeeded(result)
+        self.assertIn("Codespace state: ShuttingDown", result.stderr)
+        self.assertIn("Codespace state: Shutdown", result.stderr)
+        self.assertIn("Codespace state: Queued", result.stderr)
+        self.assertIn("Codespace state: Available", result.stderr)
+        starts = [c for c in self.commands() if "user/codespaces/tv-managed/start" in c]
+        self.assertEqual(1, len(starts))
+        self.assertIn("url=", self.output.read_text())
+
+    def test_start_denied_fails_without_ssh_or_url(self):
+        result = self.run_script("preview-launch.sh", "shutdown", PREVIEW_MODE="preview", MOCK_START_DENIED="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("GitHub refused to restart", result.stderr)
+        self.assertFalse(any(c[:2] == ["codespace", "ssh"] for c in self.commands()))
+        self.assertFalse(self.output.exists() and "url=" in self.output.read_text())
 
     def test_old_request_cannot_launch_or_stop_after_newer_request(self):
         for mode in ("preview", "preview-stop", "preview-probe"):
@@ -366,10 +475,18 @@ class PreviewControlsTest(unittest.TestCase):
         self.succeeded(self.run_script("preview-auth.sh", "exact", MOCK_SCOPES="public_repo, codespace"))
         self.assertFalse(any("POST" in c or c[0] == "codespace" for c in self.commands()))
 
+    def test_transient_tunnel_failure_retries_same_machine(self):
+        self.succeeded(self.run_script("preview-launch.sh", "tunnel-transient", PREVIEW_MODE="preview"))
+        attempts = [c for c in self.commands() if c[:2] == ["codespace", "ssh"] and c[-1] == "true"]
+        self.assertEqual(2, len(attempts))
+        self.assertFalse(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+        self.assertIn("url=", self.output.read_text())
+
     def test_tunnel_failure_is_distinguished_and_cleanup_attempted(self):
         result = self.run_script("preview-launch.sh", "tunnel-failed", PREVIEW_MODE="preview")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("handshake failed before any Tripventory command", result.stderr)
+        self.assertEqual(3, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"] and c[-1] == "true"]))
         self.assertIn("HTTP/2.0 500", result.stderr)
         self.assertNotIn("sensitive fake response body", result.stderr + result.stdout)
         self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))

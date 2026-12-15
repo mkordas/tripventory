@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.pow
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -107,7 +108,7 @@ internal fun CountryMapPicker(
     // Collected-landmark pins are on by default; the pill in the control row switches them off.
     var showLandmarks by remember { mutableStateOf(true) }
     val attractionIcon = rememberVectorPainter(CollectibleEmblems.Attraction)
-    var tappedLandmark by remember { mutableStateOf<CollectedLandmarkPin?>(null) }
+    var tappedLandmark by remember(landmarkPins, showLandmarks) { mutableStateOf<CollectedLandmarkPin?>(null) }
     val landmarkPoints = remember(landmarkPins) {
         landmarkPins.map { it to WorldMapProjection.project(it.longitude, it.latitude) }
     }
@@ -173,6 +174,7 @@ internal fun CountryMapPicker(
                 Canvas(
                     Modifier.matchParentSize()
                         .semantics { contentDescription = description }
+                        .testTag("country-map-canvas")
                         .pointerInput(Unit) {
                             awaitPointerEventScope {
                                 while (true) {
@@ -205,7 +207,10 @@ internal fun CountryMapPicker(
                                 panY = (panY + pan.y).coerceIn(-maxPanY, maxPanY)
                             }
                         }
-                        .pointerInput(countries, mapRings, includeUkConstituents, isoExpandedGroups, includeDisputedOverlays, flightRoutes, zoom, panX, panY, landmarkPoints, landmarkGlyphs, showLandmarks) {
+                        .pointerInput(
+                            countries, mapRings, includeUkConstituents, isoExpandedGroups, includeDisputedOverlays,
+                            flightRoutes, landmarkPoints, landmarkGlyphs, showLandmarks, zoom, panX, panY
+                        ) {
                             detectTapGestures { tap ->
                                 val cx = size.width * 0.5f
                                 val cy = size.height * 0.5f
@@ -365,7 +370,7 @@ internal fun CountryMapPicker(
                         shape = RoundedCornerShape(8.dp),
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
                         tonalElevation = 2.dp,
-                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
+                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp).testTag("collected-landmark-popup")
                     ) {
                         Text(
                             text = landmark.name,

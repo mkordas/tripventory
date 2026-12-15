@@ -36,6 +36,8 @@ jobs:
           fetch-depth: 0
       - name: Verify path-rule table test
         run: bash scripts/test-ci-changes.sh
+      - name: Verify PR evidence selection
+        run: python3 -m unittest discover -s scripts/tests -p test_select_evidence_views.py
       - name: Protect pinned art ownership against PR base
         if: github.event_name == 'pull_request'
         env:
@@ -94,7 +96,7 @@ jobs:
       - name: Verify pinned Gradle wrapper
         run: ./gradlew --version
       - name: Run JVM verification
-        run: ./gradlew --stacktrace verifyJvm
+        run: ./gradlew --stacktrace -Ptripventory.jvmOnly=true verifyJvm
       - uses: actions/upload-artifact@v5
         if: always()
         with:

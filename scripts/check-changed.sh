@@ -1,47 +1,180 @@
 #!/usr/bin/env bash
-# Runs the scripts/check.sh subset that scripts/ci-changes.sh selects for the working tree vs origin/main.
+# Runs only the local scripts/check.sh modules affected by the working tree vs origin/main.
 #   scripts/check-changed.sh             run the selected checks
 #   scripts/check-changed.sh --dry-run   print the flags and the checks, run nothing
-# One rule source: the path rules live in scripts/ci-changes.sh. The working tree means committed, staged,
-# unstaged and untracked files since the merge-base with origin/main.
-# Mapping: jvm -> shared/composeApp jvmTest + backend test; web -> composeApp compileKotlinWasmJs;
-# android/ios -> not run here (CI only). A docs-only change runs scripts/check-digest.sh.
+#   scripts/check-changed.sh --stdin     read changed paths from stdin (combinable with --dry-run)
+# Mapping prints the CI job flags from scripts/ci-changes.sh, while local execution selects only the
+# actually impacted modules (:shared, :composeApp, :backend, WasmJs, e2e compile, or script tests).
 # For UI changes also run: TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh
 set -u
 cd "$(dirname "$0")/.."
 
 dry=false
-case "${1:-}" in
-  --dry-run) dry=true ;;
-  "") ;;
-  *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
-esac
+use_stdin=false
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --dry-run) dry=true ;;
+    --stdin) use_stdin=true ;;
+    *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  esac
+  shift
+done
 
 base="${CHECK_BASE:-origin/main}"
-git rev-parse --verify -q "$base" >/dev/null || git fetch -q origin main || { echo "Cannot resolve $base" >&2; exit 2; }
-mb="$(git merge-base "$base" HEAD)" || { echo "No merge-base with $base" >&2; exit 2; }
+if $use_stdin; then
+  mb="$base"
+  files="$(cat | awk 'NF' | sort -u)"
+else
+  git rev-parse --verify -q "$base" >/dev/null || git fetch -q origin main || { echo "Cannot resolve $base" >&2; exit 2; }
+  mb="$(git merge-base "$base" HEAD)" || { echo "No merge-base with $base" >&2; exit 2; }
+  files="$({ git diff --name-only --no-renames "$mb"; git ls-files --others --exclude-standard; } | awk 'NF' | sort -u)"
+fi
 
-files="$({ git diff --name-only --no-renames "$mb"; git ls-files --others --exclude-standard; } | sort -u)"
 if [ -z "$files" ]; then echo "No changes vs $base; nothing to check."; exit 0; fi
 
 flags="$(printf '%s\n' "$files" | scripts/ci-changes.sh --stdin)" || exit 2
 flag() { printf '%s\n' "$flags" | grep -qx "$1=true"; }
 echo "Changed files: $(printf '%s\n' "$files" | wc -l | tr -d ' '); selected: $(printf '%s' "$flags" | tr '\n' ' ')"
 
-steps=()
-if flag jvm; then
-  steps+=("scripts/check.sh shared" "scripts/check.sh composeApp" "scripts/check.sh backend")
+need_shared=false
+need_compose=false
+need_compose_art=false
+need_backend=false
+need_backend_perf=false
+need_wasm=false
+need_e2e_compile=false
+need_digest=false
+need_script_tests=false
+need_art_registry=false
+
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  case "$f" in
+    docs/*|*.md|.github/*TEMPLATE*)
+      need_digest=true
+      ;;
+    .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/performance.yml|.github/workflows/preview-runtime-image.yml)
+      ;;
+    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/check-digest.sh)
+      need_digest=true
+      ;;
+    scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/ci-failures.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)
+      need_script_tests=true
+      ;;
+    scripts/place-art.sh)
+      need_compose_art=true
+      ;;
+    scripts/generate-art-registry.py|scripts/tests/*)
+      need_art_registry=true
+      ;;
+    scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh)
+      need_backend=true
+      need_wasm=true
+      ;;
+    scripts/run-ios-xcode-tests.sh)
+      ;;
+    shared/src/commonTest/*|shared/src/jvmTest/*)
+      need_shared=true
+      ;;
+    shared/*)
+      need_shared=true
+      need_compose=true
+      need_backend=true
+      need_wasm=true
+      ;;
+    composeApp/src/jvmMain/*|composeApp/src/jvmTest/*|composeApp/src/commonTest/*)
+      need_compose=true
+      ;;
+    composeApp/src/commonMain/*)
+      need_compose=true
+      need_wasm=true
+      ;;
+    composeApp/src/wasmJsMain/*)
+      need_wasm=true
+      ;;
+    composeApp/src/androidMain/*)
+      need_compose=true
+      ;;
+    composeApp/src/iosMain/*|androidApp/*|iosApp/*)
+      ;;
+    e2eTest/*)
+      need_e2e_compile=true
+      ;;
+    backend/src/test/kotlin/io/tripventory/performance/QueryBudgetPerformanceTest.kt)
+      need_backend=true
+      need_backend_perf=true
+      ;;
+    backend/*)
+      need_backend=true
+      ;;
+    catalogue-art/places/fixtures/*|catalogue-art/fixtures/*|catalogue-art/manifest.json)
+      need_compose_art=true
+      need_art_registry=true
+      ;;
+    catalogue-art/*)
+      need_art_registry=true
+      ;;
+    *.gradle.kts|gradle/*|gradle.properties|.github/workflows/*|scripts/*|*)
+      need_shared=true
+      need_compose=true
+      need_backend=true
+      need_wasm=true
+      ;;
+  esac
+done <<EOF2
+$files
+EOF2
+
+gradle_modules=0
+$need_shared && gradle_modules=$((gradle_modules + 1))
+$need_compose && gradle_modules=$((gradle_modules + 1))
+$need_backend && gradle_modules=$((gradle_modules + 1))
+scope_prefix=""
+if [ "$gradle_modules" -ge 2 ]; then
+  scope_prefix="CHECK_GRADLE_SCOPE=jvmOnly "
 fi
-if flag web; then
+
+steps=()
+if $need_script_tests; then
+  steps+=(
+    "bash scripts/test-ci-changes.sh"
+    "bash scripts/test-check-changed.sh"
+    "bash scripts/test-wait-ci.sh"
+    "bash scripts/test-check-pr-body.sh"
+  )
+fi
+if $need_art_registry && [ -f "catalogue-art/manifest.json" ]; then
+  steps+=("python3 scripts/generate-art-registry.py --check --base-ref $mb")
+fi
+if $need_shared; then
+  steps+=("${scope_prefix}scripts/check.sh shared")
+fi
+if $need_compose; then
+  steps+=("${scope_prefix}scripts/check.sh composeApp")
+elif $need_compose_art; then
+  steps+=("scripts/check.sh composeApp '*PlaceArt*'")
+fi
+if $need_backend; then
+  if $need_backend_perf; then
+    steps+=("${scope_prefix}CHECK_INCLUDE_PERF=1 scripts/check.sh backend")
+  else
+    steps+=("${scope_prefix}scripts/check.sh backend")
+  fi
+fi
+if $need_wasm; then
   steps+=("TASK=compileKotlinWasmJs scripts/check.sh composeApp")
 fi
-if ! flag jvm && ! flag web && ! flag android && ! flag ios; then
+if $need_e2e_compile; then
+  steps+=("TASK=testClasses scripts/check.sh e2eTest")
+fi
+if [ "${#steps[@]}" -eq 0 ] && { $need_digest || { ! flag android && ! flag ios; }; }; then
   steps+=("scripts/check-digest.sh")
 fi
+
 if flag android || flag ios; then
   echo "Note: android/ios selected; those targets are verified by CI only."
 fi
-if flag web; then
+if flag ui; then
   echo "Note: for UI changes also run TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh"
 fi
 

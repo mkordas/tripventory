@@ -5,13 +5,15 @@
 #   scripts/check.sh shared|composeApp       -> :<module>:jvmTest (fast; Wasm/iOS/Android targets are left to CI)
 # Prints only a one-line verdict plus failures/compile errors (max 60 lines).
 # Set TASK=<gradle task> to override (e.g. TASK=compileKotlinWasmJs).
+# Set CHECK_GRADLE_SCOPE=auto|full|jvmOnly|backendOnly|webOnly (default: auto).
+# Set CHECK_INCLUDE_PERF=1 to include @Tag("perf") tests during unfiltered backend runs.
 set -u
 cd "$(dirname "$0")/.."
 
 module="${1:-}"
 filter="${2:-}"
 if [ -z "$module" ]; then
-  sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
   exit 2
 fi
 module="${module#:}"
@@ -21,7 +23,43 @@ if [ -z "${TASK:-}" ] && { [ "$module" = "shared" ] || [ "$module" = "composeApp
   task="jvmTest"
 fi
 
+scope="${CHECK_GRADLE_SCOPE:-auto}"
+scope_args=()
+case "$scope" in
+  full) ;;
+  jvmOnly|backendOnly|webOnly)
+    scope_args+=("-Ptripventory.${scope}=true")
+    ;;
+  auto)
+    case "$task" in
+      *WasmJs*|*wasmJs*)
+        scope_args+=("-Ptripventory.webOnly=true")
+        ;;
+      *)
+        if [ "$module" = "backend" ] && [[ "$task" != *kover* ]]; then
+          scope_args+=("-Ptripventory.backendOnly=true")
+        elif { [ "$module" = "shared" ] || [ "$module" = "composeApp" ]; } && [[ "$task" == jvm* || "$task" == *Jvm* || "$task" = "placeArt" || "$task" = "runMotionHost" ]]; then
+          scope_args+=("-Ptripventory.jvmOnly=true")
+        fi
+        ;;
+    esac
+    ;;
+  *)
+    echo "Unknown CHECK_GRADLE_SCOPE='$scope' (expected auto|full|jvmOnly|backendOnly|webOnly)" >&2
+    exit 2
+    ;;
+esac
+
+perf_args=()
+perf_note=""
+if [ "$module" = "backend" ] && [ "$task" = "test" ] && [ -z "$filter" ] && [ "${CHECK_INCLUDE_PERF:-0}" != "1" ]; then
+  perf_args+=("-Ptripventory.excludePerfTests=true")
+  perf_note=" (excluding @Tag(\"perf\"); CI runs them, or set CHECK_INCLUDE_PERF=1)"
+fi
+
 args=(":${module}:${task}")
+[ ${#scope_args[@]} -gt 0 ] && args+=("${scope_args[@]}")
+[ ${#perf_args[@]} -gt 0 ] && args+=("${perf_args[@]}")
 # Docker availability is not a Gradle task input: skipped Testcontainers results get reused as "up to date".
 # CHECK_RERUN=1 (set automatically below when tests were skipped but Docker is usable) forces a real run.
 [ -n "${CHECK_RERUN:-}" ] && args+=(--rerun)
@@ -52,7 +90,7 @@ if [ $status -eq 0 ]; then
     echo "(${skipped} skipped but Docker is running: re-running to replace stale cached results)"
     CHECK_RERUN=1 exec "$0" "$@"
   fi
-  echo "OK :${module}:${task}${filter:+ --tests '$filter'}${detail}"
+  echo "OK :${module}:${task}${filter:+ --tests '$filter'}${detail}${perf_note}"
   [ "${skipped:-0}" -gt 0 ] && echo "WARNING: ${skipped} test(s) were skipped (Docker/Testcontainers unavailable? run 'start-docker' or 'dockerd &') - not verified locally."
   exit 0
 fi

@@ -53,11 +53,25 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(countryIds.toSet(), expectedIds.toSet(), shelf.body())
         page.navigate(webBaseUrl)
         page.getByText("Your travel in numbers").waitFor()
+        page.locator("#overview-worldmark").waitFor()
+        val sightsAction = page.locator("#home-sights-browse-all")
+        sightsAction.waitFor()
+        assertTrue(checkNotNull(sightsAction.boundingBox()).width <= 401.0, "Sights action must stay compact on desktop")
+        captureEvidence("atlas-header-wide-dark")
+        page.setViewportSize(390, 844)
+        page.locator("#overview-worldmark").waitFor()
+        captureEvidence("atlas-header-phone-dark")
+        page.setViewportSize(1440, 1000)
+        page.locator("#overview-worldmark").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/achievements?wrapped=worldmark") }
+        page.goBack()
+        page.waitForCondition { page.url().endsWith("#/overview") }
+        page.getByText("Your travel in numbers").waitFor()
         val rows = page.locator("[id^='overview-rarest-find-']")
         val first = rows.first()
         val band = page.locator("#overview-band-rarity-vault")
         val list = page.locator("#main-scroll-list")
-        fun revealShelf() {
+        fun revealShelf(clearFloatingAction: Boolean = false) {
             list.waitFor()
             // The central map consumes wheel events. The outer LazyColumn has 20 dp content
             // padding: scroll its gutter, never the map or the independently scrolling DOM overlay.
@@ -67,13 +81,26 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 val section = band.boundingBox() ?: return false
                 val row = first.boundingBox() ?: return false
                 val bottom = viewport.y + viewport.height
+                if (clearFloatingAction) {
+                    val last = rows.last().boundingBox() ?: return false
+                    val fab = page.locator("#global-quick-capture").boundingBox() ?: return false
+                    return last.y >= viewport.y && last.y + last.height <= bottom &&
+                        last.y + last.height <= fab.y - 8.0
+                }
                 return row.y >= viewport.y && row.y + row.height <= bottom &&
                     (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
             }
             for (step in 1..35) {
+                if (clearFloatingAction && shelfInViewport()) return
                 val viewport = checkNotNull(list.boundingBox()) { "Overview list is not laid out" }
                 page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-                page.mouse().wheel(0.0, 800.0)
+                // Once the last card is laid out, move only as far as necessary to clear the FAB.
+                val last = if (clearFloatingAction && rows.count() > 0) rows.last().boundingBox() else null
+                val fab = if (clearFloatingAction) page.locator("#global-quick-capture").boundingBox() else null
+                val delta = if (last != null && fab != null) {
+                    (last.y + last.height - fab.y + 16.0).coerceIn(24.0, 300.0)
+                } else 800.0
+                page.mouse().wheel(0.0, delta)
                 val revealed = runCatching {
                     page.waitForCondition({ shelfInViewport() }, Page.WaitForConditionOptions().setTimeout(1000.0))
                 }.isSuccess
@@ -88,6 +115,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val ids = rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))") as List<*>
         assertEquals(expectedIds, ids, "All three lifetime finds must be rendered in server rank order")
         val id = checkNotNull(first.getAttribute("id")).removePrefix("overview-rarest-find-")
+        val wideCards = (0 until rows.count()).map { checkNotNull(rows.nth(it).boundingBox()) }
+        assertEquals(3, wideCards.size)
+        assertTrue(wideCards.all { kotlin.math.abs(it.y - wideCards.first().y) <= 1.0 }, "Desktop trophies must share a row")
+        assertTrue(wideCards.all { kotlin.math.abs(it.height - wideCards.first().height) <= 1.0 }, "Desktop trophies must have equal heights")
         captureEvidence("rarest-finds-wide-dark")
         // Coordinates have been verified in the viewport. A forced locator click would implicitly
         // scroll the accessibility overlay without scrolling the Compose canvas.
@@ -109,6 +140,18 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
         revealShelf()
+        revealShelf(clearFloatingAction = true)
+        val phoneCards = (0 until rows.count()).map { checkNotNull(rows.nth(it).boundingBox()) }
+        assertEquals(3, phoneCards.size)
+        assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column")
+        assertTrue(phoneCards.zipWithNext().all { (above, below) -> below.y >= above.y + above.height - 1.0 }, "Phone trophies must not overlap")
+        val fabBounds = checkNotNull(page.locator("#global-quick-capture").boundingBox())
+        val viewportBounds = checkNotNull(list.boundingBox())
+        val lastCard = phoneCards.last()
+        assertTrue(lastCard.y >= viewportBounds.y && lastCard.y + lastCard.height <= viewportBounds.y + viewportBounds.height,
+            "The last trophy must be fully visible after scrolling")
+        assertTrue(lastCard.y + lastCard.height <= fabBounds.y - 8.0,
+            "The last trophy must clear the floating capture action by at least 8 px")
         captureEvidence("rarest-finds-phone-dark")
     }
 
@@ -231,19 +274,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("cross-browser")
     fun `overview dashboard loads live summary without errors`() = withFailureArtifact {
-        page.navigate(webBaseUrl)
-        val loadedCollections = mutableSetOf<String>()
+        var catalogueRequests = 0
+        var catalogueResponses = 0
+        page.onRequest { request ->
+            if (request.method() == "GET" && request.url().endsWith("/api/v1/sights/top-1000")) catalogueRequests++
+        }
         page.onResponse { response ->
-            if (response.ok() && response.request().method() == "GET") {
-                listOf("/api/v1/sights/top-1000")
-                    .firstOrNull { response.url().endsWith(it) }
-                    ?.let(loadedCollections::add)
+            if (response.ok() && response.request().method() == "GET" && response.url().endsWith("/api/v1/sights/top-1000")) {
+                catalogueResponses++
             }
         }
-        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.navigate(webBaseUrl)
         page.getByText("Your atlas starts with one real memory").waitFor()
         page.getByText("Your travel in numbers").waitFor()
-        page.waitForCondition { loadedCollections.size == 1 }
+        page.waitForCondition { catalogueResponses > 0 }
+        page.locator("#home-sights-browse-all").waitFor()
+        assertEquals(1, catalogueRequests, "Overview should fetch the catalogue once, not once per consumer")
     }
 
     @Test
@@ -323,6 +369,55 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-set-filter-collected").clickCompose()
         page.locator("#entity-set-member-collected").filter(Locator.FilterOptions().setHasText("Colosseum")).first().waitFor()
         page.locator("#entity-set-close").clickCompose()
+
+        val sightId = page.url().substringAfterLast("/")
+        var detailRequests = 0
+        page.onRequest { request ->
+            if (request.method() == "GET" && request.url().endsWith("/api/v1/entities/$sightId")) detailRequests++
+        }
+        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        val sights = page.locator("#home-sights-browse-all")
+        val landmarks = page.getByLabel("Collected landmarks", Page.GetByLabelOptions().setExact(true))
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
+        landmarks.waitFor()
+        val canvas = page.locator("#country-map-canvas")
+        val popup = page.locator("#collected-landmark-popup")
+        fun tapColosseum() {
+            val box = checkNotNull(canvas.boundingBox())
+            // Rome at zoom 1, normalized Robinson projection; the pin hit target is 9 dp.
+            page.mouse().click(box.x + box.width * 0.531, box.y + box.height * 0.253)
+        }
+        tapColosseum()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")
+        landmarks.clickCompose()
+        popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        tapColosseum()
+        popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        landmarks.clickCompose()
+        tapColosseum()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")
+        assertEquals(0, detailRequests, "Collected pins must not request individual entity details")
+
+        // Recreate the screen from persisted catalogue data while its network endpoint is unavailable.
+        val simulatedFailures = mutableListOf<String>()
+        page.route("**/api/v1/sights/top-1000") { route ->
+            simulatedFailures += "503 GET ${route.request().url()}"
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(503).setBody("Unavailable"))
+        }
+        page.reload()
+        page.waitForCondition {
+            simulatedFailures.isNotEmpty() && simulatedFailures.all { it in serverErrorResponses }
+        }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
+        landmarks.waitFor()
+        assertEquals(0, detailRequests)
+        // The deliberately injected response is not a production error. Remove only matching
+        // diagnostics, once per intercepted response; all other errors still fail teardown.
+        assertEquals(1, simulatedFailures.size, "One catalogue refresh should be attempted")
+        simulatedFailures.forEach { detail ->
+            assertTrue(serverErrorResponses.remove(detail), "Expected simulated catalogue response: $detail")
+            consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
+        }
     }
 
     @Test

@@ -1,5 +1,6 @@
 package io.tripventory.roadtrips.application
 
+import io.tripventory.common.regionalFlagEmoji
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
@@ -93,15 +94,8 @@ data class RoadTripDetails(
     val firstTimeCountries: List<String> = emptyList()
 )
 
-/** Regional-indicator pair for an ISO alpha-2 code, e.g. "FR" -> the French flag emoji. Null for anything that is not two A-Z letters. */
-internal fun flagEmoji(alpha2: String?): String? {
-    val code = alpha2?.trim()?.uppercase() ?: return null
-    if (code.length != 2 || code.any { it !in 'A'..'Z' }) return null
-    return code.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
-}
-
 /** Flag emoji for an ISO alpha-2 code, or "asset:KEY" for a territory without one (Transnistria, Kosovo...) that clients draw themselves. */
-internal fun flagToken(code: String?): String? = flagEmoji(code) ?: code?.trim()?.takeIf { it.length > 2 }?.let { "asset:$it" }
+internal fun flagToken(code: String?): String? = regionalFlagEmoji(code) ?: code?.trim()?.takeIf { it.length > 2 }?.let { "asset:$it" }
 
 data class TrackAppendResult(val accepted: Int, val alreadyStored: Int, val lastSequenceNo: Long?)
 
