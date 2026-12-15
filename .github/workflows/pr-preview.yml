@@ -82,6 +82,7 @@ jobs:
       codespace: ${{ steps.probe.outputs.codespace || steps.deploy.outputs.codespace }}
       marker: ${{ steps.probe.outputs.marker || steps.deploy.outputs.marker }}
       source: ${{ steps.probe.outputs.url != '' && 'Codespace disk' || steps.resolve.outputs.source }}
+      published: ${{ steps.publish.outcome == 'success' }}
     steps:
       # Trusted control code only; no PR checkout or execution of PR code on the runner.
       - uses: actions/checkout@v5
@@ -158,6 +159,21 @@ jobs:
           PREVIEW_BACKEND_KEY: ${{ steps.meta.outputs.backend_key }}
           PREVIEW_ARCHIVE: ${{ runner.temp }}/preview.tar.gz
         run: bash scripts/preview-launch.sh
+      - name: Publish ready link immediately
+        id: publish
+        if: success() && (steps.probe.outputs.url != '' || steps.deploy.outputs.url != '')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+          LABEL: preview
+          STOP_RESULT: skipped
+          SHA: ${{ steps.meta.outputs.sha }}
+          URL: ${{ steps.probe.outputs.url || steps.deploy.outputs.url }}
+          SOURCE: ${{ steps.probe.outputs.url != '' && 'Codespace disk' || steps.resolve.outputs.source }}
+          EXPIRES_AT: ${{ steps.probe.outputs.expires_at || steps.deploy.outputs.expires_at }}
+          CODESPACE: ${{ steps.probe.outputs.codespace || steps.deploy.outputs.codespace }}
+        run: bash scripts/preview-report.sh
       - name: Stop a warmed Codespace if the fast path failed
         if: always() && steps.probe.outputs.probe_active == 'true' && (failure() || cancelled())
         env:
@@ -292,11 +308,14 @@ jobs:
     permissions:
       contents: read
       actions: write
+      issues: write
+      pull-requests: write
     outputs:
       url: ${{ steps.deploy.outputs.url }}
       expires_at: ${{ steps.deploy.outputs.expires_at }}
       codespace: ${{ steps.deploy.outputs.codespace }}
       marker: ${{ steps.deploy.outputs.marker }}
+      published: ${{ steps.publish.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -323,6 +342,22 @@ jobs:
           PREVIEW_BACKEND_KEY: ${{ needs.fast.outputs.backend_key }}
           PREVIEW_ARCHIVE: ${{ runner.temp }}/preview/preview.tar.gz
         run: bash scripts/preview-launch.sh
+      - name: Publish ready link immediately
+        id: publish
+        if: success() && (steps.deploy.outputs.url != '')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+          LABEL: preview
+          STOP_RESULT: skipped
+          SHA: ${{ needs.fast.outputs.sha }}
+          URL: ${{ steps.deploy.outputs.url }}
+          SOURCE: ${{ needs.build.outputs.source }}
+          EXPIRES_AT: ${{ steps.deploy.outputs.expires_at }}
+          CODESPACE: ${{ steps.deploy.outputs.codespace }}
+        run: bash scripts/preview-report.sh
+
 
   stop:
     if: >-
@@ -377,11 +412,12 @@ jobs:
       github.triggering_actor == github.repository_owner &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.base.ref == github.event.repository.default_branch &&
-      (github.event.label.name == 'preview' || github.event.label.name == 'preview-stop')
+      (github.event.label.name == 'preview' || github.event.label.name == 'preview-stop') &&
+      needs.fast.outputs.published != 'true' && needs.launch.outputs.published != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     concurrency:
-      group: tripventory-preview-comment-${{ github.event.pull_request.number }}
+      group: tripventory-preview-control
       queue: max
     permissions:
       contents: read
@@ -402,6 +438,7 @@ jobs:
         if: steps.current.outputs.current == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
           LABEL: ${{ github.event.label.name }}
           STOP_RESULT: ${{ needs.stop.result }}
           SHA: ${{ needs.fast.outputs.sha }}
@@ -409,30 +446,7 @@ jobs:
           SOURCE: ${{ needs.fast.outputs.url != '' && needs.fast.outputs.source || needs.build.outputs.source }}
           EXPIRES_AT: ${{ needs.fast.outputs.expires_at || needs.launch.outputs.expires_at }}
           CODESPACE: ${{ needs.fast.outputs.codespace || needs.launch.outputs.codespace }}
-        run: |
-          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          if [[ "$LABEL" == preview && -n "$URL" && "$EXPIRES_AT" =~ ^[0-9]+$ ]]; then
-            deadline="$(date -u -d "@$EXPIRES_AT" '+%H:%M UTC')"
-            body="**[Open Preview]($URL)** · **[Manage / stop now](https://github.com/codespaces)**
-
-          Requested PR head: **$PREVIEW_SHA** · effective revision: **$SHA** (may include the verified test merge with main) · artifact: $SOURCE · idle: 5 min · automatic stop requested at $deadline.
-
-          Native CLI stop: gh codespace stop -c $CODESPACE
-
-          Re-add **preview** to deploy or extend. Add **preview-stop** to request shutdown. Older links are scoped to their original app instance and cannot access a replacement database."
-          elif [[ "$STOP_RESULT" == success && "$LABEL" == preview-stop ]]; then
-            body="**Shared preview stop requested.** [Manage Codespaces](https://github.com/codespaces). Add **preview** to request it again."
-          else
-            body="**Preview request failed or was superseded.** [Inspect the run]($run_url). No ready link is published. Check the failed step for the specific reason. If cleanup failed, [stop the managed machine manually](https://github.com/codespaces) before retrying."
-          fi
-          body="$(printf '<!-- tripventory-preview -->\n%s\n\n[Request run](%s)' "$body" "$run_url")"
-          comment="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/comments?per_page=100" \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- tripventory-preview -->"))) | .id' | tail -n 1)"
-          if [[ -n "$comment" ]]; then
-            gh api --silent -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment" -f body="$body"
-          else
-            gh api --silent -X POST "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/comments" -f body="$body"
-          fi
+        run: bash scripts/preview-report.sh
 
   session-lease:
     needs: [fast, launch]
