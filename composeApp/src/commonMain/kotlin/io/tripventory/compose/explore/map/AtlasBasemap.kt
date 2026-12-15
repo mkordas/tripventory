@@ -54,9 +54,9 @@ internal fun atlasPaletteFor(darkTheme: Boolean): AtlasPalette = if (darkTheme) 
         oceanTop = Color(0xFF0E2238),
         oceanBottom = Color(0xFF0A192B),
         graticule = Color(0x2293C5FD),
-        unvisitedLand = Color(0xFF283748),
+        unvisitedLand = Color(0xFF304454),
         visitedLand = Color(0xFF2E9E72),
-        border = Color(0xFF475C73),
+        border = Color(0xFF71889B),
         visitedBorder = Color(0xFF6CD6AA),
     )
 } else {
@@ -209,7 +209,7 @@ private fun DrawScope.drawAtlasBasemap(
 
     val gridWidth = 0.55.dp.toPx() * invScale
     val equatorWidth = 0.85.dp.toPx() * invScale
-    val borderStroke = Stroke(width = 0.7.dp.toPx() * invScale)
+    val borderStroke = Stroke(width = 0.95.dp.toPx() * invScale)
     val visitedBorderStroke = Stroke(width = 0.85.dp.toPx() * invScale)
 
     for (copy in copies) {
@@ -243,6 +243,10 @@ private fun DrawScope.drawAtlasBasemap(
                     path = ring.path,
                     color = if (visited) palette.visitedLand else palette.unvisitedLand,
                 )
+            }
+            // Keep shared borders legible even when the neighbouring polygon is drawn later.
+            for (ring in geometry.rings) {
+                val visited = ring.countryKey in visitedCountryKeys
                 drawPath(
                     path = ring.path,
                     color = if (visited) palette.visitedBorder else palette.border,

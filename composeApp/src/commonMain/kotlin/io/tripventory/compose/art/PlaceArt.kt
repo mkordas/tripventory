@@ -166,6 +166,8 @@ fun PlaceArt(
     reducedMotion: Boolean = false,
     contentDescription: String? = null,
     readyTestTag: String? = null,
+    plateBackground: Boolean = true,
+    onArtReady: ((Boolean) -> Unit)? = null,
 ) {
     val store = LocalPlaceArtStore.current
     var drawing by remember(store, artKey) { mutableStateOf(store.getSyncOrNull(artKey)) }
@@ -174,6 +176,8 @@ fun PlaceArt(
             drawing = store.get(artKey)
         }
     }
+    val readyCallback by androidx.compose.runtime.rememberUpdatedState(onArtReady)
+    LaunchedEffect(drawing, artKey) { readyCallback?.invoke(drawing != null) }
     val lod = ArtLod.forSize(size)
     val effectiveProgress = if (reducedMotion) 1f else progress.coerceIn(0f, 1f)
     val semanticsModifier = if (contentDescription != null) {
@@ -194,7 +198,8 @@ fun PlaceArt(
             darkTheme = darkTheme,
             rarity = rarity,
             postmark = postmark,
-            progress = effectiveProgress
+            progress = effectiveProgress,
+            plateBackground = plateBackground,
         )
     }
 }
@@ -210,7 +215,8 @@ internal fun DrawScope.drawPlaceArt(
     darkTheme: Boolean,
     rarity: RarityTier? = null,
     postmark: Postmark? = null,
-    progress: Float = 1f
+    progress: Float = 1f,
+    plateBackground: Boolean = true,
 ) {
     val clampedProgress = progress.coerceIn(0f, 1f)
     val palette = PlaceArtPalette.forTheme(
@@ -224,7 +230,7 @@ internal fun DrawScope.drawPlaceArt(
     val originY = (size.height - side) / 2f
 
     // 1. Plate/card backdrop surface (outside artwork).
-    if (lod == ArtLod.PLATE) {
+    if (lod == ArtLod.PLATE && plateBackground) {
         val corner = side * 0.10f
         val bgAlpha = if (state == InkState.GHOST || state == InkState.WANT) 0.55f else 0.55f + 0.45f * clampedProgress
         drawRoundRect(

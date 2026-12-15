@@ -137,12 +137,12 @@ internal fun EntityDetailPage(
                         val hasArt = card.entityType == "ATTRACTION" && (card.artKey != null || card.unescoKind != null)
                         BoxWithConstraints(Modifier.fillMaxWidth()) {
                             val wide = maxWidth >= 520.dp
-                            val artSize = if (wide) 208.dp else 144.dp
+                            val artSize = if (wide) 192.dp else 144.dp
                             val artwork: @Composable () -> Unit = {
                                 androidx.compose.foundation.layout.Box(Modifier.testTag("entity-place-art")) {
                                     PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
                                         if (card.visited) InkState.INKED else InkState.GHOST, artSize,
-                                        readyTestTag = "entity-place-art-ready")
+                                        readyTestTag = "entity-place-art-ready", plateBackground = false)
                                 }
                             }
                             val information: @Composable () -> Unit = {
@@ -181,10 +181,15 @@ internal fun EntityDetailPage(
                                         }
                                     }
                                     notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
+                                    if (!sheetOpen) ActionPill(
+                                        text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
+                                        modifier = Modifier.testTag("entity-mark-visited"),
+                                        onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
+                                    )
                                 }
                             }
                             if (wide && hasArt) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) { information() }
                                     artwork()
                                 }
@@ -197,12 +202,6 @@ internal fun EntityDetailPage(
                                 }
                             }
                         }
-                        // The form opens right here under the button; at the page bottom it sat below the whole achievements list and looked like a dead tap.
-                        if (!sheetOpen) ActionPill(
-                            text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
-                            modifier = Modifier.testTag("entity-mark-visited"),
-                            onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
-                        )
                         if (sheetOpen) HumanCheckInSheet(
                             entity = card, today = today, busy = saving, failedMessage = saveFailed,
                             onDismiss = { sheetOpen = false },

@@ -76,8 +76,9 @@ internal fun EntityGeometryMap(
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = WorldMapData.ensureLoaded() }
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val land = if (dark) Color(0xFF2B3A4F) else Color(0xFFD7DEE8)
+    val land = if (dark) Color(0xFF304454) else Color(0xFFD7DEE8)
     val ocean = if (dark) Color(0xFF091524) else Color(0xFFEAF4FB)
+    val border = if (dark) Color(0xFF71889B) else Color(0xFF9BA8B4)
     val accent = MaterialTheme.colorScheme.primary
     val shape = remember(geometry) { EntityShape.of(geometry) }
     val all = shape.all
@@ -86,16 +87,18 @@ internal fun EntityGeometryMap(
     }
     val markerDrawing = drawing?.takeIf { markerPoint != null }
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val height = (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
+        val height = if (markerDrawing != null) (maxWidth * 0.46f).coerceIn(180.dp, 240.dp)
+            else (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
         val heightPx = with(density) { height.toPx() }.coerceAtLeast(1f)
         val baseHeight = widthPx / WorldMapProjection.ASPECT_RATIO
-        val viewport = remember(shape, widthPx, heightPx) {
+        val viewport = remember(shape, widthPx, heightPx, markerPoint) {
             if (all.isEmpty()) FlightRouteViewport(1f, 0f, 0f) else {
                 val minLat = all.minOf { it.latitude }; val maxLat = all.maxOf { it.latitude }
                 val minLon = all.minOf { it.longitude }; val maxLon = all.maxOf { it.longitude }
-                val halfLat = maxOf((maxLat - minLat) / 2, MIN_HALF_SPAN_LAT); val halfLon = maxOf((maxLon - minLon) / 2, MIN_HALF_SPAN_LON)
+                val halfLat = maxOf((maxLat - minLat) / 2, if (markerPoint != null) 3.0 else MIN_HALF_SPAN_LAT)
+                val halfLon = maxOf((maxLon - minLon) / 2, if (markerPoint != null) 4.5 else MIN_HALF_SPAN_LON)
                 val cLat = (minLat + maxLat) / 2; val cLon = (minLon + maxLon) / 2
                 val corners = listOf(
                     WorldMapProjection.projectUnwrapped(cLon - halfLon, (cLat + halfLat).coerceAtMost(89.0)),
@@ -122,11 +125,12 @@ internal fun EntityGeometryMap(
                     }) {
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
                             atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, land) } }
+                            atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, border, style = Stroke(width = 0.9.dp.toPx() / viewport.zoom)) } }
                             drawEntity(shape, accent, scale = 1f / viewport.zoom, skipPoint = markerDrawing != null)
                         }
                     }
-                    // Render in screen pixels after the geographic transform. A 24 dp
-                    // glyph must stay 24 dp at every zoom, including the renderer's
+                    // Render in screen pixels after the geographic transform. A 36 dp
+                    // glyph must stay 36 dp at every zoom, including the renderer's
                     // own inset and minimum-size calculations.
                     if (markerDrawing != null && markerPoint != null) {
                         val (nx, ny) = WorldMapProjection.projectUnwrapped(markerPoint.longitude, markerPoint.latitude)
@@ -134,11 +138,11 @@ internal fun EntityGeometryMap(
                             nx * widthPx * viewport.zoom + viewport.translateX,
                             ny * baseHeight * viewport.zoom + viewport.translateY,
                         )
-                        val side = 24.dp.toPx()
+                        val side = 36.dp.toPx()
                         val left = center.x - side / 2f
                         val top = center.y - side / 2f
-                        drawCircle(if (dark) Color(0xFF182336) else Color(0xFFF7F4EC), side * 0.65f, center)
-                        drawCircle(accent, side * 0.65f, center, style = Stroke(width = 1.dp.toPx()))
+                        drawCircle(if (dark) Color(0xFF182336) else Color(0xFFF7F4EC), side * 0.61f, center)
+                        drawCircle(accent, side * 0.61f, center, style = Stroke(width = 1.dp.toPx()))
                         inset(left, top, size.width - left - side, size.height - top - side) {
                             drawPlaceArt(drawing = markerDrawing, category = null, state = artState, lod = ArtLod.GLYPH, darkTheme = dark)
                         }

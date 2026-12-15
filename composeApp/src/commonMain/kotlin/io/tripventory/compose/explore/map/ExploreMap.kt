@@ -106,6 +106,7 @@ fun ExploreMap(
     nodeMetadata: (MapNode) -> MapNodeMetadata? = { null },
     osmBasemapContent: (@Composable (MapCameraState, Modifier) -> Unit)? = null,
     wheelZoomRequiresModifier: Boolean = false,
+    showSinglePlaceLabel: Boolean = false,
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -150,7 +151,7 @@ fun ExploreMap(
         osmAvailable = osmBasemapContent != null,
     )
 
-    val placeHitRadiusPx = with(density) { 18.dp.toPx() }
+    val placeHitRadiusPx = with(density) { 24.dp.toPx() }
     val clusterHitRadiusPx = with(density) { 24.dp.toPx() }
 
     Box(
@@ -346,6 +347,7 @@ fun ExploreMap(
             onTap = onTap,
             anchorLookup = anchorLookup,
             nodeMetadata = nodeMetadata,
+            showSinglePlaceLabel = showSinglePlaceLabel,
             modifier = Modifier.fillMaxSize(),
         )
     }

@@ -168,8 +168,9 @@ class PlaceArtRendererTest {
                 assertTrue(alpha(sample(eiffel, 7, 19)) > 180, "Eiffel left leg must remain visible")
                 assertTrue(alpha(sample(eiffel, 16, 19)) > 180, "Eiffel right leg must remain visible")
                 val mountain = PlaceArtRasterizer.bitmap("sight-matterhorn", state, size, store = store)
-                val left = sample(mountain, 9, 13)
-                val right = sample(mountain, 14, 13)
+                // Sample the broad snow face and outer shaded ridge, not an individual snow streak.
+                val left = sample(mountain, 10, 13)
+                val right = sample(mountain, 15, 13)
                 assertTrue(alpha(left) > 180 && alpha(right) > 180, "Matterhorn faces must remain visible")
                 assertTrue(kotlin.math.abs(brightness(left) - brightness(right)) > 45,
                     "Matterhorn must retain contrasting faces rather than a flat triangle at $size dp ($state)")

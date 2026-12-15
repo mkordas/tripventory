@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,8 +69,8 @@ internal fun ExploreSightMap(
 ) {
     val strings = LocalUiStrings.current
     val places = remember(sights) { sightMapPlaces(sights) }
-    // The marker background is 30 dp; include its stroke and touch spacing.
-    val index = remember(places) { ExploreIndex(places, minMarkerSpacingDp = 36.0) }
+    // Keep the 44 dp illustrated markers and their hit targets separated.
+    val index = remember(places) { ExploreIndex(places, minMarkerSpacingDp = 52.0) }
     val state = snapshot.state
     val camera = remember { MapCameraState(center = GeoPoint(25.0, 15.0), zoom = 1.0) }
     var viewport by remember { mutableStateOf(GeoBounds.WORLD to 1) }
@@ -77,6 +78,19 @@ internal fun ExploreSightMap(
     var beforeSearch by remember { mutableStateOf(camera.center to camera.zoom) }
     var overlapMembers by remember(places) { mutableStateOf<List<String>>(emptyList()) }
     val mappedPoints = remember(places) { places.mapNotNull { it.primaryPoint } }
+    val focusedSight = if (query.isNotBlank() && mappedPoints.size == 1) {
+        sights.firstOrNull { it.geoEntityId == places.firstOrNull { place -> place.isMappable }?.id }
+    } else null
+    fun fitSearch() {
+        if (mappedPoints.isEmpty()) return
+        if (mappedPoints.size == 1) {
+            // Offline country outlines have no street-level geometry. Show the region.
+            camera.moveTo(mappedPoints.single(), 6.0)
+        } else {
+            camera.fit(GeoBounds.fromPoints(mappedPoints))
+            if (camera.zoom > 7.0) camera.moveTo(camera.center, 7.0)
+        }
+    }
     val mappedVisited = remember(places, state) {
         places.count {
             it.isMappable && when (state.inkStateOf(it.id)) {
@@ -92,7 +106,7 @@ internal fun ExploreSightMap(
         val currentQuery = query.trim()
         if (currentQuery.isNotEmpty()) {
             if (previousQuery.isEmpty()) beforeSearch = camera.center to camera.zoom
-            if (mappedPoints.isNotEmpty()) camera.fit(GeoBounds.fromPoints(mappedPoints))
+            fitSearch()
         } else if (previousQuery.isNotEmpty()) {
             camera.moveTo(beforeSearch.first, beforeSearch.second)
         }
@@ -123,7 +137,12 @@ internal fun ExploreSightMap(
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    focusedSight?.countryName?.takeIf { it.isNotBlank() }?.let { country ->
+                        Text(country, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 Text(if (snapshot.serverRevision == null) strings.text(UiText.STATE_UNKNOWN)
                     else "$mappedVisited / ${mappedPoints.size}", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -132,12 +151,19 @@ internal fun ExploreSightMap(
                 Text(strings.text(if (snapshot.freshness == ExploreFreshness.STALE_OFFLINE) UiText.STATE_OFFLINE else UiText.STATE_UNKNOWN), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Box(Modifier.fillMaxWidth().height(340.dp).clip(RoundedCornerShape(14.dp))) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val mapHeight = if (query.isNotBlank()) {
+                    if (maxWidth < 520.dp) 204.dp else 232.dp
+                } else {
+                    if (maxWidth < 520.dp) 256.dp else 288.dp
+                }
+                Box(Modifier.fillMaxWidth().height(mapHeight).clip(RoundedCornerShape(14.dp))) {
                 ExploreMap(
                     camera = camera, nodes = nodes, selectedId = null,
                     modifier = Modifier.matchParentSize().testTag("explore-sight-map"),
                     nodeMetadata = metadata,
                     wheelZoomRequiresModifier = true,
+                    showSinglePlaceLabel = focusedSight != null,
                     onSettled = { bounds, zoom -> viewport = bounds to zoom; overlapMembers = emptyList() },
                     onTap = { node ->
                         when (node) {
@@ -182,7 +208,7 @@ internal fun ExploreSightMap(
                         ) { Text("−", style = MaterialTheme.typography.titleLarge) }
                         IconButton(
                             onClick = {
-                                if (query.isNotBlank()) camera.fit(GeoBounds.fromPoints(mappedPoints))
+                                if (query.isNotBlank()) fitSearch()
                                 else camera.moveTo(GeoPoint(25.0, 15.0), 1.0)
                                 viewport = camera.visibleBounds to camera.integerZoom
                                 overlapMembers = emptyList()
@@ -191,6 +217,7 @@ internal fun ExploreSightMap(
                         ) { Text("↺", style = MaterialTheme.typography.titleLarge) }
                     }
                 }
+            }
             }
             overlapMembers.forEach { id ->
                 index.findById(id)?.let { place ->

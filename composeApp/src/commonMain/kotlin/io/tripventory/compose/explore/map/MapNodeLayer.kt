@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -285,6 +286,7 @@ fun MapNodeLayer(
     modifier: Modifier = Modifier,
     anchorLookup: (String) -> GeoPoint? = { null },
     nodeMetadata: (MapNode) -> MapNodeMetadata? = { null },
+    showSinglePlaceLabel: Boolean = false,
 ) {
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val palette = remember(darkTheme) { mapNodePaletteFor(darkTheme) }
@@ -311,7 +313,7 @@ fun MapNodeLayer(
     )
 
     val store = LocalPlaceArtStore.current
-    val glyphSizePx = with(density) { 24.dp.roundToPx() }.coerceAtLeast(1)
+    val glyphSizePx = with(density) { 36.dp.roundToPx() }.coerceAtLeast(1)
     // Only individual visible markers request art; stable request keys avoid reloading
     // or rasterizing on every camera frame. The accessibility/bitmap budget is bounded.
     val requests = visibleNodes.asSequence().filter { it.node is MapNode.Place }
@@ -338,6 +340,25 @@ fun MapNodeLayer(
                 textMeasurer = textMeasurer,
                 glyphs = glyphs,
             )
+            if (showSinglePlaceLabel) {
+                visibleNodes.singleOrNull { it.node is MapNode.Place }?.let { item ->
+                    val name = item.metadata?.name?.takeIf { it.isNotBlank() } ?: return@let
+                    val measured = textMeasurer.measure(name, style = TextStyle(color = palette.clusterText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
+                    val horizontal = 8.dp.toPx()
+                    val vertical = 4.dp.toPx()
+                    val labelWidth = measured.size.width + horizontal * 2
+                    val labelHeight = measured.size.height + vertical * 2
+                    if (labelWidth <= size.width - 12.dp.toPx()) {
+                        val x = (item.position.x - labelWidth / 2f).coerceIn(6.dp.toPx(), size.width - labelWidth - 6.dp.toPx())
+                        val below = item.position.y + 26.dp.toPx()
+                        val y = if (below + labelHeight <= size.height) below else item.position.y - 26.dp.toPx() - labelHeight
+                        if (y >= 0f) {
+                            drawRoundRect(palette.clusterFill, Offset(x, y), Size(labelWidth, labelHeight), CornerRadius(8.dp.toPx()))
+                            drawText(measured, topLeft = Offset(x + horizontal, y + vertical))
+                        }
+                    }
+                }
+            }
         }
 
         // Focusable accessibility overlay in prominence order (bounded for stress-test smoothness).
@@ -346,7 +367,7 @@ fun MapNodeLayer(
         } else {
             visibleNodes.subList(0, MAX_FOCUSABLE_OVERLAY_NODES)
         }
-        val focusTargetSizeDp = 32.dp
+        val focusTargetSizeDp = 44.dp
         val halfTargetPx = with(density) { (focusTargetSizeDp / 2).toPx() }
         for (item in focusTargets) {
             val offsetX = (item.position.x - halfTargetPx).roundToInt()
@@ -385,7 +406,7 @@ private fun DrawScope.drawMapNodes(
 ) {
     val placeRadius = 6.dp.toPx()
     val selectedPlaceRadius = 8.5.dp.toPx()
-    val haloRadius = 17.dp.toPx()
+    val haloRadius = 24.dp.toPx()
     val ringStroke = Stroke(width = 2.dp.toPx())
     val clusterRadius = 16.dp.toPx()
     val clusterRingWidth = 3.dp.toPx()
@@ -465,7 +486,7 @@ private fun DrawScope.drawSingleNode(
             val request = item.metadata?.artKey?.let { MarkerArtRequest(it, item.metadata.inkState ?: InkState.GHOST) }
             val glyph = request?.let { glyphs[it] }
             if (glyph != null) {
-                val radius = 15.dp.toPx()
+                val radius = 22.dp.toPx()
                 drawCircle(palette.clusterFill, radius, center)
                 drawCircle(fill, radius, center, style = Stroke(width = 1.5.dp.toPx()))
                 drawImage(glyph, topLeft = Offset(center.x - glyph.width / 2f, center.y - glyph.height / 2f))
