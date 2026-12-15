@@ -135,6 +135,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         page.reload()
         page.getByLabel("Search a place you visited").waitFor()
+        captureResponsiveEvidence("trips-wide", "trips-phone", page.getByLabel("Search a place you visited"))
 
         page.navigate("$webBaseUrl/#/places/visits")
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
@@ -142,12 +143,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.reload()
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
         assertTrue(page.url().endsWith("#/explore/visits"), page.url())
+        captureResponsiveEvidence("visits-wide", "visits-phone", page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first())
 
         page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.getByLabel("Search countries, cities, sights or airports").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("World sets", Page.GetByTextOptions().setExact(true)).waitFor()
+        captureResponsiveEvidence("explore-wide", "explore-phone", page.getByLabel("Search countries, cities, sights or airports"))
     }
 
     private fun assertDarkCanvas() {
