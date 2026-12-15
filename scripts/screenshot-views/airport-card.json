@@ -1,0 +1,22 @@
+{
+  "checkpoints": [
+    [
+      "airport-card-wide",
+      "desktop"
+    ],
+    [
+      "airport-card-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 160,
+      "order": 0,
+      "patterns": [
+        "*airport*"
+      ]
+    }
+  ]
+}
