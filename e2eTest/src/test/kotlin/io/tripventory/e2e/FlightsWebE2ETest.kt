@@ -95,6 +95,25 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
+    fun `requested flight list preview uses several seeded flights`() = withFailureArtifact {
+        if (!evidenceRequested("flight-list-wide") && !evidenceRequested("flight-list-phone")) return@withFailureArtifact
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LO3002", "FRA", "KRK", "2025-03-05T10:00", "2025-03-05T11:45")
+        seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        val card = page.locator("[id^='flight-item-']").first()
+        revealBelow(card)
+        captureEvidence("flight-list-wide")
+        if (evidenceRequested("flight-list-phone")) {
+            page.setViewportSize(390, 844)
+            revealBelow(card)
+            captureEvidence("flight-list-phone")
+        }
+    }
+
+    @Test
     fun `my flights has its filters on top and no separate history timeline`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
@@ -393,6 +412,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         page.fillCompose("Search airports", "EPKK")
         page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
+
+        val airportName = page.getByText("Kraków John Paul II International Airport").first()
+        if (evidenceRequested("airport-card-wide") || evidenceRequested("airport-card-phone")) {
+            airportName.waitFor()
+            captureResponsiveEvidence("airport-card-wide", "airport-card-phone", airportName)
+        }
 
         val connections = page.locator("#airport-connections")
         page.mouse().move(720.0, 500.0)
