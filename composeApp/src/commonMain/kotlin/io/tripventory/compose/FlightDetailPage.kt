@@ -123,39 +123,39 @@ internal fun FlightDetailPage(
             val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
             val heroWide = maxWidth >= 900.dp * scale && routeMap.routes.isNotEmpty()
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            FlightHeaderCard(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
-            val wide = maxWidth >= 760.dp * scale
-            // Measure the columns directly: weighted FlowRow children can request intrinsics
-            // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).
-            val available = if (wide) maxWidth - 17.dp else maxWidth
-            val primaryWidth = if (wide) available * 0.54f else available
-            val secondaryWidth = if (wide) available - primaryWidth else available
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                maxItemsInEachRow = if (wide) 2 else 1,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Column(Modifier.width(primaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
-                    FlightDetailPanel(title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE)) {
-                        if (flight.dateOnly) {
-                            // No scheduled/actual times to compare or correct: editing would invent a clock time.
-                            Text(strings.text(UiTextAviation.FLIGHTD_DATE_ONLY_NOTE), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("flight-detail-date-only-note"))
-                        } else {
-                            FlightDetailSummary(flight, strings)
-                            if (flight.status != "CANCELLED") HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            FlightActualEditor(flight, strings, onComplete, onCancel)
+                FlightHeaderCard(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
+                val wide = maxWidth >= 760.dp * scale
+                // Measure the columns directly: weighted FlowRow children can request intrinsics
+                // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).
+                val available = if (wide) maxWidth - 17.dp else maxWidth
+                val primaryWidth = if (wide) available * 0.54f else available
+                val secondaryWidth = if (wide) available - primaryWidth else available
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    maxItemsInEachRow = if (wide) 2 else 1,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Column(Modifier.width(primaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
+                        FlightDetailPanel(title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE)) {
+                            if (flight.dateOnly) {
+                                // No scheduled/actual times to compare or correct: editing would invent a clock time.
+                                Text(strings.text(UiTextAviation.FLIGHTD_DATE_ONLY_NOTE), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("flight-detail-date-only-note"))
+                            } else {
+                                FlightDetailSummary(flight, strings)
+                                if (flight.status != "CANCELLED") HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                FlightActualEditor(flight, strings, onComplete, onCancel)
+                            }
                         }
                     }
+                    Column(Modifier.width(secondaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        FlightCountryStayCard(flight, api, strings, onCountriesChanged, compactDesktop = heroWide)
+                        FlightTimeZoneCard(flight, origin, destination, strings)
+                        FlightAircraftCard(flight, strings, names)
+                        FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
+                    }
                 }
-                Column(Modifier.width(secondaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    FlightCountryStayCard(flight, api, strings, onCountriesChanged, compactDesktop = heroWide)
-                    FlightTimeZoneCard(flight, origin, destination, strings)
-                    FlightAircraftCard(flight, strings, names)
-                    FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
-                }
-            }
             }
         }
         FlightActionsRow(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, onRemoved)
@@ -255,7 +255,7 @@ private fun FlightHeaderRoute(
         } else {
             // Cap the route's internal line length rather than stretching text to the outer edges.
             val routeWidth = minOf(maxWidth, 608.dp * scale)
-            val connectorWidth = (routeWidth * if (wide) 0.32f else 0.20f).coerceIn(48.dp * scale, (if (wide) 184.dp else 120.dp) * scale)
+            val connectorWidth = (routeWidth * (if (wide) 0.32f else 0.20f)).coerceIn(48.dp * scale, (if (wide) 184.dp else 120.dp) * scale)
             val cardWidth = (routeWidth - connectorWidth) / 2
             Row(Modifier.width(routeWidth).testTag("flight-detail-route-horizontal"), verticalAlignment = Alignment.CenterVertically) {
                 AirportColumn(origin, airports, counters[airports[origin]?.geoEntityId], departure, Modifier.width(cardWidth), onOpenPlace, wide)
@@ -301,14 +301,14 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
     fun closeDetails() {
         showDetails = false
     }
-    val interaction = modifier.padding(horizontal = 4.dp)
-        .clip(MaterialTheme.shapes.medium)
+    val inset = modifier.padding(horizontal = 4.dp)
+    val interaction = (if (hero) inset.clip(MaterialTheme.shapes.medium) else inset)
         .clickable(role = Role.Button, onClickLabel = strings.text(UiTextAviation.AIRPORT_PROFILE)) { showDetails = true }
         .semantics { if (rarityDescription.isNotEmpty()) stateDescription = rarityDescription }
     val city = airport.cityName?.takeIf { it.isNotBlank() } ?: airport.name
     if (hero) {
         // The entire endpoint remains interactive, but only the airport code needs a rarity frame.
-        val accent = if (rarity.isVaulted) Color(0xFFD4A017) else rarity.tier?.accent() ?: MaterialTheme.colorScheme.outline
+        val accent = airportRarityAccent(airport)
         Column(interaction.testTag("airport-card-$iata").padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             AirportRouteFacts(iata, city, time, rarity.isVaulted, hero = true, accent = accent)
         }

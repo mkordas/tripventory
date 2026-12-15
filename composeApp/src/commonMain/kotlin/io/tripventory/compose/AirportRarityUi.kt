@@ -127,12 +127,19 @@ internal fun Modifier.rarityGlow(rarity: RarityTier?, breathing: Boolean = false
     }
 }
 
+/** Vaulted airports use their existing crest colour; otherwise the canonical tier or a neutral outline. */
+@Composable
+internal fun airportRarityAccent(airport: AirportSnapshotEntryDto): Color {
+    val rarity = airport.displayRarity()
+    return if (rarity.isVaulted) CrestGold else rarity.tier?.accent() ?: MaterialTheme.colorScheme.outline
+}
+
 /** An airport card framed and softly glowing in its tier colour, like the country card. Airports without a tier get a plain outline. */
 @Composable
 internal fun AirportRarityCard(airport: AirportSnapshotEntryDto, modifier: Modifier = Modifier, compact: Boolean = false, content: @Composable () -> Unit) {
     val vaulted = airport.displayRarity()
     val tier = vaulted.tier
-    val accent = if (vaulted.isVaulted) CrestGold else tier?.accent() ?: MaterialTheme.colorScheme.outline
+    val accent = airportRarityAccent(airport)
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
