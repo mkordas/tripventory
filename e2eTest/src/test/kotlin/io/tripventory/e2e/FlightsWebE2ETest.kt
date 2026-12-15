@@ -371,7 +371,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             route.fulfill(
                 Route.FulfillOptions().setStatus(200).setContentType("application/json")
                     .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
-                    .setBody("""{"current":{"temperature_2m":4.0,"wind_speed_10m":12.0,"weather_code":2,"apparent_temperature":1.0,"wind_gusts_10m":22.0,"relative_humidity_2m":84}}""")
+                    .setBody("""{"current":{"temperature_2m":4.0,"wind_speed_10m":12.0,"weather_code":2,"is_day":1,"apparent_temperature":1.0,"wind_gusts_10m":22.0,"relative_humidity_2m":84}}""")
             )
         }
         seedManualFlight("LO3001", "KRK", "FRA", "2025-03-01T08:00", "2025-03-01T09:45")
@@ -426,6 +426,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 kotlin.math.abs(weatherBounds.y - airportBounds.y) <= 2 &&
                 weatherBounds.width < airportBounds.width &&
                 kotlin.math.abs(weatherBounds.height - airportBounds.height) <= 2 &&
+                // This short seeded profile needs no tall, mostly empty desktop cards.
+                weatherBounds.height <= 290 &&
                 feelsLike.y > temperature.y && wind.y > feelsLike.y && gusts.y > wind.y &&
                 humidity.x > wind.x && kotlin.math.abs(humidity.y - wind.y) <= 4
         }
@@ -445,6 +447,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val left = temperature.boundingBox()
             val right = wind.boundingBox()
             left != null && right != null && right.x >= left.x + left.width - 1 &&
+                right.x - (left.x + left.width) <= 90 &&
                 kotlin.math.abs((left.y + left.height / 2) - (right.y + right.height / 2)) <= 32
         }
         page.waitForCondition {

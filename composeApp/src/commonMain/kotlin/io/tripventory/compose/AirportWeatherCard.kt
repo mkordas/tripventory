@@ -147,16 +147,19 @@ private fun WeatherReading(weather: AirportWeather, strings: UiStrings, expanded
             val conditionWidth = maxOf(temperatureWidth, longestConditionWord) + 2.dp
             val windValueWidth = textWidth("${strings.decimal(weather.windKmh, 0)} km/h", typography.titleMedium)
             val windLabelWidth = textWidth(strings.text(UiTextAviation.AIRPORT_WIND), typography.bodyMedium) + 20.dp
-            val windTileWidth = maxOf(windValueWidth, windLabelWidth) + 18.dp
-            if (airportWeatherUsesInline(maxWidth.value, density.fontScale, conditionWidth.value, windTileWidth.value)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val minimumWindWidth = maxOf(windValueWidth, windLabelWidth) + 26.dp
+            // Balanced columns keep wind nearer temperature, but never squeeze either value.
+            val rowWidth = minOf(maxWidth, 360.dp)
+            val windTileWidth = maxOf(minimumWindWidth, minOf((rowWidth - 8.dp) * 0.46f, rowWidth - 60.dp - conditionWidth))
+            if (airportWeatherUsesInline(rowWidth.value, density.fontScale, conditionWidth.value, windTileWidth.value)) {
+                Row(Modifier.width(rowWidth), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CurrentCondition(weather, strings, Modifier.weight(1f))
                     Surface(
                         modifier = Modifier.width(windTileWidth),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         shape = MaterialTheme.shapes.medium
                     ) {
-                        WindReading(weather, strings, Modifier.padding(8.dp), showGusts = false)
+                        WindReading(weather, strings, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), showGusts = false)
                     }
                 }
             } else {
@@ -207,20 +210,20 @@ private fun DesktopWeatherReading(weather: AirportWeather, strings: UiStrings) {
 @Composable
 private fun CurrentCondition(weather: AirportWeather, strings: UiStrings, modifier: Modifier, hero: Boolean = false) {
     val colors = MaterialTheme.colorScheme
-    val sunny = weather.conditionKey == UiTextAviation.WEATHER_CLEAR
+    val sunny = weather.conditionKey == UiTextAviation.WEATHER_CLEAR && weather.isDay == true
     Row(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(if (hero) 16.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (hero) {
-            WeatherIllustration(weather.conditionKey, iconSize = 64.dp)
+            WeatherIllustration(weather.conditionKey, weather.isDay, iconSize = 64.dp)
         } else {
             Surface(
                 color = if (sunny) colors.tertiaryContainer else colors.surfaceContainerHigh,
                 shape = MaterialTheme.shapes.medium
             ) {
-                WeatherIllustration(weather.conditionKey, Modifier.padding(6.dp))
+                WeatherIllustration(weather.conditionKey, weather.isDay, Modifier.padding(6.dp))
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -314,15 +317,35 @@ private fun HumidityIllustration() {
 
 /** Original weather pictograms using the shared theme instead of an icon dependency. */
 @Composable
-private fun WeatherIllustration(condition: String, modifier: Modifier = Modifier, iconSize: Dp = 32.dp) {
+private fun WeatherIllustration(condition: String, isDay: Boolean?, modifier: Modifier = Modifier, iconSize: Dp = 32.dp) {
     val colors = MaterialTheme.colorScheme
     if (condition == UiTextAviation.WEATHER_UNKNOWN) {
         Icon(StatIcons.Info, contentDescription = null, modifier = modifier.size(iconSize), tint = colors.onSurfaceVariant)
         return
     }
-    Canvas(modifier.size(iconSize)) {
+    val clearNight = condition == UiTextAviation.WEATHER_CLEAR && isDay == false
+    val iconTag = when {
+        clearNight -> "airport-weather-moon"
+        condition == UiTextAviation.WEATHER_CLEAR && isDay == true -> "airport-weather-sun"
+        else -> "airport-weather-condition-icon"
+    }
+    Canvas(modifier.size(iconSize).testTag(iconTag)) {
         scale(size.width / 64f, size.height / 64f, pivot = Offset.Zero) {
-            if (condition == UiTextAviation.WEATHER_CLEAR) {
+            if (clearNight) {
+                val moon = Path().apply {
+                    moveTo(36f, 7f)
+                    cubicTo(9f, 6f, 1f, 36f, 17f, 51f)
+                    cubicTo(31f, 65f, 53f, 55f, 57f, 37f)
+                    cubicTo(36f, 46f, 19f, 22f, 36f, 7f)
+                    close()
+                }
+                drawPath(moon, colors.primary)
+                drawCircle(colors.onSurface, 2.5f, Offset(48f, 13f))
+                drawCircle(colors.onSurface, 1.5f, Offset(56f, 25f))
+            } else if (condition == UiTextAviation.WEATHER_CLEAR && isDay == null) {
+                // Clear skies, but the provider did not identify day or night.
+                drawCircle(colors.onSurfaceVariant, 17f, Offset(32f, 32f), style = androidx.compose.ui.graphics.drawscope.Stroke(3f))
+            } else if (condition == UiTextAviation.WEATHER_CLEAR) {
                 drawCircle(colors.tertiary, 13f, Offset(32f, 32f))
                 val rays = listOf(Offset(0f, 1f), Offset(1f, 0f), Offset(0.707f, 0.707f), Offset(-0.707f, 0.707f))
                 rays.forEach { ray ->

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -270,6 +271,11 @@ private fun AirportProfileHeader(
     val airport = profile.airport
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-profile-header")) {
         val wide = airportProfileUsesBento(maxWidth.value, LocalDensity.current.fontScale)
+        // Resolve widths before FlowRow measures heights. Weighted children can be
+        // premeasured at a narrower width, inflating the equal-height row.
+        val available = (maxWidth - 12.dp).coerceAtLeast(0.dp)
+        val identityWidth = available * 0.54f
+        val weatherWidth = available - identityWidth - 1.dp
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -277,9 +283,9 @@ private fun AirportProfileHeader(
             maxItemsInEachRow = if (wide) 2 else 1
         ) {
             AirportIdentityCard(profile, collectorView, onOpenUrl,
-                modifier = if (wide) Modifier.weight(0.54f).fillMaxRowHeight() else Modifier.fillMaxWidth())
+                modifier = if (wide) Modifier.width(identityWidth).fillMaxRowHeight() else Modifier.fillMaxWidth())
             AirportWeatherCard(profile.weather, airport.latitude, airport.longitude,
-                modifier = if (wide) Modifier.weight(0.46f).fillMaxRowHeight() else Modifier.fillMaxWidth(), expandedLayout = wide)
+                modifier = if (wide) Modifier.width(weatherWidth).fillMaxRowHeight() else Modifier.fillMaxWidth(), expandedLayout = wide)
         }
     }
 }

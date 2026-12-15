@@ -33,7 +33,8 @@ data class AirportWeather(
     val conditionKey: String,
     val apparentTemperatureC: Double? = null,
     val windGustKmh: Double? = null,
-    val humidityPercent: Double? = null
+    val humidityPercent: Double? = null,
+    val isDay: Boolean? = null
 )
 
 fun interface AirportWeatherSource {
@@ -51,7 +52,8 @@ private data class OpenMeteoCurrent(
     val weather_code: Int? = null,
     val apparent_temperature: Double? = null,
     val wind_gusts_10m: Double? = null,
-    val relative_humidity_2m: Double? = null
+    val relative_humidity_2m: Double? = null,
+    val is_day: Int? = null
 )
 
 private val weatherJson = Json { ignoreUnknownKeys = true }
@@ -65,7 +67,8 @@ internal fun parseOpenMeteo(body: String): AirportWeather? {
         conditionKey = weatherConditionKey(current.weather_code ?: return null),
         apparentTemperatureC = current.apparent_temperature?.takeIf { it.isFinite() },
         windGustKmh = current.wind_gusts_10m?.takeIf { it.isFinite() && it >= 0.0 },
-        humidityPercent = current.relative_humidity_2m?.takeIf { it in 0.0..100.0 }
+        humidityPercent = current.relative_humidity_2m?.takeIf { it in 0.0..100.0 },
+        isDay = when (current.is_day) { 0 -> false; 1 -> true; else -> null }
     )
 }
 
@@ -93,7 +96,7 @@ internal class OpenMeteoWeatherSource(
         val response = client.get("$baseUrl/v1/forecast") {
             parameter("latitude", latitude)
             parameter("longitude", longitude)
-            parameter("current", "temperature_2m,wind_speed_10m,weather_code,apparent_temperature,wind_gusts_10m,relative_humidity_2m")
+            parameter("current", "temperature_2m,wind_speed_10m,weather_code,apparent_temperature,wind_gusts_10m,relative_humidity_2m,is_day")
             parameter("temperature_unit", "celsius")
             parameter("wind_speed_unit", "kmh")
         }

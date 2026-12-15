@@ -4,6 +4,12 @@ on:
   pull_request_target:
     types: [labeled]
   workflow_dispatch:
+    inputs:
+      operation:
+        description: Setup labels or verify the stored owner token without starting compute
+        type: choice
+        options: [setup-labels, check-token]
+        default: setup-labels
 permissions: {}
 # Only explicit owner requests run. Build work never holds the machine-control lock.
 env:
@@ -14,7 +20,7 @@ env:
 
 jobs:
   setup-labels:
-    if: github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && github.ref_name == github.event.repository.default_branch
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'setup-labels' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions:
@@ -28,6 +34,23 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/labels" -f name=preview -f color=0E8A16 -f description='Request current PR revision in the shared preview'
           gh api --silent "repos/$GITHUB_REPOSITORY/labels/preview-stop" ||
             gh api "repos/$GITHUB_REPOSITORY/labels" -f name=preview-stop -f color=B60205 -f description='Stop the shared preview now'
+
+  check-token:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'check-token' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    environment: tripventory-preview
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify the actual stored owner token (no Codespace start)
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+        run: bash scripts/preview-auth.sh
 
   fast:
     if: >-

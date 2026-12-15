@@ -42,6 +42,15 @@ class FlightDetailSupportTest {
     }
 
     @Test
+    fun `day night and unknown phase are decoded without guessing`() {
+        fun reading(phase: String) = assertNotNull(parseOpenMeteo("""{"current":{"temperature_2m":4.0,"wind_speed_10m":12.0,"weather_code":0$phase}}"""))
+        assertEquals(true, reading(",\"is_day\":1").isDay)
+        assertEquals(false, reading(",\"is_day\":0").isDay)
+        assertNull(reading(",\"is_day\":2").isDay)
+        assertNull(reading("").isDay)
+    }
+
+    @Test
     fun `incomplete or broken weather answers are unavailable`() {
         assertNull(parseOpenMeteo("""{"current":{"wind_speed_10m":5.0}}"""))
         assertNull(parseOpenMeteo("""{"current":{"temperature_2m":4.0,"weather_code":2}}"""))

@@ -37,8 +37,20 @@ def save():
 def out(x):
     print(json.dumps(x))
 if a[0] == "api":
-    path = next(x for x in a[1:] if x.startswith(("repos/", "user/")))
-    if "/actions/workflows/pr-preview.yml/runs?" in path:
+    path = next(x for x in a[1:] if x == "user" or x.startswith(("repos/", "user/")))
+    if path == "user":
+        if "--include" in a:
+            print("HTTP/2.0 200 OK")
+            print("X-OAuth-Scopes: " + os.environ.get("MOCK_SCOPES", "codespace"))
+            print()
+            out({"login":"owner"})
+        else:
+            print(os.environ.get("MOCK_TOKEN_OWNER", "owner"))
+    elif path == "user/codespaces/tv-managed?internal=true&refresh=true":
+        print("HTTP/2.0 500 Internal Server Error")
+        print("sensitive fake response body")
+        sys.exit(1)
+    elif "/actions/workflows/pr-preview.yml/runs?" in path:
         latest = int(os.environ.get("MOCK_LATEST", "10"))
         out({"workflow_runs":[
           {"run_number":999,"run_attempt":1,"id":999,"actor":{"login":"other"},"display_title":"TV preview request preview PR 1"},
@@ -112,6 +124,8 @@ elif a[:2] == ["run", "download"]:
 elif a[:2] == ["codespace","ports"] and "--json" in a:
     out([{"sourcePort":8081,"visibility":"private","browseUrl":"https://tv-managed-8081.app.github.dev"}])
 elif a[:2] == ["codespace","ssh"]:
+    if mode == "tunnel-failed" and a[-1] == "true":
+        sys.exit(1)
     if " check " in a[-1]:
         if mode == "probe-corrupt":
             sys.exit(1)
@@ -156,7 +170,7 @@ class PreviewControlsTest(unittest.TestCase):
             "GITHUB_RUN_NUMBER": "10",
             "GITHUB_RUN_ATTEMPT": "1",
             "RUNNER_TEMP": str(self.directory),
-            "GH_TOKEN": "fake-personal-token",
+            "GH_TOKEN": "ghp_fake-test-token",
             "PREVIEW_CONTROL_TOKEN": "fake-control-token",
             "MOCK_LOG": str(self.log),
             "MOCK_STATE": str(self.state),
@@ -314,6 +328,37 @@ class PreviewControlsTest(unittest.TestCase):
         self.assertIn("devcontainer_path=.devcontainer/preview-cached/devcontainer.json", creates[0])
         self.assertIn("idle_timeout_minutes=5", creates[0])
         self.assertIn("url=https://tv-managed-8081.app.github.dev/", self.output.read_text())
+
+    def test_fine_grained_token_never_contacts_codespaces(self):
+        result = self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview", GH_TOKEN="github_pat_fake")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("fine-grained", result.stderr)
+        self.assertFalse(any(any("/codespaces" in arg for arg in c) for c in self.commands()))
+
+    def test_classic_token_requires_full_codespace_scope(self):
+        result = self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview", MOCK_SCOPES="codespace:secrets, public_repo")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("full codespace scope", result.stderr)
+        self.assertFalse(any(any("/codespaces" in arg for arg in c) for c in self.commands()))
+
+    def test_classic_token_must_belong_to_owner(self):
+        result = self.run_script("preview-launch.sh", "absent", PREVIEW_MODE="preview", MOCK_TOKEN_OWNER="other")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("does not belong", result.stderr)
+        self.assertFalse(any(any("/codespaces" in arg for arg in c) for c in self.commands()))
+
+    def test_standalone_token_check_does_not_allocate_or_wake(self):
+        self.succeeded(self.run_script("preview-auth.sh", "exact", MOCK_SCOPES="public_repo, codespace"))
+        self.assertFalse(any("POST" in c or c[0] == "codespace" for c in self.commands()))
+
+    def test_tunnel_failure_is_distinguished_and_cleanup_attempted(self):
+        result = self.run_script("preview-launch.sh", "tunnel-failed", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("handshake failed before any Tripventory command", result.stderr)
+        self.assertIn("HTTP/2.0 500", result.stderr)
+        self.assertNotIn("sensitive fake response body", result.stderr + result.stdout)
+        self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+        self.assertFalse(any(c[:2] == ["codespace", "cp"] for c in self.commands()))
 
     def test_missing_personal_token_does_not_contact_codespaces(self):
         self.assertNotEqual(0, self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview", GH_TOKEN="").returncode)
