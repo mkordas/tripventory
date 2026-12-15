@@ -3,10 +3,16 @@ package io.tripventory.compose
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
@@ -94,60 +100,101 @@ internal fun FlightDiscoveryPrompts(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().testTag("flight-discovery-prompts")
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Star, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
                 Text(strings.text(UiTextDiscovery.CONTEXT_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Text(prompts.size.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            prompts.forEachIndexed { index, prompt ->
-                key(prompt.key) {
-                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Column(Modifier.fillMaxWidth().testTag("flight-discovery-${prompt.kind.lowercase()}"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // The same tappable airport and sight chips (with their popups) as in the Discovery Inbox.
-                        val pin = DiscoveryPromptLogic.pinOf(prompt)
-                        DiscoveryPromptContent(
-                            prompt = prompt,
-                            strings = strings,
-                            sightCategory = pin,
-                            airportTier = { iata -> airports[iata]?.displayRarity()?.tier },
-                            onAirport = { airportCard = it },
-                            onSight = { sight -> sightCard = sight; sightCardCategory = pin },
-                            modifier = Modifier.testTag("flight-discovery-sentence")
-                        )
-                        DiscoveryPromptLogic.defaultNote(prompt)?.let {
-                            Text(strings.text(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            if (DiscoveryPromptLogic.canAnswerStay(prompt)) {
-                                FilledTonalButton(
-                                    enabled = !busy,
-                                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface),
-                                    onClick = { run({ api.setFlightStayOverride(prompt.flightId, "COUNT") }, changed = true) },
-                                    modifier = Modifier.testTag("flight-discovery-count")
-                                ) { Text(strings.text(UiTextDiscovery.ACTION_STAY)) }
-                                OutlinedButton(
-                                    enabled = !busy,
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                                    onClick = { run({ api.setFlightStayOverride(prompt.flightId, "TRANSIT") }, changed = true) },
-                                    modifier = Modifier.testTag("flight-discovery-transit")
-                                ) { Text(strings.text(UiTextDiscovery.ACTION_TRANSIT)) }
-                            }
-                            if (DiscoveryPromptLogic.canRegisterVisit(prompt)) {
-                                DiscoveryVisitButton(
-                                    enabled = !busy,
-                                    onClick = { visitFor = prompt },
-                                    label = strings.text(UiTextDiscovery.ACTION_VISITED),
-                                    modifier = Modifier.testTag("flight-discovery-visited")
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                // Reserve space for translated action labels and larger accessibility font scales.
+                val wide = maxWidth >= 740.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    prompts.forEachIndexed { index, prompt ->
+                        key(prompt.key) {
+                            val interval = DiscoveryPromptLogic.nearbyInterval(prompt)
+                            val previous = prompts.getOrNull(index - 1)?.let(DiscoveryPromptLogic::nearbyInterval)
+                            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+                            if (interval != null && interval != previous) {
+                                Text(
+                                    strings.text(UiTextDiscovery.NEARBY_INTERVAL, DiscoveryPromptLogic.duration(interval.minutes)),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(top = 4.dp).testTag("flight-discovery-interval")
                                 )
                             }
-                            TextButton(
-                                enabled = !busy,
-                                onClick = { run({ api.dismissDiscoveryPrompt(prompt.key) }, changed = false) },
-                                modifier = Modifier.testTag("flight-discovery-dismiss"),
-                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
-                            ) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
+                            val pin = DiscoveryPromptLogic.pinOf(prompt)
+                            val message: @Composable () -> Unit = {
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    DiscoveryPromptContent(
+                                        prompt = prompt,
+                                        strings = strings,
+                                        sightCategory = pin,
+                                        airportTier = { iata -> airports[iata]?.displayRarity()?.tier },
+                                        onAirport = { airportCard = it },
+                                        onSight = { sight -> sightCard = sight; sightCardCategory = pin },
+                                        modifier = Modifier.testTag("flight-discovery-sentence"),
+                                        distanceOnly = interval != null
+                                    )
+                                    DiscoveryPromptLogic.defaultNote(prompt)?.let {
+                                        Text(strings.text(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            }
+                            val dismiss = { run({ api.dismissDiscoveryPrompt(prompt.key) }, changed = false) }
+                            val actions: @Composable () -> Unit = {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                                    if (DiscoveryPromptLogic.canAnswerStay(prompt)) {
+                                        FilledTonalButton(
+                                            enabled = !busy,
+                                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                            onClick = { run({ api.setFlightStayOverride(prompt.flightId, "COUNT") }, changed = true) },
+                                            modifier = Modifier.testTag("flight-discovery-count")
+                                        ) { Text(strings.text(UiTextDiscovery.ACTION_STAY)) }
+                                        OutlinedButton(
+                                            enabled = !busy,
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                            onClick = { run({ api.setFlightStayOverride(prompt.flightId, "TRANSIT") }, changed = true) },
+                                            modifier = Modifier.testTag("flight-discovery-transit")
+                                        ) { Text(strings.text(UiTextDiscovery.ACTION_TRANSIT)) }
+                                    }
+                                    if (DiscoveryPromptLogic.canRegisterVisit(prompt)) {
+                                        DiscoveryVisitButton(
+                                            enabled = !busy,
+                                            onClick = { visitFor = prompt },
+                                            label = strings.text(UiTextDiscovery.ACTION_VISITED),
+                                            modifier = Modifier.testTag("flight-discovery-visited")
+                                        )
+                                    }
+                                }
+                            }
+                            val rowModifier = Modifier.fillMaxWidth().testTag("flight-discovery-${prompt.kind.lowercase()}")
+                            if (wide) {
+                                Row(rowModifier, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) { message() }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.widthIn(max = 300.dp)) { actions() }
+                                        TextButton(enabled = !busy, onClick = dismiss,
+                                            modifier = Modifier.testTag("flight-discovery-dismiss"),
+                                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        ) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
+                                    }
+                                }
+                            } else {
+                                Column(rowModifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Row(verticalAlignment = Alignment.Top) {
+                                        Column(Modifier.weight(1f)) { message() }
+                                        IconButton(enabled = !busy, onClick = dismiss, modifier = Modifier.testTag("flight-discovery-dismiss")) {
+                                            Icon(Icons.Default.Close, contentDescription = strings.text(UiTextDiscovery.ACTION_DISMISS),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                    actions()
+                                }
+                            }
                         }
                     }
                 }
