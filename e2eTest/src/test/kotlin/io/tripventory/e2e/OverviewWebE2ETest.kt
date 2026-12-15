@@ -601,6 +601,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-no-visits").waitFor()
         page.locator("#entity-place-art-ready-ghost").waitFor()
         captureEvidence("signature-matterhorn-ghost-detail-dark")
+        // Rarity provenance is still accessible, but must not clutter the default card.
+        assertEquals(0, page.locator("#entity-because").count())
+        page.locator("#entity-rarity-details").clickCompose()
+        page.locator("#entity-because").waitFor()
+        page.locator("#entity-rarity-details").clickCompose()
+        page.locator("#entity-because").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
 
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-sheet").waitFor()

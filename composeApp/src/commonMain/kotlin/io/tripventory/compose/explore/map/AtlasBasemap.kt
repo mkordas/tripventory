@@ -208,7 +208,7 @@ fun AtlasBasemap(
                 val p = camera.project(point)
                 Rect(p.x - 78.dp.toPx(), p.y - 28.dp.toPx(), p.x + 78.dp.toPx(), p.y + 58.dp.toPx())
             } + Rect(size.width - controlsWidth, 0f, size.width, controlsHeight)
-            drawCountryLabels(labelRegions, names, labelMeasurer, darkTheme, avoided, camera::project)
+            drawCountryLabels(labelRegions, names, labelMeasurer, darkTheme, avoided, project = camera::project)
         }
     }
 }

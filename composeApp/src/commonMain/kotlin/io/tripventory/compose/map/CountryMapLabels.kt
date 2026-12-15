@@ -14,7 +14,44 @@ import io.tripventory.shared.explore.GeoPoint
 
 /** Label candidates are derived from the bundled polygons, never guessed from bounding-box centres. */
 internal data class CountryLabelAnchor(val point: GeoPoint, val clearanceDegrees: Double)
-internal data class CountryLabelRegion(val key: String, val anchors: List<CountryLabelAnchor>)
+internal data class CountryLabelRegion(val key: String, val anchors: List<CountryLabelAnchor>, val ring: WorldMapRing)
+
+/**
+ * The label centre must lie inside the projected country, and no outline segment may
+ * intersect its padded rectangle. Unlike an inscribed circle, this permits long narrow
+ * labels inside long narrow countries. The slab test also rejects concave notches.
+ */
+internal fun countryLabelRectFits(rect: Rect, outline: List<Offset>): Boolean {
+    if (outline.size < 3) return false
+    val center = rect.center
+    var inside = false
+    var previous = outline.last()
+    for (point in outline) {
+        if ((point.y > center.y) != (previous.y > center.y) &&
+            center.x < (previous.x - point.x) * (center.y - point.y) / (previous.y - point.y) + point.x) {
+            inside = !inside
+        }
+        // Fast bounding-box rejection before testing intersection with the rectangle.
+        if (maxOf(previous.x, point.x) >= rect.left && minOf(previous.x, point.x) <= rect.right &&
+            maxOf(previous.y, point.y) >= rect.top && minOf(previous.y, point.y) <= rect.bottom) {
+            var low = 0f
+            var high = 1f
+            fun clipAxis(start: Float, end: Float, min: Float, max: Float): Boolean {
+                val delta = end - start
+                if (delta == 0f) return start in min..max
+                val a = (min - start) / delta
+                val b = (max - start) / delta
+                low = maxOf(low, minOf(a, b))
+                high = minOf(high, maxOf(a, b))
+                return low <= high
+            }
+            if (clipAxis(previous.x, point.x, rect.left, rect.right) &&
+                clipAxis(previous.y, point.y, rect.top, rect.bottom)) return false
+        }
+        previous = point
+    }
+    return inside
+}
 
 /** Minimum angular distance to the source outline, in a local latitude-corrected plane. */
 internal fun countryLabelClearance(ring: WorldMapRing, point: GeoPoint): Double {
@@ -79,7 +116,7 @@ internal fun countryLabelRegions(rings: List<WorldMapRing>): List<CountryLabelRe
                 }
             }
         }
-        if (anchors.isEmpty()) null else (width * height) to CountryLabelRegion(ring.countryKey, anchors.sortedByDescending { it.clearanceDegrees })
+        if (anchors.isEmpty()) null else (width * height) to CountryLabelRegion(ring.countryKey, anchors.sortedByDescending { it.clearanceDegrees }, ring)
     }.sortedByDescending { it.first }.map { it.second }
 
 /** Fixed screen-size, localized labels, collision-free with markers, controls and each other. */
@@ -89,6 +126,7 @@ internal fun DrawScope.drawCountryLabels(
     textMeasurer: TextMeasurer,
     dark: Boolean,
     excluded: List<Rect>,
+    priorityKeys: Set<String> = emptySet(),
     project: (GeoPoint) -> Offset,
 ) {
     val margin = 8.dp.toPx()
@@ -99,35 +137,47 @@ internal fun DrawScope.drawCountryLabels(
         fontWeight = FontWeight.Medium,
     )
     var drawn = 0
-    for (region in regions) {
+    for (region in regions.sortedByDescending { it.key in priorityKeys }) {
         if (drawn >= 12) break
         val name = names[region.key]?.takeIf { it.isNotBlank() } ?: continue
         val candidates = region.anchors.map { it to project(it.point) }.filter { (_, p) ->
             p.x in margin..(size.width - margin) && p.y in margin..(size.height - margin)
         }
         if (candidates.isEmpty()) continue
-        val measured = textMeasurer.measure(name, style = style)
-        val halfWidth = measured.size.width / 2f
-        val halfHeight = measured.size.height / 2f
-        for ((anchor, p) in candidates) {
-            // Reserve enough interior space for the label rectangle, not merely its centre.
-            // Sample the local projection in both directions; use the smaller scale.
-            val point = anchor.point
-            val radius = anchor.clearanceDegrees * 0.9
-            val lonRadius = radius / kotlin.math.cos(point.lat * kotlin.math.PI / 180.0).coerceAtLeast(0.05)
-            val vertical = project(GeoPoint((point.lat + radius).coerceAtMost(85.0), point.lon))
-            val horizontal = project(GeoPoint(point.lat, point.lon + lonRadius))
-            val safeRadius = minOf((vertical - p).getDistance(), (horizontal - p).getDistance())
-            val requiredRadius = kotlin.math.sqrt(halfWidth * halfWidth + halfHeight * halfHeight) + 2.dp.toPx()
-            if (safeRadius < requiredRadius) continue
-            val rect = Rect(p.x - halfWidth - margin / 2, p.y - halfHeight - margin / 2,
-                p.x + halfWidth + margin / 2, p.y + halfHeight + margin / 2)
-            if (rect.left < margin || rect.top < margin || rect.right > size.width - margin || rect.bottom > size.height - margin) continue
-            if (occupied.any { it.overlaps(rect) }) continue
-            drawText(measured, topLeft = Offset(p.x - halfWidth, p.y - halfHeight))
-            occupied += rect
-            drawn++
-            break
+        // Project the outline only if the fast interior-circle test cannot fit a label.
+        val outline by lazy {
+            region.ring.coordinates.asList().chunked(2).mapNotNull { pair ->
+                if (pair.size == 2) project(GeoPoint(pair[1].toDouble(), pair[0].toDouble())) else null
+            }
+        }
+        var placed = false
+        // Keep the normal type size first. A compact but legible size is allowed for small countries.
+        for (fontSize in listOf(11.sp, 10.sp)) {
+            val measured = textMeasurer.measure(name, style = style.copy(fontSize = fontSize))
+            val halfWidth = measured.size.width / 2f
+            val halfHeight = measured.size.height / 2f
+            for ((anchor, p) in candidates) {
+                val rect = Rect(p.x - halfWidth - margin / 2, p.y - halfHeight - margin / 2,
+                    p.x + halfWidth + margin / 2, p.y + halfHeight + margin / 2)
+                if (rect.left < margin || rect.top < margin || rect.right > size.width - margin || rect.bottom > size.height - margin) continue
+                if (occupied.any { it.overlaps(rect) }) continue
+                val point = anchor.point
+                val radius = anchor.clearanceDegrees * 0.9
+                val lonRadius = radius / kotlin.math.cos(point.lat * kotlin.math.PI / 180.0).coerceAtLeast(0.05)
+                val vertical = project(GeoPoint((point.lat + radius).coerceAtMost(85.0), point.lon))
+                val horizontal = project(GeoPoint(point.lat, point.lon + lonRadius))
+                val safeRadius = minOf((vertical - p).getDistance(), (horizontal - p).getDistance())
+                val requiredRadius = kotlin.math.sqrt(halfWidth * halfWidth + halfHeight * halfHeight) + 2.dp.toPx()
+                val inkBounds = Rect(p.x - halfWidth - 1.dp.toPx(), p.y - halfHeight - 1.dp.toPx(),
+                    p.x + halfWidth + 1.dp.toPx(), p.y + halfHeight + 1.dp.toPx())
+                if (safeRadius < requiredRadius && !countryLabelRectFits(inkBounds, outline)) continue
+                drawText(measured, topLeft = Offset(p.x - halfWidth, p.y - halfHeight))
+                occupied += rect
+                drawn++
+                placed = true
+                break
+            }
+            if (placed) break
         }
     }
 }

@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.rememberTextMeasurer
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.art.ArtLod
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.LocalPlaceArtStore
@@ -91,6 +92,7 @@ internal fun EntityGeometryMap(
     artState: InkState = InkState.GHOST,
     placeLabel: String? = null,
     sidePanel: Boolean = false,
+    priorityCountryNames: Set<String> = emptySet(),
 ) {
     val store = LocalPlaceArtStore.current
     var drawing by remember(store, artKey) { mutableStateOf(store.getSyncOrNull(artKey)) }
@@ -110,6 +112,12 @@ internal fun EntityGeometryMap(
     val markerDrawing = drawing?.takeIf { markerPoint != null }
     val language = LocalUiStrings.current.language
     val names = remember(language) { TerritoryNames.allFor(language) }
+    val priorityKeys = remember(names, priorityCountryNames) {
+        val englishNames = TerritoryNames.allFor(UiLanguages.fromTag("en"))
+        names.keys.filterTo(linkedSetOf()) { key ->
+            priorityCountryNames.any { name -> name.equals(names[key], ignoreCase = true) || name.equals(englishNames[key], ignoreCase = true) }
+        }
+    }
     val visible = remember(allRings) { WorldMapData.visibleRings(sourceRings = allRings) }
     val labelRegions = remember(visible, markerPoint != null) { if (markerPoint != null) countryLabelRegions(visible) else emptyList() }
     val labelMeasurer = rememberTextMeasurer(cacheSize = 32)
@@ -163,7 +171,7 @@ internal fun EntityGeometryMap(
                                 size.width / 2f + 28.dp.toPx(), size.height / 2f + 28.dp.toPx()),
                             Rect(0f, size.height - 44.dp.toPx(), size.width.coerceAtMost(250.dp.toPx()), size.height),
                         )
-                        drawCountryLabels(labelRegions, names, labelMeasurer, dark, avoided) { point ->
+                        drawCountryLabels(labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
                             val lon = point.lon + 360.0 * kotlin.math.round((markerPoint.longitude - point.lon) / 360.0)
                             val (nx, ny) = WorldMapProjection.projectUnwrapped(lon, point.lat)
                             Offset(nx * widthPx * viewport.zoom + viewport.translateX, ny * baseHeight * viewport.zoom + viewport.translateY)

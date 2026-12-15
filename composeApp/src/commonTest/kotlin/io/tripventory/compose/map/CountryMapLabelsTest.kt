@@ -1,6 +1,9 @@
 package io.tripventory.compose.map
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import io.tripventory.shared.explore.GeoPoint
@@ -31,6 +34,22 @@ class CountryMapLabelsTest {
         val edge = countryLabelClearance(square, GeoPoint(2.0, 0.1))
         assertTrue(center > 1.9)
         assertTrue(edge < 0.11)
+    }
+
+    @Test
+    fun elongatedCountryFitsLabelWithoutCrossingItsBorder() {
+        val outline = listOf(Offset(0f, 0f), Offset(100f, 0f), Offset(100f, 20f), Offset(0f, 20f))
+        assertTrue(countryLabelRectFits(Rect(20f, 4f, 80f, 16f), outline))
+        assertFalse(countryLabelRectFits(Rect(20f, 4f, 101f, 16f), outline))
+        assertFalse(countryLabelRectFits(Rect(110f, 4f, 150f, 16f), outline))
+    }
+
+    @Test
+    fun concaveBorderCannotCrossLabelEvenWhenItsCentreIsInside() {
+        val outline = listOf(Offset(0f, 0f), Offset(100f, 0f), Offset(100f, 100f),
+            Offset(60f, 100f), Offset(60f, 35f), Offset(45f, 35f), Offset(45f, 100f), Offset(0f, 100f))
+        assertFalse(countryLabelRectFits(Rect(10f, 20f, 75f, 50f), outline))
+        assertTrue(countryLabelRectFits(Rect(10f, 5f, 75f, 20f), outline))
     }
 
     @Test

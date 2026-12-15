@@ -33,6 +33,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
@@ -94,6 +97,7 @@ internal fun EntityDetailPage(
     // Buttons that remove themselves (or the form they sit in) release focus first: Compose Web throws 'layouts are not part of the same hierarchy' otherwise.
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var entity by remember(entityId) { mutableStateOf<EntityDetailDto?>(null) }
+    var showRarityDetails by remember(entityId) { mutableStateOf(false) }
     var missing by remember(entityId) { mutableStateOf(false) }
     var loadFailed by remember(entityId) { mutableStateOf(false) }
     var reload by remember { mutableStateOf(0) }
@@ -141,6 +145,7 @@ internal fun EntityDetailPage(
                                 artState = if (card.visited) InkState.INKED else InkState.GHOST,
                                 placeLabel = card.name.takeIf { card.entityType == "ATTRACTION" },
                                 sidePanel = side,
+                                priorityCountryNames = (card.countrySides + card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }).map { it.name }.toSet(),
                             )
                         }
                     }
@@ -183,8 +188,21 @@ internal fun EntityDetailPage(
                                                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                                         RarityBadge(tier)
                                                         card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("entity-tp")) }
+                                                        if (!card.rarityBecause.isNullOrBlank()) {
+                                                            IconToggleButton(
+                                                                checked = showRarityDetails,
+                                                                onCheckedChange = { showRarityDetails = it },
+                                                                modifier = Modifier.size(48.dp).testTag("entity-rarity-details"),
+                                                            ) {
+                                                                Icon(Icons.Filled.Info, contentDescription = strings.text(UiTextEntity.RARITY_DETAILS),
+                                                                    modifier = Modifier.size(18.dp), tint = if (showRarityDetails) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                                                            }
+                                                        }
                                                     }
-                                                    card.rarityBecause?.let { Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-because")) }
+                                                    if (showRarityDetails) card.rarityBecause?.let {
+                                                        Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-because"))
+                                                    }
                                                 } else {
                                                     Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-rarity"))
                                                 }
