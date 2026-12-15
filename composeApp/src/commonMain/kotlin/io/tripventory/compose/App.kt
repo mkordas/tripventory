@@ -558,7 +558,14 @@ fun App(
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
                             airportCounters = airportCounters,
                             onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
-                            onOpenOptions = if (expandedLayout) null else ({ showOptionsDialog = true })
+                            onOpenOptions = if (expandedLayout) null else ({ showOptionsDialog = true }),
+                            onQuickCapture = { showQuickCapture = true },
+                            travelApi = activeTravelDataApi,
+                            onVisitsChanged = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            }
                         )
                     }
                 }

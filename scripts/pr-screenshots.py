@@ -15,6 +15,8 @@ VIEWS = {
     "overview": [("dark-only-overview-wide", "desktop"), ("dark-only-overview-phone", "mobile")],
     "flights": [("flight-list-wide", "desktop"), ("flight-list-phone", "mobile")],
     "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile"), ("flight-detail-airport-details-wide-dark", "desktop"), ("flight-detail-source-phone-dark", "mobile")],
+    "flight-questions": [("flight-questions-wide-dark", "desktop"), ("flight-questions-phone-dark", "mobile")],
+    "flight-nearby-sights": [("flight-nearby-sights-wide-dark", "desktop"), ("flight-nearby-sight-dialog-dark", "desktop"), ("flight-nearby-sights-phone-dark", "mobile"), ("flight-nearby-visit-dialog-phone-dark", "mobile")],
     "airline-brand": [("flight-detail-wordmark-wide-dark", "desktop"), ("flight-detail-wordmark-phone-dark", "mobile"), ("flight-detail-wordmark-phone-dark-3x", "mobile-3x")],
     "airport-weather": [("airport-weather-wide", "desktop"), ("airport-weather-phone", "mobile")],
     "atlas-header": [("atlas-header-wide-dark", "desktop"), ("atlas-header-phone-dark", "mobile")],
@@ -42,6 +44,7 @@ RULES = [
     (r"overviewworldmark|worldmark", ("atlas-header",)),
     (r"homeworldcollections", ("atlas-header", "collections")),
     (r"airportconnection", ("airport-connections",)),
+    (r"discoveryprompt|flightdiscovery", ("flight-questions", "flight-nearby-sights")),
     (r"flightairline|airlineraster|airlineLogo|catalogue/airline-", ("airline-brand",)),
     (r"flightdetail|aviationweather|flightweather", ("flight-detail",)),
     (r"flightlist|flightscreen|flightpage|/flights?/|flightsweb", ("flights", "flight-detail")),
@@ -139,6 +142,21 @@ class StalePlan(ValueError):
     """An obsolete request is not a functional CI failure."""
 
 
+def tested_merge_base(head, revision):
+    """Use the immutable tested merge object, not a possibly older event payload base."""
+    if not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (head, revision)):
+        raise ValueError("Invalid expected head or revision.")
+    actual = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    if actual != revision:
+        raise ValueError("Checked-out revision does not match the workflow revision.")
+    # Raw commit headers also work with a shallow checkout; ignore the message.
+    headers = subprocess.check_output(["git", "cat-file", "-p", "HEAD"], text=True).split("\n\n", 1)[0]
+    parents = [line.removeprefix("parent ") for line in headers.splitlines() if line.startswith("parent ")]
+    if len(parents) != 2 or parents[1] != head or not re.fullmatch(r"[0-9a-f]{40}", parents[0]):
+        raise ValueError("Unexpected tested merge parents.")
+    return parents[0]
+
+
 def live(repo, pr, head, revision, base):
     if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(r"[0-9a-f]{40}", base):
         raise ValueError("Invalid PR or revision.")
@@ -187,7 +205,7 @@ def scenario_filters(root, views):
             match = re.search(r"fun \x60([^\x60]+)\x60\(", line)
             if match:
                 method = path.stem + "." + match[1]
-            capture = re.search(r'captureEvidence\("([a-z0-9-]+)"\)', line)
+            capture = re.search(r'captureEvidence\("([a-z0-9-]+)"(?:, stable = true)?\)', line)
             responsive = re.search(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', line)
             for view in (capture.groups() if capture else responsive.groups() if responsive else ()):
                 if not method or view in owners:
@@ -210,6 +228,9 @@ def main():
         cmd.add_argument("--revision", required=True)
         cmd.add_argument("--base", required=True)
         cmd.add_argument("--dir", required=True, type=Path)
+    cmd = sub.add_parser("tested-base")
+    cmd.add_argument("--head", required=True)
+    cmd.add_argument("--revision", required=True)
     cmd = sub.add_parser("set-body")
     cmd.add_argument("--body", required=True, type=Path)
     cmd.add_argument("--spec", required=True)
@@ -222,6 +243,8 @@ def main():
     if args.action == "filters":
         for name in scenario_filters(args.root, json.loads(args.plan.read_text())["views"]):
             print(name)
+    elif args.action == "tested-base":
+        print(tested_merge_base(args.head, args.revision))
     elif args.action == "set-body":
         print(set_field(args.body.read_text(), args.spec.strip().lower()), end="")
     elif args.action == "field":

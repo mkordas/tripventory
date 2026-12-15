@@ -1200,6 +1200,14 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Accept:** Same data gives identical geometry (golden test); 0, 1, 2, 60 and 249 countries; one dominant country does not push others off-canvas (layout scales to fit); Days hidden below 70% coverage; TalkBack/VoiceOver label "Italy, 9 visits, Rare"; 60 fps pan/zoom on the web smoke; no network beyond the existing footprint read.
 - **Verify:** `scripts/check.sh shared '*MappaMundi*'`, `scripts/check.sh composeApp '*MappaMundi*'`, Overview smoke
 
+### TV-359 - Show discovery questions on their road trip and GPX candidate
+**PLANNED** · Med · S · P2 · Depends: TV-352 · Lanes: backend-aviation/discovery, compose-ui/discovery, file/discovery-prompt
+- **Source:** NH-23, AW-07/08/09 · follow-up of TV-352 (flights only: prompts carry no trip or GPX source id yet)
+- **Touch:** `DiscoveryPromptDto` (optional `roadTripId`/`gpxCandidateId`), prompt producer, `RoadTripDetailPage`, `RoadTripGpxImportPanel`, `FlightDiscoveryPrompts`.
+- **Spec:** Where the producer already has an exact road-trip or GPX-candidate source id, expose it and list the open prompts on that trip or candidate with the producer's wording and actions. No new proximity scan, no match by place/date, no inferred path.
+- **Accept:** GPX suggestion cannot create a visit on render; show distance only when the producer supplies it; a dismissed prompt stays gone after reload; open-jaw uses the TV-289 airport trip.
+- **Verify:** `scripts/check.sh composeApp '*DiscoveryPrompt*'`, `scripts/check.sh backend '*Discovery*'`
+
 ### TV-360 - Reveal your traveller Traits and engrave the top two in your Worldmark
 **PLANNED** · High · M · P1 · Depends: TV-351, TV-363 · Lanes: shared-domain/travel-dna, compose-ui/cabinet, file/wrapped-deck
 - **Parallelization:** Use the shared facts from TV-390.
