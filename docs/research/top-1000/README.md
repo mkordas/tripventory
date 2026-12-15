@@ -120,3 +120,19 @@ Validation: JavaScript structural and nomination-pool checks; exactly 3,000 uniq
 - At this snapshot: 2292 editorial-only shortlist rows; remaining rows have source references or catalogue IDs, not necessarily independently rechecked. Semantic review is targeted, not exhaustive. Do not mark the shortlist fully audited until remaining sources and scopes are reviewed. Keep scoring blank pending rubric calibration.
 
 Regression tests: `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`. Eight synthetic-fixture tests executed locally successfully; actual repository TSVs were checked through the GitHub connector in JavaScript, not yet with Python. The repository checkout is unavailable in the local execution environment.
+
+## December 15 thematic audit: UNESCO name cross-check
+
+A token-based shortlist/UNESCO title comparison generated review candidates; no automatic merges. Five duplicate ranking slots removed, five directly sourced attractions added, and 12 existing shortlist nominations linked to checked UNESCO property references. A component's reference to its containing property does not imply the component is separately inscribed. Central Suriname Nature Reserve and Raleighvallen remain a scope-review case rather than an automatic deletion.
+
+| Removed ID | Selected ID | Reason |
+|---|---|---|
+| cyrene | frank-lloyd-wright-taliesin | Retain UNESCO-190; distinct Wright residence and studio. |
+| joya-de-ceren | tulamben-liberty-wreck | Retain UNESCO-675; add accessible historic shipwreck. |
+| leptis-magna | kasha-katuwe-tent-rocks | Retain UNESCO-183; add distinctive volcanic rock cones. |
+| minaret-of-jam | high-line | Retain UNESCO-211; add influential elevated urban park. |
+| sabratha | racetrack-playa | Retain UNESCO-184; add sailing-stone phenomenon distinct from general Death Valley scenery. |
+
+Source corrections: bodh-gaya-mahabodhi-temple, changdeokgung-palace, church-of-peace-swidnica, dinosaur-provincial-park-hoodoos, durham-cathedral, great-himalayan-national-park, huanglong-scenic-area, humayun-s-tomb, kaluts-lut-desert, matera-sassi, seokguram-grotto, suzhou-classical-gardens.
+
+Current snapshot: 3,000 shortlist rows; 2275 editorial-only nominations. The path-filtered Top 1000 research validation workflow runs Python tests and the full structural gate. Previous snapshot `29a87e0` passed that workflow; check the current head separately. Full editorial verification remains incomplete.
