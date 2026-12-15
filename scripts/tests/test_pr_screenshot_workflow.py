@@ -39,7 +39,7 @@ if endpoint.endswith("/dispatches") and "POST" in args:
 elif "/actions/workflows/" in endpoint:
     print(json.dumps([{"workflow_runs": [{"id": 123, "pull_requests": [{"number": 42}]}]}]))
 elif "/contents/.github/workflows/pr-screenshots.yml?ref=" in endpoint:
-    source = state.get("retry_workflow", "on:\\n  workflow_dispatch:\\n    inputs:\\n      previous_base:\\n").encode()
+    source = state.get("retry_workflow", "on:\n  workflow_dispatch:\n    inputs:\n      previous_base:\n").encode()
     print(json.dumps({"encoding": "base64", "type": "file", "size": len(source), "content": base64.b64encode(source).decode()}))
 elif "/contents/scripts/pr-screenshots.py?ref=" in endpoint:
     source = Path(os.environ["FAKE_REGISTRY"]).read_bytes()
