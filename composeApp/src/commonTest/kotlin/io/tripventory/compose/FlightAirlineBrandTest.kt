@@ -242,9 +242,9 @@ class FlightAirlineBrandTest {
         val caledonie = airlineBadgeStyle(160f / 46, false, AirlineMatte.LIGHT,
             "030f901e671c8e0c35c00a6761e3f8447a02b6a7", true)
         assertEquals(AirlineBadgeStyle(112f, 40f, 5f, androidx.compose.ui.graphics.Color(0xFFE0E7F0)), caledonie)
-        val samoa = airlineBadgeStyle(1f, false, AirlineMatte.NONE,
-            "5d67e44bf203df25c8967f878875508adb51d493", true)
-        assertEquals(AirlineBadgeStyle(48f, 48f, 4f, AirlineMatte.NONE.color), samoa)
+        val samoa = airlineBadgeStyle(160f / 49, false, AirlineMatte.NONE,
+            "244cfe08f893ab373d623fc1ce1bb96fb0210da5", true)
+        assertEquals(AirlineBadgeStyle(100f, 40f, 5f, androidx.compose.ui.graphics.Color.White), samoa)
         for (white in listOf(
             "e2638b66ce99f316d8d4b7f4cd727ecc949da6a8",
             "5dc57e420708d9911bb90c9ad050517b8afb7a95",

@@ -34,6 +34,19 @@ def source(candidate, market):
         raw = S["get"](market["asset_url"])
         raster = raw
         revision = "Reviewed direct operator or airport asset, acquired " + datetime.date.today().isoformat()
+        if market["icao"] == "PAO" and market["asset_url"] == "https://samoaairways.com/include/logo.jpg":
+            # Official header combines the whole wordmark with a staff photograph.
+            # Exact source and dimensions are pinned; exclude only the separate photograph.
+            if hashlib.sha1(raw).hexdigest() != "244cfe08f893ab373d623fc1ce1bb96fb0210da5":
+                raise ValueError("Samoa official header changed; re-review")
+            with Image.open(io.BytesIO(raw)) as im:
+                if im.size != (783, 116):
+                    raise ValueError(f"Unexpected Samoa header dimensions {im.size}")
+                crop = im.crop((0, 0, 380, 116))
+                out = io.BytesIO()
+                crop.save(out, format="PNG")
+                raster = out.getvalue()
+                revision += "; official header crop (0,0,380,116), photograph excluded, brand intact"
         if market["icao"] == "TPC" and market["asset_url"] == "https://www.air-caledonie.nc/wp-content/uploads/2022/09/2020-06-Charte-TY-Logo-Horizontal-1.pdf":
             # Official one-page press-kit logo. Render vector page with alpha, crop
             # only the blank document canvas, then export at the supported density.
@@ -124,6 +137,7 @@ def main():
         if not args.remote_only:
             raise ValueError("Official final sources are remote carriers only")
         replacements = {
+            "PAO": ("https://samoaairways.com/", "https://samoaairways.com/include/logo.jpg"),
             "TPC": ("https://www.air-caledonie.nc/en/news/press-room/", "https://www.air-caledonie.nc/wp-content/uploads/2022/09/2020-06-Charte-TY-Logo-Horizontal-1.pdf"),
         }
         market_path = META/"remote-island-carriers.tsv"
@@ -144,7 +158,7 @@ def main():
             if not m or (selected is not None and code not in selected):
                 continue
             old = next((r for r in entries if r["icao"] == code), None)
-            replace = bool(old and ((code in {"NMA", "TPC"} and m["asset_url"] and old["source_url"] != m["asset_url"])
+            replace = bool(old and ((code in {"NMA", "TPC", "PAO"} and m["asset_url"] and old["source_url"] != m["asset_url"])
                 or (code in {"VTA", "CEY"} and old["raster_input_sha256"] == old["source_sha256"])))
             if candidate["status"] == "IMPORTED" and not replace:
                 continue
@@ -172,11 +186,11 @@ def main():
                 if not vector:
                     original = Q["raster_high"](raster,workspace,False)
                     _,_,original_ink = P["png_info"](original,max_edge=640,require_full=False)
-                    if max(original_ink[2:]) < Q["required_pixels"](ink)-1:
+                    if max(original_ink[2:]) < Q["required_pixels"](ink, sha)-1:
                         raise ValueError("Native source too small for 4x target; need a better original")
                     # Always keep native-quality bytes for new raster-only marks, without a second runtime copy.
-                    hd = Q["compact_raster"](original, ink)
-                if replace and (old["source_sha256"] == S["sha256"](raw) or code == "TPC"):
+                    hd = Q["compact_raster"](original, ink, sha)
+                if replace and (old["source_sha256"] == S["sha256"](raw) or code in {"TPC", "PAO"}):
                     provenance["valid_from"] = old["valid_from"]
                 if m["active_from"] and provenance["valid_from"][:4] < m["active_from"]:
                     provenance["valid_from"] = m["active_from"]+"-01-01"

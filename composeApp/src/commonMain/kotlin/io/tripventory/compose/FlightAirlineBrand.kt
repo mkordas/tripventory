@@ -165,22 +165,21 @@ private val whiteCanvasMarks = setOf(
     "e2638b66ce99f316d8d4b7f4cd727ecc949da6a8", // Divi Divi Air
     "5dc57e420708d9911bb90c9ad050517b8afb7a95", // Air Moana
     "7acc08047ea0c328f55ac845701588cf6266c433", // Cape Air
-    "4d41e61f3166658d6187fb1206bad53e04850767"  // Air Century
-)
-private val smallDetailedMarks = setOf(
-    "5d67e44bf203df25c8967f878875508adb51d493"  // Samoa Airways
+    "4d41e61f3166658d6187fb1206bad53e04850767", // Air Century
+    "244cfe08f893ab373d623fc1ce1bb96fb0210da5"  // Samoa Airways official horizontal header
 )
 private const val WIZZ_OUTLINE_SHA = "c82fc285e5f0853f5090ca6679d873b9a3e1710a"
 private const val FLY_MONTSERRAT_SHA = "6b8802236273dbc36ab2cf9169137fd8e62043b1"
 private const val AIR_RAROTONGA_WORDMARK_SHA = "21ec06a60c9c02e7aa1d987cf5813d067446ee5a"
 private const val AIR_CALEDONIE_HORIZONTAL_SHA = "030f901e671c8e0c35c00a6761e3f8447a02b6a7"
+private const val SAMOA_HORIZONTAL_SHA = "244cfe08f893ab373d623fc1ce1bb96fb0210da5"
 
 internal data class AirlineBadgeStyle(val width: Float, val height: Float, val padding: Float, val background: Color)
 
 internal fun airlineBadgeStyle(
     aspect: Float, vector: Boolean, matte: AirlineMatte, markSha: String?, darkHeader: Boolean
 ): AirlineBadgeStyle {
-    val compact = (vector && aspect < 1.8f) || markSha in smallDetailedMarks
+    val compact = vector && aspect < 1.8f
     val width = if (compact) 48f else airlineVectorBadgeWidth(aspect, vector)
     val height = if (compact) 48f else 40f
     val padding = if (compact) 4f else 5f
@@ -197,6 +196,8 @@ internal fun airlineBadgeStyle(
         markSha == FLY_MONTSERRAT_SHA -> AirlineBadgeStyle(112f, 48f, 5f, background)
         // Native 543px wordmark supports 118dp ink at 4x without upsampling.
         markSha == AIR_RAROTONGA_WORDMARK_SHA -> AirlineBadgeStyle(128f, 40f, 5f, background)
+        // Exact 362px derivative supports 90dp ink at 4x.
+        markSha == SAMOA_HORIZONTAL_SHA -> AirlineBadgeStyle(100f, 40f, 5f, background)
         else -> AirlineBadgeStyle(width, height, padding, background)
     }
 }

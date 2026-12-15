@@ -27,6 +27,14 @@ class AirlineQualityTest(unittest.TestCase):
         self.assertEqual(120, Q["required_pixels"]((0,0,160,160)))
         self.assertEqual(536, Q["required_pixels"]((0,0,160,10)))
 
+    def test_reviewed_raster_display_geometry_keeps_four_x_resolution(self):
+        self.assertAlmostEqual(408, Q["required_pixels"]((0,0,160,54),
+            "6b8802236273dbc36ab2cf9169137fd8e62043b1"))
+        self.assertAlmostEqual(472, Q["required_pixels"]((0,0,160,35),
+            "21ec06a60c9c02e7aa1d987cf5813d067446ee5a"))
+        self.assertAlmostEqual(360, Q["required_pixels"]((0,0,160,49),
+            "244cfe08f893ab373d623fc1ce1bb96fb0210da5"))
+
 
 if __name__ == "__main__":
     unittest.main()

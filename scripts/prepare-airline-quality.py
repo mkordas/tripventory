@@ -90,11 +90,21 @@ def vector_data(raw, width, height, ink):
     return result if len(result) <= 512*1024 else None
 
 
-def required_pixels(ink):
+# Exact source-keyed raster geometry mirrors airlineBadgeStyle in Compose.
+# Never compact an enlarged reviewed wordmark to the old generic dimensions.
+REVIEWED_RASTER_BADGES = {
+    "6b8802236273dbc36ab2cf9169137fd8e62043b1": (112, 48, 5), # FlyMontserrat
+    "21ec06a60c9c02e7aa1d987cf5813d067446ee5a": (128, 40, 5), # Air Rarotonga
+    "244cfe08f893ab373d623fc1ce1bb96fb0210da5": (100, 40, 5), # official Samoa horizontal header
+}
+
+
+def required_pixels(ink, sha=None):
     _, _, w, h = ink
     aspect = w/h
     badge = 144 if aspect >= 12 else min(112, max(56, aspect*30+12)) if aspect >= 1.8 else 40
-    scale = min((badge-10)/w, 30/h)
+    width, height, pad = REVIEWED_RASTER_BADGES.get(sha, (badge, 40, 5))
+    scale = min((width-2*pad)/w, (height-2*pad)/h)
     return max(w, h)*scale*4
 
 
@@ -128,7 +138,7 @@ def raster_high(raw, workspace, svg):
     return data
 
 
-def compact_raster(data, base_ink):
+def compact_raster(data, base_ink, sha=None):
     """Smallest of lossless encoding or an aspect-preserving 4x display derivative.
     Keep the native source when already small; never enlarge, quantize or recolor.
     PNG encoding itself is lossless. Resolution reduction only removes oversampling.
@@ -137,7 +147,7 @@ def compact_raster(data, base_ink):
     from PIL import Image
     with Image.open(io.BytesIO(data)) as opened:
         image = opened.convert("RGBA")
-    target = math.ceil(required_pixels(base_ink)) + 2
+    target = math.ceil(required_pixels(base_ink, sha)) + 2
     original = image.size
     if max(original) > target:
         image.thumbnail((target, target), Image.Resampling.LANCZOS)
@@ -145,7 +155,7 @@ def compact_raster(data, base_ink):
     image.save(output, format="PNG", optimize=True, compress_level=9)
     candidate = output.getvalue()
     _, _, ink = P["png_info"](candidate, max_edge=MAX_EDGE, require_full=False)
-    if max(ink[2:]) < required_pixels(base_ink) - 1:
+    if max(ink[2:]) < required_pixels(base_ink, sha) - 1:
         return data
     with Image.open(io.BytesIO(candidate)) as decoded:
         if decoded.convert("RGBA").tobytes() != image.tobytes():
@@ -165,7 +175,7 @@ def compact_runtime():
             continue
         data = path.read_bytes()
         _, _, ink = P["png_info"](P["approved_asset"](CAT, "airline-marks", sha+".png").read_bytes())
-        candidate = compact_raster(data, ink)
+        candidate = compact_raster(data, ink, sha)
         if candidate == data:
             continue
         old_w, old_h, _ = P["png_info"](data, max_edge=MAX_EDGE, require_full=False)
@@ -220,7 +230,7 @@ def prepare(checkout):
                 except (ValueError, ET.ParseError):
                     vector = None
             high = None
-            if raw is not None and required_pixels(ink) > max(ink[2:]) + 0.1:
+            if raw is not None and required_pixels(ink, sha) > max(ink[2:]) + 0.1:
                 try:
                     candidate = raster_high(raw, workspace, is_svg)
                     _, _, hi_ink = P["png_info"](candidate, max_edge=MAX_EDGE, require_full=False)
@@ -257,7 +267,7 @@ def repair_missing():
             if row["vector_sha256"] or row["hd_sha256"] or sha not in extras:
                 continue
             _, _, ink = P["png_info"](P["approved_asset"](CAT, "airline-marks", sha+".png").read_bytes())
-            if required_pixels(ink) <= max(ink[2:]) + 0.1:
+            if required_pixels(ink, sha) <= max(ink[2:]) + 0.1:
                 continue
             record = extras[sha]
             try:
@@ -266,7 +276,7 @@ def repair_missing():
                     raise ValueError("Approved source or raster input has changed")
                 data = raster_high(raster, workspace, False)
                 _, _, hi_ink = P["png_info"](data, max_edge=MAX_EDGE, require_full=False)
-                if max(hi_ink[2:]) < required_pixels(ink) - 1:
+                if max(hi_ink[2:]) < required_pixels(ink, sha) - 1:
                     raise ValueError("Original approved raster does not have enough physical pixels")
                 target = CAT/"airline-hd"/(sha+".png")
                 if target.exists():
@@ -306,7 +316,7 @@ def check(checkout=None, enforce_density=True):
                 available = max(hi_ink[2:])
             paths[path] = True
             total += len(data)
-        if enforce_density and not row["vector_sha256"] and available < required_pixels(base_ink) - 1:
+        if enforce_density and not row["vector_sha256"] and available < required_pixels(base_ink, sha) - 1:
             if sha not in NATIVE_LIMITS or not row["hd_sha256"] or available != 249:
                 raise ValueError("Unqualified 4x raster source: " + sha)
             native_limited.add(sha)

@@ -180,7 +180,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         MarkFixture("VT", "Air Tahiti", "airline-hd/bf93be5da6c5eecba830c922c4f63910b4ad8896.png"),
         MarkFixture("NM", "Air Moana", "airline-hd/5dc57e420708d9911bb90c9ad050517b8afb7a95.png"),
         MarkFixture("5M", "FlyMontserrat", "airline-hd/6b8802236273dbc36ab2cf9169137fd8e62043b1.png"),
-        MarkFixture("OL", "Samoa Airways", "airline-hd/5d67e44bf203df25c8967f878875508adb51d493.png"),
+        MarkFixture("OL", "Samoa Airways", "airline-hd/244cfe08f893ab373d623fc1ce1bb96fb0210da5.png"),
         MarkFixture("TY", "Air Calédonie", "airline-hd/030f901e671c8e0c35c00a6761e3f8447a02b6a7.png"),
         MarkFixture("9K", "Cape Air", "airline-hd/7acc08047ea0c328f55ac845701588cf6266c433.png"),
         MarkFixture("JY", "interCaribbean Airways", "airline-hd/ad4d55c118978d435b87bc095481c54ad1a6c53a.png"),
@@ -247,7 +247,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                     assertTrue(b.width >= 39 && b.height >= 39, "Clipped badge for " + fixture.name)
                     when (fixture.code) {
                         "W6" -> assertTrue(b.width >= 107 && b.height >= 47, "Wizz outline needs its reviewed display area")
-                        "OL" -> assertTrue(b.width >= 47 && b.height >= 47, "Detailed island logo needs its reviewed display area")
+                        "OL" -> assertTrue(b.width >= 99 && b.height >= 39, "Official Samoa wordmark needs its reviewed display area")
                         "TY" -> assertTrue(b.width >= 111 && b.height >= 39, "Official horizontal Air Calédonie mark needs wordmark space")
                         "5M" -> assertTrue(b.width >= 111 && b.height >= 47, "FlyMontserrat needs its reviewed display area")
                         "GZ" -> assertTrue(b.width >= 127 && b.height >= 39, "Air Rarotonga wordmark needs its reviewed display area")
