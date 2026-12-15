@@ -34,8 +34,10 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Verify path-rule table test
-        run: bash scripts/test-ci-changes.sh
+      - name: Verify path-rule table and screenshot selection tests
+        run: |
+          bash scripts/test-ci-changes.sh
+          python3 -m unittest discover -s scripts/tests -p test_pr_screenshots.py
       - name: Protect pinned art ownership against PR base
         if: github.event_name == 'pull_request'
         env:
@@ -49,9 +51,21 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           case "$EVENT" in
-            pull_request) bash scripts/ci-changes.sh "$BASE_SHA" ;;
+            pull_request)
+              bash scripts/ci-changes.sh "$BASE_SHA"
+              if [[ "$SAME_REPO" == true ]]; then
+                gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/pr-body"
+                spec="$(python3 scripts/pr-screenshots.py field --body "$RUNNER_TEMP/pr-body")"
+                if [[ -n "$spec" && "$spec" != auto && "$spec" != none ]]; then
+                  echo "web=true"
+                fi
+              fi
+              ;;
             # Owner decision 2026-12-07: pushes to main run JVM + web smoke only; Android device and iOS run nightly.
             push) printf 'jvm=true\nweb=true\nandroid=false\nios=false\nui=false\n' ;;
             # schedule and workflow_dispatch keep the full matrix.
@@ -329,6 +343,17 @@ jobs:
           path: build/ci-web-e2e/web
       - name: Install Mesa software WebGL and Xvfb libraries
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
+      - name: Select current PR screenshot views
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && matrix.browser == 'chromium'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          dir="$RUNNER_TEMP/pr-screenshots"
+          mkdir -p "$dir"
+          views="$(python3 scripts/pr-screenshots.py plan --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --revision "$GITHUB_SHA" --dir "$dir")"
+          printf 'TRIPVENTORY_SCREENSHOT_DIR=%s\nTRIPVENTORY_SCREENSHOT_VIEWS=%s\n' "$dir" "$views" >> "$GITHUB_ENV"
       - name: Run PostGIS-backed web E2E
         run: |
           export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/backend -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
@@ -337,6 +362,7 @@ jobs:
         if: always()
         with:
           name: web-e2e-${{ matrix.browser }}
+          overwrite: true
           path: |
             e2eTest/build/e2e-artifacts/**
             **/build/reports/tests/**
@@ -344,12 +370,23 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - uses: actions/upload-artifact@v5
+        if: success() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && matrix.browser == 'chromium'
+        with:
+          name: pr-ui-evidence
+          path: ${{ runner.temp }}/pr-screenshots/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
   publish-evidence:
     name: Publish UI evidence to the PR
     needs: [changes, verify-browser]
-    # Same-repository UI-changing pull requests only: non-UI PRs skip screenshot publishing, and forks
-    # get a read-only token whose artifacts are not trusted with a push.
-    if: needs.changes.outputs.ui == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    # Same-repository PRs only; render job has read-only permissions. Never publish fork artifacts.
+    if: needs.changes.outputs.web == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    concurrency:
+      group: pr-screenshot-publish-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -359,13 +396,12 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
         with:
-          name: web-e2e-chromium
+          name: pr-ui-evidence
           path: evidence-in
       - name: Push screenshots to pr-evidence and comment on the PR
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          TITLE: ${{ github.event.pull_request.title }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA"
+        run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA"
