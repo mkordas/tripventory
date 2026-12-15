@@ -1,6 +1,7 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,6 +9,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiTextWorld
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +64,7 @@ internal fun ExploreSightMap(
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val strings = LocalUiStrings.current
     val places = remember(sights) { sightMapPlaces(sights) }
     val index = remember(places) { ExploreIndex(places) }
     val state = remember(sights) {
@@ -104,9 +111,10 @@ internal fun ExploreSightMap(
                 Text("${sights.count { it.visited }} / ${sights.size}", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            ExploreMap(
+            Box(Modifier.fillMaxWidth().height(340.dp).clip(RoundedCornerShape(14.dp))) {
+                ExploreMap(
                 camera = camera, nodes = nodes, selectedId = null,
-                modifier = Modifier.fillMaxWidth().height(340.dp).clip(RoundedCornerShape(14.dp)).testTag("explore-sight-map"),
+                modifier = Modifier.matchParentSize().testTag("explore-sight-map"),
                 nodeMetadata = metadata,
                 onSettled = { bounds, zoom -> viewport = bounds to zoom; overlapMembers = emptyList() },
                 onTap = { node ->
@@ -125,7 +133,43 @@ internal fun ExploreSightMap(
                         }
                     }
                 },
-            )
+                )
+                Surface(
+                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    Column {
+                        IconButton(
+                            onClick = {
+                                camera.moveTo(camera.center, camera.zoom + 1.0)
+                                viewport = camera.visibleBounds to camera.integerZoom
+                                overlapMembers = emptyList()
+                            },
+                            enabled = camera.zoom < MapCameraState.MAX_ZOOM,
+                            modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN) }.testTag("explore-map-zoom-in"),
+                        ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+                        IconButton(
+                            onClick = {
+                                camera.moveTo(camera.center, camera.zoom - 1.0)
+                                viewport = camera.visibleBounds to camera.integerZoom
+                                overlapMembers = emptyList()
+                            },
+                            enabled = camera.zoom > MapCameraState.MIN_ZOOM,
+                            modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT) }.testTag("explore-map-zoom-out"),
+                        ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+                        IconButton(
+                            onClick = {
+                                if (query.isNotBlank()) camera.fit(GeoBounds.fromPoints(mappedPoints))
+                                else camera.moveTo(GeoPoint(25.0, 15.0), 1.0)
+                                viewport = camera.visibleBounds to camera.integerZoom
+                                overlapMembers = emptyList()
+                            },
+                            modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }.testTag("explore-map-reset"),
+                        ) { Text("↺", style = MaterialTheme.typography.titleLarge) }
+                    }
+                }
+            }
             overlapMembers.forEach { id ->
                 index.findById(id)?.let { place ->
                     TextButton(onClick = { onOpen(id) }, modifier = Modifier.fillMaxWidth()) { Text(place.name) }

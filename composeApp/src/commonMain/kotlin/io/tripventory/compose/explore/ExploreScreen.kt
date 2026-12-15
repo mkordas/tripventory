@@ -501,7 +501,7 @@ private fun ExploreHubContent(
             ExploreSightMap(
                 sights = mapSights,
                 query = query,
-                title = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_TITLE),
+                title = strings.text(UiTextWorld.COUNTRY_MAP),
                 onOpen = { id ->
                     focusManager.clearFocus(force = true)
                     onOpenEntity(id)
