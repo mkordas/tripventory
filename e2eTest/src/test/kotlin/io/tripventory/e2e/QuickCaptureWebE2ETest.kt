@@ -68,14 +68,16 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         val mode = page.locator("#trip-mode")
         assertThat(mode).isVisible()
-        mode.clickCompose()
-        page.locator("#trip-mode-TRAIN").clickCompose()
         val city = page.locator("#road-trip-city-search")
+        assertThat(city).isDisabled()
+        mode.clickCompose()
+        val train = page.locator("#trip-mode-TRAIN")
+        train.clickComposeAndDismiss()
         assertThat(city).isVisible()
         assertThat(city).isEditable()
-        // Mode selection enables the editor before the asynchronous
-        // bring-into-view and focus transfer finish. Wait for real focus.
-        assertThat(city).isFocused()
+        // Wasm accessibility nodes need not be the DOM's activeElement.
+        // Verify actual keyboard delivery, without ever clicking/focusing city.
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))")
         page.keyboard().insertText("Paris")
         assertThat(city).containsText("Paris")
     }
