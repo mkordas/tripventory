@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -217,27 +218,30 @@ private fun ChipCardShell(
     onDismiss: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(1.5.dp, accent.copy(alpha = 0.6f)),
-            modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth().testTag(tag)
-        ) {
-            Column(
-                Modifier
-                    .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.28f), Color.Transparent)))
-                    .padding(horizontal = 24.dp, vertical = 28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+    // A dialog has its own layout root; never register its text with the page selection manager.
+    DisableSelection {
+        Dialog(onDismissRequest = onDismiss) {
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(1.5.dp, accent.copy(alpha = 0.6f)),
+                modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth().testTag(tag)
             ) {
-                Box(
-                    Modifier.size(72.dp).clip(CircleShape).background(accent.copy(alpha = 0.2f)).border(1.5.dp, accent.copy(alpha = 0.7f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) { Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(38.dp)) }
-                Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                content()
-                FilledTonalButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().testTag("discovery-card-close")) { Text(closeLabel) }
+                Column(
+                    Modifier
+                        .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.28f), Color.Transparent)))
+                        .padding(horizontal = 24.dp, vertical = 28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        Modifier.size(72.dp).clip(CircleShape).background(accent.copy(alpha = 0.2f)).border(1.5.dp, accent.copy(alpha = 0.7f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) { Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(38.dp)) }
+                    Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    content()
+                    FilledTonalButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().testTag("discovery-card-close")) { Text(closeLabel) }
+                }
             }
         }
     }
