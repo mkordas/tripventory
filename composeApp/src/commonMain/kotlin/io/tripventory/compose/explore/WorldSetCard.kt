@@ -249,10 +249,12 @@ internal fun WorldSetCard(
                 val unknownCount = counts[null]?.second ?: 0
                 if (unknownCount > 0) Text("${strings.text(UiTextWorld.UNESCO_UNKNOWN)} · $unknownCount", style = MaterialTheme.typography.labelSmall)
             }
-            if ((classified && (selectedKind != null || onBrowseUnesco != null)) || (onAction != null && summary.actionLabel != null)) {
+            val hasActions = (classified && (selectedKind != null || onBrowseUnesco != null)) ||
+                (onAction != null && summary.actionLabel != null)
+            if (hasActions) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.Start),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     if (classified && selectedKind != null) TextButton(
@@ -260,8 +262,9 @@ internal fun WorldSetCard(
                     ) { Text(strings.text(UiTextWorld.UNESCO_ALL)) }
                     if (classified && onBrowseUnesco != null) TextButton(
                         onClick = { focus.clearFocus(force = true); onBrowseUnesco(selectedKind) },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                         modifier = Modifier.testTag("unesco-browse-explore")
-                    ) { Text(strings.text(UiTextWorld.UNESCO_BROWSE)) }
+                    ) { Text(strings.text(UiTextWorld.UNESCO_BROWSE), style = MaterialTheme.typography.labelMedium) }
                     if (onAction != null && summary.actionLabel != null) TextButton(
                         onClick = onAction,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
@@ -271,7 +274,7 @@ internal fun WorldSetCard(
             }
 
             if (expanded && summary.members.isNotEmpty()) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                if (!hasActions) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                 if (filteredMembers.size > WORLD_SET_PAGE_SIZE) CollectionPageControls(
                     offset = offset,
                     count = pageMembers.size,

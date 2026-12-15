@@ -34,6 +34,9 @@ class UnescoPinCategoryTest {
         assertEquals("OLD_TOWN", UnescoPinCategory.collectionHint("LANDMARK", "City of Quito"))
         assertEquals("SACRED", UnescoPinCategory.collectionHint("LANDMARK", "Aachen Cathedral"))
         assertEquals("RUINS", UnescoPinCategory.collectionHint(null, "Petra"))
+        assertEquals("CASTLE", UnescoPinCategory.collectionHint("LANDMARK", "Great Wall of China"))
+        assertEquals("MONUMENT", UnescoPinCategory.collectionHint("LANDMARK", "Louvre Museum"))
+        assertEquals("SACRED", UnescoPinCategory.collectionHint("LANDMARK", "Notre-Dame de Paris"))
         assertEquals(null, UnescoPinCategory.collectionHint("PARK", "Glacier National Park"))
         assertEquals(null, UnescoPinCategory.collectionHint("LANDMARK", "Timgad"))
     }

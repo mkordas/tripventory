@@ -331,7 +331,7 @@ fun App(
     val airportsByIata by produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, pendingMutations.size, selectedDestination == AppDestination.FLIGHTS) {
         if (selectedDestination == AppDestination.FLIGHTS) value = runCatching { airportCatalogue.all().associateBy { it.iataCode } }.getOrDefault(emptyMap())
     }
-    val weatherSource = remember { OpenMeteoWeatherSource() }
+    val weatherSource = rememberAirportWeatherSource()
 
     LaunchedEffect(state.selectedOrigin, state.selectedDestination, state.departureDate) {
         delay(400) // debounce: a changed key cancels this effect
@@ -420,12 +420,23 @@ fun App(
                             } else {
                                 Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
-                            if (!expandedLayout) {
-                                IconButton(
-                                    onClick = { showOptionsDialog = true },
-                                    modifier = Modifier.testTag("navigation-options")
-                                ) {
-                                    Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (selectedDestination == AppDestination.EXPLORE) {
+                                    IconButton(
+                                        onClick = { showQuickCapture = true },
+                                        modifier = Modifier.testTag("global-quick-capture")
+                                    ) {
+                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE),
+                                            tint = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                                if (!expandedLayout) {
+                                    IconButton(
+                                        onClick = { showOptionsDialog = true },
+                                        modifier = Modifier.testTag("navigation-options")
+                                    ) {
+                                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                                    }
                                 }
                             }
                         }
@@ -793,7 +804,8 @@ fun App(
                                     modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
                                 ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
                             }
-                            FloatingActionButton(
+                            // Explore has inline capture in its header; no overlay on collectible rows.
+                            if (selectedDestination != AppDestination.EXPLORE) FloatingActionButton(
                                 onClick = { showQuickCapture = true },
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)

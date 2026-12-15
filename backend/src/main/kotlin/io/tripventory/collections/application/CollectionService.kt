@@ -201,7 +201,7 @@ class CollectionService(
             id in collected, rs.getTimestamp("added_at").toInstant().toString(),
             rs.getString("category_code"), rs.getString("art_key"),
             rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }, rs.getString("country_name"),
-            if (rs.getString("entity_type") == "ATTRACTION" && rs.getString("unesco_ref") != null)
+            if (rs.getString("entity_type") == "ATTRACTION")
                 UnescoPinCategory.collectionHint(rs.getString("category_code"), rs.getString("canonical_name"))
             else null
         )

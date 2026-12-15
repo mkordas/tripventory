@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,6 +34,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Tab
@@ -46,11 +50,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -532,7 +538,7 @@ internal fun CollectionsCard(
                         modifier = Modifier.testTag("collection-edit-members")
                     ) {
                         if (editingMembers) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(strings.text(if (editingMembers) UiText.DISMISS else UiText.EDIT),
+                        Text(strings.text(if (editingMembers) UiText.DONE else UiText.EDIT),
                             modifier = Modifier.padding(start = if (editingMembers) 4.dp else 0.dp))
                     }
                 }
@@ -597,10 +603,10 @@ internal fun CollectionsCard(
                 }
             }
             if (selected != null && editable && !choosing) {
-                OutlinedTextField(memberQuery, { value ->
+                CollectionSearchField(memberQuery, { value ->
                     memberQuery = value
                     placeOptions = emptyList()
-                }, modifier = Modifier.fillMaxWidth().testTag("collection-place-search"), label = { Text(strings.text(UiText.ADD_PLACE)) }, singleLine = true, enabled = !memberBusy)
+                }, strings.text(UiText.ADD_PLACE), "collection-place-search", !memberBusy)
                 placeOptions.forEach { place ->
                     TextButton(
                         enabled = !memberBusy,
@@ -628,13 +634,12 @@ internal fun CollectionsCard(
             }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (selected != null && !choosing) {
-                if (selected.memberCount > WORLD_SET_PAGE_SIZE || memberFilter.isNotBlank()) OutlinedTextField(
+                if (selected.memberCount > WORLD_SET_PAGE_SIZE || memberFilter.isNotBlank()) CollectionSearchField(
                     value = memberFilter,
                     onValueChange = { memberFilter = it.take(160); requestMemberPage() },
-                    enabled = !memberBusy,
-                    label = { Text(strings.text(UiText.SEARCH_PLACE)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("collection-filter-members")
+                    label = strings.text(UiText.SEARCH_PLACE),
+                    tag = "collection-filter-members",
+                    enabled = !memberBusy
                 )
                 if (memberLoadError) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(strings.text(UiText.LOAD_MEMBERS_FAILED), modifier = Modifier.weight(1f),
@@ -722,6 +727,37 @@ internal fun CollectionsCard(
     }
 }
 
+/** Match the filled pill search treatment in Explore; the input remains a real accessible text field. */
+@Composable
+private fun CollectionSearchField(value: String, onValueChange: (String) -> Unit, label: String, tag: String, enabled: Boolean) {
+    val strings = LocalUiStrings.current
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        enabled = enabled,
+        singleLine = true,
+        placeholder = { Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1) },
+        textStyle = MaterialTheme.typography.bodyMedium,
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(19.dp)) },
+        trailingIcon = if (value.isNotEmpty()) ({
+            IconButton(onClick = { onValueChange("") }, enabled = enabled) {
+                Icon(Icons.Filled.Clear, contentDescription = strings.text(UiText.DISMISS), modifier = Modifier.size(18.dp))
+            }
+        }) else null,
+        shape = RoundedCornerShape(28.dp),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent
+        ),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
+            .semantics { contentDescription = label }.testTag(tag)
+    )
+}
+
 @Composable
 private fun CollectionChoice(
     collection: CollectionDto,
@@ -739,10 +775,11 @@ private fun CollectionChoice(
     }
     val tint = MaterialTheme.colorScheme.primary
     Surface(
-        modifier = modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { stateDescription = strings.text(UiText.COLLECTION_PROGRESS, title, collection.visitedCount, collection.memberCount) },
         shape = RoundedCornerShape(12.dp),
-        color = if (selected) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainer
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)) else null
     ) {
         Row(
             Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,

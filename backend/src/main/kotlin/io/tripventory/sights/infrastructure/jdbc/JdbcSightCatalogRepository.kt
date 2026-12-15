@@ -207,9 +207,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
                 unescoKind = rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name },
                 worldSetCodes = (rs.getArray("world_set_codes").array as Array<*>).map { it.toString() },
                 unescoRef = rs.getString("unesco_ref"),
-                thumbnailCategoryCode = if (rs.getString("unesco_ref") != null)
-                    UnescoPinCategory.collectionHint(rs.getString("category_code"), rs.getString("canonical_name"))
-                else null
+                thumbnailCategoryCode = UnescoPinCategory.collectionHint(rs.getString("category_code"), rs.getString("canonical_name"))
             )
         },
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,

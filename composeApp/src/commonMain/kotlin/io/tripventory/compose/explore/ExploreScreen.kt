@@ -633,7 +633,7 @@ private fun ExploreHubContent(
                                         modifier = Modifier.weight(1f))
                                 }
                             }
-                            if (pair.size < columns) Spacer(Modifier.weight(1f))
+                            // A lone card fills the row; never leave an empty half-column.
                         }
                     }
                 }
