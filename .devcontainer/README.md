@@ -1,5 +1,7 @@
 # Tripventory development container
 
+For on-demand PR testing, use the [Preview Lite workflow](../README.md#on-demand-pr-preview-lite). Its dedicated `.devcontainer/preview` image is runtime-only and contains PostGIS and Java, with no build toolchain. The existing Compose development stack below is unchanged; select the full development configuration for it.
+
 The slim Debian image includes a Java 21 JDK, Git, SSH, curl and unzip.
 
 From the repository root, build the image and start the development and PostGIS services:

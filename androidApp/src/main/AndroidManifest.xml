@@ -11,7 +11,7 @@
         android:allowBackup="false"
         android:label="Tripventory"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@style/TripventoryTheme">
         <service
             android:name="io.tripventory.android.RoadTripLocationService"
             android:exported="false"

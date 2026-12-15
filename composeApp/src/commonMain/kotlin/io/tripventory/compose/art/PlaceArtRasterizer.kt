@@ -17,13 +17,13 @@ import io.tripventory.shared.domain.RarityTier
 object PlaceArtRasterizer {
     /** Pinned signature from `docs/architecture/EXPLORE_ARCHITECTURE.md#renderer`. */
     fun bitmap(artKey: String, state: InkState, sizePx: Int): ImageBitmap =
-        bitmap(artKey = artKey, state = state, sizePx = sizePx, darkTheme = false)
+        bitmap(artKey = artKey, state = state, sizePx = sizePx, darkTheme = true)
 
     fun bitmap(
         artKey: String?,
         state: InkState,
         sizePx: Int,
-        darkTheme: Boolean = false,
+        darkTheme: Boolean = true,
         lod: ArtLod = ArtLod.forSizePx(sizePx),
         rarity: RarityTier? = null,
         postmark: Postmark? = null,
@@ -46,7 +46,7 @@ object PlaceArtRasterizer {
         drawing: PlaceArtDrawing?,
         state: InkState,
         sizePx: Int,
-        darkTheme: Boolean = false,
+        darkTheme: Boolean = true,
         lod: ArtLod = ArtLod.forSizePx(sizePx),
         rarity: RarityTier? = null,
         postmark: Postmark? = null,

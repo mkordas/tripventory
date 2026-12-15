@@ -70,16 +70,16 @@ Executed on Linux x86-64 (devbox, Java 21, Compose Multiplatform `1.13.0`, CPU-o
 
 ## 4. Quiet Tripventory style specification
 
-The Living Atlas contract requires **paper-like land, soft water, and few labels** so `PlaceArt` miniatures are the loudest element on screen, in both light and dark themes, north-up only, with attribution always visible on OSM tiles.
+The Living Atlas contract requires **paper-like land, soft water, and few labels** so `PlaceArt` miniatures are the loudest element on screen, in the dark app theme, north-up only, with attribution always visible on OSM tiles.
 
 ### 4.1 Candidate B runtime style (CARTO Positron / Dark Matter + Compose `ColorMatrix`)
 
-Select tile variant from `isSystemInDarkTheme()`:
+The app now uses dark-only chrome: select Dark Matter regardless of system preference. Light remains a historical style draft, not an app option:
 - **Light:** `https://{a-d}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png?key={API_KEY}` (fallback `1x` on `density < 1.5`)
 - **Dark:** `https://{a-d}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png?key={API_KEY}`
 
 Apply a lightweight Compose `ColorFilter.colorMatrix(...)` in `OsmBasemap` (preserving contrast and attribution legibility, zero extra network calls):
-- **Light quiet paper tint** (nudges Positron's neutral `#F2F2F2` toward `TripventoryLightColors.background` `#F6F7FB` and softens water toward `#E2E9FF`):
+- **Light quiet paper tint** (nudges Positron's neutral `#F2F2F2` toward the former light background `#F6F7FB` and softens water toward `#E2E9FF`):
   `[0.96, 0, 0, 0, 6,  0, 0.96, 0, 0, 5,  0, 0, 0.94, 0, 3,  0, 0, 0, 1, 0]`
 - **Dark quiet slate tint** (aligns Dark Matter toward `TripventoryDarkColors.background` `#0D1220` / `surface` `#141B2B`):
   `[0.92, 0, 0, 0, 4,  0, 0.94, 0, 0, 6,  0, 0, 1.04, 0, 12,  0, 0, 0, 1, 0]`
