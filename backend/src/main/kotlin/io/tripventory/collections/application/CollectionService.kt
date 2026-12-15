@@ -4,6 +4,7 @@ import io.tripventory.common.NotFoundException
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Isolation
@@ -32,7 +33,8 @@ data class CollectionMemberSummary(
     val visited: Boolean,
     val addedAt: String,
     val categoryCode: String? = null,
-    val artKey: String? = null
+    val artKey: String? = null,
+    val unescoKind: String? = null
 )
 
 @Service
@@ -40,7 +42,8 @@ class CollectionService(
     private val jdbc: JdbcTemplate,
     private val footprint: UserFootprintService,
     private val progressReader: CollectionProgressReader,
-    private val almostComplete: AlmostCompleteReader
+    private val almostComplete: AlmostCompleteReader,
+    private val unesco: UnescoCatalogLoader
 ) {
     @Transactional
     fun create(userId: UUID, name: String, description: String?): CollectionSummary {
@@ -111,7 +114,7 @@ class CollectionService(
                                  WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
                                  ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
                                           n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
-                      cm.added_at, pd.category_code,
+                      cm.added_at, pd.category_code, pd.unesco_ref,
                       ${placeArtKeySql("e.id", "pd.unesco_ref")} AS art_key
                  FROM collection_member cm
                  JOIN geo_entity e ON e.id = cm.geo_entity_id
@@ -121,7 +124,8 @@ class CollectionService(
             { rs, _ -> CollectionMemberSummary(
                 rs.getObject("id", UUID::class.java), rs.getString("entity_type"), rs.getString("display_name"),
                 rs.getObject("id", UUID::class.java) in visited, rs.getTimestamp("added_at").toInstant().toString(),
-                rs.getString("category_code"), rs.getString("art_key")
+                rs.getString("category_code"), rs.getString("art_key"),
+                rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }
             ) }, language.exactTag, language.baseTag, language.exactTag, language.baseTag, collectionId
         )
     }
@@ -184,7 +188,7 @@ class CollectionService(
                                  WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
                                  ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
                                           n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
-                      cm.added_at, pd.category_code,
+                      cm.added_at, pd.category_code, pd.unesco_ref,
                       ${placeArtKeySql("e.id", "pd.unesco_ref")} AS art_key
                  FROM collection_member cm
                  JOIN geo_entity e ON e.id = cm.geo_entity_id
@@ -198,7 +202,8 @@ class CollectionService(
             PageRow(rs.getString("canonical_name"), CollectionMemberSummary(
                 id, rs.getString("entity_type"), rs.getString("display_name"),
                 id in collected, rs.getTimestamp("added_at").toInstant().toString(),
-                rs.getString("category_code"), rs.getString("art_key")
+                rs.getString("category_code"), rs.getString("art_key"),
+                rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }
             ))
         }, *params.toTypedArray())
         val page = rows.take(pageSize)
