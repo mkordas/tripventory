@@ -18,9 +18,80 @@ class UiStringsTest {
 
         UiLanguages.supported.forEach { locale ->
             val strings = UiStrings(locale)
+            val raw = strings.ownTranslations()
+            assertEquals(UiStrings.requiredKeys, raw.keys, "Key parity for ${locale.code}")
             UiStrings.requiredKeys.forEach { key ->
-                assertFalse(strings.text(key) == key, "Missing ${locale.code} translation for $key")
+                val value = raw.getValue(key)
+                assertTrue(value.isNotBlank() && value != key, "Missing ${locale.code} translation for $key")
             }
+        }
+    }
+
+    @Test
+    fun `Polish and English templates preserve parameter positions without fallback`() {
+        val english = UiStrings(UiLanguages.fromTag("en")).ownTranslations()
+        val polish = UiStrings(UiLanguages.fromTag("pl")).ownTranslations()
+        val placeholder = Regex("\\{\\d+}")
+        english.forEach { (key, value) ->
+            val expected = placeholder.findAll(value).map { it.value }.toList().sorted()
+            val actual = placeholder.findAll(polish.getValue(key)).map { it.value }.toList().sorted()
+            assertEquals(expected, actual, "PL parameters for $key")
+        }
+    }
+
+    @Test
+    fun `compact counts read correctly for zero singular and plural values`() {
+        val pl = UiStrings(UiLanguages.fromTag("pl"))
+        val en = UiStrings(UiLanguages.fromTag("en"))
+        listOf(0, 1, 2, 5, 12, 21, 22, 101).forEach { count ->
+            assertEquals("Loty: $count", pl.text("records.value_times", count))
+            assertEquals("Flights: $count", en.text("records.value_times", count))
+            assertEquals("Kraje: $count", pl.text("road.hl_countries", count))
+            assertEquals("Countries: $count", en.text("road.hl_countries", count))
+            assertEquals("Podróże: $count", pl.text("road.hl_trips", count))
+            assertEquals("Trips: $count", en.text("road.hl_trips", count))
+            assertEquals("Loty: $count", pl.text("overview.stat_flights_count", count))
+            assertEquals("Flights: $count", en.text("overview.stat_flights_count", count))
+            assertEquals("Miejsca: $count · Podróże: $count", pl.text("road.city_trips", count, count))
+            assertEquals("Places: $count · Trips: $count", en.text("road.city_trips", count, count))
+            assertEquals("Wiersze: $count", pl.text("import_hub.outcome_total", count))
+            assertEquals("Rows: $count", en.text("import_hub.outcome_total", count))
+            assertEquals("Pozostałe lotniska: $count", pl.text("airport.connections.more", count))
+            assertEquals("More airports: $count", en.text("airport.connections.more", count))
+        }
+    }
+
+    @Test
+    fun `Polish copy avoids gendered direct address and first person confirmations`() {
+        val raw = UiStrings(UiLanguages.fromTag("pl")).ownTranslations()
+        val wordSeparator = Regex("[^A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]+")
+        val forbiddenEndings = listOf("łeś", "łaś", "łbyś", "łabyś")
+        val forbiddenConfirmations = setOf("odwiedziłem", "odwiedziłam", "opuściłem", "opuściłam", "byłem", "byłam")
+        raw.forEach { (key, value) ->
+            val words = value.lowercase().split(wordSeparator)
+            assertFalse(words.any { word ->
+                forbiddenEndings.any { word.endsWith(it) } || word in forbiddenConfirmations
+            }, "Gendered direct address or confirmation in $key: $value")
+        }
+    }
+
+    @Test
+    fun `visit actions distinguish opening the form from saving and missing results from completion`() {
+        val pl = UiStrings(UiLanguages.fromTag("pl"))
+        val en = UiStrings(UiLanguages.fromTag("en"))
+        assertEquals("Dodaj wizytę", pl.text("entity.mark_visited"))
+        assertEquals("Zapisz wizytę", pl.text("checkin.confirm"))
+        assertEquals("Log visit", en.text("entity.mark_visited"))
+        assertEquals("Save visit", en.text("checkin.confirm"))
+        listOf(pl, en).forEach { strings ->
+            assertFalse(strings.text("entity.set_none_missing") == strings.text("entity.set_complete"))
+        }
+        // The countdown selects Today, Tomorrow and Yesterday separately; both plural keys only receive >=2.
+        listOf(2, 5, 12, 21, 22, 101).forEach { days ->
+            assertEquals("Za $days dni", pl.text("flightd.in_days", days))
+            assertEquals("Lot $days dni temu", pl.text("flightd.days_ago", days))
+            assertEquals("In $days days", en.text("flightd.in_days", days))
+            assertEquals("$days days ago", en.text("flightd.days_ago", days))
         }
     }
 

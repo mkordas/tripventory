@@ -46,7 +46,7 @@ class DiscoveryPromptLogicTest {
             UiTextDiscovery.LOAD_FAILED, UiTextDiscovery.ASK_MORE, UiTextDiscovery.NOTHING_MORE,
             UiTextDiscovery.ACTION_VISITED, UiTextDiscovery.ALL_DONE, UiTextDiscovery.PROGRESS, UiTextDiscovery.VISIT_TITLE, UiTextDiscovery.VISIT_HINT_SAME_DAY, UiTextDiscovery.VISIT_HINT_NEXT_DAY,
             UiTextDiscovery.VISIT_HINT_LATER, UiTextDiscovery.ACTION_ADD_FLIGHT, UiTextDiscovery.ACTION_ADD_TRIP, UiTextDiscovery.ACTION_ACCEPT,
-            UiTextDiscovery.CARD_CLOSE, UiTextDiscovery.CARD_OPEN_FULL, UiTextDiscovery.NEARBY_WONDER_UNESCO, UiTextDiscovery.TYPE_UNESCO, UiTextDiscovery.VISIT_HINT_DATE, UiTextDiscovery.VISIT_DATE, UiTextDiscovery.VISIT_SAVE, UiTextDiscovery.VISIT_SAVED,
+            UiTextDiscovery.CARD_CLOSE, UiTextDiscovery.CARD_OPEN_FULL, UiTextDiscovery.NEARBY_WONDER_UNESCO, UiTextDiscovery.NEARBY_CONTEXT, UiTextDiscovery.NEARBY_INTERVAL, UiTextDiscovery.NEARBY_DISTANCE, UiTextDiscovery.TYPE_UNESCO, UiTextDiscovery.VISIT_HINT_DATE, UiTextDiscovery.VISIT_DATE, UiTextDiscovery.VISIT_SAVE, UiTextDiscovery.VISIT_SAVED,
             UiTextDiscovery.VISIT_DATE_INVALID
         )
         UiLanguages.supported.forEach { language ->
@@ -62,6 +62,53 @@ class DiscoveryPromptLogicTest {
         "NEARBY_WONDER|sight-1", "NEARBY_WONDER", "a", "b", sightId, category, false, listOf("Sintra", "LIS", "28", "4320"), date, time,
         arrivalDate, arrivalTime, drive
     )
+
+    @Test
+    fun `compact nearby context preserves airport identity and uses a short distance in every locale`() {
+        UiLanguages.supported.forEach { language ->
+            val strings = UiStrings(language)
+            val segments = DiscoveryPromptLogic.nearbyContextSegments(strings, wonder())
+            assertEquals(listOf(DiscoveryPromptLogic.Segment.Airport("LIS")), segments.filterIsInstance<DiscoveryPromptLogic.Segment.Airport>())
+            assertTrue(segments.none { it is DiscoveryPromptLogic.Segment.Sight })
+            val words = segments.filterIsInstance<DiscoveryPromptLogic.Segment.Words>().joinToString("") { it.text }
+            assertTrue(words.contains("28") && words.contains("3 d"), language.code)
+        }
+        val words = DiscoveryPromptLogic.nearbyContextSegments(en, wonder()).filterIsInstance<DiscoveryPromptLogic.Segment.Words>().joinToString("") { it.text }
+        assertTrue(words.contains("28 km"))
+        assertTrue(!words.contains("straight line"))
+    }
+
+    @Test
+    fun `only identical explicit flight intervals share context`() {
+        val first = wonder()
+        val interval = DiscoveryPromptLogic.nearbyInterval(first)
+        assertTrue(interval != null)
+        assertEquals(interval, DiscoveryPromptLogic.nearbyInterval(first.copy(sightId = "other", args = listOf("Other", "LIS", "50", "4320"))))
+        assertTrue(interval != DiscoveryPromptLogic.nearbyInterval(first.copy(nextFlightId = "c")))
+        assertTrue(interval != DiscoveryPromptLogic.nearbyInterval(first.copy(flightId = "other-flight")))
+        assertTrue(interval != DiscoveryPromptLogic.nearbyInterval(first.copy(args = listOf("Sintra", "LIS", "28", "60"))))
+        assertEquals(null, DiscoveryPromptLogic.nearbyInterval(first.copy(nextFlightId = null)))
+        assertEquals(null, DiscoveryPromptLogic.nearbyInterval(first.copy(args = listOf("Sintra", "LIS", "28", "?"))))
+        UiLanguages.supported.forEach { language ->
+            val strings = UiStrings(language)
+            val distance = DiscoveryPromptLogic.nearbyDistanceSegments(strings, first)
+            assertEquals(listOf(DiscoveryPromptLogic.Segment.Airport("LIS")), distance.filterIsInstance<DiscoveryPromptLogic.Segment.Airport>())
+            val words = distance.filterIsInstance<DiscoveryPromptLogic.Segment.Words>().joinToString("") { it.text }
+            assertTrue(words.contains("28 km") && !words.contains("3 d"), language.code)
+            if (language == en.language) assertEquals(listOf(DiscoveryPromptLogic.Segment.Words("About 28 km from "), DiscoveryPromptLogic.Segment.Airport("LIS")), distance)
+            assertTrue(strings.text(UiTextDiscovery.NEARBY_INTERVAL, "3 d").contains("3 d"), language.code)
+        }
+    }
+
+    @Test
+    fun `visit confirmation sends the selected sight and exact day as a first visit`() {
+        val request = DiscoveryPromptLogic.visitRequest(wonder(), "2020-05-02")
+        assertEquals(wonder().sightId, request.geoEntityId)
+        assertEquals("EXACT_DAY", request.precision)
+        assertEquals("2020-05-02", request.startsOn)
+        assertEquals("2020-05-02", request.endsOn)
+        assertTrue(request.firstVisitOnly)
+    }
 
     @Test
     fun `only a sight prompt with a sight id can register a visit`() {
@@ -149,5 +196,30 @@ class DiscoveryPromptLogicTest {
         val chips = units.filterIsInstance<SentenceUnit.Chip>()
         assertEquals(listOf("", ","), chips.map { it.trailing })
         assertFalse(units.filterIsInstance<SentenceUnit.Word>().any { it.text.trim() == "," })
+    }
+
+    @Test
+    fun `flight context lists only prompts naming that flight, answerable first, in stable order`() {
+        fun p(kind: String, key: String, flight: String, next: String?) = DiscoveryPromptDto(key, kind, flight, next)
+        val all = listOf(
+            p("OPEN_JAW_GAP", "z", "f1", "f2"),
+            p("NEARBY_WONDER", "y", "f9", "f8"),
+            p("DATE_ONLY_LAYOVER", "b", "f0", "f1"),
+            p("BORDERLINE_LAYOVER", "a", "f1", "f2")
+        )
+        assertEquals(listOf("a", "b", "z"), DiscoveryPromptLogic.forFlight(all, "f1").map { it.key })
+        assertEquals(listOf("a", "z"), DiscoveryPromptLogic.forFlight(all, "f2").map { it.key })
+        assertTrue(DiscoveryPromptLogic.forFlight(all, "nope").isEmpty())
+    }
+
+    @Test
+    fun `default notes follow the servers decision for the gap and the users limit`() {
+        fun connection(kind: String, counted: Boolean?) = prompt(kind).copy(countedByDefault = counted)
+        assertEquals(UiTextDiscovery.CONTEXT_COUNTED, DiscoveryPromptLogic.defaultNote(connection("BORDERLINE_LAYOVER", true)))
+        // A 5 h connection under the default 6 h limit is transit by default, even though it is only borderline.
+        assertEquals(UiTextDiscovery.CONTEXT_TRANSIT, DiscoveryPromptLogic.defaultNote(connection("BORDERLINE_LAYOVER", false)))
+        assertEquals(UiTextDiscovery.CONTEXT_TRANSIT, DiscoveryPromptLogic.defaultNote(connection("DATE_ONLY_LAYOVER", false)))
+        assertEquals(null, DiscoveryPromptLogic.defaultNote(connection("BORDERLINE_LAYOVER", null)))
+        assertEquals(null, DiscoveryPromptLogic.defaultNote(prompt("OPEN_JAW_GAP")))
     }
 }

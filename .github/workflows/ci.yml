@@ -26,6 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
+      tested_base: ${{ steps.tested-revision.outputs.base }}
       jvm: ${{ steps.flags.outputs.jvm }}
       web: ${{ steps.flags.outputs.web }}
       android: ${{ steps.flags.outputs.android }}
@@ -37,6 +38,14 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+      - name: Resolve tested PR revision
+        id: tested-revision
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          base="$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")"
+          printf 'base=%s\n' "$base" >> "$GITHUB_OUTPUT"
       - name: Verify path-rule table and screenshot selection tests
         run: |
           bash scripts/test-ci-changes.sh
@@ -46,7 +55,7 @@ jobs:
       - name: Protect pinned art ownership against PR base
         if: github.event_name == 'pull_request'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
         run: |
           if test -f catalogue-art/manifest.json || git cat-file -e "$BASE_SHA:catalogue-art/assignments.tsv" 2>/dev/null; then
             python3 scripts/generate-art-registry.py --check --base-ref "$BASE_SHA"
@@ -55,7 +64,7 @@ jobs:
         id: flags
         env:
           EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
@@ -82,7 +91,7 @@ jobs:
         id: art
         env:
           EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
             shards="$(bash scripts/ci-art-shards.sh "$BASE_SHA")"
@@ -94,7 +103,7 @@ jobs:
       - name: Select targeted airline visual sweep
         id: airline-visual
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
         run: |
           enabled=false
           if [ -n "$BASE_SHA" ]; then
@@ -337,6 +346,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -354,9 +365,11 @@ jobs:
             nodejs
             yarn
       - name: Build backend JAR, Compose Wasm dist, and E2E test classes
-        run: ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution :e2eTest:testClasses
-      - name: Record exact bundle revision
-        run: git rev-parse HEAD > "$RUNNER_TEMP/web-e2e-revision.txt"
+        run: ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDistribution :e2eTest:testClasses
+      - name: Record exact production bundle revision
+        run: |
+          git rev-parse HEAD > "$RUNNER_TEMP/web-e2e-revision.txt"
+          printf '%s\n' production-v1 > composeApp/build/dist/wasmJs/productionExecutable/preview-web-mode.txt
       - uses: actions/upload-artifact@v5
         with:
           name: web-e2e-revision
@@ -376,7 +389,7 @@ jobs:
         with:
           name: web-e2e-wasm-dist
           overwrite: true
-          path: composeApp/build/dist/wasmJs/developmentExecutable/
+          path: composeApp/build/dist/wasmJs/productionExecutable/
           if-no-files-found: error
           retention-days: 1
 
@@ -404,6 +417,8 @@ jobs:
       TRIPVENTORY_WEB_DIST_DIR: ${{ github.workspace }}/build/ci-web-e2e/web
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -419,6 +434,15 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ matrix.browser }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - uses: gradle/actions/setup-gradle@v4
+      - name: Download bundle revision
+        uses: actions/download-artifact@v5
+        with:
+          name: web-e2e-revision
+          path: ${{ runner.temp }}/web-e2e-revision
+      - name: Verify the tested bundle revision
+        run: |
+          actual="$(git rev-parse HEAD)"
+          [[ "$actual" == "$GITHUB_SHA" && "$(cat "$RUNNER_TEMP/web-e2e-revision/web-e2e-revision.txt")" == "$actual" ]] || { echo "Web E2E bundle revision mismatch"; exit 1; }
       - name: Download prebuilt backend JAR
         uses: actions/download-artifact@v5
         with:
@@ -438,22 +462,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ needs.changes.outputs.tested_base }}
         run: |
           dir="$RUNNER_TEMP/pr-screenshots"
           mkdir -p "$dir"
-          mapfile -t parents < <(git cat-file -p HEAD | sed -n 's/^parent //p')
-          [[ "${#parents[@]}" == 2 && "${parents[1]}" == "$HEAD_SHA" && "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || { echo "::error::Unexpected tested merge identity"; exit 1; }
-          if [[ "${parents[0]}" != "$BASE_SHA" ]]; then
-            echo "Event base lagged tested merge: $BASE_SHA -> ${parents[0]}"
-          fi
-          BASE_SHA="${parents[0]}"
+          [[ "$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
           rc=0
           views="$(python3 scripts/pr-screenshots.py plan --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --base "$BASE_SHA" --revision "$GITHUB_SHA" --dir "$dir")" || rc=$?
           if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot request"; exit 0; fi
           [[ "$rc" == 0 ]] || exit "$rc"
-          echo "ready=true" >> "$GITHUB_OUTPUT"
           echo "base=$BASE_SHA" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
           printf 'TRIPVENTORY_SCREENSHOT_DIR=%s\nTRIPVENTORY_SCREENSHOT_VIEWS=%s\n' "$dir" "$views" >> "$GITHUB_ENV"
       - name: Run PostGIS-backed web E2E
         run: |
@@ -513,6 +532,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/download-artifact@v5
         with:
           name: pr-ui-evidence
@@ -523,5 +544,8 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ needs.verify-browser.outputs.screenshot-base }}
-        run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"
+          BASE_SHA: ${{ needs.changes.outputs.tested_base }}
+          SCREENSHOT_BASE: ${{ needs.verify-browser.outputs.screenshot-base }}
+        run: |
+          [[ "$SCREENSHOT_BASE" == "$BASE_SHA" && "$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
+          bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"

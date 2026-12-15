@@ -13,10 +13,15 @@ from urllib.parse import quote
 
 # Stable view groups, in review order. Each entry is (checkpoint, viewport).
 VIEWS = {
+    "quick-capture": [("quick-capture-wide", "desktop"), ("quick-capture-phone", "mobile"), ("quick-story-wide", "desktop"), ("quick-story-phone", "mobile")],
+    "web-startup": [("web-startup-wide", "desktop"), ("web-startup-phone", "mobile"), ("web-startup-error", "desktop")],
     "preview-controls": [("preview-controls-wide-light", "desktop"), ("preview-controls-phone-dark", "mobile")],
     "overview": [("dark-only-overview-wide", "desktop"), ("dark-only-overview-phone", "mobile")],
+    "localization-pl": [("overview-polish-phone", "mobile"), ("explore-polish-phone", "mobile"), ("explore-polish-wide", "desktop"), ("memory-hunt-polish-phone", "mobile"), ("flight-detail-polish-phone", "mobile")],
     "flights": [("flight-list-wide", "desktop"), ("flight-list-phone", "mobile")],
-    "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile")],
+    "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile"), ("flight-detail-airport-details-wide-dark", "desktop"), ("flight-detail-source-phone-dark", "mobile")],
+    "flight-questions": [("flight-questions-wide-dark", "desktop"), ("flight-questions-phone-dark", "mobile")],
+    "flight-nearby-sights": [("flight-nearby-sights-wide-dark", "desktop"), ("flight-nearby-sight-dialog-dark", "desktop"), ("flight-nearby-sights-phone-dark", "mobile"), ("flight-nearby-visit-dialog-phone-dark", "mobile")],
     "airline-brand": [("flight-detail-wordmark-wide-dark", "desktop"), ("flight-detail-wordmark-phone-dark", "mobile"), ("flight-detail-wordmark-phone-dark-3x", "mobile-3x")],
     "airport-weather": [("airport-weather-wide", "desktop"), ("airport-weather-phone", "mobile")],
     "atlas-header": [("atlas-header-wide-dark", "desktop"), ("atlas-header-phone-dark", "mobile")],
@@ -34,6 +39,9 @@ VIEWS = {
 }
 # Ordered: specific names win over generic names. Shared UI changes deliberately fan out.
 RULES = [
+    (r"quickcapture|pastetraveltextcard", ("quick-capture",)),
+    (r"travelmodeicons", ("trips",)),
+    (r"(?:^compose/main\.kt$|wasmjsmain/resources/index\.html$|startupwebe2etest)", ("web-startup",)),
     (r"previewcontrols|devlivereloadbar|devenvironmentbridge", ("preview-controls",)),
     (r"rarest|rarityvault", ("rarest-finds",)),
     (r"memoryhunt", ("memory-hunt",)),
@@ -43,6 +51,7 @@ RULES = [
     (r"overviewworldmark|worldmark", ("atlas-header",)),
     (r"homeworldcollections", ("atlas-header", "collections")),
     (r"airportconnection", ("airport-connections",)),
+    (r"discoveryprompt|flightdiscovery", ("flight-questions", "flight-nearby-sights")),
     (r"flightairline|airlineraster|airlineLogo|catalogue/airline-", ("airline-brand",)),
     (r"flightdetail|aviationweather|flightweather", ("flight-detail",)),
     (r"flightlist|flightscreen|flightpage|/flights?/|flightsweb", ("flights", "flight-detail")),
@@ -119,6 +128,8 @@ def select(spec, files, views=None):
             if viewport not in (None, "mobile", "desktop", "mobile-3x"):
                 raise ValueError("Unknown viewport: " + str(viewport))
             if group in catalogue:
+                if viewport is not None and not any(size == viewport for _, size in catalogue[group]):
+                    raise ValueError(f"No {viewport} checkpoint in screenshot group {group}.")
                 add(group, viewport)
             elif viewport is None and any(group == n for entries in catalogue.values() for n, _ in entries):
                 if group not in selected:
@@ -148,7 +159,7 @@ def registry_at(repo, revision):
     response = gh(f"repos/{repo}/contents/scripts/pr-screenshots.py?ref={revision}")
     if response.get("encoding") != "base64" or response.get("type") != "file" or not 0 < response.get("size", 0) <= 128 * 1024:
         raise ValueError("Missing or oversized tested screenshot registry.")
-    source = base64.b64decode(response["content"])
+    source = base64.b64decode("".join(response["content"].split()), validate=True)
     if len(source) != response["size"]:
         raise ValueError("Incomplete tested screenshot registry.")
     tree = ast.parse(source)
@@ -180,6 +191,21 @@ def registry_at(repo, revision):
 
 class StalePlan(ValueError):
     """An obsolete request is not a functional CI failure."""
+
+
+def tested_merge_base(head, revision):
+    """Use the immutable tested merge object, not a possibly older event payload base."""
+    if not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (head, revision)):
+        raise ValueError("Invalid expected head or revision.")
+    actual = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    if actual != revision:
+        raise ValueError("Checked-out revision does not match the workflow revision.")
+    # Raw commit headers also work with a shallow checkout; ignore the message.
+    headers = subprocess.check_output(["git", "cat-file", "-p", "HEAD"], text=True).split("\n\n", 1)[0]
+    parents = [line.removeprefix("parent ") for line in headers.splitlines() if line.startswith("parent ")]
+    if len(parents) != 2 or parents[1] != head or not re.fullmatch(r"[0-9a-f]{40}", parents[0]):
+        raise ValueError("Unexpected tested merge parents.")
+    return parents[0]
 
 
 def branch_tip(repo, branch):
@@ -276,6 +302,9 @@ def main():
         cmd.add_argument("--revision", required=True)
         cmd.add_argument("--base", required=True)
         cmd.add_argument("--dir", required=True, type=Path)
+    cmd = sub.add_parser("tested-base")
+    cmd.add_argument("--head", required=True)
+    cmd.add_argument("--revision", required=True)
     cmd = sub.add_parser("set-body")
     cmd.add_argument("--body", required=True, type=Path)
     cmd.add_argument("--spec", required=True)
@@ -291,6 +320,8 @@ def main():
     if args.action == "filters":
         for name in scenario_filters(args.root, json.loads(args.plan.read_text())["views"]):
             print(name)
+    elif args.action == "tested-base":
+        print(tested_merge_base(args.head, args.revision))
     elif args.action == "set-body":
         if bool(args.repo) != bool(args.revision):
             raise ValueError("Specify repo and registry revision together.")

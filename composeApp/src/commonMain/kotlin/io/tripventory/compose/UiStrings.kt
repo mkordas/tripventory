@@ -62,6 +62,9 @@ class UiStrings(val language: UiLanguage) {
         }
     }
 
+    /** Raw locale entries, without the English fallback (used by localization contract tests). */
+    internal fun ownTranslations(): Map<String, String> = packFor(language.code).toMap()
+
     fun shortMonthName(month: Int): String = when (month) {
         1 -> text(UiTextWorld.MONTH_SHORT_1)
         2 -> text(UiTextWorld.MONTH_SHORT_2)

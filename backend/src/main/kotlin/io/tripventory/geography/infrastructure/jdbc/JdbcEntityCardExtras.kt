@@ -74,10 +74,10 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
     private fun ring(r: JsonNode): List<GeoPointDto> = r.mapNotNull(::point)
 
     /** Country tier from cited leisure arrivals; null when the catalogue has no estimate (Tier E, never guessed). */
-    fun countryRarity(id: UUID): CardRarity? = countryRarityOf(listOf(id))?.second
+    fun countryRarity(id: UUID, language: String = "en"): CardRarity? = countryRarityOf(listOf(id), language)?.second
 
     /** First of [ids] (closest first) that is a country with an arrivals estimate, with its rarity. */
-    private fun countryRarityOf(ids: List<UUID>): Pair<UUID, CardRarity>? {
+    private fun countryRarityOf(ids: List<UUID>, language: String = "en"): Pair<UUID, CardRarity>? {
         if (ids.isEmpty()) return null
         val rows = jdbc.query(
             "SELECT geo_entity_id, iso_3166_1_alpha2, map_key FROM territorial_unit_detail WHERE geo_entity_id = ANY(?)",
@@ -87,7 +87,9 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
             val (_, alpha2, mapKey) = rows[id] ?: return@firstNotNullOfOrNull null
             val visitors = TouristArrivals.of(alpha2, mapKey?.takeIf(String::isNotBlank)) ?: return@firstNotNullOfOrNull null
             val rarity = CountryRarity.of(visitors) ?: return@firstNotNullOfOrNull null
-            id to CardRarity(rarity.tier, "about ${HumanCount.of(visitors.toLong())} international leisure visitors a year (catalogue estimate)")
+            id to CardRarity(rarity.tier, if (language == "pl")
+                "około ${PolishRarityEvidence.count(visitors.toLong())} zagranicznych odwiedzających w celach wypoczynkowych rocznie (szacunek katalogowy)"
+            else "about ${HumanCount.of(visitors.toLong())} international leisure visitors a year (catalogue estimate)")
         }
     }
 
@@ -95,13 +97,16 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
      * City rarity only for national capitals and the World Top Cities 250 (OD-11); any other city returns null and stays internal.
      * Uses the same accessibility rule as places, fed by the parent country's tier (RV-03).
      */
-    fun cityRarity(id: UUID, name: String, countryIds: List<UUID>): CardRarity? {
+    fun cityRarity(id: UUID, name: String, countryIds: List<UUID>, language: String = "en"): CardRarity? {
         if (countryIds.isEmpty()) return null
         val (capital, top) = curation(name, countryIds)
         val country = countryRarityOf(countryIds)?.second?.tier
         val result = CityRarity.of(capital, top, PlaceRarityInputs(countryRarity = country)) ?: return null
         if (country == null) return null
-        return CardRarity(result.tier, result.because + if (capital) " (national capital)" else " (World Top Cities 250)")
+        val because = if (language == "pl") PolishRarityEvidence.place(PlaceRarityInputs(countryRarity = country), result.basis) +
+            if (capital) " (stolica państwa)" else " (250 najważniejszych miast świata)"
+        else result.because + if (capital) " (national capital)" else " (World Top Cities 250)"
+        return CardRarity(result.tier, because)
     }
 
     /** (national capital, World Top Cities 250) for a city name inside [countryIds]; both false means the city stays internal (OD-11). */
@@ -120,7 +125,7 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
         countryIds.isNotEmpty() && curation(name, countryIds).let { it.first || it.second }
 
     /** AirportRarity v2 from the airport's own catalogue facts; null when it has no tier (general aviation, no figure, closed). */
-    fun airportRarity(id: UUID, lifecycleStatus: String): CardRarity? {
+    fun airportRarity(id: UUID, lifecycleStatus: String, language: String = "en"): CardRarity? {
         val inputs = jdbc.query(
             """SELECT annual_passengers, scheduled_service, within_150km_major_hub, elevation_meters, shortest_commercial_runway_meters,
                       unusual_surface_code, special_approach_code, vaulted_historic_tier
@@ -149,7 +154,7 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
             AirportRarityExplanation.HUB_CAPPED_EXTREMITY_PROMOTED -> "$passengers, capped by a major hub within 150 km, then one tier up for a physical extremity"
             else -> passengers ?: "passenger figure"
         }
-        return CardRarity(tier, because)
+        return CardRarity(tier, if (language == "pl") PolishRarityEvidence.airport(inputs, assessment.explanationCode) else because)
     }
 
     private companion object {

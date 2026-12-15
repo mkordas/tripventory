@@ -1200,6 +1200,14 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Accept:** Same data gives identical geometry (golden test); 0, 1, 2, 60 and 249 countries; one dominant country does not push others off-canvas (layout scales to fit); Days hidden below 70% coverage; TalkBack/VoiceOver label "Italy, 9 visits, Rare"; 60 fps pan/zoom on the web smoke; no network beyond the existing footprint read.
 - **Verify:** `scripts/check.sh shared '*MappaMundi*'`, `scripts/check.sh composeApp '*MappaMundi*'`, Overview smoke
 
+### TV-359 - Show discovery questions on their road trip and GPX candidate
+**PLANNED** · Med · S · P2 · Depends: TV-352 · Lanes: backend-aviation/discovery, compose-ui/discovery, file/discovery-prompt
+- **Source:** NH-23, AW-07/08/09 · follow-up of TV-352 (flights only: prompts carry no trip or GPX source id yet)
+- **Touch:** `DiscoveryPromptDto` (optional `roadTripId`/`gpxCandidateId`), prompt producer, `RoadTripDetailPage`, `RoadTripGpxImportPanel`, `FlightDiscoveryPrompts`.
+- **Spec:** Where the producer already has an exact road-trip or GPX-candidate source id, expose it and list the open prompts on that trip or candidate with the producer's wording and actions. No new proximity scan, no match by place/date, no inferred path.
+- **Accept:** GPX suggestion cannot create a visit on render; show distance only when the producer supplies it; a dismissed prompt stays gone after reload; open-jaw uses the TV-289 airport trip.
+- **Verify:** `scripts/check.sh composeApp '*DiscoveryPrompt*'`, `scripts/check.sh backend '*Discovery*'`
+
 ### TV-360 - Reveal your traveller Traits and engrave the top two in your Worldmark
 **PLANNED** · High · M · P1 · Depends: TV-351, TV-363 · Lanes: shared-domain/travel-dna, compose-ui/cabinet, file/wrapped-deck
 - **Parallelization:** Use the shared facts from TV-390.
@@ -2754,3 +2762,12 @@ Forty disjoint drawing batches, all P0 and all blocked by TV-890 (golden set, af
 - **Execution:** Use TV-882 registry and TV-892 approved poster/day-recap composition and redacted facts. Author two distinct deterministic MotionScript storyboards before coding (existing supported scenes/transitions, no new engine); pin order, durations, easing, safe zones and final hold in reusable fixtures, then implement from them. Keep undated evidence in closing bucket, reduced-motion still, actual frame parity and supported export only. HIGH independent creative/frame/redaction review.
 - **UI reference:** Masterpiece: recognizable collected miniature(s) ink in, reveal the wider album/atlas, finish on a clean collectible hero with approved count/brand. Today's Discoveries: actual dated additions in stable editorial sequence, compact recap and closing card; no invented visit date or movement. Use TV-892 visual hierarchy and existing renderer, no crowded trophy montage or copied external style. Review actual start/mid/end/transition frames in 9:16/4:5 and small/large/empty/redacted fixtures; unsupported formats labelled.
 - **Verify:** scripts/check.sh composeApp '*Motion*'
+
+## E11 - Mobile-first UX refinement
+
+### TV-894 - Focus mobile detail screens and reclaim navigation space
+**PLANNED** · High · M · P1 · Depends: TV-236, TV-274 · Lanes: compose-ui/app-shell, file/App.kt, file/AppChrome.kt
+- **Contract:** [PRODUCT_PRINCIPLES §5.2](../architecture/PRODUCT_PRINCIPLES.md#52-visual-composition-and-interaction-craft). Integrate after the active Quick Capture redesign (PR #265) is settled; do not overwrite its behavior.
+- **Spec:** Inspect shared chrome and route exits. At narrow widths make flight/place detail focused: remove redundant global header, navigation and FAB only where safe; reclaim their layout clearance; preserve root navigation, local actions, return state, direct links, back, recording and sync/error affordances. Reuse shared theme and navigation, not a second mobile app. Keep wide behavior unless an intentional improvement is reviewed.
+- **Accept:** At 390 px and a smaller phone viewport, actual flight/place content dominates the first viewport, no duplicate headers/actions, no empty FAB clearance, 48 dp targets and safe-area handling. Preserve all actions, desktop routes, native/browser back, keyboard access, long localized text, 200% text and error/recording states. No API/domain change. Track separate screen-specific density fixes only where still needed.
+- **Verify:** Focused route/layout and existing navigation/Quick Capture tests; web smoke including root-to-detail/back and direct-link paths; V3 current-head captures for flight/place detail and representative root/wide states, independent HIGH design verdict.

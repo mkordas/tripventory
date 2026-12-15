@@ -27,6 +27,11 @@ class ScreenshotSelectionTest(unittest.TestCase):
             with self.subTest(spec=spec), self.assertRaises(ValueError):
                 screens.select(spec, [])
 
+    def test_explicit_group_requires_available_viewport(self):
+        with self.assertRaisesRegex(ValueError, "No mobile-3x checkpoint"):
+            screens.select("flights mobile-3x", [])
+        self.assertEqual(screens.select("flights mobile, flights mobile", [])[0], ["flight-list-phone"])
+
     def test_unknown_ui_is_not_silently_approved(self):
         names, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/Foo.kt"])
         self.assertEqual(names, [])
@@ -70,6 +75,11 @@ class ScreenshotSelectionTest(unittest.TestCase):
             target.write_bytes(header + (1170).to_bytes(4, "big") + (2532).to_bytes(4, "big"))
             screens.validate_files(directory, {"views": [names[2]]})
 
+    def test_polish_layout_checkpoints_are_selectable(self):
+        names = ["overview-polish-phone", "explore-polish-phone", "explore-polish-wide", "memory-hunt-polish-phone", "flight-detail-polish-phone"]
+        self.assertEqual(screens.select("localization-pl", [])[0], names)
+        self.assertEqual(screens.select("localization-pl mobile", [])[0], names[:2] + names[3:])
+
     def test_artifacts_must_be_exact(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = pathlib.Path(tmp)
@@ -82,6 +92,23 @@ class ScreenshotSelectionTest(unittest.TestCase):
             (directory / "old-view.png").write_bytes(b"\x89PNG\r\n\x1a\n" + bytes(32))
             with self.assertRaises(ValueError):
                 screens.validate_files(directory, plan)
+
+    def test_tested_merge_base_uses_raw_parents_not_event_base(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        raw = f"tree {'d' * 40}\nparent {base}\nparent {head}\n\nparent {'e' * 40}\n"
+        with patch.object(screens.subprocess, "check_output", side_effect=[revision + "\n", raw]):
+            self.assertEqual(screens.tested_merge_base(head, revision), base)
+        with patch.object(screens.subprocess, "check_output", side_effect=[revision + "\n", raw]):
+            with self.assertRaisesRegex(ValueError, "merge parents"):
+                screens.tested_merge_base("f" * 40, revision)
+        with patch.object(screens.subprocess, "check_output", return_value="e" * 40 + "\n"):
+            with self.assertRaisesRegex(ValueError, "Checked-out revision"):
+                screens.tested_merge_base(head, revision)
+        for malformed in (f"tree {'d' * 40}\nparent {head}\n\nmessage",
+                          f"tree {'d' * 40}\nparent {base}\nparent {head}\nparent {'e' * 40}\n\nmessage"):
+            with patch.object(screens.subprocess, "check_output", side_effect=[revision + "\n", malformed]):
+                with self.assertRaisesRegex(ValueError, "merge parents"):
+                    screens.tested_merge_base(head, revision)
 
     def test_registry_at_reads_literal_data_without_executing_code(self):
         def response(source):
@@ -144,7 +171,20 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
         self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
         all_views = [name for group in screens.VIEWS.values() for name, _ in group]
-        self.assertEqual(len(screens.scenario_filters(root, all_views)), 13)
+        self.assertEqual(len(screens.scenario_filters(root, all_views)), 20)
+        quick = ["quick-capture-wide", "quick-capture-phone", "quick-story-wide", "quick-story-phone"]
+        quick_owners = screens.scenario_filters(root, quick)
+        self.assertEqual(len(quick_owners), 1)
+        self.assertTrue(quick_owners[0].startswith("io.tripventory.e2e.QuickCaptureWebE2ETest."))
+        self.assertEqual(screens.select("auto", ["e2eTest/src/test/kotlin/io/tripventory/e2e/QuickCaptureWebE2ETest.kt"]), (quick, []))
+        startup = ["web-startup-wide", "web-startup-phone", "web-startup-error"]
+        owners = screens.scenario_filters(root, startup)
+        self.assertEqual(len(owners), 2)
+        self.assertTrue(all(name.startswith("io.tripventory.e2e.StartupWebE2ETest.") for name in owners))
+        for changed in ("composeApp/src/wasmJsMain/resources/index.html",
+                        "composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/main.kt",
+                        "e2eTest/src/test/kotlin/io/tripventory/e2e/StartupWebE2ETest.kt"):
+            self.assertEqual(screens.select("auto", [changed]), (startup, []))
         with self.assertRaises(ValueError):
             screens.scenario_filters(root, ["unknown-view"])
 

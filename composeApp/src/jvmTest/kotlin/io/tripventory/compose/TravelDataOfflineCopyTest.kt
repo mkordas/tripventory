@@ -45,6 +45,19 @@ class TravelDataOfflineCopyTest {
         assertNull(status.messageKey)
     }
 
+    @Test
+    fun successfulSameCountFlightCorrectionAdvancesCacheRevision() {
+        cache.save(OfflineReadCache.KEY_FLIGHTS, String.serializer(), "FRA")
+        val revision = status.worldmarkRevision
+        cache.save(OfflineReadCache.KEY_FLIGHTS, String.serializer(), "CDG")
+        assertEquals(revision + 1, status.worldmarkRevision)
+        assertEquals("CDG", cache.load(OfflineReadCache.KEY_FLIGHTS, String.serializer()))
+        storage.rejectedValue = "KRK"
+        cache.save(OfflineReadCache.KEY_FLIGHTS, String.serializer(), "KRK")
+        assertEquals(revision + 1, status.worldmarkRevision)
+        assertEquals("CDG", cache.load(OfflineReadCache.KEY_FLIGHTS, String.serializer()))
+    }
+
     private class TestStorage : OfflineCacheStorage {
         private val entries = mutableMapOf<String, String>()
         var rejectedValue: String? = null
