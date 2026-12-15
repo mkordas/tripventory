@@ -116,7 +116,15 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
         self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
         all_views = [name for group in screens.VIEWS.values() for name, _ in group]
-        self.assertEqual(len(screens.scenario_filters(root, all_views)), 13)
+        self.assertEqual(len(screens.scenario_filters(root, all_views)), 15)
+        startup = ["web-startup-wide", "web-startup-phone", "web-startup-error"]
+        owners = screens.scenario_filters(root, startup)
+        self.assertEqual(len(owners), 2)
+        self.assertTrue(all(name.startswith("io.tripventory.e2e.StartupWebE2ETest.") for name in owners))
+        for changed in ("composeApp/src/wasmJsMain/resources/index.html",
+                        "composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/main.kt",
+                        "e2eTest/src/test/kotlin/io/tripventory/e2e/StartupWebE2ETest.kt"):
+            self.assertEqual(screens.select("auto", [changed]), (startup, []))
         with self.assertRaises(ValueError):
             screens.scenario_filters(root, ["unknown-view"])
 
