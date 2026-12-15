@@ -31,12 +31,15 @@ ROUNDS = (("base", "pr"), ("pr", "base"), ("base", "pr"))
 MIN_DELTA_MS = 1.0
 MIN_RATIO = 1.30
 WARN_RATIO = 1.10
+BACKEND_BUDGET_MS = 50.0
 
 
 def parse_report(path, class_name, expected):
     root = ET.parse(path).getroot()
     cases = root.findall("testcase")
-    if (root.tag != "testsuite" or root.get("name") != class_name or not cases
+    # KMP uses a short suite name with a [jvm] suffix, but the testcase classname remains qualified.
+    suite_names = {class_name, class_name.rsplit(".", 1)[-1] + "[jvm]"}
+    if (root.tag != "testsuite" or root.get("name") not in suite_names or not cases
             or any(case.get("classname") != class_name or any(
                 case.find(tag) is not None for tag in ("failure", "error", "skipped")
             ) for case in cases)):
@@ -77,6 +80,19 @@ def verdict(base, pr):
     return "OK", median_ratio
 
 
+def budget_verdict(base, pr):
+    """Distinguish a newly broken 50 ms budget from an existing or noisy breach."""
+    if len(base) != len(ROUNDS) or len(pr) != len(ROUNDS):
+        raise ValueError("Incomplete paired series")
+    base_misses = sum(value >= BACKEND_BUDGET_MS for value in base)
+    pr_misses = sum(value >= BACKEND_BUDGET_MS for value in pr)
+    if base_misses == 0 and pr_misses == len(ROUNDS):
+        return "NEW BUDGET BREACH"
+    if base_misses or pr_misses:
+        return f"50 ms misses: base {base_misses}/3, PR {pr_misses}/3"
+    return "within budget"
+
+
 def execute(root, destination):
     destination.mkdir(parents=True, exist_ok=True)
     command = ["./gradlew", "-Ptripventory.backendOnly=true", "--no-build-cache",
@@ -87,8 +103,10 @@ def execute(root, destination):
     for _, _, report_dir, _ in BENCHMARKS.values():
         shutil.rmtree(root / report_dir, ignore_errors=True)
     with (destination / "gradle.log").open("w") as log:
+        # Normal CI still asserts the absolute budget; paired runs evaluate it across all pairs.
+        env = dict(os.environ, TRIPVENTORY_PAIRED_BENCHMARK="true")
         result = subprocess.run(command, cwd=root, stdout=log, stderr=subprocess.STDOUT,
-                                check=False)
+                                env=env, check=False)
     values = {}
     errors = []
     for _, class_name, report_dir, expected in BENCHMARKS.values():
@@ -134,6 +152,13 @@ def compare(base, candidate, output):
             if errors:
                 failures[side].append(number)
                 print(f"::warning::{side} pair {number} incomplete; see performance-comparison artifact")
+                for error in errors:
+                    print(f"  {error}", flush=True)
+                log = output / f"pair-{number}-{side}" / "gradle.log"
+                if log.is_file():
+                    for line in log.read_text(errors="replace").splitlines():
+                        if " FAILED" in line or line.startswith("e: "):
+                            print(f"  {line[:500]}", flush=True)
     lines = ["## Continuous performance comparison", "",
              f"Base: `{base_sha}`", f"Proposed merge: `{pr_sha}`", "",
              "Same runner; fixed 3 paired rounds, alternating order; lower is better. "
@@ -149,20 +174,28 @@ def compare(base, candidate, output):
         lines += [f"**INCONCLUSIVE:** baseline benchmark failed or was incomplete in pairs {failures['base']}. "
                   "Existing candidate test gates remain active; no relative pass is claimed.", ""]
     if not any(failures.values()):
-        lines += ["| Metric | Base (ms) | PR (ms) | Change | Verdict |",
-                  "|---|---:|---:|---:|---|"]
+        lines += ["| Metric | Base (ms) | PR (ms) | Change | Verdict | 50 ms budget |",
+                  "|---|---:|---:|---:|---|---|"]
         for metric in sorted(set().union(*(v[3] for v in BENCHMARKS.values()))):
             b = [v[metric] for v in collected["base"]]
             p = [v[metric] for v in collected["pr"]]
             status, ratio = verdict(b, p)
+            budget = budget_verdict(b, p) if metric in BENCHMARKS["backend"][3] else "—"
             lines.append(f"| {metric} | {statistics.median(b):.3f} | {statistics.median(p):.3f} "
-                         f"| {(ratio - 1) * 100:+.1f}% | {status} |")
+                         f"| {(ratio - 1) * 100:+.1f}% | {status} | {budget} |")
+            if budget == "NEW BUDGET BREACH":
+                regressions.append(metric)
+                print(f"::error::{metric}: new confirmed 50 ms budget breach")
+            elif budget.startswith("50 ms misses"):
+                print(f"::warning::{metric}: {budget}")
             if status == "REGRESSION":
                 regressions.append(metric)
                 print(f"::error::{metric}: confirmed regression ({(ratio - 1) * 100:+.1f}%)")
             elif status in ("WARNING", "INCONCLUSIVE"):
                 print(f"::warning::{metric}: {status} ({(ratio - 1) * 100:+.1f}%)")
     lines += ["", "Hard relative regression: >30% and >=1 ms slower in every pair. "
+              "A new 50 ms breach fails when all base runs meet the budget and all PR runs miss it. "
+              "Normal CI still asserts the 50 ms budget on every run. "
               "Raw per-pair results, test XML and Gradle logs are in the performance-comparison artifact."]
     report = "\n".join(lines) + "\n"
     (output / "summary.md").write_text(report)
