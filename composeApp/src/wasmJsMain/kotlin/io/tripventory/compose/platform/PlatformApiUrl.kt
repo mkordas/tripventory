@@ -1,3 +1,16 @@
 package io.tripventory.compose
 
-actual fun platformApiBaseUrl(): String = "http://127.0.0.1:8081"
+// The Codespaces preview serves web and API at one private, HTTPS-forwarded origin.
+// Keep the original localhost API for regular local development and browser E2E.
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("""() => {
+    if (typeof location === 'undefined') return '';
+    const localPreview = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && location.port === '8081';
+    const codespacePreview = location.protocol === 'https:' && /^[a-z0-9-]+-8081[.]app[.]github[.]dev$/.test(location.hostname);
+    if (!localPreview && !codespacePreview) return '';
+    const scope = location.pathname.match(/^\/preview\/p[0-9]+-[a-f0-9]{40}-[a-f0-9]{32}(?=\/|$)/);
+    return location.origin + (scope ? scope[0] : '');
+}""")
+internal external fun browserPreviewOrigin(): String
+
+actual fun platformApiBaseUrl(): String = browserPreviewOrigin().ifEmpty { "http://127.0.0.1:8081" }

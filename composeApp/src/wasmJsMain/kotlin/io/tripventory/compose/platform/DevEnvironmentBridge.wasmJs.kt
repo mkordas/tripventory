@@ -36,7 +36,7 @@ private external fun browserSubscribeEventSource(
     onDisconnected: () -> Unit
 ): () -> Unit
 
-actual fun platformIsDevEnvironment(): Boolean = browserIsLocalHost()
+actual fun platformIsDevEnvironment(): Boolean = browserIsLocalHost() || browserPreviewOrigin().isNotEmpty()
 
 actual fun platformReloadPage() = browserReloadPage()
 

@@ -7,13 +7,24 @@ on:
       - 'compose.yaml'
       - 'gradle/wrapper/gradle-wrapper.properties'
       - 'gradlew'
+      - 'scripts/run-local-demo.sh'
+      - 'scripts/start-codespaces-preview.sh'
+      - 'scripts/lib/local-postgis.sh'
+      - 'scripts/preview-*.sh'
+      - 'scripts/tests/test_preview_controls.py'
+      - '.github/workflows/pr-preview.yml'
+      - '.github/workflows/preview-runtime-image.yml'
+      - 'backend/src/main/kotlin/io/tripventory/backend/LocalDemoData*.kt'
+      - 'backend/src/main/resources/catalogue/local-demo/preview-*.tsv'
+      - 'composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/platform/PlatformApiUrl.kt'
+      - 'composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/platform/DevEnvironmentBridge.wasmJs.kt'
 permissions:
   contents: read
 jobs:
   smoke:
     name: Build and verify the dev container
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 35
     env:
       COMPOSE_FILE: compose.yaml:.devcontainer/compose.yaml:.devcontainer/compose.cli.yaml
     steps:
@@ -35,6 +46,42 @@ jobs:
           '
       - name: Verify PostGIS
         run: docker compose exec -T postgres psql -U tripventory -d tripventory -v ON_ERROR_STOP=1 -c 'SELECT PostGIS_Lib_Version();'
+      - name: Verify preview scripts and configs
+        run: |
+          for script in scripts/start-codespaces-preview.sh scripts/run-local-demo.sh scripts/preview-*.sh; do
+            bash -n "$script"
+          done
+          python3 -m unittest discover -s scripts/tests -p test_preview_controls.py
+          for config in .devcontainer/devcontainer.json .devcontainer/full/devcontainer.json .devcontainer/preview/devcontainer.json .devcontainer/preview-cached/devcontainer.json; do
+            python3 -m json.tool "$config" >/dev/null
+          done
+      - name: Build preview artifacts once
+        run: |
+          docker compose exec -T dev bash -euo pipefail -c '
+            workspace=$(mktemp -d)
+            tar --exclude=.git -cf - . | tar -xf - -C "$workspace"
+            cd "$workspace"
+            ./gradlew --no-daemon -Ptripventory.webOnly=true :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
+            mkdir -p /tmp/preview-bundle
+            mapfile -t jars < <(find backend/build/libs -maxdepth 1 -name "backend-*.jar" ! -name "*-plain.jar")
+            test "${#jars[@]}" = 1
+            cp "${jars[0]}" /tmp/preview-bundle/app.jar
+            cp -R composeApp/build/dist/wasmJs/developmentExecutable /tmp/preview-bundle/web
+          '
+          docker compose cp dev:/tmp/preview-bundle "$RUNNER_TEMP/preview-bundle"
+      - name: Smoke test cold and warm Lite runtime
+        run: |
+          npx --yes @devcontainers/cli@0.82.0 build --workspace-folder . --config .devcontainer/preview/devcontainer.json --image-name tripventory-preview-test
+          docker run --rm --entrypoint bash tripventory-preview-test -c 'test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v1 && test -x /usr/sbin/sshd'
+          docker image inspect tripventory-preview-test --format 'Runtime image size: {{.Size}} bytes'
+          du -sh "$RUNNER_TEMP/preview-bundle/app.jar" "$RUNNER_TEMP/preview-bundle/web"
+          docker run --rm --entrypoint bash \
+            -v "$GITHUB_WORKSPACE/scripts/preview-runtime.sh:/opt/preview-runtime.sh:ro" \
+            -v "$RUNNER_TEMP/preview-bundle:/bundle:ro" tripventory-preview-test -euo pipefail -c '
+              sha=$(printf "%040d" 1); key=$(printf "%064d" 1)
+              bash /opt/preview-runtime.sh run 1 "$sha" "$key" /bundle --smoke
+              bash /opt/preview-runtime.sh run 1 "$sha" "$key" /bundle --smoke
+            '
       - name: Stop the development stack
         if: always()
         run: docker compose down
