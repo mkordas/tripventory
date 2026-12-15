@@ -177,6 +177,10 @@ run_e2e() {
 if ! run_e2e; then
   if [[ "${CI:-}" == "true" ]]; then
     printf 'E2E failed; retrying once to filter timing flakes...\n'
+    # Retry must not mix images from the failed attempt with the fresh run.
+    if [[ -n "${TRIPVENTORY_SCREENSHOT_DIR:-}" ]]; then
+      find "$TRIPVENTORY_SCREENSHOT_DIR" -maxdepth 1 -type f -name '*.png' -delete
+    fi
     run_e2e --rerun
   else
     exit 1
