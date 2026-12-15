@@ -540,8 +540,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
     fun `signature art is visible for the three approved sights`() = withFailureArtifact {
         resetDemoTravelData()
         page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         for ((name, key) in listOf("Eiffel Tower" to "eiffel", "Taj Mahal" to "taj-mahal")) {
-            page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+            // Returning from detail already opens Explore; do not click the active navigation item again.
+            page.waitForCondition { page.url().endsWith("#/explore") }
+            page.locator("#explore-omni-search").waitFor()
             page.fillCompose("Search countries, cities, sights or airports", name)
             val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText(name)).first()
             row.waitFor()
@@ -586,6 +589,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
             else captureEvidence("signature-taj-mahal-detail-map-phone-dark")
             page.setViewportSize(1440, 1000)
             page.locator("#entity-back").clickCompose()
+            page.waitForCondition { page.url().endsWith("#/explore") }
+            page.locator("#explore-omni-search").waitFor()
         }
     }
 
