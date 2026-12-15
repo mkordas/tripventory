@@ -30,6 +30,8 @@ if mode in ("probe-hit", "probe-corrupt"):
     s["display_name"] = "TV Preview 122.1 " + "1"*12
 if mode == "shutdown":
     s["state"] = "Shutdown"
+if mode == "failed":
+    s["state"] = "Failed"
 def save():
     state_file.write_text(json.dumps(s))
 def out(x):
@@ -77,7 +79,7 @@ if a[0] == "api":
             print(s["display_name"])
         else:
             out({"repository":{"full_name":"owner/repo"},
-                "devcontainer_path":".devcontainer/preview/devcontainer.json" if mode != "invalid" else "other.json",
+                "devcontainer_path":".devcontainer/preview/devcontainer.json" if mode == "legacy" else ("other.json" if mode == "invalid" else ".devcontainer/preview-cached/devcontainer.json"),
                 "display_name":s["display_name"],"machine":{"cpus":2},
                 "state":s["state"],"idle_timeout_minutes":10 if mode == "old-timeout" else 5})
     else:
@@ -105,6 +107,9 @@ elif a[:2] == ["codespace","ssh"]:
     elif " cached " in a[-1] and mode == "probe-corrupt":
         sys.exit(1)
 elif a[:2] == ["codespace","stop"]:
+    if mode == "stop-denied":
+        print("HTTP 403", file=sys.stderr)
+        sys.exit(1)
     s["state"] = "Shutdown"
     save()
 elif a[:2] in (["codespace","cp"], ["codespace","ports"]):
@@ -261,6 +266,25 @@ class PreviewControlsTest(unittest.TestCase):
             PREVIEW_EXPECTED_CODESPACE="tv-managed", PREVIEW_EXPECTED_MARKER=MARKER))
         self.assertTrue(any(c[:2] == ["codespace","stop"] for c in self.commands()))
         self.assertFalse(any(c[:2] == ["codespace","ssh"] for c in self.commands()))
+
+    def test_legacy_machine_requires_explicit_migration_but_can_stop(self):
+        result = self.run_script("preview-launch.sh", "legacy", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Legacy managed Codespace", result.stderr)
+        self.assertFalse(any(c[:2] == ["codespace", "ssh"] for c in self.commands()))
+        self.succeeded(self.run_script("preview-launch.sh", "legacy", PREVIEW_MODE="preview-stop"))
+
+    def test_failed_provisioning_never_attempts_ssh_and_cleans_up(self):
+        result = self.run_script("preview-launch.sh", "failed", PREVIEW_MODE="preview")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Codespace entered Failed", result.stderr)
+        self.assertFalse(any(c[:2] == ["codespace", "ssh"] for c in self.commands()))
+        self.assertTrue(any(c[:2] == ["codespace", "stop"] for c in self.commands()))
+
+    def test_stop_denied_is_not_reported_as_success(self):
+        result = self.run_script("preview-launch.sh", "stop-denied", PREVIEW_MODE="preview-stop")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Stop it manually", result.stderr)
 
     def test_missing_personal_token_does_not_contact_codespaces(self):
         self.assertNotEqual(0, self.run_script("preview-launch.sh", "exact", PREVIEW_MODE="preview", GH_TOKEN="").returncode)

@@ -13,6 +13,7 @@ on:
       - 'scripts/preview-*.sh'
       - 'scripts/tests/test_preview_controls.py'
       - '.github/workflows/pr-preview.yml'
+      - '.github/workflows/preview-runtime-image.yml'
       - 'backend/src/main/kotlin/io/tripventory/backend/LocalDemoData*.kt'
       - 'backend/src/main/resources/catalogue/local-demo/preview-*.tsv'
       - 'composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/platform/PlatformApiUrl.kt'
@@ -51,7 +52,7 @@ jobs:
             bash -n "$script"
           done
           python3 -m unittest discover -s scripts/tests -p test_preview_controls.py
-          for config in .devcontainer/devcontainer.json .devcontainer/full/devcontainer.json .devcontainer/preview/devcontainer.json; do
+          for config in .devcontainer/devcontainer.json .devcontainer/full/devcontainer.json .devcontainer/preview/devcontainer.json .devcontainer/preview-cached/devcontainer.json; do
             python3 -m json.tool "$config" >/dev/null
           done
       - name: Build preview artifacts once
@@ -70,7 +71,8 @@ jobs:
           docker compose cp dev:/tmp/preview-bundle "$RUNNER_TEMP/preview-bundle"
       - name: Smoke test cold and warm Lite runtime
         run: |
-          docker build -f .devcontainer/preview/Dockerfile -t tripventory-preview-test .
+          npx --yes @devcontainers/cli@0.82.0 build --workspace-folder . --config .devcontainer/preview/devcontainer.json --image-name tripventory-preview-test
+          docker run --rm --entrypoint bash tripventory-preview-test -c 'test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v1 && test -x /usr/sbin/sshd'
           docker image inspect tripventory-preview-test --format 'Runtime image size: {{.Size}} bytes'
           du -sh "$RUNNER_TEMP/preview-bundle/app.jar" "$RUNNER_TEMP/preview-bundle/web"
           docker run --rm --entrypoint bash \

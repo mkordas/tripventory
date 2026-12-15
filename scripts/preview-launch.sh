@@ -7,7 +7,9 @@ repo=${GITHUB_REPOSITORY:?}
 mode=${PREVIEW_MODE:?}
 [[ -n "${GH_TOKEN:-}" ]] || { echo "Configure PREVIEW_CODESPACES_TOKEN in the tripventory-preview environment." >&2; exit 1; }
 display='Tripventory Preview Lite'
-config='.devcontainer/preview/devcontainer.json'
+config='.devcontainer/preview-cached/devcontainer.json'
+legacy_config='.devcontainer/preview/devcontainer.json'
+image="ghcr.io/$repo-preview:runtime-v1"
 marker_re='^TV Preview [0-9]+[.][0-9]+ [a-f0-9]{12}$'
 check_request() {
   local rc=0
@@ -31,15 +33,21 @@ details=''
 validate_managed() {
   [[ "$name" =~ ^[a-z0-9-]+$ ]] || return 1
   details="$(gh api "user/codespaces/$name")" || return 1
-  jq -e --arg repo "$repo" --arg config "$config" --arg display "$display" --arg re "$marker_re" '
-    .repository.full_name == $repo and .devcontainer_path == $config and
+  jq -e --arg repo "$repo" --arg config "$config" --arg legacy "$legacy_config" --arg display "$display" --arg re "$marker_re" '
+    .repository.full_name == $repo and (.devcontainer_path == $config or .devcontainer_path == $legacy) and
     (.display_name == $display or (.display_name | test($re))) and .machine.cpus == 2' <<<"$details" >/dev/null
 }
 stop_managed() {
   local status
   validate_managed || { echo "Refusing to stop a non-managed Codespace." >&2; return 1; }
   status="$(jq -er .state <<<"$details")"
-  case "$status" in Shutdown|ShuttingDown) ;; *) gh codespace stop -c "$name" ;; esac
+  case "$status" in
+    Shutdown|ShuttingDown) ;;
+    *) if ! gh codespace stop -c "$name"; then
+         echo "::error::Could not stop the managed Codespace. Stop it manually at https://github.com/codespaces (check token codespace scope and account policy)." >&2
+         return 1
+       fi ;;
+  esac
 }
 if [[ "$mode" == preview-stop || "$mode" == preview-expire ]]; then
   if [[ -n "$name" ]]; then
@@ -64,6 +72,13 @@ fi
 pr=${PREVIEW_PR:?}; sha=${PREVIEW_SHA:?}; key=${PREVIEW_BACKEND_KEY:?}
 [[ "$pr" =~ ^[0-9]+$ && "$sha" =~ ^[a-f0-9]{40}$ && "$key" =~ ^[a-f0-9]{64}$ ]] || exit 2
 marker="TV Preview $GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT ${sha:0:12}"
+if [[ -n "$name" ]]; then
+  validate_managed || { echo "Unexpected managed Codespace configuration." >&2; exit 1; }
+  if [[ "$(jq -er .devcontainer_path <<<"$details")" != "$config" ]]; then
+    echo "::error::Legacy managed Codespace uses the old locally built image. Stop/delete it at https://github.com/codespaces before requesting the prebuilt preview." >&2
+    exit 1
+  fi
+fi
 if [[ "$mode" == preview-probe ]]; then
   # An external marker is a hint, never a proof. Avoid waking the VM for a known different revision.
   if [[ -z "$name" ]]; then printf 'miss=true\n' >>"$GITHUB_OUTPUT"; exit 0; fi
@@ -77,9 +92,15 @@ rc=0; check_request || rc=$?
 if (( rc == 3 )); then printf 'superseded=true\n' >>"$GITHUB_OUTPUT"; exit 0; fi
 (( rc == 0 )) || exit 1
 if [[ -z "$name" ]]; then
+  echo "Checking prebuilt runtime image $image before allocating compute."
+  if ! timeout 30 docker manifest inspect "$image" >/dev/null; then
+    echo "::error::Runtime image is unavailable to anonymous pulls. Publish the Preview runtime image workflow and make the runtime-only GHCR package public; no Codespace was allocated." >&2
+    exit 1
+  fi
   ref=${PREVIEW_DEFAULT_BRANCH:?}
   machine="$(gh api "repos/$repo/codespaces/machines?ref=$ref" |
     jq -er '.machines | map(select(.cpus == 2)) | sort_by(.storage_in_bytes) | first.name // error("No 2-core machine available")')"
+  echo "Creating 2-core Codespace with prebuilt runtime image."
   name="$(gh api -X POST "repos/$repo/codespaces" -f ref="$ref" -f machine="$machine" \
     -f devcontainer_path="$config" -f display_name="$marker" -f geo=EuropeWest \
     -F idle_timeout_minutes=5 -F retention_period_minutes=4320 -F multi_repo_permissions_opt_out=true --jq .name)"
@@ -94,14 +115,45 @@ trap 'rc=$?; if (( rc != 0 )); then stop_managed || true; fi; exit "$rc"' EXIT
 trap 'exit 143' TERM
 trap 'exit 130' INT
 check_request
-remote() { gh codespace ssh -c "$name" -- -o BatchMode=yes "$1"; }
-remote 'mkdir -p /home/dev/.tripventory-preview'
+# Explicitly observe provisioning rather than leaving gh ssh silent for five minutes.
+# Do not SSH into a recovery/failed container; check the runtime marker too.
+wait_available() {
+  local deadline=$((SECONDS + 180)) state previous=''
+  while (( SECONDS < deadline )); do
+    validate_managed || return 1
+    state="$(jq -er .state <<<"$details")"
+    if [[ "$state" != "$previous" ]]; then
+      echo "Codespace state: $state (elapsed ${SECONDS}s)" >&2
+      previous=$state
+    fi
+    case "$state" in
+      Available) return 0 ;;
+      Failed|Deleted|Archived|Unavailable) echo "::error::Codespace entered $state. Inspect its creation log in https://github.com/codespaces." >&2; return 1 ;;
+      *) sleep 5 ;;
+    esac
+    check_request || return 1
+  done
+  echo "::error::Codespace did not become Available within 180 seconds. Inspect its creation log at https://github.com/codespaces." >&2
+  return 1
+}
+if [[ "$(jq -er .state <<<"$details")" == Shutdown ]]; then
+  echo "Starting stopped Codespace."
+  gh api --silent -X POST "user/codespaces/$name/start"
+fi
+wait_available
+echo "Connecting to prebuilt runtime."
+remote() { timeout 90 gh codespace ssh -c "$name" -- -o BatchMode=yes "$1"; }
+remote 'test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v1 && mkdir -p /home/dev/.tripventory-preview' || {
+  echo "::error::SSH or runtime verification failed. Inspect the Codespace creation log; recovery containers are not supported." >&2
+  exit 1
+}
 ports="$(gh codespace ports -c "$name" --json sourcePort,visibility)"
 if jq -e 'any(.[]; (.sourcePort|tonumber) == 8081)' <<<"$ports" >/dev/null; then
   gh codespace ports visibility 8081:private -c "$name"
 fi
 script="/tmp/tripventory-preview-runtime-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.sh"
-gh codespace cp -c "$name" "$(dirname "$0")/preview-runtime.sh" "remote:$script"
+echo "Installing runtime control script."
+timeout 90 gh codespace cp -c "$name" "$(dirname "$0")/preview-runtime.sh" "remote:$script"
 args="$pr $sha $key"
 scope=''
 if scope="$(remote "bash $script check $args")"; then
@@ -116,9 +168,11 @@ else
       exit 0
     fi
     incoming="/home/dev/.tripventory-preview/incoming-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"
-    gh codespace cp -c "$name" "$PREVIEW_ARCHIVE" "remote:$incoming"
+    echo "Transferring verified application bundle."
+    timeout 90 gh codespace cp -c "$name" "$PREVIEW_ARCHIVE" "remote:$incoming"
   fi
   check_request
+  echo "Starting application and synthetic database."
   remote "bash $script deploy $args $incoming"
   scope="$(remote "bash $script check $args")"
 fi
