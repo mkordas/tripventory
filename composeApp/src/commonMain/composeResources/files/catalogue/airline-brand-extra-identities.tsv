@@ -29,17 +29,21 @@ extra-gjt	GetJet Airlines	GW	GJT	2016		2023	d66dc38d70ec62611dc391cc7612ba772318
 extra-iga	SkyTaxi	TE	IGA	2000		2026	8cad653a71091f7431dd2731d0ac38e9e5e028c4
 extra-iwy	interCaribbean Airways	JY	IWY			2021	ad4d55c118978d435b87bc095481c54ad1a6c53a
 extra-jdi	Jet Story		JDI			2026	ba586750fbce75ee2d05456cb9e73a69bce2d86a
+extra-kap	Cape Air	9K	KAP	1989		2026	7acc08047ea0c328f55ac845701588cf6266c433
 extra-lav	AlbaStar		LAV	2010		2021	9cc319e19e1aa9b34b3af6a5ab04cd37d6e8817b
 extra-lbt	Nouvelair	BJ	LBT			2016	02b74d3d1f89e9822c079370208b25918e4b7783
 extra-lil	Fly Lili		LIL	2021		2026	b446f2230911e04c14027038f22e89c6e498eb9f
 extra-lnk	Airlink	4Z	LNK	1992		2020	daa2f4556139f58df7f3baa502bdd8f2776fc66d
 extra-mgh	Mavi Gök Airlines	4M	MGH	2022		2023	80cfad46050fc20b25119ba5964c60d194c2830c
+extra-mnt	FlyMontserrat	5M	MNT	2009		2026	6b8802236273dbc36ab2cf9169137fd8e62043b1
 extra-msc	Air Cairo	SM	MSC			2021	0cb7dccd84568a844a1e2d6d1181f248b1323709
 extra-mxd	Batik Air Malaysia	OD	MXD			2026	e397a224eff5a7421855f2804bbd282abec19f8c
 extra-nia	Nile Air	NP	NIA	2011		2016	fc0b18583c91fd7783b18176638ee6699c5ca558
 extra-nma	Nesma Airlines / flyplus	NE	NMA	2010		2026	97418044de64adcddd794c62a3c7fa006facbd99
 extra-nos	Neos	NO	NOS	2002		2026	c91c04a63fa6587486cace0bd5820d4be546f44c
+extra-ntr	Air Moana	NM	NTR	2023		2026	5dc57e420708d9911bb90c9ad050517b8afb7a95
 extra-ocn	Discover Airlines	4Y	OCN			2023	34cc401f6fbbafa54f8d3aa204430e37ac100132
+extra-pao	Samoa Airways	OL	PAO			2026	5d67e44bf203df25c8967f878875508adb51d493
 extra-pbd	Pobeda	DP	PBD			2025	283a6c991f0816f681a6217a7f48081e1b7a4f85
 extra-pue	Plus Ultra Líneas Aéreas	PU	PUE	2015		2024	46348cace219f427774c9664490e6877127387dd
 extra-rar	Air Rarotonga	GZ	RAR			2023	21ec06a60c9c02e7aa1d987cf5813d067446ee5a
@@ -57,9 +61,11 @@ extra-svi	Sky Vision Airlines		SVI	2023		2026	8ef48ac9e71b1700ed5edbcab6c19d0ac3
 extra-svr	Ural Airlines	U6	SVR			2018	289d2decf0f8d8483083e151625b634200d15305
 extra-sxs	SunExpress	XQ	SXS			2015	5cb53c9599669fe9571edb4583ea87fc89bdb151
 extra-tax	Thai AirAsia X	XJ	TAX			2026	42476497422489fc9d0a221129fa79f2966fb0b1
+extra-tpc	Air Calédonie	TY	TPC			2026	9558219500ea4edfda9085a07d717c0a5d8c12d7
 extra-tvs	Smartwings	QS	TVS			2019	61141a19b20bdc8ddde2f30abf14a59e3848a186
 extra-twi	Tailwind Airlines	TI	TWI	2009		2015	e0ae423239c82ae5979c3e1925dd117336ca2665
 extra-utn	Skyline Express Airlines	QU	UTN	2023		2023	a08a0830b229a90a3bee55977091b0965fce494f
+extra-vta	Air Tahiti	VT	VTA			2026	bf93be5da6c5eecba830c922c4f63910b4ad8896
 extra-wcg	Warsaw Cargo		WCG	2025		2026	74a752c8aac0738aec41ab297415bd9466c0b860
 extra-wfl	World2Fly	2W	WFL	2021		2021	f1f5ef28cf75fc8886b27b1e2bc4e270000a413e
 extra-wif	Widerøe	WF	WIF			2025	8ebeb8f29f43c9b6ca931602bca7c2f95a0caf81
