@@ -2,6 +2,7 @@ import importlib.util
 import pathlib
 import tempfile
 import unittest
+from unittest.mock import patch
 
 path = pathlib.Path(__file__).resolve().parents[1] / "pr-screenshots.py"
 spec = importlib.util.spec_from_file_location("pr_screenshots", path)
@@ -45,11 +46,33 @@ class ScreenshotSelectionTest(unittest.TestCase):
             (directory / "plan.json").write_text("{}")
             with self.assertRaises(ValueError):
                 screens.validate_files(directory, plan)
-            (directory / "flight-list-phone.png").write_bytes(b"\x89PNG\r\n\x1a\n" + bytes(32))
+            (directory / "flight-list-phone.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR" + (390).to_bytes(4, "big") + (844).to_bytes(4, "big") + bytes(16))
             screens.validate_files(directory, plan)
             (directory / "old-view.png").write_bytes(b"\x89PNG\r\n\x1a\n" + bytes(32))
             with self.assertRaises(ValueError):
                 screens.validate_files(directory, plan)
+
+    def test_live_pr_scope_and_plan_changes(self):
+        head = "a" * 40
+        revision = "b" * 40
+        repo = "owner/repo"
+        data = {"state": "open", "head": {"sha": head, "repo": {"full_name": repo}}, "changed_files": 1, "body": "Screenshots: flights mobile"}
+        pages = [[{"filename": "composeApp/src/commonMain/kotlin/FlightDetailPage.kt"}]]
+        with patch.object(screens, "gh", side_effect=[data, pages]):
+            first = screens.live(repo, 42, head, revision)
+        self.assertEqual(first["views"], ["flight-list-phone"])
+        data["body"] = "Screenshots: flight-detail mobile"
+        with patch.object(screens, "gh", side_effect=[data, pages]):
+            second = screens.live(repo, 42, head, revision)
+        self.assertNotEqual(first["key"], second["key"])
+        with patch.object(screens, "gh", side_effect=[data, pages]):
+            another = screens.live(repo, 43, head, revision)
+        self.assertNotEqual(second["key"], another["key"])
+        with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
+            screens.live(repo, 42, "c" * 40, revision)
+        data["head"]["repo"]["full_name"] = "other/fork"
+        with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
+            screens.live(repo, 42, head, revision)
 
     def test_catalogue_has_unique_checkpoint_names(self):
         ids = [name for views in screens.VIEWS.values() for name, _ in views]
