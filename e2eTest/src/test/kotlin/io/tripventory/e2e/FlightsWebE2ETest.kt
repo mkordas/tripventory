@@ -522,8 +522,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val sight = question.locator("#discovery-chip-sight")
         sight.waitFor()
         question.locator("#discovery-chip-airport-KRK").waitFor()
-        assertTrue(Regex("About [0-9]+ km from").containsMatchIn(question.innerText()))
-        assertTrue(!question.innerText().contains("straight line"))
+        // Each word of a prompt sentence is its own text node, so the page text may break lines between words.
+        val questionText = question.innerText().replace(Regex("\\s+"), " ")
+        assertTrue(Regex("About [0-9]+ km from").containsMatchIn(questionText), "Distance label missing: $questionText")
+        assertTrue(!questionText.contains("straight line"), "Unexpected wording: $questionText")
         val visitWide = question.locator("#flight-discovery-visited")
         visitWide.waitFor()
         val titleWide = sight.boundingBox()
