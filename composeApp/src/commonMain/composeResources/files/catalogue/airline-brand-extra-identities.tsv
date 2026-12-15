@@ -3,8 +3,10 @@ extra-afl	Aeroflot	SU	AFL			2023	cb089be7dd2da6f935eb4679d42ad18c0b3a1aa8
 extra-aiz	Arkia Israeli Airlines	IZ	AIZ	1950		2021	b09282e87f92d4e03dd94c2f8a47e0493178191f
 extra-amq	AMC Aviation		AMQ			2026	47d0983581307468877ed2bd84f15184100ea559
 extra-axe	AirExplore	ED	AXE	2010		2026	116b192a4de70f522a4a4698af61f4812e073c25
+extra-bni	Bartolini Air Regional		BNI			2026	4d5247d6d90f8e6e5c4c9dc8bcf0b51b976e7b91
 extra-btk	Batik Air	ID	BTK			2026	970470a5e666bf2886494b4387aa6323dbdf4e74
 extra-cai	Corendon Airlines	XC	CAI			2017	fac7f26e1609264a5500b916e7e18fc9466bac8e
+extra-cat	Copenhagen AirTaxi		CAT			2026	7a4f2c9e4afd04cc76e120d93c7e5b5b8cc848a8
 extra-cqh	Spring Airlines	9C	CQH			2021	89ab5c3e2936d4f4556de6c71b8a69bf9ca25a9e
 extra-csh	Shanghai Airlines	FM	CSH			2022	ea17a36d5e7ecbd6ef510cf24b2358060f326c8b
 extra-ctn	Croatia Airlines	OU	CTN			2024	a76b2fe348473cfc533886c04e9beed5e4dc5be1
@@ -19,9 +21,11 @@ extra-fhm	Freebird Airlines Europe	MI	FHM	2019		2023	15c01c91c72eb480be5555bbf77
 extra-fhy	Freebird Airlines	FH	FHY	2001		2021	3552584e7c039b0e11adcb0eded85b0fd4cd4c24
 extra-fpo	ASL Airlines France	5O	FPO	2015		2018	34caa04afab475b9fc773b406e113ef32492069a
 extra-gjt	GetJet Airlines	GW	GJT	2016		2023	d66dc38d70ec62611dc391cc7612ba772318e1f3
+extra-iga	SkyTaxi	TE	IGA	2000		2026	8cad653a71091f7431dd2731d0ac38e9e5e028c4
 extra-jdi	Jet Story		JDI			2026	ba586750fbce75ee2d05456cb9e73a69bce2d86a
 extra-lav	AlbaStar		LAV	2010		2021	9cc319e19e1aa9b34b3af6a5ab04cd37d6e8817b
 extra-lbt	Nouvelair	BJ	LBT			2016	02b74d3d1f89e9822c079370208b25918e4b7783
+extra-lil	Fly Lili		LIL	2021		2026	b446f2230911e04c14027038f22e89c6e498eb9f
 extra-mgh	Mavi Gök Airlines	4M	MGH	2022		2023	80cfad46050fc20b25119ba5964c60d194c2830c
 extra-msc	Air Cairo	SM	MSC			2021	0cb7dccd84568a844a1e2d6d1181f248b1323709
 extra-mxd	Batik Air Malaysia	OD	MXD			2026	e397a224eff5a7421855f2804bbd282abec19f8c

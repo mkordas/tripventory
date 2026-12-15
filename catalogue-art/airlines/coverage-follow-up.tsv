@@ -43,16 +43,16 @@ NP	NIA	Nile Air	https://commons.wikimedia.org/wiki/File:Nile_air.png	IMPORTED	Ex
 5O	FPO	ASL Airlines France	https://commons.wikimedia.org/wiki/File:ASL_Airlines_France_logo.svg	IMPORTED	Exact source and output hashes verified; visual review required
 SR	SDR	Sundair	https://commons.wikimedia.org/wiki/File:Logo-SundAir.svg	IMPORTED	Exact source and output hashes verified; visual review required
 GW	GJT	GetJet Airlines	https://commons.wikimedia.org/wiki/File:Getjet-logo.png	IMPORTED	Exact source and output hashes verified; visual review required
-	CAT	Copenhagen AirTaxi	https://aircat.dk/	BLOCKED	not well-formed (invalid token): line 1, column 156
+	CAT	Copenhagen AirTaxi	https://aircat.dk/	IMPORTED	Exact source and output hashes verified; visual review required
 GQ	SEH	SKY express	https://commons.wikimedia.org/wiki/File:Sky_Express_(Greece)_logo.svg	IMPORTED	Exact source and output hashes verified; visual review required
 TI	TWI	Tailwind Airlines	https://commons.wikimedia.org/wiki/File:Tailwind_Airlines_Logo.svg	IMPORTED	Exact source and output hashes verified; visual review required
 ED	AXE	AirExplore	https://commons.wikimedia.org/wiki/File:AirExplore_logo.svg	IMPORTED	Exact source and output hashes verified; visual review required
-	LIL	Fly Lili	https://www.flylili.com/en/discover-us	BLOCKED	Native source too small for 4x target; need a better original
+	LIL	Fly Lili	https://www.flylili.com/en/discover-us	IMPORTED	Exact source and output hashes verified; visual review required
 I8	SRN	SprintAir	https://sprintair.eu/	BLOCKED	Exact source image not yet qualified; text fallback retained
-TE	IGA	SkyTaxi	https://www.skytaxi.aero/	BLOCKED	Oversized SVG or forbidden declaration
+TE	IGA	SkyTaxi	https://www.skytaxi.aero/	IMPORTED	Exact source and output hashes verified; visual review required
 	AMQ	AMC Aviation	https://www.amcaviation.eu/	IMPORTED	Exact source and output hashes verified; visual review required
 	JDI	Jet Story	https://jetstory.com/	IMPORTED	Exact source and output hashes verified; visual review required
-	BNI	Bartolini Air Regional	https://bartoliniair.com/	BLOCKED	Exact source image not yet qualified; text fallback retained
+	BNI	Bartolini Air Regional	https://bartoliniair.com/	IMPORTED	Exact source and output hashes verified; visual review required
 	SAH	Smart Jet	https://smart-jet.pl/	BLOCKED	Exact source image not yet qualified; text fallback retained
 	WCG	Warsaw Cargo	https://www.warsawcargo.com/	IMPORTED	Exact source and output hashes verified; visual review required
 	HEY	ZondaJet.com	https://zondajet.com/	BLOCKED	Exact source image not yet qualified; text fallback retained
