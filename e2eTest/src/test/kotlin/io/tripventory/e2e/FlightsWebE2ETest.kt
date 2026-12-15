@@ -415,6 +415,173 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
+    fun `a flight page asks its own connection question and Just transit answers it`() = withFailureArtifact {
+        page.route("https://api.open-meteo.com/**") { route ->
+            route.fulfill(
+                Route.FulfillOptions()
+                    .setStatus(200)
+                    .setContentType("application/json")
+                    .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                    .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}""")
+            )
+        }
+        // Landing at FRA at 09:40 and leaving again at 17:40 is an 8 hour connection: long enough to be worth a question.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        openFlight("LH1363")
+        page.waitForCondition { page.url().contains("#/flights/") }
+        page.locator("#flight-detail-number").waitFor()
+        val questions = page.locator("#flight-discovery-prompts")
+        revealBelow(questions)
+        page.locator("#flight-discovery-borderline_layover").waitFor()
+        captureEvidence("flight-questions-wide-dark")
+
+        page.setViewportSize(390, 844)
+        page.reload()
+        page.locator("#flight-detail-number").waitFor()
+        revealBelow(page.locator("#flight-discovery-prompts"))
+        captureEvidence("flight-questions-phone-dark")
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+
+        // The 8 h connection counts by default (6 h limit); answering "just transit" must refresh the country card too.
+        page.locator("#flight-detail-stay-counted").waitFor()
+        page.locator("#flight-discovery-transit").clickCompose()
+        page.waitForCondition { page.locator("#flight-discovery-prompts").count() == 0 }
+        page.waitForCondition { page.locator("#flight-detail-stay-counted").count() == 0 }
+        assertTrue(page.locator("#flight-detail-stay-text").innerText().contains("just transit"))
+        // The departing flight's page shows the same decision: no question is left to answer.
+        openFlight("LH1364")
+        page.locator("#flight-detail-number").waitFor()
+        assertEquals(0, page.locator("#flight-discovery-borderline_layover").count())
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `answering in the country card clears the same connection question`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        openFlight("LH1363")
+        page.locator("#flight-detail-number").waitFor()
+        page.locator("#flight-discovery-borderline_layover").waitFor()
+        // Marking the landing as transit from the country card decides the stay, so the question must go away.
+        val transit = page.locator("#flight-stay-override-transit")
+        revealBelow(transit)
+        transit.clickCompose()
+        page.waitForCondition { page.locator("#flight-discovery-prompts").count() == 0 }
+        page.waitForCondition { page.locator("#flight-detail-stay-counted").count() == 0 }
+        openFlight("LH1364")
+        page.locator("#flight-detail-number").waitFor()
+        assertEquals(0, page.locator("#flight-discovery-borderline_layover").count())
+        openFlight("LH1363")
+        val reset = page.locator("#flight-stay-override-auto")
+        revealBelow(reset)
+        reset.clickCompose()
+        page.locator("#flight-detail-stay-counted").waitFor()
+        page.locator("#flight-discovery-borderline_layover").waitFor()
+        assertEquals(0, reset.count(), "Automatic mode must not offer a reset")
+    }
+
+    /** Opens a flight from the list, going back to the list first when a flight page is open. */
+    private fun openFlight(number: String) {
+        if (page.locator("#flight-detail-back").count() > 0) page.locator("#flight-detail-back").clickCompose()
+        val card = page.locator("[id^='flight-item-']").filter(Locator.FilterOptions().setHasText(number)).first()
+        card.waitFor()
+        revealBelow(card)
+        card.clickCompose()
+        page.waitForCondition { page.url().contains("#/flights/") }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `nearby sights show compact explorable questions on wide and phone layouts`() = withFailureArtifact {
+        page.route("https://api.open-meteo.com/**") { route ->
+            route.fulfill(
+                Route.FulfillOptions()
+                    .setStatus(200)
+                    .setContentType("application/json")
+                    .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                    .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}""")
+            )
+        }
+        // KRK is present in the deterministic airport fixture; the UNESCO catalogue supplies actual nearby sights.
+        seedManualFlight("LH1363", "FRA", "KRK", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LH1364", "KRK", "FRA", "2020-05-08T17:40", "2020-05-08T19:20")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        val flight = page.locator("[id^='flight-item-']").first()
+        revealBelow(flight)
+        flight.clickCompose()
+        page.locator("#flight-detail-number").waitFor()
+        val question = page.locator("#flight-discovery-nearby_wonder").first()
+        revealBelow(page.locator("#flight-discovery-prompts"))
+        val sight = question.locator("#discovery-chip-sight")
+        sight.waitFor()
+        question.locator("#discovery-chip-airport-KRK").waitFor()
+        // Each word of a prompt sentence is its own text node, so the page text may break lines between words.
+        val questionText = question.innerText().replace(Regex("\\s+"), " ")
+        assertTrue(Regex("About [0-9]+ km from").containsMatchIn(questionText), "Distance label missing: $questionText")
+        assertTrue(!questionText.contains("straight line"), "Unexpected wording: $questionText")
+        val visitWide = question.locator("#flight-discovery-visited")
+        visitWide.waitFor()
+        val titleWide = sight.boundingBox()
+        val actionWide = visitWide.boundingBox()
+        assertTrue(titleWide != null && actionWide != null && actionWide.x >= titleWide.x + titleWide.width,
+            "Wide layout must reserve a trailing action column")
+        assertEquals(1, page.locator("#flight-discovery-interval").count(), "Shared flight interval appears only once")
+        captureEvidence("flight-nearby-sights-wide-dark")
+        sight.clickCompose()
+        page.locator("#discovery-sight-card").waitFor()
+        page.locator("#discovery-sight-open-full").waitFor()
+        captureEvidence("flight-nearby-sight-dialog-dark", stable = true)
+        page.locator("#discovery-card-close").clickCompose()
+
+        page.setViewportSize(390, 844)
+        page.reload()
+        page.locator("#flight-detail-number").waitFor()
+        revealBelow(question)
+        sight.waitFor()
+        val bounds = sight.boundingBox()
+        assertTrue(bounds != null && bounds.x >= 0 && bounds.x + bounds.width <= 390)
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        assertEquals(1, page.locator("#flight-discovery-interval").count())
+        val dismiss = question.locator("#flight-discovery-dismiss")
+        dismiss.waitFor()
+        val dismissBounds = dismiss.boundingBox()
+        assertTrue(dismissBounds != null && dismissBounds.x + dismissBounds.width <= 390)
+        captureEvidence("flight-nearby-sights-phone-dark")
+        val visit = question.locator("#flight-discovery-visited")
+        revealBelow(visit)
+        visit.clickCompose()
+        page.locator("#discovery-visit-save").waitFor()
+        captureEvidence("flight-nearby-visit-dialog-phone-dark", stable = true)
+        val sightName = sight.innerText()
+        val saved = page.waitForResponse({ response ->
+            response.url().endsWith("/api/v1/visits") && response.request().method() == "POST"
+        }) { page.locator("#discovery-visit-save").clickCompose() }
+        assertEquals(201, saved.status(), saved.text())
+        val entityId = Regex(""""geoEntityId"\s*:\s*"([^"]+)"""").find(saved.text())?.groupValues?.get(1)
+        assertTrue(!entityId.isNullOrBlank(), "Visit response must name the saved attraction")
+        page.locator("#flight-discovery-visit-saved").waitFor()
+        page.waitForCondition { page.locator("#flight-discovery-nearby_wonder").filter(Locator.FilterOptions().setHasText(sightName)).count() == 0 }
+        val persisted = java.net.http.HttpClient.newHttpClient().send(
+            java.net.http.HttpRequest.newBuilder(java.net.URI.create("$backendBaseUrl/api/v1/visits")).GET().build(),
+            java.net.http.HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(200, persisted.statusCode())
+        assertTrue(persisted.body().contains(requireNotNull(entityId)), "Saved attraction must exist in the real visits API")
+        page.reload()
+        page.locator("#flight-detail-number").waitFor()
+        revealBelow(page.locator("#flight-discovery-prompts"))
+        page.locator("#flight-discovery-nearby_wonder").first().waitFor()
+        assertEquals(0, page.locator("#flight-discovery-nearby_wonder").filter(Locator.FilterOptions().setHasText(sightName)).count())
+    }
+
+    @Test
     fun `my flights has its filters on top and no separate history timeline`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
