@@ -420,7 +420,7 @@ blue-ridge-parkway-linn-cove-viaduct	Blue Ridge Parkway Linn Cove Viaduct	USA	NA
 boca-da-onca-waterfall	Boca da Onça Waterfall	BRA	NATURAL_SITE	nomination:editorial						
 bocas-del-toro-starfish-beach	Bocas del Toro Starfish Beach	PAN	NATURAL_SITE	nomination:editorial						
 bodiam-castle	Bodiam Castle	GBR	LANDMARK	nomination:editorial						
-bodie-ghost-town	Bodie Ghost Town	USA	NATURAL_SITE	https://www.parks.ca.gov/?page_id=509&sa=X&ved=2ahUKEwjg3_Ck9tGCAxU5SKsCHYgtCygQyK4DegQIAxAp						
+bodie-ghost-town	Bodie Ghost Town	USA	NATURAL_SITE	https://www.parks.ca.gov/?page_id=509						
 bodie-state-historic-park	Bodie State Historic Park	USA	LANDMARK	nomination:editorial						
 bodleian-library	Bodleian Library	GBR	LANDMARK	nomination:editorial						
 bodoquena-national-park	Bodoquena National Park	BRA	NATURAL_SITE	nomination:editorial						
@@ -1062,7 +1062,7 @@ echo-point-munnar	Echo Point Munnar	IND	NATURAL_SITE	nomination:editorial
 ecola-state-park	Ecola State Park	USA	NATURAL_SITE	nomination:editorial						
 eden-project	Eden Project	GBR	LANDMARK	nomination:editorial						
 edge-of-the-world-saudi-arabia	Edge of the World Saudi Arabia	SAU	NATURAL_SITE	nomination:editorial						
-edinburgh-castle	Edinburgh Castle	GBR	LANDMARK	nomination:editorial						
+edinburgh-castle	Edinburgh Castle	GBR	LANDMARK	https://www.edinburghcastle.scot/the-castle/history/						
 edo-wonderland-nikko	Edo Wonderland Nikko	JPN	LANDMARK	nomination:editorial						
 eduardo-avaroa-reserve	Eduardo Avaroa Reserve	BOL	NATURAL_SITE	nomination:editorial						
 edzna	Edzná	MEX	LANDMARK	nomination:editorial						
@@ -2279,7 +2279,7 @@ lianzhou-underground-river	Lianzhou Underground River	CHN	NATURAL_SITE	nominatio
 liard-river-hot-springs	Liard River Hot Springs	CAN	NATURAL_SITE	nomination:editorial						
 libo-xiaoqikong-scenic-area	Libo Xiaoqikong Scenic Area	CHN	NATURAL_SITE	nomination:editorial						
 library-of-congress-jefferson-building	Library of Congress Jefferson Building	USA	LANDMARK	nomination:editorial						
-licancabur-volcano	Licancabur Volcano	BOL|CHL	VOLCANO	https://a.cf11.si.edu/volcano.cfm?vn=355092						
+licancabur-volcano	Licancabur Volcano	BOL|CHL	VOLCANO	https://volcano.si.edu/volcano.cfm?vn=355092&vtab=Photos						
 lichtenstein-castle	Lichtenstein Castle	DEU	LANDMARK	nomination:editorial						
 lidder-valley	Lidder Valley	IND	NATURAL_SITE	nomination:editorial						
 lijiang-mu-palace	Lijiang Mu Palace	CHN	LANDMARK	nomination:editorial						
@@ -2492,7 +2492,7 @@ matsuyama-castle	Matsuyama Castle	JPN	LANDMARK	nomination:editorial
 mattancherry-palace	Mattancherry Palace	IND	LANDMARK	nomination:editorial						
 mattupetty-dam	Mattupetty Dam	IND	NATURAL_SITE	nomination:editorial						
 mauna-kea-summit	Mauna Kea Summit	USA	NATURAL_SITE	nomination:editorial						
-mauna-loa	Mauna Loa	USA	NATURAL_SITE	nomination:editorial						
+mauna-loa	Mauna Loa	USA	NATURAL_SITE	https://volcano.si.edu/volcanolist_holocene.cfm						
 mausoleum-of-galla-placidia	Mausoleum of Galla Placidia	ITA	LANDMARK	nomination:editorial						
 mawlynnong-living-root-bridge	Mawlynnong Living Root Bridge	IND	NATURAL_SITE	nomination:editorial						
 mawlynnong-sky-walk	Mawlynnong Sky Walk	IND	NATURAL_SITE	nomination:editorial						
@@ -2679,7 +2679,7 @@ mount-tai	Mount Tai	CHN	NATURAL_SITE	nomination:editorial
 mount-takao	Mount Takao	JPN	NATURAL_SITE	nomination:editorial						
 mount-tamalpais	Mount Tamalpais	USA	NATURAL_SITE	nomination:editorial						
 mount-tanigawa	Mount Tanigawa	JPN	NATURAL_SITE	nomination:editorial						
-mount-thor	Mount Thor	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np%C2%A0						
+mount-thor	Mount Thor	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/nu/auyuittuq/info/plan/ebauche-plan-draft-plan-2026						
 mount-tianzhu	Mount Tianzhu	CHN	NATURAL_SITE	nomination:editorial						
 mount-tsurugi	Mount Tsurugi	JPN	NATURAL_SITE	nomination:editorial						
 mount-unzen-fugendake	Mount Unzen Fugendake	JPN	NATURAL_SITE	nomination:editorial						
@@ -2950,7 +2950,7 @@ osaka-castle	Osaka Castle	JPN	LANDMARK	nomination:editorial
 oshinkoshin-waterfall	Oshinkoshin Waterfall	JPN	NATURAL_SITE	nomination:editorial						
 oshino-hakkai	Oshino Hakkai	JPN	LANDMARK	nomination:editorial						
 oslo-opera-house	Oslo Opera House	NOR	LANDMARK	https://www.operaen.no/en/about-us-oslo-operahouse/about-the-oslo-opera-house/						
-osorno-volcano	Osorno Volcano	CHL	NATURAL_SITE	nomination:editorial						
+osorno-volcano	Osorno Volcano	CHL	NATURAL_SITE	https://volcano.si.edu/volcanolist_holocene.cfm						
 ostia-antica	Ostia Antica	ITA	LANDMARK	nomination:editorial						
 ostional-turtle-beach	Ostional Turtle Beach	CRI	NATURAL_SITE	nomination:editorial						
 otagi-nenbutsu-ji	Otagi Nenbutsu-ji	JPN	LANDMARK	nomination:editorial						
@@ -3452,7 +3452,7 @@ sakl-kent-gorge	Saklıkent Gorge	TUR	NATURAL_SITE	nomination:editorial
 sakleshpur-bisle-ghat	Sakleshpur Bisle Ghat	IND	NATURAL_SITE	nomination:editorial						
 sakteng-wildlife-sanctuary	Sakteng Wildlife Sanctuary	BTN	NATURAL_SITE	nomination:editorial						
 sakurai-futamigaura	Sakurai Futamigaura	JPN	NATURAL_SITE	nomination:editorial						
-sakurajima-volcano	Sakurajima Volcano	JPN	NATURAL_SITE	nomination:editorial						
+sakurajima-volcano	Sakurajima Volcano	JPN	NATURAL_SITE	https://volcano.si.edu/volcano.cfm?vn=282080&vtab=GeneralInfo						
 sakya-monastery	Sakya Monastery	CHN	LANDMARK	nomination:editorial						
 salalah-mughsail-blowholes	Salalah Mughsail Blowholes	OMN	NATURAL_SITE	nomination:editorial						
 salamanca-plaza-mayor	Salamanca Plaza Mayor	ESP	LANDMARK	nomination:editorial						
@@ -4336,7 +4336,7 @@ villa-d-este-tivoli	Villa d'Este Tivoli	ITA	LANDMARK	https://whc.unesco.org/en/l
 villa-de-leyva-plaza-mayor	Villa de Leyva Plaza Mayor	COL	LANDMARK	nomination:editorial						
 villa-ephrussi-de-rothschild	Villa Ephrussi de Rothschild	FRA	LANDMARK	nomination:editorial						
 villa-romana-del-casale	Villa Romana del Casale	ITA	LANDMARK	https://whc.unesco.org/en/list/832/						
-villarrica-volcano	Villarrica Volcano	CHL	NATURAL_SITE	nomination:editorial						
+villarrica-volcano	Villarrica Volcano	CHL	NATURAL_SITE	https://volcano.si.edu/volcanolist_holocene.cfm						
 vinales-mogotes	Viñales Mogotes	CUB	NATURAL_SITE	nomination:editorial						
 vinicunca-rainbow-mountain	Vinicunca Rainbow Mountain	PER	NATURAL_SITE	nomination:editorial						
 visakhapatnam-submarine-museum	Visakhapatnam Submarine Museum	IND	LANDMARK	nomination:editorial						
