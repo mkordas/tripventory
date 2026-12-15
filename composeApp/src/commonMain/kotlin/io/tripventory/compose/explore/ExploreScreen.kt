@@ -350,7 +350,10 @@ private fun ExploreHubContent(
                 longitude = sight.longitude ?: other.longitude,
             )
             if (exploreSnapshot.serverRevision == null) merged else merged.copy(
-                visited = exploreSnapshot.state.project(merged.geoEntityId).isBeen,
+                visited = when (exploreSnapshot.state.inkStateOf(merged.geoEntityId)) {
+                    io.tripventory.shared.explore.InkState.INKED, io.tripventory.shared.explore.InkState.GO_AGAIN -> true
+                    else -> false
+                },
             )
         }
     }
@@ -521,7 +524,7 @@ private fun ExploreHubContent(
             onShowMoreUnesco = { unescoLimit += OmniSearchEngine.MAX_LOCAL_PER_CATEGORY }
         )
 
-        if (onOpenEntity != null && mapSights.isNotEmpty()) {
+        if (onOpenEntity != null) {
             ExploreSightMap(
                 sights = mapSights,
                 snapshot = exploreSnapshot,

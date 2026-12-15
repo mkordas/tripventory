@@ -226,7 +226,7 @@ internal fun DrawScope.drawPlaceArt(
     // 1. Plate/card backdrop surface (outside artwork).
     if (lod == ArtLod.PLATE) {
         val corner = side * 0.10f
-        val bgAlpha = if (state == InkState.GHOST || state == InkState.WANT) 0.55f else 1f
+        val bgAlpha = if (state == InkState.GHOST || state == InkState.WANT) 0.55f else 0.55f + 0.45f * clampedProgress
         drawRoundRect(
             color = palette.paper.copy(alpha = bgAlpha),
             topLeft = Offset(originX, originY),
@@ -284,17 +284,6 @@ private fun DrawScope.drawPlaceArtLayers(
     progress: Float
 ) {
     val isGhost = state == InkState.GHOST || state == InkState.WANT
-    // INKED or GO_AGAIN: draw ghost under-sketch while ink-in progress < 1f.
-    if (!isGhost && progress < 1f) {
-        val subject = drawing.layer(PlaceArtLayerId.SUBJECT)
-        if (subject != null) {
-            val underStroke = Stroke(width = 1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            for (shape in subject.shapes) {
-                drawPath(path = shape.toComposePath(), color = palette.pencil.copy(alpha = 0.45f * (1f - progress)), style = underStroke)
-            }
-        }
-    }
-
     val visibleLayerIds = when (lod) {
         ArtLod.GLYPH -> listOf(PlaceArtLayerId.SUBJECT, PlaceArtLayerId.ACCENT)
         ArtLod.ICON -> listOf(PlaceArtLayerId.SUBJECT, PlaceArtLayerId.DETAIL, PlaceArtLayerId.ACCENT)
@@ -310,15 +299,35 @@ private fun DrawScope.drawPlaceArtLayers(
 
     // Unvisited art preserves the same geometry and detail in a muted pencil palette.
     // The full-colour inked state and the existing bookmark remain distinct.
-    fun artColor(token: PlaceArtToken): Color {
+    fun artColor(token: PlaceArtToken, ghost: Boolean = isGhost): Color {
         val color = palette.resolve(token)
-        if (!isGhost) return color
+        if (!ghost) return color
         val grey = color.red * 0.2126f + color.green * 0.7152f + color.blue * 0.0722f
         return Color(
             red = grey * 0.72f + palette.paper.red * 0.28f,
             green = grey * 0.72f + palette.paper.green * 0.28f,
             blue = grey * 0.72f + palette.paper.blue * 0.28f
         )
+    }
+
+    // Start ink-in at exactly the muted artwork; fade its underlay as coloured
+    // strokes and fills are applied. No sudden switch back to an outline.
+    if (!isGhost && progress < 1f) {
+        val alpha = 1f - progress
+        for (shape in activeShapes) {
+            val path = shape.toComposePath()
+            shape.fill?.let { token ->
+                drawPath(path, artColor(token, ghost = true).copy(alpha = alpha))
+            }
+            val strokeWidth = shape.strokeWidth
+            shape.stroke?.let { token ->
+                if (strokeWidth != null) {
+                    drawPath(path, artColor(token, ghost = true).copy(alpha = alpha), style = Stroke(
+                        width = strokeWidth.units, cap = shape.lineCap.toCompose(), join = shape.lineJoin.toCompose(),
+                    ))
+                }
+            }
+        }
     }
 
     val total = activeShapes.size

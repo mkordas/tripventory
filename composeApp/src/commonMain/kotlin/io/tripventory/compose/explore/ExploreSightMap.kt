@@ -78,16 +78,21 @@ internal fun ExploreSightMap(
     var overlapMembers by remember(places) { mutableStateOf<List<String>>(emptyList()) }
     val mappedPoints = remember(places) { places.mapNotNull { it.primaryPoint } }
     val mappedVisited = remember(places, state) {
-        places.count { it.isMappable && state.inkStateOf(it.id) in setOf(InkState.INKED, InkState.GO_AGAIN) }
+        places.count {
+            it.isMappable && when (state.inkStateOf(it.id)) {
+                InkState.INKED, InkState.GO_AGAIN -> true
+                else -> false
+            }
+        }
     }
     // Fit a search once after its results and viewport are known. Panning only
     // updates the settled viewport, never refits on each frame.
     LaunchedEffect(query, mappedPoints, camera.viewportSize) {
-        if (camera.viewportSize.width <= 0 || mappedPoints.isEmpty()) return@LaunchedEffect
+        if (camera.viewportSize.width <= 0) return@LaunchedEffect
         val currentQuery = query.trim()
         if (currentQuery.isNotEmpty()) {
             if (previousQuery.isEmpty()) beforeSearch = camera.center to camera.zoom
-            camera.fit(GeoBounds.fromPoints(mappedPoints))
+            if (mappedPoints.isNotEmpty()) camera.fit(GeoBounds.fromPoints(mappedPoints))
         } else if (previousQuery.isNotEmpty()) {
             camera.moveTo(beforeSearch.first, beforeSearch.second)
         }
@@ -123,8 +128,8 @@ internal fun ExploreSightMap(
                     else "$mappedVisited / ${mappedPoints.size}", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (snapshot.isStale) {
-                Text(strings.text(UiText.STATE_UNKNOWN), style = MaterialTheme.typography.labelSmall,
+            if (snapshot.isStale && snapshot.serverRevision != null) {
+                Text(strings.text(if (snapshot.freshness == ExploreFreshness.STALE_OFFLINE) UiText.STATE_OFFLINE else UiText.STATE_UNKNOWN), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Box(Modifier.fillMaxWidth().height(340.dp).clip(RoundedCornerShape(14.dp))) {

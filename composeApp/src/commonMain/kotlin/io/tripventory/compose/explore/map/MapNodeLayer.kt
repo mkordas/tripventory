@@ -328,7 +328,7 @@ fun MapNodeLayer(
         mutableStateOf<Map<MarkerArtRequest, ImageBitmap?>>(emptyMap())
     }
     LaunchedEffect(store, requests, darkTheme, glyphSizePx) {
-        val retained = glyphs.filterKeys { it in requests }.toMutableMap()
+        val retained = glyphs.filter { (key, bitmap) -> key in requests && bitmap != null }.toMutableMap()
         for (request in requests) {
             if (request in retained) continue
             retained[request] = store.mapGlyph(request.key, ArtInkState.valueOf(request.state.name), glyphSizePx, darkTheme)
