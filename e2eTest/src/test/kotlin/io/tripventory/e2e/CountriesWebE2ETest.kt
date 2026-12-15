@@ -28,6 +28,38 @@ class CountriesWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
+    fun `visits capture keeps year precision and shows a populated history`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/visits")
+        val search = page.locator("#visit-place-search")
+        search.waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
+        page.fillCompose("Where have you been?", "Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Paris · City")).clickComposeAndDismiss()
+        page.locator("#visit-when").clickCompose()
+        page.locator("#visit-when-step-year").clickCompose()
+        page.locator("#visit-when-year-2025").clickCompose()
+        page.locator("#visit-when-done").clickCompose()
+        page.locator("#visit-save").clickCompose()
+        page.getByText("Visit saved").waitFor()
+        val paris = page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Paris"))
+        paris.waitFor()
+        page.getByText("2025", Page.GetByTextOptions().setExact(true)).waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
+        page.fillCompose("Where have you been?", "Colosseum")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Colosseum · Attraction")).clickComposeAndDismiss()
+        page.selectDate("visit-when", "2026-06-15")
+        page.locator("#visit-save").clickCompose()
+        page.getByText("Visit saved").waitFor()
+        val sight = page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Colosseum"))
+        sight.waitFor()
+        page.getByText("June 15, 2026", Page.GetByTextOptions().setExact(true)).waitFor()
+        captureResponsiveEvidence("visits-filled-wide", "visits-filled-phone", sight)
+    }
+
+    @Test
     fun `CSV import visit history and dynamic collection progress form one travel data flow`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -50,7 +82,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
         page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.selectPlacesTab("Visits")
-        page.fillCompose("Search a city, attraction or place", "Paris")
+        page.fillCompose("Where have you been?", "Paris")
 
         page.selectPlacesTab("Explore")
         page.fillCompose("New collection", "Places I loved")
@@ -86,7 +118,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.selectPlacesTab("Visits")
 
-        page.fillCompose("Search a city, attraction or place", "Colosseum")
+        page.fillCompose("Where have you been?", "Colosseum")
         page.getByRole(
             com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Colosseum · Attraction")
