@@ -24,3 +24,5 @@ if [ -n "$dups" ]; then
 fi
 
 bash "$root/scripts/test-backlog-item.sh"
+bash "$root/scripts/test-check-changed.sh"
+bash "$root/scripts/test-wait-ci.sh"
