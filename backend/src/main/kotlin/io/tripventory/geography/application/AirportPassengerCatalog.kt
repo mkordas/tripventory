@@ -5,6 +5,8 @@ import java.time.LocalDate
 /** One curated annual passenger figure for an airport, keyed by IATA code. */
 data class AirportPassengerFigure(val iataCode: String, val passengers: Long, val year: Int, val source: String) {
     val eurostatIcao: String? get() = AirportPassengerCatalog.eurostatIcao(source, year)
+    /** These source observations name a specific physical airport; never attach them to a code-only match. */
+    val physicalIcao: String? get() = eurostatIcao ?: AirportPassengerCatalog.reviewedPhysicalIcao(iataCode, source)
 }
 
 /**
@@ -12,6 +14,15 @@ data class AirportPassengerFigure(val iataCode: String, val passengers: Long, va
  * Invalid rows fail loudly: a silently skipped figure would change the ranking without anyone noticing.
  */
 object AirportPassengerCatalog {
+    private const val SWISS_FSO = "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master"
+
+    fun reviewedPhysicalIcao(iata: String, source: String): String? =
+        if (source == SWISS_FSO) when (iata) {
+            "BSL" -> "LFSB"
+            "LUG" -> "LSZA"
+            else -> null
+        } else null
+
     private const val EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa"
 
     /** The canonical source query retains the exact reporting airport and observation year. */
@@ -45,6 +56,7 @@ object AirportPassengerCatalog {
             require(row.size == 4) { "airport-passengers.tsv row $lineNo: expected 4 columns" }
             val iata = row[0].trim().uppercase()
             require(Regex("[A-Z0-9]{3}").matches(iata)) { "airport-passengers.tsv row $lineNo: bad IATA code" }
+            require(iata !in setOf("MLH", "EAP")) { "airport-passengers.tsv row $lineNo: Basel-Mulhouse aliases must use BSL" }
             require(seen.add(iata)) { "airport-passengers.tsv row $lineNo: duplicate $iata" }
             val passengers = row[1].trim().toLongOrNull()?.takeIf { it >= 0 }
                 ?: throw IllegalArgumentException("airport-passengers.tsv row $lineNo: bad passenger count")

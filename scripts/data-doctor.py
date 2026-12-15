@@ -362,6 +362,8 @@ def audit(root, as_of):
 
     passengers = tsv(cat / "airport-passengers.tsv")
     unique(passengers, lambda r: r["iata"], "PASSENGER_IATA")
+    record("PASSENGER_BASEL_ALIASES", not any(r["iata"] in {"MLH", "EAP"} for r in passengers),
+           "Basel-Mulhouse has one physical passenger count, keyed by BSL/LFSB")
     record("PASSENGER_EMPTY", bool(passengers), "Passenger snapshot is empty")
     for row in passengers:
         record("PASSENGER_ROW", bool(re.fullmatch(r"[A-Z0-9]{3}", row["iata"])) and int(row["passengers"]) >= 0

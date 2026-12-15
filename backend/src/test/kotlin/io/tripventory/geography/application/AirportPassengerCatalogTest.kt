@@ -235,6 +235,22 @@ class AirportPassengerCatalogTest {
     }
 
     @Test
+    fun baselMulhouseHasOnePhysicalPassengerObservation() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text)
+        val basel = rows.single { it.iataCode == "BSL" }
+        assertEquals(9_600_624L, basel.passengers)
+        assertEquals(2025, basel.year)
+        assertEquals("LFSB", basel.physicalIcao)
+        assertEquals("LSZA", rows.single { it.iataCode == "LUG" }.physicalIcao)
+        assertEquals(59_958_013L, rows.filter { it.source == "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master" }.sumOf { it.passengers })
+        for (alias in listOf("MLH", "EAP")) {
+            assertTrue(rows.none { it.iataCode == alias })
+            assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "$alias\t9600624\t2025\t${basel.source}\n") }
+        }
+    }
+
+    @Test
     fun shippedCatalogueFileParses() {
         val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
         AirportPassengerCatalog.parse(text)

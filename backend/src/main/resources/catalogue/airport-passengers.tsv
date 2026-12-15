@@ -7,6 +7,7 @@
 # STATISTIK AUSTRIA (edited extract; exact values): commercial aviation including transit; FSO/FOCA Swiss T5.1: local and transfer passengers, scheduled and charter, excluding direct transit.
 # Eurostat avia_paoa: annual passengers carried; direct transit excluded. Adapted by Tripventory; Eurostat is not responsible for the adaptation.
 # Statistics Canada table 23-10-0253-01: annual enplaned and deplaned passengers. Adapted from Statistics Canada, reference year 2025, released 2026-07-21. This does not constitute endorsement.
+# Basel-Mulhouse: BSL is the canonical statistical key for physical airport LFSB; MLH and EAP are aliases, not separate passenger observations.
 iata	passengers	year	source
 ATL	106302208	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
 DXB	95192160	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
@@ -277,9 +278,7 @@ PMO	9280993	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/
 CTG	7087788	2022	wikidata-p3872-2026-12-07
 NLU	7079303	2025	wikidata-p3872-2026-12-07
 BIO	7062677	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
-BSL	7050905	2022	wikidata-p3872-2026-12-07
-EAP	7050905	2022	wikidata-p3872-2026-12-07
-MLH	7050905	2022	wikidata-p3872-2026-12-07
+BSL	9600624	2025	https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master
 TLS	7629096	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFBO
 BEY	7011129	2025	wikidata-p3872-2026-12-07
 KHH	6971162	2025	wikidata-p3872-2026-12-07
