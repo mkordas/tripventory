@@ -136,3 +136,55 @@ A token-based shortlist/UNESCO title comparison generated review candidates; no 
 Source corrections: bodh-gaya-mahabodhi-temple, changdeokgung-palace, church-of-peace-swidnica, dinosaur-provincial-park-hoodoos, durham-cathedral, great-himalayan-national-park, huanglong-scenic-area, humayun-s-tomb, kaluts-lut-desert, matera-sassi, seokguram-grotto, suzhou-classical-gardens.
 
 Current snapshot: 3,000 shortlist rows; 2275 editorial-only nominations. The path-filtered Top 1000 research validation workflow runs Python tests and the full structural gate. Previous snapshot `29a87e0` passed that workflow; check the current head separately. Full editorial verification remains incomplete.
+
+## December 15 full shortlist ID screening
+
+All 3,000 IDs at `95c95ad` were displayed and reviewed in territory groups. This is a scope and name screen, not proof of factual accuracy or individual source verification. The following 39 replacements resolve clear duplicate or overlapping ranking slots and overbroad island/country entries. Existing nomination pool is preserved. New references for five replacements were retrieved from official tourism, Parks Australia and UNESCO sources; UNESCO replacements reuse existing pool references. Other replacements remain editorial nominations until independently verified. 16 existing rows received references from the local UNESCO nomination pool (not an independent live source audit). 10 category labels were corrected. Scoring remains blank.
+
+| Removed ID | Retained ID | Added ID | Reason |
+|---|---|---|---|
+| arikok-natural-pool | natural-pool-conchi | christmas-island-red-crab-migration | same pool |
+| band-e-amir-national-park | band-e-amir-lakes | sultan-omar-ali-saifuddien-mosque | park and signature lakes |
+| paradise-bay-antarctica | paradise-bay | unesco-637 | same bay |
+| caracol | caracol-maya-ruins | unesco-437 | same archaeological site; retain correctly classified row |
+| damajagua-27-waterfalls | 27-charcos-de-damajagua | unesco-231 | same waterfalls |
+| el-limon-waterfall | samana-el-limon-falls | unesco-1466 | same waterfall; retain correct category |
+| drangarnir-sea-stacks | drangarnir | unesco-704 | same sea stacks |
+| eqip-sermia-glacier | eqi-glacier | unesco-738 | same glacier |
+| kangerlussuaq-russell-glacier | russell-glacier | unesco-1508 | same glacier |
+| krka-skradinski-buk | krka-falls | unesco-1509 | signature waterfall of canonical entry |
+| sibenik-cathedral | unesco-963 | unesco-911 | same cathedral |
+| quirigua-stelae | unesco-149 | unesco-234 | same archaeological visit |
+| ghadames | ghadames-old-town | wat-traimit-golden-buddha | same town; retain historical site |
+| baalbek | baalbek-temple-of-bacchus | bratislava-castle | same archaeological visit; retain bounded temple |
+| luminous-lagoon-falmouth | luminous-lagoon | dong-van-karst-plateau | same lagoon |
+| dead-sea-jordan | dead-sea | unesco-824 | same transboundary lake |
+| vieques-mosquito-bay | mosquito-bay-vieques | unesco-167 | same bay |
+| meroe-pyramids | pyramids-of-meroe | unesco-1352 | same pyramids; retain canonical ID |
+| palmyra | palmyra-ruins | unesco-1135 | same ancient city; retain correct category |
+| pamir-highway-ak-baital-pass | pamir-highway-ak-baital | unesco-1540 | same pass |
+| kunya-urgench | kunya-urgench-mausoleums | unesco-1692 | same archaeological complex |
+| ancient-jericho | tell-es-sultan-jericho | unesco-1004 | same tell |
+| mount-kumgang | unesco-1642 | unesco-1319 | same mountain landscape |
+| ennedi-plateau | unesco-1475 | paricutin-volcano | same landscape |
+| alamut-castle | unesco-1770 | jenolan-caves | overlapping castle complex |
+| church-of-the-nativity | unesco-1433 | gokteik-viaduct | same principal site |
+| cocos-island | unesco-820 | turpan-jiaohe-ruins | same island park |
+| bandiagara-escarpment | unesco-516 | san-ignacio-mini-jesuit-ruins | same cultural landscape |
+| cuba | unesco-204 | saipan-grotto | whole country; retain specific attractions |
+| jamaica | dunn-s-river-falls | saint-helena-whale-shark-waters | whole country; retain specific attractions |
+| fiji-viti-levu | sigatoka-sand-dunes | fagatele-bay-marine-sanctuary | broad island; retain specific attractions |
+| tonga-tongatapu | ha-amonga-a-maui | buddha-dordenma | broad island; retain specific attractions |
+| faroe-islands | sorvagsvatn | kashgar-id-kah-mosque | whole archipelago; retain specific attractions |
+| gotland | visby-ring-wall | cabo-da-roca | broad island; retain bounded experiences |
+| central-suriname-nature-reserve-raleighvallen | raleighvallen-voltzberg | head-of-bight-whale-lookout | same reserve visit |
+| voltzberg | raleighvallen-voltzberg | araku-valley-borra-caves | same summit excursion |
+| corn-islands | little-corn-island | jomblang-cave | overlapping island experience |
+| baa-atoll | hanifaru-bay | gandikota-canyon | retain signature marine experience |
+| supertree-grove | gardens-by-the-bay | mauna-loa | same park signature feature |
+
+Source reference matches: haghpat-monastery:777, sanahin-monastery:777, geghard-monastery:960, ischigualasto-provincial-park:966, talampaya-national-park:966, congonhas-twelve-prophets:334, manas-national-park:338, konark-sun-temple:246, brihadisvara-temple:250, haeinsa-temple:737, nikko-toshogu:913, aqaba-coral-reef:1742, reims-cathedral:601, canterbury-cathedral:496, sao-miguel-das-missoes:275, san-ignacio-mini-jesuit-ruins:275.
+
+Category corrections: churchill-polar-bears, ha-amonga-a-maui, salar-de-uyuni, great-barrier-reef, dead-sea, shirakawa-go, sigatoka-sand-dunes, gyeongju-tumuli-park, shravanabelagola, ryongmun-cave.
+
+Current shortlist: 3,000 rows, 2242 editorial-only nominations. Further source-level review, unresolved scope decisions and calibration remain mandatory. No claim of exhaustive semantic correctness or independent verification.

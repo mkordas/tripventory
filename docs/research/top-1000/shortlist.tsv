@@ -54,7 +54,6 @@ al-wahbah-crater	Al Wahbah Crater	SAU	NATURAL_SITE	nomination:editorial
 al-zubarah-fort	Al Zubarah Fort	QAT	LANDMARK	https://whc.unesco.org/en/list/1402/						
 ala-archa-national-park	Ala Archa National Park	KGZ	NATURAL_SITE	nomination:editorial						
 ala-kul-lake	Ala Kul Lake	KGZ	NATURAL_SITE	nomination:editorial						
-alamut-castle	Alamut Castle	IRN	LANDMARK	nomination:editorial						
 alberobello-trulli	Alberobello Trulli	ITA	LANDMARK	nomination:editorial						
 albi-cathedral	Albi Cathedral	FRA	LANDMARK	nomination:editorial						
 alcatraz	Alcatraz Island	USA	LANDMARK	catalogue:alcatraz						
@@ -92,7 +91,6 @@ amman-roman-theatre	Amman Roman Theatre	JOR	LANDMARK	nomination:editorial
 amsterdam-canal-belt	Amsterdam Canal Belt	NLD	LANDMARK	nomination:editorial						
 anakao	Anakao	MDG	NATURAL_SITE	nomination:editorial						
 anavilhanas-archipelago	Anavilhanas Archipelago	BRA	NATURAL_SITE	nomination:editorial						
-ancient-jericho	Ancient Jericho	PSE	NATURAL_SITE	nomination:editorial						
 ancient-merv	Ancient Merv	TKM	LANDMARK	nomination:editorial						
 ancient-penjikent-ruins	Ancient Penjikent Ruins	TJK	LANDMARK	nomination:editorial						
 andaman-radhanagar-beach	Andaman Radhanagar Beach	IND	NATURAL_SITE	nomination:editorial						
@@ -130,8 +128,9 @@ aphrodite-s-rock	Aphrodite's Rock	CYP	NATURAL_SITE	nomination:editorial
 apo-island-marine-sanctuary	Apo Island Marine Sanctuary	PHL	ISLAND	nomination:editorial						
 apo-reef-natural-park	Apo Reef Natural Park	PHL	NATURAL_SITE	https://whc.unesco.org/en/tentativelists/5033/						
 apostle-islands-sea-caves	Apostle Islands Sea Caves	USA	NATURAL_SITE	nomination:editorial						
-aqaba-coral-reef	Aqaba Coral Reef	JOR	NATURAL_SITE	nomination:editorial						
+aqaba-coral-reef	Aqaba Coral Reef	JOR	NATURAL_SITE	https://whc.unesco.org/en/list/1742/						
 arabian-rub-al-khali	Rub' al Khali	ARE|OMN|SAU|YEM	DESERT	catalogue:arabian-rub-al-khali						
+araku-valley-borra-caves	Araku Valley Borra Caves	IND	CAVE	nomination:editorial						
 aral-sea-ship-cemetery	Aral Sea Ship Cemetery	UZB	NATURAL_SITE	nomination:editorial						
 arashiyama-bamboo-grove	Arashiyama Bamboo Grove	JPN	LANDMARK	nomination:editorial						
 arc-de-triomphe	Arc de Triomphe	FRA	LANDMARK	nomination:editorial						
@@ -142,7 +141,6 @@ arequipa-santa-catalina-monastery	Arequipa Santa Catalina Monastery	PER	LANDMARK
 argyle-waterfall	Argyle Waterfall	TTO	NATURAL_SITE	nomination:editorial						
 ari-atoll-whale-shark-waters	Ari Atoll Whale Shark Waters	MDV	NATURAL_SITE	nomination:editorial						
 arikok-national-park	Arikok National Park	ABW	PARK	nomination:editorial						
-arikok-natural-pool	Arikok Natural Pool	ABW	NATURAL_SITE	nomination:editorial						
 ark-fortress-bukhara	Ark Fortress Bukhara	UZB	LANDMARK	nomination:editorial						
 arslanbob-walnut-forest	Arslanbob Walnut Forest	KGZ	NATURAL_SITE	nomination:editorial						
 art-institute-of-chicago	Art Institute of Chicago	USA	LANDMARK	https://www.choosechicago.com/listing/art-institute-of-chicago/						
@@ -175,8 +173,6 @@ awaza-caspian-coast	Awaza Caspian Coast	TKM	NATURAL_SITE	nomination:editorial
 ayo-rock-formations	Ayo Rock Formations	ABW	NATURAL_SITE	nomination:editorial						
 ayutthaya-historical-park	Ayutthaya Historical Park	THA	LANDMARK	https://whc.unesco.org/en/list/576						
 azraq-wetland-reserve	Azraq Wetland Reserve	JOR	NATURAL_SITE	nomination:editorial						
-baa-atoll	Baa Atoll	MDV	NATURAL_SITE	nomination:editorial						
-baalbek	Baalbek	LBN	NATURAL_SITE	nomination:editorial						
 baalbek-temple-of-bacchus	Baalbek Temple of Bacchus	LBN	LANDMARK	nomination:editorial						
 baatara-gorge-waterfall	Baatara Gorge Waterfall	LBN	NATURAL_SITE	nomination:editorial						
 babylon	Babylon	IRQ	NATURAL_SITE	nomination:editorial						
@@ -203,11 +199,9 @@ bamburgh-castle	Bamburgh Castle	GBR	LANDMARK	nomination:editorial
 bamiyan-buddha-niches	Bamiyan Buddha Niches	AFG	LANDMARK	https://whc.unesco.org/en/list/208/	Bamiyan Buddhas					
 banaue-rice-terraces	Banaue Rice Terraces	PHL	NATURAL_SITE	nomination:editorial						
 band-e-amir-lakes	Band-e Amir Lakes	AFG	NATURAL_SITE	nomination:editorial						
-band-e-amir-national-park	Band-e Amir National Park	AFG	PARK	nomination:editorial						
 banda-islands	Banda Islands	IDN	ISLAND	nomination:editorial						
 bandelier-national-monument	Bandelier National Monument	USA	LANDMARK	nomination:editorial						
 bandhavgarh-national-park	Bandhavgarh National Park	IND	NATURAL_SITE	nomination:editorial						
-bandiagara-escarpment	Bandiagara Escarpment	MLI	NATURAL_SITE	nomination:editorial						
 banff	Banff National Park	CAN	PARK	catalogue:banff						
 bangweulu-wetlands	Bangweulu Wetlands	ZMB	NATURAL_SITE	nomination:editorial						
 banteay-srei	Banteay Srei	KHM	NATURAL_SITE	nomination:editorial						
@@ -323,9 +317,10 @@ bran-castle	Bran Castle	ROU	LANDMARK	nomination:editorial
 brandberg-white-lady	Brandberg White Lady	NAM	NATURAL_SITE	nomination:editorial						
 brandenburg-gate	Brandenburg Gate	DEU	LANDMARK	catalogue:brandenburg-gate						
 brasilia-cathedral	Brasília Cathedral	BRA	LANDMARK	nomination:editorial						
+bratislava-castle	Bratislava Castle	SVK	LANDMARK	https://www.visitbratislava.com/sights-attractions/bratislava-castle-attraction-landmark/						
 braulio-carrillo-national-park	Braulio Carrillo National Park	CRI	NATURAL_SITE	nomination:editorial						
 brest-fortress	Brest Fortress	BLR	LANDMARK	nomination:editorial						
-brihadisvara-temple	Brihadisvara Temple	IND	LANDMARK	nomination:editorial						
+brihadisvara-temple	Brihadisvara Temple	IND	LANDMARK	https://whc.unesco.org/en/list/250/						
 briksdal-glacier	Briksdal Glacier	NOR	NATURAL_SITE	nomination:editorial						
 brimstone-hill-fortress	Brimstone Hill Fortress	KNA	LANDMARK	https://whc.unesco.org/en/list/910/	Brimstone Hill Fortress National Park					
 british-museum	British Museum	GBR	LANDMARK	nomination:editorial						
@@ -339,6 +334,7 @@ buccoo-reef	Buccoo Reef	TTO	NATURAL_SITE	nomination:editorial
 buck-island-reef-national-monument	Buck Island Reef National Monument	VIR	ISLAND	nomination:editorial	Buck Island Reef					
 buckingham-palace	Buckingham Palace	GBR	LANDMARK	nomination:editorial						
 buda-castle	Buda Castle	HUN	LANDMARK	catalogue:buda-castle						
+buddha-dordenma	Buddha Dordenma	BTN	LANDMARK	nomination:editorial						
 bukhara-poi-kalyan	Bukhara Poi Kalyan	UZB	NATURAL_SITE	nomination:editorial						
 bukit-lawang	Bukit Lawang	IDN	NATURAL_SITE	nomination:editorial						
 bulguksa-temple	Bulguksa Temple	KOR	LANDMARK	nomination:editorial						
@@ -356,6 +352,7 @@ buzludzha-monument	Buzludzha Monument	BGR	LANDMARK	nomination:editorial
 bwindi	Bwindi Impenetrable National Park	UGA	PARK	catalogue:bwindi						
 byblos	Byblos	LBN	NATURAL_SITE	nomination:editorial						
 byblos-crusader-castle	Byblos Crusader Castle	LBN	LANDMARK	nomination:editorial						
+cabo-da-roca	Cabo da Roca	PRT	NATURAL_SITE	nomination:editorial						
 cabo-polonio	Cabo Polonio	URY	NATURAL_SITE	nomination:editorial						
 cabo-pulmo-national-park	Cabo Pulmo National Park	MEX	NATURAL_SITE	nomination:editorial						
 cabo-rojo-los-morrillos	Cabo Rojo Los Morrillos	PRI	NATURAL_SITE	nomination:editorial						
@@ -380,7 +377,7 @@ cango-caves	Cango Caves	ZAF	CAVE	nomination:editorial
 cannon-beach-haystack-rock	Cannon Beach Haystack Rock	USA	NATURAL_SITE	nomination:editorial						
 cano-cristales	Caño Cristales	COL	NATURAL_SITE	nomination:editorial						
 canon-san-cristobal	Cañón San Cristóbal	PRI	NATURAL_SITE	nomination:editorial						
-canterbury-cathedral	Canterbury Cathedral	GBR	LANDMARK	nomination:editorial						
+canterbury-cathedral	Canterbury Cathedral	GBR	LANDMARK	https://whc.unesco.org/en/list/496/						
 canyon-de-chelly	Canyon de Chelly	USA	NATURAL_SITE	nomination:editorial						
 canyonlands-national-park	Canyonlands National Park	USA	PARK	https://www.nps.gov/cany/index.htm						
 cape-coast-castle	Cape Coast Castle	GHA	LANDMARK	nomination:editorial						
@@ -394,7 +391,6 @@ capelinhos-volcano	Capelinhos Volcano	PRT	NATURAL_SITE	nomination:editorial
 capernaum-synagogue	Capernaum Synagogue	ISR	LANDMARK	nomination:editorial						
 capitol-reef-national-park	Capitol Reef National Park	USA	PARK	https://www.nps.gov/care/index.htm						
 cappadocia-fairy-chimneys	Cappadocia Fairy Chimneys	TUR	LANDMARK	catalogue:cappadocia-fairy-chimneys						
-caracol	Caracol	BLZ	NATURAL_SITE	nomination:editorial						
 caracol-maya-ruins	Caracol Maya Ruins	BLZ	LANDMARK	nomination:editorial						
 caral	Caral	PER	LANDMARK	nomination:editorial						
 caravelle-peninsula	Caravelle Peninsula	MTQ	NATURAL_SITE	nomination:editorial						
@@ -437,7 +433,6 @@ cenote-dos-ojos	Cenote Dos Ojos	MEX	NATURAL_SITE	nomination:editorial
 cenote-ik-kil	Cenote Ik Kil	MEX	NATURAL_SITE	nomination:editorial						
 central-kalahari-game-reserve	Central Kalahari Game Reserve	BWA	PARK	nomination:editorial						
 central-park	Central Park	USA	LANDMARK	https://nycgovparks.org/parks/central-park						
-central-suriname-nature-reserve-raleighvallen	Central Suriname Nature Reserve Raleighvallen	SUR	NATURAL_SITE	nomination:editorial						
 cerro-negro	Cerro Negro	NIC	NATURAL_SITE	nomination:editorial						
 cerro-torre	Cerro Torre	ARG	NATURAL_SITE	nomination:editorial						
 cesky-krumlov-castle	Český Krumlov Castle	CZE	LANDMARK	nomination:editorial						
@@ -493,14 +488,14 @@ choquequirao	Choquequirao	PER	LANDMARK	nomination:editorial
 chornobyl-exclusion-zone-pripyat	Chornobyl Exclusion Zone Pripyat	UKR	LANDMARK	nomination:editorial						
 chott-el-djerid	Chott el Djerid	TUN	NATURAL_SITE	nomination:editorial						
 christ-the-redeemer	Christ the Redeemer	BRA	LANDMARK	catalogue:christ-the-redeemer						
+christmas-island-red-crab-migration	Christmas Island Red Crab Migration	CXR	NATURAL_SITE	https://parksaustralia.gov.au/news/millions-of-crabs-march-on-christmas-island/						
 christoffel-mountain	Christoffel Mountain	CUW	NATURAL_SITE	nomination:editorial						
 christoffel-national-park	Christoffel National Park	CUW	PARK	nomination:editorial						
 church-of-peace-swidnica	Church of Peace Świdnica	POL	LANDMARK	https://whc.unesco.org/en/list/1054/						
 church-of-saint-sava	Church of Saint Sava	SRB	LANDMARK	nomination:editorial						
 church-of-st-john-at-kaneo	Church of St John at Kaneo	MKD	LANDMARK	nomination:editorial						
 church-of-the-holy-sepulchre	Church of the Holy Sepulchre	ISR	LANDMARK	nomination:editorial						
-church-of-the-nativity	Church of the Nativity	PSE	LANDMARK	nomination:editorial						
-churchill-polar-bears	Churchill Polar Bears	CAN	LANDMARK	nomination:editorial						
+churchill-polar-bears	Churchill Polar Bears	CAN	NATURAL_SITE	nomination:editorial						
 chureito-pagoda	Chureito Pagoda	JPN	LANDMARK	nomination:editorial						
 chutes-de-kambadaga	Chutes de Kambadaga	GIN	NATURAL_SITE	nomination:editorial						
 chuuk-lagoon	Chuuk Lagoon	FSM	NATURAL_SITE	nomination:editorial						
@@ -517,7 +512,6 @@ cn-tower	CN Tower	CAN	LANDMARK	catalogue:cn-tower
 cochamo-valley	Cochamó Valley	CHL	NATURAL_SITE	nomination:editorial						
 cockscomb-basin-wildlife-sanctuary	Cockscomb Basin Wildlife Sanctuary	BLZ	NATURAL_SITE	nomination:editorial						
 cocora-valley	Cocora Valley	COL	NATURAL_SITE	nomination:editorial						
-cocos-island	Cocos Island	CRI	ISLAND	nomination:editorial						
 codrington-lagoon-frigatebird-sanctuary	Codrington Lagoon Frigatebird Sanctuary	ATG	NATURAL_SITE	nomination:editorial						
 coiba-national-park	Coiba National Park	PAN	NATURAL_SITE	https://whc.unesco.org/en/list/1138/	Coiba National Park and its Special Zone of Marine Protection					
 coimbra-joanina-library	Coimbra Joanina Library	PRT	LANDMARK	nomination:editorial						
@@ -533,7 +527,7 @@ comuna-13-medellin	Comuna 13 Medellín	COL	LANDMARK	nomination:editorial
 con-dao-islands	Con Dao Islands	VNM	ISLAND	nomination:editorial						
 conchagua-volcano	Conchagua Volcano	SLV	NATURAL_SITE	nomination:editorial						
 concordia-karakoram	Concordia Karakoram	PAK	NATURAL_SITE	nomination:editorial						
-congonhas-twelve-prophets	Congonhas Twelve Prophets	BRA	LANDMARK	nomination:editorial						
+congonhas-twelve-prophets	Congonhas Twelve Prophets	BRA	LANDMARK	https://whc.unesco.org/en/list/334/						
 conguillio-national-park	Conguillío National Park	CHL	NATURAL_SITE	nomination:editorial						
 convent-of-christ-tomar	Convent of Christ Tomar	PRT	LANDMARK	https://whc.unesco.org/en/list/265/						
 conwy-castle	Conwy Castle	GBR	LANDMARK	nomination:editorial						
@@ -542,7 +536,6 @@ copper-canyon	Copper Canyon	MEX	NATURAL_SITE	nomination:editorial
 corcovado-national-park	Corcovado National Park	CRI	NATURAL_SITE	nomination:editorial						
 cordoba-mosque-cathedral	Córdoba Mosque-Cathedral	ESP	LANDMARK	nomination:editorial	Mosque-Cathedral of Córdoba					
 coricancha-cusco	Coricancha Cusco	PER	LANDMARK	nomination:editorial						
-corn-islands	Corn Islands	NIC	ISLAND	nomination:editorial						
 coro-colonial-historic-quarter	Coro Colonial Historic Quarter	VEN	LANDMARK	nomination:editorial						
 coron-kayangan-lake	Coron Kayangan Lake	PHL	NATURAL_SITE	nomination:editorial						
 coron-twin-lagoon	Coron Twin Lagoon	PHL	NATURAL_SITE	nomination:editorial						
@@ -558,7 +551,6 @@ crystal-cave-bermuda	Crystal Cave Bermuda	BMU	CAVE	nomination:editorial	Crystal 
 crystal-river-three-sisters-springs	Crystal River Three Sisters Springs	USA	NATURAL_SITE	https://www.fws.gov/locations/crystal-river-national-wildlife-refuge/wildlife-watching						
 ctesiphon-taq-kasra	Ctesiphon Taq Kasra	IRQ	LANDMARK	nomination:editorial						
 cu-chi-tunnels	Cu Chi Tunnels	VNM	LANDMARK	nomination:editorial						
-cuba	Cuba	CUB	ISLAND	catalogue:cuba						
 cuenca-new-cathedral	Cuenca New Cathedral	ECU	LANDMARK	nomination:editorial						
 cueva-de-las-manos-canyon	Cueva de las Manos	ARG	LANDMARK	https://whc.unesco.org/en/list/936/	Cave of the Hands|Cueva de las Manos, Río Pinturas					
 cueva-del-guacharo	Cueva del Guácharo	VEN	NATURAL_SITE	nomination:editorial						
@@ -580,7 +572,6 @@ daintree-rainforest	Daintree Rainforest	AUS	NATURAL_SITE	https://whc.unesco.org/
 dali-desert	Dali Desert	BOL	NATURAL_SITE	nomination:editorial						
 dali-theatre-museum	Dalí Theatre-Museum	ESP	LANDMARK	nomination:editorial						
 dallol	Dallol	ETH	NATURAL_SITE	nomination:editorial						
-damajagua-27-waterfalls	Damajagua 27 Waterfalls	DOM	NATURAL_SITE	nomination:editorial						
 damaraland-desert-elephants	Damaraland Desert Elephants	NAM	DESERT	nomination:editorial						
 dambulla-cave-temple	Dambulla Cave Temple	LKA	LANDMARK	https://whc.unesco.org/en/list/561	Rangiri Dambulla Cave Temple					
 dana-biosphere-reserve	Dana Biosphere Reserve	JOR	NATURAL_SITE	nomination:editorial						
@@ -595,8 +586,7 @@ david-gareja-monastery	David Gareja Monastery	GEO	LANDMARK	nomination:editorial
 day-forest-national-park	Day Forest National Park	DJI	PARK	nomination:editorial						
 daymaniyat-islands	Daymaniyat Islands	OMN	NATURAL_SITE	nomination:editorial						
 de-haar-castle	De Haar Castle	NLD	LANDMARK	nomination:editorial						
-dead-sea	Dead Sea	ISR|JOR|PSE	LANDMARK	catalogue:dead-sea						
-dead-sea-jordan	Dead Sea Jordan	JOR	NATURAL_SITE	nomination:editorial						
+dead-sea	Dead Sea	ISR|JOR|PSE	NATURAL_SITE	catalogue:dead-sea						
 dean-s-blue-hole	Dean's Blue Hole	BHS	NATURAL_SITE	nomination:editorial						
 death-valley	Death Valley	USA	DESERT	catalogue:death-valley						
 deception-island	Deception Island	ATA	NATURAL_SITE	nomination:editorial						
@@ -646,6 +636,7 @@ doi-inthanon	Doi Inthanon	THA	NATURAL_SITE	nomination:editorial
 dolina-pieciu-stawow-polskich	Dolina Pięciu Stawów Polskich	POL	NATURAL_SITE	nomination:editorial						
 dolmabahce-palace	Dolmabahçe Palace	TUR	LANDMARK	nomination:editorial						
 dome-of-the-rock	Dome of the Rock	PSE	LANDMARK	nomination:editorial						
+dong-van-karst-plateau	Dong Van Karst Plateau	VNM	NATURAL_SITE	https://www.unesco.org/en/iggp/dong-van-karst-plateau-unesco-global-geopark						
 donggung-palace-wolji-pond	Donggung Palace Wolji Pond	KOR	LANDMARK	nomination:editorial						
 doubtful-sound	Doubtful Sound	NZL	NATURAL_SITE	nomination:editorial						
 dougga	Dougga	TUN	NATURAL_SITE	nomination:editorial						
@@ -654,7 +645,6 @@ downpatrick-head	Downpatrick Head	IRL	NATURAL_SITE	nomination:editorial
 dragon-s-back	Dragon's Back	HKG	NATURAL_SITE	nomination:editorial	Dragon's Back Ridge					
 drakensberg-amphitheatre	Drakensberg Amphitheatre	ZAF	NATURAL_SITE	nomination:editorial						
 drangarnir	Drangarnir	FRO	NATURAL_SITE	nomination:editorial						
-drangarnir-sea-stacks	Drangarnir Sea Stacks	FRO	NATURAL_SITE	nomination:editorial						
 dresden-frauenkirche	Dresden Frauenkirche	DEU	LANDMARK	nomination:editorial						
 dry-tortugas-fort-jefferson	Dry Tortugas Fort Jefferson	USA	NATURAL_SITE	nomination:editorial						
 drygalski-fjord	Drygalski Fjord	SGS	NATURAL_SITE	nomination:editorial						
@@ -696,7 +686,6 @@ el-arco-cabo-san-lucas	El Arco Cabo San Lucas	MEX	NATURAL_SITE	nomination:editor
 el-ateneo-grand-splendid	El Ateneo Grand Splendid	ARG	LANDMARK	nomination:editorial						
 el-boqueron	El Boqueron	SLV	NATURAL_SITE	nomination:editorial						
 el-imposible-national-park	El Imposible National Park	SLV	NATURAL_SITE	nomination:editorial						
-el-limon-waterfall	El Limón Waterfall	DOM	NATURAL_SITE	nomination:editorial						
 el-mirador	El Mirador	GTM	LANDMARK	nomination:editorial						
 el-nido-bacuit-bay	El Nido Bacuit Bay	PHL	NATURAL_SITE	nomination:editorial						
 el-tatio-geysers	El Tatio Geysers	CHL	NATURAL_SITE	nomination:editorial						
@@ -715,12 +704,10 @@ empire-state-building	Empire State Building	USA	LANDMARK	nomination:editorial
 enchanted-river-hinatuan	Enchanted River Hinatuan	PHL	NATURAL_SITE	nomination:editorial						
 engilchek-glacier	Engilchek Glacier	KGZ	NATURAL_SITE	nomination:editorial						
 englishman-s-bay	Englishman's Bay	TTO	NATURAL_SITE	nomination:editorial						
-ennedi-plateau	Ennedi Plateau	TCD	NATURAL_SITE	nomination:editorial						
 enshi-grand-canyon	Enshi Grand Canyon	CHN	NATURAL_SITE	nomination:editorial						
 ephesus	Ephesus	TUR	LANDMARK	catalogue:ephesus						
 epupa-falls	Epupa Falls	NAM	WATERFALL	nomination:editorial						
 eqi-glacier	Eqi Glacier	GRL	NATURAL_SITE	nomination:editorial						
-eqip-sermia-glacier	Eqip Sermia Glacier	GRL	NATURAL_SITE	nomination:editorial						
 erawan-falls	Erawan Falls	THA	WATERFALL	nomination:editorial						
 erdap-iron-gates	Đerdap Iron Gates	SRB	NATURAL_SITE	nomination:editorial						
 erdene-zuu-monastery	Erdene Zuu Monastery	MNG	LANDMARK	nomination:editorial						
@@ -738,6 +725,7 @@ everglades	Everglades National Park	USA	PARK	catalogue:everglades
 exuma-cays-land-and-sea-park	Exuma Cays Land and Sea Park	BHS	NATURAL_SITE	nomination:editorial						
 exuma-pig-beach	Exuma Pig Beach	BHS	NATURAL_SITE	nomination:editorial						
 eyjafjallajokull	Eyjafjallajökull	ISL	VOLCANO	catalogue:eyjafjallajokull						
+fagatele-bay-marine-sanctuary	Fagatele Bay Marine Sanctuary	ASM	NATURAL_SITE	nomination:editorial						
 fairy-meadows	Fairy Meadows	PAK	NATURAL_SITE	nomination:editorial						
 fajardo-laguna-grande	Fajardo Laguna Grande	PRI	NATURAL_SITE	nomination:editorial						
 fakarava-south-pass	Fakarava South Pass	PYF	NATURAL_SITE	nomination:editorial						
@@ -751,14 +739,12 @@ fann-mountains-alauddin-lakes	Fann Mountains Alauddin Lakes	TJK	NATURAL_SITE	nom
 fansipan	Fansipan	VNM	NATURAL_SITE	nomination:editorial						
 faraglioni-capri	Faraglioni Capri	ITA	NATURAL_SITE	nomination:editorial						
 farasan-islands	Farasan Islands	SAU	NATURAL_SITE	nomination:editorial						
-faroe-islands	Faroe Islands	FRO	ISLAND	catalogue:faroe-islands						
 fatehpur-sikri	Fatehpur Sikri	IND	LANDMARK	catalogue:fatehpur-sikri						
 fathala-wildlife-reserve	Fathala Wildlife Reserve	SEN	PARK	nomination:editorial						
 fatu-hiva-bay-of-virgins	Fatu Hiva Bay of Virgins	PYF	NATURAL_SITE	nomination:editorial						
 fedchenko-glacier	Fedchenko Glacier	TJK	NATURAL_SITE	nomination:editorial						
 fenghuang-ancient-town	Fenghuang Ancient Town	CHN	LANDMARK	nomination:editorial						
 fernando-de-noronha-baia-do-sancho	Fernando de Noronha Baía do Sancho	BRA	NATURAL_SITE	nomination:editorial						
-fiji-viti-levu	Viti Levu	FJI	ISLAND	catalogue:fiji-viti-levu						
 fingal-cave	Fingal's Cave	GBR	CAVE	catalogue:fingal-cave						
 fiordland	Fiordland National Park	NZL	PARK	catalogue:fiordland						
 fish-river-canyon	Fish River Canyon	NAM	CANYON	nomination:editorial						
@@ -797,6 +783,7 @@ galibi-turtle-reserve	Galibi Turtle Reserve	SUR	NATURAL_SITE	nomination:editoria
 galle-fort	Galle Fort	LKA	LANDMARK	nomination:editorial						
 galleria-vittorio-emanuele-ii	Galleria Vittorio Emanuele II	ITA	LANDMARK	nomination:editorial						
 gandantegchinlen-monastery	Gandantegchinlen Monastery	MNG	LANDMARK	nomination:editorial						
+gandikota-canyon	Gandikota Canyon	IND	CANYON	nomination:editorial						
 gangtey-monastery	Gangtey Monastery	BTN	LANDMARK	nomination:editorial						
 ganja-nizami-mausoleum	Ganja Nizami Mausoleum	AZE	LANDMARK	nomination:editorial						
 ganvie-stilt-village	Ganvie Stilt Village	BEN	LANDMARK	nomination:editorial						
@@ -809,7 +796,7 @@ gasherbrum-i	Gasherbrum I	CHN|PAK	PEAK	catalogue:gasherbrum-i
 gasherbrum-ii	Gasherbrum II	CHN|PAK	PEAK	catalogue:gasherbrum-ii						
 gateway-arch	Gateway Arch	USA	LANDMARK	nomination:editorial						
 gdansk-long-market	Gdańsk Long Market	POL	LANDMARK	nomination:editorial						
-geghard-monastery	Geghard Monastery	ARM	LANDMARK	nomination:editorial						
+geghard-monastery	Geghard Monastery	ARM	LANDMARK	https://whc.unesco.org/en/list/960/						
 geirangerfjord	Geirangerfjord	NOR	NATURAL_SITE	nomination:editorial						
 gelmerbahn	Gelmerbahn	CHE	NATURAL_SITE	nomination:editorial						
 george-town-historic-centre	George Town Historic Centre	MYS	LANDMARK	nomination:editorial						
@@ -819,7 +806,6 @@ german-channel	German Channel	PLW	NATURAL_SITE	nomination:editorial
 gettysburg-battlefield	Gettysburg Battlefield	USA	LANDMARK	nomination:editorial						
 geysir-strokkur	Geysir Strokkur	ISL	NATURAL_SITE	nomination:editorial						
 ggantija-temples	Ġgantija Temples	MLT	LANDMARK	nomination:editorial						
-ghadames	Ghadames	LBY	NATURAL_SITE	nomination:editorial						
 ghadames-old-town	Ghadames Old Town	LBY	LANDMARK	nomination:editorial						
 ghent-gravensteen-castle	Ghent Gravensteen Castle	BEL	LANDMARK	nomination:editorial						
 gheralta-mountains	Gheralta Mountains	ETH	NATURAL_SITE	nomination:editorial						
@@ -841,6 +827,7 @@ gobustan-mud-volcanoes	Gobustan Mud Volcanoes	AZE	NATURAL_SITE	nomination:editor
 gobustan-rock-art	Gobustan Rock Art	AZE	LANDMARK	https://whc.unesco.org/en/list/1076/	Gobustan Rock Engravings|Gobustan Rock Art Cultural Landscape					
 gocta	Gocta Falls	PER	WATERFALL	catalogue:gocta						
 godafoss	Goðafoss	ISL	NATURAL_SITE	nomination:editorial						
+gokteik-viaduct	Gokteik Viaduct	MMR	LANDMARK	nomination:editorial						
 gokyo-lakes	Gokyo Lakes	NPL	NATURAL_SITE	nomination:editorial						
 gold-harbour	Gold Harbour	SGS	NATURAL_SITE	nomination:editorial						
 golden-bridge-ba-na-hills	Golden Bridge Ba Na Hills	VNM	LANDMARK	nomination:editorial						
@@ -861,7 +848,6 @@ gornergrat	Gornergrat	CHE	NATURAL_SITE	nomination:editorial
 gorongosa-national-park	Gorongosa National Park	MOZ	PARK	nomination:editorial						
 gosaikunda-lake	Gosaikunda Lake	NPL	NATURAL_SITE	nomination:editorial						
 gosausee	Gosausee	AUT	NATURAL_SITE	nomination:editorial						
-gotland	Gotland	SWE	ISLAND	catalogue:gotland						
 gouffre-de-padirac	Gouffre de Padirac	FRA	LANDMARK	nomination:editorial						
 gozalandia-waterfalls	Gozalandia Waterfalls	PRI	NATURAL_SITE	nomination:editorial						
 gozo-cittadella	Gozo Cittadella	MLT	LANDMARK	nomination:editorial						
@@ -887,7 +873,7 @@ grand-teton-national-park	Grand Teton National Park	USA	PARK	nomination:editoria
 grande-anse-deshaies	Grande Anse Deshaies	GLP	NATURAL_SITE	nomination:editorial						
 grande-riviere-turtle-beach	Grande Riviere Turtle Beach	TTO	NATURAL_SITE	nomination:editorial						
 great-astrolabe-reef	Great Astrolabe Reef	FJI	NATURAL_SITE	nomination:editorial						
-great-barrier-reef	Great Barrier Reef	AUS	LANDMARK	catalogue:great-barrier-reef						
+great-barrier-reef	Great Barrier Reef	AUS	NATURAL_SITE	catalogue:great-barrier-reef						
 great-basin-national-park	Great Basin National Park	USA	NATURAL_SITE	nomination:editorial						
 great-bear-rainforest	Great Bear Rainforest	CAN	NATURAL_SITE	nomination:editorial						
 great-blue-hole	Great Blue Hole	BLZ	NATURAL_SITE	nomination:editorial						
@@ -913,15 +899,15 @@ gullfoss	Gullfoss	ISL	WATERFALL	catalogue:gullfoss
 gurudongmar-lake	Gurudongmar Lake	IND	NATURAL_SITE	nomination:editorial						
 gwalior-fort	Gwalior Fort	IND	LANDMARK	nomination:editorial						
 gyeongbokgung	Gyeongbokgung Palace	KOR	LANDMARK	catalogue:gyeongbokgung						
-gyeongju-tumuli-park	Gyeongju Tumuli Park	KOR	NATURAL_SITE	nomination:editorial						
+gyeongju-tumuli-park	Gyeongju Tumuli Park	KOR	LANDMARK	nomination:editorial						
 gypsy-cove	Gypsy Cove	FLK	NATURAL_SITE	nomination:editorial						
-ha-amonga-a-maui	Ha'amonga 'a Maui	TON	NATURAL_SITE	nomination:editorial						
+ha-amonga-a-maui	Ha'amonga 'a Maui	TON	LANDMARK	nomination:editorial						
 ha-giang-loop-ma-pi-leng-pass	Ha Giang Loop Ma Pi Leng Pass	VNM	NATURAL_SITE	nomination:editorial						
 ha-long-bay	Ha Long Bay	VNM	LANDMARK	catalogue:ha-long-bay						
 hadrian-s-wall-housesteads	Hadrian's Wall Housesteads	GBR	LANDMARK	nomination:editorial						
 haedong-yonggungsa-temple	Haedong Yonggungsa Temple	KOR	LANDMARK	nomination:editorial						
-haeinsa-temple	Haeinsa Temple	KOR	LANDMARK	nomination:editorial						
-haghpat-monastery	Haghpat Monastery	ARM	LANDMARK	nomination:editorial						
+haeinsa-temple	Haeinsa Temple	KOR	LANDMARK	https://whc.unesco.org/en/list/737/						
+haghpat-monastery	Haghpat Monastery	ARM	LANDMARK	https://whc.unesco.org/en/list/777/						
 hagia-sophia	Hagia Sophia	TUR	LANDMARK	catalogue:hagia-sophia						
 hahoe-folk-village	Hahoe Folk Village	KOR	LANDMARK	nomination:editorial						
 haida-gwaii	Haida Gwaii	CAN	NATURAL_SITE	nomination:editorial						
@@ -953,6 +939,7 @@ havasu-falls	Havasu Falls	USA	NATURAL_SITE	nomination:editorial
 haw-par-villa	Haw Par Villa	SGP	NATURAL_SITE	nomination:editorial						
 hawa-mahal	Hawa Mahal	IND	LANDMARK	nomination:editorial						
 hawaii-volcanoes-national-park	Hawaii Volcanoes National Park	USA	PARK	https://www.nps.gov/havo/index.htm						
+head-of-bight-whale-lookout	Head of Bight Whale Lookout	AUS	NATURAL_SITE	nomination:editorial						
 heart-of-voh	Heart of Voh	NCL	NATURAL_SITE	nomination:editorial						
 hebron-ibrahimi-mosque	Hebron Ibrahimi Mosque	PSE	LANDMARK	nomination:editorial						
 hegra-alula	Hegra AlUla	SAU	LANDMARK	https://whc.unesco.org/en/list/1293/	Hegra Archaeological Site (al-Hijr / Madâin Sâlih)					
@@ -1043,7 +1030,7 @@ intramuros-manila	Intramuros Manila	PHL	NATURAL_SITE	nomination:editorial
 iona-national-park	Iona National Park	AGO	PARK	nomination:editorial						
 irazu-volcano	Irazú Volcano	CRI	NATURAL_SITE	nomination:editorial						
 isalo-national-park	Isalo National Park	MDG	PARK	nomination:editorial						
-ischigualasto-provincial-park	Ischigualasto Provincial Park	ARG	NATURAL_SITE	nomination:editorial						
+ischigualasto-provincial-park	Ischigualasto Provincial Park	ARG	NATURAL_SITE	https://whc.unesco.org/en/list/966/						
 ishak-pasha-palace	Ishak Pasha Palace	TUR	LANDMARK	nomination:editorial						
 iskanderkul-lake	Iskanderkul Lake	TJK	NATURAL_SITE	nomination:editorial						
 isla-del-sol	Isla del Sol	BOL	NATURAL_SITE	nomination:editorial						
@@ -1065,7 +1052,6 @@ jagannath-temple-puri	Jagannath Temple Puri	IND	LANDMARK	nomination:editorial
 jaisalmer-fort	Jaisalmer Fort	IND	LANDMARK	nomination:editorial						
 jajce-pliva-waterfall	Jajce Pliva Waterfall	BIH	NATURAL_SITE	nomination:editorial						
 jalapao-dunes	Jalapão Dunes	BRA	NATURAL_SITE	nomination:editorial						
-jamaica	Jamaica	JAM	ISLAND	catalogue:jamaica						
 jardin-de-balata	Jardin de Balata	MTQ	NATURAL_SITE	nomination:editorial						
 jasmund-chalk-cliffs	Jasmund Chalk Cliffs	DEU	NATURAL_SITE	nomination:editorial						
 jasna-gora-monastery	Jasna Góra Monastery	POL	LANDMARK	nomination:editorial						
@@ -1078,6 +1064,7 @@ jebel-shams	Jebel Shams	OMN	NATURAL_SITE	nomination:editorial
 jeita-grotto	Jeita Grotto	LBN	NATURAL_SITE	nomination:editorial						
 jellyfish-lake	Jellyfish Lake	PLW	NATURAL_SITE	nomination:editorial						
 jemaa-el-fnaa	Jemaa el-Fnaa	MAR	LANDMARK	catalogue:jemaa-el-fnaa						
+jenolan-caves	Jenolan Caves	AUS	NATURAL_SITE	nomination:editorial						
 jeongbang-waterfall	Jeongbang Waterfall	KOR	NATURAL_SITE	nomination:editorial						
 jerash	Jerash	JOR	NATURAL_SITE	nomination:editorial	Jerash Ruins					
 jeronimos-monastery	Jerónimos Monastery	PRT	LANDMARK	nomination:editorial						
@@ -1095,6 +1082,7 @@ joffre-lakes	Joffre Lakes	CAN	NATURAL_SITE	nomination:editorial
 jog-falls	Jog Falls	IND	WATERFALL	catalogue:jog-falls						
 jokhang-temple	Jokhang Temple	CHN	LANDMARK	nomination:editorial						
 jokulsarlon-glacier-lagoon	Jokulsarlon Glacier Lagoon	ISL	NATURAL_SITE	nomination:editorial						
+jomblang-cave	Jomblang Cave	IDN	NATURAL_SITE	nomination:editorial						
 joshua-tree-national-park	Joshua Tree National Park	USA	PARK	https://www.nps.gov/jotr/index.htm?device=c						
 jostedalsbreen	Jostedalsbreen	NOR	NATURAL_SITE	nomination:editorial						
 juan-fernandez-robinson-crusoe-island	Juan Fernández Robinson Crusoe Island	CHL	NATURAL_SITE	nomination:editorial						
@@ -1129,7 +1117,6 @@ kandovan-village	Kandovan Village	IRN	LANDMARK	nomination:editorial
 kangaroo-island-remarkable-rocks	Kangaroo Island Remarkable Rocks	AUS	ISLAND	nomination:editorial						
 kangchenjunga	Kangchenjunga	IND|NPL	PEAK	catalogue:kangchenjunga						
 kangerlussuaq-ice-sheet-point-660	Kangerlussuaq Ice Sheet Point 660	GRL	NATURAL_SITE	nomination:editorial						
-kangerlussuaq-russell-glacier	Kangerlussuaq Russell Glacier	GRL	NATURAL_SITE	nomination:editorial						
 kanha-national-park	Kanha National Park	IND	NATURAL_SITE	nomination:editorial						
 kanuku-mountains	Kanuku Mountains	GUY	NATURAL_SITE	nomination:editorial						
 kapamsay-canyon	Kapamsay Canyon	KAZ	NATURAL_SITE	nomination:editorial						
@@ -1143,6 +1130,7 @@ karkaraly-national-park	Karkaraly National Park	KAZ	NATURAL_SITE	nomination:edit
 karlstejn-castle	Karlštejn Castle	CZE	LANDMARK	nomination:editorial						
 karnak-luxor	Karnak and Luxor Temples	EGY	LANDMARK	catalogue:karnak-luxor						
 kasha-katuwe-tent-rocks	Kasha-Katuwe Tent Rocks	USA	NATURAL_SITE	https://www.blm.gov/visit/kktr						
+kashgar-id-kah-mosque	Kashgar Id Kah Mosque	CHN	LANDMARK	nomination:editorial						
 kasuga-taisha	Kasuga Taisha	JPN	LANDMARK	nomination:editorial						
 kata-tjuta	Kata Tjuta	AUS	NATURAL_SITE	nomination:editorial						
 katavi-national-park	Katavi National Park	TZA	NATURAL_SITE	nomination:editorial						
@@ -1219,7 +1207,7 @@ kolsai-lakes	Kolsai Lakes	KAZ	NATURAL_SITE	nomination:editorial
 kom-ombo-temple	Kom Ombo Temple	EGY	LANDMARK	nomination:editorial						
 koman-lake	Koman Lake	ALB	NATURAL_SITE	nomination:editorial						
 komodo	Komodo Island	IDN	ISLAND	catalogue:komodo						
-konark-sun-temple	Konark Sun Temple	IND	LANDMARK	nomination:editorial						
+konark-sun-temple	Konark Sun Temple	IND	LANDMARK	https://whc.unesco.org/en/list/246/						
 kong-lor-cave	Kong Lor Cave	LAO	CAVE	nomination:editorial						
 konigssee	Königssee	DEU	NATURAL_SITE	nomination:editorial						
 konigstein-fortress	Königstein Fortress	DEU	LANDMARK	nomination:editorial						
@@ -1241,7 +1229,6 @@ kravica-waterfall	Kravica Waterfall	BIH	NATURAL_SITE	nomination:editorial
 kremlin-red-square	Red Square and the Kremlin	RUS	LANDMARK	catalogue:kremlin-red-square						
 krimml-waterfalls	Krimml Waterfalls	AUT	NATURAL_SITE	nomination:editorial						
 krka-falls	Krka Waterfalls	HRV	WATERFALL	catalogue:krka-falls						
-krka-skradinski-buk	Krka Skradinski Buk	HRV	NATURAL_SITE	nomination:editorial						
 kruger	Kruger National Park	ZAF	PARK	catalogue:kruger						
 ksamil-islands	Ksamil Islands	ALB	NATURAL_SITE	nomination:editorial						
 kuang-si	Kuang Si Falls	LAO	WATERFALL	catalogue:kuang-si						
@@ -1257,7 +1244,6 @@ kumano-nachi-taisha	Kumano Nachi Taisha	JPN	LANDMARK	nomination:editorial
 kumsusan-palace-of-the-sun	Kumsusan Palace of the Sun	PRK	LANDMARK	nomination:editorial						
 kungsleden	Kungsleden	SWE	NATURAL_SITE	nomination:editorial						
 kunta-kinteh-island	Kunta Kinteh Island	GMB	ISLAND	nomination:editorial						
-kunya-urgench	Kunya Urgench	TKM	NATURAL_SITE	nomination:editorial						
 kunya-urgench-mausoleums	Kunya Urgench Mausoleums	TKM	LANDMARK	nomination:editorial						
 kuressaare-castle	Kuressaare Castle	EST	LANDMARK	nomination:editorial						
 kusatsu-yubatake	Kusatsu Yubatake	JPN	LANDMARK	nomination:editorial						
@@ -1408,7 +1394,6 @@ lukomir-village	Lukomir Village	BIH	NATURAL_SITE	nomination:editorial
 lumangwe-falls	Lumangwe Falls	ZMB	WATERFALL	nomination:editorial						
 lumbini-maya-devi-temple	Lumbini Maya Devi Temple	NPL	LANDMARK	nomination:editorial						
 luminous-lagoon	Luminous Lagoon	JAM	NATURAL_SITE	nomination:editorial						
-luminous-lagoon-falmouth	Luminous Lagoon Falmouth	JAM	NATURAL_SITE	nomination:editorial						
 lunersee	Lünersee	AUT	NATURAL_SITE	nomination:editorial						
 lunga-puffins	Lunga Puffins	GBR	NATURAL_SITE	nomination:editorial						
 luskentyre-beach	Luskentyre Beach	GBR	NATURAL_SITE	nomination:editorial						
@@ -1449,7 +1434,7 @@ maligne-lake	Maligne Lake	CAN	NATURAL_SITE	nomination:editorial
 mamanuca-islands	Mamanuca Islands	FJI	ISLAND	nomination:editorial						
 mammoth-cave	Mammoth Cave	USA	CAVE	catalogue:mammoth-cave						
 manarola	Manarola	ITA	LANDMARK	nomination:editorial						
-manas-national-park	Manas National Park	IND	NATURAL_SITE	nomination:editorial						
+manas-national-park	Manas National Park	IND	NATURAL_SITE	https://whc.unesco.org/en/list/338/						
 manasija-monastery	Manasija Monastery	SRB	LANDMARK	nomination:editorial						
 manaslu	Manaslu	NPL	PEAK	catalogue:manaslu						
 manaus-amazon-theatre	Manaus Amazon Theatre	BRA	LANDMARK	nomination:editorial						
@@ -1495,6 +1480,7 @@ matsumoto-castle	Matsumoto Castle	JPN	LANDMARK	nomination:editorial
 matsushima-bay	Matsushima Bay	JPN	NATURAL_SITE	nomination:editorial						
 matterhorn	Matterhorn	CHE|ITA	PEAK	catalogue:matterhorn						
 mauna-kea	Mauna Kea	USA	VOLCANO	catalogue:mauna-kea						
+mauna-loa	Mauna Loa	USA	NATURAL_SITE	nomination:editorial						
 maupiti	Maupiti	PYF	NATURAL_SITE	nomination:editorial						
 mavrovo-national-park	Mavrovo National Park	MKD	NATURAL_SITE	nomination:editorial						
 mayfield-falls	Mayfield Falls	JAM	NATURAL_SITE	nomination:editorial						
@@ -1514,7 +1500,6 @@ mendenhall-glacier	Mendenhall Glacier	USA	NATURAL_SITE	nomination:editorial
 mentawai-islands	Mentawai Islands	IDN	ISLAND	nomination:editorial						
 mer-de-glace	Mer de Glace	FRA	NATURAL_SITE	nomination:editorial						
 merida-mukumbari-cable-car	Mérida Mukumbarí Cable Car	VEN	NATURAL_SITE	nomination:editorial						
-meroe-pyramids	Meroe Pyramids	SDN	LANDMARK	nomination:editorial						
 mesa-verde-national-park	Mesa Verde National Park	USA	PARK	https://www.nps.gov/meve/index.htm						
 mesopotamian-marshes-chibayish	Mesopotamian Marshes Chibayish	IRQ	NATURAL_SITE	nomination:editorial						
 meteora	Meteora Monasteries	GRC	LANDMARK	catalogue:meteora						
@@ -1594,7 +1579,6 @@ mount-ijen	Mount Ijen	IDN	NATURAL_SITE	nomination:editorial
 mount-karthala	Mount Karthala	COM	NATURAL_SITE	nomination:editorial						
 mount-kenya	Mount Kenya	KEN	PEAK	catalogue:mount-kenya						
 mount-kinabalu-summit	Mount Kinabalu Summit	MYS	NATURAL_SITE	nomination:editorial						
-mount-kumgang	Mount Kumgang	PRK	NATURAL_SITE	nomination:editorial						
 mount-liamuiga	Mount Liamuiga	KNA	NATURAL_SITE	nomination:editorial						
 mount-mulanje	Mount Mulanje	MWI	NATURAL_SITE	nomination:editorial						
 mount-myohyang	Mount Myohyang	PRK	NATURAL_SITE	nomination:editorial						
@@ -1693,7 +1677,7 @@ niagara-falls	Niagara Falls	CAN|USA	WATERFALL	catalogue:niagara-falls
 niassa-reserve	Niassa Reserve	MOZ	NATURAL_SITE	nomination:editorial						
 nidaros-cathedral	Nidaros Cathedral	NOR	LANDMARK	nomination:editorial						
 nijhum-dwip-national-park	Nijhum Dwip National Park	BGD	NATURAL_SITE	nomination:editorial						
-nikko-toshogu	Nikko Toshogu	JPN	LANDMARK	nomination:editorial						
+nikko-toshogu	Nikko Toshogu	JPN	LANDMARK	https://whc.unesco.org/en/list/913/						
 nine-arch-bridge	Nine Arch Bridge	LKA	LANDMARK	nomination:editorial						
 ninh-binh-hang-mua	Ninh Binh Hang Mua	VNM	NATURAL_SITE	nomination:editorial						
 nisa-parthian-fortress	Nisa Parthian Fortress	TKM	LANDMARK	nomination:editorial						
@@ -1789,12 +1773,10 @@ palermo-palatine-chapel	Palermo Palatine Chapel	ITA	LANDMARK	nomination:editoria
 pallas-yllastunturi	Pallas-Yllästunturi	FIN	NATURAL_SITE	nomination:editorial						
 palm-jumeirah	Palm Jumeirah	ARE	LANDMARK	nomination:editorial						
 palma-cathedral	Palma Cathedral	ESP	LANDMARK	nomination:editorial						
-palmyra	Palmyra	SYR	NATURAL_SITE	nomination:editorial						
 palmyra-ruins	Palmyra Ruins	SYR	LANDMARK	nomination:editorial						
 palo-verde-national-park	Palo Verde National Park	CRI	NATURAL_SITE	nomination:editorial						
 pamir-afghan-little-pamir	Pamir Afghan Little Pamir	AFG	NATURAL_SITE	nomination:editorial						
 pamir-highway-ak-baital	Pamir Highway Ak Baital	TJK	NATURAL_SITE	nomination:editorial						
-pamir-highway-ak-baital-pass	Pamir Highway Ak Baital Pass	TJK	NATURAL_SITE	nomination:editorial						
 panama-canal-miraflores-locks	Panama Canal Miraflores Locks	PAN	LANDMARK	nomination:editorial						
 panama-viejo	Panamá Viejo	PAN	LANDMARK	nomination:editorial						
 pancake-rocks-punakaiki	Pancake Rocks Punakaiki	NZL	NATURAL_SITE	nomination:editorial						
@@ -1808,9 +1790,9 @@ papakolea-green-sand-beach	Papakōlea Green Sand Beach	USA	NATURAL_SITE	nominati
 papaseea-sliding-rocks	Papaseea Sliding Rocks	WSM	NATURAL_SITE	nomination:editorial						
 paracas-national-reserve	Paracas National Reserve	PER	NATURAL_SITE	nomination:editorial						
 paradise-bay	Paradise Bay	ATA	NATURAL_SITE	nomination:editorial						
-paradise-bay-antarctica	Paradise Bay Antarctica	ATA	NATURAL_SITE	nomination:editorial						
 paradise-cave	Paradise Cave	VNM	CAVE	nomination:editorial						
 paraty-historic-waterfront	Paraty Historic Waterfront	BRA	LANDMARK	nomination:editorial						
+paricutin-volcano	Paricutín Volcano	MEX	NATURAL_SITE	nomination:editorial						
 park-guell	Park Güell	ESP	LANDMARK	catalogue:park-guell						
 parnidis-dune	Parnidis Dune	LTU	NATURAL_SITE	nomination:editorial						
 pashupatinath-temple	Pashupatinath Temple	NPL	LANDMARK	nomination:editorial						
@@ -1941,7 +1923,6 @@ quill-national-park-sint-eustatius	Quill National Park Sint Eustatius	BES	PARK	n
 quilotoa-crater-lake	Quilotoa Crater Lake	ECU	NATURAL_SITE	nomination:editorial						
 quinta-da-regaleira	Quinta da Regaleira	PRT	LANDMARK	https://www.regaleira.pt/en/visitas						
 quiraing	Quiraing	GBR	NATURAL_SITE	nomination:editorial						
-quirigua-stelae	Quiriguá Stelae	GTM	LANDMARK	nomination:editorial						
 quirimbas-archipelago	Quirimbas Archipelago	MOZ	ISLAND	nomination:editorial						
 quiver-tree-forest	Quiver Tree Forest	NAM	NATURAL_SITE	nomination:editorial						
 qutb-minar	Qutb Minar	IND	LANDMARK	https://whc.unesco.org/en/list/233						
@@ -1969,7 +1950,7 @@ recoleta-cemetery	Recoleta Cemetery	ARG	LANDMARK	nomination:editorial
 reed-flute-cave	Reed Flute Cave	CHN	CAVE	catalogue:reed-flute-cave						
 registan-samarkand	Registan, Samarkand	UZB	LANDMARK	catalogue:registan-samarkand						
 reichstag-dome	Reichstag Dome	DEU	LANDMARK	nomination:editorial						
-reims-cathedral	Reims Cathedral	FRA	LANDMARK	nomination:editorial						
+reims-cathedral	Reims Cathedral	FRA	LANDMARK	https://whc.unesco.org/en/list/601/						
 rendezvous-bay	Rendezvous Bay	AIA	NATURAL_SITE	nomination:editorial						
 reserve-cousteau	Réserve Cousteau	GLP	NATURAL_SITE	nomination:editorial						
 reynisfjara-beach	Reynisfjara Beach	ISL	NATURAL_SITE	nomination:editorial						
@@ -2026,7 +2007,7 @@ rurutu-whale-waters	Rurutu Whale Waters	PYF	NATURAL_SITE	nomination:editorial
 ruskeala-marble-canyon	Ruskeala Marble Canyon	RUS	NATURAL_SITE	nomination:editorial						
 russell-glacier	Russell Glacier	GRL	NATURAL_SITE	nomination:editorial						
 ruta-de-las-flores	Ruta de las Flores	SLV	NATURAL_SITE	nomination:editorial						
-ryongmun-cave	Ryongmun Cave	PRK	NATURAL_SITE	nomination:editorial						
+ryongmun-cave	Ryongmun Cave	PRK	CAVE	nomination:editorial						
 rysy	Rysy	POL|SVK	PEAK	catalogue:rysy						
 saba-marine-park	Saba Marine Park	BES	NATURAL_SITE	nomination:editorial						
 sacre-c-ur	Sacré-Cœur	FRA	LANDMARK	nomination:editorial						
@@ -2039,18 +2020,20 @@ saguenay-fjord	Saguenay Fjord	CAN	NATURAL_SITE	nomination:editorial
 saimaluu-tash-petroglyphs	Saimaluu Tash Petroglyphs	KGZ	LANDMARK	nomination:editorial						
 saint-basil-s-cathedral	Saint Basil's Cathedral	RUS	LANDMARK	nomination:editorial						
 saint-catherine-monastery	Saint Catherine Monastery	EGY	LANDMARK	nomination:editorial						
+saint-helena-whale-shark-waters	Saint Helena Whale Shark Waters	SHN	NATURAL_SITE	nomination:editorial						
 saint-isaac-s-cathedral	Saint Isaac's Cathedral	RUS	LANDMARK	nomination:editorial						
 saint-malo-ramparts	Saint-Malo Ramparts	FRA	LANDMARK	nomination:editorial						
 saint-peter-and-paul-cathedral-paramaribo	Saint Peter and Paul Cathedral Paramaribo	SUR	LANDMARK	nomination:editorial						
 saint-sophia-cathedral-kyiv	Saint Sophia Cathedral Kyiv	UKR	LANDMARK	nomination:editorial						
 sainte-chapelle	Sainte-Chapelle	FRA	LANDMARK	nomination:editorial						
+saipan-grotto	Saipan Grotto	MNP	NATURAL_SITE	nomination:editorial						
 sajama-national-park	Sajama National Park	BOL	NATURAL_SITE	nomination:editorial						
 saksun-lagoon	Saksun Lagoon	FRO	NATURAL_SITE	nomination:editorial						
 sakurajima-volcano	Sakurajima Volcano	JPN	NATURAL_SITE	nomination:editorial						
 salamis-ruins	Salamis Ruins	CYP	LANDMARK	nomination:editorial						
 salang-pass	Salang Pass	AFG	NATURAL_SITE	nomination:editorial						
 salar-de-atacama	Salar de Atacama	CHL	NATURAL_SITE	nomination:editorial						
-salar-de-uyuni	Salar de Uyuni	BOL	LANDMARK	catalogue:salar-de-uyuni						
+salar-de-uyuni	Salar de Uyuni	BOL	NATURAL_SITE	catalogue:salar-de-uyuni						
 saleaula-lava-fields	Saleaula Lava Fields	WSM	NATURAL_SITE	nomination:editorial						
 salinas-grandes-jujuy	Salinas Grandes Jujuy	ARG	NATURAL_SITE	nomination:editorial						
 salisbury-plain-king-penguins	Salisbury Plain King Penguins	SGS	NATURAL_SITE	nomination:editorial						
@@ -2070,9 +2053,10 @@ samarra-malwiya-minaret	Samarra Malwiya Minaret	IRQ	LANDMARK	nomination:editoria
 samburu-national-reserve	Samburu National Reserve	KEN	NATURAL_SITE	nomination:editorial						
 san-blas-islands	San Blas Islands	PAN	ISLAND	nomination:editorial	San Blas Guna Yala Islands					
 san-gimignano-towers	San Gimignano Towers	ITA	LANDMARK	nomination:editorial						
+san-ignacio-mini-jesuit-ruins	San Ignacio Miní Jesuit Ruins	ARG	LANDMARK	https://whc.unesco.org/en/list/275/						
 san-miguel-de-allende-historic-centre	San Miguel de Allende Historic Centre	MEX	LANDMARK	https://whc.unesco.org/en/list/1274/						
 san-rafael-glacier	San Rafael Glacier	CHL	NATURAL_SITE	nomination:editorial						
-sanahin-monastery	Sanahin Monastery	ARM	LANDMARK	nomination:editorial						
+sanahin-monastery	Sanahin Monastery	ARM	LANDMARK	https://whc.unesco.org/en/list/777/						
 sanchi-stupa	Sanchi Stupa	IND	LANDMARK	nomination:editorial						
 sanctuary-of-truth-pattaya	Sanctuary of Truth Pattaya	THA	LANDMARK	nomination:editorial						
 sandwich-harbour	Sandwich Harbour	NAM	NATURAL_SITE	nomination:editorial						
@@ -2090,7 +2074,7 @@ santiago-de-compostela-cathedral	Santiago de Compostela Cathedral	ESP	LANDMARK	n
 santo-antao-paul-valley	Santo Antao Paul Valley	CPV	NATURAL_SITE	nomination:editorial						
 santo-domingo-de-guzman-oaxaca	Santo Domingo de Guzmán Oaxaca	MEX	LANDMARK	nomination:editorial						
 santorini	Santorini	GRC	ISLAND	catalogue:santorini						
-sao-miguel-das-missoes	São Miguel das Missões	BRA	LANDMARK	nomination:editorial						
+sao-miguel-das-missoes	São Miguel das Missões	BRA	LANDMARK	https://whc.unesco.org/en/list/275/						
 saona-island	Saona Island	DOM	NATURAL_SITE	nomination:editorial						
 sapa-rice-terraces	Sapa Rice Terraces	VNM	NATURAL_SITE	nomination:editorial						
 saqqara-step-pyramid	Saqqara Step Pyramid	EGY	LANDMARK	nomination:editorial						
@@ -2153,25 +2137,24 @@ shell-beach-guyana	Shell Beach Guyana	GUY	NATURAL_SITE	nomination:editorial
 shete-boka-national-park	Shete Boka National Park	CUW	NATURAL_SITE	nomination:editorial						
 shibam-hadramawt	Shibam Hadramawt	YEM	NATURAL_SITE	nomination:editorial	Shibam Mudbrick Towers					
 shifen-waterfall-railway	Shifen Waterfall Railway	TWN	LANDMARK	nomination:editorial						
-shirakawa-go	Shirakawa-go	JPN	NATURAL_SITE	nomination:editorial						
+shirakawa-go	Shirakawa-go	JPN	LANDMARK	nomination:editorial						
 shirley-heights-lookout	Shirley Heights Lookout	ATG	NATURAL_SITE	nomination:editorial						
 shishapangma	Shishapangma	CHN	PEAK	catalogue:shishapangma						
 shkhara-glacier	Shkhara Glacier	GEO	NATURAL_SITE	nomination:editorial						
 shoal-bay-east	Shoal Bay East	AIA	NATURAL_SITE	nomination:editorial						
 shobak-castle	Shobak Castle	JOR	LANDMARK	nomination:editorial						
-shravanabelagola	Shravanabelagola	IND	NATURAL_SITE	nomination:editorial						
+shravanabelagola	Shravanabelagola	IND	LANDMARK	nomination:editorial						
 shushtar-historical-hydraulic-system	Shushtar Historical Hydraulic System	IRN	LANDMARK	nomination:editorial						
 shwedagon-pagoda	Shwedagon Pagoda	MMR	LANDMARK	catalogue:shwedagon-pagoda						
 si-phan-don	Si Phan Don	LAO	NATURAL_SITE	nomination:editorial						
 sian-kaan-biosphere-reserve	Sian Kaan Biosphere Reserve	MEX	NATURAL_SITE	https://whc.unesco.org/en/list/410/	Sian Ka'an					
 siargao-sugba-lagoon	Siargao Sugba Lagoon	PHL	NATURAL_SITE	nomination:editorial						
 sibebe-rock	Sibebe Rock	SWZ	NATURAL_SITE	nomination:editorial						
-sibenik-cathedral	Šibenik Cathedral	HRV	LANDMARK	nomination:editorial						
 sidi-bou-said	Sidi Bou Said	TUN	NATURAL_SITE	nomination:editorial						
 sidon-sea-castle	Sidon Sea Castle	LBN	LANDMARK	nomination:editorial						
 siena-cathedral	Siena Cathedral	ITA	LANDMARK	nomination:editorial						
 sierra-de-san-francisco-rock-paintings	Sierra de San Francisco Rock Paintings	MEX	NATURAL_SITE	nomination:editorial						
-sigatoka-sand-dunes	Sigatoka Sand Dunes	FJI	DESERT	nomination:editorial						
+sigatoka-sand-dunes	Sigatoka Sand Dunes	FJI	NATURAL_SITE	nomination:editorial						
 sighisoara-clock-tower	Sighișoara Clock Tower	ROU	LANDMARK	nomination:editorial						
 sigiriya	Sigiriya	LKA	LANDMARK	catalogue:sigiriya	Sigiriya Rock Fortress					
 sigoldugljufur-canyon	Sigöldugljúfur Canyon	ISL	NATURAL_SITE	nomination:editorial						
@@ -2269,11 +2252,11 @@ sulak-canyon	Sulak Canyon	RUS	NATURAL_SITE	nomination:editorial
 sulov-rocks	Súľov Rocks	SVK	NATURAL_SITE	nomination:editorial						
 sulphur-springs	Sulphur Springs	LCA	NATURAL_SITE	nomination:editorial	Sulphur Springs Saint Lucia					
 sultan-abdul-samad-building	Sultan Abdul Samad Building	MYS	NATURAL_SITE	nomination:editorial						
+sultan-omar-ali-saifuddien-mosque	Sultan Omar Ali Saifuddien Mosque	BRN	LANDMARK	https://www.bruneitourism.com/places/omar-ali-saifuddien-mosque/						
 sultan-qaboos-grand-mosque	Sultan Qaboos Grand Mosque	OMN	LANDMARK	nomination:editorial						
 sumela-monastery	Sumela Monastery	TUR	LANDMARK	nomination:editorial						
 sumidero-canyon	Sumidero Canyon	MEX	NATURAL_SITE	nomination:editorial						
 sun-moon-lake	Sun Moon Lake	TWN	NATURAL_SITE	nomination:editorial						
-supertree-grove	Supertree Grove	SGP	NATURAL_SITE	nomination:editorial						
 surin-islands	Surin Islands	THA	ISLAND	nomination:editorial						
 sutherland-falls	Sutherland Falls	NZL	WATERFALL	catalogue:sutherland-falls						
 sutjeska-perucica-forest	Sutjeska Perućica Forest	BIH	NATURAL_SITE	nomination:editorial						
@@ -2309,7 +2292,7 @@ taj-mahal	Taj Mahal	IND	LANDMARK	catalogue:taj-mahal
 takachiho-gorge	Takachiho Gorge	JPN	NATURAL_SITE	nomination:editorial						
 takakkaw-falls	Takakkaw Falls	CAN	NATURAL_SITE	nomination:editorial						
 taklamakan	Taklamakan Desert	CHN	DESERT	catalogue:taklamakan						
-talampaya-national-park	Talampaya National Park	ARG	PARK	nomination:editorial						
+talampaya-national-park	Talampaya National Park	ARG	PARK	https://whc.unesco.org/en/list/966/						
 tallinn-city-walls	Tallinn City Walls	EST	LANDMARK	nomination:editorial						
 tam-coc	Tam Coc	VNM	NATURAL_SITE	nomination:editorial						
 taman-negara	Taman Negara	MYS	NATURAL_SITE	nomination:editorial						
@@ -2410,7 +2393,6 @@ tolmin-gorges	Tolmin Gorges	SVN	NATURAL_SITE	nomination:editorial
 tomb-of-king-kongmin	Tomb of King Kongmin	PRK	LANDMARK	nomination:editorial						
 tombs-of-the-kings-paphos	Tombs of the Kings Paphos	CYP	LANDMARK	nomination:editorial						
 tombstone-territorial-park	Tombstone Territorial Park	CAN	NATURAL_SITE	nomination:editorial						
-tonga-tongatapu	Tongatapu	TON	ISLAND	catalogue:tonga-tongatapu						
 tongariro	Tongariro National Park	NZL	PARK	catalogue:tongariro						
 topes-de-collantes	Topes de Collantes	CUB	NATURAL_SITE	nomination:editorial						
 topkap-palace	Topkapı Palace	TUR	LANDMARK	https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi?culture=en						
@@ -2460,6 +2442,7 @@ tunupa-volcano	Tunupa Volcano	BOL	NATURAL_SITE	nomination:editorial
 tuol-sleng-genocide-museum	Tuol Sleng Genocide Museum	KHM	LANDMARK	nomination:editorial						
 turda-salt-mine	Turda Salt Mine	ROU	NATURAL_SITE	nomination:editorial						
 turkmenbashi-ruhy-mosque	Turkmenbashi Ruhy Mosque	TKM	LANDMARK	nomination:editorial						
+turpan-jiaohe-ruins	Turpan Jiaohe Ruins	CHN	LANDMARK	nomination:editorial						
 tusheti-national-park	Tusheti National Park	GEO	NATURAL_SITE	nomination:editorial						
 tuzbair-salt-flat	Tuzbair Salt Flat	KAZ	NATURAL_SITE	nomination:editorial	Tuzbair Salt Flats					
 twelve-apostles	Twelve Apostles	AUS	NATURAL_SITE	nomination:editorial						
@@ -2480,6 +2463,7 @@ umayyad-mosque-damascus	Umayyad Mosque Damascus	SYR	LANDMARK	nomination:editoria
 umm-qais	Umm Qais	JOR	LANDMARK	nomination:editorial						
 una-strbacki-buk	Una Štrbački Buk	BIH	NATURAL_SITE	nomination:editorial						
 undara-lava-tubes	Undara Lava Tubes	AUS	NATURAL_SITE	nomination:editorial						
+unesco-1004	Imperial Tombs of the Ming and Qing Dynasties	CHN	LANDMARK	https://whc.unesco.org/en/list/1004/						
 unesco-1008	Archaeological Landscape of the First Coffee Plantations in the South-East of Cuba	CUB	LANDMARK	https://whc.unesco.org/en/list/1008/						
 unesco-1009	Notre-Dame Cathedral in Tournai	BEL	LANDMARK	https://whc.unesco.org/en/list/1009/						
 unesco-1013	Gunung Mulu National Park	MYS	NATURAL_SITE	https://whc.unesco.org/en/list/1013/						
@@ -2502,6 +2486,7 @@ unesco-1103	Mausoleum of Khoja Ahmed Yasawi	KAZ	LANDMARK	https://whc.unesco.org/
 unesco-111	Bale Mountains National Park	ETH	NATURAL_SITE	https://whc.unesco.org/en/list/111/						
 unesco-1115	Lagoons of New Caledonia: Reef Diversity and Associated Ecosystems	NCL	NATURAL_SITE	https://whc.unesco.org/en/list/1115/						
 unesco-1131	Royal Exhibition Building and Carlton Gardens	AUS	LANDMARK	https://whc.unesco.org/en/list/1131/						
+unesco-1135	Capital Cities and Tombs of the Ancient Koguryo Kingdom	CHN	LANDMARK	https://whc.unesco.org/en/list/1135/						
 unesco-1137	Kernavė Archaeological Site (Cultural Reserve of Kernavė)	LTU	LANDMARK	https://whc.unesco.org/en/list/1137/						
 unesco-1139	Tomb of Askia	MLI	LANDMARK	https://whc.unesco.org/en/list/1139/						
 unesco-1145	Petroglyphs of the Archaeological Landscape of Tanbaly	KAZ	LANDMARK	https://whc.unesco.org/en/list/1145/						
@@ -2532,11 +2517,13 @@ unesco-1299	Lena Pillars Nature Park	RUS	NATURAL_SITE	https://whc.unesco.org/en/
 unesco-13	Melka Kunture and Balchit: Archaeological and Palaeontological Sites in the Highland Area of Ethiopia	ETH	LANDMARK	https://whc.unesco.org/en/list/13/						
 unesco-1314	Wadden Sea	DEU|DNK|NLD	NATURAL_SITE	https://whc.unesco.org/en/list/1314/						
 unesco-1317	Pitons, cirques and remparts of Reunion Island	REU	NATURAL_SITE	https://whc.unesco.org/en/list/1317/						
+unesco-1319	Royal Tombs of the Joseon Dynasty	KOR	LANDMARK	https://whc.unesco.org/en/list/1319/						
 unesco-1325	Phoenix Islands Protected Area	KIR	NATURAL_SITE	https://whc.unesco.org/en/list/1325/						
 unesco-1328	Central Sector of the Imperial Citadel of Thang Long - Hanoi	VNM	LANDMARK	https://whc.unesco.org/en/list/1328/						
 unesco-134	Redwood National and State Parks	USA	NATURAL_SITE	https://whc.unesco.org/en/list/134/						
 unesco-1345	Sheikh Safi al-din Khānegāh and Shrine Ensemble in Ardabil	IRN	LANDMARK	https://whc.unesco.org/en/list/1345/						
 unesco-135	Fortifications on the Caribbean Side of Panama: Portobelo-San Lorenzo	PAN	LANDMARK	https://whc.unesco.org/en/list/135/						
+unesco-1352	Prehistoric Caves of Yagul and Mitla in the Central Valley of Oaxaca	MEX	LANDMARK	https://whc.unesco.org/en/list/1352/						
 unesco-1356	Blue and John Crow Mountains	JAM	MIXED_SITE	https://whc.unesco.org/en/list/1356/						
 unesco-1358	Citadel of the Ho Dynasty	VNM	LANDMARK	https://whc.unesco.org/en/list/1358/						
 unesco-136	Garamba National Park	COD	NATURAL_SITE	https://whc.unesco.org/en/list/136/						
@@ -2568,6 +2555,7 @@ unesco-1448	Landscapes of Dauria	MNG|RUS	NATURAL_SITE	https://whc.unesco.org/en/
 unesco-1450	Thimlich Ohinga Archaeological Site	KEN	LANDMARK	https://whc.unesco.org/en/list/1450/						
 unesco-1461	Kaeng Krachan Forest Complex	THA	NATURAL_SITE	https://whc.unesco.org/en/list/1461/						
 unesco-1463	Aqueduct of Padre Tembleque Hydraulic System	MEX	LANDMARK	https://whc.unesco.org/en/list/1463/						
+unesco-1466	San Antonio Missions	USA	LANDMARK	https://whc.unesco.org/en/list/1466/						
 unesco-1470	Naumburg Cathedral	DEU	LANDMARK	https://whc.unesco.org/en/list/1470/						
 unesco-1471	Necropolis of Bet She’arim: A Landmark of Jewish Renewal	ISR	LANDMARK	https://whc.unesco.org/en/list/1471/						
 unesco-1472	Rock Art in the Hail Region of Saudi Arabia	SAU	LANDMARK	https://whc.unesco.org/en/list/1472/						
@@ -2581,6 +2569,8 @@ unesco-1490	Western Tien-Shan	KAZ|KGZ|UZB	NATURAL_SITE	https://whc.unesco.org/en
 unesco-1497	Mistaken Point	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/1497/						
 unesco-1500	Gorham's Cave Complex	GIB	LANDMARK	https://whc.unesco.org/en/list/1500/						
 unesco-1502	Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar	IND	LANDMARK	https://whc.unesco.org/en/list/1502/						
+unesco-1508	Zuojiang Huashan Rock Art Cultural Landscape	CHN	LANDMARK	https://whc.unesco.org/en/list/1508/						
+unesco-1509	Hubei Shennongjia	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1509/						
 unesco-151	Olympic National Park	USA	NATURAL_SITE	https://whc.unesco.org/en/list/151/						
 unesco-1510	Archipiélago de Revillagigedo	MEX	NATURAL_SITE	https://whc.unesco.org/en/list/1510/						
 unesco-1517	Archaeological Site of Philippi	GRC	LANDMARK	https://whc.unesco.org/en/list/1517/						
@@ -2592,6 +2582,7 @@ unesco-1527	Caves and Ice Age Art in the Swabian Jura	DEU	LANDMARK	https://whc.u
 unesco-153	Niokolo-Koba National Park	SEN	NATURAL_SITE	https://whc.unesco.org/en/list/153/						
 unesco-1532	Temple Zone of Sambor Prei Kuk, Archaeological Site of Ancient Ishanapura	KHM	LANDMARK	https://whc.unesco.org/en/list/1532/						
 unesco-1534	Tehuacán-Cuicatlán Valley: originary habitat of Mesoamerica	MEX	MIXED_SITE	https://whc.unesco.org/en/list/1534/						
+unesco-1540	Qinghai Hoh Xil	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1540/						
 unesco-1548	Valongo Wharf Archaeological Site	BRA	LANDMARK	https://whc.unesco.org/en/list/1548/						
 unesco-155	Mount Nimba Strict Nature Reserve	CIV|GIN	NATURAL_SITE	https://whc.unesco.org/en/list/155/						
 unesco-1559	Fanjingshan	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1559/						
@@ -2618,11 +2609,13 @@ unesco-165	Cistercian Abbey of Fontenay	FRA	LANDMARK	https://whc.unesco.org/en/l
 unesco-1653	Ivindo National Park	GAB	NATURAL_SITE	https://whc.unesco.org/en/list/1653/						
 unesco-1663	National Archaeological Park Tak’alik Ab’aj	GTM	LANDMARK	https://whc.unesco.org/en/list/1663/						
 unesco-1667	Koh Ker: Archaeological Site of Ancient Lingapura or Chok Gargyar	KHM	LANDMARK	https://whc.unesco.org/en/list/1667/						
+unesco-167	Willandra Lakes Region	AUS	MIXED_SITE	https://whc.unesco.org/en/list/167/						
 unesco-1673	Vjetrenica Cave, Ravno	BIH	NATURAL_SITE	https://whc.unesco.org/en/list/1673/						
 unesco-168	Speyer Cathedral	DEU	LANDMARK	https://whc.unesco.org/en/list/168/						
 unesco-1680	Jodensavanne Archaeological Site: Jodensavanne Settlement and Cassipora Creek Cemetery	SUR	LANDMARK	https://whc.unesco.org/en/list/1680/						
 unesco-1685	Tugay forests of the Tigrovaya Balka Nature Reserve	TJK	NATURAL_SITE	https://whc.unesco.org/en/list/1685/						
 unesco-1686	Anticosti	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/1686/						
+unesco-1692	Evaporitic Karst and Caves of Northern Apennines	ITA	NATURAL_SITE	https://whc.unesco.org/en/list/1692/						
 unesco-1693	Cold Winter Deserts of Turan	KAZ|TKM|UZB	NATURAL_SITE	https://whc.unesco.org/en/list/1693/						
 unesco-1697	Nyungwe National Park	RWA	NATURAL_SITE	https://whc.unesco.org/en/list/1697/						
 unesco-1699	‘Uruq Bani Ma’arid	SAU	NATURAL_SITE	https://whc.unesco.org/en/list/1699/						
@@ -2659,6 +2652,8 @@ unesco-219	Srebarna Nature Reserve	BGR	NATURAL_SITE	https://whc.unesco.org/en/li
 unesco-225	Pirin National Park	BGR	NATURAL_SITE	https://whc.unesco.org/en/list/225/						
 unesco-227	Comoé National Park	CIV	NATURAL_SITE	https://whc.unesco.org/en/list/227/						
 unesco-230	Abbey Church of Saint-Savin sur Gartempe	FRA	LANDMARK	https://whc.unesco.org/en/list/230/						
+unesco-231	Red Fort Complex	IND	LANDMARK	https://whc.unesco.org/en/list/231/						
+unesco-234	Churches and Convents of Goa	IND	LANDMARK	https://whc.unesco.org/en/list/234/						
 unesco-24	Nahanni National Park	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/24/						
 unesco-243	Ellora Caves	IND	LANDMARK	https://whc.unesco.org/en/list/243/						
 unesco-244	Elephanta Caves	IND	LANDMARK	https://whc.unesco.org/en/list/244/						
@@ -2709,6 +2704,7 @@ unesco-42	Boyana Church	BGR	LANDMARK	https://whc.unesco.org/en/list/42/
 unesco-425	Blenheim Palace	GBR	LANDMARK	https://whc.unesco.org/en/list/425/						
 unesco-433	Bahla Fort	OMN	LANDMARK	https://whc.unesco.org/en/list/433/						
 unesco-434	Archaeological Sites of Bat, Al-Khutm and Al-Ayn	OMN	LANDMARK	https://whc.unesco.org/en/list/434/						
+unesco-437	Mount Taishan	CHN	MIXED_SITE	https://whc.unesco.org/en/list/437/						
 unesco-440	Mogao Caves	CHN	LANDMARK	https://whc.unesco.org/en/list/440/						
 unesco-45	Rock-Hewn Churches of Ivanovo	BGR	LANDMARK	https://whc.unesco.org/en/list/45/						
 unesco-452	Sundarbans National Park	IND	NATURAL_SITE	https://whc.unesco.org/en/list/452/						
@@ -2751,6 +2747,7 @@ unesco-629	Macquarie Island	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/629/
 unesco-630	K’gari	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/630/						
 unesco-634	Church of the Ascension, Kolomenskoye	RUS	LANDMARK	https://whc.unesco.org/en/list/634/						
 unesco-635	Bourges Cathedral	FRA	LANDMARK	https://whc.unesco.org/en/list/635/						
+unesco-637	Jiuzhaigou Valley Scenic and Historic Interest Area	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/637/						
 unesco-652	Puerto-Princesa Subterranean River National Park	PHL	NATURAL_SITE	https://whc.unesco.org/en/list/652/						
 unesco-653	Tubbataha Reefs Natural Park	PHL	NATURAL_SITE	https://whc.unesco.org/en/list/653/						
 unesco-659	Brú na Bóinne - Archaeological Ensemble of the Bend of the Boyne	IRL	LANDMARK	https://whc.unesco.org/en/list/659/						
@@ -2770,6 +2767,7 @@ unesco-696	Kronborg Castle	DNK	LANDMARK	https://whc.unesco.org/en/list/696/
 unesco-697	Jelling Mounds, Runic Stones and Church	DNK	LANDMARK	https://whc.unesco.org/en/list/697/						
 unesco-702	Earliest 16th-Century Monasteries on the Slopes of Popocatepetl	MEX	LANDMARK	https://whc.unesco.org/en/list/702/						
 unesco-703	Mountain Resort and its Outlying Temples, Chengde	CHN	LANDMARK	https://whc.unesco.org/en/list/703/						
+unesco-704	Temple and Cemetery of Confucius and the Kong Family Mansion in Qufu	CHN	LANDMARK	https://whc.unesco.org/en/list/704/						
 unesco-710	Gelati Monastery	GEO	LANDMARK	https://whc.unesco.org/en/list/710/						
 unesco-711	Los Katíos National Park	COL	NATURAL_SITE	https://whc.unesco.org/en/list/711/						
 unesco-718	Okapi Wildlife Reserve	COD	NATURAL_SITE	https://whc.unesco.org/en/list/718/						
@@ -2777,6 +2775,7 @@ unesco-719	Virgin Komi Forests	RUS	NATURAL_SITE	https://whc.unesco.org/en/list/7
 unesco-720	Messel Pit Fossil Site	DEU	NATURAL_SITE	https://whc.unesco.org/en/list/720/						
 unesco-725	Caves of Aggtelek Karst and Slovak Karst	HUN|SVK	NATURAL_SITE	https://whc.unesco.org/en/list/725/						
 unesco-732	Kutná Hora: Historical Town Centre with the Church of St Barbara and the Cathedral of Our Lady at Sedlec	CZE	LANDMARK	https://whc.unesco.org/en/list/732/						
+unesco-738	Jongmyo Shrine	KOR	LANDMARK	https://whc.unesco.org/en/list/738/						
 unesco-744	San Agustín Archaeological Park	COL	LANDMARK	https://whc.unesco.org/en/list/744/						
 unesco-749	W-Arly-Pendjari Complex	BEN|BFA|NER	NATURAL_SITE	https://whc.unesco.org/en/list/749/						
 unesco-753	Medina of Essaouira (formerly Mogador)	MAR	LANDMARK	https://whc.unesco.org/en/list/753/						
@@ -2797,6 +2796,7 @@ unesco-81	Chartres Cathedral	FRA	LANDMARK	https://whc.unesco.org/en/list/81/
 unesco-814	Morne Trois Pitons National Park	DMA	NATURAL_SITE	https://whc.unesco.org/en/list/814/						
 unesco-817	Hwaseong Fortress	KOR	LANDMARK	https://whc.unesco.org/en/list/817/						
 unesco-820	Cocos Island National Park	CRI	NATURAL_SITE	https://whc.unesco.org/en/list/820/						
+unesco-824	Botanical Garden (Orto Botanico), Padua	ITA	LANDMARK	https://whc.unesco.org/en/list/824/						
 unesco-825	Archaeological Area and the Patriarchal Basilica of Aquileia	ITA	LANDMARK	https://whc.unesco.org/en/list/825/						
 unesco-827	Cathedral, Torre Civica and Piazza Grande, Modena	ITA	LANDMARK	https://whc.unesco.org/en/list/827/						
 unesco-831	Archaeological Area of Agrigento	ITA	LANDMARK	https://whc.unesco.org/en/list/831/						
@@ -2820,6 +2820,7 @@ unesco-900	Western Caucasus	RUS	NATURAL_SITE	https://whc.unesco.org/en/list/900/
 unesco-901	Litomyšl Castle	CZE	LANDMARK	https://whc.unesco.org/en/list/901/						
 unesco-904	Wooden Churches of Maramureş	ROU	LANDMARK	https://whc.unesco.org/en/list/904/						
 unesco-908	Isole Eolie (Aeolian Islands)	ITA	NATURAL_SITE	https://whc.unesco.org/en/list/908/						
+unesco-911	Mount Wuyi	CHN	MIXED_SITE	https://whc.unesco.org/en/list/911/						
 unesco-914	iSimangaliso Wetland Park – Maputo National Park	MOZ|ZAF	NATURAL_SITE	https://whc.unesco.org/en/list/914/						
 unesco-928	Area de Conservación Guanacaste	CRI	NATURAL_SITE	https://whc.unesco.org/en/list/928/						
 unesco-93	Church and Dominican Convent of Santa Maria delle Grazie with “The Last Supper” by Leonardo da Vinci	ITA	LANDMARK	https://whc.unesco.org/en/list/93/						
@@ -2883,7 +2884,6 @@ vianden-castle	Vianden Castle	LUX	LANDMARK	nomination:editorial
 victoria-falls	Victoria Falls	ZMB|ZWE	WATERFALL	catalogue:victoria-falls						
 victoria-peak	Victoria Peak	HKG	LANDMARK	nomination:editorial						
 vienna-state-opera	Vienna State Opera	AUT	LANDMARK	nomination:editorial						
-vieques-mosquito-bay	Vieques Mosquito Bay	PRI	NATURAL_SITE	nomination:editorial						
 vigan-historic-town	Vigan Historic Town	PHL	LANDMARK	nomination:editorial						
 vihren	Vihren	BGR	NATURAL_SITE	nomination:editorial						
 villa-d-este-tivoli	Villa d'Este Tivoli	ITA	LANDMARK	nomination:editorial						
@@ -2902,7 +2902,6 @@ visoki-decani-monastery	Visoki Dečani Monastery	XKX	LANDMARK	nomination:editori
 vlkolinec	Vlkolínec	SVK	LANDMARK	nomination:editorial						
 volcan-tajumulco	Volcán Tajumulco	GTM	NATURAL_SITE	nomination:editorial						
 volcanoes-national-park	Volcanoes National Park	RWA	PARK	nomination:editorial						
-voltzberg	Voltzberg	SUR	NATURAL_SITE	nomination:editorial						
 volunteer-point-king-penguins	Volunteer Point King Penguins	FLK	NATURAL_SITE	nomination:editorial						
 voronet-monastery	Voroneț Monastery	ROU	LANDMARK	nomination:editorial						
 voyageurs-national-park	Voyageurs National Park	USA	NATURAL_SITE	nomination:editorial						
@@ -2931,6 +2930,7 @@ wat-phou	Wat Phou	LAO	NATURAL_SITE	nomination:editorial
 wat-phra-that-doi-suthep	Wat Phra That Doi Suthep	THA	NATURAL_SITE	nomination:editorial						
 wat-rong-khun	Wat Rong Khun	THA	NATURAL_SITE	nomination:editorial						
 wat-rong-suea-ten	Wat Rong Suea Ten	THA	NATURAL_SITE	nomination:editorial						
+wat-traimit-golden-buddha	Wat Traimit Golden Buddha	THA	LANDMARK	https://www.tourismthailand.org/Articles/top-5-must-visit-temples-in-bangkok-once-in-a-lifetime						
 watamu-marine-national-park	Watamu Marine National Park	KEN	PARK	nomination:editorial						
 waterberg-plateau-national-park	Waterberg Plateau National Park	NAM	PARK	nomination:editorial						
 watkins-glen-state-park	Watkins Glen State Park	USA	NATURAL_SITE	nomination:editorial						
