@@ -10,6 +10,8 @@ on:
       - 'scripts/tests/test_polish_market.py'
       - 'scripts/tests/test_remote_market.py'
       - 'scripts/prepare-airline-quality.py'
+      - 'scripts/prepare-airline-reference.py'
+      - 'backend/src/main/resources/catalogue/airlines.tsv'
       - 'scripts/tests/test_airline_brand_rasters.py'
       - 'scripts/tests/test_airline_quality.py'
       - 'composeApp/src/commonMain/composeResources/files/catalogue/airline-**'

@@ -91,6 +91,15 @@ class AirlineBrandRastersTest(unittest.TestCase):
             with self.subTest(changed=changed), self.assertRaises(ValueError):
                 PACK.validate_approval({**row, **changed}, sources)
 
+    def test_backend_seed_is_projected_without_collapsing_reused_codes(self):
+        ref = runpy.run_path(str(ROOT / "scripts/prepare-airline-reference.py"))
+        self.assertEqual(ref["BACKEND_INDEX"].read_bytes(), ref["backend_projection"]())
+        rows = list(csv.DictReader((line for line in ref["backend_projection"]().decode().splitlines()
+                                    if not line.startswith("#")), delimiter="\t"))
+        swiss = {(r["iata"], r["active_from"]) for r in rows if r["icao"] == "SWR"}
+        self.assertEqual({("LX", "2002"), ("SR", "1931")}, swiss)
+        self.assertTrue(any(r["icao"] == "DVR" and r["active_from"] == "2000" for r in rows))
+
     def test_only_approved_assets_are_installed(self):
         PACK.check_installed()
 
