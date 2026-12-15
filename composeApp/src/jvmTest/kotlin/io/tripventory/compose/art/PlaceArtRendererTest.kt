@@ -200,24 +200,25 @@ class PlaceArtRendererTest {
     @Test
     fun publishedArtRendersWhileUnpublishedKeysRespectHiddenPlaceholderPolicy() {
         val store = fixtureStore()
-        fun render(key: String): ImageBitmap {
+        fun render(key: String?): String {
             val scene = ImageComposeScene(96, 96, density = Density(1f, 1f)) {
                 CompositionLocalProvider(LocalPlaceArtStore provides store) {
-                    PlaceArt(key, CollectibleCategory.MONUMENT, InkState.GHOST, 96.dp,
+                    if (key != null) PlaceArt(key, CollectibleCategory.MONUMENT, InkState.GHOST, 96.dp,
                         reducedMotion = true, showMissingArt = false)
                 }
             }
             return try {
-                scene.render(0L).use { it.toComposeImageBitmap() }
+                scene.render(0L).use { sha256(it.toComposeImageBitmap()) }
             } finally {
                 scene.close()
             }
         }
-        val missing = render("sight-unpublished")
-        assertEquals(0, nonTransparentPixelCount(missing))
-        for (key in listOf("sight-eiffel-tower", "sight-matterhorn", "sight-taj-mahal")) {
-            assertTrue(nonTransparentPixelCount(render(key)) > 0, "Published art did not render for $key")
+        val empty = render(null)
+        assertEquals(empty, render("sight-unpublished"))
+        val hashes = listOf("sight-eiffel-tower", "sight-matterhorn", "sight-taj-mahal").map { key ->
+            render(key).also { assertNotEquals(empty, it, "Published art did not render for $key") }
         }
+        assertEquals(3, hashes.toSet().size, "Published place art must not collapse to the same placeholder")
     }
 
     private fun locateFixturesDir(): File =
