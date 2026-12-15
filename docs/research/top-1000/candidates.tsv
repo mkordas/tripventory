@@ -278,6 +278,509 @@ tower-of-london	Tower of London	GBR	LANDMARK	catalogue:tower-of-london
 trevi-fountain	Trevi Fountain	ITA	LANDMARK	catalogue:trevi-fountain						
 triglav	Triglav National Park	SVN	PARK	catalogue:triglav						
 uluru	Uluru	AUS	LANDMARK	catalogue:uluru						
+unesco-100	Durmitor National Park	MNE	NATURAL_SITE	https://whc.unesco.org/en/list/100/						
+unesco-1000	Brazilian Atlantic Islands: Fernando de Noronha and Atol das Rocas Reserves	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/1000/						
+unesco-1004	Imperial Tombs of the Ming and Qing Dynasties	CHN	LANDMARK	https://whc.unesco.org/en/list/1004/						
+unesco-1007	Cape Floral Region Protected Areas	ZAF	NATURAL_SITE	https://whc.unesco.org/en/list/1007/						
+unesco-1008	Archaeological Landscape of the First Coffee Plantations in the South-East of Cuba	CUB	LANDMARK	https://whc.unesco.org/en/list/1008/						
+unesco-1009	Notre-Dame Cathedral in Tournai	BEL	LANDMARK	https://whc.unesco.org/en/list/1009/						
+unesco-1011	Cathedral and Churches of Echmiatsin and the Archaeological Site of Zvartnots	ARM	LANDMARK	https://whc.unesco.org/en/list/1011/						
+unesco-1012	Kinabalu Park	MYS	NATURAL_SITE	https://whc.unesco.org/en/list/1012/						
+unesco-1013	Gunung Mulu National Park	MYS	NATURAL_SITE	https://whc.unesco.org/en/list/1013/						
+unesco-1014	The Archaeological Heritage of Niah National Park’s Caves Complex	MYS	LANDMARK	https://whc.unesco.org/en/list/1014/						
+unesco-1017	Central Suriname Nature Reserve	SUR	NATURAL_SITE	https://whc.unesco.org/en/list/1017/						
+unesco-1022	Tombs of Buganda Kings at Kasubi	UGA	LANDMARK	https://whc.unesco.org/en/list/1022/						
+unesco-1023	Natural System of Wrangel Island Reserve	RUS	NATURAL_SITE	https://whc.unesco.org/en/list/1023/						
+unesco-1029	Dorset and East Devon Coast	GBR	NATURAL_SITE	https://whc.unesco.org/en/list/1029/						
+unesco-1035	Cerrado Protected Areas: Chapada dos Veadeiros and Emas National Parks	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/1035/						
+unesco-1037	Swiss Alps Jungfrau-Aletsch	CHE	NATURAL_SITE	https://whc.unesco.org/en/list/1037/						
+unesco-1053	Wooden Churches of Southern Małopolska	POL	LANDMARK	https://whc.unesco.org/en/list/1053/						
+unesco-1054	Churches of Peace in Jawor and Świdnica	POL	LANDMARK	https://whc.unesco.org/en/list/1054/						
+unesco-1056	Mahabodhi Temple Complex at Bodh Gaya	IND	LANDMARK	https://whc.unesco.org/en/list/1056/						
+unesco-1060	Kenya Lake System in the Great Rift Valley	KEN	NATURAL_SITE	https://whc.unesco.org/en/list/1060/						
+unesco-1061	Ancient Maya City and Protected Tropical Forests of Calakmul, Campeche	MEX	MIXED_SITE	https://whc.unesco.org/en/list/1061/						
+unesco-1070	Citadel, Ancient City and Fortress Buildings of Derbent	RUS	LANDMARK	https://whc.unesco.org/en/list/1070/						
+unesco-1076	Gobustan Rock Art Cultural Landscape	AZE	LANDMARK	https://whc.unesco.org/en/list/1076/						
+unesco-1078	Jewish Quarter and St Procopius' Basilica in Třebíč	CZE	LANDMARK	https://whc.unesco.org/en/list/1078/						
+unesco-1079	Franciscan Missions in the Sierra Gorda of Querétaro	MEX	LANDMARK	https://whc.unesco.org/en/list/1079/						
+unesco-1083	Three Parallel Rivers of Yunnan Protected Areas	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1083/						
+unesco-1084	Royal Botanic Gardens, Kew	GBR	LANDMARK	https://whc.unesco.org/en/list/1084/						
+unesco-1090	Monte San Giorgio	CHE|ITA	NATURAL_SITE	https://whc.unesco.org/en/list/1090/						
+unesco-1091	Complex of Koguryo Tombs	PRK	LANDMARK	https://whc.unesco.org/en/list/1091/						
+unesco-1094	Purnululu National Park	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/1094/						
+unesco-1101	Champaner-Pavagadh Archaeological Park	IND	LANDMARK	https://whc.unesco.org/en/list/1101/						
+unesco-1102	Saryarka – Steppe and Lakes of Northern Kazakhstan	KAZ	NATURAL_SITE	https://whc.unesco.org/en/list/1102/						
+unesco-1103	Mausoleum of Khoja Ahmed Yasawi	KAZ	LANDMARK	https://whc.unesco.org/en/list/1103/						
+unesco-111	Bale Mountains National Park	ETH	NATURAL_SITE	https://whc.unesco.org/en/list/111/						
+unesco-1115	Lagoons of New Caledonia: Reef Diversity and Associated Ecosystems	NCL	NATURAL_SITE	https://whc.unesco.org/en/list/1115/						
+unesco-1131	Royal Exhibition Building and Carlton Gardens	AUS	LANDMARK	https://whc.unesco.org/en/list/1131/						
+unesco-1133	Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe	ALB|AUT|BEL|BGR|BIH|CHE|CZE|DEU|ESP|FRA|HRV|ITA|MKD|POL|ROU|SVK|SVN|UKR	NATURAL_SITE	https://whc.unesco.org/en/list/1133/						
+unesco-1135	Capital Cities and Tombs of the Ancient Koguryo Kingdom	CHN	LANDMARK	https://whc.unesco.org/en/list/1135/						
+unesco-1137	Kernavė Archaeological Site (Cultural Reserve of Kernavė)	LTU	LANDMARK	https://whc.unesco.org/en/list/1137/						
+unesco-1138	Coiba National Park and its Special Zone of Marine Protection	PAN	NATURAL_SITE	https://whc.unesco.org/en/list/1138/						
+unesco-1139	Tomb of Askia	MLI	LANDMARK	https://whc.unesco.org/en/list/1139/						
+unesco-1145	Petroglyphs of the Archaeological Landscape of Tanbaly	KAZ	LANDMARK	https://whc.unesco.org/en/list/1145/						
+unesco-1147	Ecosystem and Relict Cultural Landscape of Lopé-Okanda	GAB	MIXED_SITE	https://whc.unesco.org/en/list/1147/						
+unesco-1149	Ilulissat Icefjord	GRL	NATURAL_SITE	https://whc.unesco.org/en/list/1149/						
+unesco-1161	Pitons Management Area	LCA	NATURAL_SITE	https://whc.unesco.org/en/list/1161/						
+unesco-1162	Vredefort Dome	ZAF	NATURAL_SITE	https://whc.unesco.org/en/list/1162/						
+unesco-1167	Tropical Rainforest Heritage of Sumatra	IDN	NATURAL_SITE	https://whc.unesco.org/en/list/1167/						
+unesco-1174	Chiribiquete National Park – “The Maloca of the Jaguar”	COL	MIXED_SITE	https://whc.unesco.org/en/list/1174/						
+unesco-1179	Swiss Tectonic Arena Sardona	CHE	NATURAL_SITE	https://whc.unesco.org/en/list/1179/						
+unesco-1182	Islands and Protected Areas of the Gulf of California	MEX	NATURAL_SITE	https://whc.unesco.org/en/list/1182/						
+unesco-1186	Wadi Al-Hitan (Whale Valley)	EGY	NATURAL_SITE	https://whc.unesco.org/en/list/1186/						
+unesco-1193	Shiretoko	JPN	NATURAL_SITE	https://whc.unesco.org/en/list/1193/						
+unesco-1195	West Norwegian Fjords – Geirangerfjord and Nærøyfjord	NOR	NATURAL_SITE	https://whc.unesco.org/en/list/1195/						
+unesco-1200	Syracuse and the Rocky Necropolis of Pantalica	ITA	LANDMARK	https://whc.unesco.org/en/list/1200/						
+unesco-1203	Central Highlands of Sri Lanka	LKA	NATURAL_SITE	https://whc.unesco.org/en/list/1203/						
+unesco-1213	Sichuan Giant Panda Sanctuaries - Wolong, Mt Siguniang and Jiajin Mountains	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1213/						
+unesco-1216	Malpelo Fauna and Flora Sanctuary	COL	NATURAL_SITE	https://whc.unesco.org/en/list/1216/						
+unesco-1224	Temple of Preah Vihear	KHM	LANDMARK	https://whc.unesco.org/en/list/1224/						
+unesco-1225	Ruins of Loropéni	BFA	LANDMARK	https://whc.unesco.org/en/list/1225/						
+unesco-1226	Stone Circles of Senegambia	GMB|SEN	LANDMARK	https://whc.unesco.org/en/list/1226/						
+unesco-1234	Putorana Plateau	RUS	NATURAL_SITE	https://whc.unesco.org/en/list/1234/						
+unesco-1236	León Cathedral	NIC	LANDMARK	https://whc.unesco.org/en/list/1236/						
+unesco-1237	The Dolomites	ITA	NATURAL_SITE	https://whc.unesco.org/en/list/1237/						
+unesco-1248	South China Karst	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1248/						
+unesco-1252	Tajik National Park (Mountains of the Pamirs)	TJK	NATURAL_SITE	https://whc.unesco.org/en/list/1252/						
+unesco-1253	Gamzigrad-Romuliana, Palace of Galerius	SRB	LANDMARK	https://whc.unesco.org/en/list/1253/						
+unesco-1257	Rainforests of the Atsinanana	MDG	NATURAL_SITE	https://whc.unesco.org/en/list/1257/						
+unesco-1263	Socotra Archipelago	YEM	NATURAL_SITE	https://whc.unesco.org/en/list/1263/						
+unesco-1264	Jeju Volcanic Island and Lava Tubes	KOR	NATURAL_SITE	https://whc.unesco.org/en/list/1264/						
+unesco-1267	Surtsey	ISL	NATURAL_SITE	https://whc.unesco.org/en/list/1267/						
+unesco-1273	Wooden Churches of the Slovak part of the Carpathian Mountain Area	SVK	LANDMARK	https://whc.unesco.org/en/list/1273/						
+unesco-1277	Hiraizumi – Temples, Gardens and Archaeological Sites Representing the Buddhist Pure Land	JPN	LANDMARK	https://whc.unesco.org/en/list/1277/						
+unesco-1283	Fortifications of Vauban	FRA	LANDMARK	https://whc.unesco.org/en/list/1283/						
+unesco-1285	Joggins Fossil Cliffs	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/1285/						
+unesco-1290	Monarch Butterfly Biosphere Reserve	MEX	NATURAL_SITE	https://whc.unesco.org/en/list/1290/						
+unesco-1292	Mount Sanqingshan National Park	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1292/						
+unesco-1293	Hegra Archaeological Site (al-Hijr / Madâin Sâlih)	SAU	LANDMARK	https://whc.unesco.org/en/list/1293/						
+unesco-1295	Fort Jesus, Mombasa	KEN	LANDMARK	https://whc.unesco.org/en/list/1295/						
+unesco-1299	Lena Pillars Nature Park	RUS	NATURAL_SITE	https://whc.unesco.org/en/list/1299/						
+unesco-13	Melka Kunture and Balchit: Archaeological and Palaeontological Sites in the Highland Area of Ethiopia	ETH	LANDMARK	https://whc.unesco.org/en/list/13/						
+unesco-1308	Paraty and Ilha Grande – Culture and Biodiversity	BRA	MIXED_SITE	https://whc.unesco.org/en/list/1308/						
+unesco-1314	Wadden Sea	DEU|DNK|NLD	NATURAL_SITE	https://whc.unesco.org/en/list/1314/						
+unesco-1317	Pitons, cirques and remparts of Reunion Island	REU	NATURAL_SITE	https://whc.unesco.org/en/list/1317/						
+unesco-1319	Royal Tombs of the Joseon Dynasty	KOR	LANDMARK	https://whc.unesco.org/en/list/1319/						
+unesco-132	Megalithic Temples of Malta	MLT	LANDMARK	https://whc.unesco.org/en/list/132/						
+unesco-1325	Phoenix Islands Protected Area	KIR	NATURAL_SITE	https://whc.unesco.org/en/list/1325/						
+unesco-1326	Papahānaumokuākea	UMI|USA	MIXED_SITE	https://whc.unesco.org/en/list/1326/						
+unesco-1328	Central Sector of the Imperial Citadel of Thang Long - Hanoi	VNM	LANDMARK	https://whc.unesco.org/en/list/1328/						
+unesco-1335	China Danxia	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1335/						
+unesco-134	Redwood National and State Parks	USA	NATURAL_SITE	https://whc.unesco.org/en/list/134/						
+unesco-1342	Western Ghats	IND	NATURAL_SITE	https://whc.unesco.org/en/list/1342/						
+unesco-1345	Sheikh Safi al-din Khānegāh and Shrine Ensemble in Ardabil	IRN	LANDMARK	https://whc.unesco.org/en/list/1345/						
+unesco-135	Fortifications on the Caribbean Side of Panama: Portobelo-San Lorenzo	PAN	LANDMARK	https://whc.unesco.org/en/list/135/						
+unesco-1352	Prehistoric Caves of Yagul and Mitla in the Central Valley of Oaxaca	MEX	LANDMARK	https://whc.unesco.org/en/list/1352/						
+unesco-1356	Blue and John Crow Mountains	JAM	MIXED_SITE	https://whc.unesco.org/en/list/1356/						
+unesco-1358	Citadel of the Ho Dynasty	VNM	LANDMARK	https://whc.unesco.org/en/list/1358/						
+unesco-136	Garamba National Park	COD	NATURAL_SITE	https://whc.unesco.org/en/list/136/						
+unesco-1362	Ogasawara Islands	JPN	NATURAL_SITE	https://whc.unesco.org/en/list/1362/						
+unesco-1366	Selimiye Mosque and its Social Complex	TUR	LANDMARK	https://whc.unesco.org/en/list/1366/						
+unesco-1369	Ningaloo Coast	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/1369/						
+unesco-137	Kahuzi-Biega National Park	COD	NATURAL_SITE	https://whc.unesco.org/en/list/137/						
+unesco-1370	Caves of Maresha and Bet-Guvrin in the Judean Lowlands as a Microcosm of the Land of the Caves	ISR	LANDMARK	https://whc.unesco.org/en/list/1370/						
+unesco-1372	The Persian Garden	IRN	LANDMARK	https://whc.unesco.org/en/list/1372/						
+unesco-138	Archaeological Ruins at Moenjodaro	PAK	LANDMARK	https://whc.unesco.org/en/list/138/						
+unesco-1380	Sangha Trinational	CAF|CMR|COG	NATURAL_SITE	https://whc.unesco.org/en/list/1380/						
+unesco-1386	Rock Islands Southern Lagoon	PLW	MIXED_SITE	https://whc.unesco.org/en/list/1386/						
+unesco-1388	Chengjiang Fossil Site	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1388/						
+unesco-1393	Sites of Human Evolution at Mount Carmel: The Nahal Me’arot / Wadi el-Mughara Caves	ISR	LANDMARK	https://whc.unesco.org/en/list/1393/						
+unesco-1396	Archaeological Heritage of the Lenggong Valley	MYS	LANDMARK	https://whc.unesco.org/en/list/1396/						
+unesco-140	Buddhist Ruins of Takht-i-Bahi and Neighbouring City Remains at Sahr-i-Bahlol	PAK	LANDMARK	https://whc.unesco.org/en/list/140/						
+unesco-1400	Lakes of Ounianga	TCD	NATURAL_SITE	https://whc.unesco.org/en/list/1400/						
+unesco-1402	Al Zubarah Archaeological Site	QAT	LANDMARK	https://whc.unesco.org/en/list/1402/						
+unesco-1403	Mount Hamiguitan Range Wildlife Sanctuary	PHL	NATURAL_SITE	https://whc.unesco.org/en/list/1403/						
+unesco-1406	Great Himalayan National Park Conservation Area	IND	NATURAL_SITE	https://whc.unesco.org/en/list/1406/						
+unesco-1410	El Pinacate and Gran Desierto de Altar Biosphere Reserve	MEX	NATURAL_SITE	https://whc.unesco.org/en/list/1410/						
+unesco-1414	Xinjiang Tianshan	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1414/						
+unesco-1415	Pimachiowin Aki	CAN	MIXED_SITE	https://whc.unesco.org/en/list/1415/						
+unesco-1416	Stevns Klint	DNK	NATURAL_SITE	https://whc.unesco.org/en/list/1416/						
+unesco-1422	Golestan Palace	IRN	LANDMARK	https://whc.unesco.org/en/list/1422/						
+unesco-1426	Decorated Cave of Pont d’Arc, known as Grotte Chauvet-Pont d’Arc, Ardèche	FRA	LANDMARK	https://whc.unesco.org/en/list/1426/						
+unesco-1430	Namib Sand Sea	NAM	NATURAL_SITE	https://whc.unesco.org/en/list/1430/						
+unesco-1431	Coastal and Marine Ecosystems of the Bijagós Archipelago – Omatí Minhô	GNB	NATURAL_SITE	https://whc.unesco.org/en/list/1431/						
+unesco-1433	Birthplace of Jesus: Church of the Nativity and the Pilgrimage Route, Bethlehem	PSE	LANDMARK	https://whc.unesco.org/en/list/1433/						
+unesco-1434	Chaîne des Puys - Limagne fault tectonic arena	FRA	NATURAL_SITE	https://whc.unesco.org/en/list/1434/						
+unesco-1437	Erbil Citadel	IRQ	LANDMARK	https://whc.unesco.org/en/list/1437/						
+unesco-1438	Trang An Landscape Complex	VNM	MIXED_SITE	https://whc.unesco.org/en/list/1438/						
+unesco-144	Ruins of Kilwa Kisiwani and Ruins of Songo Mnara	TZA	LANDMARK	https://whc.unesco.org/en/list/144/						
+unesco-1448	Landscapes of Dauria	MNG|RUS	NATURAL_SITE	https://whc.unesco.org/en/list/1448/						
+unesco-145	Los Glaciares National Park	ARG	NATURAL_SITE	https://whc.unesco.org/en/list/145/						
+unesco-1450	Thimlich Ohinga Archaeological Site	KEN	LANDMARK	https://whc.unesco.org/en/list/1450/						
+unesco-1461	Kaeng Krachan Forest Complex	THA	NATURAL_SITE	https://whc.unesco.org/en/list/1461/						
+unesco-1463	Aqueduct of Padre Tembleque Hydraulic System	MEX	LANDMARK	https://whc.unesco.org/en/list/1463/						
+unesco-1466	San Antonio Missions	USA	LANDMARK	https://whc.unesco.org/en/list/1466/						
+unesco-1468	Moravian Church Settlements	DEU|DNK|GBR|USA	LANDMARK	https://whc.unesco.org/en/list/1468/						
+unesco-1470	Naumburg Cathedral	DEU	LANDMARK	https://whc.unesco.org/en/list/1470/						
+unesco-1471	Necropolis of Bet She’arim: A Landmark of Jewish Renewal	ISR	LANDMARK	https://whc.unesco.org/en/list/1471/						
+unesco-1472	Rock Art in the Hail Region of Saudi Arabia	SAU	LANDMARK	https://whc.unesco.org/en/list/1472/						
+unesco-1475	Ennedi Massif: Natural and Cultural Landscape	TCD	MIXED_SITE	https://whc.unesco.org/en/list/1475/						
+unesco-1481	The Ahwar of Southern Iraq: Refuge of Biodiversity and the Relict Landscape of the Mesopotamian Cities	IRQ	MIXED_SITE	https://whc.unesco.org/en/list/1481/						
+unesco-1483	Singapore Botanic Gardens	SGP	LANDMARK	https://whc.unesco.org/en/list/1483/						
+unesco-1487	Arab-Norman Palermo and the Cathedral Churches of Cefalú and Monreale	ITA	LANDMARK	https://whc.unesco.org/en/list/1487/						
+unesco-1488	Diyarbakır Fortress and Hevsel Gardens Cultural Landscape	TUR	LANDMARK	https://whc.unesco.org/en/list/1488/						
+unesco-149	Archaeological Park and Ruins of Quirigua	GTM	LANDMARK	https://whc.unesco.org/en/list/149/						
+unesco-1490	Western Tien-Shan	KAZ|KGZ|UZB	NATURAL_SITE	https://whc.unesco.org/en/list/1490/						
+unesco-1497	Mistaken Point	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/1497/						
+unesco-1499	Antigua Naval Dockyard and Related Archaeological Sites	ATG	LANDMARK	https://whc.unesco.org/en/list/1499/						
+unesco-1500	Gorham's Cave Complex	GIB	LANDMARK	https://whc.unesco.org/en/list/1500/						
+unesco-1502	Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar	IND	LANDMARK	https://whc.unesco.org/en/list/1502/						
+unesco-1505	Lut Desert	IRN	NATURAL_SITE	https://whc.unesco.org/en/list/1505/						
+unesco-1508	Zuojiang Huashan Rock Art Cultural Landscape	CHN	LANDMARK	https://whc.unesco.org/en/list/1508/						
+unesco-1509	Hubei Shennongjia	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1509/						
+unesco-151	Olympic National Park	USA	NATURAL_SITE	https://whc.unesco.org/en/list/151/						
+unesco-1510	Archipiélago de Revillagigedo	MEX	NATURAL_SITE	https://whc.unesco.org/en/list/1510/						
+unesco-1513	Khangchendzonga National Park	IND	MIXED_SITE	https://whc.unesco.org/en/list/1513/						
+unesco-1517	Archaeological Site of Philippi	GRC	LANDMARK	https://whc.unesco.org/en/list/1517/						
+unesco-1518	Archaeological Site of Ani	TUR	LANDMARK	https://whc.unesco.org/en/list/1518/						
+unesco-1523	Churches of the Pskov School of Architecture	RUS	LANDMARK	https://whc.unesco.org/en/list/1523/						
+unesco-1525	Assumption Cathedral and Monastery of the town-island of Sviyazhsk	RUS	LANDMARK	https://whc.unesco.org/en/list/1525/						
+unesco-1526	Los Alerces National Park	ARG	NATURAL_SITE	https://whc.unesco.org/en/list/1526/						
+unesco-1527	Caves and Ice Age Art in the Swabian Jura	DEU	LANDMARK	https://whc.unesco.org/en/list/1527/						
+unesco-153	Niokolo-Koba National Park	SEN	NATURAL_SITE	https://whc.unesco.org/en/list/153/						
+unesco-1532	Temple Zone of Sambor Prei Kuk, Archaeological Site of Ancient Ishanapura	KHM	LANDMARK	https://whc.unesco.org/en/list/1532/						
+unesco-1534	Tehuacán-Cuicatlán Valley: originary habitat of Mesoamerica	MEX	MIXED_SITE	https://whc.unesco.org/en/list/1534/						
+unesco-1540	Qinghai Hoh Xil	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1540/						
+unesco-1548	Valongo Wharf Archaeological Site	BRA	LANDMARK	https://whc.unesco.org/en/list/1548/						
+unesco-155	Mount Nimba Strict Nature Reserve	CIV|GIN	NATURAL_SITE	https://whc.unesco.org/en/list/155/						
+unesco-1559	Fanjingshan	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1559/						
+unesco-1562	Sansa, Buddhist Mountain Monasteries in Korea	KOR	LANDMARK	https://whc.unesco.org/en/list/1562/						
+unesco-1568	Sassanid Archaeological Landscape of Fars Region	IRN	LANDMARK	https://whc.unesco.org/en/list/1568/						
+unesco-1570	Kakatiya Rudreshwara (Ramappa) Temple, Telangana	IND	LANDMARK	https://whc.unesco.org/en/list/1570/						
+unesco-1573	Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park (Tapada)	PRT	LANDMARK	https://whc.unesco.org/en/list/1573/						
+unesco-1574	Amami-Oshima Island, Tokunoshima Island, Northern part of Okinawa Island, and Iriomote Island	JPN	NATURAL_SITE	https://whc.unesco.org/en/list/1574/						
+unesco-1575	Barberton Makhonjwa Mountains	ZAF	NATURAL_SITE	https://whc.unesco.org/en/list/1575/						
+unesco-1584	Hyrcanian Forests	AZE|IRN	NATURAL_SITE	https://whc.unesco.org/en/list/1584/						
+unesco-159	Darien National Park	PAN	NATURAL_SITE	https://whc.unesco.org/en/list/159/						
+unesco-1590	Sanctuary of Bom Jesus do Monte in Braga	PRT	LANDMARK	https://whc.unesco.org/en/list/1590/						
+unesco-1591	Getbol, Korean Tidal Flats	KOR	NATURAL_SITE	https://whc.unesco.org/en/list/1591/						
+unesco-1592	Archaeological Ruins of Liangzhu City	CHN	LANDMARK	https://whc.unesco.org/en/list/1592/						
+unesco-1593	Mozu-Furuichi Kofun Group: Mounded Tombs of Ancient Japan	JPN	LANDMARK	https://whc.unesco.org/en/list/1593/						
+unesco-1595	The Archaeological Ensemble of 17th Century Port Royal	JAM	LANDMARK	https://whc.unesco.org/en/list/1595/						
+unesco-160	Palace and Park of Fontainebleau	FRA	LANDMARK	https://whc.unesco.org/en/list/160/						
+unesco-1603	French Austral Lands and Seas	ATF	NATURAL_SITE	https://whc.unesco.org/en/list/1603/						
+unesco-1604	Vatnajökull National Park - Dynamic Nature of Fire and Ice	ISL	NATURAL_SITE	https://whc.unesco.org/en/list/1604/						
+unesco-1606	Migratory Bird Sanctuaries along the Coast of Yellow Sea-Bohai Gulf of China	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1606/						
+unesco-1611	Lençóis Maranhenses National Park	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/1611/						
+unesco-1612	The work of engineer Eladio Dieste: Church of Atlántida	URY	LANDMARK	https://whc.unesco.org/en/list/1612/						
+unesco-1616	Colchic Rainforests and Wetlands	GEO	NATURAL_SITE	https://whc.unesco.org/en/list/1616/						
+unesco-162	Amiens Cathedral	FRA	LANDMARK	https://whc.unesco.org/en/list/162/						
+unesco-163	Roman Theatre and its Surroundings and the "Triumphal Arch" of Orange	FRA	LANDMARK	https://whc.unesco.org/en/list/163/						
+unesco-1638	Badain Jaran Desert - Towers of Sand and Lakes	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/1638/						
+unesco-1642	Mount Kumgang – Diamond Mountain from the Sea	PRK	MIXED_SITE	https://whc.unesco.org/en/list/1642/						
+unesco-165	Cistercian Abbey of Fontenay	FRA	LANDMARK	https://whc.unesco.org/en/list/165/						
+unesco-1653	Ivindo National Park	GAB	NATURAL_SITE	https://whc.unesco.org/en/list/1653/						
+unesco-1657	Volcanoes and Forests of Mount Pelée and the Pitons of Northern Martinique	MTQ	NATURAL_SITE	https://whc.unesco.org/en/list/1657/						
+unesco-1663	National Archaeological Park Tak’alik Ab’aj	GTM	LANDMARK	https://whc.unesco.org/en/list/1663/						
+unesco-1667	Koh Ker: Archaeological Site of Ancient Lingapura or Chok Gargyar	KHM	LANDMARK	https://whc.unesco.org/en/list/1667/						
+unesco-167	Willandra Lakes Region	AUS	MIXED_SITE	https://whc.unesco.org/en/list/167/						
+unesco-1673	Vjetrenica Cave, Ravno	BIH	NATURAL_SITE	https://whc.unesco.org/en/list/1673/						
+unesco-168	Speyer Cathedral	DEU	LANDMARK	https://whc.unesco.org/en/list/168/						
+unesco-1680	Jodensavanne Archaeological Site: Jodensavanne Settlement and Cassipora Creek Cemetery	SUR	LANDMARK	https://whc.unesco.org/en/list/1680/						
+unesco-1685	Tugay forests of the Tigrovaya Balka Nature Reserve	TJK	NATURAL_SITE	https://whc.unesco.org/en/list/1685/						
+unesco-1686	Anticosti	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/1686/						
+unesco-169	Würzburg Residence with the Court Gardens and Residence Square	DEU	LANDMARK	https://whc.unesco.org/en/list/169/						
+unesco-1692	Evaporitic Karst and Caves of Northern Apennines	ITA	NATURAL_SITE	https://whc.unesco.org/en/list/1692/						
+unesco-1693	Cold Winter Deserts of Turan	KAZ|TKM|UZB	NATURAL_SITE	https://whc.unesco.org/en/list/1693/						
+unesco-1697	Nyungwe National Park	RWA	NATURAL_SITE	https://whc.unesco.org/en/list/1697/						
+unesco-1699	‘Uruq Bani Ma’arid	SAU	NATURAL_SITE	https://whc.unesco.org/en/list/1699/						
+unesco-170	Medina of Fez	MAR	LANDMARK	https://whc.unesco.org/en/list/170/						
+unesco-1707	Te Henua Enata – The Marquesas Islands	PYF	MIXED_SITE	https://whc.unesco.org/en/list/1707/						
+unesco-171	Fort and Shalamar Gardens in Lahore	PAK	LANDMARK	https://whc.unesco.org/en/list/171/						
+unesco-1712	The Cultural Landscape of Al-Faw Archaeological Area	SAU	LANDMARK	https://whc.unesco.org/en/list/1712/						
+unesco-1719	The wider area of Mount Olympus	GRC	MIXED_SITE	https://whc.unesco.org/en/list/1719/						
+unesco-1720	The Historic Town and Archaeological Site of Gedi	KEN	LANDMARK	https://whc.unesco.org/en/list/1720/						
+unesco-1722	The Flow Country	GBR	NATURAL_SITE	https://whc.unesco.org/en/list/1722/						
+unesco-1724	Wadi Wurayah	ARE	NATURAL_SITE	https://whc.unesco.org/en/list/1724/						
+unesco-1728	Møns Klint	DNK	NATURAL_SITE	https://whc.unesco.org/en/list/1728/						
+unesco-1736	Xixia Imperial Tombs	CHN	LANDMARK	https://whc.unesco.org/en/list/1736/						
+unesco-1742	Aqaba Marine Reserve	JOR	NATURAL_SITE	https://whc.unesco.org/en/list/1742/						
+unesco-1743	Rock Paintings of Shulgan-Tash Cave	RUS	LANDMARK	https://whc.unesco.org/en/list/1743/						
+unesco-1746	Gola-Tiwai Complex	SLE	NATURAL_SITE	https://whc.unesco.org/en/list/1746/						
+unesco-1747	Peruaçu River Canyon	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/1747/						
+unesco-1749	Saint Hilarion Monastery/ Tell Umm Amer	PSE	LANDMARK	https://whc.unesco.org/en/list/1749/						
+unesco-175	Medici Villas and Gardens in Tuscany	ITA	LANDMARK	https://whc.unesco.org/en/list/175/						
+unesco-1751	Okefenokee National Wildlife Refuge	USA	NATURAL_SITE	https://whc.unesco.org/en/list/1751/						
+unesco-1758	The Bony Fish Fossils of the Western Limfjord – Evolution and Climate Adaptation in the Earliest Eocene	DNK	NATURAL_SITE	https://whc.unesco.org/en/list/1758/						
+unesco-1770	Alamūt Castle and Related Fortifications	IRN	LANDMARK	https://whc.unesco.org/en/list/1770/						
+unesco-179	Tassili n'Ajjer	DZA	MIXED_SITE	https://whc.unesco.org/en/list/179/						
+unesco-18	Rock-Hewn Churches, Lalibela	ETH	LANDMARK	https://whc.unesco.org/en/list/18/						
+unesco-180	National History Park – Citadel, Sans Souci, Ramiers	HTI	LANDMARK	https://whc.unesco.org/en/list/180/						
+unesco-1808	Boma–Badingilo Migratory Landscape	SSD	NATURAL_SITE	https://whc.unesco.org/en/list/1808/						
+unesco-181	Tasmanian Wilderness	AUS	MIXED_SITE	https://whc.unesco.org/en/list/181/						
+unesco-183	Archaeological Site of Leptis Magna	LBY	LANDMARK	https://whc.unesco.org/en/list/183/						
+unesco-184	Archaeological Site of Sabratha	LBY	LANDMARK	https://whc.unesco.org/en/list/184/						
+unesco-185	Aldabra Atoll	SYC	NATURAL_SITE	https://whc.unesco.org/en/list/185/						
+unesco-186	Lord Howe Island Group	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/186/						
+unesco-187	St Mary's Cathedral and St Michael's Church at Hildesheim	DEU	LANDMARK	https://whc.unesco.org/en/list/187/						
+unesco-190	Archaeological Site of Cyrene	LBY	LANDMARK	https://whc.unesco.org/en/list/190/						
+unesco-195	Taï National Park	CIV	NATURAL_SITE	https://whc.unesco.org/en/list/195/						
+unesco-196	Río Plátano Biosphere Reserve	HND	NATURAL_SITE	https://whc.unesco.org/en/list/196/						
+unesco-199	Selous Game Reserve	TZA	NATURAL_SITE	https://whc.unesco.org/en/list/199/						
+unesco-204	Old Havana and its Fortification System	CUB	LANDMARK	https://whc.unesco.org/en/list/204/						
+unesco-205	Talamanca Range-La Amistad Reserves / La Amistad National Park	CRI|PAN	NATURAL_SITE	https://whc.unesco.org/en/list/205/						
+unesco-208	Cultural Landscape and Archaeological Remains of the Bamiyan Valley	AFG	LANDMARK	https://whc.unesco.org/en/list/208/						
+unesco-211	Minaret and Archaeological Remains of Jam	AFG	LANDMARK	https://whc.unesco.org/en/list/211/						
+unesco-216	Rila Monastery	BGR	LANDMARK	https://whc.unesco.org/en/list/216/						
+unesco-219	Srebarna Nature Reserve	BGR	NATURAL_SITE	https://whc.unesco.org/en/list/219/						
+unesco-225	Pirin National Park	BGR	NATURAL_SITE	https://whc.unesco.org/en/list/225/						
+unesco-227	Comoé National Park	CIV	NATURAL_SITE	https://whc.unesco.org/en/list/227/						
+unesco-230	Abbey Church of Saint-Savin sur Gartempe	FRA	LANDMARK	https://whc.unesco.org/en/list/230/						
+unesco-231	Red Fort Complex	IND	LANDMARK	https://whc.unesco.org/en/list/231/						
+unesco-232	Humayun's Tomb, Delhi	IND	LANDMARK	https://whc.unesco.org/en/list/232/						
+unesco-234	Churches and Convents of Goa	IND	LANDMARK	https://whc.unesco.org/en/list/234/						
+unesco-24	Nahanni National Park	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/24/						
+unesco-243	Ellora Caves	IND	LANDMARK	https://whc.unesco.org/en/list/243/						
+unesco-244	Elephanta Caves	IND	LANDMARK	https://whc.unesco.org/en/list/244/						
+unesco-246	Sun Temple, Konârak	IND	LANDMARK	https://whc.unesco.org/en/list/246/						
+unesco-25	Djoudj National Bird Sanctuary	SEN	NATURAL_SITE	https://whc.unesco.org/en/list/25/						
+unesco-250	Great Living Chola Temples	IND	LANDMARK	https://whc.unesco.org/en/list/250/						
+unesco-251	Agra Fort	IND	LANDMARK	https://whc.unesco.org/en/list/251/						
+unesco-256	Wood Buffalo National Park	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/256/						
+unesco-258	Gulf of Porto: Calanche of Piana, Gulf of Girolata, Scandola Reserve	FRA	NATURAL_SITE	https://whc.unesco.org/en/list/258/						
+unesco-259	Great Smoky Mountains National Park	USA	NATURAL_SITE	https://whc.unesco.org/en/list/259/						
+unesco-260	Sangay National Park	ECU	NATURAL_SITE	https://whc.unesco.org/en/list/260/						
+unesco-261	Vallée de Mai Nature Reserve	SYC	NATURAL_SITE	https://whc.unesco.org/en/list/261/						
+unesco-262	Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine National Park	SDN	NATURAL_SITE	https://whc.unesco.org/en/list/262/						
+unesco-264	Monastery of Batalha	PRT	LANDMARK	https://whc.unesco.org/en/list/264/						
+unesco-268	Abbey of St Gall	CHE	LANDMARK	https://whc.unesco.org/en/list/268/						
+unesco-271	Pilgrimage Church of Wies	DEU	LANDMARK	https://whc.unesco.org/en/list/271/						
+unesco-275	Jesuit Missions of the Guaranis: San Ignacio Mini, Santa Ana, Nuestra Señora de Loreto and Santa Maria Mayor (Argentina), Ruins of Sao Miguel das Missoes (Brazil)	ARG|BRA	LANDMARK	https://whc.unesco.org/en/list/275/						
+unesco-276	Samarra Archaeological City	IRQ	LANDMARK	https://whc.unesco.org/en/list/276/						
+unesco-280	Salonga National Park	COD	NATURAL_SITE	https://whc.unesco.org/en/list/280/						
+unesco-289	Lake Malawi National Park	MWI	NATURAL_SITE	https://whc.unesco.org/en/list/289/						
+unesco-3	Aachen Cathedral	DEU	LANDMARK	https://whc.unesco.org/en/list/3/						
+unesco-302	Mana Pools National Park, Sapi and Chewore Safari Areas	ZWE	NATURAL_SITE	https://whc.unesco.org/en/list/302/						
+unesco-303	Iguazu National Park	ARG	NATURAL_SITE	https://whc.unesco.org/en/list/303/						
+unesco-304	Canadian Rocky Mountain Parks	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/304/						
+unesco-310	Cave of Altamira and Paleolithic Cave Art of Northern Spain	ESP	LANDMARK	https://whc.unesco.org/en/list/310/						
+unesco-316	Burgos Cathedral	ESP	LANDMARK	https://whc.unesco.org/en/list/316/						
+unesco-318	Monastery and Site of the Escurial, Madrid	ESP	LANDMARK	https://whc.unesco.org/en/list/318/						
+unesco-322	Ruins of the Buddhist Vihara at Paharpur	BGD	LANDMARK	https://whc.unesco.org/en/list/322/						
+unesco-330	Chavin (Archaeological Site)	PER	LANDMARK	https://whc.unesco.org/en/list/330/						
+unesco-333	Huascarán National Park	PER	NATURAL_SITE	https://whc.unesco.org/en/list/333/						
+unesco-334	Sanctuary of Bom Jesus do Congonhas	BRA	LANDMARK	https://whc.unesco.org/en/list/334/						
+unesco-335	Nanda Devi and Valley of Flowers National Parks	IND	NATURAL_SITE	https://whc.unesco.org/en/list/335/						
+unesco-337	Kaziranga National Park	IND	NATURAL_SITE	https://whc.unesco.org/en/list/337/						
+unesco-338	Manas Wildlife Sanctuary	IND	NATURAL_SITE	https://whc.unesco.org/en/list/338/						
+unesco-340	Keoladeo National Park	IND	NATURAL_SITE	https://whc.unesco.org/en/list/340/						
+unesco-344	Pont du Gard (Roman Aqueduct)	FRA	LANDMARK	https://whc.unesco.org/en/list/344/						
+unesco-351	Painted Churches in the Troodos Region	CYP	LANDMARK	https://whc.unesco.org/en/list/351/						
+unesco-352	Rock Art of Alta	NOR	LANDMARK	https://whc.unesco.org/en/list/352/						
+unesco-355	Iguaçu National Park	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/355/						
+unesco-358	Great Mosque and Hospital of Divriği	TUR	LANDMARK	https://whc.unesco.org/en/list/358/						
+unesco-359	Thracian Tomb of Sveshtari	BGR	LANDMARK	https://whc.unesco.org/en/list/359/						
+unesco-36	Medina of Tunis	TUN	LANDMARK	https://whc.unesco.org/en/list/36/						
+unesco-364	Great Zimbabwe National Monument	ZWE	LANDMARK	https://whc.unesco.org/en/list/364/						
+unesco-365	Khami Ruins National Monument	ZWE	LANDMARK	https://whc.unesco.org/en/list/365/						
+unesco-366	Chan Chan Archaeological Zone	PER	LANDMARK	https://whc.unesco.org/en/list/366/						
+unesco-367	Roman Monuments, Cathedral of St Peter and Church of Our Lady in Trier	DEU	LANDMARK	https://whc.unesco.org/en/list/367/						
+unesco-368	Gondwana Rainforests of Australia	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/368/						
+unesco-369	Giant's Causeway and Causeway Coast	GBR	NATURAL_SITE	https://whc.unesco.org/en/list/369/						
+unesco-370	Durham Castle and Cathedral	GBR	LANDMARK	https://whc.unesco.org/en/list/370/						
+unesco-372	Studley Royal Park including the Ruins of Fountains Abbey	GBR	LANDMARK	https://whc.unesco.org/en/list/372/						
+unesco-38	Amphitheatre of El Jem	TUN	LANDMARK	https://whc.unesco.org/en/list/38/						
+unesco-380	Garajonay National Park	ESP	NATURAL_SITE	https://whc.unesco.org/en/list/380/						
+unesco-383	Cathedral, Alcázar and Archivo de Indias in Seville	ESP	LANDMARK	https://whc.unesco.org/en/list/383/						
+unesco-387	St Kilda	GBR	MIXED_SITE	https://whc.unesco.org/en/list/387/						
+unesco-389	Studenica Monastery	SRB	LANDMARK	https://whc.unesco.org/en/list/389/						
+unesco-392	Temple of Apollo Epicurius at Bassae	GRC	LANDMARK	https://whc.unesco.org/en/list/392/						
+unesco-393	Archaeological Site of Delphi	GRC	LANDMARK	https://whc.unesco.org/en/list/393/						
+unesco-402	Manú National Park	PER	NATURAL_SITE	https://whc.unesco.org/en/list/402/						
+unesco-405	Sinharaja Forest Reserve	LKA	NATURAL_SITE	https://whc.unesco.org/en/list/405/						
+unesco-407	Dja Faunal Reserve	CMR	NATURAL_SITE	https://whc.unesco.org/en/list/407/						
+unesco-410	Sian Ka'an	MEX	NATURAL_SITE	https://whc.unesco.org/en/list/410/						
+unesco-417	Ibiza, Biodiversity and Culture	ESP	MIXED_SITE	https://whc.unesco.org/en/list/417/						
+unesco-419	Gros Morne National Park	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/419/						
+unesco-42	Boyana Church	BGR	LANDMARK	https://whc.unesco.org/en/list/42/						
+unesco-425	Blenheim Palace	GBR	LANDMARK	https://whc.unesco.org/en/list/425/						
+unesco-433	Bahla Fort	OMN	LANDMARK	https://whc.unesco.org/en/list/433/						
+unesco-434	Archaeological Sites of Bat, Al-Khutm and Al-Ayn	OMN	LANDMARK	https://whc.unesco.org/en/list/434/						
+unesco-437	Mount Taishan	CHN	MIXED_SITE	https://whc.unesco.org/en/list/437/						
+unesco-438	The Great Wall	CHN	LANDMARK	https://whc.unesco.org/en/list/438/						
+unesco-44	Thracian Tomb of Kazanlak	BGR	LANDMARK	https://whc.unesco.org/en/list/44/						
+unesco-440	Mogao Caves	CHN	LANDMARK	https://whc.unesco.org/en/list/440/						
+unesco-45	Rock-Hewn Churches of Ivanovo	BGR	LANDMARK	https://whc.unesco.org/en/list/45/						
+unesco-452	Sundarbans National Park	IND	NATURAL_SITE	https://whc.unesco.org/en/list/452/						
+unesco-454	Mount Athos	GRC	MIXED_SITE	https://whc.unesco.org/en/list/454/						
+unesco-475	Manovo-Gounda St Floris National Park	CAF	NATURAL_SITE	https://whc.unesco.org/en/list/475/						
+unesco-485	Hierapolis-Pamukkale	TUR	MIXED_SITE	https://whc.unesco.org/en/list/485/						
+unesco-486	Wet Tropics of Queensland	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/486/						
+unesco-487	Henderson Island	PCN	NATURAL_SITE	https://whc.unesco.org/en/list/487/						
+unesco-491	Sanctuary of Asklepios at Epidaurus	GRC	LANDMARK	https://whc.unesco.org/en/list/491/						
+unesco-492	Taos Pueblo	USA	LANDMARK	https://whc.unesco.org/en/list/492/						
+unesco-494	Andrefana Dry Forests	MDG	NATURAL_SITE	https://whc.unesco.org/en/list/494/						
+unesco-496	Canterbury Cathedral, St Augustine's Abbey, and St Martin's Church	GBR	LANDMARK	https://whc.unesco.org/en/list/496/						
+unesco-498	Medina of Sousse	TUN	LANDMARK	https://whc.unesco.org/en/list/498/						
+unesco-505	Monastery of Alcobaça	PRT	LANDMARK	https://whc.unesco.org/en/list/505/						
+unesco-506	Banc d'Arguin National Park	MRT	NATURAL_SITE	https://whc.unesco.org/en/list/506/						
+unesco-511	Archaeological Site of Mystras	GRC	LANDMARK	https://whc.unesco.org/en/list/511/						
+unesco-515	Abbey and Altenmünster of Lorsch	DEU	LANDMARK	https://whc.unesco.org/en/list/515/						
+unesco-516	Cliff of Bandiagara (Land of the Dogons)	MLI	MIXED_SITE	https://whc.unesco.org/en/list/516/						
+unesco-517	Archaeological Site of Olympia	GRC	LANDMARK	https://whc.unesco.org/en/list/517/						
+unesco-518	Poblet Monastery	ESP	LANDMARK	https://whc.unesco.org/en/list/518/						
+unesco-527	Kyiv: Saint-Sophia Cathedral and Related Monastic Buildings, Kyiv-Pechersk Lavra	UKR	LANDMARK	https://whc.unesco.org/en/list/527/						
+unesco-529	Jesuit Missions of the Chiquitos	BOL	LANDMARK	https://whc.unesco.org/en/list/529/						
+unesco-534	Garden Kingdom of Dessau-Wörlitz	DEU	LANDMARK	https://whc.unesco.org/en/list/534/						
+unesco-537	Monasteries of Daphni, Hosios Loukas and Nea Moni of Chios	GRC	LANDMARK	https://whc.unesco.org/en/list/537/						
+unesco-546	Maulbronn Monastery Complex	DEU	LANDMARK	https://whc.unesco.org/en/list/546/						
+unesco-547	Mount Huangshan	CHN	MIXED_SITE	https://whc.unesco.org/en/list/547/						
+unesco-548	Río Abiseo National Park	PER	MIXED_SITE	https://whc.unesco.org/en/list/548/						
+unesco-549	18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex	ITA	LANDMARK	https://whc.unesco.org/en/list/549/						
+unesco-551	Te Wahipounamu – South West New Zealand	NZL	NATURAL_SITE	https://whc.unesco.org/en/list/551/						
+unesco-554	Whale Sanctuary of El Vizcaino	MEX	NATURAL_SITE	https://whc.unesco.org/en/list/554/						
+unesco-560	Archaeological Zone of Paquimé, Casas Grandes	MEX	LANDMARK	https://whc.unesco.org/en/list/560/						
+unesco-561	Rangiri Dambulla Cave Temple	LKA	LANDMARK	https://whc.unesco.org/en/list/561/						
+unesco-573	Air and Ténéré Natural Reserves	NER	NATURAL_SITE	https://whc.unesco.org/en/list/573/						
+unesco-575	Ban Chiang Archaeological Site	THA	LANDMARK	https://whc.unesco.org/en/list/575/						
+unesco-577	Heard and McDonald Islands	HMD	NATURAL_SITE	https://whc.unesco.org/en/list/577/						
+unesco-578	Shark Bay, Western Australia	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/578/						
+unesco-58	Urnes Stave Church	NOR	LANDMARK	https://whc.unesco.org/en/list/58/						
+unesco-583	Fortress of Suomenlinna	FIN	LANDMARK	https://whc.unesco.org/en/list/583/						
+unesco-584	Petäjävesi Old Church	FIN	LANDMARK	https://whc.unesco.org/en/list/584/						
+unesco-586	Rohtas Fort	PAK	LANDMARK	https://whc.unesco.org/en/list/586/						
+unesco-588	Danube Delta	ROU	NATURAL_SITE	https://whc.unesco.org/en/list/588/						
+unesco-590	Dong Phayayen-Khao Yai Forest Complex	THA	NATURAL_SITE	https://whc.unesco.org/en/list/590/						
+unesco-591	Thungyai-Huai Kha Khaeng Wildlife Sanctuaries	THA	NATURAL_SITE	https://whc.unesco.org/en/list/591/						
+unesco-596	Villages with Fortified Churches in Transylvania	ROU	LANDMARK	https://whc.unesco.org/en/list/596/						
+unesco-597	Hurezi Monastery	ROU	LANDMARK	https://whc.unesco.org/en/list/597/						
+unesco-598	Churches of Moldavia	ROU	LANDMARK	https://whc.unesco.org/en/list/598/						
+unesco-601	Cathedral of Notre-Dame, Former Abbey of Saint-Rémi and Palace of Tau, Reims	FRA	LANDMARK	https://whc.unesco.org/en/list/601/						
+unesco-608	Ujung Kulon National Park	IDN	NATURAL_SITE	https://whc.unesco.org/en/list/608/						
+unesco-613	Ruins of León Viejo	NIC	LANDMARK	https://whc.unesco.org/en/list/613/						
+unesco-625	Mir Castle Complex	BLR	LANDMARK	https://whc.unesco.org/en/list/625/						
+unesco-629	Macquarie Island	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/629/						
+unesco-630	K’gari	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/630/						
+unesco-634	Church of the Ascension, Kolomenskoye	RUS	LANDMARK	https://whc.unesco.org/en/list/634/						
+unesco-635	Bourges Cathedral	FRA	LANDMARK	https://whc.unesco.org/en/list/635/						
+unesco-637	Jiuzhaigou Valley Scenic and Historic Interest Area	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/637/						
+unesco-638	Huanglong Scenic and Historic Interest Area	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/638/						
+unesco-640	Wulingyuan Scenic and Historic Interest Area	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/640/						
+unesco-648	Jesuit Missions of La Santísima Trinidad de Paraná and Jesús de Tavarangue	PRY	LANDMARK	https://whc.unesco.org/en/list/648/						
+unesco-652	Puerto-Princesa Subterranean River National Park	PHL	NATURAL_SITE	https://whc.unesco.org/en/list/652/						
+unesco-653	Tubbataha Reefs Natural Park	PHL	NATURAL_SITE	https://whc.unesco.org/en/list/653/						
+unesco-659	Brú na Bóinne - Archaeological Ensemble of the Bend of the Boyne	IRL	LANDMARK	https://whc.unesco.org/en/list/659/						
+unesco-662	Yakushima	JPN	NATURAL_SITE	https://whc.unesco.org/en/list/662/						
+unesco-663	Shirakami-Sanchi	JPN	NATURAL_SITE	https://whc.unesco.org/en/list/663/						
+unesco-664	Archaeological Ensemble of Mérida	ESP	LANDMARK	https://whc.unesco.org/en/list/664/						
+unesco-665	Royal Monastery of Santa María de Guadalupe	ESP	LANDMARK	https://whc.unesco.org/en/list/665/						
+unesco-670	The Sassi and the Park of the Rupestrian Churches of Matera	ITA	LANDMARK	https://whc.unesco.org/en/list/670/						
+unesco-675	Joya de Cerén Archaeological Site	SLV	LANDMARK	https://whc.unesco.org/en/list/675/						
+unesco-677	Baroque Churches of the Philippines	PHL	LANDMARK	https://whc.unesco.org/en/list/677/						
+unesco-684	Rwenzori Mountains National Park	UGA	NATURAL_SITE	https://whc.unesco.org/en/list/684/						
+unesco-685	Doñana National Park	ESP	NATURAL_SITE	https://whc.unesco.org/en/list/685/						
+unesco-686	Miguasha National Park	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/686/						
+unesco-690	Pilgrimage Church of St John of Nepomuk at Zelená Hora	CZE	LANDMARK	https://whc.unesco.org/en/list/690/						
+unesco-692	Forest Massif of Odzala-Kokoua	COG	NATURAL_SITE	https://whc.unesco.org/en/list/692/						
+unesco-695	Roskilde Cathedral	DNK	LANDMARK	https://whc.unesco.org/en/list/695/						
+unesco-696	Kronborg Castle	DNK	LANDMARK	https://whc.unesco.org/en/list/696/						
+unesco-697	Jelling Mounds, Runic Stones and Church	DNK	LANDMARK	https://whc.unesco.org/en/list/697/						
+unesco-698	Australian Fossil Mammal Sites (Riversleigh / Naracoorte)	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/698/						
+unesco-701	Canaima National Park	VEN	NATURAL_SITE	https://whc.unesco.org/en/list/701/						
+unesco-702	Earliest 16th-Century Monasteries on the Slopes of Popocatepetl	MEX	LANDMARK	https://whc.unesco.org/en/list/702/						
+unesco-703	Mountain Resort and its Outlying Temples, Chengde	CHN	LANDMARK	https://whc.unesco.org/en/list/703/						
+unesco-704	Temple and Cemetery of Confucius and the Kong Family Mansion in Qufu	CHN	LANDMARK	https://whc.unesco.org/en/list/704/						
+unesco-71	Dinosaur Provincial Park	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/71/						
+unesco-710	Gelati Monastery	GEO	LANDMARK	https://whc.unesco.org/en/list/710/						
+unesco-711	Los Katíos National Park	COL	NATURAL_SITE	https://whc.unesco.org/en/list/711/						
+unesco-718	Okapi Wildlife Reserve	COD	NATURAL_SITE	https://whc.unesco.org/en/list/718/						
+unesco-719	Virgin Komi Forests	RUS	NATURAL_SITE	https://whc.unesco.org/en/list/719/						
+unesco-72	Kluane / Wrangell-St. Elias / Glacier Bay / Tatshenshini-Alsek	CAN|USA	NATURAL_SITE	https://whc.unesco.org/en/list/72/						
+unesco-720	Messel Pit Fossil Site	DEU	NATURAL_SITE	https://whc.unesco.org/en/list/720/						
+unesco-725	Caves of Aggtelek Karst and Slovak Karst	HUN|SVK	NATURAL_SITE	https://whc.unesco.org/en/list/725/						
+unesco-732	Kutná Hora: Historical Town Centre with the Church of St Barbara and the Cathedral of Our Lady at Sedlec	CZE	LANDMARK	https://whc.unesco.org/en/list/732/						
+unesco-736	Seokguram Grotto and Bulguksa Temple	KOR	LANDMARK	https://whc.unesco.org/en/list/736/						
+unesco-737	Haeinsa Temple Janggyeong Panjeon, the Depositories for the Tripitaka Koreana Woodblocks	KOR	LANDMARK	https://whc.unesco.org/en/list/737/						
+unesco-738	Jongmyo Shrine	KOR	LANDMARK	https://whc.unesco.org/en/list/738/						
+unesco-740	Gough and Inaccessible Islands	SHN	NATURAL_SITE	https://whc.unesco.org/en/list/740/						
+unesco-744	San Agustín Archaeological Park	COL	LANDMARK	https://whc.unesco.org/en/list/744/						
+unesco-749	W-Arly-Pendjari Complex	BEN|BFA|NER	NATURAL_SITE	https://whc.unesco.org/en/list/749/						
+unesco-753	Medina of Essaouira (formerly Mogador)	MAR	LANDMARK	https://whc.unesco.org/en/list/753/						
+unesco-754	Lake Baikal	RUS	NATURAL_SITE	https://whc.unesco.org/en/list/754/						
+unesco-758	Millenary Benedictine Abbey of Pannonhalma and its Natural Environment	HUN	LANDMARK	https://whc.unesco.org/en/list/758/						
+unesco-764	Belize Barrier Reef Reserve System	BLZ	NATURAL_SITE	https://whc.unesco.org/en/list/764/						
+unesco-765	Volcanoes of Kamchatka	RUS	NATURAL_SITE	https://whc.unesco.org/en/list/765/						
+unesco-766	Central Sikhote-Alin	RUS	NATURAL_SITE	https://whc.unesco.org/en/list/766/						
+unesco-768	Golden Mountains of Altai	RUS	NATURAL_SITE	https://whc.unesco.org/en/list/768/						
+unesco-769	Uvs Nuur Basin	MNG|RUS	NATURAL_SITE	https://whc.unesco.org/en/list/769/						
+unesco-773	Pyrénées - Mont Perdu	ESP|FRA	MIXED_SITE	https://whc.unesco.org/en/list/773/						
+unesco-774	Laponian Area	SWE	MIXED_SITE	https://whc.unesco.org/en/list/774/						
+unesco-777	Monasteries of Haghpat and Sanahin	ARM	LANDMARK	https://whc.unesco.org/en/list/777/						
+unesco-779	Mount Emei Scenic Area, including Leshan Giant Buddha Scenic Area	CHN	MIXED_SITE	https://whc.unesco.org/en/list/779/						
+unesco-780	Archaeological Site of Aigai (modern name Vergina)	GRC	LANDMARK	https://whc.unesco.org/en/list/780/						
+unesco-798	The Sundarbans	BGD	NATURAL_SITE	https://whc.unesco.org/en/list/798/						
+unesco-8	Ichkeul National Park	TUN	NATURAL_SITE	https://whc.unesco.org/en/list/8/						
+unesco-801	Lake Turkana National Parks	KEN	NATURAL_SITE	https://whc.unesco.org/en/list/801/						
+unesco-805	San Millán Yuso and Suso Monasteries	ESP	LANDMARK	https://whc.unesco.org/en/list/805/						
+unesco-81	Chartres Cathedral	FRA	LANDMARK	https://whc.unesco.org/en/list/81/						
+unesco-813	Classical Gardens of Suzhou	CHN	LANDMARK	https://whc.unesco.org/en/list/813/						
+unesco-814	Morne Trois Pitons National Park	DMA	NATURAL_SITE	https://whc.unesco.org/en/list/814/						
+unesco-816	Changdeokgung Palace Complex	KOR	LANDMARK	https://whc.unesco.org/en/list/816/						
+unesco-817	Hwaseong Fortress	KOR	LANDMARK	https://whc.unesco.org/en/list/817/						
+unesco-820	Cocos Island National Park	CRI	NATURAL_SITE	https://whc.unesco.org/en/list/820/						
+unesco-824	Botanical Garden (Orto Botanico), Padua	ITA	LANDMARK	https://whc.unesco.org/en/list/824/						
+unesco-825	Archaeological Area and the Patriarchal Basilica of Aquileia	ITA	LANDMARK	https://whc.unesco.org/en/list/825/						
+unesco-827	Cathedral, Torre Civica and Piazza Grande, Modena	ITA	LANDMARK	https://whc.unesco.org/en/list/827/						
+unesco-831	Archaeological Area of Agrigento	ITA	LANDMARK	https://whc.unesco.org/en/list/831/						
+unesco-836	Archaeological Site of Volubilis	MAR	LANDMARK	https://whc.unesco.org/en/list/836/						
+unesco-837	Medina of Tétouan (formerly known as Titawin)	MAR	LANDMARK	https://whc.unesco.org/en/list/837/						
+unesco-839	Alejandro de Humboldt National Park	CUB	NATURAL_SITE	https://whc.unesco.org/en/list/839/						
+unesco-84	Vézelay, Church and Hill	FRA	LANDMARK	https://whc.unesco.org/en/list/84/						
+unesco-841	San Pedro de la Roca Castle, Santiago de Cuba	CUB	LANDMARK	https://whc.unesco.org/en/list/841/						
+unesco-847	Castle of the Teutonic Order in Malbork	POL	LANDMARK	https://whc.unesco.org/en/list/847/						
+unesco-849	Archaeological Site of Troy	TUR	LANDMARK	https://whc.unesco.org/en/list/849/						
+unesco-85	Prehistoric Sites and Decorated Caves of the Vézère Valley	FRA	LANDMARK	https://whc.unesco.org/en/list/85/						
+unesco-853	Early Christian Necropolis of Pécs (Sopianae)	HUN	LANDMARK	https://whc.unesco.org/en/list/853/						
+unesco-854	East Rennell	SLB	NATURAL_SITE	https://whc.unesco.org/en/list/854/						
+unesco-860	Gardens and Castle at Kroměříž	CZE	LANDMARK	https://whc.unesco.org/en/list/860/						
+unesco-866	Prehistoric Rock Art Sites in the Côa Valley and Siega Verde	ESP|PRT	LANDMARK	https://whc.unesco.org/en/list/866/						
+unesco-874	Rock Art of the Mediterranean Basin on the Iberian Peninsula	ESP	LANDMARK	https://whc.unesco.org/en/list/874/						
+unesco-875	Archaeological Ensemble of Tarraco	ESP	LANDMARK	https://whc.unesco.org/en/list/875/						
+unesco-877	New Zealand Sub-Antarctic Islands	NZL	NATURAL_SITE	https://whc.unesco.org/en/list/877/						
+unesco-880	Summer Palace, an Imperial Garden in Beijing	CHN	LANDMARK	https://whc.unesco.org/en/list/880/						
+unesco-881	Temple of Heaven: an Imperial Sacrificial Altar in Beijing	CHN	LANDMARK	https://whc.unesco.org/en/list/881/						
+unesco-889	Desembarco del Granma National Park	CUB	NATURAL_SITE	https://whc.unesco.org/en/list/889/						
+unesco-892	Discovery Coast Atlantic Forest Reserves	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/892/						
+unesco-893	Atlantic Forest South-East Reserves	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/893/						
+unesco-897	Wartburg Castle	DEU	LANDMARK	https://whc.unesco.org/en/list/897/						
+unesco-898	High Coast / Kvarken Archipelago	FIN|SWE	NATURAL_SITE	https://whc.unesco.org/en/list/898/						
+unesco-9	Simien National Park	ETH	NATURAL_SITE	https://whc.unesco.org/en/list/9/						
+unesco-900	Western Caucasus	RUS	NATURAL_SITE	https://whc.unesco.org/en/list/900/						
+unesco-901	Litomyšl Castle	CZE	LANDMARK	https://whc.unesco.org/en/list/901/						
+unesco-904	Wooden Churches of Maramureş	ROU	LANDMARK	https://whc.unesco.org/en/list/904/						
+unesco-908	Isole Eolie (Aeolian Islands)	ITA	NATURAL_SITE	https://whc.unesco.org/en/list/908/						
+unesco-910	Brimstone Hill Fortress National Park	KNA	LANDMARK	https://whc.unesco.org/en/list/910/						
+unesco-911	Mount Wuyi	CHN	MIXED_SITE	https://whc.unesco.org/en/list/911/						
+unesco-913	Shrines and Temples of Nikko	JPN	LANDMARK	https://whc.unesco.org/en/list/913/						
+unesco-914	iSimangaliso Wetland Park – Maputo National Park	MOZ|ZAF	NATURAL_SITE	https://whc.unesco.org/en/list/914/						
+unesco-917	Greater Blue Mountains Area	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/917/						
+unesco-928	Area de Conservación Guanacaste	CRI	NATURAL_SITE	https://whc.unesco.org/en/list/928/						
+unesco-93	Church and Dominican Convent of Santa Maria delle Grazie with “The Last Supper” by Leonardo da Vinci	ITA	LANDMARK	https://whc.unesco.org/en/list/93/						
+unesco-934	Laurisilva of Madeira	PRT	NATURAL_SITE	https://whc.unesco.org/en/list/934/						
+unesco-937	Península Valdés	ARG	NATURAL_SITE	https://whc.unesco.org/en/list/937/						
+unesco-939	Archaeological Monuments Zone of Xochicalco	MEX	LANDMARK	https://whc.unesco.org/en/list/939/						
+unesco-941	Archaeological Sites of Mycenae and Tiryns	GRC	LANDMARK	https://whc.unesco.org/en/list/941/						
+unesco-942	The Historic Centre (Chorá) with the Monastery of Saint-John the Theologian and the Cave of the Apocalypse on the Island of Pátmos	GRC	LANDMARK	https://whc.unesco.org/en/list/942/						
+unesco-949	My Son Sanctuary	VNM	LANDMARK	https://whc.unesco.org/en/list/949/						
+unesco-951	Phong Nha-Ke Bang National Park and Hin Nam No National Park	LAO|VNM	NATURAL_SITE	https://whc.unesco.org/en/list/951/						
+unesco-955	Lorentz National Park	IDN	NATURAL_SITE	https://whc.unesco.org/en/list/955/						
+unesco-960	Monastery of Geghard and the Upper Azat Valley	ARM	LANDMARK	https://whc.unesco.org/en/list/960/						
+unesco-963	The Cathedral of St James in Šibenik	HRV	LANDMARK	https://whc.unesco.org/en/list/963/						
+unesco-966	Ischigualasto / Talampaya Natural Parks	ARG	NATURAL_SITE	https://whc.unesco.org/en/list/966/						
+unesco-967	Noel Kempff Mercado National Park	BOL	NATURAL_SITE	https://whc.unesco.org/en/list/967/						
+unesco-97	Historical Complex of Split with the Palace of Diocletian	HRV	LANDMARK	https://whc.unesco.org/en/list/97/						
+unesco-971	Churches of Chiloé	CHL	LANDMARK	https://whc.unesco.org/en/list/971/						
+unesco-980	Historic and Architectural Complex of the Kazan Kremlin	RUS	LANDMARK	https://whc.unesco.org/en/list/980/						
+unesco-981	Bolgar Historical and Archaeological Complex	RUS	LANDMARK	https://whc.unesco.org/en/list/981/						
+unesco-982	Ensemble of the Ferapontov Monastery	RUS	LANDMARK	https://whc.unesco.org/en/list/982/						
+unesco-985	Maloti-Drakensberg Park	LSO|ZAF	MIXED_SITE	https://whc.unesco.org/en/list/985/						
+unesco-988	Catalan Romanesque Churches of the Vall de Boí	ESP	LANDMARK	https://whc.unesco.org/en/list/988/						
+unesco-989	Archaeological Site of Atapuerca	ESP	LANDMARK	https://whc.unesco.org/en/list/989/						
+unesco-99	Natural and Cultural Heritage of the Ohrid region	ALB|MKD	MIXED_SITE	https://whc.unesco.org/en/list/99/						
+unesco-990	Assisi, the Basilica of San Francesco and Other Franciscan Sites	ITA	LANDMARK	https://whc.unesco.org/en/list/990/						
+unesco-998	Central Amazon Conservation Complex	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/998/						
+unesco-999	Pantanal Conservation Area	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/999/						
 valley-of-the-kings	Valley of the Kings	EGY	LANDMARK	catalogue:valley-of-the-kings						
 varanasi-ghats	Varanasi Ghats	IND	LANDMARK	catalogue:varanasi-ghats						
 vatnajokull	Vatnajökull National Park	ISL	PARK	catalogue:vatnajokull						
