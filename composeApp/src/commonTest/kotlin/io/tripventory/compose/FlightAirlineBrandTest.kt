@@ -142,6 +142,24 @@ class FlightAirlineBrandTest {
     }
 
     @Test
+    fun currentMarketAliasesAndReusedCodesAreSafe() {
+        val market = parseMarketCarriers("iata\ticao\tname\tfrom\ttarget\n3Z\tTVP\tSmartwings Poland\t2012\textra-tvs\n4M\tMGH\tMavi Gök Airlines\t2022\t\n\tAMQ\tAMC Aviation\t\t\n")
+        val identities = FlightAirlineIdentities(listOf(
+            AirlineIdentity("extra-tvs", "Smartwings", "QS", "TVS", 1997, null, null, sha),
+            AirlineIdentity("latam-airlines-argentina", "LATAM Airlines Argentina", "4M", "DSM", 2005, 2020, null, "b".repeat(40))
+        ), market)
+        val current = airlineDepartureDate("2026-12-15")
+        assertEquals("Smartwings Poland", identities.resolve("3Z", "", current)?.name)
+        assertEquals("extra-tvs", identities.resolve("TVP", "", current)?.identity?.slug)
+        assertEquals("LATAM Airlines Argentina", identities.resolve("4M", "", airlineDepartureDate("2019-01-01"))?.name)
+        assertEquals("Mavi Gök Airlines", identities.resolve("4M", "", current)?.name)
+        assertEquals("AMC Aviation", identities.resolve("AMQ", "", current)?.name)
+        assertNull(identities.resolve("AMQ", "", current)?.identity)
+        val parsed = parseFlightAirlineIdentities("slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha\nextra-amq\tAMC Aviation\t\tAMQ\t\t\t2026\t$sha\n")
+        assertEquals("AMC Aviation", parsed.resolve("AMQ", "", current)?.name)
+    }
+
+    @Test
     fun largeTextStacksWithoutCompressingWordmark() {
         assertEquals(false, airlineMarkStacks(340f, 112f, 1f))
         assertEquals(true, airlineMarkStacks(340f, 112f, 2f))

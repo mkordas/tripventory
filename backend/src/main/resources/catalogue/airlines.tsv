@@ -82,3 +82,34 @@ FJI	FJ	Fiji Airways	FJ	1951		https://mtca.gov.fj/fiji-airways-75-years-of-connec
 GRL	GL	Air Greenland	GL	1960		https://www.airgreenland.com/about-us/
 WIA	WM	Winair	SX	1962		https://www.planespotters.net/airline/Winair
 DRK	KB	Drukair	BT	1983		https://www.planespotters.net/airline/Druk-Air-Royal-Bhutan-Airlines
+# Current Poland-market operators; dated facts and source registry in catalogue-art/airlines/polish-market.tsv.
+SQP	PQ	SkyUp Airlines	UA	2018		https://skyup.aero/en/acmi
+SEU	U5	SkyUp MT	MT	2023		https://skyup.aero/en/acmi
+MGH	4M	Mavi Gök Airlines	TR	2022		https://www.iata.org/en/about/members/airline-list/mavi-gok-airlines-mga/630/
+EAF	3E	Electra Airways	BG	2017		https://www.iata.org/en/about/members/airline-list/electra-airways/639/
+UTN	QU	Skyline Express Airlines	UA	2023		https://centreforaviation.com/data/profiles/airlines/skyline-express-qu
+FHY	FH	Freebird Airlines	TR	2001		https://www.iata.org/en/about/members/airline-list/freebird-airlines/383/
+FHM	MI	Freebird Airlines Europe	MT	2019		https://www.iata.org/en/publications/directories/code-search/
+NMA	NE	Nesma Airlines / flyplus	EG	2010		https://www.aena.es/en/palma-de-mallorca/airlines/nesma-airlines.html
+NOS	NO	Neos	IT	2002		https://www.iata.org/en/about/members/airline-list/neos/493/
+PUE	PU	Plus Ultra Líneas Aéreas	ES	2015		https://www.iata.org/en/publications/directories/code-search/
+LAV		AlbaStar	ES	2010		https://www.iata.org/en/about/members/airline-list/albastar/535/
+AIZ	IZ	Arkia Israeli Airlines	IL	1950		https://www.iata.org/en/about/members/airline-list/arkia-israeli-airlines-/286/
+WFL	2W	World2Fly	ES	2021		https://www.iata.org/en/about/members/airline-list/world2fly/568/
+WPT	3P	World2Fly Portugal	PT	2021		https://centreforaviation.com/data/profiles/airlines/world2fly-portugal-3p
+SVI		Sky Vision Airlines	EG	2023		https://centreforaviation.com/data/profiles/airlines/sky-vision-airlines-svi
+NIA	NP	Nile Air	EG	2011		https://www.iata.org/en/about/members/airline-list/nile-air/431/
+FPO	5O	ASL Airlines France	FR	2015		https://www.iata.org/en/publications/directories/code-search/
+SDR	SR	Sundair	DE	2017		https://www.iata.org/en/publications/directories/code-search/
+GJT	GW	GetJet Airlines	LT	2016		https://www.iata.org/en/about/members/airline-list/getjet-airlines/622/
+SEH	GQ	SKY express	GR	2005		https://www.iata.org/en/publications/directories/code-search/
+TWI	TI	Tailwind Airlines	TR	2009		https://www.iata.org/en/publications/directories/code-search/
+AXE	ED	AirExplore	SK	2010		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
+LIL		Fly Lili	RO	2021		https://www.avcodes.co.uk/details.asp?ID=29543
+TVP	3Z	Smartwings Poland	PL	2012		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
+TVL	7O	Smartwings Hungary	HU	2001		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
+TVQ	6D	Smartwings Slovakia	SK	2010		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
+SRN	I8	SprintAir	PL	2008		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
+IGA	TE	SkyTaxi	PL	2000		https://www.iata.org/en/publications/directories/code-search/?airline.search=TE
+SAR		SprintAir Cargo	PL	2006		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
+WCG		Warsaw Cargo	PL	2025		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_2.html

@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Explicit developer-side Poland-market acquisition. No runtime network.
+Only exact Commons public-domain/CC files or reviewed direct source assets qualify.
+"""
+import csv
+import datetime
+import hashlib
+import pathlib
+import runpy
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+P = runpy.run_path(str(ROOT / "scripts/prepare-airline-brand-rasters.py"))
+Q = runpy.run_path(str(ROOT / "scripts/prepare-airline-quality.py"))
+S = runpy.run_path(str(ROOT / "scripts/import-airline-extra-marks.py"))
+META, CAT = P["META"], Q["CAT"]
+OWNER = "https://github.com/mkordas/tripventory/pull/239#issuecomment-7729933532"
+
+
+def read(path):
+    with path.open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream, delimiter="\t"))
+
+
+def source(candidate, market):
+    if market["asset_url"]:
+        raw = S["get"](market["asset_url"])
+        return raw, raw, dict(source_page=market["candidate_source"], source_url=market["asset_url"],
+            source_revision="Reviewed direct tour-operator asset, acquired "+datetime.date.today().isoformat(),
+            license="Owner-authorized referential use; no third-party licence asserted", license_url="",
+            author=market["name"], valid_from=datetime.date.today().isoformat())
+    if not candidate["candidate_source"].startswith("https://commons.wikimedia.org/wiki/File:"):
+        raise ValueError("Exact source image not yet qualified; text fallback retained")
+    return S["source"](candidate)
+
+
+def main():
+    P["check_installed"](True)
+    Q["check"]()
+    market = {r["icao"]:r for r in read(META/"polish-market.tsv") if r["icao"]}
+    candidates = read(META/"coverage-follow-up.tsv")
+    entries = P["supplemental_rows"]()
+    quality = P["read_table"](Q["INDEX"], Q["HEADER"])
+    marks = {r["mark_sha"] for r in quality}
+    imported = []
+    with tempfile.TemporaryDirectory() as tmp:
+        workspace = pathlib.Path(tmp)
+        for candidate in candidates:
+            code = candidate["icao"]
+            m = market.get(code)
+            if not m or candidate["status"] == "IMPORTED":
+                continue
+            try:
+                raw, raster, provenance = source(candidate, m)
+                # Source raster must not be smaller than the selected primary representation.
+                base = S["png"](raster)
+                w,h,ink = P["png_info"](base)
+                sha = hashlib.sha1(raw).hexdigest()
+                if sha in marks:
+                    raise ValueError("Shared source needs a reviewed alias, not duplicate output")
+                vector = None
+                if raw.lstrip().startswith((b"<", b"\xef\xbb\xbf<")):
+                    try:
+                        vector = Q["vector_data"](raw,w,h,ink)
+                    except (ValueError, ET.ParseError):
+                        pass
+                hd = None
+                if not vector:
+                    original = Q["raster_high"](raster,workspace,False)
+                    _,_,original_ink = P["png_info"](original,max_edge=640,require_full=False)
+                    if max(original_ink[2:]) < Q["required_pixels"](ink)-1:
+                        raise ValueError("Native source too small for 4x target; need a better original")
+                    # Always keep native-quality bytes for new raster-only marks, without a second runtime copy.
+                    hd = original
+                if m["active_from"] and provenance["valid_from"][:4] < m["active_from"]:
+                    provenance["valid_from"] = m["active_from"]+"-01-01"
+                entry = dict(slug="extra-"+code.lower(),name=m["name"],iata=m["iata"],icao=code,
+                    mark_sha=sha,source_sha256=S["sha256"](raw),raster_input_sha256=S["sha256"](raster),
+                    png_sha256=S["sha256"](base),renderer=f'Pillow {S["PILLOW_VERSION"]} (RGBA, aspect-preserving resize)',
+                    approved_on=datetime.date.today().isoformat(),owner_evidence=OWNER,scope=P["REVIEW_SCOPE"],**provenance)
+                # Exact source and output bytes are preserved; only the primary format ships.
+                archive = P["ARCHIVE"]/"airline-marks"
+                archive.mkdir(parents=True,exist_ok=True)
+                (archive/(sha+".png")).write_bytes(base)
+                directory, ext, data = ("airline-vectors",".tsv",vector) if vector else ("airline-hd",".png",hd)
+                (CAT/directory).mkdir(exist_ok=True)
+                (CAT/directory/(sha+ext)).write_bytes(data)
+                entries.append(entry)
+                quality.append(dict(mark_sha=sha,vector_sha256=Q["digest"](vector) if vector else "",
+                    hd_sha256=Q["digest"](hd) if hd else ""))
+                marks.add(sha)
+                candidate.update(candidate_source=provenance["source_page"],status="IMPORTED",
+                    next_check="Exact source and output hashes verified; visual review required")
+                imported.append(code)
+                print("IMPORTED",code,m["name"],directory,len(data),flush=True)
+            except Exception as exc:
+                candidate.update(status="BLOCKED",next_check=S["clean"](str(exc))[:300] or type(exc).__name__)
+                print("BLOCKED",code,m["name"],candidate["next_check"],flush=True)
+            time.sleep(2)
+    entries.sort(key=lambda r:r["slug"])
+    quality.sort(key=lambda r:r["mark_sha"])
+    (META/"coverage-follow-up.tsv").write_bytes(P["table"](tuple(candidates[0]),candidates))
+    P["EXTRA_APPROVALS"].write_bytes(P["table"](P["EXTRA_HEADER"],entries))
+    (CAT/P["EXTRA_IDENTITIES"]).write_bytes(P["supplemental_identities"](entries))
+    base_rows=P["approvals"](P["source_rows"]())
+    (CAT/P["RASTER_INDEX"]).write_bytes(P["table"](P["RASTER_HEADER"],sorted(base_rows+P["supplemental_rasters"](entries),key=lambda r:r["slug"])))
+    decoded={pathlib.Path(name).stem:P["png_info"](P["approved_asset"](CAT,"airline-marks",name).read_bytes(),include_tone=True)
+             for name in P["approved_asset_names"](CAT,"airline-marks")}
+    (CAT/P["INK_INDEX"]).write_bytes(P["ink_table"]({key:v[2] for key,v in decoded.items()}))
+    (CAT/P["TONE_INDEX"]).write_bytes(P["tone_table"]({key:v[3] for key,v in decoded.items()}))
+    Q["INDEX"].write_bytes(P["table"](Q["HEADER"],quality))
+    notices=["Supplemental airline marks: referential flight identification only.",
+             "PNG derivatives: transparent-padding crop and proportional resize, no endorsement.",""]
+    for row in entries:
+        notices += [row["name"]+" — "+row["author"],row["source_page"],row["license"],row["license_url"] or "No third-party licence asserted",""]
+    credits=("\n".join(notices)+"\n").encode()
+    (CAT/"airline-extra-credits.txt").write_bytes(credits)
+    (META/"AIRLINE_EXTRA_CREDITS.txt").write_bytes(credits)
+    P["check_installed"](True)
+    Q["check"]()
+    print("POLAND RESULT",len(imported),"new source-qualified marks",",".join(imported),flush=True)
+
+
+if __name__=="__main__":
+    main()

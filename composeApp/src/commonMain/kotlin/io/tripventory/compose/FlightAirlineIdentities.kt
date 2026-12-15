@@ -51,8 +51,8 @@ internal data class ResolvedFlightCarrier(
     val sharedIdentities: List<AirlineIdentity> = emptyList()
 )
 
-internal class FlightAirlineIdentities(val carriers: List<AirlineIdentity>) {
-    private val byCode = carriers.flatMap { listOf(it.iata to it, it.icao to it) }
+internal class FlightAirlineIdentities(val carriers: List<AirlineIdentity>, private val market: List<MarketCarrier> = emptyList()) {
+    private val byCode = carriers.flatMap { listOf(it.iata to it, it.icao to it).filter { (code, _) -> code.isNotEmpty() } }
         .groupBy({ it.first }, { it.second })
 
     // The pinned upstream row reflects the combined Alaska/Hawaiian certificate, not historic codes.
@@ -90,14 +90,25 @@ internal class FlightAirlineIdentities(val carriers: List<AirlineIdentity>) {
                 brand.takeIf { departure != null && departure >= wizzMaltaStart }
             )
         }
+        val alias = market.singleOrNull { (it.iata == code || it.icao == code) && it.target.isNotEmpty() }
+        if (alias != null && (departure == null || alias.from == null || departure.year >= alias.from)) {
+            val target = bySlug[alias.target]
+            return ResolvedFlightCarrier(code, alias.name, target.takeIf { departure != null })
+        }
         val candidates = candidatesFor(code, departure)
         if (candidates.isEmpty()) {
+            val current = market.singleOrNull { (it.iata == code || it.icao == code) && (departure == null || it.from == null || departure.year >= it.from) }
+            if (current != null) return ResolvedFlightCarrier(code, current.name, null)
             val historicalHawaiian = (code == "HA" || code == "HAL") && bySlug.containsKey("hawaiian-airlines")
             return ResolvedFlightCarrier(code, if (historicalHawaiian) code else legacy[code] ?: code, null)
         }
         // SL is an official IATA controlled duplicate (Thai Lion Air / SAS Connect).
         // Date alone cannot disambiguate overlapping operation; explicit ICAO can.
         val eligible = if (departure == null) candidates else candidates.filter { it.existsIn(departure.year) }
+        if (eligible.isEmpty() && departure != null) {
+            val current = market.singleOrNull { (it.iata == code || it.icao == code) && it.from != null && departure.year >= it.from }
+            if (current != null) return ResolvedFlightCarrier(code, current.name, null)
+        }
         val identity = eligible.singleOrNull()
         if (identity != null) return ResolvedFlightCarrier(code, identity.name, identity)
         // Different marks remain ambiguous. An identical mark may identify a brand group,
@@ -117,7 +128,7 @@ internal fun parseFlightAirlineIdentities(raw: String): FlightAirlineIdentities 
     return FlightAirlineIdentities(lines.drop(1).map { line ->
         val f = line.split('\t')
         require(f.size == 8 && slugPattern.matches(f[0]) && seen.add(f[0]) && f[1].isNotBlank())
-        require(iataPattern.matches(f[2]) && validDesignator(f[2]) && icaoPattern.matches(f[3]) && shaPattern.matches(f[7]))
+        require((f[2].isEmpty() || (iataPattern.matches(f[2]) && validDesignator(f[2]))) && icaoPattern.matches(f[3]) && shaPattern.matches(f[7]))
         val founded = year(f[4])
         val ceased = year(f[5])
         require(founded == null || ceased == null || founded <= ceased)

@@ -473,17 +473,21 @@ IDENTITY_HEADER = ("slug", "name", "iata", "icao", "founded", "ceased", "brand_s
 def supplemental_rows():
     rows = read_table(EXTRA_APPROVALS, EXTRA_HEADER)
     with (META / "coverage-follow-up.tsv").open(encoding="utf-8", newline="") as stream:
-        candidates = {r["iata"]: r for r in csv.DictReader(stream, delimiter="\t")}
+        candidates = {r["icao"]: r for r in csv.DictReader(stream, delimiter="\t")}
     sources = source_rows()
+    with (META / "polish-market.tsv").open(encoding="utf-8", newline="") as stream:
+        market = {r["icao"]: r for r in csv.DictReader(stream, delimiter="\t") if r["icao"]}
     slugs = set(sources)
     codes = {code for row in sources.values() for code in (row["iata"], row["icao"])}
     for row in rows:
-        candidate = candidates.get(row["iata"])
-        if (candidate is None or candidate["icao"] != row["icao"] or candidate["name"] != row["name"]
+        candidate = candidates.get(row["icao"])
+        current = market.get(row["icao"])
+        reused_4m = row["icao"] == "MGH" and row["iata"] == "4M" and current and current["active_from"] == "2022" and all(int(s["ceased"] or 9999) < 2022 for s in sources.values() if s["iata"] == "4M")
+        if (candidate is None or candidate["iata"] != row["iata"] or candidate["name"] != row["name"]
                 or candidate["status"] != "IMPORTED" or row["slug"] in slugs
                 or not re.fullmatch(r"[a-z0-9-]+", row["slug"])
-                or row["iata"] in codes or row["icao"] in codes
-                or not re.fullmatch(r"[A-Z0-9]{2}", row["iata"]) or not re.fullmatch(r"[A-Z]{3}", row["icao"])):
+                or (row["iata"] and row["iata"] in codes and not reused_4m) or row["icao"] in codes
+                or (row["iata"] and not re.fullmatch(r"[A-Z0-9]{2}", row["iata"])) or not re.fullmatch(r"[A-Z]{3}", row["icao"])):
             raise ValueError(f"Unmatched supplemental identity: {row['slug']}")
         slugs.add(row["slug"])
         codes.update((row["iata"], row["icao"]))
@@ -493,23 +497,25 @@ def supplemental_rows():
                 or date(row["approved_on"]) > datetime.date.today()
                 or date(row["valid_from"]) > date(row["approved_on"])
                 or row["scope"] != REVIEW_SCOPE
-                or row["owner_evidence"] != "https://github.com/mkordas/tripventory/pull/239#issuecomment-7717993715"
+                or row["owner_evidence"] != ("https://github.com/mkordas/tripventory/pull/239#issuecomment-7729933532" if current else "https://github.com/mkordas/tripventory/pull/239#issuecomment-7717993715")
                 or not row["source_page"].startswith("https://")
                 or not row["source_url"].startswith(("https://upload.wikimedia.org/", "https://images.squarespace-cdn.com/", "https://apis.airportthai.co.th/",
-                                                    "https://www.shanghaiairport.com/", "https://kos.cambodia-airports.aero/"))
+                                                    "https://www.shanghaiairport.com/", "https://kos.cambodia-airports.aero/", "https://s.content4travel.com/"))
                 or not row["source_revision"] or not row["license"] or not row["author"]
                 or not row["renderer"].startswith("Pillow ")):
             raise ValueError(f"Missing exact supplemental approval: {row['slug']}")
         if row["license"].startswith("CC ") and not row["license_url"].startswith("https://creativecommons.org/"):
             raise ValueError("Missing Creative Commons licence URL")
-    if {r["iata"] for r in rows} != {r["iata"] for r in candidates.values() if r["status"] == "IMPORTED"}:
+    if {r["icao"] for r in rows} != {r["icao"] for r in candidates.values() if r["status"] == "IMPORTED"}:
         raise ValueError("Supplemental coverage status differs from approval ledger")
     return sorted(rows, key=lambda r: r["slug"])
 
 
 def supplemental_identities(rows):
+    with (META / "polish-market.tsv").open(encoding="utf-8", newline="") as stream:
+        market = {r["icao"]: r["active_from"] for r in csv.DictReader(stream, delimiter="\t") if r["icao"]}
     return table(IDENTITY_HEADER, [dict(slug=r["slug"], name=r["name"], iata=r["iata"], icao=r["icao"],
-                                       founded="", ceased="", brand_since=r["valid_from"][:4],
+                                       founded=market.get(r["icao"], ""), ceased="", brand_since=r["valid_from"][:4],
                                        mark_sha=r["mark_sha"]) for r in rows])
 
 
