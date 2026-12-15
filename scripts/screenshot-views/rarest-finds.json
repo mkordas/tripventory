@@ -1,0 +1,23 @@
+{
+  "checkpoints": [
+    [
+      "rarest-finds-wide-dark",
+      "desktop"
+    ],
+    [
+      "rarest-finds-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 40,
+      "order": 0,
+      "patterns": [
+        "*rarest*",
+        "*rarityvault*"
+      ]
+    }
+  ]
+}
