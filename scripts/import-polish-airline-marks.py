@@ -39,13 +39,23 @@ def source(candidate, market):
             if S["sha256"](raw) != "6399e5c76d6ccbf395737ae0b9fba5f211154fe32b05c6dd94bd44becc6e6cb6":
                 raise ValueError("Air Tahiti source changed; re-review crop")
             with Image.open(io.BytesIO(raw)) as im:
-                if im.size != (1000, 563):
-                    raise ValueError("Air Tahiti source dimensions changed")
-                crop = im.crop((114, 201, 887, 362))
+                rgb = im.convert("RGB")
+                # The airport publishes a red rectangular tile on a white page; identify only that tile.
+                from PIL import ImageChops
+                red, green, blue = rgb.split()
+                mask = ImageChops.multiply(red.point(lambda v: 255 if v >= 150 else 0),
+                    ImageChops.multiply(green.point(lambda v: 255 if v <= 90 else 0), blue.point(lambda v: 255 if v <= 110 else 0)))
+                box = mask.getbbox()
+                if box is None:
+                    raise ValueError("Air Tahiti red brand tile not found")
+                w, h = box[2]-box[0], box[3]-box[1]
+                if w < im.width * 0.5 or not 3 < w/h < 7 or w < 1:
+                    raise ValueError(f"Unexpected Air Tahiti brand bounds {box} in {im.size}")
+                crop = im.crop(box)
                 out = io.BytesIO()
                 crop.save(out, format="PNG")
                 raster = out.getvalue()
-            revision += "; reviewed crop 114,201,887,362 (white document canvas only)"
+            revision += f"; source-pinned red tile crop {box} (white document canvas only)"
         return raw, raster, dict(source_page=market["candidate_source"], source_url=market["asset_url"],
             source_revision=revision,
             license="Owner-authorized referential use; no third-party licence asserted", license_url="",
@@ -140,6 +150,8 @@ def main():
                 imported.append(code)
                 print("IMPORTED",code,m["name"],directory,len(data),flush=True)
             except Exception as exc:
+                if replace:
+                    raise RuntimeError(f"Reviewed replacement failed for {code}: {exc}") from exc
                 if not replace:
                     candidate.update(status="BLOCKED",next_check=S["clean"](str(exc))[:300] or type(exc).__name__)
                 print("BLOCKED",code,m["name"],candidate["next_check"],flush=True)
