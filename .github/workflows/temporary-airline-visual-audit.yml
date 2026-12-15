@@ -1,0 +1,37 @@
+name: One-time all-airline asset visual audit
+on:
+  push:
+    branches: ['audit/pr239-airline-visual-catalogue']
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 -m pip install pillow cairosvg
+      - run: python3 scripts/temporary-airline-visual-audit.py
+      - uses: actions/upload-artifact@v5
+        with:
+          name: airline-visual-audit
+          path: audit-output/*.png
+      - name: Store audit evidence only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --depth 1 --branch pr-evidence "https://x-access-token:$GH_TOKEN@github.com/mkordas/tripventory.git" "$RUNNER_TEMP/airline-evidence"
+          mkdir -p "$RUNNER_TEMP/airline-evidence/TV-412"
+          for file in audit-output/*.png; do
+            cp "$file" "$RUNNER_TEMP/airline-evidence/TV-412/9f431af-$(basename "$file")"
+          done
+          cd "$RUNNER_TEMP/airline-evidence"
+          git config user.name evidence-bot
+          git config user.email evidence-bot@users.noreply.github.com
+          git add TV-412
+          git commit -m 'Visual asset audit of PR 239: 256 marks at 1x and 3x'
+          for attempt in 1 2 3; do
+            if git push origin HEAD:pr-evidence; then exit 0; fi
+            git pull --rebase origin pr-evidence
+          done
+          exit 1
