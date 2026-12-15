@@ -4,6 +4,7 @@ import argparse
 import csv
 import datetime
 import hashlib
+from functools import lru_cache
 import os
 import pathlib
 import re
@@ -164,6 +165,30 @@ def luminance(r, g, b):
 TONE_LUMINANCES = tuple(luminance(*color) for color in TONE_PALETTE)
 
 
+
+@lru_cache(maxsize=16384)
+def visible_on_backdrops(r, g, b, alpha):
+    """Compare the composited ink, not the uncomposited RGB of a translucent pixel."""
+    result = []
+    for color, backdrop in zip(TONE_PALETTE, TONE_LUMINANCES):
+        composed = tuple((channel * alpha + bg * (255-alpha) + 127)//255
+                         for channel, bg in zip((r, g, b), color))
+        value = luminance(*composed)
+        result.append((max(value, backdrop)+0.05)/(min(value, backdrop)+0.05) >= 2.5)
+    return tuple(result)
+
+
+def tone_scores(mass, visible, group_mass, groups):
+    overall = [count / mass for count in visible]
+    # A meaningful minority color must not vanish just because the dominant color is legible.
+    worst = [min((groups[key][i]/value for key, value in group_mass.items()
+                  if value >= mass*0.05), default=1.0) for i in range(4)]
+    scores = [0.8*overall[i]+0.2*worst[i] for i in range(4)]
+    best = 2 if scores[2] >= scores[3] else 3
+    return tuple("N" if (overall[i] >= 0.80 and worst[i] >= 0.60) or scores[best]-scores[i] < 0.12
+                 else "L" if best == 2 else "D" for i in (0,1))
+
+
 def logo_tone(raw, width, height):
     """Select a matte only when core ink loses contrast against the real header surface."""
     stride = 1 + width * 4
@@ -171,6 +196,8 @@ def logo_tone(raw, width, height):
     core = [0] * 4
     all_ink = [0] * 4
     core_mass = all_mass = 0
+    core_group_mass, all_group_mass = {}, {}
+    core_groups, all_groups = {}, {}
     opaque = True
     for y in range(height):
         start = y * stride
@@ -200,24 +227,29 @@ def logo_tone(raw, width, height):
             opaque &= alpha == 255
             if not alpha:
                 continue
-            value = luminance(r, g, b)
+            group = (r // 64, g // 64, b // 64)
+            visible = visible_on_backdrops(r, g, b, alpha)
             all_mass += alpha
+            all_group_mass[group] = all_group_mass.get(group, 0) + alpha
+            all_group = all_groups.setdefault(group, [0] * 4)
             if alpha >= 160:
                 core_mass += alpha
-            for j, backdrop in enumerate(TONE_LUMINANCES):
-                if (max(value, backdrop) + 0.05) / (min(value, backdrop) + 0.05) >= 2.5:
+                core_group_mass[group] = core_group_mass.get(group, 0) + alpha
+                core_group = core_groups.setdefault(group, [0] * 4)
+            for j, is_visible in enumerate(visible):
+                if is_visible:
                     all_ink[j] += alpha
+                    all_group[j] += alpha
                     if alpha >= 160:
                         core[j] += alpha
+                        core_group[j] += alpha
     if opaque:
         return ("N", "N")
     mass, visible = (core_mass, core) if core_mass else (all_mass, all_ink)
     if not mass:
         raise ValueError("Fully transparent mark")
-    scores = [count / mass for count in visible]
-    best = 2 if scores[2] >= scores[3] else 3
-    return tuple("N" if scores[i] >= 0.80 or scores[best] - scores[i] < 0.12
-                 else "L" if best == 2 else "D" for i in (0, 1))
+    group_mass, groups = (core_group_mass, core_groups) if core_mass else (all_group_mass, all_groups)
+    return tone_scores(mass, visible, group_mass, groups)
 
 
 def tone_table(tones):
@@ -474,6 +506,15 @@ def check_installed(release=False):
     extras = supplemental_rows()
     rows = sorted(approvals(sources) + supplemental_rasters(extras), key=lambda r: r["slug"])
     catalogue = RESOURCES / "files/catalogue"
+    if extras:
+        notices = ["Supplemental airline marks: referential flight identification only.",
+                   "PNG derivatives: transparent-padding crop and proportional resize, no endorsement.", ""]
+        for row in extras:
+            notices += [row["name"] + " — " + row["author"], row["source_page"], row["license"],
+                        row["license_url"] or "No third-party licence asserted", ""]
+        credits = ("\n".join(notices) + "\n").encode()
+        if (catalogue / "airline-extra-credits.txt").read_bytes() != credits or (META / "AIRLINE_EXTRA_CREDITS.txt").read_bytes() != credits:
+            raise ValueError("Supplemental artwork credits differ from approvals")
     if (catalogue / EXTRA_IDENTITIES).read_bytes() != supplemental_identities(extras):
         raise ValueError("Supplemental identity index differs from approvals")
     expected = table(RASTER_HEADER, rows)

@@ -20,6 +20,8 @@ HEADER = ("mark_sha", "vector_sha256", "hd_sha256")
 SVG = P["SVG"]
 MAX_EDGE = 640
 MAX_TOTAL = 8 * 1024 * 1024
+# Exact airport-directory JPEGs with only 249px native long edge. Runtime never upscales.
+NATIVE_LIMITS = {"42476497422489fc9d0a221129fa79f2966fb0b1", "e397a224eff5a7421855f2804bbd282abec19f8c"}
 PATH = re.compile(r"[MmZzLlHhVvCcSsQqTtAa0-9eE+., \-]+")
 NUM = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?")
 
@@ -175,7 +177,7 @@ def prepare(checkout):
             rows.append(dict(mark_sha=sha, vector_sha256=digest(vector) if vector else "",
                              hd_sha256=digest(high) if high else ""))
     INDEX.write_bytes(P["table"](HEADER, rows))
-    check(checkout)
+    check(checkout, enforce_density=False)
     print(f"QUALITY RESULT: {sum(bool(r['vector_sha256']) for r in rows)} vectors, {sum(bool(r['hd_sha256']) for r in rows)} HD fallbacks, {len(rows)} marks")
 
 
@@ -222,15 +224,18 @@ def repair_missing():
     print(f"RECOVERED RESULT: {recovered} additional native-resolution raster inputs")
 
 
-def check(checkout=None):
+def check(checkout=None, enforce_density=True):
     rows = P["read_table"](INDEX, HEADER)
     expected = {r["mark_sha"] for r in approved_rows()}
     if {r["mark_sha"] for r in rows} != expected or len(rows) != len(expected):
         raise ValueError("Quality index must cover all approved marks")
     paths = {}
     total = 0
+    native_limited = set()
     for row in rows:
         sha = row["mark_sha"]
+        _, _, base_ink = P["png_info"]((CAT/"airline-marks"/(sha+".png")).read_bytes())
+        available = max(base_ink[2:])
         for field, directory, ext in (("vector_sha256", "airline-vectors", ".tsv"), ("hd_sha256", "airline-hd", ".png")):
             if not row[field]:
                 continue
@@ -239,9 +244,16 @@ def check(checkout=None):
             if digest(data) != row[field] or len(data) > 512*1024:
                 raise ValueError(f"Unapproved quality asset: {path}")
             if ext == ".png":
-                P["png_info"](data, max_edge=MAX_EDGE, require_full=False)
+                _, _, hi_ink = P["png_info"](data, max_edge=MAX_EDGE, require_full=False)
+                available = max(hi_ink[2:])
             paths[path] = True
             total += len(data)
+        if enforce_density and not row["vector_sha256"] and available < required_pixels(base_ink) - 1:
+            if sha not in NATIVE_LIMITS or not row["hd_sha256"] or available != 249:
+                raise ValueError("Unqualified 4x raster source: " + sha)
+            native_limited.add(sha)
+    if enforce_density and native_limited != NATIVE_LIMITS:
+        raise ValueError("Review native-resolution exceptions after source changes")
     for folder in ("airline-vectors", "airline-hd"):
         actual = set((CAT/folder).glob("*"))
         if actual != {p for p in paths if p.parent == CAT/folder}:

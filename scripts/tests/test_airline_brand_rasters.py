@@ -55,6 +55,13 @@ class AirlineBrandRastersTest(unittest.TestCase):
         self.assertEqual(("N", "N"), PACK.logo_tone(bytes((0, 255, 0, 0, 255)), 1, 1))
         self.assertEqual(("N", "N"), PACK.logo_tone(scanline((255, 0, 0)), 2, 1))
 
+    def test_composited_alpha_and_minority_ink(self):
+        # Semi-transparent ink is compared after blending with the actual backdrop.
+        self.assertEqual((False, False, False, False), PACK.visible_on_backdrops(255,255,255,0))
+        scores = PACK.tone_scores(100, [90,100,100,90], {"primary":90, "secondary":10},
+                                  {"primary":[90,90,90,90], "secondary":[0,10,10,0]})
+        self.assertEqual(("L", "N"), scores)
+
     def test_complete_source_and_runtime_identity_projection(self):
         sources = PACK.source_rows()
         self.assertEqual(233, len(sources))
