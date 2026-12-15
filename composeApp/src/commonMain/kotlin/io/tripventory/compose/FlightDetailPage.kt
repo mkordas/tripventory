@@ -92,6 +92,9 @@ internal fun FlightDetailPage(
         }
         var names by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) { FlightReferenceNames.ensureLoaded(); names = true }
+        // One invalidation for both panels that show the same stay decision: the country card and the questions card.
+        var stayRevision by remember(flight.id) { mutableStateOf(0) }
+        val onStayChanged = { stayRevision++; onCountriesChanged() }
         val origin = flight.originIata.orEmpty()
         val destination = flight.destinationIata.orEmpty()
         val shownDestination = flight.actualDestinationIata?.takeIf { flight.status == "DIVERTED" } ?: destination
@@ -134,14 +137,14 @@ internal fun FlightDetailPage(
                     if (wide) FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                 }
                 Column(Modifier.width(secondaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    FlightCountryStayCard(flight, api, strings, onCountriesChanged)
+                    FlightCountryStayCard(flight, api, strings, stayRevision, onStayChanged)
                     FlightTimeZoneCard(flight, origin, destination, strings)
                     FlightAircraftCard(flight, strings, names)
                     if (!wide) FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                 }
             }
         }
-        FlightDiscoveryPrompts(flight.id, api, strings, airports, travelApi, onOpenPlace, onCountriesChanged)
+        FlightDiscoveryPrompts(flight.id, api, strings, airports, travelApi, onOpenPlace, stayRevision, onStayChanged)
         FlightActionsRow(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, onRemoved)
     }
 }
@@ -331,13 +334,13 @@ private fun FlightWeatherCard(origin: String, destination: String, airports: Map
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, strings: UiStrings, onCountriesChanged: () -> Unit) {
+private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, strings: UiStrings, stayRevision: Int, onStayChanged: () -> Unit) {
     val scope = rememberCoroutineScope()
     var landing by remember(flight.id, flight.rowVersion) { mutableStateOf<FlightLandingDto?>(null) }
     var loading by remember(flight.id, flight.rowVersion) { mutableStateOf(true) }
     var reload by remember(flight.id) { mutableStateOf(0) }
     if (flight.status == "CANCELLED") return
-    LaunchedEffect(flight.id, flight.rowVersion, reload) {
+    LaunchedEffect(flight.id, flight.rowVersion, reload, stayRevision) {
         loading = true
         val result = runCatching { api.flightLanding(flight.id) }.getOrNull()
         currentCoroutineContext().ensureActive()
@@ -346,7 +349,7 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
     }
     fun change(mode: String) {
         scope.launch {
-            runCatching { api.setFlightStayOverride(flight.id, mode) }.onSuccess { reload++; onCountriesChanged() }
+            runCatching { api.setFlightStayOverride(flight.id, mode) }.onSuccess { onStayChanged() }
         }
     }
     FlightDetailPanel(Modifier.testTag("flight-detail-country"), strings.text(UiTextAviation.FLIGHTD_STAY_TITLE), TripventoryIcons.Public) {

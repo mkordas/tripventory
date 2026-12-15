@@ -62,6 +62,7 @@ internal fun FlightDiscoveryPrompts(
     airports: Map<String, AirportSnapshotEntryDto>,
     travelApi: TravelDataApi?,
     onOpenEntity: ((String) -> Unit)?,
+    stayRevision: Int,
     onFlightChanged: () -> Unit
 ) {
     var prompts by remember(flightId, api) { mutableStateOf<List<DiscoveryPromptDto>>(emptyList()) }
@@ -78,16 +79,18 @@ internal fun FlightDiscoveryPrompts(
             .onSuccess { prompts = DiscoveryPromptLogic.forFlight(it.prompts, flightId) }
         // A failed load stays silent: most flights have no question, so an error card on every page would only be noise.
     }
-    LaunchedEffect(flightId, api) { reload() }
+    // Reloads when this card or the country card changed the stay decision (the shared revision).
+    LaunchedEffect(flightId, api, stayRevision) { reload() }
 
     fun run(action: suspend () -> Unit, changed: Boolean) {
         busy = true
         error = null
         scope.launch {
-            runCatching { action() }
-                .onSuccess { if (changed) onFlightChanged() }
+            val result = runCatching { action() }
+            result.onSuccess { if (changed) onFlightChanged() }
                 .onFailure { error = userFacingError(it, strings.text(UiText.GENERIC_ERROR)).message }
-            reload()
+            // A changed flight bumps the shared revision, which reloads this card; anything else reloads here.
+            if (!changed || result.isFailure) reload()
             busy = false
         }
     }

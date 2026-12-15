@@ -201,9 +201,13 @@ class DiscoveryPromptLogicTest {
     }
 
     @Test
-    fun `default notes keep counted stays counted and date-only connections transit`() {
-        assertEquals(UiTextDiscovery.CONTEXT_COUNTED, DiscoveryPromptLogic.defaultNote(prompt("BORDERLINE_LAYOVER")))
-        assertEquals(UiTextDiscovery.CONTEXT_TRANSIT, DiscoveryPromptLogic.defaultNote(prompt("DATE_ONLY_LAYOVER")))
+    fun `default notes follow the servers decision for the gap and the users limit`() {
+        fun connection(kind: String, counted: Boolean?) = prompt(kind).copy(countedByDefault = counted)
+        assertEquals(UiTextDiscovery.CONTEXT_COUNTED, DiscoveryPromptLogic.defaultNote(connection("BORDERLINE_LAYOVER", true)))
+        // A 5 h connection under the default 6 h limit is transit by default, even though it is only borderline.
+        assertEquals(UiTextDiscovery.CONTEXT_TRANSIT, DiscoveryPromptLogic.defaultNote(connection("BORDERLINE_LAYOVER", false)))
+        assertEquals(UiTextDiscovery.CONTEXT_TRANSIT, DiscoveryPromptLogic.defaultNote(connection("DATE_ONLY_LAYOVER", false)))
+        assertEquals(null, DiscoveryPromptLogic.defaultNote(connection("BORDERLINE_LAYOVER", null)))
         assertEquals(null, DiscoveryPromptLogic.defaultNote(prompt("OPEN_JAW_GAP")))
     }
 }

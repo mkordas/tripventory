@@ -147,8 +147,47 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-questions-phone-dark")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
 
+        // The 8 h connection counts by default (6 h limit); answering "just transit" must refresh the country card too.
+        page.locator("#flight-detail-stay-counted").waitFor()
         page.locator("#flight-discovery-transit").clickCompose()
         page.waitForCondition { page.locator("#flight-discovery-prompts").count() == 0 }
+        page.waitForCondition { page.locator("#flight-detail-stay-counted").count() == 0 }
+        assertTrue(page.locator("#flight-detail-stay-text").innerText().contains("just transit"))
+        // The departing flight's page shows the same decision: no question is left to answer.
+        openFlight("LH1364")
+        page.locator("#flight-detail-number").waitFor()
+        assertEquals(0, page.locator("#flight-discovery-borderline_layover").count())
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `answering in the country card clears the same connection question`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        openFlight("LH1363")
+        page.locator("#flight-detail-number").waitFor()
+        page.locator("#flight-discovery-borderline_layover").waitFor()
+        // Marking the landing as transit from the country card decides the stay, so the question must go away.
+        val transit = page.locator("#flight-stay-override-transit")
+        revealBelow(transit)
+        transit.clickCompose()
+        page.waitForCondition { page.locator("#flight-discovery-prompts").count() == 0 }
+        page.waitForCondition { page.locator("#flight-detail-stay-counted").count() == 0 }
+        openFlight("LH1364")
+        page.locator("#flight-detail-number").waitFor()
+        assertEquals(0, page.locator("#flight-discovery-borderline_layover").count())
+    }
+
+    /** Opens a flight from the list, going back to the list first when a flight page is open. */
+    private fun openFlight(number: String) {
+        if (page.locator("#flight-detail-back").count() > 0) page.locator("#flight-detail-back").clickCompose()
+        val card = page.locator("[id^='flight-item-']").filter(Locator.FilterOptions().setHasText(number)).first()
+        card.waitFor()
+        revealBelow(card)
+        card.clickCompose()
+        page.waitForCondition { page.url().contains("#/flights/") }
     }
 
     @Test

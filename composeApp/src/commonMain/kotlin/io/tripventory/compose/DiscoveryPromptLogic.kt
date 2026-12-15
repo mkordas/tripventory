@@ -160,10 +160,10 @@ object DiscoveryPromptLogic {
         prompts.filter { it.flightId == flightId || it.nextFlightId == flightId }
             .sortedWith(compareBy({ if (canAnswerStay(it)) 0 else 1 }, { it.key }))
 
-    /** What a connection prompt means until the user answers: the stay counts only if it was already counted, a date-only one defaults to transit. */
-    fun defaultNote(prompt: DiscoveryPromptDto): String? = when (kindOf(prompt)) {
-        DiscoveryPromptKind.BORDERLINE_LAYOVER -> UiTextDiscovery.CONTEXT_COUNTED
-        DiscoveryPromptKind.DATE_ONLY_LAYOVER -> UiTextDiscovery.CONTEXT_TRANSIT
-        else -> null
+    /** What a connection prompt means until the user answers, from the server's canonical decision for this gap and the user's transit limit; no claim when it is unknown. */
+    fun defaultNote(prompt: DiscoveryPromptDto): String? = when (prompt.countedByDefault) {
+        true -> UiTextDiscovery.CONTEXT_COUNTED
+        false -> UiTextDiscovery.CONTEXT_TRANSIT
+        null -> null
     }
 }

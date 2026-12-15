@@ -981,7 +981,9 @@ data class DiscoveryPromptDto(
     /** Sight prompts: one-way car minutes from the airport. */
     val driveMinutes: Int? = null,
     /** Open-jaw prompts: the arrival and departure airports' geo entity ids, for the airport-trip stop (TV-289). */
-    val airportIds: List<String> = emptyList()
+    val airportIds: List<String> = emptyList(),
+    /** Connection prompts: the stay already counts without an answer (the canonical decision for this gap and the user's transit limit); `null` for other kinds. */
+    val countedByDefault: Boolean? = null
 )
 
 @Serializable

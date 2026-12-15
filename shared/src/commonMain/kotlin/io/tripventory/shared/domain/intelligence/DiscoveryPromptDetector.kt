@@ -77,7 +77,9 @@ data class DiscoveryPrompt(
     /** Wonder prompts: one-way car minutes from the airport. */
     val driveMinutes: Int? = null,
     /** Open-jaw prompts: the geo entity ids of the arrival and the departure airport, used to prefill a trip between the airports (TV-289). */
-    val airportIds: List<String> = emptyList()
+    val airportIds: List<String> = emptyList(),
+    /** Connection prompts: whether the stay already counts without an answer (the canonical landing decision: gap at or above the user's transit limit). `null` for other kinds. */
+    val countedByDefault: Boolean? = null
 )
 
 /**
@@ -181,7 +183,8 @@ object DiscoveryPromptDetector {
                 kind = DiscoveryPromptKind.BORDERLINE_LAYOVER,
                 flightId = arriving.flightId,
                 nextFlightId = departing.flightId,
-                args = listOf(iata, stayMinutes.toString())
+                args = listOf(iata, stayMinutes.toString()),
+                countedByDefault = stayMinutes >= threshold
             )
         }
         // At least one side has no clock time: only a same-day connection is a question; it defaults to transit.
@@ -191,7 +194,8 @@ object DiscoveryPromptDetector {
             kind = DiscoveryPromptKind.DATE_ONLY_LAYOVER,
             flightId = arriving.flightId,
             nextFlightId = departing.flightId,
-            args = listOf(iata, LocalDate.fromEpochDays(arriving.arrivalDay.toInt()).toString())
+            args = listOf(iata, LocalDate.fromEpochDays(arriving.arrivalDay.toInt()).toString()),
+            countedByDefault = false
         )
     }
 
@@ -280,7 +284,9 @@ object DiscoveryPromptDetector {
         val stayMinutes: Long = if (timed) (departure!! - arrival!!) / 60_000L
         else (departing.departureDay - arriving.arrivalDay) * 24 * 60
         // A connection that counts as transit (the user's choice, else shorter than their transit limit) is not a stay: no sight questions.
-        if (arriving.stayMode == "TRANSIT" || (arriving.stayMode == null && timed && stayMinutes < transitThresholdMinutes)) return emptyList()
+        // The canonical landing decision: an explicit answer first; a timed gap is transit only when the next flight leaves from this same airport.
+        val sameAirport = arriving.destination.id == departing.origin.id
+        if (arriving.stayMode == "TRANSIT" || (arriving.stayMode == null && timed && sameAirport && stayMinutes < transitThresholdMinutes)) return emptyList()
         // A gap of over a month is a home or long stay, not a stopover: stay quiet instead of asking about every sight around.
         if (stayMinutes > WONDER_MAX_STAY_DAYS * 24 * 60) return emptyList()
         // Without clock times, only a multi-day gap is certainly long enough for a day trip.
