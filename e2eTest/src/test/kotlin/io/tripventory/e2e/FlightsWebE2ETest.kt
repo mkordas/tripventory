@@ -130,9 +130,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
         page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
-        val card = page.locator("[id^='flight-item-']").first()
-        revealBelow(card)
-        card.clickCompose()
+        openFlight("LH1363")
         page.waitForCondition { page.url().contains("#/flights/") }
         page.locator("#flight-detail-number").waitFor()
         val questions = page.locator("#flight-discovery-prompts")
@@ -178,6 +176,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
         openFlight("LH1364")
         page.locator("#flight-detail-number").waitFor()
         assertEquals(0, page.locator("#flight-discovery-borderline_layover").count())
+        openFlight("LH1363")
+        val reset = page.locator("#flight-stay-override-auto")
+        revealBelow(reset)
+        reset.clickCompose()
+        page.locator("#flight-detail-stay-counted").waitFor()
+        page.locator("#flight-discovery-borderline_layover").waitFor()
+        assertEquals(0, reset.count(), "Automatic mode must not offer a reset")
     }
 
     /** Opens a flight from the list, going back to the list first when a flight page is open. */

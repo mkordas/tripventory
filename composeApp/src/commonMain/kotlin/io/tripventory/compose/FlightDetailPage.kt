@@ -385,6 +385,7 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (!stay.counted) OutlinedButton(onClick = { change("COUNT") }, modifier = Modifier.testTag("flight-stay-override-count")) { Text(strings.text(UiTextAviation.FLIGHTD_OVERRIDE_COUNT)) }
             if (stay.counted && stay.overrideMode != "TRANSIT") OutlinedButton(onClick = { change("TRANSIT") }, modifier = Modifier.testTag("flight-stay-override-transit")) { Text(strings.text(UiTextAviation.FLIGHTD_OVERRIDE_TRANSIT)) }
+            if (stay.overrideMode != null) TextButton(onClick = { change("AUTO") }, modifier = Modifier.testTag("flight-stay-override-auto")) { Text(strings.text(UiTextAviation.FLIGHTD_OVERRIDE_AUTO)) }
         }
     }
 }
