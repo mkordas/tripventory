@@ -20,8 +20,10 @@ def select_views(root: Path, body: str) -> list[Path]:
         raise ValueError("Duplicate evidence view names")
     available = {}
     for path in sorted(root.glob("**/evidence/*.png")):
-        if path.is_file():
-            available.setdefault(path.stem, path)
+        if path.is_file() and path.stem in names:
+            previous = available.setdefault(path.stem, path)
+            if previous != path and previous.read_bytes() != path.read_bytes():
+                raise ValueError(f"Ambiguous selected evidence: {path.stem}")
     missing = [name for name in names if name not in available]
     if missing:
         raise ValueError("Missing selected evidence: " + ", ".join(missing))

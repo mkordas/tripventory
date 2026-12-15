@@ -198,8 +198,8 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
     private fun mapCountryFlag(rs: java.sql.ResultSet): AirportCountryFlag? {
         val id = rs.getObject("flag_country_id", UUID::class.java) ?: return null
         val name = rs.getString("flag_country_name") ?: return null
-        val iso = rs.getString("flag_iso_alpha2")
-        val asset = rs.getString("flag_asset_key")?.takeIf(String::isNotBlank)
+        val iso = rs.getString("flag_iso_alpha2")?.trim()?.uppercase()?.takeIf { it.length == 2 && it.all { c -> c in 'A'..'Z' } }
+        val asset = rs.getString("flag_asset_key")?.trim()?.takeIf(String::isNotBlank)
         val key = rs.getString("flag_map_key")?.takeIf(String::isNotBlank) ?: iso ?: asset ?: return null
         return AirportCountryFlag(id, name, key, iso, asset)
     }

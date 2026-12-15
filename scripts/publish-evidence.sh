@@ -1,58 +1,72 @@
 #!/usr/bin/env bash
-# Publishes UI evidence screenshots to the orphan `pr-evidence` branch and keeps one PR comment current.
-#   scripts/publish-evidence.sh <dir-with-artifacts> <pr-number> [<sha>]
-# Selects exact view names from the PR body marker <!-- pr-evidence-views: name, name -->, pushes them as
-# TV-xxx/<sha7>-<view>.png and posts/updates the `<!-- pr-evidence -->` comment. Used by CI and for local runs.
-# Env: REPO (default: the origin repo), GH_TOKEN (default: `gh auth token`), TITLE (default: the PR title via gh).
-set -eu
-dir="${1:?usage: $0 <artifacts-dir> <pr-number> [sha]}"; pr="${2:?pr number}"
+# Publish only selected UI evidence for a PR's current head; never reuse another PR's images.
+# scripts/publish-evidence.sh <artifacts-dir> <pr-number> [full-head-sha]
+set -euo pipefail
+dir="${1:?artifacts directory required}"; pr="${2:?PR number required}"
 repo="${REPO:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
 token="${GH_TOKEN:-$(gh auth token)}"
-title="${TITLE:-$(gh api "repos/$repo/pulls/$pr" --jq .title)}"
 full_sha="${3:-$(git rev-parse HEAD)}"
-sha="${full_sha:0:7}"
-current_head="$(gh api "repos/$repo/pulls/$pr" --jq .head.sha)"
-if [ "$current_head" != "$full_sha" ]; then echo "Skipping stale evidence for $full_sha."; exit 0; fi
+[[ "$pr" =~ ^[0-9]+$ && "$full_sha" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid PR or SHA." >&2; exit 1; }
+sha="${full_sha:0:12}"
+folder="PR-$pr"
+current() { [ "$(gh api "repos/$repo/pulls/$pr" --jq .head.sha)" = "$full_sha" ]; }
+if ! current; then echo "Skipping stale evidence for $full_sha."; exit 0; fi
 pr_body="$(gh api "repos/$repo/pulls/$pr" --jq '.body // ""')"
-# No selection means no inline images. All smoke tests and complete CI artifacts remain unchanged.
 selection_error=0
 selected="$(printf '%s' "$pr_body" | python3 "$(dirname "$0")/select-evidence-views.py" "$dir")" || selection_error=1
 shots=()
 if [ "$selection_error" -eq 0 ] && [ -n "$selected" ]; then mapfile -t shots <<< "$selected"; fi
-tv="$(printf '%s' "$title" | grep -oE 'TV-[0-9]+' | head -n 1 || true)"; tv="${tv:-PR-$pr}"
+# Paginate comments; don't create noisy comments for non-opted-in PRs.
+existing="$(gh api --paginate "repos/$repo/issues/$pr/comments?per_page=100" --jq '.[] | select(.body | startswith("<!-- pr-evidence -->")) | .id' | sed -n '1p')"
 body="<!-- pr-evidence -->"$'\n'"### UI evidence for \`$sha\` (captured by the web E2E, chromium)"$'\n'
 if [ "$selection_error" -ne 0 ]; then
-  body+=$'\n'"Selected views are missing or invalid; inspect the CI log and correct the PR evidence selection."$'\n'
+  body+=$'\n'"Selected views are missing, ambiguous or invalid; inspect the CI log and correct the PR evidence selection."$'\n'
 elif [ "${#shots[@]}" -eq 0 ]; then
-  body+=$'\n'"No inline views selected. Set exact view names in the PR body; full browser evidence remains in CI artifacts."$'\n'
+  if [ -z "$existing" ]; then echo "No inline views selected; full artifacts remain available."; exit 0; fi
+  body+=$'\n'"No inline views selected for this revision. Set exact view names in the PR body; full browser evidence remains in CI artifacts."$'\n'
 else
-  url="https://x-access-token:${token}@github.com/${repo}.git"
   work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
-  git clone -q --depth 1 --branch pr-evidence "$url" "$work/ev" 2>/dev/null || {
-    git init -q -b pr-evidence "$work/ev"; git -C "$work/ev" remote add origin "$url"
-  }
-  mkdir -p "$work/ev/$tv"
-  for f in "${shots[@]}"; do
-    name="$(basename "$f" .png)"
-    cp "$f" "$work/ev/$tv/$sha-$name.png"
-    body+=$'\n'"**$name**"$'\n'"![$name](https://github.com/$repo/blob/pr-evidence/$tv/$sha-$name.png?raw=true)"$'\n'
-  done
+  url="https://x-access-token:${token}@github.com/${repo}.git"
+  git init -q "$work/ev"
+  git -C "$work/ev" remote add origin "$url"
   git -C "$work/ev" config user.name "${GIT_AUTHOR_NAME:-evidence-bot}"
   git -C "$work/ev" config user.email "${GIT_AUTHOR_EMAIL:-evidence-bot@users.noreply.github.com}"
-  git -C "$work/ev" add "$tv"
-  if ! git -C "$work/ev" diff --cached --quiet; then git -C "$work/ev" commit -q -m "evidence($tv): $sha"; fi
   pushed=0
-  for attempt in 1 2 3; do
+  for attempt in 1 2 3 4 5; do
+    if ! current; then echo "Skipping stale evidence for $full_sha."; exit 0; fi
+    # Distinguish an absent branch from failed authentication/network access.
+    if remote="$(git -C "$work/ev" ls-remote --heads origin refs/heads/pr-evidence)" && [ -z "$remote" ]; then
+      if ! git -C "$work/ev" rev-parse --verify HEAD >/dev/null 2>&1; then
+        git -C "$work/ev" symbolic-ref HEAD refs/heads/evidence-root
+      fi
+    elif [ -n "$remote" ]; then
+      git -C "$work/ev" fetch -q --depth=1 origin refs/heads/pr-evidence
+      git -C "$work/ev" checkout -q --detach FETCH_HEAD
+    else
+      echo "Unable to resolve remote evidence branch." >&2; exit 1
+    fi
+    mkdir -p "$work/ev/$folder"
+    for f in "${shots[@]}"; do
+      name="$(basename "$f" .png)"
+      cp "$f" "$work/ev/$folder/$sha-$name.png"
+    done
+    git -C "$work/ev" add "$folder"
+    if ! git -C "$work/ev" diff --cached --quiet; then git -C "$work/ev" commit -q -m "evidence($folder): $sha"; fi
     if git -C "$work/ev" push -q origin HEAD:pr-evidence; then pushed=1; break; fi
-    git -C "$work/ev" pull -q --rebase origin pr-evidence
+    git -C "$work/ev" reset --hard -q HEAD
+    sleep "$attempt"
   done
   [ "$pushed" -eq 1 ] || { echo "Evidence push failed." >&2; exit 1; }
+  for f in "${shots[@]}"; do
+    name="$(basename "$f" .png)"
+    body+=$'\n'"**$name**"$'\n'"![$name](https://github.com/$repo/blob/pr-evidence/$folder/$sha-$name.png?raw=true)"$'\n'
+  done
 fi
-if [ "$(gh api "repos/$repo/pulls/$pr" --jq .head.sha)" != "$full_sha" ]; then
-  echo "Skipping stale comment for $full_sha."; exit 0
+# Recheck both the head and the selection, in case the PR was edited during publishing.
+if ! current || [ "$(gh api "repos/$repo/pulls/$pr" --jq '.body // ""')" != "$pr_body" ]; then
+  echo "Skipping stale comment; PR head or description changed."; exit 0
 fi
-existing="$(gh api "repos/$repo/issues/$pr/comments?per_page=100" --jq '[.[] | select(.body | startswith("<!-- pr-evidence -->"))][0].id // empty')"
 if [ -n "$existing" ]; then gh api -X PATCH "repos/$repo/issues/comments/$existing" -f body="$body" >/dev/null
 else gh api -X POST "repos/$repo/issues/$pr/comments" -f body="$body" >/dev/null; fi
-echo "Published ${#shots[@]} screenshot(s) for $tv at $sha."
+echo "Published ${#shots[@]} screenshot(s) for $folder at $sha."
 exit "$selection_error"

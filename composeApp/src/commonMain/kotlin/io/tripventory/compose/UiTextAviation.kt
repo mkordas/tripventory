@@ -260,6 +260,7 @@ object UiTextAviation {
     const val FLIGHTD_WEATHER_LOADING = "flightd.weather_loading"
     const val FLIGHTD_WEATHER_UNAVAILABLE = "flightd.weather_unavailable"
     const val FLIGHTD_WEATHER_LINE = "flightd.weather_line"
+    const val WEATHER_UNKNOWN = "weather.unknown"
     const val WEATHER_CLEAR = "weather.clear"
     const val WEATHER_CLOUDY = "weather.cloudy"
     const val WEATHER_FOG = "weather.fog"

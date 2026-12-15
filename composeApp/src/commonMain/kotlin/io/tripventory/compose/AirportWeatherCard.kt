@@ -33,8 +33,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportWeatherDto
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 
 /** Current local conditions and optional, separately attributed aviation reports. */
 @Composable
@@ -46,15 +44,15 @@ internal fun AirportWeatherCard(
     expandedLayout: Boolean = false
 ) {
     val strings = LocalUiStrings.current
-    val source = remember { OpenMeteoWeatherSource() }
+    val source = rememberAirportWeatherSource()
     var reading by remember(latitude, longitude) { mutableStateOf<AirportWeather?>(null) }
     var loading by remember(latitude, longitude) { mutableStateOf(true) }
     var expanded by remember(latitude, longitude) { mutableStateOf(false) }
     LaunchedEffect(latitude, longitude, source) {
-        val result = if (latitude != null && longitude != null) source.current(latitude, longitude) else null
-        currentCoroutineContext().ensureActive()
-        reading = result
-        loading = false
+        observeAirportWeather(source, latitude, longitude) {
+            reading = it
+            loading = false
+        }
     }
     Card(
         modifier = modifier.testTag("airport-weather-card"),
@@ -110,17 +108,17 @@ internal fun AirportWeatherCard(
     }
 }
 
-private data class WeatherExtra(val label: String, val value: String, val tag: String)
+private data class WeatherExtra(val label: String, val value: String)
 
 private fun weatherExtras(weather: AirportWeather, strings: UiStrings): List<WeatherExtra> = buildList {
     weather.apparentTemperatureC?.let {
-        add(WeatherExtra(strings.text(UiTextAviation.AIRPORT_WEATHER_FEELS_LIKE), "${strings.decimal(it, 0)}°C", "feels-like"))
+        add(WeatherExtra(strings.text(UiTextAviation.AIRPORT_WEATHER_FEELS_LIKE), "${strings.decimal(it, 0)}°C"))
     }
     weather.windGustKmh?.let {
-        add(WeatherExtra(strings.text(UiTextAviation.AIRPORT_WEATHER_GUSTS), "${strings.decimal(it, 0)} km/h", "gusts"))
+        add(WeatherExtra(strings.text(UiTextAviation.AIRPORT_WEATHER_GUSTS), "${strings.decimal(it, 0)} km/h"))
     }
     weather.humidityPercent?.let {
-        add(WeatherExtra(strings.text(UiTextAviation.AIRPORT_WEATHER_HUMIDITY), "${strings.decimal(it, 0)}%", "humidity"))
+        add(WeatherExtra(strings.text(UiTextAviation.AIRPORT_WEATHER_HUMIDITY), "${strings.decimal(it, 0)}%"))
     }
 }
 
@@ -298,6 +296,10 @@ private fun HumidityIllustration() {
 @Composable
 private fun WeatherIllustration(condition: String, modifier: Modifier = Modifier, iconSize: Dp = 32.dp) {
     val colors = MaterialTheme.colorScheme
+    if (condition == UiTextAviation.WEATHER_UNKNOWN) {
+        Icon(StatIcons.Info, contentDescription = null, modifier = modifier.size(iconSize), tint = colors.onSurfaceVariant)
+        return
+    }
     Canvas(modifier.size(iconSize)) {
         scale(size.width / 64f, size.height / 64f, pivot = Offset.Zero) {
             if (condition == UiTextAviation.WEATHER_CLEAR) {

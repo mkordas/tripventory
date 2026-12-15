@@ -35,6 +35,12 @@ class EvidenceSelectionTest(unittest.TestCase):
             paths,
         )
 
+    def test_conflicting_duplicates_are_rejected_only_for_selected_views(self):
+        (self.root / "b/evidence/weather-phone.png").write_bytes(b"different")
+        self.assertEqual([self.root / "b/evidence/weather-wide.png"], self.select("weather-wide"))
+        with self.assertRaisesRegex(ValueError, "Ambiguous selected evidence"):
+            self.select("weather-phone")
+
     def test_missing_or_empty_marker_selects_nothing(self):
         self.assertEqual([], MODULE.select_views(self.root, "No request"))
         self.assertEqual([], self.select(""))

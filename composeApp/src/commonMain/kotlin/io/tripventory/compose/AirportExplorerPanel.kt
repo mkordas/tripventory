@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -256,6 +255,10 @@ private fun AirportProfileContent(
     }
 }
 
+/** Scale-aware threshold measured against the actual profile content, not the screen. */
+internal fun airportProfileUsesBento(widthDp: Float, fontScale: Float): Boolean =
+    widthDp / fontScale.coerceAtLeast(1f) >= 720f
+
 /** Weather is a companion card, not a full-width dashboard. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -266,10 +269,7 @@ private fun AirportProfileHeader(
 ) {
     val airport = profile.airport
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-profile-header")) {
-        val wide = maxWidth.value / LocalDensity.current.fontScale >= 720f
-        val available = maxWidth - 12.dp
-        val identityWidth = available * 0.54f
-        val weatherWidth = available - identityWidth - 1.dp
+        val wide = airportProfileUsesBento(maxWidth.value, LocalDensity.current.fontScale)
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -277,9 +277,9 @@ private fun AirportProfileHeader(
             maxItemsInEachRow = if (wide) 2 else 1
         ) {
             AirportIdentityCard(profile, collectorView, onOpenUrl,
-                modifier = if (wide) Modifier.width(identityWidth) else Modifier.fillMaxWidth())
+                modifier = if (wide) Modifier.weight(0.54f).fillMaxRowHeight() else Modifier.fillMaxWidth())
             AirportWeatherCard(profile.weather, airport.latitude, airport.longitude,
-                modifier = if (wide) Modifier.width(weatherWidth) else Modifier.fillMaxWidth(), expandedLayout = wide)
+                modifier = if (wide) Modifier.weight(0.46f).fillMaxRowHeight() else Modifier.fillMaxWidth(), expandedLayout = wide)
         }
     }
 }
@@ -313,7 +313,7 @@ private fun AirportIdentityCard(
             }
             Text(airport.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             val flag = airport.countryFlag
-            val location = listOfNotNull(airport.cityName, flag?.name, airport.countryName)
+            val location = listOfNotNull(airport.cityName, flag?.name ?: airport.countryName, airport.countryName)
                 .filter { it.isNotBlank() }.distinct().joinToString(", ")
             if (location.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

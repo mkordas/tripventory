@@ -425,6 +425,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 weatherBounds.x >= airportBounds.x + airportBounds.width - 1 &&
                 kotlin.math.abs(weatherBounds.y - airportBounds.y) <= 2 &&
                 weatherBounds.width < airportBounds.width &&
+                kotlin.math.abs(weatherBounds.height - airportBounds.height) <= 2 &&
                 feelsLike.y > temperature.y && wind.y > feelsLike.y && gusts.y > wind.y &&
                 humidity.x > wind.x && kotlin.math.abs(humidity.y - wind.y) <= 4
         }
@@ -458,6 +459,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#airport-weather-gusts").count())
         assertEquals(0, page.locator("#airport-weather-humidity").count())
         captureEvidence("airport-weather-phone")
+        // A compact viewport forces the accessible stacked fallback without clipping.
+        page.setViewportSize(300, 844)
+        revealBelow(weatherCard)
+        page.waitForCondition {
+            val left = temperature.boundingBox()
+            val right = wind.boundingBox()
+            left != null && right != null && right.y >= left.y + left.height
+        }
         page.setViewportSize(viewport.width, viewport.height)
 
         val connections = page.locator("#airport-connections")

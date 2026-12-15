@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +18,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -68,11 +74,11 @@ internal fun weatherConditionKey(code: Int): String = when (code) {
     0 -> UiTextAviation.WEATHER_CLEAR
     1, 2, 3 -> UiTextAviation.WEATHER_CLOUDY
     45, 48 -> UiTextAviation.WEATHER_FOG
-    in 51..57 -> UiTextAviation.WEATHER_DRIZZLE
-    in 61..67, in 80..82 -> UiTextAviation.WEATHER_RAIN
-    in 71..77, 85, 86 -> UiTextAviation.WEATHER_SNOW
-    in 95..99 -> UiTextAviation.WEATHER_THUNDER
-    else -> UiTextAviation.WEATHER_CLOUDY
+    51, 53, 55, 56, 57 -> UiTextAviation.WEATHER_DRIZZLE
+    61, 63, 65, 66, 67, 80, 81, 82 -> UiTextAviation.WEATHER_RAIN
+    71, 73, 75, 77, 85, 86 -> UiTextAviation.WEATHER_SNOW
+    95, 96, 99 -> UiTextAviation.WEATHER_THUNDER
+    else -> UiTextAviation.WEATHER_UNKNOWN
 }
 
 /**
@@ -83,16 +89,51 @@ internal class OpenMeteoWeatherSource(
     private val client: HttpClient = HttpClient(),
     private val baseUrl: String = "https://api.open-meteo.com"
 ) : AirportWeatherSource {
-    override suspend fun current(latitude: Double, longitude: Double): AirportWeather? = runCatching {
-        val body = client.get("$baseUrl/v1/forecast") {
+    override suspend fun current(latitude: Double, longitude: Double): AirportWeather? = try {
+        val response = client.get("$baseUrl/v1/forecast") {
             parameter("latitude", latitude)
             parameter("longitude", longitude)
             parameter("current", "temperature_2m,wind_speed_10m,weather_code,apparent_temperature,wind_gusts_10m,relative_humidity_2m")
             parameter("temperature_unit", "celsius")
             parameter("wind_speed_unit", "kmh")
-        }.bodyAsText()
-        parseOpenMeteo(body)
-    }.getOrNull()
+        }
+        if (response.status.value in 200..299) parseOpenMeteo(response.bodyAsText()) else null
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
+    }
+
+    fun close() = client.close()
+}
+
+@Composable
+internal fun rememberAirportWeatherSource(): AirportWeatherSource {
+    val source = remember { OpenMeteoWeatherSource() }
+    DisposableEffect(source) { onDispose { source.close() } }
+    return source
+}
+
+internal const val WEATHER_REFRESH_MS = 15 * 60 * 1000L
+internal const val WEATHER_REQUEST_TIMEOUT_MS = 10_000L
+
+/** A failed refresh clears the reading instead of silently presenting old data as current. */
+internal suspend fun observeAirportWeather(
+    source: AirportWeatherSource,
+    latitude: Double?,
+    longitude: Double?,
+    onReading: (AirportWeather?) -> Unit
+) {
+    if (latitude == null || longitude == null) {
+        onReading(null)
+        return
+    }
+    while (true) {
+        val reading = withTimeoutOrNull(WEATHER_REQUEST_TIMEOUT_MS) { source.current(latitude, longitude) }
+        currentCoroutineContext().ensureActive()
+        onReading(reading)
+        delay(WEATHER_REFRESH_MS)
+    }
 }
 
 /** One "label: 12°C · Clear · wind 8 km/h" line that loads itself from [source] when shown. */
@@ -109,7 +150,8 @@ internal fun AutoWeatherLine(
     // null = still loading; a present value with null weather = unavailable.
     var result by remember(latitude, longitude) { mutableStateOf<Pair<AirportWeather?, Boolean>?>(null) }
     LaunchedEffect(latitude, longitude, source) {
-        result = if (latitude != null && longitude != null) source.current(latitude, longitude) to true else null to true
+        result = null
+        observeAirportWeather(source, latitude, longitude) { result = it to true }
     }
     val done = result
     val text = when {
