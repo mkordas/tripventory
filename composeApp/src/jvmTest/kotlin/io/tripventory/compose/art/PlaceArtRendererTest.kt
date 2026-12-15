@@ -313,7 +313,7 @@ class PlaceArtRendererTest {
         val p100 = sha256(PlaceArtRasterizer.bitmap(key, InkState.INKED, 64, progress = 1f, store = store))
         assertEquals(3, setOf(p0, p50, p100).size, "Ink-in progress 0 / 0.5 / 1 should differ")
 
-        // Missing art renders a non-empty category emblem placeholder in a dashed frame.
+        // Missing art renders a non-empty, intentional category tile.
         val missingMonument = PlaceArtRasterizer.bitmap(
             artKey = "sight-does-not-exist",
             state = InkState.INKED,

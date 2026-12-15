@@ -475,6 +475,21 @@ class OverviewWebE2ETest : WebE2ESupport() {
         captureEvidence("memory-hunt-phone-dark")
     }
 
+    /** Compose accessibility DOM nodes may be replaced during resize or check-in recomposition.
+     * Scroll the actual canvas, then re-resolve the locator after layout; never retain an element handle.
+     */
+    private fun captureSignatureEvidence(name: String, target: Locator) {
+        target.waitFor()
+        target.scrollComposeIntoView()
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        target.waitFor()
+        val viewport = checkNotNull(page.viewportSize())
+        val box = checkNotNull(target.boundingBox())
+        assertTrue(box.y >= -1.0 && box.y + box.height <= viewport.height + 1.0,
+            "Signature artwork must be in the viewport before capturing $name")
+        captureEvidence(name)
+    }
+
     @Test
     @Tag("smoke")
     fun `Explore map draws signature glyphs and opens the actual attraction`() = withFailureArtifact {
@@ -530,11 +545,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.getByText("Marked as visited").waitFor()
             page.locator("#entity-place-art-ready-inked").waitFor()
             captureEvidence("signature-$key-inked-detail-dark")
-            page.locator("#entity-geometry-art-ready-inked").scrollIntoViewIfNeeded()
-            captureEvidence("signature-$key-map-dark")
+            captureSignatureEvidence("signature-$key-map-dark", page.locator("#entity-geometry-art-ready-inked"))
             page.setViewportSize(390, 844)
-            page.locator("#entity-place-art").scrollIntoViewIfNeeded()
-            captureEvidence("signature-$key-phone-dark")
+            captureSignatureEvidence("signature-$key-phone-dark", page.locator("#entity-place-art-ready-inked"))
             page.setViewportSize(1440, 1000)
             page.locator("#entity-back").clickCompose()
         }
@@ -563,11 +576,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Marked as visited").waitFor()
         page.locator("#entity-place-art-ready-inked").waitFor()
         captureEvidence("signature-matterhorn-inked-detail-dark")
-        page.locator("#entity-geometry-art-ready-inked").scrollIntoViewIfNeeded()
-        captureEvidence("signature-matterhorn-map-dark")
+        captureSignatureEvidence("signature-matterhorn-map-dark", page.locator("#entity-geometry-art-ready-inked"))
         page.setViewportSize(390, 844)
-        page.locator("#entity-place-art").scrollIntoViewIfNeeded()
-        captureEvidence("signature-matterhorn-phone-dark")
+        captureSignatureEvidence("signature-matterhorn-phone-dark", page.locator("#entity-place-art-ready-inked"))
         page.setViewportSize(1440, 1000)
         // One visit that lists both countries, not one visit per country.
         page.locator("#entity-visit-sides").waitFor()
