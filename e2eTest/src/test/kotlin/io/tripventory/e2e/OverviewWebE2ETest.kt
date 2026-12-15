@@ -199,8 +199,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
     private fun assertDarkCanvas() {
         val image = javax.imageio.ImageIO.read(page.screenshot().inputStream())
         // The HTML startup background alone is insufficient: require the actual Compose card too.
-        val background = 0x0D1220
-        val card = 0x202A3E
+        val background = 0x101522
+        val card = 0x202A3C
         var matching = 0
         var cardMatching = 0
         var sampled = 0
