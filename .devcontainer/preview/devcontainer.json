@@ -5,7 +5,7 @@
     "context": "../.."
   },
   "remoteUser": "dev",
-  "overrideCommand": true,
+  "overrideCommand": false,
   "forwardPorts": [
     8081
   ],
@@ -18,5 +18,6 @@
   "otherPortsAttributes": {
     "onAutoForward": "ignore"
   },
-  "postStartCommand": "sudo -n /usr/local/sbin/tripventory-preview-start-ssh"
+  "postStartCommand": "sudo -n /usr/local/sbin/tripventory-preview-start-ssh",
+  "waitFor": "postStartCommand"
 }

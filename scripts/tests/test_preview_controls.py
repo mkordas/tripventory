@@ -130,6 +130,11 @@ elif a[:2] == ["codespace","ports"] and "--json" in a:
 elif a[:2] == ["codespace","ssh"]:
     if mode == "tunnel-failed" and a[-1] == "true":
         sys.exit(1)
+    if mode == "tunnel-transient" and a[-1] == "true":
+        if not s.get("first_handshake_failed"):
+            s["first_handshake_failed"] = True
+            save()
+            sys.exit(1)
     if " check " in a[-1]:
         if mode == "probe-corrupt":
             sys.exit(1)
@@ -160,6 +165,9 @@ class PreviewControlsTest(unittest.TestCase):
         docker = self.directory / "docker"
         docker.write_text('#!/bin/sh\n[ "$MOCK_IMAGE_MISSING" != 1 ]\n')
         docker.chmod(0o755)
+        sleep = self.directory / "sleep"
+        sleep.write_text("#!/bin/sh\nexit 0\n")
+        sleep.chmod(0o755)
         self.log = self.directory / "log"
         self.output = self.directory / "output"
         self.archive = self.directory / "input.tar.gz"
@@ -366,10 +374,18 @@ class PreviewControlsTest(unittest.TestCase):
         self.succeeded(self.run_script("preview-auth.sh", "exact", MOCK_SCOPES="public_repo, codespace"))
         self.assertFalse(any("POST" in c or c[0] == "codespace" for c in self.commands()))
 
+    def test_transient_tunnel_failure_retries_same_machine(self):
+        self.succeeded(self.run_script("preview-launch.sh", "tunnel-transient", PREVIEW_MODE="preview"))
+        attempts = [c for c in self.commands() if c[:2] == ["codespace", "ssh"] and c[-1] == "true"]
+        self.assertEqual(2, len(attempts))
+        self.assertFalse(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
+        self.assertIn("url=", self.output.read_text())
+
     def test_tunnel_failure_is_distinguished_and_cleanup_attempted(self):
         result = self.run_script("preview-launch.sh", "tunnel-failed", PREVIEW_MODE="preview")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("handshake failed before any Tripventory command", result.stderr)
+        self.assertEqual(3, len([c for c in self.commands() if c[:2] == ["codespace", "ssh"] and c[-1] == "true"]))
         self.assertIn("HTTP/2.0 500", result.stderr)
         self.assertNotIn("sensitive fake response body", result.stderr + result.stdout)
         self.assertTrue(any("user/codespaces/tv-managed/stop" in c for c in self.commands()))
