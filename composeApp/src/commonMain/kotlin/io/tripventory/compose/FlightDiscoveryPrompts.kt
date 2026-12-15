@@ -3,6 +3,13 @@ package io.tripventory.compose
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -87,13 +94,17 @@ internal fun FlightDiscoveryPrompts(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().testTag("flight-discovery-prompts")
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(strings.text(UiTextDiscovery.CONTEXT_TITLE), style = MaterialTheme.typography.titleMedium)
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Star, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                Text(strings.text(UiTextDiscovery.CONTEXT_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(prompts.size.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             prompts.forEachIndexed { index, prompt ->
                 key(prompt.key) {
                     if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Column(Modifier.fillMaxWidth().testTag("flight-discovery-${prompt.kind.lowercase()}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.fillMaxWidth().testTag("flight-discovery-${prompt.kind.lowercase()}"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         // The same tappable airport and sight chips (with their popups) as in the Discovery Inbox.
                         val pin = DiscoveryPromptLogic.pinOf(prompt)
                         DiscoveryPromptContent(
@@ -112,11 +123,13 @@ internal fun FlightDiscoveryPrompts(
                             if (DiscoveryPromptLogic.canAnswerStay(prompt)) {
                                 FilledTonalButton(
                                     enabled = !busy,
+                                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface),
                                     onClick = { run({ api.setFlightStayOverride(prompt.flightId, "COUNT") }, changed = true) },
                                     modifier = Modifier.testTag("flight-discovery-count")
                                 ) { Text(strings.text(UiTextDiscovery.ACTION_STAY)) }
                                 OutlinedButton(
                                     enabled = !busy,
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                                     onClick = { run({ api.setFlightStayOverride(prompt.flightId, "TRANSIT") }, changed = true) },
                                     modifier = Modifier.testTag("flight-discovery-transit")
                                 ) { Text(strings.text(UiTextDiscovery.ACTION_TRANSIT)) }
