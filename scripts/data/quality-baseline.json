@@ -1,7 +1,7 @@
 {
   "minimum_counts": {
     "population_sourced_records": 264,
-    "arrivals_sourced_records": 48,
+    "arrivals_sourced_records": 50,
     "airport_passenger_direct_source_rows": 467,
     "airport_passenger_eurostat_rows": 315,
     "airport_passenger_documented_zero_rows": 1
