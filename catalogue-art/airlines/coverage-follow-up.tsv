@@ -7,7 +7,7 @@ F3	FAD	flyadeal	https://commons.wikimedia.org/wiki/File:Flyadeal_Logo.svg	IMPORT
 U6	SVR	Ural Airlines	https://commons.wikimedia.org/wiki/File:Logo_of_the_Ural_Airlines.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 OU	CTN	Croatia Airlines	https://commons.wikimedia.org/wiki/File:Croatia_Airlines_2024_logo.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 QS	TVS	Smartwings	https://commons.wikimedia.org/wiki/File:Smartwings_logo.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
-D7	XAX	AirAsia X	https://newsroom.airasia.com/airline-airasia-logo	BLOCKED	Expected PNG/JPEG raster
+D7	XAX	AirAsia X	https://newsroom.airasia.com/airline-airasia-logo	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 QG	CTV	Citilink	https://commons.wikimedia.org/wiki/File:2012_Citilink_Logo.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 E4	ENT	Enter Air	https://commons.wikimedia.org/wiki/File:Enter_Air_logo.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 RR	RYS	Buzz	https://commons.wikimedia.org/wiki/File:Buzz_Poland_wordmark.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
@@ -15,14 +15,14 @@ RR	RYS	Buzz	https://commons.wikimedia.org/wiki/File:Buzz_Poland_wordmark.svg	IMP
 WK	EDW	Edelweiss Air	https://commons.wikimedia.org/wiki/File:Edelweiss_Air_wordmark.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 WF	WIF	Widerøe	https://commons.wikimedia.org/wiki/File:Wideroe_logo_2002.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 XC	CAI	Corendon Airlines	https://commons.wikimedia.org/wiki/File:Corendon_Airlines_Logo_2017.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
-XJ	TAX	Thai AirAsia X	https://newsroom.airasia.com/airline-airasia-logo	BLOCKED	Expected PNG/JPEG raster
-ID	BTK	Batik Air	https://airhex.com/airline-logos/batik-air/	BLOCKED	No qualified unrestricted source; commercial vendor not copied
-OD	MXD	Batik Air Malaysia	https://airhex.com/airline-logos/batik-air-malaysia/	BLOCKED	No qualified unrestricted source; commercial vendor not copied
-FM	CSH	Shanghai Airlines	https://airhex.com/airline-logos/shanghai-airlines/	BLOCKED	No qualified unrestricted source; commercial vendor not copied
+XJ	TAX	Thai AirAsia X	https://donmueang.airportthai.co.th/service/airport-guide/detail/Airlineinformation_DMK	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
+ID	BTK	Batik Air	https://kos.cambodia-airports.aero/airlines/id	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
+OD	MXD	Batik Air Malaysia	https://donmueang.airportthai.co.th/service/airport-guide/detail/Airlineinformation_DMK	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
+FM	CSH	Shanghai Airlines	https://www.shanghaiairport.com/ensh/airlines/index.html	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 FX	FDX	FedEx Express	https://commons.wikimedia.org/wiki/File:FedEx_Express.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 YX	RPA	Republic Airways	https://commons.wikimedia.org/wiki/File:Republic_Airways_2019_Logo.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 MQ	ENY	Envoy Air	https://commons.wikimedia.org/wiki/File:Envoy_air_logo.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
-SM	MSC	Air Cairo	https://commons.wikimedia.org/wiki/File:Air_Cairo_logo.svg	BLOCKED	HTTP Error 429: Your bot is making too many requests. Please reduce your request rate or contact bot-traffic@wikimedia.org (f263c81)
+SM	MSC	Air Cairo	https://commons.wikimedia.org/wiki/File:Air_Cairo_logo.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 BJ	LBT	Nouvelair	https://commons.wikimedia.org/wiki/File:Nouvelair_Logo.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 FV	SDM	Rossiya Airlines	https://commons.wikimedia.org/wiki/File:Rossiya_Airlines_logo.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required
 DP	PBD	Pobeda	https://commons.wikimedia.org/wiki/File:Logo-pobeda-en.svg	IMPORTED	Exact source and output hashes in supplemental approval ledger; visual review required

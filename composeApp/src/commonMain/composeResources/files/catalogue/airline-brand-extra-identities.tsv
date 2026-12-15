@@ -1,7 +1,9 @@
 slug	name	iata	icao	founded	ceased	brand_since	mark_sha
 extra-afl	Aeroflot	SU	AFL			2023	cb089be7dd2da6f935eb4679d42ad18c0b3a1aa8
+extra-btk	Batik Air	ID	BTK			2026	970470a5e666bf2886494b4387aa6323dbdf4e74
 extra-cai	Corendon Airlines	XC	CAI			2017	fac7f26e1609264a5500b916e7e18fc9466bac8e
 extra-cqh	Spring Airlines	9C	CQH			2021	89ab5c3e2936d4f4556de6c71b8a69bf9ca25a9e
+extra-csh	Shanghai Airlines	FM	CSH			2022	ea17a36d5e7ecbd6ef510cf24b2358060f326c8b
 extra-ctn	Croatia Airlines	OU	CTN			2024	a76b2fe348473cfc533886c04e9beed5e4dc5be1
 extra-ctv	Citilink	QG	CTV			2012	71df2e932fbf65cbf788e49005c8629ab61fb961
 extra-edw	Edelweiss Air	WK	EDW			2025	a380364c7b5050949ac22689bae0511921ac5387
@@ -10,6 +12,8 @@ extra-eny	Envoy Air	MQ	ENY			2021	fd1b00f4afcf8e534683435135a3708cb5093b41
 extra-fad	flyadeal	F3	FAD			2024	cbbebbfe1d0ed1c48fea5106eb0d7e15318ce0e9
 extra-fdx	FedEx Express	FX	FDX			2025	86da52aae9474f1690bed98355a5df058457723b
 extra-lbt	Nouvelair	BJ	LBT			2016	02b74d3d1f89e9822c079370208b25918e4b7783
+extra-msc	Air Cairo	SM	MSC			2021	0cb7dccd84568a844a1e2d6d1181f248b1323709
+extra-mxd	Batik Air Malaysia	OD	MXD			2026	e397a224eff5a7421855f2804bbd282abec19f8c
 extra-ocn	Discover Airlines	4Y	OCN			2023	34cc401f6fbbafa54f8d3aa204430e37ac100132
 extra-pbd	Pobeda	DP	PBD			2025	283a6c991f0816f681a6217a7f48081e1b7a4f85
 extra-rpa	Republic Airways	YX	RPA			2021	efdf2dbe0a972d4769bd5d4e4ebfdd3b455cf520
@@ -18,5 +22,7 @@ extra-sdm	Rossiya Airlines	FV	SDM			2021	9963652ed61d10990b0b39db40f06899fe98572
 extra-skw	SkyWest Airlines	OO	SKW			2026	afb0cb75834e737fbc23e282959593928b20d17b
 extra-svr	Ural Airlines	U6	SVR			2018	289d2decf0f8d8483083e151625b634200d15305
 extra-sxs	SunExpress	XQ	SXS			2015	5cb53c9599669fe9571edb4583ea87fc89bdb151
+extra-tax	Thai AirAsia X	XJ	TAX			2026	42476497422489fc9d0a221129fa79f2966fb0b1
 extra-tvs	Smartwings	QS	TVS			2019	61141a19b20bdc8ddde2f30abf14a59e3848a186
 extra-wif	Widerøe	WF	WIF			2025	8ebeb8f29f43c9b6ca931602bca7c2f95a0caf81
+extra-xax	AirAsia X	D7	XAX			2022	2a76f70a35af8ef5417bf02a93f0b25c465f4e7b
