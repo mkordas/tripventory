@@ -1,5 +1,6 @@
 package io.tripventory.imports.infrastructure.jdbc
 
+import io.tripventory.common.regionalFlagEmoji
 import io.tripventory.collections.application.CollectionProgressReader
 import io.tripventory.collections.application.SetProgress
 import io.tripventory.common.NotFoundException
@@ -219,13 +220,7 @@ class JdbcImportRevealRepository(
         ).associateBy { it.collectionId }
     }
 
-    private fun regionalFlagEmoji(alpha2: String): String? {
-        val code = alpha2.trim().uppercase()
-        if (code.length != 2 || code.any { it !in 'A'..'Z' }) return null
-        return buildString {
-            code.forEach { ch -> appendCodePoint(0x1F1E6 + (ch - 'A')) }
-        }
-    }
+
 
     private fun java.time.LocalDate.toKx() = LocalDate(year, monthValue, dayOfMonth)
 }

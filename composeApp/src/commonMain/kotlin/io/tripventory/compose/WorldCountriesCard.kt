@@ -59,7 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
-import io.tripventory.compose.map.rememberCollectedLandmarkPins
+import io.tripventory.compose.map.collectedLandmarkPins
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.CountryItemDto
@@ -94,8 +94,9 @@ internal fun WorldCountriesCard(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    val landmarkPins = rememberCollectedLandmarkPins(api, accountNamespace)
     val readCache = rememberOfflineReadCache(accountNamespace)
+    val sightsState = rememberOverviewSights(api, readCache, strings.language.tag, accountNamespace, countryPrefsVersion, enabled = active)
+    val landmarkPins = remember(sightsState.sights) { collectedLandmarkPins(sightsState.sights.orEmpty()) }
     var progress by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
     }
