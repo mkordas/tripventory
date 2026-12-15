@@ -419,7 +419,12 @@ private fun ExploreHubContent(
                             WorldSetMemberPreview(
                                 label = "#${sight.rank} · ${sight.name}",
                                 detail = sight.countryName,
-                                visited = sight.visited
+                                visited = sight.visited,
+                                entityId = sight.geoEntityId,
+                                unescoKind = unescoKind(sight.unescoKind),
+                                artKey = sight.illustrationAssetKey,
+                                categoryCode = sight.categoryCode,
+                                worldSetCodes = sight.worldSetCodes
                             )
                         }
                     ) to null
@@ -456,7 +461,9 @@ private fun ExploreHubContent(
                             WorldSetMemberPreview(
                                 label = "${airport.iataCode} · ${airport.name}",
                                 detail = listOfNotNull(airport.cityName, airport.countryName).joinToString(", ").ifBlank { null },
-                                visited = airport.geoEntityId in visitedIds
+                                visited = airport.geoEntityId in visitedIds,
+                                entityId = airport.geoEntityId,
+                                entityType = "AIRPORT"
                             )
                         }
                     ) to null
@@ -647,7 +654,11 @@ private fun ExploreHubContent(
         }
 
         ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections", collectionsInView)
-        CollectionsCard(api = api, accountNamespace = accountNamespace, active = active, placeCatalogue = placeCatalogue, onOpenEntity = onOpenEntity, showHeading = false)
+        CollectionsCard(api = api, accountNamespace = accountNamespace, active = active, placeCatalogue = placeCatalogue,
+            onOpenEntity = onOpenEntity, showHeading = false, representedSystemCodes = buildSet {
+                if (sights.isNotEmpty()) add("WORLD_ICONS_250")
+                if (unescoSights.isNotEmpty()) add("WORLD_UNESCO")
+            })
 
         ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)
         var airportLayerOn by remember(accountNamespace) { mutableStateOf(false) }
