@@ -63,6 +63,29 @@ class ExploreSightMapTest {
     }
 
     @Test
+    fun wideOverviewFramesTheNorthernAndSouthernContinentsWithoutWorldCopies() {
+        for (width in listOf(520, 768, 976, 1200)) {
+            for (density in listOf(1f, 2f)) {
+                val camera = MapCameraState(zoom = 1.0, preventRepeatedWorld = true)
+                camera.updateViewport(
+                    IntSize((width * density).toInt(), (sightOverviewHeightDp(width.toFloat()) * density).toInt()),
+                    density,
+                )
+                resetSightOverview(camera)
+                assertTrue(camera.visibleBounds.north >= 84.0, "Greenland must fit at width $width")
+                assertTrue(camera.visibleBounds.south <= -57.0, "Patagonia must fit at width $width")
+                assertTrue(camera.worldSizePx >= camera.viewportSize.width - 0.000001)
+                assertEquals(0.0, camera.center.lon)
+                camera.moveTo(GeoPoint(45.0, 8.0), 5.0)
+                resetSightOverview(camera)
+                assertEquals(camera.minimumZoom, camera.zoom)
+                assertTrue(camera.visibleBounds.north >= 84.0)
+            }
+        }
+        assertEquals(256f, sightOverviewHeightDp(326f))
+    }
+
+    @Test
     fun mapUsesCanonicalIdsCoordinatesAndArtworkWithoutInventingMissingLocations() {
         val mountain = sight("mountain", 45.9766, 7.6585, "sight-matterhorn")
         val missing = sight("missing", null, null, null)

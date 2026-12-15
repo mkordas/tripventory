@@ -447,12 +447,20 @@ fun App(
                             } else {
                                 Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
-                            if (!expandedLayout) {
-                                IconButton(
-                                    onClick = { showOptionsDialog = true },
-                                    modifier = Modifier.testTag("navigation-options")
-                                ) {
-                                    Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                // On a detail page the capture action belongs in chrome, not over reading or action targets.
+                                if (route is AppRoute.FlightDetail) {
+                                    IconButton(onClick = { showQuickCapture = true }, modifier = Modifier.testTag("global-quick-capture")) {
+                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                                    }
+                                }
+                                if (!expandedLayout) {
+                                    IconButton(
+                                        onClick = { showOptionsDialog = true },
+                                        modifier = Modifier.testTag("navigation-options")
+                                    ) {
+                                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                                    }
                                 }
                             }
                         }
@@ -561,7 +569,13 @@ fun App(
                             },
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
                             airportCounters = airportCounters,
-                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) }
+                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
+                            travelApi = activeTravelDataApi,
+                            onVisitsChanged = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            }
                         )
                     }
                 }
@@ -831,7 +845,7 @@ fun App(
                                     modifier = Modifier.align(Alignment.BottomStart).padding(start = 20.dp, bottom = if (compactExplore) 4.dp else 20.dp).testTag("open-sync-conflicts")
                                 ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
                             }
-                            if (!dockCapture) FloatingActionButton(
+                            if (!dockCapture && route !is AppRoute.FlightDetail) FloatingActionButton(
                                 onClick = { showQuickCapture = true },
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)

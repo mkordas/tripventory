@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
@@ -58,6 +59,28 @@ internal fun sightMapPlaces(sights: List<SightCatalogItemDto>): List<ExplorePlac
             componentPoints = emptyList(), autoVisit = AutoVisitMode.OFF,
         )
     }
+
+/** In Web Mercator the inhabited continents and Greenland span about 66% of a world
+ * in Y (84°N to 57°S). Keep a little space around that envelope for marker centres. */
+internal fun sightOverviewHeightDp(widthDp: Float): Float =
+    if (widthDp < 520f) 256f else (widthDp * 0.70f).coerceAtLeast(360f)
+
+private fun sightOverviewCenter(widthDp: Float): GeoPoint {
+    if (widthDp < 520f) return GeoPoint(15.0, 0.0)
+    val midY = (MapCameraState.latToMercatorY(84.0) + MapCameraState.latToMercatorY(-57.0)) / 2.0
+    return GeoPoint(MapCameraState.mercatorYToLat(midY), 0.0)
+}
+
+internal fun resetSightOverview(camera: MapCameraState) {
+    val widthDp = camera.viewportSize.width / camera.density
+    camera.moveTo(sightOverviewCenter(widthDp), camera.minimumZoom)
+}
+
+private fun atSightOverview(camera: MapCameraState, widthDp: Float): Boolean {
+    val center = sightOverviewCenter(widthDp)
+    return abs(camera.zoom - camera.minimumZoom) < 1e-6 &&
+        abs(camera.center.lat - center.lat) < 1e-6 && abs(camera.center.lon) < 1e-6
+}
 
 /** The offline atlas carries national outlines, not local street/terrain detail. */
 internal fun fitSightSearch(camera: MapCameraState, points: List<GeoPoint>) {
@@ -88,6 +111,8 @@ internal fun ExploreSightMap(
     var viewport by remember { mutableStateOf(GeoBounds.WORLD to 1) }
     var previousQuery by remember { mutableStateOf("") }
     var beforeSearch by remember { mutableStateOf(camera.center to camera.zoom) }
+    var beforeSearchWasOverview by remember { mutableStateOf(true) }
+    var overviewWidthDp by remember { mutableStateOf(0f) }
     var overlapMembers by remember(places) { mutableStateOf<List<String>>(emptyList()) }
     val mappedPoints = remember(places) { places.mapNotNull { it.primaryPoint } }
     val focusedSight = if (query.isNotBlank() && mappedPoints.size == 1) {
@@ -106,11 +131,23 @@ internal fun ExploreSightMap(
     LaunchedEffect(query, mappedPoints, camera.viewportSize) {
         if (camera.viewportSize.width <= 0) return@LaunchedEffect
         val currentQuery = query.trim()
+        val widthDp = camera.viewportSize.width / camera.density
         if (currentQuery.isNotEmpty()) {
-            if (previousQuery.isEmpty()) beforeSearch = camera.center to camera.zoom
+            if (previousQuery.isEmpty()) {
+                beforeSearchWasOverview = overviewWidthDp == 0f || atSightOverview(camera, overviewWidthDp)
+                beforeSearch = camera.center to camera.zoom
+            }
             fitSightSearch(camera, mappedPoints)
-        } else if (previousQuery.isNotEmpty()) {
-            camera.moveTo(beforeSearch.first, beforeSearch.second)
+        } else {
+            if (previousQuery.isNotEmpty()) {
+                if (beforeSearchWasOverview) resetSightOverview(camera)
+                else camera.moveTo(beforeSearch.first, beforeSearch.second)
+            } else if (overviewWidthDp == 0f ||
+                (widthDp != overviewWidthDp && atSightOverview(camera, overviewWidthDp))
+            ) {
+                resetSightOverview(camera)
+            }
+            overviewWidthDp = widthDp
         }
         previousQuery = currentQuery
         viewport = camera.visibleBounds to camera.integerZoom
@@ -158,7 +195,7 @@ internal fun ExploreSightMap(
                 val mapHeight = if (query.isNotBlank()) {
                     if (compact) 204.dp else 232.dp
                 } else {
-                    if (compact) 256.dp else 360.dp
+                    sightOverviewHeightDp(maxWidth.value).dp
                 }
                 Box(Modifier.fillMaxWidth().height(mapHeight).clip(RoundedCornerShape(14.dp))) {
                     ExploreMap(
@@ -220,7 +257,7 @@ internal fun ExploreSightMap(
                             IconButton(
                                 onClick = {
                                     if (query.isNotBlank()) fitSightSearch(camera, mappedPoints)
-                                    else camera.moveTo(GeoPoint(15.0, 0.0), camera.minimumZoom)
+                                    else resetSightOverview(camera)
                                     viewport = camera.visibleBounds to camera.integerZoom
                                     overlapMembers = emptyList()
                                 },
