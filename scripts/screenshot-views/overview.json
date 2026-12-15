@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "dark-only-overview-wide",
+      "desktop"
+    ],
+    [
+      "dark-only-overview-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

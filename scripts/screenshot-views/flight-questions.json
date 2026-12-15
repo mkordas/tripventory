@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "flight-questions-wide-dark",
+      "desktop"
+    ],
+    [
+      "flight-questions-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

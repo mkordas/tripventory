@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "airport-weather-wide",
+      "desktop"
+    ],
+    [
+      "airport-weather-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

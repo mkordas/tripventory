@@ -122,6 +122,22 @@ class ScreenshotSelectionTest(unittest.TestCase):
             with self.subTest(invalid=invalid), patch.object(screens, "gh", return_value=response(invalid)), self.assertRaises(ValueError):
                 screens.registry_at("owner/repo", revision)
 
+    def test_distributed_manifest_auto_mapping(self):
+        registry = screens.parse_manifests({
+            "new-screen": b'{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"]}'
+        })
+        changed = "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"
+        self.assertEqual(screens.select("auto", [changed], views=registry), (["new-phone"], []))
+        self.assertEqual(screens.select("auto", ["scripts/screenshot-views/new-screen.json"], views=registry), (["new-phone"], []))
+        self.assertEqual(screens.select("new-screen mobile", [], views=registry), (["new-phone"], []))
+        for invalid in (
+            b'{"checkpoints":[["new-phone","mobile"]],"paths":["/etc/*"]}',
+            b'{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/../*"]}',
+            b'{"checkpoints":[["new-phone","mobile"]],"paths":[],"paths":[]}',
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                screens.parse_manifests({"new-screen": invalid})
+
     @patch.object(screens, "registry_at", return_value=screens.VIEWS)
     def test_live_pr_scope_and_plan_changes(self, _registry):
         head = "a" * 40

@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "trips-wide",
+      "desktop"
+    ],
+    [
+      "trips-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

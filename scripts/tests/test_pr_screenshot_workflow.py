@@ -40,6 +40,16 @@ elif "/contents/scripts/pr-screenshots.py?ref=" in endpoint:
     if state.get("registry_source"):
         source = state["registry_source"].encode()
     print(json.dumps({"encoding": "base64", "type": "file", "size": len(source), "content": base64.b64encode(source).decode()}))
+elif "/contents/scripts/screenshot-views" in endpoint:
+    directory = Path(os.environ["FAKE_REGISTRY"]).parent / "screenshot-views"
+    manifests = {file.name: file.read_bytes() for file in directory.glob("*.json")}
+    manifests.update({name: source.encode() for name, source in state.get("manifests", {}).items()})
+    name = endpoint.split("?")[0].rsplit("/", 1)[-1]
+    if name == "screenshot-views":
+        print(json.dumps([{"name": name, "type": "file", "size": len(raw)} for name, raw in manifests.items()]))
+    else:
+        raw = manifests[name]
+        print(json.dumps({"encoding": "base64", "type": "file", "size": len(raw), "content": base64.b64encode(raw).decode()}))
 elif "/git/ref/heads/" in endpoint:
     ref = endpoint.rsplit("/", 1)[-1]
     pr = state["pr"]
@@ -56,7 +66,7 @@ elif "/git/commits/" in endpoint:
 elif "/collaborators/" in endpoint:
     print(state["permission"])
 elif "/pulls/" in endpoint and endpoint.endswith("/files?per_page=100"):
-    print(json.dumps([[]]))
+    print(json.dumps([state.get("files", [])]))
 elif "/pulls/" in endpoint:
     if "PATCH" in args:
         state["pr"]["body"] = next(a[5:] for a in args if a.startswith("body="))
@@ -150,6 +160,20 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                                 cwd=ROOT, env=self.env, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads((directory / "plan.json").read_text())["viewports"], {"new-phone": "mobile"})
+
+    def test_new_json_manifest_is_automatically_selected(self):
+        self.data["manifests"] = {"new-screen.json": '{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"]}'}
+        self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"}]
+        self.data["pr"]["changed_files"] = 1
+        self.data["pr"]["body"] = "Screenshots: auto"
+        self.prepare({"action": "created"})
+        directory = self.root / "evidence"
+        result = subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "plan",
+                                 "--repo", "owner/repo", "--pr", "42", "--head", HEAD,
+                                 "--base", BASE, "--revision", REV, "--dir", str(directory)],
+                                cwd=ROOT, env=self.env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads((directory / "plan.json").read_text())["views"], ["new-phone"])
 
     def test_command_retries_when_test_merge_has_newer_base(self):
         new_base = "d" * 40

@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    [
+      "flight-detail-wordmark-wide-dark",
+      "desktop"
+    ],
+    [
+      "flight-detail-wordmark-phone-dark",
+      "mobile"
+    ],
+    [
+      "flight-detail-wordmark-phone-dark-3x",
+      "mobile-3x"
+    ]
+  ],
+  "paths": []
+}

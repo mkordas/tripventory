@@ -1,0 +1,21 @@
+{
+  "checkpoints": [
+    [
+      "flight-nearby-sights-wide-dark",
+      "desktop"
+    ],
+    [
+      "flight-nearby-sight-dialog-dark",
+      "desktop"
+    ],
+    [
+      "flight-nearby-sights-phone-dark",
+      "mobile"
+    ],
+    [
+      "flight-nearby-visit-dialog-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

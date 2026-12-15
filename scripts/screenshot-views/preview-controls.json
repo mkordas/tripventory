@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "preview-controls-wide-light",
+      "desktop"
+    ],
+    [
+      "preview-controls-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

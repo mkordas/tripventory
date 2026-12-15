@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "rarest-finds-wide-dark",
+      "desktop"
+    ],
+    [
+      "rarest-finds-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

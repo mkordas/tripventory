@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "atlas-header-wide-dark",
+      "desktop"
+    ],
+    [
+      "atlas-header-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

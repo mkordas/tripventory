@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    [
+      "web-startup-wide",
+      "desktop"
+    ],
+    [
+      "web-startup-phone",
+      "mobile"
+    ],
+    [
+      "web-startup-error",
+      "desktop"
+    ]
+  ],
+  "paths": []
+}

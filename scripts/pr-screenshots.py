@@ -4,6 +4,8 @@ import argparse
 import ast
 import base64
 import hashlib
+from fnmatch import fnmatchcase
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import re
@@ -12,32 +14,8 @@ import sys
 import time
 from urllib.parse import quote
 
-# Stable view groups, in review order. Each entry is (checkpoint, viewport).
-VIEWS = {
-    "quick-capture": [("quick-capture-wide", "desktop"), ("quick-capture-phone", "mobile"), ("quick-story-wide", "desktop"), ("quick-story-phone", "mobile")],
-    "web-startup": [("web-startup-wide", "desktop"), ("web-startup-phone", "mobile"), ("web-startup-error", "desktop")],
-    "preview-controls": [("preview-controls-wide-light", "desktop"), ("preview-controls-phone-dark", "mobile")],
-    "overview": [("dark-only-overview-wide", "desktop"), ("dark-only-overview-phone", "mobile")],
-    "localization-pl": [("overview-polish-phone", "mobile"), ("explore-polish-phone", "mobile"), ("explore-polish-wide", "desktop"), ("memory-hunt-polish-phone", "mobile"), ("flight-detail-polish-phone", "mobile")],
-    "flights": [("flight-list-wide", "desktop"), ("flight-list-phone", "mobile")],
-    "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile"), ("flight-detail-airport-details-wide-dark", "desktop"), ("flight-detail-source-phone-dark", "mobile")],
-    "flight-questions": [("flight-questions-wide-dark", "desktop"), ("flight-questions-phone-dark", "mobile")],
-    "flight-nearby-sights": [("flight-nearby-sights-wide-dark", "desktop"), ("flight-nearby-sight-dialog-dark", "desktop"), ("flight-nearby-sights-phone-dark", "mobile"), ("flight-nearby-visit-dialog-phone-dark", "mobile")],
-    "airline-brand": [("flight-detail-wordmark-wide-dark", "desktop"), ("flight-detail-wordmark-phone-dark", "mobile"), ("flight-detail-wordmark-phone-dark-3x", "mobile-3x")],
-    "airport-weather": [("airport-weather-wide", "desktop"), ("airport-weather-phone", "mobile")],
-    "atlas-header": [("atlas-header-wide-dark", "desktop"), ("atlas-header-phone-dark", "mobile")],
-    "airport-card": [("airport-card-wide", "desktop"), ("airport-card-phone", "mobile")],
-    "airport-connections": [("airport-connections-wide", "desktop"), ("airport-connections-phone", "mobile")],
-    "rarest-finds": [("rarest-finds-wide-dark", "desktop"), ("rarest-finds-phone-dark", "mobile")],
-    "memory-hunt": [("memory-hunt-wide-dark", "desktop"), ("memory-hunt-phone-dark", "mobile")],
-    "country-compare": [("country-compare-wide-dark", "desktop"), ("country-compare-phone-dark", "mobile")],
-    "airport-contacts": [("airport-contacts-wide-dark", "desktop"), ("airport-contacts-map-marked-wide-dark", "desktop"), ("airport-contacts-phone-dark", "mobile")],
-    "collections": [("collections-wide", "desktop"), ("collections-phone", "mobile")],
-    "unesco": [("unesco-collection-desktop", "desktop"), ("unesco-filtered-desktop", "desktop"), ("unesco-filtered-mobile-dark", "mobile")],
-    "explore": [("explore-wide", "desktop"), ("explore-phone", "mobile")],
-    "trips": [("trips-wide", "desktop"), ("trips-phone", "mobile")],
-    "visits": [("visits-wide", "desktop"), ("visits-phone", "mobile")],
-}
+# Legacy auto rules are retained for existing screens. New groups declare their own paths.
+REGISTRY_DIR = "scripts/screenshot-views"
 # Ordered: specific names win over generic names. Shared UI changes deliberately fan out.
 RULES = [
     (r"quickcapture|pastetraveltextcard", ("quick-capture",)),
@@ -69,6 +47,75 @@ FIELD = re.compile(r"(?im)^[ \t]*Screenshots:[ \t]*([^\r\n]*)$")
 LEGACY = re.compile(r"(?m)^[ \t]*<!-- pr-evidence-views:[ \t]*(.*?)[ \t]*-->[ \t]*\r?$")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 MAX_IMAGES = 12
+MAX_GROUPS = 128
+MAX_MANIFEST = 16 * 1024
+PATH_PATTERN = re.compile(r"[A-Za-z0-9_./*?\-]{1,200}")
+
+
+class Registry(dict):
+    def __init__(self):
+        super().__init__()
+        self.paths = {}
+
+
+def validate_registry(table):
+    if not isinstance(table, dict) or not 0 < len(table) <= MAX_GROUPS:
+        raise ValueError("Invalid screenshot group count.")
+    seen = set()
+    for group, entries in table.items():
+        if not isinstance(group, str) or len(group) > 80 or not ID.fullmatch(group) or not isinstance(entries, list) or not entries or len(entries) > 32:
+            raise ValueError("Invalid screenshot group.")
+        for entry in entries:
+            if not isinstance(entry, tuple) or len(entry) != 2:
+                raise ValueError("Invalid screenshot checkpoint.")
+            name, viewport = entry
+            if not isinstance(name, str) or len(name) > 100 or not ID.fullmatch(name) or name in seen or viewport not in ("desktop", "mobile", "mobile-3x"):
+                raise ValueError("Invalid or duplicate screenshot checkpoint.")
+            seen.add(name)
+    return table
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON field: " + key)
+        result[key] = value
+    return result
+
+
+def parse_manifests(documents):
+    registry = Registry()
+    for group, raw in sorted(documents.items()):
+        if not 0 < len(raw) <= MAX_MANIFEST:
+            raise ValueError("Missing or oversized screenshot manifest: " + group)
+        document = json.loads(raw, object_pairs_hook=unique_object)
+        if not isinstance(document, dict) or set(document) != {"checkpoints", "paths"}:
+            raise ValueError("Invalid screenshot manifest fields: " + group)
+        checkpoints, patterns = document["checkpoints"], document["paths"]
+        if not isinstance(checkpoints, list) or any(not isinstance(entry, list) or len(entry) != 2 for entry in checkpoints):
+            raise ValueError("Invalid checkpoint list: " + group)
+        if not isinstance(patterns, list) or len(patterns) > 32 or any(
+            not isinstance(pattern, str) or not PATH_PATTERN.fullmatch(pattern)
+            or pattern.startswith("/") or ".." in pattern.split("/") or pattern.count("*") > 6
+            or not pattern.startswith(("composeApp/src/", "e2eTest/src/"))
+            for pattern in patterns
+        ):
+            raise ValueError("Invalid screenshot path patterns: " + group)
+        registry[group] = [tuple(entry) for entry in checkpoints]
+        registry.paths[group] = [pattern.lower() for pattern in patterns]
+    return validate_registry(registry)
+
+
+def load_local_registry():
+    directory = Path(__file__).resolve().parent / "screenshot-views"
+    files = sorted(directory.glob("*.json"))
+    if not 0 < len(files) <= MAX_GROUPS or any(file.is_symlink() or not file.is_file() or file.stat().st_size > MAX_MANIFEST for file in files):
+        raise ValueError("Invalid local screenshot registry.")
+    return parse_manifests({file.stem: file.read_bytes() for file in files})
+
+
+VIEWS = load_local_registry()
 
 def ui_path(path):
     return bool(re.match(r"composeApp/src/(?:commonMain|wasmJsMain)/", path)) or (
@@ -104,6 +151,18 @@ def select(spec, files, views=None):
                     selected.append(name)
     if spec in ("", "auto"):
         for path in sorted(set(files)):
+            # A new or edited manifest is itself an explicit request to capture its group.
+            if path.startswith(REGISTRY_DIR + "/") and path.endswith(".json"):
+                group = Path(path).stem
+                if group in catalogue:
+                    add(group)
+                continue
+            mapped = [group for group, patterns in getattr(catalogue, "paths", {}).items()
+                      if any(fnmatchcase(path.lower(), pattern) for pattern in patterns)]
+            if mapped:
+                for group in mapped:
+                    add(group)
+                continue
             if not ui_path(path):
                 continue
             # Match source-relative path, not repository/package name.
@@ -149,45 +208,55 @@ def select(spec, files, views=None):
 def gh(*args):
     return json.loads(subprocess.check_output(["gh", "api", *args], text=True))
 
-def registry_at(repo, revision):
-    """Read only the literal VIEWS data from the tested commit, never execute its Python.
-
-    The trusted engine retains its automatic path rules. New PR-only groups can
-    be explicitly selected without first merging their code into the default branch.
-    """
-    if not re.fullmatch(r"[0-9a-f]{40}", revision):
-        raise ValueError("Invalid registry revision.")
-    response = gh(f"repos/{repo}/contents/scripts/pr-screenshots.py?ref={revision}")
-    if response.get("encoding") != "base64" or response.get("type") != "file" or not 0 < response.get("size", 0) <= 128 * 1024:
-        raise ValueError("Missing or oversized tested screenshot registry.")
+def decode_file(response, limit):
+    if response.get("encoding") != "base64" or response.get("type") != "file" or not 0 < response.get("size", 0) <= limit:
+        raise ValueError("Missing or oversized tested screenshot registry file.")
     source = base64.b64decode("".join(response["content"].split()), validate=True)
     if len(source) != response["size"]:
-        raise ValueError("Incomplete tested screenshot registry.")
+        raise ValueError("Incomplete tested screenshot registry file.")
+    return source
+
+
+def registry_at(repo, revision):
+    """Read immutable declarations as data, supporting old literal registries."""
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Invalid registry revision.")
+    source = decode_file(gh(f"repos/{repo}/contents/scripts/pr-screenshots.py?ref={revision}"), 128 * 1024)
     tree = ast.parse(source)
     values = [
         node.value for node in tree.body
         if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "VIEWS" for target in node.targets)
     ]
     if len(values) != 1:
-        raise ValueError("Tested screenshot registry must declare one literal VIEWS table.")
+        raise ValueError("Tested screenshot registry must declare one VIEWS table.")
+    value = values[0]
+    if isinstance(value, ast.Call) and isinstance(value.func, ast.Name) and value.func.id == "load_local_registry" and not value.args and not value.keywords:
+        listing = gh(f"repos/{repo}/contents/{REGISTRY_DIR}?ref={revision}")
+        if not isinstance(listing, list) or not 0 < len(listing) <= MAX_GROUPS:
+            raise ValueError("Invalid tested manifest directory.")
+        names = []
+        for entry in listing:
+            name = entry.get("name", "")
+            if entry.get("type") != "file" or not name.endswith(".json") or not ID.fullmatch(name[:-5]) or name in names or not 0 < entry.get("size", 0) <= MAX_MANIFEST:
+                raise ValueError("Invalid tested screenshot manifest entry.")
+            names.append(name)
+
+        def read(name):
+            response = gh(f"repos/{repo}/contents/{REGISTRY_DIR}/{name}?ref={revision}")
+            return name[:-5], decode_file(response, MAX_MANIFEST)
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            return parse_manifests(dict(pool.map(read, sorted(names))))
+    if not isinstance(value, ast.Dict) or len(value.keys) > MAX_GROUPS:
+        raise ValueError("Tested screenshot registry must contain only literal data.")
     try:
-        table = ast.literal_eval(values[0])
+        keys = [ast.literal_eval(key) for key in value.keys]
+        if len(set(keys)) != len(keys):
+            raise ValueError("Duplicate legacy screenshot group.")
+        table = ast.literal_eval(value)
     except (ValueError, TypeError, RecursionError) as error:
         raise ValueError("Tested screenshot registry must contain only literal data.") from error
-    if not isinstance(table, dict) or not 0 < len(table) <= 128:
-        raise ValueError("Invalid screenshot group count.")
-    seen = set()
-    for group, entries in table.items():
-        if not isinstance(group, str) or len(group) > 80 or not ID.fullmatch(group) or not isinstance(entries, list) or not entries or len(entries) > 32:
-            raise ValueError("Invalid screenshot group.")
-        for entry in entries:
-            if not isinstance(entry, tuple) or len(entry) != 2:
-                raise ValueError("Invalid screenshot checkpoint.")
-            name, viewport = entry
-            if not isinstance(name, str) or len(name) > 100 or not ID.fullmatch(name) or name in seen or viewport not in ("desktop", "mobile", "mobile-3x"):
-                raise ValueError("Invalid or duplicate screenshot checkpoint.")
-            seen.add(name)
-    return table
+    return validate_registry(table)
 
 
 class StalePlan(ValueError):

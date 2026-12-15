@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "explore-wide",
+      "desktop"
+    ],
+    [
+      "explore-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

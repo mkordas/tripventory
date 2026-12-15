@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "country-compare-wide-dark",
+      "desktop"
+    ],
+    [
+      "country-compare-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "collections-wide",
+      "desktop"
+    ],
+    [
+      "collections-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

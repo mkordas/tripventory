@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "flight-list-wide",
+      "desktop"
+    ],
+    [
+      "flight-list-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

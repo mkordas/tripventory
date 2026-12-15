@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "memory-hunt-wide-dark",
+      "desktop"
+    ],
+    [
+      "memory-hunt-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}
