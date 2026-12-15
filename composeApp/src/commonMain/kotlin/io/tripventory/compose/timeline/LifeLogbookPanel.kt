@@ -1,5 +1,6 @@
 package io.tripventory.compose.timeline
 
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -143,12 +144,17 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
         OnThisDaySection(api, readCache, onOpenMemory, memory,
             refreshKey = attempt, showIndependentFailure = state.loaded, featured = true)
         if (onWrapUp != null && (state.loaded || state.entries.isNotEmpty())) {
-            TextButton(
-                onClick = { focus.clearFocus(force = true); wrapExpanded = !wrapExpanded },
-                modifier = Modifier.testTag("logbook-wrap-toggle")
-            ) {
-                Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP), modifier = Modifier.padding(start = 8.dp))
+            DisableSelection {
+                TextButton(
+                    onClick = { focus.clearFocus(force = true); wrapExpanded = !wrapExpanded },
+                    modifier = Modifier.fillMaxWidth().testTag("logbook-wrap-toggle")
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP), modifier = Modifier.weight(1f).padding(start = 8.dp))
+                        Text(if (wrapExpanded) "⌃" else "⌄", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
             }
             if (wrapExpanded) {
                 io.tripventory.compose.StepDateRangeField(wrapFrom, wrapTo, { f, t -> wrapFrom = f; wrapTo = t }, strings.text(UiTextWorld.LOGBOOK_WRAP_UP), "logbook-wrap-range", Modifier.fillMaxWidth())

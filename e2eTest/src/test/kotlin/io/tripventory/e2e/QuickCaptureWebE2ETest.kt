@@ -72,7 +72,10 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.locator("#trip-mode-TRAIN").clickCompose()
         val city = page.locator("#road-trip-city-search")
         assertThat(city).isVisible()
-        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        assertThat(city).isEditable()
+        // Mode selection enables the editor before the asynchronous
+        // bring-into-view and focus transfer finish. Wait for real focus.
+        assertThat(city).isFocused()
         page.keyboard().insertText("Paris")
         assertThat(city).containsText("Paris")
     }

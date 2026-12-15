@@ -70,10 +70,24 @@ class LogbookWebE2ETest : WebE2ESupport() {
         val row = rows.first()
         assertThat(row).containsText("LH1364")
         page.locator("#logbook-on-this-day-entry").first().waitFor()
-        page.locator("#logbook-wrap-toggle").clickCompose()
-        page.locator("#logbook-wrap-range").waitFor()
-        page.locator("#logbook-wrap-toggle").clickCompose()
-        page.locator("#logbook-wrap-range").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        val toggle = page.locator("#logbook-wrap-toggle")
+        val range = page.locator("#logbook-wrap-range")
+        toggle.clickCompose()
+        range.waitFor()
+        // The range insertion remeasures the lazy list. Wait for the target to
+        // settle before the second pointer action instead of clicking stale bounds.
+        var previous = toggle.boundingBox()
+        var stable = 0
+        page.waitForCondition {
+            val current = toggle.boundingBox()
+            stable = if (current != null && previous != null &&
+                kotlin.math.abs(current.y - previous!!.y) < 1.0 &&
+                kotlin.math.abs(current.height - previous!!.height) < 1.0) stable + 1 else 0
+            previous = current
+            stable >= 3
+        }
+        toggle.clickCompose()
+        range.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         row.clickCompose()
         assertThat(page.locator("#flight-detail-number")).hasText("LH1364")
         page.locator("#flight-detail-back").clickCompose()
