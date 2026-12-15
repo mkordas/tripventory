@@ -176,8 +176,10 @@ fun PlaceArt(
             drawing = store.get(artKey)
         }
     }
-    val readyCallback by androidx.compose.runtime.rememberUpdatedState(onArtReady)
-    LaunchedEffect(drawing, artKey) { readyCallback?.invoke(drawing != null) }
+    if (onArtReady != null) {
+        val readyCallback by androidx.compose.runtime.rememberUpdatedState(onArtReady)
+        LaunchedEffect(drawing, artKey) { readyCallback(drawing != null) }
+    }
     val lod = ArtLod.forSize(size)
     val effectiveProgress = if (reducedMotion) 1f else progress.coerceIn(0f, 1f)
     val semanticsModifier = if (contentDescription != null) {

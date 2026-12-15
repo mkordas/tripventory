@@ -1,5 +1,7 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.ui.unit.IntSize
+import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExploreQuery
@@ -9,12 +11,32 @@ import io.tripventory.shared.explore.MapNode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ExploreSightMapTest {
     private fun sight(id: String, lat: Double?, lon: Double?, art: String?) = SightCatalogItemDto(
         catalogEntryId = id, geoEntityId = id, rank = 1, categoryCode = "MOUNTAIN",
         name = id, illustrationAssetKey = art, visited = false, latitude = lat, longitude = lon,
     )
+
+    @Test
+    fun searchFitsRegionalContextOnPhoneAndDesktop() {
+        val matterhorn = GeoPoint(45.9766, 7.6585)
+        for (size in listOf(IntSize(320, 204), IntSize(900, 232))) {
+            val camera = MapCameraState()
+            camera.updateViewport(size, 1f)
+            fitSightSearch(camera, listOf(matterhorn))
+            assertEquals(5.0, camera.zoom)
+            assertTrue(kotlin.math.abs(camera.center.lat - matterhorn.lat) < 0.000001)
+            assertTrue(kotlin.math.abs(camera.center.lon - matterhorn.lon) < 0.000001)
+            assertTrue(camera.visibleBounds.north - camera.visibleBounds.south > 5.0)
+            fitSightSearch(camera, listOf(matterhorn, GeoPoint(45.99, 7.66)))
+            assertTrue(camera.zoom <= 6.0)
+            val previous = camera.center to camera.zoom
+            fitSightSearch(camera, emptyList())
+            assertEquals(previous, camera.center to camera.zoom)
+        }
+    }
 
     @Test
     fun mapUsesCanonicalIdsCoordinatesAndArtworkWithoutInventingMissingLocations() {

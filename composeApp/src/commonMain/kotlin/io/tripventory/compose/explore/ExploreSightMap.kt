@@ -58,6 +58,17 @@ internal fun sightMapPlaces(sights: List<SightCatalogItemDto>): List<ExplorePlac
         )
     }
 
+/** The offline atlas carries national outlines, not local street/terrain detail. */
+internal fun fitSightSearch(camera: MapCameraState, points: List<GeoPoint>) {
+    if (points.isEmpty()) return
+    if (points.size == 1) {
+        camera.moveTo(points.single(), 5.0)
+    } else {
+        camera.fit(GeoBounds.fromPoints(points))
+        if (camera.zoom > 6.0) camera.moveTo(camera.center, 6.0)
+    }
+}
+
 @Composable
 internal fun ExploreSightMap(
     sights: List<SightCatalogItemDto>,
@@ -81,16 +92,6 @@ internal fun ExploreSightMap(
     val focusedSight = if (query.isNotBlank() && mappedPoints.size == 1) {
         sights.firstOrNull { it.geoEntityId == places.firstOrNull { place -> place.isMappable }?.id }
     } else null
-    fun fitSearch() {
-        if (mappedPoints.isEmpty()) return
-        if (mappedPoints.size == 1) {
-            // Offline country outlines have no street-level geometry. Show the region.
-            camera.moveTo(mappedPoints.single(), 6.0)
-        } else {
-            camera.fit(GeoBounds.fromPoints(mappedPoints))
-            if (camera.zoom > 7.0) camera.moveTo(camera.center, 7.0)
-        }
-    }
     val mappedVisited = remember(places, state) {
         places.count {
             it.isMappable && when (state.inkStateOf(it.id)) {
@@ -106,7 +107,7 @@ internal fun ExploreSightMap(
         val currentQuery = query.trim()
         if (currentQuery.isNotEmpty()) {
             if (previousQuery.isEmpty()) beforeSearch = camera.center to camera.zoom
-            fitSearch()
+            fitSightSearch(camera, mappedPoints)
         } else if (previousQuery.isNotEmpty()) {
             camera.moveTo(beforeSearch.first, beforeSearch.second)
         }
@@ -158,66 +159,66 @@ internal fun ExploreSightMap(
                     if (maxWidth < 520.dp) 256.dp else 288.dp
                 }
                 Box(Modifier.fillMaxWidth().height(mapHeight).clip(RoundedCornerShape(14.dp))) {
-                ExploreMap(
-                    camera = camera, nodes = nodes, selectedId = null,
-                    modifier = Modifier.matchParentSize().testTag("explore-sight-map"),
-                    nodeMetadata = metadata,
-                    wheelZoomRequiresModifier = true,
-                    showSinglePlaceLabel = focusedSight != null,
-                    onSettled = { bounds, zoom -> viewport = bounds to zoom; overlapMembers = emptyList() },
-                    onTap = { node ->
-                        when (node) {
-                            is MapNode.Place -> onOpen(node.id)
-                            is MapNode.Cluster -> {
-                                if (node.isOverlap || camera.integerZoom == MapCameraState.MAX_ZOOM.toInt()) {
-                                    overlapMembers = node.memberIds
-                                } else {
-                                    val previousZoom = camera.zoom
-                                    camera.fit(node.bounds)
-                                    if (camera.zoom <= previousZoom) camera.moveTo(GeoPoint(node.lat, node.lon), previousZoom + 1.0)
-                                    viewport = camera.visibleBounds to camera.integerZoom
-                                    overlapMembers = emptyList()
+                    ExploreMap(
+                        camera = camera, nodes = nodes, selectedId = null,
+                        modifier = Modifier.matchParentSize().testTag("explore-sight-map"),
+                        nodeMetadata = metadata,
+                        wheelZoomRequiresModifier = true,
+                        showSinglePlaceLabel = focusedSight != null,
+                        onSettled = { bounds, zoom -> viewport = bounds to zoom; overlapMembers = emptyList() },
+                        onTap = { node ->
+                            when (node) {
+                                is MapNode.Place -> onOpen(node.id)
+                                is MapNode.Cluster -> {
+                                    if (node.isOverlap || camera.integerZoom == MapCameraState.MAX_ZOOM.toInt()) {
+                                        overlapMembers = node.memberIds
+                                    } else {
+                                        val previousZoom = camera.zoom
+                                        camera.fit(node.bounds)
+                                        if (camera.zoom <= previousZoom) camera.moveTo(GeoPoint(node.lat, node.lon), previousZoom + 1.0)
+                                        viewport = camera.visibleBounds to camera.integerZoom
+                                        overlapMembers = emptyList()
+                                    }
                                 }
                             }
+                        },
+                    )
+                    Surface(
+                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Column {
+                            IconButton(
+                                onClick = {
+                                    camera.moveTo(camera.center, camera.zoom + 1.0)
+                                    viewport = camera.visibleBounds to camera.integerZoom
+                                    overlapMembers = emptyList()
+                                },
+                                enabled = camera.zoom < MapCameraState.MAX_ZOOM,
+                                modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN) }.testTag("explore-map-zoom-in"),
+                            ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+                            IconButton(
+                                onClick = {
+                                    camera.moveTo(camera.center, camera.zoom - 1.0)
+                                    viewport = camera.visibleBounds to camera.integerZoom
+                                    overlapMembers = emptyList()
+                                },
+                                enabled = camera.zoom > MapCameraState.MIN_ZOOM,
+                                modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT) }.testTag("explore-map-zoom-out"),
+                            ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+                            IconButton(
+                                onClick = {
+                                    if (query.isNotBlank()) fitSightSearch(camera, mappedPoints)
+                                    else camera.moveTo(GeoPoint(25.0, 15.0), 1.0)
+                                    viewport = camera.visibleBounds to camera.integerZoom
+                                    overlapMembers = emptyList()
+                                },
+                                modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }.testTag("explore-map-reset"),
+                            ) { Text("↺", style = MaterialTheme.typography.titleLarge) }
                         }
-                    },
-                )
-                Surface(
-                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ) {
-                    Column {
-                        IconButton(
-                            onClick = {
-                                camera.moveTo(camera.center, camera.zoom + 1.0)
-                                viewport = camera.visibleBounds to camera.integerZoom
-                                overlapMembers = emptyList()
-                            },
-                            enabled = camera.zoom < MapCameraState.MAX_ZOOM,
-                            modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN) }.testTag("explore-map-zoom-in"),
-                        ) { Text("+", style = MaterialTheme.typography.titleLarge) }
-                        IconButton(
-                            onClick = {
-                                camera.moveTo(camera.center, camera.zoom - 1.0)
-                                viewport = camera.visibleBounds to camera.integerZoom
-                                overlapMembers = emptyList()
-                            },
-                            enabled = camera.zoom > MapCameraState.MIN_ZOOM,
-                            modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT) }.testTag("explore-map-zoom-out"),
-                        ) { Text("−", style = MaterialTheme.typography.titleLarge) }
-                        IconButton(
-                            onClick = {
-                                if (query.isNotBlank()) fitSearch()
-                                else camera.moveTo(GeoPoint(25.0, 15.0), 1.0)
-                                viewport = camera.visibleBounds to camera.integerZoom
-                                overlapMembers = emptyList()
-                            },
-                            modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }.testTag("explore-map-reset"),
-                        ) { Text("↺", style = MaterialTheme.typography.titleLarge) }
                     }
                 }
-            }
             }
             overlapMembers.forEach { id ->
                 index.findById(id)?.let { place ->

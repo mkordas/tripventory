@@ -87,7 +87,7 @@ internal fun EntityGeometryMap(
     }
     val markerDrawing = drawing?.takeIf { markerPoint != null }
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val height = if (markerDrawing != null) (maxWidth * 0.46f).coerceIn(180.dp, 240.dp)
+        val height = if (markerPoint != null && !artKey.isNullOrBlank()) (maxWidth * 0.46f).coerceIn(180.dp, 240.dp)
             else (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)

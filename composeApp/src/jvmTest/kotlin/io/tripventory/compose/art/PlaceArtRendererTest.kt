@@ -236,6 +236,38 @@ class PlaceArtRendererTest {
     }
 
     @Test
+    fun detailArtworkCanUseCardSurfaceWithoutASecondPlate() {
+        val store = fixtureStore()
+        val sizePx = 128
+        fun render(background: Boolean): IntArray {
+            val scene = ImageComposeScene(sizePx, sizePx, density = Density(1f, 1f)) {
+                CompositionLocalProvider(LocalPlaceArtStore provides store) {
+                    PlaceArt(
+                        artKey = "sight-matterhorn",
+                        category = CollectibleCategory.MOUNTAIN_PEAK,
+                        state = InkState.INKED,
+                        size = sizePx.dp,
+                        plateBackground = background,
+                    )
+                }
+            }
+            return try {
+                scene.render(0L).use { image ->
+                    IntArray(sizePx * sizePx).also { image.toComposeImageBitmap().readPixels(it) }
+                }
+            } finally {
+                scene.close()
+            }
+        }
+        val integrated = render(false)
+        val framed = render(true)
+        val top = sizePx * 2 + sizePx / 2
+        assertEquals(0, integrated[top] ushr 24)
+        assertTrue(framed[top] ushr 24 > 200)
+        assertTrue(integrated.count { it ushr 24 > 200 } > 500, "Integrated art still contains the mountain")
+    }
+
+    @Test
     fun composablePlaceArtMatchesRasterizerAndSupportsOverlaysProgressAndFallback() {
         val store = fixtureStore()
         val key = "sight-eiffel-tower"
