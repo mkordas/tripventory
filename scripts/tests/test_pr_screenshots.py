@@ -82,6 +82,23 @@ class ScreenshotSelectionTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 screens.validate_files(directory, plan)
 
+    def test_tested_merge_base_uses_raw_parents_not_event_base(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        raw = f"tree {'d' * 40}\nparent {base}\nparent {head}\n\nparent {'e' * 40}\n"
+        with patch.object(screens.subprocess, "check_output", side_effect=[revision + "\n", raw]):
+            self.assertEqual(screens.tested_merge_base(head, revision), base)
+        with patch.object(screens.subprocess, "check_output", side_effect=[revision + "\n", raw]):
+            with self.assertRaisesRegex(ValueError, "merge parents"):
+                screens.tested_merge_base("f" * 40, revision)
+        with patch.object(screens.subprocess, "check_output", return_value="e" * 40 + "\n"):
+            with self.assertRaisesRegex(ValueError, "Checked-out revision"):
+                screens.tested_merge_base(head, revision)
+        for malformed in (f"tree {'d' * 40}\nparent {head}\n\nmessage",
+                          f"tree {'d' * 40}\nparent {base}\nparent {head}\nparent {'e' * 40}\n\nmessage"):
+            with patch.object(screens.subprocess, "check_output", side_effect=[revision + "\n", malformed]):
+                with self.assertRaisesRegex(ValueError, "merge parents"):
+                    screens.tested_merge_base(head, revision)
+
     def test_live_pr_scope_and_plan_changes(self):
         head = "a" * 40
         revision = "b" * 40

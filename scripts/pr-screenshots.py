@@ -140,6 +140,21 @@ class StalePlan(ValueError):
     """An obsolete request is not a functional CI failure."""
 
 
+def tested_merge_base(head, revision):
+    """Use the immutable tested merge object, not a possibly older event payload base."""
+    if not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (head, revision)):
+        raise ValueError("Invalid expected head or revision.")
+    actual = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    if actual != revision:
+        raise ValueError("Checked-out revision does not match the workflow revision.")
+    # Raw commit headers also work with a shallow checkout; ignore the message.
+    headers = subprocess.check_output(["git", "cat-file", "-p", "HEAD"], text=True).split("\n\n", 1)[0]
+    parents = [line.removeprefix("parent ") for line in headers.splitlines() if line.startswith("parent ")]
+    if len(parents) != 2 or parents[1] != head or not re.fullmatch(r"[0-9a-f]{40}", parents[0]):
+        raise ValueError("Unexpected tested merge parents.")
+    return parents[0]
+
+
 def live(repo, pr, head, revision, base):
     if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(r"[0-9a-f]{40}", base):
         raise ValueError("Invalid PR or revision.")
@@ -211,6 +226,9 @@ def main():
         cmd.add_argument("--revision", required=True)
         cmd.add_argument("--base", required=True)
         cmd.add_argument("--dir", required=True, type=Path)
+    cmd = sub.add_parser("tested-base")
+    cmd.add_argument("--head", required=True)
+    cmd.add_argument("--revision", required=True)
     cmd = sub.add_parser("set-body")
     cmd.add_argument("--body", required=True, type=Path)
     cmd.add_argument("--spec", required=True)
@@ -223,6 +241,8 @@ def main():
     if args.action == "filters":
         for name in scenario_filters(args.root, json.loads(args.plan.read_text())["views"]):
             print(name)
+    elif args.action == "tested-base":
+        print(tested_merge_base(args.head, args.revision))
     elif args.action == "set-body":
         print(set_field(args.body.read_text(), args.spec.strip().lower()), end="")
     elif args.action == "field":
