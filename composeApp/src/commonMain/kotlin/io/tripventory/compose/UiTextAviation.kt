@@ -154,6 +154,7 @@ object UiTextAviation {
     const val AIRPORT_BOARD_UNAVAILABLE = "airport.board_unavailable"
     const val AIRPORT_BOARD_EMPTY = "airport.board_empty"
     const val AIRPORT_SOURCE_NOTE = "airport.source_note"
+    const val AIRPORT_EUROSTAT_ATTRIBUTION = "airport.eurostat_attribution"
     const val AIRPORT_TERMINAL = "airport.terminal"
     const val AIRPORT_GATE = "airport.gate"
     const val AIRPORT_UNKNOWN = "airport.unknown"

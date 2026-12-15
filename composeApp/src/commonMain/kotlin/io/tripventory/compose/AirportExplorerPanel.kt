@@ -344,6 +344,11 @@ private fun AirportIdentityCard(
             collectorView?.let { (entry, counters) ->
                 AirportRarityBadge(entry)
                 AirportCollectorDetails(entry, counters, Modifier.testTag("airport-profile-collector"))
+                if (entry.annualPassengers != null) {
+                    TextButton(onClick = { onOpenUrl("https://ec.europa.eu/eurostat/databrowser/view/avia_paoa/default/table") }) {
+                        Text(strings.text(UiTextAviation.AIRPORT_EUROSTAT_ATTRIBUTION), style = MaterialTheme.typography.labelSmall)
+                    }
+                }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 profile.mapUrl?.let { url ->
