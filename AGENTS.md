@@ -1,10 +1,10 @@
 # Tripventory agent rules
 
-## Container-first development
-- Run all repository development commands inside the full development container documented in .devcontainer/README.md. This includes project scripts, builds, tests, linters, package installs and development services. Do not execute project toolchains on the host.
-- Start it with docker compose -f compose.yaml -f .devcontainer/compose.yaml -f .devcontainer/compose.cli.yaml up --build -d, then run commands through docker compose with the same files and exec dev. Use the full development configuration, not the runtime-only PR preview image.
-- Keep source edits in the mounted checkout. If Docker Engine access is blocked, request the narrow Docker permission required. If the full container cannot run, report the blocker instead of falling back to host execution.
-- Android emulator and iOS/Xcode workflows need platform tooling unavailable in the Linux container. Report these gates as unavailable and rely on CI rather than running host toolchains.
+## Development environment
+- If this chat does not already provide a suitable environment for the repository, consider using the full development container documented in .devcontainer/README.md. It provides the JDK 21 and PostgreSQL/PostGIS setup used by the project.
+- Start it with docker compose -f compose.yaml -f .devcontainer/compose.yaml -f .devcontainer/compose.cli.yaml up --build -d, then run project commands using docker compose with the same files and exec dev. The PR preview image is runtime-only and is not intended for development.
+- When using the container, keep source changes in the mounted checkout. If Docker Engine access is blocked, request the narrow permission required. If the full container is not suitable for a required task, describe the limitation and use another environment that provides the needed tools.
+- Android emulator and iOS/Xcode workflows may need platform tools outside this Linux container. Run those checks in CI or on a suitable platform.
 
 ## Context
 Read ticket, touched code/tests, relevant pinned contracts and sections of:
