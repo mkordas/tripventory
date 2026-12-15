@@ -74,6 +74,7 @@ mark_sha	dark	light	shape
 46348cace219f427774c9664490e6877127387dd	L	N	original
 465c6c27b22ade533c31293ce11d7e76d088b9e7	N	N	original
 467422ee1d000b150a4efe192dabdb3715c51173	N	D	original
+47d0983581307468877ed2bd84f15184100ea559	N	D	original
 48134d40a4586c843b8ae8c0af74d780a724308d	N	N	original
 48e23709fb55018a3efd465adc6ddf3dad3bfa89	N	D	original
 4a455c0c113e65202aa7c5882e7e84e4b35b78bd	N	N	original
@@ -108,6 +109,7 @@ mark_sha	dark	light	shape
 726b2e9ed45026b8ebc65278760b0ad68b465461	N	D	original
 729fe22ecc7ab376fdd956475b6ce0b361875442	L	N	original
 73b6166cc13d0b6e9deb3ca90fd437fed824ac05	N	N	original
+74a752c8aac0738aec41ab297415bd9466c0b860	L	N	original
 76c048505e5612efd43bbd11318f217012d82eec	N	D	original
 77306e29a4bef6b39194f2ecb0a0c0a11febf5e2	N	N	original
 775fcf6b332f94235105c5649c51d6c739bfc2df	N	N	original
@@ -138,6 +140,7 @@ mark_sha	dark	light	shape
 9618a8390bde9cb3e132e194292049a2e0e10c1e	N	N	original
 961e99836f6b51e258be1fbe8c88c0fbabe46e36	N	N	original
 970470a5e666bf2886494b4387aa6323dbdf4e74	N	D	original
+97418044de64adcddd794c62a3c7fa006facbd99	L	N	original
 984fff3d71795616bafba0638dc0a892abaff537	L	N	original
 994d476436d8158eb26d9a011481577d69fab816	N	N	original
 9963652ed61d10990b0b39db40f06899fe985724	N	N	original
@@ -162,16 +165,17 @@ acc6bbd47ff94daf2316749ddbfee46b38b2afcf	N	D	original
 adf5c1520a9806bccc222a83c742857a2c7b8110	N	N	original
 afb0cb75834e737fbc23e282959593928b20d17b	L	N	original
 b047a941214dfba8b6d74bedfdb34ec0678f61e2	N	N	original
+b09282e87f92d4e03dd94c2f8a47e0493178191f	L	N	original
 b120b5eb1f69a30c31b1b552a087259a0f836134	L	N	original
 b2536ca930d9307ff76d667f87eec447a79be885	N	D	original
 b43bfeb2644167611916acac9a0757a1962abe50	N	N	original
 b6d02d16ab80a264216f5d06ccdb4ae94330498a	L	N	original
 b74c9ed4ecfc37daf57ce7cab5f0e4bdf1ccad83	L	N	original
 b76096b19e01d51c71cba69dce83bca823b85620	N	N	original
+ba586750fbce75ee2d05456cb9e73a69bce2d86a	N	D	original
 bfd80712a7dff1d5bd8c806c7668fff93c2fff4d	L	N	original
 c036f4ef010cab5339bbf3c865f70126938cee06	N	D	original
 c0e862a9b6bdf4b31c4323a31428dd73b79ba2c5	N	N	original
-c197d80274e05a715ebe15ca4d2db28813581c7c	N	N	original
 c221de6d420bbdd9968a68903cbc9432585ccdb6	N	N	original
 c327d7c4dcdee25b3485875f474d56ae30e8e8a6	L	N	original
 c3f43281661e4653299e647793bd20d8e3962b83	L	N	original

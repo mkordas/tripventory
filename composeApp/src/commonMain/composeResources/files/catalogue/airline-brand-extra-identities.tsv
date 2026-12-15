@@ -1,5 +1,7 @@
 slug	name	iata	icao	founded	ceased	brand_since	mark_sha
 extra-afl	Aeroflot	SU	AFL			2023	cb089be7dd2da6f935eb4679d42ad18c0b3a1aa8
+extra-aiz	Arkia Israeli Airlines	IZ	AIZ	1950		2021	b09282e87f92d4e03dd94c2f8a47e0493178191f
+extra-amq	AMC Aviation		AMQ			2026	47d0983581307468877ed2bd84f15184100ea559
 extra-axe	AirExplore	ED	AXE	2010		2026	116b192a4de70f522a4a4698af61f4812e073c25
 extra-btk	Batik Air	ID	BTK			2026	970470a5e666bf2886494b4387aa6323dbdf4e74
 extra-cai	Corendon Airlines	XC	CAI			2017	fac7f26e1609264a5500b916e7e18fc9466bac8e
@@ -17,13 +19,14 @@ extra-fhm	Freebird Airlines Europe	MI	FHM	2019		2023	15c01c91c72eb480be5555bbf77
 extra-fhy	Freebird Airlines	FH	FHY	2001		2021	3552584e7c039b0e11adcb0eded85b0fd4cd4c24
 extra-fpo	ASL Airlines France	5O	FPO	2015		2018	34caa04afab475b9fc773b406e113ef32492069a
 extra-gjt	GetJet Airlines	GW	GJT	2016		2023	d66dc38d70ec62611dc391cc7612ba772318e1f3
+extra-jdi	Jet Story		JDI			2026	ba586750fbce75ee2d05456cb9e73a69bce2d86a
 extra-lav	AlbaStar		LAV	2010		2021	9cc319e19e1aa9b34b3af6a5ab04cd37d6e8817b
 extra-lbt	Nouvelair	BJ	LBT			2016	02b74d3d1f89e9822c079370208b25918e4b7783
 extra-mgh	Mavi Gök Airlines	4M	MGH	2022		2023	80cfad46050fc20b25119ba5964c60d194c2830c
 extra-msc	Air Cairo	SM	MSC			2021	0cb7dccd84568a844a1e2d6d1181f248b1323709
 extra-mxd	Batik Air Malaysia	OD	MXD			2026	e397a224eff5a7421855f2804bbd282abec19f8c
 extra-nia	Nile Air	NP	NIA	2011		2016	fc0b18583c91fd7783b18176638ee6699c5ca558
-extra-nma	Nesma Airlines / flyplus	NE	NMA	2010		2018	c197d80274e05a715ebe15ca4d2db28813581c7c
+extra-nma	Nesma Airlines / flyplus	NE	NMA	2010		2026	97418044de64adcddd794c62a3c7fa006facbd99
 extra-nos	Neos	NO	NOS	2002		2026	c91c04a63fa6587486cace0bd5820d4be546f44c
 extra-ocn	Discover Airlines	4Y	OCN			2023	34cc401f6fbbafa54f8d3aa204430e37ac100132
 extra-pbd	Pobeda	DP	PBD			2025	283a6c991f0816f681a6217a7f48081e1b7a4f85
@@ -42,6 +45,7 @@ extra-tax	Thai AirAsia X	XJ	TAX			2026	42476497422489fc9d0a221129fa79f2966fb0b1
 extra-tvs	Smartwings	QS	TVS			2019	61141a19b20bdc8ddde2f30abf14a59e3848a186
 extra-twi	Tailwind Airlines	TI	TWI	2009		2015	e0ae423239c82ae5979c3e1925dd117336ca2665
 extra-utn	Skyline Express Airlines	QU	UTN	2023		2023	a08a0830b229a90a3bee55977091b0965fce494f
+extra-wcg	Warsaw Cargo		WCG	2025		2026	74a752c8aac0738aec41ab297415bd9466c0b860
 extra-wfl	World2Fly	2W	WFL	2021		2021	f1f5ef28cf75fc8886b27b1e2bc4e270000a413e
 extra-wif	Widerøe	WF	WIF			2025	8ebeb8f29f43c9b6ca931602bca7c2f95a0caf81
 extra-xax	AirAsia X	D7	XAX			2022	2a76f70a35af8ef5417bf02a93f0b25c465f4e7b
