@@ -608,13 +608,13 @@ catavina-boulder-fields	Cataviña Boulder Fields	MEX	NATURAL_SITE	nomination:edi
 cathedral-gorge-nevada	Cathedral Gorge Nevada	USA	NATURAL_SITE	nomination:editorial						
 cathedral-grove	Cathedral Grove	CAN	NATURAL_SITE	nomination:editorial						
 catherine-falls	Catherine Falls	IND	NATURAL_SITE	nomination:editorial						
-catherine-palace	Catherine Palace	RUS	LANDMARK	nomination:editorial						
+catherine-palace	Catherine Palace, Tsarskoye Selo	RUS	LANDMARK	https://tzar.ru/en/objects/ekaterininsky?special_version=N	Catherine Palace					
 caviahue-copahue-volcano	Caviahue Copahue Volcano	ARG	NATURAL_SITE	nomination:editorial						
 cayambe	Cayambe	ECU	NATURAL_SITE	nomination:editorial						
 cayo-coco-playa-pilar	Cayo Coco Playa Pilar	CUB	NATURAL_SITE	nomination:editorial						
 cayo-jutias	Cayo Jutías	CUB	NATURAL_SITE	nomination:editorial						
 cayo-largo-playa-sirena	Cayo Largo Playa Sirena	CUB	NATURAL_SITE	nomination:editorial						
-cefalu-cathedral	Cefalù Cathedral	ITA	LANDMARK	nomination:editorial						
+cefalu-cathedral	Cefalù Cathedral	ITA	LANDMARK	https://whc.unesco.org/en/list/1487/						
 celestun-flamingo-reserve	Celestún Flamingo Reserve	MEX	NATURAL_SITE	nomination:editorial						
 cennet-and-cehennem-caves	Cennet and Cehennem Caves	TUR	NATURAL_SITE	nomination:editorial						
 cenote-oxman	Cenote Oxman	MEX	NATURAL_SITE	nomination:editorial						
@@ -1224,7 +1224,7 @@ gal-oya-national-park	Gal Oya National Park	LKA	NATURAL_SITE	nomination:editoria
 gal-oya-nilgala	Gal Oya Nilgala	LKA	LANDMARK	nomination:editorial						
 galapagos-bartolome-pinnacle-rock	Pinnacle Rock, Bartolomé	ECU	NATURAL_SITE	https://www.galapagos.org/about_galapagos/the-islands/bartolome-island/						
 galapagos-darwin-island	Galápagos Darwin Island	ECU	NATURAL_SITE	nomination:editorial						
-galapagos-espanola-punta-suarez	Galápagos Española Punta Suárez	ECU	NATURAL_SITE	nomination:editorial						
+galapagos-espanola-punta-suarez	Punta Suárez, Española	ECU	NATURAL_SITE	https://www.galapagos.org/about_galapagos/the-islands/espanola-island/						
 galapagos-fernandina-punta-espinoza	Punta Espinosa, Fernandina	ECU	NATURAL_SITE	https://www.galapagos.org/about_galapagos/the-islands/fernandina-island/						
 galapagos-isabela-sierra-negra	Galápagos Isabela Sierra Negra	ECU	NATURAL_SITE	nomination:editorial						
 galapagos-los-tuneles	Galápagos Los Túneles	ECU	NATURAL_SITE	nomination:editorial						
@@ -2600,7 +2600,7 @@ mongar-dzong	Mongar Dzong	BTN	LANDMARK	nomination:editorial
 monjes-de-la-pacana	Monjes de la Pacana	CHL	NATURAL_SITE	nomination:editorial						
 monkey-falls-pollachi	Monkey Falls Pollachi	IND	NATURAL_SITE	nomination:editorial						
 mono-lake-tufa	Mono Lake Tufa	USA	NATURAL_SITE	nomination:editorial						
-monreale-cathedral	Monreale Cathedral	ITA	LANDMARK	nomination:editorial						
+monreale-cathedral	Monreale Cathedral	ITA	LANDMARK	https://whc.unesco.org/en/list/1487/						
 monsaraz-castle	Monsaraz Castle	PRT	LANDMARK	nomination:editorial						
 monserrate-palace	Monserrate Palace	PRT	LANDMARK	nomination:editorial						
 monserrate-sanctuary-bogota	Monserrate Sanctuary Bogotá	COL	LANDMARK	nomination:editorial						
@@ -2719,7 +2719,7 @@ murudeshwar-shiva-statue	Murudeshwar Shiva Statue	IND	LANDMARK	nomination:editor
 musandam-khor-ash-sham	Musandam Khor Ash Sham	OMN	NATURAL_SITE	nomination:editorial						
 musee-d-orsay	Musée d'Orsay	FRA	LANDMARK	nomination:editorial						
 museo-nacional-de-bellas-artes-havana	Museo Nacional de Bellas Artes Havana	CUB	LANDMARK	nomination:editorial						
-museum-island-pergamon-museum	Museum Island Pergamon Museum	DEU	LANDMARK	nomination:editorial						
+museum-island-pergamon-museum	Museum Island, Berlin	DEU	LANDMARK	https://whc.unesco.org/en/list/896/	Museumsinsel					
 museum-of-anthropology-ubc	Museum of Anthropology UBC	CAN	LANDMARK	nomination:editorial						
 museum-of-flight	Museum of Flight	USA	LANDMARK	nomination:editorial						
 museum-of-memory-and-human-rights-santiago	Museum of Memory and Human Rights Santiago	CHL	LANDMARK	nomination:editorial						
@@ -3904,7 +3904,7 @@ tamarindo-las-baulas	Tamarindo Las Baulas	CRI	NATURAL_SITE	nomination:editorial
 tambdi-surla-waterfall	Tambdi Surla Waterfall	IND	NATURAL_SITE	nomination:editorial						
 tambopata-clay-licks	Tambopata Clay Licks	PER	NATURAL_SITE	nomination:editorial						
 tamda-ghumar-falls	Tamda Ghumar Falls	IND	NATURAL_SITE	nomination:editorial						
-tamgaly-petroglyphs	Tamgaly Petroglyphs	KAZ	LANDMARK	nomination:editorial						
+tamgaly-petroglyphs	Tanbaly (Tamgaly) Petroglyphs	KAZ	LANDMARK	https://whc.unesco.org/en/list/1145/	Tamgaly Petroglyphs|Tanbaly Petroglyphs					
 tamhini-ghat	Tamhini Ghat	IND	NATURAL_SITE	nomination:editorial						
 tamsui-fort-san-domingo	Tamsui Fort San Domingo	TWN	LANDMARK	nomination:editorial						
 tandilia-sierra-de-la-ventana	Tandilia Sierra de la Ventana	ARG	NATURAL_SITE	nomination:editorial						

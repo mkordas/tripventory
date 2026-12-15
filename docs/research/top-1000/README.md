@@ -375,3 +375,26 @@ Structural JavaScript checks: 3000 unique shortlist IDs, 10479 unique pool IDs, 
 | northeast-greenland-national-park | galapagos-santa-cruz-tortuga-bay | Extremely broad Greenland park slot replaced by a named coastal visitor site; no geographical quota. |
 
 Structural JavaScript checks: 3000 unique shortlist IDs, 10489 unique pool IDs, no shared pool IDs, no row mismatches, no normalized shortlist name collisions. 964 URLs, 224 catalogue references, 1812 editorial markers. Python CI required. Other broad areas (including Serengeti, Chobe, McMurdo Dry Valleys and numerous UNESCO ensembles) still require individually justified comparisons; this is not an exhaustive audit.
+
+## Owner-requested museum omissions, scope overlaps and category audit
+
+Peterhof, Church of the Savior on Spilled Blood, Mount Kailash and Crater Lake Watchman Overlook were already selected. Three missing icons added (David at Galleria dell’Accademia, Catherine Palace and Museum Island). Museum Island is a compact ensemble; Pergamonmuseum and Ishtar Gate remain potential sub-places. The museum’s partial reopening is scheduled for June 4, 2027, and its south wing with the Ishtar Gate is expected in 2037; dates may change (https://www.smb.museum/en/museums-institutions/pergamonmuseum/about-us/profile/). No access promise. 
+
+All eleven reported overlap groups were assessed (including the two pairs in the final bullet). Shared UNESCO links indicate relationships, not automatic duplicates. Keep distinct caves and independently visitable monuments; narrow Kutná Hora to the historic centre and St Barbara, excluding Sedlec which has its own slot. UNESCO 1145 and Tamgaly refer to the same site; keep specific ID and both spellings. Fo Guang Shan museum and monastery remain distinct potential sub-places within one ranked ensemble. Malapascua dive sources report a shift of thresher sightings from Monad to Kimud Shoal; retain Monad separately in the pool and do not transfer visits. Source checks establish identity or documented observations, not guaranteed sightings. All displaced nominations remain in their pools. 
+
+| Removed ID | Selected ID | Rationale |
+|---|---|---|
+| unesco-486 | galleria-dell-accademia-david | World-class museum omission; remove vast Wet Tropics umbrella. |
+| unesco-262 | catherine-palace | Independent imperial palace; retain Sanganeb atoll, not combined marine property. |
+| unesco-1145 | museum-island-pergamon-museum | Retain Tamgaly/Tanbaly as one named site; add compact museum ensemble. |
+| daintree-rainforest | mossman-gorge | Named rainforest experience instead of vast Daintree. |
+| unesco-725 | monreale-cathedral | Retain three independent caves; add distinct cathedral and mosaics. |
+| unesco-180 | haiti-sans-souci-palace | Distinct palace ruins, separate from Citadelle. |
+| unesco-659 | knowth-passage-tomb | Independent megalithic monument; retain Newgrange. |
+| unesco-276 | cefalu-cathedral | Retain Malwiya and remove broad archaeological city; add independent cathedral. |
+| unesco-1487 | mount-kosciuszko | Remove dispersed serial property; retain named monuments and restore canonical mountain. |
+| foguangshan-monastery | galapagos-kicker-rock | One Fo Guang Shan ranking slot; add distinct offshore rock formation. |
+| malapascua-island | galapagos-espanola-punta-suarez | Avoid general island and dive overlap; add specific wildlife trail. |
+| malapascua-monad-shoal-thresher-sharks | malapascua-kimud-shoal | Thresher shark observations shifted principally from Monad to Kimud; preserve Monad as a separate nomination, not an alias or visit transfer. |
+
+Corrected the 16 reported LANDMARK categories: wat-pho, wat-rong-khun, swayambhunath, bukhara-poi-kalyan, ben-youssef-madrasa, chefchaouen-medina, casbah-of-algiers, hampi, jerash, intramuros-manila, old-san-juan, alexandria-bibliotheca, national-gallery-singapore, sultan-abdul-samad-building, shibam-hadramawt, djemila. Additionally corrected the three caves to CAVE, and Sanganeb to NATURAL_SITE with atoll scope. Panmunjom JSA now KOR|PRK, as it spans the military demarcation line; a visit on one side must not imply visits to both countries. Source references updated for selected named sites. No runtime edits or new scores. Structural JavaScript checks: 3000 unique shortlist IDs, 10493 unique pool IDs, no shared pool IDs, no row mismatches, no normalized shortlist name collisions. 974 URLs, 225 catalogue references, 1801 editorial markers. Python CI required. Targeted review, not exhaustive.
