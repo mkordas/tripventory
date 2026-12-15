@@ -16,7 +16,7 @@ Goal: discover ~3,000 credible world-class candidates, then select and rank 1,00
 
 - name: recognizable English display name; local aliases separated by |, optional. No tabs/newlines in fields.
 - countries: Tripventory's three-letter territory codes, sorted and separated by | (e.g. ARG|BRA).
-- source: `catalogue:<existing-slug>` for an already curated entity, otherwise a credible direct HTTPS reference (official heritage/park site, authoritative gazetteer, etc.). Add more evidence in the PR only when needed. A source must identify the actual place, not merely a generic homepage.
+- source: `catalogue:<existing-slug>` for an already curated entity, otherwise a credible direct HTTPS reference (official heritage/park site, authoritative gazetteer, etc.). Add more evidence in the PR only when needed. A source must identify the actual place, not merely a generic homepage. `nomination:editorial` is allowed only for an unverified discovery nomination; it is not evidence. Verify it and replace the marker before scoring or publication. UNESCO property names are sourced from the repository's UNESCO DataHub snapshot (CC BY-SA 4.0; see `docs/data/UNESCO_SOURCES.md`), with each official property URL. A nomination is not an endorsement of outstanding visitor appeal.
 - scores: all blank or all five numbers in 0..10, increments of 0.5. Zero is a real judgment, not missing data. No manual total/rank column.
 - 301 initial rows copied by slug from the five existing World Sets at main commit f4e36bf37b49ef590f7a034a71a0bf25ce368b20 (overlapping memberships collapsed by identical slug only). They are nominations, not automatically selected, scored, externally reverified or semantic-deduplicated. Do not inherit their old ranks.
 
