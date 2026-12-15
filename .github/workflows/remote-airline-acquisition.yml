@@ -6,18 +6,18 @@ on:
 permissions:
   contents: write
 jobs:
-  acquire:
+  compact:
     if: github.repository == 'mkordas/tripventory'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - run: sudo apt-get update -q && sudo apt-get install -y --no-install-recommends inkscape python3-pil
-      - run: python3 scripts/import-polish-airline-marks.py --remote-only
+      - run: python3 -c 'from PIL import Image' || sudo apt-get install -y --no-install-recommends python3-pil
+      - run: python3 scripts/prepare-airline-quality.py --compact-runtime
       - name: Commit only validated catalogue changes
         run: |
           git add catalogue-art/airlines composeApp/src/commonMain/composeResources/files/catalogue
           git diff --cached --stat
           if git diff --cached --quiet; then exit 0; fi
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import source-qualified remote passenger airline marks'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Compact HD artwork to supported 4x display resolution'
           git push origin HEAD:refs/heads/flight-airline-brand-icons

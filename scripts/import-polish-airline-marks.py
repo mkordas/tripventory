@@ -88,7 +88,7 @@ def main():
                     if max(original_ink[2:]) < Q["required_pixels"](ink)-1:
                         raise ValueError("Native source too small for 4x target; need a better original")
                     # Always keep native-quality bytes for new raster-only marks, without a second runtime copy.
-                    hd = original
+                    hd = Q["compact_raster"](original, ink)
                 if m["active_from"] and provenance["valid_from"][:4] < m["active_from"]:
                     provenance["valid_from"] = m["active_from"]+"-01-01"
                 entry = dict(slug="extra-"+code.lower(),name=m["name"],iata=m["iata"],icao=code,

@@ -5,6 +5,7 @@ Unknown SVG semantics never get stripped or guessed. Original approvals stay imm
 """
 import argparse
 import hashlib
+import math
 import pathlib
 import re
 import runpy
@@ -125,6 +126,63 @@ def raster_high(raw, workspace, svg):
     data = output.getvalue()
     P["png_info"](data, max_edge=MAX_EDGE, require_full=False)
     return data
+
+
+def compact_raster(data, base_ink):
+    """Smallest of lossless encoding or an aspect-preserving 4x display derivative.
+    Keep the native source when already small; never enlarge, quantize or recolor.
+    PNG encoding itself is lossless. Resolution reduction only removes oversampling.
+    """
+    import io
+    from PIL import Image
+    with Image.open(io.BytesIO(data)) as opened:
+        image = opened.convert("RGBA")
+    target = math.ceil(required_pixels(base_ink)) + 2
+    original = image.size
+    if max(original) > target:
+        image.thumbnail((target, target), Image.Resampling.LANCZOS)
+    output = io.BytesIO()
+    image.save(output, format="PNG", optimize=True, compress_level=9)
+    candidate = output.getvalue()
+    _, _, ink = P["png_info"](candidate, max_edge=MAX_EDGE, require_full=False)
+    if max(ink[2:]) < required_pixels(base_ink) - 1:
+        return data
+    with Image.open(io.BytesIO(candidate)) as decoded:
+        if decoded.convert("RGBA").tobytes() != image.tobytes():
+            raise ValueError("Lossy PNG encoding is not permitted")
+    return candidate if len(candidate) < len(data) else data
+
+
+def compact_runtime():
+    """Only alter installed HD derivatives, never source approvals or archived originals."""
+    check()
+    rows = P["read_table"](INDEX, HEADER)
+    changes = []
+    for row in rows:
+        sha = row["mark_sha"]
+        path = CAT / "airline-hd" / (sha + ".png")
+        if not path.exists() or sha in NATIVE_LIMITS:
+            continue
+        data = path.read_bytes()
+        _, _, ink = P["png_info"](P["approved_asset"](CAT, "airline-marks", sha+".png").read_bytes())
+        candidate = compact_raster(data, ink)
+        if candidate == data:
+            continue
+        old_w, old_h, _ = P["png_info"](data, max_edge=MAX_EDGE, require_full=False)
+        new_w, new_h, _ = P["png_info"](candidate, max_edge=MAX_EDGE, require_full=False)
+        changes.append(dict(mark_sha=sha, prior_sha256=digest(data), current_sha256=digest(candidate),
+                            prior_pixels=f"{old_w}x{old_h}", current_pixels=f"{new_w}x{new_h}",
+                            prior_bytes=str(len(data)), current_bytes=str(len(candidate))))
+        path.write_bytes(candidate)
+        row["hd_sha256"] = digest(candidate)
+    INDEX.write_bytes(P["table"](HEADER, rows))
+    if changes:
+        evidence = META / "airline-raster-compaction.tsv"
+        evidence.write_bytes(P["table"](("mark_sha", "prior_sha256", "current_sha256", "prior_pixels",
+            "current_pixels", "prior_bytes", "current_bytes"), changes))
+    check()
+    print("COMPACT RESULT", len(changes), "optimized runtime HD PNGs;",
+          sum(int(r["prior_bytes"]) - int(r["current_bytes"]) for r in changes), "bytes saved")
 
 
 def prepare(checkout):
@@ -303,16 +361,19 @@ def main():
     parser.add_argument("--prepare", type=pathlib.Path)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--repair-missing", action="store_true")
+    parser.add_argument("--compact-runtime", action="store_true")
     parser.add_argument("--checkout", type=pathlib.Path)
     args = parser.parse_args()
     if args.prepare:
         prepare(args.prepare)
     elif args.repair_missing:
         repair_missing()
+    elif args.compact_runtime:
+        compact_runtime()
     elif args.check:
         check(args.checkout)
     else:
-        parser.error("Choose --prepare, --repair-missing or --check")
+        parser.error("Choose --prepare, --repair-missing, --compact-runtime or --check")
 
 
 if __name__ == "__main__":
