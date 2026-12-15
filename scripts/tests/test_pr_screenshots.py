@@ -47,6 +47,13 @@ class ScreenshotSelectionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             screens.field(old + "\n" + old)
 
+    def test_preview_controls_are_selectable(self):
+        names = ["preview-controls-wide-light", "preview-controls-phone-dark"]
+        self.assertEqual(screens.select("preview-controls", [])[0], names)
+        self.assertEqual(screens.select("preview-controls mobile", [])[0], names[1:])
+        self.assertEqual(screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/DevLiveReloadBar.kt"]), (names, []))
+        self.assertEqual(screens.select("auto", ["e2eTest/src/test/kotlin/io/tripventory/e2e/PreviewControlsWebE2ETest.kt"]), (names, []))
+
     def test_artifacts_must_be_exact(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = pathlib.Path(tmp)
@@ -91,7 +98,9 @@ class ScreenshotSelectionTest(unittest.TestCase):
         checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"\)', code)
         for wide, phone in re.findall(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', code):
             checkpoints.extend([wide, phone])
-        self.assertEqual(sorted(ids), sorted(checkpoints))
+        self.assertEqual(len(checkpoints), len(set(checkpoints)), "Duplicate capture checkpoints")
+        self.assertEqual(set(ids) - set(checkpoints), set(), "Registered views without a capture")
+        self.assertEqual(set(checkpoints) - set(ids), set(), "Capture checkpoints missing from registry")
 
 if __name__ == "__main__":
     unittest.main()
