@@ -4,6 +4,7 @@ import io.tripventory.common.regionalFlagEmoji
 import io.tripventory.geography.api.AirportDirectoryItemResponse
 import io.tripventory.geography.api.AirportCountryFlagResponse
 import io.tripventory.geography.api.AirportProfileResponse
+import io.tripventory.geography.api.AirportPassengerStatisticsResponse
 import io.tripventory.geography.domain.Airport
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
@@ -27,7 +28,12 @@ class AirportIntelligenceService(
             airport = airport.toDirectoryItem(),
             mapUrl = mapUrl,
             weather = weather.current(airport),
-            flightBoard = runCatching { flightBoards.getIfAvailable()?.load(airport) }.getOrNull()
+            flightBoard = runCatching { flightBoards.getIfAvailable()?.load(airport) }.getOrNull(),
+            passengerStatistics = airport.annualPassengers?.let { passengers ->
+                airport.passengersYear?.let { year ->
+                    AirportPassengerStatisticsResponse(passengers, year, airport.passengersSource?.takeIf { it.startsWith("https://") })
+                }
+            }
         )
     }
 

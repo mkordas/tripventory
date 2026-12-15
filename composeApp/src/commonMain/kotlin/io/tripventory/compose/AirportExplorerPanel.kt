@@ -344,9 +344,19 @@ private fun AirportIdentityCard(
             collectorView?.let { (entry, counters) ->
                 AirportRarityBadge(entry)
                 AirportCollectorDetails(entry, counters, Modifier.testTag("airport-profile-collector"))
-                if (entry.annualPassengers != null) {
-                    TextButton(onClick = { onOpenUrl("https://ec.europa.eu/eurostat/databrowser/view/avia_paoa/default/table") }) {
-                        Text(strings.text(UiTextAviation.AIRPORT_EUROSTAT_ATTRIBUTION), style = MaterialTheme.typography.labelSmall)
+            }
+            profile.passengerStatistics?.let { statistics ->
+                Text(strings.passengersLine(statistics.passengers, statistics.year), style = MaterialTheme.typography.bodySmall)
+                statistics.sourceUrl?.takeIf { it.startsWith("https://") }?.let { source ->
+                    val attribution = when {
+                        source.startsWith("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?") ->
+                            strings.text(UiTextAviation.AIRPORT_EUROSTAT_ATTRIBUTION)
+                        source == "https://doi.org/10.25318/2310025301-eng" ->
+                            strings.text(UiTextAviation.AIRPORT_STATCAN_ATTRIBUTION, statistics.year)
+                        else -> strings.text(UiTextAviation.AIRPORT_PASSENGER_DATA_SOURCE, statistics.year)
+                    }
+                    TextButton(onClick = { onOpenUrl(source) }, modifier = Modifier.testTag("airport-passenger-source")) {
+                        Text(attribution, style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
