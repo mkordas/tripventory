@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -84,7 +83,8 @@ internal data class WorldSetMemberPreview(
     val thumbnailCategoryCode: String? = null,
     val rank: Int? = null,
     val relatedUnescoKind: UnescoKind? = null,
-    val relatedUnescoRefs: List<String> = emptyList()
+    val relatedUnescoRefs: List<String> = emptyList(),
+    val relatedUnescoLabels: Map<String, String> = emptyMap()
 )
 
 /** Summary model for a curated collectible World Set card on Explore. */
@@ -360,60 +360,75 @@ private fun WorldSetMemberRow(
     val memberId = member.entityId
     val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
     var published by remember(member.artKey) { mutableStateOf(false) }
-    Row(
+    var relatedExpanded by remember(memberId, member.relatedUnescoRefs) { mutableStateOf(false) }
+    val relatedKind = member.relatedUnescoKind.takeIf { member.unescoKind == null && member.relatedUnescoRefs.isNotEmpty() }
+    val toggleRelated = {
+        focus.clearFocus(force = true)
+        relatedExpanded = !relatedExpanded
+    }
+    Column(
         modifier = modifier.fillMaxWidth().heightIn(min = 64.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(if (member.visited) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
-                else MaterialTheme.colorScheme.surfaceContainer)
-            .let {
-                if (memberId != null && onOpenMember != null) {
-                    it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
-                        .testTag("world-set-member-${summary.id}-$memberId${if (published) "-published" else ""}")
-                } else it
-            }.semantics { stateDescription = status }.padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically
+                else MaterialTheme.colorScheme.surfaceContainer),
+        verticalArrangement = if (relatedExpanded) Arrangement.Top else Arrangement.Center
     ) {
-        CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind ?: member.relatedUnescoKind, member.visited,
-            member.entityType, summary.category, onPublishedArt = { published = it },
-            thumbnailCategoryCode = member.thumbnailCategoryCode)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = member.label,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium
-            )
-            member.unescoKind?.let {
-                if (summary.id == "unesco-heritage") {
-                    Text(strings.text(it.labelKey()), style = MaterialTheme.typography.labelSmall, color = it.tint())
-                    UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" }, member.worldSetCodes)
-                } else {
-                    Text("UNESCO · ${strings.text(it.labelKey())}",
-                        style = MaterialTheme.typography.labelSmall, color = it.tint())
-                    UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
-                        member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                .let {
+                    if (memberId != null && onOpenMember != null) {
+                        it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
+                            .testTag("world-set-member-${summary.id}-$memberId${if (published) "-published" else ""}")
+                    } else it
+                }.semantics { stateDescription = status }.padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind ?: member.relatedUnescoKind, member.visited,
+                member.entityType, summary.category, onPublishedArt = { published = it },
+                thumbnailCategoryCode = member.thumbnailCategoryCode)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = member.label,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium
+                )
+                member.unescoKind?.let {
+                    if (summary.id == "unesco-heritage") {
+                        Text(strings.text(it.labelKey()), style = MaterialTheme.typography.labelSmall, color = it.tint())
+                        UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" }, member.worldSetCodes)
+                    } else {
+                        Text("UNESCO · ${strings.text(it.labelKey())}",
+                            style = MaterialTheme.typography.labelSmall, color = it.tint())
+                        UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
+                            member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
+                    }
+                }
+                relatedKind?.let { kind ->
+                    RelatedUnescoLabel(kind, member.relatedUnescoRefs, relatedExpanded, toggleRelated)
+                }
+                member.detail?.let { d ->
+                    Text(
+                        text = d,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
-            if (member.unescoKind == null && member.relatedUnescoRefs.isNotEmpty()) member.relatedUnescoKind?.let { kind ->
-                RelatedUnescoLabel(kind, member.relatedUnescoRefs)
-            }
-            member.detail?.let { d ->
-                Text(
-                    text = d,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (member.rank != null || member.visited) {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    member.rank?.let { rank ->
+                        Text("#$rank", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.Medium)
+                    }
+                    if (member.visited) CollectionVisitMark()
+                }
             }
         }
-        if (member.rank != null || member.visited) {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                member.rank?.let { rank ->
-                    Text("#$rank", style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.Medium)
-                }
-                if (member.visited) CollectionVisitMark()
-            }
+        if (relatedExpanded && relatedKind != null) {
+            RelatedUnescoDetails(member.relatedUnescoRefs, member.relatedUnescoLabels, toggleRelated,
+                Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp))
         }
     }
 }
@@ -452,42 +467,70 @@ internal fun CollectionPageControls(
     }
 }
 
-/** Geographic association, not a collected UNESCO property. */
+/** Geographic association, not a collected UNESCO property. Stable trigger stays mounted on collapse. */
 @Composable
-internal fun RelatedUnescoLabel(kind: UnescoKind, refs: List<String>) {
+internal fun RelatedUnescoLabel(kind: UnescoKind, refs: List<String>, expanded: Boolean, onToggle: () -> Unit) {
+    val strings = LocalUiStrings.current
+    val count = if (refs.size > 1) " · ${strings.text(UiTextWorld.UNESCO_RELATED_COUNT, refs.size)}" else ""
+    Row(
+        modifier = Modifier.clip(RoundedCornerShape(6.dp))
+            .clickable(role = Role.Button, onClick = onToggle)
+            .semantics { stateDescription = strings.text(if (expanded) UiTextWorld.EXPLORE_SET_HIDE_MEMBERS else UiTextWorld.EXPLORE_SET_SHOW_MEMBERS) }
+            .testTag("related-unesco-${refs.joinToString("-")}")
+            .padding(vertical = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            "UNESCO · ${strings.text(kind.labelKey())}$count",
+            style = MaterialTheme.typography.labelSmall,
+            color = kind.tint(),
+            textDecoration = TextDecoration.Underline,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+            contentDescription = null, tint = kind.tint(), modifier = Modifier.size(16.dp))
+    }
+}
+
+/** Inline sibling of the navigation row: no modal overlay or click-through into the entity. */
+@Composable
+internal fun RelatedUnescoDetails(
+    refs: List<String>,
+    labels: Map<String, String>,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val strings = LocalUiStrings.current
     val uriHandler = LocalUriHandler.current
-    var showDetails by remember(refs) { mutableStateOf(false) }
-    val count = if (refs.size > 1) " · ${strings.text(UiTextWorld.UNESCO_RELATED_COUNT, refs.size)}" else ""
-    Text(
-        "UNESCO · ${strings.text(kind.labelKey())}$count",
-        style = MaterialTheme.typography.labelSmall,
-        color = kind.tint(),
-        textDecoration = TextDecoration.Underline,
-        modifier = Modifier.clickable(role = Role.Button) { showDetails = true }
-            .testTag("related-unesco-${refs.joinToString("-")}")
-    )
-    if (showDetails) {
-        AlertDialog(
-            onDismissRequest = { showDetails = false },
-            title = { Text(strings.text(UiTextWorld.UNESCO_RELATED_TITLE)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(strings.text(UiTextWorld.UNESCO_RELATED_EXPLANATION))
-                    refs.filter { it.isNotEmpty() && it.all(Char::isDigit) }.forEach { ref ->
-                        TextButton(onClick = { runCatching { uriHandler.openUri("https://whc.unesco.org/en/list/$ref/") } }) {
-                            Text("UNESCO #$ref")
-                        }
+    Surface(
+        modifier = modifier.fillMaxWidth().testTag("related-unesco-details"),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(10.dp)
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(strings.text(UiTextWorld.UNESCO_RELATED_TITLE),
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextWorld.UNESCO_RELATED_EXPLANATION),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            refs.filter { it.isNotEmpty() && it.all(Char::isDigit) }.forEach { ref ->
+                TextButton(
+                    onClick = { runCatching { uriHandler.openUri("https://whc.unesco.org/en/list/$ref/") } },
+                    modifier = Modifier.fillMaxWidth().testTag("related-unesco-property-$ref"),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        labels[ref]?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                        Text("UNESCO #$ref", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showDetails = false }, modifier = Modifier.testTag("related-unesco-done")) {
-                    Text(strings.text(UiText.DONE))
-                }
-            },
-            modifier = Modifier.testTag("related-unesco-details")
-        )
+            }
+            TextButton(onClick = onClose, modifier = Modifier.align(Alignment.End).testTag("related-unesco-done")) {
+                Text(strings.text(UiText.DONE))
+            }
+        }
     }
 }
 

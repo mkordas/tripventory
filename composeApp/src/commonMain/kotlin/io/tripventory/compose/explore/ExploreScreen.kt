@@ -429,7 +429,8 @@ private fun ExploreHubContent(
                                 worldSetCodes = sight.worldSetCodes,
                                 thumbnailCategoryCode = sight.thumbnailCategoryCode,
                                 relatedUnescoKind = unescoKind(sight.relatedUnescoKind),
-                                relatedUnescoRefs = sight.relatedUnescoRefs
+                                relatedUnescoRefs = sight.relatedUnescoRefs,
+                                relatedUnescoLabels = sight.relatedUnescoLabels
                             )
                         }
                     ) to null
