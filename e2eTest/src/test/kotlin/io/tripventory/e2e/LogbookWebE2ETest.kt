@@ -40,7 +40,7 @@ class LogbookWebE2ETest : WebE2ESupport() {
             .containsText(Pattern.compile("KRK.*FRA", Pattern.DOTALL))
         val header = page.locator("#logbook-header")
         val capture = page.locator("#global-quick-capture")
-        assertThat(page.locator("#logbook-title")).hasText("Life Logbook")
+        assertThat(page.locator("#logbook-title")).hasText("Travel log")
         assertThat(capture).hasCount(1)
         // The desktop reading column is deliberately narrower than the normal app canvas.
         assertTrue(checkNotNull(row.boundingBox()).width <= 760.0)

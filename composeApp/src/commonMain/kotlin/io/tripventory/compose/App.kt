@@ -413,9 +413,9 @@ fun App(
                 }
                 val bodyWidth = maxWidth - railWidth
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
-                // The centered list already clears the 56 dp FAB in the side gutter on wide screens.
-                // Keep 8 dp between the FAB and the content, or reserve vertical scroll clearance.
-                val bottomContentPadding = if (!isLogbook && (hasSyncConflicts || (route !is AppRoute.FlightDetail && bodyWidth < mainContentMaxWidth + 128.dp))) 96.dp else 20.dp
+                // Detail and logbook routes use header capture; other narrow screens use a dedicated dock.
+                val captureInHeader = isLogbook || route is AppRoute.FlightDetail
+                val dockCapture = hasSyncConflicts || (!captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp)
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
@@ -466,18 +466,12 @@ fun App(
                                 onSettings = if (expandedLayout) null else ({ showOptionsDialog = true }),
                                 modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = mainContentMaxWidth)
                             )
-                            if (hasSyncConflicts) {
-                                OutlinedButton(
-                                    onClick = { showConflictDrawer = true },
-                                    modifier = Modifier.align(Alignment.CenterHorizontally).testTag("open-sync-conflicts")
-                                ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
-                            }
                         }
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = if (isLogbook) 8.dp else 20.dp, end = 20.dp, bottom = bottomContentPadding),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = if (isLogbook) 8.dp else 20.dp, end = 20.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (!isLogbook && route !is AppRoute.FlightDetail) item {
@@ -897,21 +891,22 @@ fun App(
                     }
                 }
             }}
-                            if (!isLogbook && hasSyncConflicts) {
-                                OutlinedButton(
-                                    onClick = { showConflictDrawer = true },
-                                    modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
-                                ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
+                            if (!dockCapture && !captureInHeader) {
+                                FloatingActionButton(
+                                    onClick = { showQuickCapture = true },
+                                    modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("global-quick-capture")
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                                }
                             }
-                            if (!isLogbook && route !is AppRoute.FlightDetail) FloatingActionButton(
-                                onClick = { showQuickCapture = true },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(20.dp)
-                                    .testTag("global-quick-capture")
-                            ) {
-                                Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                            }
+                        }
+                        if (dockCapture) {
+                            GlobalCaptureDock(
+                                showCapture = !captureInHeader,
+                                syncConflictCount = pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT },
+                                onCapture = { showQuickCapture = true },
+                                onConflicts = { showConflictDrawer = true }
+                            )
                         }
                         if (!expandedLayout) {
                             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {

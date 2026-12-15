@@ -87,12 +87,14 @@ class JdbcEntityDetailRepository(
 
         // No visitor figure and no accessibility data means no tier: an unknown is never drawn as Common (Tier E).
         val rarity: CardRarity? = when (base.type) {
-            "ATTRACTION" -> PlaceRarity.of(
-                PlaceRarityInputs(base.annualVisitors, base.visitorsSource, base.countryRarity, base.nearestHubKm, base.elevationMeters, base.roadless)
-            ).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != NO_DATA_BECAUSE }?.let { CardRarity(it.tier, it.because) }
-            "TERRITORIAL_UNIT" -> extras.countryRarity(id)
-            "CITY" -> extras.cityRarity(id, base.canonicalName, ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.map { UUID.fromString(it.id) })
-            "AIRPORT" -> extras.airportRarity(id, base.lifecycle)
+            "ATTRACTION" -> {
+                val inputs = PlaceRarityInputs(base.annualVisitors, base.visitorsSource, base.countryRarity, base.nearestHubKm, base.elevationMeters, base.roadless)
+                PlaceRarity.of(inputs).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != NO_DATA_BECAUSE }
+                    ?.let { CardRarity(it.tier, if (language.baseTag == "pl") PolishRarityEvidence.place(inputs, it.basis) else it.because) }
+            }
+            "TERRITORIAL_UNIT" -> extras.countryRarity(id, language.baseTag)
+            "CITY" -> extras.cityRarity(id, base.canonicalName, ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.map { UUID.fromString(it.id) }, language.baseTag)
+            "AIRPORT" -> extras.airportRarity(id, base.lifecycle, language.baseTag)
             else -> null
         }
         val visited = id.toString() in collected

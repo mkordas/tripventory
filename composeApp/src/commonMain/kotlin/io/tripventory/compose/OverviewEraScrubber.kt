@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -51,7 +52,8 @@ internal fun OverviewEraScrubber(stops: EraStops, through: Int?, onThroughChange
     Column(Modifier.fillMaxWidth().testTag("overview-era"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(strings.text(UiTextWorld.OVERVIEW_ERA_TITLE), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-            Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("overview-era-label"))
+            Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f).testTag("overview-era-label"))
         }
         // A SliderState fixes its range and steps when created, so it is rebuilt whenever the number of stops changes.
         key(stops.allTimeIndex) {
@@ -71,10 +73,15 @@ internal fun OverviewEraScrubber(stops: EraStops, through: Int?, onThroughChange
                 modifier = Modifier.fillMaxWidth().testTag("overview-era-slider").semantics { stateDescription = label }
             )
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stops.years.first().toString(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(strings.text(UiTextWorld.OVERVIEW_ERA_HINT), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stops.years.first().toString(), style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).testTag("overview-era-first-year"))
+            Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME), style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f).testTag("overview-era-all-time"))
         }
+        Text(strings.text(UiTextWorld.OVERVIEW_ERA_HINT), style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().testTag("overview-era-hint"))
     }
 }
