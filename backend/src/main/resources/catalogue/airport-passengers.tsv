@@ -48,7 +48,7 @@ MNL	50356465	2024	wikidata-p3872-2026-12-07
 SHA	50151025	2025	wikidata-p3872-2026-12-07
 KMG	49705725	2025	wikidata-p3872-2026-12-07
 EWR	49160546	2023	wikidata-p3872-2026-12-07
-SAW	48420757	2025	wikidata-p3872-2026-12-07
+SAW	48407144	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTFJ
 IAH	48131213	2025	wikidata-p3872-2026-12-07
 TPE	47795969	2025	wikidata-p3872-2026-12-07
 YYZ	45998881	2025	wikidata-p3872-2026-12-07
@@ -60,7 +60,7 @@ MUC	41568000	2024	wikidata-p3872-2026-12-07
 LGW	40899000	2023	wikidata-p3872-2026-12-07
 SGN	39859384	2024	wikidata-p3872-2026-12-07
 NRT	39807651	2024	wikidata-p3872-2026-12-07
-AYT	39000177	2025	wikidata-p3872-2026-12-07
+AYT	39000664	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAI
 JED	37540861	2019	wikidata-p3872-2026-12-07
 BOG	36478591	2022	wikidata-p3872-2026-12-07
 MSP	36071627	2025	wikidata-p3872-2026-12-07
@@ -142,7 +142,7 @@ VKO	16400000	2025	wikidata-p3872-2026-12-07
 HEL	16980287	2025	https://www.finavia.fi/en/newsroom/2026/statistics-2025-leisure-travel-driven-airports-northern-finland-lead-growth
 NGB	16125459	2025	wikidata-p3872-2026-12-07
 FOC	16118000	2025	wikidata-p3872-2026-12-07
-ISL	16072534	2019	wikidata-p3872-2026-12-07
+ISL	21502	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTBA
 DUS	21010008	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDL
 LPA	15826412	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 PTY	15779103	2022	wikidata-p3872-2026-12-07
@@ -155,7 +155,7 @@ ITM	15157501	2024	wikidata-p3872-2026-12-07
 THR	14931798	2019	wikidata-p3872-2026-12-07
 HAM	14770495	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDH
 GIG	14443884	2024	wikidata-p3872-2026-12-07
-ESB	13926680	2025	wikidata-p3872-2026-12-07
+ESB	13926576	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAC
 SMF	13912718	2025	wikidata-p3872-2026-12-07
 HOU	13908466	2023	wikidata-p3872-2026-12-07
 DME	13860000	2025	wikidata-p3872-2026-12-07
@@ -173,7 +173,7 @@ WNZ	13058523	2025	wikidata-p3872-2026-12-07
 SHJ	13000000	2022	wikidata-p3872-2026-12-07
 ZUH	12970873	2024	wikidata-p3872-2026-12-07
 DAC	12720000	2025	wikidata-p3872-2026-12-07
-ADB	12665660	2025	wikidata-p3872-2026-12-07
+ADB	12665508	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTBJ
 HFE	12644989	2025	wikidata-p3872-2026-12-07
 CSX	12508779	2022	wikidata-p3872-2026-12-07
 AER	12500000	2025	wikidata-p3872-2026-12-07
@@ -244,7 +244,7 @@ ADL	8731244	2025	wikidata-p3872-2026-12-07
 PBI	8657372	2025	wikidata-p3872-2026-12-07
 REC	9938051	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 JOG	8430622	2018	wikidata-p3872-2026-12-07
-BEG	8367931	2024	wikidata-p3872-2026-12-07
+BEG	8913522	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=RS_LYBE
 PEN	8316050	2019	wikidata-p3872-2026-12-07
 NQZ	8315108	2024	wikidata-p3872-2026-12-07
 SVX	8300000	2025	wikidata-p3872-2026-12-07
@@ -312,12 +312,12 @@ OOL	5708687	2022	wikidata-p3872-2026-12-07
 BOD	5860636	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFBD
 SRG	5669282	2018	wikidata-p3872-2026-12-07
 KOJ	5638677	2024	wikidata-p3872-2026-12-07
-DLM	5637067	2024	wikidata-p3872-2026-12-07
+DLM	5578270	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTBS
 TFN	7175152	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 CEB	5560258	2022	wikidata-p3872-2026-12-07
 SJO	5541577	2019	wikidata-p3872-2026-12-07
 TYN	5526997	2022	wikidata-p3872-2026-12-07
-COV	5434070	2025	wikidata-p3872-2026-12-07
+COV	5433919	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTDB
 RIX	7098121	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=LV_EVRA
 KZN	5380000	2025	wikidata-p3872-2026-12-07
 HAJ	5332850	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDV
@@ -377,7 +377,7 @@ NCL	4127035	2022	wikidata-p3872-2026-12-07
 NAS	4100000	2019	wikidata-p3872-2026-12-07
 SDF	4087050	2019	wikidata-p3872-2026-12-07
 PRN	4082481	2024	wikidata-p3872-2026-12-07
-BJV	4056447	2023	wikidata-p3872-2026-12-07
+BJV	4359572	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTFE
 CRK	4000211	2019	wikidata-p3872-2026-12-07
 IKT	4000000	2025	wikidata-p3872-2026-12-07
 CIA	3980337	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIRA
@@ -438,7 +438,7 @@ BJX	3195946	2023	wikidata-p3872-2026-12-07
 TUL	3190090	2025	wikidata-p3872-2026-12-07
 EMA	3188602	2022	wikidata-p3872-2026-12-07
 PFO	3833031	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=CY_LCPH
-TZX	3174800	2022	wikidata-p3872-2026-12-07
+TZX	3874593	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCG
 CJJ	3174649	2022	wikidata-p3872-2026-12-07
 BDS	3467702	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIBR
 OLB	4150363	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIEO
@@ -449,7 +449,7 @@ ZHA	3122262	2025	wikidata-p3872-2026-12-07
 YNT	3102435	2022	wikidata-p3872-2026-12-07
 ILO	3101280	2025	wikidata-p3872-2026-12-07
 ADA	3085048	2024	wikidata-p3872-2026-12-07
-GZT	3068220	2025	wikidata-p3872-2026-12-07
+GZT	3068199	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAJ
 ROV	3060000	2019	wikidata-p3872-2026-12-07
 GYN	3058473	2022	wikidata-p3872-2026-12-07
 BHM	3032150	2019	wikidata-p3872-2026-12-07
@@ -471,7 +471,7 @@ CGB	2946878	2022	wikidata-p3872-2026-12-07
 LGK	2945963	2019	wikidata-p3872-2026-12-07
 POS	2923003	2019	wikidata-p3872-2026-12-07
 SPU	3847716	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=HR_LDSP
-SKP	2883378	2023	wikidata-p3872-2026-12-07
+SKP	3206827	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=MK_LWSK
 LJG	2878817	2022	wikidata-p3872-2026-12-07
 HIJ	2846982	2024	wikidata-p3872-2026-12-07
 GIZ	2836812	2019	wikidata-p3872-2026-12-07
@@ -529,9 +529,9 @@ YLW	2315432	2025	wikidata-p3872-2026-12-07
 MPH	2308195	2022	wikidata-p3872-2026-12-07
 HBA	2303538	2022	wikidata-p3872-2026-12-07
 NAT	2300069	2022	wikidata-p3872-2026-12-07
-DIY	2292693	2025	wikidata-p3872-2026-12-07
+DIY	2292409	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCC
 MCZ	2976558	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
-ASR	2281624	2022	wikidata-p3872-2026-12-07
+ASR	2765765	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAU
 CJS	2275153	2023	wikidata-p3872-2026-12-07
 ABJ	2271700	2019	wikidata-p3872-2026-12-07
 SZB	2259587	2019	wikidata-p3872-2026-12-07
@@ -631,7 +631,7 @@ CGY	1664643	2022	wikidata-p3872-2026-12-07
 AJA	1592493	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFKJ
 MIG	1661243	2022	wikidata-p3872-2026-12-07
 HRE	1657622	2017	wikidata-p3872-2026-12-07
-TGD	1657522	2023	wikidata-p3872-2026-12-07
+TGD	1748652	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=ME_LYPG
 BHD	1655156	2022	wikidata-p3872-2026-12-07
 ELQ	1652703	2019	wikidata-p3872-2026-12-07
 CCU	1650149	2022	wikidata-p3872-2026-12-07
@@ -718,7 +718,7 @@ FEZ	1319192	2022	wikidata-p3872-2026-12-07
 EOH	1317319	2022	wikidata-p3872-2026-12-07
 SPC	1533415	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 RYG	1304379	2016	wikidata-p3872-2026-12-07
-VAN	1296467	2022	wikidata-p3872-2026-12-07
+VAN	1164376	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCI
 LCG	1292166	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 MMX	856286	2025	https://data.riksdagen.se/dokument/HEB360
 AEP	1287415	2022	wikidata-p3872-2026-12-07
@@ -732,7 +732,7 @@ AXT	1244741	2024	wikidata-p3872-2026-12-07
 LZO	1243170	2022	wikidata-p3872-2026-12-07
 ITO	1237285	2019	wikidata-p3872-2026-12-07
 JPA	1890382	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
-SZF	1228398	2022	wikidata-p3872-2026-12-07
+SZF	1640063	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTFH
 AOJ	1226628	2024	wikidata-p3872-2026-12-07
 RZE	1225029	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf
 BMV	1220000	2016	wikidata-p3872-2026-12-07
@@ -808,7 +808,7 @@ PIU	991786	2022	wikidata-p3872-2026-12-07
 YKS	986064	2022	wikidata-p3872-2026-12-07
 JAC	986000	2023	wikidata-p3872-2026-12-07
 BSR	984985	2019	wikidata-p3872-2026-12-07
-KYA	970227	2025	wikidata-p3872-2026-12-07
+KYA	970233	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAN
 LJU	1591308	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=SI_LJLJ
 RDM	965352	2019	wikidata-p3872-2026-12-07
 MFE	964246	2023	wikidata-p3872-2026-12-07
@@ -870,13 +870,13 @@ UBJ	873809	2024	wikidata-p3872-2026-12-07
 RBA	873305	2022	wikidata-p3872-2026-12-07
 PSR	1108618	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIBP
 ABE	868014	2019	wikidata-p3872-2026-12-07
-ERZ	864506	2022	wikidata-p3872-2026-12-07
+ERZ	1268079	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCE
 YIW	862057	2022	wikidata-p3872-2026-12-07
 ASJ	861277	2024	wikidata-p3872-2026-12-07
 CWL	857397	2022	wikidata-p3872-2026-12-07
 OUD	855911	2022	wikidata-p3872-2026-12-07
 WIL	854000	2019	wikidata-p3872-2026-12-07
-TIV	848188	2023	wikidata-p3872-2026-12-07
+TIV	1475724	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=ME_LYTV
 PMC	847830	2022	wikidata-p3872-2026-12-07
 UYN	845845	2022	wikidata-p3872-2026-12-07
 CPT	843148	2022	wikidata-p3872-2026-12-07
@@ -895,7 +895,7 @@ UDI	1060171	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&
 EFL	889760	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGKF
 CAK	815292	2019	wikidata-p3872-2026-12-07
 VCA	815000	2018	wikidata-p3872-2026-12-07
-OGU	809571	2022	wikidata-p3872-2026-12-07
+OGU	1163300	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCB
 HIA	808464	2022	wikidata-p3872-2026-12-07
 COK	808405	2022	wikidata-p3872-2026-12-07
 PNQ	806034	2022	wikidata-p3872-2026-12-07
@@ -947,7 +947,7 @@ NOC	945862	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/d
 MKW	708923	2018	wikidata-p3872-2026-12-07
 NSI	706868	2018	wikidata-p3872-2026-12-07
 AMA	706248	2019	wikidata-p3872-2026-12-07
-GZP	705440	2022	wikidata-p3872-2026-12-07
+GZP	992411	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTFG
 LYA	702016	2022	wikidata-p3872-2026-12-07
 VDH	700000	2018	wikidata-p3872-2026-12-07
 INV	699982	2022	wikidata-p3872-2026-12-07
@@ -973,8 +973,8 @@ VCL	673000	2017	wikidata-p3872-2026-12-07
 WMT	669915	2022	wikidata-p3872-2026-12-07
 RAI	669697	2024	wikidata-p3872-2026-12-07
 LSC	668428	2022	wikidata-p3872-2026-12-07
-EZS	666724	2022	wikidata-p3872-2026-12-07
-MLX	665895	2022	wikidata-p3872-2026-12-07
+EZS	1104710	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCA
+MLX	849945	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAT
 JRO	665149	2012	wikidata-p3872-2026-12-07
 AAP	662454	2022	wikidata-p3872-2026-12-07
 BHY	662298	2022	wikidata-p3872-2026-12-07
@@ -994,7 +994,7 @@ NAJ	646000	2019	wikidata-p3872-2026-12-07
 POP	645064	2022	wikidata-p3872-2026-12-07
 RNS	506159	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFRN
 SJP	641467	2022	wikidata-p3872-2026-12-07
-GNY	640770	2022	wikidata-p3872-2026-12-07
+GNY	1059935	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCS
 BNK	639313	2022	wikidata-p3872-2026-12-07
 JMU	638982	2022	wikidata-p3872-2026-12-07
 AXM	637844	2022	wikidata-p3872-2026-12-07
@@ -1021,7 +1021,7 @@ WXN	605582	2022	wikidata-p3872-2026-12-07
 FNT	605212	2019	wikidata-p3872-2026-12-07
 PMW	604975	2022	wikidata-p3872-2026-12-07
 CIX	602069	2022	wikidata-p3872-2026-12-07
-MQM	599601	2022	wikidata-p3872-2026-12-07
+MQM	845453	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCR
 HSG	597610	2024	wikidata-p3872-2026-12-07
 BIR	596453	2019	wikidata-p3872-2026-12-07
 AJF	595343	2019	wikidata-p3872-2026-12-07
@@ -1062,7 +1062,7 @@ CEN	531343	2025	wikidata-p3872-2026-12-07
 LFT	531118	2019	wikidata-p3872-2026-12-07
 BSD	527401	2022	wikidata-p3872-2026-12-07
 DRP	526742	2022	wikidata-p3872-2026-12-07
-RZV	524694	2022	wikidata-p3872-2026-12-07
+RZV	1161129	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTFO
 YKF	523210	2024	wikidata-p3872-2026-12-07
 BEJ	522307	2018	wikidata-p3872-2026-12-07
 CGD	521325	2022	wikidata-p3872-2026-12-07
@@ -1074,7 +1074,7 @@ JSI	637971	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/d
 LKO	508563	2022	wikidata-p3872-2026-12-07
 MLN	532494	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 VUP	507343	2022	wikidata-p3872-2026-12-07
-HTY	506499	2025	wikidata-p3872-2026-12-07
+HTY	506495	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTDA
 XAP	504682	2022	wikidata-p3872-2026-12-07
 PAD	709475	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDLP
 GCN	501980	2019	wikidata-p3872-2026-12-07
@@ -1115,7 +1115,7 @@ LBJ	470000	2018	wikidata-p3872-2026-12-07
 TNN	469338	2019	wikidata-p3872-2026-12-07
 LUZ	469184	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf
 MRY	467934	2019	wikidata-p3872-2026-12-07
-KSY	465636	2022	wikidata-p3872-2026-12-07
+KSY	605167	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCF
 WLG	465299	2022	wikidata-p3872-2026-12-07
 PPP	464540	2022	wikidata-p3872-2026-12-07
 LMM	464226	2023	wikidata-p3872-2026-12-07
@@ -1143,7 +1143,7 @@ MKQ	443471	2018	wikidata-p3872-2026-12-07
 REX	442464	2025	wikidata-p3872-2026-12-07
 TRI	441654	2019	wikidata-p3872-2026-12-07
 ABT	441601	2019	wikidata-p3872-2026-12-07
-NAV	441089	2022	wikidata-p3872-2026-12-07
+NAV	754508	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAZ
 MJT	587376	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGMT
 EHU	438562	2024	wikidata-p3872-2026-12-07
 STM	507581	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
@@ -1159,7 +1159,7 @@ RIZ	430605	2022	wikidata-p3872-2026-12-07
 TLN	235743	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFTH
 NVA	426861	2022	wikidata-p3872-2026-12-07
 JIB	426854	2019	wikidata-p3872-2026-12-07
-BAL	425148	2022	wikidata-p3872-2026-12-07
+BAL	737301	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCJ
 CRA	577693	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=RO_LRCV
 CTM	423144	2025	wikidata-p3872-2026-12-07
 PHF	422974	2019	wikidata-p3872-2026-12-07
@@ -1193,7 +1193,7 @@ YFC	393687	2025	wikidata-p3872-2026-12-07
 UKK	393034	2018	wikidata-p3872-2026-12-07
 DRO	390440	2019	wikidata-p3872-2026-12-07
 MGM	389980	2019	wikidata-p3872-2026-12-07
-DNZ	389459	2022	wikidata-p3872-2026-12-07
+DNZ	459055	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAY
 BWA	388378	2019	wikidata-p3872-2026-12-07
 WHA	387216	2022	wikidata-p3872-2026-12-07
 SCE	387068	2019	wikidata-p3872-2026-12-07
@@ -1233,7 +1233,7 @@ RST	366374	2019	wikidata-p3872-2026-12-07
 KOP	365924	2019	wikidata-p3872-2026-12-07
 YYA	364806	2022	wikidata-p3872-2026-12-07
 CIY	134494	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LICB
-VAS	364402	2022	wikidata-p3872-2026-12-07
+VAS	502630	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAR
 XIL	363110	2022	wikidata-p3872-2026-12-07
 NIM	363093	2019	wikidata-p3872-2026-12-07
 GAJ	361128	2024	wikidata-p3872-2026-12-07
@@ -1243,7 +1243,7 @@ USA	359974	2019	wikidata-p3872-2026-12-07
 DAT	359619	2022	wikidata-p3872-2026-12-07
 YCD	359525	2024	wikidata-p3872-2026-12-07
 SYO	359396	2024	wikidata-p3872-2026-12-07
-INI	357313	2024	wikidata-p3872-2026-12-07
+INI	393036	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=RS_LYNI
 BFV	355497	2019	wikidata-p3872-2026-12-07
 KLX	363065	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGKL
 GRK	353260	2019	wikidata-p3872-2026-12-07
@@ -1275,7 +1275,7 @@ OHS	336235	2018	wikidata-p3872-2026-12-07
 LAN	333952	2019	wikidata-p3872-2026-12-07
 LNK	333422	2019	wikidata-p3872-2026-12-07
 TTT	332221	2019	wikidata-p3872-2026-12-07
-MSR	331576	2022	wikidata-p3872-2026-12-07
+MSR	637803	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCK
 ARI	331449	2022	wikidata-p3872-2026-12-07
 TRV	330173	2022	wikidata-p3872-2026-12-07
 IXC	329861	2022	wikidata-p3872-2026-12-07
@@ -1332,7 +1332,7 @@ SCN	307223	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/d
 SLY	298104	2018	wikidata-p3872-2026-12-07
 BRO	298000	2023	wikidata-p3872-2026-12-07
 TYL	297583	2022	wikidata-p3872-2026-12-07
-ERC	297515	2022	wikidata-p3872-2026-12-07
+ERC	460427	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCD
 IDR	297507	2022	wikidata-p3872-2026-12-07
 BSG	296398	2017	wikidata-p3872-2026-12-07
 LLW	296190	2009	wikidata-p3872-2026-12-07
@@ -1348,9 +1348,9 @@ LZY	292609	2022	wikidata-p3872-2026-12-07
 AQG	291105	2022	wikidata-p3872-2026-12-07
 BHK	290000	2019	wikidata-p3872-2026-12-07
 RXS	289861	2022	wikidata-p3872-2026-12-07
-NKT	288586	2022	wikidata-p3872-2026-12-07
+NKT	421160	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCV
 WUA	287981	2022	wikidata-p3872-2026-12-07
-EDO	286257	2025	wikidata-p3872-2026-12-07
+EDO	286255	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTFD
 SAF	285548	2019	wikidata-p3872-2026-12-07
 JGS	285522	2022	wikidata-p3872-2026-12-07
 PDL	2767090	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=PT_LPPD
@@ -1453,7 +1453,7 @@ PSM	233806	2019	wikidata-p3872-2026-12-07
 RFD	233534	2019	wikidata-p3872-2026-12-07
 PNA	233528	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 BRC	232703	2022	wikidata-p3872-2026-12-07
-OHD	232232	2022	wikidata-p3872-2026-12-07
+OHD	264989	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=MK_LWOH
 IGT	231633	2018	wikidata-p3872-2026-12-07
 MLU	231186	2019	wikidata-p3872-2026-12-07
 NAW	230701	2019	wikidata-p3872-2026-12-07
@@ -1487,7 +1487,7 @@ TML	217958	2022	wikidata-p3872-2026-12-07
 LPT	217079	2019	wikidata-p3872-2026-12-07
 HTS	217030	2019	wikidata-p3872-2026-12-07
 SHB	216304	2024	wikidata-p3872-2026-12-07
-AJI	215389	2022	wikidata-p3872-2026-12-07
+AJI	396411	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCO
 RMI	419704	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIPR
 JDZ	214810	2022	wikidata-p3872-2026-12-07
 LLV	214809	2022	wikidata-p3872-2026-12-07
@@ -1497,7 +1497,7 @@ TGM	151124	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/d
 LZG	213036	2025	wikidata-p3872-2026-12-07
 CXJ	212087	2022	wikidata-p3872-2026-12-07
 EAM	212044	2019	wikidata-p3872-2026-12-07
-IGD	212034	2022	wikidata-p3872-2026-12-07
+IGD	385438	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCT
 HDN	212014	2019	wikidata-p3872-2026-12-07
 HAC	211520	2024	wikidata-p3872-2026-12-07
 YAM	211277	2019	wikidata-p3872-2026-12-07
@@ -1569,7 +1569,7 @@ FSM	183920	2019	wikidata-p3872-2026-12-07
 WKJ	183403	2024	wikidata-p3872-2026-12-07
 LTO	183381	2025	wikidata-p3872-2026-12-07
 NNM	183127	2018	wikidata-p3872-2026-12-07
-ADF	182424	2022	wikidata-p3872-2026-12-07
+ADF	388265	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCP
 MDZ	182388	2022	wikidata-p3872-2026-12-07
 YYR	182158	2019	wikidata-p3872-2026-12-07
 SIT	181678	2019	wikidata-p3872-2026-12-07
@@ -1590,7 +1590,7 @@ XWA	178080	2019	wikidata-p3872-2026-12-07
 JMJ	177082	2022	wikidata-p3872-2026-12-07
 UDR	175642	2022	wikidata-p3872-2026-12-07
 LGG	118336	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=BE_EBLG
-KCM	175583	2022	wikidata-p3872-2026-12-07
+KCM	328485	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCN
 HUU	174321	2022	wikidata-p3872-2026-12-07
 YQY	174052	2019	wikidata-p3872-2026-12-07
 MME	173006	2022	wikidata-p3872-2026-12-07
@@ -1648,7 +1648,7 @@ KHE	154000	2019	wikidata-p3872-2026-12-07
 GAN	152740	2016	wikidata-p3872-2026-12-07
 MTT	152545	2024	wikidata-p3872-2026-12-07
 WAE	151578	2019	wikidata-p3872-2026-12-07
-CKZ	151423	2022	wikidata-p3872-2026-12-07
+CKZ	192462	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTBH
 SPI	150814	2019	wikidata-p3872-2026-12-07
 FRO	104180	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENFL
 DHI	150295	2019	wikidata-p3872-2026-12-07
@@ -1667,7 +1667,7 @@ TET	144000	2019	wikidata-p3872-2026-12-07
 YRT	143928	2024	wikidata-p3872-2026-12-07
 SCC	143644	2019	wikidata-p3872-2026-12-07
 YZY	143306	2022	wikidata-p3872-2026-12-07
-BGG	143223	2022	wikidata-p3872-2026-12-07
+BGG	189795	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCU
 PUU	143202	2022	wikidata-p3872-2026-12-07
 YLX	142398	2022	wikidata-p3872-2026-12-07
 TXN	141352	2022	wikidata-p3872-2026-12-07
@@ -1744,7 +1744,7 @@ HUN	118152	2019	wikidata-p3872-2026-12-07
 MQT	118112	2019	wikidata-p3872-2026-12-07
 FRL	118073	2025	wikidata-p3872-2026-12-07
 DHN	117720	2019	wikidata-p3872-2026-12-07
-AOE	117190	2022	wikidata-p3872-2026-12-07
+AOE	110565	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTBY
 KAO	130084	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FI_EFKS
 SQJ	116855	2022	wikidata-p3872-2026-12-07
 PMF	144384	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIMP
@@ -1764,11 +1764,11 @@ OKE	113281	2024	wikidata-p3872-2026-12-07
 VAA	170584	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FI_EFVA
 NGQ	112538	2022	wikidata-p3872-2026-12-07
 RGI	112407	2022	wikidata-p3872-2026-12-07
-YEI	112211	2022	wikidata-p3872-2026-12-07
+YEI	246543	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTBR
 EDL	111250	2013	wikidata-p3872-2026-12-07
 SKN	124872	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENSK
 JIU	110977	2022	wikidata-p3872-2026-12-07
-ONQ	110874	2022	wikidata-p3872-2026-12-07
+ONQ	139481	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAS
 LNJ	110569	2022	wikidata-p3872-2026-12-07
 LNY	110201	2019	wikidata-p3872-2026-12-07
 MQN	110507	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENRA
@@ -1784,7 +1784,7 @@ PGV	108570	2019	wikidata-p3872-2026-12-07
 TNE	108313	2024	wikidata-p3872-2026-12-07
 BPE	108017	2022	wikidata-p3872-2026-12-07
 MAM	107489	2025	wikidata-p3872-2026-12-07
-YKO	107438	2022	wikidata-p3872-2026-12-07
+YKO	172307	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCW
 JDH	107358	2022	wikidata-p3872-2026-12-07
 BBU	107087	2024	wikidata-p3872-2026-12-07
 BBK	107078	2018	wikidata-p3872-2026-12-07
@@ -1851,7 +1851,7 @@ BRW	92578	2019	wikidata-p3872-2026-12-07
 TNH	92450	2022	wikidata-p3872-2026-12-07
 HUY	92280	2022	wikidata-p3872-2026-12-07
 SCY	91983	2018	wikidata-p3872-2026-12-07
-MZH	91922	2022	wikidata-p3872-2026-12-07
+MZH	154954	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAP
 TWC	91902	2022	wikidata-p3872-2026-12-07
 NJC	91839	2019	wikidata-p3872-2026-12-07
 BVE	91621	2022	wikidata-p3872-2026-12-07
@@ -1915,7 +1915,7 @@ COD	82442	2019	wikidata-p3872-2026-12-07
 PFB	82402	2022	wikidata-p3872-2026-12-07
 BQK	81460	2019	wikidata-p3872-2026-12-07
 TOF	81067	2019	wikidata-p3872-2026-12-07
-TJK	81046	2022	wikidata-p3872-2026-12-07
+TJK	174619	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAW
 SPS	80836	2019	wikidata-p3872-2026-12-07
 LWS	80810	2019	wikidata-p3872-2026-12-07
 TMM	80781	2018	wikidata-p3872-2026-12-07
@@ -1949,7 +1949,7 @@ MEE	74208	2022	wikidata-p3872-2026-12-07
 VQS	74010	2019	wikidata-p3872-2026-12-07
 IOA	144295	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGIO
 MGB	73514	2022	wikidata-p3872-2026-12-07
-ISE	73328	2022	wikidata-p3872-2026-12-07
+ISE	68639	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTFC
 GRJ	73000	2022	wikidata-p3872-2026-12-07
 ASF	72390	2019	wikidata-p3872-2026-12-07
 GUC	72366	2019	wikidata-p3872-2026-12-07
@@ -1967,7 +1967,7 @@ DIN	70486	2017	wikidata-p3872-2026-12-07
 SUJ	70206	2024	wikidata-p3872-2026-12-07
 PRH	70069	2019	wikidata-p3872-2026-12-07
 RDZ	69937	2022	wikidata-p3872-2026-12-07
-NOP	69860	2022	wikidata-p3872-2026-12-07
+NOP	116483	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCM
 HFA	69677	2022	wikidata-p3872-2026-12-07
 SSJ	87872	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENST
 NZL	69284	2022	wikidata-p3872-2026-12-07
@@ -2048,7 +2048,7 @@ PLN	58100	2019	wikidata-p3872-2026-12-07
 PMG	29301	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 LLF	57851	2022	wikidata-p3872-2026-12-07
 MZV	57505	2018	wikidata-p3872-2026-12-07
-KZR	57370	2022	wikidata-p3872-2026-12-07
+KZR	78843	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTBZ
 JIK	68662	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGIK
 OCC	57225	2018	wikidata-p3872-2026-12-07
 GOU	57070	2018	wikidata-p3872-2026-12-07
@@ -2103,7 +2103,7 @@ BYO	50656	2022	wikidata-p3872-2026-12-07
 CFN	50530	2024	wikidata-p3872-2026-12-07
 DQM	50505	2018	wikidata-p3872-2026-12-07
 OND	50407	2019	wikidata-p3872-2026-12-07
-SXZ	50171	2022	wikidata-p3872-2026-12-07
+SXZ	65517	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCL
 GCK	50146	2019	wikidata-p3872-2026-12-07
 TIH	49913	2022	wikidata-p3872-2026-12-07
 CMX	49908	2019	wikidata-p3872-2026-12-07
@@ -2159,10 +2159,10 @@ LEN	74143	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&bl
 DRT	44878	2019	wikidata-p3872-2026-12-07
 JLR	44781	2022	wikidata-p3872-2026-12-07
 MMD	44548	2024	wikidata-p3872-2026-12-07
-TEQ	44470	2022	wikidata-p3872-2026-12-07
+TEQ	29776	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTBU
 IMT	44442	2019	wikidata-p3872-2026-12-07
 MVR	44366	2018	wikidata-p3872-2026-12-07
-KFS	44317	2022	wikidata-p3872-2026-12-07
+KFS	58979	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAL
 AXJ	44125	2024	wikidata-p3872-2026-12-07
 CPX	44022	2019	wikidata-p3872-2026-12-07
 STC	43534	2019	wikidata-p3872-2026-12-07
@@ -3228,7 +3228,7 @@ NDC	1808	2022	wikidata-p3872-2026-12-07
 YQF	1796	2012	wikidata-p3872-2026-12-07
 SRS	1786	2019	wikidata-p3872-2026-12-07
 CAU	1770	2022	wikidata-p3872-2026-12-07
-KCO	1768	2022	wikidata-p3872-2026-12-07
+KCO	3746	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTBQ
 BGX	1767	2022	wikidata-p3872-2026-12-07
 AKK	1766	2019	wikidata-p3872-2026-12-07
 PWK	1764	2019	wikidata-p3872-2026-12-07
