@@ -21,6 +21,7 @@
   "rules": [
     {
       "priority": 120,
+      "order": 1,
       "patterns": [
         "*discoveryprompt*",
         "*flightdiscovery*"

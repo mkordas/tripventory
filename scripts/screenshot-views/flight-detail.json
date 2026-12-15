@@ -25,6 +25,7 @@
   "rules": [
     {
       "priority": 140,
+      "order": 0,
       "patterns": [
         "*flightdetail*",
         "*aviationweather*",
@@ -33,6 +34,7 @@
     },
     {
       "priority": 150,
+      "order": 1,
       "patterns": [
         "*flightlist*",
         "*flightscreen*",

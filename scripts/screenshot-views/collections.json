@@ -13,12 +13,14 @@
   "rules": [
     {
       "priority": 100,
+      "order": 1,
       "patterns": [
         "*homeworldcollections*"
       ]
     },
     {
       "priority": 180,
+      "order": 0,
       "patterns": [
         "*collection*"
       ]

@@ -123,6 +123,19 @@ class ScreenshotSelectionTest(unittest.TestCase):
             with self.subTest(invalid=invalid), patch.object(screens, "gh", return_value=response(invalid)), self.assertRaises(ValueError):
                 screens.registry_at("owner/repo", revision)
 
+    def test_registry_cache_preserves_mapping_and_fetches_once(self):
+        registry = screens.parse_manifests({
+            "new-screen": b'{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"],"rules":[]}'
+        })
+        changed = "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(screens.os.environ, {"SCREENSHOT_REGISTRY_CACHE": tmp}), \
+             patch.object(screens, "fetch_registry", return_value=registry) as fetch:
+            first = screens.registry_at("owner/repo", "a" * 40)
+            second = screens.registry_at("owner/repo", "a" * 40)
+            self.assertEqual(screens.select("auto", [changed], views=first), screens.select("auto", [changed], views=second))
+            self.assertEqual(second.paths, registry.paths)
+            fetch.assert_called_once_with("owner/repo", "a" * 40)
+
     def test_additive_paths_do_not_hide_priority_rules(self):
         registry = screens.parse_manifests({
             "new-screen": b'{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/FlightDetailPage.kt"]}',

@@ -13,6 +13,7 @@
   "rules": [
     {
       "priority": 210,
+      "order": 0,
       "patterns": [
         "*visit*",
         "*checkin*"

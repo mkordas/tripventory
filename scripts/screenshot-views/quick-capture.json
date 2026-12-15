@@ -21,6 +21,7 @@
   "rules": [
     {
       "priority": 0,
+      "order": 0,
       "patterns": [
         "*quickcapture*",
         "*pastetraveltextcard*"

@@ -13,6 +13,7 @@
   "rules": [
     {
       "priority": 190,
+      "order": 0,
       "patterns": [
         "*overview*",
         "*worldmark*",
@@ -21,6 +22,7 @@
     },
     {
       "priority": 230,
+      "order": 0,
       "patterns": [
         "*theme*",
         "*typography*",

@@ -13,6 +13,7 @@
   "rules": [
     {
       "priority": 40,
+      "order": 0,
       "patterns": [
         "*rarest*",
         "*rarityvault*"

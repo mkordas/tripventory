@@ -335,6 +335,13 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         result = self.run_script("request-pr-screenshots.sh")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(self.outputs.exists())
+        state = json.loads(self.state.read_text())
+        state["comments"][0]["body"] += "\nActual screenshots already published."
+        self.state.write_text(json.dumps(state))
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.outputs.exists())
+        self.assertIn("Actual screenshots already published", json.loads(self.state.read_text())["comments"][0]["body"])
 
     def test_publisher_does_not_write_on_stale_base_or_selection(self):
         self.prepare({"action": "created"})

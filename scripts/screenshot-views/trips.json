@@ -13,12 +13,14 @@
   "rules": [
     {
       "priority": 10,
+      "order": 0,
       "patterns": [
         "*travelmodeicons*"
       ]
     },
     {
       "priority": 200,
+      "order": 0,
       "patterns": [
         "*roadtrip*",
         "trip/*",

@@ -17,6 +17,7 @@
   "rules": [
     {
       "priority": 170,
+      "order": 0,
       "patterns": [
         "*unesco*"
       ]

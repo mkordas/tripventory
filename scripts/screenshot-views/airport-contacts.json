@@ -17,6 +17,7 @@
   "rules": [
     {
       "priority": 70,
+      "order": 0,
       "patterns": [
         "*airportcontact*"
       ]

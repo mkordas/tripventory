@@ -13,6 +13,7 @@
   "rules": [
     {
       "priority": 60,
+      "order": 0,
       "patterns": [
         "*countrycomparison*",
         "*countrycategorycomparison*",

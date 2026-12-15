@@ -13,6 +13,7 @@
   "rules": [
     {
       "priority": 150,
+      "order": 0,
       "patterns": [
         "*flightlist*",
         "*flightscreen*",
@@ -24,6 +25,7 @@
     },
     {
       "priority": 230,
+      "order": 1,
       "patterns": [
         "*theme*",
         "*typography*",

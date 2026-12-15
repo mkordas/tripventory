@@ -13,6 +13,7 @@
   "rules": [
     {
       "priority": 220,
+      "order": 0,
       "patterns": [
         "*explore*",
         "*entitycard*",

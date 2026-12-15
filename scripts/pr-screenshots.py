@@ -75,7 +75,7 @@ def parse_manifests(documents):
         if not isinstance(patterns, list) or len(patterns) > 32 or any(
             not isinstance(pattern, str) or not PATH_PATTERN.fullmatch(pattern)
             or pattern.startswith("/") or ".." in pattern.split("/") or pattern.count("*") > 6
-            or not pattern.startswith(("composeApp/src/", "e2eTest/src/"))
+            or not pattern.lower().startswith(("composeapp/src/", "e2etest/src/"))
             for pattern in patterns
         ):
             raise ValueError("Invalid screenshot path patterns: " + group)
@@ -85,15 +85,19 @@ def parse_manifests(documents):
         if not isinstance(rules, list) or len(rules) > 32:
             raise ValueError("Invalid screenshot priority rules: " + group)
         for rule in rules:
-            if not isinstance(rule, dict) or set(rule) != {"priority", "patterns"}:
+            if not isinstance(rule, dict) or not {"priority", "patterns"} <= set(rule) <= {"priority", "patterns", "order"}:
                 raise ValueError("Invalid screenshot priority rule.")
             priority, globs = rule["priority"], rule["patterns"]
+            order = rule.get("order", 0)
+            if type(order) is not int or not 0 <= order <= MAX_GROUPS:
+                raise ValueError("Invalid screenshot rule order.")
             if type(priority) is not int or not 0 <= priority <= 10000 or not isinstance(globs, list) or not 0 < len(globs) <= 32 or any(
                 not isinstance(glob, str) or not PATH_PATTERN.fullmatch(glob) or glob.count("*") > 6 or ".." in glob.split("/")
                 for glob in globs
             ):
                 raise ValueError("Invalid screenshot priority or pattern.")
-            registry.rules.setdefault(group, []).append((priority, [glob.lower() for glob in globs]))
+            registry.rules.setdefault(group, []).append((priority, order, [glob.lower() for glob in globs]))
+    registry.legacy = not any("rules" in json.loads(raw) for raw in documents.values())
     return validate_registry(registry)
 
 
@@ -157,11 +161,11 @@ def select(spec, files, views=None):
                 continue
             relative = re.sub(r"^.*?/io/tripventory/", "", path).lower()
             rules = VIEWS.rules if not isinstance(catalogue, Registry) or catalogue.legacy else catalogue.rules
-            matches = [(priority, group) for group, ruleset in rules.items()
-                       for priority, globs in ruleset if any(fnmatchcase(relative, glob) for glob in globs)]
+            matches = [(priority, order, group) for group, ruleset in rules.items()
+                       for priority, order, globs in ruleset if any(fnmatchcase(relative, glob) for glob in globs)]
             if matches:
-                priority = min(rank for rank, _ in matches)
-                groups = sorted({group for rank, group in matches if rank == priority}, key=lambda group: (group != "flights", group != "flight-questions", group))
+                priority = min(rank for rank, _, _ in matches)
+                groups = list(dict.fromkeys(group for rank, _, group in sorted(matches) if rank == priority))
                 for group in groups:
                     if group in catalogue:
                         add(group)
@@ -273,7 +277,7 @@ def registry_at(repo, revision):
         return registry
     registry = fetch_registry(repo, revision)
     documents = {group: {"checkpoints": checkpoints, "paths": getattr(registry, "paths", {}).get(group, []),
-                         "rules": [{"priority": priority, "patterns": globs} for priority, globs in getattr(registry, "rules", {}).get(group, [])]}
+                         "rules": [{"priority": priority, "order": order, "patterns": globs} for priority, order, globs in getattr(registry, "rules", {}).get(group, [])]}
                  for group, checkpoints in registry.items()}
     cache.write_text(json.dumps({"manifests": documents, "legacy": getattr(registry, "legacy", False)}))
     return registry
@@ -386,7 +390,11 @@ def retry_if_advanced(repo, pr, head, base, plan, attempt, default_branch):
     marker = "<!-- pr-screenshot-retry -->"
     target = "<!-- pr-screenshot-target: " + key + " -->"
     comments = bot_comments(repo, pr)
-    if any(target in comment["body"] for comment in comments if comment["body"].startswith("<!-- pr-evidence -->")):
+    current_revision = current.get("merge_commit_sha") or ""
+    if current.get("mergeable") is True and re.fullmatch(r"[0-9a-f]{40}", current_revision) and any(
+        target in comment["body"] and "Tested revision: " + current_revision in comment["body"]
+        for comment in comments if comment["body"].startswith("<!-- pr-evidence -->")
+    ):
         print("Current screenshot target already pending or published.")
         return False
     record = next((comment for comment in comments if comment["body"].startswith(marker)), None)
@@ -396,15 +404,17 @@ def retry_if_advanced(repo, pr, head, base, plan, attempt, default_branch):
         return False
     # Publishers and request controllers share a per-PR write lock.
     # workflow_dispatch is a GitHub App token exception to recursive workflow suppression.
+    # Reserve before dispatch: an ambiguous response must not trigger a duplicate.
+    # An explicit /screenshots can recover a failed dispatch.
+    body = marker + "\nScreenshot retry deduplication (managed by CI).\n" + "\n".join((keys + [key])[-32:])
+    endpoint = f"repos/{repo}/issues/comments/{record['id']}" if record else f"repos/{repo}/issues/{pr}/comments"
+    gh("-X", "PATCH" if record else "POST", endpoint, "-f", "body=" + body)
     subprocess.check_call(["gh", "api", "-X", "POST",
                            f"repos/{repo}/actions/workflows/pr-screenshots.yml/dispatches",
                            "-f", f"ref={default_branch}",
                            "-f", f"inputs[pr]={pr}", "-f", f"inputs[head]={head}",
                            "-f", f"inputs[previous_base]={base}", "-f", f"inputs[spec]={spec}",
                            "-f", "inputs[attempt]=1"])
-    body = marker + "\nScreenshot retry deduplication (managed by CI).\n" + "\n".join((keys + [key])[-32:])
-    endpoint = f"repos/{repo}/issues/comments/{record['id']}" if record else f"repos/{repo}/issues/{pr}/comments"
-    gh("-X", "PATCH" if record else "POST", endpoint, "-f", "body=" + body)
     print("Default branch advanced; requested one fresh screenshot render.")
     return True
 

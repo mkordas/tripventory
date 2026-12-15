@@ -13,6 +13,7 @@
   "rules": [
     {
       "priority": 160,
+      "order": 0,
       "patterns": [
         "*airport*"
       ]
