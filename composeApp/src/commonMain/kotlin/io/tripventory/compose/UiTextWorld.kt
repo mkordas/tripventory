@@ -486,6 +486,8 @@ object UiTextWorld {
     const val UNESCO_RELATED_COUNT = "explore.unesco_related_count"
     const val UNESCO_RELATED_TITLE = "explore.unesco_related_title"
     const val UNESCO_RELATED_EXPLANATION = "explore.unesco_related_explanation"
+    const val UNESCO_RELATED_SHOW = "explore.unesco_related_show"
+    const val UNESCO_RELATED_HIDE = "explore.unesco_related_hide"
     const val EXPLORE_SET_UNESCO_TITLE = "explore.set_unesco_title"
     const val EXPLORE_SET_UNESCO_SUBTITLE = "explore.set_unesco_subtitle"
     const val EXPLORE_SET_UNESCO_COUNTRIES = "explore.set_unesco_countries"
