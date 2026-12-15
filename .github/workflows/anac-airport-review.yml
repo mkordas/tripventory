@@ -1,0 +1,29 @@
+name: ANAC airport import review
+on:
+  pull_request:
+    paths:
+      - 'scripts/import-anac-airports.py'
+      - 'scripts/tests/test_import_anac_airports.py'
+      - '.github/workflows/anac-airport-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts/tests -p 'test_import_anac_airports.py'
+      - run: |
+          source scripts/lib/ourairports-offline.sh
+          ourairports_fetch "$RUNNER_TEMP/ourairports"
+      - run: python3 scripts/import-anac-airports.py --year 2025 --airports "$RUNNER_TEMP/ourairports/airports.csv" --out "$RUNNER_TEMP/anac-review"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: anac-airport-review
+          path: ${{ runner.temp }}/anac-review/
+          retention-days: 30
+          if-no-files-found: error
