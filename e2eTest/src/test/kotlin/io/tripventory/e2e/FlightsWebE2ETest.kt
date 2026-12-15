@@ -177,6 +177,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-route-horizontal").waitFor()
         departureTile.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         arrivalTile.waitFor()
+        // The Compose accessibility tree may retain the previous layout for a frame.
+        // Wait for the actual responsive geometry, then preserve both strict assertions.
+        page.waitForCondition {
+            val origin = departureTile.boundingBox()
+            val destination = arrivalTile.boundingBox()
+            origin != null && destination != null && origin.x + origin.width <= destination.x &&
+                kotlin.math.abs(origin.y - destination.y) < 20.0
+        }
         val originBounds = departureTile.boundingBox()!!
         val destinationBounds = arrivalTile.boundingBox()!!
         assertTrue(originBounds.x + originBounds.width <= destinationBounds.x, "Mobile route endpoints must be side by side")

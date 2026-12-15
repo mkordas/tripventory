@@ -29,6 +29,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isShiftPressed
@@ -696,6 +697,7 @@ fun RoadTripPanel(
                 }
                 // Keyboard: Tab or Enter adds the first suggestion and stays in the field for the next place.
                 val cityFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+                var cityFocused by remember { mutableStateOf(false) }
                 val cityPosition = remember { BringIntoViewRequester() }
                 val donePosition = remember { BringIntoViewRequester() }
                 LaunchedEffect(quickCapture) {
@@ -717,7 +719,15 @@ fun RoadTripPanel(
                     if (quickCityFocus) {
                         androidx.compose.runtime.withFrameNanos { }
                         cityPosition.bringIntoView()
-                        cityFocus.requestFocus()
+                        // The exposed menu restores focus to its anchor on dismissal. Retry
+                        // the handoff while that transition is running, stopping when focused.
+                        repeat(8) {
+                            if (!cityFocused) {
+                                androidx.compose.runtime.withFrameNanos { }
+                                cityFocus.requestFocus()
+                            }
+                            delay(50)
+                        }
                         quickCityFocus = false
                     }
                 }
@@ -733,7 +743,7 @@ fun RoadTripPanel(
                     value = cityQuery,
                     enabled = !quickModeRequired && !quickFinishRequired,
                     onValueChange = { cityQuery = it; searchCities(it) },
-                    modifier = Modifier.fillMaxWidth().bringIntoViewRequester(cityPosition).testTag("road-trip-city-search").focusRequester(cityFocus).onPreviewKeyEvent { event ->
+                    modifier = Modifier.fillMaxWidth().bringIntoViewRequester(cityPosition).testTag("road-trip-city-search").focusRequester(cityFocus).onFocusChanged { cityFocused = it.isFocused }.onPreviewKeyEvent { event ->
                         val first = cityOptions.firstOrNull()
                         if (event.type == KeyEventType.KeyDown && (event.key == Key.Tab || event.key == Key.Enter) && first != null && !event.isShiftPressed) {
                             addCity(first); true

@@ -565,8 +565,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
             prepareSignatureEvidence(page.locator("#explore-sight-map"))
             if (key == "eiffel") captureEvidence("signature-explore-eiffel-map-phone-dark")
             else captureEvidence("signature-explore-taj-mahal-map-phone-dark")
+            // Open from the visible phone map before resizing: a desktop row can move
+            // under the pointer while the responsive Compose tree is being rebuilt.
+            mapMarker.clickCompose()
+            page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
             page.setViewportSize(1440, 1000)
-            row.clickCompose()
+            page.locator("#entity-name").filter(Locator.FilterOptions().setHasText(name)).waitFor()
             page.locator("#entity-place-art-ready-ghost").waitFor()
             page.locator("#entity-no-visits").waitFor()
             if (key == "eiffel") captureEvidence("signature-eiffel-ghost-detail-dark")
@@ -587,10 +591,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
             prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
             if (key == "eiffel") captureEvidence("signature-eiffel-detail-map-phone-dark")
             else captureEvidence("signature-taj-mahal-detail-map-phone-dark")
-            page.setViewportSize(1440, 1000)
-            page.locator("#entity-back").clickCompose()
+            // Return on the same viewport as the evidence, after scrolling to the
+            // real top of the list. Resize only after the hub has been restored.
+            val back = page.locator("#entity-back")
+            val list = page.locator("#main-scroll-list")
+            val listBounds = checkNotNull(list.boundingBox())
+            page.mouse().move(listBounds.x + listBounds.width / 2.0, listBounds.y + listBounds.height / 2.0)
+            page.mouse().wheel(0.0, -10000.0)
+            page.waitForCondition {
+                val bounds = back.boundingBox()
+                bounds != null && bounds.y >= listBounds.y && bounds.y + bounds.height <= listBounds.y + listBounds.height
+            }
+            back.clickCompose()
             page.waitForCondition { page.url().endsWith("#/explore") }
             page.locator("#explore-omni-search").waitFor()
+            page.setViewportSize(1440, 1000)
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         }
     }
 
