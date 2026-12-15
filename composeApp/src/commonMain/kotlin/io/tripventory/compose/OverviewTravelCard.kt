@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.countries.compareCategorySelections
 import io.tripventory.compose.map.CountryMapPicker
-import io.tripventory.compose.map.rememberCollectedLandmarkPins
+import io.tripventory.compose.map.collectedLandmarkPins
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.timeline.LogbookApi
 import io.tripventory.shared.common.bestEffort
@@ -69,6 +69,7 @@ internal fun OverviewTravelCard(
     readCache: OfflineReadCache,
     outbox: OfflineOutbox,
     accountNamespace: String,
+    sightsState: OverviewSightsState,
     year: Int?,
     onYearSelected: (Int?) -> Unit,
     onOpenSettings: () -> Unit,
@@ -92,7 +93,7 @@ internal fun OverviewTravelCard(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    val landmarkPins = rememberCollectedLandmarkPins(api, accountNamespace, refreshKey)
+    val landmarkPins = remember(sightsState.sights) { collectedLandmarkPins(sightsState.sights.orEmpty()) }
     var years by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
     var eraYears by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
     // Era scrubber position: cumulative "up to the end of this year", only in the all-time view; null is all time itself.
@@ -265,6 +266,7 @@ internal fun OverviewTravelCard(
                 landmarkPins = landmarkPins,
                 onSelect = { selectedId = it.geoEntityId }
             )
+            OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = year != null || through != null)
             if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = { activeTiers = it; selectedId = null }, selectedId = selectedId, onSelect = { selectedId = it })
             selected?.let { selectedCountry ->
                 // In a single-year (or Era) view a country can be grey because it was visited in another year, not because it never was.

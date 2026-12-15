@@ -1,11 +1,5 @@
 package io.tripventory.compose.map
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -15,10 +9,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
-import io.tripventory.compose.TravelDataApi
-import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.icons.CollectibleCategory
-import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.SightCatalogItemDto
 
 /** One collected landmark on the map: a visited curated sight with known coordinates. Display only; it is not a visit by itself. */
 internal data class CollectedLandmarkPin(
@@ -41,38 +33,22 @@ internal fun collectibleCategoryFor(sightCategoryCode: String, entityCategoryCod
     }
 }
 
-/**
- * Pins for every visited curated sight whose coordinates are known. Unvisited sights and places without coordinates are left out,
- * never guessed. Coordinates are fetched only for visited sights, so the cost grows with the user's own collection.
- */
-internal suspend fun loadCollectedLandmarkPins(api: TravelDataApi): List<CollectedLandmarkPin> {
-    val visited = cancellableRunCatching { api.listTopSights() }.getOrNull().orEmpty().filter { it.visited }
-    return visited.mapNotNull { sight ->
-        val detail: EntityDetailDto = cancellableRunCatching { api.entityDetail(sight.geoEntityId) }.getOrNull()
-            ?: return@mapNotNull null
-        val latitude = detail.latitude ?: return@mapNotNull null
-        val longitude = detail.longitude ?: return@mapNotNull null
+/** Pure projection of the same catalogue used for collection progress, including the offline copy. */
+internal fun collectedLandmarkPins(sights: List<SightCatalogItemDto>): List<CollectedLandmarkPin> =
+    sights.mapNotNull { sight ->
+        if (!sight.visited) return@mapNotNull null
+        val latitude = sight.latitude ?: return@mapNotNull null
+        val longitude = sight.longitude ?: return@mapNotNull null
+        if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return@mapNotNull null
         CollectedLandmarkPin(
             geoEntityId = sight.geoEntityId,
             name = sight.name,
-            category = collectibleCategoryFor(sight.categoryCode, detail.categoryCode),
+            // Catalogue categories are intentionally coarse; the current map uses a generic attraction glyph.
+            category = collectibleCategoryFor(sight.categoryCode, null),
             latitude = latitude,
             longitude = longitude
         )
-    }
-}
-
-/** Composable state for [loadCollectedLandmarkPins]. Reloads when the account or [refreshKey] changes. */
-@Composable
-internal fun rememberCollectedLandmarkPins(
-    api: TravelDataApi,
-    accountNamespace: String,
-    refreshKey: Any? = null
-): List<CollectedLandmarkPin> {
-    var pins by remember(accountNamespace, refreshKey) { mutableStateOf<List<CollectedLandmarkPin>>(emptyList()) }
-    LaunchedEffect(api, accountNamespace, refreshKey) { pins = loadCollectedLandmarkPins(api) }
-    return pins
-}
+    }.distinctBy { it.geoEntityId }
 
 /**
  * Draws each pin as a small round marker with a generic attraction star. The size is in screen pixels (divided by [invZoom] inside

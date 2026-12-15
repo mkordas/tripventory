@@ -158,6 +158,13 @@ jobs:
           PREVIEW_BACKEND_KEY: ${{ steps.meta.outputs.backend_key }}
           PREVIEW_ARCHIVE: ${{ runner.temp }}/preview.tar.gz
         run: bash scripts/preview-launch.sh
+      - name: Stop a warmed Codespace if the fast path failed
+        if: always() && steps.probe.outputs.probe_active == 'true' && (failure() || cancelled())
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+          PREVIEW_MODE: preview-stop
+        run: bash scripts/preview-launch.sh
 
   build:
     needs: fast

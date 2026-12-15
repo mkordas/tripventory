@@ -96,7 +96,7 @@ jobs:
       - name: Verify pinned Gradle wrapper
         run: ./gradlew --version
       - name: Run JVM verification
-        run: ./gradlew --stacktrace verifyJvm
+        run: ./gradlew --stacktrace -Ptripventory.jvmOnly=true verifyJvm
       - uses: actions/upload-artifact@v5
         if: always()
         with:
