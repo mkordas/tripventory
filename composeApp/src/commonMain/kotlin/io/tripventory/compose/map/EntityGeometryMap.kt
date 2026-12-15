@@ -4,16 +4,21 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -42,6 +47,20 @@ import io.tripventory.shared.domain.GeoCoordinate
 internal class EntityShape(val points: List<UnwrappedPoint>, val outlines: List<List<UnwrappedPoint>>, val components: List<UnwrappedPoint>) {
     val all: List<UnwrappedPoint> get() = points + outlines.flatten() + components
 
+    /** A non-serial place may have both a curated primary and a nearby official component point. */
+    fun singleLandmarkAnchor(): UnwrappedPoint? {
+        if (outlines.isNotEmpty() || components.size > 1 || points.distinct().size > 1) return null
+        val primary = points.firstOrNull()
+        val component = components.singleOrNull()
+        if (primary == null) return component
+        if (component == null) return primary
+        // The two sources describe one site only if their coordinates are within ~200 m.
+        val dy = (primary.latitude - component.latitude) * 111_195.0
+        val dx = (primary.longitude - component.longitude) * 111_195.0 *
+            kotlin.math.cos(primary.latitude * kotlin.math.PI / 180.0)
+        return primary.takeIf { dx * dx + dy * dy <= 200.0 * 200.0 }
+    }
+
     companion object {
         fun of(geometry: EntityGeometryDto): EntityShape {
             fun coords(list: List<GeoPointDto>) = list.mapNotNull { runCatching { GeoCoordinate(it.latitude, it.longitude) }.getOrNull() }
@@ -67,6 +86,7 @@ internal fun EntityGeometryMap(
     modifier: Modifier = Modifier,
     artKey: String? = null,
     artState: InkState = InkState.GHOST,
+    placeLabel: String? = null,
 ) {
     val store = LocalPlaceArtStore.current
     var drawing by remember(store, artKey) { mutableStateOf(store.getSyncOrNull(artKey)) }
@@ -82,12 +102,10 @@ internal fun EntityGeometryMap(
     val accent = MaterialTheme.colorScheme.primary
     val shape = remember(geometry) { EntityShape.of(geometry) }
     val all = shape.all
-    val markerPoint = shape.points.singleOrNull()?.takeIf {
-        shape.components.isEmpty() && shape.outlines.isEmpty()
-    }
+    val markerPoint = shape.singleLandmarkAnchor().takeIf { !artKey.isNullOrBlank() }
     val markerDrawing = drawing?.takeIf { markerPoint != null }
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val height = if (markerPoint != null && !artKey.isNullOrBlank()) (maxWidth * 0.46f).coerceIn(180.dp, 240.dp)
+        val height = if (markerPoint != null) (maxWidth * 0.42f).coerceIn(168.dp, 208.dp)
             else (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
@@ -97,8 +115,8 @@ internal fun EntityGeometryMap(
             if (all.isEmpty()) FlightRouteViewport(1f, 0f, 0f) else {
                 val minLat = all.minOf { it.latitude }; val maxLat = all.maxOf { it.latitude }
                 val minLon = all.minOf { it.longitude }; val maxLon = all.maxOf { it.longitude }
-                val halfLat = maxOf((maxLat - minLat) / 2, if (markerPoint != null) 3.0 else MIN_HALF_SPAN_LAT)
-                val halfLon = maxOf((maxLon - minLon) / 2, if (markerPoint != null) 4.5 else MIN_HALF_SPAN_LON)
+                val halfLat = maxOf((maxLat - minLat) / 2, if (markerPoint != null) 6.0 else MIN_HALF_SPAN_LAT)
+                val halfLon = maxOf((maxLon - minLon) / 2, if (markerPoint != null) 8.0 else MIN_HALF_SPAN_LON)
                 val cLat = (minLat + maxLat) / 2; val cLon = (minLon + maxLon) / 2
                 val corners = listOf(
                     WorldMapProjection.projectUnwrapped(cLon - halfLon, (cLat + halfLat).coerceAtMost(89.0)),
@@ -107,8 +125,10 @@ internal fun EntityGeometryMap(
                 FlightRouteViewport.fitProjected(corners, widthPx, heightPx, maxZoom = MAX_ZOOM)
             }
         }
-        val copies = remember(shape) {
-            if (all.isEmpty()) listOf(0) else worldCopiesFor(all.minOf { it.longitude }, all.maxOf { it.longitude }).ifEmpty { listOf(0) }
+        val copies = remember(viewport, widthPx) {
+            val west = (-viewport.translateX / viewport.zoom / widthPx * 360f - 180f).toDouble()
+            val east = ((widthPx - viewport.translateX) / viewport.zoom / widthPx * 360f - 180f).toDouble()
+            worldCopiesFor(west, east).ifEmpty { listOf(0) }
         }
         val atlases = remember(allRings, widthPx, copies) {
             val visible = WorldMapData.visibleRings(sourceRings = allRings)
@@ -147,6 +167,16 @@ internal fun EntityGeometryMap(
                             drawPlaceArt(drawing = markerDrawing, category = null, state = artState, lod = ArtLod.GLYPH, darkTheme = dark)
                         }
                     }
+                }
+            }
+            if (markerPoint != null && !placeLabel.isNullOrBlank()) {
+                Surface(
+                    modifier = Modifier.align(Alignment.BottomStart).padding(10.dp).widthIn(max = 240.dp),
+                    shape = RoundedCornerShape(9.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                ) {
+                    Text(placeLabel, style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
                 }
             }
         }

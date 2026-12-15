@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
@@ -184,11 +185,11 @@ internal fun ExploreSightMap(
                         },
                     )
                     Surface(
-                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
                     ) {
-                        Column {
+                        val controls: @Composable () -> Unit = {
                             IconButton(
                                 onClick = {
                                     camera.moveTo(camera.center, camera.zoom + 1.0)
@@ -196,8 +197,8 @@ internal fun ExploreSightMap(
                                     overlapMembers = emptyList()
                                 },
                                 enabled = camera.zoom < MapCameraState.MAX_ZOOM,
-                                modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN) }.testTag("explore-map-zoom-in"),
-                            ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+                                modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN) }.testTag("explore-map-zoom-in"),
+                            ) { Text("+", style = MaterialTheme.typography.titleMedium) }
                             IconButton(
                                 onClick = {
                                     camera.moveTo(camera.center, camera.zoom - 1.0)
@@ -205,8 +206,8 @@ internal fun ExploreSightMap(
                                     overlapMembers = emptyList()
                                 },
                                 enabled = camera.zoom > MapCameraState.MIN_ZOOM,
-                                modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT) }.testTag("explore-map-zoom-out"),
-                            ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+                                modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT) }.testTag("explore-map-zoom-out"),
+                            ) { Text("−", style = MaterialTheme.typography.titleMedium) }
                             IconButton(
                                 onClick = {
                                     if (query.isNotBlank()) fitSightSearch(camera, mappedPoints)
@@ -214,9 +215,10 @@ internal fun ExploreSightMap(
                                     viewport = camera.visibleBounds to camera.integerZoom
                                     overlapMembers = emptyList()
                                 },
-                                modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }.testTag("explore-map-reset"),
-                            ) { Text("↺", style = MaterialTheme.typography.titleLarge) }
+                                modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }.testTag("explore-map-reset"),
+                            ) { Text("↺", style = MaterialTheme.typography.titleMedium) }
                         }
+                        if (maxWidth < 520.dp) Row { controls() } else Column { controls() }
                     }
                 }
             }

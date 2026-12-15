@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -8,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,7 +51,7 @@ import io.tripventory.compose.UiTextVisitEdit
 import io.tripventory.compose.VisitEditSheet
 import io.tripventory.compose.VisitUndoRow
 import io.tripventory.compose.map.EntityGeometryMap
-import io.tripventory.compose.rarityGlow
+import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
@@ -129,15 +131,16 @@ internal fun EntityDetailPage(
             else -> {
                 val tier = card.rarityTier?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
                 Card(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp).rarityGlow(tier).testTag("entity-card"),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("entity-card"),
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, (tier?.accent() ?: MaterialTheme.colorScheme.outlineVariant).copy(alpha = 0.38f)),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         val hasArt = card.entityType == "ATTRACTION" && (card.artKey != null || card.unescoKind != null)
                         BoxWithConstraints(Modifier.fillMaxWidth()) {
                             val wide = maxWidth >= 520.dp
-                            val artSize = if (wide) 192.dp else 144.dp
+                            val artSize = if (wide) 176.dp else 112.dp
                             val artwork: @Composable () -> Unit = {
                                 androidx.compose.foundation.layout.Box(Modifier.testTag("entity-place-art")) {
                                     PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
@@ -146,7 +149,7 @@ internal fun EntityDetailPage(
                                 }
                             }
                             val information: @Composable () -> Unit = {
-                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
                                         Text(
                                             entityKindLabel(card, strings), style = MaterialTheme.typography.labelMedium,
@@ -189,12 +192,12 @@ internal fun EntityDetailPage(
                                 }
                             }
                             if (wide && hasArt) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(Modifier.widthIn(max = 720.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) { information() }
                                     artwork()
                                 }
                             } else {
-                                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     if (hasArt) {
                                         androidx.compose.foundation.layout.Box(Modifier.align(Alignment.CenterHorizontally)) { artwork() }
                                     }
@@ -228,6 +231,7 @@ internal fun EntityDetailPage(
                         geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name),
                         artKey = card.artKey.takeIf { card.entityType == "ATTRACTION" },
                         artState = if (card.visited) InkState.INKED else InkState.GHOST,
+                        placeLabel = card.name.takeIf { card.entityType == "ATTRACTION" },
                     )
                 }
                 if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }

@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -136,39 +137,56 @@ internal fun MemoryHuntSection(
                 val tier = RarityTier.entries.firstOrNull { it.name == item.rarityTier }
                 Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                            PlaceArt(artKey = item.artKey, category = CollectibleCategory.fromPlaceCode(item.categoryCode), state = InkState.GHOST, size = 56.dp, rarity = tier)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.testTag("memory-hunt-name").clickable(enabled = !saving, role = Role.Button) { onOpenEntity(id) })
-                                val labels = (listOfNotNull(item.categoryCode) + item.categoryCodes).distinct().map { code ->
-                                    val labelKey = UiTextEntity.CATEGORY_PREFIX + code.lowercase()
-                                    strings.text(labelKey).takeIf { it != labelKey } ?: code.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
-                                } + item.sets.map { oneAwaySetName(it, strings) }
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    labels.distinct().forEach { label ->
-                                        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                                            Text(label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp).testTag("memory-hunt-category"))
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val information: @Composable () -> Unit = {
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    PlaceArt(artKey = item.artKey, category = CollectibleCategory.fromPlaceCode(item.categoryCode), state = InkState.GHOST, size = 60.dp)
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier.testTag("memory-hunt-name").clickable(enabled = !saving, role = Role.Button) { onOpenEntity(id) })
+                                        val labels = (listOfNotNull(item.categoryCode) + item.categoryCodes).distinct().map { code ->
+                                            val labelKey = UiTextEntity.CATEGORY_PREFIX + code.lowercase()
+                                            strings.text(labelKey).takeIf { it != labelKey } ?: code.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+                                        } + item.sets.map { oneAwaySetName(it, strings) }
+                                        FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            labels.distinct().forEach { label ->
+                                                Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                                                    Text(label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp).testTag("memory-hunt-category"))
+                                                }
+                                            }
+                                        }
+                                        if (tier != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            RarityBadge(tier)
+                                            item.tp?.let { Text(strings.text(UiTextEntity.TP, it), style = MaterialTheme.typography.labelMedium) }
                                         }
                                     }
                                 }
-                                if (tier != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    RarityBadge(tier)
-                                    item.tp?.let { Text(strings.text(UiTextEntity.TP, it), style = MaterialTheme.typography.labelMedium) }
+                            }
+                            val actions: @Composable () -> Unit = {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    ActionPill(text = strings.text(UiTextEntity.HUNT_MARK), icon = StatIcons.Check, filled = true,
+                                        enabled = !saving && detailLoading == null && marking?.id != id,
+                                        modifier = Modifier.testTag("memory-hunt-mark-$id"), onClick = { focus.clearFocus(force = true); loadDetail(id) })
+                                    TextButton(enabled = !saving, onClick = {
+                                        focus.clearFocus(force = true)
+                                        if (detailLoading == id) { detailLoading = null; detailJob?.cancel() }
+                                        if (marking?.id == id) marking = null
+                                        if (detailFailed == id) detailFailed = null
+                                        state = state.skip(id)
+                                    }, modifier = Modifier.testTag("memory-hunt-skip-$id")) { Text(strings.text(UiTextEntity.HUNT_SKIP)) }
                                 }
                             }
-                        }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ActionPill(text = strings.text(UiTextEntity.HUNT_MARK), icon = StatIcons.Check, filled = true,
-                                enabled = !saving && detailLoading == null && marking?.id != id,
-                                modifier = Modifier.testTag("memory-hunt-mark-$id"), onClick = { focus.clearFocus(force = true); loadDetail(id) })
-                            TextButton(enabled = !saving, onClick = {
-                                focus.clearFocus(force = true)
-                                if (detailLoading == id) { detailLoading = null; detailJob?.cancel() }
-                                if (marking?.id == id) marking = null
-                                if (detailFailed == id) detailFailed = null
-                                state = state.skip(id)
-                            }, modifier = Modifier.testTag("memory-hunt-skip-$id")) { Text(strings.text(UiTextEntity.HUNT_SKIP)) }
+                            if (maxWidth >= 640.dp) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) { information() }
+                                    actions()
+                                }
+                            } else {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    information()
+                                    actions()
+                                }
+                            }
                         }
                         if (detailLoading == id) Text(strings.text(UiTextEntity.HUNT_LOADING), style = MaterialTheme.typography.bodySmall)
                         if (detailFailed == id) {
