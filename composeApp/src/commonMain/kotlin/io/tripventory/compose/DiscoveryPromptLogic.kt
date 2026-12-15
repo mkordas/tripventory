@@ -57,6 +57,22 @@ object DiscoveryPromptLogic {
         )
     }
 
+    /** Only identical, explicit flight intervals can share a heading. Never group by airport alone. */
+    data class NearbyInterval(val flightId: String, val nextFlightId: String, val airport: String, val minutes: Int)
+
+    fun nearbyInterval(prompt: DiscoveryPromptDto): NearbyInterval? {
+        if (kindOf(prompt) != DiscoveryPromptKind.NEARBY_WONDER) return null
+        val next = prompt.nextFlightId ?: return null
+        val airport = prompt.args.getOrNull(1)?.takeIf { it.isNotBlank() } ?: return null
+        val minutes = prompt.args.getOrNull(3)?.toIntOrNull()?.takeIf { it >= 0 } ?: return null
+        return NearbyInterval(prompt.flightId, next, airport, minutes)
+    }
+
+    fun nearbyDistanceSegments(strings: UiStrings, prompt: DiscoveryPromptDto): List<Segment> {
+        val airport = "$OPEN${ArgRole.AIRPORT.code}${prompt.args.getOrElse(1) { "?" }}$CLOSE"
+        return parseSegments(strings.text(UiTextDiscovery.NEARBY_DISTANCE, prompt.args.getOrElse(2) { "?" }, airport), prompt)
+    }
+
     private fun parseSegments(marked: String, prompt: DiscoveryPromptDto): List<Segment> {
         val result = mutableListOf<Segment>()
         var cursor = 0
