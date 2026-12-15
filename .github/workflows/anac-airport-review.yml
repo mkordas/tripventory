@@ -1,4 +1,4 @@
-name: ANAC airport import review
+name: ANAC importer tests and optional live review
 on:
   pull_request:
     paths:
@@ -9,14 +9,25 @@ on:
 permissions:
   contents: read
 jobs:
-  review:
+  tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s scripts/tests -p 'test_import_anac_airports.py'
+      - if: github.event_name == 'pull_request'
+        run: echo 'Live ANAC source verification NOT RUN; previous download timed out. Use manual dispatch or verified local snapshot. Unit tests are not evidence of live data.' >> "$GITHUB_STEP_SUMMARY"
+  live-review:
+    if: github.event_name == 'workflow_dispatch'
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - run: |
           source scripts/lib/ourairports-offline.sh
           ourairports_fetch "$RUNNER_TEMP/ourairports"
