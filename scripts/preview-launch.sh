@@ -2,14 +2,16 @@
 # Trusted control plane. All mutating invocations share a non-cancelling Actions job lock.
 # No PAT is sent into the Codespace or untrusted build. Native stop remains the fastest manual option.
 set -euo pipefail
+unset GH_DEBUG
 source "$(dirname "$0")/preview-request.sh"
+source "$(dirname "$0")/preview-auth.sh"
 repo=${GITHUB_REPOSITORY:?}
 mode=${PREVIEW_MODE:?}
 [[ -n "${GH_TOKEN:-}" ]] || { echo "Configure PREVIEW_CODESPACES_TOKEN in the tripventory-preview environment." >&2; exit 1; }
 display='Tripventory Preview Lite'
 config='.devcontainer/preview-cached/devcontainer.json'
 legacy_config='.devcontainer/preview/devcontainer.json'
-image="ghcr.io/$repo-preview:runtime-v1"
+image="ghcr.io/$repo-preview:runtime-v3"
 marker_re='^TV Preview [0-9]+[.][0-9]+ [a-f0-9]{12}$'
 check_request() {
   local rc=0
@@ -25,6 +27,7 @@ if [[ "$mode" != preview-expire ]]; then
   if (( rc == 3 )); then printf 'superseded=true\n' >>"$GITHUB_OUTPUT"; exit 0; fi
   (( rc == 0 )) || exit 1
 fi
+preview_verify_token
 list="$(gh api --paginate "repos/$repo/codespaces?per_page=100" --jq '.codespaces[] | select(.display_name == "Tripventory Preview Lite" or (.display_name | test("^TV Preview [0-9]+[.][0-9]+ [a-f0-9]{12}$"))) | .name')"
 mapfile -t names < <(printf '%s\n' "$list" | sed '/^$/d')
 (( ${#names[@]} <= 1 )) || { echo "Multiple managed Codespaces found; stop/delete duplicates first." >&2; exit 1; }
@@ -43,8 +46,9 @@ stop_managed() {
   status="$(jq -er .state <<<"$details")"
   case "$status" in
     Shutdown|ShuttingDown) ;;
-    *) if ! gh codespace stop -c "$name"; then
-         echo "::error::Could not stop the managed Codespace. Stop it manually at https://github.com/codespaces (check token codespace scope and account policy)." >&2
+    *) if ! gh api --silent -X POST "user/codespaces/$name/stop"; then
+         echo "::error::Could not stop the managed Codespace. Stop it manually at https://github.com/codespaces. Classic PAT requires codespace; fine-grained requires Codespaces lifecycle admin (write)." >&2
+         # The verified token may still be denied by account policy or the service.
          return 1
        fi ;;
   esac
@@ -98,12 +102,16 @@ if [[ -z "$name" ]]; then
     exit 1
   fi
   ref=${PREVIEW_DEFAULT_BRANCH:?}
-  machine="$(gh api "repos/$repo/codespaces/machines?ref=$ref" |
-    jq -er '.machines | map(select(.cpus == 2)) | sort_by(.storage_in_bytes) | first.name // error("No 2-core machine available")')"
-  echo "Creating 2-core Codespace with prebuilt runtime image."
-  name="$(gh api -X POST "repos/$repo/codespaces" -f ref="$ref" -f machine="$machine" \
+  # The repository machine-discovery endpoint requires broader repository rights
+  # than a codespace-only classic PAT. Pin the standard 2-core machine instead.
+  machine=basicLinux32gb
+  echo "Creating Codespace ($machine) with prebuilt runtime image."
+  if ! name="$(gh api -X POST "repos/$repo/codespaces" -f ref="$ref" -f machine="$machine" \
     -f devcontainer_path="$config" -f display_name="$marker" -f geo=EuropeWest \
-    -F idle_timeout_minutes=5 -F retention_period_minutes=4320 -F multi_repo_permissions_opt_out=true --jq .name)"
+    -F idle_timeout_minutes=5 -F retention_period_minutes=4320 -F multi_repo_permissions_opt_out=true --jq .name)"; then
+    echo "::error::GitHub refused to create the requested 2-core Codespace. No fallback to a larger machine; inspect the API error above." >&2
+    exit 1
+  fi
 fi
 validate_managed || { echo "Unexpected managed Codespace configuration." >&2; exit 1; }
 [[ "$(jq -er .idle_timeout_minutes <<<"$details")" == 5 ]] || {
@@ -142,9 +150,30 @@ if [[ "$(jq -er .state <<<"$details")" == Shutdown ]]; then
 fi
 wait_available
 echo "Connecting to prebuilt runtime."
-remote() { timeout 90 gh codespace ssh -c "$name" -- -o BatchMode=yes "$1"; }
-remote 'test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v1 && mkdir -p /home/dev/.tripventory-preview' || {
-  echo "::error::SSH or runtime verification failed. Inspect the Codespace creation log; recovery containers are not supported." >&2
+remote() { timeout -k 5 90 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$1"; }
+# Report the transport failure separately from the remote image verification.
+# No HTTP debug output or tunnel response bodies: those may contain credentials.
+ssh_ready=false
+for attempt in 1 2 3; do
+  check_request
+  echo "SSH handshake attempt $attempt/3."
+  if timeout -k 5 25 gh codespace ssh -c "$name" -- -T -v -o BatchMode=yes -o ConnectTimeout=10 'true'; then
+    ssh_ready=true
+    break
+  fi
+  if (( attempt < 3 )); then sleep 3; fi
+done
+if [[ "$ssh_ready" != true ]]; then
+  echo "::error::GitHub CLI tunnel/SSH handshake failed before any Tripventory command ran." >&2
+  # The CLI historically polls an internal API; this is a diagnostic only, never a deployment dependency.
+  diag="$(timeout 15 gh api --include "user/codespaces/$name?internal=true&refresh=true" 2>&1 || true)"
+  status="$(printf '%s\n' "$diag" | grep -m1 -oE 'HTTP/[0-9.]+ [0-9]{3}|HTTP [0-9]{3}' || true)"
+  echo "Tunnel metadata HTTP status: ${status:-unavailable} (body withheld)." >&2
+  echo "Inspect the Codespace creation log and GitHub service status. No app bundle was transferred." >&2
+  exit 1
+fi
+remote 'test "$(id -un)" = dev && test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v3 && mkdir -p /home/dev/.tripventory-preview' || {
+  echo "::error::SSH handshake succeeded but the runtime image/user verification failed. Delete the old managed Codespace and retry." >&2
   exit 1
 }
 ports="$(gh codespace ports -c "$name" --json sourcePort,visibility)"

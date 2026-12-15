@@ -5,10 +5,7 @@
     "context": "../.."
   },
   "remoteUser": "dev",
-  "overrideCommand": true,
-  "features": {
-    "ghcr.io/devcontainers/features/sshd:1": {}
-  },
+  "overrideCommand": false,
   "forwardPorts": [
     8081
   ],
@@ -20,5 +17,7 @@
   },
   "otherPortsAttributes": {
     "onAutoForward": "ignore"
-  }
+  },
+  "postStartCommand": "sudo -n /usr/local/sbin/tripventory-preview-start-ssh",
+  "waitFor": "postStartCommand"
 }

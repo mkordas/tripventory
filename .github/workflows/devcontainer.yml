@@ -71,8 +71,9 @@ jobs:
           docker compose cp dev:/tmp/preview-bundle "$RUNNER_TEMP/preview-bundle"
       - name: Smoke test cold and warm Lite runtime
         run: |
-          npx --yes @devcontainers/cli@0.82.0 build --workspace-folder . --config .devcontainer/preview/devcontainer.json --image-name tripventory-preview-test
-          docker run --rm --entrypoint bash tripventory-preview-test -c 'test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v1 && test -x /usr/sbin/sshd'
+          docker build -f .devcontainer/preview/Dockerfile -t tripventory-preview-test .
+          bash scripts/preview-ssh-smoke.sh tripventory-preview-test
+          docker run --rm --entrypoint bash tripventory-preview-test -c 'test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v3 && test -x /usr/sbin/sshd'
           docker image inspect tripventory-preview-test --format 'Runtime image size: {{.Size}} bytes'
           du -sh "$RUNNER_TEMP/preview-bundle/app.jar" "$RUNNER_TEMP/preview-bundle/web"
           docker run --rm --entrypoint bash \
