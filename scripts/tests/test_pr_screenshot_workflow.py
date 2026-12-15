@@ -158,10 +158,10 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         head = git("commit-tree", tree, "-p", old_base, "-m", "PR head")
         revision = git("commit-tree", tree, "-p", tested_base, "-p", head, "-m", "tested merge")
         git("update-ref", "HEAD", revision)
-        helper = str(ROOT / "scripts" / "tested-pr-base.sh")
+        helper = str(ROOT / "scripts" / "pr-screenshots.py")
 
         def resolve(rev, expected_head):
-            return subprocess.run(["bash", helper, rev, expected_head], cwd=repo,
+            return subprocess.run(["python3", helper, "tested-base", "--revision", rev, "--head", expected_head], cwd=repo,
                                   env=dict(self.env, BASE_SHA=old_base),
                                   capture_output=True, text=True)
 

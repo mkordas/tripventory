@@ -44,7 +44,7 @@ jobs:
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          base="$(bash scripts/tested-pr-base.sh "$GITHUB_SHA" "$HEAD_SHA")"
+          base="$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")"
           printf 'base=%s\n' "$base" >> "$GITHUB_OUTPUT"
       - name: Verify path-rule table and screenshot selection tests
         run: |
@@ -346,6 +346,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -396,6 +398,7 @@ jobs:
     needs: [changes, build-web-e2e]
     outputs:
       screenshot-ready: ${{ steps.screenshot-plan.outputs.ready }}
+      screenshot-base: ${{ steps.screenshot-plan.outputs.base }}
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -414,6 +417,8 @@ jobs:
       TRIPVENTORY_WEB_DIST_DIR: ${{ github.workspace }}/build/ci-web-e2e/web
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -429,6 +434,15 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ matrix.browser }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - uses: gradle/actions/setup-gradle@v4
+      - name: Download bundle revision
+        uses: actions/download-artifact@v5
+        with:
+          name: web-e2e-revision
+          path: ${{ runner.temp }}/web-e2e-revision
+      - name: Verify the tested bundle revision
+        run: |
+          actual="$(git rev-parse HEAD)"
+          [[ "$actual" == "$GITHUB_SHA" && "$(cat "$RUNNER_TEMP/web-e2e-revision/web-e2e-revision.txt")" == "$actual" ]] || { echo "Web E2E bundle revision mismatch"; exit 1; }
       - name: Download prebuilt backend JAR
         uses: actions/download-artifact@v5
         with:
@@ -439,17 +453,6 @@ jobs:
         with:
           name: web-e2e-wasm-dist
           path: build/ci-web-e2e/web
-      - name: Download exact bundle revision
-        uses: actions/download-artifact@v5
-        with:
-          name: web-e2e-revision
-          path: build/ci-web-e2e/revision
-      - name: Verify browser checkout matches prebuilt bundle
-        run: |
-          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$(cat build/ci-web-e2e/revision/web-e2e-revision.txt)" == "$GITHUB_SHA" ]] || {
-            echo "Browser checkout or bundle does not match the tested revision"
-            exit 1
-          }
       - name: Install Mesa software WebGL and Xvfb libraries
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
       - name: Select current PR screenshot views
@@ -463,11 +466,12 @@ jobs:
         run: |
           dir="$RUNNER_TEMP/pr-screenshots"
           mkdir -p "$dir"
-          [[ "$(bash scripts/tested-pr-base.sh "$GITHUB_SHA" "$HEAD_SHA")" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
+          [[ "$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
           rc=0
           views="$(python3 scripts/pr-screenshots.py plan --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --base "$BASE_SHA" --revision "$GITHUB_SHA" --dir "$dir")" || rc=$?
           if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot request"; exit 0; fi
           [[ "$rc" == 0 ]] || exit "$rc"
+          echo "base=$BASE_SHA" >> "$GITHUB_OUTPUT"
           echo "ready=true" >> "$GITHUB_OUTPUT"
           printf 'TRIPVENTORY_SCREENSHOT_DIR=%s\nTRIPVENTORY_SCREENSHOT_VIEWS=%s\n' "$dir" "$views" >> "$GITHUB_ENV"
       - name: Run PostGIS-backed web E2E
@@ -528,6 +532,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/download-artifact@v5
         with:
           name: pr-ui-evidence
@@ -539,6 +545,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_SHA: ${{ needs.changes.outputs.tested_base }}
+          SCREENSHOT_BASE: ${{ needs.verify-browser.outputs.screenshot-base }}
         run: |
-          [[ "$(bash scripts/tested-pr-base.sh "$GITHUB_SHA" "$HEAD_SHA")" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
+          [[ "$SCREENSHOT_BASE" == "$BASE_SHA" && "$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
           bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"

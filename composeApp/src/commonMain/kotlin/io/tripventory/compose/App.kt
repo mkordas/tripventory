@@ -367,9 +367,9 @@ fun App(
                 val mainContentMaxWidth = 1040.dp
                 val bodyWidth = maxWidth - railWidth
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
-                // Use a dedicated action dock whenever the side gutter cannot fit the FAB.
-                // Unlike end padding, the dock never covers a card while scrolling.
-                val dockCapture = hasSyncConflicts || bodyWidth < mainContentMaxWidth + 128.dp
+                // Flight detail uses its header action; other narrow screens use a dedicated dock.
+                val captureInHeader = route is AppRoute.FlightDetail
+                val dockCapture = hasSyncConflicts || (!captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp)
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
@@ -432,12 +432,20 @@ fun App(
                             } else {
                                 Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
-                            if (!expandedLayout) {
-                                IconButton(
-                                    onClick = { showOptionsDialog = true },
-                                    modifier = Modifier.testTag("navigation-options")
-                                ) {
-                                    Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                // On a detail page the capture action belongs in chrome, not over reading or action targets.
+                                if (route is AppRoute.FlightDetail) {
+                                    IconButton(onClick = { showQuickCapture = true }, modifier = Modifier.testTag("global-quick-capture")) {
+                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                                    }
+                                }
+                                if (!expandedLayout) {
+                                    IconButton(
+                                        onClick = { showOptionsDialog = true },
+                                        modifier = Modifier.testTag("navigation-options")
+                                    ) {
+                                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                                    }
                                 }
                             }
                         }
@@ -546,7 +554,13 @@ fun App(
                             },
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
                             airportCounters = airportCounters,
-                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) }
+                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
+                            travelApi = activeTravelDataApi,
+                            onVisitsChanged = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            }
                         )
                     }
                 }
@@ -810,7 +824,7 @@ fun App(
                     }
                 }
             }}
-                            if (!dockCapture) {
+                            if (!dockCapture && !captureInHeader) {
                                 FloatingActionButton(
                                     onClick = { showQuickCapture = true },
                                     modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("global-quick-capture")
@@ -820,33 +834,12 @@ fun App(
                             }
                         }
                         if (dockCapture) {
-                            Surface(color = MaterialTheme.colorScheme.surface) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-                                        .testTag("global-action-dock"),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    if (hasSyncConflicts) {
-                                        OutlinedButton(
-                                            onClick = { showConflictDrawer = true },
-                                            modifier = Modifier.weight(1f).testTag("open-sync-conflicts")
-                                        ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
-                                        FloatingActionButton(
-                                            onClick = { showQuickCapture = true },
-                                            modifier = Modifier.testTag("global-quick-capture")
-                                        ) { Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE)) }
-                                    } else {
-                                        Spacer(Modifier.weight(1f))
-                                        androidx.compose.material3.ExtendedFloatingActionButton(
-                                            onClick = { showQuickCapture = true },
-                                            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                                            text = { Text(strings.text(UiTextQuickCapture.TITLE)) },
-                                            modifier = Modifier.testTag("global-quick-capture")
-                                        )
-                                    }
-                                }
-                            }
+                            GlobalCaptureDock(
+                                showCapture = !captureInHeader,
+                                syncConflictCount = pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT },
+                                onCapture = { showQuickCapture = true },
+                                onConflicts = { showConflictDrawer = true }
+                            )
                         }
                         if (!expandedLayout) {
                             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {

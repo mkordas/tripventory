@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.DiscoveryPromptDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
@@ -44,6 +45,36 @@ object DiscoveryPromptLogic {
      */
     fun segments(strings: UiStrings, prompt: DiscoveryPromptDto): List<Segment> {
         val marked = render(strings, prompt) { role, value -> "$OPEN${role.code}$value$CLOSE" }
+        return parseSegments(marked, prompt)
+    }
+
+    /** Short supporting context for a sight displayed as the title, not a long inline chip. */
+    fun nearbyContextSegments(strings: UiStrings, prompt: DiscoveryPromptDto): List<Segment> {
+        val args = prompt.args
+        val airport = "$OPEN${ArgRole.AIRPORT.code}${args.getOrElse(1) { "?" }}$CLOSE"
+        return parseSegments(
+            strings.text(UiTextDiscovery.NEARBY_CONTEXT, duration(args.getOrNull(3)?.toIntOrNull() ?: 0), args.getOrElse(2) { "?" }, airport),
+            prompt
+        )
+    }
+
+    /** Only identical, explicit flight intervals can share a heading. Never group by airport alone. */
+    data class NearbyInterval(val flightId: String, val nextFlightId: String, val airport: String, val minutes: Int)
+
+    fun nearbyInterval(prompt: DiscoveryPromptDto): NearbyInterval? {
+        if (kindOf(prompt) != DiscoveryPromptKind.NEARBY_WONDER) return null
+        val next = prompt.nextFlightId ?: return null
+        val airport = prompt.args.getOrNull(1)?.takeIf { it.isNotBlank() } ?: return null
+        val minutes = prompt.args.getOrNull(3)?.toIntOrNull()?.takeIf { it >= 0 } ?: return null
+        return NearbyInterval(prompt.flightId, next, airport, minutes)
+    }
+
+    fun nearbyDistanceSegments(strings: UiStrings, prompt: DiscoveryPromptDto): List<Segment> {
+        val airport = "$OPEN${ArgRole.AIRPORT.code}${prompt.args.getOrElse(1) { "?" }}$CLOSE"
+        return parseSegments(strings.text(UiTextDiscovery.NEARBY_DISTANCE, prompt.args.getOrElse(2) { "?" }, airport), prompt)
+    }
+
+    private fun parseSegments(marked: String, prompt: DiscoveryPromptDto): List<Segment> {
         val result = mutableListOf<Segment>()
         var cursor = 0
         while (cursor < marked.length) {
@@ -102,6 +133,12 @@ object DiscoveryPromptLogic {
     fun canRegisterVisit(prompt: DiscoveryPromptDto): Boolean =
         kindOf(prompt) == DiscoveryPromptKind.NEARBY_WONDER && prompt.sightId != null
 
+    /** A discovery prompt can only confirm a first visit; identical retries are idempotent on the server. */
+    fun visitRequest(prompt: DiscoveryPromptDto, date: String): CreateVisitRequestDto {
+        require(canRegisterVisit(prompt))
+        return CreateVisitRequestDto(requireNotNull(prompt.sightId), "EXACT_DAY", date, date, firstVisitOnly = true)
+    }
+
     /**
      * "You arrived at the airport on April 12 at 11:33, so you could have visited it the same day" (or "the next day"). It only states when the user
      * landed: how they would have travelled (car, train, nothing at all) is unknown, so no route or drive time is shown.
@@ -121,4 +158,19 @@ object DiscoveryPromptLogic {
     private fun dayGap(from: String?, to: String): Int? = runCatching {
         (LocalDate.parse(to).toEpochDays() - LocalDate.parse(from ?: return null).toEpochDays()).toInt()
     }.getOrNull()
+
+    /**
+     * The unresolved prompts that name this exact flight as source (TV-352): no matching by place or date. Answerable prompts come first,
+     * ties in stable key order. The server already omits dismissed prompts, so a dismissed one is never listed again after a reload.
+     */
+    fun forFlight(prompts: List<DiscoveryPromptDto>, flightId: String): List<DiscoveryPromptDto> =
+        prompts.filter { it.flightId == flightId || it.nextFlightId == flightId }
+            .sortedWith(compareBy({ if (canAnswerStay(it)) 0 else 1 }, { it.key }))
+
+    /** What a connection prompt means until the user answers, from the server's canonical decision for this gap and the user's transit limit; no claim when it is unknown. */
+    fun defaultNote(prompt: DiscoveryPromptDto): String? = when (prompt.countedByDefault) {
+        true -> UiTextDiscovery.CONTEXT_COUNTED
+        false -> UiTextDiscovery.CONTEXT_TRANSIT
+        null -> null
+    }
 }
