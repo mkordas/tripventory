@@ -110,6 +110,51 @@ class HistoricalAirportLineageIntegrationTest {
         assertEquals("VHHH", ids[1]["d"])
     }
 
+    private fun importBasel() {
+        importer.import(
+            """
+            ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,gps_code
+            LFSB,large_airport,EuroAirport Basel-Mulhouse-Freiburg,47.59,7.53,FR,Saint-Louis,BSL,LFSB
+            """.trimIndent()
+        )
+        jdbc.update("UPDATE airport_detail SET timezone_id = 'Europe/Paris' WHERE source_ident = 'LFSB'")
+    }
+
+    @Test
+    fun `manual flight aliases persist one physical EuroAirport and reject a self route`() {
+        importBasel()
+        val flight = fly("KRK", "MLH", "2025-03-01T10:00", "2025-03-01T12:00")
+        assertEquals("LFSB", airportOf(flight.id, "destination_airport_id"))
+        val reverse = fly("EAP", "KRK", "2025-03-02T10:00", "2025-03-02T12:00")
+        assertEquals("LFSB", airportOf(reverse.id, "origin_airport_id"))
+        assertEquals("BSL", repository.findByIdForUser(userId, flight.id)!!.candidate.destinationIata)
+        assertThrows<IllegalArgumentException> { fly("MLH", "EAP", "2025-03-03T10:00", "2025-03-03T12:00") }
+    }
+
+    @Test
+    fun `CSV aliases share a duplicate key and cannot form a self route`() {
+        importBasel()
+        jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
+        val csv = listOf(
+            "flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset",
+            "LX101,KRK,MLH,2025-03-05T10:00,Europe/Warsaw,+01:00,2025-03-05T12:00,Europe/Paris,+01:00",
+            "LX101,KRK,BSL,2025-03-05T10:00,Europe/Warsaw,+01:00,2025-03-05T12:00,Europe/Paris,+01:00",
+            "LX102,EAP,MLH,2025-03-06T10:00,Europe/Paris,+01:00,2025-03-06T12:00,Europe/Paris,+01:00"
+        ).joinToString("\n")
+        val preview = csvImports.preview(userId, csv)
+        val rows = preview.rows.associateBy { it.rowNumber }
+        assertEquals("READY", rows.getValue(2).state)
+        assertEquals("DUPLICATE", rows.getValue(3).state)
+        assertEquals("INVALID", rows.getValue(4).state)
+        assertTrue(rows.getValue(4).issues.any { it.code == "INVALID_DESTINATION" })
+        csvImports.commit(userId, preview.batchId)
+        val ids = jdbc.queryForList("SELECT d.source_ident FROM flight_activity f JOIN airport_detail d ON d.geo_entity_id = f.destination_airport_id WHERE f.user_id = ?", userId)
+        assertEquals(listOf("LFSB"), ids.map { it["source_ident"] })
+        val repeat = csvImports.preview(userId, csv.lineSequence().first() + "\n" +
+            "LX101,KRK,EAP,2025-03-05T10:00,Europe/Warsaw,+01:00,2025-03-05T12:00,Europe/Paris,+01:00")
+        assertEquals("DUPLICATE", repeat.rows.single().state)
+    }
+
     companion object {
         @JvmStatic @DynamicPropertySource
         fun props(registry: DynamicPropertyRegistry) {
