@@ -71,6 +71,15 @@ class FlightAirlinePackTest {
         assertEquals(AirlineBadgeStyle(112f, 48f, 4f, brightNeutral), badge("9b2b24bc3ac3423aef889ed68d776b27df0024af"))
         assertEquals(AirlineBadgeStyle(128f, 48f, 4f, brightNeutral), badge("daa2f4556139f58df7f3baa502bdd8f2776fc66d"))
         assertEquals(AirlineBadgeStyle(128f, 48f, 4f, brightNeutral), badge("030f901e671c8e0c35c00a6761e3f8447a02b6a7"))
+        listOf("a08a0830b229a90a3bee55977091b0965fce494f", "8ef48ac9e71b1700ed5edbcab6c19d0ac3cf9c96").forEach { sha ->
+            assertEquals(AirlineBadgeStyle(80f, 56f, 4f, brightNeutral), badge(sha))
+        }
+        listOf("8d16205a8020bba00a934b17e73f65917784ee54", "6d53b7806208b3ae43f65cb1d08792dcfe4d474a").forEach { sha ->
+            assertEquals(AirlineBadgeStyle(144f, 40f, 4f, brightNeutral), badge(sha))
+        }
+        listOf("15c01c91c72eb480be5555bbf7738adf1421120e", "465c6c27b22ade533c31293ce11d7e76d088b9e7").forEach { sha ->
+            assertEquals(androidx.compose.ui.graphics.Color.White, badge(sha).background)
+        }
         val lhDate = assertNotNull(airlineDepartureDate("2020-05-01"))
         val lufthansa = assertNotNull(combined.resolve("LH", "LH1363", lhDate))
         assertNotNull(airlineRasterFor(lufthansa, lhDate))

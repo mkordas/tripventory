@@ -192,6 +192,24 @@ class FlightsWebE2ETest : WebE2ESupport() {
         MarkFixture("SVD", "SVG Air", "airline-hd/f6a8e1649d84245c89075ed8909c58997c7863e4.png")
     )
 
+    private val correctedMarks = listOf(
+        MarkFixture("QU", "Skyline Express Airlines", "airline-hd/a08a0830b229a90a3bee55977091b0965fce494f.png"),
+        MarkFixture("SVI", "Sky Vision Airlines", "airline-hd/8ef48ac9e71b1700ed5edbcab6c19d0ac3cf9c96.png"),
+        MarkFixture("MK", "Air Mauritius", "airline-vectors/8d16205a8020bba00a934b17e73f65917784ee54.tsv"),
+        MarkFixture("JL", "Japan Airlines", "airline-vectors/3e24f4080494c00530e219a73543d46fa210de6f.tsv"),
+        MarkFixture("FZ", "flydubai", "airline-vectors/6d53b7806208b3ae43f65cb1d08792dcfe4d474a.tsv"),
+        MarkFixture("CAT", "Copenhagen AirTaxi", "airline-hd/7a4f2c9e4afd04cc76e120d93c7e5b5b8cc848a8.png"),
+        MarkFixture("4Y", "Discover Airlines", "airline-hd/34cc401f6fbbafa54f8d3aa204430e37ac100132.png"),
+        MarkFixture("NP", "Nile Air", "airline-hd/fc0b18583c91fd7783b18176638ee6699c5ca558.png"),
+        MarkFixture("3M", "Silver Airways", "airline-vectors/d24cc9732d167f139212fc2f750a35352557cf40.tsv", "2025-12-01"),
+        MarkFixture("OD", "Batik Air Malaysia", "airline-hd/e397a224eff5a7421855f2804bbd282abec19f8c.png"),
+        MarkFixture("MI", "Freebird Airlines Europe", "airline-hd/15c01c91c72eb480be5555bbf7738adf1421120e.png"),
+        MarkFixture("3E", "Electra Airways", "airline-hd/465c6c27b22ade533c31293ce11d7e76d088b9e7.png"),
+        MarkFixture("VA", "Virgin Australia", "airline-vectors/ee457f19047e4de61a1e2fb793883a5ee3121b73.tsv"),
+        MarkFixture("3U", "Sichuan Airlines", "airline-vectors/64100e02fecc76016801407911d51e883016bf07.tsv"),
+        MarkFixture("G3", "Gol Linhas Aéreas", "airline-marks/5d3adb16a29cf9e3d61c880dcd12dc9e84b161c7.png")
+    )
+
     @Test
     @Tag("smoke")
     @Tag("airline-visual")
@@ -223,7 +241,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             if (response.ok() && response.url().contains("/airline-")) assets += response.url()
         }
         val failures = mutableListOf<String>()
-        for ((group, fixtures) in listOf("global" to globalMarks, "remote" to remoteMarks)) {
+        for ((group, fixtures) in listOf("global" to globalMarks, "remote" to remoteMarks, "corrected" to correctedMarks)) {
             val cells = mutableListOf<Pair<String, java.awt.image.BufferedImage>>()
             for (fixture in fixtures) {
                 try {
@@ -246,6 +264,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
                     val n = requireNotNull(name.boundingBox())
                     assertTrue(b.width >= 39 && b.height >= 39, "Clipped badge for " + fixture.name)
                     when (fixture.code) {
+                        "QU", "SVI" -> assertTrue(b.width >= 79 && b.height >= 55, "Small carrier lockup must have adequate ink")
+                        "MK", "FZ" -> assertTrue(b.width >= 143, "Thin wordmark needs its reviewed width")
+                        "JL", "3M", "VA", "3U" -> assertTrue(b.width >= 55 && b.height >= 55, "Fine symbol needs larger backing")
+                        "CAT", "4Y" -> assertTrue(b.width >= 127, "Reviewed detailed wordmark width")
+                        "NP" -> assertTrue(b.width >= 111 && b.height >= 55, "Bilingual wordmark needs more space")
+                        "G3" -> assertTrue(b.width >= 47 && b.height >= 47, "GOL mark needs reviewed ink area")
                         "PQ" -> assertTrue(b.width >= 127 && b.height >= 39, "SkyUp needs more space for its thin lettering")
                         "QS" -> assertTrue(b.width >= 143 && b.height >= 39, "Smartwings needs more space for its thin lettering")
                         "GQ" -> assertTrue(b.width >= 55 && b.height >= 47, "SKY express needs more space for its second line")
@@ -260,6 +284,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
                     val shot = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(page.screenshot()))
                     val scale = shot.width / 390.0
                     assertEquals(dpr.toDouble(), scale, "Screenshot must preserve device pixels")
+                    if (dpr == 1 && fixture.code in setOf("PQ", "GQ")) {
+                        val assetUrl = assets.first { it.contains("/" + fixture.asset) }
+                        val response = page.request().get(assetUrl)
+                        assertTrue(response.ok(), "Exact bundled reference artwork must be available")
+                        val source = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(response.body()))
+                        assertOneXInkCoverage(source, shot, b, fixture.code)
+                    }
                     val x = kotlin.math.floor((minOf(b.x, n.x) - 6) * scale).toInt().coerceAtLeast(0)
                     val y = kotlin.math.floor((minOf(b.y, n.y) - 6) * scale).toInt().coerceAtLeast(0)
                     val right = kotlin.math.ceil((maxOf(b.x + b.width, n.x + n.width) + 6) * scale).toInt()
@@ -281,10 +312,61 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(failures.isEmpty(), "Airline visual sweep failures:\n" + failures.joinToString("\n"))
     }
 
+    // Independent area-coverage reference. A direct one-pass point/bilinear sample
+    // previously scored ~14 RGB levels for GQ and ~11 for PQ on real 1x captures.
+    // Compare the actual badge pixels, allowing a one-pixel placement tolerance.
+    private fun assertOneXInkCoverage(
+        source: java.awt.image.BufferedImage, shot: java.awt.image.BufferedImage,
+        badge: com.microsoft.playwright.options.BoundingBox, code: String
+    ) {
+        val scale = minOf((badge.width - 10) / source.width, (badge.height - 10) / source.height, 1.0)
+        val width = kotlin.math.round(source.width * scale).toInt()
+        val height = kotlin.math.round(source.height * scale).toInt()
+        val background = intArrayOf(241, 243, 247)
+        val pixels = source.getRGB(0, 0, source.width, source.height, null, 0, source.width)
+        val reference = DoubleArray(width * height * 3)
+        for (dy in 0 until height) for (dx in 0 until width) {
+            val left = dx.toDouble() * source.width / width
+            val right = (dx + 1.0) * source.width / width
+            val top = dy.toDouble() * source.height / height
+            val bottom = (dy + 1.0) * source.height / height
+            val area = (right - left) * (bottom - top)
+            for (sy in kotlin.math.floor(top).toInt() until kotlin.math.ceil(bottom).toInt().coerceAtMost(source.height)) {
+                for (sx in kotlin.math.floor(left).toInt() until kotlin.math.ceil(right).toInt().coerceAtMost(source.width)) {
+                    val weight = (minOf(sx + 1.0, right) - maxOf(sx.toDouble(), left)) *
+                        (minOf(sy + 1.0, bottom) - maxOf(sy.toDouble(), top)) / area
+                    val pixel = pixels[sy * source.width + sx]
+                    val alpha = (pixel ushr 24) / 255.0
+                    for (channel in 0..2) {
+                        val ink = (pixel ushr (16 - channel * 8)) and 255
+                        reference[(dy * width + dx) * 3 + channel] += weight *
+                            (ink * alpha + background[channel] * (1 - alpha))
+                    }
+                }
+            }
+        }
+        val cx = kotlin.math.round(badge.x + (badge.width - width) / 2).toInt()
+        val cy = kotlin.math.round(badge.y + (badge.height - height) / 2).toInt()
+        var best = Double.POSITIVE_INFINITY
+        for (oy in -1..1) for (ox in -1..1) {
+            var error = 0.0
+            for (y in 0 until height) for (x in 0 until width) {
+                val actual = shot.getRGB(cx + ox + x, cy + oy + y)
+                for (channel in 0..2) {
+                    val color = (actual ushr (16 - channel * 8)) and 255
+                    error += kotlin.math.abs(color - reference[(y * width + x) * 3 + channel])
+                }
+            }
+            best = minOf(best, error / reference.size)
+        }
+        val limit = if (code == "GQ") 10.0 else 9.0
+        assertTrue(best <= limit, "$code 1x raster mean RGB error $best exceeds $limit")
+    }
+
     private fun writeAirlineAuditSheet(
         cells: List<Pair<String, java.awt.image.BufferedImage>>, group: String, dpr: Int
     ) {
-        // Four compact evidence PNGs total, not 80 full-page screenshots.
+        // Compact contact sheets instead of individual full-page screenshots.
         val padding = 10 * dpr
         val labelHeight = 19 * dpr
         val columnWidth = cells.maxOf { it.second.width } + 2 * padding

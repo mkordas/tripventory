@@ -28,6 +28,18 @@ class AirlineQualityTest(unittest.TestCase):
                 self.assertEqual(geometry, Q["badge_geometry"](bounds, False, Q["badge_overrides"]()[sha]))
                 self.assertAlmostEqual(pixels, Q["required_pixels"](bounds, sha))
 
+    def test_reviewed_small_wordmarks_get_legible_ink_without_changing_sources(self):
+        for sha, bounds, geometry, expected in (
+            ("a08a0830b229a90a3bee55977091b0965fce494f", (0,0,160,103), (80,56,4), 288),
+            ("8ef48ac9e71b1700ed5edbcab6c19d0ac3cf9c96", (0,0,160,102), (80,56,4), 288),
+            ("7a4f2c9e4afd04cc76e120d93c7e5b5b8cc848a8", (0,0,160,29), (128,40,4), 480),
+            ("fc0b18583c91fd7783b18176638ee6699c5ca558", (0,0,160,68), (112,56,4), 416),
+            ("5d3adb16a29cf9e3d61c880dcd12dc9e84b161c7", (0,12,160,136), (48,48,4), 160),
+        ):
+            with self.subTest(sha=sha):
+                self.assertEqual(geometry, Q["badge_geometry"](bounds, False, Q["badge_overrides"]()[sha]))
+                self.assertAlmostEqual(expected, Q["required_pixels"](bounds, sha))
+
     def test_exact_solid_fill_geometry_and_inherited_color(self):
         raw = (SVG + PATH + '</svg>').encode()
         result = Q["vector_data"](raw, 160, 160, (0, 40, 160, 80)).decode()

@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -25,7 +26,9 @@ class AirlineRasterSamplingTest {
     fun thinAlternatingInkSurvivesLargeReductionAndTransparentPixelsStayTransparent() {
         val image = ImageBitmap(8, 8)
         val canvas = Canvas(image)
-        val paint = Paint().apply { color = Color.Black; isAntiAlias = false }
+        val paint = Paint().apply { color = Color.Transparent; isAntiAlias = false; blendMode = BlendMode.Src }
+        canvas.drawRect(0f, 0f, 8f, 8f, paint)
+        paint.color = Color.Black
         for (y in 0 until 8) for (x in 0 until 8) {
             if ((x + y) % 2 == 0) canvas.drawRect(x.toFloat(), y.toFloat(), x + 1f, y + 1f, paint)
         }

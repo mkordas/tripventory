@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -39,7 +40,7 @@ internal fun prefilterAirlineRaster(bitmap: ImageBitmap, ink: AirlineInkBounds, 
     if (steps.isEmpty() && ink.left == 0 && ink.top == 0 &&
         ink.width == bitmap.width && ink.height == bitmap.height) return bitmap
 
-    val paint = Paint().apply { filterQuality = FilterQuality.Low }
+    val paint = Paint().apply { filterQuality = FilterQuality.Low; blendMode = BlendMode.Src }
     var current = bitmap
     var offset = IntOffset(ink.left, ink.top)
     var size = source
