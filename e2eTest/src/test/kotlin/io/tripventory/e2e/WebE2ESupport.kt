@@ -338,13 +338,13 @@ abstract class WebE2ESupport {
 
     protected fun captureResponsiveEvidence(wide: String, phone: String, ready: Locator) {
         if (evidenceRequested(wide)) {
-            ready.waitFor()
+            ready.scrollComposeIntoView()
             captureEvidence(wide)
         }
         if (evidenceRequested(phone)) {
             val viewport = requireNotNull(page.viewportSize())
             page.setViewportSize(390, 844)
-            ready.waitFor()
+            ready.scrollComposeIntoView()
             captureEvidence(phone)
             page.setViewportSize(viewport.width, viewport.height)
             ready.waitFor()
