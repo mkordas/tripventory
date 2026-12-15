@@ -18,6 +18,7 @@ object UiTextAviation {
     const val FLIGHT_DETAIL_AIRCRAFT = "flight.detail_aircraft"
     const val FLIGHT_DETAIL_DESTINATION = "flight.detail_destination"
     const val FLIGHT_DETAIL_SOURCE = "flight.detail_source"
+    const val FLIGHT_DETAIL_PROVENANCE = "flight.detail_provenance"
     const val FLIGHT_SOURCE_PROVIDER = "flight.source_provider"
     const val FLIGHT_SOURCE_CSV_IMPORT = "flight.source_csv_import"
     const val FLIGHT_SOURCE_MANUAL_USER = "flight.source_manual_user"
