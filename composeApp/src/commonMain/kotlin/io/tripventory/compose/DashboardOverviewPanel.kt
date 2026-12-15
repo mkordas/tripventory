@@ -24,6 +24,12 @@ import io.tripventory.compose.overview.firstAtlasEntryVisible
 import io.tripventory.shared.domain.DashboardDisplayState
 import io.tripventory.shared.domain.DashboardUiState
 
+/** Only allocate a lazy-list item when there is a visible state or notice. */
+internal fun dashboardOverviewPanelVisible(state: DashboardUiState): Boolean = when (state.displayState) {
+    DashboardDisplayState.LOADING, DashboardDisplayState.ERROR_NO_CACHE, DashboardDisplayState.EMPTY -> true
+    else -> state.summary?.let { state.errorMessage != null || (it.partialAirDistance && it.flightsMissingDistance > 0) } == true
+}
+
 /**
  * Dashboard states around the Overview travel card (TV-032, TV-035, TV-066): the loading and error cards, the first-run
  * invitation and the refresh and partial-distance banners. The figures, the month chart and the year choice live in the
