@@ -134,14 +134,16 @@ def inspect_shortlist(directory, require_sources=False):
     pending = sum(row[4] == "nomination:editorial" for row in shortlist.values())
     if require_sources and pending:
         errors.append(f"{pending} shortlist rows lack source references")
-    warnings.append(f"{pending} shortlist rows lack source references; URL syntax is not evidence verification")
+    if pending:
+        warnings.append(f"{pending} shortlist rows lack source references; URL syntax is not evidence verification")
     return errors, warnings, results[2][2], results[2][3], results[2][4]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--file", type=Path, default=Path(__file__).with_name("candidates.tsv"))
-    parser.add_argument("--shortlist", action="store_true", help="enforce shortlist and nomination-pool consistency")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--file", type=Path, default=Path(__file__).with_name("candidates.tsv"))
+    selection.add_argument("--shortlist", action="store_true", help="enforce shortlist and nomination-pool consistency")
     parser.add_argument("--require-sources", action="store_true", help="reject editorial-only shortlist nominations")
     parser.add_argument("--rank", action="store_true", help="print provisional scored rows only")
     parser.add_argument("--coverage", action="store_true", help="print territory counts")
@@ -161,7 +163,7 @@ def main():
     for message in warnings:
         print(f"REVIEW: {message}", file=sys.stderr)
     print(f"{count} candidates; {len(ranked)} scored; {len(countries)} territories; "
-          f"{len(errors)} errors; {len(warnings)} duplicate warnings", file=sys.stderr)
+          f"{len(errors)} errors; {len(warnings)} review messages", file=sys.stderr)
     if errors:
         return 1
     if args.coverage:
