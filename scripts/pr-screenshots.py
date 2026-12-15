@@ -10,6 +10,7 @@ import sys
 
 # Stable view groups, in review order. Each entry is (checkpoint, viewport).
 VIEWS = {
+    "quick-capture": [("quick-capture-wide", "desktop"), ("quick-capture-phone", "mobile"), ("quick-story-wide", "desktop"), ("quick-story-phone", "mobile")],
     "web-startup": [("web-startup-wide", "desktop"), ("web-startup-phone", "mobile"), ("web-startup-error", "desktop")],
     "preview-controls": [("preview-controls-wide-light", "desktop"), ("preview-controls-phone-dark", "mobile")],
     "overview": [("dark-only-overview-wide", "desktop"), ("dark-only-overview-phone", "mobile")],
@@ -34,6 +35,8 @@ VIEWS = {
 }
 # Ordered: specific names win over generic names. Shared UI changes deliberately fan out.
 RULES = [
+    (r"quickcapture|pastetraveltextcard", ("quick-capture",)),
+    (r"travelmodeicons", ("trips",)),
     (r"(?:^compose/main\.kt$|wasmjsmain/resources/index\.html$|startupwebe2etest)", ("web-startup",)),
     (r"previewcontrols|devlivereloadbar|devenvironmentbridge", ("preview-controls",)),
     (r"rarest|rarityvault", ("rarest-finds",)),
