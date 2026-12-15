@@ -32,3 +32,7 @@
 - Add all 139 official Western Front component centre points from https://whc.unesco.org/archive/2023/whc23-45com-8B-en.pdf#page=151 (printed pp. 150–154). Keep the 1,273-property catalogue and existing identities; update the art edition fingerprint without changing ownership. Add hard count/ID checks and a regression fixture. No claims that these are surveyed entrances or authoritative polygons.
 
 - Fix deterministic nature-catalogue regeneration by updating the translation JSON source, not only its generated Polish properties. The CI generator comparison caught the drift.
+
+## Fifth pass: merge with TV-412 (#239)
+- Preserve the new canonical operator generator and all main records. Merge 41 missing ICAO/IATA pairs into backend-operator-facts.tsv and regenerate the sorted backend projection (177 records). Keep the new client name resolver and do not resurrect its deleted legacy properties resource. Original audit's 110-code lookup is not the expanded new reference catalogue; remaining legacy-name coverage gaps: 20 (OO, 9C, F3, U6, 4Y, WK, WF, D7, XJ, ID, OD, QG, FM, FX, YX, MQ, SM, BJ, FV, DP). No claim that all dates or global identities are primary-source verified.
+- Fix integration assertion for corrected Polish spelling of Iguazú. Previous CI reached 616 backend tests, only that assertion failed. Art ownership, Android, web smoke and data/generator checks passed on the preceding revision.

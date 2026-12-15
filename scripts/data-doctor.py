@@ -341,7 +341,7 @@ def audit(root, as_of):
     record("AIRCRAFT_ORIGINAL_737", all(by_icao.get(code, {}).get("model") == model and
            by_icao.get(code, {}).get("produced") == count for code, model, count in
            (("B731", "737-100", "30"), ("B732", "737-200", "1114"))), "Original 737 variants must remain distinct")
-    airline_client = properties(root / CLIENT / "catalogue" / "airlines.properties")
+    airline_client = properties(root / "catalogue-art/airlines/airlines.properties")
     missing_airline_codes = sorted(set(airline_client) - {r["iata"] for r in airlines})
     metrics["client_airline_codes_without_backend"] = len(missing_airline_codes)
     record("AIRLINE_CLIENT_COVERAGE", not missing_airline_codes,
@@ -358,10 +358,11 @@ def audit(root, as_of):
     metrics.update(vault_airports=len(vault), historic_code_rows=len(lineage), special_approaches=len(approaches))
     record("HISTORIC_COVERAGE", False, "Verify additional historical airports, dated code holdings and approach traits against primary sources", review=True)
 
-    # The client lookups use IATA codes plus legacy aircraft ICAO aliases; they are not
+    # The client lookups use separate IATA and supplemental ICAO names plus legacy aircraft aliases; they are not
     # interchangeable with the server's ICAO-keyed aircraft and operator histories.
-    for stem, pattern in (("aircraft-types", r"[A-Z0-9]{3,4}"), ("airlines", r"[A-Z0-9]{2}")):
-        lookup = properties(root / CLIENT / "catalogue" / f"{stem}.properties")
+    for stem, pattern in (("aircraft-types", r"[A-Z0-9]{3,4}"), ("airlines", r"[A-Z0-9]{2}"), ("airline-icao-names", r"[A-Z]{3}")):
+        lookup_root = root / CLIENT / "catalogue" if stem == "aircraft-types" else root / "catalogue-art/airlines"
+        lookup = properties(lookup_root / f"{stem}.properties")
         record("CLIENT_AVIATION_LOOKUP", all(re.fullmatch(pattern, k) and v for k, v in lookup.items()), stem)
         metrics[f"client_{stem.replace('-', '_')}_names"] = len(lookup)
 
