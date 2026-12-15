@@ -146,6 +146,15 @@ internal fun parseAirlineMarkTones(raw: String): Map<String, AirlineMarkTone> {
 internal fun airlineBadgeWidth(aspect: Float): Float =
     if (aspect >= 12f) 144f else if (aspect >= 1.8f) (aspect * 30f + 12f).coerceIn(56f, 112f) else 40f
 
+// Thin original vector symbols need more ink at 1×; raster sizing remains density-qualified.
+internal fun airlineVectorBadgeWidth(aspect: Float, vector: Boolean): Float =
+    if (vector && aspect < 1.8f) 48f else airlineBadgeWidth(aspect)
+
+internal fun airlineBadgeBackground(matte: AirlineMatte, markSha: String?): Color =
+    // Exact approved navy-only Lufthansa crane: stronger neutral backing, no logo recoloring.
+    if (matte == AirlineMatte.LIGHT && markSha == "220df903291006f6913b9915f50e75aec55880a8")
+        Color(0xFFDCE3ED) else matte.color
+
 internal fun airlineMarkStacks(available: Float, badge: Float, fontScale: Float): Boolean =
     available - badge - 10f < 120f * fontScale.coerceAtLeast(1f)
 
@@ -201,7 +210,8 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
         if (bitmap != null && ink != null) BitmapPainter(bitmap, IntOffset(ink.left, ink.top), IntSize(ink.width, ink.height),
             filterQuality = FilterQuality.High) else null
     }
-    val desiredWidth = airlineBadgeWidth(originalInk?.aspect ?: 1f).dp
+    val compactVector = vector != null && (originalInk?.aspect ?: 1f) < 1.8f
+    val desiredWidth = airlineVectorBadgeWidth(originalInk?.aspect ?: 1f, vector != null).dp
     val density = LocalDensity.current
     val fontScale = density.fontScale.coerceAtLeast(1f)
     val sourceWidth = ink?.width?.let { with(density) { it.toDp() } }
@@ -218,12 +228,12 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
         val stack = hasMark && airlineMarkStacks(maxWidth.value, badgeWidth.value, fontScale)
         if (stack) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                AirlineBrandBadge(painter, vector, badgeWidth, matte, circular, sourceWidth, sourceHeight)
+                AirlineBrandBadge(painter, vector, badgeWidth, airlineBadgeBackground(matte, raster?.sha), compactVector, circular, sourceWidth, sourceHeight)
                 AirlineBrandName(carrier.name, label)
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (hasMark) AirlineBrandBadge(painter, vector, badgeWidth, matte, circular, sourceWidth, sourceHeight)
+                if (hasMark) AirlineBrandBadge(painter, vector, badgeWidth, airlineBadgeBackground(matte, raster?.sha), compactVector, circular, sourceWidth, sourceHeight)
                 AirlineBrandName(carrier.name, label, Modifier.weight(1f, fill = false))
             }
         }
@@ -231,14 +241,14 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
 }
 
 @Composable
-private fun AirlineBrandBadge(painter: Painter?, vector: ImageVector?, width: Dp, matte: AirlineMatte, circular: Boolean,
+private fun AirlineBrandBadge(painter: Painter?, vector: ImageVector?, width: Dp, background: Color, compactVector: Boolean, circular: Boolean,
     sourceWidth: Dp?, sourceHeight: Dp?) {
     Surface(
-        color = matte.color,
+        color = background,
         shape = MaterialTheme.shapes.small,
-        modifier = Modifier.width(width).height(40.dp).testTag("flight-detail-airline-logo")
+        modifier = Modifier.width(width).height(if (compactVector) 48.dp else 40.dp).testTag("flight-detail-airline-logo")
     ) {
-        Box(Modifier.fillMaxSize().padding(5.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().padding(if (compactVector) 4.dp else 5.dp), contentAlignment = Alignment.Center) {
             val modifier = Modifier.clipToBounds().let { if (circular) it.clip(CircleShape) else it }
             if (painter != null && sourceWidth != null && sourceHeight != null) {
                 Image(painter = painter, contentDescription = null,

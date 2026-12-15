@@ -206,6 +206,28 @@ class FlightAirlineBrandTest {
     }
 
     @Test
+    fun highContrastVectorSymbolsAndRecentHistory() {
+        assertEquals(48f, airlineVectorBadgeWidth(1f, true))
+        assertEquals(40f, airlineVectorBadgeWidth(1f, false))
+        assertEquals(72f, airlineVectorBadgeWidth(2f, true))
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFDCE3ED),
+            airlineBadgeBackground(AirlineMatte.LIGHT, "220df903291006f6913b9915f50e75aec55880a8"))
+        assertEquals(AirlineMatte.LIGHT.color, airlineBadgeBackground(AirlineMatte.LIGHT, sha))
+        val historical = parseHistoricalCarriers("iata\ticao\tname\tcountry\tfrom_year\tthrough\tsource\n" +
+            "NK\tNKS\tSpirit Airlines\tUS\t1992\t2026-05-01\thttps://example.com\n" +
+            "UK\tVTI\tVistara\tIN\t2015\t2024-11-11\thttps://example.com\n")
+        val catalogue = FlightAirlineIdentities(listOf(
+            AirlineIdentity("spirit-airlines", "Spirit Airlines", "NK", "NKS", 1964, 2026, null, sha)
+        ), historical = historical)
+        assertNotNull(catalogue.resolve("NK", "", airlineDepartureDate("2026-05-01"))?.identity)
+        assertEquals("NK", catalogue.resolve("NK", "", airlineDepartureDate("2026-05-02"))?.name)
+        val vistara = assertNotNull(catalogue.resolve("UK", "", airlineDepartureDate("2024-11-11")))
+        assertEquals("Vistara", vistara.name)
+        assertNull(vistara.identity)
+        assertEquals("UK", catalogue.resolve("UK", "", airlineDepartureDate("2024-11-12"))?.name)
+    }
+
+    @Test
     fun badgeUsesVisibleInkAndAspectWithoutDistortion() {
         val header = "mark_sha\tleft\ttop\twidth\theight\n"
         val row = "$sha\t10\t72\t140\t16\n"

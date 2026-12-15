@@ -29,7 +29,8 @@ internal object FlightReferenceNames {
             val identities = base.carriers + extra.carriers
             val market = parseMarketCarriers(read("files/catalogue/airline-polish-market.tsv"))
             require(identities.map { it.slug }.distinct().size == identities.size)
-            snapshot = Snapshot(airlines, aircraft, FlightAirlineIdentities(identities, market))
+            val historical = parseHistoricalCarriers(read("files/catalogue/airline-recent-history.tsv"))
+            snapshot = Snapshot(airlines, aircraft, FlightAirlineIdentities(identities, market, historical))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
