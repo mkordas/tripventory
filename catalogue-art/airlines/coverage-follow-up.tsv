@@ -67,8 +67,13 @@ Y2	CEY	Air Century	https://bonaireisland.com/flight-schedule/	IMPORTED	Exact sou
 DO	SHH	SKYhigh Dominicana	https://bonaireisland.com/flight-schedule/	IMPORTED	Exact source and output hashes verified; visual review required
 TX	FWI	Air Caraïbes	https://commons.wikimedia.org/wiki/File:Air_Caraibes_2019_logo.svg	IMPORTED	Exact source and output hashes verified; visual review required
 4Z	LNK	Airlink	https://www.airports.co.za/airports/upington-international-airport/at-the-airport/airlines	IMPORTED	Exact source and output hashes verified; visual review required
-VT	VTA	Air Tahiti	https://cookislands.travel/flight-offers	BLOCKED	Native source too small for 4x target; need a better original
+VT	VTA	Air Tahiti	https://tahiti-aeroports.com/air-tahiti/	PENDING	Exact operator or airport source; native resolution and visual validation required
 GZ	RAR	Air Rarotonga	https://cookislands.travel/flight-offers	IMPORTED	Exact source and output hashes verified; visual review required
 ON	RON	Nauru Airlines	https://commons.wikimedia.org/wiki/File:Nauru_Airlines_logo_2023.jpg	BLOCKED	Native source too small for 4x target; need a better original
 SB	ACI	Aircalin	https://commons.wikimedia.org/wiki/File:Aircalin_wordmark.svg	IMPORTED	Exact source and output hashes verified; visual review required
 3C	CVA	Air Chathams	https://commons.wikimedia.org/wiki/File:Logo-air-chathams-green_(Vectorized).svg	IMPORTED	Exact source and output hashes verified; visual review required
+9K	KAP	Cape Air	https://www.capeair.com/press_room/index.html	PENDING	Exact operator or airport source; native resolution and visual validation required
+5M	MNT	FlyMontserrat	https://www.visitmontserrat.com/air/	PENDING	Exact operator or airport source; native resolution and visual validation required
+TY	TPC	Air Calédonie	https://www.aeroports.cci.nc/en/tontouta/destinations-airlines	PENDING	Exact operator or airport source; native resolution and visual validation required
+OL	PAO	Samoa Airways	https://www.samoaairports.com/information/airlines	PENDING	Exact operator or airport source; native resolution and visual validation required
+NM	NTR	Air Moana	https://tahiti-aeroports.com/en/ticket-offices/	PENDING	Exact operator or airport source; native resolution and visual validation required

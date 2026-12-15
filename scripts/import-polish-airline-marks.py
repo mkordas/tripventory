@@ -43,7 +43,9 @@ def main():
     Q["check"]()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--remote-only", action="store_true")
+    parser.add_argument("--codes", help="Comma-separated ICAO codes; only these candidates are attempted")
     args = parser.parse_args()
+    selected = set(args.codes.split(",")) if args.codes else None
     market = {r["icao"]:r for r in P["market_rows"]() if (r["scope"] == "REMOTE_PASSENGER") == args.remote_only}
     candidates = read(META/"coverage-follow-up.tsv")
     entries = P["supplemental_rows"]()
@@ -55,7 +57,7 @@ def main():
         for candidate in candidates:
             code = candidate["icao"]
             m = market.get(code)
-            if not m:
+            if not m or (selected is not None and code not in selected):
                 continue
             old = next((r for r in entries if r["icao"] == code), None)
             replace = code == "NMA" and old and m["asset_url"] and old["source_url"] != m["asset_url"]
