@@ -341,9 +341,11 @@ jobs:
             nodejs
             yarn
       - name: Build backend JAR, Compose Wasm dist, and E2E test classes
-        run: ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution :e2eTest:testClasses
-      - name: Record exact bundle revision
-        run: git rev-parse HEAD > "$RUNNER_TEMP/web-e2e-revision.txt"
+        run: ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDistribution :e2eTest:testClasses
+      - name: Record exact production bundle revision
+        run: |
+          git rev-parse HEAD > "$RUNNER_TEMP/web-e2e-revision.txt"
+          printf '%s\n' production-v1 > composeApp/build/dist/wasmJs/productionExecutable/preview-web-mode.txt
       - uses: actions/upload-artifact@v5
         with:
           name: web-e2e-revision
@@ -363,7 +365,7 @@ jobs:
         with:
           name: web-e2e-wasm-dist
           overwrite: true
-          path: composeApp/build/dist/wasmJs/developmentExecutable/
+          path: composeApp/build/dist/wasmJs/productionExecutable/
           if-no-files-found: error
           retention-days: 1
 

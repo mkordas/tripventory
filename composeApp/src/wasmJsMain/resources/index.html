@@ -6,21 +6,75 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0D1220">
   <style>
-    html, body {
-      width: 100%;
-      height: 100%;
-      min-height: 100vh;
-      min-height: 100dvh;
-      margin: 0;
-      color-scheme: dark;
-      background-color: #0D1220;
-      color: #E8EBF5;
+    html, body, #tripventory-app {
+      width: 100%; height: 100%; margin: 0;
+      color-scheme: dark; background: #0D1220; color: #E8EBF5;
     }
+    #tripventory-startup {
+      position: fixed; inset: 0; z-index: 10;
+      display: grid; place-content: center; justify-items: center;
+      gap: 1.25rem; padding: 1.5rem; box-sizing: border-box;
+      background: #0D1220; font-family: system-ui, sans-serif; text-align: center;
+    }
+    .startup-brand { font-size: 1.5rem; font-weight: 650; letter-spacing: -.025em; }
+    .startup-track {
+      width: min(8rem, 60vw); height: 3px; border-radius: 2px;
+      background: #293345; overflow: hidden;
+    }
+    .startup-track::after {
+      content: ""; display: block; width: 40%; height: 100%; border-radius: inherit;
+      background: #A7B8DA; animation: startup-slide 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes startup-slide { from { transform: translateX(0); } to { transform: translateX(150%); } }
+    @media (prefers-reduced-motion: reduce) { .startup-track::after { animation: none; width: 100%; } }
+    #startup-retry { font: inherit; color: #E8EBF5; background: #202C40; border: 1px solid #53627E; border-radius: 999px; padding: .6rem 1.25rem; cursor: pointer; }
+    #startup-retry[hidden], .startup-failed .startup-track { display: none; }
   </style>
   <meta name="google-signin-client_id" content="">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Tripventory</title>
   <script type="application/javascript" src="composeApp.js" defer></script>
 </head>
-<body></body>
+<body>
+  <div id="tripventory-app"></div>
+  <div id="tripventory-startup" role="status" aria-busy="true">
+    <div class="startup-brand">Tripventory</div>
+    <div class="startup-track" aria-hidden="true"></div>
+    <button id="startup-retry" type="button" hidden>Reload</button>
+  </div>
+  <script>
+    // Tiny dependency-free bootstrap; keep the branded shell visible until Compose draws.
+    (() => {
+      performance.mark("tv:html-ready");
+      const shell = document.getElementById("tripventory-startup");
+      const retry = document.getElementById("startup-retry");
+      const copy = { en: ["Loading Tripventory", "Reload"], pl: ["Ładowanie Tripventory", "Odśwież"],
+        de: ["Tripventory wird geladen", "Neu laden"], es: ["Cargando Tripventory", "Recargar"],
+        fr: ["Chargement de Tripventory", "Recharger"], it: ["Caricamento di Tripventory", "Ricarica"],
+        pt: ["A carregar Tripventory", "Recarregar"] };
+      let language = (navigator.language || "en").split("-")[0].toLowerCase();
+      try {
+        const saved = localStorage.getItem("tripventory.ui.language");
+        if (saved && Object.hasOwn(copy, saved)) language = saved;
+      } catch (_) { /* browser storage may be unavailable */ }
+      if (!Object.hasOwn(copy, language)) language = "en";
+      document.documentElement.lang = language;
+      shell.setAttribute("aria-label", copy[language][0]);
+      retry.textContent = copy[language][1];
+      retry.addEventListener("click", () => location.reload());
+      const failed = () => {
+        if (!shell.isConnected) return;
+        shell.classList.add("startup-failed");
+        shell.setAttribute("aria-busy", "false");
+        shell.removeAttribute("aria-label");
+        retry.hidden = false;
+      };
+      window.addEventListener("tripventory-startup-failed", failed);
+      window.addEventListener("error", event => {
+        if (event.target instanceof HTMLScriptElement || event instanceof ErrorEvent) failed();
+      }, true);
+      window.addEventListener("unhandledrejection", failed);
+    })();
+  </script>
+</body>
 </html>

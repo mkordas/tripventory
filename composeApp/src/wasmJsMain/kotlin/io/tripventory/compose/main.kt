@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.russhwolf.settings.Settings
@@ -7,16 +9,56 @@ import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.browser.document
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import org.w3c.dom.HTMLElement
+
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("(name) => performance.mark(name)")
+private external fun markStartup(name: String)
+
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("() => { performance.mark('tv:first-compose-frame'); document.getElementById('tripventory-startup')?.remove(); }")
+private external fun finishStartup()
+
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("() => window.dispatchEvent(new Event('tripventory-startup-failed'))")
+private external fun failStartup()
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
+    markStartup("tv:wasm-main")
     val preferredLanguage = Settings().getStringOrNull("tripventory.ui.language") ?: UiLanguages.SYSTEM
     val initialLanguage = UiLanguages.fromCode(preferredLanguage, platformLanguageTag())
     MainScope().launch {
-        OfflineStorageProvider.prepare(previewAccountNamespace(platformApiBaseUrl()))
-        UiStrings.ensureLoaded(initialLanguage)
-        TerritoryNames.ensureLoaded(initialLanguage)
-        ComposeViewport(document.body!!) { App(googleAuthProvider = platformGoogleAuthProvider()) }
+        try {
+            // Independent I/O, but still gate the first composition on all three.
+            // Do not create the app's cache consumers before storage is prepared.
+            coroutineScope {
+                launch {
+                    OfflineStorageProvider.prepare(previewAccountNamespace(platformApiBaseUrl()))
+                    markStartup("tv:storage-ready")
+                }
+                launch {
+                    UiStrings.ensureLoaded(initialLanguage)
+                    markStartup("tv:ui-strings-ready")
+                }
+                launch {
+                    TerritoryNames.ensureLoaded(initialLanguage)
+                    markStartup("tv:territories-ready")
+                }
+            }
+            ComposeViewport(document.getElementById("tripventory-app") as HTMLElement) {
+                App(googleAuthProvider = platformGoogleAuthProvider())
+                LaunchedEffect(Unit) {
+                    withFrameNanos { }
+                    withFrameNanos { }
+                    finishStartup()
+                }
+            }
+        } catch (failure: Throwable) {
+            failStartup()
+            throw failure
+        }
     }
 }

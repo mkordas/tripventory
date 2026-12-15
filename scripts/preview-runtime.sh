@@ -9,7 +9,7 @@ state=${TRIPVENTORY_PREVIEW_HOME:-"$HOME/.tripventory-preview"}
 mkdir -p "$state"
 chmod 700 "$state"
 state="$(cd "$state" && pwd)"
-identity="$pr:$sha:$key"
+identity="$pr:$sha:$key:production-v1"
 bundle="$state/bundle"
 origin=http://127.0.0.1:8081
 pgdata="$state/pgdata"
@@ -18,7 +18,8 @@ export PGHOST=127.0.0.1 PGPORT=54329 PGUSER=tripventory
 cached() {
   [[ -f "$bundle/app.jar" && -f "$bundle/web/index.html" && -f "$bundle/web/composeApp.js" &&
      "$(cat "$bundle/head" 2>/dev/null)" == "$sha" &&
-     "$(cat "$bundle/backend-key" 2>/dev/null)" == "$key" ]]
+     "$(cat "$bundle/backend-key" 2>/dev/null)" == "$key" &&
+     "$(cat "$bundle/web/preview-web-mode.txt" 2>/dev/null)" == production-v1 ]]
 }
 ready() {
   local scope url
@@ -166,7 +167,8 @@ case "$command" in
       trap 'rm -rf "$stage"' EXIT
       tar -xzf "$archive" -C "$stage" --no-same-owner --no-same-permissions
       [[ -f "$stage/app.jar" && -f "$stage/web/index.html" && -f "$stage/web/composeApp.js" &&
-        "$(cat "$stage/head")" == "$sha" && "$(cat "$stage/backend-key")" == "$key" ]] ||
+        "$(cat "$stage/head")" == "$sha" && "$(cat "$stage/backend-key")" == "$key" &&
+        "$(cat "$stage/web/preview-web-mode.txt" 2>/dev/null)" == production-v1 ]] ||
         { echo "Preview artifact does not match the requested revision." >&2; exit 1; }
       stop_current
       rm -rf "$bundle"
@@ -191,7 +193,11 @@ case "$command" in
     tail -n 60 "$state/runtime.log" >&2
     stop_current
     exit 1 ;;
-  run) bundle=${1:?bundle directory}; smoke=${2:-} ;;
+  run)
+    bundle=${1:?bundle directory}; smoke=${2:-}
+    [[ "$(cat "$bundle/web/preview-web-mode.txt" 2>/dev/null)" == production-v1 ]] ||
+      { echo "Expected a production Wasm bundle." >&2; exit 1; }
+    ;;
   *) exit 2 ;;
 esac
 
@@ -252,6 +258,9 @@ env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 \
   --spring.datasource.hikari.maximum-pool-size=4 --spring.datasource.hikari.minimum-idle=0 \
   "--spring.web.resources.static-locations=file:$bundle/web/" \
   --spring.web.resources.cache.cachecontrol.no-store=true \
+  "--tripventory.local.preview-static-root=file:$bundle/web/" \
+  --server.compression.enabled=true --server.compression.min-response-size=1024 \
+  --server.compression.mime-types=application/wasm,application/javascript,text/javascript,text/html,text/css,text/plain,application/json,application/xml,text/xml,image/svg+xml \
   --tripventory.local.demo-data.enabled="$fresh" --tripventory.local.demo-data.preview=true \
   --tripventory.local.dev.branch="PR #$pr" --tripventory.local.dev.revision="$sha" \
   --tripventory.local.dev.dirty=false --tripventory.local.dev.live-reload-enabled=false \
@@ -288,6 +297,28 @@ echo "Preview ready in $((SECONDS-started))s (fresh database: $fresh)"
 echo "Backend RSS: $(ps -o rss= -p "$backend_pid" | tr -d ' ') KiB; database disk: $(du -sh "$pgdata" | cut -f1)"
 if [[ "$smoke" == "--smoke" ]]; then
   ready
+  # The real preview server, not a local development static server, must gzip
+  # Wasm and cache only scoped static Wasm, never HTML or the application API.
+  headers="$(mktemp "$state/http-headers.XXXXXX")"
+  trap 'rm -f -- "$headers"; cleanup' EXIT
+  mapfile -t modules < <(find "$bundle/web" -maxdepth 1 -type f -name '*.wasm' | sort)
+  (( ${#modules[@]} > 0 ))
+  for module in "${modules[@]}"; do
+    asset="$url/${module##*/}"
+    raw="$(curl -fsS -o /dev/null -w '%{size_download}' "$asset")"
+    compressed="$(curl -fsS -H 'Accept-Encoding: gzip' -D "$headers" -o /dev/null -w '%{size_download}' "$asset")"
+    grep -qi '^Content-Type: application/wasm' "$headers"
+    grep -qi '^Content-Encoding: gzip' "$headers"
+    grep -qi '^Cache-Control:.*private' "$headers"
+    grep -qi '^Cache-Control:.*max-age=' "$headers"
+    ! grep -qi '^Cache-Control:.*no-store' "$headers"
+    (( compressed < raw ))
+    echo "Preview Wasm ${module##*/}: $raw bytes raw, $compressed bytes gzip"
+  done
+  for endpoint in / /composeApp.js /api/v1/dev/status; do
+    curl -fsS -D "$headers" -o /dev/null "$url$endpoint"
+    grep -qi '^Cache-Control:.*no-store' "$headers"
+  done
   exit 0
 fi
 wait "$backend_pid"
