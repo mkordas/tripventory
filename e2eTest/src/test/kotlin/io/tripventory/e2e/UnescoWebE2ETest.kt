@@ -29,6 +29,20 @@ class UnescoWebE2ETest : WebE2ESupport() {
         toggle.clickCompose()
         assertThat(unescoRows).hasCount(0)
 
+        // The three published pilot illustrations are all reachable through canonical World Icons.
+        page.setViewportSize(1440, 1000)
+        val worldIcons = page.locator("#world-set-toggle-unesco-sights")
+        worldIcons.clickCompose()
+        assertThat(unescoRows).hasCount(30)
+        for (name in listOf("Taj Mahal", "Matterhorn", "Eiffel Tower")) {
+            assertThat(unescoRows.filter(Locator.FilterOptions().setHasText(name))).hasCount(1)
+        }
+        unescoRows.filter(Locator.FilterOptions().setHasText("Eiffel Tower")).first().scrollComposeIntoView()
+        captureEvidence("collections-world-icons-wide")
+        worldIcons.clickCompose()
+        assertThat(unescoRows).hasCount(0)
+        page.setViewportSize(390, 844)
+
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
         parks.waitFor()
         assertThat(page.locator("#collection-select-WORLD_UNESCO")).hasCount(0)

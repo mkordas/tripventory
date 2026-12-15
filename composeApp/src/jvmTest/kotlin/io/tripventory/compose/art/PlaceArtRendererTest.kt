@@ -62,6 +62,8 @@ class PlaceArtRendererTest {
         for (key in fixtureKeys) {
             assertNotNull(store.getSyncOrNull(key), "Default bundled store should resolve '$key'")
         }
+        assertEquals("unesco-0252", store.getSyncOrNull("sight-taj-mahal")?.artKey,
+            "The canonical catalogue key must also resolve the bundled Taj Mahal pilot")
     }
 
     @Test
