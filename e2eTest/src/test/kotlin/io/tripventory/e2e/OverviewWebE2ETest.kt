@@ -481,7 +481,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     /** Compose accessibility DOM nodes may be replaced during resize or check-in recomposition.
      * Scroll the actual canvas, then re-resolve the locator after layout; never retain an element handle.
      */
-    private fun captureSignatureEvidence(name: String, target: Locator) {
+    private fun prepareSignatureEvidence(target: Locator) {
         target.waitFor()
         target.scrollComposeIntoView()
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
@@ -505,12 +505,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
             val box = checkNotNull(target.boundingBox())
             assertTrue(box.y >= list.y - 1.0 && box.y + box.height <= list.y + list.height + 1.0,
-                "Signature artwork must clear the capture strip before capturing $name")
+                "Signature artwork must clear the capture strip")
         }
         val box = checkNotNull(target.boundingBox())
         assertTrue(box.y >= -1.0 && box.y + box.height <= viewport.height + 1.0,
-            "Signature artwork must be in the viewport before capturing $name")
-        captureEvidence(name)
+            "Signature artwork must be in the viewport before capturing evidence")
     }
 
     @Test
@@ -526,7 +525,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         captureEvidence("signature-explore-matterhorn-map-wide-dark")
         page.setViewportSize(390, 844)
         marker.waitFor()
-        captureSignatureEvidence("signature-explore-matterhorn-map-phone-dark", page.locator("#explore-sight-map"))
+        prepareSignatureEvidence(page.locator("#explore-sight-map"))
+        captureEvidence("signature-explore-matterhorn-map-phone-dark")
         marker.clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#entity-place-art-ready-ghost").waitFor()
@@ -545,31 +545,43 @@ class OverviewWebE2ETest : WebE2ESupport() {
             row.waitFor()
             page.locator("[id^='explore-result-'][id$='-art-ready-ghost']")
                 .filter(Locator.FilterOptions().setHasText(name)).first().waitFor()
-            captureEvidence("signature-$key-search-dark")
+            if (key == "eiffel") captureEvidence("signature-eiffel-search-dark")
+            else captureEvidence("signature-taj-mahal-search-dark")
             val mapMarker = page.locator(
                 if (key == "eiffel") "#explore-map-art-sight-eiffel-tower"
                 else "#explore-map-art-sight-taj-mahal, #explore-map-art-unesco-252, #explore-map-art-unesco-0252"
             ).first()
             mapMarker.waitFor()
             page.locator("#explore-sight-map").scrollComposeIntoView()
-            captureEvidence("signature-explore-$key-map-dark")
+            if (key == "eiffel") captureEvidence("signature-explore-eiffel-map-dark")
+            else captureEvidence("signature-explore-taj-mahal-map-dark")
             page.setViewportSize(390, 844)
             mapMarker.waitFor()
-            captureSignatureEvidence("signature-explore-$key-map-phone-dark", page.locator("#explore-sight-map"))
+            prepareSignatureEvidence(page.locator("#explore-sight-map"))
+            if (key == "eiffel") captureEvidence("signature-explore-eiffel-map-phone-dark")
+            else captureEvidence("signature-explore-taj-mahal-map-phone-dark")
             page.setViewportSize(1440, 1000)
             row.clickCompose()
             page.locator("#entity-place-art-ready-ghost").waitFor()
             page.locator("#entity-no-visits").waitFor()
-            captureEvidence("signature-$key-ghost-detail-dark")
+            if (key == "eiffel") captureEvidence("signature-eiffel-ghost-detail-dark")
+            else captureEvidence("signature-taj-mahal-ghost-detail-dark")
             page.locator("#entity-mark-visited").clickCompose()
             page.locator("#checkin-confirm").clickCompose()
             page.getByText("Marked as visited").waitFor()
             page.locator("#entity-place-art-ready-inked").waitFor()
-            captureEvidence("signature-$key-inked-detail-dark")
-            captureSignatureEvidence("signature-$key-map-dark", page.locator("#entity-geometry-art-ready-inked"))
+            if (key == "eiffel") captureEvidence("signature-eiffel-inked-detail-dark")
+            else captureEvidence("signature-taj-mahal-inked-detail-dark")
+            prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
+            if (key == "eiffel") captureEvidence("signature-eiffel-map-dark")
+            else captureEvidence("signature-taj-mahal-map-dark")
             page.setViewportSize(390, 844)
-            captureSignatureEvidence("signature-$key-phone-dark", page.locator("#entity-place-art-ready-inked"))
-            captureSignatureEvidence("signature-$key-detail-map-phone-dark", page.locator("#entity-geometry-art-ready-inked"))
+            prepareSignatureEvidence(page.locator("#entity-place-art-ready-inked"))
+            if (key == "eiffel") captureEvidence("signature-eiffel-phone-dark")
+            else captureEvidence("signature-taj-mahal-phone-dark")
+            prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
+            if (key == "eiffel") captureEvidence("signature-eiffel-detail-map-phone-dark")
+            else captureEvidence("signature-taj-mahal-detail-map-phone-dark")
             page.setViewportSize(1440, 1000)
             page.locator("#entity-back").clickCompose()
         }
@@ -598,10 +610,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Marked as visited").waitFor()
         page.locator("#entity-place-art-ready-inked").waitFor()
         captureEvidence("signature-matterhorn-inked-detail-dark")
-        captureSignatureEvidence("signature-matterhorn-map-dark", page.locator("#entity-geometry-art-ready-inked"))
+        prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
+        captureEvidence("signature-matterhorn-map-dark")
         page.setViewportSize(390, 844)
-        captureSignatureEvidence("signature-matterhorn-phone-dark", page.locator("#entity-place-art-ready-inked"))
-        captureSignatureEvidence("signature-matterhorn-detail-map-phone-dark", page.locator("#entity-geometry-art-ready-inked"))
+        prepareSignatureEvidence(page.locator("#entity-place-art-ready-inked"))
+        captureEvidence("signature-matterhorn-phone-dark")
+        prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
+        captureEvidence("signature-matterhorn-detail-map-phone-dark")
         page.setViewportSize(1440, 1000)
         // One visit that lists both countries, not one visit per country.
         page.locator("#entity-visit-sides").waitFor()

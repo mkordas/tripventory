@@ -54,6 +54,13 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/DevLiveReloadBar.kt"]), (names, []))
         self.assertEqual(screens.select("auto", ["e2eTest/src/test/kotlin/io/tripventory/e2e/PreviewControlsWebE2ETest.kt"]), (names, []))
 
+    def test_signature_views_are_selectable(self):
+        names, unknown = screens.select("signature-matterhorn mobile, signature-eiffel-inked-detail-dark", [])
+        self.assertEqual(names, [n for n, size in screens.VIEWS["signature-matterhorn"] if size == "mobile"] + ["signature-eiffel-inked-detail-dark"])
+        self.assertFalse(unknown)
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        self.assertEqual(len(screens.scenario_filters(root, names)), 3)
+
     def test_artifacts_must_be_exact(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = pathlib.Path(tmp)
@@ -101,7 +108,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
         self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
         all_views = [name for group in screens.VIEWS.values() for name, _ in group]
-        self.assertEqual(len(screens.scenario_filters(root, all_views)), 11)
+        self.assertEqual(len(screens.scenario_filters(root, all_views)), 14)
         with self.assertRaises(ValueError):
             screens.scenario_filters(root, ["unknown-view"])
 
