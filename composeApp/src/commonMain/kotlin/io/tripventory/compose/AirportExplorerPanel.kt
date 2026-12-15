@@ -323,7 +323,7 @@ private fun AirportIdentityCard(
                             CountryFlag(
                                 CountryItemDto(geoEntityId = flag.geoEntityId, name = flag.name, isoAlpha2 = flag.isoAlpha2,
                                     mapKey = flag.mapKey, flagEmoji = flag.flagEmoji, flagAssetKey = flag.flagAssetKey),
-                                Modifier.size(width = 32.dp, height = 24.dp).testTag("airport-profile-country-flag")
+                                Modifier.size(width = 36.dp, height = 28.dp).testTag("airport-profile-country-flag")
                             )
                         }
                     }
