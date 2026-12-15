@@ -24,7 +24,7 @@ Goal: maintain a provisional shortlist of exactly 3,000 credible world-class can
 
 - A seeded catalogue entry is not automatically entitled to a shortlist position. Compare iconic omissions and weak existing entries directly, regardless of country. Keep discarded nominations in the discovery/reserve pool; shortlist removals never delete runtime entities, memberships or visits.
 - Resolve duplicate aliases using evidence and reuse the canonical slug; broader UNESCO properties and nested experiences are scope relationships, not automatically synonyms. Keep a single ranking slot for substantially the same experience. No automatic entity merging.
-- Validate the selected snapshot with `python3 docs/research/top-1000/validate.py --file docs/research/top-1000/shortlist.tsv --coverage`. Require exactly 3,000 unique IDs, matching rows in the nomination pool, no unresolved exact name/alias collisions and explicit review of semantic overlaps. Coverage counts are informational, not targets.
+- Validate the selected snapshot with `python3 docs/research/top-1000/validate.py --shortlist --coverage`. Require exactly 3,000 unique IDs, matching rows in the nomination pool, no unresolved exact name/alias collisions and explicit review of semantic overlaps. Coverage counts are informational, not targets.
 - December 15 editorial audits: successive targeted passes challenge omitted icons, duplicate scopes and weaker entries. Replacement counts are tracked in Git history; no final ranking or independent exhaustive source verification yet.
 
 ## Scoring v0.1 (proposed; pilot before mass scoring)
@@ -94,3 +94,27 @@ Validation: programmatic JavaScript structural and pool-consistency checks, 3,00
 | pendjari-national-park | unesco-663 | Pendjari is part of the selected W-Arly-Pendjari transboundary complex; retain whole complex. |
 
 Validation: JavaScript structural and nomination-pool checks; exactly 3,000 unique IDs, no normalized name/alias collisions or structural errors, 2306 editorial-source markers. Python validator and CI not yet verified. Semantic review is targeted, not exhaustive.
+
+## December 15 thematic audit: modern icons and engineering
+
+11 replacements, including three newly discovered nominations, and four source/identity corrections. Direct sources were checked for the incoming places and corrected entries. Bamiyan's surviving niches and Grenada's sculpture park each retain one ranking slot. Itaipu includes both territorial sides (BRA|PRY). Existing catalogue entries displaced from the shortlist remain in the nomination pool. Two separate buildings may share a serial World Heritage source (Fallingwater and Guggenheim). No scoring or runtime changes.
+
+| Removed ID | Selected ID | Reason |
+|---|---|---|
+| bamiyan-buddhas | guggenheim-museum-new-york | Duplicate of surviving niches; add Wright's New York museum, distinct from Fallingwater. |
+| underwater-sculpture-park | lotus-temple-delhi | Duplicate Moliniere sculpture park; add iconic modern religious architecture. |
+| maldives-male-atoll | falkirk-wheel | Entire country, not a bounded attraction; add rotating boat lift. |
+| laamu-atoll-six-senses-reef | crystal-river-three-sisters-springs | Resort reef versus distinctive manatee habitat. |
+| noonu-atoll-christmas-tree-rock | wave-rock | Local dive site versus characteristic granite formation. |
+| thaa-atoll-whale-shark-reef | atlantic-ocean-road | Retain Ari Atoll whale shark experience; add engineered coastal route. |
+| cayman-crystal-caves | oslo-opera-house | Less distinctive cave versus major modern architecture. |
+| norman-island-caves | kamakura-great-buddha | Local cave versus historic monumental sculpture. |
+| river-number-two-beach | bauhaus-dessau-building | Conventional beach versus pioneering modernist architecture. |
+| saline-beach | ronchamp-chapel | Conventional beach versus influential modern sacred architecture. |
+| crane-beach | trollstigen | Conventional beach versus distinctive mountain road. |
+
+## Completion gates
+
+- `python3 docs/research/top-1000/validate.py --shortlist --coverage`: structural checks across all three TSVs, exact size, unique IDs, exact row equality, and no shortlist name/alias collisions. Pool label collisions are advisory because alternative scopes and historical names may coexist outside the selection.
+- `python3 docs/research/top-1000/validate.py --shortlist --require-sources`: also reject editorial-only nominations. This is a necessary but insufficient condition for publication: URL syntax and catalogue references do not establish independently verified factual correctness.
+- At this snapshot: 2292 editorial-only shortlist rows; remaining rows have source references or catalogue IDs, not necessarily independently rechecked. Semantic review is targeted, not exhaustive. Do not mark the shortlist fully audited until remaining sources and scopes are reviewed. Keep scoring blank pending rubric calibration.

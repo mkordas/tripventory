@@ -378,7 +378,7 @@ baltoro-glacier	Baltoro Glacier	PAK	NATURAL_SITE	nomination:editorial
 baluran-national-park	Baluran National Park	IDN	NATURAL_SITE	nomination:editorial						
 bam-citadel	Bam Citadel	IRN	LANDMARK	nomination:editorial						
 bamako-national-museum	Bamako National Museum	MLI	LANDMARK	nomination:editorial						
-bamiyan-buddha-niches	Bamiyan Buddha Niches	AFG	LANDMARK	nomination:editorial						
+bamiyan-buddha-niches	Bamiyan Buddha Niches	AFG	LANDMARK	https://whc.unesco.org/en/list/208/	Bamiyan Buddhas					
 bamiyan-buddhas	Bamiyan Buddhas	AFG	NATURAL_SITE	nomination:editorial						
 ban-gioc-truc-lam-pagoda	Ban Gioc Truc Lam Pagoda	VNM	LANDMARK	nomination:editorial						
 ban-gioc-waterfall	Ban Gioc Waterfall	VNM	WATERFALL	nomination:editorial						
@@ -455,6 +455,7 @@ battir-terraces	Battir Terraces	PSE	LANDMARK	nomination:editorial
 batu-caves	Batu Caves	MYS	CAVE	nomination:editorial						
 batu-pake-gojeng	Batu Pake Gojeng	IDN	LANDMARK	nomination:editorial						
 batu-tumonga-toraja	Batu Tumonga Toraja	IDN	LANDMARK	nomination:editorial						
+bauhaus-dessau-building	Bauhaus Building, Dessau	DEU	LANDMARK	https://bauhaus-dessau.de/en/venues/bauhaus-building/						
 bavaro-beach	Bávaro Beach	DOM	NATURAL_SITE	nomination:editorial						
 baviaanskloof-wilderness	Baviaanskloof Wilderness	ZAF	NATURAL_SITE	nomination:editorial						
 bay-of-fires	Bay of Fires	AUS	NATURAL_SITE	nomination:editorial						
@@ -1443,6 +1444,7 @@ fakarava-garuae-pass	Fakarava Garuae Pass	PYF	NATURAL_SITE	nomination:editorial
 fakarava-south-pass	Fakarava South Pass	PYF	NATURAL_SITE	nomination:editorial						
 fakarava-south-pass-shark-wall	Fakarava South Pass Shark Wall	PYF	NATURAL_SITE	nomination:editorial						
 falealupo-canopy-walk	Falealupo Canopy Walk	WSM	NATURAL_SITE	nomination:editorial						
+falkirk-wheel	Falkirk Wheel	GBR	LANDMARK	https://www.scottishcanals.co.uk/visit/canals/visit-the-forth-clyde-canal/attractions/the-falkirk-wheel						
 falls-creek-rocky-valley-lake	Falls Creek Rocky Valley Lake	AUS	NATURAL_SITE	nomination:editorial						
 falls-of-baleine	Falls of Baleine	VCT	NATURAL_SITE	nomination:editorial						
 falu-copper-mine	Falu Copper Mine	SWE	LANDMARK	nomination:editorial						
@@ -2041,7 +2043,7 @@ isletas-de-granada	Isletas de Granada	NIC	NATURAL_SITE	nomination:editorial
 issyk-kul-lake	Issyk Kul Lake	KGZ	NATURAL_SITE	nomination:editorial						
 isthmus-peak	Isthmus Peak	NZL	NATURAL_SITE	nomination:editorial						
 istiqlal-mosque-jakarta	Istiqlal Mosque Jakarta	IDN	LANDMARK	nomination:editorial						
-itaipu-dam	Itaipu Dam	PRY	LANDMARK	nomination:editorial						
+itaipu-dam	Itaipu Dam	BRA|PRY	LANDMARK	https://www.itaipu.gov.br/visitas/como-visitar-itaipu						
 itanda-falls	Itanda Falls	UGA	NATURAL_SITE	nomination:editorial						
 itbayat-rapang-cliffs	Itbayat Rapang Cliffs	PHL	NATURAL_SITE	nomination:editorial						
 ithala-game-reserve	Ithala Game Reserve	ZAF	NATURAL_SITE	nomination:editorial						
@@ -3155,7 +3157,7 @@ mojave	Mojave Desert	USA	DESERT	catalogue:mojave
 moke-lake	Moke Lake	NZL	NATURAL_SITE	nomination:editorial						
 mokolodi-nature-reserve	Mokolodi Nature Reserve	BWA	NATURAL_SITE	nomination:editorial						
 mole-national-park	Mole National Park	GHA	PARK	nomination:editorial						
-moliniere-underwater-sculpture-park	Molinière Underwater Sculpture Park	GRD	NATURAL_SITE	nomination:editorial						
+moliniere-underwater-sculpture-park	Molinière Underwater Sculpture Park	GRD	LANDMARK	https://www.puregrenada.com/underwatersculpturepark/	Molinere Underwater Sculpture Park|Underwater Sculpture Park					
 mombacho-cloud-forest	Mombacho Cloud Forest	NIC	NATURAL_SITE	nomination:editorial						
 momotombo-volcano	Momotombo Volcano	NIC	NATURAL_SITE	nomination:editorial						
 mona-island	Mona Island	PRI	NATURAL_SITE	nomination:editorial						
@@ -4157,6 +4159,7 @@ rodrigues-trou-d-argent-beach	Rodrigues Trou d'Argent Beach	MUS	NATURAL_SITE	nom
 roebuck-bay	Roebuck Bay	AUS	NATURAL_SITE	nomination:editorial						
 romblon-bonbon-beach	Romblon Bonbon Beach	PHL	NATURAL_SITE	nomination:editorial						
 romsdalseggen	Romsdalseggen	NOR	NATURAL_SITE	nomination:editorial						
+ronchamp-chapel	Notre-Dame du Haut, Ronchamp	FRA	LANDMARK	https://sites-le-corbusier.org/en/oeuvres/chapelle-notre-dame-du-haut-ronchamp/						
 roopkund-lake	Roopkund Lake	IND	NATURAL_SITE	nomination:editorial						
 rorke-s-drift-battlefield	Rorke's Drift Battlefield	ZAF	LANDMARK	nomination:editorial						
 rose-hall-great-house	Rose Hall Great House	JAM	LANDMARK	nomination:editorial						
@@ -5741,7 +5744,7 @@ waterfall-bay	Waterfall Bay	AUS	NATURAL_SITE	nomination:editorial
 waterfall-gully	Waterfall Gully	AUS	NATURAL_SITE	nomination:editorial						
 waterfall-way	Waterfall Way	AUS	NATURAL_SITE	nomination:editorial						
 wattamolla-beach	Wattamolla Beach	AUS	NATURAL_SITE	nomination:editorial						
-wave-rock	Wave Rock	AUS	NATURAL_SITE	nomination:editorial						
+wave-rock	Wave Rock	AUS	NATURAL_SITE	https://www.kondinin.wa.gov.au/tourism/attractions/hyden-wave-rock.aspx						
 waw-an-namus-crater	Waw an Namus Crater	LBY	NATURAL_SITE	nomination:editorial						
 wawel-castle	Wawel Castle	POL	LANDMARK	catalogue:wawel-castle						
 way-kambas-national-park	Way Kambas National Park	IDN	NATURAL_SITE	nomination:editorial						

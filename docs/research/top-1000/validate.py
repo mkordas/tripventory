@@ -102,14 +102,57 @@ def inspect(path):
     return errors, sorted(warnings), sorted(ranked, key=lambda x: (-x[0], x[1])), count, country_counts
 
 
+def read_rows(path):
+    with path.open(encoding="utf-8", newline="") as stream:
+        reader = csv.reader(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
+        next(reader, None)
+        return {row[0]: tuple(row) for row in reader if len(row) == len(FIELDS)}
+
+
+def inspect_shortlist(directory, require_sources=False):
+    """Validate all staging files and enforce the shortlist selection contract."""
+    paths = [directory / name for name in ("candidates.tsv", "reserve.tsv", "shortlist.tsv")]
+    errors, warnings = [], []
+    results = []
+    for path in paths:
+        result = inspect(path)
+        results.append(result)
+        errors.extend(f"{path.name}: {message}" for message in result[0])
+        if path.name == "shortlist.tsv":
+            errors.extend(f"{path.name}: {message}" for message in result[1])
+        else:
+            warnings.extend(f"{path.name}: {message}" for message in result[1])
+    candidates, reserve, shortlist = map(read_rows, paths)
+    for key in sorted(candidates.keys() & reserve.keys()):
+        errors.append(f"nomination pools share ID: {key}")
+    pool = candidates | reserve
+    if len(shortlist) != 3000 or results[2][3] != 3000:
+        errors.append(f"shortlist must contain exactly 3000 unique rows, got {len(shortlist)} IDs / {results[2][3]} rows")
+    for key, row in shortlist.items():
+        if pool.get(key) != row:
+            errors.append(f"shortlist row missing or differs from nomination: {key}")
+    pending = sum(row[4] == "nomination:editorial" for row in shortlist.values())
+    if require_sources and pending:
+        errors.append(f"{pending} shortlist rows lack source references")
+    warnings.append(f"{pending} shortlist rows lack source references; URL syntax is not evidence verification")
+    return errors, warnings, results[2][2], results[2][3], results[2][4]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--file", type=Path, default=Path(__file__).with_name("candidates.tsv"))
+    parser.add_argument("--shortlist", action="store_true", help="enforce shortlist and nomination-pool consistency")
+    parser.add_argument("--require-sources", action="store_true", help="reject editorial-only shortlist nominations")
     parser.add_argument("--rank", action="store_true", help="print provisional scored rows only")
     parser.add_argument("--coverage", action="store_true", help="print territory counts")
     args = parser.parse_args()
+    if args.require_sources and not args.shortlist:
+        parser.error('--require-sources requires --shortlist')
     try:
-        errors, warnings, ranked, count, countries = inspect(args.file)
+        if args.shortlist:
+            errors, warnings, ranked, count, countries = inspect_shortlist(Path(__file__).parent, args.require_sources)
+        else:
+            errors, warnings, ranked, count, countries = inspect(args.file)
     except (OSError, UnicodeError, csv.Error) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
