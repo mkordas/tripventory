@@ -27,6 +27,14 @@ class FlightHeaderDurationTest {
     }
 
     @Test
+    fun `header clocks never mix a partial actual pair with scheduled times`() {
+        val partial = flight.copy(scheduledDepartureLocal = "2020-05-01T08:00", scheduledArrivalLocal = "2020-05-01T09:40", actualDepartureLocal = "2020-05-01T08:30", actualDepartureOffset = "+02:00")
+        assertEquals(FlightHeaderTimes("2020-05-01T08:00", "2020-05-01T09:40", false, FlightHeaderDuration(100, true)), flightHeaderTimes(partial))
+        val diverted = partial.copy(status = "DIVERTED", destinationIata = "FRA", actualDestinationIata = "CDG")
+        assertEquals(FlightHeaderTimes("2020-05-01T08:30", null, true, null, showBasis = true), flightHeaderTimes(diverted))
+    }
+
+    @Test
     fun `date only and unrecorded schedule never invent duration`() {
         assertNull(flightHeaderDuration(flight.copy(dateOnly = true)))
         assertNull(flightHeaderDuration(flight.copy(scheduledArrivalInstant = null)))

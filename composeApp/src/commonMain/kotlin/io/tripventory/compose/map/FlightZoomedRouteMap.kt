@@ -68,30 +68,30 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
                             atlas.rings.forEach {
                                 drawPath(it.path, land)
-                                if (hero) drawPath(it.path, border.copy(alpha = 0.32f), style = Stroke(width = 0.65.dp.toPx() / viewport.zoom))
+                                drawPath(it.path, border.copy(alpha = 0.38f), style = Stroke(width = 0.75.dp.toPx() / viewport.zoom))
                             }
                             drawFlightRoutes(map, palette, scale = 1f / viewport.zoom)
                         }
                     }
                 }
             }
-            if (hero && allRings.isNotEmpty()) {
+            if (allRings.isNotEmpty()) {
                 // Place labels next to the real projected endpoints; never fabricate a location.
                 // Very short/overlapping routes keep their dots and omit the labels.
                 val points = map.airports.map { (iata, coordinate) ->
                     val (x, y) = WorldMapProjection.project(coordinate.longitude, coordinate.latitude)
                     iata to Offset(x * widthPx * viewport.zoom + viewport.translateX, y * baseHeight * viewport.zoom + viewport.translateY)
                 }
-                val minGap = with(density) { 64.dp.toPx() }
-                val separated = points.size == 2 && (abs(points[0].second.x - points[1].second.x) >= minGap || abs(points[0].second.y - points[1].second.y) >= minGap)
+                val labelWidth = 56.dp * density.fontScale.coerceAtLeast(1f)
+                val minGap = with(density) { (labelWidth + 8.dp).toPx() }
+                val separated = points.size == 2 && labelWidth <= contentWidth / 2 && (abs(points[0].second.x - points[1].second.x) >= minGap || abs(points[0].second.y - points[1].second.y) >= minGap)
                 if (separated) points.forEach { (iata, point) ->
                     val x = with(density) { point.x.toDp() }
                     val y = with(density) { point.y.toDp() }
-                    val labelWidth = 56.dp
                     Surface(
                         modifier = Modifier.offset(
                             x = (x - labelWidth / 2).coerceIn(0.dp, (contentWidth - labelWidth).coerceAtLeast(0.dp)),
-                            y = (y + 8.dp).coerceIn(0.dp, height - 32.dp)
+                            y = (y + 8.dp).coerceIn(0.dp, (height - 32.dp * density.fontScale.coerceAtLeast(1f)).coerceAtLeast(0.dp))
                         ).width(labelWidth).testTag("flight-map-label-$iata"),
                         shape = MaterialTheme.shapes.small,
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)

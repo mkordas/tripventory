@@ -23,3 +23,23 @@ internal fun flightHeaderDuration(flight: SavedFlightOption): FlightHeaderDurati
     }
     return duration(flight.scheduledDepartureInstant?.let(::parseInstantMillis), flight.scheduledArrivalInstant?.let(::parseInstantMillis), true)
 }
+
+/** The visible endpoint clocks must use one basis. A diverted arrival cannot borrow a different airport's schedule. */
+internal data class FlightHeaderTimes(
+    val departure: String?,
+    val arrival: String?,
+    val actual: Boolean,
+    val duration: FlightHeaderDuration?,
+    val showBasis: Boolean = false
+)
+
+internal fun flightHeaderTimes(flight: SavedFlightOption): FlightHeaderTimes {
+    val duration = flightHeaderDuration(flight)
+    if (flight.dateOnly) return FlightHeaderTimes(flight.scheduledDepartureLocal, flight.scheduledArrivalLocal, false, null)
+    if (duration?.scheduled == false) return FlightHeaderTimes(flight.actualDepartureLocal, flight.actualArrivalLocal, true, duration)
+    if (flight.status == "DIVERTED" && !flight.actualDestinationIata.isNullOrBlank() && flight.actualDestinationIata != flight.destinationIata) {
+        return FlightHeaderTimes(flight.actualDepartureLocal, flight.actualArrivalLocal, true, null, showBasis = true)
+    }
+    val partial = !flight.actualDepartureLocal.isNullOrBlank() || !flight.actualArrivalLocal.isNullOrBlank()
+    return FlightHeaderTimes(flight.scheduledDepartureLocal, flight.scheduledArrivalLocal, false, duration, showBasis = partial && duration == null)
+}

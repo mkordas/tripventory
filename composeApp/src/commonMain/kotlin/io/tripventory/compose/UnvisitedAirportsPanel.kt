@@ -23,11 +23,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.FlightActivityDto
+import io.tripventory.shared.api.FlightMomentInputDto
 import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.PendingMutation
+import io.tripventory.shared.offline.MutationState
+import io.tripventory.shared.offline.streamOf
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.airports.FlightEndpoints
 import io.tripventory.shared.offline.airports.UnvisitedAirportRanking
@@ -37,6 +42,9 @@ import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.offline.airports.VisitedAirports
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.toInstant
 
 /**
  * The largest airports the user has not visited yet. Everything comes from the on-device airport copy, the offline read
@@ -104,22 +112,56 @@ internal suspend fun loadAirportCounters(airports: List<AirportSnapshotEntryDto>
 
 internal suspend fun loadAirportFacts(readCache: OfflineReadCache, outbox: OfflineOutbox): Pair<List<FlightEndpoints>, List<String>> {
     val flights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
-        .map {
-            FlightEndpoints(
-                it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata,
-                departureUtcMillis = parseInstantMillis((it.actualDeparture ?: it.flight.scheduledDeparture).instantUtc),
-                arrivalUtcMillis = parseInstantMillis((it.actualArrival ?: it.flight.scheduledArrival).instantUtc)
-            )
-        }
+    val dateOnly = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())).orEmpty()
     val visits = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
         .filter { it.eventType == "VISIT" }.map { it.geoEntityId }
     val pending = outbox.pending()
-    val queuedFlights = pending.filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
+    val active = projectableAirportMutations(pending)
+    val queuedVisits = active.filter { it.mutationType == "VISIT_CREATE" }
+        .mapNotNull { runCatching { Json.decodeFromString<VisitCreateOfflinePayload>(it.payloadJson).visit.geoEntityId }.getOrNull() }
+    return airportFlightFacts(flights, dateOnly, pending) to (visits + queuedVisits)
+}
+
+private fun projectableAirportMutations(pending: List<PendingMutation>): List<PendingMutation> {
+    val blocked = pending.filter { it.state == MutationState.CONFLICT }.map(::streamOf).toSet()
+    return pending.filter { streamOf(it) !in blocked }
+}
+
+/** Replaces cached flight facts rather than counting a queued correction as a second flight. */
+internal fun airportFlightFacts(flights: List<FlightActivityDto>, dateOnly: List<DateOnlyFlightDto>, pending: List<PendingMutation>): List<FlightEndpoints> {
+    val active = projectableAirportMutations(pending)
+    val byId = flights.associate { f ->
+        f.id to FlightEndpoints(
+            f.status, f.flight.originIata, f.flight.destinationIata, f.actualDestinationIata,
+            departureUtcMillis = parseInstantMillis((f.actualDeparture ?: f.flight.scheduledDeparture).instantUtc),
+            arrivalUtcMillis = parseInstantMillis((f.actualArrival ?: f.flight.scheduledArrival).instantUtc)
+        )
+    }.toMutableMap()
+    val versions = flights.associate { it.id to it.rowVersion }.toMutableMap()
+    fun FlightMomentInputDto.millis(): Long? =
+        runCatching { LocalDateTime.parse(localDateTime).toInstant(UtcOffset.parse(utcOffset)).toEpochMilliseconds() }.getOrNull()
+    for (mutation in active.filter { it.mutationType == "FLIGHT_MANUAL_CORRECTION" }) {
+        val payload = runCatching { Json.decodeFromString<FlightCorrectionSyncPayload>(mutation.payloadJson) }.getOrNull() ?: continue
+        val current = byId[payload.flightId] ?: continue
+        val correction = payload.flightCorrection
+        if (versions[payload.flightId] != correction.expectedVersion) continue
+        val status = correction.status ?: current.status
+        val departure = correction.actualDeparture?.millis()
+        val arrival = correction.actualArrival?.millis()
+        if (correction.actualDeparture != null && departure == null || correction.actualArrival != null && arrival == null) continue
+        byId[payload.flightId] = current.copy(
+            status = status,
+            actualDestinationIata = if (status == "DIVERTED") correction.actualDestinationIata ?: current.actualDestinationIata else null,
+            departureUtcMillis = departure ?: current.departureUtcMillis,
+            arrivalUtcMillis = arrival ?: current.arrivalUtcMillis
+        )
+        versions[payload.flightId] = correction.expectedVersion + 1
+    }
+    val historical = dateOnly.filter { it.id !in byId }.map { FlightEndpoints(it.status, it.originIata, it.destinationIata) }
+    val queuedFlights = active.filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
         .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
         .map { f: ManualFlightDto -> FlightEndpoints(f.status, f.originIata, f.destinationIata) }
-    val queuedVisits = pending.filter { it.mutationType == "VISIT_CREATE" }
-        .mapNotNull { runCatching { Json.decodeFromString<VisitCreateOfflinePayload>(it.payloadJson).visit.geoEntityId }.getOrNull() }
-    return (flights + queuedFlights) to (visits + queuedVisits)
+    return byId.values.toList() + historical + queuedFlights
 }
 
 internal fun groupDigits(value: Long): String = value.toString().reversed().chunked(3).joinToString(" ").reversed()

@@ -123,7 +123,7 @@ internal fun FlightDetailPage(
             val contentWidth = maxWidth
             val heroWide = contentWidth >= 900.dp * scale && routeMap.routes.isNotEmpty()
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                FlightHeaderCard(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
+                FlightHeaderCard(flight, origin, shownDestination, departureLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
                 val wide = contentWidth >= 760.dp * scale
                 // Measure the columns directly: weighted FlowRow children can request intrinsics
                 // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).
@@ -165,16 +165,17 @@ internal fun FlightDetailPage(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlightHeaderCard(
-    flight: SavedFlightOption, origin: String, destination: String, departureLocal: String?, arrivalLocal: String?,
+    flight: SavedFlightOption, origin: String, destination: String, departureLocal: String?,
     airports: Map<String, AirportSnapshotEntryDto>, airportCounters: Map<String, AirportCounters>, api: FlightApi, strings: UiStrings, namesLoaded: Boolean,
     routeMap: FlightRouteMap, heroWide: Boolean, onOpenPlace: ((String) -> Unit)? = null
 ) {
     val airline = if (namesLoaded) FlightReferenceNames.airlineName(flight.carrierCode, flight.flightNumber) else null
-    val zone = runCatching { TimeZone.of(flight.actualDepartureZone ?: flight.departureZone) }.getOrElse { TimeZone.currentSystemDefault() }
+    val times = flightHeaderTimes(flight)
+    val zone = runCatching { TimeZone.of(flight.actualDepartureZone?.takeIf { times.actual } ?: flight.departureZone) }.getOrElse { TimeZone.currentSystemDefault() }
     val today = Clock.System.now().toLocalDateTime(zone).date
-    val departureDate = departureLocal?.substringBefore('T')?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    val departureDate = (times.departure ?: departureLocal)?.substringBefore('T')?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val countdown = departureDate?.let { flightRelativeDateLabel(it, today, flight.status, strings) }
-    val duration = flightHeaderDuration(flight)
+    val duration = times.duration
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -191,9 +192,9 @@ private fun FlightHeaderCard(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 itemVerticalAlignment = Alignment.CenterVertically
             ) {
-                Column(Modifier.width(infoWidth), verticalArrangement = Arrangement.spacedBy(if (heroWide) 10.dp else 6.dp)) {
+                Column(Modifier.width(infoWidth), verticalArrangement = Arrangement.spacedBy(if (heroWide) 10.dp else 4.dp)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(flightDateHeader(strings, departureLocal), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(flightDateHeader(strings, times.departure ?: departureLocal), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         countdown?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-detail-countdown")) }
                     }
                     FlowRow(
@@ -210,9 +211,12 @@ private fun FlightHeaderCard(
                     }
                     if (!heroWide) FlightFirstTimeMarks(flight, strings)
                     FlightHeaderRoute(
-                        origin, destination, airports, airportCounters, timeOf(departureLocal), timeOf(arrivalLocal),
+                        origin, destination, airports, airportCounters, timeOf(times.departure), timeOf(times.arrival),
                         duration, strings, Modifier.fillMaxWidth(), onOpenPlace, heroWide
                     )
+                    if (times.showBasis) {
+                        Text(strings.text(if (times.actual) UiTextAviation.FLIGHT_DETAIL_ACTUAL else UiTextAviation.FLIGHT_DETAIL_SCHEDULED), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     if (heroWide) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     FlowRow(
                         Modifier.fillMaxWidth(),
@@ -421,7 +425,7 @@ private fun BookingCodeRow(flightId: String, api: FlightApi, strings: UiStrings,
             code?.let { value ->
                 FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_BOOKING), value, Modifier.testTag("flight-detail-booking"))
             }
-            TextButton(onClick = { draft = code.orEmpty(); editing = true }, modifier = Modifier.testTag("flight-detail-booking-edit")) {
+            TextButton(onClick = { draft = code.orEmpty(); editing = true }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp), modifier = Modifier.testTag("flight-detail-booking-edit")) {
                 Text(if (code == null) strings.text(UiTextAviation.FLIGHTD_BOOKING_ADD) else strings.text(UiTextAviation.FLIGHTD_BOOKING_EDIT))
             }
         }
