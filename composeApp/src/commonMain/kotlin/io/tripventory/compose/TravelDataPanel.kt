@@ -214,6 +214,7 @@ internal fun VisitHistoryCard(
     var timeline by remember(accountNamespace) { mutableStateOf(initialTimeline.orEmpty()) }
     var timelineKnown by remember(accountNamespace) { mutableStateOf(initialTimeline != null) }
     var timelineFailed by remember(accountNamespace) { mutableStateOf(false) }
+    var timelineGeneration by remember(accountNamespace) { mutableStateOf(0) }
     val focusManager = LocalFocusManager.current
     var message by remember { mutableStateOf<String?>(null) }
     var messageError by remember { mutableStateOf(false) }
@@ -224,19 +225,22 @@ internal fun VisitHistoryCard(
     LaunchedEffect(justDeleted) { if (justDeleted.isNotEmpty()) { delay(8_000); justDeleted = emptyList() } }
 
     suspend fun refreshTimeline() {
+        val generation = ++timelineGeneration
         timelineFailed = false
         cancellableRunCatching { api.listVisitTimeline() }.onSuccess {
-            timeline = it
-            timelineKnown = true
-            readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
-        }.onFailure { timelineFailed = true }
+            if (generation == timelineGeneration) {
+                timeline = it
+                timelineKnown = true
+                readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
+            }
+        }.onFailure { if (generation == timelineGeneration) timelineFailed = true }
     }
     LaunchedEffect(api, active) { if (active) refreshTimeline() }
 
     val empty = timelineKnown && timeline.isEmpty() && !timelineFailed && justDeleted.isEmpty()
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 640.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (empty && selected == null && query.isBlank()) {
+            if (empty && selected == null) {
                 VisitEmptyHero()
             } else {
                 Text(
@@ -351,7 +355,7 @@ internal fun VisitHistoryCard(
             }
             if (timelineFailed) {
                 Text(strings.text(UiText.LOAD_VISITS_FAILED), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                TextButton(onClick = { scope.launch { refreshTimeline() } }) { Text(strings.text(UiText.STATE_RETRY)) }
+                TextButton(onClick = { focusManager.clearFocus(force = true); scope.launch { refreshTimeline() } }) { Text(strings.text(UiText.STATE_RETRY)) }
             } else if (!timelineKnown) {
                 Text(strings.text(UiText.STATE_LOADING), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -359,7 +363,7 @@ internal fun VisitHistoryCard(
                 VisitUndoRow(strings, gone.placeName) {
                     scope.launch {
                         runCatching { api.restoreActivity(gone.activityId) }
-                            .onSuccess { justDeleted = justDeleted - gone; message = strings.text(UiTextVisitEdit.RESTORED); refreshTimeline() }
+                            .onSuccess { justDeleted = justDeleted - gone; message = strings.text(UiTextVisitEdit.RESTORED); messageError = false; refreshTimeline() }
                             .onFailure { message = strings.text(UiTextVisitEdit.RESTORE_FAILED); messageError = true }
                     }
                 }
@@ -385,7 +389,10 @@ internal fun VisitHistoryCard(
                         else -> strings.text(UiTextWorld.EVENT_VISIT)
                     }
                     val activity = entry.relatedActivityTitle?.let { " · $it" }.orEmpty()
-                    val mode = entry.travelMode?.let { " · $it" }.orEmpty()
+                    val mode = entry.travelMode?.let { raw ->
+                        io.tripventory.shared.domain.TravelMode.entries.firstOrNull { it.name == raw }
+                            ?.let { " · ${localizedTravelMode(strings, it)}" }
+                    }.orEmpty()
                     val ordinal = entry.stopOrdinal?.let { " · #${it + 1}" }.orEmpty()
                     val precisionLabel = entry.precision
                         .takeUnless { it == "UNKNOWN" }
@@ -414,7 +421,7 @@ internal fun VisitHistoryCard(
                                         Text(eventLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
-                                IconButton(onClick = { details = !details }) {
+                                IconButton(onClick = { focusManager.clearFocus(force = true); details = !details }, modifier = Modifier.testTag("visit-details-${entry.id}")) {
                                     Icon(StatIcons.Info, contentDescription = strings.text(UiTextSightAchievements.DETAILS))
                                 }
                             }
@@ -426,13 +433,12 @@ internal fun VisitHistoryCard(
                                     "$eventLabel · $dateSummary$precisionLabel$activity$mode$ordinal",
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Text(
-                                    if (entry.source in setOf("MANUAL_USER", "MANUAL", "USER", "DERIVED_PROPAGATION")) localizedVisitSource(strings, entry.source) else eventLabel,
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                if (entry.source in setOf("MANUAL_USER", "MANUAL", "USER", "DERIVED_PROPAGATION")) {
+                                    Text(localizedVisitSource(strings, entry.source), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                             }
                             val episodeId = VisitEditLogic.episodeId(entry)
-                            if (episodeId != null && VisitEditLogic.isEditable(entry)) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (details && episodeId != null && VisitEditLogic.isEditable(entry)) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 TextButton(onClick = { editing = entry }, modifier = Modifier.testTag("visit-edit-${entry.id}")) { Text(strings.text(UiText.EDIT)) }
                                 TextButton(
                                     onClick = {
@@ -444,7 +450,7 @@ internal fun VisitHistoryCard(
                                         }
                                     },
                                     modifier = Modifier.testTag("visit-delete-${entry.id}")
-                                ) { Text(strings.text(UiTextVisitEdit.DELETE)) }
+                                ) { Text(strings.text(UiTextVisitEdit.DELETE), color = MaterialTheme.colorScheme.error) }
                             }
                         }
                     }
@@ -454,7 +460,7 @@ internal fun VisitHistoryCard(
     }
     editing?.let { target ->
         VisitEditSheet(api, target, onDismiss = { editing = null }, onSaved = {
-            editing = null; message = strings.text(UiTextVisitEdit.SAVED)
+            editing = null; message = strings.text(UiTextVisitEdit.SAVED); messageError = false
             scope.launch { refreshTimeline() }
         })
     }
@@ -465,7 +471,7 @@ private fun VisitEmptyHero() {
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().testTag("visit-empty-hero").padding(top = 12.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
