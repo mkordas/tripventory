@@ -1,6 +1,11 @@
 Supplemental airline marks: referential flight identification only.
 PNG derivatives: transparent-padding crop and proportional resize, no endorsement.
 
+Aircalin — Société Aircalin
+https://commons.wikimedia.org/wiki/File:Aircalin_wordmark.svg
+Public domain
+No third-party licence asserted
+
 Aeroflot — Aeroflot Russian Airlines
 https://commons.wikimedia.org/wiki/File:Aeroflot_Russian_Airlines_logo_(en).svg
 Public domain
@@ -21,6 +26,11 @@ https://commons.wikimedia.org/wiki/File:AirExplore_logo.svg
 Public domain
 No third-party licence asserted
 
+Anguilla Air Services — Unknown authorUnknown author
+https://commons.wikimedia.org/wiki/File:Anguilla-Air-Services-logo-alt.png
+CC0
+http://creativecommons.org/publicdomain/zero/1.0/deed.en
+
 Bartolini Air Regional — Bartolini Air Regional
 https://bartoliniair.com/
 Owner-authorized referential use; no third-party licence asserted
@@ -38,6 +48,11 @@ No third-party licence asserted
 
 Copenhagen AirTaxi — Copenhagen AirTaxi
 https://aircat.dk/
+Owner-authorized referential use; no third-party licence asserted
+No third-party licence asserted
+
+Air Century — Air Century
+https://bonaireisland.com/flight-schedule/
 Owner-authorized referential use; no third-party licence asserted
 No third-party licence asserted
 
@@ -61,6 +76,16 @@ https://commons.wikimedia.org/wiki/File:2012_Citilink_Logo.svg
 Public domain
 No third-party licence asserted
 
+Air Chathams — Dc enemy
+https://commons.wikimedia.org/wiki/File:Logo-air-chathams-green_(Vectorized).svg
+CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0
+
+Divi Divi Air — Divi Divi Air
+https://bonaireisland.com/flight-schedule/
+Owner-authorized referential use; no third-party licence asserted
+No third-party licence asserted
+
 Electra Airways — Airbus Design Studio
 https://commons.wikimedia.org/wiki/File:Electra_Airways_logo.png
 CC BY-SA 2.5
@@ -79,6 +104,11 @@ No third-party licence asserted
 Envoy Air — Unknown authorUnknown author
 https://commons.wikimedia.org/wiki/File:Envoy_air_logo.svg
 Public domain
+No third-party licence asserted
+
+Z Air — Z Air
+https://bonaireisland.com/flight-schedule/
+Owner-authorized referential use; no third-party licence asserted
 No third-party licence asserted
 
 flyadeal — Cergun62
@@ -106,6 +136,11 @@ https://commons.wikimedia.org/wiki/File:ASL_Airlines_France_logo.svg
 Public domain
 No third-party licence asserted
 
+Air Caraïbes — Air Caraïbes
+https://commons.wikimedia.org/wiki/File:Air_Caraibes_2019_logo.svg
+Public domain
+No third-party licence asserted
+
 GetJet Airlines — Justuxtvenslesy
 https://commons.wikimedia.org/wiki/File:Getjet-logo.png
 CC BY-SA 4.0
@@ -114,6 +149,11 @@ https://creativecommons.org/licenses/by-sa/4.0
 SkyTaxi — SkyTaxi
 https://www.skytaxi.aero/
 Owner-authorized referential use; no third-party licence asserted
+No third-party licence asserted
+
+interCaribbean Airways — Unknown authorUnknown author
+https://commons.wikimedia.org/wiki/File:InterCaribbean_Airways_Logo.svg
+Public domain
 No third-party licence asserted
 
 Jet Story — Jet Story
@@ -133,6 +173,11 @@ No third-party licence asserted
 
 Fly Lili — Fly Lili
 https://www.flylili.com/en/discover-us
+Owner-authorized referential use; no third-party licence asserted
+No third-party licence asserted
+
+Airlink — Airlink
+https://www.airports.co.za/airports/upington-international-airport/at-the-airport/airlines
 Owner-authorized referential use; no third-party licence asserted
 No third-party licence asserted
 
@@ -181,6 +226,11 @@ https://commons.wikimedia.org/wiki/File:Plus_Ultra_Líneas_Aéreas_Logo.svg
 Public domain
 No third-party licence asserted
 
+Air Rarotonga — Air Rarotonga
+https://cookislands.travel/flight-offers
+Owner-authorized referential use; no third-party licence asserted
+No third-party licence asserted
+
 Republic Airways — Republic Airways
 https://commons.wikimedia.org/wiki/File:Republic_Airways_2019_Logo.svg
 Public domain
@@ -188,6 +238,11 @@ No third-party licence asserted
 
 Buzz — Ryanair Sun S.A.
 https://commons.wikimedia.org/wiki/File:Buzz_Poland_wordmark.svg
+Public domain
+No third-party licence asserted
+
+St Barth Commuter — Lulucmy
+https://commons.wikimedia.org/wiki/File:Logo_St_Barth_Commuter.svg
 Public domain
 No third-party licence asserted
 
@@ -206,6 +261,11 @@ https://commons.wikimedia.org/wiki/File:Sky_Express_(Greece)_logo.svg
 Public domain
 No third-party licence asserted
 
+SKYhigh Dominicana — SKYhigh Dominicana
+https://bonaireisland.com/flight-schedule/
+Owner-authorized referential use; no third-party licence asserted
+No third-party licence asserted
+
 SkyWest Airlines — SkyWest Airlines
 https://commons.wikimedia.org/wiki/File:SkyWest_Airlines_(United_States)_logo.svg
 Public domain
@@ -214,6 +274,11 @@ No third-party licence asserted
 SkyUp Airlines — SkyUp
 https://commons.wikimedia.org/wiki/File:SkyUp_Airlines_logo.svg
 Public domain
+No third-party licence asserted
+
+SVG Air — SVG Air
+https://www.visitmontserrat.com/air/
+Owner-authorized referential use; no third-party licence asserted
 No third-party licence asserted
 
 Sky Vision Airlines — Sky Vision Airlines
