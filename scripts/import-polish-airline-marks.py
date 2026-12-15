@@ -6,6 +6,7 @@ import csv
 import datetime
 import hashlib
 import pathlib
+import re
 import runpy
 import tempfile
 import time
@@ -58,8 +59,12 @@ def main():
                 continue
             try:
                 raw, raster, provenance = source(candidate, m)
-                if m["asset_url"] and raw.lstrip().startswith((b"<", b"\xef\xbb\xbf<")):
-                    raster = Q["raster_high"](raw, workspace, True)
+                svg_source = raw
+                if m["asset_url"] and m["asset_url"].endswith(".svg"):
+                    # Discard only the standard static SVG 1.0/1.1 public DTD; no internal subset,
+                    # arbitrary declaration or external resource is ever permitted by the renderer.
+                    svg_source = re.sub(br'<!DOCTYPE\s+svg\s+PUBLIC\s+["\']-//W3C//DTD SVG 1\.[01]//EN["\']\s+["\']https?://www\.w3\.org/(?:TR/2001/REC-SVG-20010904/DTD/svg10\.dtd|Graphics/SVG/1\.1/DTD/svg11\.dtd)["\']\s*>', b"", raw, count=1)
+                    raster = Q["raster_high"](svg_source, workspace, True)
                 # Source raster must not be smaller than the selected primary representation.
                 base = S["png"](raster)
                 w,h,ink = P["png_info"](base)
@@ -69,7 +74,7 @@ def main():
                 vector = None
                 if raw.lstrip().startswith((b"<", b"\xef\xbb\xbf<")):
                     try:
-                        vector = Q["vector_data"](raw,w,h,ink)
+                        vector = Q["vector_data"](svg_source,w,h,ink)
                     except (ValueError, ET.ParseError):
                         pass
                 hd = None

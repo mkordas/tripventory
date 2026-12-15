@@ -20,7 +20,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - run: test "$(git rev-parse HEAD^)" = 6bf5035e01c5de0028cb5e7e2f5a5e979373a9fe
+      - run: test "$(git rev-parse HEAD^)" = 4a3c8fa851e00b3505642aa39751b3daecde81ec
       - name: Acquire and validate exact artwork
         run: |
           if ! python3 -c 'import PIL'; then

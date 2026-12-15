@@ -38,6 +38,9 @@ jobs:
                   lines = [f"PAGE {code} {url}"]
                   for tag,a in p.items[:25]:
                       lines.append(f"{code} {tag} {str(a)[:850]}")
+                  if code in ("SAH","HEY","CAT","SRN","SR2"):
+                      for line in re.findall(r".{0,180}(?:class=['\"]\S*logo|logo\s*\{|logo\.svg|logo\.png|og:image|site-logo).{0,250}",html,re.I)[:30]:
+                          lines.append(f"{code} CONTEXT {line[:430]}")
                   for m in set(re.findall(r'["\x27]([^"\x27<>\s]{0,230}logo[^"\x27<>\s]{0,150}\.(?:svg|png|webp|jpg)(?:\?[^"\x27<>\s]{0,100})?)["\x27]',html,re.I)):
                       lines.append(f"{code} LINK {urllib.parse.urljoin(url,m)}")
                   return "\n".join(lines)
