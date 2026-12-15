@@ -72,6 +72,23 @@ class AirportPassengerCatalogTest {
     }
 
     @Test
+    fun reviewedDutchAndFinnishPassengerCountsUseTheirOfficial2025Editions() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = mapOf(
+            "BON" to 512_270L, "EUX" to 37_910L, "SAB" to 32_400L,
+            "EIN" to 7_018_660L, "RTM" to 2_355_719L, "MST" to 151_990L, "GRQ" to 102_589L,
+            "HEL" to 16_980_287L
+        )
+        expected.forEach { (code, passengers) ->
+            val figure = rows.getValue(code)
+            assertEquals(passengers, figure.passengers, code)
+            assertEquals(2025, figure.year, code)
+            assertTrue(figure.source.startsWith("https://"), code)
+        }
+    }
+
+    @Test
     fun shippedCatalogueFileParses() {
         val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
         AirportPassengerCatalog.parse(text)

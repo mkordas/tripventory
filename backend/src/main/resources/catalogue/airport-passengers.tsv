@@ -1,6 +1,7 @@
 # Annual passengers per airport. Source: Wikidata property P3872 (CC0) joined on IATA code P238.
 # Per airport the latest year is used, skipping 2020-2021 (pandemic) when another year exists; the largest value for that year wins.
 # Source: wikidata-p3872-<query date> (unverified) or a direct report URL. ULC 2025 figures cover scheduled and charter passenger traffic, excluding transit and general aviation. ACI World final 2025 figures use enplaned and deplaned passengers, counting transit once.
+# CBS 2025 annual passenger transport figures are provisional; Finavia excludes through-transit passengers who do not change aircraft. See audit documentation for scope.
 iata	passengers	year	source
 ATL	106302208	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
 DXB	95192160	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
@@ -134,7 +135,7 @@ BNE	16905697	2022	wikidata-p3872-2026-12-07
 PER	16900000	2024	wikidata-p3872-2026-12-07
 DAL	16899203	2025	wikidata-p3872-2026-12-07
 VKO	16400000	2025	wikidata-p3872-2026-12-07
-HEL	16308814	2024	wikidata-p3872-2026-12-07
+HEL	16980287	2025	https://www.finavia.fi/en/newsroom/2026/statistics-2025-leisure-travel-driven-airports-northern-finland-lead-growth
 NGB	16125459	2025	wikidata-p3872-2026-12-07
 FOC	16118000	2025	wikidata-p3872-2026-12-07
 ISL	16072534	2019	wikidata-p3872-2026-12-07
@@ -279,7 +280,7 @@ BEY	7011129	2025	wikidata-p3872-2026-12-07
 KHH	6971162	2025	wikidata-p3872-2026-12-07
 BAH	6900000	2022	wikidata-p3872-2026-12-07
 FUE	6886935	2025	wikidata-p3872-2026-12-07
-EIN	6859144	2024	wikidata-p3872-2026-12-07
+EIN	7018660	2025	https://www.cbs.nl/en-gb/figures/detail/37478eng
 PVR	6726336	2023	wikidata-p3872-2026-12-07
 POA	6654062	2022	wikidata-p3872-2026-12-07
 BGO	6552286	2024	wikidata-p3872-2026-12-07
@@ -545,7 +546,7 @@ GSO	2153752	2019	wikidata-p3872-2026-12-07
 DBV	2149181	2022	wikidata-p3872-2026-12-07
 SGC	2140000	2025	wikidata-p3872-2026-12-07
 COS	2134618	2022	wikidata-p3872-2026-12-07
-RTM	2133708	2022	wikidata-p3872-2026-12-07
+RTM	2355719	2025	https://www.cbs.nl/en-gb/figures/detail/37478eng
 BGA	2101787	2022	wikidata-p3872-2026-12-07
 PGK	2089803	2018	wikidata-p3872-2026-12-07
 MVD	2084836	2025	wikidata-p3872-2026-12-07
@@ -1197,7 +1198,7 @@ SNO	386687	2019	wikidata-p3872-2026-12-07
 OST	386387	2023	wikidata-p3872-2026-12-07
 JGN	384831	2022	wikidata-p3872-2026-12-07
 YNY	384642	2022	wikidata-p3872-2026-12-07
-BON	384450	2019	wikidata-p3872-2026-12-07
+BON	512270	2025	https://www.cbs.nl/en-gb/figures/detail/82332ENG?q=keyword%3Aair+transport
 EGE	382754	2019	wikidata-p3872-2026-12-07
 NNT	382324	2019	wikidata-p3872-2026-12-07
 EXT	382198	2022	wikidata-p3872-2026-12-07
@@ -1380,7 +1381,7 @@ MBS	268818	2019	wikidata-p3872-2026-12-07
 VVC	268598	2022	wikidata-p3872-2026-12-07
 SFT	267262	2022	wikidata-p3872-2026-12-07
 MKK	266780	2019	wikidata-p3872-2026-12-07
-MST	266032	2022	wikidata-p3872-2026-12-07
+MST	151990	2025	https://www.cbs.nl/en-gb/figures/detail/37478eng
 GCW	265768	2019	wikidata-p3872-2026-12-07
 BPX	265440	2022	wikidata-p3872-2026-12-07
 YWH	264801	2017	wikidata-p3872-2026-12-07
@@ -1872,7 +1873,7 @@ BSC	87354	2022	wikidata-p3872-2026-12-07
 JCU	87310	2025	wikidata-p3872-2026-12-07
 PIH	87252	2019	wikidata-p3872-2026-12-07
 KKX	87226	2024	wikidata-p3872-2026-12-07
-GRQ	87205	2022	wikidata-p3872-2026-12-07
+GRQ	102589	2025	https://www.cbs.nl/en-gb/figures/detail/37478eng
 NSN	87144	2022	wikidata-p3872-2026-12-07
 VGA	87105	2022	wikidata-p3872-2026-12-07
 SZY	87054	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf
@@ -2222,7 +2223,7 @@ LRE	38619	2022	wikidata-p3872-2026-12-07
 PJM	38165	2015	wikidata-p3872-2026-12-07
 ESC	38126	2019	wikidata-p3872-2026-12-07
 LAR	37990	2019	wikidata-p3872-2026-12-07
-EUX	37910	2025	wikidata-p3872-2026-12-07
+EUX	37910	2025	https://www.cbs.nl/en-gb/figures/detail/82332ENG?q=keyword%3Aair+transport
 DWD	37757	2019	wikidata-p3872-2026-12-07
 SJI	37712	2022	wikidata-p3872-2026-12-07
 OSY	37656	2022	wikidata-p3872-2026-12-07
@@ -2305,7 +2306,7 @@ HDF	31038	2018	wikidata-p3872-2026-12-07
 ODB	30797	2025	wikidata-p3872-2026-12-07
 CAW	30773	2022	wikidata-p3872-2026-12-07
 CAH	30698	2014	wikidata-p3872-2026-12-07
-SAB	30670	2019	wikidata-p3872-2026-12-07
+SAB	32400	2025	https://www.cbs.nl/en-gb/figures/detail/82332ENG?q=keyword%3Aair+transport
 YHY	30568	2017	wikidata-p3872-2026-12-07
 TUP	30542	2019	wikidata-p3872-2026-12-07
 RDB	30404	2019	wikidata-p3872-2026-12-07
