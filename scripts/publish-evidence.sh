@@ -16,7 +16,7 @@ key="$(jq -er .key "$dir/plan.json")"
 prefix="PR-$pr/$head/$revision/$key"
 marker='<!-- pr-evidence -->'
 comment_id() {
-  gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" --jq \
+  gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -r \
     '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0].id // empty'
 }
 comment() {
