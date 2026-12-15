@@ -126,7 +126,7 @@ check_request
 # Explicitly observe provisioning rather than leaving gh ssh silent for five minutes.
 # Do not SSH into a recovery/failed container; check the runtime marker too.
 wait_available() {
-  local deadline=$((SECONDS + 180)) state previous=''
+  local deadline=$((SECONDS + 180)) state previous='' start_requested=false
   while (( SECONDS < deadline )); do
     validate_managed || return 1
     state="$(jq -er .state <<<"$details")"
@@ -136,6 +136,19 @@ wait_available() {
     fi
     case "$state" in
       Available) return 0 ;;
+      Shutdown)
+        # A previous stop is asynchronous. Request start only once, after
+        # ShuttingDown has actually completed; stale polls must not repeat it.
+        if [[ "$start_requested" == false ]]; then
+          check_request || return 1
+          echo "Starting stopped Codespace." >&2
+          if ! timeout -k 5 20 gh api --silent -X POST "user/codespaces/$name/start"; then
+            echo "::error::GitHub refused to restart the managed Codespace." >&2
+            return 1
+          fi
+          start_requested=true
+        fi
+        sleep 5 ;;
       Failed|Deleted|Archived|Unavailable) echo "::error::Codespace entered $state. Inspect its creation log in https://github.com/codespaces." >&2; return 1 ;;
       *) sleep 5 ;;
     esac
@@ -144,10 +157,6 @@ wait_available() {
   echo "::error::Codespace did not become Available within 180 seconds. Inspect its creation log at https://github.com/codespaces." >&2
   return 1
 }
-if [[ "$(jq -er .state <<<"$details")" == Shutdown ]]; then
-  echo "Starting stopped Codespace."
-  gh api --silent -X POST "user/codespaces/$name/start"
-fi
 wait_available
 echo "Connecting to prebuilt runtime."
 remote() { timeout -k 5 90 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$1" </dev/null; }
@@ -208,8 +217,10 @@ else
   if ! remote "bash $script cached $args"; then
     if [[ "$mode" == preview-probe ]]; then
       remote "rm -f $script" || true
-      stop_managed
-      printf 'miss=true\n' >>"$GITHUB_OUTPUT"
+      # Keep the VM warm only across the fast job's artifact lookup.
+      # The workflow stops it before compilation or if that lookup fails.
+      echo "Disk cache miss; keeping the same Codespace available for artifact lookup."
+      printf 'miss=true\nprobe_active=true\n' >>"$GITHUB_OUTPUT"
       exit 0
     fi
     incoming="/home/dev/.tripventory-preview/incoming-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"
