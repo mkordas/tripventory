@@ -56,6 +56,27 @@ def source(candidate, market):
                 crop.save(out, format="PNG")
                 raster = out.getvalue()
             revision += f"; source-pinned red tile crop {box} (white document canvas only)"
+        if market["icao"] == "CEY":
+            # Exact published white document canvas; preserve every colored/white brand pixel within the crop.
+            if S["sha256"](raw) != "7a29e26303c4f9a16133841d7a482874c37f74fd42e2c23ef647aa9038f6c2c7":
+                raise ValueError("Air Century source changed; re-review crop")
+            from PIL import ImageChops
+            with Image.open(io.BytesIO(raw)) as im:
+                rgb = im.convert("RGB")
+                white = Image.new("RGB", rgb.size, "white")
+                diff = ImageChops.difference(rgb, white).convert("L")
+                box = diff.point(lambda v: 255 if v > 22 else 0).getbbox()
+                if box is None:
+                    raise ValueError("Air Century wordmark not found")
+                w, h = box[2]-box[0], box[3]-box[1]
+                if w < im.width*0.5 or h > im.height*0.65 or not 2.5 < w/h < 12:
+                    raise ValueError(f"Unexpected Air Century brand bounds {box} in {im.size}")
+                pad = max(2, round(h*0.08))
+                box = (max(0,box[0]-pad), max(0,box[1]-pad), min(im.width,box[2]+pad), min(im.height,box[3]+pad))
+                out = io.BytesIO()
+                im.crop(box).save(out, format="PNG")
+                raster = out.getvalue()
+            revision += f"; source-pinned white canvas crop {box}"
         return raw, raster, dict(source_page=market["candidate_source"], source_url=market["asset_url"],
             source_revision=revision,
             license="Owner-authorized referential use; no third-party licence asserted", license_url="",
@@ -88,7 +109,7 @@ def main():
                 continue
             old = next((r for r in entries if r["icao"] == code), None)
             replace = bool(old and ((code == "NMA" and m["asset_url"] and old["source_url"] != m["asset_url"])
-                or (code == "VTA" and old["raster_input_sha256"] == old["source_sha256"])))
+                or (code in {"VTA", "CEY"} and old["raster_input_sha256"] == old["source_sha256"])))
             if candidate["status"] == "IMPORTED" and not replace:
                 continue
             try:
@@ -119,6 +140,8 @@ def main():
                         raise ValueError("Native source too small for 4x target; need a better original")
                     # Always keep native-quality bytes for new raster-only marks, without a second runtime copy.
                     hd = Q["compact_raster"](original, ink)
+                if replace and old["source_sha256"] == S["sha256"](raw):
+                    provenance["valid_from"] = old["valid_from"]
                 if m["active_from"] and provenance["valid_from"][:4] < m["active_from"]:
                     provenance["valid_from"] = m["active_from"]+"-01-01"
                 entry = dict(slug="extra-"+code.lower(),name=m["name"],iata=m["iata"],icao=code,

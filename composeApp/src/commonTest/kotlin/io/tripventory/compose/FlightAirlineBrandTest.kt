@@ -240,6 +240,8 @@ class FlightAirlineBrandTest {
             AirlineIdentity("ita-airways", "ITA Airways", "AZ", "ITY", 2020, null, null, "b".repeat(40)),
             AirlineIdentity("etihad-airways", "Etihad Airways", "EY", "ETD", 2003, null, null, sha),
             AirlineIdentity("etihad-cargo", "Etihad Cargo", "EY", "ETD", null, null, null, "b".repeat(40)),
+            AirlineIdentity("lufthansa", "Lufthansa", "LH", "DLH", 1953, null, null, sha),
+            AirlineIdentity("lufthansa-cargo", "Lufthansa Cargo", "LH", "GEC", 1977, null, null, sha),
             AirlineIdentity("extra-wcg", "Warsaw Cargo", "", "WCG", 2025, null, null, sha)
         )
         val identities = FlightAirlineIdentities(list, historical = history)
@@ -250,6 +252,9 @@ class FlightAirlineBrandTest {
         assertEquals("ITA Airways", name("AZ", "2021-10-15"))
         assertEquals("Etihad Airways", name("EY", "2026-12-15"))
         assertEquals("Etihad Airways", name("ETD", "2026-12-15"))
+        assertEquals("Lufthansa", name("LH", "2026-12-15"))
+        assertEquals("Lufthansa Cargo", name("GEC", "2026-12-15"))
+        assertEquals(false, passengerArtworkEligible(list.single { it.slug == "lufthansa-cargo" }, setOf("lufthansa-cargo")))
         assertEquals("Warsaw Cargo", name("WCG", "2026-12-15"))
         assertEquals(false, passengerArtworkEligible(list.last(), setOf("extra-wcg")))
         assertEquals(true, passengerArtworkEligible(list.first(), setOf("extra-wcg")))

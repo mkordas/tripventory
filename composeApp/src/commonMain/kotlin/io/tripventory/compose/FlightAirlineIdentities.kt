@@ -80,12 +80,15 @@ internal class FlightAirlineIdentities(
     // These are divisions of the same passenger airline, not separate ticketable designators.
     // Keep the source rows, but resolve their identical code pair to the carrier brand.
     private val cargoDivisions = setOf("air-india-cargo", "etihad-cargo", "kenya-airways-cargo",
-        "qatar-airways-cargo", "southwest-cargo", "turkish-cargo", "virgin-atlantic-cargo")
-    private val byCode = carriers.filterNot { division ->
-        division.slug in cargoDivisions && carriers.any {
-            it.slug !in cargoDivisions && it.iata == division.iata && it.icao == division.icao
+        "qatar-airways-cargo", "southwest-cargo", "turkish-cargo", "virgin-atlantic-cargo", "lufthansa-cargo")
+    private val byCode = carriers.flatMap { carrier ->
+        listOf(carrier.iata to carrier, carrier.icao to carrier).filter { (code, _) ->
+            code.isNotEmpty() && (carrier.slug !in cargoDivisions || carriers.none { passenger ->
+                passenger.slug !in cargoDivisions &&
+                    ((code == carrier.iata && code == passenger.iata) || (code == carrier.icao && code == passenger.icao))
+            })
         }
-    }.flatMap { listOf(it.iata to it, it.icao to it).filter { (code, _) -> code.isNotEmpty() } }
+    }
         .groupBy({ it.first }, { it.second })
 
     // The pinned upstream row reflects the combined Alaska/Hawaiian certificate, not historic codes.

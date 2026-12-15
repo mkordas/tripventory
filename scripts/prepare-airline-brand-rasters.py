@@ -269,8 +269,20 @@ def logo_tone(raw, width, height):
     return tone_scores(mass, visible, group_mass, groups)
 
 
+def reviewed_dark_overrides():
+    rows = read_table(META / "airline-dark-contrast-review.tsv", ("mark_sha", "dark", "reason", "evidence"))
+    if len({r["mark_sha"] for r in rows}) != len(rows) or any(
+        not re.fullmatch(r"[0-9a-f]{40}", r["mark_sha"]) or r["dark"] != "L"
+        or not r["reason"] or not r["evidence"].startswith("https://github.com/mkordas/tripventory/")
+        for r in rows
+    ):
+        raise ValueError("Invalid reviewed dark contrast override")
+    return {r["mark_sha"]: r["dark"] for r in rows}
+
+
 def tone_table(tones):
-    return table(TONE_HEADER, [dict(zip(TONE_HEADER, (sha, *tone,
+    overrides = reviewed_dark_overrides()
+    return table(TONE_HEADER, [dict(zip(TONE_HEADER, (sha, overrides.get(sha, tone[0]), tone[1],
         "circle" if sha in CIRCULAR_SOURCES else "original"))) for sha, tone in sorted(tones.items())])
 
 
@@ -577,6 +589,8 @@ def check_installed(release=False):
         raise ValueError("Approved raster pack exceeds 4 MiB")
     if (catalogue / INK_INDEX).read_bytes() != ink_table(bounds):
         raise ValueError("Airline visible-ink metadata differs from approved PNG bytes")
+    if not reviewed_dark_overrides().keys() <= tones.keys():
+        raise ValueError("Contrast override without approved mark")
     if (catalogue / TONE_INDEX).read_bytes() != tone_table(tones):
         raise ValueError("Airline contrast metadata differs from approved PNG bytes")
     if release:

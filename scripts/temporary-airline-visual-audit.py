@@ -22,7 +22,7 @@ by_sha = {}
 for slug, row in ids.items():
     if slug not in excluded:
         by_sha.setdefault(row["mark_sha"], row)
-assert len(by_sha) == 256
+assert len(by_sha) == 254
 BG = "#111827"
 FG = "#E8EBF5"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"

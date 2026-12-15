@@ -2,6 +2,7 @@ name: One-time all-airline asset visual audit
 on:
   push:
     branches: ['audit/pr239-airline-visual-catalogue']
+    paths: ['.github/workflows/temporary-airline-visual-audit.yml']
 permissions:
   contents: write
 jobs:
@@ -11,6 +12,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python3 -m pip install pillow cairosvg
+      - name: Crop exact Air Century original
+        run: python3 scripts/import-polish-airline-marks.py --remote-only --codes CEY
+      - run: python3 -m unittest discover -s scripts/tests -p 'test_airline_brand_rasters.py'
+      - run: python3 -m unittest discover -s scripts/tests -p 'test_remote_market.py'
+      - run: python3 scripts/prepare-airline-quality.py --check
+      - name: Save qualified assets on isolated audit branch
+        run: |
+          git add catalogue-art/airlines composeApp/src/commonMain/composeResources/files/catalogue
+          if ! git diff --cached --quiet; then
+            git -c user.name='evidence-bot' -c user.email='evidence-bot@users.noreply.github.com' commit -m 'Crop Air Century exact approved source'
+            git push origin HEAD:refs/heads/audit/pr239-airline-visual-catalogue
+          fi
       - run: python3 scripts/temporary-airline-visual-audit.py
       - uses: actions/upload-artifact@v5
         with:
@@ -23,13 +36,13 @@ jobs:
           git clone --quiet --depth 1 --branch pr-evidence "https://x-access-token:$GH_TOKEN@github.com/mkordas/tripventory.git" "$RUNNER_TEMP/airline-evidence"
           mkdir -p "$RUNNER_TEMP/airline-evidence/TV-412"
           for file in audit-output/*.png; do
-            cp "$file" "$RUNNER_TEMP/airline-evidence/TV-412/9f431af-$(basename "$file")"
+            cp "$file" "$RUNNER_TEMP/airline-evidence/TV-412/reviewed-9f431af-$(basename "$file")"
           done
           cd "$RUNNER_TEMP/airline-evidence"
           git config user.name evidence-bot
           git config user.email evidence-bot@users.noreply.github.com
           git add TV-412
-          git commit -m 'Visual asset audit of PR 239: 256 marks at 1x and 3x'
+          git commit -m 'Visual asset audit of PR 239: 254 marks after visual corrections'
           for attempt in 1 2 3; do
             if git push origin HEAD:pr-evidence; then exit 0; fi
             git pull --rebase origin pr-evidence
