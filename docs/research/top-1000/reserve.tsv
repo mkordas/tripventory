@@ -422,7 +422,7 @@ bocas-del-toro-starfish-beach	Bocas del Toro Starfish Beach	PAN	NATURAL_SITE	nom
 bodiam-castle	Bodiam Castle	GBR	LANDMARK	nomination:editorial						
 bodie-ghost-town	Bodie Ghost Town	USA	NATURAL_SITE	https://www.parks.ca.gov/?page_id=509						
 bodie-state-historic-park	Bodie State Historic Park	USA	LANDMARK	nomination:editorial						
-bodleian-library	Bodleian Library	GBR	LANDMARK	nomination:editorial						
+bodleian-library	Bodleian Old Library	GBR	LANDMARK	https://visit.bodleian.ox.ac.uk/plan-your-visit/our-spaces						
 bodoquena-national-park	Bodoquena National Park	BRA	NATURAL_SITE	nomination:editorial						
 bodrum-castle	Bodrum Castle	TUR	LANDMARK	nomination:editorial						
 boga-lake	Boga Lake	BGD	NATURAL_SITE	nomination:editorial						
@@ -582,7 +582,7 @@ caraiva-river-mouth	Caraíva River Mouth	BRA	NATURAL_SITE	nomination:editorial
 caral	Caral	PER	LANDMARK	https://whc.unesco.org/en/list/1269/						
 carcassonne-cite	Carcassonne Cité	FRA	LANDMARK	https://whc.unesco.org/en/list/345/						
 carcross-desert	Carcross Desert	CAN	NATURAL_SITE	nomination:editorial						
-cares-gorge	Cares Gorge	ESP	NATURAL_SITE	nomination:editorial						
+cares-gorge	Cares Gorge	ESP	CANYON	https://www.miteco.gob.es/es/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/picos-europa/guia-visitante/ruta-reconquista.html	Ruta del Cares					
 carnac-stones	Carnac Stones	FRA	LANDMARK	nomination:editorial						
 carrick-a-rede-rope-bridge	Carrick-a-Rede Rope Bridge	GBR	LANDMARK	nomination:editorial						
 cartagena-city-walls	Cartagena City Walls	COL	LANDMARK	nomination:editorial						
@@ -1045,7 +1045,7 @@ dunnottar-castle	Dunnottar Castle	GBR	LANDMARK	nomination:editorial
 duona-gorge	Duona Gorge	TWN	NATURAL_SITE	nomination:editorial						
 durdle-door	Durdle Door	GBR	NATURAL_SITE	nomination:editorial						
 durtlang-hills	Durtlang Hills	IND	NATURAL_SITE	nomination:editorial						
-dynjandi	Dynjandi	ISL	NATURAL_SITE	nomination:editorial						
+dynjandi	Dynjandi	ISL	WATERFALL	https://www.westfjords.is/en/destinations/nature-reserves/dynjandi						
 dyrholaey	Dyrhólaey	ISL	NATURAL_SITE	nomination:editorial						
 dzongri-top	Dzongri Top	IND	NATURAL_SITE	nomination:editorial						
 dzongu-lepcha-reserve	Dzongu Lepcha Reserve	IND	NATURAL_SITE	nomination:editorial						
@@ -1092,7 +1092,7 @@ el-tajin	El Tajín	MEX	LANDMARK	nomination:editorial
 el-torcal-de-antequera	El Torcal de Antequera	ESP	NATURAL_SITE	nomination:editorial						
 el-triunfo-biosphere-reserve	El Triunfo Biosphere Reserve	MEX	NATURAL_SITE	nomination:editorial						
 el-yunque-baracoa	El Yunque Baracoa	CUB	NATURAL_SITE	nomination:editorial						
-elafonissi-beach	Elafonissi Beach	GRC	NATURAL_SITE	nomination:editorial						
+elafonissi-beach	Elafonisi Beach	GRC	NATURAL_SITE	https://www.visitgreece.gr/en/experiences/beaches/beloved-beaches/elafonisi-and-balos	Elafonissi Beach					
 elephant-beach-havelock	Elephant Beach Havelock	IND	NATURAL_SITE	nomination:editorial						
 elephant-falls-shillong	Elephant Falls Shillong	IND	NATURAL_SITE	nomination:editorial						
 elephant-mountain-taipei	Elephant Mountain Taipei	TWN	NATURAL_SITE	nomination:editorial						
@@ -1168,7 +1168,7 @@ fisher-towers	Fisher Towers	USA	NATURAL_SITE	nomination:editorial
 fisherman-s-wharf-sea-lions	Fisherman's Wharf Sea Lions	USA	LANDMARK	nomination:editorial						
 five-colored-beach-burqin	Five-Colored Beach Burqin	CHN	NATURAL_SITE	nomination:editorial						
 five-finger-rapids	Five Finger Rapids	CAN	NATURAL_SITE	nomination:editorial						
-flam-railway	Flåm Railway	NOR	LANDMARK	nomination:editorial						
+flam-railway	Flåm Railway	NOR	LANDMARK	https://www.vy.no/en/train/routes/the-flam-railway	Flåmsbana					
 flaming-gorge	Flaming Gorge	USA	NATURAL_SITE	nomination:editorial						
 flaming-mountains-turpan	Flaming Mountains Turpan	CHN	NATURAL_SITE	nomination:editorial						
 flores-poco-da-ribeira-do-ferreiro	Flores Poço da Ribeira do Ferreiro	PRT	NATURAL_SITE	nomination:editorial						
@@ -2212,7 +2212,7 @@ lake-tazawa	Lake Tazawa	JPN	NATURAL_SITE	nomination:editorial
 lake-toya	Lake Toya	JPN	NATURAL_SITE	nomination:editorial						
 lake-tuz	Lake Tuz	TUR	NATURAL_SITE	nomination:editorial						
 lake-van	Lake Van	TUR	NATURAL_SITE	nomination:editorial						
-lakes-of-covadonga	Lakes of Covadonga	ESP	NATURAL_SITE	nomination:editorial						
+lakes-of-covadonga	Lakes of Covadonga	ESP	NATURAL_SITE	https://www.spain.info/en/discover-spain/lakes-covadonga-asturias-practical-advice/	Lagos de Covadonga					
 laki-craters	Laki Craters	ISL	NATURAL_SITE	nomination:editorial						
 lakkidi-viewpoint	Lakkidi Viewpoint	IND	NATURAL_SITE	nomination:editorial						
 laknavaram-lake	Laknavaram Lake	IND	NATURAL_SITE	nomination:editorial						
@@ -2814,7 +2814,7 @@ national-museum-delhi	National Museum Delhi	IND	LANDMARK	nomination:editorial
 national-museum-of-anthropology-mexico-city	National Museum of Anthropology Mexico City	MEX	LANDMARK	https://inah.gob.mx/museos/museo-nacional-de-antropologia						
 national-museum-of-korea	National Museum of Korea	KOR	LANDMARK	nomination:editorial						
 national-museum-of-the-us-air-force	National Museum of the US Air Force	USA	LANDMARK	nomination:editorial						
-national-palace-museum-taipei	National Palace Museum Taipei	TWN	LANDMARK	nomination:editorial						
+national-palace-museum-taipei	National Palace Museum Taipei	TWN	LANDMARK	https://www.npm.gov.tw/?lang=2						
 national-wwii-museum	National WWII Museum	USA	LANDMARK	nomination:editorial						
 natural-bridge-virginia	Natural Bridge Virginia	USA	NATURAL_SITE	nomination:editorial						
 natural-bridges-national-monument	Natural Bridges National Monument	USA	NATURAL_SITE	nomination:editorial						
@@ -2961,7 +2961,7 @@ ouro-preto-sao-francisco-de-assis	Ouro Preto São Francisco de Assis	BRA	LANDMAR
 outer-banks-cape-hatteras	Outer Banks Cape Hatteras	USA	NATURAL_SITE	nomination:editorial						
 ovgon-khiid	Övgön Khiid	MNG	LANDMARK	nomination:editorial						
 owakudani-valley	Owakudani Valley	JPN	NATURAL_SITE	nomination:editorial						
-oxford-radcliffe-camera	Oxford Radcliffe Camera	GBR	LANDMARK	nomination:editorial						
+oxford-radcliffe-camera	Radcliffe Camera, Oxford	GBR	LANDMARK	https://www.bodleian.ox.ac.uk/libraries/radcliffe-camera	Radcliffe Camera					
 oya-history-museum	Oya History Museum	JPN	LANDMARK	nomination:editorial						
 ozark-national-scenic-riverways	Ozark National Scenic Riverways	USA	NATURAL_SITE	nomination:editorial						
 oze-marsh	Oze Marsh	JPN	NATURAL_SITE	nomination:editorial						
@@ -3123,9 +3123,9 @@ pico-da-bandeira	Pico da Bandeira	BRA	NATURAL_SITE	nomination:editorial
 pico-da-neblina	Pico da Neblina	BRA	NATURAL_SITE	nomination:editorial						
 pico-de-orizaba	Pico de Orizaba	MEX	NATURAL_SITE	nomination:editorial						
 pico-do-arieiro	Pico do Arieiro	PRT	NATURAL_SITE	nomination:editorial						
-pico-mountain	Pico Mountain	PRT	NATURAL_SITE	nomination:editorial						
+pico-mountain	Mount Pico	PRT	PEAK	https://parquesnaturais.azores.gov.pt/en/parques/5/trilho/37	Ponta do Pico|Montanha do Pico					
 pico-ruivo	Pico Ruivo	PRT	NATURAL_SITE	nomination:editorial						
-picos-de-europa-naranjo-de-bulnes	Picos de Europa Naranjo de Bulnes	ESP	NATURAL_SITE	nomination:editorial						
+picos-de-europa-naranjo-de-bulnes	Naranjo de Bulnes	ESP	PEAK	https://www.miteco.gob.es/es/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/picos-europa/guia-visitante/ruta-reconquista.html	Picu Urriellu					
 pictured-rocks-national-lakeshore	Pictured Rocks National Lakeshore	USA	NATURAL_SITE	https://www.nps.gov/piro/index.htm						
 pidurangala-rock	Pidurangala Rock	LKA	LANDMARK	nomination:editorial						
 piedra-parada-chubut	Piedra Parada Chubut	ARG	NATURAL_SITE	nomination:editorial						
@@ -3396,7 +3396,7 @@ roque-nublo	Roque Nublo	ESP	NATURAL_SITE	nomination:editorial
 rose-valley-cappadocia	Rose Valley Cappadocia	TUR	NATURAL_SITE	nomination:editorial						
 ross-island-ruins	Ross Island Ruins	IND	NATURAL_SITE	nomination:editorial						
 rosslyn-chapel	Rosslyn Chapel	GBR	LANDMARK	nomination:editorial						
-rothenburg-plonlein	Rothenburg Plönlein	DEU	LANDMARK	nomination:editorial						
+rothenburg-plonlein	Plönlein, Rothenburg ob der Tauber	DEU	LANDMARK	https://www.rothenburg.de/entdecken/top-10/das-ploenlein						
 royal-gorge	Royal Gorge	USA	NATURAL_SITE	nomination:editorial						
 royal-ontario-museum	Royal Ontario Museum	CAN	LANDMARK	nomination:editorial						
 royal-opera-house-muscat	Royal Opera House Muscat	OMN	LANDMARK	nomination:editorial						
@@ -3753,7 +3753,7 @@ singshore-bridge	Singshore Bridge	IND	NATURAL_SITE	nomination:editorial
 sinhagad-fort	Sinhagad Fort	IND	LANDMARK	nomination:editorial						
 sir-bani-yas-island	Sir Bani Yas Island	ARE	NATURAL_SITE	nomination:editorial						
 sirmilik-national-park	Sirmilik National Park	CAN	NATURAL_SITE	nomination:editorial						
-sirmione-scaliger-castle	Sirmione Scaliger Castle	ITA	LANDMARK	nomination:editorial						
+sirmione-scaliger-castle	Sirmione Scaliger Castle	ITA	LANDMARK	https://museilombardia.cultura.gov.it/en/museums/rocca-scaligera-di-sirmione/	Castello Scaligero					
 sirpur-laxman-temple	Sirpur Laxman Temple	IND	LANDMARK	nomination:editorial						
 sissu-waterfall	Sissu Waterfall	IND	NATURAL_SITE	nomination:editorial						
 sita-falls	Sita Falls	IND	NATURAL_SITE	nomination:editorial						
@@ -3819,7 +3819,7 @@ statue-of-unity	Statue of Unity	IND	LANDMARK	https://gujarattourism.com/central-
 staubbach-falls	Staubbach Falls	CHE	NATURAL_SITE	nomination:editorial						
 stawamus-chief	Stawamus Chief	CAN	NATURAL_SITE	nomination:editorial						
 steall-falls	Steall Falls	GBR	NATURAL_SITE	nomination:editorial						
-stelvio-pass	Stelvio Pass	ITA	NATURAL_SITE	nomination:editorial						
+stelvio-pass	Stelvio Pass	ITA	NATURAL_SITE	https://www.suedtirol.info/en/en/information/mobility/mountain-passes-in-south-tyrol	Passo dello Stelvio|Stilfser Joch					
 stirling-castle	Stirling Castle	GBR	LANDMARK	https://www.historicenvironment.scot/visit/all/stirling-castle/plan-your-visit						
 stok-palace	Stok Palace	IND	LANDMARK	nomination:editorial						
 stokksnes	Stokksnes	ISL	NATURAL_SITE	nomination:editorial						
@@ -4325,7 +4325,7 @@ vicenza-teatro-olimpico	Vicenza Teatro Olimpico	ITA	LANDMARK	nomination:editoria
 viceregal-lodge-shimla	Viceregal Lodge Shimla	IND	LANDMARK	nomination:editorial						
 vijay-vilas-palace-mandvi	Vijay Vilas Palace Mandvi	IND	LANDMARK	nomination:editorial						
 vijaydurg-fort	Vijaydurg Fort	IND	LANDMARK	nomination:editorial						
-vikos-gorge	Vikos Gorge	GRC	NATURAL_SITE	nomination:editorial						
+vikos-gorge	Vikos Gorge	GRC	CANYON	https://www.discovergreece.com/experiences/hiking-spectacular-vikos-gorge-epirus						
 vikramshila-gangetic-dolphin-sanctuary	Vikramshila Gangetic Dolphin Sanctuary	IND	NATURAL_SITE	nomination:editorial						
 vikramshila-ruins	Vikramshila Ruins	IND	LANDMARK	nomination:editorial						
 vila-velha-state-park	Vila Velha State Park	BRA	NATURAL_SITE	nomination:editorial						
@@ -4344,7 +4344,7 @@ vivekananda-rock-memorial	Vivekananda Rock Memorial	IND	LANDMARK	nomination:edit
 vizcaya-museum-and-gardens	Vizcaya Museum and Gardens	USA	LANDMARK	nomination:editorial						
 voidokilia-beach	Voidokilia Beach	GRC	NATURAL_SITE	nomination:editorial						
 volcan-galan-caldera	Volcán Galán Caldera	ARG	NATURAL_SITE	nomination:editorial						
-volgograd-mamayev-kurgan	Volgograd Mamayev Kurgan	RUS	LANDMARK	nomination:editorial						
+volgograd-mamayev-kurgan	Mamayev Kurgan (The Motherland Calls)	RUS	LANDMARK	https://whc.unesco.org/en/tentativelists/5936/	The Motherland Calls					
 voringsfossen	Vøringsfossen	NOR	NATURAL_SITE	nomination:editorial						
 voyageurs-national-park	Voyageurs National Park	USA	NATURAL_SITE	https://www.nps.gov/voya/index.htm						
 vrindavan-prem-mandir	Vrindavan Prem Mandir	IND	LANDMARK	nomination:editorial						
@@ -4536,7 +4536,7 @@ yulin-grottoes	Yulin Grottoes	CHN	LANDMARK	nomination:editorial
 yumthang-valley-of-flowers	Yumthang Valley of Flowers	IND	NATURAL_SITE	nomination:editorial						
 yungas-death-road	Yungas Death Road	BOL	NATURAL_SITE	nomination:editorial						
 yuntai-mountain-red-stone-gorge	Yuntai Mountain Red Stone Gorge	CHN	NATURAL_SITE	nomination:editorial						
-yushan	Yushan	TWN	NATURAL_SITE	nomination:editorial						
+yushan	Yushan Main Peak	TWN	PEAK	https://www.ysnp.gov.tw/En/Trail/7fa5c242-df1a-4a8e-bcab-32dc55b1f7b6?ID=980ec5de-bc0d-41a5-b479-add518f66181&Tab=2	Yushan|Jade Mountain					
 yusmarg-meadow	Yusmarg Meadow	IND	NATURAL_SITE	nomination:editorial						
 yutoku-inari-shrine	Yutoku Inari Shrine	JPN	LANDMARK	nomination:editorial						
 zabriskie-point	Zabriskie Point	USA	NATURAL_SITE	https://www.nps.gov/places/zabriskie-point-scenic-viewpoint.htm						

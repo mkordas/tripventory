@@ -509,7 +509,7 @@ berlin-cathedral	Berlin Cathedral	DEU	LANDMARK	nomination:editorial
 berlin-falls	Berlin Falls	ZAF	NATURAL_SITE	nomination:editorial						
 bermagui-blue-pool	Bermagui Blue Pool	AUS	NATURAL_SITE	nomination:editorial						
 berry-springs	Berry Springs	AUS	NATURAL_SITE	nomination:editorial						
-besakih-temple	Besakih Temple	IDN	LANDMARK	nomination:editorial						
+besakih-temple	Besakih Temple	IDN	LANDMARK	https://www.indonesia.travel/id/en/travel-ideas/pilgrimage/pura-besakih	Pura Besakih					
 beth-she-an-ruins	Beth She'an Ruins	ISR	LANDMARK	nomination:editorial						
 bethells-beach-te-henga	Bethells Beach Te Henga	NZL	NATURAL_SITE	nomination:editorial						
 betty-s-bay-stony-point-penguins	Betty's Bay Stony Point Penguins	ZAF	NATURAL_SITE	nomination:editorial						
@@ -635,7 +635,7 @@ bora-bora-lagoon	Bora Bora Lagoon	PYF	NATURAL_SITE	nomination:editorial
 bora-bora-matira-beach	Matira Beach	PYF	NATURAL_SITE	https://www.tahititourisme.com/natural-heritage/plage-de-matira/						
 bora-bora-mount-otemanu	Mount Otemanu	PYF	PEAK	https://www.tahititourisme.com/natural-heritage/mont-otemanu/						
 boracay-puka-beach	Boracay Puka Beach	PHL	NATURAL_SITE	nomination:editorial						
-boracay-white-beach	Boracay White Beach	PHL	NATURAL_SITE	nomination:editorial						
+boracay-white-beach	Boracay White Beach	PHL	NATURAL_SITE	https://etourism.e.gov.ph/places/white-beach-boracay						
 boranup-karri-forest	Boranup Karri Forest	AUS	NATURAL_SITE	nomination:editorial						
 borjomi-kharagauli-national-park	Borjomi-Kharagauli National Park	GEO	NATURAL_SITE	nomination:editorial						
 borneo	Borneo	BRN|IDN|MYS	ISLAND	catalogue:borneo						
@@ -2702,7 +2702,7 @@ laswitan-lagoon	Laswitan Lagoon	PHL	NATURAL_SITE	nomination:editorial
 lata-kinjang-waterfall	Lata Kinjang Waterfall	MYS	NATURAL_SITE	nomination:editorial						
 lau-islands-bay-of-islands	Lau Islands Bay of Islands	FJI	NATURAL_SITE	nomination:editorial						
 lauca-national-park	Lauca National Park	CHL	PARK	https://www.conaf.cl/parque_nacionales/parque-nacional-lauca/						
-lavaux-chexbres-photo-spot	Lavaux Vineyard Terraces at Chexbres	CHE	LANDMARK	https://www.myswitzerland.com/en-ca/experiences/photo-spot-lavaux/	Lavaux Photo Spot					
+lavaux-chexbres-photo-spot	Lavaux Vineyard Terraces at Chexbres	CHE	LANDMARK	https://www.myswitzerland.com/en-ch/experiences/photo-spot-lavaux/	Lavaux Photo Spot					
 lavena-coastal-walk	Lavena Coastal Walk	FJI	NATURAL_SITE	nomination:editorial						
 lawachara-national-park	Lawachara National Park	BGD	NATURAL_SITE	nomination:editorial						
 lawang-sewu-semarang	Lawang Sewu Semarang	IDN	LANDMARK	nomination:editorial						
@@ -2870,7 +2870,7 @@ madeira	Madeira	PRT	ISLAND	catalogue:madeira
 madeleine-waterfalls	Madeleine Waterfalls	NCL	NATURAL_SITE	nomination:editorial						
 madidi-national-park	Madidi National Park	BOL	NATURAL_SITE	nomination:editorial						
 madikwe-game-reserve	Madikwe Game Reserve	ZAF	PARK	nomination:editorial						
-madrid-royal-palace	Madrid Royal Palace	ESP	LANDMARK	nomination:editorial						
+madrid-royal-palace	Royal Palace of Madrid	ESP	LANDMARK	https://www.patrimonionacional.es/en/visita/royal-palace-madrid	Palacio Real de Madrid					
 mae-hong-son-pang-ung	Mae Hong Son Pang Ung	THA	NATURAL_SITE	nomination:editorial						
 mae-surin-waterfall	Mae Surin Waterfall	THA	NATURAL_SITE	nomination:editorial						
 maeklong-railway-market	Maeklong Railway Market	THA	LANDMARK	nomination:editorial						
