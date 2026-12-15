@@ -258,6 +258,10 @@ class FlightAirlineBrandTest {
         assertEquals(AirlineBadgeStyle(72f, 40f, 5f, AirlineMatte.NONE.color),
             airlineBadgeStyle(2f, true, AirlineMatte.NONE, sha, true))
         assertTrue(airlineMarkStacks(200f, wizz.width, 2f))
+        assertEquals(AirlineBadgeStyle(112f, 48f, 5f, androidx.compose.ui.graphics.Color(0xFF9BAAC0)),
+            airlineBadgeStyle(412f / 138, false, AirlineMatte.LIGHT, "6b8802236273dbc36ab2cf9169137fd8e62043b1", true))
+        assertEquals(AirlineBadgeStyle(128f, 40f, 5f, androidx.compose.ui.graphics.Color(0xFFE0E7F0)),
+            airlineBadgeStyle(543f / 118, false, AirlineMatte.LIGHT, "21ec06a60c9c02e7aa1d987cf5813d067446ee5a", true))
     }
 
     @Test

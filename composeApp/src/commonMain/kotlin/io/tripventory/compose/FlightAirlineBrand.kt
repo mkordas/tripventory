@@ -173,6 +173,8 @@ private val smallDetailedMarks = setOf(
     "5d67e44bf203df25c8967f878875508adb51d493"  // Samoa Airways
 )
 private const val WIZZ_OUTLINE_SHA = "c82fc285e5f0853f5090ca6679d873b9a3e1710a"
+private const val FLY_MONTSERRAT_SHA = "6b8802236273dbc36ab2cf9169137fd8e62043b1"
+private const val AIR_RAROTONGA_WORDMARK_SHA = "21ec06a60c9c02e7aa1d987cf5813d067446ee5a"
 
 internal data class AirlineBadgeStyle(val width: Float, val height: Float, val padding: Float, val background: Color)
 
@@ -186,11 +188,18 @@ internal fun airlineBadgeStyle(
     val background = when {
         markSha in whiteCanvasMarks -> Color.White
         markSha == WIZZ_OUTLINE_SHA && darkHeader -> Color(0xFFF7E8F0)
+        markSha == FLY_MONTSERRAT_SHA && darkHeader -> Color(0xFF9BAAC0)
+        markSha == AIR_RAROTONGA_WORDMARK_SHA && darkHeader -> Color(0xFFE0E7F0)
         else -> airlineBadgeBackground(matte, markSha)
     }
     // The thin original Wizz outline benefits from width as well as a contrasting matte.
-    return if (markSha == WIZZ_OUTLINE_SHA && vector) AirlineBadgeStyle(108f, 48f, 5f, background)
-    else AirlineBadgeStyle(width, height, padding, background)
+    return when {
+        markSha == WIZZ_OUTLINE_SHA && vector -> AirlineBadgeStyle(108f, 48f, 5f, background)
+        markSha == FLY_MONTSERRAT_SHA -> AirlineBadgeStyle(112f, 48f, 5f, background)
+        // Native 543px wordmark supports 118dp ink at 4x without upsampling.
+        markSha == AIR_RAROTONGA_WORDMARK_SHA -> AirlineBadgeStyle(128f, 40f, 5f, background)
+        else -> AirlineBadgeStyle(width, height, padding, background)
+    }
 }
 
 internal fun airlineMarkStacks(available: Float, badge: Float, fontScale: Float): Boolean =
