@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from urllib.parse import quote
 
 # Stable view groups, in review order. Each entry is (checkpoint, viewport).
 VIEWS = {
@@ -181,13 +182,31 @@ class StalePlan(ValueError):
     """An obsolete request is not a functional CI failure."""
 
 
+def branch_tip(repo, branch):
+    """The live Git ref, not the potentially lagging PR metadata snapshot."""
+    data = gh(f"repos/{repo}/git/ref/heads/{quote(branch, safe='')}")
+    sha = data["object"]["sha"]
+    if data["ref"] != "refs/heads/" + branch or data["object"]["type"] != "commit" or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("Invalid live branch ref.")
+    return sha
+
+
+def merge_parents(repo, revision):
+    data = gh(f"repos/{repo}/git/commits/{revision}")
+    if data["sha"] != revision:
+        raise ValueError("Invalid test merge object.")
+    return [parent["sha"] for parent in data["parents"]]
+
+
 def live(repo, pr, head, revision, base):
     if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(r"[0-9a-f]{40}", base):
         raise ValueError("Invalid PR or revision.")
     data = gh(f"repos/{repo}/pulls/{pr}")
-    if data["state"] != "open" or data["head"]["sha"] != head or data["head"]["repo"]["full_name"] != repo or data["base"]["sha"] != base:
-        raise StalePlan("PR closed, head/base changed or not a same-repository PR.")
-    if data.get("merge_commit_sha") != revision or data.get("mergeable") is not True:
+    if data["state"] != "open" or data["head"]["sha"] != head or data["head"]["repo"]["full_name"] != repo:
+        raise StalePlan("PR closed, head changed or not a same-repository PR.")
+    if branch_tip(repo, data["head"]["ref"]) != head or branch_tip(repo, data["base"]["ref"]) != base:
+        raise StalePlan("Live head or base branch advanced.")
+    if data.get("merge_commit_sha") != revision or data.get("mergeable") is not True or merge_parents(repo, revision) != [base, head]:
         raise StalePlan("GitHub test merge changed or is not ready.")
     pages = gh("--paginate", "--slurp", f"repos/{repo}/pulls/{pr}/files?per_page=100")
     files = [p for page in pages for f in page for p in (f["filename"], f.get("previous_filename", f["filename"]))]

@@ -6,6 +6,13 @@ pr="$PR"
 [[ "$pr" =~ ^[0-9]+$ ]]
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 output() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
+tip() {
+  local ref="$1" encoded
+  git check-ref-format "refs/heads/$ref" || return 1
+  encoded="$(jq -rn --arg ref "$ref" '$ref | @uri')"
+  gh api "repos/$repo/git/ref/heads/$encoded" |
+    jq -er --arg ref "refs/heads/$ref" 'select(.ref == $ref and .object.type == "commit") | .object.sha | select(test("^[0-9a-f]{40}$"))'
+}
 gh api "repos/$repo/pulls/$pr" > "$work/pr.json"
 if ! jq -e --arg repo "$repo" '.state == "open" and .head.repo.full_name == $repo' "$work/pr.json" >/dev/null; then exit 0; fi
 head="$(jq -er .head.sha "$work/pr.json")"
@@ -40,7 +47,7 @@ if [[ "${1:-}" == inspect ]]; then output needed true; exit 0; fi
 # Resolve the live merge revision, not the historical workflow event.
 gh api "repos/$repo/pulls/$pr" > "$work/current.json"
 if ! jq -e --arg h "$head" --arg repo "$repo" '.state == "open" and .head.sha == $h and .head.repo.full_name == $repo' "$work/current.json" >/dev/null; then exit 0; fi
-base="$(jq -er .base.sha "$work/current.json")"
+base="$(tip "$(jq -er .base.ref "$work/current.json")")"
 revision="$(jq -r '.merge_commit_sha // ""' "$work/current.json")"
 if [[ "$action" != synchronize ]]; then
   # The PR response can advertise a newer test merge before its base SHA has caught up.
@@ -49,7 +56,11 @@ if [[ "$action" != synchronize ]]; then
   for attempt in $(seq 1 10); do
     gh api "repos/$repo/pulls/$pr" > "$work/current.json"
     jq -e --arg h "$head" --arg repo "$repo" '.state == "open" and .head.sha == $h and .head.repo.full_name == $repo' "$work/current.json" >/dev/null || exit 0
-    base="$(jq -er .base.sha "$work/current.json")"
+    # PR.base.sha can remain stale even after the test merge was regenerated.
+    # The actual branch refs and the immutable merge parents are authoritative.
+    live_head="$(tip "$(jq -er .head.ref "$work/current.json")")"
+    [[ "$live_head" == "$head" ]] || exit 0
+    base="$(tip "$(jq -er .base.ref "$work/current.json")")"
     revision="$(jq -r '.merge_commit_sha // ""' "$work/current.json")"
     if [[ "$base" =~ ^[0-9a-f]{40}$ && "$revision" =~ ^[0-9a-f]{40}$ ]] &&
        jq -e '.mergeable == true' "$work/current.json" >/dev/null &&
@@ -65,7 +76,9 @@ if [[ "$action" != synchronize ]]; then
 fi
 if [[ -v spec ]]; then
   # The exact test merge can introduce groups not yet known to the trusted main engine.
-  gh api "repos/$repo/pulls/$pr" --jq '.body // ""' > "$work/body"
+  gh api "repos/$repo/pulls/$pr" > "$work/current.json"
+  jq -e --arg h "$head" --arg repo "$repo" '.state == "open" and .head.sha == $h and .head.repo.full_name == $repo' "$work/current.json" >/dev/null || exit 0
+  jq -r '.body // ""' "$work/current.json" > "$work/body"
   python3 scripts/pr-screenshots.py set-body --body "$work/body" --spec "$spec" --repo "$repo" --revision "$revision" > "$work/new-body"
   gh api -X PATCH "repos/$repo/pulls/$pr" -f body="$(cat "$work/new-body")" >/dev/null
 fi

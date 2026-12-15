@@ -40,14 +40,19 @@ elif "/contents/scripts/pr-screenshots.py?ref=" in endpoint:
     if state.get("registry_source"):
         source = state["registry_source"].encode()
     print(json.dumps({"encoding": "base64", "type": "file", "size": len(source), "content": base64.b64encode(source).decode()}))
+elif "/git/ref/heads/" in endpoint:
+    ref = endpoint.rsplit("/", 1)[-1]
+    pr = state["pr"]
+    sha = state.get("actual_base", pr["base"]["sha"]) if ref == "main" else pr["head"]["sha"]
+    print(json.dumps({"ref": "refs/heads/" + ref, "object": {"type": "commit", "sha": sha}}))
 elif "/git/commits/" in endpoint:
     rev = endpoint.rsplit("/", 1)[-1]
     pr = state["pr"]
     if state.get("race_base"):
-        # GitHub advertises the new test merge before base metadata is updated.
-        pr["base"]["sha"] = state.pop("race_base")
+        # Main moves, but the cached PR response keeps the original base SHA.
+        state["actual_base"] = state.pop("race_base")
         state_path.write_text(json.dumps(state))
-    print(json.dumps({"sha": rev, "parents": [{"sha": pr["base"]["sha"]}, {"sha": pr["head"]["sha"]}]}))
+    print(json.dumps({"sha": rev, "parents": [{"sha": state.get("actual_base", pr["base"]["sha"])}, {"sha": pr["head"]["sha"]}]}))
 elif "/collaborators/" in endpoint:
     print(state["permission"])
 elif "/pulls/" in endpoint and endpoint.endswith("/files?per_page=100"):
@@ -87,8 +92,8 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.log = self.root / "log"
         self.outputs = self.root / "outputs"
         self.data = {"permission": "write", "comments": [],
-                     "pr": {"state": "open", "head": {"sha": HEAD, "repo": {"full_name": "owner/repo"}},
-                            "base": {"sha": BASE}, "merge_commit_sha": REV, "mergeable": True,
+                     "pr": {"state": "open", "head": {"sha": HEAD, "ref": "feature", "repo": {"full_name": "owner/repo"}},
+                            "base": {"sha": BASE, "ref": "main"}, "merge_commit_sha": REV, "mergeable": True,
                             "changed_files": 0, "body": "## What you can try\nScreenshots: none"}}
         self.env = dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ["PATH"],
                         FAKE_STATE=str(self.state), FAKE_LOG=str(self.log),
@@ -155,7 +160,15 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("Waiting for a consistent test merge", result.stdout)
         self.assertIn("base=" + new_base, self.outputs.read_text())
         self.assertIn("revision=" + REV, self.outputs.read_text())
-        self.assertIn("Base: " + new_base, json.loads(self.state.read_text())["comments"][0]["body"])
+        state = json.loads(self.state.read_text())
+        self.assertEqual(state["pr"]["base"]["sha"], BASE, "PR metadata is still stale")
+        self.assertIn("Base: " + new_base, state["comments"][0]["body"])
+        directory = self.root / "evidence"
+        result = subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "plan",
+                                 "--repo", "owner/repo", "--pr", "42", "--head", HEAD,
+                                 "--base", new_base, "--revision", REV, "--dir", str(directory)],
+                                cwd=ROOT, env=self.env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_synchronize_does_not_replace_already_current_evidence(self):
         self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"},

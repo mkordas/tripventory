@@ -101,7 +101,13 @@ class ScreenshotSelectionTest(unittest.TestCase):
         revision = "b" * 40
         repo = "owner/repo"
         base = "d" * 40
-        data = {"base": {"sha": base}, "state": "open", "head": {"sha": head, "repo": {"full_name": repo}}, "merge_commit_sha": revision, "mergeable": True, "changed_files": 1, "body": "Screenshots: flights mobile"}
+        data = {"base": {"sha": base, "ref": "main"}, "state": "open", "head": {"sha": head, "ref": "feature", "repo": {"full_name": repo}}, "merge_commit_sha": revision, "mergeable": True, "changed_files": 1, "body": "Screenshots: flights mobile"}
+        refs = patch.object(screens, "branch_tip", side_effect=lambda _repo, ref: data["base" if ref == "main" else "head"]["sha"])
+        parents = patch.object(screens, "merge_parents", side_effect=lambda _repo, _rev: [data["base"]["sha"], data["head"]["sha"]])
+        refs.start()
+        self.addCleanup(refs.stop)
+        parents.start()
+        self.addCleanup(parents.stop)
         pages = [[{"filename": "composeApp/src/commonMain/kotlin/FlightDetailPage.kt"}]]
         with patch.object(screens, "gh", side_effect=[data, pages]):
             first = screens.live(repo, 42, head, revision, base)
