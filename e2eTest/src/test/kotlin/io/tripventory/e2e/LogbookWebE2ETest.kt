@@ -32,9 +32,12 @@ class LogbookWebE2ETest : WebE2ESupport() {
         page.locator("#logbook-on-this-day-entry").first().waitFor()
         assertEquals(2, page.locator("[id='logbook-entry']").count())
         assertThat(page.locator("#logbook-timeline")).isVisible()
-        assertThat(page.locator("[id='logbook-flight-route']")).hasCount(3)
-        assertThat(row).containsText("FRA")
-        assertThat(row).containsText("KRK")
+        // Clickable Compose cards merge child semantics on Wasm. Assert the visible
+        // route on each card rather than requiring internal decorative DOM nodes.
+        assertThat(row).containsText(Pattern.compile("FRA.*KRK", Pattern.DOTALL))
+        assertThat(rows.nth(1)).containsText(Pattern.compile("KRK.*FRA", Pattern.DOTALL))
+        assertThat(page.locator("#logbook-on-this-day-entry").first())
+            .containsText(Pattern.compile("KRK.*FRA", Pattern.DOTALL))
         val header = page.locator("#logbook-header")
         val capture = page.locator("#global-quick-capture")
         assertThat(page.locator("#logbook-title")).hasText("Life Logbook")
