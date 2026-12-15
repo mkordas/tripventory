@@ -45,7 +45,7 @@ internal fun FlightCandidateCard(option: FlightOption, isSaving: Boolean, string
             }
             Text("${option.departureLabel}  ·  ${option.arrivalLabel}", style = MaterialTheme.typography.bodyLarge)
             if (option.dataQualityLabel.startsWith("SYNTHETIC")) {
-                Text("${strings.text(UiText.DEMO_DATA)} · ${strings.text(UiText.NOT_REAL_SCHEDULE)}", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelSmall)
+                Text("${strings.text(UiText.DEMO_DATA)} · ${strings.text(UiText.NOT_REAL_SCHEDULE)}", color = TripventorySemanticColors.warning, style = MaterialTheme.typography.labelSmall)
             }
             Button(onClick = onSelect, enabled = !isSaving, modifier = Modifier.fillMaxWidth()) {
                 Text(if (isSaving) strings.text(UiText.ADDING) else strings.text(UiText.ADD_FLIGHT_TO_LOG, option.flightNumber))

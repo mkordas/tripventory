@@ -1,0 +1,5 @@
+width	height	x	y
+24	24	0	0
+fill	fill_rule	path
+#00aadb	nonzero	M0 0h24v12H0z
+#3fa74d	nonzero	M0 12h24v12H0z
