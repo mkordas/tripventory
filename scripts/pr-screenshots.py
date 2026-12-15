@@ -13,7 +13,7 @@ VIEWS = {
     "preview-controls": [("preview-controls-wide-light", "desktop"), ("preview-controls-phone-dark", "mobile")],
     "overview": [("dark-only-overview-wide", "desktop"), ("dark-only-overview-phone", "mobile")],
     "flights": [("flight-list-wide", "desktop"), ("flight-list-phone", "mobile")],
-    "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile")],
+    "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile"), ("flight-detail-airport-details-wide-dark", "desktop"), ("flight-detail-source-phone-dark", "mobile")],
     "airport-weather": [("airport-weather-wide", "desktop"), ("airport-weather-phone", "mobile")],
     "atlas-header": [("atlas-header-wide-dark", "desktop"), ("atlas-header-phone-dark", "mobile")],
     "airport-card": [("airport-card-wide", "desktop"), ("airport-card-phone", "mobile")],
