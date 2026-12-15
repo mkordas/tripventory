@@ -1,0 +1,170 @@
+"""Exercise the real controller and publisher with a fake GitHub API (no network)."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+HEAD, BASE, REV = "a" * 40, "b" * 40, "c" * 40
+FAKE_GH = r'''#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+args = sys.argv[1:]
+state_path = Path(os.environ["FAKE_STATE"])
+state = json.loads(state_path.read_text())
+log = Path(os.environ["FAKE_LOG"])
+with log.open("a") as out:
+    out.write(json.dumps(args) + "\n")
+if args[:2] == ["run", "download"]:
+    name = args[args.index("--name") + 1]
+    destination = Path(args[args.index("--dir") + 1])
+    destination.mkdir(parents=True, exist_ok=True)
+    if name == "web-e2e-revision":
+        (destination / "web-e2e-revision.txt").write_text(state["bundle_revision"])
+    elif name == "web-e2e-backend-jar":
+        (destination / "backend-demo.jar").touch()
+    elif name == "web-e2e-wasm-dist":
+        (destination / "index.html").touch()
+    else:
+        raise SystemExit(2)
+    raise SystemExit(0)
+if args[0] != "api":
+    raise SystemExit(2)
+endpoint = next((a for a in args if a.startswith("repos/")), "")
+if "/actions/workflows/" in endpoint:
+    print(json.dumps([{"workflow_runs": [{"id": 123, "pull_requests": [{"number": 42}]}]}]))
+elif "/collaborators/" in endpoint:
+    print(state["permission"])
+elif "/pulls/" in endpoint and endpoint.endswith("/files?per_page=100"):
+    print(json.dumps([[]]))
+elif "/pulls/" in endpoint:
+    if "PATCH" in args:
+        state["pr"]["body"] = next(a[5:] for a in args if a.startswith("body="))
+        state_path.write_text(json.dumps(state))
+        print("{}")
+    elif "--jq" in args:
+        print(state["pr"]["body"])
+    else:
+        print(json.dumps(state["pr"]))
+elif "/issues/" in endpoint and "/comments" in endpoint:
+    if "POST" in args or "PATCH" in args:
+        state["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"},
+                              "body": next(a[5:] for a in args if a.startswith("body="))}]
+        state_path.write_text(json.dumps(state))
+        print("{}")
+    else:
+        print(json.dumps([state["comments"]]))
+else:
+    raise SystemExit("unexpected API: " + endpoint)
+'''
+
+
+class ScreenshotWorkflowTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        gh = self.root / "gh"
+        gh.write_text(FAKE_GH)
+        gh.chmod(0o755)
+        self.state = self.root / "state.json"
+        self.event = self.root / "event.json"
+        self.log = self.root / "log"
+        self.outputs = self.root / "outputs"
+        self.data = {"permission": "write", "comments": [],
+                     "pr": {"state": "open", "head": {"sha": HEAD, "repo": {"full_name": "owner/repo"}},
+                            "base": {"sha": BASE}, "merge_commit_sha": REV, "mergeable": True,
+                            "changed_files": 0, "body": "## What you can try\nScreenshots: none"}}
+        self.env = dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ["PATH"],
+                        FAKE_STATE=str(self.state), FAKE_LOG=str(self.log),
+                        GITHUB_REPOSITORY="owner/repo", REPO="owner/repo", PR="42",
+                        GITHUB_EVENT_PATH=str(self.event), GITHUB_OUTPUT=str(self.outputs),
+                        GITHUB_RUN_ID="1", GITHUB_EVENT_NAME="issue_comment",
+                        RUNNER_TEMP=str(self.root), GITHUB_ENV=str(self.root / "env"),
+                        HEAD_SHA=HEAD, REVISION=REV)
+
+    def run_script(self, script, *args):
+        return subprocess.run(["bash", str(ROOT / "scripts" / script), *args],
+                              cwd=ROOT, env=self.env, text=True, capture_output=True)
+
+    def prepare(self, event):
+        self.state.write_text(json.dumps(self.data))
+        self.event.write_text(json.dumps(event))
+
+    def test_unrelated_or_unauthorized_comments_never_request_or_write(self):
+        for command, permission in [("Looks good", "write"), ("/screenshots", "read")]:
+            with self.subTest(command=command):
+                self.data["permission"] = permission
+                self.prepare({"action": "created", "comment": {"user": {"login": "owner"}, "body": command}})
+                result = self.run_script("request-pr-screenshots.sh", "inspect")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertFalse(self.outputs.exists())
+                self.assertNotIn('"PATCH"', self.log.read_text())
+                self.assertNotIn('"POST"', self.log.read_text())
+
+    def test_command_requests_current_revision_without_rerunning_ci(self):
+        self.prepare({"action": "created", "comment": {"user": {"login": "owner"}, "body": "/screenshots flights mobile"}})
+        result = self.run_script("request-pr-screenshots.sh", "inspect")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.outputs.read_text(), "needed=true\n")
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("revision=" + REV, self.outputs.read_text())
+        self.assertIn("refresh=true", self.outputs.read_text())
+        state = json.loads(self.state.read_text())
+        self.assertIn("Screenshots: flights mobile", state["pr"]["body"])
+        self.assertIn("pending", state["comments"][0]["body"])
+        self.assertNotIn("/rerun", self.log.read_text())
+
+    def test_synchronize_does_not_replace_already_current_evidence(self):
+        self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"},
+                                  "body": "<!-- pr-evidence -->\nBase: " + BASE + " · Tested revision: " + REV}]
+        self.env["GITHUB_EVENT_NAME"] = "pull_request_target"
+        self.prepare({"action": "synchronize"})
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn('"PATCH"', self.log.read_text())
+        self.assertFalse(self.outputs.exists())
+
+    def test_bundle_reuse_requires_exact_revision(self):
+        for revision in ("e" * 40, REV):
+            with self.subTest(revision=revision):
+                self.data["bundle_revision"] = revision
+                self.prepare({"action": "created"})
+                result = self.run_script("reuse-screenshot-bundle.sh")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                if revision != REV:
+                    self.assertFalse((self.root / "env").exists())
+                    self.assertIn("No matching retained bundle", result.stdout)
+                else:
+                    self.assertIn("TRIPVENTORY_BACKEND_JAR=", (self.root / "env").read_text())
+                    self.assertIn("TRIPVENTORY_WEB_DIST_DIR=", (self.root / "env").read_text())
+
+    def test_publisher_does_not_write_on_stale_base_or_selection(self):
+        self.prepare({"action": "created"})
+        directory = self.root / "evidence"
+        directory.mkdir()
+        result = subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "plan",
+                                 "--repo", "owner/repo", "--pr", "42", "--head", HEAD,
+                                 "--base", BASE, "--revision", REV, "--dir", str(directory)],
+                                cwd=ROOT, env=self.env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for change in ("base", "selection"):
+            with self.subTest(change=change):
+                data = json.loads(json.dumps(self.data))
+                if change == "base":
+                    data["pr"]["base"]["sha"] = "d" * 40
+                else:
+                    data["pr"]["body"] = "Screenshots: flights mobile"
+                self.state.write_text(json.dumps(data))
+                result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Obsolete", result.stdout)
+                self.assertNotIn('"POST"', self.log.read_text())
+                self.assertNotIn('"PATCH"', self.log.read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

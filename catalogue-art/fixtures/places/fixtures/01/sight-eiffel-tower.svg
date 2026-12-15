@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="slate,copper">
+  <g id="backdrop">
+    <circle cx="48" cy="48" r="40" class="t-light" />
+    <path d="M12 80 Q48 74 84 80 L84 86 L12 86 Z" class="t-mid" />
+  </g>
+  <g id="subject">
+    <path d="M48 6 L53 24 L59 50 L72 80 L60 80 A12 12 0 0 0 36 80 L24 80 L37 50 L43 24 Z" class="t-ink" />
+  </g>
+  <g id="detail">
+    <rect x="31" y="57" width="34" height="4" rx="1" class="t-shade" />
+    <rect x="37" y="37" width="22" height="3.5" rx="1" class="t-shade" />
+    <line x1="41" y1="41" x2="55" y2="56" class="t-paper" fill="none" stroke-width="1.5" />
+    <line x1="55" y1="41" x2="41" y2="56" class="t-paper" fill="none" stroke-width="1.5" />
+    <line x1="44" y1="24" x2="52" y2="36" class="t-paper" fill="none" stroke-width="1.5" />
+    <line x1="52" y1="24" x2="44" y2="36" class="t-paper" fill="none" stroke-width="1.5" />
+  </g>
+  <g id="accent">
+    <line x1="48" y1="6" x2="48" y2="14" class="t-a2" fill="none" stroke-width="2" />
+    <path d="M34 62 L62 62" class="t-a1" fill="none" stroke-width="2" />
+  </g>
+</svg>

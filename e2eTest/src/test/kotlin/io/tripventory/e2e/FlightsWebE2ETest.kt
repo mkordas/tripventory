@@ -320,6 +320,25 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
+    fun `requested flight list preview uses several seeded flights`() = withFailureArtifact {
+        if (!evidenceRequested("flight-list-wide") && !evidenceRequested("flight-list-phone")) return@withFailureArtifact
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LO3002", "FRA", "KRK", "2025-03-05T10:00", "2025-03-05T11:45")
+        seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        val card = page.locator("[id^='flight-item-']").first()
+        revealBelow(card)
+        captureEvidence("flight-list-wide")
+        if (evidenceRequested("flight-list-phone")) {
+            page.setViewportSize(390, 844)
+            revealBelow(card)
+            captureEvidence("flight-list-phone")
+        }
+    }
+
+    @Test
     fun `my flights has its filters on top and no separate history timeline`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
@@ -656,6 +675,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 feelsLike.y > temperature.y && wind.y > feelsLike.y && gusts.y > wind.y &&
                 humidity.x > wind.x && kotlin.math.abs(humidity.y - wind.y) <= 4
         }
+        captureEvidence("airport-card-wide")
         captureEvidence("airport-weather-wide")
         val details = page.locator("#airport-weather-details-toggle")
         details.clickCompose()
@@ -686,6 +706,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#airport-weather-feels-like").count())
         assertEquals(0, page.locator("#airport-weather-gusts").count())
         assertEquals(0, page.locator("#airport-weather-humidity").count())
+        captureEvidence("airport-card-phone")
         captureEvidence("airport-weather-phone")
         // A compact viewport forces the accessible stacked fallback without clipping.
         page.setViewportSize(260, 844)

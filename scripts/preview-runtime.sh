@@ -62,31 +62,87 @@ case "$command" in
   verify-https)
     base=${1:?private HTTPS origin}
     [[ "$base" =~ ^https://[a-z0-9-]+-8081\.app\.github\.dev$ ]] || exit 2
-    # GitHub documents the automatically injected Codespace session GITHUB_TOKEN
-    # for X-Github-Token access to private forwarded ports. Never use the owner PAT.
-    [[ "${GITHUB_TOKEN:-}" =~ ^[A-Za-z0-9_-]+$ ]] || {
-      echo "Codespace session GITHUB_TOKEN is unavailable; cannot verify private HTTPS." >&2
-      exit 1
+    # GitHub's documented credential is the Codespace session GITHUB_TOKEN.
+    # Bare OpenSSH may not inherit the agent's terminal environment. The
+    # agent-managed file below is an implementation detail, not a public API.
+    # If present, prefer its fresh token; never source the file or use a PAT.
+    set +x
+    set +a
+    unset ambient_token session_token
+    ambient_token="${GITHUB_TOKEN:-}"
+    unset GITHUB_TOKEN
+    session_env=/workspaces/.codespaces/shared/.env-secrets
+    resolve_session_token() {
+      local line encoded decoded found=false source=environment
+      session_token=''
+      if [[ -f "$session_env" && -r "$session_env" ]]; then
+        # Split only at the first '='; Bash read with IFS='=' strips Base64 padding.
+        while IFS= read -r line || [[ -n "$line" ]]; do
+          [[ "$line" == GITHUB_TOKEN=* ]] || continue
+          encoded="${line#GITHUB_TOKEN=}"
+          if $found; then
+            echo "Duplicate Codespace session token entry." >&2; return 1
+          fi
+          found=true
+          # A sentinel preserves trailing newlines so validation rejects them.
+          decoded="$(printf '%s' "$encoded" | base64 --decode 2>/dev/null && printf '.')" || {
+            echo "Invalid Codespace session token encoding." >&2; return 1;
+          }
+          session_token="${decoded%.}"
+        done <"$session_env" || return 1
+        if $found; then source=agent-file; fi
+      elif [[ -e "$session_env" ]]; then
+        echo "Codespace agent environment is not a readable regular file." >&2
+      fi
+      if ! $found; then session_token="$ambient_token"; fi
+      # Never substitute a personal access token or the Actions token.
+      if [[ ! "$session_token" =~ ^ghu_[A-Za-z0-9_-]+$ ]]; then
+        echo "Codespace session GITHUB_TOKEN is unavailable or invalid (source: $source); cannot verify private HTTPS." >&2
+        return 1
+      fi
+      return 0
     }
     ready || exit 1
     verified_scope="$(cat "$state/scope")"
     body="$(mktemp "$state/https.XXXXXX")"
     trap 'rm -f -- "$body"' EXIT
     fetch_private() {
-      local status
+      local endpoint=$1 status rc=0
       # -q ignores curlrc; no redirects, no header/token in argv or logs.
-      status="$(printf 'X-Github-Token: %s\n' "$GITHUB_TOKEN" |
+      status="$(printf 'X-Github-Token: %s\n' "$session_token" |
         curl -q --silent --proto '=https' --connect-timeout 3 --max-time 5 --max-filesize 1048576 \
-          --header @- --output "$body" --write-out '%{http_code}' "$1")" || return 1
-      [[ "$status" == 200 ]]
+          --header @- --output "$body" --write-out '%{http_code}' "$base$verified_scope$endpoint")" || rc=$?
+      if (( rc != 0 )); then
+        echo "Private HTTPS $endpoint: transport failure (curl exit $rc)." >&2; return 1
+      fi
+      case "$status" in
+        200) return 0 ;;
+        401|403) echo "Private HTTPS $endpoint: HTTP $status (authentication/authorization)." >&2 ;;
+        404) echo "Private HTTPS $endpoint: HTTP 404 (route not found)." >&2 ;;
+        3[0-9][0-9]) echo "Private HTTPS $endpoint: HTTP $status (unexpected redirect; not followed)." >&2 ;;
+        5[0-9][0-9]) echo "Private HTTPS $endpoint: HTTP $status (upstream/server error)." >&2 ;;
+        [0-9][0-9][0-9]) echo "Private HTTPS $endpoint: HTTP $status (unexpected status)." >&2 ;;
+        *) echo "Private HTTPS $endpoint: invalid HTTP status." >&2 ;;
+      esac
+      return 1
+    }
+    verify_private() {
+      fetch_private / || return 1
+      grep -q 'composeApp.js' "$body" || {
+        echo "Private HTTPS: expected application page missing." >&2; return 1;
+      }
+      fetch_private /api/v1/dev/status || return 1
+      jq -e --arg branch "PR #$pr" --arg revision "$sha" '.branch == $branch and .revision == $revision' "$body" >/dev/null 2>&1 || {
+        echo "Private HTTPS: unexpected application revision." >&2; return 1;
+      }
     }
     for attempt in 1 2 3; do
-      if fetch_private "$base$verified_scope/" && grep -q 'composeApp.js' "$body" &&
-         fetch_private "$base$verified_scope/api/v1/dev/status" &&
-         jq -e --arg branch "PR #$pr" --arg revision "$sha" '.branch == $branch and .revision == $revision' "$body" >/dev/null 2>&1; then
+      # Re-read on every attempt: startup and credential updates can race.
+      if resolve_session_token && verify_private; then
         printf '%s\n' "$verified_scope"
         exit 0
       fi
+      unset session_token
       if (( attempt < 3 )); then sleep 3; fi
     done
     echo "Authenticated HTTPS did not return the expected app page and exact revision." >&2
