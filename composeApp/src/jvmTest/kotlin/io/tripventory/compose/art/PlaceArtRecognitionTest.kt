@@ -139,25 +139,50 @@ class PlaceArtRecognitionTest {
             assertEquals(1, afterFail.g4.attempts.size)
             assertFalse(afterFail.g4.attempts[0].correct)
 
-            // 3. Correct answer preserves BOTH attempts (#1 failed, #2 passed) and promotes registry to REVIEWED.
+            // 3. A disclosed answer cannot be reused, even in a fresh packet with the same SVG.
             edition = PlaceArtEditionLoader.load(repoRoot, artRoot)
-            val passedAttempt = PlaceArtRecognitionEngine.record(
-                edition = edition,
-                keyFile = prep.keyFile,
-                submissions = mapOf(key.itemId to key.expectedAnswer),
-                reviewer = "independent-session-g4",
-                reviewedOn = "2026-12-15",
-                updateRegistry = true
+            val replay = PlaceArtRecognitionEngine.record(
+                edition, prep.keyFile, mapOf(key.itemId to key.expectedAnswer),
+                reviewer = "independent-session-g4", reviewedOn = "2026-12-15", updateRegistry = true
             )
-            assertTrue(passedAttempt.passed, "Expected valid attempt to pass: ${passedAttempt.errors}")
-            assertTrue(passedAttempt.outcomes.single().registryUpdated)
-            assertEquals("REVIEWED", PlaceArtTsvCodec.readRegistry(regFile).first { it.artKey == "sight-eiffel-tower" }.status)
+            assertFalse(replay.passed)
+            assertTrue(replay.errors.any { "already recorded" in it })
+            val fresh = PlaceArtRecognitionEngine.prepare(edition, "fixtures/01", File(tmpRoot, "fresh"), "sight-eiffel-tower", "fresh-seed")
+            val freshKey = lenientJson.decodeFromString<RecognitionAnswerKey>(fresh.keyFile.readText()).items.single()
+            val noRedraw = PlaceArtRecognitionEngine.record(
+                edition, fresh.keyFile, mapOf(freshKey.itemId to freshKey.expectedAnswer),
+                reviewer = "fresh-reviewer", updateRegistry = true
+            )
+            assertFalse(noRedraw.passed)
+            assertTrue(noRedraw.errors.any { "revised SVG" in it })
+            val authorOverride = PlaceArtRecognitionEngine.record(
+                edition, fresh.keyFile, mapOf(freshKey.itemId to freshKey.expectedAnswer),
+                reviewer = "fixture-artist", authorOverride = "other-author"
+            )
+            assertFalse(authorOverride.passed)
+            assertTrue(authorOverride.errors.any { "cannot be overridden" in it })
 
-            val afterPass = lenientJson.decodeFromString<ArtworkReviewEvidence>(artReviewFile.readText(Charsets.UTF_8))
-            assertEquals(2, afterPass.g4.attempts.size)
-            assertFalse(afterPass.g4.attempts[0].correct)
-            assertTrue(afterPass.g4.attempts[1].correct)
-            assertEquals("independent-session-g4", afterPass.g4.reviewer)
+            // Redraw requires fresh G3; recording G4 must not renew old factual approval.
+            val redraw = File(artRoot, "places/fixtures/01/sight-eiffel-tower.svg")
+            redraw.writeText(redraw.readText().replace("M34 62 L62 62", "M34 66 L62 66"))
+            val newHash = sha256Hex(redraw)
+            PlaceArtTsvCodec.writeRegistryPreservingComments(regFile, PlaceArtTsvCodec.readRegistry(regFile).map {
+                if (it.artKey == "sight-eiffel-tower") it.copy(sourceHash = newHash) else it
+            })
+            edition = PlaceArtEditionLoader.load(repoRoot, artRoot)
+            val revised = PlaceArtRecognitionEngine.prepare(edition, "fixtures/01", File(tmpRoot, "revised"), "sight-eiffel-tower", "revised-seed")
+            val revisedKey = lenientJson.decodeFromString<RecognitionAnswerKey>(revised.keyFile.readText()).items.single()
+            val staleG3 = PlaceArtRecognitionEngine.record(
+                edition, revised.keyFile, mapOf(revisedKey.itemId to revisedKey.expectedAnswer),
+                reviewer = "fresh-reviewer", updateRegistry = true
+            )
+            assertFalse(staleG3.passed)
+            val afterRedraw = lenientJson.decodeFromString<ArtworkReviewEvidence>(artReviewFile.readText())
+            assertFalse(afterRedraw.g3.passed)
+            assertEquals(2, afterRedraw.g4.attempts.size)
+            assertFalse(afterRedraw.g4.attempts.first().correct)
+            assertEquals("independent-session-g4", afterRedraw.g4.attempts.first().reviewer)
+            assertEquals("DRAWN", PlaceArtTsvCodec.readRegistry(regFile).first { it.artKey == "sight-eiffel-tower" }.status)
 
             // 4. Stale packet fails after SVG edit.
             val svgFile = File(artRoot, "places/fixtures/01/sight-eiffel-tower.svg")

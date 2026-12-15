@@ -4,9 +4,15 @@ set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 fail=0
 
+# All path-table cases use an isolated repository, regardless of production art progress.
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/scripts"
+cp "$root/scripts/ci-art-shards.sh" "$tmp/scripts/ci-art-shards.sh"
+
 run_case() {
   local name="$1" expected="$2" files="$3" got
-  got="$(printf '%s' "$files" | bash "$root/scripts/ci-art-shards.sh" --stdin)" || {
+  got="$(printf '%s' "$files" | bash "$tmp/scripts/ci-art-shards.sh" --stdin)" || {
     echo "FAIL $name: script error"
     fail=1
     return
@@ -31,10 +37,7 @@ run_case "pilot svg" "pilot" $'catalogue-art/pilot/engraved/sight-eiffel-tower.s
 run_case "style guide on empty canonical" "fixtures/01" $'catalogue-art/STYLE.md'
 
 # Synthetic drawn canonical shard under STYLE.md change
-tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/scripts" "$tmp/catalogue-art/places/unesco-natural/04"
-cp "$root/scripts/ci-art-shards.sh" "$tmp/scripts/ci-art-shards.sh"
+mkdir -p "$tmp/catalogue-art/places/unesco-natural/04"
 echo '<svg/>' > "$tmp/catalogue-art/places/unesco-natural/04/unesco-999.svg"
 got_style="$(printf '%s\n' 'catalogue-art/STYLE.md' | bash "$tmp/scripts/ci-art-shards.sh" --stdin)"
 if [ "$got_style" = "fixtures/01 unesco-natural/04" ]; then
@@ -50,5 +53,14 @@ else
   echo "FAIL renderer edit with drawn canonical shard: expected 'fixtures/01 unesco-natural/04' got '$got_renderer'"
   fail=1
 fi
+
+run_case "parser edit with drawn canonical shard" "fixtures/01 unesco-natural/04"  "all ci-art-shards cases passed" || { echo "ci-art-shards tests FAILED" >&2; exit 1; }
+shared/src/commonMain/kotlin/io/tripventory/shared/art/PlaceArtSvgSubset.kt'
+run_case "validator edit with drawn canonical shard" "fixtures/01 unesco-natural/04"  "all ci-art-shards cases passed" || { echo "ci-art-shards tests FAILED" >&2; exit 1; }
+composeApp/src/jvmMain/kotlin/io/tripventory/compose/art/PlaceArtQualityGates.kt'
+run_case "catalogue edit with drawn canonical shard" "fixtures/01 unesco-natural/04"  "all ci-art-shards cases passed" || { echo "ci-art-shards tests FAILED" >&2; exit 1; }
+backend/src/main/resources/catalogue/sets/unesco-sites.tsv'
+run_case "dependency edit with drawn canonical shard" "fixtures/01 unesco-natural/04"  "all ci-art-shards cases passed" || { echo "ci-art-shards tests FAILED" >&2; exit 1; }
+gradle/libs.versions.toml'
 
 [ "$fail" -eq 0 ] && echo "all ci-art-shards cases passed" || { echo "ci-art-shards tests FAILED" >&2; exit 1; }

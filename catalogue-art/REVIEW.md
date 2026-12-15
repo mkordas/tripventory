@@ -55,7 +55,7 @@ Three distinct responsibilities keep factual and visual gates honest:
        --author "<artwork-author-id>" \
        --update-registry
      ```
-   - **Failed attempts are preserved:** a wrong choice appends `correct: false` to `g4.attempts` and refuses to mark the registry row `REVIEWED`. After redrawing (and refreshing G1/G2/G3), prepare a fresh blind packet and record the new attempt; prior failed attempts stay in `g4.attempts`.
+   - **Failed attempts are preserved:** a wrong choice appends `correct: false` to `g4.attempts` and refuses to mark the registry row `REVIEWED`. After redrawing (and refreshing G1/G2/G3), prepare a fresh blind packet with a new independent reviewer who has not seen the failed test's answers. A used test ID cannot be recorded twice for the same artwork; the SVG and its rendered ICON must change after failure. Prior failed attempts retain their original expected answer, reviewer, test ID and six input bindings.
 6. **Final shard & release gate:**
    ```bash
    scripts/place-art.sh validate --shard <group>/<nn>
@@ -71,5 +71,7 @@ Every `REVIEWED` row requires `catalogue-art/artwork-reviews/<shard>/<artKey>.js
 - `directionSha256` — SHA-256 of `STYLE.md` bytes
 - `factualReviewSha256` — SHA-256 of `reviews/<shard>/<artKey>.json` bytes
 - `rendererVersion` — deterministic identity emitted by `PlaceArtRendererIdentity.currentVersion()`
+
+`g3.inputBinding` and each `g4.attempts[].inputBinding` store the six values above in that exact order. G3 approval is never carried across changed bindings by G4. Each G2 sibling review records `ownerSvgSha256`, `peerSvgSha256` and `rendererVersion` for both drawings. Existing artwork authors cannot be overridden by `recognize record`. Renderer identity automatically fingerprints working-tree renderer/parser/pack sources and the dependency version catalogue.
 
 Changing **any** SVG byte (even with an updated registry `source_hash`), place metadata, brief row, `STYLE.md`, factual review JSON, or renderer version immediately invalidates `REVIEWED` until the artwork is re-reviewed and re-bound.

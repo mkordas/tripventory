@@ -188,7 +188,10 @@ class PlaceArtValidatorTest {
                             reviewer = "independent-sibling-reviewer",
                             reviewedOn = "2026-12-15",
                             distinguishingIconFeature = "central circular medallion and crossbar on ICON detail layer",
-                            approved = true
+                            approved = true,
+                            ownerSvgSha256 = sha256Hex(dupSvgFile),
+                            peerSvgSha256 = sha256Hex(File(artRoot, "places/fixtures/01/sight-eiffel-tower.svg")),
+                            rendererVersion = PlaceArtRendererIdentity.currentVersion()
                         )
                     )
                 ),
@@ -223,6 +226,11 @@ class PlaceArtValidatorTest {
             edition = PlaceArtEditionLoader.load(repoRoot, artRoot)
             val r01 = PlaceArtValidator.validate(edition, ValidateMode.Shard("fixtures/01"))
             assertTrue(r01.passed, "fixtures/01 should pass with sibling review on peer: ${r01.errors}")
+
+            dupSvgFile.appendText("<!-- changed peer -->\n")
+            val stalePeer = PlaceArtValidator.validate(edition, ValidateMode.Shard("fixtures/01"))
+            assertFalse(stalePeer.passed)
+            assertTrue(stalePeer.errors.any { "requires independent siblingReviews" in it })
         } finally {
             tmpRoot.deleteRecursively()
         }

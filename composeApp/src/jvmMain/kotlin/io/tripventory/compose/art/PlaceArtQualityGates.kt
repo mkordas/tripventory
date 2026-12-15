@@ -477,7 +477,9 @@ internal object PlaceArtG2Gate {
         masksByKey: Map<String, SilhouetteMask>,
         drawingsByKey: Map<String, PlaceArtDrawing>,
         siblingGroups: Map<String, String>,
-        artworkReviewsByKey: Map<String, ArtworkReviewEvidence>
+        artworkReviewsByKey: Map<String, ArtworkReviewEvidence>,
+        svgHashesByKey: Map<String, String>,
+        rendererVersion: String
     ): Triple<Double, String?, Pair<List<G2PairScore>, List<String>>> {
         val targetMask = masksByKey.getValue(targetKey)
         val errors = mutableListOf<String>()
@@ -509,8 +511,8 @@ internal object PlaceArtG2Gate {
                             iou, diffDark, diffLight, MIN_ICON_DIFF_RATIO
                         )
                     }
-                    if (!hasValidSiblingReview(targetKey, peerKey, artworkReviewsByKey) &&
-                        !hasValidSiblingReview(peerKey, targetKey, artworkReviewsByKey)
+                    if (!hasValidSiblingReview(targetKey, peerKey, artworkReviewsByKey, svgHashesByKey, rendererVersion) &&
+                        !hasValidSiblingReview(peerKey, targetKey, artworkReviewsByKey, svgHashesByKey, rendererVersion)
                     ) {
                         errors += "$targetKey: G2 sibling pair with $peerKey (IoU=%.3f) requires independent siblingReviews approval".format(iou)
                     }
@@ -523,12 +525,18 @@ internal object PlaceArtG2Gate {
     private fun hasValidSiblingReview(
         ownerKey: String,
         peerKey: String,
-        artworkReviewsByKey: Map<String, ArtworkReviewEvidence>
+        artworkReviewsByKey: Map<String, ArtworkReviewEvidence>,
+        svgHashesByKey: Map<String, String>,
+        rendererVersion: String
     ): Boolean {
         val ownerReview = artworkReviewsByKey[ownerKey] ?: return false
         val peerAuthor = artworkReviewsByKey[peerKey]?.author?.trim().orEmpty()
+        if (ownerReview.author.isBlank() || peerAuthor.isEmpty()) return false
         return ownerReview.g2.siblingReviews.any { sr ->
             sr.peerArtKey == peerKey &&
+                sr.ownerSvgSha256 == svgHashesByKey[ownerKey] &&
+                sr.peerSvgSha256 == svgHashesByKey[peerKey] &&
+                sr.rendererVersion == rendererVersion &&
                 sr.approved &&
                 sr.distinguishingIconFeature.isNotBlank() &&
                 BriefAndFactualReviewValidator.isStrictIsoDate(sr.reviewedOn) &&
@@ -585,6 +593,7 @@ internal object PlaceArtValidator {
         // Load every valid SVG in the entire edition for whole-edition G2 comparison.
         val drawingsByKey = linkedMapOf<String, PlaceArtDrawing>()
         val masksByKey = linkedMapOf<String, PlaceArtG2Gate.SilhouetteMask>()
+        val svgHashesByKey = linkedMapOf<String, String>()
         val artworkReviewsByKey = linkedMapOf<String, ArtworkReviewEvidence>()
 
         for ((shardName, shardData) in edition.shards) {
@@ -593,6 +602,7 @@ internal object PlaceArtValidator {
                 if (svgFile.isFile) {
                     runCatching { PlaceArtSvgSubset.parse(row.artKey, svgFile.readText(Charsets.UTF_8)) }
                         .onSuccess { drawing ->
+                            svgHashesByKey[row.artKey] = sha256Hex(svgFile)
                             drawingsByKey[row.artKey] = drawing
                             masksByKey[row.artKey] = PlaceArtG2Gate.silhouetteMask32(drawing)
                         }
@@ -694,7 +704,9 @@ internal object PlaceArtValidator {
                                 masksByKey = masksByKey,
                                 drawingsByKey = drawingsByKey,
                                 siblingGroups = siblingGroups,
-                                artworkReviewsByKey = artworkReviewsByKey
+                                artworkReviewsByKey = artworkReviewsByKey,
+                                svgHashesByKey = svgHashesByKey,
+                                rendererVersion = expectedRendererVersion
                             )
                             flaggedPairs += g2Out.first
                             errors += g2Out.second
@@ -807,6 +819,7 @@ internal object PlaceArtValidator {
 
         val g3Reviewer = evidence.g3.reviewer.trim()
         if (!evidence.g3.passed) errors += prefix + "G3 factual inspection must pass"
+        if (evidence.g3.inputBinding != evidence.inputBinding()) errors += prefix + "G3 input binding is stale; independent factual inspection required"
         if (g3Reviewer.isEmpty() || g3Reviewer.lowercase() in NON_INDEPENDENT_NAMES ||
             g3Reviewer.equals(evidence.author.trim(), ignoreCase = true)
         ) {
@@ -856,18 +869,45 @@ internal object PlaceArtValidator {
                 if (!BriefAndFactualReviewValidator.isStrictIsoDate(attempt.recordedAt.take(10))) {
                     errors += prefix + "G4 attempt #${attempt.attemptNumber} invalid recordedAt date"
                 }
-                val attemptExpected = PlaceArtPromptAnswer.expectedAnswer(place, brief, attempt.promptMode)
-                if (attempt.correct != (attempt.selectedCandidate == attemptExpected)) {
+                if (attempt.reviewer.isBlank() || attempt.reviewer.trim().lowercase() in NON_INDEPENDENT_NAMES ||
+                    attempt.testId.isBlank() || attempt.inputBinding.size != 6 || attempt.expectedAnswer !in attempt.candidates ||
+                    (!attempt.correct && !SHA256_RE.matches(attempt.iconSha256))
+                ) {
+                    errors += prefix + "G4 attempt #${attempt.attemptNumber} lacks immutable review context"
+                }
+                if (attempt.correct != (attempt.selectedCandidate == attempt.expectedAnswer)) {
                     errors += prefix + "G4 attempt #${attempt.attemptNumber} correct flag does not match selectedCandidate"
                 }
             }
+            if (attempts.map { it.testId }.distinct().size != attempts.size) {
+                errors += prefix + "G4 recognition packet reused"
+            }
             val finalAttempt = attempts.last()
+            if (finalAttempt.inputBinding != evidence.inputBinding() || finalAttempt.testId != evidence.g4.testId ||
+                finalAttempt.reviewer != evidence.g4.reviewer || finalAttempt.recordedAt != evidence.g4.reviewedOn
+            ) {
+                errors += prefix + "G4 final attempt does not match current input binding and reviewer"
+            }
+            val failures = attempts.dropLast(1).filterNot { it.correct }
+            if (failures.isNotEmpty()) {
+                val currentIcon = runCatching {
+                    val svg = edition.svgFile(shardName, row.artKey)
+                    PlaceArtRecognitionEngine.iconFingerprint(PlaceArtSvgSubset.parse(row.artKey, svg.readText(Charsets.UTF_8)))
+                }.getOrNull()
+                if (currentIcon == null || finalAttempt.iconSha256 != currentIcon || failures.any {
+                        it.inputBinding.firstOrNull() == finalAttempt.inputBinding.firstOrNull() ||
+                            it.iconSha256 == currentIcon || it.reviewer.equals(finalAttempt.reviewer, ignoreCase = true)
+                    }
+                ) {
+                    errors += prefix + "G4 failed attempt requires revised SVG and a fresh independent reviewer"
+                }
+            }
             val expectedMode = PlaceArtPromptAnswer.promptModeFor(place, brief)
             if (finalAttempt.promptMode != expectedMode) {
                 errors += prefix + "G4 final attempt promptMode '${finalAttempt.promptMode}' must be '$expectedMode'"
             }
             val expectedAnswer = PlaceArtPromptAnswer.expectedAnswer(place, brief, finalAttempt.promptMode)
-            if (!finalAttempt.correct || finalAttempt.selectedCandidate != expectedAnswer) {
+            if (!finalAttempt.correct || finalAttempt.selectedCandidate != expectedAnswer || finalAttempt.expectedAnswer != expectedAnswer) {
                 errors += prefix + "G4 final recorded attempt did not pass for expected answer '$expectedAnswer'"
             }
         }

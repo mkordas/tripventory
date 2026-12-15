@@ -140,7 +140,10 @@ internal data class SiblingReviewRecord(
     val reviewer: String,
     val reviewedOn: String,
     val distinguishingIconFeature: String,
-    val approved: Boolean
+    val approved: Boolean,
+    val ownerSvgSha256: String = "",
+    val peerSvgSha256: String = "",
+    val rendererVersion: String = ""
 )
 
 @Serializable
@@ -157,7 +160,8 @@ internal data class G3Evidence(
     val reviewer: String,
     val reviewedOn: String,
     val verifiedFeatures: List<String>,
-    val notes: String = ""
+    val notes: String = "",
+    val inputBinding: List<String> = emptyList()
 )
 
 @Serializable
@@ -167,7 +171,12 @@ internal data class RecognitionAttemptRecord(
     val candidates: List<String>,
     val selectedCandidate: String,
     val correct: Boolean,
-    val recordedAt: String
+    val recordedAt: String,
+    val reviewer: String = "",
+    val testId: String = "",
+    val expectedAnswer: String = "",
+    val inputBinding: List<String> = emptyList(),
+    val iconSha256: String = ""
 )
 
 @Serializable
@@ -194,7 +203,9 @@ internal data class ArtworkReviewEvidence(
     val g2: G2Evidence,
     val g3: G3Evidence,
     val g4: G4Evidence
-)
+) {
+    fun inputBinding(): List<String> = listOf(svgSha256, placeSha256, briefSha256, directionSha256, factualReviewSha256, rendererVersion)
+}
 
 internal data class LoadedShard(
     val shard: String,

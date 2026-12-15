@@ -6,7 +6,7 @@
     "briefSha256": "1d92e1694bedff2d039e7c2126612ed0f53baf3658ff14a0c20967711e9104b0",
     "directionSha256": "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
     "factualReviewSha256": "6bb6c03bd5f9647fbe0eabb0e0c0b854054f84d80e7c8fda7882d8f896ab0a95",
-    "rendererVersion": "tv-place-art-v1-cb06ecdafe7d03da",
+    "rendererVersion": "tv-place-art-v2-86155999d218c1b654a5029d1ceeabd969865171",
     "author": "fixture-artist",
     "g1": {
         "passed": true,
@@ -30,7 +30,15 @@
             "three stepped observation decks",
             "needle spire at summit"
         ],
-        "notes": "Verified against contact sheet ICON/PLATE renders."
+        "notes": "Verified against contact sheet ICON/PLATE renders.",
+        "inputBinding": [
+            "4232ce0209592674b763abb3b4af032cc095ef9c64732b532738f733a47ae5e1",
+            "914a3ebc6d569786a42c7f6e9a524afe574002dcfbda6e7afab04e5c81592964",
+            "1d92e1694bedff2d039e7c2126612ed0f53baf3658ff14a0c20967711e9104b0",
+            "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
+            "6bb6c03bd5f9647fbe0eabb0e0c0b854054f84d80e7c8fda7882d8f896ab0a95",
+            "tv-place-art-v2-86155999d218c1b654a5029d1ceeabd969865171"
+        ]
     },
     "g4": {
         "passed": true,
@@ -50,7 +58,18 @@
                 ],
                 "selectedCandidate": "Eiffel Tower",
                 "correct": true,
-                "recordedAt": "2026-12-15"
+                "recordedAt": "2026-12-15",
+                "reviewer": "fixture-g4-reviewer",
+                "testId": "g4-6412f0e3cfe1",
+                "expectedAnswer": "Eiffel Tower",
+                "inputBinding": [
+                    "4232ce0209592674b763abb3b4af032cc095ef9c64732b532738f733a47ae5e1",
+                    "914a3ebc6d569786a42c7f6e9a524afe574002dcfbda6e7afab04e5c81592964",
+                    "1d92e1694bedff2d039e7c2126612ed0f53baf3658ff14a0c20967711e9104b0",
+                    "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
+                    "6bb6c03bd5f9647fbe0eabb0e0c0b854054f84d80e7c8fda7882d8f896ab0a95",
+                    "tv-place-art-v2-86155999d218c1b654a5029d1ceeabd969865171"
+                ]
             }
         ]
     }

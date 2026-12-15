@@ -283,15 +283,34 @@ internal object PlaceArtRecognitionEngine {
 
             val artReviewFile = edition.artworkReviewFile(keyItem.shard, keyItem.artKey)
             val existing = if (artReviewFile.isFile) {
-                runCatching {
+                try {
                     lenientJson.decodeFromString<ArtworkReviewEvidence>(artReviewFile.readText(Charsets.UTF_8))
-                }.getOrNull()
+                } catch (e: Exception) {
+                    errors += "${keyItem.artKey}: invalid existing artwork review; repair before recording: ${e.message}"
+                    continue
+                }
             } else {
                 null
             }
+            val binding = listOf(actualSvgSha, actualPlaceSha, actualBriefSha, actualDirSha, actualFactualSha, expectedRendererVersion)
+            val previousAttempts = existing?.g4?.attempts.orEmpty()
+            if (previousAttempts.any { it.testId == keyPacket.testId }) {
+                errors += "${keyItem.artKey}: recognition test already recorded; prepare a new blind packet"
+                continue
+            }
+            if (existing != null && authorOverride != null && !authorOverride.trim().equals(existing.author.trim(), ignoreCase = true)) {
+                errors += "${keyItem.artKey}: existing artwork author cannot be overridden during recognition"
+                continue
+            }
+            val iconSha = iconFingerprint(PlaceArtSvgSubset.parse(keyItem.artKey, svgFile.readText(Charsets.UTF_8)))
+            if (previousAttempts.any { !it.correct && (it.inputBinding.firstOrNull() == actualSvgSha ||
+                        it.iconSha256 == iconSha || it.reviewer.equals(cleanReviewer, ignoreCase = true)) }) {
+                errors += "${keyItem.artKey}: failed recognition requires revised SVG and a fresh independent reviewer"
+                continue
+            }
 
-            val author = authorOverride?.trim()?.ifEmpty { null }
-                ?: existing?.author?.trim()?.ifEmpty { null }
+            val author = existing?.author?.trim()?.ifEmpty { null }
+                ?: authorOverride?.trim()?.ifEmpty { null }
             if (author == null) {
                 errors += "${keyItem.artKey}: --author is required when creating initial artwork-review JSON"
                 continue
@@ -311,6 +330,17 @@ internal object PlaceArtRecognitionEngine {
                 continue
             }
 
+            val expectedMode = PlaceArtPromptAnswer.promptModeFor(place, brief)
+            val expectedAnswer = PlaceArtPromptAnswer.expectedAnswer(place, brief, expectedMode)
+            val allBriefs = edition.shards.values.flatMap { it.briefRows }.associateBy { it.artKey }
+            val expectedCandidates = selectNearestDistractors(place, edition.placesByKey.values.toList(), allBriefs, expectedMode, expectedAnswer) + expectedAnswer
+            if (keyPacket.schemaVersion != 1 || keyPacket.testId.isBlank() || keyItem.promptMode != expectedMode ||
+                keyItem.expectedAnswer != expectedAnswer || keyItem.candidates.size != 5 ||
+                keyItem.candidates.toSet() != expectedCandidates.toSet()
+            ) {
+                errors += "${keyItem.artKey}: recognition key does not match current prompt and candidate set"
+                continue
+            }
             val selectedCandidate = resolveCandidateChoice(rawChoice, keyItem.candidates)
             if (selectedCandidate == null) {
                 errors += "${keyItem.artKey}: invalid choice '$rawChoice' for item '$itemId' (expected 1..5 or exact candidate name)"
@@ -325,7 +355,12 @@ internal object PlaceArtRecognitionEngine {
                 candidates = keyItem.candidates,
                 selectedCandidate = selectedCandidate,
                 correct = correct,
-                recordedAt = reviewedOn
+                recordedAt = reviewedOn,
+                reviewer = cleanReviewer,
+                testId = keyPacket.testId,
+                expectedAnswer = expectedAnswer,
+                inputBinding = binding,
+                iconSha256 = iconSha
             )
 
             val updatedG1 = G1Evidence(
@@ -338,14 +373,15 @@ internal object PlaceArtRecognitionEngine {
                 edition = edition.copy(shards = currentShards),
                 targetKey = keyItem.artKey,
                 targetDrawing = parsedDrawing,
-                existingG2 = existing?.g2
+                existingG2 = existing?.takeIf { it.inputBinding() == binding }?.g2
             )
-            val updatedG3 = existing?.g3 ?: G3Evidence(
+            val updatedG3 = existing?.g3?.takeIf { it.inputBinding == binding } ?: G3Evidence(
                 passed = false,
                 reviewer = "",
                 reviewedOn = "",
                 verifiedFeatures = emptyList(),
-                notes = "Pending independent G3 factual review"
+                notes = "Pending independent G3 factual review",
+                inputBinding = binding
             )
             val updatedG4 = G4Evidence(
                 passed = correct,
@@ -373,6 +409,11 @@ internal object PlaceArtRecognitionEngine {
             PlaceArtTsvCodec.atomicWriteText(artReviewFile, prettyJson.encodeToString(updatedEvidence) + "\n")
 
             var registryUpdated = false
+            if (row.status == "REVIEWED" && (!correct || !updatedG3.passed)) {
+                val downgraded = shardData.registryRows.map { r -> if (r.artKey == row.artKey) r.copy(status = "DRAWN") else r }
+                PlaceArtTsvCodec.writeRegistryPreservingComments(shardData.registryFile, downgraded)
+                currentShards[keyItem.shard] = shardData.copy(registryRows = downgraded)
+            }
             if (!correct) {
                 errors += "${keyItem.artKey}: G4 attempt #${updatedAttempts.size} failed " +
                     "(selected '$selectedCandidate', expected '${keyItem.expectedAnswer}'); registry not promoted"
@@ -390,7 +431,7 @@ internal object PlaceArtRecognitionEngine {
                     mode = ValidateMode.Shard(keyItem.shard),
                     expectedRendererVersion = expectedRendererVersion
                 )
-                val relevantErrors = checkReport.errors.filter { it.startsWith("${keyItem.artKey}:") }
+                val relevantErrors = checkReport.errors
                 if (relevantErrors.isEmpty()) {
                     PlaceArtTsvCodec.writeRegistryPreservingComments(shardData.registryFile, tentativeRows)
                     currentShards[keyItem.shard] = updatedShard
@@ -519,6 +560,18 @@ internal object PlaceArtRecognitionEngine {
             return candidates.getOrNull(idx - 1)
         }
         return candidates.firstOrNull { it == trimmed }
+    }
+
+    internal fun iconFingerprint(drawing: io.tripventory.shared.art.PlaceArtDrawing): String {
+        PlaceArtSkikoBootstrap.ensureInitialized()
+        val pixels = java.nio.ByteBuffer.allocate(2 * 48 * 48 * 4)
+        for (dark in listOf(true, false)) {
+            val bitmap = PlaceArtRasterizer.renderDrawing(drawing, InkState.INKED, 48, darkTheme = dark, lod = ArtLod.ICON)
+            val argb = IntArray(48 * 48)
+            bitmap.readPixels(argb)
+            for (pixel in argb) pixels.putInt(pixel)
+        }
+        return sha256Hex(pixels.array())
     }
 
     private fun renderBlindIconTile(drawing: io.tripventory.shared.art.PlaceArtDrawing, outFile: File) {

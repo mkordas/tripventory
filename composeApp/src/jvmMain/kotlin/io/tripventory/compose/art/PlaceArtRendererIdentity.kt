@@ -1,14 +1,7 @@
 package io.tripventory.compose.art
 
 import androidx.compose.ui.InternalComposeUiApi
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.registerSkikoComposeImplementation
-import io.tripventory.shared.art.PlaceArtAccentHue
-import io.tripventory.shared.art.PlaceArtLayerId
-import io.tripventory.shared.art.PlaceArtPack
-import io.tripventory.shared.art.PlaceArtStrokeWidth
-import io.tripventory.shared.art.PlaceArtSvgSubset
-import io.tripventory.shared.art.PlaceArtToken
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
@@ -25,67 +18,36 @@ internal object PlaceArtSkikoBootstrap {
 }
 
 internal object PlaceArtRendererIdentity {
-    private const val SEMANTIC_VERSION = "place-art-renderer-v1"
-    private const val PACK_FORMAT_VERSION = 1
+    private val sourceDirectories = listOf(
+        "composeApp/src/commonMain/kotlin/io/tripventory/compose/art",
+        "shared/src/commonMain/kotlin/io/tripventory/shared/art"
+    )
+
+    // Fingerprint actual working-tree bytes, including uncommitted changes.
+    // Git blob framing makes the source identity reproducible without invoking Git.
+    private fun gitBlobSha(bytes: ByteArray): String {
+        val digest = MessageDigest.getInstance("SHA-1")
+        digest.update("blob ${bytes.size}\u0000".toByteArray(Charsets.UTF_8))
+        return digest.digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+    }
 
     fun currentVersion(): String {
-        val spec = buildString {
-            append("sem=").append(SEMANTIC_VERSION).append('\n')
-            append("viewBox=").append(PlaceArtSvgSubset.VIEWBOX_SIZE).append('\n')
-            append("packFormat=").append(PACK_FORMAT_VERSION).append(':')
-            append(PlaceArtPack.MAX_ALLOWED_CHUNK_BYTES).append('\n')
+        val root = generateSequence(File(".").canonicalFile) { it.parentFile }
+            .firstOrNull { File(it, "gradle/libs.versions.toml").isFile && File(it, sourceDirectories.first()).isDirectory }
+            ?: error("Cannot locate renderer sources; refusing to validate unbound artwork")
+        return sourceVersion(root)
+    }
 
-            append("lods=")
-            for (px in listOf(24, 28, 29, 48, 72, 73, 128)) {
-                append(px).append(':').append(ArtLod.forSizePx(px).name).append(',')
-            }
-            append('\n')
-
-            append("layers=")
-            for (layer in PlaceArtLayerId.entries) {
-                append(layer.id).append(':').append(layer.wireId).append(',')
-            }
-            append('\n')
-
-            append("tokens=")
-            for (tok in PlaceArtToken.entries) {
-                append(tok.className).append(':').append(tok.wireId).append(',')
-            }
-            append('\n')
-
-            append("strokes=")
-            for (sw in PlaceArtStrokeWidth.entries) {
-                append(sw.units).append(':').append(sw.wireId).append(',')
-            }
-            append('\n')
-
-            append("accents=")
-            for (hue in PlaceArtAccentHue.entries) {
-                append(hue.key).append(':').append(hue.wireId)
-                    .append(':').append(hue.lightArgb)
-                    .append(':').append(hue.darkArgb).append(',')
-            }
-            append('\n')
-
-            for (dark in listOf(false, true)) {
-                val p = PlaceArtPalette.forTheme(dark, PlaceArtAccentHue.TERRACOTTA, PlaceArtAccentHue.COBALT)
-                append("palette[").append(dark).append("]=")
-                val argbs = listOf(
-                    p.ink.toArgb(),
-                    p.shade.toArgb(),
-                    p.mid.toArgb(),
-                    p.light.toArgb(),
-                    p.paper.toArgb(),
-                    p.pencil.toArgb(),
-                    p.ribbon.toArgb(),
-                    p.ribbonBorder.toArgb(),
-                    p.postmark.toArgb(),
-                    p.placeholderFrame.toArgb()
-                )
-                append(argbs.joinToString(",")).append('\n')
-            }
+    internal fun sourceVersion(root: File): String {
+        val sources = sourceDirectories.flatMap { dir ->
+            val sourceDir = File(root, dir)
+            require(sourceDir.isDirectory) { "Missing renderer source directory: $dir" }
+            sourceDir.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+        } + File(root, "gradle/libs.versions.toml")
+        val manifest = sources.sortedBy { it.relativeTo(root).invariantSeparatorsPath }.joinToString("\n") { file ->
+            "${file.relativeTo(root).invariantSeparatorsPath}:${gitBlobSha(file.readBytes())}"
         }
-        return "tv-place-art-v1-" + sha256Hex(spec.toByteArray(Charsets.UTF_8)).take(16)
+        return "tv-place-art-v2-" + gitBlobSha(manifest.toByteArray(Charsets.UTF_8))
     }
 }
 

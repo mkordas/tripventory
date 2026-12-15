@@ -6,7 +6,7 @@
     "briefSha256": "e1ddc619bdca19c88ca5f93654bd346a2e6ae8e012d55cff74cac64f82ac375f",
     "directionSha256": "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
     "factualReviewSha256": "7d9e8dfb1c0ae224ae209b7e63ef58da184646ecbad27048e60f47655e1c0626",
-    "rendererVersion": "tv-place-art-v1-cb06ecdafe7d03da",
+    "rendererVersion": "tv-place-art-v2-86155999d218c1b654a5029d1ceeabd969865171",
     "author": "fixture-artist",
     "g1": {
         "passed": true,
@@ -29,7 +29,15 @@
             "four slender corner minarets",
             "grand pointed central iwan arch"
         ],
-        "notes": "Verified against contact sheet ICON/PLATE renders."
+        "notes": "Verified against contact sheet ICON/PLATE renders.",
+        "inputBinding": [
+            "7958645b2ced7d831dc32b23826026de03e90ff77c802649cea93fc03f6243c9",
+            "cf3a50743d80829c18df666237843c3411b636ef0aa48e1d6a2cf4d0199f1e8a",
+            "e1ddc619bdca19c88ca5f93654bd346a2e6ae8e012d55cff74cac64f82ac375f",
+            "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
+            "7d9e8dfb1c0ae224ae209b7e63ef58da184646ecbad27048e60f47655e1c0626",
+            "tv-place-art-v2-86155999d218c1b654a5029d1ceeabd969865171"
+        ]
     },
     "g4": {
         "passed": true,
@@ -49,7 +57,18 @@
                 ],
                 "selectedCandidate": "Taj Mahal",
                 "correct": true,
-                "recordedAt": "2026-12-15"
+                "recordedAt": "2026-12-15",
+                "reviewer": "fixture-g4-reviewer",
+                "testId": "g4-6412f0e3cfe1",
+                "expectedAnswer": "Taj Mahal",
+                "inputBinding": [
+                    "7958645b2ced7d831dc32b23826026de03e90ff77c802649cea93fc03f6243c9",
+                    "cf3a50743d80829c18df666237843c3411b636ef0aa48e1d6a2cf4d0199f1e8a",
+                    "e1ddc619bdca19c88ca5f93654bd346a2e6ae8e012d55cff74cac64f82ac375f",
+                    "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
+                    "7d9e8dfb1c0ae224ae209b7e63ef58da184646ecbad27048e60f47655e1c0626",
+                    "tv-place-art-v2-86155999d218c1b654a5029d1ceeabd969865171"
+                ]
             }
         ]
     }
