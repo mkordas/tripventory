@@ -38,7 +38,7 @@ elif [[ "$event_action" == edited ]]; then
 fi
 
 # Hide stale images immediately; only the publisher may put images back.
-existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" --jq \
+existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c \
   '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0] // empty')"
 pending="<!-- pr-evidence -->"$'\n'"### UI evidence · PR #$pr · $head"$'\n'"Current screenshots pending. Previous captures are not evidence for this request."
 if [[ -n "$existing" ]]; then
