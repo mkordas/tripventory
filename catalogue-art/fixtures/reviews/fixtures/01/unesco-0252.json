@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-0252",
+  "placeSha256": "cf3a50743d80829c18df666237843c3411b636ef0aa48e1d6a2cf4d0199f1e8a",
+  "briefSha256": "e1ddc619bdca19c88ca5f93654bd346a2e6ae8e012d55cff74cac64f82ac375f",
+  "author": "fixture-brief-author",
+  "reviewer": "fixture-factual-reviewer",
+  "reviewedOn": "2026-12-15",
+  "sources": [
+    {
+      "url": "https://whc.unesco.org/en/list/252",
+      "title": "Taj Mahal World Heritage listing",
+      "author": "UNESCO World Heritage Centre",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "UNESCO World Heritage Centre, CC BY-SA 3.0 IGO",
+      "features": [
+        "central white marble onion dome",
+        "four slender corner minarets",
+        "grand pointed central iwan arch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_in_March_2004.jpg",
+      "title": "Taj Mahal frontal reflecting pool view",
+      "author": "Dhirad",
+      "licence": "CC BY 2.0",
+      "attribution": "Wikimedia Commons, CC BY 2.0",
+      "features": [
+        "central white marble onion dome",
+        "grand pointed central iwan arch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

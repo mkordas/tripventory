@@ -102,9 +102,19 @@ enum class PlaceArtAccentHue(val key: String, val wireId: Int, val lightArgb: Lo
     PLUM("plum", 8, 0xFF84467CL, 0xFFB06DA8L),
     CRIMSON("crimson", 9, 0xFFB83A4BL, 0xFFDE6273L),
     SAND("sand", 10, 0xFFBFA17AL, 0xFFD9BE9AL),
-    SLATE("slate", 11, 0xFF5D6D7EL, 0xFF8699ACL);
+    SLATE("slate", 11, 0xFF5D6D7EL, 0xFF8699ACL),
+    AMBER("amber", 12, 0xFFD4881CL, 0xFFF0AD42L),
+    FOREST("forest", 13, 0xFF286648L, 0xFF49936EL),
+    COPPER("copper", 14, 0xFFB8653BL, 0xFFDA885EL),
+    ICE("ice", 15, 0xFF7CA6C4L, 0xFFA8D0EBL);
 
     companion object {
+        val CANONICAL_ATLAS_KEYS: Set<String> = setOf(
+            "ochre", "terracotta", "crimson", "amber",
+            "olive", "forest", "teal", "cobalt",
+            "slate", "plum", "copper", "ice"
+        )
+
         fun fromKey(key: String): PlaceArtAccentHue? = entries.firstOrNull { it.key == key.trim().lowercase() }
         fun fromWireId(wireId: Int): PlaceArtAccentHue = entries.firstOrNull { it.wireId == wireId } ?: TERRACOTTA
     }
