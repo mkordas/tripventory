@@ -235,10 +235,10 @@ class CsvImportReviewLogicTest {
         assertEquals("Exact duplicate of CSV row 2", UiStrings.csvIssue(strings, dup))
 
         val csvOverlap = CsvImportIssueDto("TIMELINE_OVERLAP", "Row 4 overlaps CSV row(s) 2, 3", sourceRowNumber = 4, relatedRowNumbers = listOf(2, 3))
-        assertEquals("Overlaps CSV row(s) 2, 3", UiStrings.csvIssue(strings, csvOverlap))
+        assertEquals("Overlaps CSV rows: 2, 3", UiStrings.csvIssue(strings, csvOverlap))
 
         val bothOverlap = CsvImportIssueDto("TIMELINE_OVERLAP", "Row 5 overlaps", sourceRowNumber = 5, relatedRowNumbers = listOf(2), relatedActivityId = "act-1")
-        assertEquals("Overlaps CSV row(s) 2 and an existing activity in your timeline", UiStrings.csvIssue(strings, bothOverlap))
+        assertEquals("Overlaps CSV rows (2) and an activity in your timeline", UiStrings.csvIssue(strings, bothOverlap))
 
         val timelineOnly = CsvImportIssueDto("TIMELINE_OVERLAP", "Row 6 overlaps", sourceRowNumber = 6, relatedActivityId = "act-1")
         assertEquals("This flight overlaps an existing or earlier imported activity", UiStrings.csvIssue(strings, timelineOnly))

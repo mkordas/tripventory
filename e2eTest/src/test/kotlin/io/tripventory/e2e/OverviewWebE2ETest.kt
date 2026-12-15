@@ -57,12 +57,25 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val sightsAction = page.locator("#home-sights-browse-all")
         sightsAction.waitFor()
         assertTrue(checkNotNull(sightsAction.boundingBox()).width <= 401.0, "Sights action must stay compact on desktop")
+        val worldmark = page.locator("#overview-worldmark")
+        val wideWidth = checkNotNull(worldmark.boundingBox()).width
         captureEvidence("atlas-header-wide-dark")
         page.setViewportSize(390, 844)
-        page.locator("#overview-worldmark").waitFor()
+        page.waitForCondition {
+            val box = worldmark.boundingBox()
+            box != null && box.width < wideWidth - 1.0 && box.x >= 0.0 && box.x + box.width <= 390.0
+        }
         captureEvidence("atlas-header-phone-dark")
         page.setViewportSize(1440, 1000)
-        page.locator("#overview-worldmark").clickCompose()
+        // The semantic node survives resizing. Wait for its wide layout rather than clicking stale mobile coordinates.
+        page.waitForCondition {
+            val box = worldmark.boundingBox()
+            box != null && kotlin.math.abs(box.width - wideWidth) <= 2.0 &&
+                box.x >= 0.0 && box.x + box.width <= 1440.0 && box.y >= 0.0 && box.y + box.height <= 1000.0
+        }
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        val worldmarkBounds = checkNotNull(worldmark.boundingBox())
+        page.mouse().click(worldmarkBounds.x + worldmarkBounds.width / 2.0, worldmarkBounds.y + worldmarkBounds.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/achievements?wrapped=worldmark") }
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
@@ -192,7 +205,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.getByLabel("Search countries, cities, sights or airports").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("World sets", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#explore-world-collections-title").waitFor()
         captureResponsiveEvidence("explore-wide", "explore-phone", page.getByLabel("Search countries, cities, sights or airports"))
     }
 
@@ -288,7 +301,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
         }
         page.navigate(webBaseUrl)
-        page.getByText("Your atlas starts with one real memory").waitFor()
+        page.locator("#first-atlas-entry").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { catalogueResponses > 0 }
         page.locator("#home-sights-browse-all").waitFor()
@@ -367,7 +380,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText(Pattern.compile("^1 Jan \\d{4}$")).waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
-        page.getByText("Mark another visit").waitFor()
+        page.locator("#entity-mark-visited").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-mark-visited")).containsText("Log another visit")
         page.locator("#entity-set-world_icons_250").clickCompose()
         page.locator("#entity-set-filter-collected").clickCompose()
         page.locator("#entity-set-member-collected").filter(Locator.FilterOptions().setHasText("Colosseum")).first().waitFor()

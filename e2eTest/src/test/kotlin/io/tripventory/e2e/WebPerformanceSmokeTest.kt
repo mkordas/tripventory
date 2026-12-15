@@ -62,12 +62,31 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         val map = page.getByLabel("Tap a country on the map.", Page.GetByLabelOptions().setExact(false)).first()
         map.waitFor()
-        map.scrollComposeIntoView()
-        val bounds = checkNotNull(map.boundingBox()) { "World map must be laid out" }
-        val viewport = checkNotNull(page.viewportSize())
-        val x = bounds.x + bounds.width / 2.0
-        val y = bounds.y + bounds.height / 2.0
-        assertTrue(x in 0.0..viewport.width.toDouble() && y in 0.0..viewport.height.toDouble())
+        val list = page.locator("#main-scroll-list")
+        list.waitFor()
+        fun visibleMapCenter(): Pair<Double, Double>? {
+            val bounds = map.boundingBox() ?: return null
+            val scroll = list.boundingBox() ?: return null
+            val viewport = checkNotNull(page.viewportSize())
+            val left = maxOf(0.0, bounds.x, scroll.x)
+            val top = maxOf(0.0, bounds.y, scroll.y)
+            val right = minOf(viewport.width.toDouble(), bounds.x + bounds.width, scroll.x + scroll.width)
+            val bottom = minOf(viewport.height.toDouble(), bounds.y + bounds.height, scroll.y + scroll.height)
+            // Measure actual map pixels, not the midpoint of an offscreen accessibility rectangle.
+            if (right - left < 80.0 || bottom - top < 80.0) return null
+            return (left + right) / 2.0 to (top + bottom) / 2.0
+        }
+        for (attempt in 1..25) {
+            if (visibleMapCenter() != null) break
+            val bounds = checkNotNull(map.boundingBox()) { "World map must be laid out" }
+            val scroll = checkNotNull(list.boundingBox())
+            val direction = if (bounds.y < scroll.y) -1.0 else 1.0
+            // Scroll the outer list's padding, not the map that consumes wheel events as zoom.
+            page.mouse().move(scroll.x + 8.0, scroll.y + scroll.height / 2.0)
+            page.mouse().wheel(0.0, direction * 240.0)
+            nextFrame()
+        }
+        val (x, y) = checkNotNull(visibleMapCenter()) { "World map must intersect the actual scroll viewport" }
         page.mouse().move(x, y)
         nextFrame()
         val before = page.screenshot()
