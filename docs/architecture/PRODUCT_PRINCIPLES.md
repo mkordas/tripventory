@@ -90,7 +90,7 @@ Modern premium travel collector product, not generic admin UI. Aim for 9/10 owne
 
 ### 5.1 Design from the existing product, not a blank canvas
 
-- Inspect the nearest existing screen/component and reuse its design vocabulary. `TripventoryTheme.kt` owns brand blue/teal, semantic colors, the sole dark app palette, typography and 8/12/16/22/28 dp shapes. Use MaterialTheme/shared tokens; no per-feature palette, arbitrary typography, icon library or unrelated gradient. Introduce a shared component only for genuine reuse. No light app variant or theme selector; independent export palettes and offscreen artwork fixtures may remain.
+- Inspect the nearest existing screen/component and reuse its design vocabulary. `TripventoryTheme.kt` owns the sole dark palette, typography and 8/12/16/22/28 dp shapes. Follow the [semantic design system](DESIGN_SYSTEM.md) for all shared and feature UI. Use MaterialTheme/shared tokens; no per-feature palette, arbitrary typography, icon library or unrelated gradient. Introduce a shared component only for genuine reuse. No light app variant or theme selector; independent export palettes and offscreen artwork fixtures may remain.
 - Reuse AppChrome, ActionPill, cards, progress, StatIcons, flags, PlaceArt, rarity styles, date fields and screen states where appropriate. Rarity uses `RarityTier.accent()`; actual recognizable place art when available, honest category placeholder otherwise. Do not copy external branding or redesign unrelated screens.
 
 ### 5.2 Visual composition and interaction craft

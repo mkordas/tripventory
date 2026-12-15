@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.icons.CollectibleCategory
@@ -68,7 +69,7 @@ internal fun EntitySection(
 /** Round icon badge: filled with [tint] when [active], a quiet outline otherwise. */
 @Composable
 internal fun StatusBadge(icon: ImageVector, active: Boolean, modifier: Modifier = Modifier) {
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = TripventorySemanticColors.success
     Surface(
         shape = CircleShape,
         color = if (active) accent else MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -77,7 +78,7 @@ internal fun StatusBadge(icon: ImageVector, active: Boolean, modifier: Modifier 
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 icon, contentDescription = null, modifier = Modifier.size(22.dp),
-                tint = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (active) TripventorySemanticColors.onSuccess else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -112,7 +113,7 @@ internal fun entityTypeIcon(entityType: String): ImageVector = when (entityType)
 /** A set membership pill: localized set name plus its rank as a small accent badge. */
 @Composable
 internal fun SetPill(name: String, rank: Int?, progress: String? = null, onClick: (() -> Unit)? = null, description: String? = null, tag: String = "entity-set", isSelected: Boolean = false) {
-    val accent = MaterialTheme.colorScheme.tertiary
+    val accent = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         shape = RoundedCornerShape(50),
         color = accent.copy(alpha = if (isSelected) 0.22f else 0.12f),
@@ -125,7 +126,7 @@ internal fun SetPill(name: String, rank: Int?, progress: String? = null, onClick
             progress?.let { Text(it, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-set-progress")) }
             rank?.let {
                 Surface(shape = RoundedCornerShape(50), color = accent) {
-                    Text("#$it", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onTertiary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
+                    Text("#$it", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.surface, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
                 }
             }
         }
