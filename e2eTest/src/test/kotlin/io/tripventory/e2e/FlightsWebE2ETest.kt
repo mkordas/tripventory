@@ -119,10 +119,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val questions = page.locator("#flight-discovery-prompts")
         revealBelow(questions)
         page.locator("#flight-discovery-borderline_layover").waitFor()
-        captureEvidence("flight-questions-wide-light")
+        captureEvidence("flight-questions-wide-dark")
 
         page.setViewportSize(390, 844)
-        page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         page.reload()
         page.locator("#flight-detail-number").waitFor()
         revealBelow(page.locator("#flight-discovery-prompts"))
