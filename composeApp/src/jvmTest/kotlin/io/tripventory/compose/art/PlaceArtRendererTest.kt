@@ -49,10 +49,12 @@ class PlaceArtRendererTest {
 
     @Test
     fun collectionPictogramsDifferentiateCuratedLandmarksAndParkLandscapes() {
-        val landmarks = listOf("sight-pyramids-giza", "sight-colosseum", "sight-angkor-wat", "sight-sagrada-familia")
-        assertEquals(4, landmarks.map { assertNotNull(CollectibleEmblems.collectionPictogram(it)).name }.toSet().size)
-        val parks = listOf("sight-amboseli", "sight-arches", "sight-banff", "sight-tatra", "sight-vatnajokull")
-        assertEquals(5, parks.map { assertNotNull(CollectibleEmblems.collectionPictogram(it)).name }.toSet().size)
+        val landmarks = listOf("sight-pyramids-giza", "sight-colosseum", "sight-angkor-wat", "sight-sagrada-familia",
+            "sight-big-ben", "sight-tower-of-london", "sight-notre-dame-paris")
+        assertEquals(landmarks.size, landmarks.map { assertNotNull(CollectibleEmblems.collectionPictogram(it)).name }.toSet().size)
+        val parks = listOf("sight-amboseli", "sight-arches", "sight-banff", "sight-tatra", "sight-vatnajokull",
+            "sight-torres-del-paine", "sight-serengeti")
+        assertEquals(parks.size, parks.map { assertNotNull(CollectibleEmblems.collectionPictogram(it)).name }.toSet().size)
         assertEquals(null, CollectibleEmblems.collectionPictogram("sight-unknown"))
     }
 
@@ -214,6 +216,51 @@ class PlaceArtRendererTest {
             markScene.close()
         }
     }
+
+    @Test
+    fun compactLandmarksRetainTheirEssentialVisualFeatures() {
+        val store = fixtureStore()
+        for (size in listOf(24, 48)) {
+            val scale = size / 24
+            fun sample(bitmap: ImageBitmap, x: Int, y: Int): Int {
+                val pixels = IntArray(size * size)
+                bitmap.readPixels(pixels)
+                return pixels[(y * scale + scale / 2) * size + x * scale + scale / 2]
+            }
+            fun alpha(pixel: Int): Int = pixel ushr 24
+            fun brightness(pixel: Int): Int = ((pixel shr 16) and 255) + ((pixel shr 8) and 255) + (pixel and 255)
+            for (state in listOf(InkState.GHOST, InkState.INKED)) {
+                val eiffel = PlaceArtRasterizer.bitmap("sight-eiffel-tower", state, size, store = store)
+                assertTrue(alpha(sample(eiffel, 12, 19)) < 32, "Eiffel arch must remain open at $size dp ($state)")
+                assertTrue(alpha(sample(eiffel, 7, 19)) > 180, "Eiffel left leg must remain visible")
+                assertTrue(alpha(sample(eiffel, 16, 19)) > 180, "Eiffel right leg must remain visible")
+                val mountain = PlaceArtRasterizer.bitmap("sight-matterhorn", state, size, store = store)
+                // Sample the broad snow face and outer shaded ridge, not an individual snow streak.
+                val left = sample(mountain, 10, 13)
+                val right = sample(mountain, 15, 13)
+                assertTrue(alpha(left) > 180 && alpha(right) > 180, "Matterhorn faces must remain visible")
+                assertTrue(kotlin.math.abs(brightness(left) - brightness(right)) > 45,
+                    "Matterhorn must retain contrasting faces rather than a flat triangle at $size dp ($state)")
+                val taj = PlaceArtRasterizer.bitmap("unesco-0252", state, size, store = store)
+                val entrance = sample(taj, 12, 15)
+                val marble = sample(taj, 9, 12)
+                assertTrue(alpha(entrance) > 180 && alpha(marble) > 180)
+                assertTrue(brightness(marble) - brightness(entrance) > 90,
+                    "Taj Mahal central entrance must be distinct from marble at $size dp ($state)")
+                // At the level of the rear shafts, all four towers are separated
+                // from the central building by actual transparent pixels.
+                val pixels = IntArray(size * size)
+                taj.readPixels(pixels)
+                val y = size * 13 / 24
+                val runs = (0 until size).fold(0 to false) { (count, inside), x ->
+                    val filled = alpha(pixels[y * size + x]) >= 128
+                    (count + if (filled && !inside) 1 else 0) to filled
+                }.first
+                assertEquals(5, runs, "Expected four separate minarets and one central building at $size dp ($state)")
+            }
+        }
+    }
+
 
     @Test
     fun publishedArtRendersWhileUnpublishedKeysRespectHiddenPlaceholderPolicy() {

@@ -175,8 +175,19 @@ internal object CollectibleEmblems {
         "M3 21V9L5 3L7 9V15H8V8L10 1L12 8V15H13V8L15 1L17 8V15H18V9L20 3L22 9V21Z M10 21V17H15V21Z", PathFillType.EvenOdd)
     private val RockArch = emblem("RockArch",
         "M2 21V14L4 8L8 4H16L20 8L22 14V21H16V15Q16 10 12 10Q8 10 8 15V21Z")
+    // Uneven branches and separate crown lobes read as a tree rather than an umbrella.
     private val Savanna = emblem("Savanna",
-        "M2 21H22V22H2Z M11 20V10H13V20Z M2 10Q3 5 8 5Q12 1 16 5Q21 5 22 10Z")
+        "M2 21H22V22H2Z M11 21L11 12L6 9L7 8L12 10L16 6L18 7L13 13L13 21Z M1 9L3 6L6 5L9 6L10 9Z M7 6L9 3L13 2L17 4L17 6Z M14 8L17 5L21 5L23 8L22 10L15 10Z")
+    private val Amboseli = emblem("Amboseli",
+        "M1 22H23V21H1Z M1 16L7 7L9 8L13 4L16 5L23 16Z M4 17L6 17L6 21H4Z M2 17L2 15L5 13L8 14L9 16L8 17Z M17 18V21H19V18Z M14 18L15 16L18 15L21 16L23 18Z")
+    private val ClockTower = emblem("ClockTower",
+        "M8 22V10H7V8H9V5L12 1L15 5V8H17V10H16V22Z M12 11A3 3 0 1 0 12 17A3 3 0 1 0 12 11Z M11.4 12.2H12.6V14H14V14.9H11.4Z", PathFillType.EvenOdd)
+    private val TowerFortress = emblem("TowerFortress",
+        "M2 22V7H4V10H6V7H8V11H10V4H12V7H14V4H16V11H18V7H20V10H22V7H23V22Z M9 22V17Q12 13 15 17V22Z M4 13H6V16H4Z M18 13H20V16H18Z", PathFillType.EvenOdd)
+    private val NotreDame = emblem("NotreDame",
+        "M2 22V5H8V10H16V5H22V22Z M4 8H6V12H4Z M18 8H20V12H18Z M12 12A2.5 2.5 0 1 0 12 17A2.5 2.5 0 1 0 12 12Z M5 22V18Q7 15 9 18V22Z M15 22V18Q17 15 19 18V22Z", PathFillType.EvenOdd)
+    private val PaineTowers = emblem("PaineTowers",
+        "M1 22L4 14L5 5L7 4L8 6L8 16L10 18L11 2L13 1L14 3L14 16L16 18L17 7L19 5L20 8L20 15L23 22Z")
     private val ParkLakes = emblem("ParkLakes",
         "M2 13L7 4L12 12L16 6L22 13Z M2 16Q7 13 12 16Q17 19 22 16V18Q17 21 12 18Q7 15 2 18Z M2 20H22V22H2Z")
 
@@ -187,11 +198,16 @@ internal object CollectibleEmblems {
         "sight-angkor-wat" -> KhmerTemple
         "sight-sagrada-familia" -> BasilicaSpire
         "sight-arches" -> RockArch
-        "sight-amboseli", "sight-serengeti", "sight-masai-mara", "sight-kruger", "sight-etosha", "sight-chobe" -> Savanna
+        "sight-amboseli" -> Amboseli
+        "sight-big-ben" -> ClockTower
+        "sight-tower-of-london" -> TowerFortress
+        "sight-notre-dame-paris" -> NotreDame
+        "sight-torres-del-paine" -> PaineTowers
+        "sight-serengeti", "sight-masai-mara", "sight-kruger", "sight-etosha", "sight-chobe" -> Savanna
         "sight-banff", "sight-jasper", "sight-plitvice-lakes", "sight-fiordland" -> ParkLakes
         "sight-zion", "sight-ngorongoro" -> Canyon
         "sight-denali-national-park", "sight-sagarmatha", "sight-triglav", "sight-tatra", "sight-swiss-national-park",
-        "sight-yosemite", "sight-torres-del-paine" -> MountainPeak
+        "sight-yosemite" -> MountainPeak
         "sight-glacier-national-park", "sight-vatnajokull" -> Glacier
         "sight-virunga", "sight-tongariro" -> Volcano
         else -> null

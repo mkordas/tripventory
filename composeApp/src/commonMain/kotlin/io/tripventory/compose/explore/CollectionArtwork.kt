@@ -55,7 +55,7 @@ internal fun CollectionArtwork(
         .background(tint.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
         if (entityType == "ATTRACTION") {
             PlaceArt(artKey, category, if (visited) InkState.INKED else InkState.GHOST, 44.dp,
-                reducedMotion = true, missingArt = fallback, emphasizeGhost = true, onPublishedArt = onPublishedArt)
+                reducedMotion = true, missingArt = fallback, onArtReady = onPublishedArt)
         } else fallback()
     }
 }
