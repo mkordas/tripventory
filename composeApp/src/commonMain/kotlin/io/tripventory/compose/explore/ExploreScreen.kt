@@ -642,7 +642,8 @@ private fun ExploreHubContent(
             Text(
                 text = strings.text(UiTextWorld.EXPLORE_WORLD_SETS_TITLE),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.testTag("explore-world-collections-title")
             )
 
             val setsFailure = setsError
@@ -694,31 +695,26 @@ private fun ExploreHubContent(
                 val twoColumns = maxWidth >= 640.dp
                 if (twoColumns) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        worldSetEntries.chunked(2).forEach { pair ->
+                        // The detailed UNESCO breakdown deserves the full row. A final unpaired
+                        // collection also fills the row instead of leaving half the screen empty.
+                        val compact = worldSetEntries.filter { it.first.id != "unesco-heritage" }
+                        compact.chunked(2).forEach { pair ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
-                                WorldSetCard(
-                                    summary = pair[0].first,
-                                    onAction = pair[0].second,
-                                    onOpenMember = onOpenEntity,
-                                    onBrowseUnesco = if (pair[0].first.id == "unesco-heritage") ::browseUnesco else null,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                if (pair.size > 1) {
+                                pair.forEach { (summary, action) ->
                                     WorldSetCard(
-                                        summary = pair[1].first,
-                                        onAction = pair[1].second,
-                                        onOpenMember = onOpenEntity,
-                                        onBrowseUnesco = if (pair[1].first.id == "unesco-heritage") ::browseUnesco else null,
+                                        summary = summary, onAction = action, onOpenMember = onOpenEntity,
                                         modifier = Modifier.weight(1f)
                                     )
-                                } else {
-                                    Spacer(Modifier.weight(1f))
                                 }
                             }
+                        }
+                        worldSetEntries.filter { it.first.id == "unesco-heritage" }.forEach { (summary, action) ->
+                            WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
+                                onBrowseUnesco = ::browseUnesco)
                         }
                     }
                 } else {

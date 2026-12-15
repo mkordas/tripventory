@@ -7,6 +7,9 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -34,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,6 +84,7 @@ internal data class WorldSetSummary(
 /** Members shown per page in an expanded [WorldSetCard]; larger sets (UNESCO, 1,273) page with *Show more*. */
 internal const val WORLD_SET_PAGE_SIZE = 30
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WorldSetCard(
     summary: WorldSetSummary,
@@ -126,24 +131,12 @@ internal fun WorldSetCard(
                         modifier = Modifier.size(20.dp)
                     )
                 }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = summary.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    summary.subtitle?.let { sub ->
-                        Text(
-                            text = sub,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
+                Text(
+                    text = summary.title,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = tint.copy(alpha = 0.12f)
@@ -162,15 +155,23 @@ internal fun WorldSetCard(
                 }
             }
 
+            summary.subtitle?.let { sub ->
+                Text(
+                    text = sub,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().testTag("world-set-description-${summary.id}")
+                )
+            }
             WorldSetProgressBar(summary.fraction(), tint)
 
             if (classified) {
-                UnescoKind.entries.forEach { kind ->
+                val kindTile: @Composable (UnescoKind, Modifier) -> Unit = { kind, tileModifier ->
                     val members = summary.members.filter { it.unescoKind == kind }
                     val collected = members.count { it.visited }
                     val selected = selectedKind == kind
                     Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        modifier = tileModifier.heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .background(if (selected) kind.tint().copy(alpha = 0.12f) else Color.Transparent)
                             .selectable(selected = selected, role = Role.Tab) {
@@ -188,6 +189,17 @@ internal fun WorldSetCard(
                             Text("$collected / ${members.size} · $percent%", style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             WorldSetProgressBar(if (members.isEmpty()) 0f else collected.toFloat() / members.size, kind.tint())
+                        }
+                    }
+                }
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    if (maxWidth >= 700.dp && LocalDensity.current.fontScale <= 1.3f) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            UnescoKind.entries.forEach { kind -> kindTile(kind, Modifier.weight(1f)) }
+                        }
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            UnescoKind.entries.forEach { kind -> kindTile(kind, Modifier.fillMaxWidth()) }
                         }
                     }
                 }
@@ -213,7 +225,7 @@ internal fun WorldSetCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (summary.members.isNotEmpty()) {
                             TextButton(
                                 onClick = { expanded = !expanded },

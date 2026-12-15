@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -34,8 +35,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.SmallFloatingActionButton
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.heightIn
@@ -324,8 +323,6 @@ fun App(
     }
     fun navigate(target: AppRoute) {
         clearCapture()
-        // The Explore hub and its entity detail share a destination scroll state.
-        // Never carry a deep detail offset into the hub (or a search offset into a detail).
         if (route.destination() == target.destination() && route != target &&
             (route is AppRoute.EntityCard || target is AppRoute.EntityCard)
         ) {
@@ -422,21 +419,11 @@ fun App(
                 val mainContentMaxWidth = if (route is AppRoute.FlightDetail) 1280.dp else 1040.dp
                 val bodyWidth = maxWidth - railWidth
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
-                // The centered list already clears the 56 dp FAB in the side gutter on wide screens.
-                // Keep 8 dp between the FAB and the content, or reserve vertical scroll clearance.
-                // Dock capture in the existing navigation bar on compact Explore routes:
-                // no marker obstruction and no permanently empty strip in the scroll viewport.
-                val compactExplore = !expandedLayout && (selectedDestination == AppDestination.EXPLORE || route is AppRoute.EntityCard)
-                val dockCapture = compactExplore && maxWidth >= 360.dp
-                // Very narrow phones cannot fit six accessible actions in the navigation bar.
-                val captureFallback = compactExplore && !dockCapture
-                val bottomContentPadding = if (compactExplore) 20.dp
-                    else if (hasSyncConflicts || (route !is AppRoute.FlightDetail && bodyWidth < mainContentMaxWidth + 128.dp)) 96.dp else 20.dp
-                val bottomControlClearance = when {
-                    captureFallback -> 64.dp
-                    dockCapture && hasSyncConflicts -> 64.dp
-                    else -> 0.dp
-                }
+                // Flight detail uses its header action; other narrow screens use a dedicated dock.
+                val captureInHeader = route is AppRoute.FlightDetail
+                val captureInNavigation = !expandedLayout && !captureInHeader &&
+                    !hasSyncConflicts && maxWidth >= 360.dp && selectedDestination == AppDestination.EXPLORE
+                val dockCapture = hasSyncConflicts || (!captureInHeader && !captureInNavigation && bodyWidth < mainContentMaxWidth + 128.dp)
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
@@ -483,9 +470,8 @@ fun App(
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize()
-                    .padding(bottom = bottomControlClearance).testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = bottomContentPadding),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (route !is AppRoute.FlightDetail) item {
@@ -905,21 +891,22 @@ fun App(
                     }
                 }
             }}
-                            if (hasSyncConflicts) {
-                                OutlinedButton(
-                                    onClick = { showConflictDrawer = true },
-                                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 20.dp, bottom = if (compactExplore) 4.dp else 20.dp).testTag("open-sync-conflicts")
-                                ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
+                            if (!dockCapture && !captureInHeader && !captureInNavigation) {
+                                FloatingActionButton(
+                                    onClick = { showQuickCapture = true },
+                                    modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("global-quick-capture")
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                                }
                             }
-                            if (!dockCapture && route !is AppRoute.FlightDetail) FloatingActionButton(
-                                onClick = { showQuickCapture = true },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(end = 20.dp, bottom = if (captureFallback) 4.dp else 20.dp)
-                                    .testTag("global-quick-capture")
-                            ) {
-                                Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                            }
+                        }
+                        if (dockCapture) {
+                            GlobalCaptureDock(
+                                showCapture = !captureInHeader,
+                                syncConflictCount = pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT },
+                                onCapture = { showQuickCapture = true },
+                                onConflicts = { showConflictDrawer = true }
+                            )
                         }
                         if (!expandedLayout) {
                             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
@@ -936,8 +923,8 @@ fun App(
                                         modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
                                     )
                                 }
-                                if (dockCapture) {
-                                    SmallFloatingActionButton(
+                                if (captureInNavigation) {
+                                    androidx.compose.material3.SmallFloatingActionButton(
                                         onClick = { showQuickCapture = true },
                                         modifier = Modifier.padding(end = 8.dp).size(48.dp).testTag("global-quick-capture"),
                                     ) {

@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -148,8 +149,19 @@ internal fun MemoryHuntSection(
                                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                     PlaceArt(artKey = item.artKey, category = CollectibleCategory.fromPlaceCode(item.categoryCode), state = InkState.GHOST, size = 60.dp)
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                        Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
-                                            modifier = Modifier.testTag("memory-hunt-name").clickable(enabled = !saving, role = Role.Button) { onOpenEntity(id) })
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().clickable(enabled = !saving, role = Role.Button) { onOpenEntity(id) }
+                                                .testTag("memory-hunt-name"),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                                                modifier = Modifier.weight(1f))
+                                            androidx.compose.material3.Icon(
+                                                androidx.compose.material.icons.Icons.Filled.KeyboardArrowRight,
+                                                contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
                                         // Collection memberships, additional categories and points remain on the entity card.
                                         // The hunt is a quick recognition task, not a catalogue specification sheet.
                                         val category = (item.categoryCode ?: item.categoryCodes.firstOrNull())?.let { code ->

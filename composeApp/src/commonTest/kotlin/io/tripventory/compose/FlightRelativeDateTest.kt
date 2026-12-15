@@ -17,7 +17,7 @@ class FlightRelativeDateTest {
         assertEquals("2 lata i 1 dzień temu", label("2020-02-28", "2022-03-01", "pl"))
         assertEquals("1 rok temu", label("2020-02-29", "2021-02-28", "pl"))
         assertEquals("1 year and 1 day ago", label("2020-02-29", "2021-03-01"))
-        assertEquals("Flew 365 days ago", label("2019-03-01", "2020-02-29"))
+        assertEquals("365 days ago", label("2019-03-01", "2020-02-29"))
     }
 
     @Test
