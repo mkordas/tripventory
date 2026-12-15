@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,11 +24,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,7 +47,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
@@ -115,7 +116,8 @@ internal fun DiscoveryPromptContent(
     onAirport: (String) -> Unit,
     onSight: (DiscoveryPromptLogic.Segment.Sight) -> Unit,
     modifier: Modifier = Modifier,
-    showSightIcon: Boolean = true
+    showSightIcon: Boolean = true,
+    distanceOnly: Boolean = false
 ) {
     val segments = DiscoveryPromptLogic.segments(strings, prompt)
     val sight = segments.filterIsInstance<DiscoveryPromptLogic.Segment.Sight>().singleOrNull()
@@ -130,21 +132,26 @@ internal fun DiscoveryPromptContent(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 3.dp).size(20.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    sight.name,
-                    modifier = Modifier.fillMaxWidth().testTag("discovery-chip-sight")
+                Row(
+                    Modifier.fillMaxWidth().testTag("discovery-chip-sight")
+                        .clip(MaterialTheme.shapes.small)
                         .clickable(enabled = sight.sightId != null, role = Role.Button) { onSight(sight) }
                         .padding(vertical = 4.dp),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    textDecoration = if (sight.sightId != null) TextDecoration.Underline else null,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(sight.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                    if (sight.sightId != null) {
+                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    }
+                }
                 if (sight.unesco) {
                     Text("UNESCO", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 PromptSentence(
-                    DiscoveryPromptLogic.nearbyContextSegments(strings, prompt), sightCategory, airportTier, onAirport, onSight,
+                    (if (distanceOnly) DiscoveryPromptLogic.nearbyDistanceSegments(strings, prompt) else DiscoveryPromptLogic.nearbyContextSegments(strings, prompt)), sightCategory, airportTier, onAirport, onSight,
                     textStyle = MaterialTheme.typography.bodySmall, textColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -238,12 +245,13 @@ private fun PlaceChip(icon: ImageVector, label: String, tag: String, accent: Col
 /** The shell both chip cards share: a tinted hero circle with the vector, the title, then the details and a close button. */
 @Composable
 private fun ChipCardShell(
-    accent: Color,
     icon: ImageVector,
     title: String,
     tag: String,
     closeLabel: String,
     onDismiss: () -> Unit,
+    primaryLabel: String? = null,
+    onPrimary: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     // A dialog has its own layout root; never register its text with the page selection manager.
@@ -252,23 +260,32 @@ private fun ChipCardShell(
             Surface(
                 shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.5.dp, accent.copy(alpha = 0.35f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth().testTag(tag)
             ) {
                 Column(
                     Modifier
-                        .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.08f), Color.Transparent)))
-                        .padding(horizontal = 24.dp, vertical = 28.dp),
+                        .heightIn(max = 600.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp, vertical = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Box(
-                        Modifier.size(72.dp).clip(CircleShape).background(accent.copy(alpha = 0.10f)).border(1.5.dp, accent.copy(alpha = 0.7f), CircleShape),
+                        Modifier.size(52.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
                         contentAlignment = Alignment.Center
-                    ) { Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(38.dp)) }
+                    ) { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp)) }
                     Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     content()
-                    FilledTonalButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().testTag("discovery-card-close")) { Text(closeLabel) }
+                    if (primaryLabel != null && onPrimary != null) {
+                        FilledTonalButton(onClick = onPrimary, modifier = Modifier.fillMaxWidth().testTag("discovery-sight-open-full"),
+                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface)) { Text(primaryLabel) }
+                        TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().testTag("discovery-card-close"),
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)) { Text(closeLabel) }
+                    } else {
+                        FilledTonalButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().testTag("discovery-card-close"),
+                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface)) { Text(closeLabel) }
+                    }
                 }
             }
         }
@@ -288,7 +305,7 @@ private fun IconLine(icon: ImageVector, tint: Color, text: String, modifier: Mod
 internal fun AirportChipDialog(iata: String, airports: Map<String, AirportSnapshotEntryDto>, strings: UiStrings, onDismiss: () -> Unit) {
     val airport = airports[iata]
     val tint = airport?.displayRarity()?.tier?.accent() ?: MaterialTheme.colorScheme.primary
-    ChipCardShell(tint, TripventoryIcons.Flight, airport?.name ?: iata, "discovery-airport-card", strings.text(UiTextDiscovery.CARD_CLOSE), onDismiss) {
+    ChipCardShell(TripventoryIcons.Flight, airport?.name ?: iata, "discovery-airport-card", strings.text(UiTextDiscovery.CARD_CLOSE), onDismiss) {
         if (airport != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(airport.iataCode, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = tint, letterSpacing = 2.sp)
@@ -327,11 +344,14 @@ internal fun SightChipDialog(
     val card = detail
     val pin = category
     val tier = card?.rarityTier?.let { value -> RarityTier.entries.firstOrNull { it.name == value } }
-    val tint = tier?.accent() ?: MaterialTheme.colorScheme.primary
+    val tint = MaterialTheme.colorScheme.onSurfaceVariant
     val country = card?.let { entity ->
         entity.countrySides.firstOrNull()?.name ?: entity.ancestors.lastOrNull { it.entityType == "TERRITORIAL_UNIT" }?.name
     }
-    ChipCardShell(tint, CollectibleEmblems.of(pin), card?.name ?: name, "discovery-sight-card", strings.text(UiTextDiscovery.CARD_CLOSE), onDismiss) {
+    ChipCardShell(CollectibleEmblems.of(pin), card?.name ?: name, "discovery-sight-card", strings.text(UiTextDiscovery.CARD_CLOSE), onDismiss,
+        primaryLabel = if (card != null && onOpenFull != null) strings.text(UiTextDiscovery.CARD_OPEN_FULL) else null,
+        onPrimary = onOpenFull?.let { open -> { onDismiss(); open(sightId) } }
+    ) {
         when {
             card != null -> {
                 if (unesco) {
@@ -350,11 +370,6 @@ internal fun SightChipDialog(
                     }
                 } else {
                     Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
-                }
-                if (onOpenFull != null) {
-                    OutlinedButton(onClick = { onDismiss(); onOpenFull(sightId) }, modifier = Modifier.fillMaxWidth().testTag("discovery-sight-open-full")) {
-                        Text(strings.text(UiTextDiscovery.CARD_OPEN_FULL))
-                    }
                 }
             }
             failed -> Text(strings.text(UiTextEntity.LOAD_FAILED), color = MaterialTheme.colorScheme.error)
