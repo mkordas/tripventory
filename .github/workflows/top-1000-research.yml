@@ -1,0 +1,28 @@
+name: Top 1000 research validation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'docs/research/top-1000/**'
+      - '.github/workflows/top-1000-research.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/research/top-1000/**'
+      - '.github/workflows/top-1000-research.yml'
+permissions:
+  contents: read
+concurrency:
+  group: top-1000-research-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    name: Research shortlist contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test shortlist validator
+        run: python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'
+      - name: Validate all research TSVs
+        run: python3 docs/research/top-1000/validate.py --shortlist
