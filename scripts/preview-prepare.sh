@@ -5,12 +5,16 @@ mode=${1:?resolve or pack}; shift
 repo=${GITHUB_REPOSITORY:?}
 tmp=${RUNNER_TEMP:?}
 archive="$tmp/preview.tar.gz"
+production_web() {
+  [[ -f "$1/index.html" && -f "$1/composeApp.js" &&
+     "$(cat "$1/preview-web-mode.txt" 2>/dev/null)" == production-v1 ]]
+}
 pack() {
   local jars="$1" web="$2" sha="$3" key="$4" stage
   local found=()
   mapfile -t found < <(find "$jars" -maxdepth 1 -type f -name 'backend-*.jar' ! -name '*-plain.jar')
-  [[ ${#found[@]} == 1 && -f "$web/index.html" && -f "$web/composeApp.js" ]] || {
-    echo "Expected exactly one boot JAR and a complete Wasm distribution." >&2; return 1;
+  [[ ${#found[@]} == 1 ]] && production_web "$web" || {
+    echo "Expected exactly one boot JAR and a marked production Wasm distribution." >&2; return 1;
   }
   stage="$(mktemp -d "$tmp/preview-pack.XXXXXX")" || return 1
   # pack also runs as a conditional, where Bash errexit is disabled. Publish only a complete archive.
@@ -60,7 +64,8 @@ metadata() {
     ' <<<"$root" | sha256sum | cut -d' ' -f1
   }
   key="$(component_key backend)"
-  web_key="$(component_key composeApp)"
+  # Development and optimized production components must never share a cache key.
+  web_key="$(printf 'production-v1:%s\n' "$(component_key composeApp)" | sha256sum | cut -d' ' -f1)"
   sha="$effective"
   printf 'sha=%s\ntree=%s\nbackend_key=%s\nweb_key=%s\n' "$sha" "$tree" "$key" "$web_key" >>"$GITHUB_OUTPUT"
 }
@@ -87,7 +92,7 @@ component() {
       if [[ "$name" == preview-backend-* ]]; then
         [[ "$(find "$destination" -maxdepth 1 -type f -name 'backend-*.jar' ! -name '*-plain.jar' | wc -l)" == 1 ]] && return 0
       else
-        [[ -f "$destination/index.html" && -f "$destination/composeApp.js" ]] && return 0
+        production_web "$destination" && return 0
       fi
     fi
   done < <(gh api "repos/$repo/actions/artifacts?name=$name&per_page=30" |
@@ -111,22 +116,26 @@ while IFS= read -r run; do
   [[ "$run" =~ ^[0-9]+$ ]] || continue
   if ! trusted_run "$run"; then continue; fi
   rm -rf "$reuse/bundle"
-  if gh run download "$run" -R "$repo" -n "preview-$sha" -D "$reuse/bundle" &&
+  if gh run download "$run" -R "$repo" -n "preview-prod-$sha" -D "$reuse/bundle" &&
      [[ "$(tar -xOzf "$reuse/bundle/preview.tar.gz" ./head)" == "$sha" &&
-        "$(tar -xOzf "$reuse/bundle/preview.tar.gz" ./backend-key)" == "$key" ]]; then
+        "$(tar -xOzf "$reuse/bundle/preview.tar.gz" ./backend-key)" == "$key" &&
+        "$(tar -xOzf "$reuse/bundle/preview.tar.gz" ./web/preview-web-mode.txt)" == production-v1 ]]; then
     mv "$reuse/bundle/preview.tar.gz" "$archive"
     source=retained-preview
     break
   fi
-done < <(gh api "repos/$repo/actions/artifacts?name=preview-$sha&per_page=30" |
+done < <(gh api "repos/$repo/actions/artifacts?name=preview-prod-$sha&per_page=30" |
   jq -r '.artifacts[] | select(.expired == false) | .workflow_run.id' || true)
 # Normal CI builds the merge ref; only reuse it if its actual source tree equals this requested head.
 if [[ ! -f "$archive" ]]; then
   while IFS= read -r run; do
     [[ "$run" =~ ^[0-9]+$ ]] || continue
     rm -rf "$reuse/ci"
-    if gh run download "$run" -R "$repo" -n web-e2e-preview-tree -D "$reuse/ci/tree" &&
-       [[ "$(cat "$reuse/ci/tree/preview-tree.txt")" == "$tree" ]] &&
+    # CI now publishes a revision manifest, not the retired tree artifact.
+    if gh run download "$run" -R "$repo" -n web-e2e-revision -D "$reuse/ci/identity" &&
+       revision="$(cat "$reuse/ci/identity/web-e2e-revision.txt")" &&
+       [[ "$revision" =~ ^[a-f0-9]{40}$ ]] &&
+       [[ "$(gh api "repos/$repo/git/commits/$revision" --jq .tree.sha)" == "$tree" ]] &&
        gh run download "$run" -R "$repo" -n web-e2e-backend-jar -D "$reuse/ci/backend" &&
        gh run download "$run" -R "$repo" -n web-e2e-wasm-dist -D "$reuse/ci/web" &&
        pack "$reuse/ci/backend" "$reuse/ci/web" "$sha" "$key"; then
