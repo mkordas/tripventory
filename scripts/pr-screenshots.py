@@ -26,6 +26,7 @@ VIEWS = {
     "unesco": [("unesco-collection-desktop", "desktop"), ("unesco-filtered-desktop", "desktop"), ("unesco-filtered-mobile-dark", "mobile")],
     "explore": [("explore-wide", "desktop"), ("explore-phone", "mobile")],
     "trips": [("trips-wide", "desktop"), ("trips-phone", "mobile")],
+    "logbook": [("logbook-wide-dark", "desktop"), ("logbook-phone-dark", "mobile"), ("logbook-error-phone-dark", "mobile")],
     "visits": [("visits-wide", "desktop"), ("visits-phone", "mobile")],
 }
 # Ordered: specific names win over generic names. Shared UI changes deliberately fan out.
@@ -45,6 +46,7 @@ RULES = [
     (r"unesco", ("unesco",)),
     (r"collection", ("collections",)),
     (r"overview|worldmark|dashboard", ("overview",)),
+    (r"logbook|onthisday", ("logbook",)),
     (r"roadtrip|(?:^|/)trips?/|trippage|triplist|tripdetail|tripcard", ("trips",)),
     (r"visit|checkin", ("visits",)),
     (r"explore|entitycard|attraction", ("explore",)),

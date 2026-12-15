@@ -276,6 +276,16 @@ if $fresh; then
   if [[ "$flights/$visits/$trips" != "10/6/2" ]]; then tail -n 60 "$state/backend.log" >&2; exit 1; fi
   printf '%s\n' "$db_key" >"$state/db-key"
 fi
+# Exercise the real history wire contract before publishing the preview, including reused databases.
+# Read-only requests: no fixture mutation and no dependence on today's anniversary count.
+curl -fsS "$url/api/v1/logbook?limit=30" | jq -e '
+  (.entries | type == "array") and (.eras | type == "array") and
+  all(.entries[]; (.occurredOn == null or (.occurredOn | type == "string")) and
+                  (.endsOn == null or (.endsOn | type == "string")))' >/dev/null
+today="$(date -u +%F)"
+curl -fsS "$url/api/v1/logbook/on-this-day?date=$today&limit=8" | jq -e --arg today "$today" '
+  .date == $today and (.entries | type == "array") and (.highlights | type == "array") and
+  all(.entries[]; (.occurredOn | type == "string"))' >/dev/null
 # Assert the old API and unscoped API do not reach this application's database.
 [[ "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/api/v1/flights")" == 404 ]]
 if [[ "$previous_scope" =~ ^/preview/p[0-9]+-[a-f0-9]{40}-[a-f0-9]{32}$ ]]; then

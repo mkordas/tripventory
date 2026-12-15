@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.ApiCallException
@@ -41,22 +42,24 @@ fun userFacingError(error: Throwable, fallback: String): UserFacingError {
 
 /** Error card with the message, the support code and a "Copy code" action; [onDismiss] adds a dismiss button. */
 @Composable
-fun ErrorBanner(error: UserFacingError, modifier: Modifier = Modifier, onDismiss: (() -> Unit)? = null) {
+fun ErrorBanner(error: UserFacingError, modifier: Modifier = Modifier, onDismiss: (() -> Unit)? = null, quiet: Boolean = false, onRetry: (() -> Unit)? = null) {
     val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    val foreground = if (quiet) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onErrorContainer
     @Suppress("DEPRECATION")
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     var copied by remember(error) { mutableStateOf(false) }
     Card(
         modifier = modifier.fillMaxWidth().testTag("error-banner"),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+        colors = CardDefaults.cardColors(containerColor = if (quiet) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.errorContainer)
     ) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 Text(
                     error.message,
                     modifier = Modifier.weight(1f).testTag("error-banner-message"),
-                    color = MaterialTheme.colorScheme.onErrorContainer
+                    color = foreground
                 )
                 onDismiss?.let { TextButton(onClick = it) { Text(strings.text(UiText.DISMISS)) } }
             }
@@ -65,7 +68,7 @@ fun ErrorBanner(error: UserFacingError, modifier: Modifier = Modifier, onDismiss
                     Text(
                         strings.text(UiText.SUPPORT_CODE, code),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        color = foreground,
                         modifier = Modifier.weight(1f, fill = false).testTag("error-banner-support-code")
                     )
                     TextButton(
@@ -76,6 +79,12 @@ fun ErrorBanner(error: UserFacingError, modifier: Modifier = Modifier, onDismiss
                         modifier = Modifier.testTag("error-banner-copy")
                     ) { Text(strings.text(if (copied) UiText.SUPPORT_CODE_COPIED else UiText.COPY_SUPPORT_CODE)) }
                 }
+            }
+            onRetry?.let { retry ->
+                TextButton(
+                    onClick = { focus.clearFocus(force = true); retry() },
+                    modifier = Modifier.align(Alignment.End).testTag("error-banner-retry")
+                ) { Text(strings.text(UiText.STATE_RETRY)) }
             }
         }
     }

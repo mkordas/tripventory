@@ -58,7 +58,10 @@ fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache? = null, onOpe
 }
 
 @Composable
-internal fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?, memory: LogbookMemoryNavigation) {
+internal fun OnThisDaySection(
+    api: LogbookApi, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?, memory: LogbookMemoryNavigation,
+    refreshKey: Int = 0, showUncachedFailure: Boolean = true
+) {
     var today by remember { mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -68,14 +71,17 @@ internal fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache?, onO
     }
     // Cancel old requests and reset state on date, API or account-cache changes.
     key(today, api, readCache) {
-        AnniversaryContent(api, today, readCache, onOpen, memory)
+        AnniversaryContent(api, today, readCache, onOpen, memory, refreshKey, showUncachedFailure)
     }
 }
 
 private const val PAGE_SIZE = 8
 
 @Composable
-private fun AnniversaryContent(api: LogbookApi, today: String, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?, memory: LogbookMemoryNavigation) {
+private fun AnniversaryContent(
+    api: LogbookApi, today: String, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?,
+    memory: LogbookMemoryNavigation, refreshKey: Int, showUncachedFailure: Boolean
+) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf(if (memory.memoryDate == today) memory.memories else OnThisDayState()) }
@@ -85,7 +91,7 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
     var cached by remember { mutableStateOf(false) }
     var attempt by remember { mutableStateOf(0) }
 
-    LaunchedEffect(attempt) {
+    LaunchedEffect(attempt, refreshKey) {
         busy = true
         failed = false
         try {
@@ -122,17 +128,17 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
             busy = false
         }
     }
-    if (!state.visible && !failed) return
+    if (!state.visible && (!failed || !showUncachedFailure)) return
 
     Card(
         modifier = Modifier.fillMaxWidth().testTag("logbook-on-this-day"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Default.DateRange, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Column(Modifier.weight(1f)) {
-                    Text(strings.text(UiTextWorld.LOGBOOK_TODAY_TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(strings.text(UiTextWorld.LOGBOOK_TODAY_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(strings.date(today), style = MaterialTheme.typography.labelMedium)
                 }
             }

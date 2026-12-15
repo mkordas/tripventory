@@ -1,9 +1,15 @@
 package io.tripventory.compose.timeline
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.Icon
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.platform.LocalFocusManager
+import io.tripventory.compose.StatIcons
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -31,7 +37,6 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.LoadingState
-import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.ScreenStateKind
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.resolveScreenState
@@ -58,6 +63,7 @@ internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, mem
 internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((from: String, to: String) -> Unit)? = null, readCache: OfflineReadCache? = null, onOpenMemory: ((AppRoute) -> Unit)? = null, memory: LogbookMemoryNavigation = remember { LogbookMemoryNavigation() }) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
     var state by memory::logbookState
     var error by remember { mutableStateOf<UserFacingError?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
@@ -73,40 +79,52 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
             throw cancelled
         } catch (failure: Exception) {
             error = userFacingError(failure, strings.text(UiText.GENERIC_ERROR))
-            state = state.copy(loaded = true)
+            // A failed load is not a successful empty page. Re-entering the route retries it.
+            state = state.copy(loaded = false)
         }
     }
 
-    Column(Modifier.fillMaxWidth().testTag("logbook-panel"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(strings.text(UiTextWorld.LOGBOOK_TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+    Column(Modifier.fillMaxWidth().testTag("logbook-panel"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(strings.text(UiTextWorld.LOGBOOK_TITLE), modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             TextButton(onClick = onBack, modifier = Modifier.testTag("logbook-back")) { Text(strings.text(UiTextWorld.LOGBOOK_BACK)) }
         }
-        Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall)
-        OnThisDaySection(api, readCache, onOpenMemory, memory)
-        if (onWrapUp != null) {
+        Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OnThisDaySection(api, readCache, onOpenMemory, memory,
+            refreshKey = attempt, showUncachedFailure = state.loaded && error == null)
+        if (onWrapUp != null && state.loaded && state.entries.isNotEmpty()) {
+            var expanded by remember { mutableStateOf(false) }
             var from by remember { mutableStateOf("") }
             var to by remember { mutableStateOf("") }
-            io.tripventory.compose.StepDateRangeField(from, to, { f, t -> from = f; to = t }, strings.text(UiTextWorld.LOGBOOK_WRAP_UP), "logbook-wrap-range", Modifier.fillMaxWidth())
-            if (from.isNotBlank()) {
-                Button(onClick = { onWrapUp(from, to.ifBlank { from }) }, modifier = Modifier.testTag("logbook-wrap-go")) { Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP_GO)) }
+            TextButton(
+                onClick = { focus.clearFocus(force = true); expanded = !expanded },
+                modifier = Modifier.testTag("logbook-wrap-toggle")
+            ) {
+                Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP), modifier = Modifier.padding(start = 8.dp))
+            }
+            if (expanded) {
+                io.tripventory.compose.StepDateRangeField(from, to, { f, t -> from = f; to = t }, strings.text(UiTextWorld.LOGBOOK_WRAP_UP), "logbook-wrap-range", Modifier.fillMaxWidth())
+                if (from.isNotBlank()) {
+                    Button(onClick = { focus.clearFocus(force = true); onWrapUp(from, to.ifBlank { from }) }, modifier = Modifier.testTag("logbook-wrap-go")) { Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP_GO)) }
+                }
             }
         }
         if (state.eras.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()).testTag("logbook-eras"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 state.eras.forEach { era ->
-                    FilterChip(selected = state.year == era.year, onClick = { state = state.selectYear(era.year) }, label = { Text("${era.year} · ${era.cumulativeItems}") })
+                    FilterChip(selected = state.year == era.year, onClick = { focus.clearFocus(force = true); error = null; state = state.selectYear(era.year) }, label = { Text("${era.year} · ${era.cumulativeItems}") })
                 }
             }
             val shown = state.year?.let { y -> state.eras.firstOrNull { it.year == y } }
             if (shown != null) Text(strings.text(UiTextWorld.LOGBOOK_ERA_TOTAL, shown.year, shown.items), style = MaterialTheme.typography.labelMedium)
         }
         // A failed first page is a retryable error, never an empty logbook (TV-403).
-        when (resolveScreenState(count = if (state.loaded || state.entries.isNotEmpty()) state.entries.size else null, loading = !state.loaded, error = error)) {
+        when (resolveScreenState(count = if (state.loaded || state.entries.isNotEmpty()) state.entries.size else null, loading = !state.loaded && error == null, error = error)) {
             ScreenStateKind.LOADING -> LoadingState()
-            ScreenStateKind.ERROR -> error?.let { RetryState(it, onRetry = { error = null; state = state.copy(loaded = false); attempt++ }) }
+            ScreenStateKind.ERROR -> error?.let { ErrorBanner(it, quiet = true, onRetry = { error = null; state = state.copy(loaded = false); attempt++ }) }
             ScreenStateKind.EMPTY -> Text(strings.text(UiTextWorld.LOGBOOK_EMPTY), modifier = Modifier.testTag("logbook-empty"))
-            else -> error?.let { ErrorBanner(it) }
+            else -> error?.let { ErrorBanner(it, quiet = true) }
         }
         state.entries.forEach { entry -> key(entry.activityId) { LogbookRow(entry, logbookRoute(entry)?.takeIf { onOpenMemory != null }?.let { route -> { onOpenMemory?.invoke(route) } }) } }
         if (state.canLoadMore) {
@@ -117,11 +135,21 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
                     val forYear = state.year
                     loadingMore = true
                     scope.launch {
-                        runCatching { api.page(cursor, forYear) }
-                            // Ignore a page that belongs to a year the user has since left.
-                            .onSuccess { if (state.year == forYear && state.nextCursor == cursor) { state = state.withPage(it, append = true); error = null } }
-                            .onFailure { error = userFacingError(it, strings.text(UiText.GENERIC_ERROR)) }
-                        loadingMore = false
+                        try {
+                            val page = api.page(cursor, forYear)
+                            if (state.year == forYear && state.nextCursor == cursor) {
+                                state = state.withPage(page, append = true)
+                                error = null
+                            }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (failure: Exception) {
+                            if (state.year == forYear && state.nextCursor == cursor) {
+                                error = userFacingError(failure, strings.text(UiText.GENERIC_ERROR))
+                            }
+                        } finally {
+                            loadingMore = false
+                        }
                     }
                 },
                 modifier = Modifier.testTag("logbook-load-more")
@@ -134,12 +162,18 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
 private fun LogbookRow(entry: LogbookEntryDto, onOpen: (() -> Unit)?) {
     val strings = LocalUiStrings.current
     val kind = strings.text(when (entry.kind) { "FLIGHT" -> UiTextWorld.LOGBOOK_KIND_FLIGHT; "TRIP" -> UiTextWorld.LOGBOOK_KIND_TRIP; else -> UiTextWorld.LOGBOOK_KIND_VISIT })
-    val date = listOfNotNull(entry.occurredOn, entry.endsOn?.takeIf { it != entry.occurredOn }).joinToString(" – ").ifBlank { strings.text(UiTextWorld.ROAD_UNDATED) }
+    val date = listOfNotNull(entry.occurredOn, entry.endsOn?.takeIf { it != entry.occurredOn }).joinToString(" – ") { strings.date(it) }.ifBlank { strings.text(UiTextWorld.ROAD_UNDATED) }
     val content: @Composable () -> Unit = {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("$kind · ${entry.title}", fontWeight = FontWeight.SemiBold)
-                Text(listOfNotNull(date, entry.subtitle?.takeIf { entry.kind == "FLIGHT" }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(when (entry.kind) {
+                "FLIGHT" -> StatIcons.FlightTakeoff
+                "TRIP" -> StatIcons.Navigation
+                else -> StatIcons.Place
+            }, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(kind, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(entry.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(listOfNotNull(date, entry.subtitle?.takeIf { entry.kind == "FLIGHT" && it.isNotBlank() }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (entry.relations.isNotEmpty()) {
                     Text(
                         strings.text(UiTextWorld.LOGBOOK_LINKED, entry.relations.joinToString { it.relatedTitle ?: it.relatedKind }),
@@ -153,7 +187,9 @@ private fun LogbookRow(entry: LogbookEntryDto, onOpen: (() -> Unit)?) {
     }
     val modifier = Modifier.fillMaxWidth().testTag("logbook-entry")
     // One whole-row button (no nested targets); a row whose record id is unknown stays readable but is not a button.
-    if (onOpen == null) Card(modifier) { content() } else Card(onClick = onOpen, modifier = modifier) { content() }
+    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+    if (onOpen == null) Card(modifier, colors = colors) { content() }
+    else Card(onClick = onOpen, modifier = modifier, colors = colors) { content() }
 }
 
 /** The record a Logbook row opens; null when the row carries no usable id (never guessed from names). */
