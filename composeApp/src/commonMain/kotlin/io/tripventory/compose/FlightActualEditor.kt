@@ -33,19 +33,21 @@ internal fun FlightActualEditor(
     compact: Boolean = false
 ) {
     if (flight.status == "CANCELLED") return
+    val canChangeStatus = flight.status != "COMPLETED" && flight.status != "DIVERTED"
+    val canEditDiversion = canChangeStatus || flight.status == "DIVERTED"
     var editing by remember(flight.id) { mutableStateOf(false) }
     var departureLocal by remember(flight.id) { mutableStateOf(flight.actualDepartureLocal.orEmpty()) }
     var departureOffset by remember(flight.id) { mutableStateOf(flight.actualDepartureOffset.orEmpty()) }
     var arrivalLocal by remember(flight.id) { mutableStateOf(flight.actualArrivalLocal.orEmpty()) }
     var arrivalOffset by remember(flight.id) { mutableStateOf(flight.actualArrivalOffset.orEmpty()) }
     var aircraft by remember(flight.id) { mutableStateOf(flight.actualAircraftRegistration.orEmpty()) }
-    var divertedTo by remember(flight.id) { mutableStateOf(flight.actualDestinationIata.orEmpty()) }
+    var divertedTo by remember(flight.id, flight.rowVersion) { mutableStateOf(flight.actualDestinationIata.orEmpty().takeIf { canEditDiversion }.orEmpty()) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilledTonalButton(onClick = { editing = !editing }, modifier = (if (compact) Modifier else Modifier.fillMaxWidth()).testTag("flight-actual-toggle")) {
                 Text(if (editing) strings.text(UiTextAviation.ACTUAL_DETAILS_CLOSE) else strings.text(UiTextAviation.ACTUAL_DETAILS_OPEN))
             }
-            if (compact) TextButton(onClick = { onCancel(flight) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(strings.text(UiText.MARK_CANCELLED)) }
+            if (compact && canChangeStatus) TextButton(onClick = { onCancel(flight) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(strings.text(UiText.MARK_CANCELLED)) }
         }
         if (editing) {
             Text(strings.text(UiTextAviation.ACTUAL_DEPARTURE, flight.departureZone), style = MaterialTheme.typography.labelMedium)
@@ -55,13 +57,14 @@ internal fun FlightActualEditor(
             OutlinedTextField(arrivalLocal, { arrivalLocal = it }, label = { Text(strings.text(UiText.LOCAL_ARRIVAL_FORMAT)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-arrival-local"))
             OutlinedTextField(arrivalOffset, { arrivalOffset = it }, label = { Text(strings.text(UiText.UTC_OFFSET)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-arrival-offset"))
             OutlinedTextField(aircraft, { aircraft = it }, label = { Text(strings.text(UiText.AIRCRAFT_OPTIONAL)) }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(divertedTo, { divertedTo = it.uppercase() }, label = { Text(strings.text(UiText.DIVERTED_IATA)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-destination"))
+            if (canEditDiversion) OutlinedTextField(divertedTo, { divertedTo = it.uppercase().take(3) }, label = { Text(strings.text(UiText.DIVERTED_IATA)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-destination"))
             Button(
                 onClick = { onComplete(flight, FlightCompletionInput(departureLocal, departureOffset, arrivalLocal, arrivalOffset, aircraft, divertedTo)) },
-                enabled = departureLocal.isNotBlank() && departureOffset.isNotBlank() && arrivalLocal.isNotBlank() && arrivalOffset.isNotBlank(),
+                enabled = departureLocal.isNotBlank() && departureOffset.isNotBlank() && arrivalLocal.isNotBlank() && arrivalOffset.isNotBlank() &&
+                    (divertedTo.isBlank() && flight.status != "DIVERTED" || divertedTo.matches(Regex("[A-Z]{3}"))),
                 modifier = Modifier.fillMaxWidth().testTag("flight-actual-save")
             ) { Text(if (divertedTo.isBlank()) strings.text(UiText.SAVE_COMPLETED) else strings.text(UiText.SAVE_DIVERTED)) }
         }
-        if (!compact) TextButton(onClick = { onCancel(flight) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(strings.text(UiText.MARK_CANCELLED)) }
+        if (!compact && canChangeStatus) TextButton(onClick = { onCancel(flight) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(strings.text(UiText.MARK_CANCELLED)) }
     }
 }

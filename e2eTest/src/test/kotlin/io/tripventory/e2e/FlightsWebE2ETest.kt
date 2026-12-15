@@ -35,7 +35,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         locator.scrollComposeIntoView()
     }
 
-    private fun openSeededFlight() {
+    private fun openSeededFlight(expectedStatus: String = "ARRIVED") {
         page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
         // The clickable card merges its child semantics on Web. Locate the card by its
@@ -47,7 +47,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().contains("#/flights/") }
         page.locator("#flight-detail-number").waitFor()
         page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("ARRIVED", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText(expectedStatus, Page.GetByTextOptions().setExact(true)).waitFor()
     }
 
     @Test
@@ -139,6 +139,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(originBounds.x - phoneHeader.x >= 0 && destinationBounds.x + destinationBounds.width <= phoneHeader.x + phoneHeader.width + 1, "Route stays inside the padded header")
         val mobileMap = page.locator("#flight-detail-map")
         mobileMap.waitFor()
+        page.locator("#flight-map-label-KRK").waitFor()
+        page.locator("#flight-map-label-FRA").waitFor()
         assertTrue(mobileMap.boundingBox()!!.y >= phoneHeader.y + phoneHeader.height, "Mobile map must remain below the route")
         captureEvidence("flight-detail-phone-dark")
         revealBelow(country)
@@ -156,8 +158,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
         }
-        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        openSeededFlight()
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", status = "PLANNED")
+        openSeededFlight("SCHEDULED")
         val departure = page.locator("#airport-card-KRK")
         departure.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
@@ -187,9 +189,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val edit = page.locator("#flight-actual-toggle")
         revealBelow(edit)
         edit.clickCompose()
+        revealBelow(page.locator("#flight-actual-departure-local"))
+        page.fillCompose("Local departure (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T08:00:00")
+        revealBelow(page.locator("#flight-actual-departure-offset"))
+        page.fillCompose("Actual departure UTC offset", "+02:00")
         val arrival = page.locator("#flight-actual-arrival-local")
         revealBelow(arrival)
         page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T10:10:00")
+        revealBelow(page.locator("#flight-actual-arrival-offset"))
+        page.fillCompose("Actual arrival UTC offset", "+02:00")
         val actualDestination = page.locator("#flight-actual-destination")
         revealBelow(actualDestination)
         page.fillCompose("Actual destination IATA, only if diverted", "CDG")
@@ -199,7 +207,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             { it.request().method() == "PATCH" && it.url().contains("/api/v1/flights/") },
             { save.clickCompose() }
         )
-        assertTrue(correction.ok(), "Flight correction must be accepted by the real API")
+        assertTrue(correction.ok(), "Flight correction must be accepted by the real API: ${correction.status()} ${correction.text()}")
         // Reload only after persistence, not while the correction is in flight.
         page.reload()
         page.locator("#flight-detail-number").waitFor()
