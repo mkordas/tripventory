@@ -59,7 +59,10 @@ def inspect(path):
                 country_counts[country] += 1
             if not re.fullmatch(r"[A-Z][A-Z0-9_]*", category):
                 errors.append(f"line {line}: invalid category code")
-            if source.startswith("catalogue:"):
+            if source == "nomination:editorial":
+                if any(scores):
+                    errors.append(f"line {line}: verify nomination source before scoring")
+            elif source.startswith("catalogue:"):
                 if source != f"catalogue:{key}":
                     errors.append(f"line {line}: reuse canonical catalogue slug")
             else:
@@ -69,7 +72,7 @@ def inspect(path):
                 except ValueError:
                     valid_url = False
                 if not valid_url:
-                    errors.append(f"line {line}: source must be catalogue:ID or HTTPS URL")
+                    errors.append(f"line {line}: source must be catalogue:ID, HTTPS URL or nomination:editorial")
             names = [name] + (aliases.split("|") if aliases else [])
             for label in names:
                 norm = normalized(label)
