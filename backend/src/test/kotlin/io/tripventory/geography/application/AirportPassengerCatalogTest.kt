@@ -23,7 +23,7 @@ class AirportPassengerCatalogTest {
 
     @Test
     fun rejectsBadRows() {
-        listOf("AT\t1\t2023\ts", "ATL\t0\t2023\ts", "ATL\tx\t2023\ts", "ATL\t5\t1800\ts", "ATL\t5\t2023\t", "ATL\t5\t2023")
+        listOf("AT\t1\t2023\ts", "ATL\t0\t2023\ts", "ATL\t-1\t2023\thttps://example.org", "ATL\tx\t2023\ts", "ATL\t5\t1800\ts", "ATL\t5\t2023\t", "ATL\t5\t2023")
             .forEach { row -> assertThrows<IllegalArgumentException>(row) { AirportPassengerCatalog.parse(header + row + "\n") } }
         assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "ATL\t5\t2023\ts\nATL\t6\t2023\ts\n") }
         assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse("code\tn\n") }
@@ -221,6 +221,17 @@ class AirportPassengerCatalogTest {
             assertEquals(2025, figure.year, code)
             assertEquals("https://doi.org/10.25318/2310025301-eng", figure.source, code)
         }
+    }
+
+    @Test
+    fun documentedZeroIsARealObservationNotAnUnknownOrNegativeCount() {
+        val source = "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master"
+        val row = AirportPassengerCatalog.parse(header + "LUG\t0\t2025\t$source\n").single()
+        assertEquals(0L, row.passengers)
+        assertEquals(2025, row.year)
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LUG\t0\t2025\twikidata\n") }
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        assertEquals(row, AirportPassengerCatalog.parse(text).single { it.iataCode == "LUG" })
     }
 
     @Test

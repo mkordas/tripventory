@@ -22,7 +22,9 @@ enum class AirportRarityExplanation {
     PASSENGER_BASE,
     HUB_CAPPED,
     EXTREMITY_PROMOTED,
-    HUB_CAPPED_EXTREMITY_PROMOTED
+    HUB_CAPPED_EXTREMITY_PROMOTED,
+    /** A reported zero is not missing data and must not earn a rarity tier. */
+    ZERO_PASSENGERS
 }
 
 /** Everything AirportRarity v2 reads. `null` always means unknown, which never demotes or promotes an airport. */
@@ -78,6 +80,9 @@ object AirportRarityV2 {
         }
         if (inputs.scheduledService == false) {
             return AirportRarityAssessment(null, false, traits, AirportRarityExplanation.NOT_COMMERCIAL)
+        }
+        if (inputs.annualPassengers == 0L) {
+            return AirportRarityAssessment(null, false, traits, AirportRarityExplanation.ZERO_PASSENGERS)
         }
         val base = AirportRarity.of(inputs.annualPassengers)?.tier
             ?: return AirportRarityAssessment(null, false, traits, AirportRarityExplanation.NO_PASSENGER_FIGURE)

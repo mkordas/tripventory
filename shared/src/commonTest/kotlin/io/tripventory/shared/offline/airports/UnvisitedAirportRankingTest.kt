@@ -44,6 +44,17 @@ class UnvisitedAirportRankingTest {
     }
 
     @Test
+    fun zeroSurvivesOfflineRoundTripButIsNotRanked() {
+        val zero = airport("LUG", passengers = 0, year = 2025)
+        val decoded = assertNotNull(AirportSnapshotCodec.decode(AirportSnapshotCodec.encode(snapshot("zero", zero, noData))))
+        assertEquals(0L, decoded.airports[0].annualPassengers)
+        assertEquals(2025, decoded.airports[0].passengersYear)
+        assertNull(decoded.airports[1].annualPassengers)
+        assertEquals(emptyList(), UnvisitedAirportRanking.top(decoded.airports, emptySet()))
+        assertNull(AirportRarity.of(decoded.airports[0]))
+    }
+
+    @Test
     fun codecKeepsPassengerFiguresAndStillReadsLegacyCopies() {
         val encoded = AirportSnapshotCodec.encode(snapshot("v1", atl, noData))
         val decoded = assertNotNull(AirportSnapshotCodec.decode(encoded))

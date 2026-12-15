@@ -314,6 +314,7 @@ object UiTextAviation {
     const val FLIGHT_NUMBER_MODE_HINT = "flight.number_mode_hint"
     const val AIRPORT_RARITY_PASSENGERS = "airport.rarity.passengers"
     const val AIRPORT_RARITY_PASSENGERS_TINY = "airport.rarity.passengers_tiny"
+    const val AIRPORT_RARITY_PASSENGERS_ZERO = "airport.rarity.passengers_zero"
     const val AIRPORT_COLLECTOR_GATEWAY = "airport.collector.gateway"
     const val AIRPORT_COLLECTOR_TRANSIT = "airport.collector.transit"
     const val AIRPORT_COLLECTOR_GROUND = "airport.collector.ground"

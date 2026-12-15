@@ -364,16 +364,18 @@ def audit(root, as_of):
     unique(passengers, lambda r: r["iata"], "PASSENGER_IATA")
     record("PASSENGER_EMPTY", bool(passengers), "Passenger snapshot is empty")
     for row in passengers:
-        record("PASSENGER_ROW", bool(re.fullmatch(r"[A-Z0-9]{3}", row["iata"])) and int(row["passengers"]) > 0
+        record("PASSENGER_ROW", bool(re.fullmatch(r"[A-Z0-9]{3}", row["iata"])) and int(row["passengers"]) >= 0
+               and (int(row["passengers"]) != 0 or bool(re.fullmatch(r"https://[^\s]+", row["source"])))
                and 1990 <= int(row["year"]) <= as_of.year and bool(row["source"]), row["iata"])
     metrics["airport_passenger_records"] = len(passengers)
     metrics["airport_passenger_years"] = dict(collections.Counter(int(r["year"]) for r in passengers))
     stale = sum(int(r["year"]) < as_of.year - 3 for r in passengers)
-    very_low = sum(int(r["passengers"]) <= 10 for r in passengers)
+    very_low = sum(0 < int(r["passengers"]) <= 10 for r in passengers)
+    metrics["airport_passenger_documented_zero_rows"] = sum(int(r["passengers"]) == 0 for r in passengers)
     metrics["airport_passenger_stale"] = stale
     metrics["airport_passenger_at_most_ten"] = very_low
     record("PASSENGER_FRESHNESS", not stale, f"{stale} passenger figures are more than three calendar years old", review=True)
-    record("PASSENGER_LOW_OUTLIERS", not very_low, f"{very_low} figures have at most ten annual passengers; verify metric and service", review=True)
+    record("PASSENGER_LOW_OUTLIERS", not very_low, f"{very_low} positive figures have at most ten annual passengers; verify metric and service", review=True)
     direct_sources = sum(bool(re.fullmatch(r"https://[^\s]+", r["source"])) for r in passengers)
     metrics["airport_passenger_direct_source_rows"] = direct_sources
     metrics["airport_passenger_without_direct_source"] = len(passengers) - direct_sources

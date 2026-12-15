@@ -152,7 +152,11 @@ internal fun UiStrings.collectorStateLabel(state: AirportCollectorState): String
 
 /** "About 2.7M passengers a year (2023)", worded like the country visitors line; no year is shown when the figure has none. */
 internal fun UiStrings.passengersLine(passengers: Long, year: Int?): String {
-    val line = if (passengers < 100) text(UiTextAviation.AIRPORT_RARITY_PASSENGERS_TINY) else text(UiTextAviation.AIRPORT_RARITY_PASSENGERS, compactVisitors(passengers))
+    val line = when {
+        passengers == 0L -> text(UiTextAviation.AIRPORT_RARITY_PASSENGERS_ZERO)
+        passengers < 100 -> text(UiTextAviation.AIRPORT_RARITY_PASSENGERS_TINY)
+        else -> text(UiTextAviation.AIRPORT_RARITY_PASSENGERS, compactVisitors(passengers))
+    }
     return if (year != null) "$line ($year)" else line
 }
 

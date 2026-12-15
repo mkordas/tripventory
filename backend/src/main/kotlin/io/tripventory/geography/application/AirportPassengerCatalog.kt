@@ -46,11 +46,14 @@ object AirportPassengerCatalog {
             val iata = row[0].trim().uppercase()
             require(Regex("[A-Z0-9]{3}").matches(iata)) { "airport-passengers.tsv row $lineNo: bad IATA code" }
             require(seen.add(iata)) { "airport-passengers.tsv row $lineNo: duplicate $iata" }
-            val passengers = row[1].trim().toLongOrNull()?.takeIf { it > 0 }
+            val passengers = row[1].trim().toLongOrNull()?.takeIf { it >= 0 }
                 ?: throw IllegalArgumentException("airport-passengers.tsv row $lineNo: bad passenger count")
             val year = row[2].trim().toIntOrNull()?.takeIf { it in 1990..2100 }
                 ?: throw IllegalArgumentException("airport-passengers.tsv row $lineNo: bad year")
             val source = row[3].trim().also { require(it.isNotEmpty()) { "airport-passengers.tsv row $lineNo: missing source" } }
+            require(passengers != 0L || Regex("https://[^\\s]+").matches(source)) {
+                "airport-passengers.tsv row $lineNo: zero requires a direct source"
+            }
             eurostatIcao(source, year) // Reject malformed source identity before any database reconciliation.
             AirportPassengerFigure(iata, passengers, year, source)
         }
