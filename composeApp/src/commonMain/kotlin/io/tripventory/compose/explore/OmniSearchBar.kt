@@ -537,7 +537,7 @@ internal fun OmniSearchResultRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (item.unescoKind != null) {
+        if (item.artKey != null || item.unescoKind != null) {
             PlaceArt(item.artKey, CollectibleCategory.fromPlaceCode(item.attractionCategory),
                 if (item.visited) InkState.INKED else InkState.GHOST, 48.dp)
         } else item.emblem?.let { emblem ->

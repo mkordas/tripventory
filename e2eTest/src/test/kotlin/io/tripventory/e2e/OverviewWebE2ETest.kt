@@ -390,6 +390,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#entity-no-visits").waitFor()
+        page.locator("#entity-place-art").waitFor()
+        captureEvidence("signature-matterhorn-ghost-detail-dark")
 
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-sheet").waitFor()
@@ -399,6 +401,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         sides.nth(1).clickCompose()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
+        page.locator("#entity-place-art").waitFor()
+        captureEvidence("signature-matterhorn-inked-detail-dark")
         // One visit that lists both countries, not one visit per country.
         page.locator("#entity-visit-sides").waitFor()
         assertEquals(1, page.locator("#entity-visit").count())

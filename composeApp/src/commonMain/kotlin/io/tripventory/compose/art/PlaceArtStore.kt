@@ -66,11 +66,18 @@ class PlaceArtStore(
     val cachedDrawingCount: Int get() = drawingCache.size
     val cachedChunkCount: Int get() = chunkCache.size
 
-    fun cachedOrNull(artKey: String): PlaceArtDrawing? = touchDrawing(artKey)
+    fun cachedOrNull(artKey: String): PlaceArtDrawing? = canonicalArtKey(artKey)?.let(::touchDrawing)
+
+    // The initial Taj Mahal fixture predates the catalogue's canonical sight key.
+    private fun canonicalArtKey(artKey: String?): String? = when (val key = artKey?.trim()) {
+        null, "" -> null
+        "sight-taj-mahal", "unesco-252" -> "unesco-0252"
+        else -> key
+    }
 
     /** Synchronous lookup for JVM/Android/iOS and rasterization; returns null on Web/Wasm if not cached. */
     fun getSyncOrNull(artKey: String?): PlaceArtDrawing? {
-        val key = artKey?.trim().takeUnless { it.isNullOrEmpty() } ?: return null
+        val key = canonicalArtKey(artKey) ?: return null
         touchDrawing(key)?.let { return it }
         val idx = loadIndexSyncOrNull() ?: return null
         val entry = idx.entryFor(key) ?: return null
@@ -87,7 +94,7 @@ class PlaceArtStore(
 
     /** Asynchronous lookup for every platform including Web/Wasm. */
     suspend fun get(artKey: String?): PlaceArtDrawing? {
-        val key = artKey?.trim().takeUnless { it.isNullOrEmpty() } ?: return null
+        val key = canonicalArtKey(artKey) ?: return null
         touchDrawing(key)?.let { return it }
         val idx = loadIndex() ?: return null
         val entry = idx.entryFor(key) ?: return null

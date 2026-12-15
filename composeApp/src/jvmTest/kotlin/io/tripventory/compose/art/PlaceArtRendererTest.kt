@@ -52,6 +52,13 @@ class PlaceArtRendererTest {
         val indexFile = File(artDir, PlaceArtPackIndex.INDEX_FILE_NAME)
         assertTrue(indexFile.isFile, "Expected compiled pack index at ${indexFile.absolutePath}")
         val index = PlaceArtPackIndex.decode(indexFile.readBytes())
+        val compiled = PlaceArtPack.write(fixtureKeys.map { key ->
+            PlaceArtSvgSubset.parse(key, File(locateFixturesDir(), "$key.svg").readText(Charsets.UTF_8))
+        })
+        assertTrue(compiled.indexBytes.contentEquals(indexFile.readBytes()), "Bundled index is stale")
+        for (chunk in compiled.chunks) {
+            assertTrue(chunk.bytes.contentEquals(File(artDir, chunk.fileName).readBytes()), "Bundled chunk ${chunk.fileName} is stale")
+        }
         assertEquals(fixtureKeys, index.artKeys())
         for (i in 0 until index.chunkCount) {
             val chunkFile = File(artDir, PlaceArtPackIndex.chunkFileName(i))
@@ -59,6 +66,8 @@ class PlaceArtRendererTest {
             assertTrue(chunkFile.length() < PlaceArtPack.MAX_ALLOWED_CHUNK_BYTES, "Chunk exceeds 512 KB cap")
         }
         val store = PlaceArtStore.default
+        assertEquals(store.getSyncOrNull("unesco-0252"), store.getSyncOrNull("sight-taj-mahal"))
+        assertEquals(store.getSyncOrNull("unesco-0252"), store.getSyncOrNull("unesco-252"))
         for (key in fixtureKeys) {
             assertNotNull(store.getSyncOrNull(key), "Default bundled store should resolve '$key'")
         }

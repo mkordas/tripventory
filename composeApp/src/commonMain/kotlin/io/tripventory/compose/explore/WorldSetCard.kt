@@ -255,7 +255,7 @@ internal fun WorldSetCard(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (member.unescoKind != null) PlaceArt(
+                            if (member.artKey != null || member.unescoKind != null) PlaceArt(
                                 artKey = member.artKey,
                                 category = CollectibleCategory.fromPlaceCode(member.categoryCode),
                                 state = if (member.visited) InkState.INKED else InkState.GHOST,
