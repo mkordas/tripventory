@@ -86,6 +86,7 @@ import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.AppRoutes
 import io.tripventory.shared.domain.SavedFlightFilter
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 
@@ -326,8 +327,17 @@ fun App(
         }
     }
     val airportRevision by airportCatalogue.revision.collectAsState()
-    val airportCounters by produceState(emptyMap<String, AirportCounters>(), airportCatalogue, airportRevision, pendingMutations.size, state.savedFlights.size, route is AppRoute.FlightDetail) {
-        if (route is AppRoute.FlightDetail) value = loadAirportCounters(airportCatalogue.all(), readCache, offlineOutbox)
+    // The account-scoped cache revision tracks successful flight/visit writes even when their counts do not change.
+    val airportCounters by androidx.compose.runtime.key(accountNamespace) {
+        produceState(emptyMap<String, AirportCounters>(), airportCatalogue, airportRevision, offlineCopyStatus.worldmarkRevision, pendingMutations, state.savedFlights, route is AppRoute.FlightDetail) {
+            if (route is AppRoute.FlightDetail) {
+                val counters = loadAirportCounters(airportCatalogue.all(), readCache, offlineOutbox)
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                value = counters
+            } else {
+                value = emptyMap()
+            }
+        }
     }
     val airportsByIata by produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, airportRevision, selectedDestination == AppDestination.FLIGHTS) {
         if (selectedDestination == AppDestination.FLIGHTS) bestEffort { value = airportCatalogue.all().associateBy { it.iataCode } }

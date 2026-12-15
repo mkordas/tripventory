@@ -217,6 +217,8 @@ abstract class WebE2ESupport {
             "Actual arrival UTC offset" -> "flight-actual-arrival-offset"
             "Search airports" -> "airport-search"
             "Search flights" -> "flight-filter-search"
+            "Booking code" -> "flight-detail-booking-field"
+            "Actual destination IATA, only if diverted" -> "flight-actual-destination"
             "Search countries, cities, sights or airports" -> "explore-omni-search"
             else -> error("No stable Compose test tag mapped for field '$label'")
         }
@@ -263,8 +265,8 @@ abstract class WebE2ESupport {
     }
 
     /** Seeds one flight through the real API so list and detail tests do not depend on provider search. */
-    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String) {
-        val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"COMPLETED"}}"""
+    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String, timePrecision: String = "EXACT_INSTANT") {
+        val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"COMPLETED","timePrecision":"$timePrecision"}}"""
         val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/flights/manual"))
             .timeout(Duration.ofSeconds(10))
             .header("Content-Type", "application/json")

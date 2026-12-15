@@ -149,6 +149,82 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
+    fun `flight detail adapts across widths and keeps booking and corrected duration coherent`() = withFailureArtifact {
+        page.route("https://api.open-meteo.com/**") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
+        }
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        openSeededFlight()
+        val departure = page.locator("#airport-card-KRK")
+        departure.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        page.locator("#airport-card-FRA").waitFor()
+
+        page.setViewportSize(800, 900)
+        page.locator("#flight-header-compact").waitFor()
+        page.locator("#flight-detail-route-horizontal").waitFor()
+        val header = page.locator("#flight-detail-header").boundingBox()!!
+        assertTrue(header.width <= 800)
+        val mediumMap = page.locator("#flight-detail-map")
+        mediumMap.waitFor()
+        assertTrue(mediumMap.boundingBox()!!.y >= header.y + header.height)
+
+        page.setViewportSize(300, 844)
+        page.locator("#flight-detail-route-stacked").waitFor()
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 300)
+        page.setViewportSize(1440, 1000)
+        page.locator("#flight-header-wide").waitFor()
+
+        page.locator("#flight-detail-booking-edit").clickCompose()
+        page.locator("#flight-detail-booking-field").waitFor()
+        page.fillCompose("Booking code", "ABC123")
+        page.locator("#flight-detail-booking-save").clickCompose()
+        page.locator("#flight-detail-booking").waitFor()
+        page.getByText("ABC123", Page.GetByTextOptions().setExact(true)).waitFor()
+
+        val edit = page.locator("#flight-actual-toggle")
+        revealBelow(edit)
+        edit.clickCompose()
+        val arrival = page.locator("#flight-actual-arrival-local")
+        revealBelow(arrival)
+        page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T10:10:00")
+        val actualDestination = page.locator("#flight-actual-destination")
+        revealBelow(actualDestination)
+        page.fillCompose("Actual destination IATA, only if diverted", "CDG")
+        val save = page.locator("#flight-actual-save")
+        revealBelow(save)
+        save.clickCompose()
+        // The flight count is unchanged; the actual endpoint and elapsed duration must update.
+        page.reload()
+        page.locator("#flight-detail-number").waitFor()
+        page.locator("#airport-card-CDG").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        page.locator("#flight-map-label-CDG").waitFor()
+        assertEquals(0, page.locator("#airport-card-FRA").count())
+        page.getByText("2h 10m", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.locator("#flight-detail-booking").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `date only flight remains readable with unavailable offline catalogue`() = withFailureArtifact {
+        // A syntactically valid but empty snapshot is rejected by the catalogue; no fabricated airport coordinates.
+        page.route("**/api/v1/airports/snapshot") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setBody("""{"version":"empty-fixture","airports":[]}"""))
+        }
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01", "2020-05-01", timePrecision = "DATE_ONLY")
+        openSeededFlight()
+        page.locator("#flight-detail-route-horizontal").waitFor()
+        revealBelow(page.locator("#flight-detail-date-only-note"))
+        assertEquals(0, page.locator("#flight-detail-duration").count())
+        assertEquals(0, page.locator("#flight-detail-map").count())
+        assertEquals(0, page.locator("#flight-actual-toggle").count())
+        assertEquals(0, page.locator("#airport-card-KRK").count())
+    }
+
+    @Test
     fun `my flights has its filters on top and no separate history timeline`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")

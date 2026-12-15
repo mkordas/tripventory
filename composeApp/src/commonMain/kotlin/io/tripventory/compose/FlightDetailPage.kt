@@ -67,7 +67,6 @@ import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.domain.TimeZoneChange
 import io.tripventory.shared.domain.formatDuration
 import io.tripventory.shared.domain.formatUtcOffset
-import io.tripventory.shared.domain.parseInstantMillis
 import io.tripventory.shared.flight.FlightRouteInput
 import io.tripventory.shared.flight.FlightRouteMap
 import io.tripventory.shared.flight.FlightRouteMapBuilder
@@ -171,15 +170,11 @@ private fun FlightHeaderCard(
     routeMap: FlightRouteMap, heroWide: Boolean, onOpenPlace: ((String) -> Unit)? = null
 ) {
     val airline = if (namesLoaded) FlightReferenceNames.airlineName(flight.carrierCode, flight.flightNumber) else null
-    val departureMillis = flight.scheduledDepartureInstant?.let(::parseInstantMillis)
-    val arrivalMillis = flight.scheduledArrivalInstant?.let(::parseInstantMillis)
-    val zone = runCatching { TimeZone.of(flight.departureZone) }.getOrElse { TimeZone.currentSystemDefault() }
+    val zone = runCatching { TimeZone.of(flight.actualDepartureZone ?: flight.departureZone) }.getOrElse { TimeZone.currentSystemDefault() }
     val today = Clock.System.now().toLocalDateTime(zone).date
     val departureDate = departureLocal?.substringBefore('T')?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val countdown = departureDate?.let { flightRelativeDateLabel(it, today, flight.status, strings) }
-    val duration = if (departureMillis != null && arrivalMillis != null && arrivalMillis > departureMillis) {
-        formatDuration((arrivalMillis - departureMillis) / 60_000)
-    } else null
+    val duration = flightHeaderDuration(flight)
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -242,7 +237,7 @@ private fun FlightHeaderCard(
 @Composable
 private fun FlightHeaderRoute(
     origin: String, destination: String, airports: Map<String, AirportSnapshotEntryDto>,
-    counters: Map<String, AirportCounters>, departure: String, arrival: String, duration: String?,
+    counters: Map<String, AirportCounters>, departure: String, arrival: String, duration: FlightHeaderDuration?,
     strings: UiStrings, modifier: Modifier, onOpenPlace: ((String) -> Unit)?, wide: Boolean
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
@@ -268,7 +263,7 @@ private fun FlightHeaderRoute(
 }
 
 @Composable
-private fun FlightDetailConnector(modifier: Modifier, duration: String?, strings: UiStrings, stacked: Boolean = false, emphasis: Boolean = false) {
+private fun FlightDetailConnector(modifier: Modifier, duration: FlightHeaderDuration?, strings: UiStrings, stacked: Boolean = false, emphasis: Boolean = false) {
     Column(modifier.testTag("flight-detail-connector"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
@@ -276,8 +271,11 @@ private fun FlightDetailConnector(modifier: Modifier, duration: String?, strings
             HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
         }
         duration?.let {
-            Text(it, style = if (emphasis) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.semantics { contentDescription = strings.text(UiTextAviation.FLIGHTD_DURATION, it) })
+            val text = formatDuration(it.minutes)
+            val basis = strings.text(if (it.scheduled) UiTextAviation.FLIGHT_DETAIL_SCHEDULED else UiTextAviation.FLIGHT_DETAIL_ACTUAL)
+            Text(text, style = if (emphasis) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("flight-detail-duration").semantics { contentDescription = "$basis: ${strings.text(UiTextAviation.FLIGHTD_DURATION, text)}" })
+            if (it.scheduled) Text(basis, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }
 }

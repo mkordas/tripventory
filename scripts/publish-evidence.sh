@@ -9,7 +9,20 @@ dir="${1:?usage: $0 <artifacts-dir> <pr-number> [sha]}"; pr="${2:?pr number}"
 repo="${REPO:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
 token="${GH_TOKEN:-$(gh auth token)}"
 title="${TITLE:-$(gh api "repos/$repo/pulls/$pr" --jq .title)}"
-sha="$(printf '%s' "${3:-$(git rev-parse HEAD)}" | cut -c1-7)"
+full_sha="${3:-$(git rev-parse HEAD)}"
+[[ "$full_sha" =~ ^[0-9a-f]{40}$ ]] || { echo "A full PR head SHA is required." >&2; exit 1; }
+sha="${full_sha:0:7}"
+# Fail closed on API errors; skip obsolete runs without modifying the evidence comment.
+# The workflow also cancels superseded runs. Recheck immediately before each comment write.
+require_current_head() {
+  local current
+  current="$(gh api "repos/$repo/pulls/$pr" --jq .head.sha)" || exit 1
+  if [ "$current" != "$full_sha" ]; then
+    echo "Skipping obsolete evidence for $full_sha (current PR head: $current)."
+    exit 0
+  fi
+}
+require_current_head
 # One file per view name: the same PNG can appear under several artifact paths.
 mapfile -t shots < <(find "$dir" -path '*/evidence/*.png' | sort | awk -F/ '!seen[$NF]++')
 # Explicit checkpoint IDs are PR metadata, not edits to the test suite. Until the
@@ -45,6 +58,7 @@ if [ "${#shots[@]}" -eq 0 ]; then
   if [ "$spec" = none ]; then
     existing="$(gh api "repos/$repo/issues/$pr/comments?per_page=100" --jq '[.[] | select(.body | startswith("<!-- pr-evidence -->"))][0].id // empty')"
     if [ -n "$existing" ]; then
+      require_current_head
       gh api -X PATCH "repos/$repo/issues/comments/$existing" -f body="$(printf '<!-- pr-evidence -->\nNo screenshots requested for %s.' "$sha")" >/dev/null
     fi
   fi
@@ -66,12 +80,23 @@ for f in "${shots[@]}"; do
 done
 git -C "$work/ev" config user.name "${GIT_AUTHOR_NAME:-evidence-bot}"
 git -C "$work/ev" config user.email "${GIT_AUTHOR_EMAIL:-evidence-bot@users.noreply.github.com}"
-git -C "$work/ev" add "$tv"; git -C "$work/ev" commit -q -m "evidence($tv): $sha"
+git -C "$work/ev" add "$tv"
+# Re-running a successful job with identical evidence is idempotent.
+if ! git -C "$work/ev" diff --cached --quiet; then
+  git -C "$work/ev" commit -q -m "evidence($tv): $sha"
+fi
+pushed=false
 for attempt in 1 2 3; do
-  git -C "$work/ev" push -q origin HEAD:pr-evidence && break
-  git -C "$work/ev" pull -q --rebase origin pr-evidence
+  require_current_head
+  if git -C "$work/ev" push -q origin HEAD:pr-evidence; then
+    pushed=true
+    break
+  fi
+  if [ "$attempt" -lt 3 ]; then git -C "$work/ev" pull -q --rebase origin pr-evidence; fi
 done
+if [ "$pushed" != true ]; then echo "Evidence push failed after three attempts; comment unchanged." >&2; exit 1; fi
 existing="$(gh api "repos/$repo/issues/$pr/comments?per_page=100" --jq '[.[] | select(.body | startswith("<!-- pr-evidence -->"))][0].id // empty')"
+require_current_head
 if [ -n "$existing" ]; then gh api -X PATCH "repos/$repo/issues/comments/$existing" -f body="$body" >/dev/null
 else gh api -X POST "repos/$repo/issues/$pr/comments" -f body="$body" >/dev/null; fi
 echo "Published ${#shots[@]} screenshot(s) for $tv at $sha."

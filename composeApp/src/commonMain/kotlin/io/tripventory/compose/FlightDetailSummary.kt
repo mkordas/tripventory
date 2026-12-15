@@ -27,7 +27,9 @@ import kotlin.time.Instant
 /** Scheduled versus actual values with the source of every actual value. */
 @Composable
 fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier: Modifier = Modifier, namesLoaded: Boolean = false) {
-    val rows = flightDetailRows(flight)
+    val allRows = flightDetailRows(flight)
+    val rows = allRows.filter { it.field != FlightDetailField.AIRCRAFT }
+    val aircraft = allRows.firstOrNull { it.field == FlightDetailField.AIRCRAFT }
     BoxWithConstraints(modifier.fillMaxWidth().testTag("flight-detail-${flight.id}")) {
         val wide = maxWidth >= 480.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
         Column(verticalArrangement = Arrangement.spacedBy(if (wide) 10.dp else 12.dp)) {
@@ -41,7 +43,11 @@ fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier:
             }
             rows.forEachIndexed { index, row ->
                 if (index > 0 || wide) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                FlightDetailRowView(flight.id, row, strings, wide, namesLoaded)
+                FlightDetailRowView(flight.id, row, strings, wide)
+            }
+            aircraft?.let {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                FlightAircraftFacts(flight.id, it, strings, namesLoaded)
             }
             flight.manualCorrectionAt?.let {
                 Text(
@@ -57,12 +63,9 @@ fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier:
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings: UiStrings, wide: Boolean, namesLoaded: Boolean) {
+private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings: UiStrings, wide: Boolean) {
     val tag = "flight-detail-${row.field.name.lowercase()}-$flightId"
-    val scheduled = row.scheduledMoment?.format(strings) ?: row.scheduledText?.let { code ->
-        val name = if (namesLoaded && row.field == FlightDetailField.AIRCRAFT) FlightReferenceNames.aircraftName(code) else null
-        if (name.isNullOrBlank() || name == code) code else "$name ($code)"
-    }
+    val scheduled = row.scheduledMoment?.format(strings) ?: row.scheduledText
     val actual = row.actualMoment?.format(strings) ?: row.actualText
     val source = row.source?.let { strings.text(UiTextAviation.FLIGHT_DETAIL_SOURCE, sourceKey(it)?.let(strings::text) ?: it) }
     if (wide) {
@@ -95,6 +98,27 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
+
+/** Aircraft type and registration are independent attributes, not scheduled/actual alternatives. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FlightAircraftFacts(flightId: String, row: FlightDetailRow, strings: UiStrings, namesLoaded: Boolean) {
+    val type = row.scheduledText?.let { code ->
+        val name = if (namesLoaded) FlightReferenceNames.aircraftName(code) else null
+        if (name.isNullOrBlank() || name == code) code else "$name ($code)"
+    }
+    val source = row.source?.let { strings.text(UiTextAviation.FLIGHT_DETAIL_SOURCE, sourceKey(it)?.let(strings::text) ?: it) }
+    Column(Modifier.fillMaxWidth().testTag("flight-detail-aircraft-$flightId"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(strings.text(UiTextAviation.FLIGHT_DETAIL_AIRCRAFT), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val sideBySide = maxWidth >= 280.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+            FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (sideBySide) 2 else 1, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                ValueColumn(strings.text(UiTextAviation.FLIGHTD_PLANE_TYPE), type, strings, Modifier.weight(1f))
+                if (row.showActual) ValueColumn(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION), row.actualText, strings, Modifier.weight(1f), actual = true, source = source)
+            }
         }
     }
 }
