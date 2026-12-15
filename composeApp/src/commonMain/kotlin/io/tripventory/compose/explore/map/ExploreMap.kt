@@ -103,6 +103,7 @@ fun ExploreMap(
     anchorLookup: (String) -> GeoPoint? = { null },
     nodeMetadata: (MapNode) -> MapNodeMetadata? = { null },
     osmBasemapContent: (@Composable (MapCameraState, Modifier) -> Unit)? = null,
+    wheelZoomRequiresModifier: Boolean = false,
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -113,6 +114,7 @@ fun ExploreMap(
     val latestSelectedId by rememberUpdatedState(selectedId)
     val latestAnchorLookup by rememberUpdatedState(anchorLookup)
     val latestNodeMetadata by rememberUpdatedState(nodeMetadata)
+    val latestWheelZoomRequiresModifier by rememberUpdatedState(wheelZoomRequiresModifier)
 
     val activeMotionJob = remember { arrayOfNulls<Job>(1) }
     val wheelSettleJob = remember { arrayOfNulls<Job>(1) }
@@ -177,6 +179,10 @@ fun ExploreMap(
                     while (true) {
                         val event = awaitPointerEvent()
                         if (event.type != PointerEventType.Scroll) continue
+                        // Embedded maps must not trap ordinary page scrolling.
+                        // Ctrl/Cmd + wheel zooms the map; buttons and pinch also work.
+                        if (latestWheelZoomRequiresModifier &&
+                            !event.keyboardModifiers.isCtrlPressed && !event.keyboardModifiers.isMetaPressed) continue
                         val change = event.changes.firstOrNull() ?: continue
                         val dy = change.scrollDelta.y
                         if (dy == 0f) continue

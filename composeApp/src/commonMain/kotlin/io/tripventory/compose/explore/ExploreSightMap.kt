@@ -137,6 +137,7 @@ internal fun ExploreSightMap(
                     camera = camera, nodes = nodes, selectedId = null,
                     modifier = Modifier.matchParentSize().testTag("explore-sight-map"),
                     nodeMetadata = metadata,
+                    wheelZoomRequiresModifier = true,
                     onSettled = { bounds, zoom -> viewport = bounds to zoom; overlapMembers = emptyList() },
                     onTap = { node ->
                         when (node) {

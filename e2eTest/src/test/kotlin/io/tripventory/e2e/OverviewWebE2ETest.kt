@@ -389,11 +389,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         val marker = page.locator("#explore-map-art-sight-matterhorn")
         marker.waitFor()
-        page.locator("#explore-sight-map").scrollIntoViewIfNeeded()
+        page.locator("#explore-sight-map").scrollComposeIntoView()
         captureEvidence("signature-explore-matterhorn-map-wide-dark")
         page.setViewportSize(390, 844)
         marker.waitFor()
-        page.locator("#explore-sight-map").scrollIntoViewIfNeeded()
+        page.locator("#explore-sight-map").scrollComposeIntoView()
         captureEvidence("signature-explore-matterhorn-map-phone-dark")
         marker.clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
@@ -411,14 +411,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.fillCompose("Search countries, cities, sights or airports", name)
             val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText(name)).first()
             row.waitFor()
-            row.locator("[id^='search-art-ready-']").waitFor()
+            val rowId = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-")
+            page.locator("#search-art-ready-$rowId-ghost").waitFor()
             captureEvidence("signature-$key-search-dark")
             val mapMarker = page.locator(
                 if (key == "eiffel") "#explore-map-art-sight-eiffel-tower"
                 else "#explore-map-art-sight-taj-mahal, #explore-map-art-unesco-252, #explore-map-art-unesco-0252"
             ).first()
             mapMarker.waitFor()
-            page.locator("#explore-sight-map").scrollIntoViewIfNeeded()
+            page.locator("#explore-sight-map").scrollComposeIntoView()
             captureEvidence("signature-explore-$key-map-dark")
             row.clickCompose()
             page.locator("#entity-place-art-ready-ghost").waitFor()

@@ -92,7 +92,7 @@ internal fun WorldSetCard(
     var expanded by remember(summary.id) { mutableStateOf(false) }
     var visibleCount by remember(summary.id) { mutableStateOf(WORLD_SET_PAGE_SIZE) }
     var selectedKind by remember(summary.id) { mutableStateOf<UnescoKind?>(null) }
-    val classified = summary.members.any { it.unescoKind != null }
+    val classified = summary.id == "unesco-heritage" && summary.members.any { it.unescoKind != null }
     val filteredMembers = remember(summary.members, selectedKind) {
         summary.members.filter { selectedKind == null || it.unescoKind == selectedKind }
     }
