@@ -37,12 +37,30 @@ class CountriesWebE2ETest : WebE2ESupport() {
         page.fillCompose("Where have you been?", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Paris · City")).clickComposeAndDismiss()
+        fun saveVisit(expectedPrecision: String, start: String, end: String) {
+            val save = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+                Page.GetByRoleOptions().setName("Save visit").setExact(true))
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(save).isEnabled()
+            val response = page.waitForResponse(
+                { it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" },
+                { save.clickCompose() }
+            )
+            assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+            val body = response.request().postData().orEmpty()
+            assertTrue(body.contains("\"precision\":\"$expectedPrecision\""), body)
+            assertTrue(body.contains("\"startsOn\":\"$start\""), body)
+            assertTrue(body.contains("\"endsOn\":\"$end\""), body)
+            page.getByText("Visit saved").waitFor()
+            save.waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+                .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        }
+
         page.locator("#visit-when").clickCompose()
-        page.locator("#visit-when-step-year").clickCompose()
-        page.locator("#visit-when-year-2025").clickCompose()
-        page.locator("#visit-when-done").clickCompose()
-        page.locator("#visit-save").clickCompose()
-        page.getByText("Visit saved").waitFor()
+        page.locator("#visit-when-year-2025").clickComposeAndDismiss()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-when"))
+            .containsText("2025")
+        page.locator("#visit-when-done").clickComposeAndDismiss()
+        saveVisit("YEAR", "2025-01-01", "2025-12-31")
         val paris = page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Paris"))
         paris.waitFor()
         page.getByText("2025", Page.GetByTextOptions().setExact(true)).waitFor()
@@ -51,8 +69,9 @@ class CountriesWebE2ETest : WebE2ESupport() {
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Colosseum · Attraction")).clickComposeAndDismiss()
         page.selectDate("visit-when", "2026-06-15")
-        page.locator("#visit-save").clickCompose()
-        page.getByText("Visit saved").waitFor()
+        page.locator("#visit-when-done").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        saveVisit("EXACT_DAY", "2026-06-15", "2026-06-15")
         val sight = page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Colosseum"))
         sight.waitFor()
         page.getByText("June 15, 2026", Page.GetByTextOptions().setExact(true)).waitFor()
