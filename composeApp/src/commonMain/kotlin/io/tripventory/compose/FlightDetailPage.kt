@@ -143,7 +143,7 @@ internal fun FlightDetailPage(
             val heroWide = contentWidth >= 900.dp * scale && routeMap.routes.isNotEmpty()
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlightHeaderCard(flight, origin, shownDestination, departureLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
-                val wide = contentWidth >= 760.dp * scale
+                val wide = contentWidth >= 900.dp * scale
                 // Measure the columns directly: weighted FlowRow children can request intrinsics
                 // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).
                 val available = if (wide) contentWidth - 17.dp else contentWidth
@@ -155,9 +155,11 @@ internal fun FlightDetailPage(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Column(Modifier.width(primaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    // Independent vertical columns: short supporting panels do not wait for
+                    // the height of the comparison/editor before their next panel can begin.
+                    Column(Modifier.width(primaryWidth).testTag("flight-detail-primary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
-                        FlightDetailPanel(title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE)) {
+                        FlightDetailPanel(Modifier.testTag("flight-detail-comparison-panel"), title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE), icon = TripventoryIcons.Schedule) {
                             if (flight.dateOnly) {
                                 // No scheduled/actual times to compare or correct: editing would invent a clock time.
                                 Text(strings.text(UiTextAviation.FLIGHTD_DATE_ONLY_NOTE), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("flight-detail-date-only-note"))
@@ -167,19 +169,15 @@ internal fun FlightDetailPage(
                                 FlightActualEditor(flight, strings, onComplete, onCancel, compact = wide)
                             }
                         }
+                        FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                     }
-                    Column(Modifier.width(secondaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Column(Modifier.width(secondaryWidth).testTag("flight-detail-secondary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         FlightCountryStayCard(flight, api, strings, onCountriesChanged, compactDesktop = heroWide)
                         FlightTimeZoneCard(flight, origin, destination, strings)
                         if (flight.dateOnly && (!flight.aircraftTypeCode.isNullOrBlank() || !flight.actualAircraftRegistration.isNullOrBlank())) {
                             FlightAircraftCard(flight, strings, names)
                         }
-                    }
-                    Column(Modifier.width(primaryWidth)) {
-                        FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
-                    }
-                    Column(Modifier.width(secondaryWidth)) {
-                        FlightDetailPanel(title = strings.text(UiTextAviation.FLIGHTD_ACTIONS_TITLE)) {
+                        FlightDetailPanel(Modifier.testTag("flight-detail-actions-panel"), title = strings.text(UiTextAviation.FLIGHTD_ACTIONS_TITLE)) {
                             FlightActionsRow(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, onRemoved)
                         }
                     }
@@ -505,8 +503,8 @@ private fun FlightTimeZoneCard(flight: SavedFlightOption, origin: String, destin
             val horizontal = maxWidth >= 360.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
             val itemWidth = if (horizontal) (maxWidth - 13.dp) / 2 else maxWidth
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlightDetailValue(origin, "${formatUtcOffset(change.departureOffsetMinutes)} · ${flight.departureZone}", Modifier.width(itemWidth))
-                FlightDetailValue(destination, "${formatUtcOffset(change.arrivalOffsetMinutes)} · ${flight.arrivalZone}", Modifier.width(itemWidth))
+                FlightDetailValue(origin, formatUtcOffset(change.departureOffsetMinutes), Modifier.width(itemWidth), detail = flight.departureZone)
+                FlightDetailValue(destination, formatUtcOffset(change.arrivalOffsetMinutes), Modifier.width(itemWidth), detail = flight.arrivalZone)
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -715,9 +713,10 @@ private fun FlightDetailPanel(
 }
 
 @Composable
-private fun FlightDetailValue(label: String, value: String, modifier: Modifier = Modifier) {
+private fun FlightDetailValue(label: String, value: String, modifier: Modifier = Modifier, detail: String? = null) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        detail?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }

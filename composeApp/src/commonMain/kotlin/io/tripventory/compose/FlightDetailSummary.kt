@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -31,20 +32,21 @@ fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier:
     val rows = allRows.filter { it.field != FlightDetailField.AIRCRAFT }
     val aircraft = allRows.firstOrNull { it.field == FlightDetailField.AIRCRAFT }
     val referenceDate = flightHeaderTimes(flight).departure?.substringBefore('T')
+    val showActualColumn = rows.any { it.showActual }
     BoxWithConstraints(modifier.fillMaxWidth().testTag("flight-detail-${flight.id}")) {
         val wide = maxWidth >= 480.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
         Column(verticalArrangement = Arrangement.spacedBy(if (wide) 10.dp else 12.dp)) {
             if (wide) {
                 Row(Modifier.fillMaxWidth().testTag("flight-detail-comparison-headings"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     // Reserve the first column for the row label, then show the comparison headings just once.
-                    androidx.compose.foundation.layout.Spacer(Modifier.weight(0.65f))
+                    Spacer(Modifier.weight(0.65f))
                     Text(strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    if (rows.any { it.showActual }) Text(strings.text(UiTextAviation.FLIGHT_DETAIL_ACTUAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    if (showActualColumn) Text(strings.text(UiTextAviation.FLIGHT_DETAIL_ACTUAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 }
             }
             rows.forEachIndexed { index, row ->
                 if (index > 0 || wide) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                FlightDetailRowView(flight.id, row, strings, wide, referenceDate)
+                FlightDetailRowView(flight.id, row, strings, wide, referenceDate, showActualColumn)
             }
             aircraft?.let {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -64,16 +66,17 @@ fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier:
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings: UiStrings, wide: Boolean, referenceDate: String?) {
+private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings: UiStrings, wide: Boolean, referenceDate: String?, showActualColumn: Boolean) {
     val tag = "flight-detail-${row.field.name.lowercase()}-$flightId"
-    val scheduled = row.scheduledMoment?.format(strings, wide, referenceDate) ?: row.scheduledText
-    val actual = row.actualMoment?.format(strings, wide, referenceDate) ?: row.actualText
+    val scheduled = row.scheduledMoment?.format(strings, referenceDate) ?: row.scheduledText
+    val actual = row.actualMoment?.format(strings, referenceDate) ?: row.actualText
     val source = row.source?.let { strings.text(UiTextAviation.FLIGHT_DETAIL_SOURCE, sourceKey(it)?.let(strings::text) ?: it) }
     if (wide) {
         Row(Modifier.fillMaxWidth().testTag(tag), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
             Text(strings.text(row.field.labelKey()), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(0.65f))
             ValueColumn(null, scheduled, strings, Modifier.weight(1f), detail = row.scheduledMoment?.zoneId)
             if (row.showActual) ValueColumn(null, actual, strings, Modifier.weight(1f), actual = true, source = source, detail = row.actualMoment?.zoneId)
+            else if (showActualColumn) Spacer(Modifier.weight(1f))
         }
         return
     }
@@ -87,9 +90,9 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                ValueColumn(strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED), scheduled, strings, Modifier.weight(1f))
+                ValueColumn(strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED), scheduled, strings, Modifier.weight(1f), detail = row.scheduledMoment?.zoneId)
                 if (row.showActual) {
-                    ValueColumn(strings.text(UiTextAviation.FLIGHT_DETAIL_ACTUAL), actual, strings, Modifier.weight(1f), actual = true)
+                    ValueColumn(strings.text(UiTextAviation.FLIGHT_DETAIL_ACTUAL), actual, strings, Modifier.weight(1f), actual = true, detail = row.actualMoment?.zoneId)
                 }
             }
         }
@@ -143,9 +146,8 @@ private fun ValueColumn(label: String?, value: String?, strings: UiStrings, modi
     }
 }
 
-private fun FlightDetailMoment.format(strings: UiStrings, wide: Boolean, referenceDate: String?): String =
-    if (!wide) "${strings.dateTime(localDateTime)} $zoneId"
-    else if (localDateTime.substringBefore('T') == referenceDate) timeOf(localDateTime)
+private fun FlightDetailMoment.format(strings: UiStrings, referenceDate: String?): String =
+    if (localDateTime.substringBefore('T') == referenceDate) timeOf(localDateTime)
     else strings.dateTime(localDateTime)
 
 private fun FlightDetailField.labelKey() = when (this) {

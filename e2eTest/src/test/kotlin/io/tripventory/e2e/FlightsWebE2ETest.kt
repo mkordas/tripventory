@@ -103,6 +103,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val weatherDestination = page.locator("#flight-detail-weather-FRA").boundingBox()!!
         assertTrue(weatherOrigin.x + weatherOrigin.width <= weatherDestination.x, "Desktop weather compares the two airports side by side")
         assertTrue(kotlin.math.abs(weatherOrigin.y - weatherDestination.y) < 10, "Weather readings share a row")
+        val comparisonPanel = page.locator("#flight-detail-comparison-panel").boundingBox()!!
+        val weatherPanel = weather.boundingBox()!!
+        val timezonePanel = timeZones.boundingBox()!!
+        val actionsPanel = page.locator("#flight-detail-actions-panel").boundingBox()!!
+        assertTrue(weatherPanel.y - comparisonPanel.y - comparisonPanel.height in 0.0..24.0, "Weather follows its own column without a blank row")
+        assertTrue(actionsPanel.y - timezonePanel.y - timezonePanel.height in 0.0..24.0, "Actions follow the supporting column without waiting for the comparison")
+        assertTrue(kotlin.math.abs(weatherPanel.x - comparisonPanel.x) <= 2.0, "Primary panels align")
+        assertTrue(kotlin.math.abs(actionsPanel.x - timezonePanel.x) <= 2.0, "Supporting panels align")
         captureEvidence("flight-detail-wide-dark")
         departureTile.clickCompose()
         val airportDetails = page.locator("#flight-airport-details-KRK")
