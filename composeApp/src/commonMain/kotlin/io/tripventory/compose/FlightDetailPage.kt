@@ -71,7 +71,6 @@ import io.tripventory.shared.domain.FlightShareFacts
 import io.tripventory.shared.domain.FlightShareText
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.SavedFlightOption
-import io.tripventory.shared.domain.TimeZoneChange
 import io.tripventory.shared.domain.formatDuration
 import io.tripventory.shared.domain.formatUtcOffset
 import io.tripventory.shared.flight.FlightRouteInput
@@ -159,7 +158,7 @@ internal fun FlightDetailPage(
                     // the height of the comparison/editor before their next panel can begin.
                     Column(Modifier.width(primaryWidth).testTag("flight-detail-primary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
-                        FlightDetailPanel(Modifier.testTag("flight-detail-comparison-panel"), title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE), icon = TripventoryIcons.Schedule) {
+                        FlightDetailPanel(Modifier.testTag("flight-detail-comparison-panel"), title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE), icon = TripventoryIcons.Flight) {
                             if (flight.dateOnly) {
                                 // No scheduled/actual times to compare or correct: editing would invent a clock time.
                                 Text(strings.text(UiTextAviation.FLIGHTD_DATE_ONLY_NOTE), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("flight-detail-date-only-note"))
@@ -173,11 +172,11 @@ internal fun FlightDetailPage(
                     }
                     Column(Modifier.width(secondaryWidth).testTag("flight-detail-secondary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         FlightCountryStayCard(flight, api, strings, onCountriesChanged, compactDesktop = heroWide)
-                        FlightTimeZoneCard(flight, origin, destination, strings)
+                        FlightTimeZoneCard(flight, strings)
                         if (flight.dateOnly && (!flight.aircraftTypeCode.isNullOrBlank() || !flight.actualAircraftRegistration.isNullOrBlank())) {
                             FlightAircraftCard(flight, strings, names)
                         }
-                        FlightDetailPanel(Modifier.testTag("flight-detail-actions-panel"), title = strings.text(UiTextAviation.FLIGHTD_ACTIONS_TITLE)) {
+                        FlightDetailPanel(Modifier.testTag("flight-detail-actions-panel"), title = strings.text(UiTextAviation.FLIGHTD_ACTIONS_TITLE), icon = Icons.Filled.Edit) {
                             FlightActionsRow(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, onRemoved)
                         }
                     }
@@ -494,17 +493,17 @@ private fun BookingCodeRow(flightId: String, api: FlightApi, strings: UiStrings,
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlightTimeZoneCard(flight: SavedFlightOption, origin: String, destination: String, strings: UiStrings) {
-    val change = TimeZoneChange.of(
-        flight.departureZone, flight.scheduledDepartureOffset ?: return, flight.arrivalZone, flight.scheduledArrivalOffset ?: return
-    ) ?: return
+private fun FlightTimeZoneCard(flight: SavedFlightOption, strings: UiStrings) {
+    val facts = flightTimeZoneFacts(flight) ?: return
+    val change = facts.change
     FlightDetailPanel(Modifier.testTag("flight-detail-timezones"), strings.text(UiTextAviation.FLIGHTD_TZ_TITLE), TripventoryIcons.Schedule) {
+        Text(strings.text(if (facts.actual) UiTextAviation.FLIGHT_DETAIL_ACTUAL else UiTextAviation.FLIGHT_DETAIL_SCHEDULED), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val horizontal = maxWidth >= 360.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
             val itemWidth = if (horizontal) (maxWidth - 13.dp) / 2 else maxWidth
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlightDetailValue(origin, formatUtcOffset(change.departureOffsetMinutes), Modifier.width(itemWidth), detail = flight.departureZone)
-                FlightDetailValue(destination, formatUtcOffset(change.arrivalOffsetMinutes), Modifier.width(itemWidth), detail = flight.arrivalZone)
+                FlightDetailValue(facts.origin, formatUtcOffset(change.departureOffsetMinutes), Modifier.width(itemWidth), detail = facts.departureZone)
+                FlightDetailValue(facts.destination, formatUtcOffset(change.arrivalOffsetMinutes), Modifier.width(itemWidth), detail = facts.arrivalZone)
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -535,7 +534,7 @@ private fun FlightAircraftCard(flight: SavedFlightOption, strings: UiStrings, na
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlightWeatherCard(origin: String, destination: String, airports: Map<String, AirportSnapshotEntryDto>, source: AirportWeatherSource, strings: UiStrings) {
-    FlightDetailPanel(Modifier.testTag("flight-detail-weather"), strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE)) {
+    FlightDetailPanel(Modifier.testTag("flight-detail-weather"), strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), weatherHeading = true) {
         // Compare both current readings without widening their internal line lengths.
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val codes = listOf(origin, destination).filter { it.isNotBlank() }.distinct()
@@ -690,6 +689,7 @@ private fun FlightDetailPanel(
     modifier: Modifier = Modifier,
     title: String? = null,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    weatherHeading: Boolean = false,
     content: @Composable () -> Unit
 ) {
     Card(
@@ -701,6 +701,7 @@ private fun FlightDetailPanel(
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             title?.let {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (weatherHeading) WeatherIllustration(UiTextAviation.WEATHER_CLOUDY, null, iconSize = 20.dp)
                     icon?.let { glyph ->
                         Icon(glyph, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }

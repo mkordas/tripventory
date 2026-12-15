@@ -35,6 +35,26 @@ class FlightHeaderDurationTest {
     }
 
     @Test
+    fun `diverted timezone facts use actual airport and offsets or an explicitly scheduled pair`() {
+        val diverted = flight.copy(
+            status = "DIVERTED", originIata = "KRK", destinationIata = "FRA", actualDestinationIata = "LHR",
+            scheduledDepartureOffset = "+02:00", scheduledArrivalOffset = "+02:00",
+            actualDepartureLocal = "2020-05-01T08:00", actualDepartureOffset = "+02:00", actualDepartureZone = "Europe/Warsaw",
+            actualArrivalLocal = "2020-05-01T09:30", actualArrivalOffset = "+01:00", actualArrivalZone = "Europe/London"
+        )
+        val actual = requireNotNull(flightTimeZoneFacts(diverted))
+        assertEquals("LHR", actual.destination)
+        assertEquals("Europe/London", actual.arrivalZone)
+        assertEquals(true, actual.actual)
+        assertEquals(-60, actual.change.shiftMinutes)
+        val scheduled = requireNotNull(flightTimeZoneFacts(diverted.copy(actualArrivalZone = null)))
+        assertEquals("FRA", scheduled.destination)
+        assertEquals(false, scheduled.actual)
+        assertEquals(0, scheduled.change.shiftMinutes)
+        assertNull(flightTimeZoneFacts(diverted.copy(dateOnly = true)))
+    }
+
+    @Test
     fun `date only and unrecorded schedule never invent duration`() {
         assertNull(flightHeaderDuration(flight.copy(dateOnly = true)))
         assertNull(flightHeaderDuration(flight.copy(scheduledArrivalInstant = null)))

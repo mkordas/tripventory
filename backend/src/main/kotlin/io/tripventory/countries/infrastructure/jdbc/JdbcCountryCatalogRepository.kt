@@ -1,5 +1,6 @@
 package io.tripventory.countries.infrastructure.jdbc
 
+import io.tripventory.common.regionalFlagEmoji
 import io.tripventory.countries.application.AirportContactRead
 import io.tripventory.countries.application.ConstituentAirportLinker
 import io.tripventory.countries.application.CountryCatalogRepository
@@ -475,8 +476,5 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
         )
     }
 
-    private fun regionalFlagEmoji(alpha2: String): String? {
-        val code = alpha2.uppercase().takeIf { it.length == 2 && it.all { c -> c in 'A'..'Z' } } ?: return null
-        return code.map { char -> String(Character.toChars(0x1F1E6 + (char.code - 'A'.code))) }.joinToString("")
-    }
+
 }

@@ -342,7 +342,7 @@ fun App(
     val airportsByIata by produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, airportRevision, selectedDestination == AppDestination.FLIGHTS) {
         if (selectedDestination == AppDestination.FLIGHTS) bestEffort { value = airportCatalogue.all().associateBy { it.iataCode } }
     }
-    val weatherSource = remember { OpenMeteoWeatherSource() }
+    val weatherSource = rememberAirportWeatherSource()
 
     LaunchedEffect(state.selectedOrigin, state.selectedDestination, state.departureDate) {
         delay(400) // debounce: a changed key cancels this effect

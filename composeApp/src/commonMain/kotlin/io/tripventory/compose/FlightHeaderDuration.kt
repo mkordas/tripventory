@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.domain.TimeZoneChange
 import io.tripventory.shared.domain.parseInstantMillis
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.UtcOffset
@@ -42,4 +43,33 @@ internal fun flightHeaderTimes(flight: SavedFlightOption): FlightHeaderTimes {
     }
     val partial = !flight.actualDepartureLocal.isNullOrBlank() || !flight.actualArrivalLocal.isNullOrBlank()
     return FlightHeaderTimes(flight.scheduledDepartureLocal, flight.scheduledArrivalLocal, false, duration, showBasis = partial && duration == null)
+}
+
+/** A timezone comparison always describes the same pair of endpoints as its offsets. */
+internal data class FlightTimeZoneFacts(
+    val origin: String,
+    val destination: String,
+    val departureZone: String,
+    val arrivalZone: String,
+    val actual: Boolean,
+    val change: TimeZoneChange
+)
+
+internal fun flightTimeZoneFacts(flight: SavedFlightOption): FlightTimeZoneFacts? {
+    if (flight.dateOnly) return null
+    val origin = flight.originIata?.takeIf { it.isNotBlank() } ?: return null
+    val scheduledDestination = (flight.scheduledDestinationIata ?: flight.destinationIata)?.takeIf { it.isNotBlank() } ?: return null
+    fun facts(destination: String, departureZone: String?, arrivalZone: String?, departureOffset: String?, arrivalOffset: String?, actual: Boolean): FlightTimeZoneFacts? {
+        if (departureZone.isNullOrBlank() || arrivalZone.isNullOrBlank() || departureOffset.isNullOrBlank() || arrivalOffset.isNullOrBlank()) return null
+        if (runCatching { UtcOffset.parse(departureOffset); UtcOffset.parse(arrivalOffset) }.isFailure) return null
+        val change = TimeZoneChange.of(departureZone, departureOffset, arrivalZone, arrivalOffset) ?: return null
+        return FlightTimeZoneFacts(origin, destination, departureZone, arrivalZone, actual, change)
+    }
+    if (flightHeaderDuration(flight)?.scheduled == false) {
+        val destination = if (flight.status == "DIVERTED") flight.actualDestinationIata?.takeIf { it.isNotBlank() } else scheduledDestination
+        if (destination != null) {
+            facts(destination, flight.actualDepartureZone, flight.actualArrivalZone, flight.actualDepartureOffset, flight.actualArrivalOffset, true)?.let { return it }
+        }
+    }
+    return facts(scheduledDestination, flight.departureZone, flight.arrivalZone, flight.scheduledDepartureOffset, flight.scheduledArrivalOffset, false)
 }

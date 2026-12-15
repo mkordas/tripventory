@@ -43,8 +43,8 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = WorldMapData.ensureLoaded() }
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val land = if (dark) Color(0xFF2B3A4F) else Color(0xFFD7DEE8)
-    val ocean = if (dark) Color(0xFF091524) else Color(0xFFEAF4FB)
+    val land = if (dark) Color(0xFF34465E) else Color(0xFFD7DEE8)
+    val ocean = if (dark) Color(0xFF091321) else Color(0xFFEAF4FB)
     val palette = rememberFlightRoutePalette()
     androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(modifier.fillMaxWidth()) {
         val contentWidth = maxWidth
@@ -68,7 +68,7 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
                             atlas.rings.forEach {
                                 drawPath(it.path, land)
-                                drawPath(it.path, border.copy(alpha = 0.38f), style = Stroke(width = 0.75.dp.toPx() / viewport.zoom))
+                                drawPath(it.path, border.copy(alpha = 0.48f), style = Stroke(width = 0.75.dp.toPx() / viewport.zoom))
                             }
                             drawFlightRoutes(map, palette, scale = 1f / viewport.zoom)
                         }

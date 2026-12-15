@@ -117,7 +117,11 @@ class AirportIntelligenceIntegrationTest {
 
         val krkByIcao = get("/api/v1/airports/EPKK")
         assertEquals(200, krkByIcao.statusCode())
-        assertEquals("KRK", objectMapper.readTree(krkByIcao.body()).path("airport").path("iataCode").asString())
+        val krkAirport = objectMapper.readTree(krkByIcao.body()).path("airport")
+        assertEquals("KRK", krkAirport.path("iataCode").asString())
+        assertEquals("PL", krkAirport.path("countryFlag").path("isoAlpha2").asString())
+        assertEquals("🇵🇱", krkAirport.path("countryFlag").path("flagEmoji").asString())
+        assertEquals("POL", krkAirport.path("countryFlag").path("mapKey").asString())
         assertFalse(krkByIcao.body().contains("javascript:"))
     }
 

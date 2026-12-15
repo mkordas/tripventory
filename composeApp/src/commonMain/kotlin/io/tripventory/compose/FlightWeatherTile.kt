@@ -1,6 +1,5 @@
 package io.tripventory.compose
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,16 +13,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
-import kotlin.math.cos
-import kotlin.math.sin
 import kotlin.math.roundToInt
 
 /** A compact comparison tile. The same weather loader serves the airport and flight surfaces. */
@@ -60,7 +54,7 @@ internal fun FlightWeatherTile(code: String, airport: AirportSnapshotEntryDto?, 
 private fun FlightWeatherTemperature(code: String, weather: AirportWeather) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("${weather.temperatureC.roundToInt()}°C", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("flight-weather-temperature-$code"))
-        FlightWeatherGlyph(weather.conditionKey)
+        WeatherIllustration(weather.conditionKey, weather.isDay, iconSize = 28.dp)
     }
 }
 
@@ -72,43 +66,3 @@ private fun FlightWeatherSecondary(weather: AirportWeather, strings: UiStrings, 
     }
 }
 
-/** Redundant condition glyph, accompanied by the localized condition text. No external asset or font dependency. */
-@Composable
-private fun FlightWeatherGlyph(condition: String) {
-    val colors = MaterialTheme.colorScheme
-    Canvas(Modifier.size(28.dp)) {
-        val u = size.minDimension / 32f
-        fun point(x: Float, y: Float) = Offset(x * u, y * u)
-        if (condition == UiTextAviation.WEATHER_CLEAR) {
-            drawCircle(colors.tertiary, 6f * u, point(16f, 16f))
-            repeat(8) { i ->
-                val angle = i * kotlin.math.PI.toFloat() / 4f
-                val direction = Offset(cos(angle), sin(angle))
-                drawLine(colors.tertiary, point(16f, 16f) + direction * (10f * u), point(16f, 16f) + direction * (14f * u), 1.8f * u, StrokeCap.Round)
-            }
-        } else {
-            val cloud = Path().apply {
-                moveTo(7f * u, 22f * u)
-                cubicTo(0f * u, 22f * u, 0f * u, 12f * u, 8f * u, 12f * u)
-                cubicTo(10f * u, 3f * u, 23f * u, 3f * u, 24f * u, 12f * u)
-                cubicTo(34f * u, 12f * u, 33f * u, 22f * u, 25f * u, 22f * u)
-                close()
-            }
-            drawPath(cloud, colors.onSurfaceVariant)
-            when (condition) {
-                UiTextAviation.WEATHER_FOG -> drawLine(colors.onSurfaceVariant, point(7f, 27f), point(25f, 27f), 1.6f * u, StrokeCap.Round)
-                UiTextAviation.WEATHER_RAIN, UiTextAviation.WEATHER_DRIZZLE -> listOf(9f, 17f, 25f).forEach { x ->
-                    drawLine(colors.primary, point(x, 25f), point(x - 2f, 30f), 1.8f * u, StrokeCap.Round)
-                }
-                UiTextAviation.WEATHER_SNOW -> listOf(9f, 17f, 25f).forEach { x ->
-                    drawCircle(colors.onSurface, 1.8f * u, point(x, 28f))
-                }
-                UiTextAviation.WEATHER_THUNDER -> drawPath(Path().apply {
-                    moveTo(17f * u, 20f * u); lineTo(12f * u, 27f * u); lineTo(17f * u, 27f * u)
-                    lineTo(14f * u, 32f * u); lineTo(23f * u, 24f * u); lineTo(18f * u, 24f * u); close()
-                }, colors.tertiary)
-                else -> Unit
-            }
-        }
-    }
-}

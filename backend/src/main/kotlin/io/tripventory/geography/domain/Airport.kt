@@ -25,7 +25,8 @@ data class Airport(
     val unusualSurfaceCode: String? = null,
     val within150kmMajorHub: Boolean? = null,
     val specialApproachCode: String? = null,
-    val vaultedHistoricTier: String? = null
+    val vaultedHistoricTier: String? = null,
+    val countryFlag: AirportCountryFlag? = null
 ) {
     init {
         require(iataCode == null || iataCode.matches(Regex("[A-Z0-9]{3}")))
@@ -34,3 +35,12 @@ data class Airport(
         require(longitude == null || longitude in -180.0..180.0)
     }
 }
+
+/** The canonical display territory, independent of user country-counting settings. */
+data class AirportCountryFlag(
+    val geoEntityId: UUID,
+    val name: String,
+    val mapKey: String,
+    val isoAlpha2: String?,
+    val flagAssetKey: String?
+)

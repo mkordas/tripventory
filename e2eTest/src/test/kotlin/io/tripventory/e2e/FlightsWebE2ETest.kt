@@ -538,7 +538,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.getByText("Europe/Warsaw").first().waitFor()
         // The weather card sits below the fold; Compose only exposes off-screen semantics near the viewport.
         // Assert the card itself because its content depends on live NOAA coverage and must not make CI nondeterministic.
-        val weatherCardTitle = page.getByText("Aviation weather").first()
+        val weatherCardTitle = page.locator("#airport-weather-card")
         page.mouse().move(720.0, 500.0)
         repeat(12) {
             if (weatherCardTitle.count() == 0) {
