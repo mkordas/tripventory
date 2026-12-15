@@ -14,6 +14,7 @@ VIEWS = {
     "web-startup": [("web-startup-wide", "desktop"), ("web-startup-phone", "mobile"), ("web-startup-error", "desktop")],
     "preview-controls": [("preview-controls-wide-light", "desktop"), ("preview-controls-phone-dark", "mobile")],
     "overview": [("dark-only-overview-wide", "desktop"), ("dark-only-overview-phone", "mobile")],
+    "localization-pl": [("overview-polish-phone", "mobile"), ("explore-polish-phone", "mobile"), ("explore-polish-wide", "desktop"), ("memory-hunt-polish-phone", "mobile"), ("flight-detail-polish-phone", "mobile")],
     "flights": [("flight-list-wide", "desktop"), ("flight-list-phone", "mobile")],
     "flight-detail": [("flight-detail-wide-dark", "desktop"), ("flight-detail-wide-dark-sections", "desktop"), ("flight-detail-phone-dark", "mobile"), ("flight-detail-airport-details-wide-dark", "desktop"), ("flight-detail-source-phone-dark", "mobile")],
     "flight-questions": [("flight-questions-wide-dark", "desktop"), ("flight-questions-phone-dark", "mobile")],

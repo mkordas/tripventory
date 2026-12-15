@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -136,24 +137,37 @@ internal fun MemoryHuntSection(
                 val tier = RarityTier.entries.firstOrNull { it.name == item.rarityTier }
                 Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
+                        ) {
                             PlaceArt(artKey = item.artKey, category = CollectibleCategory.fromPlaceCode(item.categoryCode), state = InkState.GHOST, size = 56.dp, rarity = tier)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.testTag("memory-hunt-name").clickable(enabled = !saving, role = Role.Button) { onOpenEntity(id) })
-                                val labels = (listOfNotNull(item.categoryCode) + item.categoryCodes).distinct().map { code ->
-                                    val labelKey = UiTextEntity.CATEGORY_PREFIX + code.lowercase()
-                                    strings.text(labelKey).takeIf { it != labelKey } ?: code.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
-                                } + item.sets.map { oneAwaySetName(it, strings) }
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    labels.distinct().forEach { label ->
-                                        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                                            Text(label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp).testTag("memory-hunt-category"))
-                                        }
-                                    }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().clickable(enabled = !saving, role = Role.Button) { onOpenEntity(id) }
+                                        .testTag("memory-hunt-name"),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.weight(1f))
+                                    androidx.compose.material3.Icon(
+                                        androidx.compose.material.icons.Icons.Filled.KeyboardArrowRight,
+                                        contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
-                                if (tier != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    RarityBadge(tier)
+                                // One category supplies context. All secondary categories and set
+                                // memberships remain on the entity card opened by this row.
+                                (item.categoryCode ?: item.categoryCodes.firstOrNull())?.let { code ->
+                                    val labelKey = UiTextEntity.CATEGORY_PREFIX + code.lowercase()
+                                    val label = strings.text(labelKey).takeIf { it != labelKey }
+                                        ?: code.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+                                    Text(label, style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.testTag("memory-hunt-category"))
+                                }
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    if (tier != null) RarityBadge(tier)
                                     item.tp?.let { Text(strings.text(UiTextEntity.TP, it), style = MaterialTheme.typography.labelMedium) }
                                 }
                             }

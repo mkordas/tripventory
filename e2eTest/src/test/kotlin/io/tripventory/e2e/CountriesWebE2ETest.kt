@@ -75,6 +75,8 @@ class CountriesWebE2ETest : WebE2ESupport() {
         val sight = page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Colosseum"))
         sight.waitFor()
         page.getByText("June 15, 2026", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#visit-feedback").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         captureResponsiveEvidence("visits-filled-wide", "visits-filled-phone", sight)
     }
 
@@ -193,7 +195,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         // Year only, then year and month, then nothing picked (the lazy default is "some time in the past"): precision follows the picks.
         ensureOpen()
         page.locator("#country-visit-when-year-2024").clickCompose()
-        assertTrue(saveVisit("Add visit to history").contains("\"precision\":\"YEAR\""))
+        assertTrue(saveVisit("Save visit").contains("\"precision\":\"YEAR\""))
         ensureOpen()
         page.locator("#country-visit-when-year-2025").clickCompose()
         page.locator("#country-visit-when-month-2").clickCompose()

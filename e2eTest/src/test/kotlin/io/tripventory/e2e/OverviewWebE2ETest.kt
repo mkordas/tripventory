@@ -17,6 +17,87 @@ import java.util.regex.Pattern
 class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    @Tag("polish")
+    fun `Polish mobile and desktop collections have readable copy and unobstructed controls`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate(webBaseUrl)
+        page.getByText("Twoje podróże w liczbach", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.setViewportSize(390, 844)
+        val dock = page.locator("#global-action-dock")
+        val list = page.locator("#main-scroll-list")
+        val capture = page.locator("#global-quick-capture")
+        dock.waitFor()
+        page.waitForCondition {
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            val action = capture.boundingBox() ?: return@waitForCondition false
+            viewport.y + viewport.height <= action.y - 7.0
+        }
+        val eraEnd = page.locator("#overview-era-all-time")
+        val eraHint = page.locator("#overview-era-hint")
+        eraEnd.waitFor()
+        eraHint.waitFor()
+        page.waitForCondition {
+            val end = eraEnd.boundingBox() ?: return@waitForCondition false
+            val hint = eraHint.boundingBox() ?: return@waitForCondition false
+            end.height <= 36.0 && end.width >= 80.0 && hint.y >= end.y + end.height - 1.0 && hint.height <= 60.0
+        }
+        captureEvidence("overview-polish-phone")
+        page.locator("#navigation-explore").clickCompose()
+        page.getByLabel("Szukaj krajów, miast, atrakcji lub lotnisk").waitFor()
+        page.getByText("Kolekcje świata", Page.GetByTextOptions().setExact(true)).waitFor()
+        val unesco = page.locator("#world-set-unesco-heritage")
+        val description = page.locator("#world-set-description-unesco-heritage")
+        description.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        assertTrue(description.innerText().contains("kulturowe, przyrodnicze i mieszane"))
+        captureEvidence("explore-polish-phone")
+        page.setViewportSize(1440, 1000)
+        page.waitForCondition {
+            val box = unesco.boundingBox() ?: return@waitForCondition false
+            box.width >= 900.0
+        }
+        val cultural = page.locator("#unesco-filter-cultural")
+        val natural = page.locator("#unesco-filter-natural")
+        page.waitForCondition {
+            val first = cultural.boundingBox() ?: return@waitForCondition false
+            val second = natural.boundingBox() ?: return@waitForCondition false
+            kotlin.math.abs(first.y - second.y) <= 2.0 && first.x < second.x
+        }
+        captureEvidence("explore-polish-wide")
+
+        // Seed a real collected country; the suggestions remain read-only until confirmed.
+        enableManualCountryMarking()
+        val client = HttpClient.newHttpClient()
+        val countries = client.send(
+            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/countries"))
+                .timeout(Duration.ofSeconds(10)).header("Accept-Language", "pl").GET().build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(200, countries.statusCode(), countries.body())
+        val italy = page.evaluate("raw => JSON.parse(raw).countries.find(c => c.isoAlpha2 === 'IT').geoEntityId", countries.body()) as String
+        val visit = client.send(
+            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/visits"))
+                .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("""{"geoEntityId":"$italy","precision":"UNKNOWN"}""")).build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(201, visit.statusCode(), visit.body())
+        page.setViewportSize(390, 844)
+        page.navigate("$webBaseUrl/#/explore/$italy")
+        val because = page.locator("#entity-because")
+        because.waitFor()
+        assertTrue(because.innerText().contains("szacunek katalogowy"))
+        assertTrue(!because.innerText().contains("leisure visitors"))
+        page.locator("#memory-hunt-start").clickCompose()
+        val mark = page.locator("[id^='memory-hunt-mark-']").first()
+        mark.waitFor()
+        mark.scrollComposeIntoView()
+        assertTrue(page.locator("#memory-hunt-category").count() <= page.locator("#memory-hunt-name").count(),
+            "Show at most one contextual category per suggestion")
+        captureEvidence("memory-hunt-polish-phone")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `rarest finds use actual lifetime visits and preserve overview history navigation`() = withFailureArtifact {
         // The minimal local profile seeds all ISO countries, but only KRK/FRA/CDG airports.
         // Resolve canonical IDs from the real country catalogue; do not assume optional demo airport imports.
@@ -57,12 +138,25 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val sightsAction = page.locator("#home-sights-browse-all")
         sightsAction.waitFor()
         assertTrue(checkNotNull(sightsAction.boundingBox()).width <= 401.0, "Sights action must stay compact on desktop")
+        val worldmark = page.locator("#overview-worldmark")
+        val wideWidth = checkNotNull(worldmark.boundingBox()).width
         captureEvidence("atlas-header-wide-dark")
         page.setViewportSize(390, 844)
-        page.locator("#overview-worldmark").waitFor()
+        page.waitForCondition {
+            val box = worldmark.boundingBox()
+            box != null && box.width < wideWidth - 1.0 && box.x >= 0.0 && box.x + box.width <= 390.0
+        }
         captureEvidence("atlas-header-phone-dark")
         page.setViewportSize(1440, 1000)
-        page.locator("#overview-worldmark").clickCompose()
+        // The semantic node survives resizing. Wait for its wide layout rather than clicking stale mobile coordinates.
+        page.waitForCondition {
+            val box = worldmark.boundingBox()
+            box != null && kotlin.math.abs(box.width - wideWidth) <= 2.0 &&
+                box.x >= 0.0 && box.x + box.width <= 1440.0 && box.y >= 0.0 && box.y + box.height <= 1000.0
+        }
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        val worldmarkBounds = checkNotNull(worldmark.boundingBox())
+        page.mouse().click(worldmarkBounds.x + worldmarkBounds.width / 2.0, worldmarkBounds.y + worldmarkBounds.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/achievements?wrapped=worldmark") }
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
@@ -195,7 +289,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.getByLabel("Search countries, cities, sights or airports").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("World sets", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#explore-world-collections-title").waitFor()
         captureResponsiveEvidence("explore-wide", "explore-phone", page.getByLabel("Search countries, cities, sights or airports"))
     }
 
@@ -291,7 +385,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
         }
         page.navigate(webBaseUrl)
-        page.getByText("Your atlas starts with one real memory").waitFor()
+        page.locator("#first-atlas-entry").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { catalogueResponses > 0 }
         page.locator("#home-sights-browse-all").waitFor()
@@ -370,7 +464,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText(Pattern.compile("^1 Jan \\d{4}$")).waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
-        page.getByText("Mark another visit").waitFor()
+        page.locator("#entity-mark-visited").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-mark-visited")).containsText("Log another visit")
         page.locator("#entity-set-world_icons_250").clickCompose()
         page.locator("#entity-set-filter-collected").clickCompose()
         page.locator("#entity-set-member-collected").filter(Locator.FilterOptions().setHasText("Colosseum")).first().waitFor()
@@ -449,6 +544,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         rows.first().waitFor()
         val before = rows.count()
         assertTrue(before >= 2, "expected several unmarked places in Italy, got $before")
+        assertTrue(page.locator("#memory-hunt-category").count() <= before, "Secondary categories belong on the detail page")
         // The place that was just marked is never offered again.
         assertEquals(0, page.locator("#memory-hunt-name").filter(Locator.FilterOptions().setHasText("Colosseum")).count())
         captureEvidence("memory-hunt-wide-dark")
