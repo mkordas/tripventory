@@ -320,15 +320,34 @@ abstract class WebE2ESupport {
         }
     }
 
-    /**
-     * Saves a named final-state screenshot under `<artifacts>/<test>/evidence/` for the PR evidence job (`pr-evidence.yml`).
-     * Call it only for views a reviewer should see; it never fails the test.
-     */
+    /** Permanent, reusable review checkpoint. No request means no review images. */
+    protected fun evidenceRequested(view: String): Boolean =
+        System.getenv("TRIPVENTORY_SCREENSHOT_VIEWS").orEmpty().split(",").contains(view)
+
     protected fun captureEvidence(view: String) {
-        bestEffortCapture {
-            val target = artifactsDirectory().resolve(currentTestName).resolve("evidence").resolve("$view.png")
-            Files.createDirectories(target.parent)
-            page.screenshot(Page.ScreenshotOptions().setPath(target))
+        if (!evidenceRequested(view)) return
+        require(view.matches(Regex("[a-z0-9][a-z0-9-]*")))
+        val directory = Paths.get(requireNotNull(System.getenv("TRIPVENTORY_SCREENSHOT_DIR")))
+        Files.createDirectories(directory)
+        val target = directory.resolve("$view.png")
+        check(!Files.exists(target)) { "Duplicate screenshot checkpoint: $view" }
+        // Compose draws asynchronously. Flush the frame queue before taking the requested image.
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        page.screenshot(Page.ScreenshotOptions().setPath(target))
+    }
+
+    protected fun captureResponsiveEvidence(wide: String, phone: String, ready: Locator) {
+        if (evidenceRequested(wide)) {
+            ready.waitFor()
+            captureEvidence(wide)
+        }
+        if (evidenceRequested(phone)) {
+            val viewport = requireNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            ready.waitFor()
+            captureEvidence(phone)
+            page.setViewportSize(viewport.width, viewport.height)
+            ready.waitFor()
         }
     }
 
