@@ -102,12 +102,16 @@ if [[ -z "$name" ]]; then
     exit 1
   fi
   ref=${PREVIEW_DEFAULT_BRANCH:?}
-  machine="$(gh api "repos/$repo/codespaces/machines?ref=$ref" |
-    jq -er '.machines | map(select(.cpus == 2)) | sort_by(.storage_in_bytes) | first.name // error("No 2-core machine available")')"
-  echo "Creating 2-core Codespace with prebuilt runtime image."
-  name="$(gh api -X POST "repos/$repo/codespaces" -f ref="$ref" -f machine="$machine" \
+  # The repository machine-discovery endpoint requires broader repository rights
+  # than a codespace-only classic PAT. Pin the standard 2-core machine instead.
+  machine=basicLinux32gb
+  echo "Creating Codespace ($machine) with prebuilt runtime image."
+  if ! name="$(gh api -X POST "repos/$repo/codespaces" -f ref="$ref" -f machine="$machine" \
     -f devcontainer_path="$config" -f display_name="$marker" -f geo=EuropeWest \
-    -F idle_timeout_minutes=5 -F retention_period_minutes=4320 -F multi_repo_permissions_opt_out=true --jq .name)"
+    -F idle_timeout_minutes=5 -F retention_period_minutes=4320 -F multi_repo_permissions_opt_out=true --jq .name)"; then
+    echo "::error::GitHub refused to create the requested 2-core Codespace. No fallback to a larger machine; inspect the API error above." >&2
+    exit 1
+  fi
 fi
 validate_managed || { echo "Unexpected managed Codespace configuration." >&2; exit 1; }
 [[ "$(jq -er .idle_timeout_minutes <<<"$details")" == 5 ]] || {
