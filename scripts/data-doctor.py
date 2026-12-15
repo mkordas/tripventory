@@ -347,7 +347,8 @@ def audit(root, as_of):
     # The client lookups use separate IATA and supplemental ICAO names plus legacy aircraft aliases; they are not
     # interchangeable with the server's ICAO-keyed aircraft and operator histories.
     for stem, pattern in (("aircraft-types", r"[A-Z0-9]{3,4}"), ("airlines", r"[A-Z0-9]{2}"), ("airline-icao-names", r"[A-Z]{3}")):
-        lookup = properties(root / CLIENT / "catalogue" / f"{stem}.properties")
+        lookup_root = root / CLIENT / "catalogue" if stem == "aircraft-types" else root / "catalogue-art/airlines"
+        lookup = properties(lookup_root / f"{stem}.properties")
         record("CLIENT_AVIATION_LOOKUP", all(re.fullmatch(pattern, k) and v for k, v in lookup.items()), stem)
         metrics[f"client_{stem.replace('-', '_')}_names"] = len(lookup)
 

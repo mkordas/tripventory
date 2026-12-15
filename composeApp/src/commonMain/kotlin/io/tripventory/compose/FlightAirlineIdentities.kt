@@ -39,7 +39,9 @@ internal data class AirlineIdentity(
     val ceased: Int?,
     val brandSince: Int?,
     val markSha: String,
-    val approval: AirlineRaster? = null
+    val approval: AirlineRaster? = null,
+    val legacyCodes: String = "",
+    val marketMember: Boolean = false
 ) {
     fun existsIn(year: Int): Boolean = (founded == null || year >= founded) && (ceased == null || year <= ceased)
 }
@@ -54,22 +56,6 @@ internal data class ResolvedFlightCarrier(
 internal data class HistoricalCarrier(val iata: String, val icao: String, val name: String, val fromYear: Int, val through: LocalDate) {
     fun matches(code: String): Boolean = code == iata || code == icao
     fun existsOn(date: LocalDate): Boolean = date.year >= fromYear && date <= through
-}
-
-internal fun parseHistoricalCarriers(raw: String): List<HistoricalCarrier> {
-    val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
-    require(lines.firstOrNull() == "iata\ticao\tname\tcountry\tfrom_year\tthrough\tsource")
-    val rows = lines.drop(1).map { line ->
-        val f = line.split('\t')
-        require(f.size == 7 && iataPattern.matches(f[0]) && icaoPattern.matches(f[1]) &&
-            f[2].isNotBlank() && Regex("[A-Z]{2}").matches(f[3]) && f[6].startsWith("https://"))
-        val from = f[4].toInt()
-        val through = requireNotNull(airlineDepartureDate(f[5].takeIf { it.length == 10 }))
-        require(from in 1900..through.year)
-        HistoricalCarrier(f[0], f[1], f[2], from, through)
-    }
-    require(rows.map { it.icao }.distinct().size == rows.size)
-    return rows
 }
 
 internal class FlightAirlineIdentities(
@@ -169,12 +155,12 @@ internal class FlightAirlineIdentities(
 
 internal fun parseFlightAirlineIdentities(raw: String): FlightAirlineIdentities {
     val lines = raw.lineSequence().filter { it.isNotBlank() }.toList()
-    require(lines.firstOrNull() == "slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha\tvalid_from\tvalid_through")
+    require(lines.firstOrNull() == "slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha\tvalid_from\tvalid_through\tlegacy_codes\tmarket_member")
     fun year(value: String): Int? = value.takeIf { it.isNotEmpty() }?.toInt()?.also { require(it in 1800..2200) }
     val seen = hashSetOf<String>()
     return FlightAirlineIdentities(lines.drop(1).map { line ->
         val f = line.split('\t')
-        require(f.size == 10 && slugPattern.matches(f[0]) && seen.add(f[0]) && f[1].isNotBlank())
+        require(f.size == 12 && slugPattern.matches(f[0]) && seen.add(f[0]) && f[1].isNotBlank())
         require((f[2].isEmpty() || (iataPattern.matches(f[2]) && validDesignator(f[2]))) && icaoPattern.matches(f[3]) && shaPattern.matches(f[7]))
         val founded = year(f[4])
         val ceased = year(f[5])
@@ -187,7 +173,9 @@ internal fun parseFlightAirlineIdentities(raw: String): FlightAirlineIdentities 
         }
         require(end == null || (start != null && end >= start))
         val approval = start?.let { AirlineRaster(f[0], f[7], it, end) }
-        AirlineIdentity(f[0], f[1], f[2], f[3], founded, ceased, year(f[6]), f[7], approval)
+        require(f[10] in setOf("", "I", "C", "IC") && ('I' !in f[10] || f[2].isNotEmpty()))
+        require(f[11] in setOf("", "1"))
+        AirlineIdentity(f[0], f[1], f[2], f[3], founded, ceased, year(f[6]), f[7], approval, f[10], f[11] == "1")
     })
 }
 

@@ -129,7 +129,7 @@ class FlightAirlineBrandTest {
 
     @Test
     fun currentMarketAliasesAndReusedCodesAreSafe() {
-        val market = parseMarketCarriers("iata\ticao\tname\tfrom\ttarget\n3Z\tTVP\tSmartwings Poland\t2012\textra-tvs\n4M\tMGH\tMavi Gök Airlines\t2022\t\n\tAMQ\tAMC Aviation\t\t\n")
+        val market = parseAirlineNameExceptions("kind\tcode\ticao\tname\tfrom\tthrough_or_target\nM\t3Z\tTVP\tSmartwings Poland\t2012\textra-tvs\nM\t4M\tMGH\tMavi Gök Airlines\t2022\t\nM\t\tAMQ\tAMC Aviation\t\t\n").market
         val identities = FlightAirlineIdentities(listOf(
             AirlineIdentity("extra-tvs", "Smartwings", "QS", "TVS", 1997, null, null, sha),
             AirlineIdentity("latam-airlines-argentina", "LATAM Airlines Argentina", "4M", "DSM", 2005, 2020, null, "b".repeat(40))
@@ -141,7 +141,7 @@ class FlightAirlineBrandTest {
         assertEquals("Mavi Gök Airlines", identities.resolve("4M", "", current)?.name)
         assertEquals("AMC Aviation", identities.resolve("AMQ", "", current)?.name)
         assertNull(identities.resolve("AMQ", "", current)?.identity)
-        val parsed = parseFlightAirlineIdentities("slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha\tvalid_from\tvalid_through\nextra-amq\tAMC Aviation\t\tAMQ\t\t\t2026\t$sha\t\t\n")
+        val parsed = parseFlightAirlineIdentities("slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha\tvalid_from\tvalid_through\tlegacy_codes\tmarket_member\nextra-amq\tAMC Aviation\t\tAMQ\t\t\t2026\t$sha\t\t\t\t\n")
         assertEquals("AMC Aviation", parsed.resolve("AMQ", "", current)?.name)
     }
 
@@ -155,7 +155,7 @@ class FlightAirlineBrandTest {
 
     @Test
     fun exactEpochGatesEveryArtworkRepresentation() {
-        val raw = "slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha\tvalid_from\tvalid_through\nair-france\tAir France\tAF\tAFR\t1933\t\t\t$sha\t2009-01-01\t\n"
+        val raw = "slug\tname\tiata\ticao\tfounded\tceased\tbrand_since\tmark_sha\tvalid_from\tvalid_through\tlegacy_codes\tmarket_member\nair-france\tAir France\tAF\tAFR\t1933\t\t\t$sha\t2009-01-01\t\t\t\n"
         val identities = parseFlightAirlineIdentities(raw)
         val date = assertNotNull(airlineDepartureDate("2026-03-01"))
         val carrier = assertNotNull(identities.resolve("AF", "AF123", date))
@@ -201,9 +201,9 @@ class FlightAirlineBrandTest {
 
     @Test
     fun highContrastVectorSymbolsAndRecentHistory() {
-        val historical = parseHistoricalCarriers("iata\ticao\tname\tcountry\tfrom_year\tthrough\tsource\n" +
-            "NK\tNKS\tSpirit Airlines\tUS\t1992\t2026-05-01\thttps://example.com\n" +
-            "UK\tVTI\tVistara\tIN\t2015\t2024-11-11\thttps://example.com\n")
+        val historical = parseAirlineNameExceptions("kind\tcode\ticao\tname\tfrom\tthrough_or_target\n" +
+            "H\tNK\tNKS\tSpirit Airlines\t1992\t2026-05-01\n" +
+            "H\tUK\tVTI\tVistara\t2015\t2024-11-11\n").historical
         val catalogue = FlightAirlineIdentities(listOf(
             AirlineIdentity("spirit-airlines", "Spirit Airlines", "NK", "NKS", 1964, 2026, null, sha)
         ), historical = historical)

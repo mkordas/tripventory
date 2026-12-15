@@ -11,13 +11,26 @@ def read(path):
     with path.open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream, delimiter="\t"))
 
+def runtime_market():
+    identities = read(CAT / "airline-reference.tsv")
+    market = [{"iata": r["iata"], "icao": r["icao"], "name": r["name"], "from": r["founded"], "target": ""}
+              for r in identities if r["market_member"] == "1"]
+    market += [{"iata": r["code"], "icao": r["icao"], "name": r["name"], "from": r["from"], "target": r["through_or_target"]}
+               for r in read(CAT / "airline-name-exceptions.tsv") if r["kind"] == "M"]
+    return market
+
 
 class PolandMarketTest(unittest.TestCase):
     def test_market_registry_and_runtime_match(self):
         rows = read(META / "polish-market.tsv")
         codes = [r["icao"] for r in rows if r["icao"]]
         self.assertEqual(len(codes), len(set(codes)))
-        self.assertEqual(set(codes), {r["icao"] for r in read(CAT / "airline-polish-market.tsv")})
+        projection = {r["icao"]: r for r in runtime_market()}
+        self.assertEqual(set(codes), set(projection).intersection(codes))
+        for row in rows:
+            if row["icao"]:
+                self.assertEqual({"iata": row["iata"], "icao": row["icao"], "name": row["name"],
+                                  "from": row["active_from"], "target": row["shared_target"]}, projection[row["icao"]])
         self.assertTrue({"SQP", "SEU", "SEH", "MGH", "EAF", "UTN", "TVP", "SRN", "IGA", "AMQ", "JDI", "WCG"} <= set(codes))
         for row in rows:
             self.assertTrue(row["market_evidence"].startswith("https://"))
@@ -29,7 +42,7 @@ class PolandMarketTest(unittest.TestCase):
         self.assertEqual(35, len({r["aoc"] for r in rows}))
         base_codes = {r["icao"] for r in read(META / "airline-brand-identities.tsv")}
         extra_codes = {r["icao"] for r in read(META / "airline-brand-extra-identities.tsv")}
-        market_codes = {r["icao"] for r in read(CAT / "airline-polish-market.tsv")}
+        market_codes = {r["icao"] for r in runtime_market()}
         for row in rows:
             if row["icao"]:
                 self.assertIn(row["icao"], base_codes | extra_codes | market_codes)

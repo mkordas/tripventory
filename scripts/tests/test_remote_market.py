@@ -1,6 +1,7 @@
 import csv
 import pathlib
 import unittest
+from test_polish_market import runtime_market
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 META = ROOT / "catalogue-art/airlines"
@@ -20,13 +21,14 @@ class RemoteMarketTest(unittest.TestCase):
         rows = read(META / "remote-island-carriers.tsv")
         projection = [{"iata": r["iata"], "icao": r["icao"], "name": r["name"],
                        "from": r["active_from"], "target": r["shared_target"]} for r in rows]
-        self.assertEqual(projection, read(CAT / "airline-remote-market.tsv"))
+        actual = {r["icao"]: r for r in runtime_market()}
+        self.assertEqual(projection, [actual[r["icao"]] for r in projection])
         self.assertTrue({"DVR", "EZR", "LNK", "VTA", "RAR", "RON", "AKL", "CWM", "SBU", "MNT", "IWY"} <= {r["icao"] for r in rows})
         for column in ("iata", "icao"):
             codes = [r[column] for r in rows if r[column]]
             self.assertEqual(len(codes), len(set(codes)))
-            original = {r[column] for name in ("airline-brand-identities.tsv", "airline-polish-market.tsv")
-                        for r in read((META if name == "airline-brand-identities.tsv" else CAT) / name) if r[column]}
+            original = {r[column] for r in read(META / "airline-brand-identities.tsv") if r[column]}
+            original |= {r[column] for r in read(META / "polish-market.tsv") if r[column]}
             self.assertFalse(original.intersection(codes))
         for row in rows:
             self.assertEqual("REMOTE_PASSENGER", row["scope"])

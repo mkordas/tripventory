@@ -21,15 +21,10 @@ internal object FlightReferenceNames {
         if (snapshot != null) return@withLock
         try {
             suspend fun read(path: String) = readBundledResourceBytes(path).decodeToString()
-            val airlines = Utf8Properties.parseStrict(read("files/catalogue/airlines.properties")) +
-                Utf8Properties.parseStrict(read("files/catalogue/airline-icao-names.properties"))
             val aircraft = Utf8Properties.parseStrict(read("files/catalogue/aircraft-types.properties"))
             val identities = parseFlightAirlineIdentities(read(AIRLINE_IDENTITY_PACK)).carriers
-            val market = parseMarketCarriers(read("files/catalogue/airline-polish-market.tsv")) +
-                parseMarketCarriers(read("files/catalogue/airline-remote-market.tsv"))
-            require(identities.map { it.slug }.distinct().size == identities.size)
-            val historical = parseHistoricalCarriers(read("files/catalogue/airline-recent-history.tsv"))
-            snapshot = Snapshot(airlines, aircraft, FlightAirlineIdentities(identities, market, historical))
+            val names = parseAirlineNameExceptions(read(AIRLINE_NAME_PACK), identities)
+            snapshot = Snapshot(names.legacy, aircraft, FlightAirlineIdentities(identities, names.market, names.historical))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
