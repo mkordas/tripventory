@@ -193,24 +193,24 @@ internal fun EntityDetailPage(
                                 }
                             }
                             HumanCheckInSheet(
-                            entity = card, today = today, busy = saving, failedMessage = saveFailed,
-                            modifier = Modifier.bringIntoViewRequester(checkInPosition),
-                            onDismiss = { sheetOpen = false; if (openCheckIn) onCheckInOpened() },
-                            onConfirm = { dates, countryIds ->
-                                scope.launch {
-                                    saving = true; saveFailed = null
-                                    try {
-                                        api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn,
-                                            countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }))
-                                        sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
-                                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                                        throw cancelled
-                                    } catch (error: Exception) {
-                                        saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
+                                entity = card, today = today, busy = saving, failedMessage = saveFailed,
+                                modifier = Modifier.bringIntoViewRequester(checkInPosition),
+                                onDismiss = { sheetOpen = false; if (openCheckIn) onCheckInOpened() },
+                                onConfirm = { dates, countryIds ->
+                                    scope.launch {
+                                        saving = true; saveFailed = null
+                                        try {
+                                            api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn,
+                                                countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }))
+                                            sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
+                                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                            throw cancelled
+                                        } catch (error: Exception) {
+                                            saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
+                                        }
+                                        saving = false
                                     }
-                                    saving = false
                                 }
-                            }
                             )
                         }
                     }

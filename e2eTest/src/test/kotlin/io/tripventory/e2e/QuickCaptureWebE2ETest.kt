@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -30,7 +31,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/flights") }
         val origin = page.locator("#origin-airport-field")
         assertThat(origin).isVisible()
-        page.keyboard().type("KRK")
+        page.waitForCondition { origin.containsActiveElement() }
+        page.keyboard().insertText("KRK")
         assertThat(origin).containsText("KRK")
     }
 
@@ -43,8 +45,9 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         val city = page.locator("#road-trip-city-search")
         assertThat(city).isVisible()
-        page.keyboard().type("Krak")
-        assertThat(city).containsText("Krak")
+        page.waitForCondition { city.containsActiveElement() }
+        page.keyboard().insertText("Paris")
+        assertThat(city).containsText("Paris")
     }
 
     @Test
@@ -56,12 +59,15 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore") }
         val search = page.locator("#explore-omni-search")
         assertThat(search).isVisible()
-        page.keyboard().type("Krakow")
-        assertThat(search).containsText("Krakow")
-        page.locator("[id^='explore-result-']").first().clickCompose()
+        page.waitForCondition { search.containsActiveElement() }
+        page.keyboard().insertText("Colosseum")
+        assertThat(search).containsText("Colosseum")
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         assertThat(page.locator("#checkin-sheet")).isVisible()
         assertThat(page.locator("#checkin-confirm")).isVisible()
         page.locator("#checkin-cancel").clickCompose()
         assertThat(page.locator("#checkin-sheet")).isHidden()
+        assertThat(page.locator("#entity-no-visits")).isVisible()
     }
 }

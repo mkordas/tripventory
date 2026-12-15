@@ -681,12 +681,18 @@ fun RoadTripPanel(
                 // Keyboard: Tab or Enter adds the first suggestion and stays in the field for the next place.
                 val cityFocus = remember { androidx.compose.ui.focus.FocusRequester() }
                 val cityPosition = remember { BringIntoViewRequester() }
+                val donePosition = remember { BringIntoViewRequester() }
                 LaunchedEffect(quickCapture) {
                     if (quickCapture) {
                         androidx.compose.runtime.withFrameNanos { }
-                        // Keep any in-progress editor intact rather than dropping unsaved dates or stops.
-                        cityPosition.bringIntoView()
-                        cityFocus.requestFocus()
+                        // A new capture must never append stops to an existing trip by accident.
+                        // Let the user explicitly finish the previous editor; never save/discard on navigation.
+                        if (selectedCities.isNotEmpty()) {
+                            donePosition.bringIntoView()
+                        } else {
+                            cityPosition.bringIntoView()
+                            cityFocus.requestFocus()
+                        }
                         onQuickCaptureHandled()
                     }
                 }
@@ -767,7 +773,7 @@ fun RoadTripPanel(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-title")
                     )
-                    Button(onClick = { finishEditing() }, enabled = !busy, modifier = Modifier.fillMaxWidth().testTag("road-trip-done")) {
+                    Button(onClick = { finishEditing() }, enabled = !busy, modifier = Modifier.fillMaxWidth().bringIntoViewRequester(donePosition).testTag("road-trip-done")) {
                         Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text("  ${strings.text(UiTextWorld.ROAD_DONE)}")
                     }
