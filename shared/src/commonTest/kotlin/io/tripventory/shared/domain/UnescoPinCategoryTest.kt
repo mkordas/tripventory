@@ -9,6 +9,11 @@ class UnescoPinCategoryTest {
         val expected = mapOf(
             "Ancient City of Polonnaruwa" to "RUINS",
             "Timgad" to null,
+            "Mathildenhöhe Darmstadt" to "MONUMENT",
+            "ShUM Sites of Speyer, Worms and Mainz" to "SACRED",
+            "Messel Pit Fossil Site" to "LANDSCAPE",
+            "Wieliczka Salt Mine" to "INDUSTRIAL",
+            "Wooden Churches of the Slovak part of the Carpathian Mountain Area" to "SACRED",
             "Bourges Cathedral" to "SACRED",
             "Monasteries of Haghpat and Sanahin" to "SACRED",
             "Wartburg Castle" to "CASTLE",

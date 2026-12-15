@@ -190,6 +190,56 @@ class DiscoveryPromptDetectorTest {
         assertEquals(listOf("DATE_ONLY_LAYOVER|a|b"), prompts.map { it.key })
     }
 
+    @Test
+    fun aStayOfOverThirtyDaysAsksAboutNoSights() {
+        val near = sight("near", RarityTier.EPIC, true, 38.72, -9.13)
+        assertEquals(listOf("near"), wondersAt(100.0, 30 * 24, near))
+        assertTrue(wondersAt(100.0, 30 * 24 + 1, near).isEmpty())
+    }
+
+    @Test
+    fun aLandingTreatedAsTransitAsksAboutNoSights() {
+        val near = sight("near", RarityTier.EPIC, true, 38.72, -9.13)
+        fun wonders(mode: String?, hours: Long) = DiscoveryPromptDetector.detect(
+            listOf(timed("a", waw, lis, 0, 4 * hour).copy(stayMode = mode, stayDecided = mode != null), timed("b", lis, waw, (4 + hours) * hour, (8 + hours) * hour))
+        ) { listOf(near) }.filter { it.kind == DiscoveryPromptKind.NEARBY_WONDER }
+        assertTrue(wonders("TRANSIT", 20).isEmpty())
+        assertTrue(wonders(null, 5).isEmpty())
+        assertEquals(1, wonders(null, 20).size)
+        assertEquals(1, wonders("COUNT", 5).size)
+    }
+
+    @Test
+    fun aConnectionPromptSaysWhetherTheStayAlreadyCountsFromTheUsersLimit() {
+        fun layover(hours: Long, threshold: Int) = DiscoveryPromptDetector.detect(
+            listOf(timed("a", waw, dxb, 0, 6 * hour), timed("b", dxb, bkk, (6 + hours) * hour, (12 + hours) * hour)), threshold
+        ) { emptyList() }.single { it.kind == DiscoveryPromptKind.BORDERLINE_LAYOVER }
+        // 5 h with the default 6 h limit is transit; 7 h counts; a lower personal limit of 4 h counts the 5 h stay.
+        assertEquals(false, layover(5, 360).countedByDefault)
+        assertEquals(true, layover(7, 360).countedByDefault)
+        assertEquals(true, layover(5, 240).countedByDefault)
+        assertEquals(false, dateOnlyLayoverCountedByDefault())
+    }
+
+    private fun dateOnlyLayoverCountedByDefault() =
+        detect(dateOnly("a", waw, dxb, 0, 1), dateOnly("b", dxb, bkk, 1, 1)).single { it.kind == DiscoveryPromptKind.DATE_ONLY_LAYOVER }.countedByDefault
+
+    @Test
+    fun anOnwardFlightFromAnotherAirportIsAStayNotATransitLandingSoSightsAreStillAsked() {
+        val near = sight("near", RarityTier.EPIC, true, 49.02, 2.58)
+        val departAt = 9 * hour + hour / 2
+        // Landing at CDG and leaving 5.5 h later from nearby ORY: the canonical classifier calls that a STAY, whatever the transit limit.
+        val openJaw = DiscoveryPromptDetector.detect(
+            listOf(timed("a", waw, cdg, 0, 4 * hour), timed("b", ory, waw, departAt, departAt + 2 * hour))
+        ) { listOf(near) }
+        assertEquals(1, openJaw.count { it.kind == DiscoveryPromptKind.NEARBY_WONDER })
+        // The same 5.5 h from the landing airport itself is transit: no sight question.
+        val sameAirport = DiscoveryPromptDetector.detect(
+            listOf(timed("a", waw, cdg, 0, 4 * hour), timed("b", cdg, waw, departAt, departAt + 2 * hour))
+        ) { listOf(near) }
+        assertEquals(0, sameAirport.count { it.kind == DiscoveryPromptKind.NEARBY_WONDER })
+    }
+
     private fun wondersAt(radiusKm: Double, stayHours: Long, vararg sights: DiscoverySight, dismissed: Set<String> = emptySet()) =
         DiscoveryPromptDetector.detect(
             listOf(timed("a", waw, lis, 0, 4 * hour), timed("b", lis, waw, (4 + stayHours) * hour, (8 + stayHours) * hour)),
