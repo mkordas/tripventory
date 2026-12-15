@@ -6,8 +6,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
@@ -27,11 +32,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import kotlin.math.abs
 import io.tripventory.shared.flight.FlightRouteMap
 
 /** The route of one flight, zoomed in so both airports and the great-circle arc fill the card. Offline, like the world map. */
 @Composable
-internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier) {
+internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false) {
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = WorldMapData.ensureLoaded() }
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -39,7 +47,7 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
     val ocean = if (dark) Color(0xFF091524) else Color(0xFFEAF4FB)
     val palette = rememberFlightRoutePalette()
     androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(modifier.fillMaxWidth()) {
-        val height = (maxWidth * 0.62f).coerceIn(220.dp, 380.dp)
+        val height = if (hero) 244.dp else (maxWidth * 0.62f).coerceIn(220.dp, 380.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
         val heightPx = with(density) { height.toPx() }.coerceAtLeast(1f)
@@ -48,7 +56,8 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
         }
         val baseHeight = widthPx / WorldMapProjection.ASPECT_RATIO
         val atlas = remember(allRings, widthPx) { buildProjectedAtlas(WorldMapData.visibleRings(sourceRings = allRings), widthPx, baseHeight) }
-        Box(Modifier.fillMaxWidth().height(height).testTag("flight-detail-map")) {
+        val border = MaterialTheme.colorScheme.outlineVariant
+        Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(16.dp)).testTag("flight-detail-map")) {
             Canvas(Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)).background(ocean).semantics { contentDescription = description }) {
                 clipRect {
                     withTransform({
@@ -56,9 +65,37 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                         scale(viewport.zoom, viewport.zoom, pivot = Offset.Zero)
                     }) {
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
-                            atlas.rings.forEach { drawPath(it.path, land) }
+                            atlas.rings.forEach {
+                                drawPath(it.path, land)
+                                if (hero) drawPath(it.path, border.copy(alpha = 0.65f), style = Stroke(width = 0.65.dp.toPx() / viewport.zoom))
+                            }
                             drawFlightRoutes(map, palette, scale = 1f / viewport.zoom)
                         }
+                    }
+                }
+            }
+            if (hero && allRings.isNotEmpty()) {
+                // Place labels next to the real projected endpoints; never fabricate a location.
+                // Very short/overlapping routes keep their dots and omit the labels.
+                val points = map.airports.map { (iata, coordinate) ->
+                    val (x, y) = WorldMapProjection.project(coordinate.longitude, coordinate.latitude)
+                    iata to Offset(x * widthPx * viewport.zoom + viewport.translateX, y * baseHeight * viewport.zoom + viewport.translateY)
+                }
+                val minGap = with(density) { 64.dp.toPx() }
+                val separated = points.size == 2 && (abs(points[0].second.x - points[1].second.x) >= minGap || abs(points[0].second.y - points[1].second.y) >= minGap)
+                if (separated) points.forEach { (iata, point) ->
+                    val x = with(density) { point.x.toDp() }
+                    val y = with(density) { point.y.toDp() }
+                    val labelWidth = 56.dp
+                    Surface(
+                        modifier = Modifier.offset(
+                            x = (x - labelWidth / 2).coerceIn(0.dp, (maxWidth - labelWidth).coerceAtLeast(0.dp)),
+                            y = (y + 8.dp).coerceIn(0.dp, height - 32.dp)
+                        ).width(labelWidth).testTag("flight-map-label-$iata"),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                    ) {
+                        Text(iata, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
                 }
             }

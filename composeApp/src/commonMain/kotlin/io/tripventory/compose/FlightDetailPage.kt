@@ -39,6 +39,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -51,6 +52,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightZoomedRouteMap
 import io.tripventory.shared.api.AirportSnapshotEntryDto
@@ -67,6 +69,7 @@ import io.tripventory.shared.domain.formatDuration
 import io.tripventory.shared.domain.formatUtcOffset
 import io.tripventory.shared.domain.parseInstantMillis
 import io.tripventory.shared.flight.FlightRouteInput
+import io.tripventory.shared.flight.FlightRouteMap
 import io.tripventory.shared.flight.FlightRouteMapBuilder
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -109,7 +112,6 @@ internal fun FlightDetailPage(
         val departureLocal = flight.actualDepartureLocal ?: flight.scheduledDepartureLocal
         val arrivalLocal = flight.actualArrivalLocal ?: flight.scheduledArrivalLocal
 
-        FlightHeaderCard(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, airportCounters, api, strings, names, onOpenPlace)
         val routeMap = remember(flight.id, flight.status, origin, destination, flight.actualDestinationIata, airports) {
             FlightRouteMapBuilder.build(
                 listOf(FlightRouteInput(if (flight.status == "CANCELLED") "PLANNED" else flight.status, origin, destination, flight.actualDestinationIata)),
@@ -118,7 +120,11 @@ internal fun FlightDetailPage(
             )
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val wide = maxWidth >= 760.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val heroWide = maxWidth >= 900.dp * scale && routeMap.routes.isNotEmpty()
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            FlightHeaderCard(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
+            val wide = maxWidth >= 760.dp * scale
             // Measure the columns directly: weighted FlowRow children can request intrinsics
             // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).
             val available = if (wide) maxWidth - 17.dp else maxWidth
@@ -131,7 +137,7 @@ internal fun FlightDetailPage(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Column(Modifier.width(primaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
+                    if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
                     FlightDetailPanel(title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE)) {
                         if (flight.dateOnly) {
                             // No scheduled/actual times to compare or correct: editing would invent a clock time.
@@ -144,11 +150,12 @@ internal fun FlightDetailPage(
                     }
                 }
                 Column(Modifier.width(secondaryWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    FlightCountryStayCard(flight, api, strings, onCountriesChanged)
+                    FlightCountryStayCard(flight, api, strings, onCountriesChanged, compactDesktop = heroWide)
                     FlightTimeZoneCard(flight, origin, destination, strings)
                     FlightAircraftCard(flight, strings, names)
                     FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                 }
+            }
             }
         }
         FlightActionsRow(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, onRemoved)
@@ -160,7 +167,7 @@ internal fun FlightDetailPage(
 private fun FlightHeaderCard(
     flight: SavedFlightOption, origin: String, destination: String, departureLocal: String?, arrivalLocal: String?,
     airports: Map<String, AirportSnapshotEntryDto>, airportCounters: Map<String, AirportCounters>, api: FlightApi, strings: UiStrings, namesLoaded: Boolean,
-    onOpenPlace: ((String) -> Unit)? = null
+    routeMap: FlightRouteMap, heroWide: Boolean, onOpenPlace: ((String) -> Unit)? = null
 ) {
     val airline = if (namesLoaded) FlightReferenceNames.airlineName(flight.carrierCode, flight.flightNumber) else null
     val departureMillis = flight.scheduledDepartureInstant?.let(::parseInstantMillis)
@@ -178,21 +185,17 @@ private fun FlightHeaderCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(16.dp).testTag("flight-detail-header")) {
-            val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-            val wide = maxWidth >= 860.dp * scale
-            val identityWidth = if (wide) maxWidth * 0.25f else maxWidth
-            val bookingWidth = if (wide) maxWidth * 0.18f else maxWidth
-            val routeWidth = if (wide) maxWidth - identityWidth - bookingWidth - 33.dp else maxWidth
-            // Explicit widths avoid intrinsic measurement of the responsive route layout.
-            // Keep each region in the same composition when resizing, including the booking editor.
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(if (heroWide) 20.dp else 16.dp).testTag("flight-detail-header")) {
+            val infoWidth = if (heroWide) (maxWidth - 21.dp) * 0.56f else maxWidth
+            val mapWidth = maxWidth - infoWidth - 21.dp
+            // Explicit region widths keep the nested responsive route free of intrinsic measurement.
             FlowRow(
-                Modifier.fillMaxWidth().testTag(if (wide) "flight-header-wide" else "flight-header-compact"),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                Modifier.fillMaxWidth().testTag(if (heroWide) "flight-header-wide" else "flight-header-compact"),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
                 itemVerticalAlignment = Alignment.CenterVertically
             ) {
-                Column(Modifier.width(identityWidth), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.width(infoWidth), verticalArrangement = Arrangement.spacedBy(if (heroWide) 10.dp else 6.dp)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(flightDateHeader(strings, departureLocal), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         countdown?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-detail-countdown")) }
@@ -203,20 +206,33 @@ private fun FlightHeaderCard(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         itemVerticalAlignment = Alignment.CenterVertically
                     ) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                            Text(flight.flightNumber.ifBlank { strings.text(UiTextAviation.FLIGHTD_NUMBER_UNKNOWN) }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("flight-detail-number"))
-                            if (!wide) airline?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-detail-airline")) }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                            Text(flight.flightNumber.ifBlank { strings.text(UiTextAviation.FLIGHTD_NUMBER_UNKNOWN) }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("flight-detail-number"))
+                            airline?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-detail-airline")) }
                         }
                         FlightStatusPill(flight.status, strings)
                     }
-                    if (wide) airline?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-detail-airline")) }
-                    FlightFirstTimeMarks(flight, strings)
+                    if (!heroWide) FlightFirstTimeMarks(flight, strings)
+                    FlightHeaderRoute(
+                        origin, destination, airports, airportCounters, timeOf(departureLocal), timeOf(arrivalLocal),
+                        duration, strings, Modifier.fillMaxWidth(), onOpenPlace, heroWide
+                    )
+                    if (heroWide) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (heroWide) {
+                            FlightFirstTimeMarks(flight, strings, Modifier.width((infoWidth - 13.dp) * 0.50f))
+                        }
+                        BookingCodeRow(flight.id, api, strings, Modifier.width(if (heroWide) (infoWidth - 13.dp) * 0.50f else infoWidth).testTag("flight-header-booking-region"))
+                    }
                 }
-                FlightHeaderRoute(
-                    origin, destination, airports, airportCounters, timeOf(departureLocal), timeOf(arrivalLocal),
-                    duration, strings, Modifier.width(routeWidth), onOpenPlace, wide
-                )
-                BookingCodeRow(flight.id, api, strings, Modifier.width(bookingWidth).testTag("flight-header-booking-region"))
+                if (heroWide) {
+                    FlightZoomedRouteMap(routeMap, "$origin → $destination", Modifier.width(mapWidth), hero = true)
+                }
             }
         }
     }
@@ -239,28 +255,27 @@ private fun FlightHeaderRoute(
         } else {
             // Cap the route's internal line length rather than stretching text to the outer edges.
             val routeWidth = minOf(maxWidth, 608.dp * scale)
-            val connectorWidth = (routeWidth * 0.20f).coerceIn(48.dp * scale, 120.dp * scale)
+            val connectorWidth = (routeWidth * if (wide) 0.32f else 0.20f).coerceIn(48.dp * scale, (if (wide) 184.dp else 120.dp) * scale)
             val cardWidth = (routeWidth - connectorWidth) / 2
-            val inline = wide && cardWidth >= 180.dp * scale
             Row(Modifier.width(routeWidth).testTag("flight-detail-route-horizontal"), verticalAlignment = Alignment.CenterVertically) {
-                AirportColumn(origin, airports, counters[airports[origin]?.geoEntityId], departure, Modifier.width(cardWidth), onOpenPlace, inline)
-                FlightDetailConnector(Modifier.width(connectorWidth), duration, strings)
-                AirportColumn(destination, airports, counters[airports[destination]?.geoEntityId], arrival, Modifier.width(cardWidth), onOpenPlace, inline)
+                AirportColumn(origin, airports, counters[airports[origin]?.geoEntityId], departure, Modifier.width(cardWidth), onOpenPlace, wide)
+                FlightDetailConnector(Modifier.width(connectorWidth), duration, strings, emphasis = wide)
+                AirportColumn(destination, airports, counters[airports[destination]?.geoEntityId], arrival, Modifier.width(cardWidth), onOpenPlace, wide)
             }
         }
     }
 }
 
 @Composable
-private fun FlightDetailConnector(modifier: Modifier, duration: String?, strings: UiStrings, stacked: Boolean = false) {
+private fun FlightDetailConnector(modifier: Modifier, duration: String?, strings: UiStrings, stacked: Boolean = false, emphasis: Boolean = false) {
     Column(modifier.testTag("flight-detail-connector"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
-            Icon(TripventoryIcons.Flight, contentDescription = null, modifier = Modifier.padding(horizontal = 4.dp).size(18.dp).rotate(if (stacked) 180f else 90f), tint = MaterialTheme.colorScheme.primary)
+            Icon(TripventoryIcons.Flight, contentDescription = null, modifier = Modifier.padding(horizontal = 4.dp).size(if (emphasis) 24.dp else 18.dp).rotate(if (stacked) 180f else 90f), tint = MaterialTheme.colorScheme.primary)
             HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
         }
         duration?.let {
-            Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text(it, style = if (emphasis) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.semantics { contentDescription = strings.text(UiTextAviation.FLIGHTD_DURATION, it) })
         }
     }
@@ -268,11 +283,11 @@ private fun FlightDetailConnector(modifier: Modifier, duration: String?, strings
 
 /** Compact route endpoint. Its existing rarity frame carries the tier; collector details are one tap away. */
 @Composable
-private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEntryDto>, counters: AirportCounters?, time: String, modifier: Modifier, onOpenPlace: ((String) -> Unit)? = null, inline: Boolean = false) {
+private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEntryDto>, counters: AirportCounters?, time: String, modifier: Modifier, onOpenPlace: ((String) -> Unit)? = null, hero: Boolean = false) {
     val airport = airports[iata]
     if (airport == null) {
         Column(modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            AirportRouteFacts(iata, null, time, vaulted = false, inline = inline)
+            AirportRouteFacts(iata, null, time, vaulted = false, hero = hero)
         }
         return
     }
@@ -286,15 +301,21 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
     fun closeDetails() {
         showDetails = false
     }
-    // Keep the shared static rarity frame; do not repeat the tier, explanation or history in the route.
-    AirportRarityCard(
-        airport,
-        modifier.padding(horizontal = 4.dp)
-            .clickable(role = Role.Button, onClickLabel = strings.text(UiTextAviation.AIRPORT_PROFILE)) { showDetails = true }
-            .semantics { if (rarityDescription.isNotEmpty()) stateDescription = rarityDescription },
-        compact = true
-    ) {
-        AirportRouteFacts(iata, airport.cityName?.takeIf { it.isNotBlank() } ?: airport.name, time, rarity.isVaulted, inline)
+    val interaction = modifier.padding(horizontal = 4.dp)
+        .clip(MaterialTheme.shapes.medium)
+        .clickable(role = Role.Button, onClickLabel = strings.text(UiTextAviation.AIRPORT_PROFILE)) { showDetails = true }
+        .semantics { if (rarityDescription.isNotEmpty()) stateDescription = rarityDescription }
+    val city = airport.cityName?.takeIf { it.isNotBlank() } ?: airport.name
+    if (hero) {
+        // The entire endpoint remains interactive, but only the airport code needs a rarity frame.
+        val accent = if (rarity.isVaulted) Color(0xFFD4A017) else rarity.tier?.accent() ?: MaterialTheme.colorScheme.outline
+        Column(interaction.testTag("airport-card-$iata").padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            AirportRouteFacts(iata, city, time, rarity.isVaulted, hero = true, accent = accent)
+        }
+    } else {
+        AirportRarityCard(airport, interaction, compact = true) {
+            AirportRouteFacts(iata, city, time, rarity.isVaulted, hero = false)
+        }
     }
     if (showDetails) {
         DisableSelection {
@@ -343,26 +364,33 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
     }
 }
 
-/** Identical optical alignment at both ends; a wide tile presents code and time on a single line. */
-@OptIn(ExperimentalLayoutApi::class)
+/** Large route typography on desktop; the compact collector card is unchanged on phones. */
 @Composable
-private fun AirportRouteFacts(iata: String, city: String?, time: String, vaulted: Boolean, inline: Boolean) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-            itemVerticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(iata, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                if (vaulted) Text("☆", style = MaterialTheme.typography.titleMedium, modifier = Modifier.clearAndSetSemantics {})
+private fun AirportRouteFacts(iata: String, city: String?, time: String, vaulted: Boolean, hero: Boolean, accent: Color? = null) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (hero) 5.dp else 3.dp)) {
+        if (hero && accent != null) {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = accent.copy(alpha = 0.10f),
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.75f))
+            ) {
+                AirportRouteCode(iata, vaulted, hero, Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
             }
-            if (inline && time.isNotBlank()) Text(time, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        } else {
+            AirportRouteCode(iata, vaulted, hero)
         }
         city?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(it, style = if (hero) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (!inline && time.isNotBlank()) Text(time, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        if (time.isNotBlank()) Text(time, style = if (hero) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun AirportRouteCode(iata: String, vaulted: Boolean, hero: Boolean, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(iata, style = if (hero) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        if (vaulted) Text("☆", style = MaterialTheme.typography.titleMedium, modifier = Modifier.clearAndSetSemantics {})
     }
 }
 
@@ -401,14 +429,21 @@ private fun BookingCodeRow(flightId: String, api: FlightApi, strings: UiStrings,
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlightTimeZoneCard(flight: SavedFlightOption, origin: String, destination: String, strings: UiStrings) {
     val change = TimeZoneChange.of(
         flight.departureZone, flight.scheduledDepartureOffset ?: return, flight.arrivalZone, flight.scheduledArrivalOffset ?: return
     ) ?: return
     FlightDetailPanel(Modifier.testTag("flight-detail-timezones"), strings.text(UiTextAviation.FLIGHTD_TZ_TITLE), TripventoryIcons.Schedule) {
-        FlightDetailValue(origin, "${formatUtcOffset(change.departureOffsetMinutes)} · ${flight.departureZone}")
-        FlightDetailValue(destination, "${formatUtcOffset(change.arrivalOffsetMinutes)} · ${flight.arrivalZone}")
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val horizontal = maxWidth >= 360.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val itemWidth = if (horizontal) (maxWidth - 13.dp) / 2 else maxWidth
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlightDetailValue(origin, "${formatUtcOffset(change.departureOffsetMinutes)} · ${flight.departureZone}", Modifier.width(itemWidth))
+                FlightDetailValue(destination, "${formatUtcOffset(change.arrivalOffsetMinutes)} · ${flight.arrivalZone}", Modifier.width(itemWidth))
+            }
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Text(
             when {
@@ -452,7 +487,7 @@ private fun FlightWeatherCard(origin: String, destination: String, airports: Map
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, strings: UiStrings, onCountriesChanged: () -> Unit) {
+private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, strings: UiStrings, onCountriesChanged: () -> Unit, compactDesktop: Boolean = false) {
     val scope = rememberCoroutineScope()
     var landing by remember(flight.id, flight.rowVersion) { mutableStateOf<FlightLandingDto?>(null) }
     var loading by remember(flight.id, flight.rowVersion) { mutableStateOf(true) }
@@ -493,8 +528,12 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
             else -> strings.text(UiTextAviation.FLIGHTD_STAY_TRANSIT, stay.destinationIata ?: stay.countryName, formatDuration(stay.stayMinutes ?: 0), limit)
         }
         if (stay.counted) {
-            Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
-                Text(strings.text(UiTextAviation.FLIGHTD_STAY_COUNTED, stay.countryName), style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth().padding(12.dp).testTag("flight-detail-stay-counted"))
+            if (compactDesktop) {
+                Text("✓ " + strings.text(UiTextAviation.FLIGHTD_STAY_COUNTED, stay.countryName), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("flight-detail-stay-counted"))
+            } else {
+                Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
+                    Text(strings.text(UiTextAviation.FLIGHTD_STAY_COUNTED, stay.countryName), style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth().padding(12.dp).testTag("flight-detail-stay-counted"))
+                }
             }
         }
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("flight-detail-stay-text"))

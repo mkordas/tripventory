@@ -81,14 +81,19 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("[id^='airport-collector-state-']").count(), "Personal airport history must not clutter the route")
         page.locator("#flight-header-wide").waitFor()
         val headerBounds = page.locator("#flight-detail-header").boundingBox()!!
-        val identityBounds = page.locator("#flight-detail-number").boundingBox()!!
         val routeBounds = page.locator("#flight-detail-route-horizontal").boundingBox()!!
         val bookingBounds = page.locator("#flight-header-booking-region").boundingBox()!!
+        val map = page.locator("#flight-detail-map")
+        map.waitFor()
+        page.locator("#flight-map-label-KRK").waitFor()
+        page.locator("#flight-map-label-FRA").waitFor()
+        val mapBounds = map.boundingBox()!!
         assertTrue(headerBounds.width >= 1100, "Wide flight detail should use the available desktop canvas")
-        assertTrue(headerBounds.height <= 200, "Wide header must not consume a full vertical section: ${headerBounds.height}")
-        assertTrue(identityBounds.x + identityBounds.width < routeBounds.x, "Identity must precede route")
-        assertTrue(routeBounds.x + routeBounds.width <= bookingBounds.x, "Booking belongs beside the route on desktop")
-        assertTrue(kotlin.math.abs(routeBounds.y + routeBounds.height / 2 - bookingBounds.y - bookingBounds.height / 2) <= 24, "Desktop regions share a row")
+        assertTrue(headerBounds.height <= 300, "Combined route and map must fit a compact hero: ${headerBounds.height}")
+        assertTrue(routeBounds.x + routeBounds.width <= mapBounds.x, "Map belongs beside the route")
+        assertTrue(mapBounds.width >= 400 && mapBounds.height <= 260, "Map must use a meaningful horizontal area")
+        assertTrue(bookingBounds.x + bookingBounds.width <= mapBounds.x, "Booking remains a secondary action within the route region")
+        assertTrue(mapBounds.y >= headerBounds.y && mapBounds.y + mapBounds.height <= headerBounds.y + headerBounds.height + 1, "Map must be inside the hero")
         captureEvidence("flight-detail-wide-dark")
         departureTile.clickCompose()
         val airportDetails = page.locator("#flight-airport-details-KRK")
@@ -128,6 +133,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val phoneHeader = page.locator("#flight-detail-header").boundingBox()!!
         assertTrue(phoneHeader.height <= 300, "Compact mobile header must leave room for details: ${phoneHeader.height}")
         assertTrue(originBounds.x - phoneHeader.x >= 0 && destinationBounds.x + destinationBounds.width <= phoneHeader.x + phoneHeader.width + 1, "Route stays inside the padded header")
+        val mobileMap = page.locator("#flight-detail-map")
+        mobileMap.waitFor()
+        assertTrue(mobileMap.boundingBox()!!.y >= phoneHeader.y + phoneHeader.height, "Mobile map must remain below the route")
         captureEvidence("flight-detail-phone-dark")
         revealBelow(country)
         revealBelow(counted)
