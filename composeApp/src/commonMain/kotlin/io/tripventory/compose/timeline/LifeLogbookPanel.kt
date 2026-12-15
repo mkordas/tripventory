@@ -46,6 +46,8 @@ import io.tripventory.shared.api.LogbookEntryDto
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 /** Keep the route adapter out of App.kt and reset private state when the account cache changes. */
@@ -68,11 +70,23 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
     var error by remember { mutableStateOf<UserFacingError?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
     var attempt by remember { mutableStateOf(0) }
+    var generation by remember { mutableStateOf(0) }
+    var wrapExpanded by remember { mutableStateOf(false) }
+    var wrapFrom by remember { mutableStateOf("") }
+    var wrapTo by remember { mutableStateOf("") }
+
+    fun retryFirstPage() {
+        error = null
+        state = state.copy(loaded = false)
+        generation++
+        attempt++
+    }
 
     LaunchedEffect(state.year, attempt) {
         if (state.loaded) return@LaunchedEffect
         try {
             val page = api.page(null, state.year, limit = maxOf(30, state.entries.size.coerceAtMost(100)))
+            currentCoroutineContext().ensureActive()
             state = state.withPage(page, append = false)
             error = null
         } catch (cancelled: CancellationException) {
@@ -91,29 +105,26 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
         }
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OnThisDaySection(api, readCache, onOpenMemory, memory,
-            refreshKey = attempt, showUncachedFailure = state.loaded && error == null)
-        if (onWrapUp != null && state.loaded && state.entries.isNotEmpty()) {
-            var expanded by remember { mutableStateOf(false) }
-            var from by remember { mutableStateOf("") }
-            var to by remember { mutableStateOf("") }
+            refreshKey = attempt, showUncachedFailure = state.loaded || state.entries.isNotEmpty())
+        if (onWrapUp != null && (state.loaded || state.entries.isNotEmpty())) {
             TextButton(
-                onClick = { focus.clearFocus(force = true); expanded = !expanded },
+                onClick = { focus.clearFocus(force = true); wrapExpanded = !wrapExpanded },
                 modifier = Modifier.testTag("logbook-wrap-toggle")
             ) {
                 Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP), modifier = Modifier.padding(start = 8.dp))
             }
-            if (expanded) {
-                io.tripventory.compose.StepDateRangeField(from, to, { f, t -> from = f; to = t }, strings.text(UiTextWorld.LOGBOOK_WRAP_UP), "logbook-wrap-range", Modifier.fillMaxWidth())
-                if (from.isNotBlank()) {
-                    Button(onClick = { focus.clearFocus(force = true); onWrapUp(from, to.ifBlank { from }) }, modifier = Modifier.testTag("logbook-wrap-go")) { Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP_GO)) }
+            if (wrapExpanded) {
+                io.tripventory.compose.StepDateRangeField(wrapFrom, wrapTo, { f, t -> wrapFrom = f; wrapTo = t }, strings.text(UiTextWorld.LOGBOOK_WRAP_UP), "logbook-wrap-range", Modifier.fillMaxWidth())
+                if (wrapFrom.isNotBlank()) {
+                    Button(onClick = { focus.clearFocus(force = true); onWrapUp(wrapFrom, wrapTo.ifBlank { wrapFrom }) }, modifier = Modifier.testTag("logbook-wrap-go")) { Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP_GO)) }
                 }
             }
         }
         if (state.eras.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()).testTag("logbook-eras"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 state.eras.forEach { era ->
-                    FilterChip(selected = state.year == era.year, onClick = { focus.clearFocus(force = true); error = null; state = state.selectYear(era.year) }, label = { Text("${era.year} · ${era.cumulativeItems}") })
+                    FilterChip(selected = state.year == era.year, onClick = { focus.clearFocus(force = true); error = null; generation++; state = state.selectYear(era.year) }, label = { Text("${era.year} · ${era.cumulativeItems}") })
                 }
             }
             val shown = state.year?.let { y -> state.eras.firstOrNull { it.year == y } }
@@ -122,9 +133,9 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
         // A failed first page is a retryable error, never an empty logbook (TV-403).
         when (resolveScreenState(count = if (state.loaded || state.entries.isNotEmpty()) state.entries.size else null, loading = !state.loaded && error == null, error = error)) {
             ScreenStateKind.LOADING -> LoadingState()
-            ScreenStateKind.ERROR -> error?.let { ErrorBanner(it, quiet = true, onRetry = { error = null; state = state.copy(loaded = false); attempt++ }) }
+            ScreenStateKind.ERROR -> error?.let { ErrorBanner(it, quiet = true, onRetry = ::retryFirstPage) }
             ScreenStateKind.EMPTY -> Text(strings.text(UiTextWorld.LOGBOOK_EMPTY), modifier = Modifier.testTag("logbook-empty"))
-            else -> error?.let { ErrorBanner(it, quiet = true) }
+            else -> error?.let { ErrorBanner(it, quiet = true, onRetry = if (state.loaded) null else ::retryFirstPage) }
         }
         state.entries.forEach { entry -> key(entry.activityId) { LogbookRow(entry, logbookRoute(entry)?.takeIf { onOpenMemory != null }?.let { route -> { onOpenMemory?.invoke(route) } }) } }
         if (state.canLoadMore) {
@@ -133,18 +144,20 @@ internal fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onWrapUp: ((f
                 onClick = {
                     val cursor = state.nextCursor ?: return@Button
                     val forYear = state.year
+                    val forGeneration = generation
                     loadingMore = true
                     scope.launch {
                         try {
                             val page = api.page(cursor, forYear)
-                            if (state.year == forYear && state.nextCursor == cursor) {
+                            currentCoroutineContext().ensureActive()
+                            if (generation == forGeneration && state.year == forYear && state.nextCursor == cursor) {
                                 state = state.withPage(page, append = true)
                                 error = null
                             }
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (failure: Exception) {
-                            if (state.year == forYear && state.nextCursor == cursor) {
+                            if (generation == forGeneration && state.year == forYear && state.nextCursor == cursor) {
                                 error = userFacingError(failure, strings.text(UiText.GENERIC_ERROR))
                             }
                         } finally {

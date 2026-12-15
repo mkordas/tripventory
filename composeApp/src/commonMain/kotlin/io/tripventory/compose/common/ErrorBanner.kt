@@ -42,7 +42,18 @@ fun userFacingError(error: Throwable, fallback: String): UserFacingError {
 
 /** Error card with the message, the support code and a "Copy code" action; [onDismiss] adds a dismiss button. */
 @Composable
-fun ErrorBanner(error: UserFacingError, modifier: Modifier = Modifier, onDismiss: (() -> Unit)? = null, quiet: Boolean = false, onRetry: (() -> Unit)? = null) {
+fun ErrorBanner(error: UserFacingError, modifier: Modifier = Modifier, onDismiss: (() -> Unit)? = null) =
+    ErrorBanner(error, modifier, quiet = false, onDismiss = onDismiss)
+
+/** The quiet variant is opt-in; preserve the existing trailing-lambda dismiss contract. */
+@Composable
+internal fun ErrorBanner(
+    error: UserFacingError,
+    modifier: Modifier = Modifier,
+    quiet: Boolean,
+    onRetry: (() -> Unit)? = null,
+    onDismiss: (() -> Unit)? = null
+) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val foreground = if (quiet) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onErrorContainer

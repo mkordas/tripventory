@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.ApiCallException
@@ -84,6 +85,7 @@ private fun AnniversaryContent(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
     var state by remember { mutableStateOf(if (memory.memoryDate == today) memory.memories else OnThisDayState()) }
     LaunchedEffect(state) { memory.memoryDate = today; memory.memories = state }
     var busy by remember { mutableStateOf(false) }
@@ -163,7 +165,7 @@ private fun AnniversaryContent(
                 }
             }
             if (state.canExpand) {
-                TextButton(onClick = { state = state.expand() }, modifier = Modifier.testTag("logbook-on-this-day-more")) {
+                TextButton(onClick = { focus.clearFocus(force = true); state = state.expand() }, modifier = Modifier.testTag("logbook-on-this-day-more")) {
                     Text(strings.text(UiTextWorld.LOGBOOK_TODAY_MORE))
                 }
             }
@@ -197,12 +199,12 @@ private fun AnniversaryContent(
                 ) { Text(strings.text(UiTextWorld.LOGBOOK_LOAD_MORE)) }
             }
             if (state.expanded) {
-                TextButton(onClick = { state = state.collapse() }, modifier = Modifier.testTag("logbook-on-this-day-less")) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_LESS)) }
+                TextButton(onClick = { focus.clearFocus(force = true); state = state.collapse() }, modifier = Modifier.testTag("logbook-on-this-day-less")) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_LESS)) }
             }
             if (failed) {
                 Text(strings.text(UiTextWorld.LOGBOOK_TODAY_FAILED), style = MaterialTheme.typography.bodySmall)
                 if (!state.canLoadMore || cached) {
-                    TextButton(enabled = !busy, onClick = { attempt++ }, modifier = Modifier.testTag("logbook-on-this-day-retry")) {
+                    TextButton(enabled = !busy, onClick = { focus.clearFocus(force = true); attempt++ }, modifier = Modifier.testTag("logbook-on-this-day-retry")) {
                         Text(strings.text(UiTextWorld.LOGBOOK_TODAY_RETRY))
                     }
                 }
