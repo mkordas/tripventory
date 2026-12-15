@@ -30,10 +30,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(unescoRows).hasCount(0)
 
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
+        parks.waitFor()
+        assertThat(page.locator("#collection-select-WORLD_UNESCO")).hasCount(0)
+        assertThat(page.locator("#collection-select-WORLD_ICONS_250")).hasCount(0)
         parks.clickCompose()
         val rows = page.locator("[id^=collection-member-]")
         assertThat(rows).hasCount(30)
-        assertThat(page.locator("#collection-select-WORLD_UNESCO")).hasCount(0)
         assertThat(page.locator("#collection-place-search")).hasCount(0)
         assertThat(page.locator("#collection-edit-members")).hasCount(0)
         assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
@@ -45,11 +47,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#collection-more-members").clickCompose()
         assertThat(rows).hasCount(32)
         assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
-        val filter = page.locator("#collection-member-filter")
-        filter.clickCompose()
-        page.keyboard().type("Yellowstone")
+        page.fillCompose("Search a city, attraction or place", "Yellowstone", testTagOverride = "collection-member-filter")
         assertThat(rows).hasCount(1)
         assertThat(rows.first()).containsText("Yellowstone")
+        rows.first().clickCompose()
+        page.locator("#entity-page").waitFor()
+        assertThat(page.locator("#entity-card")).containsText("Yellowstone")
     }
 
     @Test
@@ -59,6 +62,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#collection-new-toggle").clickCompose()
         page.fillCompose("New collection", "Collection UI regression")
         page.locator("#collection-create").clickCompose()
+        assertThat(page.locator("#collection-place-search")).isEnabled()
         page.fillCompose("Add a place", "Tower of London")
         val option = page.locator("[id^=collection-add-]")
             .filter(Locator.FilterOptions().setHasText("Tower of London")).first()
