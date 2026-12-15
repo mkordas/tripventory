@@ -281,6 +281,9 @@ def audit(root, as_of):
         record("UNESCO_COUNTRY", set(row["country_codes"].split("|")) <= (iso3 | {"KOSOVO"}), row["unesco_ref"])
         record("UNESCO_POINT", point_ok(row), row["unesco_ref"])
         record("UNESCO_COMPONENT_COUNT", int(row["component_count"]) == component_counts[row["unesco_ref"]], row["unesco_ref"])
+    # Independent official count: do not certify a self-consistent empty serial property.
+    record("UNESCO_COMPONENT_EXTERNAL_COUNT", component_counts["1567"] == 139,
+           "UNESCO 1567: official list describes 139 components; obtain verified coordinates before release", review=True)
     for row in components:
         record("UNESCO_COMPONENT", row["unesco_ref"] in refs and point_ok(row), row["component_ref"])
     meta = properties(cat / "sets/unesco-source.properties")
@@ -332,6 +335,15 @@ def audit(root, as_of):
     unique(airlines, lambda r: (r["icao"], r["active_from"]), "AIRLINE_ID")
     record("AVIATION_EMPTY", bool(aircraft) and bool(airlines), "Empty aviation catalogue")
     metrics.update(aircraft_types=len(aircraft), airlines=len(airlines))
+    by_icao = {r["icao"]: r for r in aircraft}
+    record("AIRCRAFT_ORIGINAL_737", all(by_icao.get(code, {}).get("model") == model and
+           by_icao.get(code, {}).get("produced") == count for code, model, count in
+           (("B731", "737-100", "30"), ("B732", "737-200", "1114"))), "Original 737 variants must remain distinct")
+    airline_client = properties(root / CLIENT / "catalogue" / "airlines.properties")
+    missing_airline_codes = sorted(set(airline_client) - {r["iata"] for r in airlines})
+    metrics["client_airline_codes_without_backend"] = len(missing_airline_codes)
+    record("AIRLINE_CLIENT_COVERAGE", not missing_airline_codes,
+           "Client codes missing canonical airline records: " + ", ".join(missing_airline_codes), review=True)
     record("AIRCRAFT_PROVENANCE", all(r["source"].startswith("https://") for r in aircraft),
            "Aircraft counts lack per-type primary source URLs and measurement dates", review=True)
     record("AIRLINE_COVERAGE", False, "Airlines are an editorial subset, not a complete global operator/code history", review=True)

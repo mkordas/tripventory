@@ -78,6 +78,23 @@ class AircraftCatalogTest {
     }
 
     @Test
+    fun original737VariantsHaveSeparateDesignatorsAndProductionCounts() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv")).associateBy { it.icao }
+        assertEquals("737-100", types.getValue("B731").model)
+        assertEquals(30, types.getValue("B731").produced)
+        assertEquals("737-200", types.getValue("B732").model)
+        assertEquals(1114, types.getValue("B732").produced)
+    }
+
+    @Test
+    fun charterCarriersHaveCanonicalOperatorRecords() {
+        val airlines = AirlineCatalog.parse(resource("airlines.tsv")).associateBy { it.icao }
+        val expected = mapOf("ENT" to "E4", "RYS" to "RR", "TVS" to "QS", "SQP" to "PQ", "SEH" to "GQ",
+            "CAI" to "XC", "FHY" to "FH", "SXS" to "XQ", "EAF" to "3E")
+        expected.forEach { (icao, iata) -> assertEquals(iata, airlines.getValue(icao).iata) }
+    }
+
+    @Test
     fun shippedAirlineCatalogueHasHistoricAndActiveCarriers() {
         val airlines = AirlineCatalog.parse(resource("airlines.tsv"))
         assertTrue(airlines.any { it.name == "Pan American World Airways" && it.activeTo == 1991 })

@@ -53,5 +53,6 @@ class UnescoCatalogLoaderTest {
         assertTrue(links.all { it.slug in curatedSlugs }, "unknown curated slugs: ${links.filter { it.slug !in curatedSlugs }}")
         assertEquals("91", links.first { it.slug == "colosseum" }.unescoRef)
         assertEquals("274", links.first { it.slug == "machu-picchu" }.unescoRef)
+        assertEquals("438", links.first { it.slug == "great-wall" }.unescoRef)
     }
 }

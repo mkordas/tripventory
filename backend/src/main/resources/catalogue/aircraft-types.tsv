@@ -34,7 +34,8 @@ A148	Antonov	An-148	An-148/158	JET	45	OUT_OF_PRODUCTION	false	public-production-
 B712	Boeing	717	717-200	JET	156	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
 B721	Boeing	727	727-100	JET	407	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 B722	Boeing	727	727-200	JET	1260	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
-B731	Boeing	737	737-100/200	JET	1114	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+B731	Boeing	737	737-100	JET	30	OUT_OF_PRODUCTION	true	https://en.wikipedia.org/wiki/Boeing_737
+B732	Boeing	737	737-200	JET	1114	OUT_OF_PRODUCTION	true	https://en.wikipedia.org/wiki/Boeing_737
 B733	Boeing	737	737-300	JET	1113	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
 B734	Boeing	737	737-400	JET	486	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
 B735	Boeing	737	737-500	JET	389	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
