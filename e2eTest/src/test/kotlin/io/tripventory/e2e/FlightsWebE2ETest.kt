@@ -76,7 +76,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         departureTile.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         arrivalTile.waitFor()
         page.locator("#flight-detail-countdown").waitFor()
-        assertTrue(page.locator("#flight-detail-countdown").textContent().contains("years"))
+        assertTrue(page.locator("#flight-detail-countdown").textContent().orEmpty().contains("years"))
         assertEquals(0, page.locator("[id^='airport-rarity-explanation-']").count(), "Rarity explanation belongs in the airport details")
         assertEquals(0, page.locator("[id^='airport-collector-state-']").count(), "Personal airport history must not clutter the route")
         captureEvidence("flight-detail-wide-dark")
