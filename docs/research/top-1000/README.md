@@ -315,3 +315,35 @@ Structural checks against the complete TSVs: 3000 unique shortlist IDs, 10477 un
 ## December 15 scope calibration: compact historic ensembles
 
 Owner clarification: approximately 1 km² is an acceptable scale, not a hard limit; the target of the scope rule is vast regions covering hundreds of square kilometres, not compact historic towns. Restore `antigua-guatemala` (historic colonial ensemble, LANDMARK, existing UNESCO reference) in place of `antigua-santa-catalina-arch`. The arch remains in the nomination pool as a possible sub-place. Other previous substitutions remain unchanged pending individual scope review, including Old Québec and Quito. No runtime edits or new scores. Shortlist remains 3,000, pool 10,477; zero pool mismatches or normalized shortlist label collisions in JavaScript checks. Python CI required on the new commit.
+
+## December 15 concrete-area audit: national parks and compact heritage
+
+23 shortlist substitutions, 2 new nomination IDs. Verified named places in official NPS, Parks Canada, NZ DOC, UNESCO and Galápagos Conservancy sources, or reused existing canonical IDs. No claims about current access or final ranking. Preserve all displaced rows, including alternate views and broad canonical entities. Old Québec is a coherent UNESCO property of 135 hectares (1.35 km²); restore the ensemble, not just its hotel. Banff and Sagarmatha umbrella slots freed because selected concrete experiences already represent them. Other large parks require individual review; no country quotas. No runtime edits or score changes.
+
+| Removed ID | Selected ID | Rationale |
+|---|---|---|
+| chateau-frontenac | old-quebec | UNESCO property is a coherent 135 ha historic ensemble; Château Frontenac remains a sub-place. |
+| yellowstone | grand-prismatic-spring | Distinct thermal spring and elevated viewing experience. |
+| yosemite | yosemite-tunnel-view | Signature valley panorama. |
+| sequoia-national-park | sequoia-general-sherman-tree | Individual giant sequoia. |
+| katmai-national-park | katmai-brooks-falls | Named waterfall and independent wildlife-viewing experience. |
+| mesa-verde-national-park | mesa-verde-cliff-palace | Specific cliff dwelling complex. |
+| acadia-national-park | acadia-cadillac-mountain | Named coastal summit. |
+| big-bend-national-park | big-bend-santa-elena-canyon | US-side named overlook of the binational canyon; no visit implied on the Mexican side. |
+| capitol-reef-national-park | capitol-reef-hickman-bridge | Named natural bridge. |
+| joshua-tree-national-park | joshua-tree-hidden-valley | Compact rock-enclosed desert valley. |
+| everglades | everglades-anhinga-trail | Bounded wildlife boardwalk. |
+| unesco-151 | ruby-beach | Distinct beach with sea stacks. |
+| glacier-national-park | glacier-grinnell-glacier | Individual glacier rather than entire park. |
+| rocky-mountain-national-park | dream-lake-rocky-mountain | Specific alpine lake. |
+| petrified-forest-national-park | petrified-forest-blue-mesa | Named badlands landform. |
+| fiordland | fiordland-gertrude-saddle | Specific saddle distinct from the Milford Sound visit. |
+| tongariro | tongariro-emerald-lakes | Compact volcanic lake group. |
+| jasper | athabasca-falls | Waterfall distinct from Athabasca Glacier and Maligne Lake. |
+| banff | old-faithful | Banff already represented by Lake Louise, Moraine and Peyto; add another globally distinct geothermal feature. |
+| galapagos-santa-cruz | galapagos-bartolome-pinnacle-rock | Named rock and viewpoint, not whole archipelago. |
+| denali-national-park | denali | Canonical mountain entity rather than national park. |
+| sagarmatha | yosemite-falls | Everest, Kala Patthar and Khumbu already selected; use freed slot for a distinct waterfall, existing canonical ID. |
+| saguaro-national-park | saguaro-signal-hill | Specific desert landscape and named visitor site. |
+
+Structural JavaScript checks: 3000 unique shortlist IDs, 10479 unique pool IDs, no shared pool IDs, no row mismatches, no normalized shortlist name collisions. 951 URLs, 228 catalogue references, 1821 editorial markers. Python CI required. Targeted batch, not exhaustive scope review.

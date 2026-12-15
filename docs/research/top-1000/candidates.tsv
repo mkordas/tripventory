@@ -1483,7 +1483,7 @@ filfil-rainforest	Filfil Rainforest	ERI	NATURAL_SITE	nomination:editorial
 finch-hatton-gorge	Finch Hatton Gorge	AUS	NATURAL_SITE	nomination:editorial						
 fingal-cave	Fingal's Cave	GBR	CAVE	catalogue:fingal-cave						
 fiordland	Fiordland National Park	NZL	PARK	catalogue:fiordland						
-fiordland-gertrude-saddle	Fiordland Gertrude Saddle	NZL	NATURAL_SITE	nomination:editorial						
+fiordland-gertrude-saddle	Gertrude Saddle	NZL	NATURAL_SITE	https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/things-to-do/tracks/gertrude-saddle-route/						
 fish-eye-marine-park	Fish Eye Marine Park	GUM	NATURAL_SITE	nomination:editorial						
 fish-river-canyon	Fish River Canyon	NAM	CANYON	nomination:editorial						
 fisherman-s-bastion	Fisherman's Bastion	HUN	LANDMARK	nomination:editorial						
@@ -1711,7 +1711,7 @@ grand-etang-national-park	Grand Etang National Park	GRD	PARK	nomination:editoria
 grand-mosque-kuwait	Grand Mosque Kuwait	KWT	LANDMARK	nomination:editorial						
 grand-palace-bangkok	Grand Palace, Bangkok	THA	LANDMARK	catalogue:grand-palace-bangkok						
 grand-place-brussels	Grand Place Brussels	BEL	LANDMARK	https://whc.unesco.org/en/list/857/						
-grand-prismatic-spring	Grand Prismatic Spring	USA	NATURAL_SITE	nomination:editorial						
+grand-prismatic-spring	Grand Prismatic Spring	USA	NATURAL_SITE	https://www.nps.gov/thingstodo/yell-trail-grand-prismatic-overlook.htm						
 grand-riviere-coast	Grand'Rivière Coast	MTQ	NATURAL_SITE	nomination:editorial						
 grand-teton-national-park	Grand Teton National Park	USA	PARK	https://www.nps.gov/grte/index.htm						
 grande-anse-deshaies	Grande Anse Deshaies	GLP	NATURAL_SITE	nomination:editorial						
@@ -3099,7 +3099,7 @@ merlion-park	Merlion Park	SGP	LANDMARK	nomination:editorial
 meroe-pyramids	Meroe Pyramids	SDN	LANDMARK	nomination:editorial						
 mersey-bluff-lighthouse	Mersey Bluff Lighthouse	AUS	NATURAL_SITE	nomination:editorial						
 meru-national-park	Meru National Park	KEN	NATURAL_SITE	nomination:editorial						
-mesa-verde-cliff-palace	Mesa Verde Cliff Palace	USA	NATURAL_SITE	nomination:editorial						
+mesa-verde-cliff-palace	Cliff Palace, Mesa Verde	USA	LANDMARK	https://www.nps.gov/places/cp_overlook.htm						
 mesa-verde-national-park	Mesa Verde National Park	USA	PARK	https://www.nps.gov/meve/index.htm						
 mesopotamian-marshes-chibayish	Mesopotamian Marshes Chibayish	IRQ	NATURAL_SITE	nomination:editorial						
 meteora	Meteora Monasteries	GRC	LANDMARK	catalogue:meteora						
@@ -3630,7 +3630,7 @@ olavinlinna-castle	Olavinlinna Castle	FIN	LANDMARK	nomination:editorial
 old-city-baku	Old City Baku	AZE	LANDMARK	https://whc.unesco.org/en/list/958/						
 old-city-sana-a	Old City Sana'a	YEM	LANDMARK	nomination:editorial						
 old-dongola	Old Dongola	SDN	LANDMARK	nomination:editorial						
-old-faithful	Old Faithful	USA	NATURAL_SITE	nomination:editorial						
+old-faithful	Old Faithful Geyser	USA	NATURAL_SITE	https://www.nps.gov/places/old-faithful-geyser.htm						
 old-havana	Old Havana	CUB	NATURAL_SITE	nomination:editorial						
 old-quebec	Historic District of Old Québec	CAN	LANDMARK	https://whc.unesco.org/en/list/300/						
 old-san-juan	Old San Juan	PRI	NATURAL_SITE	https://whc.unesco.org/en/list/266/						
@@ -4232,6 +4232,7 @@ sagarmatha	Sagarmatha National Park	NPL	PARK	catalogue:sagarmatha
 sagay-marine-reserve	Sagay Marine Reserve	PHL	NATURAL_SITE	nomination:editorial						
 saghmosavank	Saghmosavank	ARM	LANDMARK	nomination:editorial						
 sagrada-familia	Sagrada Família	ESP	LANDMARK	catalogue:sagrada-familia						
+saguaro-signal-hill	Signal Hill, Saguaro	USA	NATURAL_SITE	https://www.nps.gov/places/signal-hill.htm						
 sahara	Sahara	DZA|EGY|ESH|LBY|MAR|MLI|MRT|NER|SDN|TCD|TUN	DESERT	catalogue:sahara						
 saigon-central-post-office	Saigon Central Post Office	VNM	LANDMARK	nomination:editorial						
 saimaluu-tash-petroglyphs	Saimaluu Tash Petroglyphs	KGZ	LANDMARK	nomination:editorial						
@@ -5007,6 +5008,7 @@ tomohon-rurukan-peak	Tomohon Rurukan Peak	IDN	NATURAL_SITE	nomination:editorial
 tonga-tongatapu	Tongatapu	TON	ISLAND	catalogue:tonga-tongatapu						
 tongariro	Tongariro National Park	NZL	PARK	catalogue:tongariro						
 tongariro-alpine-crossing	Tongariro Alpine Crossing	NZL	NATURAL_SITE	nomination:editorial						
+tongariro-emerald-lakes	Emerald Lakes, Tongariro	NZL	NATURAL_SITE	https://www.doc.govt.nz/tongariroalpinecrossing						
 tongatapu-anahulu-cave	Tongatapu Anahulu Cave	TON	NATURAL_SITE	nomination:editorial						
 tongatapu-ha-atafu-beach	Tongatapu Ha'atafu Beach	TON	NATURAL_SITE	nomination:editorial						
 tongatapu-mapu-a-vaea-blowholes	Tongatapu Mapu'a Vaea Blowholes	TON	NATURAL_SITE	nomination:editorial						
