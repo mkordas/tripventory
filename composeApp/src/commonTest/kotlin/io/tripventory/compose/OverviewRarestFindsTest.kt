@@ -12,9 +12,13 @@ class OverviewRarestFindsTest {
     fun historicAirportDoesNotShowOldTrafficAsCurrent() {
         val find = RarestFindDto("historic", RarestFindKind.AIRPORT, "Historic airport", RarityTier.MYTHIC,
             vaulted = true, annualVolume = 100000L, airportExplanation = "VAULTED_HISTORIC")
-        val evidence = rarityEvidence(find, UiStrings(UiLanguages.fromTag("en")))
-        assertEquals(1, evidence.size)
-        assertTrue(evidence.single().contains("vaulted", ignoreCase = true))
+        listOf("en", "pl").forEach { locale ->
+            val strings = UiStrings(UiLanguages.fromTag(locale))
+            val evidence = rarityEvidence(find, strings)
+            assertEquals(1, evidence.size)
+            assertEquals(strings.text("airport.rarity.explain.VAULTED_HISTORIC"), evidence.single())
+            assertTrue(!evidence.single().any { it.isDigit() }, "Historic traffic must not appear as current: $locale")
+        }
     }
 
     @Test

@@ -69,6 +69,11 @@ class ScreenshotSelectionTest(unittest.TestCase):
             target.write_bytes(header + (1170).to_bytes(4, "big") + (2532).to_bytes(4, "big"))
             screens.validate_files(directory, {"views": [names[2]]})
 
+    def test_polish_layout_checkpoints_are_selectable(self):
+        names = ["overview-polish-phone", "explore-polish-phone", "explore-polish-wide", "memory-hunt-polish-phone", "flight-detail-polish-phone"]
+        self.assertEqual(screens.select("localization-pl", [])[0], names)
+        self.assertEqual(screens.select("localization-pl mobile", [])[0], names[:2] + names[3:])
+
     def test_artifacts_must_be_exact(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = pathlib.Path(tmp)
@@ -133,7 +138,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
         self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
         all_views = [name for group in screens.VIEWS.values() for name, _ in group]
-        self.assertEqual(len(screens.scenario_filters(root, all_views)), 18)
+        self.assertEqual(len(screens.scenario_filters(root, all_views)), 20)
         quick = ["quick-capture-wide", "quick-capture-phone", "quick-story-wide", "quick-story-phone"]
         quick_owners = screens.scenario_filters(root, quick)
         self.assertEqual(len(quick_owners), 1)
