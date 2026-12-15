@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -491,11 +492,12 @@ internal fun CollectionsCard(
                 enabled = !memberBusy,
                 modifier = Modifier.testTag("collection-new-toggle")
             ) {
-                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(strings.text(if (creating) UiText.COMMON_CANCEL else UiText.NEW_COLLECTION), modifier = Modifier.padding(start = 6.dp))
+                if (!creating) Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(strings.text(if (creating) UiText.COMMON_CANCEL else UiText.NEW_COLLECTION),
+                    modifier = Modifier.padding(start = if (creating) 0.dp else 6.dp))
             }
             if (creating) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(name, { name = it }, modifier = Modifier.weight(1f).testTag("collection-name"), label = { Text(strings.text(UiText.NEW_COLLECTION)) }, singleLine = true)
+                OutlinedTextField(name, { name = it }, modifier = Modifier.weight(1f).testTag("collection-name"), label = { Text(strings.text(UiText.NEW_COLLECTION)) }, singleLine = true, enabled = !memberBusy)
                 Button(onClick = {
                     focus.clearFocus(force = true)
                     memberBusy = true
@@ -565,6 +567,7 @@ internal fun CollectionsCard(
                     modifier = Modifier.align(Alignment.End).testTag("collection-edit-members")
                 ) { Text(strings.text(if (editingMembers) UiText.DISMISS else UiText.EDIT)) }
             }
+            message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (selected != null && !choosing) {
                 if (members.size > WORLD_SET_PAGE_SIZE || memberFilter.isNotBlank()) OutlinedTextField(
                     value = memberFilter,
@@ -586,30 +589,43 @@ internal fun CollectionsCard(
                     strings.text(UiText.STATE_EMPTY), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    filtered.take(visibleCount).forEach { member ->
-                        key(member.geoEntityId) {
-                            CollectionMemberRow(
-                                member = member,
-                                showType = showMemberType,
-                                onOpen = onOpenEntity?.let { open -> { focus.clearFocus(force = true); open(member.geoEntityId) } },
-                                onRemove = if (editable && editingMembers) ({
-                                    val id = selected.id
-                                    focus.clearFocus(force = true)
-                                    memberBusy = true
-                                    scope.launch {
-                                        try {
-                                            cancellableRunCatching { api.removeCollectionMember(id, member.geoEntityId) }
-                                                .onSuccess {
-                                                    refreshCollections()
-                                                    if (selectedCollection == id) refreshMembers()
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val columns = if (maxWidth >= 840.dp) 2 else 1
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        filtered.take(visibleCount).chunked(columns).forEach { group ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                group.forEach { member ->
+                                    key(member.geoEntityId) {
+                                        CollectionMemberRow(
+                                            member = member,
+                                            showType = showMemberType,
+                                            modifier = Modifier.weight(1f),
+                                            onOpen = onOpenEntity?.let { open -> { focus.clearFocus(force = true); open(member.geoEntityId) } },
+                                            onRemove = if (editable && editingMembers) ({
+                                                val id = selected.id
+                                                focus.clearFocus(force = true)
+                                                memberBusy = true
+                                                scope.launch {
+                                                    try {
+                                                        cancellableRunCatching { api.removeCollectionMember(id, member.geoEntityId) }
+                                                            .onSuccess {
+                                                                if (selectedCollection == id) {
+                                                                    members = members.filterNot { it.geoEntityId == member.geoEntityId }
+                                                                    if (members.isEmpty()) editingMembers = false
+                                                                }
+                                                                refreshCollections()
+                                                                if (selectedCollection == id) refreshMembers()
+                                                            }
+                                                            .onFailure { if (selectedCollection == id) message = strings.text(UiText.REMOVE_MEMBER_FAILED) }
+                                                    } finally { memberBusy = false }
                                                 }
-                                                .onFailure { if (selectedCollection == id) message = strings.text(UiText.REMOVE_MEMBER_FAILED) }
-                                        } finally { memberBusy = false }
+                                            }) else null,
+                                            removalEnabled = !memberBusy
+                                        )
                                     }
-                                }) else null,
-                                removalEnabled = !memberBusy
-                            )
+                                }
+                                if (group.size < columns) Box(Modifier.weight(1f))
+                            }
                         }
                     }
                 }
@@ -621,7 +637,6 @@ internal fun CollectionsCard(
                     modifier = Modifier.align(Alignment.CenterHorizontally).testTag("collection-more-members")
                 ) { Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, filtered.size - visibleCount)) }
             }
-            message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
         }
     }
 }
@@ -639,7 +654,7 @@ private fun CollectionChoice(
     val title = collection.nameKey?.let { key -> strings.text(key).takeIf { it != key } } ?: collection.name
     val tint = MaterialTheme.colorScheme.primary
     Surface(
-        modifier = modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick)
+        modifier = modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { stateDescription = strings.text(UiText.COLLECTION_PROGRESS, title, collection.visitedCount, collection.memberCount) },
         shape = RoundedCornerShape(12.dp),
         color = if (selected) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainer
@@ -674,12 +689,13 @@ private fun CollectionMemberRow(
     showType: Boolean,
     onOpen: (() -> Unit)?,
     onRemove: (() -> Unit)?,
-    removalEnabled: Boolean
+    removalEnabled: Boolean,
+    modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
     val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -689,7 +705,7 @@ private fun CollectionMemberRow(
         ) {
             Row(
                 modifier = Modifier.weight(1f).heightIn(min = 64.dp)
-                    .let { if (onOpen != null) it.clickable(onClick = onOpen) else it }
+                    .let { if (onOpen != null) it.clickable(role = Role.Button, onClick = onOpen) else it }
                     .testTag("collection-member-${member.geoEntityId}")
                     .semantics { stateDescription = status }
                     .padding(8.dp),
