@@ -269,6 +269,16 @@ jobs:
             yarn
       - name: Build backend JAR, Compose Wasm dist, and E2E test classes
         run: ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution :e2eTest:testClasses
+      - name: Record exact source tree for optional preview reuse
+        run: |
+          mkdir -p build
+          git rev-parse 'HEAD^{tree}' > build/preview-tree.txt
+      - uses: actions/upload-artifact@v5
+        with:
+          name: web-e2e-preview-tree
+          path: build/preview-tree.txt
+          if-no-files-found: error
+          retention-days: 1
       - uses: actions/upload-artifact@v5
         with:
           name: web-e2e-backend-jar
@@ -299,7 +309,7 @@ jobs:
         browser: ${{ fromJSON((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && '["chromium","firefox","webkit"]' || '["chromium"]') }}
     env:
       TRIPVENTORY_E2E_BROWSER: ${{ matrix.browser }}
-      TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || 'smoke' }}
+      TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || 'smoke,performance' }}
       TRIPVENTORY_E2E_INSTALL_DEPS: "true"
       TRIPVENTORY_WEB_DIST_DIR: ${{ github.workspace }}/build/ci-web-e2e/web
     steps:
@@ -335,6 +345,24 @@ jobs:
         run: |
           export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/backend -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
           bash scripts/run-web-e2e.sh
+      - name: Summarize browser performance samples
+        if: always() && matrix.browser == 'chromium'
+        run: |
+          reports=e2eTest/build/e2e-artifacts/performance
+          if test -d "$reports"; then
+            {
+              echo '## Browser performance smoke (advisory)'
+              echo
+              echo 'Development Wasm, local backend, headless Chromium. Frame gaps are rAF proxies, not GPU FPS.'
+              echo
+              echo '| Metric | Value | Unit | Samples |'
+              echo '|---|---:|---|---:|'
+              for file in "$reports"/*.tsv; do
+                test -f "$file" || continue
+                awk -F '\t' '{printf "| %s | %s | %s | %s |\n", $1, $2, $3, $4}' "$file"
+              done
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v5
         if: always()
         with:

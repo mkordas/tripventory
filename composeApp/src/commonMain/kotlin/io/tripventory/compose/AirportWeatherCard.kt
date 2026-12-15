@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -31,6 +30,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportWeatherDto
 import kotlinx.coroutines.currentCoroutineContext
@@ -38,7 +38,13 @@ import kotlinx.coroutines.ensureActive
 
 /** Current local conditions and optional, separately attributed aviation reports. */
 @Composable
-internal fun AirportWeatherCard(weather: AirportWeatherDto?, latitude: Double?, longitude: Double?) {
+internal fun AirportWeatherCard(
+    weather: AirportWeatherDto?,
+    latitude: Double?,
+    longitude: Double?,
+    modifier: Modifier = Modifier,
+    expandedLayout: Boolean = false
+) {
     val strings = LocalUiStrings.current
     val source = remember { OpenMeteoWeatherSource() }
     var reading by remember(latitude, longitude) { mutableStateOf<AirportWeather?>(null) }
@@ -51,9 +57,9 @@ internal fun AirportWeatherCard(weather: AirportWeatherDto?, latitude: Double?, 
         loading = false
     }
     Card(
-        modifier = Modifier.fillMaxWidth().testTag("airport-weather-card"),
+        modifier = modifier.testTag("airport-weather-card"),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = if (expandedLayout) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surface)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -78,7 +84,7 @@ internal fun AirportWeatherCard(weather: AirportWeatherDto?, latitude: Double?, 
             }
             val current = reading
             if (current != null) {
-                WeatherReading(current, strings)
+                WeatherReading(current, strings, expandedLayout)
             } else {
                 Text(
                     strings.text(if (loading) UiTextAviation.FLIGHTD_WEATHER_LOADING else UiTextAviation.FLIGHTD_WEATHER_UNAVAILABLE),
@@ -93,7 +99,7 @@ internal fun AirportWeatherCard(weather: AirportWeatherDto?, latitude: Double?, 
                     Text(strings.text(UiTextAviation.AIRPORT_WEATHER_UNAVAILABLE), style = MaterialTheme.typography.bodySmall)
                 }
                 Text("Open-Meteo", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (current != null) {
+                if (current != null && !expandedLayout) {
                     weatherExtras(current, strings).forEach { extra ->
                         Text("${extra.label}: ${extra.value}", style = MaterialTheme.typography.bodyMedium)
                     }
@@ -119,104 +125,180 @@ private fun weatherExtras(weather: AirportWeather, strings: UiStrings): List<Wea
 }
 
 @Composable
-private fun WeatherReading(weather: AirportWeather, strings: UiStrings) {
-    BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-weather-open-meteo")) {
-        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale
-        val extras = if (effectiveWidth >= 560f) weatherExtras(weather, strings) else emptyList()
-        if (effectiveWidth >= 228f) {
-            // Keep the main reading and wind together even in a very wide explorer card.
-            // Expand only for real extra measurements, never for placeholder tiles.
-            val preferredWidth = (344 + extras.size * 156).dp
-            Row(
-                Modifier.widthIn(max = preferredWidth).fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                CurrentCondition(weather, strings, Modifier.weight(1.65f))
-                WindMetric(weather, strings, Modifier.weight(1f), expanded = extras.isNotEmpty())
-                extras.forEach { extra ->
-                    WeatherMetric(
-                        value = extra.value, label = extra.label, tag = "airport-weather-${extra.tag}",
-                        modifier = Modifier.weight(1f), expanded = true
-                    )
+private fun WeatherReading(weather: AirportWeather, strings: UiStrings, expandedLayout: Boolean) {
+    if (expandedLayout) {
+        DesktopWeatherReading(weather, strings)
+    } else {
+        BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-weather-open-meteo")) {
+            if (maxWidth.value / LocalDensity.current.fontScale >= 228f) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CurrentCondition(weather, strings, Modifier.weight(1.65f))
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        WindReading(weather, strings, Modifier.padding(8.dp), showGusts = false)
+                    }
                 }
-            }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CurrentCondition(weather, strings, Modifier.fillMaxWidth())
-                WindMetric(weather, strings, Modifier.fillMaxWidth())
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CurrentCondition(weather, strings, Modifier.fillMaxWidth())
+                    WindReading(weather, strings, Modifier.fillMaxWidth(), showGusts = false)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun CurrentCondition(weather: AirportWeather, strings: UiStrings, modifier: Modifier) {
+private fun DesktopWeatherReading(weather: AirportWeather, strings: UiStrings) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth().testTag("airport-weather-open-meteo"),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        CurrentCondition(weather, strings, Modifier.fillMaxWidth(), hero = true)
+        HorizontalDivider(color = colors.outlineVariant)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
+            WindReading(weather, strings, Modifier.weight(1f), showGusts = true)
+            weather.humidityPercent?.let { humidity ->
+                Row(
+                    Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    HumidityIllustration()
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            strings.text(UiTextAviation.AIRPORT_WEATHER_HUMIDITY),
+                            style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant
+                        )
+                        Text(
+                            "${strings.decimal(humidity, 0)}%",
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.testTag("airport-weather-humidity")
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CurrentCondition(weather: AirportWeather, strings: UiStrings, modifier: Modifier, hero: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     val sunny = weather.conditionKey == UiTextAviation.WEATHER_CLEAR
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Surface(
-            color = if (sunny) colors.tertiaryContainer else colors.surfaceContainerHigh,
-            shape = MaterialTheme.shapes.medium
-        ) {
-            WeatherIllustration(weather.conditionKey, Modifier.padding(6.dp))
+    Row(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(if (hero) 16.dp else 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (hero) {
+            WeatherIllustration(weather.conditionKey, iconSize = 64.dp)
+        } else {
+            Surface(
+                color = if (sunny) colors.tertiaryContainer else colors.surfaceContainerHigh,
+                shape = MaterialTheme.shapes.medium
+            ) {
+                WeatherIllustration(weather.conditionKey, Modifier.padding(6.dp))
+            }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 "${strings.decimal(weather.temperatureC, 0)}°C",
-                style = MaterialTheme.typography.headlineMedium,
+                style = if (hero) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium,
                 color = colors.onSurface,
                 modifier = Modifier.testTag("airport-weather-temperature")
             )
             Text(strings.text(weather.conditionKey), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            if (hero) {
+                weather.apparentTemperatureC?.let { apparent ->
+                    Text(
+                        "${strings.text(UiTextAviation.AIRPORT_WEATHER_FEELS_LIKE)} ${strings.decimal(apparent, 0)}°C",
+                        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+                        modifier = Modifier.testTag("airport-weather-feels-like")
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun WindMetric(weather: AirportWeather, strings: UiStrings, modifier: Modifier, expanded: Boolean = false) {
-    WeatherMetric(
-        value = "${strings.decimal(weather.windKmh, 0)} km/h",
-        label = strings.text(UiTextAviation.AIRPORT_WIND),
-        tag = "airport-weather-wind",
-        modifier = modifier,
-        expanded = expanded,
-        wind = true
-    )
+private fun WindReading(weather: AirportWeather, strings: UiStrings, modifier: Modifier, showGusts: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    if (showGusts) {
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+            WindIllustration(24.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(strings.text(UiTextAviation.AIRPORT_WIND), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                Text(
+                    "${strings.decimal(weather.windKmh, 0)} km/h",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.testTag("airport-weather-wind")
+                )
+                weather.windGustKmh?.let { gusts ->
+                    Text(
+                        "${strings.text(UiTextAviation.AIRPORT_WEATHER_GUSTS)} ${strings.decimal(gusts, 0)} km/h",
+                        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+                        modifier = Modifier.testTag("airport-weather-gusts")
+                    )
+                }
+            }
+        }
+    } else {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                "${strings.decimal(weather.windKmh, 0)} km/h",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.testTag("airport-weather-wind")
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                WindIllustration(16.dp)
+                Text(strings.text(UiTextAviation.AIRPORT_WIND), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            }
+        }
+    }
 }
 
-/** Same hierarchy for every measurement: value above, bodyMedium label below. */
 @Composable
-private fun WeatherMetric(value: String, label: String, tag: String, modifier: Modifier, expanded: Boolean, wind: Boolean = false) {
-    val colors = MaterialTheme.colorScheme
-    Surface(modifier = modifier, color = colors.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
-        Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                value,
-                style = if (expanded) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
-                modifier = Modifier.testTag(tag)
+private fun WindIllustration(iconSize: Dp) {
+    val color = MaterialTheme.colorScheme.secondary
+    Canvas(Modifier.size(iconSize)) {
+        listOf(0.25f, 0.5f, 0.75f).forEachIndexed { index, y ->
+            val end = if (index == 1) 0.95f else 0.7f
+            drawLine(
+                color, Offset(size.width * 0.1f, size.height * y),
+                Offset(size.width * end, size.height * y), strokeWidth = 1.8.dp.toPx(), cap = StrokeCap.Round
             )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (wind) {
-                    Canvas(Modifier.size(16.dp)) {
-                        listOf(0.25f, 0.5f, 0.75f).forEachIndexed { index, y ->
-                            val end = if (index == 1) 0.95f else 0.7f
-                            drawLine(colors.secondary, Offset(size.width * 0.1f, size.height * y),
-                                Offset(size.width * end, size.height * y), strokeWidth = 1.8.dp.toPx(), cap = StrokeCap.Round)
-                        }
-                    }
-                }
-                Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun HumidityIllustration() {
+    val color = MaterialTheme.colorScheme.primary
+    Canvas(Modifier.size(24.dp)) {
+        scale(size.width / 24f, size.height / 24f, pivot = Offset.Zero) {
+            val drop = Path().apply {
+                moveTo(12f, 2f)
+                cubicTo(9f, 7f, 5f, 11f, 5f, 15f)
+                cubicTo(5f, 24f, 19f, 24f, 19f, 15f)
+                cubicTo(19f, 11f, 15f, 7f, 12f, 2f)
+                close()
             }
+            drawPath(drop, color)
         }
     }
 }
 
 /** Original weather pictograms using the shared theme instead of an icon dependency. */
 @Composable
-private fun WeatherIllustration(condition: String, modifier: Modifier = Modifier) {
+private fun WeatherIllustration(condition: String, modifier: Modifier = Modifier, iconSize: Dp = 32.dp) {
     val colors = MaterialTheme.colorScheme
-    Canvas(modifier.size(32.dp)) {
+    Canvas(modifier.size(iconSize)) {
         scale(size.width / 64f, size.height / 64f, pivot = Offset.Zero) {
             if (condition == UiTextAviation.WEATHER_CLEAR) {
                 drawCircle(colors.tertiary, 13f, Offset(32f, 32f))
@@ -236,7 +318,24 @@ private fun WeatherIllustration(condition: String, modifier: Modifier = Modifier
                     cubicTo(62f, 20f, 65f, 39f, 49f, 39f)
                     close()
                 }
-                drawPath(cloud, colors.onSurfaceVariant)
+                if (condition == UiTextAviation.WEATHER_CLOUDY) {
+                    val backCloud = Path().apply {
+                        moveTo(26f, 37f)
+                        cubicTo(15f, 37f, 15f, 22f, 28f, 21f)
+                        cubicTo(31f, 7f, 51f, 7f, 53f, 22f)
+                        cubicTo(65f, 22f, 65f, 38f, 54f, 38f)
+                        close()
+                    }
+                    drawPath(backCloud, colors.primary.copy(alpha = 0.58f))
+                    val frontCloud = Path().apply {
+                        moveTo(15f, 51f)
+                        cubicTo(2f, 51f, 2f, 34f, 15f, 33f)
+                        cubicTo(20f, 20f, 38f, 21f, 42f, 35f)
+                        cubicTo(58f, 32f, 62f, 51f, 46f, 51f)
+                        close()
+                    }
+                    drawPath(frontCloud, colors.onSurface)
+                } else drawPath(cloud, colors.onSurfaceVariant)
                 when (condition) {
                     UiTextAviation.WEATHER_FOG -> {
                         for (y in listOf(46f, 54f)) drawLine(colors.onSurfaceVariant, Offset(12f, y), Offset(52f, y), 3f, StrokeCap.Round)

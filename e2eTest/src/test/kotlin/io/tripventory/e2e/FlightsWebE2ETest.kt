@@ -406,13 +406,26 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#airport-weather-feels-like").waitFor()
         page.locator("#airport-weather-gusts").waitFor()
         page.locator("#airport-weather-humidity").waitFor()
-        page.getByText("1°C", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("22 km/h", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Feels like 1°C", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Wind gusts 22 km/h", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("84%", Page.GetByTextOptions().setExact(true)).waitFor()
+        val identity = page.locator("#airport-profile-identity")
+        identity.waitFor()
         page.waitForCondition {
+            val airportBounds = identity.boundingBox()
+            val weatherBounds = weatherCard.boundingBox()
             val temperature = page.locator("#airport-weather-temperature").boundingBox()
+            val feelsLike = page.locator("#airport-weather-feels-like").boundingBox()
             val wind = page.locator("#airport-weather-wind").boundingBox()
-            temperature != null && wind != null && wind.x - temperature.x < 260
+            val gusts = page.locator("#airport-weather-gusts").boundingBox()
+            val humidity = page.locator("#airport-weather-humidity").boundingBox()
+            airportBounds != null && weatherBounds != null && temperature != null && feelsLike != null &&
+                wind != null && gusts != null && humidity != null &&
+                weatherBounds.x >= airportBounds.x + airportBounds.width - 1 &&
+                kotlin.math.abs(weatherBounds.y - airportBounds.y) <= 2 &&
+                weatherBounds.width < airportBounds.width &&
+                feelsLike.y > temperature.y && wind.y > feelsLike.y && gusts.y > wind.y &&
+                humidity.x > wind.x && kotlin.math.abs(humidity.y - wind.y) <= 4
         }
         captureEvidence("airport-weather-wide")
         val details = page.locator("#airport-weather-details-toggle")
@@ -431,6 +444,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val right = wind.boundingBox()
             left != null && right != null && right.x >= left.x + left.width - 1 &&
                 kotlin.math.abs((left.y + left.height / 2) - (right.y + right.height / 2)) <= 32
+        }
+        page.waitForCondition {
+            val airportBounds = identity.boundingBox()
+            val weatherBounds = weatherCard.boundingBox()
+            airportBounds != null && weatherBounds != null &&
+                weatherBounds.y >= airportBounds.y + airportBounds.height - 1 &&
+                kotlin.math.abs(weatherBounds.x - airportBounds.x) <= 2
         }
         assertEquals(0, page.locator("#airport-weather-feels-like").count())
         assertEquals(0, page.locator("#airport-weather-gusts").count())

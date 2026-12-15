@@ -6,11 +6,15 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -18,6 +22,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -168,48 +174,8 @@ private fun AirportProfileContent(
     collectorView: Pair<AirportSnapshotEntryDto, AirportCounters?>? = null
 ) {
     val strings = LocalUiStrings.current
-    val airport = profile.airport
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(airport.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text(
-                    listOfNotNull(airport.cityName, airport.countryName).joinToString(", "),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    listOfNotNull(airport.iataCode, airport.icaoCode, airport.sourceIdent).distinct().joinToString(" · "),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    listOfNotNull(airport.timeZoneId, localizedAirportLifecycleStatus(strings, airport.lifecycleStatus)).joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                collectorView?.let { (entry, counters) ->
-                    AirportRarityBadge(entry)
-                    AirportCollectorDetails(entry, counters, Modifier.testTag("airport-profile-collector"))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    profile.mapUrl?.let { url ->
-                        OutlinedButton(onClick = { onOpenUrl(url) }) { Text(strings.text(UiTextAviation.AIRPORT_MAP)) }
-                    }
-                    airport.websiteUrl?.let { url ->
-                        OutlinedButton(onClick = { onOpenUrl(url) }) { Text(strings.text(UiTextAviation.AIRPORT_WEBSITE)) }
-                    }
-                    airport.wikipediaUrl?.let { url ->
-                        TextButton(onClick = { onOpenUrl(url) }) { Text(strings.text(UiTextAviation.AIRPORT_WIKIPEDIA)) }
-                    }
-                }
-            }
-        }
-
-        AirportWeatherCard(profile.weather, airport.latitude, airport.longitude)
+        AirportProfileHeader(profile, collectorView, onOpenUrl)
 
         val board = profile.flightBoard
         if (board != null) {
@@ -280,6 +246,90 @@ private fun AirportProfileContent(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            }
+        }
+    }
+}
+
+/** Weather is a companion card, not a full-width dashboard. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AirportProfileHeader(
+    profile: AirportProfileDto,
+    collectorView: Pair<AirportSnapshotEntryDto, AirportCounters?>?,
+    onOpenUrl: (String) -> Unit
+) {
+    val airport = profile.airport
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-profile-header")) {
+        val wide = maxWidth.value / LocalDensity.current.fontScale >= 720f
+        val available = maxWidth - 12.dp
+        val identityWidth = available * 0.54f
+        val weatherWidth = available - identityWidth - 1.dp
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            maxItemsInEachRow = if (wide) 2 else 1
+        ) {
+            AirportIdentityCard(profile, collectorView, onOpenUrl,
+                modifier = if (wide) Modifier.width(identityWidth) else Modifier.fillMaxWidth())
+            AirportWeatherCard(profile.weather, airport.latitude, airport.longitude,
+                modifier = if (wide) Modifier.width(weatherWidth) else Modifier.fillMaxWidth(), expandedLayout = wide)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AirportIdentityCard(
+    profile: AirportProfileDto,
+    collectorView: Pair<AirportSnapshotEntryDto, AirportCounters?>?,
+    onOpenUrl: (String) -> Unit,
+    modifier: Modifier
+) {
+    val strings = LocalUiStrings.current
+    val airport = profile.airport
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = MaterialTheme.shapes.large,
+        modifier = modifier.testTag("airport-profile-identity")
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val codes = listOfNotNull(airport.iataCode, airport.icaoCode, airport.sourceIdent).filter { it.isNotBlank() }.distinct()
+            if (codes.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.small) {
+                        Text(codes.first(), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                    }
+                    if (codes.size > 1) Text(codes.drop(1).joinToString(" · "), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                }
+            }
+            Text(airport.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(
+                listOfNotNull(airport.cityName, airport.countryName).joinToString(", "),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                listOfNotNull(airport.timeZoneId, localizedAirportLifecycleStatus(strings, airport.lifecycleStatus)).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            collectorView?.let { (entry, counters) ->
+                AirportRarityBadge(entry)
+                AirportCollectorDetails(entry, counters, Modifier.testTag("airport-profile-collector"))
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                profile.mapUrl?.let { url ->
+                    OutlinedButton(onClick = { onOpenUrl(url) }) { Text(strings.text(UiTextAviation.AIRPORT_MAP)) }
+                }
+                airport.websiteUrl?.let { url ->
+                    OutlinedButton(onClick = { onOpenUrl(url) }) { Text(strings.text(UiTextAviation.AIRPORT_WEBSITE)) }
+                }
+                airport.wikipediaUrl?.let { url ->
+                    TextButton(onClick = { onOpenUrl(url) }) { Text(strings.text(UiTextAviation.AIRPORT_WIKIPEDIA)) }
                 }
             }
         }
