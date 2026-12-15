@@ -126,7 +126,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(aircraft)
         assertEquals(1, aircraft.count(), "Aircraft information has one canonical comparison row")
         page.locator("#flight-aircraft-unrecorded").waitFor()
-        assertEquals(0, aircraft.getByText("Not recorded", Page.GetByTextOptions().setExact(true)).count(), "Missing aircraft data needs one concise message, not two placeholders")
+        assertEquals(0, aircraft.getByText("Not recorded", Locator.GetByTextOptions().setExact(true)).count(), "Missing aircraft data needs one concise message, not two placeholders")
         assertEquals(0, page.locator("#flight-detail-aircraft").count(), "Do not repeat the aircraft in a separate empty panel")
         page.locator("#flight-detail-comparison-headings").waitFor()
         revealBelow(weather)
