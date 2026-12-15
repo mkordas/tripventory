@@ -128,6 +128,8 @@ fun RoadTripPanel(
     prefillStops: List<PlaceDto>? = null,
     onPrefillHandled: () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    quickCapture: Boolean = false,
+    onQuickCaptureHandled: () -> Unit = {},
     flushOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -678,6 +680,16 @@ fun RoadTripPanel(
                 }
                 // Keyboard: Tab or Enter adds the first suggestion and stays in the field for the next place.
                 val cityFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+                val cityPosition = remember { BringIntoViewRequester() }
+                LaunchedEffect(quickCapture) {
+                    if (quickCapture) {
+                        androidx.compose.runtime.withFrameNanos { }
+                        // Keep any in-progress editor intact rather than dropping unsaved dates or stops.
+                        cityPosition.bringIntoView()
+                        cityFocus.requestFocus()
+                        onQuickCaptureHandled()
+                    }
+                }
                 fun addCity(place: PlaceDto) {
                     selectedCities += place
                     cityQuery = ""
@@ -688,7 +700,7 @@ fun RoadTripPanel(
                 OutlinedTextField(
                     value = cityQuery,
                     onValueChange = { cityQuery = it; searchCities(it) },
-                    modifier = Modifier.fillMaxWidth().testTag("road-trip-city-search").focusRequester(cityFocus).onPreviewKeyEvent { event ->
+                    modifier = Modifier.fillMaxWidth().bringIntoViewRequester(cityPosition).testTag("road-trip-city-search").focusRequester(cityFocus).onPreviewKeyEvent { event ->
                         val first = cityOptions.firstOrNull()
                         if (event.type == KeyEventType.KeyDown && (event.key == Key.Tab || event.key == Key.Enter) && first != null && !event.isShiftPressed) {
                             addCity(first); true

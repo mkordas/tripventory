@@ -18,9 +18,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.domain.AppRoute
 
 /** Labels owned by the Quick Capture sheet. Add Flight and Import reuse the flight strings from [UiTextAviation]. */
 internal object UiTextQuickCapture {
@@ -29,10 +31,12 @@ internal object UiTextQuickCapture {
     const val CHECK_IN = "quick.check_in"
 }
 
-/**
- * The universal `+` action: one sheet with the ways to record travel. Each action only navigates; the sheet keeps no state,
- * so nothing is written until the destination's own form is confirmed.
- */
+/** Ephemeral capture intents; URLs remain the canonical existing routes. */
+internal enum class QuickCaptureTarget(val route: AppRoute) {
+    FLIGHT(AppRoute.Flights), TRIP(AppRoute.RoadTrips), CHECK_IN(AppRoute.Explore()), IMPORT(AppRoute.FlightImport)
+}
+
+/** The universal `+` action opens the existing editor directly; selection itself never writes travel facts. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun QuickCaptureSheet(
@@ -74,5 +78,6 @@ internal fun QuickCaptureSheet(
 
 @Composable
 private fun QuickCaptureAction(label: String, tag: String, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().testTag(tag)) { Text(label) }
+    val focus = LocalFocusManager.current
+    OutlinedButton(onClick = { focus.clearFocus(force = true); onClick() }, modifier = Modifier.fillMaxWidth().testTag(tag)) { Text(label) }
 }

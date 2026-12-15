@@ -1,6 +1,8 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -85,6 +87,8 @@ internal fun EntityDetailPage(
     onChanged: () -> Unit = {},
     setBrowseMemory: SetBrowseMemory = remember { SetBrowseMemory() },
     backLabel: String? = null,
+    openCheckIn: Boolean = false,
+    onCheckInOpened: () -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -95,7 +99,9 @@ internal fun EntityDetailPage(
     var missing by remember(entityId) { mutableStateOf(false) }
     var loadFailed by remember(entityId) { mutableStateOf(false) }
     var reload by remember { mutableStateOf(0) }
-    var sheetOpen by remember { mutableStateOf(false) }
+    var sheetOpen by remember(entityId) { mutableStateOf(openCheckIn) }
+    val checkInPosition = remember { BringIntoViewRequester() }
+    LaunchedEffect(openCheckIn) { if (openCheckIn) sheetOpen = true }
     var saving by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -178,9 +184,18 @@ internal fun EntityDetailPage(
                             modifier = Modifier.testTag("entity-mark-visited"),
                             onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
                         )
-                        if (sheetOpen) HumanCheckInSheet(
+                        if (sheetOpen) {
+                            LaunchedEffect(openCheckIn) {
+                                if (openCheckIn) {
+                                    androidx.compose.runtime.withFrameNanos { }
+                                    checkInPosition.bringIntoView()
+                                    onCheckInOpened()
+                                }
+                            }
+                            HumanCheckInSheet(
                             entity = card, today = today, busy = saving, failedMessage = saveFailed,
-                            onDismiss = { sheetOpen = false },
+                            modifier = Modifier.bringIntoViewRequester(checkInPosition),
+                            onDismiss = { sheetOpen = false; if (openCheckIn) onCheckInOpened() },
                             onConfirm = { dates, countryIds ->
                                 scope.launch {
                                     saving = true; saveFailed = null
@@ -196,7 +211,8 @@ internal fun EntityDetailPage(
                                     saving = false
                                 }
                             }
-                        )
+                            )
+                        }
                     }
                 }
                 card.geometry?.let { geometry ->
