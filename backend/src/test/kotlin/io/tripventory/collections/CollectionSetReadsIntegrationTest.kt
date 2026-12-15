@@ -94,6 +94,21 @@ class CollectionSetReadsIntegrationTest {
     }
 
     @Test
+    fun `curated member reads use registry art keys and localized country metadata`() {
+        val icons = collections.list(userId).single { it.systemCode == "WORLD_ICONS_250" }
+        val full = collections.members(userId, icons.id)
+        val eiffel = full.single { it.name == "Eiffel Tower" }
+        val taj = full.single { it.name == "Taj Mahal" }
+        assertEquals("sight-eiffel-tower", eiffel.artKey)
+        assertEquals("France", eiffel.countryName)
+        assertEquals("sight-taj-mahal", taj.artKey)
+        assertEquals("CULTURAL", taj.unescoKind)
+        assertEquals("India", taj.countryName)
+        val paged = collections.pagedMembers(userId, icons.id, "ALL", null, 200).items
+        assertEquals(eiffel, paged.single { it.geoEntityId == eiffel.geoEntityId })
+    }
+
+    @Test
     fun `paged members use keyset pages and reject a cursor after an edition change`() {
         member("Alpha")
         member("Beta")

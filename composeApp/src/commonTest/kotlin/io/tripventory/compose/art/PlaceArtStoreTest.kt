@@ -67,6 +67,18 @@ class PlaceArtStoreTest {
     }
 
     @Test
+    fun legacyTajMahalResolvesWithoutDuplicatingItsDrawing() = runTest {
+        val legacy = PlaceArtStore(InMemoryPlaceArtByteSource(PlaceArtPack.write(listOf(drawing("unesco-0252")))))
+        assertEquals("unesco-0252", legacy.get("sight-taj-mahal")?.artKey)
+        assertEquals("unesco-0252", legacy.getSyncOrNull("unesco-252")?.artKey)
+        assertEquals(1, legacy.cachedDrawingCount)
+        val current = PlaceArtStore(InMemoryPlaceArtByteSource(PlaceArtPack.write(listOf(drawing("sight-taj-mahal")))))
+        assertEquals("sight-taj-mahal", current.get("unesco-0252")?.artKey)
+        assertEquals("sight-taj-mahal", current.getSyncOrNull("sight-taj-mahal")?.artKey)
+        assertEquals(1, current.cachedDrawingCount)
+    }
+
+    @Test
     fun returnsNullCleanlyForMissingOrCorruptedPack() = runTest {
         val emptyStore = PlaceArtStore(InMemoryPlaceArtByteSource(emptyMap()))
         assertNull(emptyStore.get("sight-eiffel-tower"))

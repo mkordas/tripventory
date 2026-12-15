@@ -24,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -64,6 +63,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 import io.tripventory.compose.explore.CollectionArtwork
+import io.tripventory.compose.explore.WorldSetProgressBar
 import io.tripventory.compose.explore.WhenPick
 import io.tripventory.compose.explore.WORLD_SET_PAGE_SIZE
 import io.tripventory.compose.explore.labelKey
@@ -680,10 +680,8 @@ private fun CollectionChoice(
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text("${collection.visitedCount} / ${collection.memberCount}", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (selected && collection.memberCount > 0) LinearProgressIndicator(
-                    progress = { (collection.visitedCount.toFloat() / collection.memberCount).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(50)),
-                    color = tint
+                if (selected && collection.memberCount > 0) WorldSetProgressBar(
+                    collection.visitedCount.toFloat() / collection.memberCount, tint
                 )
             }
             if (showArrow) Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = tint)
@@ -726,12 +724,16 @@ private fun CollectionMemberRow(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(member.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                     val kind = unescoKind(member.unescoKind)
-                    if (kind != null) Text(strings.text(kind.labelKey()), style = MaterialTheme.typography.labelSmall, color = kind.tint())
+                    if (kind != null) Text("UNESCO · ${strings.text(kind.labelKey())}",
+                        style = MaterialTheme.typography.labelSmall, color = kind.tint())
                     else if (showType) Text(
                         localizedEntityType(strings, member.entityType),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    member.countryName?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 if (member.visited) Icon(Icons.Filled.Check, contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))

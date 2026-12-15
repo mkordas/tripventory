@@ -30,13 +30,17 @@ internal fun CollectionArtwork(
     val category = CollectibleCategory.fromPlaceCode(categoryCode)
         ?.takeUnless { it == CollectibleCategory.LANDMARK && (kind != null || fallbackCategory != CollectibleCategory.LANDMARK) }
         ?: kind?.emblem() ?: fallbackCategory
-    val tint = kind?.tint() ?: MaterialTheme.colorScheme.tertiary
+    // Heritage colour communicates classification; ordinary category icons use a neutral accent.
+    val tint = kind?.tint() ?: MaterialTheme.colorScheme.onSurfaceVariant
     val fallback: @Composable () -> Unit = {
         Box(
             Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
-            if (entityType == "ATTRACTION") CollectibleEmblem(category, tint, Modifier.size(24.dp))
+            if (entityType == "ATTRACTION" && kind == UnescoKind.MIXED &&
+                CollectibleCategory.fromPlaceCode(categoryCode).let { it == null || it == CollectibleCategory.LANDMARK }) {
+                UnescoKindIcon(kind, Modifier.size(24.dp))
+            } else if (entityType == "ATTRACTION") CollectibleEmblem(category, tint, Modifier.size(24.dp))
             else Icon(entityTypeIcon(entityType), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
         }
     }

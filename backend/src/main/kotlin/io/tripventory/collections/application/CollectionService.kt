@@ -34,7 +34,8 @@ data class CollectionMemberSummary(
     val addedAt: String,
     val categoryCode: String? = null,
     val artKey: String? = null,
-    val unescoKind: String? = null
+    val unescoKind: String? = null,
+    val countryName: String? = null
 )
 
 @Service
@@ -115,7 +116,15 @@ class CollectionService(
                                  ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
                                           n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
                       cm.added_at, pd.category_code, pd.unesco_ref,
-                      ${placeArtKeySql("e.id", "pd.unesco_ref")} AS art_key
+                      ${placeArtKeySql("e.id", "pd.unesco_ref")} AS art_key,
+                      (SELECT NULLIF(txt.country_label, '') FROM sight_catalog_entry entry
+                       JOIN sight_collection sc ON sc.id = entry.collection_id
+                       JOIN sight_catalog_entry_text txt ON txt.catalog_entry_id = entry.id
+                      WHERE entry.geo_entity_id = e.id AND entry.active
+                        AND NULLIF(txt.country_label, '') IS NOT NULL AND lower(txt.language_tag) IN (?, ?, 'en')
+                      ORDER BY CASE lower(txt.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                               CASE sc.collection_code WHEN 'WORLD_UNESCO' THEN 0 ELSE 1 END, sc.collection_code, entry.id
+                      LIMIT 1) AS country_name
                  FROM collection_member cm
                  JOIN geo_entity e ON e.id = cm.geo_entity_id
                  LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
@@ -125,8 +134,9 @@ class CollectionService(
                 rs.getObject("id", UUID::class.java), rs.getString("entity_type"), rs.getString("display_name"),
                 rs.getObject("id", UUID::class.java) in visited, rs.getTimestamp("added_at").toInstant().toString(),
                 rs.getString("category_code"), rs.getString("art_key"),
-                rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }
-            ) }, language.exactTag, language.baseTag, language.exactTag, language.baseTag, collectionId
+                rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }, rs.getString("country_name")
+            ) }, language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag, collectionId
         )
     }
 
@@ -189,21 +199,30 @@ class CollectionService(
                                  ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
                                           n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
                       cm.added_at, pd.category_code, pd.unesco_ref,
-                      ${placeArtKeySql("e.id", "pd.unesco_ref")} AS art_key
+                      ${placeArtKeySql("e.id", "pd.unesco_ref")} AS art_key,
+                      (SELECT NULLIF(txt.country_label, '') FROM sight_catalog_entry entry
+                       JOIN sight_collection sc ON sc.id = entry.collection_id
+                       JOIN sight_catalog_entry_text txt ON txt.catalog_entry_id = entry.id
+                      WHERE entry.geo_entity_id = e.id AND entry.active
+                        AND NULLIF(txt.country_label, '') IS NOT NULL AND lower(txt.language_tag) IN (?, ?, 'en')
+                      ORDER BY CASE lower(txt.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                               CASE sc.collection_code WHEN 'WORLD_UNESCO' THEN 0 ELSE 1 END, sc.collection_code, entry.id
+                      LIMIT 1) AS country_name
                  FROM collection_member cm
                  JOIN geo_entity e ON e.id = cm.geo_entity_id
                  LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
                 WHERE ${predicates.joinToString(" AND ")}
                 ORDER BY e.canonical_name, e.id
                 LIMIT ?""".trimIndent()
-        val params = listOf<Any?>(language.exactTag, language.baseTag, language.exactTag, language.baseTag) + args + (pageSize + 1)
+        val params = listOf<Any?>(language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag) + args + (pageSize + 1)
         val rows = jdbc.query(sql, { rs, _ ->
             val id = rs.getObject("id", UUID::class.java)
             PageRow(rs.getString("canonical_name"), CollectionMemberSummary(
                 id, rs.getString("entity_type"), rs.getString("display_name"),
                 id in collected, rs.getTimestamp("added_at").toInstant().toString(),
                 rs.getString("category_code"), rs.getString("art_key"),
-                rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }
+                rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }, rs.getString("country_name")
             ))
         }, *params.toTypedArray())
         val page = rows.take(pageSize)

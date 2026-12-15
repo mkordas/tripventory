@@ -130,11 +130,15 @@ class PlaceArtStore(
     /** Published legacy packs pad UNESCO refs; the art registry uses unpadded numeric refs. Exact keys win. */
     private fun PlaceArtPackIndex.resolveEntry(key: String): PlaceArtIndexEntry? {
         entryFor(key)?.let { return it }
+        // The published pilot used a numeric key for Taj Mahal; the registry canonical key is sight-taj-mahal.
+        // Prefer exact canonical art once it ships, but retain the pilot until then.
+        if (key == "sight-taj-mahal") return entryFor("unesco-0252") ?: entryFor("unesco-252")
         if (!key.startsWith("unesco-")) return null
         val digits = key.removePrefix("unesco-")
         if (digits.isEmpty() || digits.any { it !in '0'..'9' }) return null
         val canonical = digits.trimStart('0').ifEmpty { "0" }
         return entryFor("unesco-$canonical") ?: entryFor("unesco-${canonical.padStart(4, '0')}")
+            ?: if (canonical == "252") entryFor("sight-taj-mahal") else null
     }
 
     private fun loadIndexSyncOrNull(): PlaceArtPackIndex? {
