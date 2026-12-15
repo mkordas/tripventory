@@ -11,7 +11,7 @@ mode=${PREVIEW_MODE:?}
 display='Tripventory Preview Lite'
 config='.devcontainer/preview-cached/devcontainer.json'
 legacy_config='.devcontainer/preview/devcontainer.json'
-image="ghcr.io/$repo-preview:runtime-v2"
+image="ghcr.io/$repo-preview:runtime-v3"
 marker_re='^TV Preview [0-9]+[.][0-9]+ [a-f0-9]{12}$'
 check_request() {
   local rc=0
@@ -153,7 +153,17 @@ echo "Connecting to prebuilt runtime."
 remote() { timeout -k 5 90 gh codespace ssh -c "$name" -- -T -o BatchMode=yes -o ConnectTimeout=15 "$1"; }
 # Report the transport failure separately from the remote image verification.
 # No HTTP debug output or tunnel response bodies: those may contain credentials.
-if ! timeout -k 5 90 gh codespace ssh -c "$name" -- -T -v -o BatchMode=yes -o ConnectTimeout=15 'true'; then
+ssh_ready=false
+for attempt in 1 2 3; do
+  check_request
+  echo "SSH handshake attempt $attempt/3."
+  if timeout -k 5 25 gh codespace ssh -c "$name" -- -T -v -o BatchMode=yes -o ConnectTimeout=10 'true'; then
+    ssh_ready=true
+    break
+  fi
+  if (( attempt < 3 )); then sleep 3; fi
+done
+if [[ "$ssh_ready" != true ]]; then
   echo "::error::GitHub CLI tunnel/SSH handshake failed before any Tripventory command ran." >&2
   # The CLI historically polls an internal API; this is a diagnostic only, never a deployment dependency.
   diag="$(timeout 15 gh api --include "user/codespaces/$name?internal=true&refresh=true" 2>&1 || true)"
@@ -162,7 +172,7 @@ if ! timeout -k 5 90 gh codespace ssh -c "$name" -- -T -v -o BatchMode=yes -o Co
   echo "Inspect the Codespace creation log and GitHub service status. No app bundle was transferred." >&2
   exit 1
 fi
-remote 'test "$(id -un)" = dev && test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v2 && mkdir -p /home/dev/.tripventory-preview' || {
+remote 'test "$(id -un)" = dev && test "$(cat /opt/tripventory-preview-runtime-version)" = runtime-v3 && mkdir -p /home/dev/.tripventory-preview' || {
   echo "::error::SSH handshake succeeded but the runtime image/user verification failed. Delete the old managed Codespace and retry." >&2
   exit 1
 }
