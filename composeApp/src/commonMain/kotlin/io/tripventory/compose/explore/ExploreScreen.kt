@@ -331,6 +331,11 @@ private fun ExploreHubContent(
 
     val allSights = remember(unescoSights, sights) { (unescoSights + sights).distinctBy { it.geoEntityId } }
     val sightMetadata = remember(allSights) { allSights.associateBy { it.geoEntityId } }
+    val mapSights = remember(query, selectedCategory, selectedRarities, selectedUnescoKinds, allSights) {
+        if (selectedCategory == OmniSearchCategory.ALL || selectedCategory == OmniSearchCategory.UNESCO_NATURE) {
+            OmniSearchEngine.matchingSights(query, allSights, selectedUnescoKinds, selectedRarities)
+        } else emptyList()
+    }
     val unescoCounts = remember(unescoSights, query, selectedRarities) {
         if (unescoSights.none { unescoKind(it.unescoKind) != null }) emptyMap()
         else {
@@ -419,7 +424,11 @@ private fun ExploreHubContent(
                             WorldSetMemberPreview(
                                 label = "#${sight.rank} · ${sight.name}",
                                 detail = sight.countryName,
-                                visited = sight.visited
+                                visited = sight.visited,
+                                entityId = sight.geoEntityId,
+                                artKey = sight.illustrationAssetKey,
+                                categoryCode = sight.categoryCode,
+                                unescoKind = unescoKind(sight.unescoKind),
                             )
                         }
                     ) to null
@@ -487,6 +496,18 @@ private fun ExploreHubContent(
             remainingUnescoResults = (matchingUnescoCount - unescoLimit).coerceAtLeast(0),
             onShowMoreUnesco = { unescoLimit += OmniSearchEngine.MAX_LOCAL_PER_CATEGORY }
         )
+
+        if (onOpenEntity != null && mapSights.isNotEmpty()) {
+            ExploreSightMap(
+                sights = mapSights,
+                query = query,
+                title = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_TITLE),
+                onOpen = { id ->
+                    focusManager.clearFocus(force = true)
+                    onOpenEntity(id)
+                },
+            )
+        }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(

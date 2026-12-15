@@ -8,11 +8,21 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.testTag
+import io.tripventory.compose.art.ArtLod
+import io.tripventory.compose.art.LocalPlaceArtStore
+import io.tripventory.compose.art.PlaceArtRasterizer
+import io.tripventory.compose.art.InkState as ArtInkState
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -48,6 +58,7 @@ data class MapNodeMetadata(
     val prominence: Int = Int.MAX_VALUE,
     val inkState: InkState? = null,
     val contentDescription: String? = null,
+    val artKey: String? = null,
 )
 
 /** A visible [MapNode] projected to viewport pixel coordinates. */
@@ -264,11 +275,13 @@ internal fun mapNodePaletteFor(darkTheme: Boolean): MapNodePalette = if (darkThe
 
 private const val MAX_FOCUSABLE_OVERLAY_NODES = 120
 
+private data class MarkerArtRequest(val key: String, val state: InkState)
+
 /**
  * Shared Compose marker layer drawn above the basemap (`EXPLORE_ARCHITECTURE.md#map-surface`).
  *
- * Uses placeholder dot/ring markers for places and progress rings for clusters (TV-818 swaps in
- * `PlaceArt` miniatures). Draws all visible nodes in a single Canvas pass for smooth 2,000-node
+ * Uses signature glyphs when bundled art is available, otherwise dot/ring markers.
+ * Clusters retain their counting/progress rings. Draws all visible nodes in a single Canvas pass for smooth 2,000-node
  * panning, and exposes focusable semantic targets in prominence order.
  */
 @Composable
@@ -305,12 +318,39 @@ fun MapNodeLayer(
         nodeMetadata = nodeMetadata,
     )
 
+    val store = LocalPlaceArtStore.current
+    val glyphSizePx = with(density) { 24.dp.roundToPx() }.coerceAtLeast(1)
+    // Only individual visible markers request art; stable request keys avoid reloading
+    // or rasterizing on every camera frame. The accessibility/bitmap budget is bounded.
+    val requests = visibleNodes.asSequence().filter { it.node is MapNode.Place }
+        .mapNotNull { item -> item.metadata?.artKey?.let { key ->
+            MarkerArtRequest(key, item.metadata.inkState ?: InkState.GHOST)
+        } }.distinct().take(MAX_FOCUSABLE_OVERLAY_NODES).toSet()
+    var glyphs by remember(store, darkTheme, glyphSizePx) {
+        mutableStateOf<Map<MarkerArtRequest, ImageBitmap?>>(emptyMap())
+    }
+    LaunchedEffect(store, requests, darkTheme, glyphSizePx) {
+        val retained = glyphs.filterKeys { it in requests }.toMutableMap()
+        for (request in requests) {
+            if (request in retained) continue
+            val drawing = store.get(request.key)
+            retained[request] = drawing?.let {
+                PlaceArtRasterizer.renderDrawing(
+                    drawing = it, state = ArtInkState.valueOf(request.state.name),
+                    sizePx = glyphSizePx, darkTheme = darkTheme, lod = ArtLod.GLYPH,
+                )
+            }
+        }
+        glyphs = retained.toMap()
+    }
+
     Box(modifier = modifier) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawMapNodes(
                 visibleNodes = visibleNodes,
                 palette = palette,
                 textMeasurer = textMeasurer,
+                glyphs = glyphs,
             )
         }
 
@@ -325,8 +365,15 @@ fun MapNodeLayer(
         for (item in focusTargets) {
             val offsetX = (item.position.x - halfTargetPx).roundToInt()
             val offsetY = (item.position.y - halfTargetPx).roundToInt()
+            val artRequest = item.metadata?.artKey?.let { MarkerArtRequest(it, item.metadata.inkState ?: InkState.GHOST) }
+            val artTag = if (item.node is MapNode.Place && artRequest != null && glyphs[artRequest] != null) {
+                "explore-map-art-${artRequest.key}"
+            } else {
+                "explore-map-node-${stableNodeKey(item.node)}"
+            }
             Box(
                 modifier = Modifier
+                    .testTag(artTag)
                     .offset { IntOffset(offsetX, offsetY) }
                     .size(focusTargetSizeDp)
                     .semantics {
@@ -358,6 +405,7 @@ private fun DrawScope.drawMapNodes(
     visibleNodes: List<PositionedMapNode>,
     palette: MapNodePalette,
     textMeasurer: TextMeasurer,
+    glyphs: Map<MarkerArtRequest, ImageBitmap?>,
 ) {
     val placeRadius = 6.dp.toPx()
     val selectedPlaceRadius = 8.5.dp.toPx()
@@ -392,6 +440,7 @@ private fun DrawScope.drawMapNodes(
             clusterStroke = clusterStroke,
             textMeasurer = textMeasurer,
             clusterTextStyle = clusterTextStyle,
+            glyphs = glyphs,
         )
     }
     if (selectedItem != null) {
@@ -406,6 +455,7 @@ private fun DrawScope.drawMapNodes(
             clusterStroke = clusterStroke,
             textMeasurer = textMeasurer,
             clusterTextStyle = clusterTextStyle,
+            glyphs = glyphs,
         )
     }
 }
@@ -421,6 +471,7 @@ private fun DrawScope.drawSingleNode(
     clusterStroke: Stroke,
     textMeasurer: TextMeasurer,
     clusterTextStyle: TextStyle,
+    glyphs: Map<MarkerArtRequest, ImageBitmap?>,
 ) {
     val center = item.position
     when (val node = item.node) {
@@ -435,9 +486,18 @@ private fun DrawScope.drawSingleNode(
                 item.metadata?.inkState == InkState.WANT -> palette.placeWantFill
                 else -> palette.placeFill
             }
-            val radius = if (item.isSelected) selectedPlaceRadius else placeRadius
-            drawCircle(color = fill, radius = radius, center = center)
-            drawCircle(color = palette.placeRing, radius = radius, center = center, style = ringStroke)
+            val request = item.metadata?.artKey?.let { MarkerArtRequest(it, item.metadata.inkState ?: InkState.GHOST) }
+            val glyph = request?.let { glyphs[it] }
+            if (glyph != null) {
+                val radius = 15.dp.toPx()
+                drawCircle(palette.clusterFill, radius, center)
+                drawCircle(fill, radius, center, style = Stroke(width = 1.5.dp.toPx()))
+                drawImage(glyph, topLeft = Offset(center.x - glyph.width / 2f, center.y - glyph.height / 2f))
+            } else {
+                val radius = if (item.isSelected) selectedPlaceRadius else placeRadius
+                drawCircle(color = fill, radius = radius, center = center)
+                drawCircle(color = palette.placeRing, radius = radius, center = center, style = ringStroke)
+            }
         }
         is MapNode.Cluster -> {
             val radius = if (item.isSelected) clusterRadius + 2.dp.toPx() else clusterRadius

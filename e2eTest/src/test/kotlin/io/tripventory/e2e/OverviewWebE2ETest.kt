@@ -382,6 +382,26 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `Explore map draws signature glyphs and opens the actual attraction`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
+        val marker = page.locator("#explore-map-art-sight-matterhorn")
+        marker.waitFor()
+        page.locator("#explore-sight-map").scrollIntoViewIfNeeded()
+        captureEvidence("signature-explore-matterhorn-map-wide-dark")
+        page.setViewportSize(390, 844)
+        marker.waitFor()
+        page.locator("#explore-sight-map").scrollIntoViewIfNeeded()
+        captureEvidence("signature-explore-matterhorn-map-phone-dark")
+        marker.clickCompose()
+        page.locator("#entity-place-art").waitFor()
+        page.locator("#entity-name").filter(Locator.FilterOptions().setHasText("Matterhorn")).waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `signature art is visible for the three approved sights`() = withFailureArtifact {
         resetDemoTravelData()
         page.navigate(webBaseUrl)
