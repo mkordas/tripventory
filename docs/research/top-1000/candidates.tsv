@@ -620,6 +620,7 @@ bonaire-1000-steps-reef	Bonaire 1000 Steps Reef	BES	NATURAL_SITE	nomination:edit
 bonaire-klein-bonaire-reef	Bonaire Klein Bonaire Reef	BES	NATURAL_SITE	nomination:editorial						
 bonaire-national-marine-park	Bonaire National Marine Park	BES	PARK	nomination:editorial						
 bonaire-salt-pans	Bonaire Salt Pans	BES	NATURAL_SITE	nomination:editorial						
+bondi-beach	Bondi Beach	AUS	NATURAL_SITE	https://www.dcceew.gov.au/parks-heritage/heritage/places/national/bondi						
 bondi-icebergs	Bondi Icebergs	AUS	LANDMARK	nomination:editorial						
 bonifacio-citadel	Bonifacio Citadel	FRA	LANDMARK	nomination:editorial						
 bontebok-national-park	Bontebok National Park	ZAF	NATURAL_SITE	nomination:editorial						
@@ -1050,6 +1051,7 @@ constitution-hill-johannesburg	Constitution Hill Johannesburg	ZAF	NATURAL_SITE	n
 coober-pedy-underground-town	Coober Pedy Underground Town	AUS	LANDMARK	nomination:editorial						
 cooks-cove-walk	Cooks Cove Walk	NZL	NATURAL_SITE	nomination:editorial						
 coorong-national-park	Coorong National Park	AUS	NATURAL_SITE	nomination:editorial						
+copacabana-beach	Copacabana Beach	BRA	NATURAL_SITE	https://riotur.rio/en/que_fazer/rio-beaches/						
 copan-ruins	Copán Ruins	HND	LANDMARK	https://whc.unesco.org/en/list/129/						
 copper-canyon	Copper Canyon	MEX	NATURAL_SITE	nomination:editorial						
 coptic-hanging-church	Coptic Hanging Church	EGY	LANDMARK	nomination:editorial						
@@ -1724,7 +1726,7 @@ great-blue-hole	Great Blue Hole	BLZ	NATURAL_SITE	nomination:editorial
 great-mosque-djenne	Great Mosque of Djenné	MLI	LANDMARK	catalogue:great-mosque-djenne						
 great-ocean-drive-esperance	Great Ocean Drive Esperance	AUS	NATURAL_SITE	nomination:editorial						
 great-ocean-road-twelve-apostles	Great Ocean Road Twelve Apostles	AUS	NATURAL_SITE	nomination:editorial						
-great-rann-of-kutch	Great Rann of Kutch	IND	NATURAL_SITE	nomination:editorial						
+great-rann-of-kutch	Great Rann of Kutch, White Rann	IND	DESERT	https://kachchh.nic.in/tourist-place/white-rann-of-kachchh/	White Rann of Kachchh					
 great-rift-valley-viewpoint	Great Rift Valley Viewpoint	KEN	NATURAL_SITE	nomination:editorial						
 great-sandy-desert	Great Sandy Desert	AUS	NATURAL_SITE	nomination:editorial						
 great-santa-cruz-island-pink-beach	Great Santa Cruz Island Pink Beach	PHL	NATURAL_SITE	nomination:editorial						
@@ -1794,7 +1796,7 @@ hagia-sophia	Hagia Sophia	TUR	LANDMARK	catalogue:hagia-sophia
 hahoe-folk-village	Hahoe Folk Village	KOR	LANDMARK	nomination:editorial						
 hai-van-pass	Hai Van Pass	VNM	NATURAL_SITE	nomination:editorial						
 haida-gwaii	Haida Gwaii	CAN	NATURAL_SITE	nomination:editorial						
-haleakala-national-park	Haleakala National Park	USA	PARK	nomination:editorial						
+haleakala-national-park	Haleakalā National Park	USA	PARK	https://www.nps.gov/hale/index.htm						
 halebidu-hoysaleswara-temple	Halebidu Hoysaleswara Temple	IND	LANDMARK	https://whc.unesco.org/en/list/1670/						
 half-dome	Half Dome	USA	NATURAL_SITE	nomination:editorial						
 half-moon-bay-antigua	Half Moon Bay Antigua	ATG	NATURAL_SITE	nomination:editorial						
@@ -2018,6 +2020,7 @@ international-antarctic-centre	International Antarctic Centre	NZL	LANDMARK	nomin
 intramuros-fort-santiago	Intramuros Fort Santiago	PHL	LANDMARK	nomination:editorial						
 intramuros-manila	Intramuros Manila	PHL	NATURAL_SITE	nomination:editorial						
 iona-national-park	Iona National Park	AGO	PARK	https://www.africanparks.org/the-parks/iona						
+ipanema-beach	Ipanema Beach	BRA	NATURAL_SITE	https://riotur.rio/en/que_fazer/ipanema-2/						
 ipoh-perak-tong-cave-temple	Ipoh Perak Tong Cave Temple	MYS	LANDMARK	nomination:editorial						
 irazu-volcano	Irazú Volcano	CRI	NATURAL_SITE	https://www.sinac.go.cr/ES/Documents/Mapa.html						
 isalo-national-park	Isalo National Park	MDG	PARK	nomination:editorial						
@@ -4412,7 +4415,6 @@ shahdag-mountain	Shahdag Mountain	AZE	NATURAL_SITE	nomination:editorial
 shai-hills-resource-reserve	Shai Hills Resource Reserve	GHA	NATURAL_SITE	nomination:editorial						
 shaki-waterfall	Shaki Waterfall	ARM	NATURAL_SITE	nomination:editorial						
 shala-river	Shala River	ALB	NATURAL_SITE	nomination:editorial						
-shanghai-bund	Shanghai Bund	CHN	LANDMARK	nomination:editorial						
 shantytown-heritage-park	Shantytown Heritage Park	NZL	LANDMARK	nomination:editorial						
 shark-bay-hamelin-pool-stromatolites	Shark Bay Hamelin Pool Stromatolites	AUS	NATURAL_SITE	nomination:editorial						
 shark-ray-alley	Shark Ray Alley	BLZ	NATURAL_SITE	nomination:editorial						
@@ -4903,6 +4905,7 @@ thistlegorm-wreck	Thistlegorm Wreck	EGY	NATURAL_SITE	nomination:editorial
 thorsmork	Þórsmörk	ISL	NATURAL_SITE	https://www.visiticeland.com/article/iceland-in-the-summer/						
 three-bays-madagascar	Three Bays Madagascar	MDG	NATURAL_SITE	nomination:editorial						
 three-capes-track	Three Capes Track	AUS	NATURAL_SITE	nomination:editorial						
+three-gorges-dam	Three Gorges Dam	CHN	LANDMARK	https://english.scio.gov.cn/chinavoices/2020-11/04/content_76874326.htm						
 three-kings-islands	Three Kings Islands	NZL	NATURAL_SITE	nomination:editorial						
 three-rondavels	Three Rondavels	ZAF	NATURAL_SITE	nomination:editorial						
 three-sisters-and-elephant-rock-tongaporutu	Three Sisters and Elephant Rock Tongaporutu	NZL	NATURAL_SITE	nomination:editorial						
@@ -5151,6 +5154,7 @@ unesco-1014	The Archaeological Heritage of Niah National Park’s Caves Complex	
 unesco-1017	Central Suriname Nature Reserve	SUR	NATURAL_SITE	https://whc.unesco.org/en/list/1017/						
 unesco-1022	Tombs of Buganda Kings at Kasubi	UGA	LANDMARK	https://whc.unesco.org/en/list/1022/						
 unesco-1023	Natural System of Wrangel Island Reserve	RUS	NATURAL_SITE	https://whc.unesco.org/en/list/1023/						
+unesco-1026	Val d'Orcia	ITA	NATURAL_SITE	https://whc.unesco.org/en/list/1026/						
 unesco-1029	Dorset and East Devon Coast	GBR	NATURAL_SITE	https://whc.unesco.org/en/list/1029/						
 unesco-1037	Swiss Alps Jungfrau-Aletsch	CHE	NATURAL_SITE	https://whc.unesco.org/en/list/1037/						
 unesco-1053	Wooden Churches of Southern Małopolska	POL	LANDMARK	https://whc.unesco.org/en/list/1053/						
@@ -5337,6 +5341,7 @@ unesco-190	Archaeological Site of Cyrene	LBY	LANDMARK	https://whc.unesco.org/en/
 unesco-195	Taï National Park	CIV	NATURAL_SITE	https://whc.unesco.org/en/list/195/						
 unesco-196	Río Plátano Biosphere Reserve	HND	NATURAL_SITE	https://whc.unesco.org/en/list/196/						
 unesco-199	Selous Game Reserve	TZA	NATURAL_SITE	https://whc.unesco.org/en/list/199/						
+unesco-2	Quito Historic Centre	ECU	LANDMARK	https://whc.unesco.org/en/list/2/	City of Quito					
 unesco-204	Old Havana and its Fortification System	CUB	LANDMARK	https://whc.unesco.org/en/list/204/						
 unesco-205	Talamanca Range-La Amistad Reserves / La Amistad National Park	CRI|PAN	NATURAL_SITE	https://whc.unesco.org/en/list/205/						
 unesco-208	Cultural Landscape and Archaeological Remains of the Bamiyan Valley	AFG	LANDMARK	https://whc.unesco.org/en/list/208/						
@@ -5403,6 +5408,7 @@ unesco-410	Sian Ka'an	MEX	NATURAL_SITE	https://whc.unesco.org/en/list/410/
 unesco-417	Ibiza, Biodiversity and Culture	ESP	MIXED_SITE	https://whc.unesco.org/en/list/417/						
 unesco-419	Gros Morne National Park	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/419/						
 unesco-42	Boyana Church	BGR	LANDMARK	https://whc.unesco.org/en/list/42/						
+unesco-422	Lake District National Park	GBR	PARK	https://whc.unesco.org/en/list/422/	The English Lake District					
 unesco-425	Blenheim Palace	GBR	LANDMARK	https://whc.unesco.org/en/list/425/						
 unesco-433	Bahla Fort	OMN	LANDMARK	https://whc.unesco.org/en/list/433/						
 unesco-434	Archaeological Sites of Bat, Al-Khutm and Al-Ayn	OMN	LANDMARK	https://whc.unesco.org/en/list/434/						
@@ -5445,6 +5451,7 @@ unesco-583	Fortress of Suomenlinna	FIN	LANDMARK	https://whc.unesco.org/en/list/5
 unesco-584	Petäjävesi Old Church	FIN	LANDMARK	https://whc.unesco.org/en/list/584/						
 unesco-586	Rohtas Fort	PAK	LANDMARK	https://whc.unesco.org/en/list/586/						
 unesco-588	Danube Delta	ROU	NATURAL_SITE	https://whc.unesco.org/en/list/588/						
+unesco-59	Bryggen	NOR	LANDMARK	https://whc.unesco.org/en/list/59						
 unesco-590	Dong Phayayen-Khao Yai Forest Complex	THA	NATURAL_SITE	https://whc.unesco.org/en/list/590/						
 unesco-591	Thungyai-Huai Kha Khaeng Wildlife Sanctuaries	THA	NATURAL_SITE	https://whc.unesco.org/en/list/591/						
 unesco-596	Villages with Fortified Churches in Transylvania	ROU	LANDMARK	https://whc.unesco.org/en/list/596/						
@@ -5884,6 +5891,7 @@ zipaquira-salt-cathedral	Zipaquirá Salt Cathedral	COL	LANDMARK	nomination:edito
 ziro-valley	Ziro Valley	IND	NATURAL_SITE	nomination:editorial						
 ziwa-rhino-sanctuary	Ziwa Rhino Sanctuary	UGA	NATURAL_SITE	nomination:editorial						
 zlatni-rat	Zlatni Rat	HRV	NATURAL_SITE	nomination:editorial						
+zocalo-mexico-city	Zócalo, Mexico City	MEX	LANDMARK	https://mexicocity.cdmx.gob.mx/venues/plaza-de-la-constitucion-the-zocalo/?lang=en	Plaza de la Constitución, Mexico City					
 zomba-plateau	Zomba Plateau	MWI	NATURAL_SITE	nomination:editorial						
 zongo-falls	Zongo Falls	COD	NATURAL_SITE	nomination:editorial						
 zuma-rock	Zuma Rock	NGA	NATURAL_SITE	nomination:editorial						

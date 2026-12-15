@@ -305,7 +305,7 @@ basaseachic-falls	Basaseachic Falls	MEX	NATURAL_SITE	nomination:editorial
 bashang-grassland	Bashang Grassland	CHN	NATURAL_SITE	nomination:editorial						
 basho-valley	Basho Valley	PAK	NATURAL_SITE	nomination:editorial						
 basilica-cistern	Basilica Cistern	TUR	LANDMARK	nomination:editorial						
-basilica-of-our-lady-of-guadalupe	Basilica of Our Lady of Guadalupe	MEX	LANDMARK	nomination:editorial						
+basilica-of-our-lady-of-guadalupe	Basilica of Our Lady of Guadalupe	MEX	LANDMARK	https://virgendeguadalupe.org.mx/visitas-guiadas/						
 bastar-danteshwari-temple	Bastar Danteshwari Temple	IND	LANDMARK	nomination:editorial						
 bastei-bridge	Bastei Bridge	DEU	LANDMARK	nomination:editorial						
 basum-tso-lake	Basum Tso Lake	CHN	NATURAL_SITE	nomination:editorial						
@@ -413,7 +413,7 @@ blackwater-falls	Blackwater Falls	USA	NATURAL_SITE	nomination:editorial
 blautopf	Blautopf	DEU	NATURAL_SITE	nomination:editorial						
 blue-caves-zakynthos	Blue Caves Zakynthos	GRC	NATURAL_SITE	nomination:editorial						
 blue-falls-of-costa-rica	Blue Falls of Costa Rica	CRI	NATURAL_SITE	nomination:editorial						
-blue-lagoon	Blue Lagoon	ISL	NATURAL_SITE	nomination:editorial						
+blue-lagoon	Blue Lagoon, Iceland	ISL	LANDMARK	https://www.bluelagoon.com/en/day-visit/the-blue-lagoon	Bláa lónið					
 blue-moon-valley-lijiang	Blue Moon Valley Lijiang	CHN	NATURAL_SITE	nomination:editorial						
 blue-mosque-istanbul	Blue Mosque Istanbul	TUR	LANDMARK	nomination:editorial						
 blue-ridge-parkway-linn-cove-viaduct	Blue Ridge Parkway Linn Cove Viaduct	USA	NATURAL_SITE	nomination:editorial						
@@ -756,7 +756,7 @@ chu-am-chotdaebawi-rock	Chu am Chotdaebawi Rock	KOR	NATURAL_SITE	nomination:edit
 chunchi-falls	Chunchi Falls	IND	NATURAL_SITE	nomination:editorial						
 chungthang-confluence	Chungthang Confluence	IND	NATURAL_SITE	nomination:editorial						
 church-of-our-lady-of-the-immaculate-conception	Church of Our Lady of the Immaculate Conception	IND	LANDMARK	nomination:editorial						
-church-of-the-savior-on-spilled-blood	Church of the Savior on Spilled Blood	RUS	LANDMARK	nomination:editorial						
+church-of-the-savior-on-spilled-blood	Church of the Savior on Spilled Blood	RUS	LANDMARK	https://eng.cathedral.ru/en/spas/building						
 churchill-downs	Churchill Downs	USA	LANDMARK	nomination:editorial						
 churchill-polar-bear-habitat	Churchill Polar Bear Habitat	CAN	NATURAL_SITE	nomination:editorial						
 cidade-de-pedra-mato-grosso	Cidade de Pedra Mato Grosso	BRA	NATURAL_SITE	nomination:editorial						
@@ -820,7 +820,7 @@ country-music-hall-of-fame	Country Music Hall of Fame	USA	LANDMARK	nomination:ed
 courtallam-main-falls	Courtallam Main Falls	IND	NATURAL_SITE	nomination:editorial						
 cox-s-bazar-inani-beach	Cox's Bazar Inani Beach	BGD	NATURAL_SITE	nomination:editorial						
 cozumel-palancar-reef	Cozumel Palancar Reef	MEX	NATURAL_SITE	nomination:editorial						
-crater-lake	Crater Lake	USA	NATURAL_SITE	nomination:editorial						
+crater-lake	Crater Lake National Park	USA	PARK	https://www.nps.gov/crla/index.htm	Crater Lake					
 crazy-horse-memorial	Crazy Horse Memorial	USA	LANDMARK	nomination:editorial						
 creux-du-van	Creux du Van	CHE	NATURAL_SITE	nomination:editorial						
 crypt-lake	Crypt Lake	CAN	NATURAL_SITE	nomination:editorial						
@@ -1358,7 +1358,6 @@ great-basin-national-park	Great Basin National Park	USA	NATURAL_SITE	https://www
 great-bear-rainforest	Great Bear Rainforest	CAN	NATURAL_SITE	nomination:editorial						
 great-gobi-a-protected-area	Great Gobi A Protected Area	MNG	NATURAL_SITE	nomination:editorial						
 great-himalayan-national-park	Great Himalayan National Park	IND	NATURAL_SITE	https://whc.unesco.org/en/list/1406/						
-great-rann-of-kutch-white-desert	Great Rann of Kutch White Desert	IND	NATURAL_SITE	nomination:editorial						
 great-sand-dunes-national-park	Great Sand Dunes National Park	USA	NATURAL_SITE	https://www.nps.gov/grsa/index.htm						
 great-sand-hills-saskatchewan	Great Sand Hills Saskatchewan	CAN	NATURAL_SITE	nomination:editorial						
 great-slave-lake-east-arm	Great Slave Lake East Arm	CAN	NATURAL_SITE	nomination:editorial						
@@ -2650,7 +2649,7 @@ mount-hua	Mount Hua	CHN	NATURAL_SITE	nomination:editorial
 mount-ishizuchi	Mount Ishizuchi	JPN	NATURAL_SITE	nomination:editorial						
 mount-iwaki	Mount Iwaki	JPN	NATURAL_SITE	nomination:editorial						
 mount-jiuhua	Mount Jiuhua	CHN	NATURAL_SITE	nomination:editorial						
-mount-kailash	Mount Kailash	CHN	NATURAL_SITE	nomination:editorial						
+mount-kailash	Mount Kailash	CHN	PEAK	https://whc.unesco.org/en/tentativelists/6187	Mount Kangrinboqe					
 mount-kazbek	Mount Kazbek	GEO	NATURAL_SITE	nomination:editorial						
 mount-kirishima-karakuni	Mount Kirishima Karakuni	JPN	NATURAL_SITE	nomination:editorial						
 mount-kuju	Mount Kuju	JPN	NATURAL_SITE	nomination:editorial						
@@ -2739,7 +2738,7 @@ myogi-mountain	Myogi Mountain	JPN	NATURAL_SITE	nomination:editorial
 myoryuji-ninja-temple	Myoryuji Ninja Temple	JPN	LANDMARK	nomination:editorial						
 myra-lycian-tombs	Myra Lycian Tombs	TUR	LANDMARK	nomination:editorial						
 myrtos-beach	Myrtos Beach	GRC	NATURAL_SITE	nomination:editorial						
-mysore-palace	Mysore Palace	IND	LANDMARK	nomination:editorial						
+mysore-palace	Mysore Palace	IND	LANDMARK	https://mysore.nic.in/en/tourist-place/mysuru-palace/	Amba Vilas Palace					
 mystic-seaport	Mystic Seaport	USA	LANDMARK	nomination:editorial						
 mystras	Mystras	GRC	LANDMARK	nomination:editorial						
 n-seoul-tower	N Seoul Tower	KOR	LANDMARK	nomination:editorial						
@@ -3104,7 +3103,7 @@ perge-ruins	Perge Ruins	TUR	LANDMARK	nomination:editorial
 perito-moreno-glacier	Perito Moreno Glacier	ARG	NATURAL_SITE	nomination:editorial						
 periyar-tiger-reserve	Periyar Tiger Reserve	IND	NATURAL_SITE	nomination:editorial						
 petar-caverna-santana	PETAR Caverna Santana	BRA	NATURAL_SITE	nomination:editorial						
-peterhof-grand-palace	Peterhof Grand Palace	RUS	LANDMARK	nomination:editorial						
+peterhof-grand-palace	Peterhof Palace and Gardens	RUS	LANDMARK	https://en.peterhofmuseum.ru/objects/peterhof	Peterhof Grand Palace					
 petit-jean-cedar-falls	Petit Jean Cedar Falls	USA	NATURAL_SITE	nomination:editorial						
 petrified-forest-blue-mesa	Petrified Forest Blue Mesa	USA	NATURAL_SITE	nomination:editorial						
 petrohue-falls	Petrohué Falls	CHL	NATURAL_SITE	nomination:editorial						
@@ -3949,7 +3948,7 @@ temi-tea-garden	Temi Tea Garden	IND	NATURAL_SITE	nomination:editorial
 temple-mount	Temple Mount	ISR	LANDMARK	nomination:editorial						
 temple-of-poseidon-sounion	Temple of Poseidon Sounion	GRC	LANDMARK	nomination:editorial						
 temple-of-the-sacred-tooth-kandy	Temple of the Sacred Tooth Kandy	LKA	LANDMARK	nomination:editorial						
-templo-mayor	Templo Mayor	MEX	LANDMARK	nomination:editorial						
+templo-mayor	Templo Mayor	MEX	LANDMARK	https://lugares.inah.gob.mx/en/node/5227						
 tendong-hill	Tendong Hill	IND	NATURAL_SITE	nomination:editorial						
 tengchong-ginkgo-village	Tengchong Ginkgo Village	CHN	NATURAL_SITE	nomination:editorial						
 tengchong-rehai-hot-springs	Tengchong Rehai Hot Springs	CHN	NATURAL_SITE	nomination:editorial						
@@ -3993,7 +3992,7 @@ thor-s-well	Thor's Well	USA	NATURAL_SITE	nomination:editorial
 thoseghar-waterfalls	Thoseghar Waterfalls	IND	NATURAL_SITE	nomination:editorial						
 thousand-island-lake	Thousand Island Lake	CHN	NATURAL_SITE	nomination:editorial						
 thousand-islands	Thousand Islands	CAN	NATURAL_SITE	nomination:editorial						
-three-gorges-yangtze	Three Gorges Yangtze	CHN	NATURAL_SITE	nomination:editorial						
+three-gorges-yangtze	Three Gorges of the Yangtze	CHN	NATURAL_SITE	https://whc.unesco.org/en/tentativelists/1623						
 thulusdhoo-cokes-surf-break	Thulusdhoo Cokes Surf Break	MDV	NATURAL_SITE	nomination:editorial						
 tiananmen-square	Tiananmen Square	CHN	LANDMARK	nomination:editorial						
 tianmu-mountain	Tianmu Mountain	CHN	NATURAL_SITE	nomination:editorial						

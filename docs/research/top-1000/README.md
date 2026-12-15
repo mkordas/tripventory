@@ -251,3 +251,34 @@ Added 45 identity references from the Antarctic Treaty Secretariat site guidance
 Added: hampton-court-palace, kynance-cove, white-cliffs-of-dover, callanish-stones, stirling-castle, old-man-of-storr, neist-point, quiraing, brown-bluff, cuverville-island, danco-island, neko-harbour, elephant-island-point-wild, port-lockroy, lemaire-channel, paradise-bay, paulet-island, petermann-island, half-moon-island-antarctica, deception-island, snow-hill-island-emperor-penguins, mcmurdo-dry-valleys, ross-ice-shelf, south-pole, south-shetland-islands, routeburn-track, hooker-valley, moeraki-boulders, tasman-glacier, fox-glacier, franz-josef-glacier, cape-reinga, cathedral-cove, poor-knights-islands-marine-reserve, lake-matheson, nugget-point, dettifoss, godafoss, asbyrgi-canyon, studlagil-canyon, seljalandsfoss, reynisfjara-beach, landmannalaugar, kerlingarfjoll, thorsmork.
 
 Current shortlist: 3,000 rows, 1841 without a reference. Full independent source review remains incomplete.
+
+## December 15 Missing World Icons audit: owner-requested correction
+
+Screened the full 10,467-ID nomination pool and 3,000-row shortlist for the owner-supplied missing icons and additional targeted world-icon names (not an exhaustive quality assessment of each nomination). All 20 incoming selections have direct authoritative sources: national park authorities, official tourism/heritage bodies, museums, government or UNESCO. Retain the five-factor rubric and weights; no scores, visitor-count claims, country quotas or runtime edits. Compare visitor experience, significance, uniqueness and iconic value jointly before replacing a nomination. Distinguish built attractions from natural features, and keep both only where the actual experiences differ. Tentative UNESCO entries are not inscriptions. The Lake District and Val d'Orcia are cultural landscapes on the World Heritage List; their staging categories describe the visit experience, not UNESCO's classification. Mount Kailash means the mountain/pilgrimage landscape, not summit access. Great Rann means the Indian White Rann visitor area near Dhordo, not the entire transboundary salt marsh. 
+
+| Removed shortlist ID | Selected ID | Editorial rationale |
+|---|---|---|
+| blue-lagoon-port-antonio | blue-lagoon | Distinctive geothermal bathing and volcanic setting versus a less globally defining lagoon. |
+| grand-etang-crater-lake | crater-lake | Exceptional caldera and deepest US lake versus a smaller crater lake. |
+| lucayan-national-park-gold-rock-beach | haleakala-national-park | Distinctive volcanic summit landscape and Hawaiian ecology versus a conventional beach visit. |
+| seven-mile-beach-grand-cayman | copacabana-beach | Globally recognizable urban beach and promenade versus a conventional resort coastline. |
+| colombier-beach | ipanema-beach | Distinct coastal setting and internationally influential cultural associations versus a local beach. |
+| gjipe-beach | bondi-beach | Internationally iconic surf and lifesaving culture versus a less distinctive coastal experience. |
+| st-george-s-st-peter-s-church | peterhof-grand-palace | Exceptional imperial architectural and fountain ensemble versus a smaller historic church. |
+| antigua-la-merced-church | church-of-the-savior-on-spilled-blood | Highly distinctive architecture and independent visit; La Merced remains within selected Antigua Guatemala's broader experience. |
+| arikok-national-park | mount-kailash | Exceptional sacred mountain and pilgrimage landscape; retain Natural Pool Conchi as Arikok's signature selected visit. |
+| half-moon-bay-antigua | three-gorges-yangtze | Major river-gorge landscape versus a conventional coastal bay. |
+| tugboat-beach-curacao | three-gorges-dam | World-scale engineering experience versus a local shore-diving site. |
+| ngapali-beach | great-rann-of-kutch | Seasonal salt-desert landscape near Dhordo versus a more conventional beach; Indian visitor scope only. |
+| blue-hole-park-bermuda | mysore-palace | Exceptional palace architecture versus a smaller local natural swimming area. |
+| antigua-santa-catalina-arch | unesco-2 | Major independent historic district; the removed arch is within selected Antigua Guatemala. |
+| el-tunco-beach | zocalo-mexico-city | National civic and historical centre versus a less globally distinctive surf beach. |
+| bonaire-1000-steps-reef | templo-mayor | Distinct archaeological site of Tenochtitlan versus one of several comparable reef sites. |
+| grand-anse-beach-grenada | basilica-of-our-lady-of-guadalupe | International pilgrimage and sacred architecture versus conventional resort beach. |
+| sugar-beach-saint-lucia | unesco-422 | Distinct cultural landscape and conservation significance; retain the adjacent Pitons experience. |
+| bonaire-klein-bonaire-reef | unesco-1026 | Iconic Renaissance cultural landscape versus another regional reef nomination. |
+| levera-beach | unesco-59 | Distinct historic Hanseatic waterfront versus a less broadly distinctive beach; turtle nesting nomination remains in reserve. |
+
+All 20 displaced rows remain in their original nomination pools, without deleting runtime attractions or visits. Exact staging duplicate IDs retired: `shanghai-bund` -> `bund-shanghai` (canonical), `great-rann-of-kutch-white-desert` -> `great-rann-of-kutch` (explicit White Rann scope). `haleakala-crater`, `bondi-icebergs`, both Quito churches, and `val-d-orcia-chapel-of-vitaleta` remain unselected narrower-scope nominations, not additional ranking slots; no automatic runtime merges. Copacabana and Ipanema are distinct beaches; Zócalo and Templo Mayor are distinct civic and archaeological experiences; the Yangtze gorges and dam are distinct natural and engineering experiences. UNESCO IDs reused for Quito, Lake District, Val d'Orcia and Bryggen. Full canonical reconciliation remains a publication gate.
+
+Structural cross-check (JavaScript against all three complete TSV files): 3000 unique shortlist rows; 10474 unique pool IDs; zero shared IDs between pools, zero shortlist/pool row differences and zero shortlist normalized label collisions; 937 URLs, 242 catalogue references, 1821 editorial-only markers. Python validator and CI must run on the new commit separately. This is a targeted omission pass, not completed per-place comparative evidence review of all 10k nominations. Keep draft and leave scores blank.
