@@ -1,0 +1,24 @@
+{
+  "checkpoints": [
+    [
+      "country-compare-wide-dark",
+      "desktop"
+    ],
+    [
+      "country-compare-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 60,
+      "order": 0,
+      "patterns": [
+        "*countrycomparison*",
+        "*countrycategorycomparison*",
+        "*countrycompare*"
+      ]
+    }
+  ]
+}

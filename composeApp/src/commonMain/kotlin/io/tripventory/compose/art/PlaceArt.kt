@@ -1,6 +1,7 @@
 package io.tripventory.compose.art
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -27,6 +29,7 @@ import androidx.compose.ui.graphics.vector.VectorGroup
 import androidx.compose.ui.graphics.vector.VectorNode
 import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.toPath
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -163,7 +166,12 @@ fun PlaceArt(
     modifier: Modifier = Modifier,
     darkTheme: Boolean = true,
     reducedMotion: Boolean = false,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    readyTestTag: String? = null,
+    plateBackground: Boolean = true,
+    onArtReady: ((Boolean) -> Unit)? = null,
+    missingArt: (@Composable () -> Unit)? = null,
+    showMissingArt: Boolean = true,
 ) {
     val store = LocalPlaceArtStore.current
     var drawing by remember(store, artKey) { mutableStateOf(store.getSyncOrNull(artKey)) }
@@ -171,6 +179,10 @@ fun PlaceArt(
         if (drawing == null && !artKey.isNullOrBlank()) {
             drawing = store.get(artKey)
         }
+    }
+    if (onArtReady != null) {
+        val readyCallback by androidx.compose.runtime.rememberUpdatedState(onArtReady)
+        LaunchedEffect(drawing, artKey) { readyCallback(drawing != null) }
     }
     val lod = ArtLod.forSize(size)
     val effectiveProgress = if (reducedMotion) 1f else progress.coerceIn(0f, 1f)
@@ -180,7 +192,16 @@ fun PlaceArt(
         modifier
     }
 
-    Canvas(modifier = semanticsModifier.size(size)) {
+    if (drawing == null && missingArt != null) {
+        Box(modifier = semanticsModifier, contentAlignment = Alignment.Center) { missingArt() }
+        return
+    }
+    if (drawing == null && !showMissingArt) return
+
+    val readyModifier = if (drawing != null && readyTestTag != null) {
+        semanticsModifier.testTag("$readyTestTag-${state.name.lowercase()}")
+    } else semanticsModifier
+    Canvas(modifier = readyModifier.size(size)) {
         drawPlaceArt(
             drawing = drawing,
             category = category,
@@ -189,7 +210,8 @@ fun PlaceArt(
             darkTheme = darkTheme,
             rarity = rarity,
             postmark = postmark,
-            progress = effectiveProgress
+            progress = effectiveProgress,
+            plateBackground = plateBackground,
         )
     }
 }
@@ -205,7 +227,8 @@ internal fun DrawScope.drawPlaceArt(
     darkTheme: Boolean,
     rarity: RarityTier? = null,
     postmark: Postmark? = null,
-    progress: Float = 1f
+    progress: Float = 1f,
+    plateBackground: Boolean = true,
 ) {
     val clampedProgress = progress.coerceIn(0f, 1f)
     val palette = PlaceArtPalette.forTheme(
@@ -219,9 +242,9 @@ internal fun DrawScope.drawPlaceArt(
     val originY = (size.height - side) / 2f
 
     // 1. Plate/card backdrop surface (outside artwork).
-    if (lod == ArtLod.PLATE) {
+    if (lod == ArtLod.PLATE && plateBackground) {
         val corner = side * 0.10f
-        val bgAlpha = if (state == InkState.GHOST || state == InkState.WANT) 0.55f else 1f
+        val bgAlpha = if (state == InkState.GHOST || state == InkState.WANT) 0.55f else 0.55f + 0.45f * clampedProgress
         drawRoundRect(
             color = palette.paper.copy(alpha = bgAlpha),
             topLeft = Offset(originX, originY),
@@ -279,32 +302,6 @@ private fun DrawScope.drawPlaceArtLayers(
     progress: Float
 ) {
     val isGhost = state == InkState.GHOST || state == InkState.WANT
-    if (isGhost) {
-        val subject = drawing.layer(PlaceArtLayerId.SUBJECT) ?: return
-        val pencilWidth = when (lod) {
-            ArtLod.GLYPH -> 2.8f
-            ArtLod.ICON -> 2.0f
-            ArtLod.PLATE -> 1.6f
-        }
-        val ghostStroke = Stroke(width = pencilWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        for (shape in subject.shapes) {
-            val path = shape.toComposePath()
-            drawPath(path = path, color = palette.pencil.copy(alpha = 0.78f), style = ghostStroke)
-        }
-        return
-    }
-
-    // INKED or GO_AGAIN: draw ghost under-sketch while ink-in progress < 1f.
-    if (progress < 1f) {
-        val subject = drawing.layer(PlaceArtLayerId.SUBJECT)
-        if (subject != null) {
-            val underStroke = Stroke(width = 1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            for (shape in subject.shapes) {
-                drawPath(path = shape.toComposePath(), color = palette.pencil.copy(alpha = 0.45f * (1f - progress)), style = underStroke)
-            }
-        }
-    }
-
     val visibleLayerIds = when (lod) {
         ArtLod.GLYPH -> listOf(PlaceArtLayerId.SUBJECT, PlaceArtLayerId.ACCENT)
         ArtLod.ICON -> listOf(PlaceArtLayerId.SUBJECT, PlaceArtLayerId.DETAIL, PlaceArtLayerId.ACCENT)
@@ -318,12 +315,45 @@ private fun DrawScope.drawPlaceArtLayers(
     }
     if (activeShapes.isEmpty()) return
 
+    // Unvisited art preserves the same geometry and detail in a muted pencil palette.
+    // The full-colour inked state and the existing bookmark remain distinct.
+    fun artColor(token: PlaceArtToken, ghost: Boolean = isGhost): Color {
+        val color = palette.resolve(token)
+        if (!ghost) return color
+        val grey = color.red * 0.2126f + color.green * 0.7152f + color.blue * 0.0722f
+        return Color(
+            red = grey * 0.80f + palette.paper.red * 0.20f,
+            green = grey * 0.80f + palette.paper.green * 0.20f,
+            blue = grey * 0.80f + palette.paper.blue * 0.20f
+        )
+    }
+
+    // Start ink-in at exactly the muted artwork; fade its underlay as coloured
+    // strokes and fills are applied. No sudden switch back to an outline.
+    if (!isGhost && progress < 1f) {
+        val alpha = 1f - progress
+        for (shape in activeShapes) {
+            val path = shape.toComposePath()
+            shape.fill?.let { token ->
+                drawPath(path, artColor(token, ghost = true).copy(alpha = alpha))
+            }
+            val strokeWidth = shape.strokeWidth
+            shape.stroke?.let { token ->
+                if (strokeWidth != null) {
+                    drawPath(path, artColor(token, ghost = true).copy(alpha = alpha), style = Stroke(
+                        width = strokeWidth.units, cap = shape.lineCap.toCompose(), join = shape.lineJoin.toCompose(),
+                    ))
+                }
+            }
+        }
+    }
+
     val total = activeShapes.size
     for ((index, shape) in activeShapes.withIndex()) {
         val shapeStart = index.toFloat() / total
         val shapeEnd = (index + 1).toFloat() / total
         val localProgress = when {
-            progress >= 1f -> 1f
+            isGhost || progress >= 1f -> 1f
             progress <= shapeStart -> 0f
             progress >= shapeEnd -> 1f
             else -> (progress - shapeStart) / (shapeEnd - shapeStart)
@@ -335,14 +365,14 @@ private fun DrawScope.drawPlaceArtLayers(
         val strokeToken = shape.stroke
         val strokeWidth = shape.strokeWidth
         if (fillToken != null) {
-            val fillColor = palette.resolve(fillToken)
+            val fillColor = artColor(fillToken)
             val fillAlpha = if (localProgress >= 1f) 1f else ((localProgress - 0.35f) / 0.65f).coerceIn(0f, 1f)
             if (fillAlpha > 0f) {
                 drawPath(path = path, color = fillColor.copy(alpha = fillColor.alpha * fillAlpha))
             }
         }
         if (strokeToken != null && strokeWidth != null) {
-            val strokeColor = palette.resolve(strokeToken)
+            val strokeColor = artColor(strokeToken)
             val strokeStyle = Stroke(
                 width = strokeWidth.units,
                 cap = shape.lineCap.toCompose(),

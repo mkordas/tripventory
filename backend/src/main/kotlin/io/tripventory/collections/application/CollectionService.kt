@@ -3,6 +3,9 @@ package io.tripventory.collections.application
 import io.tripventory.common.NotFoundException
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.shared.domain.UnescoPinCategory
+import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Isolation
@@ -29,7 +32,15 @@ data class CollectionMemberSummary(
     val entityType: String,
     val name: String,
     val visited: Boolean,
-    val addedAt: String
+    val addedAt: String,
+    val categoryCode: String? = null,
+    val artKey: String? = null,
+    val unescoKind: String? = null,
+    val countryName: String? = null,
+    val thumbnailCategoryCode: String? = null,
+    val relatedUnescoRefs: List<String> = emptyList(),
+    val relatedUnescoKind: String? = null,
+    val relatedUnescoLabels: Map<String, String> = emptyMap()
 )
 
 @Service
@@ -37,7 +48,8 @@ class CollectionService(
     private val jdbc: JdbcTemplate,
     private val footprint: UserFootprintService,
     private val progressReader: CollectionProgressReader,
-    private val almostComplete: AlmostCompleteReader
+    private val almostComplete: AlmostCompleteReader,
+    private val unesco: UnescoCatalogLoader
 ) {
     @Transactional
     fun create(userId: UUID, name: String, description: String?): CollectionSummary {
@@ -64,11 +76,13 @@ class CollectionService(
         if (!owns) throw NotFoundException("Collection was not found")
         val exists = jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM geo_entity WHERE id = ?)", Boolean::class.java, geoEntityId) ?: false
         if (!exists) throw NotFoundException("Place was not found")
-        jdbc.update(
+        val changed = jdbc.update(
             """INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)
-               ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET removed_at = NULL""".trimIndent(),
+               ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET removed_at = NULL
+               WHERE collection_member.removed_at IS NOT NULL""".trimIndent(),
             UUID.randomUUID(), collectionId, geoEntityId
         )
+        if (changed > 0) jdbc.update("UPDATE collection SET row_version = row_version + 1 WHERE id = ?", collectionId)
     }
 
     @Transactional
@@ -80,6 +94,7 @@ class CollectionService(
             collectionId, userId, geoEntityId
         )
         if (updated == 0) throw NotFoundException("Active collection member was not found")
+        jdbc.update("UPDATE collection SET row_version = row_version + 1 WHERE id = ?", collectionId)
     }
 
     @Transactional(readOnly = true)
@@ -103,20 +118,8 @@ class CollectionService(
         if (!owns) throw NotFoundException("Collection was not found")
         val visited = footprint.visitedEntityIds(userId)
         return jdbc.query(
-            """SELECT e.id, e.entity_type,
-                      COALESCE((SELECT n.name FROM geo_entity_name n
-                                 WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
-                                 ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
-                                          n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
-                      cm.added_at
-                 FROM collection_member cm
-                 JOIN geo_entity e ON e.id = cm.geo_entity_id
-                WHERE cm.collection_id = ? AND cm.removed_at IS NULL
-                ORDER BY e.canonical_name""".trimIndent(),
-            { rs, _ -> CollectionMemberSummary(
-                rs.getObject("id", UUID::class.java), rs.getString("entity_type"), rs.getString("display_name"),
-                rs.getObject("id", UUID::class.java) in visited, rs.getTimestamp("added_at").toInstant().toString()
-            ) }, language.exactTag, language.baseTag, language.exactTag, language.baseTag, collectionId
+            MEMBER_SELECT + " WHERE cm.collection_id = ? AND cm.removed_at IS NULL ORDER BY e.canonical_name, e.id",
+            { rs, _ -> mapMember(rs, visited, language) }, *(memberLanguageParams(language) + collectionId).toTypedArray()
         )
     }
 
@@ -146,7 +149,7 @@ class CollectionService(
      * REPEATABLE READ keeps the edition token and the member rows in one snapshot.
      */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    fun pagedMembers(userId: UUID, collectionId: UUID, filter: String?, cursor: String?, limit: Int?, languageTag: String = "en"): CollectionMemberPage {
+    fun pagedMembers(userId: UUID, collectionId: UUID, filter: String?, cursor: String?, limit: Int?, languageTag: String = "en", query: String? = null): CollectionMemberPage {
         val memberFilter = MemberFilter.parse(filter)
         val pageSize = limit ?: DEFAULT_PAGE_SIZE
         require(pageSize in 1..MAX_PAGE_SIZE) { "limit must be between 1 and $MAX_PAGE_SIZE" }
@@ -154,8 +157,11 @@ class CollectionService(
             "SELECT row_version FROM collection WHERE id = ? AND (owner_user_id = ? OR collection_kind = 'SYSTEM_SET')",
             { rs, _ -> rs.getLong(1) }, collectionId, userId
         ).firstOrNull() ?: throw NotFoundException("Collection was not found")
-        val after = cursor?.let { PageCursor.decode(it, memberFilter, edition) }
         val language = LanguagePreferences.fromAcceptLanguage(languageTag)
+        val search = query.orEmpty().trim()
+        require(search.length <= 160) { "query must contain at most 160 characters" }
+        val searchScope = if (search.isEmpty()) "" else "${language.exactTag}\n$search"
+        val after = cursor?.let { PageCursor.decode(it, memberFilter, edition, searchScope) }
         val collected = footprint.visitedEntityIds(userId)
         val collectedArray = collected.toTypedArray()
 
@@ -168,36 +174,43 @@ class CollectionService(
             predicates.add("NOT (e.id = ANY (?::uuid[]))")
             args.add(collectedArray)
         }
+        if (search.isNotEmpty()) {
+            predicates.add("(strpos(lower(COALESCE(local_name.name, e.canonical_name)), lower(?)) > 0 OR strpos(lower(e.canonical_name), lower(?)) > 0)")
+            args.add(search)
+            args.add(search)
+        }
         if (after != null) {
             predicates.add("(e.canonical_name, e.id) > (?, ?)")
             args.add(after.canonicalName)
             args.add(after.geoEntityId)
         }
-        val sql = """SELECT e.id, e.entity_type, e.canonical_name,
-                      COALESCE((SELECT n.name FROM geo_entity_name n
-                                 WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
-                                 ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
-                                          n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
-                      cm.added_at
-                 FROM collection_member cm
-                 JOIN geo_entity e ON e.id = cm.geo_entity_id
-                WHERE ${predicates.joinToString(" AND ")}
-                ORDER BY e.canonical_name, e.id
-                LIMIT ?""".trimIndent()
-        val params = listOf<Any?>(language.exactTag, language.baseTag, language.exactTag, language.baseTag) + args + (pageSize + 1)
+        val sql = MEMBER_SELECT + " WHERE ${predicates.joinToString(" AND ")} ORDER BY e.canonical_name, e.id LIMIT ?"
+        val params = memberLanguageParams(language) + args + (pageSize + 1)
         val rows = jdbc.query(sql, { rs, _ ->
-            val id = rs.getObject("id", UUID::class.java)
-            PageRow(rs.getString("canonical_name"), CollectionMemberSummary(
-                id, rs.getString("entity_type"), rs.getString("display_name"),
-                id in collected, rs.getTimestamp("added_at").toInstant().toString()
-            ))
+            PageRow(rs.getString("canonical_name"), mapMember(rs, collected, language))
         }, *params.toTypedArray())
         val page = rows.take(pageSize)
         val nextCursor = if (rows.size > pageSize) {
             val last = page.last()
-            PageCursor.encode(memberFilter, edition, last.canonicalName, last.member.geoEntityId)
+            PageCursor.encode(memberFilter, edition, last.canonicalName, last.member.geoEntityId, searchScope)
         } else null
         return CollectionMemberPage(page.map { it.member }, nextCursor, edition)
+    }
+
+    private fun mapMember(rs: java.sql.ResultSet, collected: Set<UUID>, language: LanguagePreferences): CollectionMemberSummary {
+        val id = rs.getObject("id", UUID::class.java)
+        return CollectionMemberSummary(
+            id, rs.getString("entity_type"), rs.getString("display_name"),
+            id in collected, rs.getTimestamp("added_at").toInstant().toString(),
+            rs.getString("category_code"), rs.getString("art_key"),
+            rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name }, rs.getString("country_name"),
+            if (rs.getString("entity_type") == "ATTRACTION")
+                UnescoPinCategory.collectionHint(rs.getString("category_code"), rs.getString("canonical_name"))
+            else null,
+            unesco.relatedRefs(rs.getString("curated_slug")),
+            unesco.relatedKind(rs.getString("curated_slug"))?.name,
+            unesco.relatedLabels(rs.getString("curated_slug"), language.baseTag)
+        )
     }
 
     private fun map(rs: java.sql.ResultSet): CollectionSummary {
@@ -208,6 +221,37 @@ class CollectionService(
         )
     }
 }
+
+/** Shared member projection. Country labels come from the localized catalogue, not inferred names. */
+private val MEMBER_SELECT = """
+    SELECT e.id, e.entity_type, e.canonical_name,
+           COALESCE(local_name.name, e.canonical_name) AS display_name,
+           cm.added_at, pd.category_code, pd.unesco_ref,
+           (SELECT ext.external_id FROM geo_entity_external_id ext
+             WHERE ext.geo_entity_id = e.id AND ext.source_code = 'TRIPVENTORY_CURATED_SIGHT'
+             ORDER BY ext.external_id LIMIT 1) AS curated_slug,
+           ${placeArtKeySql("e.id", "pd.unesco_ref")} AS art_key,
+           (SELECT NULLIF(txt.country_label, '') FROM sight_catalog_entry entry
+                       JOIN sight_collection sc ON sc.id = entry.collection_id
+                       JOIN sight_catalog_entry_text txt ON txt.catalog_entry_id = entry.id
+                      WHERE entry.geo_entity_id = e.id AND entry.active
+                        AND NULLIF(txt.country_label, '') IS NOT NULL AND lower(txt.language_tag) IN (?, ?, 'en')
+                      ORDER BY CASE lower(txt.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                               CASE sc.collection_code WHEN 'WORLD_UNESCO' THEN 0 ELSE 1 END, sc.collection_code, entry.id
+                      LIMIT 1) AS country_name
+      FROM collection_member cm
+      JOIN geo_entity e ON e.id = cm.geo_entity_id
+      LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
+      LEFT JOIN LATERAL (
+          SELECT n.name FROM geo_entity_name n
+           WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
+           ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                    n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
+      ) local_name ON TRUE
+""".trimIndent()
+
+private fun memberLanguageParams(language: LanguagePreferences): List<Any?> =
+    List(2) { listOf(language.exactTag, language.baseTag, language.exactTag, language.baseTag) }.flatten()
 
 private const val MAX_PROGRESS_SETS = 100
 private const val MAX_LAST_MEMBERS = 20

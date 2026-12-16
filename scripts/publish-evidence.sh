@@ -8,10 +8,26 @@ revision="$4"
 base="$5"
 repo="$REPO"
 [[ "$pr" =~ ^[0-9]+$ && "$head" =~ ^[0-9a-f]{40}$ && "$revision" =~ ^[0-9a-f]{40}$ ]]
+# Cache only immutable registry data; live PR state is checked each time.
+work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+export SCREENSHOT_REGISTRY_CACHE="$work/registry"
+mkdir -m 700 "$SCREENSHOT_REGISTRY_CACHE"
+retry() {
+  [[ "${SCREENSHOT_RETRY_ENABLED:-false}" == true ]] || return 0
+  python3 scripts/pr-screenshots.py retry --repo "$repo" --pr "$pr" --head "$head" --base "$base" \
+    --plan "$dir/plan.json" --attempt "${SCREENSHOT_RETRY_ATTEMPT:-0}" --default-branch "$SCREENSHOT_DEFAULT_BRANCH"
+}
+# Failed Playwright attempts may have partial artifacts. They are never published.
+# They may be retried if the default branch moved while the tests were running.
+if [[ "${SCREENSHOT_RENDER_SUCCEEDED:-true}" != true ]]; then
+  retry
+  echo "Render did not succeed; not publishing partial evidence."
+  exit 0
+fi
 check() {
   local rc=0
   python3 scripts/pr-screenshots.py check --repo "$repo" --pr "$pr" --head "$head" --base "$base" --revision "$revision" --dir "$dir" || rc=$?
-  if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot plan; not publishing."; exit 0; fi
+  if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot plan; not publishing."; retry; exit 0; fi
   [[ "$rc" == 0 ]] || exit "$rc"
 }
 check
@@ -36,6 +52,9 @@ comment() {
 mapfile -t views < <(jq -r '.views[]' "$dir/plan.json")
 body="$marker"$'\n'"### UI evidence · PR #$pr · $head"$'\n'
 body+="Base: $base · Tested revision: $revision · Selection: $key · [CI run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'
+selector="$(jq -er .spec "$dir/plan.json")"
+target="$(python3 scripts/pr-screenshots.py target-key --pr "$pr" --head "$head" --base "$base" --spec "$selector")"
+body+="<!-- pr-screenshot-target: $target -->"$'\n'
 if (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
   body+=$'\n'"**Visual coverage incomplete:** automatic mapping did not cover every changed UI path. Specify affected views or add a reusable scenario. This is not a design pass."$'\n'
 fi
@@ -47,7 +66,6 @@ if ((${#views[@]} == 0)); then
   exit 0
 fi
 gh auth setup-git
-work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 url="https://github.com/$repo.git"
 git init -q "$work/ev"
 git -C "$work/ev" remote add origin "$url"

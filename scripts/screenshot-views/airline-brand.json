@@ -1,0 +1,29 @@
+{
+  "checkpoints": [
+    [
+      "flight-detail-wordmark-wide-dark",
+      "desktop"
+    ],
+    [
+      "flight-detail-wordmark-phone-dark",
+      "mobile"
+    ],
+    [
+      "flight-detail-wordmark-phone-dark-3x",
+      "mobile-3x"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 130,
+      "order": 0,
+      "patterns": [
+        "*flightairline*",
+        "*airlineraster*",
+        "*airlinelogo*",
+        "*catalogue/airline-*"
+      ]
+    }
+  ]
+}

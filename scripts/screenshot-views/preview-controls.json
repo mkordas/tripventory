@@ -1,0 +1,24 @@
+{
+  "checkpoints": [
+    [
+      "preview-controls-wide-light",
+      "desktop"
+    ],
+    [
+      "preview-controls-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 30,
+      "order": 0,
+      "patterns": [
+        "*previewcontrols*",
+        "*devlivereloadbar*",
+        "*devenvironmentbridge*"
+      ]
+    }
+  ]
+}

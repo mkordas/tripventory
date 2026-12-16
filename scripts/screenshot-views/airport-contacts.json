@@ -1,0 +1,26 @@
+{
+  "checkpoints": [
+    [
+      "airport-contacts-wide-dark",
+      "desktop"
+    ],
+    [
+      "airport-contacts-map-marked-wide-dark",
+      "desktop"
+    ],
+    [
+      "airport-contacts-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 70,
+      "order": 0,
+      "patterns": [
+        "*airportcontact*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "checkpoints": [
+    [
+      "collections-related-unesco-wide",
+      "desktop"
+    ],
+    [
+      "collections-related-unesco-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 165,
+      "order": 1,
+      "patterns": [
+        "*worldsetcard*",
+        "*collectionartwork*",
+        "*collectibleemblems*",
+        "*traveldatapanel*"
+      ]
+    }
+  ]
+}

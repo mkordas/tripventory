@@ -1,0 +1,31 @@
+{
+  "checkpoints": [
+    [
+      "quick-capture-wide",
+      "desktop"
+    ],
+    [
+      "quick-capture-phone",
+      "mobile"
+    ],
+    [
+      "quick-story-wide",
+      "desktop"
+    ],
+    [
+      "quick-story-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 0,
+      "order": 0,
+      "patterns": [
+        "*quickcapture*",
+        "*pastetraveltextcard*"
+      ]
+    }
+  ]
+}

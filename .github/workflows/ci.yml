@@ -509,7 +509,7 @@ jobs:
           retention-days: 14
 
       - uses: actions/upload-artifact@v5
-        if: success() && steps.screenshot-plan.outputs.ready == 'true'
+        if: ${{ !cancelled() && steps.screenshot-plan.outputs.ready == 'true' }}
         with:
           name: pr-ui-evidence
           path: ${{ runner.temp }}/pr-screenshots/
@@ -521,7 +521,7 @@ jobs:
     name: Publish UI evidence to the PR
     needs: [changes, verify-browser]
     # Same-repository PRs only; render job has read-only permissions. Never publish fork artifacts.
-    if: needs.verify-browser.outputs.screenshot-ready == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: ${{ always() && !cancelled() && needs.verify-browser.outputs.screenshot-ready == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
     concurrency:
       group: pr-screenshot-write-${{ github.event.pull_request.number }}
       queue: max
@@ -530,10 +530,12 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: write
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
       - uses: actions/download-artifact@v5
         with:
           name: pr-ui-evidence
@@ -546,6 +548,15 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_SHA: ${{ needs.changes.outputs.tested_base }}
           SCREENSHOT_BASE: ${{ needs.verify-browser.outputs.screenshot-base }}
+          SCREENSHOT_RETRY_ENABLED: "true"
+          SCREENSHOT_RETRY_ATTEMPT: "0"
+          SCREENSHOT_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          SCREENSHOT_RENDER_SUCCEEDED: ${{ needs.verify-browser.result == 'success' }}
         run: |
-          [[ "$SCREENSHOT_BASE" == "$BASE_SHA" && "$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
+          # During rollout, never run the PR's privileged publisher as a fallback.
+          if ! grep -Fxq 'PUBLISH_PROTOCOL = 2' scripts/pr-screenshots.py; then
+            echo "Trusted publisher protocol not yet available on default branch; skipping evidence publication."
+            exit 0
+          fi
+          [[ "$SCREENSHOT_BASE" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
           bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"

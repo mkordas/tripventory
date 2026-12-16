@@ -36,18 +36,22 @@ internal object PageCursor {
     private val encoder = Base64.getUrlEncoder().withoutPadding()
     private val decoder = Base64.getUrlDecoder()
 
-    fun encode(filter: MemberFilter, editionToken: Long, canonicalName: String, geoEntityId: UUID): String =
-        encoder.encodeToString(listOf(filter.name, editionToken.toString(), geoEntityId.toString(), canonicalName)
+    private fun filterToken(filter: MemberFilter, searchScope: String): String =
+        if (searchScope.isEmpty()) filter.name else filter.name + ":" +
+            encoder.encodeToString(searchScope.toByteArray(Charsets.UTF_8))
+
+    fun encode(filter: MemberFilter, editionToken: Long, canonicalName: String, geoEntityId: UUID, searchScope: String = ""): String =
+        encoder.encodeToString(listOf(filterToken(filter, searchScope), editionToken.toString(), geoEntityId.toString(), canonicalName)
             .joinToString(SEPARATOR).toByteArray(Charsets.UTF_8))
 
-    fun decode(cursor: String, filter: MemberFilter, editionToken: Long): PageCursorPosition {
+    fun decode(cursor: String, filter: MemberFilter, editionToken: Long, searchScope: String = ""): PageCursorPosition {
         val parts = try {
             String(decoder.decode(cursor), Charsets.UTF_8).split(SEPARATOR, limit = 4)
         } catch (error: IllegalArgumentException) {
             throw IllegalArgumentException("cursor is invalid")
         }
         if (parts.size != 4) throw IllegalArgumentException("cursor is invalid")
-        if (parts[0] != filter.name) throw IllegalArgumentException("cursor does not match the requested filter")
+        if (parts[0] != filterToken(filter, searchScope)) throw IllegalArgumentException("cursor does not match the requested filter or search")
         if (parts[1] != editionToken.toString()) throw IllegalArgumentException("cursor is stale: the collection changed, restart from the first page")
         val id = try { UUID.fromString(parts[2]) } catch (error: IllegalArgumentException) { throw IllegalArgumentException("cursor is invalid") }
         return PageCursorPosition(parts[3], id)
