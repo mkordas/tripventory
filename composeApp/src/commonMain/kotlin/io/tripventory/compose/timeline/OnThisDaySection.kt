@@ -1,5 +1,6 @@
 package io.tripventory.compose.timeline
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.ApiCallException
@@ -58,7 +60,10 @@ fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache? = null, onOpe
 }
 
 @Composable
-internal fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?, memory: LogbookMemoryNavigation) {
+internal fun OnThisDaySection(
+    api: LogbookApi, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?, memory: LogbookMemoryNavigation,
+    refreshKey: Int = 0, showIndependentFailure: Boolean = true, featured: Boolean = false
+) {
     var today by remember { mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -68,16 +73,20 @@ internal fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache?, onO
     }
     // Cancel old requests and reset state on date, API or account-cache changes.
     key(today, api, readCache) {
-        AnniversaryContent(api, today, readCache, onOpen, memory)
+        AnniversaryContent(api, today, readCache, onOpen, memory, refreshKey, showIndependentFailure, featured)
     }
 }
 
 private const val PAGE_SIZE = 8
 
 @Composable
-private fun AnniversaryContent(api: LogbookApi, today: String, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?, memory: LogbookMemoryNavigation) {
+private fun AnniversaryContent(
+    api: LogbookApi, today: String, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?,
+    memory: LogbookMemoryNavigation, refreshKey: Int, showIndependentFailure: Boolean, featured: Boolean
+) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
     var state by remember { mutableStateOf(if (memory.memoryDate == today) memory.memories else OnThisDayState()) }
     LaunchedEffect(state) { memory.memoryDate = today; memory.memories = state }
     var busy by remember { mutableStateOf(false) }
@@ -85,7 +94,7 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
     var cached by remember { mutableStateOf(false) }
     var attempt by remember { mutableStateOf(0) }
 
-    LaunchedEffect(attempt) {
+    LaunchedEffect(attempt, refreshKey) {
         busy = true
         failed = false
         try {
@@ -122,17 +131,19 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
             busy = false
         }
     }
-    if (!state.visible && !failed) return
+    // Cached memories stay visible, but the timeline owns the first-page retry until it has loaded.
+    if (!state.visible && (!failed || !showIndependentFailure)) return
 
     Card(
         modifier = Modifier.fillMaxWidth().testTag("logbook-on-this-day"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = if (featured) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer),
+        border = if (featured) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .28f)) else null
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Default.DateRange, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Column(Modifier.weight(1f)) {
-                    Text(strings.text(UiTextWorld.LOGBOOK_TODAY_TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(strings.text(UiTextWorld.LOGBOOK_TODAY_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(strings.date(today), style = MaterialTheme.typography.labelMedium)
                 }
             }
@@ -145,19 +156,19 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
                 ) {
                     items(state.shown, key = { it.activityId }) { entry ->
                         val route = memoryRoute(entry)
-                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null)
+                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null, featured)
                     }
                 }
             } else {
                 state.shown.forEach { entry ->
                     key(entry.activityId) {
                         val route = memoryRoute(entry)
-                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null)
+                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null, featured)
                     }
                 }
             }
             if (state.canExpand) {
-                TextButton(onClick = { state = state.expand() }, modifier = Modifier.testTag("logbook-on-this-day-more")) {
+                TextButton(onClick = { focus.clearFocus(force = true); state = state.expand() }, modifier = Modifier.testTag("logbook-on-this-day-more")) {
                     Text(strings.text(UiTextWorld.LOGBOOK_TODAY_MORE))
                 }
             }
@@ -191,12 +202,12 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
                 ) { Text(strings.text(UiTextWorld.LOGBOOK_LOAD_MORE)) }
             }
             if (state.expanded) {
-                TextButton(onClick = { state = state.collapse() }, modifier = Modifier.testTag("logbook-on-this-day-less")) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_LESS)) }
+                TextButton(onClick = { focus.clearFocus(force = true); state = state.collapse() }, modifier = Modifier.testTag("logbook-on-this-day-less")) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_LESS)) }
             }
-            if (failed) {
+            if (failed && showIndependentFailure) {
                 Text(strings.text(UiTextWorld.LOGBOOK_TODAY_FAILED), style = MaterialTheme.typography.bodySmall)
                 if (!state.canLoadMore || cached) {
-                    TextButton(enabled = !busy, onClick = { attempt++ }, modifier = Modifier.testTag("logbook-on-this-day-retry")) {
+                    TextButton(enabled = !busy, onClick = { focus.clearFocus(force = true); attempt++ }, modifier = Modifier.testTag("logbook-on-this-day-retry")) {
                         Text(strings.text(UiTextWorld.LOGBOOK_TODAY_RETRY))
                     }
                 }
@@ -206,7 +217,7 @@ private fun AnniversaryContent(api: LogbookApi, today: String, readCache: Offlin
 }
 
 @Composable
-private fun OnThisDayRow(entry: OnThisDayEntryDto, onOpen: (() -> Unit)?) {
+private fun OnThisDayRow(entry: OnThisDayEntryDto, onOpen: (() -> Unit)?, featured: Boolean) {
     val strings = LocalUiStrings.current
     val kind = strings.text(when (entry.kind) {
         "FLIGHT" -> UiTextWorld.LOGBOOK_KIND_FLIGHT
@@ -229,7 +240,8 @@ private fun OnThisDayRow(entry: OnThisDayEntryDto, onOpen: (() -> Unit)?) {
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(strings.text(yearsAgoKey(entry.yearsAgo), entry.yearsAgo), style = MaterialTheme.typography.labelMedium)
-                Text(entry.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                if (featured && entry.kind == "FLIGHT") LogbookFlightRoute(entry.title)
+                else Text(entry.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(listOfNotNull(kind, entry.subtitle?.takeIf { it.isNotBlank() }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                 if (entry.countryFlags.isNotEmpty()) TripFlagRow(entry.countryFlags.take(3))
                 if (entry.echoes.isNotEmpty()) {

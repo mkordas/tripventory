@@ -342,3 +342,7 @@ Both documented static CSV routes returned HTTP 403 in live CI, including run 49
 - Indianapolis secondary compilation: 1 existing legacy rows (2025); IND 10616093. Source: https://centipedia.org/articles/indianapolis-international-airport
 - Pittsburgh secondary compilation: 1 existing legacy rows (2025); PIT 9848440. Source: https://en.wikipedia.org/wiki/Pittsburgh_International_Airport
 - 31 added documented records, 1581/4356 documented coverage, all existing documented rows preserved. Full CI pending.
+
+## Sixtieth pass: repair upstream CI routing contract drift
+- CI run 49783226435 failed before compilation in the path-selection contract tests: the main workflow added compare-fixture-art and removed the separate publish-evidence job, but the routing contract and live-workflow tests still assumed the old graph. Verified the GitHub-generated conflict-free merge of e50cdd159723a3b6291bc19dc6988716f6cb8397 into b22d1b0063cd47b5b1fd7813f821fa5390cf2ce8 and used that exact tree as the merge basis. Preserve the baseline Data Doctor argument and all upstream changes.
+- Recognize the new art evidence job with its exact prerequisites and gate, conservatively route its step changes to all platforms, remove the obsolete publisher job, and replace the old publisher test with an actual fixture evidence step test. Preserve strict graph/gate comparisons and other fail-safe cases. Full CI confirmation pending; no new passenger observations in this commit.

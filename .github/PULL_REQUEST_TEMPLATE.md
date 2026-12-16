@@ -3,7 +3,7 @@
 <!-- What/where to click; changed screens; manual steps; invisible work and the TV-xxx exposing it. Plain language. -->
 
 ## Screenshots / visual preview
-<!-- CI selects affected screens automatically and updates one PR comment. Override only if needed: Screenshots: flight-detail mobile, overview. Do not paste screenshot URLs. For unavailable evidence: Visual gate: pending (cannot run the app here). See TEST_STRATEGY. -->
+<!-- The hybrid screenshot workflow selects affected screens automatically and updates one PR comment. Override only if needed: Screenshots: flight-detail mobile, overview. Evidence is bound to PR HEAD and labeled with its actual captured revision; integration CI tests the merge. Do not paste screenshot URLs. For unavailable evidence: Visual gate: pending (cannot run the app here). See TEST_STRATEGY. -->
 
 ## Summary
 <!-- Scope + canonical owners reused where relevant; mention intentional departures. -->

@@ -10,6 +10,15 @@ import kotlin.test.assertNotEquals
 
 class RarityFilterBarTest {
     @Test
+    fun allTiersFitInResponsiveRowsWithoutHorizontalScrolling() {
+        assertEquals(1, rarityFilterColumns(180f))
+        assertEquals(2, rarityFilterColumns(280f))
+        assertEquals(3, rarityFilterColumns(350f))
+        assertEquals(3, rarityFilterColumns(600f))
+        assertEquals(6, rarityFilterColumns(976f))
+    }
+
+    @Test
     fun tiersAreShownRarestFirst() {
         assertEquals(RarityTier.MYTHIC, RarityTierOrder.first())
         assertEquals(RarityTier.COMMON, RarityTierOrder.last())

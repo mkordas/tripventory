@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -58,35 +59,46 @@ class InMemoryPlaceArtByteSource(
  * Lazy per-chunk loader with a bounded LRU cache for decoded [PlaceArtDrawing] instances and raw chunks.
  * Supports explicit low-memory eviction (`onLowMemory`) without mutating persisted resources.
  */
-class PlaceArtStore(
+class PlaceArtStore internal constructor(
     private val source: PlaceArtByteSource,
-    val maxCachedDrawings: Int = DEFAULT_MAX_CACHED_DRAWINGS,
-    val maxCachedChunks: Int = DEFAULT_MAX_CACHED_CHUNKS
+    val maxCachedDrawings: Int,
+    val maxCachedChunks: Int,
+    private val decodeIndex: (ByteArray) -> PlaceArtPackIndex
 ) {
+    constructor(
+        source: PlaceArtByteSource,
+        maxCachedDrawings: Int = DEFAULT_MAX_CACHED_DRAWINGS,
+        maxCachedChunks: Int = DEFAULT_MAX_CACHED_CHUNKS
+    ) : this(source, maxCachedDrawings, maxCachedChunks, { PlaceArtPackIndex.decode(it) })
+
     init {
         require(maxCachedDrawings > 0) { "maxCachedDrawings must be > 0" }
         require(maxCachedChunks > 0) { "maxCachedChunks must be > 0" }
     }
 
     // Async resource reads are serialized. All cache metadata, including synchronous callers and
-    // evictions, is published atomically as immutable snapshots. No lock is held across resource I/O.
+    // evictions, is published atomically as immutable snapshots. Synchronous readers do not take the mutex.
     private val loadMutex = Mutex()
     private class CacheState(
-        val indexLoaded: Boolean = false,
         val index: PlaceArtPackIndex? = null,
         val drawings: Map<String, PlaceArtDrawing> = emptyMap(),
         val chunks: Map<Int, ByteArray> = emptyMap(),
         val chunkLoadCount: Int = 0,
-        val generation: Long = 0
+        val generation: Long = 0,
+        val indexDecodeAttempts: Int = 0,
+        val indexDecodesInFlight: Int = 0,
+        val indexEpoch: Long = 0
     ) {
         fun copy(
-            indexLoaded: Boolean = this.indexLoaded,
             index: PlaceArtPackIndex? = this.index,
             drawings: Map<String, PlaceArtDrawing> = this.drawings,
             chunks: Map<Int, ByteArray> = this.chunks,
             chunkLoadCount: Int = this.chunkLoadCount,
-            generation: Long = this.generation
-        ) = CacheState(indexLoaded, index, drawings, chunks, chunkLoadCount, generation)
+            generation: Long = this.generation,
+            indexDecodeAttempts: Int = this.indexDecodeAttempts,
+            indexDecodesInFlight: Int = this.indexDecodesInFlight,
+            indexEpoch: Long = this.indexEpoch
+        ) = CacheState(index, drawings, chunks, chunkLoadCount, generation, indexDecodeAttempts, indexDecodesInFlight, indexEpoch)
     }
 
     private val cache = MutableStateFlow(CacheState())
@@ -216,7 +228,8 @@ class PlaceArtStore(
 
     fun clear() {
         cache.update { state ->
-            state.copy(drawings = emptyMap(), chunks = emptyMap(), generation = state.generation + 1)
+            state.copy(drawings = emptyMap(), chunks = emptyMap(), generation = state.generation + 1,
+                indexDecodeAttempts = 0, indexDecodesInFlight = 0, indexEpoch = state.indexEpoch + 1)
         }
         clearGlyphCache()
     }
@@ -237,25 +250,53 @@ class PlaceArtStore(
 
     private fun loadIndexSyncOrNull(): PlaceArtPackIndex? {
         val state = cache.value
-        if (state.indexLoaded) return state.index
+        if (state.index != null || state.indexDecodeAttempts >= MAX_INDEX_DECODE_ATTEMPTS) return state.index
         val bytes = source.readBytesSyncOrNull(PlaceArtPackIndex.INDEX_FILE_NAME) ?: return null
-        return publishIndex(bytes)
+        return publishIndex(bytes, state.indexEpoch)
     }
 
     private suspend fun loadIndex(): PlaceArtPackIndex? {
         val state = cache.value
-        if (state.indexLoaded) return state.index
-        // A missing/transient read is not a permanent negative cache entry.
-        val bytes = source.readBytes(PlaceArtPackIndex.INDEX_FILE_NAME) ?: return null
-        return publishIndex(bytes)
+        state.index?.let { return it }
+        if (state.indexDecodeAttempts < MAX_INDEX_DECODE_ATTEMPTS) {
+            // Missing/transient reads do not spend a decode attempt.
+            val bytes = source.readBytes(PlaceArtPackIndex.INDEX_FILE_NAME)
+            if (bytes != null) publishIndex(bytes, state.indexEpoch)
+        }
+        // Reserved slots are not failures until their owners finish. Await a published
+        // index, all pending decodes finishing, or clear(), without blocking a thread.
+        val settled = cache.first {
+            it.indexEpoch != state.indexEpoch || it.index != null || it.indexDecodesInFlight == 0
+        }
+        return settled.index.takeIf { settled.indexEpoch == state.indexEpoch }
     }
 
-    private fun publishIndex(bytes: ByteArray): PlaceArtPackIndex? {
-        val decoded = runCatching { PlaceArtPackIndex.decode(bytes) }.getOrNull()
-        cache.update { state ->
-            if (state.indexLoaded) state else state.copy(index = decoded, indexLoaded = true)
+    private fun publishIndex(bytes: ByteArray, epoch: Long): PlaceArtPackIndex? {
+        // Reserve a decode slot before decoding. Sync callers do not hold loadMutex,
+        // so checking the limit only after decoding would allow an unbounded burst.
+        val previous = cache.getAndUpdate { state ->
+            if (state.indexEpoch != epoch || state.index != null ||
+                state.indexDecodeAttempts >= MAX_INDEX_DECODE_ATTEMPTS) state
+            else state.copy(indexDecodeAttempts = state.indexDecodeAttempts + 1,
+                indexDecodesInFlight = state.indexDecodesInFlight + 1)
         }
-        return cache.value.index
+        if (previous.indexEpoch != epoch) return null
+        if (previous.index != null) return previous.index
+        if (previous.indexDecodeAttempts >= MAX_INDEX_DECODE_ATTEMPTS) return null
+
+        var decoded: PlaceArtPackIndex? = null
+        try {
+            decoded = runCatching { decodeIndex(bytes) }.getOrNull()
+        } finally {
+            cache.update { state ->
+                if (state.indexEpoch != epoch) state
+                else state.copy(index = state.index ?: decoded,
+                    indexDecodesInFlight = state.indexDecodesInFlight - 1)
+            }
+        }
+        val current = cache.value
+        // A pre-clear read must not publish success or consume the new epoch's budget.
+        return current.index.takeIf { current.indexEpoch == epoch }
     }
 
     private fun putDrawing(key: String, drawing: PlaceArtDrawing, generation: Long) {
@@ -301,6 +342,8 @@ class PlaceArtStore(
     }
 
     companion object {
+        // Permit one fresh read after malformed bytes, but do not hammer a broken bundled pack.
+        private const val MAX_INDEX_DECODE_ATTEMPTS = 2
         private const val MAX_GLYPH_ENTRIES = 256
         private const val MAX_GLYPH_BYTES = 4L * 1024 * 1024
         const val DEFAULT_MAX_CACHED_DRAWINGS: Int = 128

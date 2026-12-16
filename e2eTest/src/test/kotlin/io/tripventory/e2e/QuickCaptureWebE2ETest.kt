@@ -72,14 +72,14 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         val city = page.locator("#road-trip-city-search")
         assertThat(city).isDisabled()
         mode.clickCompose()
-        page.locator("#trip-mode-TRAIN").clickComposeAndDismiss()
+        val train = page.locator("#trip-mode-TRAIN")
+        train.clickComposeAndDismiss()
         assertThat(city).isVisible()
+        assertThat(city).isEnabled()
         assertThat(city).isEditable()
-        // The asynchronous bring-into-view and focus request must finish before typing.
-        // Do not click the city field: automatic focus is part of the quick-capture contract.
-        page.locator("#trip-mode-TRAIN").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        // Compose's backing input is not the accessibility mirror. Wait for the
-        // actual focus handoff to settle, then type exactly once without a click.
+        // Wasm accessibility nodes need not be the DOM's activeElement.
+        // Verify actual keyboard delivery, without ever clicking/focusing city.
+        train.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#road-trip-city-focus-ready").waitFor()
         page.keyboard().insertText("Paris")
         assertThat(city).hasText("Paris")

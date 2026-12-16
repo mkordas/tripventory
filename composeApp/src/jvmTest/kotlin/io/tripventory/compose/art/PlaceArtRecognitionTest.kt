@@ -69,10 +69,9 @@ class PlaceArtRecognitionTest {
         val tmpRoot = Files.createTempDirectory("place-art-g4-record").toFile()
         try {
             val repoRoot = locateRepoRoot()
-            val artRoot = File(tmpRoot, "fixtures")
-            File(repoRoot, "catalogue-art/fixtures").copyRecursively(artRoot, overwrite = true)
+            val artRoot = copySyntheticReviewedFixtures(repoRoot, tmpRoot)
 
-            // Reset sight-eiffel-tower to DRAWN and delete its artwork-review JSON to test full record lifecycle.
+            // Reset sight-eiffel-tower to DRAWN to test the full synthetic record lifecycle.
             val regFile = File(artRoot, "registry/fixtures-01.tsv")
             val regRows = PlaceArtTsvCodec.readRegistry(regFile).map { row ->
                 if (row.artKey == "sight-eiffel-tower") row.copy(status = "DRAWN") else row
@@ -81,7 +80,7 @@ class PlaceArtRecognitionTest {
 
             val artReviewFile = File(artRoot, "artwork-reviews/fixtures/01/sight-eiffel-tower.json")
             val existingG3 = lenientJson.decodeFromString<ArtworkReviewEvidence>(artReviewFile.readText(Charsets.UTF_8)).g3
-            // Keep G3 approved without G4 attempts initially.
+            // Keep synthetic G3 approved without G4 attempts initially.
             val skeleton = ArtworkReviewEvidence(
                 schemaVersion = 1,
                 artKey = "sight-eiffel-tower",

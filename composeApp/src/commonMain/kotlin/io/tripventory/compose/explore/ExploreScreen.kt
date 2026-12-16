@@ -571,47 +571,70 @@ private fun ExploreHubContent(
             onShowMoreUnesco = { unescoLimit += OmniSearchEngine.MAX_LOCAL_PER_CATEGORY }
         )
 
-        if (onOpenEntity != null) {
-            ExploreSightMap(
-                sights = mapSights,
-                snapshot = exploreSnapshot,
-                query = query,
-                title = strings.text(UiTextWorld.COUNTRY_MAP),
-                onOpen = { id ->
-                    focusManager.clearFocus(force = true)
-                    onOpenEntity(id)
-                },
-            )
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = strings.text(UiTextWorld.EXPLORE_RARITY_TITLE),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+        val mapContent: @Composable (Modifier) -> Unit = { modifier ->
+            if (onOpenEntity != null) {
+                ExploreSightMap(
+                    sights = mapSights,
+                    snapshot = exploreSnapshot,
+                    query = query,
+                    title = strings.text(UiTextWorld.COUNTRY_MAP),
+                    onOpen = { id ->
+                        focusManager.clearFocus(force = true)
+                        onOpenEntity(id)
+                    },
+                    modifier = modifier,
                 )
-                if (selectedRarities.isNotEmpty()) {
-                    TextButton(
-                        onClick = { selectedRarities = emptySet() },
-                        modifier = Modifier.testTag("explore-rarity-clear")
-                    ) {
-                        Text(strings.text(UiTextWorld.EXPLORE_RARITY_CLEAR), style = MaterialTheme.typography.labelMedium)
+            }
+        }
+        val rarityContent: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = strings.text(UiTextWorld.EXPLORE_RARITY_TITLE),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (selectedRarities.isNotEmpty()) {
+                        TextButton(
+                            onClick = { selectedRarities = emptySet() },
+                            modifier = Modifier.testTag("explore-rarity-clear")
+                        ) {
+                            Text(strings.text(UiTextWorld.EXPLORE_RARITY_CLEAR), style = MaterialTheme.typography.labelMedium)
+                        }
                     }
                 }
+                RarityFilterBar(
+                    tallies = rarityTallies,
+                    selected = selectedRarities,
+                    onToggle = { tier -> selectedRarities = selectedRarities.toggled(tier) },
+                    testTagPrefix = "explore-rarity-filter"
+                )
             }
-            RarityFilterBar(
-                tallies = rarityTallies,
-                selected = selectedRarities,
-                onToggle = { tier -> selectedRarities = selectedRarities.toggled(tier) },
-                testTagPrefix = "explore-rarity-filter"
-            )
-            if (selectedRarities.isNotEmpty() && selectedUnescoKinds.isEmpty() && query.trim().length < OmniSearchEngine.MIN_QUERY_LENGTH) {
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (maxWidth >= 840.dp && onOpenEntity != null && mapSights.any { it.latitude != null && it.longitude != null }) {
+                // Preserve the geographic overview aspect ratio without letting the map
+                // consume the entire desktop viewport. Filters remain visible alongside it.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.Top) {
+                    Box(Modifier.weight(1.7f)) { mapContent(Modifier.fillMaxWidth()) }
+                    Box(Modifier.weight(1f)) { rarityContent() }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    mapContent(Modifier.fillMaxWidth())
+                    rarityContent()
+                }
+            }
+        }
+        if (selectedRarities.isNotEmpty() && selectedUnescoKinds.isEmpty() && query.trim().length < OmniSearchEngine.MIN_QUERY_LENGTH) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = strings.text(UiTextWorld.EXPLORE_RARITY_RESULTS, rarityBrowseItems.size),
                     style = MaterialTheme.typography.labelSmall,
