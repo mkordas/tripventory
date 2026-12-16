@@ -52,7 +52,13 @@
     "berg-lake",
     "besakih-temple",
     "bezeklik-thousand-buddha-caves",
-    "black-canyon-of-the-gunnison"
+    "black-canyon-of-the-gunnison",
+    "aspendos-theatre",
+    "bahrain-tree-of-life",
+    "baru-volcano",
+    "balos-lagoon",
+    "benagil-cave",
+    "bauhaus-dessau-building"
   ],
   "deferred_manually": [
     [
@@ -311,5 +317,5 @@
     "candidate_groups": 149,
     "groups_with_candidates": 39
   },
-  "batch_resolved": 86
+  "batch_resolved": 94
 }

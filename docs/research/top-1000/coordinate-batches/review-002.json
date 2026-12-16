@@ -1,0 +1,37 @@
+{
+  "batch_id": "002",
+  "reviewed_name_count": 200,
+  "accepted_manually": [],
+  "deferred_manually": [],
+  "nearby_pairs": [],
+  "name_reviews": [
+    {
+      "id": "buck-island-reef-national-monument",
+      "name": "Buck Island Reef National Monument",
+      "countries": "VIR",
+      "same_name_ids": [
+        "buck-island-reef"
+      ],
+      "existing_same_experience_group": null
+    },
+    {
+      "id": "caesarea",
+      "name": "Caesarea",
+      "countries": "ISR",
+      "same_name_ids": [
+        "caesarea-maritima"
+      ],
+      "existing_same_experience_group": null
+    },
+    {
+      "id": "caroni-bird-sanctuary",
+      "name": "Caroni Bird Sanctuary",
+      "countries": "TTO",
+      "same_name_ids": [
+        "caroni-swamp-scarlet-ibis"
+      ],
+      "existing_same_experience_group": null
+    }
+  ],
+  "batch_resolved": 0
+}
