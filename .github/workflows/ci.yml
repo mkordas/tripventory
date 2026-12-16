@@ -94,7 +94,7 @@ jobs:
           fi
       - name: Protect owner-approved signature artwork
         env:
-          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           verifier=scripts/check-approved-place-art.py
           if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA:$verifier" 2>/dev/null; then
