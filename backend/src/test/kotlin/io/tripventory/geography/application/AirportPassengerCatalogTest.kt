@@ -1064,4 +1064,60 @@ class AirportPassengerCatalogTest {
             assertEquals(source, row.source, code)
         }
     }
+
+    @Test
+    fun ukCaaCalendar2025PassengerFiguresRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected1 = mapOf(
+            "LCY" to 3_737_888L,
+            "LTN" to 17_770_247L,
+            "SEN" to 719_513L,
+            "STN" to 29_758_490L,
+            "ABZ" to 2_301_978L,
+            "BHD" to 2_363_781L,
+            "BQH" to 8_319L,
+            "BLK" to 18_610L,
+            "BHX" to 13_663_877L,
+            "BOH" to 1_380_454L,
+            "BRS" to 10_833_730L,
+            "CWL" to 958_495L,
+            "LDY" to 220_933L,
+            "EMA" to 3_955_756L,
+            "EXT" to 572_260L,
+            "GLA" to 8_207_395L,
+            "HUY" to 161_171L,
+            "ISC" to 72_244L,
+            "LEQ" to 51_588L,
+            "LBA" to 4_447_024L
+        )
+        expected1.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.caa.co.uk/Documents/Download/24007/87fb7670-4e10-4aeb-942d-509238aa25a1/17553/#page=1", row.source, code)
+        }
+        val expected3 = mapOf(
+            "LWK" to 2_768L,
+            "LPL" to 5_611_423L,
+            "LYX" to 5L,
+            "MAN" to 32_072_136L,
+            "NCL" to 5_480_401L,
+            "NQY" to 394_326L,
+            "NWI" to 446_052L,
+            "PIK" to 620_960L,
+            "SOU" to 885_266L,
+            "MME" to 261_440L,
+            "ACI" to 47_387L,
+            "GCI" to 692_139L,
+            "IOM" to 617_085L,
+            "JER" to 1_453_675L
+        )
+        expected3.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.caa.co.uk/Documents/Download/24007/87fb7670-4e10-4aeb-942d-509238aa25a1/17553/#page=3", row.source, code)
+        }
+    }
 }
