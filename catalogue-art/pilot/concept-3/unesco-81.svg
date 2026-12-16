@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,slate">
+  <g id="backdrop">
+    <path d="M 4 25 Q 10 18 17 24 Q 23 19 29 25 Z M 73 18 Q 80 13 85 17 Q 91 15 93 19 Z M 5 71 L 20 64 L 78 65 L 92 75 L 92 91 H 5 Z" class="t-light" fill-rule="evenodd" />
+    <path d="M 5 80 L 21 73 L 75 73 L 92 81 V 91 H 5 Z" class="t-mid" fill-rule="evenodd" />
+    <path d="M 33 91 L 46 72 H 54 L 69 91 Z" class="t-shade" fill-rule="evenodd" />
+    <path d="M 6 80 L 24 72 L 38 73 L 16 84 Z M 68 75 L 81 74 L 92 81 V 86 Z" class="t-a2" fill-rule="evenodd" />
+    <path d="M 40 86 H 61 L 64 89 H 37 Z M 44 79 H 56 L 58 81 H 42 Z" class="t-light" fill-rule="evenodd" />
+  </g>
+  <g id="subject">
+    <path d="M 12 77 V 45 H 17 V 34 H 20 V 17 L 25 8 L 29 17 L 33 20 L 35 28 V 44 H 41 L 48 39 L 55 44 H 59 V 29 L 69 14 L 77 30 V 44 H 83 V 77 Z M 40 77 V 68 Q 42 62 47 60 Q 53 62 55 68 V 77 Z" class="t-ink" fill-rule="evenodd" />
+    <path d="M 25 8 L 29 17 L 33 20 L 35 28 V 49 H 30 V 27 L 27 23 Z M 69 14 L 77 30 V 44 H 83 V 77 H 70 V 40 L 72 31 Z" class="t-shade" fill-rule="evenodd" />
+    <path d="M 12 70 H 36 V 77 H 12 Z M 58 71 H 82 V 77 H 58 Z" class="t-mid" fill-rule="evenodd" />
+    <path d="M 39 48 L 48 41 L 57 48 L 54 51 L 48 47 L 42 51 Z" class="t-light" fill-rule="evenodd" />
+  </g>
+  <g id="detail">
+    <path d="M 20 45 V 35 L 24 29 L 28 35 V 45 Z M 62 44 V 35 L 66 29 L 70 35 V 44 Z M 18 68 V 58 Q 21 53 25 52 Q 28 54 31 58 V 68 Z M 62 68 V 58 Q 65 54 68 52 Q 72 55 75 58 V 68 Z" class="t-light" fill-rule="evenodd" />
+    <path d="M 48 49 Q 55 49 55 55 Q 55 61 48 61 Q 41 61 41 55 Q 41 49 48 49 Z" class="t-a2" fill-rule="evenodd" />
+    <path d="M 48 51 L 49 54 L 53 55 L 49 56 L 48 59 L 47 56 L 43 55 L 47 54 Z M 21 65 V 59 L 25 55 L 27 60 V 65 Z M 65 65 V 59 L 69 55 L 71 60 V 65 Z" class="t-ink" fill-rule="evenodd" />
+    <path d="M 15 48 H 35 V 50 H 15 Z M 59 47 H 80 V 49 H 59 Z" class="t-shade" fill-rule="evenodd" />
+  </g>
+  <g id="accent">
+    <path d="M 13 72 H 32 L 30 74 H 13 Z M 61 73 H 81 V 75 H 64 Z" class="t-a1" fill-rule="evenodd" />
+  </g>
+</svg>

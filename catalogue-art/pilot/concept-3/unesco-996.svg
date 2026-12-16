@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="terracotta,teal">
+  <g id="backdrop">
+    <path d="M 4 34 Q 9 30 15 32 Q 20 28 25 34 Z M 70 27 Q 77 21 83 25 Q 89 23 93 28 Z M 4 70 H 92 V 92 H 4 Z" class="t-light" fill-rule="evenodd" />
+    <path d="M 6 80 L 31 70 H 65 L 91 82 V 92 H 6 Z" class="t-a2" fill-rule="evenodd" />
+    <path d="M 4 74 L 24 69 H 39 L 18 85 L 4 89 Z M 59 71 H 78 L 92 79 V 88 Z" class="t-shade" fill-rule="evenodd" />
+    <path d="M 15 88 L 38 76 L 41 77 L 29 90 Z M 67 79 L 89 88 L 79 92 L 64 81 Z" class="t-mid" fill-rule="evenodd" />
+    <path d="M 31 84 L 45 82 L 49 83 L 35 85 Z M 46 90 H 67 L 72 91 H 43 Z" class="t-ink" fill-rule="evenodd" />
+  </g>
+  <g id="subject">
+    <path d="M 9 73 V 53 H 14 V 48 H 18 V 43 H 23 V 38 H 27 V 43 H 31 V 48 H 36 V 59 H 40 V 29 H 43 V 22 H 46 V 16 L 51 10 L 56 16 V 23 H 59 V 30 H 63 V 57 H 67 V 47 H 71 V 42 H 75 V 37 H 79 V 42 H 83 V 47 H 87 V 73 Z M 46 52 H 55 V 40 L 51 36 L 46 40 Z" class="t-ink" fill-rule="evenodd" />
+    <path d="M 51 10 L 56 16 V 23 H 59 V 30 H 63 V 72 H 54 V 52 H 55 V 40 L 51 36 V 28 L 54 24 Z M 79 42 H 83 V 47 H 87 V 73 H 81 V 53 L 79 50 Z" class="t-shade" fill-rule="evenodd" />
+    <path d="M 9 68 H 36 V 73 H 9 Z M 66 68 H 87 V 73 H 66 Z" class="t-mid" fill-rule="evenodd" />
+  </g>
+  <g id="detail">
+    <path d="M 16 62 V 53 H 22 V 62 Z M 26 62 V 52 H 31 V 62 Z M 71 64 V 55 H 77 V 64 Z M 42 65 H 59 V 67 H 42 Z M 44 57 H 60 V 59 H 44 Z" class="t-light" fill-rule="evenodd" />
+    <path d="M 10 52 H 14 V 48 H 18 V 43 H 23 V 38 H 27 V 43 H 31 V 48 H 36 V 53 H 10 Z M 67 54 V 47 H 71 V 42 H 75 V 37 H 79 V 42 H 83 V 47 H 87 V 54 Z" class="t-a1" fill-rule="evenodd" />
+    <path d="M 18 48 H 29 V 50 H 18 Z M 74 47 H 81 V 49 H 74 Z M 18 55 H 20 V 60 H 18 Z M 73 57 H 75 V 62 H 73 Z" class="t-ink" fill-rule="evenodd" />
+  </g>
+  <g id="accent">
+    <path d="M 10 70 H 29 L 26 73 H 10 Z M 71 71 H 85 V 73 H 74 Z" class="t-a2" fill-rule="evenodd" />
+  </g>
+</svg>

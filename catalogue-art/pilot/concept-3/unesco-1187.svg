@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,slate">
+  <g id="backdrop">
+    <path d="M 5 43 L 17 35 L 29 40 L 45 26 L 55 34 L 66 29 L 90 40 V 83 H 5 Z" class="t-light" fill-rule="evenodd" />
+    <path d="M 4 70 L 17 59 L 30 64 L 44 54 L 61 61 L 75 50 L 92 62 V 89 H 4 Z" class="t-a2" fill-rule="evenodd" />
+    <path d="M 4 81 L 23 70 L 36 72 L 51 77 L 69 70 L 92 76 V 91 H 4 Z" class="t-mid" fill-rule="evenodd" />
+    <path d="M 4 86 L 23 81 L 39 85 L 59 82 L 77 83 L 92 79 V 91 H 4 Z" class="t-shade" fill-rule="evenodd" />
+    <path d="M 13 85 L 28 82 L 39 87 L 54 86 L 51 89 L 31 89 Z M 63 79 L 75 75 L 88 78 L 80 81 Z" class="t-light" fill-rule="evenodd" />
+  </g>
+  <g id="subject">
+    <path d="M 11 74 L 25 28 L 33 26 L 49 56 L 65 15 L 73 15 L 87 47 L 86 54 L 51 68 L 17 81 Z M 21 68 L 43 60 L 29 37 Z M 56 57 L 76 48 L 69 27 Z" class="t-ink" fill-rule="evenodd" />
+    <path d="M 19 73 L 49 62 L 84 48 L 86 54 L 51 68 L 17 81 L 11 74 Z" class="t-shade" fill-rule="evenodd" />
+    <path d="M 30 36 L 33 32 L 49 56 L 47 60 L 43 60 Z M 71 24 L 73 21 L 87 47 L 81 45 L 77 47 Z" class="t-mid" fill-rule="evenodd" />
+  </g>
+  <g id="detail">
+    <path d="M 12 72 L 18 69 L 22 73 L 19 78 L 13 79 L 10 76 Z M 25 28 L 30 24 L 35 27 L 35 32 L 30 36 L 25 33 Z M 65 15 L 70 12 L 75 15 L 75 20 L 71 23 L 65 21 Z M 81 47 L 85 45 L 89 48 L 89 53 L 84 56 L 80 53 Z" class="t-light" fill-rule="evenodd" />
+    <path d="M 14 74 H 18 V 76 H 14 Z M 29 28 H 32 V 31 H 29 Z M 68 16 H 72 V 19 H 68 Z M 83 49 H 86 V 52 H 83 Z" class="t-ink" fill-rule="evenodd" />
+    <path d="M 47 62 H 53 L 62 71 H 39 Z M 42 74 H 60 L 63 77 H 39 Z" class="t-shade" fill-rule="evenodd" />
+  </g>
+  <g id="accent">
+    <path d="M 46 58 L 51 56 L 56 59 V 64 L 51 67 L 46 65 Z" class="t-a1" fill-rule="evenodd" />
+  </g>
+</svg>

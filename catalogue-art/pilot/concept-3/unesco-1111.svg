@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="olive,forest">
+  <g id="backdrop">
+    <path d="M 4 36 L 19 26 L 31 14 L 44 23 L 58 13 L 70 21 L 79 17 L 92 26 V 82 H 4 Z" class="t-light" fill-rule="evenodd" />
+    <path d="M 4 42 L 18 35 L 28 27 L 40 31 L 51 26 L 65 24 L 79 27 L 92 24 V 41 L 74 46 L 59 49 L 40 47 L 20 49 L 4 56 Z" class="t-a2" fill-rule="evenodd" />
+    <path d="M 4 79 L 20 70 L 36 75 L 49 80 L 72 76 L 92 72 V 91 H 4 Z" class="t-mid" fill-rule="evenodd" />
+    <path d="M 5 85 L 22 78 L 30 81 L 16 90 H 5 Z M 64 87 L 74 79 L 92 77 V 91 H 53 Z" class="t-a2" fill-rule="evenodd" />
+    <path d="M 15 90 Q 31 82 47 87 Q 62 89 79 83 L 85 85 Q 66 92 54 92 H 15 Z" class="t-shade" fill-rule="evenodd" />
+  </g>
+  <g id="subject">
+    <path d="M 9 44 Q 26 29 41 38 Q 60 49 87 30 V 62 Q 68 79 53 77 Q 43 76 34 72 Q 21 69 9 81 Z" class="t-ink" fill-rule="evenodd" />
+    <path d="M 9 49 Q 26 34 41 43 Q 60 54 87 35 V 43 Q 62 62 42 52 Q 27 42 9 57 Z M 9 62 Q 25 47 41 56 Q 63 68 87 48 V 56 Q 64 75 42 66 Q 25 57 9 71 Z M 9 75 Q 23 61 40 68 Q 64 81 87 60 V 63 Q 65 84 40 75 Q 23 70 9 81 Z" class="t-mid" fill-rule="evenodd" />
+    <path d="M 11 45 Q 27 31 41 39 Q 58 49 75 39 L 83 35 Q 57 56 42 46 Q 24 37 11 50 Z M 10 58 Q 25 43 41 52 Q 59 61 70 57 Q 59 65 43 59 Q 26 49 10 64 Z" class="t-shade" fill-rule="evenodd" />
+  </g>
+  <g id="detail">
+    <path d="M 10 53 Q 27 38 40 47 Q 63 58 87 39 V 42 Q 63 61 40 51 Q 24 43 10 57 Z M 9 67 Q 25 52 40 61 Q 63 73 87 52 V 55 Q 65 76 40 65 Q 25 56 9 71 Z" class="t-a2" fill-rule="evenodd" />
+    <path d="M 17 48 L 23 44 L 28 43 L 25 46 L 19 49 Z M 45 54 L 54 57 L 63 57 L 60 59 L 52 59 Z M 71 65 L 80 61 L 84 58 L 82 62 L 73 67 Z M 22 65 L 29 63 L 35 65 L 31 66 L 24 66 Z" class="t-light" fill-rule="evenodd" />
+  </g>
+  <g id="accent">
+    <path d="M 65 41 Q 76 37 87 30 V 34 Q 78 41 65 45 Z M 24 41 Q 30 37 40 40 L 43 43 Q 31 40 24 44 Z" class="t-a1" fill-rule="evenodd" />
+  </g>
+</svg>

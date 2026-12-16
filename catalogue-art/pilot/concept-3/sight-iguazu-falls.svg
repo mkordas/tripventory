@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="teal,forest">
+  <g id="backdrop">
+    <path d="M 4 28 L 13 24 L 21 25 L 29 20 L 42 26 L 54 21 L 64 23 L 75 17 L 92 25 V 82 H 4 Z" class="t-light" fill-rule="evenodd" />
+    <path d="M 4 31 L 13 27 L 19 28 L 30 25 L 44 31 L 60 25 L 68 26 L 78 21 L 92 29 V 39 L 64 37 L 48 45 L 25 36 L 4 39 Z" class="t-a2" fill-rule="evenodd" />
+    <path d="M 4 68 L 20 65 L 36 74 L 52 72 L 69 66 L 91 69 V 91 H 4 Z" class="t-a1" fill-rule="evenodd" />
+    <path d="M 5 84 L 23 80 L 40 85 L 55 81 L 67 82 L 91 77 V 91 H 5 Z" class="t-mid" fill-rule="evenodd" />
+    <path d="M 13 81 Q 28 73 39 79 Q 50 85 65 75 Q 74 73 83 79 L 76 83 L 60 83 L 50 88 L 28 86 Z" class="t-shade" fill-rule="evenodd" />
+  </g>
+  <g id="subject">
+    <path d="M 8 31 Q 25 22 43 33 Q 66 20 88 30 L 84 55 L 74 63 L 76 43 L 67 48 L 63 66 L 56 73 L 56 55 L 48 60 L 45 78 L 37 76 L 35 54 L 25 49 L 28 68 L 19 64 L 12 53 Z" class="t-ink" fill-rule="evenodd" />
+    <path d="M 8 31 Q 25 24 44 38 Q 63 24 88 31 L 85 38 Q 63 32 49 51 L 43 54 Q 25 41 11 42 Z" class="t-shade" fill-rule="evenodd" />
+    <path d="M 13 43 L 18 45 L 23 63 L 19 64 L 12 53 Z M 38 55 L 44 59 L 42 76 L 37 76 Z M 57 54 L 63 50 L 60 66 L 56 73 Z M 77 42 L 85 39 L 83 52 L 76 59 Z" class="t-mid" fill-rule="evenodd" />
+    <path d="M 52 43 Q 66 31 86 31 L 84 36 Q 67 35 55 47 Z" class="t-a1" fill-rule="evenodd" />
+    <path d="M 28 44 L 32 47 L 35 65 L 32 69 L 29 59 Z M 47 49 L 53 45 L 51 62 L 48 73 L 44 75 L 46 63 Z M 66 40 L 71 38 L 69 51 L 65 64 L 61 67 L 63 55 Z" class="t-shade" fill-rule="evenodd" />
+  </g>
+  <g id="detail">
+    <path d="M 18 46 L 20 47 L 23 59 L 21 58 Z M 26 51 L 28 52 L 30 63 L 28 62 Z M 41 61 L 43 61 L 42 70 L 40 71 Z M 60 57 L 62 54 L 60 62 L 58 65 Z M 80 49 L 82 45 L 81 50 L 78 55 Z" class="t-light" fill-rule="evenodd" />
+    <path d="M 20 75 Q 30 72 40 77 Q 51 81 59 75 Q 68 69 79 70 L 75 74 Q 68 73 64 78 Q 53 85 40 81 Q 31 77 24 79 Z" class="t-ink" fill-rule="evenodd" />
+    <path d="M 31 84 L 44 85 L 39 87 L 26 86 Z M 61 82 L 75 78 L 71 81 L 61 84 Z" class="t-shade" fill-rule="evenodd" />
+  </g>
+  <g id="accent">
+    <path d="M 17 75 Q 26 70 35 76 Q 46 81 57 74 Q 68 67 80 70 L 78 75 Q 67 74 59 80 Q 49 86 37 82 Q 28 78 22 80 Z" class="t-a1" fill-rule="evenodd" />
+    <path d="M 9 30 Q 19 26 30 29 L 32 31 Q 20 29 10 34 Z" class="t-a2" fill-rule="evenodd" />
+  </g>
+</svg>
