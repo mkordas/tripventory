@@ -322,5 +322,65 @@
         "flood-barrier"
       ]
     }
+  },
+  {
+    "id": "world-top-25-fortresses",
+    "name": "Top 25 Iconic Fortresses",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "fortress"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-monasteries",
+    "name": "Top 25 Monasteries",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "monastery"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-churches",
+    "name": "Top 50 Iconic Churches",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "church"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-hindu-temples",
+    "name": "Top 25 Hindu Temples",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "hindu-temple"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-synagogues",
+    "name": "Top 10 Synagogues",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "synagogue"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-shinto-shrines",
+    "name": "Top 10 Shinto Shrines",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "shinto-shrine"
+      ]
+    }
   }
 ]

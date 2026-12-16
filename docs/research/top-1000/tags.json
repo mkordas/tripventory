@@ -26,5 +26,11 @@
   "canal": "Named engineered canal, locks or bounded canal infrastructure experience.",
   "aqueduct": "Named engineered water-conveyance aqueduct or its bounded visitor site.",
   "flood-barrier": "Named engineered movable or fixed flood-control barrier.",
-  "elevator": "Named exceptional engineered elevator as a distinct visitor experience."
+  "elevator": "Named exceptional engineered elevator as a distinct visitor experience.",
+  "fortress": "Named defensive fort, fortress or citadel as a distinct visitor subject, not an entire fortified city.",
+  "monastery": "Named monastery, abbey or bounded monastic complex, regardless of religious tradition.",
+  "church": "Named Christian church or basilica, including cathedrals with that identity.",
+  "hindu-temple": "Named Hindu temple or bounded Hindu temple complex.",
+  "synagogue": "Named synagogue as a distinct visitor subject.",
+  "shinto-shrine": "Named Shinto shrine as a distinct visitor subject."
 }
