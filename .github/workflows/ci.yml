@@ -33,6 +33,7 @@ jobs:
       ios: ${{ steps.flags.outputs.ios }}
       ui: ${{ steps.flags.outputs.ui }}
       art_shards: ${{ steps.art.outputs.shards }}
+      fixture_proof_changed: ${{ steps.art.outputs.fixture_proof_changed }}
       airline_visual: ${{ steps.airline-visual.outputs.enabled }}
     steps:
       - uses: actions/checkout@v5
@@ -99,6 +100,11 @@ jobs:
             shards="$(printf 'catalogue-art/STYLE.md\n' | bash scripts/ci-art-shards.sh --stdin)"
           fi
           printf 'shards=%s\n' "$shards" | tee -a "$GITHUB_OUTPUT"
+          proof_changed=false
+          if [ "$EVENT" = "pull_request" ] && ! git diff --quiet "$BASE_SHA"...HEAD -- catalogue-art/fixtures/renderer-equivalence.json; then
+            proof_changed=true
+          fi
+          printf 'fixture_proof_changed=%s\n' "$proof_changed" >> "$GITHUB_OUTPUT"
 
       - name: Select targeted airline visual sweep
         id: airline-visual
@@ -187,16 +193,73 @@ jobs:
             bash scripts/place-art.sh validate --shard "$shard"
             echo "::endgroup::"
           done
+      # A stale review is precisely when reviewers need fresh renders. Keep validation
+      # failing, but publish evidence even after its failure (never after cancellation).
       - name: Render fixture contact sheet for visual review
-        if: github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01')
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
         run: bash scripts/place-art.sh sheet --shard fixtures/01 --out build/place-art/review/fixtures-01.png
       - uses: actions/upload-artifact@v5
-        if: github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01')
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
         with:
           name: place-art-contact-sheet
           path: build/place-art/review/fixtures-01.png
           if-no-files-found: error
           overwrite: true
+          retention-days: 14
+      - name: Prepare independent recognition review after validation failure
+        if: ${{ failure() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+        run: bash scripts/place-art.sh recognize prepare --shard fixtures/01 --out build/place-art/recognition/fixtures-01
+      - uses: actions/upload-artifact@v5
+        if: ${{ failure() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+        with:
+          name: place-art-blind-review
+          path: |
+            build/place-art/recognition/fixtures-01/blind-packet.json
+            build/place-art/recognition/fixtures-01/images/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+      - uses: actions/upload-artifact@v5
+        if: ${{ failure() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+        with:
+          name: place-art-review-answer-key
+          path: build/place-art/recognition/fixtures-01/answer-key.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  compare-fixture-art:
+    name: Place-art render equivalence evidence
+    needs: [changes, validate-place-art]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && (needs.validate-place-art.result == 'failure' || needs.changes.outputs.fixture_proof_changed == 'true') && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Cache pinned Gradle distribution
+        uses: actions/cache@v5
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compare reviewed base and tested merge revision
+        env:
+          TESTED_BASE: ${{ needs.changes.outputs.tested_base }}
+          TESTED_REVISION: ${{ github.sha }}
+          PROOF_CHANGED: ${{ needs.changes.outputs.fixture_proof_changed }}
+        run: bash scripts/compare-fixture-art.sh "$TESTED_BASE" "$TESTED_REVISION" "$RUNNER_TEMP/place-art-equivalence"
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: place-art-render-equivalence
+          path: ${{ runner.temp }}/place-art-equivalence/
+          if-no-files-found: warn
           retention-days: 14
 
   verify-android:
