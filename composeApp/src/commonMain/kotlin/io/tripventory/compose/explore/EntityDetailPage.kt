@@ -58,6 +58,7 @@ import io.tripventory.compose.map.EntityGeometryMap
 import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.EntityDetailDto
@@ -140,7 +141,14 @@ internal fun EntityDetailPage(
             else -> {
                 val tier = card.rarityTier?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val hasArt = card.entityType == "ATTRACTION" && (card.artKey != null || card.unescoKind != null)
+                    val artStore = LocalPlaceArtStore.current
+                    var publishedArt by remember(card.artKey, artStore) {
+                        mutableStateOf(card.artKey?.let { artStore.cachedOrNull(it) } != null)
+                    }
+                    LaunchedEffect(card.artKey, artStore) {
+                        publishedArt = artStore.get(card.artKey) != null
+                    }
+                    val hasArt = card.entityType == "ATTRACTION" && (publishedArt || card.unescoKind != null)
                     val sideMap = maxWidth >= 880.dp && hasArt && card.geometry != null
                     val locationMap: @Composable (Modifier, Boolean) -> Unit = { mapModifier, side ->
                         card.geometry?.let { geometry ->
@@ -179,7 +187,8 @@ internal fun EntityDetailPage(
                                             androidx.compose.foundation.layout.Box(Modifier.testTag("entity-place-art")) {
                                                 PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
                                                     if (card.visited) InkState.INKED else InkState.GHOST, artSize,
-                                                    readyTestTag = "entity-place-art-ready", plateBackground = false)
+                                                    readyTestTag = "entity-place-art-ready", plateBackground = false,
+                                                    showMissingArt = card.unescoKind != null)
                                             }
                                         }
                                         val information: @Composable () -> Unit = {

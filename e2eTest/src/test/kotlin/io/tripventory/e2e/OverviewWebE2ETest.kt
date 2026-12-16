@@ -593,7 +593,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.waitForCondition {
                 val list = page.locator("#main-scroll-list").boundingBox()
                 val capture = page.locator("#global-quick-capture").boundingBox()
-                list != null && capture != null && list.y + list.height <= capture.y + 1.0
+                list != null && capture != null &&
+                    (list.y + list.height <= capture.y + 1.0 || capture.y + capture.height <= list.y + 1.0)
             }
             val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
             // Bring the target into the actual scroll viewport, not merely the browser window.

@@ -205,14 +205,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-route-horizontal").waitFor()
         departureTile.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         arrivalTile.waitFor()
-        // The Compose accessibility tree may retain the previous layout for a frame.
-        // Wait for the actual responsive geometry, then preserve both strict assertions.
-        page.waitForCondition {
+        // A cold catalogue refresh and responsive relayout can update the semantic bounds
+        // in separate frames. Wait for the actual route geometry, then check it as before.
+        page.locator("#flight-header-compact").waitFor()
+        page.waitForCondition({
             val origin = departureTile.boundingBox()
             val destination = arrivalTile.boundingBox()
-            origin != null && destination != null && origin.x + origin.width <= destination.x &&
+            origin != null && destination != null &&
+                origin.x + origin.width <= destination.x &&
                 kotlin.math.abs(origin.y - destination.y) < 20.0
-        }
+        }, Page.WaitForConditionOptions().setTimeout(15000.0))
         val originBounds = departureTile.boundingBox()!!
         val destinationBounds = arrivalTile.boundingBox()!!
         assertTrue(originBounds.x + originBounds.width <= destinationBounds.x, "Mobile route endpoints must be side by side")

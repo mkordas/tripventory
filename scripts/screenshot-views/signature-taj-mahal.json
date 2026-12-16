@@ -1,0 +1,41 @@
+{
+  "checkpoints": [
+    [
+      "signature-taj-mahal-search-dark",
+      "desktop"
+    ],
+    [
+      "signature-explore-taj-mahal-map-dark",
+      "desktop"
+    ],
+    [
+      "signature-explore-taj-mahal-map-phone-dark",
+      "mobile"
+    ],
+    [
+      "signature-taj-mahal-ghost-detail-dark",
+      "desktop"
+    ],
+    [
+      "signature-taj-mahal-inked-detail-dark",
+      "desktop"
+    ],
+    [
+      "signature-taj-mahal-map-dark",
+      "desktop"
+    ],
+    [
+      "signature-taj-mahal-phone-dark",
+      "mobile"
+    ],
+    [
+      "signature-taj-mahal-detail-map-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "catalogue-art/places/fixtures/unesco-0252.svg",
+    "catalogue-art/fixtures/artwork-reviews/fixtures/01/unesco-0252.json"
+  ],
+  "rules": []
+}

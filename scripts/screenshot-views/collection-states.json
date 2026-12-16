@@ -1,0 +1,33 @@
+{
+  "checkpoints": [
+    [
+      "collections-visited-wide",
+      "desktop"
+    ],
+    [
+      "collections-visited-phone",
+      "mobile"
+    ],
+    [
+      "collections-personal-edit-wide",
+      "desktop"
+    ],
+    [
+      "collections-personal-edit-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 165,
+      "order": 2,
+      "patterns": [
+        "*worldsetcard*",
+        "*collectionartwork*",
+        "*collectibleemblems*",
+        "*traveldatapanel*"
+      ]
+    }
+  ]
+}

@@ -35,6 +35,18 @@ object UnescoPinCategory {
         "LANDSCAPE" to listOf("landscape", "garden", "vineyard", "terraces", "cultural", "lake", "delta", "coast", "reef", "wadden", "bay", "wetland", "park", "valley", "river")
     )
 
+    /** A collection thumbnail hint; never replaces a more specific stored category. */
+    fun collectionHint(categoryCode: String?, canonicalName: String): String? {
+        if (categoryCode != null && categoryCode != "LANDMARK") return null
+        // Explicit presentation exceptions for curated names not covered by the generic keywords.
+        return when (canonicalName.trim().lowercase()) {
+            "great wall of china" -> "CASTLE"
+            "louvre museum", "louvre" -> "MONUMENT"
+            "notre-dame de paris", "notre-dame cathedral", "notre dame de paris" -> "SACRED"
+            else -> classify(canonicalName)
+        }
+    }
+
     /** The pin category code for [englishName], or `null` when no rule matches. First matching rule wins; the order above is deliberate. */
     fun classify(englishName: String): String? {
         val normalized = englishName.trim().lowercase()

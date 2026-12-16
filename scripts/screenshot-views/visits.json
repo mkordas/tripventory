@@ -1,0 +1,23 @@
+{
+  "checkpoints": [
+    [
+      "visits-wide",
+      "desktop"
+    ],
+    [
+      "visits-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 210,
+      "order": 0,
+      "patterns": [
+        "*visit*",
+        "*checkin*"
+      ]
+    }
+  ]
+}

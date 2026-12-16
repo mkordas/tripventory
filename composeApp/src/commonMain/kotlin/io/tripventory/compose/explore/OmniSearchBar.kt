@@ -1,6 +1,8 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -29,10 +31,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -476,7 +478,7 @@ internal fun OmniSearchBar(
         }
 
         if (selectedCategory == OmniSearchCategory.UNESCO_NATURE && unescoCounts.isNotEmpty()) {
-            UnescoKindFilterBar(unescoCounts, selectedUnescoKinds, onUnescoKindsSelected)
+            UnescoKindFilterBar(unescoCounts, selectedUnescoKinds, onUnescoKindsSelected, compact = true)
         }
 
         if (searching) {
@@ -502,15 +504,7 @@ internal fun OmniSearchBar(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        results.forEachIndexed { index, item ->
-                            if (index > 0) {
-                                HorizontalDivider(
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                                    modifier = Modifier.padding(horizontal = 14.dp)
-                                )
-                            }
-                            OmniSearchResultRow(item = item, onClick = { onResultClick(item) })
-                        }
+                        OmniSearchResultList(results, onResultClick)
                         if (remainingUnescoResults > 0) androidx.compose.material3.TextButton(onClick = onShowMoreUnesco) {
                             Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, remainingUnescoResults))
                         }
@@ -524,6 +518,38 @@ internal fun OmniSearchBar(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
+        }
+    }
+}
+
+/** Two balanced results per row on a wide canvas; phones retain the familiar list. */
+@Composable
+internal fun OmniSearchResultList(items: List<OmniSearchResult>, onResultClick: (OmniSearchResult) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val wide = maxWidth >= 840.dp
+        if (wide) {
+            Column(Modifier.fillMaxWidth().padding(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                items.chunked(2).forEach { group ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        group.forEach { item ->
+                            OmniSearchResultRow(item, { onResultClick(item) },
+                                Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainer))
+                        }
+                        if (group.size == 1) Box(Modifier.weight(1f))
+                    }
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxWidth()) {
+                items.forEachIndexed { index, item ->
+                    if (index > 0) HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                        modifier = Modifier.padding(horizontal = 14.dp)
+                    )
+                    OmniSearchResultRow(item, { onResultClick(item) })
+                }
+            }
         }
     }
 }
@@ -548,10 +574,18 @@ internal fun OmniSearchResultRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (item.artKey != null || item.unescoKind != null) {
+        if (item.unescoKind != null) {
+            CollectionArtwork(item.artKey, item.attractionCategory, item.unescoKind, item.visited,
+                fallbackCategory = item.unescoKind.emblem(), onPublishedArt = { artReady = it })
+        } else if (item.artKey != null) {
             PlaceArt(item.artKey, CollectibleCategory.fromPlaceCode(item.attractionCategory),
                 artState, 48.dp,
-                onArtReady = { artReady = it })
+                onArtReady = { artReady = it },
+                missingArt = {
+                    item.emblem?.let { emblem ->
+                        CollectibleEmblem(category = emblem, tint = tint, modifier = Modifier.size(20.dp))
+                    }
+                })
         } else item.emblem?.let { emblem ->
             CollectibleEmblem(category = emblem, tint = tint, modifier = Modifier.size(20.dp))
         }
@@ -560,22 +594,21 @@ internal fun OmniSearchResultRow(
                 text = item.title,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            item.unescoKind?.let {
-                UnescoKindLabel(it)
-                UnescoAttractionMetadata(item.attractionCategory, item.worldSetCodes)
-            }
+            item.unescoKind?.let { UnescoKindLabel(it) }
+            // The official classification already identifies heritage; don't repeat the search filter.
+            // Full taxonomy and cross-listed sets remain available in the entity detail.
             val meta = listOfNotNull(
-                strings.text(item.category.labelKey()),
+                strings.text(item.category.labelKey()).takeIf { item.unescoKind == null },
                 item.subtitle
             ).joinToString(" · ")
-            Text(
+            if (meta.isNotBlank()) Text(
                 text = meta,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }

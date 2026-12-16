@@ -1,6 +1,7 @@
 package io.tripventory.compose.art
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -167,6 +169,8 @@ fun PlaceArt(
     readyTestTag: String? = null,
     plateBackground: Boolean = true,
     onArtReady: ((Boolean) -> Unit)? = null,
+    missingArt: (@Composable () -> Unit)? = null,
+    showMissingArt: Boolean = true,
 ) {
     val store = LocalPlaceArtStore.current
     var drawing by remember(store, artKey) { mutableStateOf(store.getSyncOrNull(artKey)) }
@@ -186,6 +190,12 @@ fun PlaceArt(
     } else {
         modifier
     }
+
+    if (drawing == null && missingArt != null) {
+        Box(modifier = semanticsModifier, contentAlignment = Alignment.Center) { missingArt() }
+        return
+    }
+    if (drawing == null && !showMissingArt) return
 
     val readyModifier = if (drawing != null && readyTestTag != null) {
         semanticsModifier.testTag("$readyTestTag-${state.name.lowercase()}")

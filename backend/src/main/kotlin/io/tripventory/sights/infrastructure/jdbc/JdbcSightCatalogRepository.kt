@@ -6,6 +6,7 @@ import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.geography.unesco.UnescoEditionMember
 import io.tripventory.geography.unesco.validateUnescoEdition
 import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.domain.UnescoPinCategory
 import io.tripventory.geography.infrastructure.jdbc.attractionCountryRarity
 import io.tripventory.geography.infrastructure.jdbc.attractionCountryRaritySql
 import io.tripventory.shared.domain.PlaceRarity
@@ -112,7 +113,9 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
         """SELECT entry.id AS catalog_entry_id,
                   entry.geo_entity_id,
                   entry.rank,
+                  entry.slug AS curated_slug,
                   entry.category_code,
+                  ge.canonical_name,
                   ${placeArtKeySql("entry.geo_entity_id", "pd.unesco_ref")} AS illustration_asset_key,
                   ARRAY(SELECT DISTINCT sc.collection_code FROM sight_catalog_entry other
                         JOIN sight_collection sc ON sc.id = other.collection_id
@@ -204,7 +207,11 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
                 componentCount = rs.getInt("component_count"),
                 unescoKind = rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name },
                 worldSetCodes = (rs.getArray("world_set_codes").array as Array<*>).map { it.toString() },
-                unescoRef = rs.getString("unesco_ref")
+                unescoRef = rs.getString("unesco_ref"),
+                thumbnailCategoryCode = UnescoPinCategory.collectionHint(rs.getString("category_code"), rs.getString("canonical_name")),
+                relatedUnescoRefs = unesco.relatedRefs(rs.getString("curated_slug")),
+                relatedUnescoKind = unesco.relatedKind(rs.getString("curated_slug"))?.name,
+                relatedUnescoLabels = unesco.relatedLabels(rs.getString("curated_slug"), language.baseTag)
             )
         },
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,

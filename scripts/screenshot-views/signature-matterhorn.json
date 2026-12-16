@@ -1,0 +1,37 @@
+{
+  "checkpoints": [
+    [
+      "signature-explore-matterhorn-map-wide-dark",
+      "desktop"
+    ],
+    [
+      "signature-explore-matterhorn-map-phone-dark",
+      "mobile"
+    ],
+    [
+      "signature-matterhorn-ghost-detail-dark",
+      "desktop"
+    ],
+    [
+      "signature-matterhorn-inked-detail-dark",
+      "desktop"
+    ],
+    [
+      "signature-matterhorn-map-dark",
+      "desktop"
+    ],
+    [
+      "signature-matterhorn-phone-dark",
+      "mobile"
+    ],
+    [
+      "signature-matterhorn-detail-map-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "catalogue-art/places/fixtures/sight-matterhorn.svg",
+    "catalogue-art/fixtures/artwork-reviews/fixtures/01/sight-matterhorn.json"
+  ],
+  "rules": []
+}
