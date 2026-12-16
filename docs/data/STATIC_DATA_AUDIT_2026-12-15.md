@@ -541,3 +541,15 @@ Both documented static CSV routes returned HTTP 403 in live CI, including run 49
 - CYS: 52647; https://cheyenne.granicus.com/MetaViewer.php?event_id=1411&meta_id=147668&view_id=5#page=5
 - SFB: 3166417; https://flysfb.com/business/saa/statistics/
 - Seventeen existing legacy rows newly documented; direct URL coverage 1743/4356 (40.01%). Preserve every earlier source-bearing row and all unique IATA keys. Baseline raised; regression pins all seventeen values, years and source URLs plus category/directional reconciliation. Local Gradle and latest CI not yet verified.
+
+## Seventy-eighth pass: conclude airport expansion and resume country tourism evidence
+- Owner requested stopping the progressively lower-yield airport pass. Preserve all 4,356 statistical keys and the 1,743 direct-URL coverage floor (40.01%); no further airport data changes. This is a scope decision, not a declaration that all airport figures are verified or commercial reuse is cleared. Resume only if a worthwhile new source or specific defect warrants it.
+- Seven previously unsourced annual raw international tourist arrivals updated for 2025; reviewed coverage 58/270. Preserve all earlier evidence, all 270 keys, existing leisure fractions and rarity rules. Use national published figures, with UN Tourism October 2026 TF classification as scope corroboration, not a bulk copy of its dataset. No overnight estimate derived from hotel counts, total airport passengers, or day visitor totals. Cyprus refers to the CYSTAT reported area and does not change country/territory definitions. Nepal air and land totals and all four purpose categories reconcile independently; existing leisure shares are not replaced with the reported purpose split. Bhutan yearbook PDF p.14 visually checked; screenshot retrieval failed for Nepal, Tanzania and Seychelles, so those checks are text-only. CYSTAT annual page indexed text accessible, direct page retrieval failed. No full commercial redistribution clearance assumed.
+- BT: 209376; https://nsb.gov.bt/wp-content/uploads/2026/09/Statistical-Yearbook-2025.pdf#page=14
+- CY: 4534073; https://www.gov.cy/en/economy-and-finance/tourism-statistics-2025/
+- KH: 5569752; https://data.mef.gov.kh/datasets/pd_6a8555f7911be0000713a2c1
+- NP: 1162365; https://giwmscdnone.gov.np/media/pdf_upload/Nepal%20tourism%20statistics%202025_ibddtm6.pdf#page=21
+- SC: 398841; https://www.cbs.sc/Downloads/publications/Annual%20Report%202025.pdf#page=28
+- TZ: 2294495; https://maliasili.go.tz/assets/pdfs/TTSS2025finalReport.pdf#page=16
+- UG: 1642215; https://museums.tourism.go.ug/pub-library/statistical-abstract-2025-tourism-trends-and-statistics-report/
+- Vietnam and Philippines deferred until exact national total and overnight coverage are reconciled; SPC Pacific tourism dataset identified but not downloaded. Updated coverage floor, verified all 322 evidence rows against the actual catalogue values (264 population, 58 arrivals) and added regression assertions for existing leisure-share policy. No runtime schema or user counting changes. Numeric updates may affect derived rarity; no account impact analysis performed. Local Gradle and full CI pending.

@@ -62,4 +62,15 @@ class TouristArrivalsTest {
         assertEquals(96_770_515L * 85 / 100, TouristArrivals.of("ES", null))
         assertEquals(21_400_000L * 40 / 100, TouristArrivals.of("PL", null))
     }
+
+    @Test
+    fun furtherReviewed2025RawArrivalsRetainEditorialLeisureShares() {
+        assertEquals(209_376L * 90 / 100, TouristArrivals.of("BT", null))
+        assertEquals(4_534_073L * 65 / 100, TouristArrivals.of("CY", null))
+        assertEquals(5_569_752L * 85 / 100, TouristArrivals.of("KH", null))
+        assertEquals(1_162_365L * 65 / 100, TouristArrivals.of("NP", null))
+        assertEquals(398_841L * 90 / 100, TouristArrivals.of("SC", null))
+        assertEquals(2_294_495L * 90 / 100, TouristArrivals.of("TZ", null))
+        assertEquals(1_642_215L * 40 / 100, TouristArrivals.of("UG", null))
+    }
 }
