@@ -233,27 +233,53 @@ class ConfirmedChangeDiffTest {
     }
 
     @Test
-    fun `duplicate candidate keys are deduped`() {
-        // Same logical unlock supplied once in the set; identity is kind:refId[:tier].
-        val after = ResolvedCollectibles(
-            entityIds = setOf("same", "same"),
-            completedSetIds = setOf("set-1"),
-            unlockedTrophyTiers = setOf(
-                UnlockedTrophyTier("fam", "COMMON"),
-                UnlockedTrophyTier("fam", "COMMON"),
-            ),
+    fun `independently resolved snapshots with the same canonical IDs yield one discovery each`() {
+        // Inputs are already-canonical (no alias table). Two resolution paths that collapse to the
+        // same geo_entity_id / set id / trophy key must produce identical diffs and a single key each.
+        val canonicalEntity = "geo-entity-canonical"
+        val canonicalSet = "set-canonical"
+        val canonicalTrophy = ConfirmedChangeFixtures.trophy("fam-canonical", RarityTier.COMMON)
+        val before = ConfirmedChangeFixtures.withEligible(eligibleItemCount = 1)
+
+        val afterFromAliasPathA = ConfirmedChangeFixtures.withEligible(
+            entityIds = setOf(canonicalEntity),
+            completedSetIds = setOf(canonicalSet),
+            unlockedTrophyTiers = setOf(canonicalTrophy),
             eligibleItemCount = 1,
         )
-        val result = ConfirmedChangeDiff.diff(
-            before = ConfirmedChangeFixtures.withEligible(eligibleItemCount = 1),
-            after = after,
+        val afterFromAliasPathB = ResolvedCollectibles(
+            entityIds = linkedSetOf(canonicalEntity),
+            completedSetIds = linkedSetOf(canonicalSet),
+            unlockedTrophyTiers = linkedSetOf(canonicalTrophy),
+            eligibleItemCount = 1,
         )
 
-        assertEquals(3, result.totalDiscoveries)
+        val fromA = ConfirmedChangeDiff.diff(before = before, after = afterFromAliasPathA)
+        val fromB = ConfirmedChangeDiff.diff(before = before, after = afterFromAliasPathB)
+
+        assertEquals(fromA, fromB)
         assertEquals(
-            listOf("SET_COMPLETED:set-1", "TROPHY_TIER:fam:COMMON", "NEW_ENTITY:same"),
-            result.discoveries.map { it.key },
+            listOf(
+                "SET_COMPLETED:set-canonical",
+                "TROPHY_TIER:fam-canonical:COMMON",
+                "NEW_ENTITY:geo-entity-canonical",
+            ),
+            fromA.discoveries.map { it.key },
         )
+        assertEquals(3, fromA.totalDiscoveries)
+
+        // Before already holds the canonical ID (resolved via another alias): after with the same ID is quiet.
+        val alreadyCollected = ConfirmedChangeDiff.diff(
+            before = ConfirmedChangeFixtures.withEligible(
+                entityIds = setOf(canonicalEntity),
+                completedSetIds = setOf(canonicalSet),
+                unlockedTrophyTiers = setOf(canonicalTrophy),
+                eligibleItemCount = 1,
+            ),
+            after = afterFromAliasPathB,
+        )
+        assertEquals(0, alreadyCollected.totalDiscoveries)
+        assertEquals(emptyList(), alreadyCollected.discoveries)
     }
 
     @Test
@@ -287,13 +313,32 @@ class ConfirmedChangeDiffTest {
     }
 
     @Test
-    fun `fixture firstStamp matches empty to one entity diff`() {
+    fun `fixture firstStamp is a successful FIRST_ITEM-only result`() {
+        val fixture = ConfirmedChangeFixtures.firstStamp()
+
+        assertEquals(1, fixture.accepted)
+        assertEquals(0, fixture.skipped)
+        assertEquals(0, fixture.duplicate)
+        assertEquals(0, fixture.pending)
+        assertEquals(DiscoveryAttribution.AVAILABLE, fixture.attribution)
+        assertEquals(1, fixture.totalDiscoveries)
+        assertEquals(
+            listOf(
+                DiscoveryDto(
+                    key = "FIRST_ITEM:FIRST_STAMP",
+                    kind = DiscoveryKind.FIRST_ITEM,
+                    refId = ConfirmedChangeDiff.FIRST_STAMP_REF_ID,
+                ),
+            ),
+            fixture.discoveries,
+        )
         assertEquals(
             ConfirmedChangeDiff.diff(
                 before = ConfirmedChangeFixtures.emptyState(),
-                after = ConfirmedChangeFixtures.withEligible(entityIds = setOf("entity-1"), eligibleItemCount = 1),
+                after = ConfirmedChangeFixtures.withEligible(entityIds = emptySet(), eligibleItemCount = 1),
+                accepted = 1,
             ),
-            ConfirmedChangeFixtures.firstStamp(),
+            fixture,
         )
     }
 }

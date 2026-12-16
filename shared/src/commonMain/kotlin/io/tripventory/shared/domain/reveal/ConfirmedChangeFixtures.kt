@@ -52,9 +52,13 @@ object ConfirmedChangeFixtures {
         pending = pending,
     )
 
-    /** First Stamp only: empty → one eligible entity. */
-    fun firstStamp(entityId: String = "entity-1"): ConfirmedChangeDto = ConfirmedChangeDiff.diff(
+    /**
+     * Successful first confirmation for TV-332: First Stamp alone (`accepted = 1`).
+     * Eligible transition without a new entity ID so the modal can show FIRST_ITEM without a paired NEW_ENTITY.
+     */
+    fun firstStamp(accepted: Int = 1): ConfirmedChangeDto = ConfirmedChangeDiff.diff(
         before = emptyState(),
-        after = withEligible(entityIds = setOf(entityId), eligibleItemCount = 1),
+        after = withEligible(entityIds = emptySet(), eligibleItemCount = 1),
+        accepted = accepted,
     )
 }
