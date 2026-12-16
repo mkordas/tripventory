@@ -89,6 +89,19 @@ jobs:
           path: ${{ runner.temp }}/pr-head-plan/plan.json
           if-no-files-found: error
           retention-days: 7
+      # The plan is still local if artifact upload fails. Report under the
+      # request job's existing write lock, without requiring the failed artifact.
+      - name: Report request artifact upload failure
+        if: failure() && steps.request.outputs.refresh == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
+          HEAD_SHA: ${{ steps.request.outputs.head }}
+          PLAN_DIGEST: ${{ steps.request.outputs.digest }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          SCREENSHOT_RENDER_SUCCEEDED: "false"
+        run: bash scripts/publish-evidence.sh "$RUNNER_TEMP/pr-head-plan" "$PR" "$HEAD_SHA" "$PLAN_DIGEST" head
   render-merge:
     needs: request
     if: needs.request.outputs.refresh == 'true' && needs.request.outputs.capture == 'true' && needs.request.outputs.merge_revision != ''
