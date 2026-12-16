@@ -518,3 +518,26 @@ Both documented static CSV routes returned HTTP 403 in live CI, including run 49
 - PIE: 2794235; https://fly2pie.com/wp-content/uploads/2026/10/PIEPassengerHistory.pdf#page=1
 - ROC: 2797112; https://www.rocairport.com/files/mcaa/2025/annual/MCAA%202025%20Annual%20Public%20Authorities%20Report.pdf#page=3
 - Four existing legacy rows newly documented, 1726/4356 direct-URL coverage. Preserve all prior source-bearing rows; baseline advanced and regression checks added. Full local Gradle execution unavailable; CI and commercial redistribution review pending.
+
+## Seventy-seventh pass: Arizona statewide report and ten US airport authorities
+- Arizona Office of Tourism December 2025 report p.1 visually checked. Nine scheduled airport totals sum to 57,959,658; charter 151,552 brings statewide total to 58,111,210. Seven legacy keys updated. AZA includes 2,035,505 scheduled + 713 charter; IFP 145,871 domestic + 4,968 international charter passengers (only reported charter traffic); PGA excludes tour flights explicitly. PHX and TUS and all other previously documented keys retained. Scope is not a claim of all general aviation traffic.
+- XNA annual direction totals 1,263,634 + 1,260,622 = 2,524,256, including nonrevenue. PWM nine operator/category totals sum to 2,593,067. GJT board packet pp.20 and 117 gives 318,106 enplaned + 321,656 deplaned = 639,762, corroborated by secondary reporting; visual PDF retrieval failed. CYS budget p.5 visually checked: 27,076 enplaned + 25,571 deplaned = 52,647. SFB official indexed full annual table (direct page retrieval failed): 1,572,769 + 1,582,053 scheduled, 4,445 + 4,935 charter, 2,215 transit = 3,166,417. PGD, ECP, DRO, MRY and SBA official annual releases or tables. All calendar 2025.
+- No FAA enplanements doubled. Colorado estimates based on doubling enplanements excluded. Philippines candidate sources substantially overlap previously documented records; no duplicate source coverage claimed. Bulk US BTS snapshot not available in editing environment; no unverified third-party aggregate applied. Commercial redistribution review remains open.
+- FLG: 166492; https://tourism.az.gov/wp-content/uploads/2026/03/Airports-December-2025.pdf#page=1
+- PGA: 20612; https://tourism.az.gov/wp-content/uploads/2026/03/Airports-December-2025.pdf#page=1
+- AZA: 2036218; https://tourism.az.gov/wp-content/uploads/2026/03/Airports-December-2025.pdf#page=1
+- PRC: 56764; https://tourism.az.gov/wp-content/uploads/2026/03/Airports-December-2025.pdf#page=1
+- SOW: 20443; https://tourism.az.gov/wp-content/uploads/2026/03/Airports-December-2025.pdf#page=1
+- YUM: 166142; https://tourism.az.gov/wp-content/uploads/2026/03/Airports-December-2025.pdf#page=1
+- IFP: 150839; https://tourism.az.gov/wp-content/uploads/2026/03/Airports-December-2025.pdf#page=1
+- XNA: 2524256; https://www.flyxna.com/airport-traffic-stats
+- PGD: 2282002; https://www.flypgd.com/2025-passengers/
+- PWM: 2593067; https://portlandjetport.org/news/jetport-sets-all-time-record-for-passenger-traffic-in-2025
+- ECP: 1937224; https://www.iflybeaches.com/documents/northwest-florida-beaches-international-airport-continues-record-breaking-growth-trajectory
+- DRO: 563009; https://www.flydurango.com/m/newsflash/home/detail/4495
+- GJT: 639762; https://gjairport.com/wp-content/uploads/2026/07/July-21-2026-Board-Packet.pdf#page=117
+- MRY: 659867; https://www.montereyairport.com/press-release/monterey-regional-airport-celebrates-new-passenger-record-and-favorable-rating
+- SBA: 1481605; https://flysba.santabarbaraca.gov/2025review
+- CYS: 52647; https://cheyenne.granicus.com/MetaViewer.php?event_id=1411&meta_id=147668&view_id=5#page=5
+- SFB: 3166417; https://flysfb.com/business/saa/statistics/
+- Seventeen existing legacy rows newly documented; direct URL coverage 1743/4356 (40.01%). Preserve every earlier source-bearing row and all unique IATA keys. Baseline raised; regression pins all seventeen values, years and source URLs plus category/directional reconciliation. Local Gradle and latest CI not yet verified.
