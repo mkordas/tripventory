@@ -45,8 +45,10 @@ need_wasm=false
 need_e2e_compile=false
 need_digest=false
 need_script_tests=false
+need_preflight_tests=false
 need_screenshot_tests=false
 need_art_registry=false
+need_approved_art=false
 
 while IFS= read -r f; do
   [ -n "$f" ] || continue
@@ -61,6 +63,9 @@ while IFS= read -r f; do
       ;;
     scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/ci-workflow-scope.py|scripts/ci-workflow-lint-needed.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/ci-failures.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)
       need_script_tests=true
+      ;;
+    scripts/preflight.sh|scripts/preflight.py|scripts/tests/test_preflight.py)
+      need_preflight_tests=true
       ;;
     scripts/place-art.sh)
       need_compose_art=true
@@ -89,6 +94,11 @@ while IFS= read -r f; do
     composeApp/src/jvmMain/*|composeApp/src/jvmTest/*|composeApp/src/commonTest/*)
       need_compose=true
       ;;
+    catalogue-art/places/production/*|composeApp/src/commonMain/composeResources/files/art/*|scripts/check-approved-place-art.py)
+      need_approved_art=true
+      need_compose_art=true
+      need_art_registry=true
+      ;;
     composeApp/src/commonMain/*)
       need_compose=true
       need_wasm=true
@@ -111,7 +121,7 @@ while IFS= read -r f; do
     backend/*)
       need_backend=true
       ;;
-    catalogue-art/places/fixtures/*|catalogue-art/fixtures/*|catalogue-art/manifest.json)
+    catalogue-art/fixtures/*|catalogue-art/manifest.json)
       need_compose_art=true
       need_art_registry=true
       ;;
@@ -139,6 +149,11 @@ if [ "$gradle_modules" -ge 2 ]; then
 fi
 
 steps=()
+if $need_approved_art; then
+  approved_art_check="python3 scripts/check-approved-place-art.py"
+  if ! $use_stdin; then approved_art_check="$approved_art_check --base-ref $mb"; fi
+  steps+=("$approved_art_check")
+fi
 if $need_script_tests; then
   steps+=(
     "bash scripts/test-ci-changes.sh"
@@ -147,6 +162,9 @@ if $need_script_tests; then
     "bash scripts/test-wait-ci.sh"
     "bash scripts/test-check-pr-body.sh"
   )
+fi
+if $need_preflight_tests; then
+  steps+=("python3 -m unittest discover -s scripts/tests -p test_preflight.py")
 fi
 if $need_screenshot_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'")

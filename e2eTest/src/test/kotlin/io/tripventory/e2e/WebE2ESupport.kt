@@ -54,10 +54,11 @@ abstract class WebE2ESupport {
         val artifacts = artifactsDirectory().resolve(currentTestName)
         Files.createDirectories(artifacts.resolve("video"))
         val hiDpi = "hidpi" in testInfo.tags
+        val mobile = hiDpi || "mobile" in testInfo.tags
         // The large logo sweep has its own compact PNG evidence; avoid huge redundant videos/traces.
         captureBrowserEvidence = recordBrowserEvidence && "airline-visual" !in testInfo.tags
         val options = Browser.NewContextOptions()
-            .setViewportSize(if (hiDpi) 390 else 1440, if (hiDpi) 844 else 1000)
+            .setViewportSize(if (mobile) 390 else 1440, if (mobile) 844 else 1000)
             .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
             .setLocale(if ("polish" in testInfo.tags) "pl-PL" else "en-GB")
             .setTimezoneId("Europe/Warsaw")
@@ -178,43 +179,73 @@ abstract class WebE2ESupport {
      * settled coordinates and deliver one real pointer click; never retry a toggle.
      */
     protected fun Locator.clickComposeInMainList() {
+        val target = settleInMainList()
+        check(isEnabled()) { "Compose target is disabled: $this" }
+        page().mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
+    }
+
+    /** Frame the real canvas viewport, including the bottom navigation clearance. */
+    protected fun Locator.scrollComposeInMainList() {
+        settleInMainList()
+    }
+
+    private fun Locator.settleInMainList(): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
         var previous: com.microsoft.playwright.options.BoundingBox? = null
-        repeat(30) {
+        var stableFrames = 0
+        var attempts = 0
+        var lastBounds = "unavailable"
+        while (System.nanoTime() < deadline) {
             val viewport = checkNotNull(list.boundingBox())
             val target = boundingBox()
             if (target != null) {
                 val top = viewport.y + 8.0
                 val bottom = viewport.y + viewport.height - 8.0
                 val centerX = target.x + target.width / 2.0
-                if (target.y >= top && target.y + target.height <= bottom &&
+                lastBounds = "target=$target, list=$viewport"
+                if (target.width > 0 && target.height > 0 &&
+                    target.y >= top && target.y + target.height <= bottom &&
                     centerX >= viewport.x && centerX <= viewport.x + viewport.width
                 ) {
                     val last = previous
-                    if (last != null && kotlin.math.abs(last.x - target.x) < 1.0 &&
+                    stableFrames = if (last != null && kotlin.math.abs(last.x - target.x) < 1.0 &&
                         kotlin.math.abs(last.y - target.y) < 1.0 &&
                         kotlin.math.abs(last.width - target.width) < 1.0 &&
                         kotlin.math.abs(last.height - target.height) < 1.0
-                    ) {
-                        page().mouse().click(centerX, target.y + target.height / 2.0)
-                        return
-                    }
+                    ) stableFrames + 1 else 0
+                    if (stableFrames >= 3) return target
                     previous = target
                 } else {
                     previous = null
-                    val delta = if (target.y < top) target.y - top - 48.0
-                        else target.y + target.height - bottom + 48.0
-                    page().mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+                    stableFrames = 0
+                    // A wheel event is animated by Compose. Send one bounded step, then wait for
+                    // the target to move before issuing another; avoid accumulating stale deltas.
+                    val delta = (target.y + target.height / 2.0 - (top + bottom) / 2.0)
+                        .coerceIn(-viewport.height * 0.6, viewport.height * 0.6)
+                    val wheelX = when (attempts++ % 3) {
+                        0 -> viewport.x + 12.0
+                        1 -> viewport.x + viewport.width - 12.0
+                        else -> viewport.x + viewport.width / 2.0
+                    }
+                    page().mouse().move(wheelX, (top + bottom) / 2.0)
                     page().mouse().wheel(0.0, delta)
+                    runCatching {
+                        page().waitForCondition({
+                            val moved = boundingBox()
+                            moved != null && kotlin.math.abs(moved.y - target.y) >= 1.0
+                        }, Page.WaitForConditionOptions().setTimeout(650.0))
+                    }
                 }
             } else {
                 previous = null
+                stableFrames = 0
             }
             page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         }
-        error("Compose control never settled inside the main scroll viewport: $this")
+        error("Compose control never settled inside the main scroll viewport: $this, last bounds=$lastBounds")
     }
 
     protected fun Locator.clickCompose(bottomInset: Double = 10.0) {
@@ -238,10 +269,8 @@ abstract class WebE2ESupport {
             .clickComposeAndDismiss()
     }
 
-    protected fun Page.selectPlacesTab(label: String) {
-        getByRole(com.microsoft.playwright.options.AriaRole.TAB, Page.GetByRoleOptions().setName(label).setExact(true))
-            .and(locator("[id^=\"explore-tab-\"]"))
-            .clickCompose()
+    protected fun Page.selectPlacesTab(tag: String) {
+        locator("#explore-tab-$tag").clickCompose()
     }
 
     /**

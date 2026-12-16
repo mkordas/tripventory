@@ -65,6 +65,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -136,8 +137,9 @@ internal fun FlagCollection(
             }
         }
         // Hovering a flag names the country here; a floating tooltip layer crashed the web build, so the name lives in the page.
-        val hovered = sorted.firstOrNull { it.second.geoEntityId == hoveredId }?.first
-        Text(
+        val hovered = sorted.firstOrNull { it.second.geoEntityId == hoveredId && it.second.geoEntityId != selectedId }?.first
+        // The selected card already names the country and explains its rarity. Other flags still get a hover preview.
+        if (selectedId == null || hovered != null) Text(
             text = hovered?.let { dto ->
                 listOfNotNull(dto.name, CountryRarity.of(dto.annualVisitors)?.let { strings.text(it.labelKey()) }, strings.visitorsLine(dto.annualVisitors)).joinToString(" · ")
             } ?: "",
@@ -154,8 +156,6 @@ internal fun FlagCollection(
 
 @Composable
 private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: Int, open: Boolean, onOpen: () -> Unit, onHover: (Boolean) -> Unit) {
-    val strings = LocalUiStrings.current
-    val rarity = CountryRarity.of(dto.annualVisitors)
     // Flags pop in one after another (capped, so a long shelf does not crawl) and lift when hovered or pressed.
     val entrance = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -168,10 +168,10 @@ private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: 
     val lift by animateFloatAsState(if (pressed) 0.94f else if (hovered || open) 1.12f else 1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium))
     LaunchedEffect(hovered) { onHover(hovered) }
     Box(
-        Modifier.size(width = 44.dp, height = 34.dp)
+        Modifier.size(48.dp)
             .graphicsLayer { scaleX = entrance.value * lift; scaleY = entrance.value * lift; alpha = entrance.value.coerceIn(0f, 1f) }
             .clip(RoundedCornerShape(6.dp))
-            .semantics { role = Role.Button }
+            .semantics { role = Role.Button; selected = open; contentDescription = dto.name }
             .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
             .testTag("overview-flag-${item.isoAlpha2 ?: item.mapKey}"),
         contentAlignment = Alignment.Center

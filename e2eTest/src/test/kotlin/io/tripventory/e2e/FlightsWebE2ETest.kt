@@ -1,6 +1,5 @@
 package io.tripventory.e2e
 
-import com.microsoft.playwright.Browser
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
@@ -37,7 +36,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     private fun openSeededFlight(expectedStatus: String = "ARRIVED", number: String = "LH1363") {
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         // The clickable card merges its child semantics on Web. Locate the card by its
         // real test tag rather than relying on an independent text node for the number.
         val card = page.locator("[id^='flight-item-']").first()
@@ -65,7 +64,69 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `rarest airport keeps visit state visible while collector details are disclosed`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-header").waitFor()
+        assertEquals(0, page.locator("#origin-airport-field").count(), "History opens without the flight editor")
+        page.locator("#flight-airport-tools").clickCompose()
+        assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
+        // Scroll the actual main-list gutter, not the map or any nested scrolling surface.
+        // The large AirportInsights item is composed lazily; its catalogue can arrive asynchronously.
+        val list = page.locator("#main-scroll-list")
+        list.waitFor()
+        val panel = page.locator("#rarest-visited-airports")
+        val toggle = page.locator("#rarest-airport-details-KRK")
+        for (step in 0 until 24) {
+            if (panel.count() > 0) break
+            val bounds = checkNotNull(list.boundingBox())
+            page.mouse().move(bounds.x + 12.0, bounds.y + bounds.height / 2.0)
+            page.mouse().wheel(0.0, bounds.height * 0.4)
+            try {
+                panel.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED).setTimeout(500.0))
+                break
+            } catch (_: TimeoutError) {
+                // Let the lazy list compose after each wheel step instead of overscrolling.
+            }
+        }
+        panel.waitFor()
+        toggle.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        val state = page.locator("#airport-collector-state-KRK")
+        val counts = page.locator("#rarest-airport-counts-KRK")
+        state.waitFor()
+        assertEquals("Visited by air", state.innerText())
+        assertEquals(0, counts.count(), "Detailed counters start collapsed")
+        val card = panel.locator("#airport-card-KRK")
+        val methodToggle = page.locator("#rarest-airport-method-toggle")
+        val method = page.locator("#rarest-airport-method")
+        assertEquals(0, method.count(), "Ranking explanation starts collapsed")
+        methodToggle.clickComposeInMainList()
+        method.waitFor()
+        methodToggle.clickComposeInMainList()
+        method.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        if (evidenceRequested("rarest-airport-summary-phone")) {
+            card.scrollComposeInMainList()
+            captureEvidence("rarest-airport-summary-phone")
+        }
+        toggle.clickComposeInMainList()
+        counts.waitFor()
+        assertEquals(1, state.count(), "Expansion must not duplicate collector state")
+        assertTrue(counts.innerText().contains("Take-offs 1"))
+        if (evidenceRequested("rarest-airport-expanded-phone")) {
+            card.scrollComposeInMainList()
+            captureEvidence("rarest-airport-expanded-phone")
+        }
+        toggle.clickComposeInMainList()
+        counts.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        state.waitFor()
+        assertEquals("Visited by air", state.innerText())
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("polish")
+    @Tag("mobile")
     fun `Polish flight detail has readable labels and header capture`() = withFailureArtifact {
         page.route("https://api.open-meteo.com/**") { route ->
             route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
@@ -74,14 +135,23 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
-        page.getByText("Loty", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        val card = page.locator("[id^='flight-item-']").first()
-        revealBelow(card)
-        card.clickCompose()
-        page.waitForCondition { page.url().contains("#/flights/") }
-        page.setViewportSize(390, 844)
+        page.locator("#navigation-flights").waitFor()
+        assertTrue(page.locator("#navigation-flights").innerText().contains("Loty"))
+        page.locator("#flight-history-header").waitFor()
+        // A visible semantics card can still be clipped by the phone's capture dock.
+        // Reuse the list-aware pointer path, which also verifies the exact flight route.
+        openFlight("LH1363")
+        // A map label is rendered only after the atlas resource has been decoded.
+        // Do not tear down the page while its initial resource request is in flight.
+        page.locator("#flight-map-label-KRK").waitFor()
+        page.locator("#flight-map-label-FRA").waitFor()
+        val detailUrl = page.url()
         page.reload()
+        page.waitForCondition { page.url() == detailUrl }
         page.locator("#flight-detail-number").waitFor()
+        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#flight-map-label-KRK").waitFor()
+        page.locator("#flight-map-label-FRA").waitFor()
         page.locator("#flight-detail-booking-edit").waitFor()
         page.locator("#airport-card-KRK").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
@@ -221,13 +291,32 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Semantics for the catalogue-backed cards may be updated separately after reload.
         // Wait for the intended geometry, then retain both original layout assertions.
         page.locator("#flight-header-compact").waitFor()
+        var settledRoute: Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>? = null
         page.waitForCondition {
-            val origin = departureTile.boundingBox() ?: return@waitForCondition false
-            val destination = arrivalTile.boundingBox() ?: return@waitForCondition false
-            origin.x + origin.width <= destination.x && kotlin.math.abs(origin.y - destination.y) < 20.0
+            fun routeBounds(): Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>? {
+                val origin = departureTile.boundingBox() ?: return null
+                val destination = arrivalTile.boundingBox() ?: return null
+                return origin to destination
+            }
+            fun aligned(route: Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>): Boolean {
+                val (origin, destination) = route
+                return origin.x + origin.width <= destination.x && kotlin.math.abs(origin.y - destination.y) < 20.0
+            }
+            fun stable(before: com.microsoft.playwright.options.BoundingBox, after: com.microsoft.playwright.options.BoundingBox): Boolean =
+                kotlin.math.abs(before.x - after.x) < 1.0 && kotlin.math.abs(before.y - after.y) < 1.0 &&
+                    kotlin.math.abs(before.width - after.width) < 1.0 && kotlin.math.abs(before.height - after.height) < 1.0
+            val before = routeBounds() ?: return@waitForCondition false
+            if (!aligned(before)) return@waitForCondition false
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            val after = routeBounds() ?: return@waitForCondition false
+            if (!aligned(after) || !stable(before.first, after.first) || !stable(before.second, after.second)) {
+                return@waitForCondition false
+            }
+            settledRoute = after
+            true
         }
-        val originBounds = departureTile.boundingBox()!!
-        val destinationBounds = arrivalTile.boundingBox()!!
+        // Assert the same settled geometry that satisfied the wait, not a later transient frame.
+        val (originBounds, destinationBounds) = checkNotNull(settledRoute)
         assertTrue(originBounds.x + originBounds.width <= destinationBounds.x, "Mobile route endpoints must be side by side")
         assertTrue(kotlin.math.abs(originBounds.y - destinationBounds.y) < 20.0,
             "Mobile route endpoints must share a row: origin=$originBounds destination=$destinationBounds")
@@ -485,6 +574,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("airline-visual")
+    @Tag("mobile")
     fun `airline artwork audit on narrow phone at one physical pixel per dp`() = withFailureArtifact {
         auditAirlineArtwork(1)
     }
@@ -500,7 +590,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
     private fun auditAirlineArtwork(dpr: Int) {
         org.junit.jupiter.api.Assumptions.assumeTrue(System.getenv("TRIPVENTORY_AIRLINE_VISUAL_AUDIT") == "true",
             "Enable only for airline artwork/renderer changes or explicit local review")
-        page.setViewportSize(390, 844)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         assertEquals(dpr.toDouble(), (page.evaluate("window.devicePixelRatio") as Number).toDouble())
         page.route("https://api.open-meteo.com/**") { route ->
@@ -670,20 +759,62 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `requested flight list preview uses several seeded flights`() = withFailureArtifact {
-        if (!evidenceRequested("flight-list-wide") && !evidenceRequested("flight-list-phone")) return@withFailureArtifact
+        // Deterministic reference metadata: the backend seeds the actual flights, the snapshot
+        // supplies only the three known airport labels for this visual/interaction scenario.
+        page.route("**/api/v1/airports/snapshot") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setBody("""{"version":"flight-list-cities","airports":[
+                    {"geoEntityId":"00000000-0000-0000-0000-000000000001","iataCode":"KRK","name":"Kraków John Paul II International Airport","cityName":"Kraków","countryName":"Poland","timeZoneId":"Europe/Warsaw","lifecycleStatus":"ACTIVE"},
+                    {"geoEntityId":"00000000-0000-0000-0000-000000000002","iataCode":"FRA","name":"Frankfurt Airport","cityName":"Frankfurt","countryName":"Germany","timeZoneId":"Europe/Berlin","lifecycleStatus":"ACTIVE"},
+                    {"geoEntityId":"00000000-0000-0000-0000-000000000003","iataCode":"CDG","name":"Paris Charles de Gaulle Airport","cityName":"Paris","countryName":"France","timeZoneId":"Europe/Paris","lifecycleStatus":"ACTIVE"}
+                ]}"""))
+        }
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LO3002", "FRA", "KRK", "2025-03-05T10:00", "2025-03-05T11:45")
         seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
-        val card = page.locator("[id^='flight-item-']").first()
-        revealBelow(card)
+        page.locator("#flight-history-header").waitFor()
+        val cards = page.locator("[id^='flight-item-']")
+        val first = cards.filter(Locator.FilterOptions().setHasText("LO3004")).first()
+        val second = cards.filter(Locator.FilterOptions().setHasText("LO3002")).first()
+        page.waitForCondition({
+            first.count() == 1 && second.count() == 1 &&
+                first.textContent().orEmpty().contains("Kraków") && first.textContent().orEmpty().contains("Paris") &&
+                second.textContent().orEmpty().contains("Frankfurt") && second.textContent().orEmpty().contains("Kraków")
+        }, Page.WaitForConditionOptions().setTimeout(100_000.0))
         captureEvidence("flight-list-wide")
-        if (evidenceRequested("flight-list-phone")) {
-            page.setViewportSize(390, 844)
-            revealBelow(card)
-            captureEvidence("flight-list-phone")
+
+        page.setViewportSize(390, 844)
+        val list = page.locator("#main-scroll-list")
+        // No scrolling or shrinking the cards in the test. The complete bounds must
+        // fit inside the actual Compose viewport, which excludes navigation and docks.
+        page.waitForCondition {
+            if (first.count() != 1 || second.count() != 1) return@waitForCondition false
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            val a = first.boundingBox() ?: return@waitForCondition false
+            val b = second.boundingBox() ?: return@waitForCondition false
+            a.y >= viewport.y && b.y >= a.y + a.height &&
+                b.y + b.height <= viewport.y + viewport.height + 1
         }
+        assertEquals(0, page.locator("#global-action-dock").count(), "No redundant capture dock on Flights")
+        assertEquals(0, page.locator("#origin-airport-field").count())
+        captureEvidence("flight-list-phone")
+
+        // The global capture menu is still accessible from the compact header.
+        page.locator("#global-quick-capture").clickCompose()
+        page.locator("#quick-capture-add-flight").waitFor()
+
+        // A narrower phone and a longer translation still expose the actions without horizontal overflow.
+        page.evaluate("localStorage.setItem('tripventory.ui.language', 'de')")
+        page.setViewportSize(320, 844)
+        page.reload()
+        page.getByText("Meine Flüge", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#open-flight-editor").waitFor()
+        page.locator("#flight-filter-search").waitFor()
+        page.locator("#flight-filter-toggle").clickCompose()
+        page.locator("#flight-filter-year").waitFor()
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 320)
+
     }
 
     @Test
@@ -702,7 +833,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         openFlight("LH1363")
         page.waitForCondition { page.url().contains("#/flights/") }
         page.locator("#flight-detail-number").waitFor()
@@ -736,7 +867,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         openFlight("LH1363")
         page.locator("#flight-detail-number").waitFor()
         page.locator("#flight-discovery-borderline_layover").waitFor()
@@ -826,7 +957,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "FRA", "KRK", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LH1364", "KRK", "FRA", "2020-05-08T17:40", "2020-05-08T19:20")
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         // Open the inbound leg explicitly: this is the arrival that generated the nearby sight suggestions.
         openFlight("LH1363")
         val question = page.locator("#flight-discovery-nearby_wonder").first()
@@ -894,11 +1025,31 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
-    fun `my flights has its filters on top and no separate history timeline`() = withFailureArtifact {
+    fun `confirmed empty history shows zero and add action`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-empty").waitFor()
+        assertEquals("0", page.locator("#flight-history-total").textContent().orEmpty().trim())
+        assertEquals(0, page.locator("#flight-history-availability").count())
+        page.locator("#open-flight-editor").waitFor()
+    }
+
+    @Test
+    fun `my flights opens on history with capture and advanced filters collapsed`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
         page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        assertEquals(0, page.getByText("Flight history timeline").count(), "The separate timeline was removed")
+        assertEquals(0, page.locator("#origin-airport-field").count(), "Capture must be closed by default")
+        assertEquals(0, page.locator("#flight-filter-year").count(), "Advanced filters must be collapsed")
+        page.locator("#flight-month-2020-05").waitFor()
+        page.locator("#flight-filter-toggle").clickCompose()
+        page.locator("#flight-filter-year").waitFor()
+        page.locator("#flight-filter-toggle").clickCompose()
+        assertEquals(0, page.locator("#flight-filter-year").count())
+        page.locator("#open-flight-editor").clickCompose()
+        page.locator("#origin-airport-field").waitFor()
+        page.locator("#close-flight-editor").clickCompose()
+        page.locator("#open-flight-editor").waitFor()
+        assertEquals(0, page.locator("#origin-airport-field").count())
         page.fillCompose("Search flights", "ZZZ")
         page.getByText("No flights match the selected filters.").waitFor()
         page.getByText("Clear filters", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -915,14 +1066,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.getByText("Remove this flight?").waitFor()
         page.getByText("Remove", Page.GetByTextOptions().setExact(true)).last().clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights") }
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         page.waitForCondition { page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).count() == 0 }
     }
 
     @Test
     fun `user searches airports selects flight and sees planned flight in travel log`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#open-flight-editor").clickCompose()
+        page.locator("#origin-airport-field").waitFor()
 
         page.fillCompose("Origin airport", "Kraków")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
@@ -946,6 +1098,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `a flight number in the first box finds the flight on a date without asking for a destination`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "TV1001")
         page.getByText("No destination needed", Page.GetByTextOptions().setExact(false)).waitFor()
         assertEquals(0, page.getByLabel("Destination airport").count(), "A flight number needs no destination field")
@@ -957,6 +1110,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `planned flight remains visible after a full browser reload`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -976,6 +1130,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `no matching route shows a calm empty state`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.fillCompose("Destination airport", "CDG")
@@ -1000,6 +1155,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
         }
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -1014,6 +1170,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `same airport cannot be used for both ends of a flight`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "KRK")
@@ -1026,7 +1183,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `form controls expose accessible names and accept text input`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#open-flight-editor").clickCompose()
+        page.locator("#origin-airport-field").waitFor()
 
         val origin = page.getByLabel("Origin airport")
         val destination = page.getByLabel("Destination airport")
@@ -1056,6 +1214,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             route.resume()
         }
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -1071,6 +1230,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `changing search criteria clears previously displayed candidates`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -1088,6 +1248,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `tapping the chosen day again clears the departure date`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.selectDate("departure-date-field", "2027-06-15")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#departure-date-field"))
             .hasText(Pattern.compile(".*2027.*"))
@@ -1098,28 +1259,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("cross-browser")
+    @Tag("mobile")
+    @Tag("smoke")
     fun `shared UI remains usable at a mobile viewport`() = withFailureArtifact {
-        val artifacts = artifactsDirectory().resolve(currentTestName)
-        bestEffortCapture {
-            context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("desktop-context-trace.zip")))
-        }
-        context.close()
-        Files.createDirectories(artifacts.resolve("video"))
-        context = browser.newContext(
-            Browser.NewContextOptions()
-                .setViewportSize(390, 844)
-                .setLocale("en-GB")
-                .setTimezoneId("Europe/Warsaw")
-                .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
-                .setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE)
-                .setRecordVideoDir(artifacts.resolve("video"))
-        )
-        context.tracing().start(com.microsoft.playwright.Tracing.StartOptions().setScreenshots(true).setSnapshots(true))
-        page = context.newPage()
-        attachBrowserDiagnostics(page, artifacts)
+        assertEquals(390, requireNotNull(page.viewportSize()).width)
+        assertEquals(844, requireNotNull(page.viewportSize()).height)
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
-        val addFlightButton = page.getByText("Add a flight")
+        page.locator("#open-flight-editor").clickCompose()
+        page.locator("#origin-airport-field").waitFor()
+        val addFlightButton = page.locator("#close-flight-editor")
         assertTrue(addFlightButton.isVisible)
         // The mobile viewport must expose the complete capture form within the app's
         // own scroll surface. Scrolling the document itself would hide the Compose canvas.
@@ -1129,6 +1277,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         departureDate.waitFor()
         assertTrue(origin.isVisible, "Origin airport must be visible at a mobile viewport")
         assertTrue(departureDate.isVisible, "Departure date must be visible at a mobile viewport")
+        // Prove the controls can receive actual pointer/keyboard input inside the
+        // Compose scroll pane, not just report visible semantics nodes.
+        page.locator("#origin-airport-field").clickComposeInMainList()
+        page.keyboard().insertText("KRK")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(origin).hasText("KRK")
+        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
+        departureDate.clickComposeInMainList()
+        page.locator("#departure-date-field-step-year").waitFor()
         val documentWidth = (page.evaluate("document.documentElement.scrollWidth") as Number).toInt()
         assertTrue(documentWidth <= 390, "The shared UI must not overflow a 390px mobile viewport (document width: $documentWidth)")
     }
@@ -1136,7 +1292,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `airport directory search opens canonical airport profile cleanly`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-airport-tools").clickCompose()
+        page.locator("#flight-history-header").waitFor()
         page.fillCompose("Search airports", "EPKK")
 
         val krkResult = page.locator("#airport-result-KRK")
@@ -1178,7 +1335,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LO3003", "KRK", "FRA", "2025-03-09T08:00", "2025-03-09T09:45")
         seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-airport-tools").clickCompose()
+        page.locator("#flight-history-header").waitFor()
         // Seeded flights lengthen the page, so the explorer's field is only in the DOM once scrolled near it.
         val searchField = page.locator("#airport-search")
         page.mouse().move(720.0, 500.0)
@@ -1211,7 +1369,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val identity = page.locator("#airport-profile-identity")
         identity.waitFor()
         page.locator("#airport-profile-country-flag").waitFor()
+        val collector = page.locator("#airport-profile-collector")
+        collector.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.waitForCondition {
+            val collectorBounds = collector.boundingBox()
             val airportBounds = identity.boundingBox()
             val weatherBounds = weatherCard.boundingBox()
             val temperature = page.locator("#airport-weather-temperature").boundingBox()
@@ -1220,7 +1381,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val gusts = page.locator("#airport-weather-gusts").boundingBox()
             val humidity = page.locator("#airport-weather-humidity").boundingBox()
             airportBounds != null && weatherBounds != null && temperature != null && feelsLike != null &&
-                wind != null && gusts != null && humidity != null &&
+                wind != null && gusts != null && humidity != null && collectorBounds != null &&
+                collectorBounds.y >= maxOf(airportBounds.y + airportBounds.height, weatherBounds.y + weatherBounds.height) - 1 &&
                 weatherBounds.x >= airportBounds.x + airportBounds.width - 1 &&
                 kotlin.math.abs(weatherBounds.y - airportBounds.y) <= 2 &&
                 weatherBounds.width < airportBounds.width &&

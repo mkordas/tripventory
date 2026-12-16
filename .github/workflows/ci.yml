@@ -92,6 +92,18 @@ jobs:
           if test -f catalogue-art/manifest.json || git cat-file -e "$BASE_SHA:catalogue-art/assignments.tsv" 2>/dev/null; then
             python3 scripts/generate-art-registry.py --check --base-ref "$BASE_SHA"
           fi
+      - name: Protect owner-approved signature artwork
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          verifier=scripts/check-approved-place-art.py
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA:$verifier" 2>/dev/null; then
+            git show "$BASE_SHA:$verifier" > "$RUNNER_TEMP/check-approved-place-art.py"
+            python3 "$RUNNER_TEMP/check-approved-place-art.py" --base-ref "$BASE_SHA"
+          else
+            python3 "$verifier"
+          fi
+
       - name: Compute job flags
         id: flags
         env:
@@ -214,26 +226,36 @@ jobs:
             bash scripts/place-art.sh validate --shard "$shard"
             echo "::endgroup::"
           done
+      - name: Render owner-approved production pack
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: bash scripts/place-art.sh sheet --shard production --out build/place-art/review/production.png
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        with:
+          name: approved-production-place-art
+          path: build/place-art/review/production.png
+          if-no-files-found: error
+          retention-days: 14
       # A stale review is precisely when reviewers need fresh renders. Keep validation
       # failing, but publish evidence even after its failure (never after cancellation).
-      - name: Render fixture contact sheet for visual review
+      - name: Render synthetic protocol fixture contact sheet
         if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
         run: bash scripts/place-art.sh sheet --shard fixtures/01 --out build/place-art/review/fixtures-01.png
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
         with:
-          name: place-art-contact-sheet
+          name: synthetic-place-art-fixture-sheet
           path: build/place-art/review/fixtures-01.png
           if-no-files-found: error
           overwrite: true
           retention-days: 14
-      - name: Prepare independent recognition review after validation failure
+      - name: Prepare synthetic fixture recognition diagnostic after validation failure
         if: ${{ failure() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
         run: bash scripts/place-art.sh recognize prepare --shard fixtures/01 --out build/place-art/recognition/fixtures-01
       - uses: actions/upload-artifact@v5
         if: ${{ failure() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
         with:
-          name: place-art-blind-review
+          name: synthetic-place-art-blind-packet
           path: |
             build/place-art/recognition/fixtures-01/blind-packet.json
             build/place-art/recognition/fixtures-01/images/
@@ -243,7 +265,7 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: ${{ failure() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
         with:
-          name: place-art-review-answer-key
+          name: synthetic-place-art-answer-key
           path: build/place-art/recognition/fixtures-01/answer-key.json
           if-no-files-found: error
           overwrite: true
@@ -450,8 +472,71 @@ jobs:
             notifications
             nodejs
             yarn
+      - name: Fingerprint production Wasm inputs
+        id: wasm-key
+        shell: bash
+        run: |
+          python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py
+          inputs="$(python3 scripts/ci-wasm-cache-key.py)"
+          runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
+          printf 'key=ci-production-wasm-v1-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
+      - name: Restore exact production Wasm distribution
+        id: wasm-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            composeApp/build/dist/wasmJs/productionExecutable/
+            composeApp/build/ci-wasm-cache-key.txt
+          key: ${{ steps.wasm-key.outputs.key }}
+      - name: Verify restored Wasm distribution
+        id: wasm-reuse
+        shell: bash
+        env:
+          CACHE_HIT: ${{ steps.wasm-cache.outputs.cache-hit }}
+          EXPECTED_KEY: ${{ steps.wasm-key.outputs.key }}
+        run: |
+          dist=composeApp/build/dist/wasmJs/productionExecutable
+          marker=composeApp/build/ci-wasm-cache-key.txt
+          reuse=false
+          if [[ "$CACHE_HIT" == true && -f "$marker" && -s "$dist/index.html" ]] &&
+             [[ "$(cat "$marker")" == "$EXPECTED_KEY" ]] &&
+             [[ -n "$(find "$dist" -type f -name '*.wasm' -size +0c -print -quit)" ]]; then
+            reuse=true
+          else
+            rm -rf "$dist" "$marker"
+          fi
+          printf 'reuse=%s\n' "$reuse" >> "$GITHUB_OUTPUT"
       - name: Build backend JAR, Compose Wasm dist, and E2E test classes
-        run: ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDistribution :e2eTest:testClasses
+        id: web-build
+        shell: bash
+        env:
+          WASM_REUSE: ${{ steps.wasm-reuse.outputs.reuse }}
+          EXPECTED_KEY: ${{ steps.wasm-key.outputs.key }}
+        run: |
+          tasks=(:backend:bootJar :e2eTest:testClasses)
+          if [[ "$WASM_REUSE" != true ]]; then
+            tasks+=(:composeApp:wasmJsBrowserDistribution)
+          fi
+          SECONDS=0
+          ./gradlew --stacktrace "${tasks[@]}"
+          printf 'Production Wasm cache reused: %s; Gradle build: %ss\n' "$WASM_REUSE" "$SECONDS" >> "$GITHUB_STEP_SUMMARY"
+          dist=composeApp/build/dist/wasmJs/productionExecutable
+          test -s "$dist/index.html"
+          test -n "$(find "$dist" -type f -name '*.wasm' -size +0c -print -quit)"
+          cacheable=false
+          if [[ "$WASM_REUSE" != true ]] && git diff --quiet HEAD --; then
+            printf '%s\n' "$EXPECTED_KEY" > composeApp/build/ci-wasm-cache-key.txt
+            cacheable=true
+          fi
+          printf 'cacheable=%s\n' "$cacheable" >> "$GITHUB_OUTPUT"
+      - name: Save production Wasm distribution from main
+        if: steps.web-build.outputs.cacheable == 'true' && steps.wasm-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            composeApp/build/dist/wasmJs/productionExecutable/
+            composeApp/build/ci-wasm-cache-key.txt
+          key: ${{ steps.wasm-key.outputs.key }}
       - name: Record exact production bundle revision
         run: |
           git rev-parse HEAD > "$RUNNER_TEMP/web-e2e-revision.txt"

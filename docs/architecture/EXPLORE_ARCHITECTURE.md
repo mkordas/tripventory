@@ -92,7 +92,10 @@ enum class Basemap { ATLAS, OSM }
 
 ### Asset format
 
-- Source: one SVG per place, `catalogue-art/places/<shard>/<artKey>.svg` (not shipped). `artKey` is the existing `illustration_key` (`sight-<slug>` / `unesco-<ref>`).
+- One SVG per place. The owner-approved production edition lives under [`catalogue-art/places/production/`](../../catalogue-art/places/production). Candidate drawings use `catalogue-art/places/<shard>/<artKey>.svg`. Canonical review resolves protected landmarks from their production file even when the registry row is still awaiting its broader catalogue review.
+- Catalogue `artKey` follows the existing `illustration_key` (`sight-<slug>` / `unesco-<ref>`). Taj Mahal has the canonical key `sight-taj-mahal`, the historic pack key `unesco-0252`, and the numeric spelling `unesco-252`. These resolve to one pack drawing and one raster cache entry. The approval manifest records the mapping and preserves the original compiled index.
+- `scripts/place-art.sh pack` compiles from the production directory for the bundled destination. Preview and protocol sources require a separate output directory. `scripts/place-art.sh sheet --shard production` reads the bundled pack and renders both states at 24, 36, 48, and 128 dp. The 36 dp sample uses the map glyph, and the light sample uses the offscreen paper palette.
+- [The production approval](../../catalogue-art/places/production/owner-approved.json) binds the three exact SVGs and the pack to PR #249. CI checks the original Git blobs and protects the approval and raster baseline against trusted main. Any replacement requires a documented owner decision and a new provenance binding. SVG geometry, the historical accent colors, and pixel checks must survive routine refactoring.
 - **Subset:** `viewBox="0 0 96 96"`; `<g id="backdrop|subject|detail|accent">` in that order; paths and basic shapes; fills and strokes by token class only (`t-ink`, `t-shade`, `t-mid`, `t-light`, `t-paper`, `t-a1`, `t-a2`); stroke widths 1.5 / 2 / 3. No gradients, filters, SVG text elements, images, scripts, external references, embedded fonts or raw colours. No captions or labels in artwork. Exception: when lettering is the physical landmark itself (currently only `sight-hollywood-sign`), original hand-drawn path outlines of the landmark may be used, subject to rights review; never use fonts or SVG text.
 - **Budget *(default, frozen by TV-890)*:** ≤ 60 paths, ≤ 1,200 path commands, ≤ 6 KB source.
 - **Accents:** up to two hues per place from the fixed 12-hue atlas palette, declared in the brief.
@@ -125,7 +128,7 @@ object PlaceArtRasterizer { fun bitmap(artKey: String, state: InkState, sizePx: 
 
 Applies to TV-837–868 and TV-872–879.
 
-1. Draw exactly the `artKey`s of your shard in the approved direction (`catalogue-art/STYLE.md`, golden set from TV-890). Before drawing, pass the shard readiness gate; follow each READY brief and fix a wrong brief in the same PR, with renewed factual review.
+1. Draw exactly the `artKey`s of your shard in the approved direction (`catalogue-art/STYLE.md`, golden set from TV-890). Before drawing, pass the shard readiness gate; follow each READY brief and fix a wrong brief in the same PR, with renewed factual review. For any of the three protected references, reuse the existing production SVG as-is and keep its pack identity.
 2. Original work only: references establish facts, they are not traced; no copying of existing illustrations, logos or the UNESCO emblem; no generated-image tracing; no template recolours.
 3. Ship in PRs of ≤ 20 places; each PR body embeds the contact sheet (`scripts/place-art.sh sheet --shard <group>/<nn>`). The ticket is `IMPLEMENTED` only when `scripts/place-art.sh validate --shard <group>/<nn>` reports 100 % `REVIEWED`.
 4. Touch only your shard's sources, its brief file, its review evidence, its registry rows and the generated pack chunks.
@@ -139,7 +142,7 @@ Applies to TV-837–868 and TV-872–879.
 | G2 distinct | validator | 32×32 glyph silhouette IoU > 0.85 flags independent pair review, not automatic rejection of genuinely similar sites; reviewed sibling exceptions require distinguishing features at ICON size |
 | G3 factual | reviewer | every must-show feature of the brief is visible and correct against the references |
 | G4 recognition | independent reviewer (another session; sees the ICON render and five names: the true one and the four nearest by category and country) | picks the true name from shuffled plausible options without seeing filenames/brief; serial/abstract motifs are tested against the brief's motif description. Record independent reviewer and failed attempts; no automatic pass from an author or validator |
-| G5 direction | owner | TV-871 approves the direction; thereafter the owner samples contact sheets in PRs |
+| G5 direction | owner | Concept #3 in PR #249 and OD-39 establishes the style. The owner samples later contact sheets against the approved production miniatures. |
 
 `place-art.sh` wraps the Gradle task `:composeApp:placeArt` (JVM target, production renderer): `validate`, `sheet` (24 / 48 / 128 dp × ghost / inked × light / dark PNG), `pack`. `--final` requires the whole edition `REVIEWED` and is the TV-817 gate. Every REVIEWED row also requires `catalogue-art/artwork-reviews/<shard>/<artKey>.json`: schemaVersion=1, artKey, svgSha256, placeSha256, briefSha256, directionSha256 (actual STYLE.md bytes), factualReviewSha256 (actual factual review JSON bytes), rendererVersion. TV-870 must verify the renderer version against the actual renderer, attach and validate G1–G4 outcomes (including independent G4 reviewer and attempt), and refuse stale evidence before marking REVIEWED. TV-817 must invoke the same checks; a matching hash alone never grants visual approval.
 

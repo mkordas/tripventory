@@ -2,6 +2,18 @@
 
 Authoritative workflow for validating place artwork, generating contact sheets, and running independent G3/G4 visual reviews under [`docs/architecture/EXPLORE_ARCHITECTURE.md#quality-gates`](../docs/architecture/EXPLORE_ARCHITECTURE.md#quality-gates).
 
+## Owner-approved artistic references
+
+Concept #3 from [PR #249](https://github.com/mkordas/tripventory/pull/249) is the art direction. Use the SVGs in [places/production](places/production) and run `scripts/place-art.sh sheet --shard production` to see the same packaged artwork used by the app. The map uses the 36 dp glyph. Compare the 24 dp silhouette, the 48 dp distinguishing features, and the plate's full composition at 128 dp.
+
+Matterhorn preserves its naturally asymmetric summit, snow and rock faces, layered Alps, and cobalt/pine palette. Taj Mahal uses a frontal axis, four distinct minarets, a bulbous dome, a pointed entrance, and teal/pine gardens and reflecting pool. The Eiffel Tower keeps its lattice, leg flare and open base arch. These three approved palettes travel with the original vectors. The existing atlas palette applies to new artwork.
+
+Keep the same geometry in ghost and inked states. Judge whether each place reads as a small collectible miniature with meaningful spatial depth and context. G1 and deterministic pixels establish technical checks. Each new artwork still needs factual and blind visual review. Record only reviews that occurred.
+
+`fixtures/` contains historical synthetic protocol inputs for testing strict validation, blind packets and renderer equivalence. Its legacy real-looking keys are retained for the historical proof. Its contact sheets and blind packets are labelled synthetic in CI. The three real landmark references and all production contact sheets come from the approved production edition.
+
+Any edit that changes one of the three protected drawings or its rendered pixels requires a fresh explicit owner decision. Record that decision against the new exact bytes and retain the prior provenance. Updating a checksum, regenerating a pack, or rewriting a fixture review cannot grant approval.
+
 ## 1. Roles and independence
 
 Three distinct responsibilities keep factual and visual gates honest:

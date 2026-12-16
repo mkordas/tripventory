@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -31,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -75,9 +75,10 @@ internal fun UiStrings.definitionLabel(action: DefinitionAction, progress: Count
 @Composable
 internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val tint = if (ui.counted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(tint.copy(alpha = 0.08f)).padding(horizontal = 12.dp, vertical = 8.dp).testTag("overview-country-definition"),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.045f)).padding(horizontal = 10.dp, vertical = 4.dp).testTag("overview-country-definition"),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -90,36 +91,40 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
                 )
             }
         }
-        if (ui.actions.isNotEmpty()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                ui.actions.forEach { option ->
-                    AssistChip(
-                        onClick = { ui.onApply(option.action) }, enabled = !ui.busy,
-                        label = { Text(option.label, style = MaterialTheme.typography.labelMedium) },
-                        modifier = Modifier.testTag("overview-country-definition-${option.action.kind.name.lowercase()}")
-                    )
-                    // Which territories a change touches: a small link next to its chip and a short scrolling list (no floating
-                    // tooltip layer, which crashed the web build).
-                    if (option.affected.isNotEmpty()) {
-                        var open by remember(option.action) { mutableStateOf(false) }
-                        TextButton(
-                            onClick = { open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                            modifier = Modifier.height(32.dp).testTag("overview-country-definition-which")
-                        ) {
-                            Text(if (open) strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_HIDE) else strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_SHOW, option.affected.size), style = MaterialTheme.typography.labelMedium)
+        if (ui.actions.isNotEmpty() || ui.compare != null) {
+            CardDetailsDisclosure("country-definition", "overview-country-definition-toggle", strings.text(UiTextWorld.OVERVIEW_COUNT_COMPARE_SAVED)) {
+                if (ui.actions.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                        ui.actions.forEach { option ->
+                            AssistChip(
+                                onClick = { focus.clearFocus(force = true); ui.onApply(option.action) }, enabled = !ui.busy,
+                                label = { Text(option.label, style = MaterialTheme.typography.labelMedium) },
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("overview-country-definition-${option.action.kind.name.lowercase()}")
+                            )
+                            // Which territories a change touches: a small link next to its chip and a short scrolling list (no floating
+                            // tooltip layer, which crashed the web build).
+                            if (option.affected.isNotEmpty()) {
+                                var open by remember(option.action) { mutableStateOf(false) }
+                                TextButton(
+                                    onClick = { focus.clearFocus(force = true); open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("overview-country-definition-which")
+                                ) {
+                                    Text(if (open) strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_HIDE) else strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_SHOW, option.affected.size), style = MaterialTheme.typography.labelMedium)
+                                }
+                                if (open) Text(
+                                    strings.text(if (option.action.kind == DefinitionAction.Kind.EXCLUDE) UiTextWorld.OVERVIEW_COUNT_REMOVES else UiTextWorld.OVERVIEW_COUNT_ADDS, option.affected.joinToString(", ")),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.fillMaxWidth().heightIn(max = 72.dp).verticalScroll(rememberScrollState()).testTag("overview-country-definition-affected")
+                                )
+                            }
                         }
-                        if (open) Text(
-                            strings.text(if (option.action.kind == DefinitionAction.Kind.EXCLUDE) UiTextWorld.OVERVIEW_COUNT_REMOVES else UiTextWorld.OVERVIEW_COUNT_ADDS, option.affected.joinToString(", ")),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.fillMaxWidth().heightIn(max = 72.dp).verticalScroll(rememberScrollState()).testTag("overview-country-definition-affected")
-                        )
                     }
                 }
+                ui.compare?.let { CountryComparePanel(it, strings) }
             }
         }
         if (ui.busy) Text(strings.text(UiTextWorld.OVERVIEW_COUNT_SAVING), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (ui.failed) Text(strings.text(UiTextWorld.OVERVIEW_COUNT_FAILED), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
-        ui.compare?.let { CountryComparePanel(it, strings) }
     }
 }
 
@@ -130,10 +135,12 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CountryComparePanel(ui: CountryCompareUi, strings: UiStrings) {
+    val triggerFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     var open by remember { mutableStateOf(false) }
     TextButton(
-        onClick = { open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-        modifier = Modifier.height(32.dp).testTag("overview-country-compare-toggle")
+        // The comparison is read-only text. Its trigger stays mounted on both transitions.
+        onClick = { triggerFocus.requestFocus(); open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+        modifier = Modifier.heightIn(min = 48.dp).focusRequester(triggerFocus).testTag("overview-country-compare-toggle")
     ) {
         Text(strings.text(if (open) UiTextWorld.OVERVIEW_COUNT_COMPARE_CLOSE else UiTextWorld.OVERVIEW_COUNT_COMPARE_OPEN), style = MaterialTheme.typography.labelLarge)
     }

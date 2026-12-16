@@ -223,8 +223,23 @@ internal data class LoadedEdition(
     val shards: Map<String, LoadedShard>,
     val placesByKey: Map<String, ArtPlaceRecord>
 ) {
+    private val approvedPackKeys: Map<String, String> by lazy {
+        val canonicalRoot = File(repoRoot, "catalogue-art").canonicalFile
+        val approval = File(artRoot, "places/production/owner-approved.json")
+        if (artRoot.canonicalFile != canonicalRoot || !approval.isFile) emptyMap()
+        else Json.parseToJsonElement(approval.readText()).jsonObject.getValue("artwork").jsonArray.associate { item ->
+            val record = item.jsonObject
+            record.getValue("canonicalKey").jsonPrimitive.content to record.getValue("packKey").jsonPrimitive.content
+        }
+    }
+
+    fun approvedSvgFile(artKey: String): File? =
+        approvedPackKeys[artKey]?.let { File(artRoot, "places/production/$it.svg") }
+
+    fun shardSvgFile(shard: String, artKey: String): File = File(artRoot, "places/$shard/$artKey.svg")
+
     fun svgFile(shard: String, artKey: String): File =
-        File(artRoot, "places/$shard/$artKey.svg")
+        approvedSvgFile(artKey) ?: shardSvgFile(shard, artKey)
 
     fun factualReviewFile(shard: String, artKey: String): File =
         File(artRoot, "reviews/$shard/$artKey.json")
