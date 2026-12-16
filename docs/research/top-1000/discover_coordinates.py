@@ -58,6 +58,13 @@ def build_index(directory, catalogue, repo_root):
             if key and label:
                 add("component:" + key, re.sub(r"\s*\(" + re.escape(key) + r"\)$", "", label),
                     "serial-component art research (review required)")
+    reviewed_names = repo_root / "docs/research/top-1000/unesco-component-names.tsv"
+    if reviewed_names.exists():
+        for row in tsv(reviewed_names, ("component_ref", "source_component_ref", "name", "source")):
+            target = "component:" + row["component_ref"]
+            if target not in catalogue or not row["name"] or not row["source_component_ref"]:
+                raise ValueError(f"Unknown or unnamed reviewed component: {target}")
+            add(target, row["name"], row["source"])
     qids = {r["wikidata_id"]: "unesco:" + r["unesco_ref"] for r in tsv(directory / "unesco-sites.tsv")
             if r["wikidata_id"]}
     return names, sources, qids
