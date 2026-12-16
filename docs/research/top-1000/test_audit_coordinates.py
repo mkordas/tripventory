@@ -85,6 +85,10 @@ class CoordinatesTest(unittest.TestCase):
         self.assertEqual([["a", "b"]], report["selected_identity_conflicts"])
         with self.assertRaises(ValueError):
             audit(pool, pool, points, {("a", "b"): "distinct"})
+        far_points = {**points, "b": p(30, 30, "unesco:1")}
+        self.assertEqual([["a", "b"]], audit(pool, pool, far_points, {})["selected_identity_conflicts"])
+        with self.assertRaises(ValueError):
+            audit(pool, pool, far_points, {("a", "b"): "distinct"})
 
     def test_reserve_pairs_do_not_block_selected_publication(self):
         pool = {k: row(k) for k in ("a", "b", "c")}
@@ -112,7 +116,12 @@ class CoordinatesTest(unittest.TestCase):
         from audit_coordinates import CATALOGUE
         catalogue = load_catalogue(CATALOGUE)
         self.assertIn("curated:matterhorn", catalogue)
-        self.assertEqual(catalogue["curated:machu-picchu"], catalogue["unesco:274"])
+        self.assertEqual(catalogue["curated:machu-picchu"].identity, catalogue["unesco:274"].identity)
+        self.assertEqual("catalogue:machu-picchu", catalogue["curated:machu-picchu"].source)
+        self.assertEqual("unesco:274", catalogue["unesco:274"].source)
+        self.assertNotEqual(catalogue["curated:everest"].countries, catalogue["unesco:120"].countries)
+        self.assertEqual("catalogue:everest", catalogue["curated:everest"].source)
+        self.assertEqual("unesco:120", catalogue["unesco:120"].source)
 
 
 if __name__ == "__main__":

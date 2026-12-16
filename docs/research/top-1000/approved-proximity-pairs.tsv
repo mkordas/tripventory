@@ -1,1 +1,21 @@
 left_id	right_id	decision	reason
+alcatraz	golden-gate-bridge	APPROVED_DISTINCT	Separate island prison complex and bridge.
+big-ben	tower-of-london	APPROVED_DISTINCT	Separate clock tower and fortress.
+blue-mosque	hagia-sophia	APPROVED_DISTINCT	Separate historic religious buildings with distinct architecture and interiors.
+buda-castle	hungarian-parliament	APPROVED_DISTINCT	Separate castle complex and parliament building.
+charles-bridge	prague-castle	APPROVED_DISTINCT	Separate bridge and castle complex.
+colosseum	st-peters-basilica	APPROVED_DISTINCT	Separate amphitheatre and basilica.
+colosseum	trevi-fountain	APPROVED_DISTINCT	Separate amphitheatre and fountain.
+eiffel-tower	louvre	APPROVED_DISTINCT	Separate observation tower and museum.
+eiffel-tower	notre-dame-paris	APPROVED_DISTINCT	Separate tower and cathedral.
+everest	lhotse	APPROVED_DISTINCT	Separate named mountain summits.
+gerlach	rysy	APPROVED_DISTINCT	Separate named mountain summits.
+grand-palace-bangkok	wat-arun	APPROVED_DISTINCT	Separate palace complex and temple across the river.
+gyeongbokgung	unesco-738	APPROVED_DISTINCT	Gyeongbokgung palace and Jongmyo ancestral shrine are distinct complexes.
+huayna-picchu	machu-picchu	APPROVED_DISTINCT	Separate summit climb and citadel visit; no automatic visit propagation.
+lincoln-memorial	white-house	APPROVED_DISTINCT	Separate memorial and executive residence.
+louvre	notre-dame-paris	APPROVED_DISTINCT	Separate museum/palace and cathedral.
+park-guell	sagrada-familia	APPROVED_DISTINCT	Separate designed park and basilica, distinct visitor experiences.
+st-peters-basilica	trevi-fountain	APPROVED_DISTINCT	Separate basilica and fountain.
+sydney-harbour-bridge	sydney-opera-house	APPROVED_DISTINCT	Separate bridge and performing arts building.
+taj-mahal	unesco-251	APPROVED_DISTINCT	Taj Mahal mausoleum and Agra Fort are distinct complexes.

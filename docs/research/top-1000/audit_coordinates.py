@@ -98,12 +98,10 @@ def load_catalogue(directory):
             raise ValueError(f"Invalid curated UNESCO mapping: {slug}")
         linked.add(ref)
         p = curated[slug]
-        if p.countries != properties[ref].countries:
-            raise ValueError(f"Curated UNESCO country mismatch: {slug}")
-        # Existing reviewed mapping identifies the same property. Reuse curated point
-        # for both IDs; no source files are rewritten.
-        canonical = Point(p.latitude, p.longitude, p.countries, "unesco:" + ref, p.source)
-        curated[slug] = properties[ref] = canonical
+        # Existing runtime linkage is an identity-review signal, not permission
+        # to overwrite either point or country set. Some links connect a flagship
+        # feature to a wider property (e.g. Everest / Sagarmatha).
+        curated[slug] = Point(p.latitude, p.longitude, p.countries, "unesco:" + ref, p.source)
     return {**{"curated:" + k: v for k, v in curated.items()},
             **{"unesco:" + k: v for k, v in properties.items()},
             **{"component:" + k: v for k, v in components.items()}}
@@ -195,12 +193,14 @@ def audit(pool, shortlist, resolved, approvals):
         identities[p.identity].append(key)
     identity_conflicts = [sorted(ids) for ids in identities.values()
                           if len(selected.intersection(ids)) > 1]
+    for pair in approvals:
+        if (pair[0] in resolved and pair[1] in resolved
+                and resolved[pair[0]].identity == resolved[pair[1]].identity):
+            raise ValueError(f"Cannot approve identical catalogue identity as distinct: {pair}")
     for left, right, meters in proximity_pairs(resolved):
         pair = left, right
         observed.add(pair)
         same = resolved[left].identity == resolved[right].identity
-        if same and pair in approvals:
-            raise ValueError(f"Cannot approve identical catalogue identity as distinct: {pair}")
         if pair in approvals:
             continue
         if left not in selected and right not in selected:
