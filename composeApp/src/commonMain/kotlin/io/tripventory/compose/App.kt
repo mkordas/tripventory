@@ -21,23 +21,18 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material.icons.Icons
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -47,7 +42,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -63,8 +57,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -77,14 +69,11 @@ import androidx.compose.foundation.layout.width
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.common.bestEffort
-import io.tripventory.shared.domain.FlightNumberInput
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
 import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.domain.AddFlightEvent.*
-import io.tripventory.shared.domain.AirportOption
-import io.tripventory.shared.domain.FlightOption
 import io.tripventory.shared.domain.FlightSearchPhase
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.AppRoute
@@ -282,6 +271,7 @@ fun App(
     DisposableEffect(controller) { onDispose { controller.close() } }
     LaunchedEffect(controller) { controller.start() }
     val state by controller.state.collectAsState()
+    val flightHistoryAvailability by controller.flightHistoryAvailability.collectAsState()
     val dashboardState by controller.dashboard.collectAsState()
     var firstAtlasDismissed by remember(accountNamespace) { mutableStateOf(false) }
     val pendingMutations by controller.pendingMutations.collectAsState()
@@ -292,7 +282,11 @@ fun App(
     var captureFocus by remember(accountNamespace) { mutableStateOf<QuickCaptureTarget?>(null) }
     var captureCheckInSearch by remember(accountNamespace) { mutableStateOf(false) }
     var captureCheckInEntity by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    var showFlightEditor by remember(accountNamespace) { mutableStateOf(false) }
+    var showFlightTools by remember(accountNamespace) { mutableStateOf(false) }
     fun clearCapture() {
+        showFlightEditor = false
+        showFlightTools = false
         capturePending = null
         captureFocus = null
         captureCheckInSearch = false
@@ -317,7 +311,9 @@ fun App(
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
     val destinationScroll = androidx.compose.runtime.saveable.rememberSaveable(selectedDestination, saver = LazyListState.Saver) { LazyListState() }
     val overviewScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
+    val flightHistoryScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
     val mainListState = when {
+        route == AppRoute.Flights -> flightHistoryScroll
         route == AppRoute.Logbook -> logbookMemory.logbookScroll
         route == AppRoute.Overview -> overviewScroll
         else -> destinationScroll
@@ -339,6 +335,7 @@ fun App(
         showQuickCapture = false
         navigate(target.route)
         capturePending = target
+        showFlightEditor = target == QuickCaptureTarget.FLIGHT
         captureCheckInSearch = target == QuickCaptureTarget.CHECK_IN
     }
     // Resolve the destination's scroll state after navigation, never the list captured by the old click handler.
@@ -391,17 +388,31 @@ fun App(
     }
     val weatherSource = rememberAirportWeatherSource()
 
-    LaunchedEffect(state.selectedOrigin, state.selectedDestination, state.departureDate) {
+    LaunchedEffect(showFlightEditor, state.selectedOrigin, state.selectedDestination, state.departureDate) {
+        if (!showFlightEditor) return@LaunchedEffect
         delay(400) // debounce: a changed key cancels this effect
         if (state.canSearch) {
             controller.executeSearch()
         }
     }
 
+    val flightFocus = androidx.compose.ui.platform.LocalFocusManager.current
+    LaunchedEffect(state.phase, controller) {
+        if (state.phase == FlightSearchPhase.SAVED && showFlightEditor) {
+            flightFocus.clearFocus(force = true)
+            showFlightEditor = false
+            captureFocus = null
+            flightHistoryScroll.requestScrollToItem(0)
+        }
+    }
+
     val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
     val needsOfflineCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
-    LaunchedEffect(airportCatalogue, accountNamespace, needsOfflineCatalogue) {
-        if (needsOfflineCatalogue && (!previewScoped || !airportCatalogue.isAvailable())) airportCatalogue.refreshInBackground()
+    val needsFlightAirportNames = selectedDestination == AppDestination.FLIGHTS
+    LaunchedEffect(airportCatalogue, accountNamespace, needsOfflineCatalogue, needsFlightAirportNames) {
+        if (needsOfflineCatalogue && (!previewScoped || !airportCatalogue.isAvailable())) {
+            airportCatalogue.refreshInBackground(immediate = needsFlightAirportNames && !airportCatalogue.isAvailable())
+        }
     }
     LaunchedEffect(placeCatalogue, accountNamespace, needsOfflineCatalogue) {
         if (needsOfflineCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
@@ -426,7 +437,7 @@ fun App(
                 val bodyWidth = maxWidth - railWidth
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
                 // Detail, logbook and Explore use header capture; other narrow screens use a dedicated dock.
-                val captureInHeader = isLogbook || route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
+                val captureInHeader = isLogbook || route == AppRoute.Flights || route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
                 val dockCapture = hasSyncConflicts || (!captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp)
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
@@ -483,8 +494,8 @@ fun App(
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = if (isLogbook) 8.dp else 20.dp, end = 20.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = if (isLogbook || route == AppRoute.Flights) 8.dp else 20.dp, end = 20.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights) 8.dp else 16.dp)
             ) {
                 if (!isLogbook && route !is AppRoute.FlightDetail) item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -496,7 +507,7 @@ fun App(
                             if (selectedDestination == AppDestination.OVERVIEW) {
                                 Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                             } else {
-                                Text(strings.text(selectedDestination.labelKey),
+                                Text(strings.text(if (route == AppRoute.Flights) UiText.MY_FLIGHTS else selectedDestination.labelKey),
                                     modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
@@ -513,6 +524,14 @@ fun App(
                                         Text(strings.text(UiTextQuickCapture.ACTION),
                                             style = MaterialTheme.typography.labelLarge,
                                             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                                if (route == AppRoute.Flights) {
+                                    IconButton(
+                                        onClick = { showQuickCapture = true },
+                                        modifier = Modifier.testTag("global-quick-capture")
+                                    ) {
+                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
                                     }
                                 }
                                 if (!expandedLayout) {
@@ -658,10 +677,7 @@ fun App(
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
                             onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
                             discoveryNavigation = DiscoveryNavigation(
-                                addFlight = {
-                                    navigateTo(AppDestination.FLIGHTS)
-                                    scope.launch { mainListState.scrollToItem(0) }
-                                },
+                                addFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
                                 addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
                                 addAirportTrip = { stops -> roadTripPrefill = stops; navigateTo(AppDestination.ROAD_TRIPS) },
                                 openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
@@ -669,140 +685,58 @@ fun App(
                         )
                     }
                 }
-                if (selectedDestination == AppDestination.FLIGHTS && route == AppRoute.Flights) {
-                item {
-                    val numberMode = FlightNumberInput.isFlightNumber(state.originInput)
-                    val showDestination = !numberMode && (state.originInput.isNotBlank() || state.selectedOrigin != null)
-                    val onOriginChange = controller::onOriginChanged
-                    val onDestinationChange = controller::onDestinationChanged
-                    val onDateChange = controller::onDepartureDateChanged
-                    val originFocus = remember { FocusRequester() }
-                    LaunchedEffect(captureFocus == QuickCaptureTarget.FLIGHT) {
-                        if (captureFocus == QuickCaptureTarget.FLIGHT) {
-                            withFrameNanos { }
-                            originFocus.requestFocus()
-                            captureFocus = null
+                if (route == AppRoute.Flights) {
+                    item("flight-history-header") {
+                        val focus = androidx.compose.ui.platform.LocalFocusManager.current
+                        FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
+                            onRetry = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
+                            onAddOrClose = {
+                                focus.clearFocus(force = true)
+                                if (showFlightEditor) {
+                                    showFlightEditor = false
+                                    captureFocus = null
+                                } else openCapture(QuickCaptureTarget.FLIGHT)
+                            },
+                            onImport = { focus.clearFocus(force = true); navigate(AppRoute.FlightImport) },
+                            onTools = {
+                                focus.clearFocus(force = true)
+                                showFlightEditor = false
+                                captureFocus = null
+                                showFlightTools = !showFlightTools
+                            })
+                    }
+                    if (showFlightEditor) {
+                        item("flight-capture-form") {
+                            FlightCaptureForm(state, controller, expandedLayout, strings,
+                                requestFocus = captureFocus == QuickCaptureTarget.FLIGHT,
+                                onFocusHandled = { captureFocus = null })
                         }
                     }
-                    Card(
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text(strings.text(UiTextAviation.FLIGHT_ADD), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                            if (expandedLayout) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    OutlinedTextField(
-                                        value = state.originInput,
-                                        onValueChange = onOriginChange,
-                                        modifier = Modifier.weight(1f).focusRequester(originFocus).testTag("origin-airport-field"),
-                                        label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
-                                        placeholder = { Text(strings.text(UiTextAviation.FLIGHT_ORIGIN_SEARCH)) },
-                                        singleLine = true
-                                    )
-                                    AnimatedVisibility(
-                                        visible = showDestination,
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        OutlinedTextField(
-                                            value = state.destinationInput,
-                                            onValueChange = onDestinationChange,
-                                            modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
-                                            label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
-                                            placeholder = { Text(strings.text(UiTextAviation.AIRPORT_SEARCH)) },
-                                            singleLine = true
-                                        )
-                                    }
-                                }
-                            } else {
-                                OutlinedTextField(
-                                    value = state.originInput,
-                                    onValueChange = onOriginChange,
-                                    modifier = Modifier.fillMaxWidth().focusRequester(originFocus).testTag("origin-airport-field"),
-                                    label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
-                                    placeholder = { Text(strings.text(UiTextAviation.FLIGHT_ORIGIN_SEARCH)) },
-                                    singleLine = true
-                                )
-                                AnimatedVisibility(visible = showDestination) {
-                                    OutlinedTextField(
-                                        value = state.destinationInput,
-                                        onValueChange = onDestinationChange,
-                                        modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
-                                        label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
-                                        placeholder = { Text(strings.text(UiTextAviation.AIRPORT_SEARCH)) },
-                                        singleLine = true
-                                    )
-                                }
-                            }
-                            StepDateField(
-                                value = state.departureDate, onValueChange = onDateChange, label = strings.text(UiText.DEPARTURE_DATE),
-                                tag = "departure-date-field", allowFuture = true, optional = false
-                            )
-                            if (numberMode) Text(strings.text(UiTextAviation.FLIGHT_NUMBER_MODE_HINT), style = MaterialTheme.typography.bodySmall)
-                            if (state.originOptions.isNotEmpty()) {
-                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    state.originOptions.forEach { airport ->
-                                        AirportSuggestion(airport) { controller.dispatch(OriginSelected(airport)) }
-                                    }
-                                }
-                            }
-                            if (state.destinationOptions.isNotEmpty()) {
-                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    state.destinationOptions.forEach { airport ->
-                                        AirportSuggestion(airport) { controller.dispatch(DestinationSelected(airport)) }
-                                    }
-                                }
-                            }
-                            if (state.phase == FlightSearchPhase.SEARCHING) {
-                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    state.errorMessage?.let { message ->
+                        item { ErrorBanner(UserFacingError(message, state.errorSupportCode)) { controller.dispatch(DismissMessage) } }
+                    }
+                    state.noticeMessage?.let { message ->
+                        item { MessageCard(message, strings, isError = false) { controller.dispatch(DismissMessage) } }
+                    }
+                    if (showFlightEditor) {
+                        if (state.phase == FlightSearchPhase.EMPTY) {
+                            item { Text(strings.text(UiText.NO_FLIGHTS), style = MaterialTheme.typography.bodyMedium) }
+                        }
+                        if (state.candidates.isNotEmpty()) {
+                            item { Text(strings.text(UiText.MATCHING_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
+                            items(state.candidates, key = { it.candidateId }) { option ->
+                                FlightCandidateCard(option, state.phase == FlightSearchPhase.SELECTING, strings) { controller.addFlight(option) }
                             }
                         }
+                        item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                     }
-                }
-                state.errorMessage?.let { message ->
-                    item { ErrorBanner(UserFacingError(message, state.errorSupportCode)) { controller.dispatch(DismissMessage) } }
-                }
-                state.noticeMessage?.let { message ->
-                    item { MessageCard(message, strings, isError = false) { controller.dispatch(DismissMessage) } }
-                }
-                if (state.phase == FlightSearchPhase.EMPTY) {
-                    item { Text(strings.text(UiText.NO_FLIGHTS), style = MaterialTheme.typography.bodyMedium) }
-                }
-                if (state.candidates.isNotEmpty()) {
-                    item { Text(strings.text(UiText.MATCHING_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
-                    items(state.candidates, key = { it.candidateId }) { option ->
-                        FlightCandidateCard(option, state.phase == FlightSearchPhase.SELECTING, strings) { controller.addFlight(option) }
+                    if (showFlightTools) {
+                        item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
+                        item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations, activeAircraftTypeApi, activeTravelDataApi, activeRoadTripApi) }
+                        item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }) }
                     }
-                }
-                if (state.savedFlights.isNotEmpty()) {
-                    val countryOf = { iata: String -> airportsByIata[iata]?.countryName }
-                    val shown = flightFilter.apply(state.savedFlights, countryOf)
-                    item { Text(strings.text(UiText.MY_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
-                    item { FlightListFilterBar(state.savedFlights, flightFilter, countryOf, strings) { flightFilter = it } }
-                    if (flightFilter.hasActiveFilters) {
-                        item { Text(if (shown.isEmpty()) strings.text(UiTextAviation.FLIGHT_TIMELINE_EMPTY_FILTERED) else strings.text(UiTextAviation.FLIGHT_TIMELINE_COUNT_SUMMARY, shown.size, state.savedFlights.size), style = MaterialTheme.typography.labelMedium) }
-                    }
-                    items(shown, key = { it.id }) { flight ->
-                        FlightListItem(flight, airportsByIata, strings) { navigate(AppRoute.FlightDetail(flight.id)) }
-                    }
-                }
-                item {
-                    OutlinedButton(
-                        onClick = { navigate(AppRoute.FlightImport) },
-                        modifier = Modifier.testTag("open-flight-import")
-                    ) { Text(strings.text(UiTextAviation.IMPORT_FLIGHTS)) }
-                }
-                item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
-                item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations, activeAircraftTypeApi, activeTravelDataApi, activeRoadTripApi) }
-                item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }) }
+                    flightHistoryItems(state.savedFlights, flightHistoryAvailability, airportsByIata, flightFilter, strings,
+                        onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) })
                 }
                 (route as? AppRoute.RoadTripDetail)?.let { detail ->
                     item {
