@@ -97,15 +97,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val methodToggle = page.locator("#rarest-airport-method-toggle")
         val method = page.locator("#rarest-airport-method")
         assertEquals(0, method.count(), "Ranking explanation starts collapsed")
-        methodToggle.clickCompose(bottomInset = 160.0)
+        methodToggle.clickComposeInMainList()
         method.waitFor()
-        methodToggle.clickCompose(bottomInset = 160.0)
+        methodToggle.clickComposeInMainList()
         method.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         if (evidenceRequested("rarest-airport-summary-phone")) {
             card.scrollComposeIntoView(bottomInset = 160.0)
             captureEvidence("rarest-airport-summary-phone")
         }
-        toggle.clickCompose(bottomInset = 112.0)
+        toggle.clickComposeInMainList()
         counts.waitFor()
         assertEquals(1, state.count(), "Expansion must not duplicate collector state")
         assertTrue(counts.innerText().contains("Take-offs 1"))
@@ -114,7 +114,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             card.scrollComposeIntoView(bottomInset = 160.0)
             captureEvidence("rarest-airport-expanded-phone")
         }
-        toggle.clickCompose(bottomInset = 112.0)
+        toggle.clickComposeInMainList()
         counts.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         state.waitFor()
         assertEquals("Visited by air", state.innerText())

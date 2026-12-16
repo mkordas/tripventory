@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -40,13 +39,14 @@ internal fun CardDetailsDisclosure(
 ) {
     val strings = LocalUiStrings.current
     val triggerFocus = remember(identity) { FocusRequester() }
-    var contentHasFocus by remember(identity) { mutableStateOf(false) }
     var expanded by remember(identity) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TextButton(
             onClick = {
-                // The trigger remains mounted. Preserve keyboard focus; only rescue focus from a removed descendant.
-                if (expanded && contentHasFocus) triggerFocus.requestFocus()
+                // The trigger remains mounted. Keep actual Compose focus here, including when
+                // activation came through a pointer or an accessibility action instead of a key.
+                // This also moves focus out of a descendant before its subtree is removed.
+                triggerFocus.requestFocus()
                 expanded = !expanded
             },
             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
@@ -63,7 +63,7 @@ internal fun CardDetailsDisclosure(
             }
         }
         if (expanded) Column(
-            Modifier.fillMaxWidth().onFocusChanged { contentHasFocus = it.hasFocus }.focusGroup().testTag("$tag-content"),
+            Modifier.fillMaxWidth().focusGroup().testTag("$tag-content"),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) { content() }
     }

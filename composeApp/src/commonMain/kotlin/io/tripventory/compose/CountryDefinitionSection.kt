@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -134,11 +135,12 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CountryComparePanel(ui: CountryCompareUi, strings: UiStrings) {
-    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val triggerFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     var open by remember { mutableStateOf(false) }
     TextButton(
-        onClick = { focus.clearFocus(force = true); open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-        modifier = Modifier.heightIn(min = 48.dp).testTag("overview-country-compare-toggle")
+        // The comparison is read-only text. Its trigger stays mounted on both transitions.
+        onClick = { triggerFocus.requestFocus(); open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+        modifier = Modifier.heightIn(min = 48.dp).focusRequester(triggerFocus).testTag("overview-country-compare-toggle")
     ) {
         Text(strings.text(if (open) UiTextWorld.OVERVIEW_COUNT_COMPARE_CLOSE else UiTextWorld.OVERVIEW_COUNT_COMPARE_OPEN), style = MaterialTheme.typography.labelLarge)
     }

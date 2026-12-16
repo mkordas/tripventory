@@ -850,24 +850,31 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#overview-country-compare-toggle").count(), "Definition tools start collapsed")
         val definitionToggle = page.locator("#overview-country-definition-toggle")
         val definitionContent = page.locator("#overview-country-definition-toggle-content")
-        definitionToggle.scrollComposeIntoView()
-        definitionToggle.focus()
-        page.keyboard().press("Enter")
+        // A DOM .focus() on the semantics overlay does not establish Compose canvas focus.
+        // Establish focus via a real pointer activation, then exercise the actual keyboard
+        // behavior without moving focus programmatically between keys.
+        definitionToggle.clickComposeInMainList()
         definitionContent.waitFor()
-        // Check the actual DOM focus, not a matching (potentially null) accessible label.
-        fun hasFocus(target: Locator): Boolean =
-            target.evaluate("element => element === document.activeElement || element.contains(document.activeElement)") as Boolean
-        page.waitForCondition { hasFocus(definitionToggle) }
-        page.keyboard().press("Tab")
-        page.waitForCondition { hasFocus(definitionContent) }
-        page.keyboard().press("Shift+Tab")
-        page.waitForCondition { hasFocus(definitionToggle) }
         page.keyboard().press("Space")
         definitionContent.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        page.waitForCondition { hasFocus(definitionToggle) }
-        definitionToggle.clickComposeInMainList()
+        page.keyboard().press("Enter")
+        definitionContent.waitFor()
+        // Italy has no quick definition switches: Tab must enter the read-only comparison.
+        assertEquals(0, definitionContent.locator("[id^='overview-country-definition-']").count(),
+            "Keyboard fixture must have only the comparison action")
+        page.keyboard().press("Tab")
+        page.keyboard().press("Enter")
+        val compare = page.locator("#overview-country-compare")
+        compare.waitFor()
+        page.keyboard().press("Space")
+        compare.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.keyboard().press("Shift+Tab")
+        page.keyboard().press("Space")
+        definitionContent.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.keyboard().press("Enter")
+        definitionContent.waitFor()
         page.locator("#overview-country-compare-toggle").clickComposeInMainList()
-        page.locator("#overview-country-compare").waitFor()
+        compare.waitFor()
         assertEquals(0, page.locator("#overview-country-compare-unavailable").count())
         page.locator("#overview-country-compare-saved").waitFor()
         page.locator("#overview-country-compare-other").waitFor()
