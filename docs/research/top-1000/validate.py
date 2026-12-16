@@ -18,6 +18,50 @@ SCORES = {Decimal(i) / 2 for i in range(21)}
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 TAG_DEFINITIONS = json.loads(Path(__file__).with_name("tags.json").read_text(encoding="utf-8"))
 
+def build_tag_ancestors(definitions, parents):
+    """Validate a DAG and compute inclusive transitive ancestry for each tag."""
+    if not isinstance(parents, dict):
+        raise ValueError("Tag parents must be an object")
+    for child, direct in parents.items():
+        if child not in definitions:
+            raise ValueError(f"Unknown child tag: {child}")
+        if (not isinstance(direct, list) or not direct
+                or any(not isinstance(parent, str) or parent not in definitions for parent in direct)
+                or len(set(direct)) != len(direct)):
+            raise ValueError(f"Invalid parents for tag: {child}")
+    ancestors = {}
+    visiting = set()
+
+    def visit(tag):
+        if tag in visiting:
+            raise ValueError(f"Cycle in tag hierarchy: {tag}")
+        if tag not in ancestors:
+            visiting.add(tag)
+            expanded = {tag}
+            for parent in parents.get(tag, []):
+                expanded.update(visit(parent))
+            visiting.remove(tag)
+            ancestors[tag] = frozenset(expanded)
+        return ancestors[tag]
+
+    for tag in definitions:
+        visit(tag)
+    return ancestors
+
+
+TAG_ANCESTORS = build_tag_ancestors(
+    TAG_DEFINITIONS,
+    json.loads(Path(__file__).with_name("tag-parents.json").read_text(encoding="utf-8")),
+)
+
+
+def expand_tags(value):
+    """Return explicit tags and all inherited parents; blank and '-' are empty."""
+    if value in ("", "-"):
+        return frozenset()
+    return frozenset(parent for tag in value.split("|") for parent in TAG_ANCESTORS[tag])
+
+
 
 
 def normalized(value):

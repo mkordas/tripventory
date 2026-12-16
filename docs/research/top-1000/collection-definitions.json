@@ -382,5 +382,55 @@
         "shinto-shrine"
       ]
     }
+  },
+  {
+    "id": "world-top-10-temples",
+    "name": "Top 10 Temples and Places of Worship",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "temple"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-basilicas",
+    "name": "Top 10 Basilicas",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "basilica"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-jain-temples",
+    "name": "Top 10 Jain Temples",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "jain-temple"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-sikh-gurdwaras",
+    "name": "Top 10 Sikh Gurdwaras",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "sikh-gurdwara"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-ancient-temples",
+    "name": "Top 25 Ancient Temples",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "ancient-temple"
+      ]
+    }
   }
 ]

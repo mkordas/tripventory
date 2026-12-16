@@ -6,7 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 import sys
 
-from validate import FIELDS, TAG_DEFINITIONS, SLUG, inspect_shortlist, read_rows, total
+from validate import TAG_DEFINITIONS, SLUG, expand_tags, inspect_shortlist, read_rows, total
 
 ROOT = Path(__file__).parent
 CATEGORIES = {"CANYON", "CAVE", "DESERT", "ISLAND", "LANDMARK", "MIXED_SITE",
@@ -46,7 +46,7 @@ def validate_definitions(definitions):
 
 
 def matches(row, f):
-    tags = set(row[-1].split("|")) if row[-1] not in ("", "-") else set()
+    tags = expand_tags(row[-1])
     checks = []
     if "categories" in f:
         checks.append(row[3] in f["categories"])

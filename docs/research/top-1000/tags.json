@@ -32,5 +32,11 @@
   "church": "Named Christian church or basilica, including cathedrals with that identity.",
   "hindu-temple": "Named Hindu temple or bounded Hindu temple complex.",
   "synagogue": "Named synagogue as a distinct visitor subject.",
-  "shinto-shrine": "Named Shinto shrine as a distinct visitor subject."
+  "shinto-shrine": "Named Shinto shrine as a distinct visitor subject.",
+  "temple": "Distinct place of worship across religious traditions, including historic or archaeological temples, not merely a tomb or monastic residence.",
+  "basilica": "Named Christian basilica; exclude secular Roman basilicas and sites with only a misleading name.",
+  "jain-temple": "Named Jain temple or bounded Jain temple complex.",
+  "sikh-gurdwara": "Named Sikh gurdwara as a distinct visitor subject.",
+  "ancient-temple": "Named archaeological temple or temple complex of an ancient religious tradition.",
+  "religious-shrine": "Named religious shrine not more specifically classified."
 }

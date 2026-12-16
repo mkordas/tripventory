@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from generate_collections import build, matches, validate_definitions
+from validate import build_tag_ancestors
 
 
 def row(key, tags, score="8", category="LANDMARK", country="USA", source=None):
@@ -65,6 +66,34 @@ class CollectionsTest(unittest.TestCase):
     def test_editorial_source_gate(self):
         with self.assertRaises(ValueError):
             build([row("a", "bridge", source="nomination:editorial")], [definition(1)], "edition-1")
+
+
+    def test_transitive_inheritance_and_no_reverse_inference(self):
+        synagogue = row("s", "synagogue")
+        self.assertTrue(matches(synagogue, {"tags_all": ["synagogue", "temple", "sacred-architecture"]}))
+        self.assertFalse(matches(synagogue, {"tags_any": ["church", "mosque"]}))
+        self.assertTrue(matches(row("c", "cathedral"), {"tags_all": ["church", "temple"]}))
+        self.assertFalse(matches(row("t", "temple"), {"tags_any": ["synagogue"]}))
+        self.assertFalse(matches(row("m", "mausoleum"), {"tags_any": ["temple"]}))
+        self.assertFalse(matches(row("a", "monastery"), {"tags_any": ["temple"]}))
+
+    def test_multiple_parents_and_single_membership(self):
+        ancient = row("a", "ancient-temple")
+        self.assertTrue(matches(ancient, {"tags_all": ["archaeology", "temple", "sacred-architecture"]}))
+        d = definition(1, tags_any=["temple", "sacred-architecture"])
+        result = build([ancient], [d], "edition-1")
+        self.assertEqual(["a"], [x["id"] for x in result["collections"][0]["members"]])
+        self.assertEqual(1, result["collections"][0]["eligible"])
+
+    def test_hierarchy_validation(self):
+        definitions = {"a": "", "b": "", "c": ""}
+        self.assertEqual(frozenset({"a", "b", "c"}),
+                         build_tag_ancestors(definitions, {"a": ["b", "c"]})["a"])
+        for invalid in ({"a": ["missing"]}, {"missing": ["a"]},
+                        {"a": ["a"]}, {"a": ["b"], "b": ["a"]},
+                        {"a": ["b", "b"]}, {"a": "b"}, {"a": []}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                build_tag_ancestors(definitions, invalid)
 
 
 if __name__ == "__main__":

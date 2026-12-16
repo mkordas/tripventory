@@ -1,0 +1,48 @@
+{
+  "temple": [
+    "sacred-architecture"
+  ],
+  "church": [
+    "temple"
+  ],
+  "cathedral": [
+    "church"
+  ],
+  "basilica": [
+    "church"
+  ],
+  "mosque": [
+    "temple"
+  ],
+  "synagogue": [
+    "temple"
+  ],
+  "buddhist-temple": [
+    "temple"
+  ],
+  "hindu-temple": [
+    "temple"
+  ],
+  "jain-temple": [
+    "temple"
+  ],
+  "sikh-gurdwara": [
+    "temple"
+  ],
+  "ancient-temple": [
+    "temple",
+    "archaeology"
+  ],
+  "religious-shrine": [
+    "temple"
+  ],
+  "shinto-shrine": [
+    "religious-shrine"
+  ],
+  "monastery": [
+    "sacred-architecture"
+  ],
+  "mausoleum": [
+    "sacred-architecture"
+  ]
+}
