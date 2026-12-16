@@ -117,5 +117,16 @@ class CollectionsTest(unittest.TestCase):
         self.assertFalse(matches(row("a", "ancient-theatre"), {"tags_any": ["opera-house", "performing-arts-venue"]}))
         self.assertFalse(matches(row("o", "observatory"), {"tags_any": ["observation-tower"]}))
 
+
+    def test_wildlife_experience_hierarchy(self):
+        self.assertTrue(matches(row("w", "whale-shark-watching"), {"tags_all": ["shark-watching", "marine-wildlife", "wildlife-site"]}))
+        self.assertFalse(matches(row("w", "whale-shark-watching"), {"tags_any": ["whale-watching", "cetacean-watching", "dive-site"]}))
+        self.assertTrue(matches(row("p", "penguin-colony"), {"tags_all": ["birdwatching", "seabird-colony", "wildlife-site"]}))
+        self.assertTrue(matches(row("g", "gorilla-watching"), {"tags_all": ["primate-watching", "wildlife-site"]}))
+        self.assertFalse(matches(row("g", "gorilla-watching"), {"tags_any": ["wildlife-conservation-centre", "safari-site"]}))
+        self.assertTrue(matches(row("d", "wreck-dive"), {"tags_all": ["dive-site", "underwater-site"]}))
+        self.assertFalse(matches(row("r", "coral-reef"), {"tags_any": ["dive-site"]}))
+        self.assertTrue(matches(row("i", "ice-phenomenon"), {"tags_all": ["natural-phenomenon", "ice-feature", "natural-wonder"]}))
+
 if __name__ == "__main__":
     unittest.main()

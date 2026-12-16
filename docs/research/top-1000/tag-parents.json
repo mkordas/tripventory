@@ -240,5 +240,93 @@
   "shopping-arcade": [
     "architecture",
     "urban-site"
+  ],
+  "terrestrial-wildlife": [
+    "wildlife-site"
+  ],
+  "marine-wildlife": [
+    "wildlife-site"
+  ],
+  "primate-watching": [
+    "wildlife-site"
+  ],
+  "gorilla-watching": [
+    "primate-watching"
+  ],
+  "chimpanzee-watching": [
+    "primate-watching"
+  ],
+  "orangutan-watching": [
+    "primate-watching"
+  ],
+  "birdwatching": [
+    "wildlife-site"
+  ],
+  "seabird-colony": [
+    "birdwatching"
+  ],
+  "penguin-colony": [
+    "seabird-colony"
+  ],
+  "cetacean-watching": [
+    "wildlife-site"
+  ],
+  "whale-watching": [
+    "cetacean-watching"
+  ],
+  "dolphin-watching": [
+    "cetacean-watching"
+  ],
+  "shark-watching": [
+    "marine-wildlife"
+  ],
+  "whale-shark-watching": [
+    "shark-watching"
+  ],
+  "ray-watching": [
+    "marine-wildlife"
+  ],
+  "pinniped-watching": [
+    "wildlife-site"
+  ],
+  "turtle-watching": [
+    "wildlife-site"
+  ],
+  "wildlife-migration": [
+    "wildlife-site"
+  ],
+  "wildlife-conservation-centre": [
+    "wildlife-site"
+  ],
+  "safari-site": [
+    "terrestrial-wildlife"
+  ],
+  "dive-site": [
+    "underwater-site"
+  ],
+  "wreck-dive": [
+    "dive-site"
+  ],
+  "natural-phenomenon": [
+    "natural-wonder"
+  ],
+  "bioluminescence-site": [
+    "natural-phenomenon"
+  ],
+  "atmospheric-phenomenon": [
+    "natural-phenomenon"
+  ],
+  "lightning-site": [
+    "atmospheric-phenomenon"
+  ],
+  "unusual-water-colour": [
+    "natural-phenomenon"
+  ],
+  "ice-phenomenon": [
+    "natural-phenomenon",
+    "ice-feature"
+  ],
+  "sinkhole": [
+    "geology"
   ]
 }

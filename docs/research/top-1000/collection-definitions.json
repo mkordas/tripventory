@@ -903,5 +903,295 @@
         "market"
       ]
     }
+  },
+  {
+    "id": "world-top-50-wildlife-sites",
+    "name": "Top 50 Wildlife Sites",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "wildlife-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-terrestrial-wildlife",
+    "name": "Top 25 Terrestrial Wildlife Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "terrestrial-wildlife"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-marine-wildlife",
+    "name": "Top 25 Marine Wildlife Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "marine-wildlife"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-primate-sites",
+    "name": "Top 10 Primate Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "primate-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-gorilla-sites",
+    "name": "Top 5 Gorilla Watching Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "gorilla-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-chimpanzee-sites",
+    "name": "Top 5 Chimpanzee Watching Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "chimpanzee-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-orangutan-sites",
+    "name": "Top 5 Orangutan Watching Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "orangutan-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-birdwatching-sites",
+    "name": "Top 20 Birdwatching Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "birdwatching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-penguin-colonies",
+    "name": "Top 10 Penguin Colonies",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "penguin-colony"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-seabird-colonies",
+    "name": "Top 10 Seabird Colonies",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "seabird-colony"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-cetacean-sites",
+    "name": "Top 20 Cetacean Watching Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "cetacean-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-whale-watching",
+    "name": "Top 10 Whale Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "whale-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-dolphin-watching",
+    "name": "Top 10 Dolphin Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "dolphin-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-shark-watching",
+    "name": "Top 10 Shark Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "shark-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-whale-shark-watching",
+    "name": "Top 10 Whale Shark Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "whale-shark-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-ray-watching",
+    "name": "Top 10 Ray Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "ray-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-pinniped-sites",
+    "name": "Top 10 Seal and Sea Lion Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "pinniped-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-turtle-sites",
+    "name": "Top 10 Turtle Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "turtle-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-wildlife-migrations",
+    "name": "Top 10 Wildlife Migration Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "wildlife-migration"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-conservation-centres",
+    "name": "Top 10 Wildlife Conservation Centres",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "wildlife-conservation-centre"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-safari-sites",
+    "name": "Top 20 Safari Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "safari-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-underwater-sites",
+    "name": "Top 25 Underwater Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "underwater-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-dive-sites",
+    "name": "Top 25 Dive Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "dive-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-wreck-dives",
+    "name": "Top 10 Wreck Dive Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "wreck-dive"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-natural-phenomena",
+    "name": "Top 25 Natural Phenomenon Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "natural-phenomenon"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-bioluminescence-sites",
+    "name": "Top 10 Bioluminescence Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "bioluminescence-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-atmospheric-phenomena",
+    "name": "Top 10 Atmospheric Phenomenon Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "atmospheric-phenomenon"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-unusual-water-colour",
+    "name": "Top 10 Unusual Water Colour Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "unusual-water-colour"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-sinkholes",
+    "name": "Top 10 Sinkholes and Cenotes",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "sinkhole"
+      ]
+    }
   }
 ]

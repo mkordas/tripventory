@@ -437,7 +437,7 @@ bom-jesus-do-monte	Bom Jesus do Monte	PRT	LANDMARK	nomination:editorial
 bomburu-ella	Bomburu Ella	LKA	NATURAL_SITE	nomination:editorial							
 bomdila-monastery	Bomdila Monastery	IND	LANDMARK	nomination:editorial							
 bonampak-murals	Bonampak Murals	MEX	LANDMARK	nomination:editorial							
-bonaventure-island-gannet-colony	Bonaventure Island Gannet Colony	CAN	NATURAL_SITE	nomination:editorial							
+bonaventure-island-gannet-colony	Bonaventure Island Gannet Colony	CAN	NATURAL_SITE	nomination:editorial							seabird-colony
 bongeunsa-temple	Bongeunsa Temple	KOR	LANDMARK	nomination:editorial							
 bongjeongsa-temple	Bongjeongsa Temple	KOR	LANDMARK	nomination:editorial							
 bonito-rio-da-prata	Bonito Rio da Prata	BRA	NATURAL_SITE	nomination:editorial							
@@ -1356,7 +1356,7 @@ grandfather-mountain	Grandfather Mountain	USA	NATURAL_SITE	nomination:editorial
 grands-jardins-national-park	Grands-Jardins National Park	CAN	NATURAL_SITE	nomination:editorial							
 grasslands-national-park	Grasslands National Park	CAN	NATURAL_SITE	nomination:editorial							
 great-basin-national-park	Great Basin National Park	USA	NATURAL_SITE	https://www.nps.gov/grba/index.htm							
-great-bear-rainforest	Great Bear Rainforest	CAN	NATURAL_SITE	nomination:editorial							
+great-bear-rainforest	Great Bear Rainforest	CAN	NATURAL_SITE	nomination:editorial							terrestrial-wildlife
 great-gobi-a-protected-area	Great Gobi A Protected Area	MNG	NATURAL_SITE	nomination:editorial							
 great-himalayan-national-park	Great Himalayan National Park	IND	NATURAL_SITE	https://whc.unesco.org/en/list/1406/							
 great-sand-dunes-national-park	Great Sand Dunes National Park	USA	NATURAL_SITE	https://www.nps.gov/grsa/index.htm							
@@ -1681,7 +1681,7 @@ isla-de-la-luna	Isla de la Luna	BOL	NATURAL_SITE	nomination:editorial
 isla-de-la-plata	Isla de la Plata	ECU	NATURAL_SITE	nomination:editorial							
 isla-del-coco	Isla del Coco	CRI	NATURAL_SITE	nomination:editorial							
 isla-incahuasi	Isla Incahuasi	BOL	NATURAL_SITE	nomination:editorial							
-isla-martillo-penguins	Isla Martillo Penguins	ARG	NATURAL_SITE	nomination:editorial							
+isla-martillo-penguins	Isla Martillo Penguins	ARG	NATURAL_SITE	nomination:editorial							penguin-colony
 isla-mujeres-playa-norte	Isla Mujeres Playa Norte	MEX	NATURAL_SITE	nomination:editorial							
 isla-victoria-arrayanes-forest	Isla Victoria Arrayanes Forest	ARG	NATURAL_SITE	nomination:editorial							
 islam-khoja-minaret	Islam Khoja Minaret	UZB	LANDMARK	nomination:editorial							
@@ -2349,7 +2349,7 @@ lulusar-lake	Lulusar Lake	PAK	NATURAL_SITE	nomination:editorial
 lumbini-maya-devi-temple	Lumbini Maya Devi Temple	NPL	LANDMARK	nomination:editorial							buddhist-temple
 lunana-snowman-trek	Lunana Snowman Trek	BTN	NATURAL_SITE	nomination:editorial							
 lunenburg-waterfront	Lunenburg Waterfront	CAN	NATURAL_SITE	nomination:editorial							
-lunga-puffins	Lunga Puffins	GBR	NATURAL_SITE	nomination:editorial							
+lunga-puffins	Lunga Puffins	GBR	NATURAL_SITE	nomination:editorial							seabird-colony
 luntai-desert	Luntai Desert	CHN	NATURAL_SITE	nomination:editorial							
 lunugamvehera-national-park	Lunugamvehera National Park	LKA	NATURAL_SITE	nomination:editorial							
 luoping-rapeseed-fields	Luoping Rapeseed Fields	CHN	NATURAL_SITE	nomination:editorial							
@@ -2368,7 +2368,7 @@ madmaheshwar-valley	Madmaheshwar Valley	IND	NATURAL_SITE	nomination:editorial
 madu-river-mangroves	Madu River Mangroves	LKA	NATURAL_SITE	nomination:editorial							
 madurai-meenakshi-temple	Madurai Meenakshi Temple	IND	LANDMARK	nomination:editorial							
 maduru-oya-national-park	Maduru Oya National Park	LKA	NATURAL_SITE	nomination:editorial							
-magdalena-island-penguins	Magdalena Island Penguins	CHL	NATURAL_SITE	nomination:editorial							
+magdalena-island-penguins	Magdalena Island Penguins	CHL	NATURAL_SITE	nomination:editorial							penguin-colony
 magnetic-hill-ladakh	Magnetic Hill Ladakh	IND	NATURAL_SITE	nomination:editorial							
 magod-falls	Magod Falls	IND	NATURAL_SITE	nomination:editorial							
 magoksa-temple	Magoksa Temple	KOR	LANDMARK	nomination:editorial							
@@ -2571,7 +2571,7 @@ minnehaha-falls	Minnehaha Falls	USA	NATURAL_SITE	nomination:editorial
 minneriya-elephant-gathering	Minneriya Elephant Gathering	LKA	NATURAL_SITE	nomination:editorial							
 mirador-condor-torres-del-paine	Mirador Cóndor Torres del Paine	CHL	NATURAL_SITE	nomination:editorial							
 mirissa-coconut-tree-hill	Mirissa Coconut Tree Hill	LKA	NATURAL_SITE	nomination:editorial							
-mirissa-whale-waters	Mirissa Whale Waters	LKA	NATURAL_SITE	nomination:editorial							
+mirissa-whale-waters	Mirissa Whale Waters	LKA	NATURAL_SITE	nomination:editorial							whale-watching
 mirjan-fort	Mirjan Fort	IND	LANDMARK	nomination:editorial							
 misfat-al-abriyeen	Misfat Al Abriyeen	OMN	LANDMARK	nomination:editorial							
 mishima-skywalk	Mishima Skywalk	JPN	LANDMARK	nomination:editorial							
@@ -2912,7 +2912,7 @@ ojos-del-caburgua	Ojos del Caburgua	CHL	NATURAL_SITE	nomination:editorial
 ojos-del-salado	Ojos del Salado	ARG|CHL	VOLCANO	https://volcano.si.edu/volcano.cfm?lang=en&vn=355130							
 ojos-del-salar	Ojos del Salar	CHL	NATURAL_SITE	nomination:editorial							
 okama-crater-lake	Okama Crater Lake	JPN	NATURAL_SITE	nomination:editorial							
-okanagan-spotted-lake	Okanagan Spotted Lake	CAN	NATURAL_SITE	nomination:editorial							lake
+okanagan-spotted-lake	Okanagan Spotted Lake	CAN	NATURAL_SITE	nomination:editorial							lake|unusual-water-colour
 okanda-beach	Okanda Beach	LKA	NATURAL_SITE	nomination:editorial							
 okayama-korakuen-garden	Okayama Korakuen Garden	JPN	LANDMARK	nomination:editorial							
 okefenokee-swamp	Okefenokee Swamp	USA	NATURAL_SITE	https://www.fws.gov/locations/okefenokee-national-wildlife-refuge							
@@ -3040,7 +3040,7 @@ pangsau-pass	Pangsau Pass	IND	NATURAL_SITE	nomination:editorial
 panjin-red-beach	Panjin Red Beach	CHN	NATURAL_SITE	nomination:editorial							
 panlong-ancient-road	Panlong Ancient Road	CHN	NATURAL_SITE	nomination:editorial							
 panna-meena-ka-kund	Panna Meena ka Kund	IND	LANDMARK	nomination:editorial							
-pantanal-transpantaneira	Pantanal Transpantaneira	BRA	NATURAL_SITE	nomination:editorial							
+pantanal-transpantaneira	Pantanal Transpantaneira	BRA	NATURAL_SITE	nomination:editorial							safari-site
 pantheon-rome	Pantheon Rome	ITA	LANDMARK	https://whc.unesco.org/en/list/91/							
 papakolea-green-sand-beach	Papakōlea Green Sand Beach	USA	NATURAL_SITE	nomination:editorial							beach
 papallacta-hot-springs	Papallacta Hot Springs	ECU	NATURAL_SITE	nomination:editorial							
@@ -3876,7 +3876,7 @@ tabriz-blue-mosque	Tabriz Blue Mosque	IRN	LANDMARK	nomination:editorial
 tabriz-historic-bazaar	Tabriz Historic Bazaar	IRN	LANDMARK	nomination:editorial							
 tabuk-wadi-tayyib-al-ism	Tabuk Wadi Tayyib Al Ism	SAU	NATURAL_SITE	nomination:editorial							
 tadiandamol-peak	Tadiandamol Peak	IND	NATURAL_SITE	nomination:editorial							
-tadoussac-whale-watching-bay	Tadoussac Whale Watching Bay	CAN	NATURAL_SITE	nomination:editorial							
+tadoussac-whale-watching-bay	Tadoussac Whale Watching Bay	CAN	NATURAL_SITE	nomination:editorial							whale-watching
 taebaeksan-mountain	Taebaeksan Mountain	KOR	NATURAL_SITE	nomination:editorial							
 taejongdae	Taejongdae	KOR	LANDMARK	nomination:editorial							
 tagong-grassland	Tagong Grassland	CHN	NATURAL_SITE	nomination:editorial							
