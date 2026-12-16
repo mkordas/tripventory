@@ -4,6 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -35,19 +39,28 @@ internal fun FlightListFilterBar(
     strings: UiStrings,
     onChange: (SavedFlightFilter) -> Unit
 ) {
+    var expanded by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
+    val selectedCount = listOf(filter.year, filter.airline, filter.from, filter.to, filter.airport, filter.country, filter.status, filter.aircraft).count { it != null }
     val all = strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_ALL)
     val countries = remember(flights, countryOf) {
         SavedFlightFilter.airports(flights).mapNotNull(countryOf).distinct().sorted()
     }
     androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().testTag("flight-filters")) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = filter.query,
             onValueChange = { onChange(filter.copy(query = it)) },
             label = { Text(strings.text(UiTextAviation.FLIGHT_FILTER_SEARCH)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("flight-filter-search")
+            modifier = Modifier.weight(1f).testTag("flight-filter-search")
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        OutlinedButton(onClick = { focus.clearFocus(force = true); expanded = !expanded }, modifier = Modifier.testTag("flight-filter-toggle")) {
+            val label = strings.text("flight.list.filters")
+            Text(if (selectedCount == 0) label else "$label ($selectedCount)")
+        }
+        }
+        if (expanded) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_YEAR), filter.year, SavedFlightFilter.years(flights), all, "flight-filter-year") { onChange(filter.copy(year = it)) }
             FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_AIRLINE), filter.airline, SavedFlightFilter.airlines(flights), all, "flight-filter-airline") { onChange(filter.copy(airline = it)) }
             FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_FROM), filter.from, SavedFlightFilter.origins(flights), all, "flight-filter-from") { onChange(filter.copy(from = it)) }
@@ -60,10 +73,10 @@ internal fun FlightListFilterBar(
             if (SavedFlightFilter.aircraft(flights).isNotEmpty()) {
                 FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_AIRCRAFT), filter.aircraft, SavedFlightFilter.aircraft(flights), all, "flight-filter-aircraft") { onChange(filter.copy(aircraft = it)) }
             }
-            if (filter.hasActiveFilters) {
-                TextButton(onClick = { onChange(SavedFlightFilter()) }, modifier = Modifier.testTag("flight-filter-clear")) {
-                    Text(strings.text(UiTextAviation.FLIGHT_TIMELINE_CLEAR_FILTERS))
-                }
+        }
+        if (filter.hasActiveFilters) {
+            TextButton(onClick = { focus.clearFocus(force = true); onChange(SavedFlightFilter()) }, modifier = Modifier.testTag("flight-filter-clear")) {
+                Text(strings.text(UiTextAviation.FLIGHT_TIMELINE_CLEAR_FILTERS))
             }
         }
     }
