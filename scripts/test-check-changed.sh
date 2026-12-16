@@ -86,6 +86,15 @@ run_case "screenshot plus backend keeps backend verification" \
   $'python3 -m unittest discover -s scripts/tests -p \'test_pr_screenshot*.py\'\nscripts/check.sh backend' \
   $'scripts/pr-screenshots.py\nbackend/src/main/kotlin/Service.kt'
 
+run_case "preflight tooling runs only its own contract tests" \
+  "python3 -m unittest discover -s scripts/tests -p test_preflight.py" \
+   \
+  $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
+  $'settings.gradle.kts'
+
+[ "$fail" -eq 0 ] && echo "all check-changed cases passed" || { echo "check-changed tests FAILED" >&2; exit 1; }
+scripts/preflight.sh\nscripts/preflight.py\nscripts/tests/test_preflight.py'
+
 run_case "gradle settings fail-safe fans out" \
   $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
   $'settings.gradle.kts'
