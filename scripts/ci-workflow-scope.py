@@ -20,6 +20,64 @@ SCOPES = {
     "verify-browser": "web",
     "publish-evidence": "web",
 }
+# The selector assumes these exact prerequisite chains and gating expressions.
+# Even a previously merged graph/gate change must not enable narrow routing
+# until the contract is updated. This includes changes in the reverse direction
+# (e.g. a web job newly depending on a native job).
+EXPECTED_NEEDS = {
+    "changes": set(),
+    "digest": set(),
+    "verify-jvm": {"changes"},
+    "validate-place-art": {"changes"},
+    "verify-android": {"changes"},
+    "verify-ios": {"changes"},
+    "build-web-e2e": {"changes"},
+    "verify-browser": {"changes", "build-web-e2e"},
+    "publish-evidence": {"changes", "verify-browser"},
+}
+EXPECTED_IF = {
+    "changes": None,
+    "digest": None,
+    "verify-jvm": "needs.changes.outputs.jvm == 'true'",
+    "validate-place-art": "needs.changes.outputs.art_shards != ''",
+    "verify-android": "needs.changes.outputs.android == 'true'",
+    "verify-ios": ("needs.changes.outputs.ios == 'true' && "
+                   "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"),
+    "build-web-e2e": "needs.changes.outputs.web == 'true'",
+    "verify-browser": "needs.changes.outputs.web == 'true'",
+    "publish-evidence": (
+        "always() && !cancelled() && needs.verify-browser.outputs.screenshot-ready == 'true' "
+        "&& github.event_name == 'pull_request' && "
+        "github.event.pull_request.head.repo.full_name == github.repository"
+    ),
+}
+
+
+def validate_routing_contract(job, fields, yaml):
+    needs = fields.get("needs")
+    if needs is None:
+        dependencies = []
+    elif isinstance(needs, yaml.ScalarNode):
+        dependencies = [needs.value]
+    elif isinstance(needs, yaml.SequenceNode):
+        if not all(isinstance(item, yaml.ScalarNode) for item in needs.value):
+            raise ValueError("unexpected needs item")
+        dependencies = [item.value for item in needs.value]
+    else:
+        raise ValueError("unexpected needs declaration")
+    if len(dependencies) != len(set(dependencies)) or set(dependencies) != EXPECTED_NEEDS[job]:
+        raise ValueError("unsupported dependency graph")
+    condition = fields.get("if")
+    if condition is None:
+        value = None
+    elif isinstance(condition, yaml.ScalarNode):
+        value = condition.value.strip()
+        if value.startswith("$" + "{{") and value.endswith("}}"):
+            value = value[3:-2].strip()
+    else:
+        raise ValueError("unexpected job condition")
+    if value != EXPECTED_IF[job]:
+        raise ValueError("unsupported job gate")
 
 
 def mapping(node, yaml):
@@ -58,6 +116,7 @@ def split_workflow(text, yaml):
     result = {}
     for job, node in jobs.items():
         fields = mapping(node, yaml)
+        validate_routing_contract(job, fields, yaml)
         steps = fields.pop("steps")
         if not isinstance(steps, yaml.SequenceNode) or not steps.value:
             raise ValueError("unexpected job steps")

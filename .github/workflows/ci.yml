@@ -51,15 +51,12 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ steps.tested-revision.outputs.base }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
-          if [[ "$EVENT" == pull_request ]]; then
-            git diff --name-only --no-renames "$BASE_SHA"...HEAD -- .github/workflows .github/actionlint.yaml > "$RUNNER_TEMP/workflow-lint-paths"
-            if [[ -s "$RUNNER_TEMP/workflow-lint-paths" ]]; then
-              echo "enabled=true" >> "$GITHUB_OUTPUT"
-            fi
-          elif [[ "$EVENT" == schedule || "$EVENT" == workflow_dispatch ]]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          fi
+          base="$BASE_SHA"
+          if [[ "$EVENT" == push ]]; then base="$BEFORE_SHA"; fi
+          enabled="$(bash scripts/ci-workflow-lint-needed.sh "$EVENT" "$base")"
+          printf 'enabled=%s\n' "$enabled" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@v6
         if: steps.workflow-lint.outputs.enabled == 'true'
         with:

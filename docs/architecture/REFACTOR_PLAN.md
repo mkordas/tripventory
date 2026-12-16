@@ -149,7 +149,13 @@ Evidence (`gh api .../actions/runs`, 2026-12-07):
   Path-only callers lack revision context and conservatively select the full matrix for central CI.
   The YAML-node parser uses PyYAML; CI installs it only if unavailable. Local workflow-scope
   tests require PyYAML (`python3 -m pip install PyYAML==6.0.3`); missing parser at runtime selects all.
-  Workflow changes run pinned actionlint in the always-on changes job; nightly/manual runs also lint.
+  Narrow routing requires both revisions to satisfy the known job dependency and gate contract.
+  The art-shard selector shares the workflow proof: isolated platform steps skip the broad art
+  sweep; actual art changes still select their shards, and ambiguous/global/art changes select all.
+  Workflow and actionlint configuration changes run pinned actionlint in the always-on changes
+  job on PRs and pushes (using the push event's before SHA, including multi-commit/force pushes);
+  unavailable revisions and nightly/manual runs also lint.
+  Local changes to either selector helper run the routing and art regression suites.
   Preserve existing check names and the full nightly matrix.
 - Push to `main`: JVM + web smoke only; Android device and iOS run nightly (owner decision
   2026-12-07). Pull requests still run Android and iOS whenever the rules above select them.

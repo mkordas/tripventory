@@ -63,8 +63,16 @@ run_case "art fixtures runs registry check and PlaceArt tests" \
   $'catalogue-art/fixtures/manifest.json'
 
 run_case "routing script edit runs script self-tests" \
-  $'bash scripts/test-ci-changes.sh\nbash scripts/test-check-changed.sh\nbash scripts/test-wait-ci.sh\nbash scripts/test-check-pr-body.sh' \
+  $'bash scripts/test-ci-changes.sh\nbash scripts/test-ci-art-shards.sh\nbash scripts/test-check-changed.sh\nbash scripts/test-wait-ci.sh\nbash scripts/test-check-pr-body.sh' \
   $'scripts/ci-changes.sh'
+
+run_case "workflow scope helper runs selector and art regressions" \
+  $'bash scripts/test-ci-changes.sh\nbash scripts/test-ci-art-shards.sh\nbash scripts/test-check-changed.sh\nbash scripts/test-wait-ci.sh\nbash scripts/test-check-pr-body.sh' \
+  $'scripts/ci-workflow-scope.py'
+
+run_case "lint selector runs script regressions" \
+  $'bash scripts/test-ci-changes.sh\nbash scripts/test-ci-art-shards.sh\nbash scripts/test-check-changed.sh\nbash scripts/test-wait-ci.sh\nbash scripts/test-check-pr-body.sh' \
+  $'scripts/ci-workflow-lint-needed.sh'
 
 run_case "screenshot pipeline runs contract tests without Gradle" \
   "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \

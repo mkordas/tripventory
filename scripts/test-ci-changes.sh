@@ -169,4 +169,55 @@ git_run reset -q --hard "$base"
 git_run rm -q .github/workflows/ci.yml; git_run commit -qm deleted
 check_git "git: workflow deletion fail-safe" "true true true true false"
 
+# A metadata change may already be on main when a later step-only edit
+# arrives. Prove that the baseline itself must obey the routing contract.
+git_run reset -q --hard "$base"
+workflow_edit 'needs: [changes, build-web-e2e]' 'needs: [changes, build-web-e2e, verify-ios]'
+git_run commit -qam cross-group-baseline
+original_base="$base"
+base="$(git_run rev-parse HEAD)"
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: Verify browser'
+git_run commit -qam cross-group-step
+check_git "git: existing cross-group dependency fails safe" "true true true true false"
+git_run reset -q --hard "$original_base"
+workflow_edit "if: needs.changes.outputs.android == 'true'" "if: needs.changes.outputs.jvm == 'true' && needs.changes.outputs.android == 'true'"
+git_run commit -qam altered-gate
+base="$(git_run rev-parse HEAD)"
+workflow_edit 'name: Build Android debug and instrumentation APKs' 'name: Build Android APKs'
+git_run commit -qam altered-gate-step
+check_git "git: existing unexpected job gate fails safe" "true true true true false"
+git_run reset -q --hard "$original_base"
+base="$original_base"
+
+check_lint() {
+  local name="$1" expected="$2" event="$3" revision="$4" got
+  got="$(cd "$tmp" && bash "$root/scripts/ci-workflow-lint-needed.sh" "$event" "$revision")" || { echo "FAIL $name: script error"; fail=1; return; }
+  if [ "$got" = "$expected" ]; then echo "ok   $name"; else echo "FAIL $name: expected '$expected' got '$got'"; fail=1; fi
+}
+check_lint "lint: unchanged push" false push "$base"
+echo changed >> "$tmp/docs/a.md"; git_run commit -qam docs
+check_lint "lint: docs push" false push "$base"
+check_lint "lint: docs PR" false pull_request "$base"
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: Verify web'
+git_run commit -qam workflow
+echo changed-again >> "$tmp/docs/a.md"; git_run commit -qam docs-after-workflow
+check_lint "lint: multi-commit push includes workflow" true push "$base"
+check_lint "lint: PR includes workflow" true pull_request "$base"
+old_tip="$(git_run rev-parse HEAD)"
+git_run reset -q --hard "$base"
+echo force >> "$tmp/docs/a.md"; git_run commit -qam force-push
+check_lint "lint: force push removes previous workflow edit" true push "$old_tip"
+git_run reset -q --hard "$base"
+echo 'self-hosted-runner: {}' > "$tmp/.github/actionlint.yaml"
+git_run add .github/actionlint.yaml; git_run commit -qm lint-config
+check_lint "lint: configuration edit" true push "$base"
+git_run reset -q --hard "$base"
+git_run rm -q .github/workflows/ci.yml; git_run commit -qm delete-workflow
+check_lint "lint: workflow deletion" true push "$base"
+check_lint "lint: missing event base" true push ""
+check_lint "lint: initial push" true push 0000000000000000000000000000000000000000
+check_lint "lint: unavailable base" true push 1111111111111111111111111111111111111111
+check_lint "lint: schedule" true schedule ""
+check_lint "lint: manual" true workflow_dispatch ""
+
 [ "$fail" -eq 0 ] && echo "all ci-changes cases passed" || { echo "ci-changes tests FAILED" >&2; exit 1; }
