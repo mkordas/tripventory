@@ -1,5 +1,6 @@
 import copy
 import importlib.util
+import json
 import unittest
 from pathlib import Path
 
@@ -75,6 +76,32 @@ class TigerwebParkCoordinateTest(unittest.TestCase):
                            {"one": ("123", "Example"), "two": ("123", "Example")})
         with self.assertRaises(ValueError):
             IMPORTER.stage(snapshot([self.row]), self.ledger, "bad", self.crosswalk)
+
+    def test_published_bas27_rows_replay_existing_candidates(self):
+        # Numeric rows transcribed from the official table, not a byte-for-byte HTML download.
+        # Source: https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_nat_parks_us.html
+        rows = [
+            ["K2181","110481139348","","Arches","Arches Natl Pk","","","309631763","0","+38.7224087","-109.5863196","+38.7224087","-109.5863196"],
+            ["K2181","1103617746547","","Denali National Park and","Denali National Park and Preserve","","","24344417466","45141729","+63.2843174","-151.0692735","+63.3672723","-151.0895429"],
+            ["K2181","1104762276822","","Everglades","Everglades Natl Pk","","","3827809174","2434399433","+25.3693453","-80.8822791","+25.3786404","-80.9382727"],
+            ["K2181","1103682459996","","Glacier","Glacier Natl Pk","","","3969235836","117046514","+48.6825092","-113.7983737","+48.6880426","-113.7688039"],
+            ["K2181","1101845963264","","Grand Canyon","Grand Canyon Natl Pk","","","4869604660","25279058","+36.1774614","-112.6714520","+36.3258489","-112.8539933"],
+            ["K2181","1102215199136","","Yellowstone","Yellowstone Natl Pk","","","8477512757","419386260","+44.5955433","-110.5475407","+44.6284133","-110.5243918"],
+            ["K2181","1103689899165","","Yosemite","Yosemite Natl Pk","","","2978745994","39016383","+37.8486328","-119.5570024","+37.8527123","-119.5312997"],
+            ["K2181","1101521244623","","Zion","Zion Natl Pk","","","601692727","0","+37.2982684","-113.0264046","+37.2982684","-113.0264046"],
+        ]
+        ledger = json.loads((PATH.parents[1] / "scripts/data/coordinate-provenance.json").read_text(encoding="utf-8"))
+        result = IMPORTER.stage(snapshot(rows), ledger, "2026-12-16")
+        self.assertEqual(result["sourceRowCount"], 8)
+        self.assertEqual(set(result["records"]), set(IMPORTER.CROSSWALK))
+        for slug, record in result["records"].items():
+            with self.subTest(slug=slug):
+                candidate = record["candidate"]
+                prior, = [c for c in ledger["records"][slug]["candidateSources"]
+                          if c["system"] == "US_CENSUS_TIGERWEB" and c["featureId"] == candidate["featureId"]]
+                self.assertEqual(candidate["coordinates"], prior["coordinates"])
+                self.assertAlmostEqual(candidate["distanceMetersFromCatalogue"], prior["distanceMetersFromCatalogue"], delta=0.1)
+                self.assertEqual(candidate["candidateStatus"], "SEMANTIC_REVIEW_REQUIRED")
 
 
 if __name__ == "__main__":

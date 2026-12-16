@@ -23,6 +23,7 @@ DEFAULT_CROSSWALK = {
     "mauna-kea": {"id": "366215", "name": "Mauna Kea", "class": "Summit", "state": "15"},
     "mount-st-helens": {"id": "1525360", "name": "Mount Saint Helens", "class": "Summit", "state": "53"},
     "yosemite-falls": {"id": "252230", "name": "Yosemite Falls", "class": "Falls", "state": "06"},
+    "oahu": {"id": "359508", "name": "Oʻahu", "class": "Island", "state": "15"},
 }
 ROLES = {"Summit": "SUMMIT", "Falls": "FEATURE_POINT", "Cave": "FEATURE_POINT",
          "Arch": "FEATURE_POINT", "Island": "REPRESENTATIVE_POINT"}

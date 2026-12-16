@@ -5557,7 +5557,31 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "USGS_GNIS",
+          "featureId": "359508",
+          "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/359508",
+          "crs": "EPSG:4269",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "21.4333333",
+            "longitude": "-157.9666667"
+          },
+          "distanceMetersFromCatalogue": 3515.4,
+          "candidateStatus": "OUTSIDE_TOLERANCE",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Nominal NAD83/WGS84 comparison for screening; no datum transformation applied. GNIS states its coordinates are NAD83 (https://www.usgs.gov/us-board-on-geographic-names/what-geographic-names-information-system-gnis).",
+          "license": {
+            "name": "U.S. Geological Survey National Map data, public domain",
+            "url": "https://www.usgs.gov/science/faqs/information-systems",
+            "attribution": "U.S. Geological Survey, GNIS feature 359508, Oʻahu (Island), Hawaii, coordinate sequence 1.",
+            "shareAlike": false
+          },
+          "note": "Official GNIS Island record, coordinate sequence 1 (Waipahu map), with multiple additional map locations. Nominal distance exceeds 10 m screening threshold. A named island reference point is not necessarily the intended visitor or check-in anchor; no change or promotion."
+        }
+      ]
     },
     "okavango-delta": {
       "coordinates": {
