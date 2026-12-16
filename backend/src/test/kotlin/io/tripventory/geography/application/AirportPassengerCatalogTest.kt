@@ -378,4 +378,113 @@ class AirportPassengerCatalogTest {
             assertEquals("https://tcaa.go.tz/uploads/documents/en-1790676431-CIVIL%20AVIATION%20ANNUAL%20STATISTICS%20-2024.pdf#page=16", row.source, code)
         }
     }
+
+    @Test
+    fun dgacAndPcaaPassengerFiguresRetainSourceScopeAndYear() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected0 = mapOf(
+            "RDZ" to 187_031L,
+            "LBG" to 127_364L,
+            "ETZ" to 118_515L,
+            "BVE" to 98_582L,
+            "DLE" to 94_008L,
+            "PIS" to 74_355L,
+            "DOL" to 71_342L,
+            "DCM" to 30_198L,
+            "AUR" to 23_849L,
+            "CHR" to 3_307L,
+            "BYF" to 468L,
+            "CEQ" to 12_623L,
+            "LTT" to 10_043L,
+            "LYN" to 8_418L,
+            "LEH" to 8_043L,
+            "EBU" to 5_436L,
+            "LRT" to 5_302L,
+            "LPY" to 5_203L
+        )
+        expected0.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.ecologie.gouv.fr/sites/default/files/documents/Bulletin_Statistiques_transport_aerien_2025.pdf#page=21", row.source, code)
+        }
+        assertEquals(884_087L, expected0.values.sum())
+        val expected1 = mapOf(
+            "RUN" to 2_824_424L,
+            "PTP" to 2_194_978L,
+            "FDF" to 1_917_654L,
+            "PPT" to 1_757_679L,
+            "CAY" to 561_997L,
+            "DZA" to 459_488L,
+            "BOB" to 405_917L,
+            "NOU" to 370_280L,
+            "RFP" to 316_252L,
+            "SBH" to 232_460L,
+            "SFG" to 213_963L,
+            "GEA" to 176_899L,
+            "HUH" to 166_500L,
+            "RGI" to 138_260L,
+            "LIF" to 76_173L,
+            "MOZ" to 72_828L,
+            "NHV" to 60_536L,
+            "FAV" to 53_459L,
+            "TIH" to 47_369L,
+            "WLS" to 43_505L,
+            "MEE" to 41_433L,
+            "AUQ" to 40_098L,
+            "UVE" to 34_932L,
+            "MPY" to 31_821L,
+            "FSP" to 31_796L,
+            "MAU" to 31_262L,
+            "RUR" to 27_467L,
+            "TUB" to 26_195L,
+            "ILP" to 24_987L,
+            "HOI" to 14_206L,
+            "FUT" to 12_775L,
+            "TTI" to 12_946L,
+            "MVT" to 11_622L,
+            "RMT" to 10_957L,
+            "AXR" to 10_649L,
+            "RVV" to 10_581L,
+            "MKP" to 9_923L,
+            "XMH" to 9_938L,
+            "GMR" to 9_489L,
+            "XAU" to 8_960L,
+            "GSI" to 8_642L,
+            "AHE" to 8_875L,
+            "UAP" to 6_545L,
+            "MQC" to 5_923L,
+            "LDX" to 5_803L
+        )
+        expected1.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.ecologie.gouv.fr/sites/default/files/documents/Bulletin_Statistiques_transport_aerien_2025.pdf#page=23", row.source, code)
+        }
+        assertEquals(12_538_446L, expected1.values.sum())
+        val expected2 = mapOf(
+            "AAA" to 4_945L
+        )
+        expected2.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.ecologie.gouv.fr/sites/default/files/documents/Bulletin_Statistiques_transport_aerien_2025.pdf#page=24", row.source, code)
+        }
+        assertEquals(4_945L, expected2.values.sum())
+        val expected3 = mapOf(
+            "KDU" to 179_454L,
+            "KHI" to 6_711_131L,
+            "LHE" to 6_048_541L
+        )
+        expected3.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://pcaawebadmin.pcaa.gov.pk/media/xaehjqwn/major-traffic-flows-by-airports-during-the-year-2024-25.pdf#page=1", row.source, code)
+        }
+        assertEquals(12_939_126L, expected3.values.sum())
+    }
 }
