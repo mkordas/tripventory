@@ -396,7 +396,7 @@ class ScreenshotWorkflowTest(unittest.TestCase):
     def test_non_ui_auto_without_previous_evidence_skips_render(self):
         self.data["pr"]["body"] = "Screenshots: auto"
         self.command()
-        self.assertFalse(self.outputs.exists())
+        self.assertEqual(self.outputs.read_text().splitlines(), ["count=0"])
 
     def test_fork_never_requests(self):
         self.data["pr"]["head"]["repo"]["full_name"] = "other/fork"
