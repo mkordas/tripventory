@@ -1,0 +1,39 @@
+name: Top 1000 coordinate batch discovery
+on:
+  push:
+    branches: [docs/top-1000-research-framework]
+    paths:
+      - 'docs/research/top-1000/coordinate-batches/batch-*.json'
+permissions:
+  contents: read
+concurrency:
+  group: top-1000-coordinate-batch
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch candidate coordinates for fixed batch
+        run: |
+          set -euo pipefail
+          batch=$(find docs/research/top-1000/coordinate-batches -name 'batch-*.json' | sort | tail -1)
+          mkdir -p "$RUNNER_TEMP/coordinate-review"
+          python3 docs/research/top-1000/discover_external_coordinates.py --batch "$batch" --limit 200 --cache "$RUNNER_TEMP/coordinate-review/cache" --output "$RUNNER_TEMP/coordinate-review/candidates.json" --user-agent 'TripventoryCoordinateResearch/1.0 (https://github.com/mkordas/tripventory)'
+      - name: Summarize evidence for review
+        run: |
+          python3 - "$RUNNER_TEMP/coordinate-review/candidates.json" <<'PY'
+          import json, sys
+          rows = json.load(open(sys.argv[1], encoding="utf-8"))
+          print("Candidate groups:", len(rows))
+          for row in rows:
+              hits = [{"qid": c["qid"], "label": c["labels"].get("en", {}).get("value", ""), "description": c["description"].get("en", {}).get("value", ""), "iso3": c["iso3"], "points": c["points"], "existing_refs": c["existing_refs"]} for c in row["candidates"] if c["country_match"] and (c["points"] or c["existing_refs"])]
+              print(json.dumps({"id": row["id"], "name": row["name"], "candidates": hits}, ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coordinate-batch-evidence
+          path: ${{ runner.temp }}/coordinate-review/
+          retention-days: 7

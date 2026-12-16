@@ -1,0 +1,97 @@
+{
+  "batch_id": "001",
+  "reviewed_name_count": 200,
+  "accepted_manually": [
+    "atomium",
+    "askja",
+    "athabasca-falls",
+    "attabad-lake",
+    "auckland-sky-tower",
+    "ausangate",
+    "auyuittuq-national-park",
+    "avolja-varos",
+    "awash-national-park",
+    "azadi-tower",
+    "baatara-gorge-waterfall",
+    "badami-cave-temples",
+    "badlands-national-park",
+    "badshahi-mosque",
+    "bahia-palace",
+    "aguas-livres-aqueduct-alcantara",
+    "altos-de-chavon",
+    "altyn-emel-singing-dune",
+    "aksu-canyon",
+    "amazon-meeting-of-waters",
+    "absheron-national-park",
+    "aggtelek-baradla-cave",
+    "aitutaki-lagoon"
+  ],
+  "deferred_manually": [
+    [
+      "agar-qim",
+      "identity review",
+      [
+        [
+          "component:132-002",
+          15
+        ]
+      ],
+      [],
+      []
+    ]
+  ],
+  "nearby_pairs": [
+    [
+      "badshahi-mosque",
+      [
+        [
+          "lahore-fort",
+          566,
+          true
+        ],
+        [
+          "unesco-171",
+          3725,
+          false
+        ]
+      ]
+    ],
+    [
+      "bahia-palace",
+      [
+        [
+          "jemaa-el-fnaa",
+          801,
+          true
+        ]
+      ]
+    ]
+  ],
+  "name_reviews": [
+    {
+      "id": "aral-sea-ship-cemetery",
+      "name": "Aral Sea Ship Cemetery",
+      "countries": "UZB",
+      "same_name_ids": [],
+      "existing_same_experience_group": "aral-sea-ship-cemetery"
+    },
+    {
+      "id": "bahrain-tree-of-life",
+      "name": "Bahrain Tree of Life",
+      "countries": "BHR",
+      "same_name_ids": [
+        "tree-of-life-bahrain"
+      ],
+      "existing_same_experience_group": null
+    },
+    {
+      "id": "baru-volcano",
+      "name": "Baru Volcano",
+      "countries": "PAN",
+      "same_name_ids": [
+        "volcan-baru"
+      ],
+      "existing_same_experience_group": null
+    }
+  ]
+}

@@ -121,15 +121,30 @@ def main():
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--user-agent", required=True, help="Identifying application and contact per API etiquette")
-    parser.add_argument("--limit", type=int, default=25)
+    parser.add_argument("--limit", type=int, default=200)
+    parser.add_argument("--batch", type=Path, help="Fixed batch manifest of up to 200 shortlist IDs")
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--offline", action="store_true", help="Replay cached requests only")
     args = parser.parse_args()
-    if not 1 <= args.limit <= 100 or args.offset < 0:
-        parser.error("limit must be 1..100 and offset nonnegative")
+    if not 1 <= args.limit <= 200 or args.offset < 0:
+        parser.error("limit must be 1..200 and offset nonnegative")
     if len(args.user_agent.strip()) < 15:
         parser.error("Supply an identifying user agent with contact information")
-    queue = [r for r in repository_queue()["queue"] if r["external_search_needed"]]
+    all_unresolved = repository_queue()["queue"]
+    if args.batch:
+        manifest = json.loads(args.batch.read_text(encoding="utf-8"))
+        ids = manifest["nomination_ids"]
+        if not isinstance(ids, list) or not 1 <= len(ids) <= 200 or len(set(ids)) != len(ids):
+            parser.error("Batch must contain 1..200 unique nomination IDs")
+        from validate import read_rows
+        from audit_coordinates import ROOT
+        shortlist = read_rows(ROOT / "shortlist.tsv")
+        if not set(ids) <= shortlist.keys():
+            parser.error("Batch contains IDs outside shortlist")
+        by_id = {r["id"]: r for r in all_unresolved}
+        queue = [by_id[key] for key in ids if key in by_id]
+    else:
+        queue = [r for r in all_unresolved if r["external_search_needed"]]
     known = {}
     for row in tsv(CATALOGUE / "unesco-sites.tsv"):
         if row["wikidata_id"]:
