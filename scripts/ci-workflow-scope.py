@@ -14,11 +14,11 @@ SCOPES = {
     "digest": "all",
     "verify-jvm": "jvm",
     "validate-place-art": "all",
+    "compare-fixture-art": "all",
     "verify-android": "android",
     "verify-ios": "ios",
     "build-web-e2e": "web",
     "verify-browser": "web",
-    "publish-evidence": "web",
 }
 # The selector assumes these exact prerequisite chains and gating expressions.
 # Even a previously merged graph/gate change must not enable narrow routing
@@ -29,27 +29,27 @@ EXPECTED_NEEDS = {
     "digest": set(),
     "verify-jvm": {"changes"},
     "validate-place-art": {"changes"},
+    "compare-fixture-art": {"changes", "validate-place-art"},
     "verify-android": {"changes"},
     "verify-ios": {"changes"},
     "build-web-e2e": {"changes"},
     "verify-browser": {"changes", "build-web-e2e"},
-    "publish-evidence": {"changes", "verify-browser"},
 }
 EXPECTED_IF = {
     "changes": None,
     "digest": None,
     "verify-jvm": "needs.changes.outputs.jvm == 'true'",
     "validate-place-art": "needs.changes.outputs.art_shards != ''",
+    "compare-fixture-art": (
+        "!cancelled() && github.event_name == 'pull_request' && "
+        "(needs.validate-place-art.result == 'failure' || needs.changes.outputs.fixture_proof_changed == 'true') "
+        "&& contains(needs.changes.outputs.art_shards, 'fixtures/01')"
+    ),
     "verify-android": "needs.changes.outputs.android == 'true'",
     "verify-ios": ("needs.changes.outputs.ios == 'true' && "
                    "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"),
     "build-web-e2e": "needs.changes.outputs.web == 'true'",
     "verify-browser": "needs.changes.outputs.web == 'true'",
-    "publish-evidence": (
-        "always() && !cancelled() && needs.verify-browser.outputs.screenshot-ready == 'true' "
-        "&& github.event_name == 'pull_request' && "
-        "github.event.pull_request.head.repo.full_name == github.repository"
-    ),
 }
 
 

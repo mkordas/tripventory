@@ -8,6 +8,8 @@ import java.awt.image.BufferedImage
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import java.util.HexFormat
 import javax.imageio.ImageIO
 import kotlin.math.max
 
@@ -183,6 +185,31 @@ internal object PlaceArtContactSheetGenerator {
             )
         }
         return shardArg to items
+    }
+
+    /** SHA-256 of each complete row, in scanline RGBA byte order, without PNG encoding.
+     * Keep the layout contract synchronized with scripts/fixture_sheet_rows.py. */
+    fun rowHashes(sheet: File, keys: List<String>): Map<String, String> {
+        val image = requireNotNull(ImageIO.read(sheet))
+        require(keys.distinct().size == keys.size)
+        require(image.height == PADDING * 2 + BANNER_HEIGHT + max(1, keys.size) * (ROW_HEIGHT + ROW_GAP))
+        return keys.mapIndexed { index, key ->
+            val startY = PADDING + BANNER_HEIGHT + index * (ROW_HEIGHT + ROW_GAP)
+            val digest = MessageDigest.getInstance("SHA-256")
+            val bytes = ByteArray(image.width * 4)
+            for (y in startY until startY + ROW_HEIGHT) {
+                for (x in 0 until image.width) {
+                    val argb = image.getRGB(x, y)
+                    val offset = x * 4
+                    bytes[offset] = (argb ushr 16).toByte()
+                    bytes[offset + 1] = (argb ushr 8).toByte()
+                    bytes[offset + 2] = argb.toByte()
+                    bytes[offset + 3] = (argb ushr 24).toByte()
+                }
+                digest.update(bytes)
+            }
+            key to HexFormat.of().formatHex(digest.digest())
+        }.toMap()
     }
 
     fun generate(title: String, items: List<ContactSheetItem>, outFile: File) {

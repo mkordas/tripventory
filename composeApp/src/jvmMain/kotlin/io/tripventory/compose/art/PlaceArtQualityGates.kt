@@ -592,7 +592,7 @@ internal object PlaceArtValidator {
 
         // A verified, fixture-only renderer transition can retain the original review
         // binding without rewriting reviewer records. Release validation stays strict.
-        val equivalentFixtureRenderer = FixtureRendererEquivalence.reviewedVersion(
+        val equivalentFixtureRenderers = FixtureRendererEquivalence.reviewedVersions(
             edition, mode, expectedRendererVersion
         )
 
@@ -731,7 +731,7 @@ internal object PlaceArtValidator {
                                 actualSvgSha = actualSvgSha,
                                 factualReviewFile = factualReviewFile,
                                 expectedRendererVersion = if (shardName == "fixtures/01") {
-                                    equivalentFixtureRenderer ?: expectedRendererVersion
+                                    equivalentFixtureRenderers[row.artKey] ?: expectedRendererVersion
                                 } else expectedRendererVersion,
                                 liveG1Passed = g1Result.passed,
                                 liveG2Passed = liveG2Passed
