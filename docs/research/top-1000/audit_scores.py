@@ -19,12 +19,13 @@ def score_report(scores, cutoffs=DEFAULT_CUTOFFS, near=DEFAULT_NEAR):
     """Inspect exact totals and adjacent near-ties without quadratic pair expansion."""
     if not near.is_finite() or not Decimal(0) <= near <= Decimal(10):
         raise ValueError("Near threshold must be finite and in 0..10")
-    ranked = sorted(scores, key=lambda item: (-item[1], item[0]))
-    if len({key for key, _ in ranked}) != len(ranked):
+    scores = list(scores)
+    if len({key for key, _ in scores}) != len(scores):
         raise ValueError("Duplicate score ID")
     if any(not value.is_finite() or not Decimal(0) <= value <= Decimal(10)
-           for _, value in ranked):
+           for _, value in scores):
         raise ValueError("Total out of range")
+    ranked = sorted(scores, key=lambda item: (-item[1], item[0]))
     def fmt(value):
         return f"{value:.{TOTAL_DECIMAL_PLACES}f}"
     exact = []

@@ -36,7 +36,7 @@ aguas-livres-aqueduct-alcantara	Águas Livres Aqueduct Alcântara	PRT	LANDMARK	h
 aharbal-waterfall	Aharbal Waterfall	IND	NATURAL_SITE	nomination:editorial							waterfall
 ahmedabad-jama-masjid	Ahmedabad Jama Masjid	IND	LANDMARK	nomination:editorial							mosque
 ahobilam-ugra-stambham	Ahobilam Ugra Stambham	IND	NATURAL_SITE	nomination:editorial							hindu-temple
-ahsan-manzil	Ahsan Manzil	BGD	LANDMARK	nomination:editorial							palace
+ahsan-manzil	Ahsan Manzil	BGD	LANDMARK	https://beautifulbangladesh.gov.bd/cat/heritage/3							palace
 ahu-akivi	Ahu Akivi	CHL	LANDMARK	nomination:editorial							monumental-statue|rapa-nui-heritage
 ahu-tahai	Ahu Tahai	CHL	LANDMARK	nomination:editorial							monumental-statue|rapa-nui-heritage
 aiguestortes-sant-maurici	Aigüestortes Sant Maurici	ESP	NATURAL_SITE	nomination:editorial							national-park
@@ -199,7 +199,7 @@ asir-soudah-mountains	Asir Soudah Mountains	SAU	NATURAL_SITE	nomination:editoria
 askja-caldera	Askja Caldera	ISL	NATURAL_SITE	nomination:editorial							caldera
 aso-milk-road	Aso Milk Road	JPN	NATURAL_SITE	nomination:editorial							scenic-road
 aso-nakadake-crater	Aso Nakadake Crater	JPN	NATURAL_SITE	nomination:editorial							crater
-aspendos-theatre	Aspendos Theatre	TUR	LANDMARK	nomination:editorial							ancient-theatre
+aspendos-theatre	Aspendos Theatre	TUR	LANDMARK	https://turkishmuseums.kprod.kultur.gov.tr/museum/detail/1963-antalya-the-archaeological-site-of-aspendos/1963/4							ancient-theatre
 assisi-basilica-of-saint-francis	Assisi Basilica of Saint Francis	ITA	LANDMARK	nomination:editorial							basilica
 assos-athena-temple	Assos Athena Temple	TUR	LANDMARK	nomination:editorial							ancient-greece|ancient-temple
 assy-plateau	Assy Plateau	KAZ	NATURAL_SITE	nomination:editorial							plateau
@@ -274,13 +274,13 @@ balandra-beach	Balandra Beach	MEX	NATURAL_SITE	nomination:editorial							beach
 balkhash-lake	Balkhash Lake	KAZ	NATURAL_SITE	nomination:editorial							lake
 ballestas-islands	Ballestas Islands	PER	NATURAL_SITE	nomination:editorial							archipelago
 balmaceda-glacier	Balmaceda Glacier	CHL	NATURAL_SITE	nomination:editorial							glacier
-balos-lagoon	Balos Lagoon	GRC	NATURAL_SITE	nomination:editorial							lagoon
+balos-lagoon	Balos Lagoon	GRC	NATURAL_SITE	https://www.visitgreece.gr/en/experiences/beaches/beloved-beaches/elafonisi-and-balos							lagoon
 balpakram-national-park	Balpakram National Park	IND	NATURAL_SITE	nomination:editorial							national-park
 baltal-valley	Baltal Valley	IND	NATURAL_SITE	nomination:editorial							valley
 baltit-fort	Baltit Fort	PAK	LANDMARK	https://the.akdn/en/where-we-work/south-asia/pakistan/cultural-development-pakistan/conservation-and-development-in-gilgit-baltistan-pakistan							fortress
 bama-hundred-birds-cave	Bama Hundred Birds Cave	CHN	NATURAL_SITE	nomination:editorial							cave
 bambarakanda-falls	Bambarakanda Falls	LKA	NATURAL_SITE	nomination:editorial							waterfall
-bamburgh-castle	Bamburgh Castle	GBR	LANDMARK	nomination:editorial							castle
+bamburgh-castle	Bamburgh Castle	GBR	LANDMARK	https://www.bamburghcastle.com/visit-us/							castle
 banasura-hill	Banasura Hill	IND	NATURAL_SITE	nomination:editorial							mountain-landform
 banasura-sagar-dam	Banasura Sagar Dam	IND	NATURAL_SITE	nomination:editorial							dam
 bandai-azuma-skyline	Bandai Azuma Skyline	JPN	NATURAL_SITE	nomination:editorial							scenic-road

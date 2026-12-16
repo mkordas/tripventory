@@ -57,7 +57,7 @@ ain-dubai	Ain Dubai	ARE	LANDMARK	https://www.visitdubai.com/en/places-to-visit/a
 air-mountains	Aïr Mountains	NER	NATURAL_SITE	nomination:editorial							mountain-landform
 ait-benhaddou	Ait Benhaddou	MAR	LANDMARK	https://whc.unesco.org/en/list/444							historic-quarter
 ait-bouguemez-valley	Aït Bouguemez Valley	MAR	NATURAL_SITE	nomination:editorial							valley
-aitutaki-lagoon	Aitutaki Lagoon	COK	NATURAL_SITE	nomination:editorial							lagoon
+aitutaki-lagoon	Aitutaki Lagoon	COK	NATURAL_SITE	https://cookislands.travel/islands/aitutaki							lagoon
 aitutaki-moturakau	Aitutaki Moturakau	COK	NATURAL_SITE	nomination:editorial							island-landscape
 ajanta-caves	Ajanta Caves	IND	LANDMARK	catalogue:ajanta-caves							archaeology|buddhist-temple
 ajloun-castle	Ajloun Castle	JOR	LANDMARK	https://edutravel.visitjordan.com/en/page/81/History-and-Culture							castle
@@ -95,7 +95,7 @@ albany-torndirrup-the-gap	Albany Torndirrup The Gap	AUS	NATURAL_SITE	nomination:
 albay-hoyop-hoyopan-cave	Albay Hoyop Hoyopan Cave	PHL	NATURAL_SITE	nomination:editorial							cave
 albi-cathedral	Albi Cathedral	FRA	LANDMARK	https://whc.unesco.org/en/list/1337/							cathedral
 alcatraz	Alcatraz Island	USA	LANDMARK	catalogue:alcatraz							historic-prison
-alcazar-de-colon	Alcázar de Colón	DOM	LANDMARK	nomination:editorial							palace
+alcazar-de-colon	Alcázar de Colón	DOM	LANDMARK	https://dgm.gob.do/todos-los-servicios/visita-a-museo-alcazar-de-colon/							palace
 alegria-beach-siargao	Alegria Beach Siargao	PHL	NATURAL_SITE	nomination:editorial							beach
 aleppo-citadel	Aleppo Citadel	SYR	LANDMARK	https://whc.unesco.org/en/list/21							fortress
 ales-stenar	Ales Stenar	SWE	LANDMARK	https://www.sfv.se/vara-fastigheter/sverige/skane-lan/ales-stenar							megalithic-site
@@ -240,7 +240,7 @@ arecibo-observatory-site	Arecibo Observatory Site	PRI	LANDMARK	nomination:editor
 arena-blanca-beach	Arena Blanca Beach	GNQ	NATURAL_SITE	nomination:editorial							beach
 arenal-volcano	Arenal Volcano	CRI	NATURAL_SITE	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
 arequipa-santa-catalina-monastery	Arequipa Santa Catalina Monastery	PER	LANDMARK	nomination:editorial							monastery
-argyle-waterfall	Argyle Waterfall	TTO	NATURAL_SITE	nomination:editorial							waterfall
+argyle-waterfall	Argyle Waterfall	TTO	WATERFALL	https://visittobago.gov.tt/eco-adventure-nature/hiking							waterfall
 ari-atoll-whale-shark-waters	Ari Atoll Whale Shark Waters	MDV	NATURAL_SITE	nomination:editorial							whale-shark-watching
 aride-island-nature-reserve	Aride Island Nature Reserve	SYC	NATURAL_SITE	nomination:editorial							protected-area
 arikok-national-park	Arikok National Park	ABW	PARK	nomination:editorial							national-park
@@ -262,7 +262,7 @@ artscience-museum	ArtScience Museum	SGP	LANDMARK	https://www.marinabaysands.com/
 aruba-baby-beach	Aruba Baby Beach	ABW	NATURAL_SITE	nomination:editorial							beach
 arusha-national-park	Arusha National Park	TZA	NATURAL_SITE	nomination:editorial							national-park
 arutua-atoll	Arutua Atoll	PYF	NATURAL_SITE	nomination:editorial							atoll
-asa-wright-nature-centre	Asa Wright Nature Centre	TTO	NATURAL_SITE	nomination:editorial							birdwatching
+asa-wright-nature-centre	Asa Wright Nature Centre	TTO	NATURAL_SITE	https://asawright.org/about-the-centre/							birdwatching
 asbyrgi-canyon	Ásbyrgi Canyon	ISL	NATURAL_SITE	https://www.visiticeland.com/article/diamond-circle/							canyon
 ascension-cathedral-almaty	Ascension Cathedral Almaty	KAZ	LANDMARK	nomination:editorial							cathedral
 ascension-island-english-bay	Ascension Island English Bay	SHN	NATURAL_SITE	nomination:editorial							bay
@@ -310,7 +310,7 @@ awash-national-park	Awash National Park	ETH	PARK	nomination:editorial							nati
 awaza-caspian-coast	Awaza Caspian Coast	TKM	NATURAL_SITE	nomination:editorial							coastal-landscape
 awhitu-peninsula	Āwhitu Peninsula	NZL	NATURAL_SITE	nomination:editorial							peninsula
 ayn-athum-waterfall	Ayn Athum Waterfall	OMN	NATURAL_SITE	nomination:editorial							waterfall
-ayo-rock-formations	Ayo Rock Formations	ABW	NATURAL_SITE	nomination:editorial							rock-formation
+ayo-rock-formations	Ayo Rock Formations	ABW	NATURAL_SITE	https://www.gobierno.aw/en/ayo-rock-formation-unveils-a-new-look-highlighting-arubas-cultural-and-natural-heritage							rock-formation
 ayutthaya-historical-park	Ayutthaya Historical Park	THA	LANDMARK	https://whc.unesco.org/en/list/576							archaeology
 ayutthaya-wat-chaiwatthanaram	Ayutthaya Wat Chaiwatthanaram	THA	LANDMARK	nomination:editorial							buddhist-temple
 ayutthaya-wat-mahathat	Ayutthaya Wat Mahathat	THA	LANDMARK	nomination:editorial							buddhist-temple

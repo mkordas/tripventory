@@ -35,6 +35,12 @@ class ScoreAuditTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             score_report([("a", Decimal("1")), ("a", Decimal("2"))])
 
+    def test_invalid_totals_checked_before_sorting(self):
+        for value in (Decimal("NaN"), Decimal("sNaN"), Decimal("Infinity"),
+                      Decimal("-0.0005"), Decimal("10.0005")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                score_report([("a", Decimal("9.00")), ("b", value)])
+
     def test_zero_is_scored_and_blank_is_not(self):
         self.assertEqual([("a", Decimal("0.00"))],
                          shortlist_scores([row("a", "-", "0.00"), row("b", "-", "")]))
