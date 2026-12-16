@@ -296,6 +296,7 @@ seongsan-ilchulbong	achievement:jeju/seongsan-ilchulbong	https://github.com/mkor
 serra-da-capivara-national-park	unesco:606	https://whc.unesco.org/en/list/606/	Exact normalized official property title and complete territory set; coordinate reuse only
 seville-alcazar	component:383-002	https://whc.unesco.org/en/list/383/maps/	Named WHC component 383bis-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 seville-cathedral-giralda	component:383-001	https://whc.unesco.org/en/list/383/maps/	Reviewed named component in pinned serial-component research: Catedral de Sevilla (383bis-001; pinned 383-001); reuse point only
+shibam-hadramawt	unesco:192	https://whc.unesco.org/en/list/192/maps/	The nominated historic mudbrick tower district is the same old walled city as the UNESCO property, not the wider modern city.
 shirakawa-go	component:734-001	https://whc.unesco.org/en/list/734/maps/	Reviewed named component in pinned serial-component research: Ogimachi Village (734-001); reuse point only
 shushtar-historical-hydraulic-system	unesco:1315	https://whc.unesco.org/en/list/1315/	Exact normalized official property title and complete territory set; coordinate reuse only
 sian-kaan-biosphere-reserve	unesco:410	https://whc.unesco.org/en/list/410/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point
@@ -303,6 +304,7 @@ sidi-bou-said	unesco:1769	https://whc.unesco.org/en/list/1769/	Reviewed recogniz
 sierra-de-san-francisco-rock-paintings	unesco:714	https://whc.unesco.org/en/list/714/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 silfra	achievement:iceland/silfra-snorkel	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
 skara-brae	component:514-004	https://whc.unesco.org/en/list/514/maps/	Named WHC component 514bis-004 reconciled to unique existing pinned point within 3 m; representative coordinate only
+skellig-michael	unesco:757	https://whc.unesco.org/en/list/757/maps/	Sceilg Mhichíl is the same named island and monastic site; not Little Skellig.
 south-pole	achievement:antarctic-polar-desert/south-pole	https://www.nsf.gov/od/opp/ail/usap-facilities	Exact geographic South Pole point; longitude zero is the pole representation, not a station or territorial claim
 stone-town-zanzibar	unesco:173	https://whc.unesco.org/en/list/173/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 stones-of-stenness	component:514-002	https://whc.unesco.org/en/list/514/maps/	Exact named WHC component 514bis-002; reuse pinned component point only, distinct from Ring of Brodgar and Skara Brae
@@ -311,6 +313,7 @@ sukur-cultural-landscape	unesco:938	https://whc.unesco.org/en/list/938/	Exact no
 sulaiman-too-sacred-mountain	unesco:1230	https://whc.unesco.org/en/list/1230/	Exact normalized official property title and complete territory set; coordinate reuse only
 susa-archaeological-complex	component:1455-001	https://whc.unesco.org/en/list/1455/maps/	Reviewed named component in pinned serial-component research: Susa archaeological complex (1455-001); reuse point only
 suzhou-classical-gardens	unesco:813	https://whc.unesco.org/en/list/813/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+svalbard-global-seed-vault	achievement:svalbard/seed-vault	https://www.visitsvalbard.com/en/things-to-do/activities/det-globale-frohvelvet-og-ikoniske-steder-i-longyearbyen	Reuse the existing named public exterior point only, not interior access or visit/achievement credit.
 svetitskhoveli-cathedral	component:708-001	https://whc.unesco.org/en/list/708/maps/	Reviewed named component in pinned serial-component research: Svetitskhoveli Cathedral (708bis-001; pinned 708-001); reuse point only
 swayambhunath	component:121-004	https://whc.unesco.org/en/list/121/maps/	Named WHC component 121bis-004 reconciled to unique existing pinned point within 3 m; representative coordinate only
 ta-prohm	achievement:angkor-wat/ta-prohm	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion

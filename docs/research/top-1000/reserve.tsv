@@ -3795,7 +3795,7 @@ serra-do-rio-do-rastro	Serra do Rio do Rastro	BRA	NATURAL_SITE	nomination:editor
 serra-dos-orgaos-dedo-de-deus	Serra dos Órgãos Dedo de Deus	BRA	NATURAL_SITE	nomination:editorial							rock-formation
 serrano-glacier	Serrano Glacier	CHL	NATURAL_SITE	nomination:editorial							glacier
 ses-illetes-formentera	Ses Illetes Formentera	ESP	NATURAL_SITE	nomination:editorial							beach
-sete-cidades	Sete Cidades	PRT	NATURAL_SITE	nomination:editorial							caldera
+sete-cidades	Sete Cidades	PRT	NATURAL_SITE	nomination:editorial	Lagoa das Sete Cidades						caldera
 sete-cidades-national-park	Sete Cidades National Park	BRA	NATURAL_SITE	nomination:editorial							national-park
 setenil-de-las-bodegas	Setenil de las Bodegas	ESP	LANDMARK	nomination:editorial							historic-village
 seti-river-gorge	Seti River Gorge	NPL	NATURAL_SITE	nomination:editorial							canyon
@@ -3961,7 +3961,7 @@ smoo-cave	Smoo Cave	GBR	NATURAL_SITE	nomination:editorial							cave
 sn-fellsjokull	Snæfellsjökull	ISL	NATURAL_SITE	nomination:editorial							volcanic-landform
 snow-canyon-state-park	Snow Canyon State Park	USA	NATURAL_SITE	nomination:editorial							protected-area
 snowdon-mountain-railway	Snowdon Mountain Railway	GBR	LANDMARK	https://www.visitwales.com/attraction/train/snowdon-mountain-railway-560141							mountain-railway|scenic-railway
-snowdon-yr-wyddfa	Snowdon Yr Wyddfa	GBR	PEAK	https://eryri.gov.wales/visit/snowdon/							mountain-peak
+snowdon-yr-wyddfa	Yr Wyddfa (Snowdon)	GBR	PEAK	https://eryri.gov.wales/visit/snowdon/	Snowdon|Mount Snowdon						mountain-peak
 sobaeksan-azalea-ridge	Sobaeksan Azalea Ridge	KOR	NATURAL_SITE	nomination:editorial							mountain-ridge
 sogi-waterfall	Sogi Waterfall	JPN	NATURAL_SITE	nomination:editorial							waterfall
 sognefjellet	Sognefjellet	NOR	NATURAL_SITE	nomination:editorial							scenic-road

@@ -4428,7 +4428,7 @@ senado-square	Senado Square	MAC	LANDMARK	nomination:editorial	Largo do Senado|Se
 sendang-gile-waterfall	Sendang Gile Waterfall	IDN	NATURAL_SITE	nomination:editorial							waterfall
 senja-segla	Senja Segla	NOR	PEAK	nomination:editorial	Segla (Senja)						mountain-peak
 senso-ji	Sensō-ji	JPN	LANDMARK	catalogue:senso-ji							buddhist-temple
-seokguram-grotto	Seokguram Grotto	KOR	LANDMARK	https://whc.unesco.org/en/list/736/							buddhist-temple
+seokguram-grotto	Seokguram Grotto	KOR	LANDMARK	https://whc.unesco.org/en/list/736/	Seokguram						buddhist-temple
 seongsan-ilchulbong	Seongsan Ilchulbong	KOR	NATURAL_SITE	https://www.visitjeju.net/en/detail/view?contentsid=CONT_000000000500349&menuId=DOM_000001817000000002							volcanic-crater
 seoraksan-national-park	Seoraksan National Park	KOR	PARK	nomination:editorial							mountain-landform|national-park
 sepik-river	Sepik River	PNG	NATURAL_SITE	nomination:editorial							water-feature
@@ -4468,9 +4468,9 @@ shell-beach-guyana	Shell Beach Guyana	GUY	NATURAL_SITE	nomination:editorial					
 shell-beach-shark-bay	Shell Beach Shark Bay	AUS	NATURAL_SITE	nomination:editorial							beach
 shete-boka-national-park	Shete Boka National Park	CUW	PARK	nomination:editorial							coastal-landscape|national-park
 shewula-mountain-camp	Shewula Mountain Camp	SWZ	NATURAL_SITE	nomination:editorial							cultural-site
-shibam-hadramawt	Shibam Hadramawt	YEM	LANDMARK	nomination:editorial	Shibam Mudbrick Towers						historic-quarter
+shibam-hadramawt	Shibam Hadramawt	YEM	LANDMARK	https://whc.unesco.org/en/list/192/	Old Walled City of Shibam						historic-quarter
 shibam-mudbrick-towers	Shibam Mudbrick Towers	YEM	LANDMARK	nomination:editorial							architecture|historic-quarter
-shifen-waterfall-railway	Shifen Waterfall Railway	TWN	LANDMARK	nomination:editorial							scenic-railway
+shifen-waterfall-railway	Shifen Waterfall	TWN	WATERFALL	nomination:editorial	Shifen Falls|Shifen Waterfall Railway						scenic-railway
 shigar-cold-desert	Shigar Cold Desert	PAK	NATURAL_SITE	nomination:editorial							desert-landscape
 shilin-stone-forest	Shilin Stone Forest	CHN	NATURAL_SITE	https://www.unesco.org/en/iggp/shilin-unesco-global-geopark							rock-formation
 shimba-hills-national-reserve	Shimba Hills National Reserve	KEN	NATURAL_SITE	nomination:editorial							protected-area
@@ -4549,11 +4549,11 @@ siwa-salt-lakes	Siwa Salt Lakes	EGY	NATURAL_SITE	nomination:editorial							lake
 sixty-dome-mosque	Sixty Dome Mosque	BGD	LANDMARK	https://whc.unesco.org/en/list/321							mosque
 skadar-lake-pavlova-strana	Skadar Lake Pavlova Strana	MNE	NATURAL_SITE	nomination:editorial							lake
 skardu-katpana-desert	Skardu Katpana Desert	PAK	NATURAL_SITE	nomination:editorial							desert-formation
-skazka-canyon	Skazka Canyon	KGZ	CANYON	nomination:editorial	Skazka Fairy Tale Canyon						canyon
+skazka-canyon	Skazka Canyon	KGZ	CANYON	nomination:editorial	Fairy Tale Canyon|Skazka Fairy Tale Canyon						canyon
 skazka-fairy-tale-canyon	Skazka Fairy Tale Canyon	KGZ	NATURAL_SITE	nomination:editorial							canyon
 skeleton-coast	Skeleton Coast	NAM	NATURAL_SITE	nomination:editorial							coastal-landscape
 skeleton-coast-shipwrecks	Skeleton Coast Shipwrecks	NAM	NATURAL_SITE	nomination:editorial							land-wreck
-skellig-michael	Skellig Michael	IRL	LANDMARK	https://heritageireland.ie/visit/places-to-visit/sceilg-mhichil/							monastery
+skellig-michael	Skellig Michael	IRL	LANDMARK	https://heritageireland.ie/visit/places-to-visit/sceilg-mhichil/	Sceilg Mhichíl						monastery
 skippers-canyon	Skippers Canyon	NZL	NATURAL_SITE	nomination:editorial							canyon
 skocjan-caves	Škocjan Caves	SVN	CAVE	catalogue:skocjan-caves							cave
 skogafoss	Skógafoss	ISL	WATERFALL	catalogue:skogafoss							waterfall
@@ -4563,7 +4563,7 @@ skye	Isle of Skye	GBR	ISLAND	catalogue:skye
 slieve-league-cliffs	Slieve League Cliffs	IRL	NATURAL_SITE	https://www.discoverireland.ie/donegal/sliabh-liag-slieve-league							coastal-cliff
 slope-point	Slope Point	NZL	NATURAL_SITE	nomination:editorial							headland
 slovak-paradise-sucha-bela	Slovak Paradise Suchá Belá	SVK	CANYON	nomination:editorial							canyon
-slowinski-national-park-moving-dunes	Słowiński National Park Moving Dunes	POL	NATURAL_SITE	https://archiwum.slowinskipn.pl/images/pdf/wal_przyrod.pdf#page=7							dune
+slowinski-national-park-moving-dunes	Słowiński National Park Moving Dunes	POL	NATURAL_SITE	https://archiwum.slowinskipn.pl/images/pdf/wal_przyrod.pdf#page=7	Wydma Łącka|Łącka Góra						dune
 small-lagoon-el-nido	Small Lagoon El Nido	PHL	NATURAL_SITE	nomination:editorial							lagoon
 sniezne-kotly	Śnieżne Kotły	POL	NATURAL_SITE	https://kpnmab.pl/sniezne-kotly-pl/a							glacial-valley
 snow-hill-island-emperor-penguins	Snow Hill Island Emperor Penguins	ATA	NATURAL_SITE	https://www.bas.ac.uk/project/snow-hill-emperor-penguin-expedition/							penguin-colony
@@ -4601,7 +4601,7 @@ sonsorol-island	Sonsorol Island	PLW	NATURAL_SITE	nomination:editorial							isla
 sopoaga-falls	Sopoaga Falls	WSM	NATURAL_SITE	nomination:editorial							waterfall
 sorvagsvatn	Sørvágsvatn	FRO	NATURAL_SITE	nomination:editorial							lake
 sossusvlei	Sossusvlei Dunes	NAM	DESERT	catalogue:sossusvlei							dune
-soufriere-hills-volcano	Soufrière Hills Volcano	MSR	NATURAL_SITE	nomination:editorial							mountain-peak|volcanic-landform
+soufriere-hills-volcano	Soufrière Hills Volcano	MSR	VOLCANO	nomination:editorial							mountain-peak|volcanic-landform
 souq-waqif	Souq Waqif	QAT	LANDMARK	nomination:editorial							market
 source-of-the-nile-rutovu	Source of the Nile Rutovu	BDI	NATURAL_SITE	nomination:editorial							river
 souss-massa-national-park	Souss Massa National Park	MAR	NATURAL_SITE	nomination:editorial							national-park
