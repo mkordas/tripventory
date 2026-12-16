@@ -421,10 +421,10 @@ SET_DESCRIPTIONS = {
     }
 }
 
-# Slugs that already have bundled illustrations (the retired 15-item stub); every other place has none yet.
+# Preserve historical illustration identities and explicitly bind newly authored curated assets.
 LEGACY_ILLUSTRATED = {"machu-picchu", "petra", "taj-mahal", "angkor-wat", "colosseum", "iguazu-falls", "victoria-falls",
                       "grand-canyon", "great-wall", "sagrada-familia", "acropolis", "pyramids-giza", "matterhorn",
-                      "torres-del-paine", "ha-long-bay"}
+                      "torres-del-paine", "ha-long-bay", "eiffel-tower"}
 
 CATEGORIES = {"LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT",
               "CANYON", "CAPE"}

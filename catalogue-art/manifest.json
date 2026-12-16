@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ticket": "TV-812",
-  "catalogueEditionSha256": "7b207477b2546cf6407f3c53719469268e9fb47272c0beca2c85d5b39a064f6d",
+  "catalogueEditionSha256": "c06dc348d344f997dd63dfcca84a90ecdfa92e99a32f1c2084da761464e1265d",
   "totalCanonicalPlaces": 1480,
   "countsByGroup": {
     "non-unesco": 207,
@@ -9,7 +9,7 @@
     "unesco-cultural": 1033
   },
   "totalAliases": 94,
-  "preservedIllustrationKeys": 15,
+  "preservedIllustrationKeys": 16,
   "heroCount": 106,
   "maxShardSize": 45,
   "shardCount": 40,

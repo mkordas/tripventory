@@ -19,6 +19,13 @@ import io.tripventory.shared.art.PlaceArtPackIndex
 import io.tripventory.shared.art.PlaceArtSvgSubset
 import io.tripventory.shared.domain.RarityTier
 import java.io.File
+import java.awt.Color as AwtColor
+import java.awt.Font
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+import kotlinx.coroutines.test.runTest
+import kotlin.test.assertSame
+import kotlin.test.assertNotSame
 import java.security.MessageDigest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -178,7 +185,7 @@ class PlaceArtRendererTest {
         val p100 = sha256(PlaceArtRasterizer.bitmap(key, InkState.INKED, 64, progress = 1f, store = store))
         assertEquals(3, setOf(p0, p50, p100).size, "Ink-in progress 0 / 0.5 / 1 should differ")
 
-        // Missing art renders a non-empty category emblem placeholder in a dashed frame.
+        // Missing art renders a non-empty, intentional category tile.
         val missingMonument = PlaceArtRasterizer.bitmap(
             artKey = "sight-does-not-exist",
             state = InkState.INKED,
@@ -286,6 +293,105 @@ class PlaceArtRendererTest {
             render(key).also { assertNotEquals(empty, it, "Published art did not render for $key") }
         }
         assertEquals(3, hashes.toSet().size, "Published place art must not collapse to the same placeholder")
+    }
+
+    @Test
+    fun mapGlyphCacheReusesCanonicalAliasesAndSeparatesStateThemeAndSize() = runTest {
+        val store = fixtureStore()
+        val first = assertNotNull(store.mapGlyph("unesco-0252", InkState.INKED, 24, true))
+        assertSame(first, store.mapGlyph("sight-taj-mahal", InkState.INKED, 24, true))
+        assertNotSame(first, store.mapGlyph("unesco-0252", InkState.GHOST, 24, true))
+        assertNotSame(first, store.mapGlyph("unesco-0252", InkState.INKED, 48, true))
+        assertNotSame(first, store.mapGlyph("unesco-0252", InkState.INKED, 24, false))
+        store.onLowMemory()
+        assertNotSame(first, store.mapGlyph("unesco-0252", InkState.INKED, 24, true))
+    }
+
+    @Test
+    fun inkAnimationStartsAtMutedArtworkAndPreservesDetails() {
+        val store = fixtureStore()
+        for (key in fixtureKeys) {
+            for (size in listOf(24, 48, 128)) {
+                val ghost = PlaceArtRasterizer.bitmap(key, InkState.GHOST, size, store = store)
+                val start = PlaceArtRasterizer.bitmap(key, InkState.INKED, size, progress = 0f, store = store)
+                assertEquals(sha256(ghost), sha256(start), "$key at $size px must start at its actual ghost state")
+                val end = PlaceArtRasterizer.bitmap(key, InkState.INKED, size, store = store)
+                assertNotEquals(sha256(start), sha256(end))
+            }
+        }
+    }
+
+    @Test
+    fun renderSignatureContactSheetForReview() {
+        val store = fixtureStore()
+        val sizes = listOf(24, 48, 128)
+        val states = listOf(InkState.GHOST, InkState.INKED)
+        val cell = 148
+        val labelWidth = 142
+        val header = 52
+        val image = BufferedImage(labelWidth + cell * sizes.size * states.size, header + cell * fixtureKeys.size, BufferedImage.TYPE_INT_ARGB)
+        val graphics = image.createGraphics()
+        try {
+            graphics.color = AwtColor(0x10, 0x15, 0x22)
+            graphics.fillRect(0, 0, image.width, image.height)
+            graphics.font = Font("SansSerif", Font.PLAIN, 13)
+            for ((row, key) in fixtureKeys.withIndex()) {
+                graphics.color = AwtColor(0xd5, 0xde, 0xec)
+                graphics.drawString(listOf("Eiffel Tower", "Matterhorn", "Taj Mahal")[row], 12, header + row * cell + cell / 2)
+                for ((stateIndex, state) in states.withIndex()) {
+                    for ((sizeIndex, size) in sizes.withIndex()) {
+                        val column = stateIndex * sizes.size + sizeIndex
+                        val x = labelWidth + column * cell
+                        val bitmap = PlaceArtRasterizer.bitmap(key, state, size, store = store)
+                        val pixels = IntArray(size * size)
+                        bitmap.readPixels(pixels)
+                        val tile = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
+                        tile.setRGB(0, 0, size, size, pixels, 0, size)
+                        graphics.color = AwtColor(0xd5, 0xde, 0xec)
+                        if (row == 0) graphics.drawString("${state.name.lowercase()} · $size dp", x + 12, 30)
+                        graphics.drawImage(tile, x + (cell - size) / 2, header + row * cell + (cell - size) / 2, null)
+                    }
+                }
+            }
+        } finally {
+            graphics.dispose()
+        }
+        // Included in the existing jvm-test-reports CI artifact; no committed PNG.
+        val output = File("build/reports/tests/place-art/evidence/signature-contact-sheet-dark.png")
+        assertTrue(output.parentFile.mkdirs() || output.parentFile.isDirectory)
+        assertTrue(ImageIO.write(image, "png", output))
+    }
+
+    @Test
+    fun detailArtworkCanUseCardSurfaceWithoutASecondPlate() {
+        val store = fixtureStore()
+        val sizePx = 128
+        fun render(background: Boolean): IntArray {
+            val scene = ImageComposeScene(sizePx, sizePx, density = Density(1f, 1f)) {
+                CompositionLocalProvider(LocalPlaceArtStore provides store) {
+                    PlaceArt(
+                        artKey = "sight-matterhorn",
+                        category = CollectibleCategory.MOUNTAIN_PEAK,
+                        state = InkState.INKED,
+                        size = sizePx.dp,
+                        plateBackground = background,
+                    )
+                }
+            }
+            return try {
+                scene.render(0L).use { image ->
+                    IntArray(sizePx * sizePx).also { image.toComposeImageBitmap().readPixels(it) }
+                }
+            } finally {
+                scene.close()
+            }
+        }
+        val integrated = render(false)
+        val framed = render(true)
+        val top = sizePx * 2 + sizePx / 2
+        assertEquals(0, integrated[top] ushr 24)
+        assertTrue(framed[top] ushr 24 > 200)
+        assertTrue(integrated.count { it ushr 24 > 200 } > 500, "Integrated art still contains the mountain")
     }
 
     private fun locateFixturesDir(): File =

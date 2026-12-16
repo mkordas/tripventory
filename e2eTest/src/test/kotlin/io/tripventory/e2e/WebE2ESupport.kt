@@ -171,6 +171,52 @@ abstract class WebE2ESupport {
         error("Compose target did not settle inside the viewport: $this, last bounds=$lastBounds")
     }
 
+    /**
+     * A main-list control can be inside the browser window but clipped by the actual
+     * Compose scroll viewport or covered by navigation. Scroll through the padded
+     * list gutter, not the interactive map in the middle of the canvas. Wait for
+     * settled coordinates and deliver one real pointer click; never retry a toggle.
+     */
+    protected fun Locator.clickComposeInMainList() {
+        val list = page().locator("#main-scroll-list")
+        list.waitFor()
+        waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        var previous: com.microsoft.playwright.options.BoundingBox? = null
+        repeat(30) {
+            val viewport = checkNotNull(list.boundingBox())
+            val target = boundingBox()
+            if (target != null) {
+                val top = viewport.y + 8.0
+                val bottom = viewport.y + viewport.height - 8.0
+                val centerX = target.x + target.width / 2.0
+                if (target.y >= top && target.y + target.height <= bottom &&
+                    centerX >= viewport.x && centerX <= viewport.x + viewport.width
+                ) {
+                    val last = previous
+                    if (last != null && kotlin.math.abs(last.x - target.x) < 1.0 &&
+                        kotlin.math.abs(last.y - target.y) < 1.0 &&
+                        kotlin.math.abs(last.width - target.width) < 1.0 &&
+                        kotlin.math.abs(last.height - target.height) < 1.0
+                    ) {
+                        page().mouse().click(centerX, target.y + target.height / 2.0)
+                        return
+                    }
+                    previous = target
+                } else {
+                    previous = null
+                    val delta = if (target.y < top) target.y - top - 48.0
+                        else target.y + target.height - bottom + 48.0
+                    page().mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+                    page().mouse().wheel(0.0, delta)
+                }
+            } else {
+                previous = null
+            }
+            page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        }
+        error("Compose control never settled inside the main scroll viewport: $this")
+    }
+
     protected fun Locator.clickCompose(bottomInset: Double = 10.0) {
         val box = settleComposeTarget(bottomInset, requireWholeBounds = false)
         check(isEnabled()) { "Compose target is disabled: $this" }

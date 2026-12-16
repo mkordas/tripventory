@@ -51,6 +51,7 @@ enum class MapKeyboardAction {
 class MapCameraState(
     center: GeoPoint = DEFAULT_CENTER,
     zoom: Double = DEFAULT_ZOOM,
+    private val preventRepeatedWorld: Boolean = false,
 ) {
     var center: GeoPoint by mutableStateOf(clampCenter(center))
         private set
@@ -63,6 +64,14 @@ class MapCameraState(
 
     var density: Float by mutableFloatStateOf(1f)
         private set
+
+    /** Embedded overview maps must never display more than one horizontal world. */
+    val minimumZoom: Double
+        get() = if (preventRepeatedWorld && viewportSize.width > 0) {
+            max(MIN_ZOOM, log2(viewportSize.width / (TILE_SIZE_DP * density.coerceAtLeast(0.5f)))).coerceAtMost(MAX_ZOOM)
+        } else MIN_ZOOM
+
+    private fun clampCameraZoom(value: Double): Double = clampZoom(value).coerceAtLeast(minimumZoom)
 
     /** Floor integer zoom bucket in `[1, 18]` matching Web-Mercator tile/cluster zoom levels. */
     val integerZoom: Int
@@ -78,12 +87,15 @@ class MapCameraState(
 
     /** Updates the measured viewport dimensions and display density. */
     fun updateViewport(size: IntSize, density: Float = this.density) {
+        val wasAtOverviewZoom = preventRepeatedWorld && abs(zoom - minimumZoom) < 1e-6
         if (size.width >= 0 && size.height >= 0) {
             viewportSize = size
         }
         if (density.isFinite() && density > 0f) {
             this.density = density
         }
+        // A wider viewport may require a higher minimum zoom to avoid repeated land without markers.
+        zoom = if (wasAtOverviewZoom) minimumZoom else clampCameraZoom(zoom)
         // Re-apply vertical clamp if the viewport height changed.
         if (viewportSize.height > 0) {
             center = clampCenterForViewport(center, zoom)
@@ -157,7 +169,7 @@ class MapCameraState(
 
     /** Immediately moves the camera to [center] and [zoom], clamping to valid bounds. */
     fun moveTo(center: GeoPoint, zoom: Double = this.zoom) {
-        val nextZoom = clampZoom(zoom)
+        val nextZoom = clampCameraZoom(zoom)
         this.zoom = nextZoom
         this.center = clampCenterForViewport(center, nextZoom)
     }
@@ -171,7 +183,7 @@ class MapCameraState(
         zoom: Double = this.zoom,
         durationMs: Int = DEFAULT_ANIMATION_MS,
     ) {
-        val targetZoom = clampZoom(zoom)
+        val targetZoom = clampCameraZoom(zoom)
         val targetCenter = clampCenterForViewport(center, targetZoom)
         if (durationMs <= 0) {
             this.zoom = targetZoom
@@ -191,7 +203,7 @@ class MapCameraState(
             animationSpec = tween(durationMillis = durationMs, easing = FastOutSlowInEasing),
         ) { t, _ ->
             val f = t.toDouble()
-            val curZoom = clampZoom(startZoom + (targetZoom - startZoom) * f)
+            val curZoom = clampCameraZoom(startZoom + (targetZoom - startZoom) * f)
             val curLon = Geodesic.normalizeLon(startLon + deltaLon * f)
             val curLat = mercatorYToLat(startMy + (targetMy - startMy) * f)
             this.zoom = curZoom
@@ -227,7 +239,7 @@ class MapCameraState(
      * Returns `true` when the camera zoom actually changed.
      */
     fun zoomTo(targetZoom: Double, focalPoint: Offset = viewportCenter): Boolean {
-        val nextZoom = clampZoom(targetZoom)
+        val nextZoom = clampCameraZoom(targetZoom)
         if (abs(nextZoom - zoom) < 1e-9) return false
         val w = viewportSize.width
         val h = viewportSize.height
