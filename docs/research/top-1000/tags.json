@@ -196,5 +196,18 @@
   "observation-wheel": "Named wheel designed for panoramic observation.",
   "recreation-site": "Named purpose-built recreational visitor attraction.",
   "historic-prison": "Named historic prison or penal institution as the visitor subject.",
-  "land-wreck": "Named wreck or bounded wreck ensemble viewed from land or shore, not proof of a dive."
+  "land-wreck": "Named wreck or bounded wreck ensemble viewed from land or shore, not proof of a dive.",
+  "protected-area": "Named legally or administratively designated conservation area as the visitor subject. Designation alone does not establish a bounded attraction or wildlife encounter.",
+  "national-park": "Named national park or national park ensemble as the visitor subject; not an attraction merely located within one.",
+  "marine-protected-area": "Named marine or coastal conservation area as the visitor subject; does not imply diving or wildlife observation.",
+  "forest": "Named forest, woodland or grove as a primary visitor subject.",
+  "wetland": "Named marsh, swamp, bog, tidal wetland or bounded wetland landscape as a primary visitor subject.",
+  "oasis": "Named oasis as the visitor subject, including cultivated oasis landscapes.",
+  "notable-tree": "Named distinctive individual tree or explicitly identified tree grouping as a visitor subject.",
+  "grassland": "Named grassland or savanna landscape as the visitor subject.",
+  "atoll": "Named coral atoll as the visitor subject; not necessarily an accessible island or dive site.",
+  "scenic-trail": "Named walking or hiking route as the visitor subject; does not imply route completion.",
+  "pilgrimage-route": "Named historically or currently significant pilgrimage route as the visitor subject; not necessarily a temple or completed pilgrimage.",
+  "desert-landscape": "Named desert landscape as the visitor subject, without requiring a specific dune or rock formation.",
+  "coastal-blowhole": "Named natural coastal blowhole as the visitor subject."
 }

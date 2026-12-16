@@ -162,5 +162,18 @@ class CollectionsTest(unittest.TestCase):
         self.assertFalse(matches(row("w", "land-wreck"), {"tags_any": ["wreck-dive"]}))
         self.assertFalse(matches(row("t", "historic-tower"), {"tags_any": ["observation-tower"]}))
 
+
+    def test_ecosystem_and_designation_independence(self):
+        self.assertTrue(matches(row("p", "national-park"), {"tags_any": ["protected-area"]}))
+        self.assertFalse(matches(row("p", "national-park"), {"tags_any": ["natural-wonder", "wildlife-site", "forest"]}))
+        self.assertTrue(matches(row("m", "marine-protected-area"), {"tags_any": ["protected-area"]}))
+        self.assertFalse(matches(row("m", "marine-protected-area"), {"tags_any": ["dive-site", "national-park", "coral-reef"]}))
+        self.assertTrue(matches(row("f", "forest"), {"tags_any": ["natural-wonder"]}))
+        self.assertFalse(matches(row("f", "forest"), {"tags_any": ["protected-area"]}))
+        self.assertTrue(matches(row("b", "coastal-blowhole"), {"tags_all": ["geology", "shore-feature"]}))
+        self.assertFalse(matches(row("b", "coastal-blowhole"), {"tags_any": ["sea-cave"]}))
+        self.assertFalse(matches(row("a", "atoll"), {"tags_any": ["dive-site", "island-landscape"]}))
+        self.assertFalse(matches(row("d", "desert-landscape"), {"tags_any": ["dune"]}))
+
 if __name__ == "__main__":
     unittest.main()

@@ -580,5 +580,39 @@
   ],
   "land-wreck": [
     "cultural-site"
+  ],
+  "national-park": [
+    "protected-area"
+  ],
+  "marine-protected-area": [
+    "protected-area"
+  ],
+  "forest": [
+    "natural-wonder"
+  ],
+  "wetland": [
+    "natural-wonder"
+  ],
+  "oasis": [
+    "water-feature"
+  ],
+  "notable-tree": [
+    "natural-wonder"
+  ],
+  "grassland": [
+    "natural-wonder"
+  ],
+  "atoll": [
+    "natural-wonder"
+  ],
+  "pilgrimage-route": [
+    "cultural-site"
+  ],
+  "desert-landscape": [
+    "natural-wonder"
+  ],
+  "coastal-blowhole": [
+    "geology",
+    "shore-feature"
   ]
 }
