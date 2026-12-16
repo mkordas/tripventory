@@ -236,7 +236,10 @@ internal fun WrappedVideoPanel(
                         Notices()
                         Box(Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
                             MotionPreviewCanvas(story, frame, format, fonts, reduced, safeZone)
-                            Box(Modifier.align(Alignment.BottomStart).padding(12.dp)) { Transport() }
+                            // Sit above the global capture FAB on phone (20.dp + 56.dp) plus a little air.
+                            Box(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 12.dp, bottom = 88.dp)) {
+                                Transport()
+                            }
                         }
                         Scrub()
                     }
