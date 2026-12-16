@@ -1265,4 +1265,24 @@ class AirportPassengerCatalogTest {
             assertEquals(source, row.source, code)
         }
     }
+
+    @Test
+    fun sixAdditionalUsAirportCalendar2025ObservationsRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = listOf(
+            Triple("CVG", 8_971_128L, "https://assets.ctfassets.net/38z8fjm5i4nh/5uWOSFdQeQ8fiPhmSKhAxq/1e21aa57b5865305ade6f6f6af2e2f10/Air_Traffic_Stats_-_December_2025_Revised.pdf#page=12"),
+            Triple("OMA", 5_225_232L, "https://www.flyoma.com/wp-content/uploads/2026/01/december-2025-traffic-statistics.pdf#page=1"),
+            Triple("ORF", 4_892_594L, "https://www.flyorf.com/wp-content/uploads/2026/02/ORF-Annual-Report-2025.pdf#page=7"),
+            Triple("MEM", 4_751_026L, "https://flymemphis.com/2026/01/22/memphis-international-airport-served-4-8-million-passengers-handled-6-5-billion-tons-of-cargo-in-2025/"),
+            Triple("SDF", 4_594_949L, "https://www.flylouisville.com/wp-content/uploads/2026/01/Aviation-Stats-2025-12.pdf#page=1"),
+            Triple("SRQ", 4_514_781L, "https://flysrq.com/press-release/srq-ends-2025-record-breaking-numbers")
+        )
+        expected.forEach { (code, passengers, source) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals(source, row.source, code)
+        }
+    }
 }

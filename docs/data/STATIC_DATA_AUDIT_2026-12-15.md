@@ -467,3 +467,13 @@ Both documented static CSV routes returned HTTP 403 in live CI, including run 49
 - AVL: 2240877; https://www2.flyavl.com/article/asheville-regional-airport-posts-second-highest-year-history-224-million-passengers-2025
 - ILM: 1826994; https://flyilm.com/airport-documents/
 - Direct-URL coverage 1701/4356; baseline advanced to match. Unique keys and preservation of all prior source-bearing observations checked before commit. Added regression test pinning all ten figures, years and source URLs. Full CI and commercial redistribution review pending.
+
+## Seventy-second pass: US airport authority calendar-2025 observations
+- Six existing Wikidata-only rows refreshed; direct-URL coverage 1707/4356. Three exact legacy matches (CVG, ORF, MEM); three changed (OMA, SDF, SRQ). No new keys or changes to previously sourced rows. All calendar 2025, no doubling of FAA enplanements. Visually inspected CVG revised December report p.12, OMA December report p.1 and SDF December report p.1. CVG 4,485,926 enplaned + 4,485,202 deplaned = 8,971,128; main terminal 8,957,124 + other 14,004 reconciles. OMA 2,609,662 + 2,615,570 = 5,225,232. SDF 2,305,712 + 2,289,237 = 4,594,949; scheduled 4,586,421 + charter 8,528 agrees. ORF annual report text states 4,892,594; screenshot retrieval failed. MEM official press release indexed excerpt explicitly states 4,751,026; direct page retrieval failed, so limited verification. SRQ official press release gives 4,514,781 for 12 months ending December 2025. Commercial redistribution review pending. ACI-NA full 290-airport report requires member access or contacting ACI; no bulk reuse assumed.
+- CVG: 8971128; https://assets.ctfassets.net/38z8fjm5i4nh/5uWOSFdQeQ8fiPhmSKhAxq/1e21aa57b5865305ade6f6f6af2e2f10/Air_Traffic_Stats_-_December_2025_Revised.pdf#page=12
+- OMA: 5225232; https://www.flyoma.com/wp-content/uploads/2026/01/december-2025-traffic-statistics.pdf#page=1
+- ORF: 4892594; https://www.flyorf.com/wp-content/uploads/2026/02/ORF-Annual-Report-2025.pdf#page=7
+- MEM: 4751026; https://flymemphis.com/2026/01/22/memphis-international-airport-served-4-8-million-passengers-handled-6-5-billion-tons-of-cargo-in-2025/
+- SDF: 4594949; https://www.flylouisville.com/wp-content/uploads/2026/01/Aviation-Stats-2025-12.pdf#page=1
+- SRQ: 4514781; https://flysrq.com/press-release/srq-ends-2025-record-breaking-numbers
+- Exact value/year/source regression test added; baseline and uniqueness verified before commit. Latest full CI pending.
