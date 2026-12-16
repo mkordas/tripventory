@@ -102,7 +102,23 @@ def load_catalogue(directory):
         # to overwrite either point or country set. Some links connect a flagship
         # feature to a wider property (e.g. Everest / Sagarmatha).
         curated[slug] = Point(p.latitude, p.longitude, p.countries, "unesco:" + ref, p.source)
-    return {**{"curated:" + k: v for k, v in curated.items()},
+    achievements = {}
+    achievement_file = directory.parent / "attraction-achievements.tsv"
+    if achievement_file.exists():
+        for row in tsv(achievement_file):
+            parent, slug = row["parent_slug"], row["achievement_slug"]
+            if not row["latitude"] and not row["longitude"]:
+                continue
+            if parent not in curated:
+                raise ValueError(f"Unknown achievement parent: {parent}")
+            key = parent + "/" + slug
+            if key in achievements:
+                raise ValueError(f"Duplicate achievement point: {key}")
+            countries = "|".join(sorted(curated[parent].countries))
+            achievements[key] = point(row["latitude"], row["longitude"], countries,
+                                      "achievement:" + key, "achievement:" + key)
+    return {**{"achievement:" + k: v for k, v in achievements.items()},
+            **{"curated:" + k: v for k, v in curated.items()},
             **{"unesco:" + k: v for k, v in properties.items()},
             **{"component:" + k: v for k, v in components.items()}}
 
