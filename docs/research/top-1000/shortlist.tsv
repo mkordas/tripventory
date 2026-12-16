@@ -509,7 +509,7 @@ choeung-ek-memorial	Choeung Ek Memorial	KHM	LANDMARK	nomination:editorial							
 chogha-zanbil-ziggurat	Chogha Zanbil Ziggurat	IRN	LANDMARK	https://whc.unesco.org/en/list/113							ziggurat
 cholula-great-pyramid	Great Pyramid of Cholula	MEX	LANDMARK	https://lugares.inah.gob.mx/en/node/5519	Tlachihualtepetl						pyramid
 choquequirao	Choquequirao	PER	LANDMARK	nomination:editorial							ancient-settlement|inca-civilization
-chornobyl-exclusion-zone-pripyat	Chornobyl Exclusion Zone Pripyat	UKR	LANDMARK	nomination:editorial							
+chornobyl-exclusion-zone-pripyat	Chornobyl Exclusion Zone Pripyat	UKR	LANDMARK	nomination:editorial							cultural-site
 chott-el-djerid	Chott el Djerid	TUN	NATURAL_SITE	nomination:editorial							salt-flat
 christ-the-redeemer	Christ the Redeemer	BRA	LANDMARK	catalogue:christ-the-redeemer							monumental-statue
 christmas-island-red-crab-migration	Christmas Island Red Crab Migration	CXR	NATURAL_SITE	https://parksaustralia.gov.au/news/millions-of-crabs-march-on-christmas-island/							wildlife-migration
@@ -1495,7 +1495,7 @@ mafia-island-marine-park	Mafia Island Marine Park	TZA	PARK	nomination:editorial	
 magdalena-island-penguins	Magdalena Island Penguins	CHL	NATURAL_SITE	nomination:editorial							penguin-colony
 magdalenefjorden	Magdalenefjorden	SJM	NATURAL_SITE	nomination:editorial							fjord
 magens-bay	Magens Bay	VIR	NATURAL_SITE	nomination:editorial							beach
-magnetic-termite-mounds-litchfield	Magnetic Termite Mounds, Litchfield	AUS	NATURAL_SITE	https://www.ntlis.nt.gov.au/placenames/view.jsp?id=11655							
+magnetic-termite-mounds-litchfield	Magnetic Termite Mounds, Litchfield	AUS	NATURAL_SITE	https://www.ntlis.nt.gov.au/placenames/view.jsp?id=11655							natural-wonder
 mahabalipuram-shore-temple	Mahabalipuram Shore Temple	IND	LANDMARK	https://whc.unesco.org/en/list/249/							hindu-temple
 mahale-mountains-national-park	Mahale Mountains National Park	TZA	PARK	https://www.tanzaniaparks.go.tz/tourism/visitor-information/tariff							chimpanzee-watching|national-park
 maho-bay-st-john	Maho Bay St John	VIR	NATURAL_SITE	nomination:editorial							beach
@@ -1972,7 +1972,7 @@ playa-rincon	Playa Rincón	DOM	NATURAL_SITE	nomination:editorial							beach
 plaza-de-espana-seville	Plaza de España Seville	ESP	LANDMARK	nomination:editorial							city-square
 plitvice-lakes	Plitvice Lakes National Park	HRV	PARK	catalogue:plitvice-lakes							national-park|water-feature
 plovdiv-roman-theatre	Plovdiv Roman Theatre	BGR	LANDMARK	nomination:editorial							ancient-rome|ancient-theatre
-plymouth-buried-city	Plymouth Buried City	MSR	LANDMARK	nomination:editorial							
+plymouth-buried-city	Plymouth Buried City	MSR	LANDMARK	nomination:editorial							cultural-site
 po-lin-monastery	Po Lin Monastery	HKG	LANDMARK	nomination:editorial							buddhist-temple|monastery
 poas-volcano	Poás Volcano	CRI	NATURAL_SITE	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
 pocitelj-fortress	Počitelj Fortress	BIH	LANDMARK	nomination:editorial							fortress
@@ -2426,7 +2426,7 @@ tacugama-chimpanzee-sanctuary	Tacugama Chimpanzee Sanctuary	SLE	NATURAL_SITE	nom
 tadoussac-whale-watching-bay	Tadoussac Whale Watching Bay	CAN	NATURAL_SITE	nomination:editorial							whale-watching
 tadrart-rouge	Tadrart Rouge	DZA	NATURAL_SITE	nomination:editorial							desert-formation
 tafelberg-suriname	Tafelberg Suriname	SUR	NATURAL_SITE	nomination:editorial							mountain-landform
-tahiti-teahupoo-surf-break	Teahupoʻo Surf Break	PYF	NATURAL_SITE	https://tahititourisme.pf/en-pf/activities/points-of-interest/teahupoo-point-teahupoo-en-en-pf-3335612/							
+tahiti-teahupoo-surf-break	Teahupoʻo Surf Break	PYF	NATURAL_SITE	https://tahititourisme.pf/en-pf/activities/points-of-interest/teahupoo-point-teahupoo-en-en-pf-3335612/							water-feature
 tai-kwun	Tai Kwun	HKG	LANDMARK	nomination:editorial							museum
 tai-long-wan	Tai Long Wan	HKG	NATURAL_SITE	nomination:editorial							beach
 tai-o-stilt-village	Tai O Stilt Village	HKG	NATURAL_SITE	nomination:editorial							historic-quarter
@@ -2438,7 +2438,7 @@ taklamakan	Taklamakan Desert	CHN	DESERT	catalogue:taklamakan							desert-landsc
 talampaya-canyon	Talampaya Canyon	ARG	NATURAL_SITE	https://www.argentina.gob.ar/parquesnacionales/centro/parque-nacional-talampaya/actividades							canyon
 tallinn-city-walls	Tallinn City Walls	EST	LANDMARK	https://whc.unesco.org/en/list/822/							defensive-architecture
 tam-coc	Tam Coc	VNM	NATURAL_SITE	nomination:editorial							karst-landscape
-taman-negara	Taman Negara	MYS	NATURAL_SITE	nomination:editorial							
+taman-negara	Taman Negara	MYS	NATURAL_SITE	nomination:editorial							national-park
 tambopata-clay-licks	Tambopata Clay Licks	PER	NATURAL_SITE	nomination:editorial							birdwatching
 tamgaly-petroglyphs	Tanbaly (Tamgaly) Petroglyphs	KAZ	LANDMARK	https://whc.unesco.org/en/list/1145/	Tamgaly Petroglyphs|Tanbaly Petroglyphs						petroglyph-site
 tamshing-monastery	Tamshing Monastery	BTN	LANDMARK	nomination:editorial							buddhist-temple|monastery
@@ -2891,7 +2891,7 @@ unesco-629	Macquarie Island	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/629/
 unesco-630	K’gari	AUS	NATURAL_SITE	https://whc.unesco.org/en/list/630/							island-landscape
 unesco-634	Church of the Ascension, Kolomenskoye	RUS	LANDMARK	https://whc.unesco.org/en/list/634/							church
 unesco-635	Bourges Cathedral	FRA	LANDMARK	https://whc.unesco.org/en/list/635/							cathedral
-unesco-637	Jiuzhaigou Valley Scenic and Historic Interest Area	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/637/							
+unesco-637	Jiuzhaigou Valley Scenic and Historic Interest Area	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/637/							valley
 unesco-652	Puerto-Princesa Subterranean River National Park	PHL	NATURAL_SITE	https://whc.unesco.org/en/list/652/							cave|national-park
 unesco-653	Tubbataha Reefs Natural Park	PHL	NATURAL_SITE	https://whc.unesco.org/en/list/653/							dive-site
 unesco-662	Yakushima	JPN	NATURAL_SITE	https://whc.unesco.org/en/list/662/							forest

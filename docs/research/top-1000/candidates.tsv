@@ -981,7 +981,7 @@ chocolate-hills-bohol	Chocolate Hills Bohol	PHL	NATURAL_SITE	nomination:editoria
 choeung-ek-memorial	Choeung Ek Memorial	KHM	LANDMARK	nomination:editorial							memorial
 chomoni-beach	Chomoni Beach	COM	NATURAL_SITE	nomination:editorial							
 chongoni-rock-art	Chongoni Rock Art	MWI	NATURAL_SITE	nomination:editorial							
-chornobyl-exclusion-zone-pripyat	Chornobyl Exclusion Zone Pripyat	UKR	LANDMARK	nomination:editorial							
+chornobyl-exclusion-zone-pripyat	Chornobyl Exclusion Zone Pripyat	UKR	LANDMARK	nomination:editorial							cultural-site
 chott-el-djerid	Chott el Djerid	TUN	NATURAL_SITE	nomination:editorial							salt-flat
 chott-el-djerid-salt-lake	Chott el Djerid Salt Lake	TUN	NATURAL_SITE	nomination:editorial							
 chrea-national-park	Chréa National Park	DZA	NATURAL_SITE	nomination:editorial							
@@ -2894,7 +2894,7 @@ magdalenefjorden	Magdalenefjorden	SJM	NATURAL_SITE	nomination:editorial							fj
 magellan-s-cross-cebu	Magellan's Cross Cebu	PHL	LANDMARK	nomination:editorial							
 magens-bay	Magens Bay	VIR	NATURAL_SITE	nomination:editorial							beach
 magnetic-island-forts-walk	Magnetic Island Forts Walk	AUS	NATURAL_SITE	nomination:editorial							
-magnetic-termite-mounds-litchfield	Magnetic Termite Mounds, Litchfield	AUS	NATURAL_SITE	https://www.ntlis.nt.gov.au/placenames/view.jsp?id=11655							
+magnetic-termite-mounds-litchfield	Magnetic Termite Mounds, Litchfield	AUS	NATURAL_SITE	https://www.ntlis.nt.gov.au/placenames/view.jsp?id=11655							natural-wonder
 mago-national-park	Mago National Park	ETH	NATURAL_SITE	nomination:editorial							
 magoebaskloof-forest	Magoebaskloof Forest	ZAF	NATURAL_SITE	nomination:editorial							
 maguk-gorge	Maguk Gorge	AUS	NATURAL_SITE	nomination:editorial							
@@ -3937,7 +3937,7 @@ playa-rincon	Playa Rincón	DOM	NATURAL_SITE	nomination:editorial							beach
 plettenberg-bay-whale-waters	Plettenberg Bay Whale Waters	ZAF	NATURAL_SITE	nomination:editorial							
 plitvice-lakes	Plitvice Lakes National Park	HRV	PARK	catalogue:plitvice-lakes							national-park|water-feature
 plovdiv-roman-theatre	Plovdiv Roman Theatre	BGR	LANDMARK	nomination:editorial							ancient-rome|ancient-theatre
-plymouth-buried-city	Plymouth Buried City	MSR	LANDMARK	nomination:editorial							
+plymouth-buried-city	Plymouth Buried City	MSR	LANDMARK	nomination:editorial							cultural-site
 po-klong-garai-temple	Po Klong Garai Temple	VNM	LANDMARK	nomination:editorial							
 po-lin-monastery	Po Lin Monastery	HKG	LANDMARK	nomination:editorial							buddhist-temple|monastery
 po-nagar-cham-towers	Po Nagar Cham Towers	VNM	LANDMARK	nomination:editorial							
@@ -4776,7 +4776,7 @@ tahiti-lava-tubes	Tahiti Lava Tubes	PYF	NATURAL_SITE	nomination:editorial
 tahiti-mount-aorai	Tahiti Mount Aorai	PYF	NATURAL_SITE	nomination:editorial							
 tahiti-papenoo-valley	Tahiti Papenoo Valley	PYF	NATURAL_SITE	nomination:editorial							
 tahiti-pointe-venus	Tahiti Pointe Venus	PYF	NATURAL_SITE	nomination:editorial							
-tahiti-teahupoo-surf-break	Teahupoʻo Surf Break	PYF	NATURAL_SITE	https://tahititourisme.pf/en-pf/activities/points-of-interest/teahupoo-point-teahupoo-en-en-pf-3335612/							
+tahiti-teahupoo-surf-break	Teahupoʻo Surf Break	PYF	NATURAL_SITE	https://tahititourisme.pf/en-pf/activities/points-of-interest/teahupoo-point-teahupoo-en-en-pf-3335612/							water-feature
 tahune-airwalk	Tahune AirWalk	AUS	NATURAL_SITE	nomination:editorial							
 tai-kwun	Tai Kwun	HKG	LANDMARK	nomination:editorial							museum
 tai-long-wan	Tai Long Wan	HKG	NATURAL_SITE	nomination:editorial							beach
@@ -4807,7 +4807,7 @@ tam-coc-rice-fields	Tam Coc Rice Fields	VNM	NATURAL_SITE	nomination:editorial
 tama-lakes	Tama Lakes	NZL	NATURAL_SITE	nomination:editorial							
 taman-ayun-temple	Taman Ayun Temple	IDN	LANDMARK	nomination:editorial							
 taman-narmada	Taman Narmada	IDN	LANDMARK	nomination:editorial							
-taman-negara	Taman Negara	MYS	NATURAL_SITE	nomination:editorial							
+taman-negara	Taman Negara	MYS	NATURAL_SITE	nomination:editorial							national-park
 taman-negara-canopy-walk	Taman Negara Canopy Walk	MYS	NATURAL_SITE	nomination:editorial							
 taman-sari-yogyakarta	Taman Sari Yogyakarta	IDN	LANDMARK	nomination:editorial							
 taman-ujung-water-palace	Taman Ujung Water Palace	IDN	LANDMARK	nomination:editorial							
