@@ -1,8 +1,12 @@
 # Living Atlas art direction pilot
 
-**Recommendation for TV-871:** Take engraved stamp forward to the owner decision. Its large areas of a single ink and open silhouettes hold up on the map, and its fine cuts give the larger plate a distinct print character. Use the golden set to strengthen the two spires at Chartres and find a secondary cue for Honghe Hani that still reads at 48 dp. Paper cut is the fallback if the owner prefers more depth in the album and is willing to specify contrast between adjacent planes.
+**Production direction.** The owner confirmed Concept #3 from PR #249 for TV-871. The production Eiffel Tower, Matterhorn and Taj Mahal are the references for TV-890 and subsequent artwork. PR #291 moved those exact vectors into the canonical production directory and protected their hashes and compiled pack. [Owner decision OD-39](../../docs/architecture/OWNER_DECISIONS.md) · [Approved production artwork](../places/production) · [Approval and hashes](../places/production/owner-approved.json) · [PR #291](https://github.com/mkordas/tripventory/pull/291)
 
-| Direction | Blind G4 | Production SVG shapes per icon | Mean SVG size | Packed bytes per icon | Second author sample |
+**Purpose of this comparison.** This is a record of the TV-869 experiments. The drawings, sheets and temporary demo packs are exploratory samples. Use the approved production vectors and the bundled-pack sheet when drawing, packaging or reviewing catalogue artwork.
+
+## Experimental results
+
+| Direction | Blind pilot recognition | SVG shapes per icon | Mean SVG size | Packed bytes per icon | Second author sample |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Engraved stamp | 8/8 | 5.8 | 870 B | 477 B | ~14 s. The open ground and dark cuts distinguish this tile; its colonnade needed more incisions than the tower. |
 | Paper-cut diorama | 8/8 | 8.5 | 1,039 B | 574 B | ~13 s. The overlapping planes translate well. The recessed edges need a stronger value step on both palettes. |
@@ -16,9 +20,9 @@ Read each row at 24, 48, and 128 dp in ghost (G) and inked (I), with dark UI (D)
 
 ![All 24 pilot variants at 24, 48 and 128 dp in both ink states and both palettes](stamp-sheet.png)
 
-- **Engraved stamp.** Use a strong one-ink silhouette, real openings, sparse directional incisions, and an open backdrop with fine rules. The Eiffel Tower's arch and the Colosseum's missing outer tier survive small. Fine stone marks can wait for the plate.
-- **Paper-cut diorama.** Build the glyph from joined cut planes, show an offset edge between masses, and reserve the deeper backdrop for the plate. The Matterhorn has convincing depth. The dark ghost planes in the terraces and waterfall come close in value.
-- **Geometric poster.** Use large planar shapes, geometric openings, and a single accent disc or slab on the plate. The waterfall's angular rim and multiple curtains hold together. Repeated discs compete with the landmarks when several plates are viewed together.
+- **Engraved stamp.** The samples use a one-ink silhouette, real openings, sparse directional incisions, and an open backdrop with fine rules. The Eiffel Tower's arch and the Colosseum's missing outer tier survive small. Fine stone marks can wait for the plate.
+- **Paper-cut diorama.** The glyphs use joined cut planes and offset edges between masses. The deeper backdrop appears on the plate. The Matterhorn has convincing depth. The dark ghost planes in the terraces and waterfall come close in value.
+- **Geometric poster.** The samples use large planar shapes, geometric openings, and a single accent disc or slab on the plate. The waterfall's angular rim and multiple curtains hold together. Repeated discs compete with the landmarks when several plates are viewed together.
 
 ## Explore map
 
@@ -26,11 +30,11 @@ These are crops from the live dark Explore map in Chromium. Each direction was s
 
 ![Explore map markers for every pilot subject and direction, in ghost and inked states](map-sheet.png)
 
-**Independent design verdict: pass for the pilot comparison.** The reviewer agreed with advancing engraving. The Matterhorn profile and Chartres towers separated most cleanly from the dark pin in ghost, while the paper-cut middle tones merged. All 48 browser checks opened the intended place and loaded the expected artwork state.
+**Independent design verdict for the experiment: pass.** Among the pilot samples, the engraved Matterhorn profile and Chartres towers separated most cleanly from the dark pin in ghost. The paper-cut middle tones merged. All 48 browser checks opened the intended place and loaded the expected artwork state.
 
 ## Blind recognition
 
-An independent reviewer in an isolated session saw only anonymous 48 dp inked dark and paper tiles, with five shuffled choices per tile. The prompt used names for physical landmarks and motif descriptions for the serial and landscape subjects. This was one reviewer with a repeated subject roster. The pilot measures recognition with choices, so broader testing and factual review are still needed before production.
+An independent reviewer in an isolated session saw only anonymous 48 dp inked dark and paper tiles, with five shuffled choices per tile. The prompt used names for physical landmarks and motif descriptions for the serial and landscape subjects. This was one reviewer with a repeated subject roster. The results measure recognition of the experimental drawings among the supplied choices. The production review workflow records factual and blind recognition evidence separately.
 
 | Subject | Primary clue | Engraved | Paper cut | Poster |
 | --- | --- | --- | --- | --- |
@@ -53,11 +57,12 @@ A separate author drew the same additional subject from the three short recipes 
 
 ![Giant's Causeway engraved, paper cut and poster trials by a second author](second-author-sheet.png)
 
-## Reproduce the main sheet and checks
+## Reproduce the pilot and production sheets
 
 ```sh
 scripts/place-art.sh validate --shard pilot
 scripts/place-art.sh sheet --shard pilot --out build/place-art/sheets/pilot.png
+scripts/place-art.sh sheet --shard production --out build/place-art/sheets/production.png
 ```
 
-TV-871 records the owner's choice, including the option to reject all three. Pilot assets and the Giant’s Causeway trial are review material. The production catalogue requires separate factual, artistic and release evidence.
+The production command renders the bundled artwork at 24, 36, 48 and 128 dp in ghost and inked states. The three approved miniatures are also visible in the production browser captures. [Production artwork audit and screenshots](../../docs/implementation/evidence/approved-signature-art/README.md)
