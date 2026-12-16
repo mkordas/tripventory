@@ -142,11 +142,17 @@ Evidence (`gh api .../actions/runs`, 2026-12-07):
   for Compose/E2E. Screenshot manifests, planner, publisher, requester, bundle reuse and
   the dedicated screenshot workflow → web smoke + unconditional screenshot contract tests;
   screenshot contract test-only changes → unconditional contract tests. Mixed changes union flags.
-  Central CI, classifier, Gradle and unclassified scripts/workflows remain full-matrix fail-safe.
+  Central CI job-step changes can select only their proven independent job group (JVM, Android,
+  iOS or web, including screenshot publication); the exact merge-base and HEAD workflow are compared.
+  Global settings, routing/digest/art jobs, job metadata or layout changes, YAML references, unknown
+  jobs, the classifier, Gradle and unclassified scripts/workflows remain full-matrix fail-safe.
+  Path-only callers lack revision context and conservatively select the full matrix for central CI.
+  Workflow changes run pinned actionlint in the always-on changes job; nightly/manual runs also lint.
+  Preserve existing check names and the full nightly matrix.
 - Push to `main`: JVM + web smoke only; Android device and iOS run nightly (owner decision
   2026-12-07). Pull requests still run Android and iOS whenever the rules above select them.
 - Tests FIRST: `scripts/test-ci-changes.sh`, a table of file lists → expected flags (empty diff,
-  docs-only, mixed, rename, workflow edit = all).
+  docs-only, mixed, rename, isolated workflow step edits, global/unknown workflow edits = all).
 - Acceptance: test script green; this PR's own run shows the expected jobs; a docs-only PR shows
   only the digest job; nightly job list unchanged.
 

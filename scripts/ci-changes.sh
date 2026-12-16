@@ -5,6 +5,7 @@
 # Prints jvm=, web=, android=, ios=, ui= (true|false), one per line, ready for >> "$GITHUB_OUTPUT".
 # Single source of the path rules: docs/architecture/REFACTOR_PLAN.md step 10a. Unknown paths enable everything.
 set -eu
+root="$(cd "$(dirname "$0")" && pwd)"
 if [ "${1:-}" = "--stdin" ]; then
   files="$(cat)"
 elif [ -n "${1:-}" ]; then
@@ -27,6 +28,23 @@ while IFS= read -r f; do
     scripts/place-art.sh|scripts/check.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py|scripts/owner-decision-doctor.py|scripts/tests/*) jvm=true ;;
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;
     scripts/run-ios-xcode-tests.sh) ios=true ;;
+    .github/workflows/ci.yml)
+      # A path-only caller cannot prove isolation. In git mode compare the exact
+      # tested revisions; any unrecognized scope must select every platform.
+      scope=all
+      if [ "$1" != "--stdin" ]; then
+        scope="$(python3 "$root/ci-workflow-scope.py" "$1")" || scope=all
+      fi
+      for group in ${scope:-all}; do
+        case "$group" in
+          jvm) jvm=true ;;
+          web) web=true ;;
+          android) android=true ;;
+          ios) ios=true ;;
+          *) all ;;
+        esac
+      done
+      ;;
     *.gradle.kts|gradle/*|gradle.properties|.github/workflows/*|scripts/*) all ;; # build and CI plumbing
     # Owner decision 2026-12-14: PRs run iOS only on iOS-specific or build/workflow changes; common KMP changes are verified on iOS nightly.
     shared/src/commonTest/*|shared/src/jvmTest/*) jvm=true ;;

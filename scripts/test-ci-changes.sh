@@ -90,4 +90,69 @@ git_run checkout -q -b side "$base"; git_run mv docs/a.md docs/c.md; git_run com
 git_run checkout -q main; git_run reset -q --hard "$base"; git_run merge -q --ff-only side 2>/dev/null
 check_git "git: docs rename" "false false false false false"
 
+
+# Real workflow step edits: preserve job names and gate metadata while narrowing
+# only the affected platform. Use the actual workflow to catch layout drift.
+git_run reset -q --hard "$base"
+mkdir -p "$tmp/.github/workflows"
+cp "$root/.github/workflows/ci.yml" "$tmp/.github/workflows/ci.yml"
+git_run add .github/workflows/ci.yml; git_run commit -qm workflow-base
+base="$(git_run rev-parse HEAD)"
+
+workflow_edit() { # unique old fragment, replacement
+  python3 - "$tmp/.github/workflows/ci.yml" "$1" "$2" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+s = p.read_text()
+assert s.count(sys.argv[2]) == 1, sys.argv[2]
+p.write_text(s.replace(sys.argv[2], sys.argv[3]))
+PY
+}
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: Run updated web E2E'
+git_run commit -qam web-step
+check_git "git: web workflow step only" "false true false false false"
+workflow_edit 'name: Build framework, Xcode app, and run XCUITest' 'name: Build and verify iOS'
+git_run commit -qam ios-step
+check_git "git: mixed web and iOS workflow steps" "false true false true false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Build Android debug and instrumentation APKs' 'name: Build Android APKs'
+git_run commit -qam android-step
+check_git "git: Android workflow step only" "false false true false false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Run JVM verification' 'name: Run updated JVM verification'
+git_run commit -qam jvm-step
+check_git "git: JVM workflow step only" "true false false false false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Push screenshots to pr-evidence and comment on the PR' 'name: Publish screenshots'
+git_run commit -qam publisher-step
+check_git "git: publisher workflow step only" "false true false false false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Select jobs for this change' 'name: Changed selector'
+git_run commit -qam selector
+check_git "git: selector job metadata fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Compute job flags' 'name: Compute revised job flags'
+git_run commit -qam selector-step
+check_git "git: selector job step fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'timeout-minutes: 75' 'timeout-minutes: 70'
+git_run commit -qam job-metadata
+check_git "git: job metadata fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'JAVA_VERSION: "21"' 'JAVA_VERSION: "25"'
+git_run commit -qam global
+check_git "git: workflow-wide environment fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+printf '\n  new-job:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: echo new\n' >> "$tmp/.github/workflows/ci.yml"
+git_run commit -qam unknown-job
+check_git "git: unknown job fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: &shared_name Run PostGIS-backed web E2E'
+git_run commit -qam anchor
+check_git "git: YAML anchor fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+git_run rm -q .github/workflows/ci.yml; git_run commit -qm deleted
+check_git "git: workflow deletion fail-safe" "true true true true false"
+
 [ "$fail" -eq 0 ] && echo "all ci-changes cases passed" || { echo "ci-changes tests FAILED" >&2; exit 1; }
