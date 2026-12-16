@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 internal fun CardDetailsDisclosure(
     identity: String,
     tag: String,
-    label: String = LocalUiStrings.current.text("sightach.details"),
+    label: String = LocalUiStrings.current.text(UiTextSightAchievements.DETAILS),
     content: @Composable () -> Unit
 ) {
     val strings = LocalUiStrings.current
