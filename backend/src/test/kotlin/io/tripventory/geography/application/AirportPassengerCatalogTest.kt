@@ -521,4 +521,63 @@ class AirportPassengerCatalogTest {
         assertTrue(rows.all { it.year == 2025 })
         assertEquals(120_376_264L, rows.sumOf { it.passengers })
     }
+
+    @Test
+    fun canadianRegional2025PassengerSeriesUsesDocumentedSecondarySource() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).filter { it.source == "https://coolcode.ca/terminalpulse/results/busiest-canadian-airports/" }
+        val expected = mapOf(
+            "YLW" to 2_244_830L,
+            "YYJ" to 1_931_201L,
+            "YQB" to 1_764_289L,
+            "YXE" to 1_488_223L,
+            "YYT" to 1_398_117L,
+            "YQR" to 1_093_189L,
+            "YXX" to 1_019_164L,
+            "YQT" to 717_574L,
+            "YQM" to 628_525L,
+            "YZF" to 509_828L,
+            "YXS" to 447_216L,
+            "YQQ" to 440_831L,
+            "YFC" to 386_059L,
+            "YXT" to 348_800L,
+            "YCD" to 339_392L,
+            "YMM" to 331_818L,
+            "YHM" to 313_602L,
+            "YXU" to 293_176L,
+            "YKA" to 288_611L,
+            "YFI" to 256_036L,
+            "YDF" to 255_287L,
+            "YSJ" to 176_695L,
+            "YTS" to 162_973L,
+            "YRT" to 155_573L,
+            "YZV" to 151_367L,
+            "YSB" to 131_291L,
+            "YXL" to 124_997L,
+            "YQG" to 119_968L,
+            "YQX" to 111_882L,
+            "YQY" to 103_970L,
+            "YHU" to 87_577L,
+            "YEV" to 76_239L,
+            "YUY" to 59_906L,
+            "YBG" to 57_495L,
+            "YVO" to 46_010L,
+            "ZMT" to 31_338L,
+            "YYY" to 30_292L,
+            "YYQ" to 17_908L,
+            "YHY" to 16_351L,
+            "YPM" to 9_931L,
+            "YRB" to 8_201L,
+            "YVZ" to 6_805L,
+            "YHP" to 3_710L,
+            "YBC" to 3_414L,
+            "YNO" to 1_915L,
+            "ZPB" to 1_815L,
+            "ZRJ" to 1_377L
+        )
+        assertEquals(expected, rows.associate { it.iataCode to it.passengers })
+        assertEquals(expected.size, rows.size)
+        assertTrue(rows.all { it.year == 2025 })
+        assertEquals(18_194_768L, rows.sumOf { it.passengers })
+    }
 }
