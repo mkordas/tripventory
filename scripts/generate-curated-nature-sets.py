@@ -279,7 +279,7 @@ gerlach|PEAK|SVK|49.1647|20.1325|2655|Gerlach Peak|Highest peak of the Tatras an
 rysy|PEAK|POL,SVK|49.1794|20.088|2503|Rysy|Mountain with three summits, including Poland's highest point on the Slovak border.|pl=Rysy;de=Rysy;es=Rysy;fr=Rysy;it=Rysy;pt=Rysy
 mount-olympus|PEAK|GRC|40.0856|22.3584|2918|Mount Olympus|Mythical home of the Greek gods and Greece's highest peak.|pl=Olimp;de=Olymp;es=Monte Olimpo;fr=Mont Olympe;it=Monte Olimpo;pt=Monte Olimpo
 ben-nevis|PEAK|GBR|56.7969|-5.0036|1345|Ben Nevis|Highest mountain in the British Isles.|pl=Ben Nevis;de=Ben Nevis;es=Ben Nevis;fr=Ben Nevis;it=Ben Nevis;pt=Ben Nevis
-fuji|VOLCANO|JPN|35.3606|138.7274|3776|Mount Fuji|Japan's sacred, symmetrical volcano.|pl=Fudżi;de=Fuji;es=Monte Fuji;fr=Mont Fuji;it=Monte Fuji;pt=Monte Fuji
+fuji|VOLCANO|JPN|35.3608|138.7275|3776|Mount Fuji|Japan's sacred, symmetrical volcano.|pl=Fudżi;de=Fuji;es=Monte Fuji;fr=Mont Fuji;it=Monte Fuji;pt=Monte Fuji
 mount-etna|VOLCANO|ITA|37.751|14.9934|3357|Mount Etna|Active volcano towering over the east coast of Sicily.|pl=Etna;de=Ätna;es=Etna;fr=Etna;it=Etna;pt=Etna
 vesuvius|VOLCANO|ITA|40.8213|14.4263|1281|Mount Vesuvius|Volcano that buried Pompeii in 79 CE.|pl=Wezuwiusz;de=Vesuv;es=Vesubio;fr=Vésuve;it=Vesuvio;pt=Vesúvio
 stromboli|VOLCANO|ITA|38.7893|15.2131|924|Stromboli|Almost continuously erupting island volcano.|pl=Stromboli;de=Stromboli;es=Estrómboli;fr=Stromboli;it=Stromboli;pt=Estrômboli
