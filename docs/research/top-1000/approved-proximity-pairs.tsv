@@ -1,5 +1,9 @@
 left_id	right_id	decision	reason
+9-11-memorial	statue-of-liberty	APPROVED_DISTINCT	Separate memorial in Manhattan and monument on Liberty Island.
 alcatraz	golden-gate-bridge	APPROVED_DISTINCT	Separate island prison complex and bridge.
+american-museum-of-natural-history	guggenheim-museum-new-york	APPROVED_DISTINCT	Independent museums on opposite sides of Central Park.
+american-museum-of-natural-history	times-square	APPROVED_DISTINCT	Independent museum and public square in different Manhattan neighborhoods.
+amman-citadel	amman-roman-theatre	APPROVED_DISTINCT	Distinct archaeological sites on the citadel hill and in the downtown valley, independently visited.
 big-ben	tower-of-london	APPROVED_DISTINCT	Separate clock tower and fortress.
 blue-mosque	hagia-sophia	APPROVED_DISTINCT	Separate historic religious buildings with distinct architecture and interiors.
 buda-castle	hungarian-parliament	APPROVED_DISTINCT	Separate castle complex and parliament building.
