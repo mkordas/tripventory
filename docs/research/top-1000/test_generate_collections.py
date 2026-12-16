@@ -96,5 +96,15 @@ class CollectionsTest(unittest.TestCase):
                 build_tag_ancestors(definitions, invalid)
 
 
+
+    def test_cross_domain_hierarchy(self):
+        self.assertTrue(matches(row("d", "dam"), {"tags_all": ["water-infrastructure", "infrastructure"]}))
+        self.assertFalse(matches(row("b", "bridge"), {"tags_any": ["engineering"]}))
+        self.assertTrue(matches(row("c", "cathedral"), {"tags_all": ["architecture", "cultural-site"]}))
+        self.assertTrue(matches(row("f", "fjord"), {"tags_all": ["water-feature", "geology", "natural-wonder"]}))
+        self.assertFalse(matches(row("d", "dune"), {"tags_any": ["desert-formation"]}))
+        self.assertFalse(matches(row("a", "natural-arch"), {"tags_any": ["bridge"]}))
+        self.assertTrue(matches(row("m", "art-museum"), {"tags_all": ["museum", "cultural-site"]}))
+
 if __name__ == "__main__":
     unittest.main()

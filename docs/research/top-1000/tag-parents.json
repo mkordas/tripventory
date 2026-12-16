@@ -44,5 +44,144 @@
   ],
   "mausoleum": [
     "sacred-architecture"
+  ],
+  "sacred-architecture": [
+    "architecture",
+    "cultural-site"
+  ],
+  "defensive-architecture": [
+    "architecture"
+  ],
+  "castle": [
+    "defensive-architecture"
+  ],
+  "fortress": [
+    "defensive-architecture"
+  ],
+  "palace": [
+    "architecture"
+  ],
+  "skyscraper": [
+    "architecture"
+  ],
+  "observation-tower": [
+    "architecture"
+  ],
+  "observation-deck": [
+    "viewpoint"
+  ],
+  "transport-infrastructure": [
+    "infrastructure"
+  ],
+  "water-infrastructure": [
+    "infrastructure"
+  ],
+  "bridge": [
+    "transport-infrastructure"
+  ],
+  "scenic-road": [
+    "transport-infrastructure"
+  ],
+  "scenic-railway": [
+    "transport-infrastructure"
+  ],
+  "elevator": [
+    "transport-infrastructure"
+  ],
+  "dam": [
+    "water-infrastructure"
+  ],
+  "canal": [
+    "water-infrastructure"
+  ],
+  "aqueduct": [
+    "water-infrastructure"
+  ],
+  "flood-barrier": [
+    "water-infrastructure"
+  ],
+  "archaeology": [
+    "cultural-site"
+  ],
+  "museum": [
+    "cultural-site"
+  ],
+  "art-museum": [
+    "museum"
+  ],
+  "historic-library": [
+    "cultural-site"
+  ],
+  "monumental-statue": [
+    "cultural-site"
+  ],
+  "market": [
+    "cultural-site"
+  ],
+  "performing-arts-venue": [
+    "cultural-site"
+  ],
+  "geology": [
+    "natural-wonder"
+  ],
+  "water-feature": [
+    "natural-wonder"
+  ],
+  "shore-feature": [
+    "natural-wonder"
+  ],
+  "ice-feature": [
+    "natural-wonder"
+  ],
+  "geothermal-feature": [
+    "natural-wonder",
+    "geology"
+  ],
+  "beach": [
+    "shore-feature"
+  ],
+  "glacier": [
+    "ice-feature"
+  ],
+  "desert-formation": [
+    "geology"
+  ],
+  "dune": [
+    "geology"
+  ],
+  "salt-flat": [
+    "geology"
+  ],
+  "lake": [
+    "water-feature"
+  ],
+  "lagoon": [
+    "water-feature"
+  ],
+  "fjord": [
+    "water-feature",
+    "geology"
+  ],
+  "coral-reef": [
+    "natural-wonder"
+  ],
+  "natural-arch": [
+    "rock-formation"
+  ],
+  "rock-formation": [
+    "geology"
+  ],
+  "geyser": [
+    "geothermal-feature"
+  ],
+  "hot-spring": [
+    "geothermal-feature"
+  ],
+  "ice-cave": [
+    "ice-feature",
+    "geology"
+  ],
+  "crater": [
+    "geology"
   ]
 }

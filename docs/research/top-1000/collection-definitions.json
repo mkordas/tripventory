@@ -432,5 +432,266 @@
         "ancient-temple"
       ]
     }
+  },
+  {
+    "id": "world-top-50-architecture",
+    "name": "Top 50 Architecture Icons",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "architecture"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-defensive-architecture",
+    "name": "Top 25 Defensive Architecture",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "defensive-architecture"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-infrastructure",
+    "name": "Top 25 Infrastructure Icons",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "infrastructure"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-transport-infrastructure",
+    "name": "Top 25 Transport Icons",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "transport-infrastructure"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-water-infrastructure",
+    "name": "Top 10 Water Infrastructure Icons",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "water-infrastructure"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-cultural-sites",
+    "name": "Top 50 Cultural Sites",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "cultural-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-100-natural-wonders",
+    "name": "Top 100 Natural Wonders",
+    "limit": 100,
+    "filter": {
+      "categories": [
+        "CANYON",
+        "CAVE",
+        "DESERT",
+        "ISLAND",
+        "NATURAL_SITE",
+        "PEAK",
+        "VOLCANO",
+        "WATERFALL"
+      ],
+      "tags_any": [
+        "natural-wonder"
+      ],
+      "match": "any"
+    }
+  },
+  {
+    "id": "world-top-25-water-features",
+    "name": "Top 25 Water Features",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "water-feature"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-lakes",
+    "name": "Top 25 Iconic Lakes",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "lake"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-lagoons",
+    "name": "Top 10 Lagoons",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "lagoon"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-fjords",
+    "name": "Top 10 Fjords",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "fjord"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-reefs",
+    "name": "Top 20 Coral Reefs",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "coral-reef"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-dunes",
+    "name": "Top 10 Sand Dunes",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "dune"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-salt-flats",
+    "name": "Top 10 Salt Flats",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "salt-flat"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-geothermal",
+    "name": "Top 10 Geothermal Wonders",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "geothermal-feature"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-geysers",
+    "name": "Top 10 Geysers",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "geyser"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-hot-springs",
+    "name": "Top 10 Hot Springs",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "hot-spring"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-ice-caves",
+    "name": "Top 10 Ice Caves",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "ice-cave"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-ice-features",
+    "name": "Top 20 Ice Wonders",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "ice-feature"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-natural-arches",
+    "name": "Top 10 Natural Arches",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "natural-arch"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-rock-formations",
+    "name": "Top 25 Rock Formations",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "rock-formation"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-craters",
+    "name": "Top 10 Craters",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "crater"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-art-museums",
+    "name": "Top 25 Art Museums",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "art-museum"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-performing-arts-venues",
+    "name": "Top 10 Performing Arts Venues",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "performing-arts-venue"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-viewpoints",
+    "name": "Top 25 Viewpoints",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "viewpoint"
+      ]
+    }
   }
 ]
