@@ -534,7 +534,7 @@ def scenario_filters(root, views):
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="action", required=True)
-    for action in ("plan", "check"):
+    for action in ("plan", "check", "check-plan"):
         cmd = sub.add_parser(action)
         cmd.add_argument("--repo", required=True)
         cmd.add_argument("--pr", required=True, type=int)
@@ -605,7 +605,8 @@ def main():
         if stored != live(args.repo, args.pr, args.head, args.revision, args.base):
             print("Screenshot plan is stale; refusing publication.", file=sys.stderr)
             return 3
-        validate_files(args.dir, stored)
+        if args.action == "check":
+            validate_files(args.dir, stored)
     return 0
 
 if __name__ == "__main__":
