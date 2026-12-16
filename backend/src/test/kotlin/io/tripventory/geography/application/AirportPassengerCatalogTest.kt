@@ -1305,4 +1305,23 @@ class AirportPassengerCatalogTest {
             assertEquals(source, row.source, code)
         }
     }
+
+    @Test
+    fun fourFurtherUsAirportCalendar2025ObservationsRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = listOf(
+            Triple("PVD", 4_281_388L, "https://flyri.com/wp-content/uploads/2026/03/December2025StatsWebsite.pdf#page=1"),
+            Triple("BHM", 3_283_164L, "https://webadmin.flybirmingham.com/app/uploads/2026/01/Dec_Landing-Stats.pdf#page=3"),
+            Triple("SYR", 2_858_615L, "https://syrairport.org/wp-content/uploads/2026/01/Statistics-Short-7.pdf#page=1"),
+            Triple("FAT", 2_752_392L, "https://flyfresno.com/airport-achieves-a-record-breaking-year-in-2025/")
+        )
+        expected.forEach { (code, passengers, source) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals(source, row.source, code)
+        }
+        assertEquals(2_870_226L - 1_512_373L + 1_500_762L, rows.getValue("SYR").passengers)
+    }
 }

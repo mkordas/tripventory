@@ -488,3 +488,12 @@ Both documented static CSV routes returned HTTP 403 in live CI, including run 49
 - PSP: 3307140; https://flypsp.com/wp-content/uploads/2026/11/October-2026-Passenger-Aircraft-Activity.pdf#page=1
 - ROA: 826716; https://flyroa.com/sites/default/files/2026-02/December%202025%20Condensed%20Report%20v3.pdf#page=1
 - Exact value/year/source regression test added; baseline and uniqueness verified before commit. Latest full CI pending.
+
+## Seventy-fourth pass: Providence, Birmingham, Syracuse and Fresno
+- Four existing legacy rows refreshed using official operator publications, all calendar 2025. PVD December report p.1 visually inspected; excludes general aviation, includes charter. All 12 monthly totals on the operator's passenger-numbers page (https://flyri.com/riac/passenger-numbers/) sum to 4,281,388; annual direction totals 2,140,847 + 2,140,541 and category totals 12,393 + 4,268,995 reconcile independently. BHM December report p.3 explicitly calendar year rather than fiscal; 12 monthly totals sum to 3,283,164; screenshot retrieval failed, so only text and arithmetic verified.
+- SYR derived calendar year from FY ending June 2025 (2,870,226, https://syrairport.org/wp-content/uploads/2025/07/SYR-Monthly-Activity-Report-June-2025.pdf#page=1), minus July–December 2024 (1,512,373) plus July–December 2025 (1,500,762), both in December report. Both PDF pages visually checked. Independently by direction: enplaned 1,440,467 - 766,120 + 757,198; deplaned 1,429,759 - 746,253 + 743,564; sum 2,858,615. FAT exact operator press release of January 20, 2026. TUS not imported: December report is fiscal YTD and historic fiscal series inaccessible. PNS rounded value and ambiguous period deferred. No newly introduced keys or changed previously sourced rows; commercial redistribution review pending.
+- PVD: 4281388; https://flyri.com/wp-content/uploads/2026/03/December2025StatsWebsite.pdf#page=1
+- BHM: 3283164; https://webadmin.flybirmingham.com/app/uploads/2026/01/Dec_Landing-Stats.pdf#page=3
+- SYR: 2858615; https://syrairport.org/wp-content/uploads/2026/01/Statistics-Short-7.pdf#page=1
+- FAT: 2752392; https://flyfresno.com/airport-achieves-a-record-breaking-year-in-2025/
+- Direct-URL coverage 1717/4356; baseline advanced to match. Unique keys verified. Regression test pins all four stored values, years and source URLs. Full CI pending for this commit; all eleven workflows completed successfully on previous head 3de3455.
