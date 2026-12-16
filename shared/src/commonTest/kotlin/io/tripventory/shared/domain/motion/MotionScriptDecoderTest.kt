@@ -89,7 +89,7 @@ class MotionScriptDecoderTest {
     fun rejectsInvalidEnumsAndSceneTypes() {
         assertEquals(MotionError("$.format", MotionErrorCode.INVALID_ENUM, "'LANDSCAPE' not in [STORY_9_16, PORTRAIT_4_5]"), first(mutate("STORY_9_16", "LANDSCAPE")))
         assertEquals(MotionErrorCode.INVALID_ENUM, first(mutate("\"SEQUENTIAL\"", "\"EXPRESSION\"")).code)
-        assertEquals(MotionError("$.scenes[0].type", MotionErrorCode.UNKNOWN_SCENE_TYPE, "'SHADER' not in [COLLECTION_REVEAL, END_CARD, HOOK, MAP_SEQUENCE, RANKED_LIST, STAT]"), first(mutate("\"HOOK\"", "\"SHADER\"")))
+        assertEquals(MotionError("$.scenes[0].type", MotionErrorCode.UNKNOWN_SCENE_TYPE, "'SHADER' not in [COLLECTION_REVEAL, COMPARISON, END_CARD, FLAG_GRID, HOOK, MAP_SEQUENCE, RANKED_LIST, STAT]"), first(mutate("\"HOOK\"", "\"SHADER\"")))
         assertEquals(MotionError("$.scenes[0].type", MotionErrorCode.MISSING_FIELD, "scene type missing"), first(mutate("\"type\":\"HOOK\",", "")))
     }
 
@@ -150,6 +150,41 @@ class MotionScriptDecoderTest {
         assertEquals(MotionErrorCode.UNSUPPORTED_LOCALE, first(mutate("\"locale\": \"en\"", "\"locale\": \"../en\"")).code)
         assertEquals(MotionErrorCode.OUT_OF_RANGE, first(mutate("\"seed\": 42", "\"seed\": -1")).code)
         assertEquals(MotionErrorCode.OUT_OF_RANGE, first(mutate("\"seed\": 42", "\"seed\": 4294967296")).code)
+    }
+
+    @Test
+    fun decodesFlagGridAndComparison() {
+        val json = editorialJson.replace(
+            """{"type":"COLLECTION_REVEAL","id":"set","frames":150,"factRefs":["benelux_membership"],"particles":12}""",
+            """{"type":"FLAG_GRID","id":"flags","frames":90,"factRefs":["be","nl","lu"],"creditKey":"motion.editorial.howMany"},{"type":"COMPARISON","id":"cmp","frames":90,"methodKey":"motion.compare.equality","factRefs":["be","nl"],"leftStart":0,"leftDuration":40,"rightStart":10,"rightDuration":50}""",
+        )
+        val ok = decodeOk(json, known = setOf("be", "nl", "lu", "benelux_membership"))
+        val flags = ok.script.scenes.filterIsInstance<MotionScene.FlagGrid>().single()
+        val cmp = ok.script.scenes.filterIsInstance<MotionScene.Comparison>().single()
+        assertEquals(listOf("be", "nl", "lu"), flags.factRefs)
+        assertEquals("motion.editorial.howMany", flags.creditKey)
+        assertEquals(10, cmp.rightStart)
+        assertEquals(50, cmp.rightDuration)
+        assertEquals("motion.compare.equality", cmp.methodKey)
+    }
+
+    @Test
+    fun rejectsFlagGridAndComparisonFrameBoundsAndOverflowingRoutes() {
+        val known = setOf("be", "nl", "lu", "benelux_membership")
+        fun grid(frames: Int) = editorialJson.replace(
+            """{"type":"COLLECTION_REVEAL","id":"set","frames":150,"factRefs":["benelux_membership"],"particles":12}""",
+            """{"type":"FLAG_GRID","id":"flags","frames":$frames,"factRefs":["be","nl","lu"]}""",
+        )
+        fun cmp(start: Long, duration: Long, frames: Int = 90) = editorialJson.replace(
+            """{"type":"COLLECTION_REVEAL","id":"set","frames":150,"factRefs":["benelux_membership"],"particles":12}""",
+            """{"type":"COMPARISON","id":"cmp","frames":$frames,"methodKey":"motion.compare.equality","factRefs":["be","nl"],"leftStart":$start,"leftDuration":$duration,"rightStart":0,"rightDuration":0}""",
+        )
+        assertEquals(MotionError("$.scenes[2].frames", MotionErrorCode.OUT_OF_RANGE, "60..300"), first(grid(30), known))
+        assertEquals(MotionError("$.scenes[2].frames", MotionErrorCode.OUT_OF_RANGE, "60..300"), first(grid(301), known))
+        assertEquals(MotionError("$.scenes[2].frames", MotionErrorCode.OUT_OF_RANGE, "60..300"), first(cmp(0, 0, 30), known))
+        assertEquals(MotionError("$.scenes[2].leftDuration", MotionErrorCode.OUT_OF_RANGE, "duration 0..90"), first(cmp(0, 2147483647), known))
+        assertEquals(MotionError("$.scenes[2].leftStart", MotionErrorCode.OUT_OF_RANGE, "start 0..89"), first(cmp(2147483647, 1), known))
+        assertEquals(MotionError("$.scenes[2].leftDuration", MotionErrorCode.OUT_OF_RANGE, "duration 0..10"), first(cmp(80, 11), known))
     }
 
     @Test

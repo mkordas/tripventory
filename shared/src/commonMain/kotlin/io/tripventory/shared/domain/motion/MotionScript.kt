@@ -158,6 +158,40 @@ sealed class MotionScene {
     ) : MotionScene()
 
     @Serializable
+    @SerialName("FLAG_GRID")
+    data class FlagGrid(
+        override val id: String,
+        override val frames: Int,
+        override val transition: MotionTransition = MotionTransition.CUT,
+        override val transitionFrames: Int = 0,
+        override val easing: MotionEasing = MotionEasing.EASE_IN_OUT_CUBIC,
+        val factRefs: List<String>,
+        /** Locale-catalogue key for the source/credit line; unresolved keys draw nothing. */
+        val creditKey: String? = null,
+    ) : MotionScene()
+
+    /**
+     * Two independent numeric counters on one timeline. Each side has its own start and count-up duration
+     * in scene-local frames (`duration == 0` means the default hold window, 60 % of the scene).
+     */
+    @Serializable
+    @SerialName("COMPARISON")
+    data class Comparison(
+        override val id: String,
+        override val frames: Int,
+        override val transition: MotionTransition = MotionTransition.CUT,
+        override val transitionFrames: Int = 0,
+        override val easing: MotionEasing = MotionEasing.EASE_IN_OUT_CUBIC,
+        val headlineKey: String? = null,
+        val methodKey: String,
+        val factRefs: List<String>,
+        val leftStart: Int = 0,
+        val leftDuration: Int = 0,
+        val rightStart: Int = 0,
+        val rightDuration: Int = 0,
+    ) : MotionScene()
+
+    @Serializable
     @SerialName("END_CARD")
     data class EndCard(
         override val id: String,
@@ -175,6 +209,8 @@ sealed class MotionScene {
             is MapSequence -> factRefs
             is CollectionReveal -> factRefs
             is RankedList -> factRefs
+            is FlagGrid -> factRefs
+            is Comparison -> factRefs
             is Hook, is EndCard -> emptyList()
         }
 
@@ -184,7 +220,8 @@ sealed class MotionScene {
             is Stat -> headlineKey
             is RankedList -> headlineKey
             is EndCard -> headlineKey
-            is MapSequence, is CollectionReveal -> null
+            is Comparison -> headlineKey
+            is MapSequence, is CollectionReveal, is FlagGrid -> null
         }
 }
 
@@ -202,6 +239,11 @@ object MotionLimits {
     const val MAX_TRANSITION_FRAMES = FPS
     const val MAX_FACT_REFS_PER_SCENE = 100
     const val MAX_RANKED_ROWS = 8
+    const val MAX_FLAG_GRID = 12
+    const val FLAG_GRID_MIN_FRAMES = 60
+    const val FLAG_GRID_MAX_FRAMES = 300
+    const val COMPARISON_MIN_FRAMES = 60
+    const val COMPARISON_MAX_FRAMES = 300
     const val MAX_PARTICLES = 200
     const val MAX_ID_LENGTH = 64
     const val MAX_ERRORS = 50
