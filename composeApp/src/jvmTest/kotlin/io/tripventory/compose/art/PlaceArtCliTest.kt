@@ -63,6 +63,23 @@ class PlaceArtCliTest {
         }
     }
 
+    @Test
+    fun syntheticSourcesCanOnlyProducePreviewPacks() {
+        val repoRoot = locateRepoRoot()
+        val tmpDir = Files.createTempDirectory("place-art-pack-cli").toFile()
+        try {
+            val fixtures = File(repoRoot, "catalogue-art/fixtures/places/fixtures/01").absolutePath
+            val resources = File(tmpDir, "composeApp/src/commonMain/composeResources/files/art")
+            assertEquals(2, runPlaceArtCli(listOf("pack", "--src", fixtures), tmpDir))
+            assertTrue(!resources.exists(), "A refused fixture pack must leave production resources untouched")
+            val preview = File(tmpDir, "preview")
+            assertEquals(0, runPlaceArtCli(listOf("pack", "--src", fixtures, "--out", preview.path), tmpDir))
+            assertTrue(File(preview, "places-index.bin").isFile)
+        } finally {
+            tmpDir.deleteRecursively()
+        }
+    }
+
     private fun locateRepoRoot(): File =
         listOf(File("."), File("..")).firstOrNull { File(it, "catalogue-art/manifest.json").isFile }
             ?: error("Could not locate repository root from ${File(".").absolutePath}")
