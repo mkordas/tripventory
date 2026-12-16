@@ -690,8 +690,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val second = cards.filter(Locator.FilterOptions().setHasText("LO3002")).first()
         page.waitForCondition({
             first.count() == 1 && second.count() == 1 &&
-                first.textContent().contains("Kraków") && first.textContent().contains("Paris") &&
-                second.textContent().contains("Frankfurt") && second.textContent().contains("Kraków")
+                first.textContent().orEmpty().contains("Kraków") && first.textContent().orEmpty().contains("Paris") &&
+                second.textContent().orEmpty().contains("Frankfurt") && second.textContent().orEmpty().contains("Kraków")
         }, Page.WaitForConditionOptions().setTimeout(100_000.0))
         captureEvidence("flight-list-wide")
 
@@ -939,7 +939,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `confirmed empty history shows zero and add action`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-empty").waitFor()
-        assertEquals("0", page.locator("#flight-history-total").textContent().trim())
+        assertEquals("0", page.locator("#flight-history-total").textContent().orEmpty().trim())
         assertEquals(0, page.locator("#flight-history-availability").count())
         page.locator("#open-flight-editor").waitFor()
     }
