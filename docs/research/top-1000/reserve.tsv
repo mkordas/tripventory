@@ -8,7 +8,7 @@ abbaye-de-senanque	Abbaye de Sénanque	FRA	LANDMARK	nomination:editorial							m
 abbey-library-of-st-gallen	Abbey Library of St Gallen	CHE	LANDMARK	nomination:editorial							historic-library
 aberdeen-falls	Aberdeen Falls	LKA	NATURAL_SITE	nomination:editorial							waterfall
 abhaneri-chand-baori	Abhaneri Chand Baori	IND	LANDMARK	nomination:editorial							engineering|stepwell
-abisko-aurora-sky-station	Abisko Aurora Sky Station	SWE	NATURAL_SITE	nomination:editorial							atmospheric-phenomenon
+abisko-aurora-sky-station	Abisko Aurora Sky Station	SWE	NATURAL_SITE	nomination:editorial							dark-sky-site
 abismo-anhumas	Abismo Anhumas	BRA	NATURAL_SITE	nomination:editorial							cave
 abra-del-acay	Abra del Acay	ARG	NATURAL_SITE	nomination:editorial							mountain-pass
 abrolhos-marine-national-park	Abrolhos Marine National Park	BRA	NATURAL_SITE	https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/marinho/lista-de-ucs/parna-marinho-dos-abrolhos/guia-do-visitante/informacoes-sobre-visitacao							marine-protected-area|national-park|wildlife-site
@@ -146,7 +146,7 @@ annapurna-south	Annapurna South	NPL	NATURAL_SITE	nomination:editorial							moun
 annecy-palais-de-l-ile	Annecy Palais de l'Île	FRA	LANDMARK	nomination:editorial							castle
 anshun-tianlong-tunpu	Anshun Tianlong Tunpu	CHN	LANDMARK	nomination:editorial							historic-quarter
 ansupa-lake	Ansupa Lake	IND	NATURAL_SITE	nomination:editorial							lake
-anta-grande-do-zambujeiro	Anta Grande do Zambujeiro	PRT	LANDMARK	nomination:editorial							dolmen
+anta-grande-do-zambujeiro	Anta Grande do Zambujeiro	PRT	LANDMARK	https://www.visitportugal.com/en/NR/exeres/EE14683E-92C8-44F5-9266-3C43E2279AA8							dolmen
 anthargange-caves	Anthargange Caves	IND	NATURAL_SITE	nomination:editorial							cave
 antisana-ecological-reserve	Antisana Ecological Reserve	ECU	NATURAL_SITE	nomination:editorial							protected-area
 antofagasta-de-la-sierra	Antofagasta de la Sierra	ARG	NATURAL_SITE	nomination:editorial							mountain-landform
@@ -342,7 +342,7 @@ beket-ata-underground-mosque	Beket Ata Underground Mosque	KAZ	NATURAL_SITE	nomin
 bektau-ata-mountains	Bektau Ata Mountains	KAZ	NATURAL_SITE	nomination:editorial							mountain-landform
 belem-ver-o-peso-market	Belém Ver-o-Peso Market	BRA	LANDMARK	nomination:editorial							market
 bell-rock-sedona	Bell Rock Sedona	USA	NATURAL_SITE	nomination:editorial							rock-formation
-beltany-stone-circle	Beltany Stone Circle	IRL	LANDMARK	nomination:editorial							prehistoric-site|stone-circle
+beltany-stone-circle	Beltany Stone Circle	IRL	LANDMARK	https://heritageireland.ie/unguided-sites/beltany-stone-circle/							prehistoric-site|stone-circle
 belukha-mountain	Belukha Mountain	RUS	NATURAL_SITE	nomination:editorial							mountain-landform
 belum-caves	Belum Caves	IND	LANDMARK	nomination:editorial							cave
 belum-caves-stalactites	Belum Caves Stalactites	IND	NATURAL_SITE	nomination:editorial							cave
@@ -365,7 +365,7 @@ berijam-lake	Berijam Lake	IND	NATURAL_SITE	nomination:editorial							lake
 berlin-tv-tower	Berlin TV Tower	DEU	LANDMARK	https://www.visitberlin.de/en/berlin-television-tower	Berliner Fernsehturm						observation-deck|observation-tower
 bernardo-o-higgins-national-park	Bernardo O'Higgins National Park	CHL	NATURAL_SITE	nomination:editorial							national-park
 bernina-pass	Bernina Pass	CHE	NATURAL_SITE	nomination:editorial							mountain-pass
-bernina-railway	Bernina Railway	CHE	LANDMARK	https://whc.unesco.org/en/list/1276							mountain-railway|scenic-railway
+bernina-railway	Bernina Railway	CHE|ITA	LANDMARK	https://whc.unesco.org/en/list/1276							mountain-railway|scenic-railway
 besseggen-ridge	Besseggen Ridge	NOR	NATURAL_SITE	nomination:editorial							mountain-ridge
 betla-national-park	Betla National Park	IND	NATURAL_SITE	nomination:editorial							national-park
 bezeklik-thousand-buddha-caves	Bezeklik Thousand Buddha Caves	CHN	LANDMARK	nomination:editorial							archaeology
@@ -455,9 +455,9 @@ bogda-peak	Bogda Peak	CHN	NATURAL_SITE	nomination:editorial							mountain-peak
 boipeba-morere	Boipeba Moreré	BRA	NATURAL_SITE	nomination:editorial							beach
 bolo-haouz-mosque	Bolo Haouz Mosque	UZB	LANDMARK	nomination:editorial							mosque
 bologna-two-towers	Bologna Two Towers	ITA	LANDMARK	nomination:editorial							historic-tower
-bolshoi-theatre	Bolshoi Theatre	RUS	LANDMARK	nomination:editorial							performing-arts-venue
+bolshoi-theatre	Bolshoi Theatre	RUS	LANDMARK	nomination:editorial							opera-house
 bom-jesus-do-monte	Bom Jesus do Monte	PRT	LANDMARK	nomination:editorial							church|religious-shrine
-bom-jesus-funicular-braga	Bom Jesus Funicular Braga	PRT	LANDMARK	nomination:editorial							funicular
+bom-jesus-funicular-braga	Bom Jesus Funicular Braga	PRT	LANDMARK	https://www.visitportugal.com/pt-pt/content/santu%C3%A1rio-do-bom-jesus-do-monte							funicular
 bomburu-ella	Bomburu Ella	LKA	NATURAL_SITE	nomination:editorial							waterfall
 bomdila-monastery	Bomdila Monastery	IND	LANDMARK	nomination:editorial							monastery
 bonampak-murals	Bonampak Murals	MEX	LANDMARK	nomination:editorial							maya-civilization
@@ -488,7 +488,7 @@ brasilia-cathedral	Brasília Cathedral	BRA	LANDMARK	nomination:editorial							c
 breche-de-roland	Brèche de Roland	FRA	NATURAL_SITE	nomination:editorial							mountain-pass
 bremen-town-hall	Bremen Town Hall	DEU	LANDMARK	nomination:editorial							civic-building
 brenta-dolomites	Brenta Dolomites	ITA	NATURAL_SITE	nomination:editorial							mountain-landform
-brienz-rothorn-railway	Brienz Rothorn Railway	CHE	LANDMARK	nomination:editorial							heritage-railway|mountain-railway|scenic-railway
+brienz-rothorn-railway	Brienz Rothorn Railway	CHE	LANDMARK	https://www.myswitzerland.com/en-gb/experiences/brienzer-rothorn/							heritage-railway|mountain-railway|scenic-railway
 british-museum	British Museum	GBR	LANDMARK	nomination:editorial							history-museum
 broad-museum	Broad Museum	USA	LANDMARK	nomination:editorial							museum
 brooklyn-bridge	Brooklyn Bridge	USA	LANDMARK	nomination:editorial							bridge
@@ -998,7 +998,7 @@ dhanushkodi-ghost-town	Dhanushkodi Ghost Town	IND	LANDMARK	nomination:editorial	
 dhaulagiri-circuit	Dhaulagiri Circuit	NPL	NATURAL_SITE	nomination:editorial							scenic-trail
 dhauli-peace-pagoda	Dhauli Peace Pagoda	IND	LANDMARK	nomination:editorial							stupa
 dhinodhar-hills	Dhinodhar Hills	IND	NATURAL_SITE	nomination:editorial							mountain-landform
-dholavira-harappan-site	Dholavira Harappan Site	IND	LANDMARK	nomination:editorial							indus-civilization
+dholavira-harappan-site	Dholavira Harappan Site	IND	LANDMARK	https://whc.unesco.org/en/list/1645							indus-civilization
 dhoni-waterfalls	Dhoni Waterfalls	IND	NATURAL_SITE	nomination:editorial							waterfall
 dhoopgarh-sunset-point	Dhoopgarh Sunset Point	IND	NATURAL_SITE	nomination:editorial							natural-viewpoint
 dhuandhar-falls	Dhuandhar Falls	IND	NATURAL_SITE	nomination:editorial							waterfall
@@ -1040,7 +1040,7 @@ dolmabahce-palace	Dolmabahçe Palace	TUR	LANDMARK	nomination:editorial							pal
 dolmen-de-bagneux	Dolmen de Bagneux	FRA	LANDMARK	nomination:editorial							dolmen
 dolmen-de-guadalperal	Dolmen de Guadalperal	ESP	LANDMARK	nomination:editorial							dolmen
 dolmen-de-la-roche-aux-fees	Dolmen de la Roche aux Fées	FRA	LANDMARK	nomination:editorial							dolmen
-dolmen-de-soto	Dolmen de Soto	ESP	LANDMARK	nomination:editorial							dolmen
+dolmen-de-soto	Dolmen de Soto	ESP	LANDMARK	https://www.spain.info/en/places-of-interest/dolmen-soto/							dolmen
 dolmen-of-dombate	Dolmen of Dombate	ESP	LANDMARK	nomination:editorial							dolmen
 dolphin-s-nose-kodaikanal	Dolphin's Nose Kodaikanal	IND	NATURAL_SITE	nomination:editorial							natural-viewpoint
 dolpo-crystal-mountain	Dolpo Crystal Mountain	NPL	NATURAL_SITE	nomination:editorial							mountain-landform
@@ -1067,7 +1067,7 @@ drammen-spiral-tunnel	Drammen Spiral Tunnel	NOR	LANDMARK	nomination:editorial			
 dream-lake-rocky-mountain	Dream Lake, Rocky Mountain	USA	NATURAL_SITE	https://www.nps.gov/romo/planyourvisit/hiking.htm							lake
 drepung-monastery	Drepung Monastery	CHN	LANDMARK	nomination:editorial							monastery
 dresden-frauenkirche	Dresden Frauenkirche	DEU	LANDMARK	nomination:editorial							church
-drombeg-stone-circle	Drombeg Stone Circle	IRL	LANDMARK	nomination:editorial							prehistoric-site|stone-circle
+drombeg-stone-circle	Drombeg Stone Circle	IRL	LANDMARK	https://heritageireland.ie/unguided-sites/drombeg-stone-circle/							prehistoric-site|stone-circle
 drukgyel-dzong	Drukgyel Dzong	BTN	LANDMARK	nomination:editorial							fortress
 drumheller-horseshoe-canyon	Drumheller Horseshoe Canyon	CAN	NATURAL_SITE	nomination:editorial							canyon
 dry-tortugas-fort-jefferson	Dry Tortugas Fort Jefferson	USA	NATURAL_SITE	https://www.nps.gov/drto/index.htm							fortress
@@ -1177,6 +1177,7 @@ epidaurus-theatre	Epidaurus Theatre	GRC	LANDMARK	nomination:editorial							anci
 eram-garden	Eram Garden	IRN	LANDMARK	nomination:editorial							garden
 erguna-wetland	Erguna Wetland	CHN	NATURAL_SITE	nomination:editorial							wetland
 erhai-lake	Erhai Lake	CHN	NATURAL_SITE	nomination:editorial							lake
+eridu-archaeological-site	Eridu Archaeological Site	IRQ	LANDMARK	https://whc.unesco.org/en/list/1481/							ancient-settlement|mesopotamian-civilization
 es-vedra	Es Vedrà	ESP	NATURAL_SITE	nomination:editorial							sea-stack
 escalante-peek-a-boo-and-spooky-gulches	Escalante Peek-a-Boo and Spooky Gulches	USA	NATURAL_SITE	nomination:editorial							canyon
 ethipothala-falls	Ethipothala Falls	IND	NATURAL_SITE	nomination:editorial							waterfall
@@ -1221,7 +1222,7 @@ fisher-towers	Fisher Towers	USA	NATURAL_SITE	nomination:editorial							rock-for
 fisherman-s-wharf-sea-lions	Fisherman's Wharf Sea Lions	USA	LANDMARK	nomination:editorial							pinniped-watching|waterfront
 five-colored-beach-burqin	Five-Colored Beach Burqin	CHN	NATURAL_SITE	nomination:editorial							beach
 five-finger-rapids	Five Finger Rapids	CAN	NATURAL_SITE	nomination:editorial							natural-phenomenon
-fl-ibanen-bergen	Fløibanen Bergen	NOR	LANDMARK	nomination:editorial							funicular
+fl-ibanen-bergen	Fløibanen Bergen	NOR	LANDMARK	https://www.visitnorway.com/listings/floibanen-funicular/15351/							funicular
 flam-railway	Flåm Railway	NOR	LANDMARK	https://www.vy.no/en/train/routes/the-flam-railway	Flåmsbana						engineering|mountain-railway|scenic-railway
 flaming-gorge	Flaming Gorge	USA	NATURAL_SITE	nomination:editorial							canyon
 flaming-mountains-turpan	Flaming Mountains Turpan	CHN	NATURAL_SITE	nomination:editorial							mountain-landform
@@ -1304,6 +1305,7 @@ gandikota-penna-canyon	Gandikota Penna Canyon	IND	NATURAL_SITE	nomination:editor
 gandoca-manzanillo-wildlife-refuge	Gandoca-Manzanillo Wildlife Refuge	CRI	NATURAL_SITE	nomination:editorial							protected-area
 ganesh-himal-ruby-valley	Ganesh Himal Ruby Valley	NPL	NATURAL_SITE	nomination:editorial							valley
 gangaikonda-cholapuram	Gangaikonda Cholapuram	IND	LANDMARK	nomination:editorial							ancient-temple|hindu-temple
+ganghwa-dolmen-site	Ganghwa Dolmen Site	KOR	LANDMARK	https://whc.unesco.org/en/list/977/							dolmen|prehistoric-site
 gangjin-baengnyeonsa-tea-trail	Gangjin Baengnyeonsa Tea Trail	KOR	NATURAL_SITE	nomination:editorial							scenic-trail
 gangneung-ojukheon	Gangneung Ojukheon	KOR	LANDMARK	nomination:editorial							historic-house
 gangotri-gaumukh-glacier	Gangotri Gaumukh Glacier	IND	NATURAL_SITE	nomination:editorial							glacier
@@ -1352,7 +1354,7 @@ gion-hanamikoji	Gion Hanamikoji	JPN	LANDMARK	nomination:editorial							historic
 gira-waterfall	Gira Waterfall	IND	NATURAL_SITE	nomination:editorial							waterfall
 glaciar-huemul	Glaciar Huemul	ARG	NATURAL_SITE	nomination:editorial							glacier
 glaciar-jorge-montt	Glaciar Jorge Montt	CHL	NATURAL_SITE	nomination:editorial							glacier
-glacier-express-railway	Glacier Express Railway	CHE	LANDMARK	nomination:editorial							mountain-railway|scenic-railway
+glacier-express-railway	Glacier Express Railway	CHE	LANDMARK	https://www.myswitzerland.com/en-us/experiences/experience-tour/highlights-by-train-bus-and-boat/grand-train-tour-of-switzerland/travel-suggestions-for-the-grand-train-tour-of-switzerland/original-tour/							mountain-railway|scenic-railway
 glacier-going-to-the-sun-road	Glacier Going-to-the-Sun Road	USA	NATURAL_SITE	nomination:editorial							scenic-road
 glacier-grinnell-glacier	Grinnell Glacier	USA	NATURAL_SITE	https://home.nps.gov/glac/learn/nature/how-to-see-a-glacier.htm							glacier
 glacier-national-park-rogers-pass	Glacier National Park Rogers Pass	CAN	NATURAL_SITE	nomination:editorial							mountain-pass
@@ -1561,6 +1563,7 @@ haputale-adisham-bungalow	Haputale Adisham Bungalow	LKA	LANDMARK	nomination:edit
 har-ki-dun-valley	Har Ki Dun Valley	IND	NATURAL_SITE	nomination:editorial							valley
 hara-mangrove-forest-qeshm	Hara Mangrove Forest Qeshm	IRN	NATURAL_SITE	nomination:editorial							forest|wetland
 harajiri-falls	Harajiri Falls	JPN	NATURAL_SITE	nomination:editorial							waterfall
+harappa-archaeological-site	Harappa Archaeological Site	PAK	LANDMARK	https://whc.unesco.org/en/tentativelists/1878/							ancient-settlement|indus-civilization
 harbin-saint-sophia-cathedral	Harbin Saint Sophia Cathedral	CHN	LANDMARK	nomination:editorial							cathedral
 harding-icefield	Harding Icefield	USA	NATURAL_SITE	nomination:editorial							ice-feature
 harihareshwar-coast	Harihareshwar Coast	IND	NATURAL_SITE	nomination:editorial							coastal-landscape
@@ -1697,6 +1700,7 @@ hutheesing-jain-temple	Hutheesing Jain Temple	IND	LANDMARK	https://heritage.ahme
 hverir-geothermal-area	Hverir Geothermal Area	ISL	NATURAL_SITE	nomination:editorial							geothermal-feature
 hvitserkur	Hvítserkur	ISL	NATURAL_SITE	nomination:editorial							sea-stack
 hwangnidan-street	Hwangnidan Street	KOR	LANDMARK	nomination:editorial							iconic-street
+hwasun-dolmen-site	Hwasun Dolmen Site	KOR	LANDMARK	https://whc.unesco.org/en/list/977/							dolmen|prehistoric-site
 hyangiram-hermitage	Hyangiram Hermitage	KOR	NATURAL_SITE	nomination:editorial							buddhist-temple|monastery
 hyderabad-charminar	Hyderabad Charminar	IND	LANDMARK	nomination:editorial							historic-tower
 hyeopjae-beach	Hyeopjae Beach	KOR	NATURAL_SITE	nomination:editorial							beach
@@ -2187,7 +2191,8 @@ kuntala-falls	Kuntala Falls	IND	NATURAL_SITE	nomination:editorial							waterfal
 kunzum-pass	Kunzum Pass	IND	NATURAL_SITE	nomination:editorial							mountain-pass
 kupup-elephant-lake	Kupup Elephant Lake	IND	NATURAL_SITE	nomination:editorial							lake
 kurama-dera	Kurama-dera	JPN	LANDMARK	nomination:editorial							buddhist-temple
-kuranda-scenic-railway	Kuranda Scenic Railway	AUS	LANDMARK	nomination:editorial							scenic-railway
+kuranda-scenic-railway	Kuranda Scenic Railway	AUS	LANDMARK	https://www.queensland.com/us/en/plan-your-holiday/travel-information/7-queensland-train-journeys-you-cant-miss							scenic-railway
+kuranda-skyrail-rainforest-cableway	Skyrail Rainforest Cableway	AUS	LANDMARK	https://www.queensland.com/us/en/places-to-see/destinations/cairns-and-great-barrier-reef/best-day-trips-from-cairns							aerial-cableway
 kurashiki-bikan-historical-quarter	Kurashiki Bikan Historical Quarter	JPN	LANDMARK	nomination:editorial							historic-quarter
 kuril-lake	Kuril Lake	RUS	NATURAL_SITE	nomination:editorial							lake
 kurjey-lhakhang	Kurjey Lhakhang	BTN	LANDMARK	nomination:editorial							temple
@@ -2399,6 +2404,7 @@ little-rann-of-kutch	Little Rann of Kutch	IND	NATURAL_SITE	nomination:editorial	
 little-wild-horse-canyon	Little Wild Horse Canyon	USA	NATURAL_SITE	nomination:editorial							canyon
 livraria-lello	Livraria Lello	PRT	LANDMARK	nomination:editorial							architecture
 llaima-volcano	Llaima Volcano	CHL	NATURAL_SITE	nomination:editorial							volcanic-landform
+llanberis-lake-railway	Llanberis Lake Railway	GBR	LANDMARK	https://www.visitwales.com/attraction/train/rheilffordd-llyn-padarn-llanberis-lake-railway-546801							heritage-railway|scenic-railway
 lo-manthang-monasteries	Lo Manthang Monasteries	NPL	LANDMARK	nomination:editorial							monastery
 loch-ness	Loch Ness	GBR	NATURAL_SITE	nomination:editorial							lake
 lodh-falls	Lodh Falls	IND	NATURAL_SITE	nomination:editorial							waterfall
@@ -2968,7 +2974,7 @@ nezu-shrine	Nezu Shrine	JPN	LANDMARK	nomination:editorial							shinto-shrine
 ngong-ping-360-cable-car	Ngong Ping 360 Cable Car	HKG	LANDMARK	nomination:editorial							aerial-cableway
 niagara-whirlpool	Niagara Whirlpool	CAN	NATURAL_SITE	nomination:editorial							water-feature
 niaux-cave-paintings	Niaux Cave Paintings	FRA	LANDMARK	nomination:editorial							cave-art
-niesen-funicular	Niesen Funicular	CHE	LANDMARK	nomination:editorial							funicular
+niesen-funicular	Niesen Funicular	CHE	LANDMARK	https://www.myswitzerland.com/en-in/experiences/experience-tour/day-discoveries/day-discoveries-from-interlaken/							funicular
 nigardsbreen	Nigardsbreen	NOR	NATURAL_SITE	nomination:editorial							glacier
 nigeen-lake	Nigeen Lake	IND	NATURAL_SITE	nomination:editorial							lake
 nijo-castle	Nijo Castle	JPN	LANDMARK	nomination:editorial							castle
@@ -3486,6 +3492,7 @@ red-valley-cappadocia	Red Valley Cappadocia	TUR	NATURAL_SITE	nomination:editoria
 red-valley-cusco	Red Valley Cusco	PER	NATURAL_SITE	nomination:editorial							valley
 redwood-national-park-tall-trees-grove	Redwood National Park Tall Trees Grove	USA	NATURAL_SITE	nomination:editorial							forest
 registan-square	Registan Square	UZB	LANDMARK	nomination:editorial							city-square
+rehman-dheri-archaeological-site	Rehman Dheri Archaeological Site	PAK	LANDMARK	https://whc.unesco.org/en/tentativelists/1877/							ancient-settlement|indus-civilization
 reichstag-dome	Reichstag Dome	DEU	LANDMARK	nomination:editorial							architecture|observation-deck
 reiek-heritage-village	Reiek Heritage Village	IND	LANDMARK	nomination:editorial							historic-village
 reiek-peak	Reiek Peak	IND	NATURAL_SITE	nomination:editorial							mountain-peak
@@ -3548,7 +3555,7 @@ rothenburg-plonlein	Plönlein, Rothenburg ob der Tauber	DEU	LANDMARK	https://www
 royal-arcade-london	Royal Arcade London	GBR	LANDMARK	https://www.visitlondon.com/things-to-do/london-areas/mayfair							shopping-arcade
 royal-arcade-melbourne	Royal Arcade Melbourne	AUS	LANDMARK	https://www.visitvictoria.com/Regions/Melbourne/Destinations/Arcades.aspx							shopping-arcade
 royal-gorge	Royal Gorge	USA	NATURAL_SITE	nomination:editorial							canyon
-royal-ontario-museum	Royal Ontario Museum	CAN	LANDMARK	nomination:editorial							museum
+royal-ontario-museum	Royal Ontario Museum	CAN	LANDMARK	nomination:editorial							natural-history-museum
 royal-opera-house-muscat	Royal Opera House Muscat	OMN	LANDMARK	nomination:editorial							opera-house
 royal-palace-of-caserta	Royal Palace of Caserta	ITA	LANDMARK	nomination:editorial							palace
 royal-saint-hubert-galleries	Royal Saint-Hubert Galleries	BEL	LANDMARK	https://www.visit.brussels/en/visitors/what-to-do/shopping-in-brussels/covered-galleries-and-shopping-centres							shopping-arcade
@@ -3940,7 +3947,7 @@ smithsonian-national-museum-of-natural-history	Smithsonian National Museum of Na
 smoo-cave	Smoo Cave	GBR	NATURAL_SITE	nomination:editorial							cave
 sn-fellsjokull	Snæfellsjökull	ISL	NATURAL_SITE	nomination:editorial							volcanic-landform
 snow-canyon-state-park	Snow Canyon State Park	USA	NATURAL_SITE	nomination:editorial							protected-area
-snowdon-mountain-railway	Snowdon Mountain Railway	GBR	LANDMARK	nomination:editorial							mountain-railway|scenic-railway
+snowdon-mountain-railway	Snowdon Mountain Railway	GBR	LANDMARK	https://www.visitwales.com/attraction/train/snowdon-mountain-railway-560141							mountain-railway|scenic-railway
 snowdon-yr-wyddfa	Snowdon Yr Wyddfa	GBR	NATURAL_SITE	nomination:editorial							mountain-peak
 sobaeksan-azalea-ridge	Sobaeksan Azalea Ridge	KOR	NATURAL_SITE	nomination:editorial							mountain-ridge
 sogi-waterfall	Sogi Waterfall	JPN	NATURAL_SITE	nomination:editorial							waterfall
@@ -3978,8 +3985,8 @@ srinagar-shalimar-bagh	Srinagar Shalimar Bagh	IND	LANDMARK	nomination:editorial	
 srirangam-ranganathaswamy-temple	Srirangam Ranganathaswamy Temple	IND	LANDMARK	nomination:editorial							hindu-temple
 srirangapatna-ranganathaswamy-temple	Srirangapatna Ranganathaswamy Temple	IND	LANDMARK	nomination:editorial							temple
 srivilliputhur-grizzled-squirrel-sanctuary	Srivilliputhur Grizzled Squirrel Sanctuary	IND	NATURAL_SITE	nomination:editorial							terrestrial-wildlife
-ss-atlantus-concrete-ship	SS Atlantus Concrete Ship	USA	LANDMARK	nomination:editorial							land-wreck
-ss-ayrfield-homebush-bay	SS Ayrfield Homebush Bay	AUS	LANDMARK	nomination:editorial							land-wreck
+ss-atlantus-concrete-ship	SS Atlantus Concrete Ship	USA	LANDMARK	nomination:editorial							coastal-landscape
+ss-ayrfield-homebush-bay	SS Ayrfield Homebush Bay	AUS	LANDMARK	nomination:editorial							water-feature
 st-augustine-castillo-de-san-marcos	St Augustine Castillo de San Marcos	USA	LANDMARK	nomination:editorial							fortress
 st-clair-s-falls	St Clair's Falls	LKA	NATURAL_SITE	nomination:editorial							waterfall
 st-louis-cathedral-new-orleans	St Louis Cathedral New Orleans	USA	LANDMARK	nomination:editorial							cathedral
@@ -4000,7 +4007,7 @@ stok-palace	Stok Palace	IND	LANDMARK	nomination:editorial							palace
 stokksnes	Stokksnes	ISL	NATURAL_SITE	nomination:editorial							coastal-landscape
 stolby-nature-reserve	Stolby Nature Reserve	RUS	NATURAL_SITE	nomination:editorial							protected-area
 stones-of-stenness	Stones of Stenness	GBR	LANDMARK	https://www.historicenvironment.scot/visit/all/stones-of-stenness/							prehistoric-site|stone-circle
-stoos-funicular	Stoos Funicular	CHE	LANDMARK	nomination:editorial							funicular
+stoos-funicular	Stoos Funicular	CHE	LANDMARK	https://www.myswitzerland.com/en-ch/experiences/experience-tour/mountain-railways/							funicular
 stoos-ridge	Stoos Ridge	CHE	NATURAL_SITE	nomination:editorial							mountain-ridge
 subashi-ruins	Subashi Ruins	CHN	LANDMARK	nomination:editorial							archaeology
 suchindram-temple	Suchindram Temple	IND	LANDMARK	nomination:editorial							temple
@@ -4266,7 +4273,7 @@ train-to-the-clouds-salta	Train to the Clouds Salta	ARG	LANDMARK	nomination:edit
 train-to-the-clouds-viaducto-la-polvorilla	La Polvorilla Viaduct (Tren a las Nubes)	ARG	LANDMARK	https://www.argentina.gob.ar/jefatura/turismo/viaja-por-argentina/viajar-las-nubes-en-tren							bridge|engineering
 trancoso-praia-do-espelho	Trancoso Praia do Espelho	BRA	NATURAL_SITE	nomination:editorial							beach
 transfagarasan-balea-lake	Transfăgărășan Bâlea Lake	ROU	NATURAL_SITE	nomination:editorial							lake
-tranzalpine-railway-arthur-s-pass	TranzAlpine Railway Arthur's Pass	NZL	LANDMARK	nomination:editorial							mountain-railway|scenic-railway
+tranzalpine-railway-arthur-s-pass	TranzAlpine Railway Arthur's Pass	NZL	LANDMARK	https://www.greatjourneysnz.com/routes/tranzalpine/							mountain-railway|scenic-railway
 trapani-salt-pans-nubia	Trapani Salt Pans Nubia	ITA	LANDMARK	nomination:editorial							saltworks
 trashigang-dzong	Trashigang Dzong	BTN	LANDMARK	nomination:editorial							fortress
 tre-cime-di-lavaredo	Tre Cime di Lavaredo	ITA	NATURAL_SITE	nomination:editorial							mountain-landform

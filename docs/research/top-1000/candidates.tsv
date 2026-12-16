@@ -825,7 +825,7 @@ cape-tribulation	Cape Tribulation	AUS	NATURAL_SITE	nomination:editorial							he
 cape-willoughby	Cape Willoughby	AUS	NATURAL_SITE	nomination:editorial							headland
 cape-woolamai-cliffs	Cape Woolamai Cliffs	AUS	NATURAL_SITE	nomination:editorial							cliff
 capelinhos-volcano	Capelinhos Volcano	PRT	NATURAL_SITE	nomination:editorial							volcanic-landform
-capernaum-synagogue	Capernaum Synagogue	ISR	LANDMARK	nomination:editorial							synagogue
+capernaum-synagogue	Capernaum Synagogue	ISR	LANDMARK	nomination:editorial							archaeology|synagogue
 capitol-reef-national-park	Capitol Reef National Park	USA	PARK	https://www.nps.gov/care/index.htm							national-park
 capones-island	Capones Island	PHL	NATURAL_SITE	nomination:editorial							island-landscape
 cappadocia-fairy-chimneys	Cappadocia Fairy Chimneys	TUR	LANDMARK	catalogue:cappadocia-fairy-chimneys							rock-formation
@@ -1668,7 +1668,7 @@ goa-gajah	Goa Gajah	IDN	LANDMARK	nomination:editorial							hindu-temple
 gobi	Gobi Desert	CHN|MNG	DESERT	catalogue:gobi							desert-landscape
 gobustan-mud-volcanoes	Gobustan Mud Volcanoes	AZE	NATURAL_SITE	nomination:editorial	Mud Volcanoes Gobustan						geothermal-feature
 gobustan-rock-art	Gobustan Rock Art	AZE	LANDMARK	https://whc.unesco.org/en/list/1076/	Gobustan Rock Engravings|Gobustan Rock Art Cultural Landscape						petroglyph-site
-gobustan-rock-engravings	Gobustan Rock Engravings	AZE	LANDMARK	nomination:editorial							petroglyph-site
+gobustan-rock-engravings	Gobustan Rock Engravings	AZE	LANDMARK	https://whc.unesco.org/en/list/1076							petroglyph-site
 gocta	Gocta Falls	PER	WATERFALL	catalogue:gocta							waterfall
 gocta-waterfall	Gocta Waterfall	PER	NATURAL_SITE	nomination:editorial							waterfall
 god-s-window	God's Window	ZAF	NATURAL_SITE	nomination:editorial							natural-viewpoint
@@ -2923,7 +2923,7 @@ makemo-pass	Makemo Pass	PYF	NATURAL_SITE	nomination:editorial							strait
 makgadikgadi-pans	Makgadikgadi Pans	BWA	NATURAL_SITE	nomination:editorial							salt-flat
 makhtesh-ramon	Makhtesh Ramon	ISR	NATURAL_SITE	nomination:editorial							canyon
 makira-natural-park	Makira Natural Park	MDG	NATURAL_SITE	nomination:editorial							protected-area
-makkah-clock-tower-museum	Makkah Clock Tower Museum	SAU	LANDMARK	https://www.nusuk.sa/en/discover/makkah/1108/	Makkah Royal Clock Tower						clock-tower|museum
+makkah-clock-tower-museum	Makkah Clock Tower Museum	SAU	LANDMARK	https://www.nusuk.sa/en/discover/makkah/1108/	Makkah Royal Clock Tower						museum
 malacca-a-famosa	Malacca A Famosa	MYS	LANDMARK	nomination:editorial							fortress
 malacca-dutch-square	Malacca Dutch Square	MYS	LANDMARK	nomination:editorial							city-square
 malamala-game-reserve	MalaMala Game Reserve	ZAF	NATURAL_SITE	nomination:editorial							protected-area|safari-site
@@ -5487,7 +5487,7 @@ unesco-534	Garden Kingdom of Dessau-Wörlitz	DEU	LANDMARK	https://whc.unesco.org
 unesco-537	Monasteries of Daphni, Hosios Loukas and Nea Moni of Chios	GRC	LANDMARK	https://whc.unesco.org/en/list/537/							monastery
 unesco-546	Maulbronn Monastery Complex	DEU	LANDMARK	https://whc.unesco.org/en/list/546/							monastery
 unesco-548	Río Abiseo National Park	PER	MIXED_SITE	https://whc.unesco.org/en/list/548/							archaeology|national-park
-unesco-549	18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex	ITA	LANDMARK	https://whc.unesco.org/en/list/549/							aqueduct|palace
+unesco-549	18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex	ITA	LANDMARK	https://whc.unesco.org/en/list/549/							palace
 unesco-551	Te Wahipounamu – South West New Zealand	NZL	NATURAL_SITE	https://whc.unesco.org/en/list/551/							protected-area
 unesco-554	Whale Sanctuary of El Vizcaino	MEX	NATURAL_SITE	https://whc.unesco.org/en/list/554/							whale-watching
 unesco-560	Archaeological Zone of Paquimé, Casas Grandes	MEX	LANDMARK	https://whc.unesco.org/en/list/560/							archaeology
