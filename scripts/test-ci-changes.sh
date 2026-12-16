@@ -34,6 +34,7 @@ run_case "e2eTest"            "true true false false true"    $'e2eTest/src/test
 run_case "module gradle.kts"  "true true true true false"     $'backend/build.gradle.kts'
 run_case "settings gradle"    "true true true true false"     $'settings.gradle.kts'
 run_case "version catalog"    "true true true true false"     $'gradle/libs.versions.toml'
+run_case "screenshot manifest" "false true false false true" "scripts/screenshot-views/new-view.json"
 run_case "workflow edit"      "true true true true false"     $'.github/workflows/ci.yml'
 run_case "non-ci workflow"    "false false false false false" $'.github/workflows/devcontainer.yml\n.github/workflows/pr-title.yml\n.github/workflows/pr-body.yml\n.github/workflows/backlog-doctor.yml\n.github/workflows/pr-preview.yml\n.github/workflows/performance.yml\n.github/workflows/preview-runtime-image.yml'
 run_case "devcontainer only"  "false false false false false" $'.devcontainer/Dockerfile\n.devcontainer/devcontainer.json'

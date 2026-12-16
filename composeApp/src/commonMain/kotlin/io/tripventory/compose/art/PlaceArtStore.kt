@@ -71,23 +71,23 @@ class PlaceArtStore(
     // evictions, is published atomically as immutable snapshots. Synchronous readers do not take the mutex.
     private val loadMutex = Mutex()
     private class CacheState(
-        val indexLoaded: Boolean = false,
         val index: PlaceArtPackIndex? = null,
         val drawings: Map<String, PlaceArtDrawing> = emptyMap(),
         val chunks: Map<Int, ByteArray> = emptyMap(),
         val chunkLoadCount: Int = 0,
         val generation: Long = 0,
-        val indexDecodeFailures: Int = 0
+        val indexDecodeAttempts: Int = 0,
+        val indexEpoch: Long = 0
     ) {
         fun copy(
-            indexLoaded: Boolean = this.indexLoaded,
             index: PlaceArtPackIndex? = this.index,
             drawings: Map<String, PlaceArtDrawing> = this.drawings,
             chunks: Map<Int, ByteArray> = this.chunks,
             chunkLoadCount: Int = this.chunkLoadCount,
             generation: Long = this.generation,
-            indexDecodeFailures: Int = this.indexDecodeFailures
-        ) = CacheState(indexLoaded, index, drawings, chunks, chunkLoadCount, generation, indexDecodeFailures)
+            indexDecodeAttempts: Int = this.indexDecodeAttempts,
+            indexEpoch: Long = this.indexEpoch
+        ) = CacheState(index, drawings, chunks, chunkLoadCount, generation, indexDecodeAttempts, indexEpoch)
     }
 
     private val cache = MutableStateFlow(CacheState())
@@ -161,7 +161,7 @@ class PlaceArtStore(
     fun clear() {
         cache.update { state ->
             state.copy(drawings = emptyMap(), chunks = emptyMap(), generation = state.generation + 1,
-                indexLoaded = state.index != null, indexDecodeFailures = 0)
+                indexDecodeAttempts = 0, indexEpoch = state.indexEpoch + 1)
         }
     }
 
@@ -181,33 +181,41 @@ class PlaceArtStore(
 
     private fun loadIndexSyncOrNull(): PlaceArtPackIndex? {
         val state = cache.value
-        if (state.indexLoaded) return state.index
+        if (state.index != null || state.indexDecodeAttempts >= MAX_INDEX_DECODE_ATTEMPTS) return state.index
         val bytes = source.readBytesSyncOrNull(PlaceArtPackIndex.INDEX_FILE_NAME) ?: return null
-        return publishIndex(bytes)
+        return publishIndex(bytes, state.indexEpoch)
     }
 
     private suspend fun loadIndex(): PlaceArtPackIndex? {
         val state = cache.value
-        if (state.indexLoaded) return state.index
-        // A missing/transient read is not a permanent negative cache entry.
+        if (state.index != null || state.indexDecodeAttempts >= MAX_INDEX_DECODE_ATTEMPTS) return state.index
+        // Missing/transient reads do not spend a decode attempt.
         val bytes = source.readBytes(PlaceArtPackIndex.INDEX_FILE_NAME) ?: return null
-        return publishIndex(bytes)
+        return publishIndex(bytes, state.indexEpoch)
     }
 
-    private fun publishIndex(bytes: ByteArray): PlaceArtPackIndex? {
+    private fun publishIndex(bytes: ByteArray, epoch: Long): PlaceArtPackIndex? {
+        // Reserve a decode slot before decoding. Sync callers do not hold loadMutex,
+        // so checking the limit only after decoding would allow an unbounded burst.
+        val previous = cache.getAndUpdate { state ->
+            if (state.indexEpoch != epoch || state.index != null ||
+                state.indexDecodeAttempts >= MAX_INDEX_DECODE_ATTEMPTS) state
+            else state.copy(indexDecodeAttempts = state.indexDecodeAttempts + 1)
+        }
+        if (previous.indexEpoch != epoch) return null
+        if (previous.index != null) return previous.index
+        if (previous.indexDecodeAttempts >= MAX_INDEX_DECODE_ATTEMPTS) return null
+
         val decoded = runCatching { PlaceArtPackIndex.decode(bytes) }.getOrNull()
-        cache.update { state ->
-            when {
-                state.index != null -> state
-                decoded != null -> state.copy(index = decoded, indexLoaded = true, indexDecodeFailures = 0)
-                state.indexLoaded -> state
-                else -> {
-                    val failures = state.indexDecodeFailures + 1
-                    state.copy(indexDecodeFailures = failures, indexLoaded = failures >= MAX_INDEX_DECODE_ATTEMPTS)
-                }
+        if (decoded != null) {
+            cache.update { state ->
+                if (state.indexEpoch != epoch || state.index != null) state
+                else state.copy(index = decoded)
             }
         }
-        return cache.value.index
+        val current = cache.value
+        // A pre-clear read must not publish success or consume the new epoch's budget.
+        return current.index.takeIf { current.indexEpoch == epoch }
     }
 
     private fun putDrawing(key: String, drawing: PlaceArtDrawing, generation: Long) {

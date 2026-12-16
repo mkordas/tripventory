@@ -1,0 +1,23 @@
+{
+  "checkpoints": [
+    [
+      "flight-questions-wide-dark",
+      "desktop"
+    ],
+    [
+      "flight-questions-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 120,
+      "order": 0,
+      "patterns": [
+        "*discoveryprompt*",
+        "*flightdiscovery*"
+      ]
+    }
+  ]
+}

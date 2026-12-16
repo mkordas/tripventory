@@ -1,0 +1,45 @@
+{
+  "checkpoints": [
+    [
+      "collections-explore-header-phone",
+      "mobile"
+    ],
+    [
+      "collections-unesco-wide",
+      "desktop"
+    ],
+    [
+      "collections-unesco-phone",
+      "mobile"
+    ],
+    [
+      "collections-world-icons-wide",
+      "desktop"
+    ],
+    [
+      "collections-members-wide",
+      "desktop"
+    ],
+    [
+      "collections-members-phone",
+      "mobile"
+    ],
+    [
+      "collections-pagination-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 165,
+      "order": 0,
+      "patterns": [
+        "*worldsetcard*",
+        "*collectionartwork*",
+        "*collectibleemblems*",
+        "*traveldatapanel*"
+      ]
+    }
+  ]
+}
