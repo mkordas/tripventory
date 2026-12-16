@@ -53,13 +53,12 @@ internal fun FlightHistoryHeader(
     val airports = remember(flights) { SavedFlightFilter.airports(flights).count { it.isNotBlank() } }
     Column(Modifier.fillMaxWidth().testTag("flight-history-header"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(strings.text(UiText.MY_FLIGHTS), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(flights.size.toString(), modifier = Modifier.weight(1f).testTag("flight-history-total"),
+                style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
             Button(onClick = onAddOrClose, modifier = Modifier.testTag(if (editing) "close-flight-editor" else "open-flight-editor")) {
                 Text(strings.text(if (editing) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.FLIGHT_ADD))
             }
         }
-        Text(flights.size.toString(), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold,
-            modifier = Modifier.testTag("flight-history-total"))
         Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
