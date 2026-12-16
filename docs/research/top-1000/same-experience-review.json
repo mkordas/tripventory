@@ -184,6 +184,13 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "la-soufriere-volcano",
+    "alternate_ids": [
+      "la-soufriere-saint-vincent"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "laas-geel-rock-art",
     "alternate_ids": [
       "laas-geel-cave-paintings"

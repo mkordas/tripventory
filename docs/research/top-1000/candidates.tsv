@@ -2214,7 +2214,7 @@ kanchanaburi-bridge-over-the-river-kwai	Kanchanaburi Bridge over the River Kwai	
 kandovan-village	Kandovan Village	IRN	LANDMARK	nomination:editorial							historic-quarter
 kangaroo-island-admirals-arch	Kangaroo Island Admirals Arch	AUS	NATURAL_SITE	nomination:editorial							natural-arch
 kangaroo-island-flinders-chase-national-park	Kangaroo Island Flinders Chase National Park	AUS	NATURAL_SITE	nomination:editorial							national-park
-kangaroo-island-remarkable-rocks	Kangaroo Island Remarkable Rocks	AUS	NATURAL_SITE	nomination:editorial							rock-formation
+kangaroo-island-remarkable-rocks	Kangaroo Island Remarkable Rocks	AUS	NATURAL_SITE	https://www.parks.sa.gov.au/parks/flinders-chase-national-park/accommodation							rock-formation
 kangaroo-island-seal-bay	Kangaroo Island Seal Bay	AUS	NATURAL_SITE	nomination:editorial							bay|pinniped-watching
 kangaroo-valley	Kangaroo Valley	AUS	NATURAL_SITE	nomination:editorial							valley
 kangchenjunga	Kangchenjunga	IND|NPL	PEAK	catalogue:kangchenjunga							mountain-peak
@@ -2354,7 +2354,7 @@ kiang-west-national-park	Kiang West National Park	GMB	NATURAL_SITE	nomination:ed
 kibale-national-park	Kibale National Park	UGA	PARK	https://ugandawildlife.org/national-parks/kibale-national-park/							national-park
 kibira-national-park	Kibira National Park	BDI	NATURAL_SITE	nomination:editorial							national-park
 kidepo-valley-national-park	Kidepo Valley National Park	UGA	PARK	https://ugandawildlife.org/national-parks/kidepo-valley-national-park/							national-park|safari-site
-kigali-genocide-memorial	Kigali Genocide Memorial	RWA	LANDMARK	nomination:editorial							memorial
+kigali-genocide-memorial	Kigali Genocide Memorial	RWA	LANDMARK	https://kgm.rw/visit/							memorial
 kikori-river-basin	Kikori River Basin	PNG	NATURAL_SITE	nomination:editorial							basin
 kikuletwa-chemka-hot-springs	Kikuletwa Chemka Hot Springs	TZA	NATURAL_SITE	nomination:editorial							hot-spring
 kilauea	Kīlauea	USA	VOLCANO	catalogue:kilauea							volcanic-landform
@@ -2373,7 +2373,7 @@ kimberley-big-hole	Kimberley Big Hole	ZAF	LANDMARK	nomination:editorial							mi
 kinabalu-park-poring-hot-springs	Kinabalu Park Poring Hot Springs	MYS	NATURAL_SITE	nomination:editorial							hot-spring
 kinabatangan-river	Kinabatangan River	MYS	NATURAL_SITE	nomination:editorial							terrestrial-wildlife
 kinchkha-waterfall	Kinchkha Waterfall	GEO	NATURAL_SITE	nomination:editorial							waterfall
-kinderdijk-windmills	Kinderdijk Windmills	NLD	LANDMARK	nomination:editorial							windmill
+kinderdijk-windmills	Kinderdijk Windmills	NLD	LANDMARK	https://whc.unesco.org/en/list/818/maps/							windmill
 king-cascade	King Cascade	AUS	NATURAL_SITE	nomination:editorial							waterfall
 king-george-falls	King George Falls	AUS	NATURAL_SITE	nomination:editorial							waterfall
 king-island-calcified-forest	King Island Calcified Forest	AUS	NATURAL_SITE	nomination:editorial							forest
@@ -2395,7 +2395,7 @@ kitulo-national-park	Kitulo National Park	TZA	NATURAL_SITE	nomination:editorial	
 kiwayu-island	Kiwayu Island	KEN	NATURAL_SITE	nomination:editorial							island-landscape
 kiyomizu-dera	Kiyomizu-dera	JPN	LANDMARK	https://whc.unesco.org/en/list/688/							buddhist-temple
 kjeragbolten	Kjeragbolten	NOR	NATURAL_SITE	nomination:editorial							rock-formation
-klein-curacao	Klein Curaçao	CUW	NATURAL_SITE	nomination:editorial							island-landscape
+klein-curacao	Klein Curaçao	CUW	NATURAL_SITE	https://www.curacao.com/en/activity/klein-curacao							island-landscape
 knowth-passage-tomb	Knowth Passage Tomb	IRL	LANDMARK	https://heritageireland.ie/visit/places-to-visit/bru-na-boinne-visitor-centre-newgrange-knowth-and-dowth/							archaeological-tomb|megalithic-site|prehistoric-site
 knud-rasmussen-glacier	Knud Rasmussen Glacier	GRL	NATURAL_SITE	nomination:editorial							glacier
 knysna-heads	Knysna Heads	ZAF	NATURAL_SITE	nomination:editorial							coastal-landscape
@@ -2541,9 +2541,9 @@ la-fortaleza-san-juan	La Fortaleza San Juan	PRI	LANDMARK	https://whc.unesco.org/
 la-fortuna-waterfall	La Fortuna Waterfall	CRI	WATERFALL	nomination:editorial							waterfall
 la-parguera-bioluminescent-bay	La Parguera Bioluminescent Bay	PRI	NATURAL_SITE	nomination:editorial							bioluminescence-site
 la-prairie-le-morne	La Prairie Le Morne	MUS	NATURAL_SITE	nomination:editorial							beach
-la-soufriere-guadeloupe	La Soufrière Guadeloupe	GLP	NATURAL_SITE	nomination:editorial							mountain-peak|volcanic-landform
+la-soufriere-guadeloupe	La Soufrière Guadeloupe	GLP	VOLCANO	nomination:editorial							mountain-peak|volcanic-landform
 la-soufriere-saint-vincent	La Soufrière Saint Vincent	VCT	NATURAL_SITE	nomination:editorial							volcanic-landform
-la-soufriere-volcano	La Soufriere Volcano	VCT	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm	La Soufrière Saint Vincent						volcanic-landform
+la-soufriere-volcano	La Soufriere Volcano	VCT	VOLCANO	https://volcano.si.edu/volcano.cfm?vn=360150	La Soufrière Saint Vincent						volcanic-landform
 la-union-tangadan-falls	La Union Tangadan Falls	PHL	NATURAL_SITE	nomination:editorial							waterfall
 laamu-atoll-six-senses-reef	Laamu Atoll Six Senses Reef	MDV	NATURAL_SITE	nomination:editorial							coral-reef
 laas-geel-cave-paintings	Laas Geel Cave Paintings	SOM	LANDMARK	nomination:editorial							cave-art

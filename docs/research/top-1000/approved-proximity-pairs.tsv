@@ -33,6 +33,7 @@ artscience-museum	gardens-by-the-bay	APPROVED_DISTINCT	Distinct visitor destinat
 artscience-museum	marina-bay-sands	APPROVED_DISTINCT	Distinct visitor destinations: museum with its own exhibitions in a purpose-built building; hotel towers and SkyPark observation experience.
 badshahi-mosque	lahore-fort	APPROVED_DISTINCT	Distinct visitor destinations: mosque west of the fort; walled royal fort complex.
 bahia-palace	jemaa-el-fnaa	APPROVED_DISTINCT	Distinct visitor destinations: palace complex; public market square.
+bahia-palace	koutoubia-mosque	APPROVED_DISTINCT	Distinct visitor destinations or visible features: palace complex; the Kutubiyya mosque and its minaret.
 basilica-cistern	blue-mosque	APPROVED_DISTINCT	Distinct visitor destinations: underground Byzantine reservoir; Sultan Ahmed Mosque.
 basilica-cistern	dolmabahce-palace	APPROVED_DISTINCT	Distinct visitor destinations: underground Byzantine reservoir; separate Bosphorus palace.
 basilica-cistern	galata-tower	APPROVED_DISTINCT	Distinct visitor destinations or visible features: underground Byzantine reservoir; medieval tower north of the Golden Horn.
@@ -78,6 +79,8 @@ bukchon-hanok-village	gyeongbokgung	APPROVED_DISTINCT	Distinct visitor destinati
 bukchon-hanok-village	unesco-738	APPROVED_DISTINCT	Distinct visitor destinations: historic residential neighborhood; Jongmyo royal ancestral shrine.
 burj-khalifa	dubai-frame	APPROVED_DISTINCT	Distinct visitor destinations: Downtown Dubai skyscraper; separate observation structure in Zabeel Park.
 burlington-arcade	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: covered shopping arcade; historic fortress on the Thames.
+butrint	ksamil-islands	APPROVED_DISTINCT	Distinct visitor destinations or visible features: inland archaeological complex on a separate peninsula; offshore islets reached from Ksamil.
+carbet-falls	la-soufriere-guadeloupe	APPROVED_DISTINCT	Distinct visitor destinations or visible features: waterfalls in the Grand Carbet river valley; distinct volcanic summit and visible subject.
 carthage	sidi-bou-said	APPROVED_DISTINCT	Distinct visitor destinations: ancient archaeological site; distinct hillside village.
 casa-batllo	casa-mila	APPROVED_DISTINCT	Distinct visitor destinations: Gaudí building at Passeig de Gràcia 43 (component 320-006); La Pedrera at Passeig de Gràcia 92 (component 320-003).
 casa-batllo	palau-de-la-musica-catalana	APPROVED_DISTINCT	Distinct visitor destinations: Gaudí building at Passeig de Gràcia 43 (component 320-006); concert hall distinct from the Gaudí buildings.
@@ -90,6 +93,7 @@ castel-sant-angelo	colosseum	APPROVED_DISTINCT	Distinct visitor destinations: ma
 castel-sant-angelo	roman-forum	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; Roman civic and archaeological complex.
 castel-sant-angelo	st-peters-basilica	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; basilica in Vatican City.
 castel-sant-angelo	trevi-fountain	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; public fountain at Piazza di Trevi.
+castillo-san-felipe-del-morro	la-fortaleza-san-juan	APPROVED_DISTINCT	Distinct visitor destinations or visible features: headland fortress at the entrance to San Juan Bay; separately named governor’s residence within the same inscription.
 catedral-primada-de-america	fortaleza-ozama	APPROVED_DISTINCT	Distinct visitor destinations: colonial cathedral on Parque Colón; fortress overlooking the Ozama River.
 cenote-ik-kil	chichen-itza	APPROVED_DISTINCT	Distinct visitor destinations: separate cenote outside the archaeological visit; Maya archaeological complex.
 central-park	empire-state-building	APPROVED_DISTINCT	Distinct visitor destinations: public park; observation skyscraper on Fifth Avenue.
@@ -145,6 +149,7 @@ grand-central-terminal	guggenheim-museum-new-york	APPROVED_DISTINCT	Distinct vis
 grand-central-terminal	high-line	APPROVED_DISTINCT	Distinct visitor destinations: railway terminal on 42nd Street; linear elevated park on the West Side.
 grand-central-terminal	times-square	APPROVED_DISTINCT	Distinct visitor destinations or visible features: operating railway terminal on 42nd Street; commercial square around Broadway and Seventh Avenue.
 grand-egyptian-museum	pyramids-giza	APPROVED_DISTINCT	Distinct visitor destinations or visible features: museum complex distinct from the archaeological plateau; pyramid complex on Giza Plateau.
+grand-mosque-kuwait	kuwait-towers	APPROVED_DISTINCT	Distinct visitor destinations or visible features: religious landmark; observation towers at the waterfront.
 grand-palace-bangkok	wat-arun	APPROVED_DISTINCT	Separate palace complex and temple across the river.
 griffith-observatory	hollywood-sign	APPROVED_DISTINCT	Distinct visitor destinations or visible features: public observatory and exhibitions; hillside landmark on Mount Lee.
 guggenheim-museum-new-york	times-square	APPROVED_DISTINCT	Distinct visitor destinations: art museum on Museum Mile; commercial square centered on Broadway and Seventh Avenue.
@@ -160,7 +165,9 @@ humayun-s-tomb	india-gate	APPROVED_DISTINCT	Distinct visitor destinations: Mugha
 india-gate	jama-masjid-delhi	APPROVED_DISTINCT	Distinct visitor destinations: public memorial arch on Kartavya Path; congregational mosque in Old Delhi.
 india-gate	unesco-231	APPROVED_DISTINCT	Distinct visitor destinations: public memorial arch on Kartavya Path; Red Fort complex.
 jama-masjid-delhi	unesco-231	APPROVED_DISTINCT	Distinct visitor destinations: congregational mosque in Old Delhi; Red Fort complex.
+jemaa-el-fnaa	koutoubia-mosque	APPROVED_DISTINCT	Distinct visitor destinations or visible features: public market square; the Kutubiyya mosque and its minaret.
 jokhang-temple	potala-palace	APPROVED_DISTINCT	Distinct visitor destinations: temple in the Barkhor old town; separately visitable component of UNESCO 707; palace on Marpo Ri; separately visitable component of UNESCO 707.
+juche-tower	kim-il-sung-square	APPROVED_DISTINCT	Distinct visitor destinations or visible features: monument on the east bank of the Taedong; public square on the other riverbank.
 jungfrau	jungfraujoch	APPROVED_DISTINCT	Distinct visitor destinations: mountain summit and visible subject; railway destination at the col.
 jvari-monastery	svetitskhoveli-cathedral	APPROVED_DISTINCT	Distinct visitor destinations: hilltop monastery on the east bank; cathedral in central Mtskheta.
 kasuga-taisha	nara-todai-ji	APPROVED_DISTINCT	Distinct visitor destinations: Shinto shrine in Nara; Buddhist temple and Great Buddha hall.
@@ -168,6 +175,7 @@ kathmandu-durbar-square	pashupatinath-temple	APPROVED_DISTINCT	Distinct visitor 
 kathmandu-durbar-square	patan-durbar-square	APPROVED_DISTINCT	Distinct visitor destinations: historic square in central Kathmandu; distinct historic square in Lalitpur.
 kathmandu-durbar-square	swayambhunath	APPROVED_DISTINCT	Distinct visitor destinations: historic square in central Kathmandu; hilltop Buddhist complex.
 kinkaku-ji	ryoan-ji-rock-garden	APPROVED_DISTINCT	Distinct visitor destinations: Golden Pavilion temple; separate Zen temple and rock garden.
+kutna-hora-sedlec-ossuary	unesco-732	APPROVED_DISTINCT	Distinct visitor destinations or visible features: chapel and ossuary at Sedlec; historic town centre and St Barbara’s Church; the currently pinned component is distinct from the ossuary.
 kyiv-pechersk-lavra	saint-sophia-cathedral-kyiv	APPROVED_DISTINCT	Distinct visitor destinations: monastery and cave complex; cathedral precinct; geographically separate component of the same inscription.
 lincoln-memorial	white-house	APPROVED_DISTINCT	Separate memorial and executive residence.
 louvre	notre-dame-paris	APPROVED_DISTINCT	Separate museum/palace and cathedral.

@@ -162,11 +162,15 @@ khai-dinh-tomb	component:678-011	https://whc.unesco.org/en/list/678/maps/	Named 
 khajuraho-temples	unesco:240	https://whc.unesco.org/en/list/240/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 khao-yai-national-park	component:590-001	https://whc.unesco.org/en/list/590/maps/	Named WHC component 590-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
 khiva-itchan-kala	unesco:543	https://whc.unesco.org/en/list/543/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+kigali-genocide-memorial	component:1586-003	https://whc.unesco.org/en/list/1586/maps/	The memorial authority identifies the Gisozi site; use the existing Gisozi A point as one representative marker for the complex, without excluding Gisozi B.
+kinderdijk-windmills	unesco:818	https://whc.unesco.org/en/list/818/maps/	Same named Kinderdijk-Elshout windmill network; use the existing property point.
 kiyomizu-dera	component:688-004	https://whc.unesco.org/en/list/688/maps/	Named WHC component 688-004 reconciled to unique existing pinned point within 3 m; representative coordinate only
 kizhi-pogost	unesco:544	https://whc.unesco.org/en/list/544/	Exact normalized official property title and complete territory set; coordinate reuse only
 konark-sun-temple	unesco:246	https://whc.unesco.org/en/list/246/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 kondoa-rock-art-sites	unesco:1183	https://whc.unesco.org/en/list/1183/	Exact normalized official property title and complete territory set; coordinate reuse only
+koutammakou	component:1140-001	https://whc.unesco.org/en/list/1140/maps/	One verified representative point on the Togo side of the transboundary property; BEN|TGO remains the full nomination scope.
 koyasan	component:1142-015	https://whc.unesco.org/en/list/1142/maps/	Named WHC component 1142-15bis reconciled to unique existing pinned point within 3 m; representative coordinate only; specific representative component, not whole destination identity
+krak-des-chevaliers	component:1229-001	https://whc.unesco.org/en/list/1229/maps/	Named Crac des Chevaliers component; not the separate Qal’at Salah El-Din castle.
 kuk-early-agricultural-site	unesco:887	https://whc.unesco.org/en/list/887/	Exact normalized official property title and complete territory set; coordinate reuse only
 kumano-kodo	component:1142-019	https://whc.unesco.org/en/list/1142/maps/	Named WHC component 1142-19bis reconciled to unique existing pinned point within 3 m; representative coordinate only; specific representative component, not whole destination identity
 kumano-nachi-taisha	component:1142-009	https://whc.unesco.org/en/list/1142/maps/	Named WHC component 1142-09bis reconciled to unique existing pinned point within 3 m; representative coordinate only
@@ -174,6 +178,7 @@ kunta-kinteh-island	component:761-001	https://whc.unesco.org/en/list/761/maps/	N
 kunya-urgench	unesco:1199	https://whc.unesco.org/en/list/1199/	Exact normalized official property title and complete territory set; coordinate reuse only
 kyiv-pechersk-lavra	component:527-002	https://whc.unesco.org/en/list/527/maps/	Named WHC component 527ter-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 l-anse-aux-meadows-viking-site	unesco:4	https://whc.unesco.org/en/list/4/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+la-fortaleza-san-juan	component:266-001	https://whc.unesco.org/en/list/266/maps/	The pinned joint-mainland component point falls at the named La Fortaleza residence, as cross-checked against the building point.
 lahore-fort	component:171-001	https://whc.unesco.org/en/list/171/maps/	Reviewed named component in pinned serial-component research: Lahore Fort (171-001); reuse point only
 lake-bogoria	component:1060-003	https://whc.unesco.org/en/list/1060/maps/	Named WHC component 1060rev-003 reconciled to unique existing pinned point within 3 m; representative coordinate only
 lake-louise	achievement:banff/lake-louise	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
