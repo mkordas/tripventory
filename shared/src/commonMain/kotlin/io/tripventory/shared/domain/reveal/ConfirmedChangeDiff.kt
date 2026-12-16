@@ -127,6 +127,8 @@ object ConfirmedChangeDiff {
         tier: String? = null,
     ) {
         val key = discoveryKey(kind, refId, tier)
-        into.putIfAbsent(key, DiscoveryDto(key = key, kind = kind, refId = refId, tier = tier))
+        if (key !in into) {
+            into[key] = DiscoveryDto(key = key, kind = kind, refId = refId, tier = tier)
+        }
     }
 }
