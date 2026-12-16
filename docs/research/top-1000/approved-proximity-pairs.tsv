@@ -110,14 +110,17 @@ bled-castle	vintgar-gorge	APPROVED_DISTINCT	Distinct named locations: the separa
 block-arcade-melbourne	flinders-street-station	APPROVED_DISTINCT	Melbourne’s Block Arcade and Flinders Street railway station are independent buildings with different use.
 block-arcade-melbourne	unesco-1131	APPROVED_DISTINCT	The Block Arcade building is distinct from the Royal Exhibition Building and Carlton Gardens.
 blue-corner	blue-holes-palau	APPROVED_DISTINCT	Two independently named reef features, the Blue Corner point and Blue Holes opening. They are often combined on a trip; no automatic equivalence or dive route.
+blue-grotto	faraglioni-capri	APPROVED_DISTINCT	The offshore Faraglioni stacks and the Blue Grotto sea cave are separate Capri features.
 blue-mosque	dolmabahce-palace	APPROVED_DISTINCT	Distinct visitor destinations: Sultan Ahmed Mosque; separate Bosphorus palace.
 blue-mosque	galata-tower	APPROVED_DISTINCT	Distinct visitor destinations or visible features: Sultan Ahmed Mosque; medieval tower north of the Golden Horn.
 blue-mosque	grand-bazaar-istanbul	APPROVED_DISTINCT	Distinct visitor destinations or visible features: Sultan Ahmed Mosque; covered historic market precinct.
 blue-mosque	hagia-sophia	APPROVED_DISTINCT	Separate historic religious buildings with distinct architecture and interiors.
 blue-mosque	topkap-palace	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Blue Mosque and Topkapı Palace. Neither point implies a visit to the other.
+bobotov-kuk	durmitor-black-lake	APPROVED_DISTINCT	Black Lake is a named lake at Žabljak; Bobotov Kuk is an independently named Durmitor mountain summit.
 bodleian-library	oxford-radcliffe-camera	APPROVED_DISTINCT	The Old Schools Quadrangle/Old Bodleian and Radcliffe Camera are different buildings despite the same library institution and close distance.
 boiling-lake	titou-gorge	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Boiling Lake and Titou Gorge. Neither point implies a visit to the other.
 boiling-lake	trafalgar-falls	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Boiling Lake and Trafalgar Falls. Neither point implies a visit to the other.
+bora-bora-matira-beach	bora-bora-mount-otemanu	APPROVED_DISTINCT	Matira Beach is the named southern strand; Mount Otemanu is a separate high point in the island’s interior.
 borghese-gallery	castel-sant-angelo	APPROVED_DISTINCT	Distinct visitor destinations: art museum in Villa Borghese; mausoleum and fortress.
 borghese-gallery	colosseum	APPROVED_DISTINCT	Distinct visitor destinations: art museum in Villa Borghese; Roman amphitheatre.
 borghese-gallery	pantheon-rome	APPROVED_DISTINCT	Distinct experiences at separate places: the art gallery in Villa Borghese and the Pantheon temple and church.
@@ -193,6 +196,7 @@ castillo-san-cristobal	castillo-san-felipe-del-morro	APPROVED_DISTINCT	San Crist
 castillo-san-cristobal	la-fortaleza-san-juan	APPROVED_DISTINCT	La Fortaleza executive residence and San Cristóbal fort occupy separate footprints in San Juan.
 castillo-san-felipe-del-morro	la-fortaleza-san-juan	APPROVED_DISTINCT	Distinct visitor destinations or visible features: headland fortress at the entrance to San Juan Bay; separately named governor’s residence within the same inscription.
 castillo-san-felipe-del-morro	old-san-juan	APPROVED_DISTINCT	Distinct experiences at separate places: the independently identifiable headland fortress and a district-scale walk through historic Old San Juan.
+castlerigg-stone-circle	friars-crag-derwentwater	APPROVED_DISTINCT	Castlerigg is the stone circle; Friar’s Crag is a separate Derwentwater viewpoint.
 catedral-primada-de-america	fortaleza-ozama	APPROVED_DISTINCT	Distinct visitor destinations: colonial cathedral on Parque Colón; fortress overlooking the Ozama River.
 cenote-ik-kil	chichen-itza	APPROVED_DISTINCT	Distinct visitor destinations: separate cenote outside the archaeological visit; Maya archaeological complex.
 central-park	empire-state-building	APPROVED_DISTINCT	Distinct visitor destinations: public park; observation skyscraper on Fifth Avenue.
@@ -223,7 +227,9 @@ charles-bridge	prague-dancing-house	APPROVED_DISTINCT	Distinct experiences at se
 chellah	hassan-tower-rabat	APPROVED_DISTINCT	Distinct visitor destinations or visible features: archaeological necropolis; unfinished minaret in the Hassan Mosque precinct.
 chhatrapati-shivaji-terminus	gateway-of-india	APPROVED_DISTINCT	Distinct visitor destinations or visible features: heritage railway terminus; waterfront commemorative arch.
 chi-lin-nunnery	lion-rock	APPROVED_DISTINCT	Distinct visitor destinations or visible features: temple complex at Diamond Hill; distinct mountain on the Kowloon skyline.
+christ-the-redeemer	copacabana-beach	APPROVED_DISTINCT	The Copacabana shoreline and the Cristo Redentor monument are distinct physical visitor sites.
 christ-the-redeemer	maracana-stadium	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate hilltop monument on Corcovado; football stadium.
+christoffel-mountain	grote-knip-beach	APPROVED_DISTINCT	Christoffelberg summit and Grote Knip Beach are different sites on Curaçao.
 christoffel-mountain	playa-lagun	APPROVED_DISTINCT	Christoffelberg is a named summit and Playa Lagun is a separate coastal beach.
 christoffel-mountain	shete-boka-national-park	APPROVED_DISTINCT	Christoffelberg summit and the named Shete Boka coastal park occupy different landforms and visitor scopes.
 church-of-the-savior-on-spilled-blood	hermitage-winter-palace	APPROVED_DISTINCT	Distinct visitor destinations: church on the Griboyedov Canal; museum and palace on Palace Square.
@@ -240,14 +246,22 @@ colosseum	roman-forum	APPROVED_DISTINCT	Distinct visitor destinations: Roman amp
 colosseum	sistine-chapel	APPROVED_DISTINCT	Distinct named experiences and separate locations: Colosseum and Sistine Chapel. Neither point is used to infer a visit to the other.
 colosseum	st-peters-basilica	APPROVED_DISTINCT	Separate amphitheatre and basilica.
 colosseum	trevi-fountain	APPROVED_DISTINCT	Separate amphitheatre and fountain.
+copacabana-beach	sugarloaf-mountain	APPROVED_DISTINCT	A named beach and the Sugarloaf peak are physically distinct; the existing Copacabana New Year event marker does not turn the beach into Sugarloaf or the event itself.
 coricancha-cusco	cusco-cathedral	APPROVED_DISTINCT	Cusco Cathedral and the Qorikancha temple/Santo Domingo complex are independently named buildings on separate plots.
 coricancha-cusco	sacsayhuaman	APPROVED_DISTINCT	Qorikancha and Sacsayhuamán are separately mapped Inca sites; adjacency within Cusco does not combine them.
+coron-kayangan-lake	coron-twin-lagoon	APPROVED_DISTINCT	Kayangan is a named inland lake; Twin Lagoon is a separately located pair of lagoons on Coron Island.
 cusco-cathedral	sacsayhuaman	APPROVED_DISTINCT	Cusco Cathedral and the distinct Sacsayhuamán archaeological site are separate destinations.
+dachstein-five-fingers	hallstatt-village	APPROVED_DISTINCT	The Krippenstein 5Fingers viewing platform and lakeside Hallstatt village are separately recognizable visitor locations.
 dachstein-ice-cave	hallstatt-village	APPROVED_DISTINCT	Distinct visitor destinations or visible features: independently accessible alpine cave near Obertraun; lakeside village and historic settlement.
+deception-island-baily-head	deception-island-whalers-bay	APPROVED_DISTINCT	Baily Head and Whalers Bay are separately named headland and bay on Deception Island, not interchangeable landings or the whole island.
 diamond-falls	sulphur-springs	APPROVED_DISTINCT	Diamond Falls is a named cataract and garden visit, distinct from the Sulphur Springs geothermal site.
 diamond-falls	tet-paul-nature-trail	APPROVED_DISTINCT	Diamond Falls and Tet Paul are separately scoped waterfall/garden and hillside-trail stops.
+diamond-hill-connemara	kylemore-abbey	APPROVED_DISTINCT	Diamond Hill’s summit in Connemara and Kylemore Abbey's building are geographically and editorially distinct.
+dingle-slea-head	dunquin-pier	APPROVED_DISTINCT	Slea Head is the natural promontory; Dún Chaoin Pier is a specific separate coastal structure.
 doges-palace	grand-canal-venice	APPROVED_DISTINCT	The Grand Canal is a separate public waterway experience; the Doge’s Palace is a specific building.
 doges-palace	venice-st-mark-s-basilica	APPROVED_DISTINCT	St Mark’s Basilica and the separate Doge’s Palace have distinct building footprints and visitor entries on the same piazza.
+dolina-pieciu-stawow-polskich	morskie-oko	APPROVED_DISTINCT	Dolina Pięciu Stawów Polskich and Morskie Oko occupy separate named lake basins; the former’s reference is on the other side of the intervening ridge.
+dolina-pieciu-stawow-polskich	rysy	APPROVED_DISTINCT	Rysy is a separately named mountain summit, not a feature of the Five Lakes valley.
 dolmabahce-palace	galata-tower	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate Bosphorus royal palace; medieval tower north of the Golden Horn.
 dolmabahce-palace	grand-bazaar-istanbul	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate Bosphorus royal palace; covered historic market precinct.
 dolmabahce-palace	hagia-sophia	APPROVED_DISTINCT	Distinct visitor destinations: separate Bosphorus palace; former Byzantine basilica and later mosque.
@@ -261,6 +275,7 @@ dubai-frame	museum-of-the-future	APPROVED_DISTINCT	Distinct experiences at separ
 duomo-florence	galleria-dell-accademia-david	APPROVED_DISTINCT	Distinct visitor destinations or visible features: cathedral complex on Piazza del Duomo; independent art museum housing Michelangelo’s David.
 duomo-florence	ponte-vecchio	APPROVED_DISTINCT	Distinct experiences at separate places: the Cathedral of Santa Maria del Fiore and the medieval bridge over the Arno.
 duomo-florence	uffizi-gallery	APPROVED_DISTINCT	Distinct named locations: the Uffizi art museum in its own historic building and Florence Cathedral. No visit propagation.
+dwejra-inland-sea	gozo-cittadella	APPROVED_DISTINCT	The Dwejra Inland Sea is a coastal lagoon and Gozo’s Cittadella is a separate hilltop citadel in Victoria.
 east-side-gallery	museum-island-pergamon-museum	APPROVED_DISTINCT	The East Side Gallery mural corridor and the Pergamon museum on Museum Island are distinct.
 east-side-gallery	reichstag-dome	APPROVED_DISTINCT	The Reichstag Dome and the original wall-art section on Mühlenstraße are independently named visit sites.
 eiffel-tower	galerie-vivienne	APPROVED_DISTINCT	Distinct visitor destinations or visible features: observation tower on Champ de Mars; covered shopping passage.
@@ -285,6 +300,7 @@ empire-state-building	museum-of-modern-art	APPROVED_DISTINCT	Distinct experience
 empire-state-building	times-square	APPROVED_DISTINCT	Distinct visitor destinations: observation skyscraper on Fifth Avenue; commercial square centered on Broadway and Seventh Avenue.
 etchmiadzin-cathedral	zvartnots-cathedral-ruins	APPROVED_DISTINCT	Echmiadzin Mother Cathedral and Zvartnots ruins are separate sites in the joint UNESCO ensemble.
 everest	lhotse	APPROVED_DISTINCT	Separate named mountain summits.
+everest-view-kala-patthar	khumbu-glacier	APPROVED_DISTINCT	Kala Patthar is a Nepalese overlook distinct from the flowing Khumbu Glacier. Reusing the named achievement pin does not imply a visit to either Everest or the glacier.
 fisherman-s-bastion	hungarian-parliament	APPROVED_DISTINCT	Distinct visitor destinations: terrace and towers next to Matthias Church; parliament on the opposite bank of the Danube.
 fisherman-s-bastion	szechenyi-thermal-bath	APPROVED_DISTINCT	Distinct named experiences and separate locations: Fisherman's Bastion and Széchenyi Thermal Bath. Neither point is used to infer a visit to the other.
 fl-ibanen-bergen	unesco-59	APPROVED_DISTINCT	The Fløibanen boarding station is a distinct visited attraction from the nearby historic Bryggen wharf.
@@ -331,6 +347,8 @@ grand-palace-bangkok	wat-pho	APPROVED_DISTINCT	Distinct named locations: the rec
 grand-palace-bangkok	wat-traimit-golden-buddha	APPROVED_DISTINCT	Distinct named locations: the Golden Buddha shrine at Wat Traimit in Chinatown and Grand Palace, Bangkok. No visit propagation.
 grand-place-brussels	royal-saint-hubert-galleries	APPROVED_DISTINCT	Distinct experiences at separate places: the central Brussels market square and the nearby nineteenth-century enclosed shopping passages.
 griffith-observatory	hollywood-sign	APPROVED_DISTINCT	Distinct visitor destinations or visible features: public observatory and exhibitions; hillside landmark on Mount Lee.
+grote-knip-beach	playa-lagun	APPROVED_DISTINCT	Grote Knip and Playa Lagun are separate beaches on Curaçao, not alternative spellings.
+grote-knip-beach	shete-boka-national-park	APPROVED_DISTINCT	Grote Knip Beach is separate from the named coastal Shete Boka National Park area.
 guggenheim-museum-new-york	metropolitan-museum-of-art	APPROVED_DISTINCT	Distinct visitor destinations or visible features: independently visitable modern art museum; encyclopedic museum on Fifth Avenue.
 guggenheim-museum-new-york	museum-of-modern-art	APPROVED_DISTINCT	Distinct experiences at separate places: the separate Guggenheim collection on Museum Mile and the Midtown Museum of Modern Art collection.
 guggenheim-museum-new-york	times-square	APPROVED_DISTINCT	Distinct visitor destinations: art museum on Museum Mile; commercial square centered on Broadway and Seventh Avenue.
@@ -416,6 +434,7 @@ louvre	sainte-chapelle	APPROVED_DISTINCT	Distinct experiences at separate places
 macau-tower	ruins-of-st-paul-s	APPROVED_DISTINCT	Distinct experiences at separate places: the separate Macau Tower observation venue and the surviving church façade and archaeological remains.
 macau-tower	senado-square	APPROVED_DISTINCT	Distinct experiences at separate places: the separate Macau Tower observation venue and the separate Largo do Senado public square.
 madrid-royal-palace	prado-museum	APPROVED_DISTINCT	Distinct experiences at separate places: the royal residence on the west side of central Madrid and the Prado’s independent art collection and museum.
+maho-bay-st-john	trunk-bay	APPROVED_DISTINCT	Maho Bay and Trunk Bay are separate bays on Saint John, US Virgin Islands.
 maho-beach	mullet-bay	APPROVED_DISTINCT	Distinct experiences at separate places: the distinct beach beside the airport runway and Mullet Bay’s separately named beach west of Maho.
 maiden-tower-baku	old-city-baku	APPROVED_DISTINCT	Distinct experiences at separate places: the standalone Maiden Tower visit and a district-scale walk through Icherisheher.
 makli-necropolis	shah-jahan-mosque-thatta	APPROVED_DISTINCT	Distinct named experiences and separate locations: Makli Necropolis and Shah Jahan Mosque Thatta. Neither point is used to infer a visit to the other.
@@ -423,6 +442,7 @@ mansudae-grand-monument	pyongyang-arch-of-triumph	APPROVED_DISTINCT	Distinct exp
 maracana-stadium	unesco-1548	APPROVED_DISTINCT	Distinct visitor destinations or visible features: football stadium; archaeological wharf site in the port area.
 marina-bay-sands	national-gallery-singapore	APPROVED_DISTINCT	Distinct experiences at separate places: the integrated resort and its own observation experience and the former City Hall and Supreme Court art museum.
 marina-bay-sands	singapore-flyer	APPROVED_DISTINCT	The Marina Bay Sands resort is on a different footprint from the independently accessed Singapore Flyer.
+mayreau-salt-whistle-bay	tobago-cays	APPROVED_DISTINCT	Salt Whistle Bay is on Mayreau. Tobago Cays refers to the distinct adjacent offshore cay group, not another name for the bay.
 meiji-shrine	shibuya-crossing	APPROVED_DISTINCT	Distinct named experiences and separate locations: Meiji Jingu and Shibuya Crossing. Neither point is used to infer a visit to the other.
 meiji-shrine	tokyo-tower	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Meiji Jingu and Tokyo Tower. Neither point implies a visit to the other.
 merdeka-118	petronas-towers	APPROVED_DISTINCT	Distinct visitor destinations or visible features: skyscraper on the former Stadium Merdeka site; separate twin towers at KLCC.

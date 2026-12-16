@@ -826,3 +826,9 @@ Reviewed 150 different previously unresolved nominations, adding 92 source-suppo
 The Banaue comparison exposed an older staging error outside the 150-record cohort: the existing Batad UNESCO reference was about **7.6 km** west of the actual terrace amphitheatre. The staging shortlist now points to the independently mapped Batad site while retaining the documented UNESCO relationship. Runtime UNESCO data is unchanged.
 
 Of 17 new selected proximity pairs after correcting Batad, 15 were adjudicated as distinct; Cloud Forest/Gardens by the Bay and Middleham Falls/Morne Trois Pitons remain explicit nested-scope questions. **2,685 of 3,185 selected places now have a point; 500 still do not.** No ranking, shortlist membership, runtime catalogue or visit logic changed.
+
+### Second coordinate evidence pass, batch 003
+
+Reviewed 150 more distinct nominations: 106 new source-backed map points, one exact reuse of the existing Nepal-side Kala Patthar viewpoint, and 43 documented holds. Primary evidence includes the Tatra National Park's valley reference for Dolina Pięciu Stawów Polskich, the NT official point for Karlu Karlu, the USGS Dream Lake reference, and the Smithsonian's Chachani and Batur volcano positions. Gauged Dagu's accessible glacier against the DG17 field-study map rather than a generic marker about 13 km away. Located Pinnacle Rock separately from the Bartolomé landing, and the Bunglass cliff lookout separately from the Slieve League summit.
+
+Reviewed 25 new selected proximity pairs. Twenty were verified as distinct, and five remain explicit scope questions for nested experiences. **2,792 of 3,185 selected places now have a point; 393 still do not.** Of those 393, 248 have not yet had a second-pass review and 145 were held during these three second-pass cohorts. No ranking, shortlist membership, runtime catalogue or visit logic changed.
