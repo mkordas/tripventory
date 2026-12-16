@@ -229,5 +229,20 @@
   "spring": "Named natural freshwater or mineral spring; geothermal identity requires separate evidence.",
   "strait": "Named strait, channel or marine passage as the visitor subject; not a terrestrial mountain pass.",
   "geographic-corridor": "Named geographic corridor as a landscape subject; no implication of a bounded attraction or access.",
-  "religious-school": "Named historic religious educational institution such as a madrasa as the visitor subject; not automatically a temple."
+  "religious-school": "Named historic religious educational institution such as a madrasa as the visitor subject; not automatically a temple.",
+  "battlefield": "Named historic battlefield or battlefield memorial landscape; does not imply recreational treatment of conflict.",
+  "historic-ship": "Named historically significant vessel as a visitor subject, including an operating heritage vessel or museum ship.",
+  "heritage-railway": "Named preserved historic railway or heritage rail service; scenic-railway requires independent scenic identity.",
+  "traditional-bath": "Named historically or culturally significant bathhouse or bathing experience; does not establish a natural hot spring.",
+  "caravanserai": "Named historic caravanserai or bounded caravanserai ensemble.",
+  "meadow": "Named meadow or bounded grassland meadow as the visitor subject.",
+  "reservoir": "Named artificial impounded water body as the visitor subject; not necessarily a dam visit.",
+  "estuary": "Named river estuary or bounded estuarine visitor subject.",
+  "basin": "Named geographic or geomorphological basin or depression; extent remains subject to visit-scope review.",
+  "lava-field": "Named exposed lava field or lava-flow landscape as the visitor subject.",
+  "lava-tube": "Named volcanic lava tube or bounded lava tube system.",
+  "tidal-phenomenon": "Named geographically anchored observable tidal phenomenon; visit alone does not establish witnessing it.",
+  "surf-break": "Named surf break as a geographic visitor subject; does not imply surfing.",
+  "tea-landscape": "Named tea-growing landscape or estate as the visitor subject.",
+  "viewing-walkway": "Named engineered elevated, canopy or cliffside viewing walkway as a visitor subject."
 }

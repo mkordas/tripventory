@@ -679,5 +679,54 @@
   "religious-school": [
     "sacred-architecture",
     "cultural-site"
+  ],
+  "battlefield": [
+    "cultural-site"
+  ],
+  "historic-ship": [
+    "cultural-site"
+  ],
+  "heritage-railway": [
+    "rail-infrastructure"
+  ],
+  "traditional-bath": [
+    "cultural-site"
+  ],
+  "caravanserai": [
+    "architecture",
+    "cultural-site"
+  ],
+  "meadow": [
+    "grassland"
+  ],
+  "reservoir": [
+    "lake"
+  ],
+  "estuary": [
+    "water-feature",
+    "shore-feature"
+  ],
+  "basin": [
+    "geology"
+  ],
+  "lava-field": [
+    "volcanic-landform"
+  ],
+  "lava-tube": [
+    "cave",
+    "volcanic-landform"
+  ],
+  "tidal-phenomenon": [
+    "natural-phenomenon"
+  ],
+  "surf-break": [
+    "shore-feature"
+  ],
+  "tea-landscape": [
+    "cultural-landscape"
+  ],
+  "viewing-walkway": [
+    "viewpoint",
+    "architecture"
   ]
 }
