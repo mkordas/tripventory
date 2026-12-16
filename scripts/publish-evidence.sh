@@ -5,7 +5,9 @@ dir="$(realpath "$1")"
 pr="$2"
 head="$3"
 digest="$4"
+source_mode="${5:-head}"
 repo="$REPO"
+[[ "$source_mode" == head || "$source_mode" == merge ]]
 [[ "$pr" =~ ^[0-9]+$ && "$head" =~ ^[0-9a-f]{40}$ && "$digest" =~ ^[0-9a-f]{64}$ ]]
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 # Failed renders never publish partial evidence; base movement is irrelevant.
@@ -15,7 +17,7 @@ work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 }
 check() {
   local rc=0 current
-  python3 scripts/pr-screenshots.py head-check --repo "$repo" --pr "$pr" --head "$head" --digest "$digest" --dir "$dir" || rc=$?
+  python3 scripts/pr-screenshots.py head-check --repo "$repo" --pr "$pr" --head "$head" --digest "$digest" --dir "$dir" --source "$source_mode" || rc=$?
   if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot plan; not publishing."; exit 0; fi
   [[ "$rc" == 0 ]] || exit "$rc"
   # A newer request for the same HEAD/selector may have a different frozen plan.
@@ -30,6 +32,9 @@ check
 key="$(jq -er .key "$dir/plan.json")"
 [[ "$key" =~ ^[0-9a-f]{16}$ ]]
 prefix="PR-$pr/$head/$key"
+revision="$head"
+if [[ "$source_mode" == merge ]]; then revision="$(jq -er .merge.revision "$dir/plan.json")"; fi
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
 marker='<!-- pr-evidence -->'
 comment_id() {
   gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -r \
@@ -47,10 +52,21 @@ comment() {
 }
 mapfile -t views < <(jq -r '.views[]' "$dir/plan.json")
 body="$marker"$'\n'"### UI evidence · PR #$pr · $head"$'\n'
-body+="Tested branch HEAD: $head · Selection: $key · [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'
+if [[ "$source_mode" == merge ]]; then
+  base="$(jq -er .merge.base "$dir/plan.json")"
+  bundle_run="$(jq -er .merge.run "$dir/plan.json")"
+  body+="Integrated preview: $revision · PR HEAD: $head · Base at capture: $base · [Reused CI bundle](https://github.com/$repo/actions/runs/$bundle_run)"$'\n'
+else
+  body+="Tested branch HEAD: $head"$'\n'
+fi
+body+="Selection: $key · [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'
 body+="<!-- pr-screenshot-target: $key -->"$'\n'
 body+="<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"$'\n'
-body+="Branch preview only; integration CI separately tests the proposed merge."$'\n'
+if [[ "$source_mode" == merge ]]; then
+  body+="Integrated snapshot only; main may have advanced since capture. Integration CI remains authoritative."$'\n'
+else
+  body+="Branch preview only; integration CI separately tests the proposed merge."$'\n'
+fi
 if (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
   body+=$'\n'"**Visual coverage incomplete:** automatic mapping did not cover every changed UI path. Specify affected views or add a reusable scenario. This is not a design pass."$'\n'
 fi
@@ -84,6 +100,7 @@ for attempt in 1 2 3 4 5; do
     cp "$dir/$view.png" "$work/ev/$prefix/$view.png"
   done
   cp "$dir/plan.json" "$work/ev/$prefix/plan.json"
+  jq -n --arg mode "$source_mode" --arg revision "$revision" '{mode: $mode, revision: $revision}' > "$work/ev/$prefix/source.json"
   git -C "$work/ev" add "PR-$pr"
   if ! git -C "$work/ev" diff --cached --quiet; then
     git -C "$work/ev" commit -q -m "evidence(PR-$pr): $head/$key"

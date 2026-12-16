@@ -25,9 +25,10 @@ if args[:2] == ["run", "download"]:
     if name == "web-e2e-revision":
         (destination / "web-e2e-revision.txt").write_text(state["bundle_revision"])
     elif name == "web-e2e-backend-jar":
-        (destination / "backend-demo.jar").touch()
+        (destination / "backend-demo.jar").write_bytes(b"jar")
     elif name == "web-e2e-wasm-dist":
         (destination / "index.html").touch()
+        (destination / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
     else:
         raise SystemExit(2)
     raise SystemExit(0)
@@ -38,7 +39,9 @@ if endpoint.endswith("/dispatches") and "POST" in args:
     state["dispatches"] = state.get("dispatches", []) + [args]
     state_path.write_text(json.dumps(state))
 elif "/actions/workflows/" in endpoint:
-    print(json.dumps([{"workflow_runs": [{"id": 123, "pull_requests": [{"number": 42}]}]}]))
+    print(json.dumps({"workflow_runs": [{"id": 123, "head_sha": state["pr"]["head"]["sha"], "event": "pull_request", "pull_requests": [{"number": 42}]}]}))
+elif "/actions/runs/" in endpoint and "/artifacts" in endpoint:
+    print(json.dumps({"artifacts": [{"name": n, "expired": False, "size_in_bytes": 1} for n in state.get("ready_artifacts", [])]}))
 elif "/contents/.github/workflows/pr-screenshots.yml?ref=" in endpoint:
     source = state.get("retry_workflow", "on:\n  workflow_dispatch:\n    inputs:\n      previous_base:\n").encode()
     print(json.dumps({"encoding": "base64", "type": "file", "size": len(source), "content": base64.b64encode(source).decode()}))
@@ -226,6 +229,43 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("newer request superseded", result.stdout)
         self.assertNotIn('"PATCH"', self.log.read_text())
+
+    def test_ready_merge_candidate_and_branch_fallback_remain_bound_to_same_plan(self):
+        self.data["ready_artifacts"] = ["web-e2e-revision", "web-e2e-backend-jar", "web-e2e-wasm-dist"]
+        directory = self.command("/screenshots flights mobile")
+        plan = json.loads((directory / "plan.json").read_text())
+        self.assertEqual(plan["revision"], HEAD)
+        self.assertEqual(plan["merge"], {"revision": REV, "base": BASE, "run": 123})
+        self.assertIn("merge_revision=" + REV, self.outputs.read_text())
+        self.assertIn("bundle_run=123", self.outputs.read_text())
+        state = json.loads(self.state.read_text())
+        state["actual_base"] = "d" * 40
+        state["pr"].update(mergeable=False, merge_commit_sha=None)
+        self.state.write_text(json.dumps(state))
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        # Metadata validation of either authorized source is independent of main.
+        for mode in ("head", "merge"):
+            result = subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "head-check",
+                                     "--metadata-only", "--repo", "owner/repo", "--pr", "42",
+                                     "--head", HEAD, "--digest", digest, "--source", mode, "--dir", str(directory)],
+                                    cwd=ROOT, env=self.env, text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_merge_bundle_missing_or_wrong_revision_fails_without_build(self):
+        self.env.update(BUNDLE_RUN="123", REVISION=REV)
+        for bundle_revision, mode, succeeds in [("e" * 40, "production-v1", False),
+                                               (REV, "development-v1", False), (REV, "production-v1", True)]:
+            with self.subTest(bundle_revision=bundle_revision, mode=mode):
+                self.data.update(bundle_revision=bundle_revision, bundle_mode=mode)
+                self.prepare({"action": "created"})
+                env_file = Path(self.env["GITHUB_ENV"])
+                env_file.unlink(missing_ok=True)
+                result = self.run_script("reuse-screenshot-bundle.sh")
+                self.assertEqual(result.returncode == 0, succeeds, result.stderr)
+                self.assertEqual(env_file.exists(), succeeds)
+                if succeeds:
+                    self.assertIn("TRIPVENTORY_BACKEND_JAR=", env_file.read_text())
+                    self.assertIn("TRIPVENTORY_WEB_DIST_DIR=", env_file.read_text())
 
     def test_non_ui_auto_without_previous_evidence_skips_render(self):
         self.data["pr"]["body"] = "Screenshots: auto"

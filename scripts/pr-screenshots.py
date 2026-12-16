@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 from urllib.parse import quote
 
 # Manifest rules preserve legacy priority; explicit path globs are additive.
@@ -204,8 +205,8 @@ def select(spec, files, views=None):
             raise ValueError(f"At most {MAX_IMAGES} screenshots per request.")
     return selected, unknown
 
-def gh(*args):
-    return json.loads(subprocess.check_output(["gh", "api", *args], text=True))
+def gh(*args, timeout=None):
+    return json.loads(subprocess.check_output(["gh", "api", *args], text=True, timeout=timeout))
 
 def decode_file(response, limit):
     if response.get("encoding") != "base64" or response.get("type") != "file" or not 0 < response.get("size", 0) <= limit:
@@ -321,6 +322,50 @@ def pr_snapshot(repo, pr, head):
     return data
 
 
+BUNDLE_ARTIFACTS = {"web-e2e-revision", "web-e2e-backend-jar", "web-e2e-wasm-dist"}
+
+
+def ready_merge(repo, pr, head, snapshot):
+    """One bounded, opportunistic lookup. Never poll for mergeability or a build."""
+    revision = snapshot.get("merge_commit_sha") or ""
+    if snapshot.get("mergeable") is not True or not re.fullmatch(r"[0-9a-f]{40}", revision) or revision == head:
+        return None
+    deadline = time.monotonic() + 8
+
+    def probe(endpoint):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("Merge cache probe budget exhausted.")
+        return gh(endpoint, timeout=remaining)
+
+    try:
+        base_ref = snapshot["base"]["ref"]
+        base_data = probe(f"repos/{repo}/git/ref/heads/{quote(base_ref, safe='')}")
+        base = base_data["object"]["sha"]
+        if (base_data["ref"] != "refs/heads/" + base_ref or base_data["object"]["type"] != "commit"
+                or not re.fullmatch(r"[0-9a-f]{40}", base) or snapshot["base"]["sha"] != base):
+            return None
+        commit = probe(f"repos/{repo}/git/commits/{revision}")
+        if commit["sha"] != revision or [p["sha"] for p in commit["parents"]] != [base, head]:
+            return None
+        runs = probe(f"repos/{repo}/actions/workflows/ci.yml/runs?event=pull_request&head_sha={head}&per_page=3")
+        for run in runs["workflow_runs"][:3]:
+            run_id = run["id"]
+            if (type(run_id) is not int or run_id <= 0 or run.get("head_sha") != head
+                    or run.get("event") != "pull_request"
+                    or not any(p.get("number") == pr for p in run.get("pull_requests", []))):
+                continue
+            listing = probe(f"repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100")
+            ready = {a["name"] for a in listing["artifacts"] if a.get("expired") is False
+                     and isinstance(a.get("size_in_bytes"), int) and a["size_in_bytes"] > 0}
+            if BUNDLE_ARTIFACTS <= ready:
+                # The renderer still verifies the revision manifest before using any bundle.
+                return {"revision": revision, "base": base, "run": run_id}
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as error:
+        print(f"Optional merge cache unavailable; using HEAD: {error}", file=sys.stderr)
+    return None
+
+
 def head_plan(repo, pr, head):
     """Freeze the selection for an exact branch HEAD; base movement is irrelevant."""
     if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head):
@@ -342,27 +387,53 @@ def head_plan(repo, pr, head):
         raise StalePlan("Screenshot selection changed while preparing the plan.")
     plan = {"pr": pr, "head": head, "revision": head, "spec": spec, "views": names,
             "unmapped": unknown, "viewports": viewports}
+    # HEAD selection remains the authority even for a merge preview.
+    # No selected screenshots means no optional API calls or build.
+    candidate = ready_merge(repo, pr, head, current) if names else None
+    if candidate is not None:
+        plan["merge"] = candidate
     plan["key"] = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:16]
     return plan
 
 
-def check_head_plan(repo, pr, head, directory, digest):
-    """Use the trusted request's immutable plan digest, not a moving PR diff."""
-    if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(r"[0-9a-f]{64}", digest):
-        raise ValueError("Invalid head evidence identity.")
+def read_plan(directory, digest):
+    """Validate the immutable trusted request artifact before reading its fields."""
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("Invalid screenshot plan digest.")
     path = directory / "plan.json"
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 8 * 1024 * 1024:
         raise ValueError("Invalid screenshot plan artifact.")
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError("Screenshot plan does not match trusted request digest.")
-    plan = json.loads(raw)
+    return json.loads(raw)
+
+
+def selected_source(plan, mode):
+    if mode == "head":
+        return {"revision": plan["head"]}
+    if mode != "merge" or not plan.get("views") or not isinstance(plan.get("merge"), dict):
+        raise ValueError("Merge source was not authorized by the trusted request.")
+    candidate = plan["merge"]
+    if (not all(re.fullmatch(r"[0-9a-f]{40}", candidate[k]) for k in ("revision", "base"))
+            or candidate["revision"] == plan["head"] or type(candidate["run"]) is not int or candidate["run"] <= 0):
+        raise ValueError("Invalid trusted merge source.")
+    return candidate
+
+
+def check_head_plan(repo, pr, head, directory, digest, mode="head", metadata_only=False):
+    """Use the immutable request, not the current merge or a moving PR diff."""
+    if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head):
+        raise ValueError("Invalid head evidence identity.")
+    plan = read_plan(directory, digest)
+    selected_source(plan, mode)
     if (plan["pr"], plan["head"], plan["revision"]) != (pr, head, head):
         raise ValueError("Screenshot plan does not match PR HEAD.")
     current = pr_snapshot(repo, pr, head)
     if field(current.get("body") or "") != plan["spec"]:
         raise StalePlan("Screenshot selector changed.")
-    validate_files(directory, plan)
+    if not metadata_only:
+        validate_files(directory, plan)
     return plan
 
 
@@ -422,6 +493,11 @@ def main():
         cmd.add_argument("--dir", required=True, type=Path)
         if action == "head-check":
             cmd.add_argument("--digest", required=True)
+            cmd.add_argument("--source", choices=("head", "merge"), default="head")
+            cmd.add_argument("--metadata-only", action="store_true")
+    cmd = sub.add_parser("verify-captures")
+    cmd.add_argument("--dir", required=True, type=Path)
+    cmd.add_argument("--digest", required=True)
     cmd = sub.add_parser("tested-base")
     cmd.add_argument("--head", required=True)
     cmd.add_argument("--revision", required=True)
@@ -457,8 +533,10 @@ def main():
         args.dir.mkdir(parents=True, exist_ok=True)
         (args.dir / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
         print(",".join(plan["views"]))
+    elif args.action == "verify-captures":
+        validate_files(args.dir, read_plan(args.dir, args.digest))
     else:
-        check_head_plan(args.repo, args.pr, args.head, args.dir, args.digest)
+        check_head_plan(args.repo, args.pr, args.head, args.dir, args.digest, args.source, args.metadata_only)
     return 0
 
 if __name__ == "__main__":

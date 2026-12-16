@@ -49,6 +49,7 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -56,6 +57,9 @@ jobs:
       head: ${{ steps.request.outputs.head }}
       digest: ${{ steps.request.outputs.digest }}
       capture: ${{ steps.request.outputs.capture }}
+      merge_revision: ${{ steps.request.outputs.merge_revision }}
+      merge_base: ${{ steps.request.outputs.merge_base }}
+      bundle_run: ${{ steps.request.outputs.bundle_run }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -74,88 +78,54 @@ jobs:
           path: ${{ runner.temp }}/pr-head-plan/plan.json
           if-no-files-found: error
           retention-days: 7
-  render:
+  render-merge:
     needs: request
-    if: needs.request.outputs.refresh == 'true'
+    if: needs.request.outputs.refresh == 'true' && needs.request.outputs.capture == 'true' && needs.request.outputs.merge_revision != ''
     permissions:
       contents: read
-    concurrency:
-      group: pr-screenshot-render-${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
-      cancel-in-progress: true
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    env:
-      HEAD_SHA: ${{ needs.request.outputs.head }}
-      PLAN_DIGEST: ${{ needs.request.outputs.digest }}
-      TRIPVENTORY_E2E_BROWSER: chromium
-      TRIPVENTORY_E2E_INCLUDE_TAGS: smoke
-      TRIPVENTORY_E2E_INSTALL_DEPS: "true"
-    steps:
-      - uses: actions/download-artifact@v5
-        with:
-          name: pr-head-plan
-          path: ${{ runner.temp }}/pr-screenshots
-      - name: Check immutable request plan
-        run: |
-          dir="$RUNNER_TEMP/pr-screenshots"
-          [[ "$PLAN_DIGEST" =~ ^[0-9a-f]{64}$ ]]
-          echo "$PLAN_DIGEST  $dir/plan.json" | sha256sum --check
-          views="$(jq -er '.views | join(",")' "$dir/plan.json")"
-          printf 'TRIPVENTORY_SCREENSHOT_DIR=%s\nTRIPVENTORY_SCREENSHOT_VIEWS=%s\n' "$dir" "$views" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v5
-        if: needs.request.outputs.capture == 'true'
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: engine
-          persist-credentials: false
-      - uses: actions/checkout@v5
-        if: needs.request.outputs.capture == 'true'
-        with:
-          ref: ${{ needs.request.outputs.head }}
-          path: target
-          persist-credentials: false
-      - name: Verify branch HEAD and find scenario methods
-        if: needs.request.outputs.capture == 'true'
-        run: |
-          [[ "$(git -C target rev-parse HEAD)" == "$HEAD_SHA" ]]
-          python3 engine/scripts/pr-screenshots.py filters --plan "$TRIPVENTORY_SCREENSHOT_DIR/plan.json" --root target/e2eTest/src/test/kotlin/io/tripventory/e2e > "$RUNNER_TEMP/filters"
-      - uses: actions/setup-java@v5
-        if: needs.request.outputs.capture == 'true'
-        with:
-          distribution: temurin
-          java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
-        if: needs.request.outputs.capture == 'true'
-        with:
-          cache-disabled: true
-      - name: Install software WebGL
-        if: needs.request.outputs.capture == 'true'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
-      - name: Build exact branch production bundle
-        if: needs.request.outputs.capture == 'true'
-        working-directory: target
-        run: |
-          ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDistribution
-          jar="$(find "$PWD/backend/build/libs" -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' | head -n 1)"
-          [[ -f "$jar" ]]
-          printf 'TRIPVENTORY_BACKEND_JAR=%s\nTRIPVENTORY_WEB_DIST_DIR=%s\n' "$jar" "$PWD/composeApp/build/dist/wasmJs/productionExecutable" >> "$GITHUB_ENV"
-      - name: Capture only requested branch scenarios
-        if: needs.request.outputs.capture == 'true'
-        working-directory: target
-        run: |
-          args=()
-          while IFS= read -r method; do args+=(--tests "$method"); done < "$RUNNER_TEMP/filters"
-          (( ${#args[@]} > 0 ))
-          bash scripts/run-web-e2e.sh "${args[@]}"
-      - uses: actions/upload-artifact@v5
-        with:
-          name: pr-ui-evidence
-          path: ${{ runner.temp }}/pr-screenshots/
-          if-no-files-found: error
-          retention-days: 7
+      pull-requests: read
+      issues: read
+      actions: read
+    uses: ./.github/workflows/render-pr-screenshots.yml
+    with:
+      pr: "${{ format('{0}', inputs.pr || github.event.pull_request.number || github.event.issue.number) }}"
+      trusted_sha: "${{ github.workflow_sha }}"
+      head: "${{ needs.request.outputs.head }}"
+      revision: "${{ needs.request.outputs.merge_revision }}"
+      base: "${{ needs.request.outputs.merge_base }}"
+      bundle_run: "${{ needs.request.outputs.bundle_run }}"
+      digest: "${{ needs.request.outputs.digest }}"
+      mode: merge
+      capture: true
+
+  render-head:
+    needs: [request, render-merge]
+    if: >-
+      always() && !cancelled() && needs.request.result == 'success' &&
+      needs.request.outputs.refresh == 'true' &&
+      (needs.render-merge.result != 'success' ||
+       (needs.render-merge.outputs.rendered != 'true' && needs.render-merge.outputs.obsolete != 'true'))
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      actions: read
+    uses: ./.github/workflows/render-pr-screenshots.yml
+    with:
+      pr: "${{ format('{0}', inputs.pr || github.event.pull_request.number || github.event.issue.number) }}"
+      trusted_sha: "${{ github.workflow_sha }}"
+      head: "${{ needs.request.outputs.head }}"
+      revision: "${{ needs.request.outputs.head }}"
+      digest: "${{ needs.request.outputs.digest }}"
+      mode: head
+      capture: ${{ needs.request.outputs.capture == 'true' }}
+
   publish:
-    needs: [request, render]
-    if: needs.request.outputs.refresh == 'true' && needs.render.result == 'success'
+    needs: [request, render-merge, render-head]
+    if: >-
+      always() && !cancelled() && needs.request.outputs.refresh == 'true' &&
+      ((needs.render-merge.result == 'success' && needs.render-merge.outputs.rendered == 'true') ||
+       (needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true'))
     concurrency:
       group: pr-screenshot-write-${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
       queue: max
@@ -172,9 +142,9 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v5
         with:
-          name: pr-ui-evidence
+          name: pr-ui-evidence-${{ needs.render-merge.outputs.rendered == 'true' && needs.render-merge.result == 'success' && 'merge' || 'head' }}
           path: evidence-in
-      - name: Publish current validated HEAD evidence
+      - name: Publish current validated hybrid evidence
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -183,4 +153,5 @@ jobs:
           PLAN_DIGEST: ${{ needs.request.outputs.digest }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           SCREENSHOT_RENDER_SUCCEEDED: "true"
-        run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$PLAN_DIGEST"
+          SOURCE_MODE: ${{ needs.render-merge.outputs.rendered == 'true' && needs.render-merge.result == 'success' && 'merge' || 'head' }}
+        run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$PLAN_DIGEST" "$SOURCE_MODE"

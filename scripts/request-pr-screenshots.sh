@@ -52,7 +52,7 @@ views="$(python3 scripts/pr-screenshots.py head-plan --repo "$repo" --pr "$pr" -
 existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")) )][0] // empty')"
 if [[ -z "$views" && -z "$existing" ]] && [[ "$(jq '.unmapped | length' "$dir/plan.json")" == 0 ]]; then exit 0; fi
 key="$(jq -er .key "$dir/plan.json")"
-pending="<!-- pr-evidence -->"$'\n'"### UI evidence · PR #$pr · $head"$'\n'"Branch HEAD screenshots pending. [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'"<!-- pr-screenshot-target: $key -->"$'\n'"<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"
+pending="<!-- pr-evidence -->"$'\n'"### UI evidence · PR #$pr · $head"$'\n'"Hybrid screenshots pending (HEAD guaranteed). [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'"<!-- pr-screenshot-target: $key -->"$'\n'"<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"
 if [[ -n "$existing" ]]; then
   gh api -X PATCH "repos/$repo/issues/comments/$(jq -er .id <<<"$existing")" -f body="$pending" >/dev/null
 else
@@ -62,3 +62,8 @@ output head "$head"
 output digest "$(sha256sum "$dir/plan.json" | cut -d' ' -f1)"
 output refresh true
 if [[ -n "$views" ]]; then output capture true; fi
+if jq -e '.merge != null' "$dir/plan.json" >/dev/null; then
+  output merge_revision "$(jq -er .merge.revision "$dir/plan.json")"
+  output merge_base "$(jq -er .merge.base "$dir/plan.json")"
+  output bundle_run "$(jq -er .merge.run "$dir/plan.json")"
+fi

@@ -208,6 +208,39 @@ class ScreenshotSelectionTest(unittest.TestCase):
             with self.assertRaises(screens.StalePlan):
                 screens.head_plan("owner/repo", 42, head)
 
+    def test_ready_merge_requires_current_ordered_parents_and_ready_artifacts(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        snapshot = {"mergeable": True, "merge_commit_sha": revision, "base": {"ref": "main", "sha": base}}
+        ref = {"ref": "refs/heads/main", "object": {"type": "commit", "sha": base}}
+        commit = {"sha": revision, "parents": [{"sha": base}, {"sha": head}]}
+        runs = {"workflow_runs": [{"id": 123, "head_sha": head, "event": "pull_request", "pull_requests": [{"number": 42}]}]}
+        artifacts = {"artifacts": [{"name": name, "expired": False, "size_in_bytes": 1} for name in screens.BUNDLE_ARTIFACTS]}
+        with patch.object(screens, "gh", side_effect=[ref, commit, runs, artifacts]) as api:
+            self.assertEqual(screens.ready_merge("owner/repo", 42, head, snapshot),
+                             {"revision": revision, "base": base, "run": 123})
+            self.assertEqual(api.call_count, 4)
+            self.assertTrue(all(0 < call.kwargs["timeout"] <= 8 for call in api.call_args_list))
+        with patch.object(screens, "gh", side_effect=[ref, dict(commit, parents=list(reversed(commit["parents"])))]):
+            self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
+        with patch.object(screens, "gh", side_effect=[ref, commit, runs, {"artifacts": []}]):
+            self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
+        with patch.object(screens, "gh", side_effect=screens.subprocess.TimeoutExpired("gh", 8)):
+            self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
+        with patch.object(screens, "gh") as api:
+            for mergeable in (False, None):
+                self.assertIsNone(screens.ready_merge("owner/repo", 42, head, dict(snapshot, mergeable=mergeable)))
+            api.assert_not_called()
+
+    def test_only_reserved_source_is_allowed(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        plan = {"head": head, "views": ["flight-list-phone"]}
+        self.assertEqual(screens.selected_source(plan, "head"), {"revision": head})
+        with self.assertRaises(ValueError):
+            screens.selected_source(plan, "merge")
+        plan["merge"] = {"base": base, "revision": revision, "run": 123}
+        self.assertEqual(screens.selected_source(plan, "merge"), plan["merge"])
+        self.assertEqual(screens.selected_source(plan, "head"), {"revision": head})
+
     def test_head_plan_rejects_selector_change(self):
         head = "a" * 40
         data = {"state": "open", "head": {"sha": head, "ref": "feature", "repo": {"full_name": "owner/repo"}},
