@@ -90,6 +90,11 @@ while IFS= read -r f; do
     composeApp/src/jvmMain/*|composeApp/src/jvmTest/*|composeApp/src/commonTest/*)
       need_compose=true
       ;;
+    catalogue-art/places/production/*|composeApp/src/commonMain/composeResources/files/art/*|scripts/check-approved-place-art.py)
+      need_approved_art=true
+      need_compose_art=true
+      need_art_registry=true
+      ;;
     composeApp/src/commonMain/*)
       need_compose=true
       need_wasm=true
@@ -111,11 +116,6 @@ while IFS= read -r f; do
       ;;
     backend/*)
       need_backend=true
-      ;;
-    catalogue-art/places/production/*|composeApp/src/commonMain/composeResources/files/art/*|scripts/check-approved-place-art.py)
-      need_approved_art=true
-      need_compose_art=true
-      need_art_registry=true
       ;;
     catalogue-art/fixtures/*|catalogue-art/manifest.json)
       need_compose_art=true

@@ -670,10 +670,14 @@ internal object PlaceArtValidator {
                 }
 
                 val svgFile = edition.svgFile(shardName, row.artKey)
+                val shardSvg = edition.shardSvgFile(shardName, row.artKey)
+                if (svgFile != shardSvg && shardSvg.isFile) {
+                    errors += "${row.artKey}: approved production drawing already exists; remove duplicate shard SVG"
+                }
                 when (row.status) {
                     "BRIEFED" -> {
                         if (row.sourceHash.isNotEmpty()) errors += "${row.artKey}: BRIEFED row must not have source_hash"
-                        if (svgFile.isFile) errors += "${row.artKey}: BRIEFED row must not have an SVG file (${svgFile.path})"
+                        if (shardSvg.isFile) errors += "${row.artKey}: BRIEFED row must not have an SVG file (${shardSvg.path})"
                         if (mode == ValidateMode.Final) errors += "${row.artKey}: --final requires REVIEWED, found BRIEFED"
                     }
                     "REJECTED" -> {

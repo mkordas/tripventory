@@ -180,7 +180,11 @@ internal object PlaceArtContactSheetGenerator {
             val category = edition.placesByKey[row.artKey]?.category?.let { CollectibleCategory.fromPlaceCode(it) }
             ContactSheetItem(
                 key = row.artKey,
-                statusLabel = if (row.siblingOf.isNotEmpty()) "${row.status} (${row.siblingOf})" else row.status,
+                statusLabel = when {
+                    edition.approvedSvgFile(row.artKey) != null -> "OWNER APPROVED / ${row.status}"
+                    row.siblingOf.isNotEmpty() -> "${row.status} (${row.siblingOf})"
+                    else -> row.status
+                },
                 drawing = drawing,
                 category = category
             )

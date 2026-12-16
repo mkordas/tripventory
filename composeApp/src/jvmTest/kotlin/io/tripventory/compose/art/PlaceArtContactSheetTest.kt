@@ -68,6 +68,24 @@ class PlaceArtContactSheetTest {
         }
     }
 
+    @Test
+    fun canonicalReviewUsesTheSameApprovedDrawingsAsTheBundledPack() {
+        val repoRoot = locateRepoRoot()
+        val edition = PlaceArtEditionLoader.load(repoRoot, File(repoRoot, "catalogue-art"))
+        val store = PlaceArtStore(BundledPlaceArtByteSource)
+        val references = mapOf("non-unesco/05" to listOf("sight-eiffel-tower", "sight-matterhorn"),
+            "unesco-cultural/07" to listOf("sight-taj-mahal"))
+        for ((shard, keys) in references) {
+            val (_, items) = PlaceArtContactSheetGenerator.collectItems(edition, shard)
+            for (key in keys) {
+                val item = items.single { it.key == key }
+                val bundled = requireNotNull(store.getSyncOrNull(key))
+                assertEquals(bundled.copy(artKey = key), item.drawing)
+                assertEquals("OWNER APPROVED / BRIEFED", item.statusLabel)
+            }
+        }
+    }
+
     private fun locateRepoRoot(): File =
         listOf(File("."), File("..")).firstOrNull { File(it, "catalogue-art/manifest.json").isFile }
             ?: error("Could not locate repository root from ${File(".").absolutePath}")
