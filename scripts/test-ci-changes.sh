@@ -91,6 +91,12 @@ git_run checkout -q main; git_run reset -q --hard "$base"; git_run merge -q --ff
 check_git "git: docs rename" "false false false false false"
 
 
+# A missing YAML parser is fail-safe in production, but these tests must
+# exercise the actual narrowing branch. Install PyYAML before running locally.
+if ! python3 -c 'import yaml'; then
+  echo "PyYAML is required for workflow scope tests (python3 -m pip install PyYAML==6.0.3)" >&2
+  exit 1
+fi
 # Real workflow step edits: preserve job names and gate metadata while narrowing
 # only the affected platform. Use the actual workflow to catch layout drift.
 git_run reset -q --hard "$base"
@@ -151,6 +157,14 @@ git_run reset -q --hard "$base"
 workflow_edit 'name: Run PostGIS-backed web E2E' 'name: &shared_name Run PostGIS-backed web E2E'
 git_run commit -qam anchor
 check_git "git: YAML anchor fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Run PostGIS-backed web E2E' $'name: Run PostGIS-backed web E2E\n        name: Duplicate'
+git_run commit -qam duplicate-key
+check_git "git: duplicate YAML key fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: ['
+git_run commit -qam malformed
+check_git "git: malformed YAML fail-safe" "true true true true false"
 git_run reset -q --hard "$base"
 git_run rm -q .github/workflows/ci.yml; git_run commit -qm deleted
 check_git "git: workflow deletion fail-safe" "true true true true false"

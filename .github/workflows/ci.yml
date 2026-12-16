@@ -24,7 +24,7 @@ jobs:
   changes:
     name: Select jobs for this change
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       tested_base: ${{ steps.tested-revision.outputs.base }}
       jvm: ${{ steps.flags.outputs.jvm }}
@@ -74,6 +74,12 @@ jobs:
           # v1.7.12 predates GitHub's concurrency.queue field. The exception
           # is limited to that diagnostic; runner labels are configured separately.
           "$GOBIN/actionlint" -shellcheck= -pyflakes= -ignore 'unexpected key "queue" for "concurrency" section'
+      - name: Ensure YAML parser for workflow scope
+        run: |
+          if ! python3 -c 'import yaml'; then
+            python3 -m pip install --disable-pip-version-check --target "$RUNNER_TEMP/ci-python" 'PyYAML==6.0.3'
+            echo "PYTHONPATH=$RUNNER_TEMP/ci-python" >> "$GITHUB_ENV"
+          fi
       - name: Verify path-rule table and screenshot selection tests
         run: |
           bash scripts/test-ci-changes.sh

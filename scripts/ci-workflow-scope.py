@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Narrow CI workflow edits only when the existing job layout proves isolation.
+"""Prove isolation of step-only edits to known CI job groups.
 
-This is deliberately not a general YAML parser. Any structural ambiguity, global
-setting, job metadata, unknown job, missing revision, or cross-job YAML alias
-falls back to the full matrix. Only step bodies of independent known jobs can
-be classified. The workflow itself is separately linted in CI.
+Parse both tested revisions using YAML nodes (not regex/line heuristics).
+Any missing dependency, YAML reference, unknown job, duplicate key, global
+setting, or changed job metadata falls back to the full platform matrix.
 """
-import re
 import subprocess
 import sys
 
@@ -22,48 +20,62 @@ SCOPES = {
     "verify-browser": "web",
     "publish-evidence": "web",
 }
-# Reject YAML anchors/aliases, including flow-style ones. False positives are
-# intentionally conservative. A shell wildcard can at worst cause full CI.
-REFERENCE = re.compile(r"(?:^|[\s:\[\{,])(?:[&*])[^\s]", re.MULTILINE)
-JOB = re.compile(r"  ([A-Za-z0-9_-]+):\n")
 
 
-def split_workflow(text):
-    if "\t" in text or REFERENCE.search(text) or text.count("\njobs:\n") != 1:
-        raise ValueError("unrecognized workflow layout")
-    header, body = text.split("\njobs:\n", 1)
-    jobs = {}
-    current = None
-    for line in body.splitlines(keepends=True):
-        if line.strip() and not line.startswith("    "):
-            match = JOB.fullmatch(line)
-            if not match or match[1] in jobs:
-                raise ValueError("unexpected job declaration")
-            current = match[1]
-            jobs[current] = []
-        else:
-            if current is None:
-                raise ValueError("unexpected content before jobs")
-            jobs[current].append(line)
+def mapping(node, yaml):
+    if not isinstance(node, yaml.MappingNode):
+        raise ValueError("expected mapping")
+    entries = {}
+    for key, value in node.value:
+        if not isinstance(key, yaml.ScalarNode) or key.value in entries:
+            raise ValueError("complex or duplicate mapping key")
+        entries[key.value] = value
+    return entries
+
+
+def snapshot(node, yaml):
+    # Preserve scalar quoting/type and ordering conservatively; validate nested
+    # mapping keys too. BaseLoader avoids YAML 1.1 coercing GitHub's "on" key.
+    if isinstance(node, yaml.ScalarNode):
+        return (node.tag, node.style, node.value)
+    if isinstance(node, yaml.SequenceNode):
+        return (node.tag, node.flow_style, tuple(snapshot(v, yaml) for v in node.value))
+    if isinstance(node, yaml.MappingNode):
+        mapping(node, yaml)
+        return (node.tag, node.flow_style,
+                tuple((snapshot(k, yaml), snapshot(v, yaml)) for k, v in node.value))
+    raise ValueError("unsupported YAML node")
+
+
+def split_workflow(text, yaml):
+    for token in yaml.scan(text, Loader=yaml.BaseLoader):
+        if isinstance(token, (yaml.tokens.AnchorToken, yaml.tokens.AliasToken, yaml.tokens.TagToken)):
+            raise ValueError("YAML references or explicit tags require full CI")
+    root = mapping(yaml.compose(text, Loader=yaml.BaseLoader), yaml)
+    jobs = mapping(root.pop("jobs"), yaml)
     if set(jobs) != set(SCOPES):
         raise ValueError("unknown or missing job")
     result = {}
-    for job, lines in jobs.items():
-        if lines.count("    steps:\n") != 1:
-            raise ValueError("unexpected job layout")
-        i = lines.index("    steps:\n")
-        # No job-level keys may follow steps; a changed output/if/needs/name
-        # must never be treated as an isolated step edit.
-        if any(line.strip() and not line.startswith("      ") for line in lines[i + 1:]):
-            raise ValueError("unexpected job metadata after steps")
-        result[job] = ("".join(lines[:i]), "".join(lines[i + 1:]))
-    return header, result
+    for job, node in jobs.items():
+        fields = mapping(node, yaml)
+        steps = fields.pop("steps")
+        if not isinstance(steps, yaml.SequenceNode) or not steps.value:
+            raise ValueError("unexpected job steps")
+        result[job] = (
+            tuple((key, snapshot(value, yaml)) for key, value in fields.items()),
+            snapshot(steps, yaml),
+        )
+    return tuple((key, snapshot(value, yaml)) for key, value in root.items()), result
 
 
 def scope(before, after):
     try:
-        old_header, old_jobs = split_workflow(before)
-        new_header, new_jobs = split_workflow(after)
+        import yaml
+    except ImportError:
+        return "all"
+    try:
+        old_header, old_jobs = split_workflow(before, yaml)
+        new_header, new_jobs = split_workflow(after, yaml)
         if old_header != new_header or list(old_jobs) != list(new_jobs):
             return "all"
         selected = set()
@@ -76,7 +88,7 @@ def scope(before, after):
         if not selected or "all" in selected:
             return "all"
         return " ".join(sorted(selected))
-    except ValueError:
+    except (ValueError, KeyError, yaml.YAMLError, RecursionError):
         return "all"
 
 

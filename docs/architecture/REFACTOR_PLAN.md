@@ -147,6 +147,8 @@ Evidence (`gh api .../actions/runs`, 2026-12-07):
   Global settings, routing/digest/art jobs, job metadata or layout changes, YAML references, unknown
   jobs, the classifier, Gradle and unclassified scripts/workflows remain full-matrix fail-safe.
   Path-only callers lack revision context and conservatively select the full matrix for central CI.
+  The YAML-node parser uses PyYAML; CI installs it only if unavailable. Local workflow-scope
+  tests require PyYAML (`python3 -m pip install PyYAML==6.0.3`); missing parser at runtime selects all.
   Workflow changes run pinned actionlint in the always-on changes job; nightly/manual runs also lint.
   Preserve existing check names and the full nightly matrix.
 - Push to `main`: JVM + web smoke only; Android device and iOS run nightly (owner decision
