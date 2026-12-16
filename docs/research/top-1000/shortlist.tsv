@@ -819,7 +819,7 @@ frederiksborg-castle	Frederiksborg Castle	DNK	LANDMARK	nomination:editorial					
 frenchman-s-cove	Frenchman's Cove	JAM	NATURAL_SITE	nomination:editorial							beach
 friars-crag-derwentwater	Friar's Crag, Derwentwater	GBR	NATURAL_SITE	https://lakedistrict.gov.uk/route/friars-crag/							natural-viewpoint
 frida-kahlo-museum	Frida Kahlo Museum	MEX	LANDMARK	https://www.museofridakahlo.org.mx/visit/?lang=en							museum
-fuego-volcano	Fuego Volcano	GTM	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
+fuego-volcano	Fuego Volcano	GTM	VOLCANO	https://volcano.si.edu/volcano.cfm?vn=342090							mountain-peak|volcanic-landform
 fuentes-georginas	Fuentes Georginas	GTM	NATURAL_SITE	nomination:editorial							hot-spring
 fuji	Mount Fuji	JPN	VOLCANO	catalogue:fuji							mountain-peak
 fujian-tulou	Fujian Tulou	CHN	LANDMARK	https://whc.unesco.org/en/list/1113/							architecture
@@ -827,11 +827,11 @@ furka-pass	Furka Pass	CHE	NATURAL_SITE	nomination:editorial							mountain-pass
 fushimi-inari	Fushimi Inari Shrine	JPN	LANDMARK	catalogue:fushimi-inari							shinto-shrine
 fuvahmulah-tiger-shark-waters	Fuvahmulah Tiger Shark Waters	MDV	NATURAL_SITE	nomination:editorial							dive-site|shark-watching
 galapagos-bartolome-pinnacle-rock	Pinnacle Rock, Bartolomé	ECU	NATURAL_SITE	https://www.galapagos.org/about_galapagos/the-islands/bartolome-island/							rock-formation
-galapagos-espanola-punta-suarez	Punta Suárez, Española	ECU	NATURAL_SITE	https://www.galapagos.org/about_galapagos/the-islands/espanola-island/							seabird-colony
-galapagos-fernandina-punta-espinoza	Punta Espinosa, Fernandina	ECU	NATURAL_SITE	https://www.galapagos.org/about_galapagos/the-islands/fernandina-island/							marine-wildlife
+galapagos-espanola-punta-suarez	Punta Suárez, Española	ECU	NATURAL_SITE	https://www.galapagos.gob.ec/wp-content/uploads/downloads/2016/07/DPNG_Plan_de_Manejo_2014.pdf#page=104							seabird-colony
+galapagos-fernandina-punta-espinoza	Punta Espinoza, Fernandina	ECU	NATURAL_SITE	https://www.galapagos.gob.ec/wp-content/uploads/downloads/2016/07/DPNG_Plan_de_Manejo_2014.pdf#page=105	Punta Espinosa, Fernandina						marine-wildlife
 galapagos-kicker-rock	Kicker Rock, Galápagos	ECU	NATURAL_SITE	https://turismo.gadmsc.gob.ec/donde-ir/leon-dormido/	León Dormido						dive-site
 galapagos-santa-cruz-tortuga-bay	Tortuga Bay, Santa Cruz	ECU	NATURAL_SITE	https://galapagos.gob.ec/sitios-de-visita-se-mantienen-bajo-vigilancia-24-horas/							beach
-galata-tower	Galata Tower	TUR	LANDMARK	nomination:editorial							historic-tower|observation-deck
+galata-tower	Galata Tower	TUR	LANDMARK	https://galatakulesi.gov.tr/ziyaret							historic-tower|observation-deck
 galerie-vivienne	Galerie Vivienne	FRA	LANDMARK	https://parisjetaime.com/eng/article/unusual-paris-the-covered-passages-a1801							shopping-arcade
 galibi-turtle-reserve	Galibi Turtle Reserve	SUR	NATURAL_SITE	nomination:editorial							turtle-watching
 galle-fort	Galle Fort	LKA	LANDMARK	https://whc.unesco.org/en/list/451/							historic-quarter
@@ -855,13 +855,13 @@ gdansk-long-market	Gdańsk Long Market	POL	LANDMARK	https://visitgdansk.com/part
 geghard-monastery	Geghard Monastery	ARM	LANDMARK	https://whc.unesco.org/en/list/960/							monastery
 geirangerfjord	Geirangerfjord	NOR	NATURAL_SITE	https://whc.unesco.org/en/list/1195/							fjord
 gelmerbahn	Gelmerbahn	CHE	NATURAL_SITE	nomination:editorial							funicular
-george-town-historic-centre	George Town Historic Centre	MYS	LANDMARK	nomination:editorial							historic-quarter
+george-town-historic-centre	George Town Historic Centre	MYS	LANDMARK	https://whc.unesco.org/en/list/1223/maps/							historic-quarter
 gergeti-trinity-church	Gergeti Trinity Church	GEO	LANDMARK	nomination:editorial							church
 gerlach	Gerlach Peak	SVK	PEAK	catalogue:gerlach							mountain-peak
 german-channel	German Channel	PLW	NATURAL_SITE	nomination:editorial							dive-site|ray-watching
 gettysburg-battlefield	Gettysburg Battlefield	USA	LANDMARK	https://www.nps.gov/gett/index.htm							memorial
-geysir-strokkur	Geysir Strokkur	ISL	NATURAL_SITE	nomination:editorial							geyser
-ggantija-temples	Ġgantija Temples	MLT	LANDMARK	nomination:editorial							ancient-temple|megalithic-site|prehistoric-site
+geysir-strokkur	Strokkur Geyser	ISL	NATURAL_SITE	nomination:editorial	Geysir Strokkur						geyser
+ggantija-temples	Ġgantija Temples	MLT	LANDMARK	https://whc.unesco.org/en/list/132/maps/							ancient-temple|megalithic-site|prehistoric-site
 ghadames-old-town	Ghadames Old Town	LBY	LANDMARK	https://whc.unesco.org/en/list/362/							historic-quarter
 ghent-gravensteen-castle	Ghent Gravensteen Castle	BEL	LANDMARK	nomination:editorial							castle
 gheralta-mountains	Gheralta Mountains	ETH	NATURAL_SITE	nomination:editorial							mountain-landform
@@ -913,7 +913,7 @@ graceland	Graceland	USA	LANDMARK	https://www.graceland.com/							museum
 gran-sabana-quebrada-de-jaspe	Gran Sabana Quebrada de Jaspe	VEN	NATURAL_SITE	nomination:editorial							water-feature
 granada-la-merced-church	Granada La Merced Church	NIC	LANDMARK	nomination:editorial							church
 grand-bassam	Grand Bassam	CIV	LANDMARK	https://whc.unesco.org/en/list/1322/							historic-quarter
-grand-bassin	Grand Bassin	MUS	NATURAL_SITE	nomination:editorial							lake|religious-shrine
+grand-bassin	Ganga Talao (Grand Bassin)	MUS	NATURAL_SITE	https://mauritiusnow.com/blog/things-to-do/ganga-talao/	Grand Bassin|Ganga Talao						lake|religious-shrine
 grand-bazaar-istanbul	Grand Bazaar Istanbul	TUR	LANDMARK	nomination:editorial							market
 grand-canal-venice	Grand Canal Venice	ITA	LANDMARK	https://whc.unesco.org/en/list/394/							canal
 grand-canyon	Grand Canyon	USA	CANYON	catalogue:grand-canyon							canyon
@@ -930,7 +930,7 @@ great-barrier-reef	Great Barrier Reef	AUS	NATURAL_SITE	catalogue:great-barrier-r
 great-basin-national-park	Great Basin National Park	USA	PARK	https://www.nps.gov/grba/index.htm							national-park
 great-bear-rainforest	Great Bear Rainforest	CAN	NATURAL_SITE	nomination:editorial							terrestrial-wildlife
 great-belt-bridge	Great Belt Bridge	DNK	LANDMARK	https://www.visitdenmark.com/denmark/plan-your-trip/viewing-plateau-at-the-great-belt-bridge-gdk1123145	Storebæltsbroen						bridge|engineering
-great-blue-hole	Great Blue Hole	BLZ	NATURAL_SITE	nomination:editorial							dive-site|sinkhole
+great-blue-hole	Great Blue Hole	BLZ	NATURAL_SITE	https://whc.unesco.org/en/list/764/maps/							dive-site|sinkhole
 great-himalayan-national-park	Great Himalayan National Park	IND	PARK	https://whc.unesco.org/en/list/1406/							mountain-landform|national-park
 great-mosque-djenne	Great Mosque of Djenné	MLI	LANDMARK	catalogue:great-mosque-djenne							mosque
 great-rann-of-kutch	White Rann Salt Flats at Dhordo	IND	DESERT	https://gujarattourism.com/fair-and-festival/rann-utsav.html	White Rann of Kachchh						salt-flat
@@ -946,7 +946,7 @@ grote-knip-beach	Grote Knip Beach	CUW	NATURAL_SITE	nomination:editorial							be
 gruner-see	Grüner See	AUT	NATURAL_SITE	nomination:editorial							lake
 gruta-do-lago-azul	Gruta do Lago Azul	BRA	CAVE	nomination:editorial							cave
 grutas-de-tolantongo	Grutas de Tolantongo	MEX	NATURAL_SITE	https://www.grutastolantongo.com/en/							hot-spring
-grytviken	Grytviken	SGS	NATURAL_SITE	nomination:editorial							industrial-heritage
+grytviken	Grytviken	SGS	NATURAL_SITE	https://gov.gs/whaling-stations/							industrial-heritage
 guanajuato-historic-centre	Guanajuato Historic Centre	MEX	LANDMARK	https://whc.unesco.org/en/list/482/							historic-quarter
 guatape-piedra-del-penol	Guatape Piedra del Peñol	COL	NATURAL_SITE	nomination:editorial							rock-formation
 gueule-grand-gouffre-marie-galante	Gueule Grand Gouffre Marie-Galante	GLP	NATURAL_SITE	nomination:editorial							geology
@@ -960,7 +960,7 @@ gurudongmar-lake	Gurudongmar Lake	IND	NATURAL_SITE	nomination:editorial							la
 gwalior-fort	Gwalior Fort	IND	LANDMARK	nomination:editorial							fortress
 gyeongbokgung	Gyeongbokgung Palace	KOR	LANDMARK	catalogue:gyeongbokgung							palace
 gyeongju-tumuli-park	Gyeongju Tumuli Park	KOR	LANDMARK	https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=33871							earthworks
-gypsy-cove	Gypsy Cove	FLK	NATURAL_SITE	nomination:editorial							penguin-colony
+gypsy-cove	Gypsy Cove	FLK	NATURAL_SITE	https://www.falklandislands.com/things-to-do/gypsy-cove-p676401							penguin-colony
 ha-amonga-a-maui	Ha'amonga 'a Maui	TON	LANDMARK	nomination:editorial							megalithic-site
 ha-giang-loop-ma-pi-leng-pass	Ha Giang Loop Ma Pi Leng Pass	VNM	NATURAL_SITE	nomination:editorial							mountain-pass
 ha-long-bay	Ha Long Bay	VNM	NATURAL_SITE	catalogue:ha-long-bay							karst-landscape
@@ -969,7 +969,7 @@ haedong-yonggungsa-temple	Haedong Yonggungsa Temple	KOR	LANDMARK	https://english
 haeinsa-temple	Haeinsa Temple	KOR	LANDMARK	https://whc.unesco.org/en/list/737/							buddhist-temple
 haghpat-monastery	Haghpat Monastery	ARM	LANDMARK	https://whc.unesco.org/en/list/777/							monastery
 hagia-sophia	Hagia Sophia	TUR	LANDMARK	catalogue:hagia-sophia							mosque
-hahoe-folk-village	Hahoe Folk Village	KOR	LANDMARK	nomination:editorial							historic-quarter
+hahoe-folk-village	Hahoe Folk Village	KOR	LANDMARK	https://whc.unesco.org/en/list/1324/maps/							historic-quarter
 haida-gwaii	Haida Gwaii	CAN	NATURAL_SITE	https://www.gohaidagwaii.ca/plan-your-trip							archipelago
 haifoss	Háifoss	ISL	WATERFALL	nomination:editorial							waterfall
 haiti-sans-souci-palace	Sans-Souci Palace, Haiti	HTI	LANDMARK	https://whc.unesco.org/en/list/180/							palace
@@ -978,7 +978,7 @@ hakone-open-air-museum	Hakone Open Air Museum	JPN	LANDMARK	https://www.japan.tra
 haleakala-national-park	Haleakalā National Park	USA	PARK	https://www.nps.gov/hale/index.htm							national-park
 halebidu-hoysaleswara-temple	Halebidu Hoysaleswara Temple	IND	LANDMARK	https://whc.unesco.org/en/list/1670/							hindu-temple
 half-dome	Half Dome	USA	PEAK	https://www.nps.gov/yose/planyourvisit/yosemite-valley-trails.htm							mountain-peak
-half-moon-caye	Half Moon Caye	BLZ	NATURAL_SITE	nomination:editorial							seabird-colony
+half-moon-caye	Half Moon Caye	BLZ	NATURAL_SITE	https://whc.unesco.org/en/list/764/maps/							seabird-colony
 half-moon-island-antarctica	Half Moon Island Antarctica	ATA	NATURAL_SITE	https://www.ats.aq/devAS/e/Ats/VisitorSiteGuidelines							island-landscape
 hallerbos-bluebell-forest	Hallerbos Bluebell Forest	BEL	LANDMARK	nomination:editorial							forest
 hallstatt-salt-mine	Hallstatt Salt Mine	AUT	LANDMARK	https://www.salzwelten.at/en/hallstatt							salt-mine
@@ -998,7 +998,7 @@ harar-jugol	Harar Jugol	ETH	LANDMARK	https://whc.unesco.org/en/list/1189/							
 harbour-island-pink-sand-beach	Harbour Island Pink Sand Beach	BHS	NATURAL_SITE	nomination:editorial							beach
 harrison-s-cave	Harrison's Cave	BRB	CAVE	nomination:editorial							cave
 hassan-ii-mosque	Hassan II Mosque	MAR	LANDMARK	catalogue:hassan-ii-mosque							mosque
-hassan-tower-rabat	Hassan Tower Rabat	MAR	LANDMARK	nomination:editorial							historic-tower
+hassan-tower-rabat	Hassan Tower Rabat	MAR	LANDMARK	https://whc.unesco.org/en/list/1401/maps/							historic-tower
 hatra	Hatra	IRQ	LANDMARK	https://whc.unesco.org/en/list/277/	Hatra Ruins						ancient-settlement|mesopotamian-civilization
 hattusha	Hattusha (Hittite Capital)	TUR	LANDMARK	https://whc.unesco.org/en/list/377/	Hattusa						ancient-settlement
 havasu-falls	Havasu Falls	USA	WATERFALL	nomination:editorial							waterfall

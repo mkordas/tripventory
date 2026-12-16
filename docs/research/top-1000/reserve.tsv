@@ -1287,13 +1287,13 @@ gal-oya-national-park	Gal Oya National Park	LKA	NATURAL_SITE	nomination:editoria
 gal-oya-nilgala	Gal Oya Nilgala	LKA	LANDMARK	nomination:editorial							cultural-site|safari-site
 galapagos-bartolome-pinnacle-rock	Pinnacle Rock, Bartolomé	ECU	NATURAL_SITE	https://www.galapagos.org/about_galapagos/the-islands/bartolome-island/							rock-formation
 galapagos-darwin-island	Galápagos Darwin Island	ECU	NATURAL_SITE	nomination:editorial							island-landscape
-galapagos-espanola-punta-suarez	Punta Suárez, Española	ECU	NATURAL_SITE	https://www.galapagos.org/about_galapagos/the-islands/espanola-island/							seabird-colony
-galapagos-fernandina-punta-espinoza	Punta Espinosa, Fernandina	ECU	NATURAL_SITE	https://www.galapagos.org/about_galapagos/the-islands/fernandina-island/							marine-wildlife
+galapagos-espanola-punta-suarez	Punta Suárez, Española	ECU	NATURAL_SITE	https://www.galapagos.gob.ec/wp-content/uploads/downloads/2016/07/DPNG_Plan_de_Manejo_2014.pdf#page=104							seabird-colony
+galapagos-fernandina-punta-espinoza	Punta Espinoza, Fernandina	ECU	NATURAL_SITE	https://www.galapagos.gob.ec/wp-content/uploads/downloads/2016/07/DPNG_Plan_de_Manejo_2014.pdf#page=105	Punta Espinosa, Fernandina						marine-wildlife
 galapagos-isabela-sierra-negra	Galápagos Isabela Sierra Negra	ECU	NATURAL_SITE	nomination:editorial							caldera|volcanic-crater
 galapagos-los-tuneles	Galápagos Los Túneles	ECU	NATURAL_SITE	nomination:editorial							lava-tube
 galapagos-santa-cruz-tortuga-bay	Tortuga Bay, Santa Cruz	ECU	NATURAL_SITE	https://galapagos.gob.ec/sitios-de-visita-se-mantienen-bajo-vigilancia-24-horas/							beach
 galapagos-wolf-island	Galápagos Wolf Island	ECU	NATURAL_SITE	nomination:editorial							island-landscape
-galata-tower	Galata Tower	TUR	LANDMARK	nomination:editorial							historic-tower|observation-deck
+galata-tower	Galata Tower	TUR	LANDMARK	https://galatakulesi.gov.tr/ziyaret							historic-tower|observation-deck
 galerie-vero-dodat	Galerie Véro-Dodat	FRA	LANDMARK	https://parisjetaime.com/eng/article/unusual-paris-the-covered-passages-a1801							shopping-arcade
 galerie-vivienne	Galerie Vivienne	FRA	LANDMARK	https://parisjetaime.com/eng/article/unusual-paris-the-covered-passages-a1801							shopping-arcade
 galgibaga-turtle-beach	Galgibaga Turtle Beach	IND	NATURAL_SITE	nomination:editorial							beach|turtle-watching

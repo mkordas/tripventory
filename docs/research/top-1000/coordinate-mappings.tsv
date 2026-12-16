@@ -105,7 +105,10 @@ galapagos-santa-cruz-tortuga-bay	achievement:galapagos-santa-cruz/tortuga-bay	ht
 galle-fort	unesco:451	https://whc.unesco.org/en/list/451/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 geghard-monastery	unesco:960	https://whc.unesco.org/en/list/960/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 geirangerfjord	component:1195-001	https://whc.unesco.org/en/list/1195/maps/	Named WHC component 1195-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
+george-town-historic-centre	component:1223-002	https://whc.unesco.org/en/list/1223/maps/	Official Historic City of George Town component, not Melaka or the serial property centroid.
+ggantija-temples	component:132-001	https://whc.unesco.org/en/list/132/maps/	Official Ġgantija Temples component 132ter-001 matches the existing pinned point.
 ghadames-old-town	unesco:362	https://whc.unesco.org/en/list/362/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+giant-s-causeway	unesco:369	https://whc.unesco.org/en/list/369/maps/	Existing property point is at the named Causeway; reuse it for the signature visit without claiming equivalence to the whole coast.
 gobekli-tepe	unesco:1572	https://whc.unesco.org/en/list/1572/	Exact normalized official property title and complete territory set; coordinate reuse only
 gobustan-rock-art	unesco:1076	https://whc.unesco.org/en/list/1076/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point
 gondar-fasil-ghebbi	unesco:19	https://whc.unesco.org/en/list/19/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
@@ -114,6 +117,7 @@ gornergrat	achievement:matterhorn/gornergrat	https://www.gornergrat.ch/en/pages/
 grand-bassam	unesco:1322	https://whc.unesco.org/en/list/1322/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 grand-place-brussels	unesco:857	https://whc.unesco.org/en/list/857/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 grand-prismatic-spring	achievement:yellowstone/grand-prismatic	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
+great-blue-hole	component:764-002	https://whc.unesco.org/en/list/764/maps/	Official Blue Hole Natural Monument component, not the serial Belize Barrier Reef property point.
 great-himalayan-national-park	unesco:1406	https://whc.unesco.org/en/list/1406/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 great-saltworks-salins-les-bains	component:203-002	https://whc.unesco.org/en/list/203/maps/	Named WHC component 203bis-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 grey-glacier	achievement:torres-del-paine/grey-glacier	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
@@ -121,8 +125,13 @@ guanajuato-historic-centre	unesco:482	https://whc.unesco.org/en/list/482/	Review
 guggenheim-museum-new-york	component:1496-008	https://whc.unesco.org/en/list/1496/maps/	Named WHC component 1496rev-008 reconciled to unique existing pinned point within 3 m; representative coordinate only
 haeinsa-temple	unesco:737	https://whc.unesco.org/en/list/737/maps/	Reviewed recognizable property scope and matching territory; existing representative property point, not boundary or visit equivalence
 haghpat-monastery	component:777-001	https://whc.unesco.org/en/list/777/maps/	Named WHC component 777-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
+hahoe-folk-village	component:1324-001	https://whc.unesco.org/en/list/1324/maps/	Official Hahoe Village component, separate from Yangdong and from the Confucian academy.
 halebidu-hoysaleswara-temple	component:1670-002	https://whc.unesco.org/en/list/1670/maps/	Named WHC component 1670-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
+half-dome	achievement:yosemite/half-dome-summit	https://www.nps.gov/yose/learn/nature/geology-exhibits.htm	Existing named summit point represents the visible Half Dome feature on the map only; no summit visit or achievement credit implied.
+half-moon-caye	component:764-003	https://whc.unesco.org/en/list/764/maps/	Official Half Moon Caye Natural Monument component representative, not the serial property point.
+hampi	unesco:241	https://whc.unesco.org/en/list/241/maps/	Existing property point for the recognizable monument ensemble; no point claim for an individual temple.
 harar-jugol	unesco:1189	https://whc.unesco.org/en/list/1189/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+hassan-tower-rabat	component:1401-002	https://whc.unesco.org/en/list/1401/maps/	Official Hassan Mosque/Mausoleum component point is at Hassan Tower; retain the named tower visit scope.
 hatra	unesco:277	https://whc.unesco.org/en/list/277/	Exact normalized official property title and complete territory set; coordinate reuse only
 hattusha	unesco:377	https://whc.unesco.org/en/list/377/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 hawaii-volcanoes-national-park	unesco:409	https://whc.unesco.org/en/list/409/	Exact normalized official property title and complete territory set; coordinate reuse only

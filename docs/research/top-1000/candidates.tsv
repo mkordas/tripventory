@@ -1562,7 +1562,7 @@ frenchman-s-cove	Frenchman's Cove	JAM	NATURAL_SITE	nomination:editorial							be
 frenchmans-cap	Frenchmans Cap	AUS	NATURAL_SITE	nomination:editorial							mountain-landform
 freycinet-wineglass-bay	Freycinet Wineglass Bay	AUS	NATURAL_SITE	nomination:editorial							bay
 friars-crag-derwentwater	Friar's Crag, Derwentwater	GBR	NATURAL_SITE	https://lakedistrict.gov.uk/route/friars-crag/							natural-viewpoint
-fuego-volcano	Fuego Volcano	GTM	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
+fuego-volcano	Fuego Volcano	GTM	VOLCANO	https://volcano.si.edu/volcano.cfm?vn=342090							mountain-peak|volcanic-landform
 fuentes-georginas	Fuentes Georginas	GTM	NATURAL_SITE	nomination:editorial							hot-spring
 fuipisia-falls	Fuipisia Falls	WSM	NATURAL_SITE	nomination:editorial							waterfall
 fujairah-al-bidyah-mosque	Fujairah Al Bidyah Mosque	ARE	LANDMARK	nomination:editorial							mosque
@@ -1613,14 +1613,14 @@ gedi-ruins-forest	Gedi Ruins Forest	KEN	NATURAL_SITE	nomination:editorial							
 gedong-songo-temples	Gedong Songo Temples	IDN	LANDMARK	nomination:editorial							hindu-temple
 geghard-monastery	Geghard Monastery	ARM	LANDMARK	https://whc.unesco.org/en/list/960/							monastery
 geirangerfjord	Geirangerfjord	NOR	NATURAL_SITE	https://whc.unesco.org/en/list/1195/							fjord
-george-town-historic-centre	George Town Historic Centre	MYS	LANDMARK	nomination:editorial							historic-quarter
+george-town-historic-centre	George Town Historic Centre	MYS	LANDMARK	https://whc.unesco.org/en/list/1223/maps/							historic-quarter
 george-town-khoo-kongsi	George Town Khoo Kongsi	MYS	LANDMARK	nomination:editorial							temple
 gergeti-trinity-church	Gergeti Trinity Church	GEO	LANDMARK	nomination:editorial							church
 gerlach	Gerlach Peak	SVK	PEAK	catalogue:gerlach							mountain-peak
 german-channel	German Channel	PLW	NATURAL_SITE	nomination:editorial							dive-site|ray-watching
 geysers-of-analavory	Geysers of Analavory	MDG	NATURAL_SITE	nomination:editorial							geyser
-geysir-strokkur	Geysir Strokkur	ISL	NATURAL_SITE	nomination:editorial							geyser
-ggantija-temples	Ġgantija Temples	MLT	LANDMARK	nomination:editorial							ancient-temple|megalithic-site|prehistoric-site
+geysir-strokkur	Strokkur Geyser	ISL	NATURAL_SITE	nomination:editorial	Geysir Strokkur						geyser
+ggantija-temples	Ġgantija Temples	MLT	LANDMARK	https://whc.unesco.org/en/list/132/maps/							ancient-temple|megalithic-site|prehistoric-site
 ghadames	Ghadames	LBY	NATURAL_SITE	https://whc.unesco.org/en/list/362/							architecture
 ghadames-old-town	Ghadames Old Town	LBY	LANDMARK	https://whc.unesco.org/en/list/362/							historic-quarter
 ghardaia-m-zab-ksour	Ghardaia M'Zab Ksour	DZA	LANDMARK	nomination:editorial							historic-quarter
@@ -1718,7 +1718,7 @@ grand-anse-beach-grenada	Grand Anse Beach Grenada	GRD	NATURAL_SITE	nomination:ed
 grand-anse-la-digue	Grand Anse La Digue	SYC	NATURAL_SITE	nomination:editorial							beach
 grand-bassam	Grand Bassam	CIV	LANDMARK	https://whc.unesco.org/en/list/1322/							historic-quarter
 grand-bassam-colonial-quarter	Grand Bassam Colonial Quarter	CIV	LANDMARK	nomination:editorial							historic-quarter
-grand-bassin	Grand Bassin	MUS	NATURAL_SITE	nomination:editorial							lake|religious-shrine
+grand-bassin	Ganga Talao (Grand Bassin)	MUS	NATURAL_SITE	https://mauritiusnow.com/blog/things-to-do/ganga-talao/	Grand Bassin|Ganga Talao						lake|religious-shrine
 grand-bassin-ganga-talao	Grand Bassin Ganga Talao	MUS	NATURAL_SITE	nomination:editorial							lake|religious-shrine
 grand-brule-lava-fields	Grand Brûlé Lava Fields	REU	NATURAL_SITE	nomination:editorial							lava-field
 grand-canyon	Grand Canyon	USA	CANYON	catalogue:grand-canyon							canyon
@@ -1744,7 +1744,7 @@ great-barrier-island-aotea-dark-sky	Great Barrier Island Aotea Dark Sky	NZL	NATU
 great-barrier-kaitoke-hot-springs	Great Barrier Kaitoke Hot Springs	NZL	NATURAL_SITE	nomination:editorial							hot-spring
 great-barrier-reef	Great Barrier Reef	AUS	NATURAL_SITE	catalogue:great-barrier-reef							coral-reef
 great-belt-bridge	Great Belt Bridge	DNK	LANDMARK	https://www.visitdenmark.com/denmark/plan-your-trip/viewing-plateau-at-the-great-belt-bridge-gdk1123145	Storebæltsbroen						bridge|engineering
-great-blue-hole	Great Blue Hole	BLZ	NATURAL_SITE	nomination:editorial							dive-site|sinkhole
+great-blue-hole	Great Blue Hole	BLZ	NATURAL_SITE	https://whc.unesco.org/en/list/764/maps/							dive-site|sinkhole
 great-mosque-djenne	Great Mosque of Djenné	MLI	LANDMARK	catalogue:great-mosque-djenne							mosque
 great-ocean-drive-esperance	Great Ocean Drive Esperance	AUS	NATURAL_SITE	nomination:editorial							scenic-road
 great-ocean-road-twelve-apostles	Great Ocean Road Twelve Apostles	AUS	NATURAL_SITE	nomination:editorial							sea-stack
@@ -1774,7 +1774,7 @@ grossglockner	Grossglockner	AUT	PEAK	catalogue:grossglockner							mountain-peak
 grossglockner-high-alpine-road	Grossglockner High Alpine Road	AUT	NATURAL_SITE	nomination:editorial							scenic-road
 grote-knip-beach	Grote Knip Beach	CUW	NATURAL_SITE	nomination:editorial							beach
 gruner-see	Grüner See	AUT	NATURAL_SITE	nomination:editorial							lake
-grytviken	Grytviken	SGS	NATURAL_SITE	nomination:editorial							industrial-heritage
+grytviken	Grytviken	SGS	NATURAL_SITE	https://gov.gs/whaling-stations/							industrial-heritage
 gua-tempurung	Gua Tempurung	MYS	NATURAL_SITE	nomination:editorial							cave
 guadalcanal-american-memorial	Guadalcanal American Memorial	SLB	LANDMARK	nomination:editorial							memorial
 guadalcanal-bonegi-wrecks	Guadalcanal Bonegi Wrecks	SLB	NATURAL_SITE	nomination:editorial							wreck-dive
@@ -1804,7 +1804,7 @@ gveleti-waterfall	Gveleti Waterfall	GEO	NATURAL_SITE	nomination:editorial							
 gwalior-fort	Gwalior Fort	IND	LANDMARK	nomination:editorial							fortress
 gyeongbokgung	Gyeongbokgung Palace	KOR	LANDMARK	catalogue:gyeongbokgung							palace
 gyeongju-tumuli-park	Gyeongju Tumuli Park	KOR	LANDMARK	https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=33871							earthworks
-gypsy-cove	Gypsy Cove	FLK	NATURAL_SITE	nomination:editorial							penguin-colony
+gypsy-cove	Gypsy Cove	FLK	NATURAL_SITE	https://www.falklandislands.com/things-to-do/gypsy-cove-p676401							penguin-colony
 ha-amonga-a-maui	Ha'amonga 'a Maui	TON	LANDMARK	nomination:editorial							megalithic-site
 ha-amonga-a-maui-trilithon	Ha'amonga 'a Maui Trilithon	TON	LANDMARK	nomination:editorial							megalithic-site
 ha-apai-foa-island	Ha'apai Foa Island	TON	NATURAL_SITE	nomination:editorial							island-landscape
@@ -1815,7 +1815,7 @@ ha-long-bay	Ha Long Bay	VNM	NATURAL_SITE	catalogue:ha-long-bay							karst-lands
 haast-river-valley	Haast River Valley	NZL	NATURAL_SITE	nomination:editorial							valley
 haghpat-monastery	Haghpat Monastery	ARM	LANDMARK	https://whc.unesco.org/en/list/777/							monastery
 hagia-sophia	Hagia Sophia	TUR	LANDMARK	catalogue:hagia-sophia							mosque
-hahoe-folk-village	Hahoe Folk Village	KOR	LANDMARK	nomination:editorial							historic-quarter
+hahoe-folk-village	Hahoe Folk Village	KOR	LANDMARK	https://whc.unesco.org/en/list/1324/maps/							historic-quarter
 hai-van-pass	Hai Van Pass	VNM	NATURAL_SITE	nomination:editorial							mountain-pass
 haida-gwaii	Haida Gwaii	CAN	NATURAL_SITE	https://www.gohaidagwaii.ca/plan-your-trip							archipelago
 haiti-sans-souci-palace	Sans-Souci Palace, Haiti	HTI	LANDMARK	https://whc.unesco.org/en/list/180/							palace
@@ -1823,7 +1823,7 @@ haleakala-national-park	Haleakalā National Park	USA	PARK	https://www.nps.gov/ha
 halebidu-hoysaleswara-temple	Halebidu Hoysaleswara Temple	IND	LANDMARK	https://whc.unesco.org/en/list/1670/							hindu-temple
 half-dome	Half Dome	USA	PEAK	https://www.nps.gov/yose/planyourvisit/yosemite-valley-trails.htm							mountain-peak
 half-moon-bay-antigua	Half Moon Bay Antigua	ATG	NATURAL_SITE	nomination:editorial							beach
-half-moon-caye	Half Moon Caye	BLZ	NATURAL_SITE	nomination:editorial							seabird-colony
+half-moon-caye	Half Moon Caye	BLZ	NATURAL_SITE	https://whc.unesco.org/en/list/764/maps/							seabird-colony
 half-moon-island-antarctica	Half Moon Island Antarctica	ATA	NATURAL_SITE	https://www.ats.aq/devAS/e/Ats/VisitorSiteGuidelines							island-landscape
 hallasan-national-park	Hallasan National Park	KOR	PARK	nomination:editorial							national-park
 hallerbos-bluebell-forest	Hallerbos Bluebell Forest	BEL	LANDMARK	nomination:editorial							forest
@@ -1860,7 +1860,7 @@ hartbeespoort-dam	Hartbeespoort Dam	ZAF	NATURAL_SITE	nomination:editorial							
 hartz-mountains-national-park	Hartz Mountains National Park	AUS	NATURAL_SITE	nomination:editorial							national-park
 haruru-falls	Haruru Falls	NZL	NATURAL_SITE	nomination:editorial							waterfall
 hassan-ii-mosque	Hassan II Mosque	MAR	LANDMARK	catalogue:hassan-ii-mosque							mosque
-hassan-tower-rabat	Hassan Tower Rabat	MAR	LANDMARK	nomination:editorial							historic-tower
+hassan-tower-rabat	Hassan Tower Rabat	MAR	LANDMARK	https://whc.unesco.org/en/list/1401/maps/							historic-tower
 hastings-caves	Hastings Caves	AUS	NATURAL_SITE	nomination:editorial							cave
 hat-head-national-park	Hat Head National Park	AUS	NATURAL_SITE	nomination:editorial							national-park
 hatra	Hatra	IRQ	LANDMARK	https://whc.unesco.org/en/list/277/	Hatra Ruins						ancient-settlement|mesopotamian-civilization
