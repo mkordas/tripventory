@@ -12,12 +12,11 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import time
 from urllib.parse import quote
 
 # Manifest rules preserve legacy priority; explicit path globs are additive.
 REGISTRY_DIR = "scripts/screenshot-views"
-PUBLISH_PROTOCOL = 2
+PUBLISH_PROTOCOL = 3
 FIELD = re.compile(r"(?im)^[ \t]*Screenshots:[ \t]*([^\r\n]*)$")
 LEGACY = re.compile(r"(?m)^[ \t]*<!-- pr-evidence-views:[ \t]*(.*?)[ \t]*-->[ \t]*\r?$")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -311,151 +310,61 @@ def branch_tip(repo, branch):
     return sha
 
 
-def merge_parents(repo, revision):
-    data = gh(f"repos/{repo}/git/commits/{revision}")
-    if data["sha"] != revision:
-        raise ValueError("Invalid test merge object.")
-    return [parent["sha"] for parent in data["parents"]]
-
-
 def pr_snapshot(repo, pr, head):
     data = gh(f"repos/{repo}/pulls/{pr}")
     if data["state"] != "open" or data["head"]["sha"] != head or (data["head"].get("repo") or {}).get("full_name") != repo:
         raise StalePlan("PR closed, head changed or not a same-repository PR.")
+    if os.environ.get("DEFAULT_BRANCH") and data["base"]["ref"] != os.environ["DEFAULT_BRANCH"]:
+        raise StalePlan("PR no longer targets the default branch.")
     if branch_tip(repo, data["head"]["ref"]) != head:
         raise StalePlan("Live head branch advanced.")
     return data
 
 
-def resolve_current(repo, pr, head, attempts=10):
-    """Resolve the current merge once GitHub's refs and immutable object agree."""
+def head_plan(repo, pr, head):
+    """Freeze the selection for an exact branch HEAD; base movement is irrelevant."""
     if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head):
         raise ValueError("Invalid PR or head.")
-    for attempt in range(attempts):
-        data = pr_snapshot(repo, pr, head)
-        base = branch_tip(repo, data["base"]["ref"])
-        revision = data.get("merge_commit_sha") or ""
-        if re.fullmatch(r"[0-9a-f]{40}", revision) and data.get("mergeable") is True:
-            try:
-                parents = merge_parents(repo, revision)
-            except subprocess.CalledProcessError:
-                parents = []
-            if parents == [base, head]:
-                return {"base": base, "revision": revision}
-        print(f"Waiting for a consistent test merge (attempt {attempt + 1}): base={base} revision={revision}", file=sys.stderr)
-        if attempt + 1 < attempts:
-            time.sleep(2)
-    raise ValueError("No consistent test merge. GitHub may be recomputing it or the PR has conflicts.")
-
-
-def target_key(pr, head, base, spec):
-    return hashlib.sha256(json.dumps([pr, head, base, spec], separators=(",", ":")).encode()).hexdigest()[:32]
-
-
-def bot_comments(repo, pr):
-    pages = gh("--paginate", "--slurp", f"repos/{repo}/issues/{pr}/comments?per_page=100")
-    return [comment for page in pages for comment in page if comment.get("user", {}).get("login") == "github-actions[bot]"]
-
-
-def retry_if_advanced(repo, pr, head, base, plan, attempt, default_branch):
-    """Retry a stale render once, and only for the same open PR and selection."""
-    if attempt != 0:
-        print("Screenshot retry budget exhausted.")
-        return False
-    if not plan.get("views"):
-        return False
-    if pr <= 0 or not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (head, base)):
-        raise ValueError("Invalid screenshot retry identity.")
-    if (plan.get("pr"), plan.get("head"), plan.get("base")) != (pr, head, base):
-        raise ValueError("Screenshot retry plan identity mismatch.")
-    try:
-        current = pr_snapshot(repo, pr, head)
-    except StalePlan:
-        return False
-    if current["base"]["ref"] != default_branch:
-        return False
-    current_base = branch_tip(repo, default_branch)
-    if current_base == base:
-        return False
-    spec = field(current.get("body") or "")
-    if spec != plan.get("spec") or len(spec) > 1024:
-        return False
-    # During the infrastructure rollout the default branch may not yet accept
-    # the retry dispatch. Do not turn obsolete evidence into a failing CI job.
-    workflow = decode_file(gh(f"repos/{repo}/contents/.github/workflows/pr-screenshots.yml?ref={current_base}"), 128 * 1024)
-    if not re.search(rb"(?m)^  workflow_dispatch:\s*$", workflow) or b"previous_base:" not in workflow:
-        print("Screenshot retry workflow is not yet available on the default branch.")
-        return False
-    key = target_key(pr, head, current_base, spec)
-    marker = "<!-- pr-screenshot-retry -->"
-    target = "<!-- pr-screenshot-target: " + key + " -->"
-    comments = bot_comments(repo, pr)
-    current_revision = current.get("merge_commit_sha") or ""
-    if current.get("mergeable") is True and re.fullmatch(r"[0-9a-f]{40}", current_revision) and any(
-        target in comment["body"] and "Tested revision: " + current_revision in comment["body"]
-        for comment in comments if comment["body"].startswith("<!-- pr-evidence -->")
-    ):
-        print("Current screenshot target already pending or published.")
-        return False
-    record = next((comment for comment in comments if comment["body"].startswith(marker)), None)
-    keys = re.findall(r"(?m)^[0-9a-f]{32}$", record["body"]) if record else []
-    if key in keys:
-        print("Screenshot retry already dispatched for this target.")
-        return False
-    # Publishers and request controllers share a per-PR write lock.
-    # workflow_dispatch is a GitHub App token exception to recursive workflow suppression.
-    # Reserve before dispatch: an ambiguous response must not trigger a duplicate.
-    # An explicit /screenshots can recover a failed dispatch.
-    body = marker + "\nScreenshot retry deduplication (managed by CI).\n" + "\n".join((keys + [key])[-32:])
-    endpoint = f"repos/{repo}/issues/comments/{record['id']}" if record else f"repos/{repo}/issues/{pr}/comments"
-    gh("-X", "PATCH" if record else "POST", endpoint, "-f", "body=" + body)
-    subprocess.check_call(["gh", "api", "-X", "POST",
-                           f"repos/{repo}/actions/workflows/pr-screenshots.yml/dispatches",
-                           "-f", f"ref={default_branch}",
-                           "-f", f"inputs[pr]={pr}", "-f", f"inputs[head]={head}",
-                           "-f", f"inputs[previous_base]={base}", "-f", f"inputs[spec]={spec}",
-                           "-f", "inputs[attempt]=1"])
-    print("Default branch advanced; requested one fresh screenshot render.")
-    return True
-
-
-def exact_snapshot(repo, pr, head, revision, base):
-    """Allow transient merge calculation, but never substitute a different revision."""
-    for attempt in range(3):
-        data = pr_snapshot(repo, pr, head)
-        if branch_tip(repo, data["base"]["ref"]) != base:
-            raise StalePlan("Live base branch advanced.")
-        if data.get("mergeable") is None and attempt < 2:
-            time.sleep(2)
-            continue
-        if data.get("merge_commit_sha") != revision or data.get("mergeable") is not True or merge_parents(repo, revision) != [base, head]:
-            raise StalePlan("GitHub test merge changed or is not ready.")
-        return data
-
-
-def live(repo, pr, head, revision, base):
-    if pr <= 0 or not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (head, revision, base)):
-        raise ValueError("Invalid PR or revision.")
-    data = exact_snapshot(repo, pr, head, revision, base)
-    pages = gh("--paginate", "--slurp", f"repos/{repo}/pulls/{pr}/files?per_page=100")
-    files = [p for page in pages for f in page for p in (f["filename"], f.get("previous_filename", f["filename"]))]
-    if sum(map(len, pages)) != data["changed_files"]:
-        raise ValueError("Incomplete PR file list; cannot select screenshots.")
+    data = pr_snapshot(repo, pr, head)
     spec = field(data.get("body") or "")
-    # Infrastructure-only or explicitly disabled evidence does not need to fetch
-    # dozens of immutable manifests. Explicit/auto UI requests still validate them.
+    files = []
+    if spec == "auto":
+        pages = gh("--paginate", "--slurp", f"repos/{repo}/pulls/{pr}/files?per_page=100")
+        if sum(map(len, pages)) != data["changed_files"]:
+            raise ValueError("Incomplete PR file list; cannot select screenshots.")
+        files = [p for page in pages for f in page for p in (f["filename"], f.get("previous_filename", f["filename"]))]
     relevant = any(path.startswith(("composeApp/src/", "e2eTest/src/", REGISTRY_DIR + "/")) for path in files)
-    catalogue = registry_at(repo, revision) if spec != "none" and (spec != "auto" or relevant) else {}
+    catalogue = registry_at(repo, head) if spec != "none" and (spec != "auto" or relevant) else {}
     names, unknown = select(spec, files, views=catalogue)
     viewports = {name: viewport for entries in catalogue.values() for name, viewport in entries if name in names}
-    # PR files and body are mutable API resources. Reject a mixed snapshot if the
-    # merge identity or requested selection changed during catalogue discovery.
-    current = exact_snapshot(repo, pr, head, revision, base)
-    if field(current.get("body") or "") != spec or current["changed_files"] != data["changed_files"]:
+    current = pr_snapshot(repo, pr, head)
+    if field(current.get("body") or "") != spec or (spec == "auto" and current["changed_files"] != data["changed_files"]):
         raise StalePlan("Screenshot selection changed while preparing the plan.")
-    plan = {"pr": int(pr), "head": head, "base": base, "revision": revision, "spec": spec, "views": names, "unmapped": unknown, "viewports": viewports}
+    plan = {"pr": pr, "head": head, "revision": head, "spec": spec, "views": names,
+            "unmapped": unknown, "viewports": viewports}
     plan["key"] = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:16]
     return plan
+
+
+def check_head_plan(repo, pr, head, directory, digest):
+    """Use the trusted request's immutable plan digest, not a moving PR diff."""
+    if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("Invalid head evidence identity.")
+    path = directory / "plan.json"
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 8 * 1024 * 1024:
+        raise ValueError("Invalid screenshot plan artifact.")
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("Screenshot plan does not match trusted request digest.")
+    plan = json.loads(raw)
+    if (plan["pr"], plan["head"], plan["revision"]) != (pr, head, head):
+        raise ValueError("Screenshot plan does not match PR HEAD.")
+    current = pr_snapshot(repo, pr, head)
+    if field(current.get("body") or "") != plan["spec"]:
+        raise StalePlan("Screenshot selector changed.")
+    validate_files(directory, plan)
+    return plan
+
 
 def validate_files(directory, plan):
     expected = {name + ".png" for name in plan["views"]}
@@ -505,31 +414,14 @@ def scenario_filters(root, views):
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="action", required=True)
-    for action in ("plan", "check"):
+    for action in ("head-plan", "head-check"):
         cmd = sub.add_parser(action)
         cmd.add_argument("--repo", required=True)
         cmd.add_argument("--pr", required=True, type=int)
         cmd.add_argument("--head", required=True)
-        cmd.add_argument("--revision", required=True)
-        cmd.add_argument("--base", required=True)
         cmd.add_argument("--dir", required=True, type=Path)
-    cmd = sub.add_parser("target-key")
-    cmd.add_argument("--pr", required=True, type=int)
-    cmd.add_argument("--head", required=True)
-    cmd.add_argument("--base", required=True)
-    cmd.add_argument("--spec", required=True)
-    cmd = sub.add_parser("retry")
-    cmd.add_argument("--repo", required=True)
-    cmd.add_argument("--pr", required=True, type=int)
-    cmd.add_argument("--head", required=True)
-    cmd.add_argument("--base", required=True)
-    cmd.add_argument("--plan", required=True, type=Path)
-    cmd.add_argument("--attempt", required=True, type=int)
-    cmd.add_argument("--default-branch", required=True)
-    cmd = sub.add_parser("resolve")
-    cmd.add_argument("--repo", required=True)
-    cmd.add_argument("--pr", required=True, type=int)
-    cmd.add_argument("--head", required=True)
+        if action == "head-check":
+            cmd.add_argument("--digest", required=True)
     cmd = sub.add_parser("tested-base")
     cmd.add_argument("--head", required=True)
     cmd.add_argument("--revision", required=True)
@@ -548,12 +440,6 @@ def main():
     if args.action == "filters":
         for name in scenario_filters(args.root, json.loads(args.plan.read_text())["views"]):
             print(name)
-    elif args.action == "target-key":
-        print(target_key(args.pr, args.head, args.base, args.spec))
-    elif args.action == "retry":
-        retry_if_advanced(args.repo, args.pr, args.head, args.base, json.loads(args.plan.read_text()), args.attempt, args.default_branch)
-    elif args.action == "resolve":
-        print(json.dumps(resolve_current(args.repo, args.pr, args.head)))
     elif args.action == "tested-base":
         print(tested_merge_base(args.head, args.revision))
     elif args.action == "set-body":
@@ -566,17 +452,13 @@ def main():
         if not args.syntax_only:
             select(value, [])
         print(value)
-    elif args.action == "plan":
-        plan = live(args.repo, args.pr, args.head, args.revision, args.base)
+    elif args.action == "head-plan":
+        plan = head_plan(args.repo, args.pr, args.head)
         args.dir.mkdir(parents=True, exist_ok=True)
         (args.dir / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
         print(",".join(plan["views"]))
     else:
-        stored = json.loads((args.dir / "plan.json").read_text())
-        if stored != live(args.repo, args.pr, args.head, args.revision, args.base):
-            print("Screenshot plan is stale; refusing publication.", file=sys.stderr)
-            return 3
-        validate_files(args.dir, stored)
+        check_head_plan(args.repo, args.pr, args.head, args.dir, args.digest)
     return 0
 
 if __name__ == "__main__":

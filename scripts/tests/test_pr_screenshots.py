@@ -185,70 +185,37 @@ class ScreenshotSelectionTest(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 screens.parse_manifests({"new-screen": invalid})
 
-    @patch.object(screens, "registry_at", return_value=screens.VIEWS)
-    def test_live_pr_scope_and_plan_changes(self, _registry):
+    def test_head_plan_ignores_mergeability_and_base(self):
         head = "a" * 40
-        revision = "b" * 40
-        repo = "owner/repo"
-        base = "d" * 40
-        data = {"base": {"sha": base, "ref": "main"}, "state": "open", "head": {"sha": head, "ref": "feature", "repo": {"full_name": repo}}, "merge_commit_sha": revision, "mergeable": True, "changed_files": 1, "body": "Screenshots: flights mobile"}
-        refs = patch.object(screens, "branch_tip", side_effect=lambda _repo, ref: data["base" if ref == "main" else "head"]["sha"])
-        parents = patch.object(screens, "merge_parents", side_effect=lambda _repo, _rev: [data["base"]["sha"], data["head"]["sha"]])
-        refs.start()
-        self.addCleanup(refs.stop)
-        parents.start()
-        self.addCleanup(parents.stop)
-        pages = [[{"filename": "composeApp/src/commonMain/kotlin/FlightDetailPage.kt"}]]
-        with patch.object(screens, "gh", side_effect=[data, pages, data]):
-            first = screens.live(repo, 42, head, revision, base)
-        self.assertEqual(first["views"], ["flight-list-phone"])
-        data["body"] = "Screenshots: flight-detail mobile"
-        with patch.object(screens, "gh", side_effect=[data, pages, data]):
-            second = screens.live(repo, 42, head, revision, base)
-        self.assertNotEqual(first["key"], second["key"])
-        with patch.object(screens, "gh", side_effect=[data, pages, data]):
-            another = screens.live(repo, 43, head, revision, base)
-        self.assertNotEqual(second["key"], another["key"])
-        with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
-            screens.live(repo, 42, "c" * 40, revision, base)
-        data["base"]["sha"] = "e" * 40
-        with patch.object(screens, "gh", return_value=data), self.assertRaises(screens.StalePlan):
-            screens.live(repo, 42, head, revision, base)
-        data["base"]["sha"] = base
-        data["merge_commit_sha"] = "f" * 40
-        with patch.object(screens, "gh", return_value=data), self.assertRaises(screens.StalePlan):
-            screens.live(repo, 42, head, revision, base)
-        data["merge_commit_sha"] = revision
-        data["mergeable"] = False
-        with patch.object(screens, "gh", return_value=data), self.assertRaises(screens.StalePlan):
-            screens.live(repo, 42, head, revision, base)
-        data["mergeable"] = True
-        data["head"]["repo"]["full_name"] = "other/fork"
-        with patch.object(screens, "gh", return_value=data), self.assertRaises(ValueError):
-            screens.live(repo, 42, head, revision, base)
-
-    def test_live_rejects_selection_changed_during_planning(self):
-        head, base, revision = "a" * 40, "b" * 40, "c" * 40
         data = {"state": "open", "head": {"sha": head, "ref": "feature", "repo": {"full_name": "owner/repo"}},
-                "base": {"ref": "main"}, "merge_commit_sha": revision, "mergeable": True,
+                "base": {"sha": "b" * 40, "ref": "main"}, "merge_commit_sha": None,
+                "mergeable": False, "changed_files": 0, "body": "Screenshots: flights mobile"}
+        with patch.object(screens, "gh", return_value=data), \
+             patch.object(screens, "branch_tip", return_value=head) as tip, \
+             patch.object(screens, "registry_at", return_value=screens.VIEWS) as registry:
+            first = screens.head_plan("owner/repo", 42, head)
+            data["base"]["sha"] = "c" * 40
+            second = screens.head_plan("owner/repo", 42, head)
+            self.assertEqual(first, second)
+            self.assertEqual(first["views"], ["flight-list-phone"])
+            self.assertEqual(first["revision"], head)
+            self.assertNotIn("base", first)
+            self.assertTrue(all(call.args[1] == "feature" for call in tip.call_args_list))
+            registry.assert_called_with("owner/repo", head)
+            data["body"] = "Screenshots: overview"
+            self.assertNotEqual(first["key"], screens.head_plan("owner/repo", 42, head)["key"])
+            data["head"]["repo"]["full_name"] = "other/fork"
+            with self.assertRaises(screens.StalePlan):
+                screens.head_plan("owner/repo", 42, head)
+
+    def test_head_plan_rejects_selector_change(self):
+        head = "a" * 40
+        data = {"state": "open", "head": {"sha": head, "ref": "feature", "repo": {"full_name": "owner/repo"}},
                 "changed_files": 0, "body": "Screenshots: none"}
         changed = dict(data, body="Screenshots: flights")
-        with patch.object(screens, "gh", side_effect=[data, [[]], changed]), \
-             patch.object(screens, "branch_tip", side_effect=lambda _repo, ref: head if ref == "feature" else base), \
-             patch.object(screens, "merge_parents", return_value=[base, head]), \
-             patch.object(screens, "registry_at", return_value=screens.VIEWS):
+        with patch.object(screens, "pr_snapshot", side_effect=[data, changed]):
             with self.assertRaisesRegex(screens.StalePlan, "selection changed"):
-                screens.live("owner/repo", 42, head, revision, base)
-
-    def test_exact_snapshot_retries_temporary_merge_calculation(self):
-        head, base, revision = "a" * 40, "b" * 40, "c" * 40
-        data = {"base": {"ref": "main"}, "merge_commit_sha": revision, "mergeable": True}
-        with patch.object(screens, "pr_snapshot", side_effect=[dict(data, mergeable=None), data]), \
-             patch.object(screens, "branch_tip", return_value=base), \
-             patch.object(screens, "merge_parents", return_value=[base, head]), \
-             patch.object(screens.time, "sleep") as pause:
-            self.assertEqual(screens.exact_snapshot("owner/repo", 42, head, revision, base), data)
-            pause.assert_called_once_with(2)
+                screens.head_plan("owner/repo", 42, head)
 
     def test_scenario_filters_are_exact_and_deduplicated(self):
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
