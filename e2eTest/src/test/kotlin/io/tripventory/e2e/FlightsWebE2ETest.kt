@@ -76,11 +76,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#navigation-flights").waitFor()
         assertTrue(page.locator("#navigation-flights").innerText().contains("Loty"))
-        val card = page.locator("[id^='flight-item-']").first()
-        revealBelow(card)
-        card.clickCompose()
-        page.waitForCondition { page.url().contains("#/flights/") }
-        page.locator("#flight-detail-number").waitFor()
+        // A visible semantics card can still be clipped by the phone's capture dock.
+        // Reuse the list-aware pointer path, which also verifies the exact flight route.
+        openFlight("LH1363")
         page.locator("#flight-detail-booking-edit").waitFor()
         page.locator("#airport-card-KRK").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
@@ -220,13 +218,32 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Semantics for the catalogue-backed cards may be updated separately after reload.
         // Wait for the intended geometry, then retain both original layout assertions.
         page.locator("#flight-header-compact").waitFor()
+        var settledRoute: Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>? = null
         page.waitForCondition {
-            val origin = departureTile.boundingBox() ?: return@waitForCondition false
-            val destination = arrivalTile.boundingBox() ?: return@waitForCondition false
-            origin.x + origin.width <= destination.x && kotlin.math.abs(origin.y - destination.y) < 20.0
+            fun routeBounds(): Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>? {
+                val origin = departureTile.boundingBox() ?: return null
+                val destination = arrivalTile.boundingBox() ?: return null
+                return origin to destination
+            }
+            fun aligned(route: Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>): Boolean {
+                val (origin, destination) = route
+                return origin.x + origin.width <= destination.x && kotlin.math.abs(origin.y - destination.y) < 20.0
+            }
+            fun stable(before: com.microsoft.playwright.options.BoundingBox, after: com.microsoft.playwright.options.BoundingBox): Boolean =
+                kotlin.math.abs(before.x - after.x) < 1.0 && kotlin.math.abs(before.y - after.y) < 1.0 &&
+                    kotlin.math.abs(before.width - after.width) < 1.0 && kotlin.math.abs(before.height - after.height) < 1.0
+            val before = routeBounds() ?: return@waitForCondition false
+            if (!aligned(before)) return@waitForCondition false
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            val after = routeBounds() ?: return@waitForCondition false
+            if (!aligned(after) || !stable(before.first, after.first) || !stable(before.second, after.second)) {
+                return@waitForCondition false
+            }
+            settledRoute = after
+            true
         }
-        val originBounds = departureTile.boundingBox()!!
-        val destinationBounds = arrivalTile.boundingBox()!!
+        // Assert the same settled geometry that satisfied the wait, not a later transient frame.
+        val (originBounds, destinationBounds) = checkNotNull(settledRoute)
         assertTrue(originBounds.x + originBounds.width <= destinationBounds.x, "Mobile route endpoints must be side by side")
         assertTrue(kotlin.math.abs(originBounds.y - destinationBounds.y) < 20.0,
             "Mobile route endpoints must share a row: origin=$originBounds destination=$destinationBounds")
