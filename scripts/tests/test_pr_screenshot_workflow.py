@@ -261,10 +261,10 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
         key = json.loads((directory / "plan.json").read_text())["key"]
         state = json.loads(self.state.read_text())
-        published = (f"<!-- pr-evidence -->\\n### UI evidence · PR #42 · {HEAD}\\n"
-                     f"Tested branch HEAD: {HEAD}\\nSelection: {key}\\n"
-                     f"<!-- pr-screenshot-target: {key} -->\\n<!-- pr-screenshot-run: 1 -->\\n"
-                     "**Status: Published**\\n![flight-list-phone](https://example.invalid/old.png)")
+        published = (f"<!-- pr-evidence -->\n### UI evidence · PR #42 · {HEAD}\n"
+                     f"Tested branch HEAD: {HEAD}\nSelection: {key}\n"
+                     f"<!-- pr-screenshot-target: {key} -->\n<!-- pr-screenshot-run: 1 -->\n"
+                     "**Status: Published**\n![flight-list-phone](https://example.invalid/old.png)")
         state["comments"][0]["body"] = published
         self.data = state
         self.env["GITHUB_RUN_ID"] = "2"
@@ -303,7 +303,7 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(self.state.read_text())["comments"][0]["body"], pending)
         state["pr"]["body"] = "Screenshots: flights mobile"
-        completed = pending.split("\\n<!-- pr-screenshot-refresh -->")[0] + "\\n**Status: Published**"
+        completed = pending.split("\n<!-- pr-screenshot-refresh -->")[0] + "\n**Status: Published**"
         state["comments"][0]["body"] = completed
         self.state.write_text(json.dumps(state))
         result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
