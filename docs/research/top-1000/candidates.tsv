@@ -102,7 +102,7 @@ ales-stenar	Ales Stenar	SWE	LANDMARK	nomination:editorial
 aletsch-glacier	Aletsch Glacier	CHE	NATURAL_SITE	nomination:editorial						
 alexander-nevsky-cathedral-sofia	Alexander Nevsky Cathedral Sofia	BGR	LANDMARK	nomination:editorial						
 alexandra-falls	Alexandra Falls	MUS	NATURAL_SITE	nomination:editorial						
-alexandria-bibliotheca	Alexandria Bibliotheca	EGY	LANDMARK	nomination:editorial						
+alexandria-bibliotheca	Bibliotheca Alexandrina	EGY	LANDMARK	https://www.bibalex.org/en/Page/visits	Alexandria Bibliotheca					
 alexandria-catacombs-of-kom-el-shoqafa	Alexandria Catacombs of Kom el Shoqafa	EGY	LANDMARK	nomination:editorial						
 alhambra	Alhambra	ESP	LANDMARK	catalogue:alhambra						
 alice-springs-telegraph-station	Alice Springs Telegraph Station	AUS	LANDMARK	nomination:editorial						
@@ -258,7 +258,7 @@ art-institute-of-chicago	Art Institute of Chicago	USA	LANDMARK	https://www.choos
 arthur-river	Arthur River	AUS	NATURAL_SITE	nomination:editorial						
 arthur-s-pass-devil-s-punchbowl-falls	Arthur's Pass Devil's Punchbowl Falls	NZL	NATURAL_SITE	nomination:editorial						
 arthurs-seat	Arthurs Seat	AUS	NATURAL_SITE	nomination:editorial						
-artscience-museum	ArtScience Museum	SGP	LANDMARK	nomination:editorial						
+artscience-museum	ArtScience Museum	SGP	LANDMARK	https://www.marinabaysands.com/museum/plan-your-visit.html						
 aruba-baby-beach	Aruba Baby Beach	ABW	NATURAL_SITE	nomination:editorial						
 arusha-national-park	Arusha National Park	TZA	NATURAL_SITE	nomination:editorial						
 arutua-atoll	Arutua Atoll	PYF	NATURAL_SITE	nomination:editorial						
@@ -292,7 +292,7 @@ atomium	Atomium	BEL	LANDMARK	nomination:editorial
 attabad-lake	Attabad Lake	PAK	NATURAL_SITE	nomination:editorial						
 atuh-beach	Atuh Beach	IDN	NATURAL_SITE	nomination:editorial						
 auckland-mount-eden	Auckland Mount Eden	NZL	NATURAL_SITE	nomination:editorial						
-auckland-sky-tower	Auckland Sky Tower	NZL	LANDMARK	nomination:editorial						
+auckland-sky-tower	Auckland Sky Tower	NZL	LANDMARK	https://skycityauckland.co.nz/sky-tower/						
 auckland-war-memorial-museum	Auckland War Memorial Museum	NZL	LANDMARK	nomination:editorial						
 augrabies-falls	Augrabies Falls	ZAF	WATERFALL	nomination:editorial						
 aunu-u-island	Aunu'u Island	ASM	NATURAL_SITE	nomination:editorial						
@@ -1313,7 +1313,7 @@ dray-nur-waterfall	Dray Nur Waterfall	VNM	NATURAL_SITE	nomination:editorial
 dry-tortugas-national-park	Dry Tortugas National Park	USA	PARK	nomination:editorial						
 drygalski-fjord	Drygalski Fjord	SGS	NATURAL_SITE	nomination:editorial						
 dubai-desert-conservation-reserve	Dubai Desert Conservation Reserve	ARE	NATURAL_SITE	nomination:editorial						
-dubai-frame	Dubai Frame	ARE	LANDMARK	nomination:editorial						
+dubai-frame	Dubai Frame	ARE	LANDMARK	https://dubaiframe.ae/en/about-us						
 dubai-gold-souk	Dubai Gold Souk	ARE	LANDMARK	nomination:editorial						
 dubrovnik-city-walls	Dubrovnik City Walls	HRV	LANDMARK	nomination:editorial						
 dubrovnik-old-town	Dubrovnik Old Town	HRV	LANDMARK	catalogue:dubrovnik-old-town						
@@ -1514,7 +1514,7 @@ fleurieu-peninsula-rapid-bay	Fleurieu Peninsula Rapid Bay	AUS	NATURAL_SITE	nomin
 flic-en-flac-reef	Flic en Flac Reef	MUS	NATURAL_SITE	nomination:editorial						
 flinders-island-trousers-point	Flinders Island Trousers Point	AUS	NATURAL_SITE	nomination:editorial						
 flinders-ranges-wilpena-pound	Wilpena Pound (Ikara)	AUS	NATURAL_SITE	https://www.parks.sa.gov.au/insider-tips/how-to-spend-4-days-in-ikara-flinders-ranges-national-park						
-flinders-street-station	Flinders Street Station	AUS	LANDMARK	nomination:editorial						
+flinders-street-station	Flinders Street Station	AUS	LANDMARK	https://whatson.melbourne.vic.gov.au/things-to-do/flinders-street-railway-station						
 florence-falls-litchfield	Florence Falls, Litchfield	AUS	WATERFALL	https://nt.gov.au/parks/find-a-park/litchfield-national-park/florence-falls						
 flores-cunca-wulang-canyon	Flores Cunca Wulang Canyon	IDN	NATURAL_SITE	nomination:editorial						
 flores-kelimutu-crater-lakes	Flores Kelimutu Crater Lakes	IDN	NATURAL_SITE	nomination:editorial						
@@ -4721,7 +4721,7 @@ summer-palace	Summer Palace	CHN	LANDMARK	nomination:editorial
 sun-moon-lake	Sun Moon Lake	TWN	NATURAL_SITE	nomination:editorial						
 sungei-buloh-wetland-reserve	Sungei Buloh Wetland Reserve	SGP	NATURAL_SITE	nomination:editorial						
 sunken-cemetery-camiguin	Sunken Cemetery Camiguin	PHL	NATURAL_SITE	nomination:editorial						
-supertree-grove	Supertree Grove	SGP	NATURAL_SITE	nomination:editorial						
+supertree-grove	Supertree Grove	SGP	LANDMARK	https://www.gardensbythebay.com.sg/en/things-to-do/attractions/supertree-grove.html						
 surin-islands	Surin Islands	THA	ISLAND	nomination:editorial						
 sutherland-falls	Sutherland Falls	NZL	WATERFALL	catalogue:sutherland-falls						
 sutjeska-perucica-forest	Sutjeska Perućica Forest	BIH	NATURAL_SITE	nomination:editorial						
@@ -5928,7 +5928,7 @@ zavora-reef	Zavora Reef	MOZ	NATURAL_SITE	nomination:editorial
 zealandia-eco-sanctuary	Zealandia Eco Sanctuary	NZL	LANDMARK	nomination:editorial						
 zeila-historic-mosques	Zeila Historic Mosques	SOM	LANDMARK	nomination:editorial						
 zeila-shipwreck	Zeila Shipwreck	NAM	LANDMARK	https://www.namibian.com.na/romancing-the-skeleton-coast/						
-zeitz-mocaa	Zeitz MOCAA	ZAF	LANDMARK	nomination:editorial						
+zeitz-mocaa	Zeitz MOCAA	ZAF	LANDMARK	https://zeitzmocaa.museum/						
 zekreet-rock-formations	Zekreet Rock Formations	QAT	NATURAL_SITE	nomination:editorial						
 zelenci-springs	Zelenci Springs	SVN	NATURAL_SITE	nomination:editorial						
 zembra-island	Zembra Island	TUN	NATURAL_SITE	nomination:editorial						
