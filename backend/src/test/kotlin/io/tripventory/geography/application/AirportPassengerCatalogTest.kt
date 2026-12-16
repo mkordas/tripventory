@@ -1168,4 +1168,28 @@ class AirportPassengerCatalogTest {
             assertEquals(source, row.source, code)
         }
     }
+
+    @Test
+    fun hawaiiCalendar2025PassengerMovementsMatchOfficialExcludingTransitTotals() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val source = "https://hidot.hawaii.gov/airports/files/2026/02/DOT-Air-Statistics-CY-2021-through-Dec-2025.pdf#page=2"
+        val rows = AirportPassengerCatalog.parse(text).filter { it.source == source }
+        val expected = mapOf(
+            "OGG" to 7_127_946L,
+            "KOA" to 4_172_484L,
+            "LIH" to 3_754_658L,
+            "ITO" to 1_474_487L,
+            "MKK" to 166_355L,
+            "LNY" to 117_639L,
+            "JHM" to 2_987L,
+            "LUP" to 9_226L,
+            "MUE" to 9_233L,
+            "HNM" to 4_693L,
+            "JRF" to 8L
+        )
+        assertEquals(expected, rows.associate { it.iataCode to it.passengers })
+        assertEquals(expected.size, rows.size)
+        assertTrue(rows.all { it.year == 2025 })
+        assertEquals(38_825_238L, rows.sumOf { it.passengers } + 21_985_522L)
+    }
 }
