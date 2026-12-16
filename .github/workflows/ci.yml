@@ -222,6 +222,39 @@ jobs:
           overwrite: true
           retention-days: 14
 
+  compare-fixture-art:
+    name: Place-art render equivalence evidence
+    needs: [changes, validate-place-art]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.validate-place-art.result == 'failure' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Cache pinned Gradle distribution
+        uses: actions/cache@v5
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compare reviewed base and tested merge revision
+        env:
+          TESTED_BASE: ${{ needs.changes.outputs.tested_base }}
+          TESTED_REVISION: ${{ github.sha }}
+        run: bash scripts/compare-fixture-art.sh "$TESTED_BASE" "$TESTED_REVISION" "$RUNNER_TEMP/place-art-equivalence"
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: place-art-render-equivalence
+          path: ${{ runner.temp }}/place-art-equivalence/
+          if-no-files-found: warn
+          retention-days: 14
+
   verify-android:
     name: Android build and instrumentation
     needs: [changes]

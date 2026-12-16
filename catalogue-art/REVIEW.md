@@ -75,3 +75,7 @@ Every `REVIEWED` row requires `catalogue-art/artwork-reviews/<shard>/<artKey>.js
 `g3.inputBinding` and each `g4.attempts[].inputBinding` store the six values above in that exact order. G3 approval is never carried across changed bindings by G4. Each G2 sibling review records `ownerSvgSha256`, `peerSvgSha256` and `rendererVersion` for both drawings. Existing artwork authors cannot be overridden by `recognize record`. Renderer identity automatically fingerprints working-tree renderer/parser/pack sources and the dependency version catalogue.
 
 Changing **any** SVG byte (even with an updated registry `source_hash`), place metadata, brief row, `STYLE.md`, factual review JSON, or renderer version immediately invalidates `REVIEWED` until the artwork is re-reviewed and re-bound.
+
+## 5. Renderer-only regression diagnostics
+
+When the fixture validation fails on a pull request, CI may also generate the `place-art-render-equivalence` artifact. It validates the exact tested base before comparing its fixture contact sheet with the tested merge revision (all 12 size/state/theme columns). The report records both commit SHAs, the baseline validation log, both PNGs and their SHA-256 hashes. Identical PNG bytes are evidence for the sampled renders only, not a G3/G4 approval or a substitute for the active renderer binding. The validator remains authoritative; different output or an invalid baseline fails the comparison.
