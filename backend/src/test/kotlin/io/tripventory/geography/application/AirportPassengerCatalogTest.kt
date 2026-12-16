@@ -1192,4 +1192,28 @@ class AirportPassengerCatalogTest {
         assertTrue(rows.all { it.year == 2025 })
         assertEquals(38_825_238L, rows.sumOf { it.passengers } + 21_985_522L)
     }
+
+    @Test
+    fun azerbaijanAndUsCalendar2025ObservationsRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = listOf(
+            Triple("GNJ", 211_713L, "https://www.airport.az/site/assets/files/5371/en_azerbaijan_airports_sustainability_report_2025.pdf#page=92"),
+            Triple("NAJ", 758_234L, "https://www.airport.az/site/assets/files/5371/en_azerbaijan_airports_sustainability_report_2025.pdf#page=92"),
+            Triple("LLK", 5_078L, "https://www.airport.az/site/assets/files/5371/en_azerbaijan_airports_sustainability_report_2025.pdf#page=92"),
+            Triple("GBB", 6_274L, "https://www.airport.az/site/assets/files/5371/en_azerbaijan_airports_sustainability_report_2025.pdf#page=92"),
+            Triple("CMH", 9_014_264L, "https://flycolumbus.com/wp-content/uploads/2026/01/December-2025-Monthly-Stats-Report.pdf#page=2"),
+            Triple("LCK", 341_478L, "https://flycolumbus.com/wp-content/uploads/2026/01/December-2025-Monthly-Stats-Report.pdf#page=2"),
+            Triple("ONT", 7_116_735L, "https://flyontario.com/air-service/statistics"),
+            Triple("MKE", 5_874_372L, "https://www.mitchellairport.com/application/files/1117/6970/7896/Historic_Enplaned_Deplaned.pdf#page=3"),
+            Triple("JAX", 7_573_048L, "https://flyjacksonville.com/PDFs/enplanements.pdf#page=1")
+        )
+        expected.forEach { (code, passengers, source) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals(source, row.source, code)
+        }
+        assertEquals(9_355_742L, rows.getValue("CMH").passengers + rows.getValue("LCK").passengers)
+    }
 }

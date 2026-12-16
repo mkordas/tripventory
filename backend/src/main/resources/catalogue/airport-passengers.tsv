@@ -248,7 +248,7 @@ MRS	11158120	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0
 IBZ	9138347	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 STR	9571997	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDS
 SSH	9046690	2025	wikidata-p3872-2026-12-07
-CMH	9014264	2025	wikidata-p3872-2026-12-07
+CMH	9014264	2025	https://flycolumbus.com/wp-content/uploads/2026/01/December-2025-Monthly-Stats-Report.pdf#page=2
 CVG	8971128	2025	wikidata-p3872-2026-12-07
 ACE	8921019	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 MHD	8861319	2019	wikidata-p3872-2026-12-07
@@ -276,7 +276,7 @@ CMN	11456284	2025	https://www.hcp.ma/file/249432/#page=92
 BPN	5212079	2025	https://hubud.kemenhub.go.id/publikasi-file/206
 LOS	7496318	2019	wikidata-p3872-2026-12-07
 SJD	7529887	2025	https://www.sec.gov/Archives/edgar/data/1347557/000119312526161714/pac-20251231.htm
-JAX	7446084	2023	wikidata-p3872-2026-12-07
+JAX	7573048	2025	https://flyjacksonville.com/PDFs/enplanements.pdf#page=1
 HLP	2847422	2025	https://hubud.kemenhub.go.id/publikasi-file/206
 GDN	7378788	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf
 KTM	9614501	2025	https://giwmscdnone.gov.np/media/pdf_upload/Nepal%20tourism%20statistics%202025_ibddtm6.pdf
@@ -302,7 +302,7 @@ GLA	8207395	2025	https://www.caa.co.uk/Documents/Download/24007/87fb7670-4e10-4a
 SSA	8074000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 BTH	3861275	2025	https://hubud.kemenhub.go.id/publikasi-file/206
 TUN	7424405	2025	https://fracs.aero/wp-content/uploads/2026/04/ATD_Trends_Bulletin_0426_en.pdf#page=7
-ONT	6430033	2023	wikidata-p3872-2026-12-07
+ONT	7116735	2025	https://flyontario.com/air-service/statistics
 DLC	19787716	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=1
 TSA	5624611	2025	https://www.tafla.org.tw/Upload/File/%E6%B0%91%E8%88%AA%E5%B1%80114%E5%B9%B4%E5%A0%B1.pdf#page=34
 BDL	6248165	2023	wikidata-p3872-2026-12-07
@@ -311,7 +311,7 @@ BUR	6374000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-tr
 KCH	5763279	2025	https://www.mot.gov.my/en/Statistik%20Udara/2025%204%20-%20SUKU%20IV%202025/JADUAL%204.4%20JUMLAH%20PENUMPANG%20YANG%20DIKENDALIKAN%20MENGIKUT%20LAPANGAN%20TERBANG%20%28TIDAK%20TERMASUK%20PENUMPANG%20TRANSIT%29%2C%20MALAYSIA%2C%20SUKU%20KEEMPAT%2C%202025.pdf
 PSA	5991608	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIRP
 SKG	7951983	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGTS
-MKE	5874372	2025	wikidata-p3872-2026-12-07
+MKE	5874372	2025	https://www.mitchellairport.com/application/files/1117/6970/7896/Historic_Enplaned_Deplaned.pdf#page=3
 RHO	7078253	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGRP
 MLA	10070972	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=MT_LMML
 TSN	19862196	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=1
@@ -1000,7 +1000,7 @@ ZIH	733616	2025	https://www.sec.gov/Archives/edgar/data/1378239/0001104659260519
 YIN	3454959	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=2
 YGJ	735625	2025	https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=2
 OBO	694945	2025	https://data-bake.com/data/airport-passengers-trend/
-NAJ	646000	2019	wikidata-p3872-2026-12-07
+NAJ	758234	2025	https://www.airport.az/site/assets/files/5371/en_azerbaijan_airports_sustainability_report_2025.pdf#page=92
 POP	818000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 RNS	506159	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFRN
 SJP	641467	2022	wikidata-p3872-2026-12-07
@@ -1324,7 +1324,7 @@ DLH	311062	2019	wikidata-p3872-2026-12-07
 PEM	582418	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/PN2026_AAP_Segundo-Grupo-de-Aeropuertos-de-Provincia.pdf
 BJA	309070	2017	wikidata-p3872-2026-12-07
 KCA	912911	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=3
-LCK	307700	2019	wikidata-p3872-2026-12-07
+LCK	341478	2025	https://flycolumbus.com/wp-content/uploads/2026/01/December-2025-Monthly-Stats-Report.pdf#page=2
 UPG	9480034	2025	https://hubud.kemenhub.go.id/publikasi-file/206
 YIC	478269	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=4
 JJD	307168	2022	wikidata-p3872-2026-12-07
@@ -1653,7 +1653,7 @@ HFT	133932	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/d
 ROT	206008	2025	https://en.wikipedia.org/w/index.php?title=List_of_busiest_airports_in_New_Zealand&oldid=1387684679
 XNT	154420	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=5
 IXJ	1419392	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf
-GNJ	154000	2019	wikidata-p3872-2026-12-07
+GNJ	211713	2025	https://www.airport.az/site/assets/files/5371/en_azerbaijan_airports_sustainability_report_2025.pdf#page=92
 KHE	154000	2019	wikidata-p3872-2026-12-07
 GAN	152740	2016	wikidata-p3872-2026-12-07
 MTT	157913	2025	https://www.sec.gov/Archives/edgar/data/1123452/000110465926001361/tm262296d1_ex99-1.htm
@@ -2071,7 +2071,7 @@ CZU	52539	2025	https://www.sec.gov/Archives/edgar/data/1123452/00011046592600136
 BVH	55789	2022	wikidata-p3872-2026-12-07
 LUK	55728	2019	wikidata-p3872-2026-12-07
 HEK	345078	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=4
-GBB	55651	2014	wikidata-p3872-2026-12-07
+GBB	6274	2025	https://www.airport.az/site/assets/files/5371/en_azerbaijan_airports_sustainability_report_2025.pdf#page=92
 JMO	39620	2025	https://giwmscdnone.gov.np/media/pdf_upload/Nepal%20tourism%20statistics%202025_ibddtm6.pdf#page=101
 HOB	55548	2019	wikidata-p3872-2026-12-07
 PRC	55542	2019	wikidata-p3872-2026-12-07
@@ -2523,7 +2523,7 @@ CEC	18288	2019	wikidata-p3872-2026-12-07
 NLH	7917	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=6
 SWS	18037	2004	wikidata-p3872-2026-12-07
 GLF	18024	2015	wikidata-p3872-2026-12-07
-LLK	18000	2019	wikidata-p3872-2026-12-07
+LLK	5078	2025	https://www.airport.az/site/assets/files/5371/en_azerbaijan_airports_sustainability_report_2025.pdf#page=92
 WYS	17976	2019	wikidata-p3872-2026-12-07
 SCR	26495	2025	https://data.riksdagen.se/dokument/HEB360
 AYX	17799	2022	wikidata-p3872-2026-12-07
