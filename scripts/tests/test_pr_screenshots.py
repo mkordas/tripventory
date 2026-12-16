@@ -240,6 +240,34 @@ class ScreenshotSelectionTest(unittest.TestCase):
             with self.assertRaisesRegex(screens.StalePlan, "selection changed"):
                 screens.live("owner/repo", 42, head, revision, base)
 
+    def test_resolve_waits_with_backoff_for_current_merge(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        data = {"base": {"ref": "main", "sha": base}, "mergeable": True, "merge_commit_sha": revision}
+        waiting = dict(data, mergeable=None, merge_commit_sha=None)
+        with patch.object(screens, "pr_snapshot", side_effect=[waiting, waiting, waiting, data]), \
+             patch.object(screens, "branch_tip", return_value=base), \
+             patch.object(screens, "merge_parents", return_value=[base, head]), \
+             patch.object(screens.time, "sleep") as pause:
+            self.assertEqual(screens.resolve_current("owner/repo", 42, head), {"base": base, "revision": revision})
+            self.assertEqual([call.args[0] for call in pause.call_args_list], [1, 2, 4])
+
+    def test_resolve_distinguishes_pending_conflicting_and_stale_base(self):
+        head, base, old = "a" * 40, "b" * 40, "d" * 40
+        data = {"base": {"ref": "main", "sha": base}, "mergeable": False, "merge_commit_sha": None}
+        with patch.object(screens, "branch_tip", return_value=base), patch.object(screens.time, "sleep"):
+            with patch.object(screens, "pr_snapshot", return_value=data):
+                with self.assertRaises(screens.MergeConflict):
+                    screens.resolve_current("owner/repo", 42, head, attempts=3)
+            with patch.object(screens, "pr_snapshot", return_value=dict(data, base={"ref": "main", "sha": old})):
+                with self.assertRaises(screens.MergePending):
+                    screens.resolve_current("owner/repo", 42, head, attempts=3)
+            with patch.object(screens, "pr_snapshot", return_value=dict(data, mergeable=None)):
+                with self.assertRaises(screens.MergePending):
+                    screens.resolve_current("owner/repo", 42, head, attempts=3)
+            with patch.object(screens, "pr_snapshot", side_effect=screens.StalePlan("Head changed")):
+                with self.assertRaises(screens.StalePlan):
+                    screens.resolve_current("owner/repo", 42, head, attempts=3)
+
     def test_exact_snapshot_retries_temporary_merge_calculation(self):
         head, base, revision = "a" * 40, "b" * 40, "c" * 40
         data = {"base": {"ref": "main"}, "merge_commit_sha": revision, "mergeable": True}
