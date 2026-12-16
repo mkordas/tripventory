@@ -18,7 +18,11 @@ PR #275 (`e03557bc`) changed index retry and concurrency behavior and added fixt
 
 Chromium loaded the real Compose Wasm demo and the verified packaged resources at 390 and 1440 px. The before capture used the existing main demo bundle. The after capture served the byte-identical packs freshly compiled from the migrated production sources. The Wasm UI was unchanged by this PR and reused for the paired capture. All three map markers opened the actual entity page. Both response bodies matched the original approved pack blobs.
 
-An independent design reviewer inspected all 12 before/after screenshots. The 24 inspected artwork and marker regions matched pixel for pixel. Ten full screenshots were identical. Two Matterhorn Explore captures had differences outside the artwork. The production sheet also shows both palettes and ink states. The design review assesses preservation of the approved render. No new G3/G4 reviews were recorded.
+An independent design reviewer inspected all 12 before/after screenshots. The 24 inspected artwork and marker regions matched pixel for pixel. Ten full screenshots were identical. Two Matterhorn Explore captures had differences outside the artwork. The production sheet also shows both palettes and ink states. The design review assesses preservation of the approved render. It creates no G3/G4 evidence.
+
+A second responsive browser sweep supplied demo visited-state data and loaded the same verified pack. The independent reviewer confirmed the three inked markers and larger colored scenes at both widths. The World Icons roster showed all three published drawings at both widths. These checks use the real app and production artwork, with demo data to exercise both states.
+
+The approved Taj Mahal measures 92.8% bounding-box occupancy in the current G1 pilot validator. New artwork still uses its 92% cap. The protected production drawing retains its original geometry. A separate owner decision is needed if the golden-set release workflow must reconcile the legacy reference with the current catalogue gate.
 
 ![Before and after, desktop Explore and detail screenshots for all three approved landmarks](1440-before-after.png)
 
