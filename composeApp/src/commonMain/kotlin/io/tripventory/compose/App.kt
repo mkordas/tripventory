@@ -271,6 +271,7 @@ fun App(
     DisposableEffect(controller) { onDispose { controller.close() } }
     LaunchedEffect(controller) { controller.start() }
     val state by controller.state.collectAsState()
+    val flightHistoryAvailability by controller.flightHistoryAvailability.collectAsState()
     val dashboardState by controller.dashboard.collectAsState()
     var firstAtlasDismissed by remember(accountNamespace) { mutableStateOf(false) }
     val pendingMutations by controller.pendingMutations.collectAsState()
@@ -407,8 +408,11 @@ fun App(
 
     val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
     val needsOfflineCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
-    LaunchedEffect(airportCatalogue, accountNamespace, needsOfflineCatalogue) {
-        if (needsOfflineCatalogue && (!previewScoped || !airportCatalogue.isAvailable())) airportCatalogue.refreshInBackground()
+    val needsFlightAirportNames = selectedDestination == AppDestination.FLIGHTS
+    LaunchedEffect(airportCatalogue, accountNamespace, needsOfflineCatalogue, needsFlightAirportNames) {
+        if (needsOfflineCatalogue && (!previewScoped || !airportCatalogue.isAvailable())) {
+            airportCatalogue.refreshInBackground(immediate = needsFlightAirportNames && !airportCatalogue.isAvailable())
+        }
     }
     LaunchedEffect(placeCatalogue, accountNamespace, needsOfflineCatalogue) {
         if (needsOfflineCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
@@ -433,7 +437,7 @@ fun App(
                 val bodyWidth = maxWidth - railWidth
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
                 // Detail, logbook and Explore use header capture; other narrow screens use a dedicated dock.
-                val captureInHeader = isLogbook || route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
+                val captureInHeader = isLogbook || route == AppRoute.Flights || route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
                 val dockCapture = hasSyncConflicts || (!captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp)
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
@@ -490,8 +494,8 @@ fun App(
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = if (isLogbook) 8.dp else 20.dp, end = 20.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = if (isLogbook || route == AppRoute.Flights) 8.dp else 20.dp, end = 20.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights) 8.dp else 16.dp)
             ) {
                 if (!isLogbook && route !is AppRoute.FlightDetail) item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -520,6 +524,14 @@ fun App(
                                         Text(strings.text(UiTextQuickCapture.ACTION),
                                             style = MaterialTheme.typography.labelLarge,
                                             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                                if (route == AppRoute.Flights) {
+                                    IconButton(
+                                        onClick = { showQuickCapture = true },
+                                        modifier = Modifier.testTag("global-quick-capture")
+                                    ) {
+                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
                                     }
                                 }
                                 if (!expandedLayout) {
@@ -676,7 +688,8 @@ fun App(
                 if (route == AppRoute.Flights) {
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
-                        FlightHistoryHeader(state.savedFlights, showFlightEditor, showFlightTools, strings,
+                        FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
+                            onRetry = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
                             onAddOrClose = {
                                 focus.clearFocus(force = true)
                                 if (showFlightEditor) {
@@ -722,7 +735,7 @@ fun App(
                         item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations, activeAircraftTypeApi, activeTravelDataApi, activeRoadTripApi) }
                         item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }) }
                     }
-                    flightHistoryItems(state.savedFlights, airportsByIata, flightFilter, strings,
+                    flightHistoryItems(state.savedFlights, flightHistoryAvailability, airportsByIata, flightFilter, strings,
                         onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) })
                 }
                 (route as? AppRoute.RoadTripDetail)?.let { detail ->
