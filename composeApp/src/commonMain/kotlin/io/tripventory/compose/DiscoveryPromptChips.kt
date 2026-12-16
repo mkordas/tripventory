@@ -316,7 +316,11 @@ internal fun AirportChipDialog(iata: String, airports: Map<String, AirportSnapsh
             val place = listOfNotNull(airport.cityName, airport.countryName).distinct().joinToString(" · ")
             if (place.isNotBlank()) IconLine(Icons.Default.Place, tint, place)
             AirportRarityBadge(airport)
-            AirportCollectorDetails(airport, counters = null, showExplanation = false)
+            if (airport.displayRarity().traits.isNotEmpty()) {
+                CardDetailsDisclosure(airport.geoEntityId, "discovery-airport-details") {
+                    AirportCollectorDetails(airport, counters = null, showExplanation = false)
+                }
+            }
         }
     }
 }
