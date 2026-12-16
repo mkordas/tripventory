@@ -673,4 +673,87 @@ class AirportPassengerCatalogTest {
         }
         assertEquals(1_478_725L, expected0.values.sum())
     }
+
+    @Test
+    fun philippinesAndNewZealandPassengerSourcesRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected0 = mapOf(
+            "CEB" to 11_604_218L,
+            "CRK" to 2_753_101L,
+            "CGY" to 2_350_000L,
+            "GES" to 1_259_144L,
+            "DRP" to 1_056_658L,
+            "BXU" to 983_527L,
+            "DGT" to 844_982L,
+            "USU" to 690_747L,
+            "KLO" to 648_874L,
+            "IAO" to 611_050L,
+            "OZC" to 372_267L,
+            "RXS" to 369_618L,
+            "TUG" to 333_895L,
+            "LAO" to 268_421L,
+            "CYZ" to 210_569L,
+            "CBO" to 209_870L,
+            "TWT" to 166_770L,
+            "VRC" to 96_913L,
+            "CYP" to 75_720L,
+            "WNP" to 71_896L,
+            "CGM" to 66_125L,
+            "BSO" to 61_510L,
+            "MBT" to 48_269L,
+            "SUG" to 47_456L,
+            "CRM" to 42_982L,
+            "SJI" to 39_982L,
+            "EUQ" to 17_217L,
+            "TBH" to 478L
+        )
+        expected0.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://en.wikipedia.org/w/index.php?title=List_of_the_busiest_airports_in_the_Philippines&oldid=1385917535", row.source, code)
+        }
+        val expected1 = mapOf(
+            "ZAM" to 1_212_223L,
+            "DPL" to 312_504L,
+            "PAG" to 336_339L
+        )
+        expected1.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://dro9.depdev.gov.ph/wp-content/uploads/2026/06/2025-ARES.pdf#page=13", row.source, code)
+        }
+        val expected2 = mapOf(
+            "AKL" to 18_734_240L,
+            "CHC" to 6_390_000L,
+            "WLG" to 5_316_838L,
+            "ZQN" to 2_601_581L,
+            "NSN" to 858_307L,
+            "DUD" to 853_812L,
+            "NPE" to 612_388L,
+            "PMR" to 531_129L,
+            "HLZ" to 356_000L,
+            "NPL" to 385_566L,
+            "BHE" to 294_376L,
+            "ROT" to 206_008L
+        )
+        expected2.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://en.wikipedia.org/w/index.php?title=List_of_busiest_airports_in_New_Zealand&oldid=1387684679", row.source, code)
+        }
+        val expected3 = mapOf(
+            "TRG" to 552_989L
+        )
+        expected3.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2024, row.year, code)
+            assertEquals("https://en.wikipedia.org/w/index.php?title=List_of_busiest_airports_in_New_Zealand&oldid=1387684679", row.source, code)
+        }
+        assertEquals(1_861_066L, expected1.values.sum())
+    }
 }
