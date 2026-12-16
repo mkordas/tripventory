@@ -81,7 +81,8 @@ class PlaceArtContactSheetTest {
                 val item = items.single { it.key == key }
                 val bundled = requireNotNull(store.getSyncOrNull(key))
                 assertEquals(bundled.copy(artKey = key), item.drawing)
-                assertEquals("OWNER APPROVED / BRIEFED", item.statusLabel)
+                val registryRow = edition.shards.getValue(shard).registryRows.single { it.artKey == key }
+                assertEquals("OWNER APPROVED / ${registryRow.status}", item.statusLabel)
             }
         }
     }
