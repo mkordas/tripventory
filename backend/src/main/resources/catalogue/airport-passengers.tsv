@@ -13,6 +13,7 @@
 # 2025 Mexico and Colombia: GAP/OMA Form 20-F terminal counts exclude direct transit; ASUR YTD totals exclude transit and general aviation. See audit for group reconciliation.
 # Japan 2025: MLIT Airport Management Status Survey, adapted by DataBake (https://data-bake.com/data/airport-passengers-trend/), CC BY 4.0, adapted by Tripventory; calendar-year domestic + international (including international transit). India 2025: AAI Annex III C March 2026 and December 2025, derived CY = FY2024/25 - Apr-Dec 2024 + Apr-Dec 2025; subject to revision. See audit for operands and limitations.
 # 2025 East/Southeast Asia: China CAAC secondary transcription; Taiwan CAA named airport totals; Thailand CAAT rounded to 10,000; Malaysia MOT Q1–Q4 sums excluding transit. See audit for source scope and deferred identities.
+# 2025 additional world airports: VINCI and Motiva operator figures rounded; Brazil ANAC-derived secondary totals; CAAP reported via Manila Bulletin; Manila airport operator; GASTAT via SPA; Korea KAC-derived CC BY 4.0 secondary table; Oman NCSI annual sums. See audit.
 iata	passengers	year	source
 ATL	106302208	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
 DXB	95192160	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
@@ -51,7 +52,7 @@ SEA	52715181	2025	wikidata-p3872-2026-12-07
 PHX	51618649	2025	wikidata-p3872-2026-12-07
 FCO	50859561	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIRF
 HGH	50459018	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
-MNL	50356465	2024	wikidata-p3872-2026-12-07
+MNL	52020000	2025	https://newnaia.com.ph/about-us/news/naia-closes-2025-with-highest-passenger-traffic-on-record
 SHA	50151025	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 KMG	49705725	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 EWR	49160546	2023	wikidata-p3872-2026-12-07
@@ -64,15 +65,15 @@ BOS	43236013	2025	wikidata-p3872-2026-12-07
 SVO	43130000	2025	wikidata-p3872-2026-12-07
 BLR	43817465	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf
 MUC	41568000	2024	wikidata-p3872-2026-12-07
-LGW	40899000	2023	wikidata-p3872-2026-12-07
+LGW	42771000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 SGN	39859384	2024	wikidata-p3872-2026-12-07
 NRT	41140408	2025	https://data-bake.com/data/airport-passengers-trend/
 AYT	39000664	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAI
-JED	37540861	2019	wikidata-p3872-2026-12-07
+JED	53500000	2025	https://www.spa.gov.sa/fa/N2588698
 BOG	36478591	2022	wikidata-p3872-2026-12-07
 MSP	36071627	2025	wikidata-p3872-2026-12-07
 DOH	35734243	2022	wikidata-p3872-2026-12-07
-GRU	34393588	2022	wikidata-p3872-2026-12-07
+GRU	47076587	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 PMI	33806263	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 CTU	33518945	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 DTW	33372682	2025	wikidata-p3872-2026-12-07
@@ -89,9 +90,9 @@ NKG	31378166	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_
 CAI	31137557	2025	wikidata-p3872-2026-12-07
 KIX	34062645	2025	https://data-bake.com/data/airport-passengers-trend/
 PHL	30136790	2025	wikidata-p3872-2026-12-07
-CJU	29703662	2022	wikidata-p3872-2026-12-07
+CJU	29806982	2025	https://worldtopindex.com/south-korea/airports
 HAN	29200000	2019	wikidata-p3872-2026-12-07
-RUH	29084238	2019	wikidata-p3872-2026-12-07
+RUH	40800000	2025	https://www.spa.gov.sa/fa/N2588698
 IAD	29008839	2025	wikidata-p3872-2026-12-07
 SYD	28983874	2022	wikidata-p3872-2026-12-07
 SLC	28158007	2025	wikidata-p3872-2026-12-07
@@ -107,7 +108,7 @@ BWI	25215520	2025	wikidata-p3872-2026-12-07
 SCL	26500000	2025	https://concesiones.mop.gob.cl/aeropuerto-arturo-merino-benitez-recibio-reconocimiento-por-ser-el-de-mayor-puntualidad-a-nivel-mundial/
 DCA	24889473	2025	wikidata-p3872-2026-12-07
 TPA	24811253	2025	wikidata-p3872-2026-12-07
-GMP	24524065	2022	wikidata-p3872-2026-12-07
+GMP	22962089	2025	https://worldtopindex.com/south-korea/airports
 TXL	24227570	2019	wikidata-p3872-2026-12-07
 WAW	24082472	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf
 CTS	25849752	2025	https://data-bake.com/data/airport-passengers-trend/
@@ -161,14 +162,14 @@ KBP	15260281	2019	wikidata-p3872-2026-12-07
 ITM	16175048	2025	https://data-bake.com/data/airport-passengers-trend/
 THR	14931798	2019	wikidata-p3872-2026-12-07
 HAM	14770495	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDH
-GIG	14443884	2024	wikidata-p3872-2026-12-07
+GIG	17836134	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 ESB	13926576	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAC
 SMF	13912718	2025	wikidata-p3872-2026-12-07
 HOU	13908466	2023	wikidata-p3872-2026-12-07
 DME	13860000	2025	wikidata-p3872-2026-12-07
 XIY	48535594	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 NNG	13502293	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
-BSB	13471797	2022	wikidata-p3872-2026-12-07
+BSB	16675786	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 HEW	13347914	2000	wikidata-p3872-2026-12-07
 MTY	15623275	2025	https://www.sec.gov/Archives/edgar/data/1378239/000110465926051987/omab-20251231x20f.htm
 LTN	13322236	2022	wikidata-p3872-2026-12-07
@@ -189,7 +190,7 @@ CTA	12356128	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0
 TIJ	12650026	2025	https://www.sec.gov/Archives/edgar/data/1347557/000119312526161714/pac-20251231.htm
 SJU	12197553	2023	wikidata-p3872-2026-12-07
 NCE	15219575	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFMN
-VCP	11917144	2022	wikidata-p3872-2026-12-07
+VCP	13198612	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 EZE	12002000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 MED	11891855	2025	wikidata-p3872-2026-12-07
 VCE	11836223	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIPZ
@@ -202,8 +203,8 @@ SXF	11417435	2019	wikidata-p3872-2026-12-07
 SNA	11369865	2025	wikidata-p3872-2026-12-07
 SJW	12014301	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 HET	12722692	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
-EDI	11261873	2022	wikidata-p3872-2026-12-07
-DMM	11168383	2019	wikidata-p3872-2026-12-07
+EDI	16979000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
+DMM	13700000	2025	https://www.spa.gov.sa/fa/N2588698
 HAK	26851102	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 BLQ	11207940	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIPE
 LIN	11118379	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIML
@@ -215,13 +216,13 @@ SJC	10675167	2025	wikidata-p3872-2026-12-07
 NGO	11643095	2025	https://data-bake.com/data/airport-passengers-trend/
 IND	10616093	2025	wikidata-p3872-2026-12-07
 KHN	11936032	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
-SDU	10187401	2022	wikidata-p3872-2026-12-07
+SDU	6184233	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 CMB	10139253	2025	wikidata-p3872-2026-12-07
 XMN	29193712	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 RSW	10069839	2023	wikidata-p3872-2026-12-07
 CGN	10047440	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDK
 URC	29179737	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
-PUS	10027097	2022	wikidata-p3872-2026-12-07
+PUS	16949787	2025	https://worldtopindex.com/south-korea/airports
 CLE	10003833	2025	wikidata-p3872-2026-12-07
 CXR	10000000	2019	wikidata-p3872-2026-12-07
 PIT	9848440	2025	wikidata-p3872-2026-12-07
@@ -233,7 +234,7 @@ CNX	9500000	2025	https://www.caat.or.th/wp-content/uploads/2026/06/CAAT-%E0%B8%A
 SYX	22685734	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 HRB	24650717	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 BKI	8881019	2025	https://www.mot.gov.my/en/Statistik%20Udara/2025%204%20-%20SUKU%20IV%202025/JADUAL%204.4%20JUMLAH%20PENUMPANG%20YANG%20DIKENDALIKAN%20MENGIKUT%20LAPANGAN%20TERBANG%20%28TIDAK%20TERMASUK%20PENUMPANG%20TRANSIT%29%2C%20MALAYSIA%2C%20SUKU%20KEEMPAT%2C%202025.pdf
-CNF	9428651	2022	wikidata-p3872-2026-12-07
+CNF	13183042	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 SHE	24938062	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 CGO	29191990	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 OAK	9210509	2025	wikidata-p3872-2026-12-07
@@ -291,10 +292,10 @@ BAH	6900000	2022	wikidata-p3872-2026-12-07
 FUE	6886938	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 EIN	7018660	2025	https://www.cbs.nl/en-gb/figures/detail/37478eng
 PVR	6947728	2025	https://www.sec.gov/Archives/edgar/data/1347557/000119312526161714/pac-20251231.htm
-POA	6654062	2022	wikidata-p3872-2026-12-07
+POA	7450851	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 BGO	6512311	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENBR
 GLA	6516029	2022	wikidata-p3872-2026-12-07
-SSA	6504908	2022	wikidata-p3872-2026-12-07
+SSA	8074000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 BTH	6500000	2018	wikidata-p3872-2026-12-07
 TUN	6441886	2019	wikidata-p3872-2026-12-07
 ONT	6430033	2023	wikidata-p3872-2026-12-07
@@ -302,7 +303,7 @@ DLC	19787716	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_
 TSA	5624611	2025	https://www.tafla.org.tw/Upload/File/%E6%B0%91%E8%88%AA%E5%B1%80114%E5%B9%B4%E5%A0%B1.pdf#page=34
 BDL	6248165	2023	wikidata-p3872-2026-12-07
 LCA	9896920	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=CY_LCLK
-BUR	6034729	2023	wikidata-p3872-2026-12-07
+BUR	6374000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 KCH	5763279	2025	https://www.mot.gov.my/en/Statistik%20Udara/2025%204%20-%20SUKU%20IV%202025/JADUAL%204.4%20JUMLAH%20PENUMPANG%20YANG%20DIKENDALIKAN%20MENGIKUT%20LAPANGAN%20TERBANG%20%28TIDAK%20TERMASUK%20PENUMPANG%20TRANSIT%29%2C%20MALAYSIA%2C%20SUKU%20KEEMPAT%2C%202025.pdf
 PSA	5991608	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIRP
 SKG	7951983	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGTS
@@ -311,7 +312,7 @@ RHO	7078253	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/
 MLA	10070972	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=MT_LMML
 TSN	19862196	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 NTE	7175680	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFRS
-FOR	5778038	2022	wikidata-p3872-2026-12-07
+FOR	6111389	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 HAV	5713859	2017	wikidata-p3872-2026-12-07
 OOL	5708687	2022	wikidata-p3872-2026-12-07
 BOD	5860636	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFBD
@@ -328,7 +329,7 @@ KZN	5380000	2025	wikidata-p3872-2026-12-07
 HAJ	5332850	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDV
 CHS	5322147	2022	wikidata-p3872-2026-12-07
 ABQ	5310976	2023	wikidata-p3872-2026-12-07
-SDQ	5287206	2023	wikidata-p3872-2026-12-07
+SDQ	5305000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 MBJ	5267823	2023	wikidata-p3872-2026-12-07
 CAG	5286718	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIEE
 BOI	5229399	2025	wikidata-p3872-2026-12-07
@@ -342,7 +343,7 @@ OMA	5026639	2023	wikidata-p3872-2026-12-07
 TRN	5038916	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIMF
 KGD	5000000	2025	wikidata-p3872-2026-12-07
 BUF	4961000	2024	wikidata-p3872-2026-12-07
-CWB	4930211	2022	wikidata-p3872-2026-12-07
+CWB	6171434	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 RIC	4922994	2025	wikidata-p3872-2026-12-07
 RNO	4912900	2025	wikidata-p3872-2026-12-07
 RAK	4903681	2022	wikidata-p3872-2026-12-07
@@ -350,7 +351,7 @@ WRO	4900876	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotni
 UFA	4900000	2025	wikidata-p3872-2026-12-07
 ORF	4892594	2025	wikidata-p3872-2026-12-07
 ECN	4842120	2024	wikidata-p3872-2026-12-07
-BFS	4818214	2022	wikidata-p3872-2026-12-07
+BFS	6681000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 MEM	4751026	2025	wikidata-p3872-2026-12-07
 YOW	4732563	2025	https://doi.org/10.25318/2310025301-eng
 GYD	4730000	2019	wikidata-p3872-2026-12-07
@@ -426,9 +427,9 @@ KRT	3492097	2017	wikidata-p3872-2026-12-07
 LPL	3490655	2022	wikidata-p3872-2026-12-07
 SAL	3442739	2022	wikidata-p3872-2026-12-07
 PQC	3400000	2018	wikidata-p3872-2026-12-07
-BEL	3393571	2022	wikidata-p3872-2026-12-07
+BEL	3948931	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 HUZ	3365186	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
-FLN	3341998	2022	wikidata-p3872-2026-12-07
+FLN	5104747	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 PSP	3307140	2025	wikidata-p3872-2026-12-07
 HDY	3290000	2025	https://www.caat.or.th/wp-content/uploads/2026/06/CAAT-%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%B3%E0%B8%9B%E0%B8%B5-2568_50M_U.pdf#page=41
 KNO	3291554	2022	wikidata-p3872-2026-12-07
@@ -444,7 +445,7 @@ TUL	3190090	2025	wikidata-p3872-2026-12-07
 EMA	3188602	2022	wikidata-p3872-2026-12-07
 PFO	3833031	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=CY_LCPH
 TZX	3874593	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCG
-CJJ	3174649	2022	wikidata-p3872-2026-12-07
+CJJ	4669956	2025	https://worldtopindex.com/south-korea/airports
 BDS	3467702	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIBR
 OLB	4150363	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIEO
 SFB	3166417	2025	wikidata-p3872-2026-12-07
@@ -452,11 +453,11 @@ KMI	3354099	2025	https://data-bake.com/data/airport-passengers-trend/
 ZAG	4684727	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=HR_LDZA
 ZHA	3122262	2025	wikidata-p3872-2026-12-07
 YNT	8036554	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
-ILO	3101280	2025	wikidata-p3872-2026-12-07
+ILO	3100000	2025	https://mb.com.ph/2026/05/18/local-philippine-airports-lost-millions-of-passengers-in-2025
 ADA	3085048	2024	wikidata-p3872-2026-12-07
 GZT	3068199	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAJ
 ROV	3060000	2019	wikidata-p3872-2026-12-07
-GYN	3058473	2022	wikidata-p3872-2026-12-07
+GYN	3891289	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 BHM	3032150	2019	wikidata-p3872-2026-12-07
 BAQ	3030937	2022	wikidata-p3872-2026-12-07
 SYZ	3011211	2019	wikidata-p3872-2026-12-07
@@ -472,7 +473,7 @@ ALB	2992984	2019	wikidata-p3872-2026-12-07
 VRN	4008002	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIPX
 NGS	3215977	2025	https://data-bake.com/data/airport-passengers-trend/
 LIS	36083879	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=PT_LPPT
-CGB	2946878	2022	wikidata-p3872-2026-12-07
+CGB	2517098	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 LGK	2911080	2025	https://www.mot.gov.my/en/Statistik%20Udara/2025%204%20-%20SUKU%20IV%202025/JADUAL%204.4%20JUMLAH%20PENUMPANG%20YANG%20DIKENDALIKAN%20MENGIKUT%20LAPANGAN%20TERBANG%20%28TIDAK%20TERMASUK%20PENUMPANG%20TRANSIT%29%2C%20MALAYSIA%2C%20SUKU%20KEEMPAT%2C%202025.pdf
 POS	2923003	2019	wikidata-p3872-2026-12-07
 SPU	3847716	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=HR_LDSP
@@ -485,13 +486,13 @@ MDC	2819640	2018	wikidata-p3872-2026-12-07
 RMF	2817308	2025	wikidata-p3872-2026-12-07
 ACC	2805347	2022	wikidata-p3872-2026-12-07
 KGS	3172820	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGKO
-DVO	2769546	2022	wikidata-p3872-2026-12-07
+DVO	4390000	2025	https://mb.com.ph/2026/05/18/local-philippine-airports-lost-millions-of-passengers-in-2025
 RVI	2766000	2017	wikidata-p3872-2026-12-07
 TJM	2760338	2025	wikidata-p3872-2026-12-07
 TLL	3472035	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EE_EETN
 JTR	2413526	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGSR
 MZG	2401323	2025	https://www.tafla.org.tw/Upload/File/%E6%B0%91%E8%88%AA%E5%B1%80114%E5%B9%B4%E5%A0%B1.pdf#page=34
-MAO	2728418	2022	wikidata-p3872-2026-12-07
+MAO	3356000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 AUA	2677882	2022	wikidata-p3872-2026-12-07
 FAT	2672881	2024	wikidata-p3872-2026-12-07
 PEI	2656011	2022	wikidata-p3872-2026-12-07
@@ -509,7 +510,7 @@ LXA	6284823	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_C
 KHV	2580000	2025	wikidata-p3872-2026-12-07
 NJF	2579355	2019	wikidata-p3872-2026-12-07
 GSP	2563853	2023	wikidata-p3872-2026-12-07
-VIX	2563269	2022	wikidata-p3872-2026-12-07
+VIX	3494051	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 ROC	2553286	2019	wikidata-p3872-2026-12-07
 SYR	2543744	2019	wikidata-p3872-2026-12-07
 KNH	2149727	2025	https://www.tafla.org.tw/Upload/File/%E6%B0%91%E8%88%AA%E5%B1%80114%E5%B9%B4%E5%A0%B1.pdf#page=34
@@ -540,7 +541,7 @@ ASR	2765765	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/
 CJS	2132786	2025	https://www.sec.gov/Archives/edgar/data/1378239/000110465926051987/omab-20251231x20f.htm
 ABJ	2271700	2019	wikidata-p3872-2026-12-07
 SZB	1853569	2025	https://www.mot.gov.my/en/Statistik%20Udara/2025%204%20-%20SUKU%20IV%202025/JADUAL%204.4%20JUMLAH%20PENUMPANG%20YANG%20DIKENDALIKAN%20MENGIKUT%20LAPANGAN%20TERBANG%20%28TIDAK%20TERMASUK%20PENUMPANG%20TRANSIT%29%2C%20MALAYSIA%2C%20SUKU%20KEEMPAT%2C%202025.pdf
-TAE	2255883	2022	wikidata-p3872-2026-12-07
+TAE	3579195	2025	https://worldtopindex.com/south-korea/airports
 IAS	2242921	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=RO_LRIA
 KOW	2235615	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 ORK	3459216	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IE_EICK
@@ -565,7 +566,7 @@ OVD	2051514	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&
 TAK	2238459	2025	https://data-bake.com/data/airport-passengers-trend/
 YTZ	2036000	2023	wikidata-p3872-2026-12-07
 KOE	2033039	2018	wikidata-p3872-2026-12-07
-BPS	2008507	2022	wikidata-p3872-2026-12-07
+BPS	2568048	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 EBB	2008230	2019	wikidata-p3872-2026-12-07
 PEE	2000000	2025	wikidata-p3872-2026-12-07
 YYJ	1986057	2025	wikidata-p3872-2026-12-07
@@ -575,7 +576,7 @@ PNH	1970000	2022	wikidata-p3872-2026-12-07
 DJE	1969043	2012	wikidata-p3872-2026-12-07
 DKR	1965223	2017	wikidata-p3872-2026-12-07
 ABZ	1959883	2022	wikidata-p3872-2026-12-07
-NVT	1953814	2022	wikidata-p3872-2026-12-07
+NVT	2300000	2025	https://aeroportos.motiva.com.br/noticias/2026/janeiro/motiva-aeroportos-cresce-6--e-registra-mais-de-48-milhoes-de-pas/
 ORN	1938373	2017	wikidata-p3872-2026-12-07
 ECP	1937224	2025	wikidata-p3872-2026-12-07
 EBL	1909785	2019	wikidata-p3872-2026-12-07
@@ -669,8 +670,8 @@ TLC	1520255	2023	wikidata-p3872-2026-12-07
 PLZ	1519612	2024	wikidata-p3872-2026-12-07
 AMQ	1517688	2018	wikidata-p3872-2026-12-07
 YXE	1516840	2025	wikidata-p3872-2026-12-07
-MCT	1507454	2019	wikidata-p3872-2026-12-07
-IGU	1505636	2022	wikidata-p3872-2026-12-07
+MCT	13157559	2025	https://api.ncsi.gov.om/uploads/pdfs/statistical_year_book_2026___issue_54_1778134524.pdf#page=177
+IGU	2300000	2025	https://aeroportos.motiva.com.br/noticias/2026/janeiro/motiva-aeroportos-cresce-6--e-registra-mais-de-48-milhoes-de-pas/
 JNG	1503617	2025	wikidata-p3872-2026-12-07
 UIH	1500000	2017	wikidata-p3872-2026-12-07
 OSS	1499561	2019	wikidata-p3872-2026-12-07
@@ -679,13 +680,13 @@ MCY	1493435	2022	wikidata-p3872-2026-12-07
 BRE	1991086	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDW
 MDT	1492738	2019	wikidata-p3872-2026-12-07
 ZIA	1490000	2024	wikidata-p3872-2026-12-07
-TAC	1489803	2022	wikidata-p3872-2026-12-07
+TAC	1650000	2025	https://mb.com.ph/2026/05/18/local-philippine-airports-lost-millions-of-passengers-in-2025
 AKL	1489455	2022	wikidata-p3872-2026-12-07
 BIA	1529936	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFKB
 MBA	1485000	2019	wikidata-p3872-2026-12-07
 EYW	1477226	2025	wikidata-p3872-2026-12-07
 NST	1170000	2025	https://www.caat.or.th/wp-content/uploads/2026/06/CAAT-%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%B3%E0%B8%9B%E0%B8%B5-2568_50M_U.pdf#page=41
-CUR	1465061	2022	wikidata-p3872-2026-12-07
+CUR	2400000	2025	https://aeroportos.motiva.com.br/noticias/2026/janeiro/motiva-aeroportos-cresce-6--e-registra-mais-de-48-milhoes-de-pas/
 UUS	1460000	2025	wikidata-p3872-2026-12-07
 KMQ	1509415	2025	https://data-bake.com/data/airport-passengers-trend/
 TSR	1458022	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=RO_LRTR
@@ -703,7 +704,7 @@ GOJ	1400000	2025	wikidata-p3872-2026-12-07
 VSA	1447408	2025	https://www.sec.gov/Archives/edgar/data/1123452/000110465926001361/tm262296d1_ex99-1.htm
 YTY	4163596	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 DAM	1392699	2025	wikidata-p3872-2026-12-07
-SLZ	1387827	2022	wikidata-p3872-2026-12-07
+SLZ	1800000	2025	https://aeroportos.motiva.com.br/noticias/2026/janeiro/motiva-aeroportos-cresce-6--e-registra-mais-de-48-milhoes-de-pas/
 MHT	1381518	2025	wikidata-p3872-2026-12-07
 MLM	1508056	2025	https://www.sec.gov/Archives/edgar/data/1347557/000119312526161714/pac-20251231.htm
 SJJ	1377348	2022	wikidata-p3872-2026-12-07
@@ -716,9 +717,9 @@ MAF	1344764	2019	wikidata-p3872-2026-12-07
 CID	1344386	2019	wikidata-p3872-2026-12-07
 HRK	1340000	2019	wikidata-p3872-2026-12-07
 OKJ	1470690	2025	https://data-bake.com/data/airport-passengers-trend/
-SID	1336994	2024	wikidata-p3872-2026-12-07
+SID	1588000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 MLG	1332000	2018	wikidata-p3872-2026-12-07
-BCD	1322149	2022	wikidata-p3872-2026-12-07
+BCD	2080000	2025	https://mb.com.ph/2026/05/18/local-philippine-airports-lost-millions-of-passengers-in-2025
 FEZ	1319192	2022	wikidata-p3872-2026-12-07
 EOH	1193558	2025	https://www.sec.gov/Archives/edgar/data/1123452/000110465926001361/tm262296d1_ex99-1.htm
 SPC	1533415	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
@@ -765,10 +766,10 @@ SPN	1139024	2019	wikidata-p3872-2026-12-07
 XFN	1899754	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 VGO	1114810	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 AKJ	1223151	2025	https://data-bake.com/data/airport-passengers-trend/
-LIR	1125000	2018	wikidata-p3872-2026-12-07
+LIR	1974000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 FAI	1124840	2019	wikidata-p3872-2026-12-07
 KIJ	1143193	2025	https://data-bake.com/data/airport-passengers-trend/
-PPS	1121373	2022	wikidata-p3872-2026-12-07
+PPS	2020000	2025	https://mb.com.ph/2026/05/18/local-philippine-airports-lost-millions-of-passengers-in-2025
 YBP	1119552	2022	wikidata-p3872-2026-12-07
 BMA	27853	2025	https://data.riksdagen.se/dokument/HEB360
 BTU	1002257	2025	https://www.mot.gov.my/en/Statistik%20Udara/2025%204%20-%20SUKU%20IV%202025/JADUAL%204.4%20JUMLAH%20PENUMPANG%20YANG%20DIKENDALIKAN%20MENGIKUT%20LAPANGAN%20TERBANG%20%28TIDAK%20TERMASUK%20PENUMPANG%20TRANSIT%29%2C%20MALAYSIA%2C%20SUKU%20KEEMPAT%2C%202025.pdf
@@ -947,7 +948,7 @@ SEN	719513	2025	wikidata-p3872-2026-12-07
 SLP	834795	2025	https://www.sec.gov/Archives/edgar/data/1378239/000110465926051987/omab-20251231x20f.htm
 FCA	712908	2019	wikidata-p3872-2026-12-07
 MLI	711252	2019	wikidata-p3872-2026-12-07
-PVH	710414	2022	wikidata-p3872-2026-12-07
+PVH	638000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 NOC	945862	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IE_EIKN
 MKW	708923	2018	wikidata-p3872-2026-12-07
 NSI	706868	2018	wikidata-p3872-2026-12-07
@@ -976,7 +977,7 @@ CZM	646606	2025	https://www.sec.gov/Archives/edgar/data/1123452/0001104659260013
 NNY	1036774	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
 VCL	673000	2017	wikidata-p3872-2026-12-07
 WMT	1221929	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_China#2025_final_statistics
-RAI	669697	2024	wikidata-p3872-2026-12-07
+RAI	753000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 LSC	668428	2022	wikidata-p3872-2026-12-07
 EZS	1104710	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCA
 MLX	849945	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAT
@@ -996,7 +997,7 @@ YIN	3454959	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_C
 YGJ	735625	2025	https://data-bake.com/data/airport-passengers-trend/
 OBO	694945	2025	https://data-bake.com/data/airport-passengers-trend/
 NAJ	646000	2019	wikidata-p3872-2026-12-07
-POP	645064	2022	wikidata-p3872-2026-12-07
+POP	818000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 RNS	506159	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFRN
 SJP	641467	2022	wikidata-p3872-2026-12-07
 GNY	1059935	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCS
@@ -1004,7 +1005,7 @@ BNK	639313	2022	wikidata-p3872-2026-12-07
 JMU	638982	2022	wikidata-p3872-2026-12-07
 AXM	637844	2022	wikidata-p3872-2026-12-07
 BLI	633386	2022	wikidata-p3872-2026-12-07
-ACY	632691	2022	wikidata-p3872-2026-12-07
+ACY	847000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 UVF	632478	2017	wikidata-p3872-2026-12-07
 OUL	547743	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FI_EFOU
 SOU	631329	2022	wikidata-p3872-2026-12-07
@@ -1017,7 +1018,7 @@ DUD	626619	2022	wikidata-p3872-2026-12-07
 BIS	623236	2019	wikidata-p3872-2026-12-07
 HAU	571683	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENHD
 OUA	619370	2019	wikidata-p3872-2026-12-07
-BVC	617595	2024	wikidata-p3872-2026-12-07
+BVC	670000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 BUS	616885	2022	wikidata-p3872-2026-12-07
 ASE	616286	2019	wikidata-p3872-2026-12-07
 UME	721355	2025	https://data.riksdagen.se/dokument/HEB360
@@ -1229,7 +1230,7 @@ FUO	1460420	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_C
 RTB	371657	2016	wikidata-p3872-2026-12-07
 LET	370277	2022	wikidata-p3872-2026-12-07
 SBT	369819	2018	wikidata-p3872-2026-12-07
-BVB	369482	2022	wikidata-p3872-2026-12-07
+BVB	406000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 DQA	368948	2022	wikidata-p3872-2026-12-07
 YXY	368238	2019	wikidata-p3872-2026-12-07
 PUF	234980	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFBP
@@ -1275,8 +1276,8 @@ FDH	226429	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/d
 DNK	338888	2019	wikidata-p3872-2026-12-07
 KTT	447769	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FI_EFKT
 MSJ	375049	2025	https://data-bake.com/data/airport-passengers-trend/
-RBR	336623	2022	wikidata-p3872-2026-12-07
-OHS	336235	2018	wikidata-p3872-2026-12-07
+RBR	507000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
+OHS	18637	2025	https://api.ncsi.gov.om/uploads/pdfs/statistical_year_book_2026___issue_54_1778134524.pdf#page=177
 LAN	333952	2019	wikidata-p3872-2026-12-07
 LNK	333422	2019	wikidata-p3872-2026-12-07
 TTT	257611	2025	https://www.tafla.org.tw/Upload/File/%E6%B0%91%E8%88%AA%E5%B1%80114%E5%B9%B4%E5%A0%B1.pdf#page=34
@@ -1332,7 +1333,7 @@ AZO	302508	2019	wikidata-p3872-2026-12-07
 KGI	302281	2022	wikidata-p3872-2026-12-07
 CFR	305767	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFRK
 ZQZ	301263	2022	wikidata-p3872-2026-12-07
-VXE	300681	2024	wikidata-p3872-2026-12-07
+VXE	354000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 SCN	307223	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDR
 SLY	298104	2018	wikidata-p3872-2026-12-07
 BRO	298000	2023	wikidata-p3872-2026-12-07
@@ -1528,7 +1529,7 @@ REG	986304	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/d
 SCK	202312	2019	wikidata-p3872-2026-12-07
 CDE	201728	2022	wikidata-p3872-2026-12-07
 CLQ	201243	2023	wikidata-p3872-2026-12-07
-SLL	201116	2019	wikidata-p3872-2026-12-07
+SLL	1702120	2025	https://api.ncsi.gov.om/uploads/pdfs/statistical_year_book_2026___issue_54_1778134524.pdf#page=177
 YUM	200960	2019	wikidata-p3872-2026-12-07
 QSF	200578	2019	wikidata-p3872-2026-12-07
 RNN	148860	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DK_EKRN
@@ -1809,7 +1810,7 @@ CSG	104702	2019	wikidata-p3872-2026-12-07
 IFO	104700	2019	wikidata-p3872-2026-12-07
 TUI	104678	2019	wikidata-p3872-2026-12-07
 ASW	104033	2022	wikidata-p3872-2026-12-07
-JBQ	103901	2022	wikidata-p3872-2026-12-07
+JBQ	42000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 HOV	158546	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENOV
 GTR	103364	2019	wikidata-p3872-2026-12-07
 RTE	103337	2022	wikidata-p3872-2026-12-07
@@ -2012,7 +2013,7 @@ DIB	829530	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Ann
 YVP	63422	2020	wikidata-p3872-2026-12-07
 DMB	63261	2018	wikidata-p3872-2026-12-07
 BEF	63200	2015	wikidata-p3872-2026-12-07
-AZS	63094	2022	wikidata-p3872-2026-12-07
+AZS	95000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 YYB	63025	2013	wikidata-p3872-2026-12-07
 PET	62995	2022	wikidata-p3872-2026-12-07
 FTU	62740	2018	wikidata-p3872-2026-12-07
@@ -2106,7 +2107,7 @@ BKG	51166	2019	wikidata-p3872-2026-12-07
 VSG	51100	2012	wikidata-p3872-2026-12-07
 BYO	50656	2022	wikidata-p3872-2026-12-07
 CFN	50530	2024	wikidata-p3872-2026-12-07
-DQM	50505	2018	wikidata-p3872-2026-12-07
+DQM	60893	2025	https://api.ncsi.gov.om/uploads/pdfs/statistical_year_book_2026___issue_54_1778134524.pdf#page=177
 OND	50407	2019	wikidata-p3872-2026-12-07
 SXZ	65517	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCL
 GCK	50146	2019	wikidata-p3872-2026-12-07
@@ -2220,7 +2221,7 @@ MJZ	39253	2019	wikidata-p3872-2026-12-07
 HIW	39225	2010	wikidata-p3872-2026-12-07
 UCB	39172	2022	wikidata-p3872-2026-12-07
 ERL	39059	2022	wikidata-p3872-2026-12-07
-KOS	39000	2022	wikidata-p3872-2026-12-07
+KOS	172000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 RVE	38901	2022	wikidata-p3872-2026-12-07
 RJA	579059	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf
 CDV	38776	2019	wikidata-p3872-2026-12-07
@@ -3075,7 +3076,7 @@ KEM	34829	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/da
 SUS	3436	2019	wikidata-p3872-2026-12-07
 ECR	3429	2019	wikidata-p3872-2026-12-07
 CER	3402	2022	wikidata-p3872-2026-12-07
-NCY	3387	2019	wikidata-p3872-2026-12-07
+NCY	4000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 ADH	3340	2017	wikidata-p3872-2026-12-07
 FKL	3338	2019	wikidata-p3872-2026-12-07
 OUI	3328	2022	wikidata-p3872-2026-12-07
