@@ -1174,7 +1174,7 @@ flaming-mountains-turpan	Flaming Mountains Turpan	CHN	NATURAL_SITE	nomination:ed
 flores-poco-da-ribeira-do-ferreiro	Flores Poço da Ribeira do Ferreiro	PRT	NATURAL_SITE	nomination:editorial						
 florianopolis-lagoinha-do-leste	Florianópolis Lagoinha do Leste	BRA	NATURAL_SITE	nomination:editorial						
 flowerpot-island	Flowerpot Island	CAN	NATURAL_SITE	nomination:editorial						
-fly-geyser	Fly Geyser	USA	NATURAL_SITE	nomination:editorial						
+fly-geyser	Fly Geyser	USA	NATURAL_SITE	https://travelnevada.com/outdoor-recreation/fly-geyser/						
 fogo-island	Fogo Island	CAN	NATURAL_SITE	nomination:editorial						
 fontainhas-panjim	Fontainhas Panjim	IND	LANDMARK	nomination:editorial						
 forillon-national-park	Forillon National Park	CAN	NATURAL_SITE	nomination:editorial						
@@ -1278,7 +1278,7 @@ gettysburg-battlefield	Gettysburg Battlefield	USA	LANDMARK	https://www.nps.gov/g
 ghandruk-village	Ghandruk Village	NPL	NATURAL_SITE	nomination:editorial						
 ghibli-museum	Ghibli Museum	JPN	LANDMARK	nomination:editorial						
 ghoom-monastery	Ghoom Monastery	IND	LANDMARK	nomination:editorial						
-giant-s-causeway	Giant's Causeway	GBR	NATURAL_SITE	nomination:editorial						
+giant-s-causeway	Giant's Causeway	GBR	NATURAL_SITE	https://www.nationaltrust.org.uk/visit/northern-ireland/giants-causeway/giants-causeway-blue-trail						
 giant-wild-goose-pagoda	Giant Wild Goose Pagoda	CHN	LANDMARK	nomination:editorial						
 gilindire-cave	Gilindire Cave	TUR	NATURAL_SITE	nomination:editorial						
 ginga-and-ryusei-falls	Ginga and Ryusei Falls	JPN	NATURAL_SITE	nomination:editorial						
@@ -1585,7 +1585,7 @@ huaca-pucllana	Huaca Pucllana	PER	LANDMARK	nomination:editorial
 huacachina-oasis	Huacachina Oasis	PER	NATURAL_SITE	nomination:editorial						
 huangguoshu-waterfall	Huangguoshu Waterfall	CHN	WATERFALL	https://whc.unesco.org/en/tentativelists/6380/						
 huanghe-delta-wetlands	Huanghe Delta Wetlands	CHN	NATURAL_SITE	nomination:editorial						
-huanglong-travertine-pools	Huanglong Travertine Pools	CHN	NATURAL_SITE	nomination:editorial						
+huanglong-travertine-pools	Huanglong Travertine Pools	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/638/						
 huaqing-palace	Huaqing Palace	CHN	LANDMARK	nomination:editorial						
 huascaran	Huascarán	PER	NATURAL_SITE	nomination:editorial						
 huashan-plank-walk	Huashan Plank Walk	CHN	NATURAL_SITE	nomination:editorial						
@@ -1815,6 +1815,7 @@ jurua-river	Juruá River	BRA	NATURAL_SITE	nomination:editorial
 juta-chaukhi-pass	Juta Chaukhi Pass	GEO	NATURAL_SITE	nomination:editorial						
 juwangsan-waterfalls	Juwangsan Waterfalls	KOR	NATURAL_SITE	nomination:editorial						
 ka-ena-point	Kaʻena Point	USA	NATURAL_SITE	nomination:editorial						
+kaali-main-crater	Kaali Main Meteorite Crater	EST	NATURAL_SITE	https://rmk.ee/en/exploring-nature/where-to-go/kaali-meteorite-crater/	Kaali Crater					
 kaas-plateau	Kaas Plateau	IND	NATURAL_SITE	nomination:editorial						
 kaaterskill-falls	Kaaterskill Falls	USA	NATURAL_SITE	nomination:editorial						
 kabah	Kabah	MEX	LANDMARK	nomination:editorial						
@@ -3859,7 +3860,7 @@ suwon-hwaseong-fortress	Suwon Hwaseong Fortress	KOR	LANDMARK	nomination:editoria
 suzdal-kremlin	Suzdal Kremlin	RUS	LANDMARK	nomination:editorial						
 suzhou-humble-administrator-s-garden	Suzhou Humble Administrator's Garden	CHN	LANDMARK	nomination:editorial						
 svaneti-koruldi-lakes	Svaneti Koruldi Lakes	GEO	NATURAL_SITE	nomination:editorial						
-svartifoss	Svartifoss	ISL	NATURAL_SITE	nomination:editorial						
+svartifoss	Svartifoss	ISL	WATERFALL	https://www.visiticeland.com/article/hiking-in-iceland/						
 swat-mahodand-lake	Swat Mahodand Lake	PAK	NATURAL_SITE	nomination:editorial						
 swayambhunath-stupa	Swayambhunath Stupa	NPL	LANDMARK	nomination:editorial						
 syntheri-rocks	Syntheri Rocks	IND	NATURAL_SITE	nomination:editorial						
@@ -4160,6 +4161,7 @@ umajalanta-cave	Umajalanta Cave	BOL	NATURAL_SITE	nomination:editorial
 umananda-peacock-island	Umananda Peacock Island	IND	NATURAL_SITE	nomination:editorial						
 umananda-temple	Umananda Temple	IND	LANDMARK	nomination:editorial						
 umeda-sky-building	Umeda Sky Building	JPN	LANDMARK	nomination:editorial						
+umi-jigoku	Umi Jigoku (Sea Hell)	JPN	NATURAL_SITE	https://www.japan.travel/en/experiences-in-japan/2934/	Umi-jigoku					
 umiam-lake	Umiam Lake	IND	NATURAL_SITE	nomination:editorial						
 umling-la-pass	Umling La Pass	IND	NATURAL_SITE	nomination:editorial						
 umrangso-panimur-falls	Umrangso Panimur Falls	IND	NATURAL_SITE	nomination:editorial						
