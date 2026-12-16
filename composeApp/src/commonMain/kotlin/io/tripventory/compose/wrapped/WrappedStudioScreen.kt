@@ -44,6 +44,7 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.StepDateRangeField
 import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.encodePng
 import io.tripventory.compose.motion.CollectorPreviewContent
@@ -85,6 +86,7 @@ internal fun WrappedStudioScreen(
     var typing by remember { mutableStateOf(false) }
     var coverDomains by remember(input) { mutableStateOf<Set<AtlasRingDomain>?>(null) }
     var pendingKind by remember { mutableStateOf(initialKind) }
+    var studioTab by remember { mutableStateOf(WrappedStudioTab.CARDS) }
     val saveFile = rememberSaveBinaryFile()
     val saveFiles = rememberSaveBinaryFiles()
     val years = remember(input) { input.flights.map { it.year }.distinct().sortedDescending() }
@@ -122,7 +124,9 @@ internal fun WrappedStudioScreen(
         // The key handler sits before (outside) focusable(), so it also sees keys while the Column itself holds the focus.
         Modifier.fillMaxWidth().testTag("wrapped-studio")
             .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown || slides.isEmpty() || typing) return@onKeyEvent false
+                if (event.type != KeyEventType.KeyDown || typing) return@onKeyEvent false
+                if (studioTab == WrappedStudioTab.VIDEO) return@onKeyEvent false
+                if (slides.isEmpty()) return@onKeyEvent false
                 when (event.key) {
                     Key.DirectionRight, Key.PageDown -> { go(current + 1); true }
                     Key.DirectionLeft, Key.PageUp -> { go(current - 1); true }
@@ -139,6 +143,14 @@ internal fun WrappedStudioScreen(
             TextButton(onClick = onBack, modifier = Modifier.testTag("wrapped-back")) { Text(strings.text(UiTextWrapped.BACK)) }
         }
         Text(strings.text(UiTextWrapped.INTRO), style = MaterialTheme.typography.bodySmall)
+        WrappedFilterGroup(strings.text(UiTextMotion.GROUP_MODE)) {
+            WrappedChip(strings.text(UiTextMotion.TAB_CARDS), StatIcons.Explore, studioTab == WrappedStudioTab.CARDS, "wrapped-tab-cards") {
+                studioTab = WrappedStudioTab.CARDS
+            }
+            WrappedChip(strings.text(UiTextMotion.TAB_VIDEO), StatIcons.Public, studioTab == WrappedStudioTab.VIDEO, "wrapped-tab-video") {
+                studioTab = WrappedStudioTab.VIDEO
+            }
+        }
 
         WrappedFilterCard(Modifier.testTag("wrapped-controls")) {
             WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
@@ -164,7 +176,12 @@ internal fun WrappedStudioScreen(
             }
         }
 
-        if (slides.isEmpty()) {
+        if (studioTab == WrappedStudioTab.VIDEO) {
+            WrappedVideoPanel(
+                input = input, year = year, format = format, rangeMode = rangeMode,
+                explorerRankEnabled = false,
+            )
+        } else if (slides.isEmpty()) {
             Text(strings.text(if (rangeMode) UiTextWrapped.EMPTY_RANGE else UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))
         } else {
             val slide = slides[current]

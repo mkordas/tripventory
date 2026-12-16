@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -19,6 +20,25 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.getByText("No flight numbers", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Numbers only", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
+        page.getByText("Cards", Page.GetByTextOptions().setExact(true)).waitFor()
+        captureEvidence("wrapped-studio-cards-wide")
+        page.locator("#wrapped-tab-video").clickCompose()
+        page.locator("#motion-studio").waitFor()
+        page.getByText("Play", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Saving a video file is not available yet", Page.GetByTextOptions().setExact(false)).waitFor()
+        assertEquals(0, page.getByText("Save video", Page.GetByTextOptions().setExact(false)).count())
+        captureEvidence("wrapped-studio-video-wide")
+        page.setViewportSize(390, 844)
+        page.locator("#motion-studio").waitFor()
+        captureEvidence("wrapped-studio-video-phone")
+        page.setViewportSize(1440, 1000)
+        page.locator("#wrapped-tab-cards").clickCompose()
+        page.getByText("Save image", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.setViewportSize(390, 844)
+        page.locator("#wrapped-preview").waitFor()
+        captureEvidence("wrapped-studio-cards-phone")
+        page.setViewportSize(1440, 1000)
+        page.getByText("Save image", Page.GetByTextOptions().setExact(true)).waitFor()
 
         // Arrow keys browse the cards (only when the deck has more than one).
         val counter = page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().textContent().orEmpty()

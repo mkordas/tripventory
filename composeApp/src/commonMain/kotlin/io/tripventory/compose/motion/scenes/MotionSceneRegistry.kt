@@ -58,8 +58,8 @@ internal object MotionSceneRequirements {
 }
 
 /**
- * Explicit leaf registration slots, one per scene family. TV-507/508/509/527 fill the others; nothing is
- * registered globally and a null slot is never reported as supported.
+ * Explicit leaf registration slots, one per scene family. Nothing is registered globally and a null slot is
+ * never reported as supported. TV-511 [previewSlots] fills the assembled v1 set.
  */
 internal class MotionSceneSlots(
     val hook: MotionSceneContribution? = null,
@@ -67,10 +67,12 @@ internal class MotionSceneSlots(
     val mapSequence: MotionSceneContribution? = null,
     val collectionReveal: MotionSceneContribution? = null,
     val rankedList: MotionSceneContribution? = null,
+    val flagGrid: MotionSceneContribution? = null,
+    val comparison: MotionSceneContribution? = null,
     val endCard: MotionSceneContribution? = null,
 ) {
     fun registry(): MotionFrameRegistry =
-        MotionFrameRegistry.of(listOfNotNull(hook, stat, mapSequence, collectionReveal, rankedList, endCard))
+        MotionFrameRegistry.of(listOfNotNull(hook, stat, mapSequence, collectionReveal, rankedList, flagGrid, comparison, endCard))
 
     fun with(
         hook: MotionSceneContribution? = this.hook,
@@ -78,8 +80,10 @@ internal class MotionSceneSlots(
         mapSequence: MotionSceneContribution? = this.mapSequence,
         collectionReveal: MotionSceneContribution? = this.collectionReveal,
         rankedList: MotionSceneContribution? = this.rankedList,
+        flagGrid: MotionSceneContribution? = this.flagGrid,
+        comparison: MotionSceneContribution? = this.comparison,
         endCard: MotionSceneContribution? = this.endCard,
-    ) = MotionSceneSlots(hook, stat, mapSequence, collectionReveal, rankedList, endCard)
+    ) = MotionSceneSlots(hook, stat, mapSequence, collectionReveal, rankedList, flagGrid, comparison, endCard)
 }
 
 internal object MotionSceneRegistry {
@@ -87,12 +91,36 @@ internal object MotionSceneRegistry {
         MotionCapability.FORMAT_STORY_9_16, MotionCapability.FORMAT_PORTRAIT_4_5, MotionCapability.REDUCED_MOTION,
     )
 
-    /** Hook, stat and end card only; map, collection and ranked scenes stay unsupported until their tickets. */
+    /** Hook, stat and end card only; other families stay empty until [previewSlots] or a later assembler. */
     fun basicSlots(env: MotionSceneEnvironment) = MotionSceneSlots(
         hook = HookScene(env), stat = StatScene(env), endCard = EndCardScene(env),
     )
 
     fun basic(env: MotionSceneEnvironment): MotionFrameRegistry = basicSlots(env).registry()
+
+    /**
+     * Assembled v1 preview registry: basic scenes plus the TV-505 map and TV-507/508/509 leaves.
+     * Kinds without a contribution never appear in [MotionFrameRegistry.supportedKinds].
+     */
+    fun previewSlots(
+        env: MotionSceneEnvironment,
+        flags: MotionFlagMetaSource = MotionFlagMetaSource.None,
+        reveal: MotionRevealMetaSource = MotionRevealMetaSource.None,
+        maps: MotionMapSpecSource = MotionMapSpecSource.None,
+    ) = basicSlots(env).with(
+        mapSequence = MapSequenceScene(env, maps),
+        collectionReveal = CollectionRevealScene(env, reveal),
+        rankedList = RankedListMotionScene(env),
+        flagGrid = FlagGridScene(env, flags),
+        comparison = ComparisonScene(env),
+    )
+
+    fun preview(
+        env: MotionSceneEnvironment,
+        flags: MotionFlagMetaSource = MotionFlagMetaSource.None,
+        reveal: MotionRevealMetaSource = MotionRevealMetaSource.None,
+        maps: MotionMapSpecSource = MotionMapSpecSource.None,
+    ): MotionFrameRegistry = previewSlots(env, flags, reveal, maps).registry()
 
     /** Pure preflight over a whole script, usable without any canvas. */
     fun preflight(

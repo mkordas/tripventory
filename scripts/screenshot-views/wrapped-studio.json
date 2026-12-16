@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    ["wrapped-studio-cards-wide", "desktop"],
+    ["wrapped-studio-video-wide", "desktop"],
+    ["wrapped-studio-cards-phone", "mobile"],
+    ["wrapped-studio-video-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/**/wrapped/WrappedStudioScreen.kt",
+    "composeApp/src/**/wrapped/WrappedVideoPanel.kt",
+    "e2eTest/src/**/WrappedWebE2ETest.kt"
+  ]
+}
