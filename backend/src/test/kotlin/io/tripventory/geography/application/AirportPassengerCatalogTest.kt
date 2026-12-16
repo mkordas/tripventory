@@ -1285,4 +1285,24 @@ class AirportPassengerCatalogTest {
             assertEquals(source, row.source, code)
         }
     }
+
+    @Test
+    fun sixMoreUsAirportCalendar2025ObservationsRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = listOf(
+            Triple("OKC", 4_605_097L, "https://flyokc.com/wp-content/uploads/2026/01/26-06-December-2025-Enplanement-Email-1.pdf#page=1"),
+            Triple("GRR", 4_303_696L, "https://www.grr.org/news/4.3-million-passengers-2025-record-breaking-year-for-ford-international-airport"),
+            Triple("MYR", 3_530_754L, "https://www.flymyrtlebeach.com/media/"),
+            Triple("TUL", 3_325_515L, "https://flytulsa.com/wp-content/uploads/2026/02/TUL-Concessions_RFQ.pdf#page=3"),
+            Triple("PSP", 3_307_140L, "https://flypsp.com/wp-content/uploads/2026/11/October-2026-Passenger-Aircraft-Activity.pdf#page=1"),
+            Triple("ROA", 826_716L, "https://flyroa.com/sites/default/files/2026-02/December%202025%20Condensed%20Report%20v3.pdf#page=1")
+        )
+        expected.forEach { (code, passengers, source) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals(source, row.source, code)
+        }
+    }
 }

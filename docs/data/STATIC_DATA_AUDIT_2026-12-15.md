@@ -477,3 +477,14 @@ Both documented static CSV routes returned HTTP 403 in live CI, including run 49
 - SDF: 4594949; https://www.flylouisville.com/wp-content/uploads/2026/01/Aviation-Stats-2025-12.pdf#page=1
 - SRQ: 4514781; https://flysrq.com/press-release/srq-ends-2025-record-breaking-numbers
 - Exact value/year/source regression test added; baseline and uniqueness verified before commit. Latest full CI pending.
+
+## Seventy-third pass: six US airport authority calendar-2025 totals
+- Six existing Wikidata-only rows refreshed; direct-URL coverage 1713/4356. All calendar 2025, no newly introduced IATA keys, no changes to existing source-bearing rows. Visually inspected OKC December report p.1, TUL historic passenger table p.3, PSP October 2026 retrospective p.1 and ROA December report p.1. Recomputed 72 monthly directional observations for OKC, MYR and PSP; annual arrival/departure sums also reconcile for ROA. OKC 2,303,705 + 2,301,392; MYR 1,768,491 + 1,762,263; PSP 1,655,631 + 1,651,509; ROA 414,869 + 411,847. MYR includes charter passengers. PSP use full 2025 comparison column, not incomplete 2026 observations. TUL uses historical, not projected, table in public airport RFQ; no direction breakdown. GRR official annual press release.
+- ELP deferred: same December 2025 report overview 3,838,968 versus historical table 3,838,519 (difference 449). Do not arbitrarily pick one. DSM official press release inaccessible directly; defer despite secondary corroboration. LGB official indexed report URL incomplete/blocked; defer. CHS only partial or secondary sources obtained. No commercial redistribution clearance assumed.
+- OKC: 4605097; https://flyokc.com/wp-content/uploads/2026/01/26-06-December-2025-Enplanement-Email-1.pdf#page=1
+- GRR: 4303696; https://www.grr.org/news/4.3-million-passengers-2025-record-breaking-year-for-ford-international-airport
+- MYR: 3530754; https://www.flymyrtlebeach.com/media/
+- TUL: 3325515; https://flytulsa.com/wp-content/uploads/2026/02/TUL-Concessions_RFQ.pdf#page=3
+- PSP: 3307140; https://flypsp.com/wp-content/uploads/2026/11/October-2026-Passenger-Aircraft-Activity.pdf#page=1
+- ROA: 826716; https://flyroa.com/sites/default/files/2026-02/December%202025%20Condensed%20Report%20v3.pdf#page=1
+- Exact value/year/source regression test added; baseline and uniqueness verified before commit. Latest full CI pending.
