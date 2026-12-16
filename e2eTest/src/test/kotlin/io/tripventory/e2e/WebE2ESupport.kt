@@ -292,7 +292,7 @@ abstract class WebE2ESupport {
             "Search a place you visited" -> "road-trip-city-search"
             "Search country or territory" -> "country-search"
             "CSV content" -> "flight-csv-input"
-            "Search a city, attraction or place" -> "visit-place-search"
+            "Search a city, attraction or place", "Where have you been?" -> "visit-place-search"
             "New collection" -> "collection-name"
             "Add a place" -> "collection-place-search"
             "Local departure (YYYY-MM-DDTHH:MM:SS)" -> "flight-actual-departure-local"

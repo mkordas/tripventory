@@ -68,10 +68,11 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         val mode = page.locator("#trip-mode")
         assertThat(mode).isVisible()
+        page.locator("#quick-capture-sheet").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         val city = page.locator("#road-trip-city-search")
         assertThat(city).isDisabled()
         mode.clickCompose()
-        page.locator("#trip-mode-TRAIN").clickCompose()
+        page.locator("#trip-mode-TRAIN").clickComposeAndDismiss()
         assertThat(city).isVisible()
         assertThat(city).isEditable()
         // The asynchronous bring-into-view and focus request must finish before typing.

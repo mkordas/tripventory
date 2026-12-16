@@ -286,9 +286,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.reload()
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
         assertTrue(page.url().endsWith("#/explore/visits"), page.url())
-        captureResponsiveEvidence("visits-wide", "visits-phone", page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first())
+        if (evidenceRequested("visits-wide") || evidenceRequested("visits-phone")) {
+            page.locator("#visit-empty-hero").waitFor()
+        }
+        captureResponsiveEvidence("visits-wide", "visits-phone", page.locator("#visit-place-search"))
 
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.locator("#explore-tab-discover").clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.getByLabel("Search countries, cities, sights or airports").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
@@ -590,12 +593,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         target.waitFor()
         val viewport = checkNotNull(page.viewportSize())
         if (viewport.width < 840) {
-            page.waitForCondition {
-                val list = page.locator("#main-scroll-list").boundingBox()
-                val capture = page.locator("#global-quick-capture").boundingBox()
-                list != null && capture != null &&
-                    (list.y + list.height <= capture.y + 1.0 || capture.y + capture.height <= list.y + 1.0)
-            }
+            page.locator("#main-scroll-list").waitFor()
+            // Explore's capture action is part of the scrolling header. It can leave
+            // the viewport while scrolling, so only the target must remain fully visible.
             val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
             // Bring the target into the actual scroll viewport, not merely the browser window.
             for (attempt in 0 until 8) {
@@ -604,13 +604,19 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 val bottom = list.y + list.height - 8.0
                 if (box.y >= top && box.y + box.height <= bottom) break
                 val delta = if (box.y < top) box.y - top - 8.0 else box.y + box.height - bottom + 8.0
-                page.mouse().move(list.x + list.width / 2.0, list.y + list.height / 2.0)
+                page.mouse().move(list.x + 8.0, list.y + list.height / 2.0)
                 page.mouse().wheel(0.0, delta)
                 page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             }
             val box = checkNotNull(target.boundingBox())
             assertTrue(box.y >= list.y - 1.0 && box.y + box.height <= list.y + list.height + 1.0,
-                "Signature artwork must clear Quick Capture")
+                "Signature artwork must fit inside the scroll viewport")
+            val capture = page.locator("#global-quick-capture")
+            if (capture.count() > 0) capture.boundingBox()?.let { action ->
+                assertTrue(box.x + box.width <= action.x + 1.0 || action.x + action.width <= box.x + 1.0 ||
+                    box.y + box.height <= action.y + 1.0 || action.y + action.height <= box.y + 1.0,
+                    "Signature artwork must not overlap Quick Capture")
+            }
         }
         val box = checkNotNull(target.boundingBox())
         assertTrue(box.y >= -1.0 && box.y + box.height <= viewport.height + 1.0,
