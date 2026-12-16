@@ -158,6 +158,18 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("pending", state["comments"][0]["body"])
         self.assertNotIn("/rerun", self.log.read_text())
 
+    def test_conflicting_request_is_reported_without_render_or_selector_mutation(self):
+        self.data["pr"].update(mergeable=False, merge_commit_sha=None)
+        self.prepare({"action": "created", "comment": {"user": {"login": "owner"}, "body": "/screenshots flights mobile"}})
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.outputs.exists())
+        state = json.loads(self.state.read_text())
+        self.assertEqual(state["pr"]["body"], self.data["pr"]["body"])
+        self.assertIn("Status: Conflicting", state["comments"][0]["body"])
+        self.assertIn("not visual approval", state["comments"][0]["body"])
+        self.assertNotIn("dispatches", state)
+
     def test_command_accepts_new_view_registered_only_in_test_merge(self):
         self.data["registry_source"] = 'VIEWS = {"new-group": [("new-phone", "mobile")]}\nraise RuntimeError("must not execute")\n'
         self.prepare({"action": "created", "comment": {"user": {"login": "owner"}, "body": "/screenshots new-group mobile"}})
