@@ -875,4 +875,170 @@ class AirportPassengerCatalogTest {
             assertEquals("https://www.afraa.org/wp-content/uploads/2026/11/AFRAA_AR_2026_%E2%88%9A.pdf#page=27", row.source, code)
         }
     }
+
+    @Test
+    fun japaneseRegionalBureauPassengerFiguresRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expectedEast1 = mapOf(
+            "AKJ" to 1_223_151L,
+            "WKJ" to 187_273L,
+            "KUH" to 788_641L,
+            "HKD" to 2_020_921L,
+            "RIS" to 60_021L
+        )
+        expectedEast1.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R8.2.pdf#page=1", row.source, code)
+        }
+        val expectedEast2 = mapOf(
+            "OKD" to 585_892L,
+            "SDJ" to 3_969_910L,
+            "AXT" to 1_290_305L,
+            "GAJ" to 368_401L
+        )
+        expectedEast2.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R8.2.pdf#page=2", row.source, code)
+        }
+        val expectedEast3 = mapOf(
+            "AOJ" to 1_329_031L,
+            "HNA" to 499_766L,
+            "ONJ" to 199_618L,
+            "SYO" to 374_368L,
+            "MSJ" to 375_049L
+        )
+        expectedEast3.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R8.2.pdf#page=3", row.source, code)
+        }
+        val expectedEast4 = mapOf(
+            "KIJ" to 1_143_193L,
+            "OIM" to 25_606L,
+            "MYE" to 28_408L,
+            "HAC" to 214_081L,
+            "MMJ" to 259_841L,
+            "FSZ" to 734_490L
+        )
+        expectedEast4.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R8.2.pdf#page=4", row.source, code)
+        }
+        val expectedEast5 = mapOf(
+            "IBR" to 828_870L
+        )
+        expectedEast5.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R8.2.pdf#page=5", row.source, code)
+        }
+        val expectedWest1 = mapOf(
+            "TOY" to 382_610L,
+            "NTQ" to 122_729L,
+            "FKJ" to 6L
+        )
+        expectedWest1.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=1", row.source, code)
+        }
+        val expectedWest2 = mapOf(
+            "TJH" to 39_946L,
+            "HIJ" to 2_933_923L,
+            "YGJ" to 735_625L,
+            "IWK" to 543_964L
+        )
+        expectedWest2.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=2", row.source, code)
+        }
+        val expectedWest3 = mapOf(
+            "OKJ" to 1_470_690L,
+            "IZO" to 1_137_979L,
+            "IWJ" to 145_458L
+        )
+        expectedWest3.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=3", row.source, code)
+        }
+        val expectedWest4 = mapOf(
+            "MYJ" to 3_283_785L,
+            "KCZ" to 1_634_699L,
+            "KKJ" to 1_236_950L,
+            "OIT" to 1_940_837L
+        )
+        expectedWest4.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=4", row.source, code)
+        }
+        val expectedWest5 = mapOf(
+            "KMI" to 3_354_099L,
+            "FUJ" to 175_098L,
+            "IKI" to 30_859L,
+            "KUM" to 202_028L
+        )
+        expectedWest5.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=5", row.source, code)
+        }
+        val expectedWest6 = mapOf(
+            "ASJ" to 876_044L,
+            "KKX" to 83_466L,
+            "TKN" to 199_574L,
+            "RNJ" to 92_980L,
+            "TNE" to 113_312L,
+            "AXJ" to 35_679L
+        )
+        expectedWest6.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=6", row.source, code)
+        }
+        val expectedWest7 = mapOf(
+            "AGJ" to 941L,
+            "KJP" to 175L,
+            "UEO" to 218_936L,
+            "MMD" to 38_659L,
+            "KTD" to 20_243L,
+            "IEJ" to 378L,
+            "MMY" to 2_023_023L
+        )
+        expectedWest7.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=7", row.source, code)
+        }
+        val expectedWest8 = mapOf(
+            "TRA" to 51_153L,
+            "ISG" to 2_871_083L,
+            "HTR" to 966L,
+            "OGN" to 117_340L
+        )
+        expectedWest8.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=8", row.source, code)
+        }
+    }
 }
