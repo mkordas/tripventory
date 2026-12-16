@@ -8,6 +8,8 @@
   "paths": [
     "composeApp/src/**/wrapped/WrappedStudioScreen.kt",
     "composeApp/src/**/wrapped/WrappedVideoPanel.kt",
+    "composeApp/src/**/wrapped/WrappedMotionAssembler.kt",
+    "composeApp/src/**/motion/**",
     "e2eTest/src/**/WrappedWebE2ETest.kt"
   ]
 }

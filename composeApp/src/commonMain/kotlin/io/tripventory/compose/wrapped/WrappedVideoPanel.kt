@@ -3,13 +3,16 @@ package io.tripventory.compose.wrapped
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -24,19 +27,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -113,18 +117,19 @@ internal fun WrappedVideoPanel(
     }
 
     val focus = remember { FocusRequester() }
-    LaunchedEffect(total, duration) { runCatching { focus.requestFocus() } }
-    Column(
+    fun togglePlay() {
+        val last = MotionPreviewClock.lastIndex(total)
+        if (frame >= last) frame = 0
+        playing = !playing
+        runCatching { focus.requestFocus() }
+    }
+    BoxWithConstraints(
         Modifier.fillMaxWidth().testTag("motion-studio")
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown || total <= 0) return@onKeyEvent false
                 val last = MotionPreviewClock.lastIndex(total)
                 when (event.key) {
-                    Key.Spacebar -> {
-                        if (frame >= last) frame = 0
-                        playing = !playing
-                        true
-                    }
+                    Key.Spacebar -> { togglePlay(); true }
                     Key.DirectionRight, Key.PageDown -> { playing = false; frame = MotionPreviewClock.step(frame, total, 10); true }
                     Key.DirectionLeft, Key.PageUp -> { playing = false; frame = MotionPreviewClock.step(frame, total, -10); true }
                     Key.MoveHome -> { playing = false; frame = 0; true }
@@ -133,75 +138,108 @@ internal fun WrappedVideoPanel(
                 }
             }
             .focusRequester(focus).focusable(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        WrappedFilterGroup(strings.text(UiTextMotion.GROUP_LENGTH)) {
-            WrappedChip(strings.text(UiTextMotion.LENGTH_SHORT), StatIcons.CalendarMonth, duration == StoryDuration.SHORT_15S, "motion-length-15") {
-                duration = StoryDuration.SHORT_15S
+        val sideBySide = maxWidth >= 840.dp
+        @Composable
+        fun LengthAndPreview() {
+            WrappedFilterGroup(strings.text(UiTextMotion.GROUP_LENGTH)) {
+                WrappedChip(strings.text(UiTextMotion.LENGTH_SHORT), StatIcons.Timer, duration == StoryDuration.SHORT_15S, "motion-length-15") {
+                    duration = StoryDuration.SHORT_15S
+                }
+                WrappedChip(strings.text(UiTextMotion.LENGTH_STANDARD), StatIcons.Explore, duration == StoryDuration.STANDARD_30S, "motion-length-30") {
+                    duration = StoryDuration.STANDARD_30S
+                }
             }
-            WrappedChip(strings.text(UiTextMotion.LENGTH_STANDARD), StatIcons.Explore, duration == StoryDuration.STANDARD_30S, "motion-length-30") {
-                duration = StoryDuration.STANDARD_30S
+            Text(
+                strings.text(UiTextMotion.PRIVACY_STRICTER),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            WrappedFilterGroup(strings.text(UiTextMotion.GROUP_PREVIEW)) {
+                WrappedChip(strings.text(UiTextMotion.PRIVACY_NAMES), StatIcons.Shield, showNames, "motion-privacy-names") { showNames = !showNames }
+                WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), StatIcons.Straighten, safeZone, "motion-safe-zone") { safeZone = !safeZone }
+                WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reduced, "motion-reduced") { reduced = !reduced }
             }
         }
-        Text(strings.text(UiTextMotion.PRIVACY_STRICTER), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        WrappedFilterGroup(strings.text(UiTextMotion.GROUP_PREVIEW)) {
-            WrappedChip(strings.text(UiTextMotion.PRIVACY_NAMES), StatIcons.Shield, showNames, "motion-privacy-names") { showNames = !showNames }
-            WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), StatIcons.Straighten, safeZone, "motion-safe-zone") { safeZone = !safeZone }
-            WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reduced, "motion-reduced") { reduced = !reduced }
-        }
-        Text(strings.text(UiTextMotion.NO_EXPORT), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-no-export"))
-        when {
-            rangeMode -> Text(strings.text(UiTextMotion.JOURNEY_ONLY), modifier = Modifier.testTag("motion-journey"))
-            story == null -> Text(strings.text(UiTextMotion.EMPTY), modifier = Modifier.testTag("motion-empty"))
-            timeline == null || total <= 0 -> Text(strings.text(UiTextMotion.EMPTY), modifier = Modifier.testTag("motion-empty"))
-            else -> {
-                if (story.usesCachedReads) {
-                    Text(strings.text(UiTextMotion.NOTICE_CACHED), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-cached"))
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            when {
+                rangeMode -> {
+                    LengthAndPreview()
+                    Text(strings.text(UiTextMotion.JOURNEY_ONLY), modifier = Modifier.testTag("motion-journey"))
                 }
-                if (story.fallback) {
-                    Text(strings.text(UiTextMotion.FALLBACK), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-fallback"))
+                story == null || timeline == null || total <= 0 -> {
+                    LengthAndPreview()
+                    Text(strings.text(UiTextMotion.EMPTY), modifier = Modifier.testTag("motion-empty"))
                 }
-                val fonts = collectorFontFamily()
-                MotionPreviewCanvas(
-                    story = story,
-                    frame = frame,
-                    format = format,
-                    fonts = fonts,
-                    reduced = reduced,
-                    safeZone = safeZone,
-                )
-                val last = MotionPreviewClock.lastIndex(total)
-                Text(
-                    strings.text(UiTextMotion.COUNTER, frame + 1, total),
-                    modifier = Modifier.testTag("motion-counter"),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                key(total) {
-                    val sliderState = rememberSliderState(value = frame.toFloat(), trackRange = 0f..last.toFloat())
-                    LaunchedEffect(frame) { if (sliderState.value != frame.toFloat()) sliderState.value = frame.toFloat() }
-                    Slider(
-                        state = sliderState,
-                        onValueChange = { value ->
-                            playing = false
-                            frame = value.roundToInt().coerceIn(0, last)
-                        },
-                        modifier = Modifier.fillMaxWidth().testTag("motion-scrub").semantics {
-                            stateDescription = strings.text(UiTextMotion.SCRUB)
-                        },
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = {
-                            if (frame >= last) frame = 0
-                            playing = !playing
-                        },
-                        modifier = Modifier.testTag(if (playing) "motion-pause" else "motion-play"),
-                    ) { Text(strings.text(if (playing) UiTextMotion.PAUSE else UiTextMotion.PLAY)) }
-                    OutlinedButton(
-                        onClick = { playing = false; frame = 0 },
-                        modifier = Modifier.testTag("motion-replay"),
-                    ) { Text(strings.text(UiTextMotion.REPLAY)) }
+                else -> {
+                    val fonts = collectorFontFamily()
+                    val last = MotionPreviewClock.lastIndex(total)
+                    @Composable
+                    fun Transport() {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = { togglePlay() },
+                                modifier = Modifier.testTag(if (playing) "motion-pause" else "motion-play"),
+                            ) { Text(strings.text(if (playing) UiTextMotion.PAUSE else UiTextMotion.PLAY)) }
+                            OutlinedButton(
+                                onClick = { playing = false; frame = 0 },
+                                modifier = Modifier.testTag("motion-replay"),
+                            ) { Text(strings.text(UiTextMotion.REPLAY)) }
+                        }
+                    }
+                    @Composable
+                    fun Scrub() {
+                        Text(
+                            strings.text(UiTextMotion.COUNTER, frame + 1, total),
+                            modifier = Modifier.testTag("motion-counter"),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                        key(total) {
+                            val sliderState = rememberSliderState(value = frame.toFloat(), trackRange = 0f..last.toFloat())
+                            LaunchedEffect(frame) { if (sliderState.value != frame.toFloat()) sliderState.value = frame.toFloat() }
+                            Slider(
+                                state = sliderState,
+                                onValueChange = { value ->
+                                    playing = false
+                                    frame = value.roundToInt().coerceIn(0, last)
+                                },
+                                modifier = Modifier.fillMaxWidth().testTag("motion-scrub").semantics {
+                                    stateDescription = strings.text(UiTextMotion.SCRUB)
+                                },
+                            )
+                        }
+                    }
+                    @Composable
+                    fun Notices() {
+                        Text(strings.text(UiTextMotion.NO_EXPORT), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-no-export"))
+                        if (story.usesCachedReads) {
+                            Text(strings.text(UiTextMotion.NOTICE_CACHED), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-cached"))
+                        }
+                        if (story.fallback) {
+                            Text(strings.text(UiTextMotion.FALLBACK), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-fallback"))
+                        }
+                    }
+                    if (sideBySide) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Top) {
+                            Column(Modifier.widthIn(max = 420.dp).weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                MotionPreviewCanvas(story, frame, format, fonts, reduced, safeZone)
+                                Scrub()
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                LengthAndPreview()
+                                Notices()
+                                Transport()
+                            }
+                        }
+                    } else {
+                        LengthAndPreview()
+                        Notices()
+                        Box(Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
+                            MotionPreviewCanvas(story, frame, format, fonts, reduced, safeZone)
+                            Box(Modifier.align(Alignment.BottomStart).padding(12.dp)) { Transport() }
+                        }
+                        Scrub()
+                    }
                 }
             }
         }
