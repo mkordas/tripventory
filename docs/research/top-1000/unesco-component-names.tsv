@@ -1,4 +1,6 @@
 component_ref	source_component_ref	name	source
+1000-001	1000rev-001	Fernando de Noronha Marine Park	https://whc.unesco.org/en/list/1000/maps/
+1000-002	1000rev-002	Rocas Atoll Biological Marine Reserve	https://whc.unesco.org/en/list/1000/maps/
 1011-006	1011-006	Zvartnots archaeological site	https://whc.unesco.org/en/list/1011/maps/
 1035-001	1035bis-001	Chapada dos Veadeiros National Park	https://whc.unesco.org/en/list/1035/maps/
 1035-002	1035bis-002	Emas National Park	https://whc.unesco.org/en/list/1035/maps/
@@ -7,6 +9,29 @@ component_ref	source_component_ref	name	source
 1060-001	1060rev-001	Lake Elementaita	https://whc.unesco.org/en/list/1060/maps/
 1060-002	1060rev-002	Lake Nakuru	https://whc.unesco.org/en/list/1060/maps/
 1060-003	1060rev-003	Lake Bogoria	https://whc.unesco.org/en/list/1060/maps/
+1142-001	1142-01bis	Yoshinoyama	https://whc.unesco.org/en/list/1142/maps/
+1142-002	1142-02bis	Yoshino Mikumari-jinja	https://whc.unesco.org/en/list/1142/maps/
+1142-003	1142-03bis	Kimpu-jinja	https://whc.unesco.org/en/list/1142/maps/
+1142-004	1142-04bis	Kimpusen-ji	https://whc.unesco.org/en/list/1142/maps/
+1142-005	1142-05bis	Yoshimizu-jinja	https://whc.unesco.org/en/list/1142/maps/
+1142-006	1142-06bis	Ôminesan-ji	https://whc.unesco.org/en/list/1142/maps/
+1142-007	1142-07bis	Kumano Hongû Taisha	https://whc.unesco.org/en/list/1142/maps/
+1142-008	1142-08bis	Kumano Hayatama Taisha	https://whc.unesco.org/en/list/1142/maps/
+1142-009	1142-09bis	Kumano Nachi Taisha	https://whc.unesco.org/en/list/1142/maps/
+1142-010	1142-10bis	Seiganto-ji	https://whc.unesco.org/en/list/1142/maps/
+1142-011	1142-11bis	Nachi no Ôtaki	https://whc.unesco.org/en/list/1142/maps/
+1142-012	1142-12bis	Nachi Primeval Forest	https://whc.unesco.org/en/list/1142/maps/
+1142-013	1142-13bis	Fudarakusan-ji	https://whc.unesco.org/en/list/1142/maps/
+1142-014	1142-14bis	Niutsuhime-jinja	https://whc.unesco.org/en/list/1142/maps/
+1142-015	1142-15bis	Kongôbu-ji	https://whc.unesco.org/en/list/1142/maps/
+1142-016	1142-16bis	Jison-in	https://whc.unesco.org/en/list/1142/maps/
+1142-017	1142-17bis	Niukanshôfu-jinja	https://whc.unesco.org/en/list/1142/maps/
+1142-018	1142-18bis	Ômine Okugakemichi	https://whc.unesco.org/en/list/1142/maps/
+1142-019	1142-19bis	Kumano Sankeimichi - Nakahechi	https://whc.unesco.org/en/list/1142/maps/
+1142-020	1142-20bis	Kumano Sankeimichi - Kohechi	https://whc.unesco.org/en/list/1142/maps/
+1142-021	1142-21bis	Ôhechi	https://whc.unesco.org/en/list/1142/maps/
+1142-022	1142-22bis	Iseji	https://whc.unesco.org/en/list/1142/maps/
+1142-023	1142-23bis	Kôya Sankeimichi	https://whc.unesco.org/en/list/1142/maps/
 1195-001	1195-001	Geirangerfjord	https://whc.unesco.org/en/list/1195/maps/
 1195-002	1195-002	Nærøyfjord	https://whc.unesco.org/en/list/1195/maps/
 121-001	121bis-001	Hanuman Dhoka Durbar Square	https://whc.unesco.org/en/list/121/maps/
@@ -18,6 +43,8 @@ component_ref	source_component_ref	name	source
 121-007	121bis-007	Changunarayan	https://whc.unesco.org/en/list/121/maps/
 1229-001	1229-001	Crac des Chevaliers	https://whc.unesco.org/en/list/1229/maps/
 1229-002	1229-002	Qal’at Salah El-Din	https://whc.unesco.org/en/list/1229/maps/
+1242-001	1242-001	New Nisa	https://whc.unesco.org/en/list/1242/maps/
+1242-002	1242-002	Old Nisa	https://whc.unesco.org/en/list/1242/maps/
 1248-001	1248bis-001	Shilin Karst, Naigu Stone Forest	https://whc.unesco.org/en/list/1248/maps/
 1248-002	1248bis-002	Shilin Karst, Suogeyi Village	https://whc.unesco.org/en/list/1248/maps/
 1248-003	1248bis-003	Libo Karst, Xiaoqijong	https://whc.unesco.org/en/list/1248/maps/
@@ -46,6 +73,17 @@ component_ref	source_component_ref	name	source
 1487-007	1487-007	Admiral’s Bridge	https://whc.unesco.org/en/list/1487/maps/
 1487-008	1487-008	Cefalù Cathedral	https://whc.unesco.org/en/list/1487/maps/
 1487-009	1487-009	Monreale Cathedral	https://whc.unesco.org/en/list/1487/maps/
+1490-001	1490-001	Karatau State Nature Reserve	https://whc.unesco.org/en/list/1490/maps/
+1490-002	1490-002	Aksu-Jabagly State Nature Reserve main part	https://whc.unesco.org/en/list/1490/maps/
+1490-003	1490-003	Sairam-Ugam Park Boraldaitau	https://whc.unesco.org/en/list/1490/maps/
+1490-004	1490-004	Sairam-Ugam Park Irsu-Daubabin	https://whc.unesco.org/en/list/1490/maps/
+1490-005	1490-005	Sairam-Ugam Park Sairam-Ugam	https://whc.unesco.org/en/list/1490/maps/
+1490-006	1490-006	Sary-Chelek State Biosphere Nature Reserve	https://whc.unesco.org/en/list/1490/maps/
+1490-007	1490-007	Besh-Aral State Nature Reserve main part	https://whc.unesco.org/en/list/1490/maps/
+1490-008	1490-008	Besh-Aral State Nature Reserve Shandalash	https://whc.unesco.org/en/list/1490/maps/
+1490-009	1490-009	Padysha-Ata State Nature Reserve	https://whc.unesco.org/en/list/1490/maps/
+1490-010	1490-010	Chatkal State Biosphere Nature Reserve Maidantal	https://whc.unesco.org/en/list/1490/maps/
+1490-011	1490-011	Chatkal State Biosphere Nature Reserve Bashkizilsay	https://whc.unesco.org/en/list/1490/maps/
 1496-001	1496rev-001	Unity Temple	https://whc.unesco.org/en/list/1496/maps/
 1496-002	1496rev-002	Robie House	https://whc.unesco.org/en/list/1496/maps/
 1496-003	1496rev-003	Taliesin	https://whc.unesco.org/en/list/1496/maps/
@@ -82,6 +120,8 @@ component_ref	source_component_ref	name	source
 250-001	250-001	Brihadisvara Temple, Thanjavur	https://whc.unesco.org/en/list/250/maps/
 250-002	250bis-002	Brihadisvara Temple, Gangaikondacholapuram	https://whc.unesco.org/en/list/250/maps/
 250-003	250bis-003	Airavatesvara Temple, Darasuram	https://whc.unesco.org/en/list/250/maps/
+262-001	262rev-001	Sanganeb Marine National Park	https://whc.unesco.org/en/list/262/maps/
+262-002	262rev-002	Dungonab Bay-Mukkawar Island Marine National Park	https://whc.unesco.org/en/list/262/maps/
 275-001	291-001	São Miguel das Missões	https://whc.unesco.org/en/list/275/maps/
 275-002	291-002	San Ignacio Mini	https://whc.unesco.org/en/list/275/maps/
 275-003	291-003	Nuestra Señora de Santa Ana	https://whc.unesco.org/en/list/275/maps/
@@ -102,6 +142,16 @@ component_ref	source_component_ref	name	source
 527-001	527ter-001	Saint Sophia Cathedral Kyiv	https://whc.unesco.org/en/list/527/maps/
 527-002	527ter-002	Kyiv Pechersk Lavra	https://whc.unesco.org/en/list/527/maps/
 527-003	527ter-003	Church of the Saviour at Berestove	https://whc.unesco.org/en/list/527/maps/
+569-001	569-001	Historic Gjirokastra	https://whc.unesco.org/en/list/569/maps/
+569-002	569bis-002	Historic Centre of Berat	https://whc.unesco.org/en/list/569/maps/
+574-001	574-001	Sukhothai Historical Park	https://whc.unesco.org/en/list/574/maps/
+574-002	574-002	Si Satchanalai Historical Park	https://whc.unesco.org/en/list/574/maps/
+574-003	574-003	Kamphaeng Phet Historical Park	https://whc.unesco.org/en/list/574/maps/
+590-001	590-001	Khao Yai National Park	https://whc.unesco.org/en/list/590/maps/
+590-002	590-002	Thap Lan National Park	https://whc.unesco.org/en/list/590/maps/
+590-003	590-003	Pang Sida National Park	https://whc.unesco.org/en/list/590/maps/
+590-004	590-004	Ta Phraya National Park	https://whc.unesco.org/en/list/590/maps/
+590-005	590-005	Dong Yai Wildlife Sanctuary	https://whc.unesco.org/en/list/590/maps/
 648-001	648-001	Trinidad Jesuit Mission	https://whc.unesco.org/en/list/648/maps/
 648-002	648-002	Jesús de Tavarangue	https://whc.unesco.org/en/list/648/maps/
 678-001	678-001	Citadel of Hué and Imperial City	https://whc.unesco.org/en/list/678/maps/
@@ -143,11 +193,33 @@ component_ref	source_component_ref	name	source
 722-003	722-003	Mayoyao Central Rice Terraces	https://whc.unesco.org/en/list/722/maps/
 722-004	722-004	Nagacadan Rice Terraces	https://whc.unesco.org/en/list/722/maps/
 722-005	722-005	Hungduan Rice Terraces	https://whc.unesco.org/en/list/722/maps/
+725-001	725ter-001	Component including Aggtelek	https://whc.unesco.org/en/list/725/maps/
+725-002	725ter-002	Szendrő-Rudabánya Hill	https://whc.unesco.org/en/list/725/maps/
+725-003	725ter-003	Esztramos Hill	https://whc.unesco.org/en/list/725/maps/
+725-004	725ter-004	Component neighbouring Silica and Jasov	https://whc.unesco.org/en/list/725/maps/
+725-005	725ter-005	Plešivec plateau	https://whc.unesco.org/en/list/725/maps/
+725-006	725ter-006	Koniar plateau including Ochtinská Aragonite Cave	https://whc.unesco.org/en/list/725/maps/
+725-007	725ter-007	Dobšinská Ice Cave	https://whc.unesco.org/en/list/725/maps/
+750-001	750-001	Ksour of Ouadane	https://whc.unesco.org/en/list/750/maps/
+750-002	750-002	Ksour of Chinguetti	https://whc.unesco.org/en/list/750/maps/
+750-003	750-003	Ksour of Tichitt	https://whc.unesco.org/en/list/750/maps/
+750-004	750-004	Ksour of Oualata	https://whc.unesco.org/en/list/750/maps/
+761-001	761-001	James Island (Kunta Kinteh Island)	https://whc.unesco.org/en/list/761/maps/
+761-002	761-002	Six-Gun Battery	https://whc.unesco.org/en/list/761/maps/
+761-003	761-003	Fort Bullen	https://whc.unesco.org/en/list/761/maps/
+761-004	761-004	Ruins of San Domingo	https://whc.unesco.org/en/list/761/maps/
+761-005	761-005	Remains of Portuguese Chapel	https://whc.unesco.org/en/list/761/maps/
+761-006	761-006	CFAO Building	https://whc.unesco.org/en/list/761/maps/
+761-007	761-007	Maurel Frères Building	https://whc.unesco.org/en/list/761/maps/
 777-001	777-001	Haghpat Monastery	https://whc.unesco.org/en/list/777/maps/
 777-002	777-002	Sanahin Monastery	https://whc.unesco.org/en/list/777/maps/
 777-003	777-003	Sanahin Bridge	https://whc.unesco.org/en/list/777/maps/
 804-001	804bis-001	Palau de la Música Catalana	https://whc.unesco.org/en/list/804/maps/
 804-002	804bis-002	Hospital de Sant Pau	https://whc.unesco.org/en/list/804/maps/
+826-001	826bis-001	Cinque Terre and Portovenere	https://whc.unesco.org/en/list/826/maps/
+826-002	826bis-002	Isola Palmaria	https://whc.unesco.org/en/list/826/maps/
+826-003	826bis-003	Isola del Tino	https://whc.unesco.org/en/list/826/maps/
+826-004	826bis-004	Isola del Tinetto	https://whc.unesco.org/en/list/826/maps/
 829-001	829ter-001	Pompeii	https://whc.unesco.org/en/list/829/maps/
 829-002	829ter-002	Villa of the Mysteries	https://whc.unesco.org/en/list/829/maps/
 829-003	829ter-003	Torre Annunziata Villa A	https://whc.unesco.org/en/list/829/maps/
@@ -155,6 +227,9 @@ component_ref	source_component_ref	name	source
 829-005	829ter-005	Herculaneum	https://whc.unesco.org/en/list/829/maps/
 829-006	829ter-006	Villa of the Papyri	https://whc.unesco.org/en/list/829/maps/
 829-007	829ter-007	Theatre of Herculaneum	https://whc.unesco.org/en/list/829/maps/
+842-001	842-001	Paestum, Velia, Certosa di Padula, Mount Cervati and Vallo di Diano	https://whc.unesco.org/en/list/842/maps/
+842-002	842-002	Punta Licosa and Mount Stella	https://whc.unesco.org/en/list/842/maps/
+842-003	842-003	Capo Palinuro, Punta Infreschi and Mount Bulgheria	https://whc.unesco.org/en/list/842/maps/
 850-001	850-001	Ouadi Qadisha	https://whc.unesco.org/en/list/850/maps/
 850-002	850-002	Forest of the Cedars	https://whc.unesco.org/en/list/850/maps/
 870-001	870-001	Todai-ji	https://whc.unesco.org/en/list/870/maps/
