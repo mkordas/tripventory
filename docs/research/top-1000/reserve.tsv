@@ -57,7 +57,7 @@ akiyoshidai-karst-plateau	Akiyoshidai Karst Plateau	JPN	NATURAL_SITE	nomination:
 akiyoshido-cave	Akiyoshido Cave	JPN	NATURAL_SITE	nomination:editorial							cave
 akshardham-temple-delhi	Akshardham Temple Delhi	IND	LANDMARK	nomination:editorial							hindu-temple
 aksu-poplar-forest	Aksu Poplar Forest	CHN	NATURAL_SITE	nomination:editorial							forest
-aksu-zhabagly-nature-reserve	Aksu-Zhabagly Nature Reserve	KAZ	NATURAL_SITE	nomination:editorial							protected-area
+aksu-zhabagly-nature-reserve	Aksu-Zhabagly Nature Reserve	KAZ	NATURAL_SITE	https://whc.unesco.org/en/list/1490/							protected-area
 aktau-mountains-altyn-emel	Aktau Mountains Altyn Emel	KAZ	NATURAL_SITE	nomination:editorial							mountain-landform
 akumal-turtle-bay	Akumal Turtle Bay	MEX	NATURAL_SITE	nomination:editorial							turtle-watching
 al-alam-palace	Al Alam Palace	OMN	LANDMARK	nomination:editorial							palace
@@ -169,7 +169,7 @@ araku-valley	Araku Valley	IND	NATURAL_SITE	nomination:editorial							valley
 aral-sea-muynak-ship-cemetery	Aral Sea Muynak Ship Cemetery	UZB	NATURAL_SITE	nomination:editorial							land-wreck
 aral-sea-ship-graveyard	Aral Sea Ship Graveyard	KAZ	NATURAL_SITE	nomination:editorial							land-wreck
 arambol-sweet-water-lake	Arambol Sweet Water Lake	IND	NATURAL_SITE	nomination:editorial							lake
-arc-de-triomphe	Arc de Triomphe	FRA	LANDMARK	nomination:editorial							monument
+arc-de-triomphe	Arc de Triomphe	FRA	LANDMARK	https://www.paris-arc-de-triomphe.fr/en/							monument
 arches-delicate-arch	Delicate Arch	USA	NATURAL_SITE	https://www.nps.gov/arch/planyourvisit/delicate-arch.htm							natural-arch
 arches-landscape-arch	Arches Landscape Arch	USA	NATURAL_SITE	nomination:editorial							natural-arch
 arctic-national-wildlife-refuge-brooks-range	Arctic National Wildlife Refuge Brooks Range	USA	NATURAL_SITE	nomination:editorial							protected-area
@@ -227,7 +227,7 @@ auyuittuq-national-park	Auyuittuq National Park	CAN	NATURAL_SITE	https://parks.c
 avalanche-lake-ooty	Avalanche Lake Ooty	IND	NATURAL_SITE	nomination:editorial							lake
 avebury-stone-circle	Avebury Stone Circle	GBR	LANDMARK	https://www.english-heritage.org.uk/visit/places/avebury/							prehistoric-site|stone-circle
 avenue-of-the-giants	Avenue of the Giants	USA	NATURAL_SITE	nomination:editorial							scenic-road
-avila-city-walls	Ávila City Walls	ESP	LANDMARK	nomination:editorial							defensive-architecture
+avila-city-walls	Ávila City Walls	ESP	LANDMARK	https://avilaturismo.gvam.es/en/activities/la-muralla-en							defensive-architecture
 awantipora-ruins	Awantipora Ruins	IND	LANDMARK	nomination:editorial							archaeology
 ayamaru-cape	Ayamaru Cape	JPN	NATURAL_SITE	nomination:editorial							headland
 ayaz-kala	Ayaz Kala	UZB	LANDMARK	nomination:editorial							fortress
@@ -318,10 +318,10 @@ basar-saraswati-temple	Basar Saraswati Temple	IND	LANDMARK	nomination:editorial	
 basaseachic-falls	Basaseachic Falls	MEX	NATURAL_SITE	nomination:editorial							waterfall
 bashang-grassland	Bashang Grassland	CHN	NATURAL_SITE	nomination:editorial							grassland
 basho-valley	Basho Valley	PAK	NATURAL_SITE	nomination:editorial							valley
-basilica-cistern	Basilica Cistern	TUR	LANDMARK	nomination:editorial							water-infrastructure
+basilica-cistern	Basilica Cistern	TUR	LANDMARK	https://yerebatansarnici.gov.tr/en/about-us/							water-infrastructure
 basilica-of-our-lady-of-guadalupe	Basilica of Our Lady of Guadalupe	MEX	LANDMARK	https://virgendeguadalupe.org.mx/visitas-guiadas/							basilica
 bastar-danteshwari-temple	Bastar Danteshwari Temple	IND	LANDMARK	nomination:editorial							hindu-temple
-bastei-bridge	Bastei Bridge	DEU	LANDMARK	nomination:editorial							bridge
+bastei-bridge	Bastei Bridge	DEU	LANDMARK	https://nationalpark-saechsische-schweiz.de/en/destinations-national-park							bridge
 basum-tso-lake	Basum Tso Lake	CHN	NATURAL_SITE	nomination:editorial							lake
 batang-cuopugou	Batang Cuopugou	CHN	NATURAL_SITE	nomination:editorial							lake
 bath-roman-baths	Bath Roman Baths	GBR	LANDMARK	https://whc.unesco.org/en/list/428/							ancient-rome
