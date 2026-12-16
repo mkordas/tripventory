@@ -268,6 +268,31 @@ class ScreenshotSelectionTest(unittest.TestCase):
                 with self.assertRaises(screens.StalePlan):
                     screens.resolve_current("owner/repo", 42, head, attempts=3)
 
+    def test_resolve_retries_temporary_api_failure_without_guessing_revision(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        data = {"base": {"ref": "main", "sha": base}, "mergeable": True, "merge_commit_sha": revision}
+        error = screens.subprocess.CalledProcessError(1, ["gh", "api"])
+        with patch.object(screens, "pr_snapshot", side_effect=[error, data]), \
+             patch.object(screens, "branch_tip", return_value=base), \
+             patch.object(screens, "merge_parents", return_value=[base, head]), \
+             patch.object(screens.time, "sleep") as pause:
+            self.assertEqual(screens.resolve_current("owner/repo", 42, head), {"base": base, "revision": revision})
+            pause.assert_called_once_with(1)
+        with patch.object(screens, "pr_snapshot", side_effect=error), patch.object(screens.time, "sleep"):
+            with self.assertRaises(screens.subprocess.CalledProcessError):
+                screens.resolve_current("owner/repo", 42, head, attempts=2)
+
+    def test_exact_snapshot_retries_missing_sha_even_if_mergeable(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        data = {"base": {"ref": "main"}, "merge_commit_sha": revision, "mergeable": True}
+        waiting = dict(data, merge_commit_sha=None)
+        with patch.object(screens, "pr_snapshot", side_effect=[waiting, waiting, data]), \
+             patch.object(screens, "branch_tip", return_value=base), \
+             patch.object(screens, "merge_parents", return_value=[base, head]), \
+             patch.object(screens.time, "sleep") as pause:
+            self.assertEqual(screens.exact_snapshot("owner/repo", 42, head, revision, base), data)
+            self.assertEqual([call.args[0] for call in pause.call_args_list], [2, 4])
+
     def test_exact_snapshot_retries_temporary_merge_calculation(self):
         head, base, revision = "a" * 40, "b" * 40, "c" * 40
         data = {"base": {"ref": "main"}, "merge_commit_sha": revision, "mergeable": True}
