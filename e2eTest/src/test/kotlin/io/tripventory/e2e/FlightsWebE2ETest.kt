@@ -70,8 +70,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
+        // Scroll the actual main-list gutter, not the map or any nested scrolling surface.
+        // The large AirportInsights item is composed lazily; its catalogue can arrive asynchronously.
+        val list = page.locator("#main-scroll-list")
+        list.waitFor()
+        val panel = page.locator("#rarest-visited-airports")
         val toggle = page.locator("#rarest-airport-details-KRK")
-        revealBelow(toggle)
+        for (step in 0 until 24) {
+            if (panel.count() > 0) break
+            val bounds = checkNotNull(list.boundingBox())
+            page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
+            page.mouse().wheel(0.0, bounds.height * 0.4)
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        }
+        panel.waitFor()
+        toggle.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val state = page.locator("#airport-collector-state-KRK")
         val counts = page.locator("#rarest-airport-counts-KRK")
         state.waitFor()
