@@ -37,7 +37,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     private fun openSeededFlight(expectedStatus: String = "ARRIVED", number: String = "LH1363") {
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         // The clickable card merges its child semantics on Web. Locate the card by its
         // real test tag rather than relying on an independent text node for the number.
         val card = page.locator("[id^='flight-item-']").first()
@@ -675,13 +675,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LO3002", "FRA", "KRK", "2025-03-05T10:00", "2025-03-05T11:45")
         seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         val card = page.locator("[id^='flight-item-']").first()
-        revealBelow(card)
+        card.waitFor()
         captureEvidence("flight-list-wide")
         if (evidenceRequested("flight-list-phone")) {
             page.setViewportSize(390, 844)
-            revealBelow(card)
+            page.locator("#flight-history-header").waitFor()
+            card.waitFor()
             captureEvidence("flight-list-phone")
         }
     }
@@ -702,7 +703,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         openFlight("LH1363")
         page.waitForCondition { page.url().contains("#/flights/") }
         page.locator("#flight-detail-number").waitFor()
@@ -736,7 +737,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         openFlight("LH1363")
         page.locator("#flight-detail-number").waitFor()
         page.locator("#flight-discovery-borderline_layover").waitFor()
@@ -826,7 +827,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "FRA", "KRK", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LH1364", "KRK", "FRA", "2020-05-08T17:40", "2020-05-08T19:20")
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         // Open the inbound leg explicitly: this is the arrival that generated the nearby sight suggestions.
         openFlight("LH1363")
         val question = page.locator("#flight-discovery-nearby_wonder").first()
@@ -894,11 +895,22 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
-    fun `my flights has its filters on top and no separate history timeline`() = withFailureArtifact {
+    fun `my flights opens on history with capture and advanced filters collapsed`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
         page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        assertEquals(0, page.getByText("Flight history timeline").count(), "The separate timeline was removed")
+        assertEquals(0, page.locator("#origin-airport-field").count(), "Capture must be closed by default")
+        assertEquals(0, page.locator("#flight-filter-year").count(), "Advanced filters must be collapsed")
+        page.locator("#flight-month-2020-05").waitFor()
+        page.locator("#flight-filter-toggle").clickCompose()
+        page.locator("#flight-filter-year").waitFor()
+        page.locator("#flight-filter-toggle").clickCompose()
+        assertEquals(0, page.locator("#flight-filter-year").count())
+        page.locator("#open-flight-editor").clickCompose()
+        page.locator("#origin-airport-field").waitFor()
+        page.locator("#close-flight-editor").clickCompose()
+        page.locator("#open-flight-editor").waitFor()
+        assertEquals(0, page.locator("#origin-airport-field").count())
         page.fillCompose("Search flights", "ZZZ")
         page.getByText("No flights match the selected filters.").waitFor()
         page.getByText("Clear filters", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -915,13 +927,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.getByText("Remove this flight?").waitFor()
         page.getByText("Remove", Page.GetByTextOptions().setExact(true)).last().clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights") }
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         page.waitForCondition { page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).count() == 0 }
     }
 
     @Test
     fun `user searches airports selects flight and sees planned flight in travel log`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.getByLabel("Origin airport").waitFor()
 
         page.fillCompose("Origin airport", "Kraków")
@@ -946,6 +959,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `a flight number in the first box finds the flight on a date without asking for a destination`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "TV1001")
         page.getByText("No destination needed", Page.GetByTextOptions().setExact(false)).waitFor()
         assertEquals(0, page.getByLabel("Destination airport").count(), "A flight number needs no destination field")
@@ -957,6 +971,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `planned flight remains visible after a full browser reload`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -976,6 +991,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `no matching route shows a calm empty state`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.fillCompose("Destination airport", "CDG")
@@ -1000,6 +1016,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
         }
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -1014,6 +1031,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `same airport cannot be used for both ends of a flight`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "KRK")
@@ -1026,6 +1044,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `form controls expose accessible names and accept text input`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.getByLabel("Origin airport").waitFor()
 
         val origin = page.getByLabel("Origin airport")
@@ -1056,6 +1075,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             route.resume()
         }
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -1071,6 +1091,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `changing search criteria clears previously displayed candidates`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -1088,6 +1109,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `tapping the chosen day again clears the departure date`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.selectDate("departure-date-field", "2027-06-15")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#departure-date-field"))
             .hasText(Pattern.compile(".*2027.*"))
@@ -1118,8 +1140,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page = context.newPage()
         attachBrowserDiagnostics(page, artifacts)
         page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-editor").clickCompose()
         page.getByLabel("Origin airport").waitFor()
-        val addFlightButton = page.getByText("Add a flight")
+        val addFlightButton = page.locator("#close-flight-editor")
         assertTrue(addFlightButton.isVisible)
         // The mobile viewport must expose the complete capture form within the app's
         // own scroll surface. Scrolling the document itself would hide the Compose canvas.
@@ -1136,7 +1159,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `airport directory search opens canonical airport profile cleanly`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-airport-tools").clickCompose()
+        page.locator("#flight-history-header").waitFor()
         page.fillCompose("Search airports", "EPKK")
 
         val krkResult = page.locator("#airport-result-KRK")
@@ -1178,7 +1202,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LO3003", "KRK", "FRA", "2025-03-09T08:00", "2025-03-09T09:45")
         seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-airport-tools").clickCompose()
+        page.locator("#flight-history-header").waitFor()
         // Seeded flights lengthen the page, so the explorer's field is only in the DOM once scrolled near it.
         val searchField = page.locator("#airport-search")
         page.mouse().move(720.0, 500.0)
