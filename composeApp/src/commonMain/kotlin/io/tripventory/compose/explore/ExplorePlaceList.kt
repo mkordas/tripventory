@@ -1,0 +1,393 @@
+package io.tripventory.compose.explore
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.common.EmptyState
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.OfflineOrStaleNotice
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.ScreenStateKind
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.resolveScreenState
+import io.tripventory.compose.common.userFacingError
+import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.compose.labelKey
+import io.tripventory.shared.explore.ExplorePlace
+import io.tripventory.shared.explore.InkState
+import io.tripventory.compose.art.InkState as ArtInkState
+
+private fun InkState.toArtInkState(): ArtInkState = when (this) {
+    InkState.GHOST -> ArtInkState.GHOST
+    InkState.WANT -> ArtInkState.WANT
+    InkState.INKED -> ArtInkState.INKED
+    InkState.GO_AGAIN -> ArtInkState.GO_AGAIN
+}
+
+/**
+ * Synchronized Explore place list driven by [ExploreUiState] and shared [ScreenStates].
+ * Must sit inside a bounded-height parent (side pane or bounded sheet list container).
+ */
+@Composable
+internal fun ExplorePlaceList(
+    uiState: ExploreUiState,
+    quickCaptureSearchActive: Boolean,
+    onSelectAndCenter: (String) -> Unit,
+    onOpenPlace: (String) -> Unit,
+    onRetryCatalogue: () -> Unit,
+    onDismissOverlap: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val strings = LocalUiStrings.current
+    val focusManager = LocalFocusManager.current
+    val catalogue = uiState.catalogue
+    val index = catalogue?.index
+    val listState = rememberLazyListState()
+
+    val isGlobal = uiState.isGlobalListScope
+    val mappedPlaces: List<ExplorePlace>
+    val unmappedPlaces: List<ExplorePlace>
+    if (index == null) {
+        mappedPlaces = emptyList()
+        unmappedPlaces = emptyList()
+    } else if (uiState.showUnmapped && !isGlobal) {
+        mappedPlaces = emptyList()
+        unmappedPlaces = uiState.activeUnmappedIds.mapNotNull { index.findById(it) }
+    } else if (isGlobal) {
+        val unmappedSet = uiState.viewportResult.unmappedIds.toSet()
+        val mapped = ArrayList<ExplorePlace>(uiState.viewportResult.mappedIds.size)
+        val unmapped = ArrayList<ExplorePlace>(unmappedSet.size)
+        for (id in uiState.displayedIds) {
+            val place = index.findById(id) ?: continue
+            if (id in unmappedSet) unmapped.add(place) else mapped.add(place)
+        }
+        mappedPlaces = mapped
+        unmappedPlaces = unmapped
+    } else {
+        mappedPlaces = uiState.displayedIds.mapNotNull { index.findById(it) }
+        unmappedPlaces = emptyList()
+    }
+
+    val overlapPlaces = remember(uiState.overlapCluster, index) {
+        val cluster = uiState.overlapCluster ?: return@remember emptyList()
+        if (index == null) emptyList() else cluster.memberIds.mapNotNull { index.findById(it) }
+    }
+    val showOverlap = overlapPlaces.isNotEmpty() && uiState.overlapCluster != null
+
+    val selectedId = uiState.selectedPlaceId
+    val overlapKey = uiState.overlapCluster?.key
+    LaunchedEffect(selectedId, overlapKey) {
+        if (overlapKey != null && showOverlap) {
+            listState.scrollToItem(0)
+            return@LaunchedEffect
+        }
+        if (selectedId == null) return@LaunchedEffect
+        val mappedIdx = mappedPlaces.indexOfFirst { it.id == selectedId }
+        if (mappedIdx >= 0) {
+            listState.scrollToItem(mappedIdx)
+            return@LaunchedEffect
+        }
+        val unmappedIdx = unmappedPlaces.indexOfFirst { it.id == selectedId }
+        if (unmappedIdx >= 0) {
+            listState.scrollToItem(mappedPlaces.size + 1 + unmappedIdx)
+        }
+    }
+
+    val catError = uiState.catalogueError?.let {
+        userFacingError(it, strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE))
+    }
+    val totalVisibleCount = mappedPlaces.size + unmappedPlaces.size + if (showOverlap) overlapPlaces.size else 0
+    val screenState = resolveScreenState(
+        count = if (catalogue != null) totalVisibleCount else null,
+        loading = catalogue == null && uiState.catalogueLoading,
+        error = if (catalogue == null) catError.takeUnless { uiState.catalogueOffline } else null,
+        offline = catalogue == null && uiState.catalogueOffline,
+    )
+
+    Column(modifier = modifier.fillMaxWidth().testTag("explore-place-list"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (catalogue != null && (uiState.catalogueOffline || (!uiState.catalogueFresh && uiState.catalogueError != null) || uiState.stateSnapshot.isStale)) {
+            val isOfflineNotice = uiState.catalogueOffline || uiState.stateSnapshot.freshness == ExploreFreshness.STALE_OFFLINE
+            val staleDate = if (isOfflineNotice) null else (uiState.catalogueLoadedDate ?: catalogue.version)
+            OfflineOrStaleNotice(
+                offline = isOfflineNotice,
+                lastUpdated = staleDate,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
+
+        when (screenState) {
+            ScreenStateKind.LOADING -> LoadingState(tag = "explore-catalogue-loading")
+            ScreenStateKind.ERROR -> RetryState(
+                error = catError ?: UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
+                onRetry = onRetryCatalogue,
+            )
+            ScreenStateKind.OFFLINE -> {
+                OfflineOrStaleNotice(offline = true, lastUpdated = null)
+                RetryState(
+                    error = UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
+                    onRetry = onRetryCatalogue,
+                )
+            }
+            ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN -> EmptyState(unknown = screenState == ScreenStateKind.UNKNOWN)
+            ScreenStateKind.CONTENT -> {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentPadding = PaddingValues(bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (showOverlap) {
+                        item(key = "__overlap_header__") {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                                modifier = Modifier.fillMaxWidth().testTag("explore-overlap-list"),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = strings.text(UiTextWorld.EXPLORE_OVERLAP_TITLE, overlapPlaces.size),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    IconButton(
+                                        onClick = {
+                                            focusManager.clearFocus(force = true)
+                                            onDismissOverlap()
+                                        },
+                                        modifier = Modifier.size(48.dp).testTag("explore-overlap-close"),
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.Close,
+                                            contentDescription = strings.text(UiTextWorld.EXPLORE_OVERLAP_CLOSE),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        items(overlapPlaces, key = { "overlap-${it.id}" }) { place ->
+                            ExplorePlaceRow(
+                                place = place,
+                                inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
+                                stateKnown = uiState.stateKnown,
+                                isSelected = place.id == selectedId,
+                                onRowClick = {
+                                    focusManager.clearFocus(force = true)
+                                    onOpenPlace(place.id)
+                                },
+                                onOpenClick = {
+                                    focusManager.clearFocus(force = true)
+                                    onOpenPlace(place.id)
+                                },
+                            )
+                        }
+                    }
+
+                    items(mappedPlaces, key = { it.id }) { place ->
+                        val isSelected = place.id == selectedId
+                        val shouldOpenDirectly = quickCaptureSearchActive ||
+                            !uiState.query.filter.queryText.isNullOrBlank() ||
+                            uiState.mapHidden ||
+                            isSelected
+                        ExplorePlaceRow(
+                            place = place,
+                            inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
+                            stateKnown = uiState.stateKnown,
+                            isSelected = isSelected,
+                            onRowClick = {
+                                if (shouldOpenDirectly) {
+                                    focusManager.clearFocus(force = true)
+                                    onOpenPlace(place.id)
+                                } else {
+                                    onSelectAndCenter(place.id)
+                                }
+                            },
+                            onOpenClick = {
+                                focusManager.clearFocus(force = true)
+                                onOpenPlace(place.id)
+                            },
+                        )
+                    }
+
+                    if (unmappedPlaces.isNotEmpty()) {
+                        item(key = "__unmapped_header__") {
+                            Text(
+                                text = strings.text(UiTextWorld.EXPLORE_UNMAPPED_HEADING),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 6.dp, start = 4.dp, end = 4.dp)
+                                    .testTag("explore-unmapped-list"),
+                            )
+                        }
+                        items(unmappedPlaces, key = { "unmapped-${it.id}" }) { place ->
+                            ExplorePlaceRow(
+                                place = place,
+                                inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
+                                stateKnown = uiState.stateKnown,
+                                isSelected = place.id == selectedId,
+                                onRowClick = {
+                                    focusManager.clearFocus(force = true)
+                                    onOpenPlace(place.id)
+                                },
+                                onOpenClick = {
+                                    focusManager.clearFocus(force = true)
+                                    onOpenPlace(place.id)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExplorePlaceRow(
+    place: ExplorePlace,
+    inkState: InkState,
+    stateKnown: Boolean,
+    isSelected: Boolean,
+    onRowClick: () -> Unit,
+    onOpenClick: () -> Unit,
+) {
+    val strings = LocalUiStrings.current
+    var artReady by remember(place.id, place.artKey) { mutableStateOf(false) }
+    val artState = inkState.toArtInkState()
+    val rowTag = "explore-result-${place.id}" + if (artReady) "-art-ready-${artState.name.lowercase()}" else ""
+    val category = CollectibleCategory.fromPlaceCode(place.categoryCode) ?: place.unescoKind?.emblem() ?: CollectibleCategory.LANDMARK
+    val containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f) else MaterialTheme.colorScheme.surfaceContainer
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = containerColor,
+        border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { selected = isSelected }
+            .testTag(rowTag),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .clickable(role = Role.Button, onClick = onRowClick)
+                .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PlaceArt(
+                artKey = place.artKey,
+                category = category,
+                state = artState,
+                size = 44.dp,
+                rarity = place.rarity,
+                onArtReady = { artReady = it },
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = place.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                place.unescoKind?.let { UnescoKindLabel(it) }
+                UnescoAttractionMetadata(place.categoryCode, place.setCodes)
+                val secondaryMeta = buildList {
+                    place.rarity?.let { add(strings.text(it.labelKey())) }
+                    if (place.componentCount > 1) add(strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, place.componentCount))
+                }.joinToString(" · ")
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    if (stateKnown) {
+                        val (stateLabel, stateColor) = when (inkState) {
+                            InkState.INKED -> strings.text(UiTextWorld.EXPLORE_STATE_INKED) to TripventorySemanticColors.success
+                            InkState.WANT -> strings.text(UiTextWorld.EXPLORE_STATE_WANT) to TripventorySemanticColors.warning
+                            InkState.GO_AGAIN -> strings.text(UiTextWorld.EXPLORE_STATE_GO_AGAIN) to TripventorySemanticColors.success
+                            InkState.GHOST -> strings.text(UiTextWorld.EXPLORE_STATE_NOT_BEEN) to MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                        Text(
+                            text = stateLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Medium,
+                            color = stateColor,
+                        )
+                    }
+                    if (secondaryMeta.isNotEmpty()) {
+                        Text(
+                            text = if (stateKnown) "· $secondaryMeta" else secondaryMeta,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            IconButton(
+                onClick = onOpenClick,
+                modifier = Modifier.size(48.dp).testTag("explore-place-open-${place.id}"),
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "${strings.text(UiTextWorld.EXPLORE_OPEN_PLACE)}: ${place.name}",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}

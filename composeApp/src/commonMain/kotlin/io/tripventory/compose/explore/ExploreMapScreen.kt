@@ -1,0 +1,697 @@
+package io.tripventory.compose.explore
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.explore.map.ExploreMap
+import io.tripventory.compose.explore.map.MapCameraState
+import io.tripventory.compose.explore.map.MapNodeMetadata
+import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.explore.MapNode
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+
+/**
+ * Primary map-first Explore experience (`TV-808`):
+ * - Wide screens: interactive ATLAS map beside the synchronized counter + place list pane.
+ * - Phone screens: interactive map with a three-stop draggable/expandable sheet (`PEEK` / `HALF` / `FULL`).
+ * - Full-list mode works with the map hidden and exposes unmapped places cleanly.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ExploreMapScreen(
+    viewModel: ExploreViewModel,
+    api: TravelDataApi,
+    placeCatalogue: PlaceOfflineCatalogue?,
+    readCache: OfflineReadCache,
+    offlineOutbox: OfflineOutbox,
+    accountNamespace: String,
+    countryPrefsVersion: Int,
+    active: Boolean,
+    onOpenEntity: (String) -> Unit,
+    onSearchEntity: (String) -> Unit,
+    quickCapture: Boolean,
+    onQuickCaptureHandled: () -> Unit,
+) {
+    val strings = LocalUiStrings.current
+    val focusManager = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
+    val searchFocus = remember { FocusRequester() }
+    val uiState by viewModel.uiState.collectAsState()
+
+    val exploreStore = remember(accountNamespace, api, readCache, offlineOutbox) {
+        ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
+    }
+    val exploreSnapshot by exploreStore.snapshot.collectAsState()
+    var storeInitialized by remember(exploreStore) { mutableStateOf(false) }
+    LaunchedEffect(exploreSnapshot, storeInitialized) {
+        if (storeInitialized) {
+            viewModel.updateExploreSnapshot(exploreSnapshot)
+        }
+    }
+
+    var searchInput by remember(viewModel) { mutableStateOf(uiState.query.filter.queryText.orEmpty()) }
+    LaunchedEffect(uiState.query.filter.queryText) {
+        val modelText = uiState.query.filter.queryText.orEmpty()
+        if (modelText.isEmpty() && searchInput.isNotBlank()) {
+            searchInput = ""
+        }
+    }
+
+    var quickCaptureSearchActive by remember(accountNamespace) { mutableStateOf(false) }
+    LaunchedEffect(quickCapture, active) {
+        if (quickCapture && active) {
+            searchInput = ""
+            viewModel.setQueryText("")
+            quickCaptureSearchActive = true
+            if (uiState.sheetStop == ExploreSheetStop.PEEK) {
+                viewModel.setSheetStop(ExploreSheetStop.HALF)
+            }
+            androidx.compose.runtime.withFrameNanos { }
+            runCatching { searchFocus.requestFocus() }
+            onQuickCaptureHandled()
+        }
+    }
+
+    LaunchedEffect(placeCatalogue, strings.language.code, active) {
+        if (active) {
+            viewModel.loadCatalogue(placeCatalogue, strings.language.code)
+        }
+    }
+
+    LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version) {
+        if (active) {
+            val edition = uiState.catalogue?.version
+            exploreStore.loadCached(expectedCatalogueEdition = edition)
+            storeInitialized = true
+            exploreStore.refresh(expectedCatalogueEdition = edition)
+        }
+    }
+
+    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, active) {
+        if (!active) return@LaunchedEffect
+        val cachedCountries = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
+        viewModel.updateCountryProgress(cachedCountries)
+        cancellableRunCatching { api.countriesProgress() }.onSuccess { progress ->
+            readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), progress)
+            viewModel.updateCountryProgress(progress)
+        }
+    }
+
+    val openEntity: (String) -> Unit = { id ->
+        focusManager.clearFocus(force = true)
+        viewModel.selectPlace(id)
+        if (quickCaptureSearchActive) {
+            quickCaptureSearchActive = false
+            onSearchEntity(id)
+        } else {
+            onOpenEntity(id)
+        }
+    }
+
+    val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
+    val queryState = rememberTextFieldState(initialText = searchInput)
+    LaunchedEffect(searchInput) {
+        if (queryState.text.toString() != searchInput) {
+            queryState.edit { replace(0, length, searchInput) }
+        }
+    }
+    LaunchedEffect(queryState) {
+        snapshotFlow { queryState.text.toString() }.drop(1).collect { next ->
+            searchInput = next
+            viewModel.setQueryText(next)
+        }
+    }
+
+    val searchField: @Composable (Modifier) -> Unit = { fieldModifier ->
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+            modifier = fieldModifier.heightIn(min = 48.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(19.dp),
+                )
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (queryState.text.isEmpty()) {
+                        Text(
+                            text = mapSearchLabel,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    BasicTextField(
+                        state = queryState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { contentDescription = mapSearchLabel }
+                            .focusRequester(searchFocus)
+                            .testTag("explore-omni-search"),
+                    )
+                }
+                if (queryState.text.isNotEmpty()) {
+                    IconButton(
+                        onClick = {
+                            focusManager.clearFocus(force = true)
+                            searchInput = ""
+                            queryState.edit { replace(0, length, "") }
+                            viewModel.setQueryText("")
+                        },
+                        modifier = Modifier.size(48.dp).testTag("explore-search-clear"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Clear,
+                            contentDescription = strings.text(UiTextWorld.UNESCO_CLEAR),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    val toolbarChips: @Composable () -> Unit = {
+        FilterChip(
+            selected = uiState.mapHidden,
+            onClick = {
+                focusManager.clearFocus(force = true)
+                viewModel.setMapHidden(!uiState.mapHidden)
+            },
+            label = {
+                Text(
+                    strings.text(if (uiState.mapHidden) UiTextWorld.EXPLORE_SHOW_MAP else UiTextWorld.EXPLORE_FULL_LIST)
+                )
+            },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-toggle-map"),
+        )
+        FilterChip(
+            selected = uiState.query.filter.unescoKinds.isNotEmpty(),
+            onClick = { viewModel.toggleUnescoBarVisible() },
+            label = {
+                val activeCount = uiState.query.filter.unescoKinds.size
+                val base = strings.text(UiTextWorld.EXPLORE_UNESCO_FILTER)
+                Text(if (activeCount > 0) "$base · $activeCount" else base)
+            },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-unesco-filter-toggle"),
+        )
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("explore-map-screen"),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            if (maxWidth >= 640.dp) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    searchField(Modifier.weight(1f))
+                    toolbarChips()
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    searchField(Modifier.fillMaxWidth())
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        toolbarChips()
+                    }
+                }
+            }
+        }
+
+        if (uiState.unescoBarVisible) {
+            val unescoCounts = remember(
+                uiState.catalogue,
+                uiState.query,
+                uiState.isGlobalListScope,
+                uiState.stateSnapshot,
+            ) {
+                viewModel.unescoKindCounts()
+            }
+            UnescoKindFilterBar(
+                counts = unescoCounts,
+                selected = uiState.query.filter.unescoKinds,
+                onSelection = { kinds ->
+                    if (kinds.isEmpty()) focusManager.clearFocus(force = true)
+                    viewModel.setUnescoKinds(kinds)
+                },
+                compact = true,
+            )
+        }
+
+        val retryLoad: () -> Unit = {
+            scope.launch {
+                viewModel.loadCatalogue(placeCatalogue, strings.language.code, forceRefresh = true)
+            }
+        }
+
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val wide = maxWidth >= 840.dp
+            if (wide) {
+                if (uiState.mapHidden) {
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
+                        modifier = Modifier.fillMaxWidth().height(560.dp).testTag("explore-full-list-mode"),
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxSize().padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            ExploreCounterLine(
+                                counts = uiState.viewportResult.counts,
+                                unmappedCount = uiState.viewportResult.unmappedCounts.total,
+                                isGlobalScope = true,
+                                stateKnown = uiState.stateKnown,
+                                showingUnmapped = false,
+                                onToggleUnmapped = {},
+                            )
+                            ExplorePlaceList(
+                                uiState = uiState,
+                                quickCaptureSearchActive = quickCaptureSearchActive,
+                                onSelectAndCenter = viewModel::selectPlaceAndCenter,
+                                onOpenPlace = openEntity,
+                                onRetryCatalogue = retryLoad,
+                                onDismissOverlap = viewModel::dismissOverlap,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(560.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Box(modifier = Modifier.weight(1.35f).fillMaxHeight()) {
+                            ExploreInteractiveMapPane(
+                                viewModel = viewModel,
+                                uiState = uiState,
+                                onOpenEntity = openEntity,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxSize().padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                ExploreCounterLine(
+                                    counts = if (uiState.showUnmapped) uiState.viewportResult.unmappedCounts else uiState.viewportResult.mappedCounts,
+                                    unmappedCount = uiState.viewportResult.unmappedCounts.total,
+                                    isGlobalScope = uiState.showUnmapped,
+                                    stateKnown = uiState.stateKnown,
+                                    showingUnmapped = uiState.showUnmapped,
+                                    onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
+                                )
+                                ExplorePlaceList(
+                                    uiState = uiState,
+                                    quickCaptureSearchActive = quickCaptureSearchActive,
+                                    onSelectAndCenter = viewModel::selectPlaceAndCenter,
+                                    onOpenPlace = openEntity,
+                                    onRetryCatalogue = retryLoad,
+                                    onDismissOverlap = viewModel::dismissOverlap,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                PhoneExploreSheetLayout(
+                    viewModel = viewModel,
+                    uiState = uiState,
+                    quickCaptureSearchActive = quickCaptureSearchActive,
+                    onOpenEntity = openEntity,
+                    onRetryCatalogue = retryLoad,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhoneExploreSheetLayout(
+    viewModel: ExploreViewModel,
+    uiState: ExploreUiState,
+    quickCaptureSearchActive: Boolean,
+    onOpenEntity: (String) -> Unit,
+    onRetryCatalogue: () -> Unit,
+) {
+    val strings = LocalUiStrings.current
+    val focusManager = LocalFocusManager.current
+    val dragThresholdPx = with(LocalDensity.current) { 24.dp.toPx() }
+    var dragAccumulatedPx by remember { mutableFloatStateOf(0f) }
+
+    val showList = uiState.mapHidden || uiState.sheetStop != ExploreSheetStop.PEEK
+    val isExpandedList = uiState.mapHidden || uiState.sheetStop == ExploreSheetStop.FULL
+
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("explore-phone-sheet-host"),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.FULL) {
+            ExploreInteractiveMapPane(
+                viewModel = viewModel,
+                uiState = uiState,
+                onOpenEntity = onOpenEntity,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(if (uiState.sheetStop == ExploreSheetStop.PEEK) 360.dp else 208.dp),
+            )
+        }
+
+        val sheetModifier = if (uiState.mapHidden) {
+            Modifier.fillMaxWidth().testTag("explore-full-list-mode")
+        } else {
+            Modifier.fillMaxWidth()
+        }
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
+            modifier = sheetModifier,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .draggable(
+                            orientation = Orientation.Vertical,
+                            state = rememberDraggableState { delta -> dragAccumulatedPx += delta },
+                            onDragStarted = { dragAccumulatedPx = 0f },
+                            onDragStopped = {
+                                val nextStop = when {
+                                    dragAccumulatedPx <= -dragThresholdPx -> when (uiState.sheetStop) {
+                                        ExploreSheetStop.PEEK -> ExploreSheetStop.HALF
+                                        ExploreSheetStop.HALF, ExploreSheetStop.FULL -> ExploreSheetStop.FULL
+                                    }
+                                    dragAccumulatedPx >= dragThresholdPx -> when (uiState.sheetStop) {
+                                        ExploreSheetStop.FULL -> ExploreSheetStop.HALF
+                                        ExploreSheetStop.HALF, ExploreSheetStop.PEEK -> ExploreSheetStop.PEEK
+                                    }
+                                    else -> uiState.sheetStop
+                                }
+                                if (nextStop != uiState.sheetStop) {
+                                    focusManager.clearFocus(force = true)
+                                    viewModel.setSheetStop(nextStop)
+                                }
+                                dragAccumulatedPx = 0f
+                            },
+                        ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (!uiState.mapHidden) {
+                        Box(
+                            modifier = Modifier
+                                .padding(top = 2.dp)
+                                .size(width = 36.dp, height = 4.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                                    RoundedCornerShape(2.dp),
+                                )
+                                .testTag("explore-sheet-handle")
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        ExploreCounterLine(
+                            counts = when {
+                                uiState.isGlobalListScope -> uiState.viewportResult.counts
+                                uiState.showUnmapped -> uiState.viewportResult.unmappedCounts
+                                else -> uiState.viewportResult.mappedCounts
+                            },
+                            unmappedCount = uiState.viewportResult.unmappedCounts.total,
+                            isGlobalScope = uiState.isGlobalListScope || uiState.showUnmapped,
+                            stateKnown = uiState.stateKnown,
+                            showingUnmapped = uiState.showUnmapped,
+                            onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.PEEK) {
+                            IconButton(
+                                onClick = {
+                                    focusManager.clearFocus(force = true)
+                                    val target = if (uiState.sheetStop == ExploreSheetStop.FULL) {
+                                        ExploreSheetStop.HALF
+                                    } else {
+                                        ExploreSheetStop.PEEK
+                                    }
+                                    viewModel.setSheetStop(target)
+                                },
+                                modifier = Modifier.size(48.dp).testTag("explore-sheet-collapse"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.KeyboardArrowDown,
+                                    contentDescription = strings.text(UiTextWorld.EXPLORE_SHEET_COLLAPSE),
+                                )
+                            }
+                        }
+                        if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.FULL) {
+                            IconButton(
+                                onClick = {
+                                    focusManager.clearFocus(force = true)
+                                    val target = if (uiState.sheetStop == ExploreSheetStop.PEEK) {
+                                        ExploreSheetStop.HALF
+                                    } else {
+                                        ExploreSheetStop.FULL
+                                    }
+                                    viewModel.setSheetStop(target)
+                                },
+                                modifier = Modifier.size(48.dp).testTag("explore-sheet-expand"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.KeyboardArrowUp,
+                                    contentDescription = strings.text(UiTextWorld.EXPLORE_SHEET_EXPAND),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (showList) {
+                    ExplorePlaceList(
+                        uiState = uiState,
+                        quickCaptureSearchActive = quickCaptureSearchActive,
+                        onSelectAndCenter = viewModel::selectPlaceAndCenter,
+                        onOpenPlace = onOpenEntity,
+                        onRetryCatalogue = onRetryCatalogue,
+                        onDismissOverlap = viewModel::dismissOverlap,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(if (isExpandedList) 500.dp else 320.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExploreInteractiveMapPane(
+    viewModel: ExploreViewModel,
+    uiState: ExploreUiState,
+    onOpenEntity: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val strings = LocalUiStrings.current
+    val index = uiState.catalogue?.index
+    val state = uiState.stateSnapshot.state
+    val metadata: (MapNode) -> MapNodeMetadata? = remember(index, state) {
+        { node ->
+            val id = when (node) {
+                is MapNode.Place -> node.id
+                is MapNode.Cluster -> node.topPlaceId
+            }
+            index?.findById(id)?.let { place ->
+                MapNodeMetadata(
+                    name = place.name,
+                    prominence = place.prominence,
+                    inkState = state.inkStateOf(id),
+                    artKey = place.artKey,
+                )
+            }
+        }
+    }
+
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
+        modifier = modifier,
+    ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp))) {
+            val widthDp = maxWidth.value
+            LaunchedEffect(viewModel.camera.viewportSize, widthDp) {
+                if (viewModel.camera.viewportSize.width > 0 && viewModel.camera.viewportSize.height > 0) {
+                    viewModel.onViewportMeasured(widthDp)
+                }
+            }
+
+            ExploreMap(
+                camera = viewModel.camera,
+                nodes = uiState.nodes,
+                selectedId = uiState.selectedPlaceId,
+                visitedCountryKeys = uiState.visitedCountryKeys,
+                territoryOptions = uiState.territoryOptions,
+                anchorLookup = viewModel::anchorFor,
+                nodeMetadata = metadata,
+                wheelZoomRequiresModifier = true,
+                showSinglePlaceLabel = !uiState.query.filter.queryText.isNullOrBlank() && uiState.viewportResult.mappedIds.size == 1,
+                onSettled = viewModel::onMapSettled,
+                onTap = { node ->
+                    when (val outcome = viewModel.onMapNodeTapped(node)) {
+                        is ExploreNodeTapOutcome.OpenEntity -> onOpenEntity(outcome.id)
+                        is ExploreNodeTapOutcome.ShowOverlap, ExploreNodeTapOutcome.ZoomedCluster -> Unit
+                    }
+                },
+                modifier = Modifier.fillMaxSize().testTag("explore-sight-map"),
+            )
+
+            val compactControls = maxWidth < 520.dp
+            val controlsAlignment = if (compactControls) Alignment.BottomEnd else Alignment.TopEnd
+            Box(Modifier.align(controlsAlignment).padding(6.dp)) {
+                val controlFace: @Composable (String, Boolean) -> Unit = { symbol, enabled ->
+                    Surface(
+                        modifier = Modifier.size(32.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                symbol,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.55f),
+                            )
+                        }
+                    }
+                }
+                val controls: @Composable () -> Unit = {
+                    IconButton(
+                        onClick = viewModel::zoomIn,
+                        enabled = viewModel.camera.zoom < MapCameraState.MAX_ZOOM,
+                        modifier = Modifier.size(48.dp)
+                            .semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN) }
+                            .testTag("explore-map-zoom-in"),
+                    ) { controlFace("+", viewModel.camera.zoom < MapCameraState.MAX_ZOOM) }
+                    IconButton(
+                        onClick = viewModel::zoomOut,
+                        enabled = viewModel.camera.zoom > viewModel.camera.minimumZoom + 0.000001,
+                        modifier = Modifier.size(48.dp)
+                            .semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT) }
+                            .testTag("explore-map-zoom-out"),
+                    ) { controlFace("−", viewModel.camera.zoom > viewModel.camera.minimumZoom + 0.000001) }
+                    IconButton(
+                        onClick = viewModel::resetCamera,
+                        modifier = Modifier.size(48.dp)
+                            .semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }
+                            .testTag("explore-map-reset"),
+                    ) { controlFace("↺", true) }
+                }
+                if (compactControls) Row { controls() } else Column { controls() }
+            }
+        }
+    }
+}

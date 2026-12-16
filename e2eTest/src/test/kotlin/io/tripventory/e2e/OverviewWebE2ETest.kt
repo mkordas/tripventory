@@ -43,6 +43,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         captureEvidence("overview-polish-phone")
         page.locator("#navigation-explore").clickCompose()
+        page.locator("#explore-map-screen").waitFor()
+        page.getByLabel("Szukaj atrakcji i miejsc UNESCO").waitFor()
+        page.locator("#explore-tab-collections").clickCompose()
         page.getByLabel("Szukaj krajów, miast, atrakcji lub lotnisk").waitFor()
         page.getByText("Kolekcje świata", Page.GetByTextOptions().setExact(true)).waitFor()
         val unesco = page.locator("#world-set-unesco-heritage")
@@ -291,12 +294,36 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         captureResponsiveEvidence("visits-wide", "visits-phone", page.locator("#visit-place-search"))
 
-        page.locator("#explore-tab-discover").clickCompose()
+        page.locator("#explore-tab-map").clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore") }
-        page.getByLabel("Search countries, cities, sights or airports").waitFor()
+        page.locator("#explore-map-screen").waitFor()
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("#explore-counter-line").waitFor()
+        page.locator("#explore-place-list").waitFor()
+        page.locator("#explore-toggle-map").waitFor()
+        page.getByLabel("Search sights and UNESCO places").waitFor()
+        captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-map-screen"))
+
+        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-full-list-mode").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
+            .containsText("everywhere")
+        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-sight-map").waitFor()
+
+        val firstRow = page.locator("[id^=explore-result-]").first()
+        firstRow.clickCompose()
+        page.waitForCondition { page.locator("[id^=explore-result-][aria-selected=true]").count() >= 1 }
+        page.locator("[id^=explore-result-][aria-selected=true]").first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        page.locator("#entity-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        page.locator("[id^=explore-result-][aria-selected=true]").waitFor()
+
+        page.locator("#explore-tab-collections").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/collections") }
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
         page.locator("#explore-world-collections-title").waitFor()
-        captureResponsiveEvidence("explore-wide", "explore-phone", page.getByLabel("Search countries, cities, sights or airports"))
     }
 
     private fun assertDarkCanvas() {
@@ -638,6 +665,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         marker.waitFor()
         prepareSignatureEvidence(page.locator("#explore-sight-map"))
         captureEvidence("signature-explore-matterhorn-map-phone-dark")
+        page.locator("#explore-sheet-expand").clickCompose()
+        page.locator("#explore-sheet-collapse").clickCompose()
         marker.clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#entity-place-art-ready-ghost").waitFor()
@@ -646,6 +675,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("#explore-omni-search").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-omni-search"))
+            .containsText("Matterhorn")
     }
 
     @Test
