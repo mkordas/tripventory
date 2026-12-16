@@ -68,12 +68,14 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         val mode = page.locator("#trip-mode")
         assertThat(mode).isVisible()
+        page.locator("#quick-capture-sheet").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         val city = page.locator("#road-trip-city-search")
         assertThat(city).isDisabled()
         mode.clickCompose()
         val train = page.locator("#trip-mode-TRAIN")
         train.clickComposeAndDismiss()
         assertThat(city).isVisible()
+        assertThat(city).isEnabled()
         assertThat(city).isEditable()
         // Wasm accessibility nodes need not be the DOM's activeElement.
         // Verify actual keyboard delivery, without ever clicking/focusing city.

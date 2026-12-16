@@ -91,11 +91,9 @@ class ScreenshotSelectionTest(unittest.TestCase):
             selected, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/" + changed])
             expected = [name for group in ("collection-rosters", "collection-related-unesco", "collection-states")
                         for name, _ in screens.VIEWS[group]]
+            self.assertEqual(len(expected), screens.MAX_IMAGES + 1)
             self.assertEqual(selected, expected[:screens.MAX_IMAGES])
-            self.assertEqual(unknown, ["Automatic selection exceeds image budget; specify affected views."]
-                             if len(expected) > screens.MAX_IMAGES else [])
-            # Every checkpoint must remain individually selectable, including
-            # those outside the automatic evidence budget.
+            self.assertEqual(unknown, ["Automatic selection exceeds image budget; specify affected views."])
             for name in expected:
                 self.assertEqual(screens.select(name, []), ([name], []))
 
@@ -252,17 +250,28 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
         self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
         all_views = [name for group in screens.VIEWS.values() for name, _ in group]
-        # Derive the expected unique owners from individual checkpoints, not a
-        # fixed count that becomes stale when independent PRs add views.
-        expected = list(dict.fromkeys(
-            screens.scenario_filters(root, [view])[0] for view in all_views
-        ))
-        self.assertEqual(screens.scenario_filters(root, all_views), expected)
-        self.assertEqual(screens.scenario_filters(root, all_views + all_views), expected)
+        all_owners = screens.scenario_filters(root, all_views)
+        self.assertEqual(all_owners, list(dict.fromkeys(all_owners)))
+        self.assertEqual(
+            all_owners,
+            list(dict.fromkeys(
+                owner for view in all_views for owner in screens.scenario_filters(root, [view])
+            )),
+        )
+        self.assertEqual(screens.scenario_filters(root, all_views + all_views), all_owners)
         logbook = screens.scenario_filters(root, [name for name, _ in screens.VIEWS["logbook"]])
         self.assertEqual(len(logbook), 2)
         self.assertTrue(all(name.startswith("io.tripventory.e2e.LogbookWebE2ETest.") for name in logbook))
         self.assertEqual(screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/timeline/LifeLogbookPanel.kt"]), ([name for name, _ in screens.VIEWS["logbook"]], []))
+        visits = ["visits-wide", "visits-phone", "visits-filled-wide", "visits-filled-phone"]
+        self.assertEqual(screens.select("visits", [])[0], visits)
+        self.assertEqual(
+            screens.scenario_filters(root, visits),
+            [
+                "io.tripventory.e2e.OverviewWebE2ETest.overview is the default screen and each section keeps its address after a refresh",
+                "io.tripventory.e2e.CountriesWebE2ETest.visits capture keeps year precision and shows a populated history",
+            ],
+        )
         quick = ["quick-capture-wide", "quick-capture-phone", "quick-story-wide", "quick-story-phone"]
         quick_owners = screens.scenario_filters(root, quick)
         self.assertEqual(len(quick_owners), 1)

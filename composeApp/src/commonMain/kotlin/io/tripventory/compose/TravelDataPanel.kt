@@ -35,14 +35,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,23 +67,17 @@ import io.tripventory.compose.explore.CollectionMemberMetadata
 import io.tripventory.shared.api.CollectionDto
 import io.tripventory.shared.api.CollectionMemberDto
 import io.tripventory.shared.api.CreateCollectionRequestDto
-import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.PlaceDto
-import io.tripventory.shared.api.VisitEpisodeDto
-import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.OfflineOutbox
 import kotlinx.serialization.encodeToString
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
-import kotlin.time.Clock
 import io.tripventory.compose.explore.CollectionArtwork
 import io.tripventory.compose.explore.CollectionPageControls
 import io.tripventory.compose.explore.CollectionVisitMark
 import io.tripventory.compose.explore.RelatedUnescoLabel
 import io.tripventory.compose.explore.RelatedUnescoDetails
 import io.tripventory.compose.explore.WorldSetProgressBar
-import io.tripventory.compose.explore.WhenPick
 import io.tripventory.compose.explore.WORLD_SET_PAGE_SIZE
 import io.tripventory.compose.explore.labelKey
 import io.tripventory.compose.explore.setDisplayName
@@ -93,10 +85,8 @@ import io.tripventory.compose.explore.setEmblemCategory
 import io.tripventory.compose.explore.tint
 import io.tripventory.compose.explore.unescoKind
 import io.tripventory.compose.icons.CollectibleEmblem
-import io.tripventory.shared.domain.CheckInDates
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.random.Random
 
 enum class PlacesSection {
     COUNTRIES,
@@ -181,222 +171,6 @@ fun TravelDataPanel(
             val placeable = measurables[sections.indexOf(selectedSection)].measure(constraints)
             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
         }
-    }
-}
-
-@Composable
-internal fun VisitHistoryCard(
-    api: TravelDataApi,
-    offlineOutbox: OfflineOutbox,
-    accountNamespace: String,
-    active: Boolean,
-    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
-    refreshOfflineQueue: suspend () -> Unit
-) {
-    val strings = LocalUiStrings.current
-    val scope = rememberCoroutineScope()
-    val readCache = rememberOfflineReadCache(accountNamespace)
-    var query by remember { mutableStateOf("") }
-    var places by remember { mutableStateOf(emptyList<PlaceDto>()) }
-    var selected by remember { mutableStateOf<PlaceDto?>(null) }
-    var whenPick by remember { mutableStateOf(WhenPick()) }
-    val today = rememberToday()
-    val visitDates = CheckInDates.resolve(whenPick.toCheckInWhen(), today)
-    var stayGroupId by remember { mutableStateOf(newUuid()) }
-    var showAdvanced by remember { mutableStateOf(false) }
-    var timeline by remember(accountNamespace) {
-        val cachedTimeline = readCache.load(
-            OfflineReadCache.KEY_VISIT_TIMELINE,
-            ListSerializer(VisitTimelineEntryDto.serializer())
-        )
-        if (cachedTimeline != null) {
-            mutableStateOf(cachedTimeline)
-        } else {
-            // Preserve visit history for users upgrading from versions that only cached KEY_VISITS.
-            val migratedVisits = readCache.load(
-                OfflineReadCache.KEY_VISITS,
-                ListSerializer(VisitEpisodeDto.serializer())
-            ).orEmpty().map { visit ->
-                VisitTimelineEntryDto(
-                    id = "visit:${visit.id}",
-                    eventType = "VISIT",
-                    activityId = visit.activityId,
-                    geoEntityId = visit.geoEntityId,
-                    placeName = visit.placeName,
-                    startsOn = visit.startsOn,
-                    endsOn = visit.endsOn,
-                    precision = visit.precision,
-                    source = visit.source,
-                    confidence = if (visit.source == "DERIVED_PROPAGATION") "DERIVED_EXPLICIT_RULE" else "USER_RECORDED",
-                    notes = visit.notes
-                )
-            }
-            if (migratedVisits.isNotEmpty()) {
-                readCache.save(
-                    OfflineReadCache.KEY_VISIT_TIMELINE,
-                    ListSerializer(VisitTimelineEntryDto.serializer()),
-                    migratedVisits
-                )
-            }
-            mutableStateOf(migratedVisits)
-        }
-    }
-    var message by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<VisitTimelineEntryDto?>(null) }
-    var justDeleted by remember { mutableStateOf(emptyList<VisitTimelineEntryDto>()) }
-    LaunchedEffect(strings.language.code) { message = null }
-    LaunchedEffect(justDeleted) { if (justDeleted.isNotEmpty()) { delay(8_000); justDeleted = emptyList() } }
-
-    suspend fun refreshTimeline() {
-        runCatching { api.listVisitTimeline() }.onSuccess {
-            timeline = it
-            readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
-        }.onFailure { if (timeline.isEmpty()) message = strings.text(UiText.LOAD_VISITS_FAILED) }
-    }
-    LaunchedEffect(api, active) { if (active) refreshTimeline() }
-
-    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text(strings.text(UiTextWorld.VISIT_HISTORY), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            OutlinedTextField(query, { value ->
-                query = value; selected = null
-                if (value.trim().length >= 2) scope.launch {
-                    val trimmed = value.trim()
-                    cancellableRunCatching { api.searchPlaces(trimmed) }
-                        .onSuccess { if (query.trim().equals(trimmed, true)) places = it }
-                        .onFailure {
-                            val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed)
-                            if (offline != null) {
-                                if (query.trim().equals(trimmed, true)) { places = offline; message = null }
-                            } else if (query.trim().equals(trimmed, true)) message = strings.text(UiText.GENERIC_ERROR)
-                        }
-                } else places = emptyList()
-            }, modifier = Modifier.fillMaxWidth().testTag("visit-place-search"), label = { Text(strings.text(UiText.SEARCH_PLACE)) }, singleLine = true)
-            places.forEach { place ->
-                TextButton(onClick = { selected = place; query = place.name; places = emptyList() }) {
-                    Text("${place.name} · ${localizedEntityType(strings, place.entityType)}")
-                }
-            }
-            selected?.let { Text(strings.text(UiText.SELECTED, it.name), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold) }
-            StepWhenField(whenPick, { whenPick = it }, strings.text(UiTextEntity.CHECKIN_WHEN), tag = "visit-when", modifier = Modifier.fillMaxWidth())
-            TextButton(onClick = { showAdvanced = !showAdvanced }) {
-                Text(strings.text(UiText.ADVANCED_OPTIONS))
-            }
-            if (showAdvanced) {
-                OutlinedTextField(
-                    stayGroupId,
-                    { stayGroupId = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(strings.text(UiTextWorld.STAY_GROUP_ID)) },
-                    singleLine = true
-                )
-                Text(
-                    strings.text(UiTextWorld.STAY_GROUP_HELP),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                OutlinedButton(onClick = { stayGroupId = newUuid() }) {
-                    Text(strings.text(UiText.NEW_STAY_GROUP))
-                }
-            }
-            Button(
-                onClick = {
-                    val place = selected ?: return@Button
-                    val dates = visitDates ?: return@Button
-                    busy = true
-                    scope.launch {
-                        val request = CreateVisitRequestDto(place.geoEntityId, dates.precision, dates.startsOn, dates.endsOn, stayGroupId.takeIf(String::isNotBlank))
-                        runCatching { api.createVisit(request) }
-                            .onSuccess {
-                                message = if (it.source == "DERIVED_PROPAGATION") strings.text(UiTextWorld.VISIT_SAVED_PARENT) else strings.text(UiTextWorld.VISIT_SAVED)
-                                selected = null; query = ""; places = emptyList(); refreshTimeline()
-                            }
-                            .onFailure { error ->
-                                val retryable = isRetryableForOffline(error)
-                                if (retryable) {
-                                    runCatching {
-                                        offlineOutbox.enqueue(
-                                            mutationType = "VISIT_CREATE",
-                                            payloadJson = Json.encodeToString(VisitCreateOfflinePayload(request)),
-                                            createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
-                                        )
-                                    }.onSuccess {
-                                        message = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
-                                        refreshOfflineQueue()
-                                    }.onFailure { queueError -> message = "${strings.text(UiTextWorld.VISIT_OFFLINE_FAILED)}: ${strings.text(UiText.GENERIC_ERROR)}" }
-                                } else message = strings.text(UiText.GENERIC_ERROR)
-                            }
-                        busy = false
-                    }
-                },
-                enabled = !busy && selected != null && visitDates != null,
-                modifier = Modifier.fillMaxWidth().testTag("visit-save")
-            ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiText.SAVE_VISIT)) }
-            message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
-            Text(strings.text(UiText.VISITS_COUNT, timeline.count { it.eventType == "VISIT" }), fontWeight = FontWeight.SemiBold)
-            justDeleted.forEach { gone ->
-                VisitUndoRow(strings, gone.placeName) {
-                    scope.launch {
-                        runCatching { api.restoreActivity(gone.activityId) }
-                            .onSuccess { justDeleted = justDeleted - gone; message = strings.text(UiTextVisitEdit.RESTORED); refreshTimeline() }
-                            .onFailure { message = strings.text(UiTextVisitEdit.RESTORE_FAILED) }
-                    }
-                }
-            }
-            timeline.take(50).forEach { entry ->
-                val startsOn = entry.startsOn
-                val endsOn = entry.endsOn
-                val dateSummary = when {
-                    startsOn != null && endsOn != null && startsOn == endsOn -> strings.date(startsOn)
-                    startsOn != null && endsOn != null -> "${strings.date(startsOn)} – ${strings.date(endsOn)}"
-                    startsOn != null -> strings.date(startsOn)
-                    endsOn != null -> strings.date(endsOn)
-                    else -> strings.text(UiText.UNKNOWN_DATE)
-                }
-                val eventLabel = when (entry.eventType) {
-                    "TRANSPORT_STOP" -> strings.text(UiTextWorld.EVENT_TRANSPORT_STOP)
-                    else -> strings.text(UiTextWorld.EVENT_VISIT)
-                }
-                val activity = entry.relatedActivityTitle?.let { " · $it" }.orEmpty()
-                val mode = entry.travelMode?.let { " · $it" }.orEmpty()
-                val ordinal = entry.stopOrdinal?.let { " · #${it + 1}" }.orEmpty()
-                val precisionLabel = entry.precision
-                    .takeUnless { it == "UNKNOWN" }
-                    ?.let { " · ${localizedDatePrecision(strings, it)}" }
-                    .orEmpty()
-                Text(
-                    "$eventLabel · ${entry.placeName} · $dateSummary$precisionLabel$activity$mode$ordinal",
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.testTag("visit-timeline-entry-${entry.id}")
-                )
-                Text(
-                    "${entry.source} · ${entry.confidence}" + (entry.notes?.takeIf(String::isNotBlank)?.let { " · $it" } ?: ""),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                val episodeId = VisitEditLogic.episodeId(entry)
-                if (episodeId != null && VisitEditLogic.isEditable(entry)) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = { editing = entry }, modifier = Modifier.testTag("visit-edit-${entry.id}")) { Text(strings.text(UiText.EDIT)) }
-                    TextButton(
-                        onClick = {
-                            scope.launch {
-                                runCatching { api.deleteVisit(episodeId) }
-                                    .onSuccess { justDeleted = justDeleted + entry; message = null; refreshTimeline() }
-                                    .onFailure { message = strings.text(UiTextVisitEdit.DELETE_FAILED) }
-                            }
-                        },
-                        modifier = Modifier.testTag("visit-delete-${entry.id}")
-                    ) { Text(strings.text(UiTextVisitEdit.DELETE)) }
-                }
-            }
-        }
-    }
-    editing?.let { target ->
-        VisitEditSheet(api, target, onDismiss = { editing = null }, onSaved = {
-            editing = null; message = strings.text(UiTextVisitEdit.SAVED)
-            scope.launch { refreshTimeline() }
-        })
     }
 }
 
@@ -911,14 +685,4 @@ private fun CollectionMemberRow(
             }
         }
     }
-}
-
-private fun newUuid(): String {
-    val chars = "0123456789abcdef"
-    val buffer = CharArray(36) { '0' }
-    for (index in intArrayOf(8, 13, 18, 23)) buffer[index] = '-'
-    for (index in buffer.indices) if (buffer[index] != '-') buffer[index] = chars[Random.nextInt(chars.length)]
-    buffer[14] = '4'
-    buffer[19] = chars[8 + Random.nextInt(4)]
-    return buffer.concatToString()
 }

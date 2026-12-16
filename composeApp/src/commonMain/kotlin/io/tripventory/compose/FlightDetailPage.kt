@@ -266,22 +266,40 @@ private fun FlightHeaderCard(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     val hasMarks = flight.firstTimeCountries.isNotEmpty() || flight.firstTimeAirport
                     val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-                    // Explicit compact widths prevent the nested FlowRows from claiming the
-                    // entire line. Give the editor and large text the full width instead.
-                    val shareRow = !heroWide && !bookingEditing && hasMarks && infoWidth >= 280.dp * scale
-                    val marksWidth = (infoWidth - 8.dp) * 0.55f
-                    val bookingWidth = infoWidth - 9.dp - marksWidth
-                    FlowRow(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically
-                    ) {
-                        FlightFirstTimeMarks(flight, strings,
-                            if (shareRow) Modifier.width(marksWidth) else Modifier.widthIn(max = infoWidth), fillWidth = false)
-                        BookingCodeRow(flight.id, api, strings, bookingEditing, { bookingEditing = it },
-                            (if (shareRow) Modifier.width(bookingWidth) else Modifier.widthIn(max = infoWidth))
-                                .testTag("flight-header-booking-region"))
+                    val compactPair = !heroWide && hasMarks && infoWidth >= 280.dp * scale
+                    // A real weighted Row cannot wrap its children independently.
+                    // Keep the booking editor composed in the same slot while editing.
+                    if (compactPair) {
+                        if (bookingEditing) {
+                            FlightFirstTimeMarks(flight, strings)
+                        }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (!bookingEditing) {
+                                FlightFirstTimeMarks(flight, strings, Modifier.weight(0.53f), fillWidth = false)
+                            }
+                            BookingCodeRow(
+                                flight.id, api, strings, bookingEditing, { bookingEditing = it },
+                                Modifier.weight(if (bookingEditing) 1f else 0.47f)
+                                    .testTag("flight-header-booking-region")
+                            )
+                        }
+                    } else {
+                        FlowRow(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            itemVerticalAlignment = Alignment.CenterVertically
+                        ) {
+                            FlightFirstTimeMarks(flight, strings, Modifier.widthIn(max = infoWidth), fillWidth = false)
+                            BookingCodeRow(
+                                flight.id, api, strings, bookingEditing, { bookingEditing = it },
+                                Modifier.widthIn(max = infoWidth).testTag("flight-header-booking-region")
+                            )
+                        }
                     }
                 }
                 if (heroWide) {
