@@ -487,4 +487,38 @@ class AirportPassengerCatalogTest {
         }
         assertEquals(12_939_126L, expected3.values.sum())
     }
+
+    @Test
+    fun vietnam2025PassengerSeriesReconcilesToPublishedRegionalTotals() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).filter { it.source == "https://tripwise.vn/du-lieu-hang-khong/bao-cao-thang/2025-12" }
+        val expected = mapOf(
+            "SGN" to 42_413_292L,
+            "HAN" to 33_858_873L,
+            "DAD" to 15_188_609L,
+            "CXR" to 7_228_288L,
+            "PQC" to 5_896_749L,
+            "HPH" to 2_463_094L,
+            "HUI" to 2_021_988L,
+            "DLI" to 1_951_909L,
+            "THD" to 1_375_059L,
+            "UIH" to 1_337_353L,
+            "VCA" to 1_113_578L,
+            "VII" to 1_089_084L,
+            "BMV" to 1_049_847L,
+            "PXU" to 752_792L,
+            "VCL" to 727_885L,
+            "VCS" to 602_093L,
+            "VDH" to 600_822L,
+            "TBB" to 427_773L,
+            "DIN" to 167_624L,
+            "VDO" to 78_161L,
+            "CAH" to 24_384L,
+            "VKG" to 7_007L
+        )
+        assertEquals(expected, rows.associate { it.iataCode to it.passengers })
+        assertEquals(expected.size, rows.size)
+        assertTrue(rows.all { it.year == 2025 })
+        assertEquals(120_376_264L, rows.sumOf { it.passengers })
+    }
 }
