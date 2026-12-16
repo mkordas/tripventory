@@ -65,6 +65,34 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `rarest airport keeps visit state visible while collector details are disclosed`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByLabel("Origin airport").waitFor()
+        val toggle = page.locator("#rarest-airport-details-KRK")
+        revealBelow(toggle)
+        val state = page.locator("#airport-collector-state-KRK")
+        val counts = page.locator("#rarest-airport-counts-KRK")
+        state.waitFor()
+        assertEquals("Visited by air", state.innerText())
+        assertEquals(0, counts.count(), "Detailed counters start collapsed")
+        if (evidenceRequested("rarest-airport-summary-phone")) {
+            state.scrollComposeIntoView(bottomInset = 112.0)
+            captureEvidence("rarest-airport-summary-phone")
+        }
+        toggle.clickCompose(bottomInset = 112.0)
+        counts.waitFor()
+        assertEquals(1, state.count(), "Expansion must not duplicate collector state")
+        assertTrue(counts.innerText().contains("Take-offs 1"))
+        toggle.clickCompose(bottomInset = 112.0)
+        counts.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        state.waitFor()
+        assertEquals("Visited by air", state.innerText())
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("polish")
     fun `Polish flight detail has readable labels and header capture`() = withFailureArtifact {
         page.route("https://api.open-meteo.com/**") { route ->
