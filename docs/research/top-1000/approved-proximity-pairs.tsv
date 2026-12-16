@@ -60,6 +60,7 @@ basilica-cistern	dolmabahce-palace	APPROVED_DISTINCT	Distinct visitor destinatio
 basilica-cistern	galata-tower	APPROVED_DISTINCT	Distinct visitor destinations or visible features: underground Byzantine reservoir; medieval tower north of the Golden Horn.
 basilica-cistern	grand-bazaar-istanbul	APPROVED_DISTINCT	Distinct visitor destinations or visible features: underground Byzantine reservoir; covered historic market precinct.
 basilica-cistern	hagia-sophia	APPROVED_DISTINCT	Distinct visitor destinations: underground Byzantine reservoir; former Byzantine basilica and later mosque.
+basilica-cistern	topkap-palace	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Basilica Cistern and Topkapı Palace. Neither point implies a visit to the other.
 basilica-notre-dame-d-afrique	casbah-of-algiers	APPROVED_DISTINCT	Distinct visitor destinations: hilltop basilica outside the historic Kasbah; inscribed historic urban quarter.
 bauhaus-dessau-building	unesco-534	APPROVED_DISTINCT	Distinct visitor destinations: Bauhaus school building; separately inscribed Dessau-Wörlitz garden landscape.
 belem-tower	jeronimos-monastery	APPROVED_DISTINCT	Distinct visitor destinations: fortified Tagus tower; monastic complex in Belém.
@@ -79,12 +80,17 @@ big-ben	burlington-arcade	APPROVED_DISTINCT	Distinct visitor destinations: Westm
 big-ben	london-eye	APPROVED_DISTINCT	Distinct visitor destinations or visible features: Westminster clock tower; observation wheel across the Thames.
 big-ben	natural-history-museum-london	APPROVED_DISTINCT	Distinct experiences at separate places: the Westminster clock tower and the natural history galleries in South Kensington.
 big-ben	st-paul-s-cathedral-london	APPROVED_DISTINCT	Distinct named experiences and separate locations: Big Ben and Palace of Westminster and St Paul's Cathedral London. Neither point is used to infer a visit to the other.
+big-ben	tate-modern	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Big Ben and Palace of Westminster and Tate Modern. Neither point implies a visit to the other.
+big-ben	tower-bridge	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Big Ben and Palace of Westminster and Tower Bridge. Neither point implies a visit to the other.
 big-ben	tower-of-london	APPROVED_DISTINCT	Separate clock tower and fortress.
 bled-castle	lake-bled	APPROVED_DISTINCT	Distinct visitor destinations or visible features: castle on a cliff above the lake; named glacial lake and visitor destination.
 blue-mosque	dolmabahce-palace	APPROVED_DISTINCT	Distinct visitor destinations: Sultan Ahmed Mosque; separate Bosphorus palace.
 blue-mosque	galata-tower	APPROVED_DISTINCT	Distinct visitor destinations or visible features: Sultan Ahmed Mosque; medieval tower north of the Golden Horn.
 blue-mosque	grand-bazaar-istanbul	APPROVED_DISTINCT	Distinct visitor destinations or visible features: Sultan Ahmed Mosque; covered historic market precinct.
 blue-mosque	hagia-sophia	APPROVED_DISTINCT	Separate historic religious buildings with distinct architecture and interiors.
+blue-mosque	topkap-palace	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Blue Mosque and Topkapı Palace. Neither point implies a visit to the other.
+boiling-lake	titou-gorge	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Boiling Lake and Titou Gorge. Neither point implies a visit to the other.
+boiling-lake	trafalgar-falls	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Boiling Lake and Trafalgar Falls. Neither point implies a visit to the other.
 borghese-gallery	castel-sant-angelo	APPROVED_DISTINCT	Distinct visitor destinations: art museum in Villa Borghese; mausoleum and fortress.
 borghese-gallery	colosseum	APPROVED_DISTINCT	Distinct visitor destinations: art museum in Villa Borghese; Roman amphitheatre.
 borghese-gallery	pantheon-rome	APPROVED_DISTINCT	Distinct experiences at separate places: the art gallery in Villa Borghese and the Pantheon temple and church.
@@ -102,6 +108,8 @@ british-museum	burlington-arcade	APPROVED_DISTINCT	Distinct visitor destinations
 british-museum	london-eye	APPROVED_DISTINCT	Distinct visitor destinations or visible features: museum in Bloomsbury; observation wheel across the Thames.
 british-museum	natural-history-museum-london	APPROVED_DISTINCT	Distinct experiences at separate places: the distinct antiquities museum in Bloomsbury and the natural history galleries in South Kensington.
 british-museum	st-paul-s-cathedral-london	APPROVED_DISTINCT	Distinct named experiences and separate locations: British Museum and St Paul's Cathedral London. Neither point is used to infer a visit to the other.
+british-museum	tate-modern	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: British Museum and Tate Modern. Neither point implies a visit to the other.
+british-museum	tower-bridge	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: British Museum and Tower Bridge. Neither point implies a visit to the other.
 british-museum	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: Bloomsbury antiquities museum; historic fortress on the Thames.
 brooklyn-bridge	empire-state-building	APPROVED_DISTINCT	Distinct visitor destinations: East River bridge crossing; observation skyscraper on Fifth Avenue.
 brooklyn-bridge	high-line	APPROVED_DISTINCT	Distinct visitor destinations: bridge crossing the East River; linear elevated park on the West Side.
@@ -110,6 +118,8 @@ buckingham-palace	burlington-arcade	APPROVED_DISTINCT	Distinct visitor destinati
 buckingham-palace	london-eye	APPROVED_DISTINCT	Distinct visitor destinations or visible features: royal palace; observation wheel across the Thames.
 buckingham-palace	natural-history-museum-london	APPROVED_DISTINCT	Distinct experiences at separate places: the royal residence and the natural history galleries in South Kensington.
 buckingham-palace	st-paul-s-cathedral-london	APPROVED_DISTINCT	Distinct named experiences and separate locations: Buckingham Palace and St Paul's Cathedral London. Neither point is used to infer a visit to the other.
+buckingham-palace	tate-modern	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Buckingham Palace and Tate Modern. Neither point implies a visit to the other.
+buckingham-palace	tower-bridge	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Buckingham Palace and Tower Bridge. Neither point implies a visit to the other.
 buckingham-palace	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: royal palace; historic fortress on the Thames.
 buda-castle	fisherman-s-bastion	APPROVED_DISTINCT	Distinct visitor destinations: royal palace on Castle Hill; terrace and towers next to Matthias Church.
 buda-castle	hungarian-parliament	APPROVED_DISTINCT	Separate castle complex and parliament building.
@@ -125,6 +135,8 @@ burj-khalifa	museum-of-the-future	APPROVED_DISTINCT	Distinct experiences at sepa
 burlington-arcade	london-eye	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered shopping arcade; observation wheel across the Thames.
 burlington-arcade	natural-history-museum-london	APPROVED_DISTINCT	Distinct experiences at separate places: the covered shopping arcade in Mayfair and the natural history galleries in South Kensington.
 burlington-arcade	st-paul-s-cathedral-london	APPROVED_DISTINCT	Distinct named experiences and separate locations: Burlington Arcade and St Paul's Cathedral London. Neither point is used to infer a visit to the other.
+burlington-arcade	tate-modern	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Burlington Arcade and Tate Modern. Neither point implies a visit to the other.
+burlington-arcade	tower-bridge	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Burlington Arcade and Tower Bridge. Neither point implies a visit to the other.
 burlington-arcade	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: covered shopping arcade; historic fortress on the Thames.
 butrint	ksamil-islands	APPROVED_DISTINCT	Distinct visitor destinations or visible features: inland archaeological complex on a separate peninsula; offshore islets reached from Ksamil.
 carbet-falls	la-soufriere-guadeloupe	APPROVED_DISTINCT	Distinct visitor destinations or visible features: waterfalls in the Grand Carbet river valley; distinct volcanic summit and visible subject.
@@ -189,6 +201,7 @@ dachstein-ice-cave	hallstatt-village	APPROVED_DISTINCT	Distinct visitor destinat
 dolmabahce-palace	galata-tower	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate Bosphorus royal palace; medieval tower north of the Golden Horn.
 dolmabahce-palace	grand-bazaar-istanbul	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate Bosphorus royal palace; covered historic market precinct.
 dolmabahce-palace	hagia-sophia	APPROVED_DISTINCT	Distinct visitor destinations: separate Bosphorus palace; former Byzantine basilica and later mosque.
+dolmabahce-palace	topkap-palace	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Dolmabahçe Palace and Topkapı Palace. Neither point implies a visit to the other.
 dongdaemun-design-plaza	gyeongbokgung	APPROVED_DISTINCT	Distinct visitor destinations: modern design exhibition complex; Gyeongbokgung royal palace.
 dongdaemun-design-plaza	n-seoul-tower	APPROVED_DISTINCT	Distinct experiences at separate places: the Dongdaemun design exhibition venue and the Namsan summit observation tower.
 dongdaemun-design-plaza	unesco-738	APPROVED_DISTINCT	Distinct visitor destinations: modern design exhibition complex; Jongmyo royal ancestral shrine.
@@ -208,6 +221,7 @@ eiffel-tower	sainte-chapelle	APPROVED_DISTINCT	Distinct experiences at separate 
 eiger	jungfraujoch	APPROVED_DISTINCT	Distinct visitor destinations: separate mountain summit and visible subject; railway destination at the col.
 el-ateneo-grand-splendid	palacio-barolo	APPROVED_DISTINCT	Distinct experiences at separate places: the former theater now occupied by a bookshop and the early twentieth-century office palace.
 el-ateneo-grand-splendid	recoleta-cemetery	APPROVED_DISTINCT	Distinct experiences at separate places: the former theater now occupied by a bookshop and the historic Recoleta cemetery precinct.
+el-ateneo-grand-splendid	teatro-colon	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: El Ateneo Grand Splendid and Teatro Colón. Neither point implies a visit to the other.
 el-capitan	yosemite-falls	APPROVED_DISTINCT	Distinct visitor destinations: granite formation on the north side of Yosemite Valley; different waterfall with its own viewing areas.
 empire-state-building	grand-central-terminal	APPROVED_DISTINCT	Distinct visitor destinations or visible features: observation skyscraper on Fifth Avenue; operating railway terminal on 42nd Street.
 empire-state-building	guggenheim-museum-new-york	APPROVED_DISTINCT	Distinct visitor destinations: observation skyscraper on Fifth Avenue; art museum on Museum Mile.
@@ -220,10 +234,12 @@ fisherman-s-bastion	hungarian-parliament	APPROVED_DISTINCT	Distinct visitor dest
 fisherman-s-bastion	szechenyi-thermal-bath	APPROVED_DISTINCT	Distinct named experiences and separate locations: Fisherman's Bastion and Széchenyi Thermal Bath. Neither point is used to infer a visit to the other.
 flinders-street-station	unesco-1131	APPROVED_DISTINCT	Distinct visitor destinations: railway station beside Federation Square; Royal Exhibition Building and Carlton Gardens.
 forbidden-city	temple-of-heaven	APPROVED_DISTINCT	Distinct visitor destinations: imperial palace complex; distinct imperial ritual complex.
+forbidden-city	tiananmen-square	APPROVED_DISTINCT	Tiananmen Square is the public square south of the independently identified palace precinct.
 furka-pass	rhone-glacier	APPROVED_DISTINCT	Distinct experiences at separate places: the road pass crossing and the distinct Rhône Glacier ice feature.
 fushimi-inari	kiyomizu-dera	APPROVED_DISTINCT	Distinct visitor destinations: Inari shrine and torii trail; Buddhist temple in Higashiyama.
 galata-tower	grand-bazaar-istanbul	APPROVED_DISTINCT	Distinct visitor destinations or visible features: medieval tower north of the Golden Horn; covered historic market precinct.
 galata-tower	hagia-sophia	APPROVED_DISTINCT	Distinct visitor destinations or visible features: medieval tower north of the Golden Horn; former Byzantine basilica and later mosque.
+galata-tower	topkap-palace	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Galata Tower and Topkapı Palace. Neither point implies a visit to the other.
 galerie-vivienne	louvre	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered shopping passage; palace art museum.
 galerie-vivienne	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the covered Galerie Vivienne shopping arcade and the art museum in the converted Orsay railway station.
 galerie-vivienne	notre-dame-paris	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered shopping passage; cathedral on Île de la Cité.
@@ -243,6 +259,7 @@ ggantija-temples	gozo-cittadella	APPROVED_DISTINCT	Distinct visitor destinations
 gold-museum-bogota	monserrate-sanctuary-bogota	APPROVED_DISTINCT	Distinct visitor destinations or visible features: archaeological museum in central Bogotá; separate hilltop sanctuary.
 golden-waterfall-taiwan	jiufen	APPROVED_DISTINCT	Distinct visitor destinations: waterfall in the Jinguashi area; historical settlement and old street.
 grand-bazaar-istanbul	hagia-sophia	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered historic market precinct; former Byzantine basilica and later mosque.
+grand-bazaar-istanbul	topkap-palace	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Grand Bazaar Istanbul and Topkapı Palace. Neither point implies a visit to the other.
 grand-central-terminal	guggenheim-museum-new-york	APPROVED_DISTINCT	Distinct visitor destinations or visible features: operating railway terminal on 42nd Street; art museum on Museum Mile.
 grand-central-terminal	high-line	APPROVED_DISTINCT	Distinct visitor destinations: railway terminal on 42nd Street; linear elevated park on the West Side.
 grand-central-terminal	metropolitan-museum-of-art	APPROVED_DISTINCT	Distinct visitor destinations or visible features: railway terminal on 42nd Street; encyclopedic museum on Fifth Avenue.
@@ -262,6 +279,7 @@ guia-fortress	senado-square	APPROVED_DISTINCT	Distinct experiences at separate p
 gyeongbokgung	n-seoul-tower	APPROVED_DISTINCT	Distinct experiences at separate places: the Gyeongbokgung palace complex and the Namsan summit observation tower.
 gyeongbokgung	unesco-738	APPROVED_DISTINCT	Gyeongbokgung palace and Jongmyo ancestral shrine are distinct complexes.
 haghpat-monastery	sanahin-monastery	APPROVED_DISTINCT	Distinct visitor destinations: monastery in Haghpat; monastery in Sanahin.
+hagia-sophia	topkap-palace	APPROVED_DISTINCT	The palace complex and Hagia Sophia are separate independently accessible historical buildings.
 hamburg-elbphilharmonie	miniatur-wunderland	APPROVED_DISTINCT	Distinct visitor destinations or visible features: concert hall at the Elbe waterfront; model railway exhibition in a different Speicherstadt building.
 hanoi-temple-of-literature	unesco-1328	APPROVED_DISTINCT	Distinct visitor destinations or visible features: Confucian temple and historic academy; imperial citadel complex.
 hemkund-sahib-gurdwara	valley-of-flowers	APPROVED_DISTINCT	Distinct visitor destinations: lakeside Sikh shrine reached by a different branch of the trail; national park valley with its own walking route.
@@ -296,6 +314,8 @@ kasuga-taisha	nara-todai-ji	APPROVED_DISTINCT	Distinct visitor destinations: Shi
 kathmandu-durbar-square	pashupatinath-temple	APPROVED_DISTINCT	Distinct visitor destinations: historic square in central Kathmandu; Hindu temple beside the Bagmati.
 kathmandu-durbar-square	patan-durbar-square	APPROVED_DISTINCT	Distinct visitor destinations: historic square in central Kathmandu; distinct historic square in Lalitpur.
 kathmandu-durbar-square	swayambhunath	APPROVED_DISTINCT	Distinct visitor destinations: historic square in central Kathmandu; hilltop Buddhist complex.
+kato-paphos-archaeological-park	tombs-of-the-kings-paphos	APPROVED_DISTINCT	Distinct archaeological visitor sites with different named UNESCO components and entrances.
+kilmainham-gaol	trinity-college-long-room	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Kilmainham Gaol and Trinity College Long Room. Neither point implies a visit to the other.
 kim-il-sung-square	mansudae-grand-monument	APPROVED_DISTINCT	Distinct visitor destinations or visible features: public square near the Taedong; separate hilltop monument.
 kim-il-sung-square	pyongyang-arch-of-triumph	APPROVED_DISTINCT	Distinct experiences at separate places: the public square beside the Taedong river and the separately located Arch of Triumph.
 kinkaku-ji	ryoan-ji-rock-garden	APPROVED_DISTINCT	Distinct visitor destinations: Golden Pavilion temple; separate Zen temple and rock garden.
@@ -305,6 +325,7 @@ kumsusan-palace-of-the-sun	pyongyang-arch-of-triumph	APPROVED_DISTINCT	Distinct 
 kutna-hora-sedlec-ossuary	unesco-732	APPROVED_DISTINCT	Distinct visitor destinations or visible features: chapel and ossuary at Sedlec; historic town centre and St Barbara’s Church; the currently pinned component is distinct from the ossuary.
 kyiv-pechersk-lavra	saint-sophia-cathedral-kyiv	APPROVED_DISTINCT	Distinct visitor destinations: monastery and cave complex; cathedral precinct; geographically separate component of the same inscription.
 la-boca-caminito	palacio-barolo	APPROVED_DISTINCT	Distinct experiences at separate places: the Caminito street museum in La Boca and the early twentieth-century office palace.
+la-boca-caminito	teatro-colon	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: La Boca Caminito and Teatro Colón. Neither point implies a visit to the other.
 la-fortaleza-san-juan	old-san-juan	APPROVED_DISTINCT	Distinct experiences at separate places: the independently identifiable governor’s fortress and a district-scale walk through historic Old San Juan.
 lincoln-memorial	national-air-and-space-museum	APPROVED_DISTINCT	Distinct experiences at separate places: the memorial on the west end of the Mall and the Smithsonian aerospace museum building on the National Mall.
 lincoln-memorial	national-museum-african-american-history-culture	APPROVED_DISTINCT	Distinct experiences at separate places: the memorial on the west end of the Mall and the Smithsonian’s dedicated African American history museum.
@@ -313,6 +334,8 @@ lincoln-memorial	white-house	APPROVED_DISTINCT	Separate memorial and executive r
 lion-s-head	table-mountain	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate Cape Town summit and trail; distinct flat-topped mountain massif.
 london-eye	natural-history-museum-london	APPROVED_DISTINCT	Distinct experiences at separate places: the observation wheel on the South Bank and the natural history galleries in South Kensington.
 london-eye	st-paul-s-cathedral-london	APPROVED_DISTINCT	Distinct named experiences and separate locations: London Eye and St Paul's Cathedral London. Neither point is used to infer a visit to the other.
+london-eye	tate-modern	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: London Eye and Tate Modern. Neither point implies a visit to the other.
+london-eye	tower-bridge	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: London Eye and Tower Bridge. Neither point implies a visit to the other.
 london-eye	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations or visible features: observation wheel across the Thames; fortress downstream on the Thames.
 louvre	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the Louvre palace art museum and the art museum in the converted Orsay railway station.
 louvre	notre-dame-paris	APPROVED_DISTINCT	Separate museum/palace and cathedral.
@@ -332,6 +355,7 @@ maracana-stadium	unesco-1548	APPROVED_DISTINCT	Distinct visitor destinations or 
 marina-bay-sands	national-gallery-singapore	APPROVED_DISTINCT	Distinct experiences at separate places: the integrated resort and its own observation experience and the former City Hall and Supreme Court art museum.
 marina-bay-sands	singapore-flyer	APPROVED_DISTINCT	The Marina Bay Sands resort is on a different footprint from the independently accessed Singapore Flyer.
 meiji-shrine	shibuya-crossing	APPROVED_DISTINCT	Distinct named experiences and separate locations: Meiji Jingu and Shibuya Crossing. Neither point is used to infer a visit to the other.
+meiji-shrine	tokyo-tower	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Meiji Jingu and Tokyo Tower. Neither point implies a visit to the other.
 merdeka-118	petronas-towers	APPROVED_DISTINCT	Distinct visitor destinations or visible features: skyscraper on the former Stadium Merdeka site; separate twin towers at KLCC.
 merdeka-118	sultan-abdul-samad-building	APPROVED_DISTINCT	Distinct named experiences and separate locations: Merdeka 118 and Sultan Abdul Samad Building. Neither point is used to infer a visit to the other.
 merida-mukumbari-cable-car	pico-bolivar	APPROVED_DISTINCT	Distinct experiences at separate places: the cable-car journey and its terminal and the distinct physical summit of Pico Bolívar (a lift visit is not a summit visit).
@@ -378,6 +402,8 @@ notre-dame-paris	sacre-c-ur	APPROVED_DISTINCT	Distinct experiences at separate p
 notre-dame-paris	sainte-chapelle	APPROVED_DISTINCT	Distinct experiences at separate places: the Cathedral of Notre-Dame on Île de la Cité and the separate chapel within the former royal precinct.
 padua-scrovegni-chapel	unesco-824	APPROVED_DISTINCT	Distinct visitor destinations: chapel and frescoes; University of Padua botanical garden.
 palacio-barolo	recoleta-cemetery	APPROVED_DISTINCT	Distinct experiences at separate places: the early twentieth-century office palace and the historic Recoleta cemetery precinct.
+palacio-barolo	teatro-colon	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Palacio Barolo and Teatro Colón. Neither point implies a visit to the other.
+palacio-salvo	teatro-solis	APPROVED_DISTINCT	Independent buildings: the Palacio Salvo tower and Solís performing arts theatre.
 palais-garnier	paris-catacombs	APPROVED_DISTINCT	Distinct experiences at separate places: the independent opera house on Place de l’Opéra and the public underground ossuary at Denfert-Rochereau.
 palais-garnier	passage-des-panoramas	APPROVED_DISTINCT	Distinct experiences at separate places: the independent opera house on Place de l’Opéra and the Passage des Panoramas arcade at Boulevard Montmartre.
 palais-garnier	sacre-c-ur	APPROVED_DISTINCT	Distinct experiences at separate places: the independent opera house on Place de l’Opéra and the hilltop Montmartre basilica.
@@ -404,14 +430,19 @@ piazza-navona	sistine-chapel	APPROVED_DISTINCT	Distinct named experiences and se
 piazza-navona	st-peters-basilica	APPROVED_DISTINCT	Distinct experiences at separate places: the public square at the former Stadium of Domitian and the Vatican basilica.
 piazza-navona	trevi-fountain	APPROVED_DISTINCT	Distinct experiences at separate places: the public square at the former Stadium of Domitian and the Trevi Fountain landmark at Piazza di Trevi.
 pike-place-market	space-needle	APPROVED_DISTINCT	Distinct experiences at separate places: the working public market near Seattle’s waterfront and the observation tower in Seattle Center.
+pinel-island	tintamarre-island	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Pinel Island and Tintamarre Island. Neither point implies a visit to the other.
 pitons	sulphur-springs	APPROVED_DISTINCT	Distinct named experiences and separate locations: Pitons and Sulphur Springs. Neither point is used to infer a visit to the other.
+pitons	tet-paul-nature-trail	APPROVED_DISTINCT	Tet Paul is the independently identifiable public outlook walk; its pin does not imply a visit to or summit of either Piton.
 plaza-de-espana-seville	seville-alcazar	APPROVED_DISTINCT	Distinct experiences at separate places: the Ibero-American Exposition square in María Luisa Park and the distinct royal palace compound.
 plaza-de-espana-seville	seville-cathedral-giralda	APPROVED_DISTINCT	Distinct experiences at separate places: the Ibero-American Exposition square in María Luisa Park and the cathedral and Giralda.
 plymouth-buried-city	soufriere-hills-volcano	APPROVED_DISTINCT	The buried city footprint and the volcanic edifice are distinct features; no visit or access is inferred.
+po-lin-monastery	tai-o-stilt-village	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Po Lin Monastery and Tai O Stilt Village. Neither point implies a visit to the other.
+po-lin-monastery	tian-tan-buddha	APPROVED_DISTINCT	The monastery complex is at the foot of the independent stairway and summit Buddha monument.
 prague-astronomical-clock	prague-castle	APPROVED_DISTINCT	Distinct experiences at separate places: the clock on the Old Town Hall and the separate castle complex above Malá Strana.
 prague-astronomical-clock	prague-dancing-house	APPROVED_DISTINCT	Distinct experiences at separate places: the clock on the Old Town Hall and the contemporary Dancing House on the riverfront.
 prague-castle	prague-dancing-house	APPROVED_DISTINCT	Distinct experiences at separate places: the separate castle complex above Malá Strana and the contemporary Dancing House on the riverfront.
 rapa-nui-ahu-tongariki	rapa-nui-rano-raraku	APPROVED_DISTINCT	Distinct experiences at separate places: the separate restored ceremonial platform and the Rano Raraku quarry area.
+recoleta-cemetery	teatro-colon	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Recoleta Cemetery and Teatro Colón. Neither point implies a visit to the other.
 registan-samarkand	shah-i-zinda	APPROVED_DISTINCT	Distinct named experiences and separate locations: Registan, Samarkand and Shah-i-Zinda. Neither point is used to infer a visit to the other.
 ring-of-brodgar	stones-of-stenness	APPROVED_DISTINCT	Ring of Brodgar and Stones of Stenness are separate named monuments and WHC components (514bis-003 and 514bis-002); retain both visitor experiences, not duplicate pins. https://whc.unesco.org/en/list/514/maps/
 rio-frio-cave	rio-on-pools	APPROVED_DISTINCT	Distinct experiences at separate places: the Rio Frio Cave and the pools at Rio On.
@@ -419,16 +450,34 @@ rock-of-gibraltar	unesco-1500	APPROVED_DISTINCT	Distinct experiences at separate
 roman-forum	sistine-chapel	APPROVED_DISTINCT	Distinct named experiences and separate locations: Roman Forum and Sistine Chapel. Neither point is used to infer a visit to the other.
 roman-forum	st-peters-basilica	APPROVED_DISTINCT	Distinct visitor destinations: Roman civic and archaeological complex; basilica in Vatican City.
 roman-forum	trevi-fountain	APPROVED_DISTINCT	Distinct visitor destinations: Roman civic and archaeological complex; public fountain at Piazza di Trevi.
+royal-palace-phnom-penh	tuol-sleng-genocide-museum	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Royal Palace Phnom Penh and Tuol Sleng Genocide Museum. Neither point implies a visit to the other.
 ruins-of-st-paul-s	senado-square	APPROVED_DISTINCT	Distinct experiences at separate places: the surviving church façade and archaeological remains and the separate Largo do Senado public square.
 sacre-c-ur	sainte-chapelle	APPROVED_DISTINCT	Distinct experiences at separate places: the hilltop Montmartre basilica and the separate chapel within the former royal precinct.
 selaron-steps	sugarloaf-mountain	APPROVED_DISTINCT	Distinct experiences at separate places: the Selarón staircase between Lapa and Santa Teresa and the Sugarloaf peak at the entrance to Guanabara Bay.
 selaron-steps	unesco-1548	APPROVED_DISTINCT	Distinct experiences at separate places: the Selarón staircase between Lapa and Santa Teresa and the separate archaeological remains of Valongo Wharf.
+senso-ji	tokyo-skytree	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Sensō-ji and Tokyo Skytree. Neither point implies a visit to the other.
 seville-alcazar	seville-cathedral-giralda	APPROVED_DISTINCT	Distinct visitor destinations: royal palace complex; cathedral and Giralda tower.
+shibuya-crossing	tokyo-tower	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Shibuya Crossing and Tokyo Tower. Neither point implies a visit to the other.
+silfra	thingvellir-almannagja	APPROVED_DISTINCT	Silfra is the separate water-filled fissure; the Almannagjá pin marks the public gorge walk.
 sistine-chapel	st-peters-basilica	APPROVED_DISTINCT	Sistine Chapel is visited through the Vatican Museums; St Peter’s is a separate basilica with its own public entrance.
 sistine-chapel	trevi-fountain	APPROVED_DISTINCT	Distinct named experiences and separate locations: Sistine Chapel and Trevi Fountain. Neither point is used to infer a visit to the other.
 smithsonian-national-museum-of-natural-history	white-house	APPROVED_DISTINCT	Distinct named experiences and separate locations: Smithsonian National Museum of Natural History and The White House. Neither point is used to infer a visit to the other.
+st-paul-s-cathedral-london	tate-modern	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: St Paul's Cathedral London and Tate Modern. Neither point implies a visit to the other.
+st-paul-s-cathedral-london	tower-bridge	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: St Paul's Cathedral London and Tower Bridge. Neither point implies a visit to the other.
 st-paul-s-cathedral-london	tower-of-london	APPROVED_DISTINCT	Distinct named experiences and separate locations: St Paul's Cathedral London and Tower of London. Neither point is used to infer a visit to the other.
 st-peters-basilica	trevi-fountain	APPROVED_DISTINCT	Separate basilica and fountain.
+sulphur-springs	tet-paul-nature-trail	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Sulphur Springs and Tet Paul Nature Trail. Neither point implies a visit to the other.
 sydney-harbour-bridge	sydney-opera-house	APPROVED_DISTINCT	Separate bridge and performing arts building.
+tai-kwun	tsim-sha-tsui-waterfront	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Tai Kwun and Tsim Sha Tsui Waterfront. Neither point implies a visit to the other.
+tai-o-stilt-village	tian-tan-buddha	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Tai O Stilt Village and Tian Tan Buddha. Neither point implies a visit to the other.
 taj-mahal	unesco-251	APPROVED_DISTINCT	Taj Mahal mausoleum and Agra Fort are distinct complexes.
+tate-modern	tower-bridge	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Tate Modern and Tower Bridge. Neither point implies a visit to the other.
+tate-modern	tower-of-london	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Tate Modern and Tower of London. Neither point implies a visit to the other.
+tegallalang-rice-terraces	tirta-empul-temple	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Tegallalang Rice Terraces and Tirta Empul Temple. Neither point implies a visit to the other.
+temple-of-hatshepsut	valley-of-the-kings	APPROVED_DISTINCT	The temple is at Deir el-Bahari; the necropolis’s separate public entry and tombs are on the other side of the ridge.
+temple-of-heaven	tiananmen-square	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Temple of Heaven and Tiananmen Square. Neither point implies a visit to the other.
+temppeliaukio-church	unesco-583	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Temppeliaukio Church and Fortress of Suomenlinna. Neither point implies a visit to the other.
+titou-gorge	trafalgar-falls	APPROVED_DISTINCT	Titou Gorge’s slot canyon and the separate named Trafalgar waterfall viewpoint are independently recognizable visits.
+tower-bridge	tower-of-london	APPROVED_DISTINCT	Tower Bridge is the Thames crossing; the Tower of London is the independent historic fortress on its north bank.
+trafalgar-falls	unesco-814	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Trafalgar Falls and Morne Trois Pitons National Park. Neither point implies a visit to the other.
 villa-adriana	villa-d-este-tivoli	APPROVED_DISTINCT	Distinct visitor destinations: Hadrian’s archaeological villa; Renaissance villa and gardens.

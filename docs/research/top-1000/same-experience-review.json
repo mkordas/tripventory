@@ -338,9 +338,30 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "temple-of-the-tooth",
+    "alternate_ids": [
+      "temple-of-the-sacred-tooth-kandy"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "troy-archaeological-site",
     "alternate_ids": [
       "unesco-849"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "trunk-bay",
+    "alternate_ids": [
+      "trunk-bay-st-john"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "tuzbair-salt-flat",
+    "alternate_ids": [
+      "tuzbair-salt-flats"
     ],
     "status": "provisional-same-experience-review"
   },

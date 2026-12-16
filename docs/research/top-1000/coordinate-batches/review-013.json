@@ -1,0 +1,650 @@
+{
+  "batch_id": "013",
+  "reviewed_name_count": 150,
+  "name_reviews": [
+    {
+      "id": "temple-of-the-tooth",
+      "same_name_ids": [
+        "temple-of-the-sacred-tooth-kandy"
+      ]
+    },
+    {
+      "id": "trunk-bay",
+      "same_name_ids": [
+        "trunk-bay-st-john"
+      ]
+    },
+    {
+      "id": "tuzbair-salt-flat",
+      "same_name_ids": [
+        "tuzbair-salt-flats"
+      ]
+    }
+  ],
+  "wikipedia_status_counts": {
+    "NO_PRIMARY_POINT": 70,
+    "REVIEW_REQUIRED": 80
+  },
+  "alias_status_counts": {
+    "NO_PRIMARY_POINT": 23,
+    "REVIEW_REQUIRED": 60
+  },
+  "alias_titles_attempted": {
+    "tadoussac-whale-watching-bay": "Tadoussac Bay",
+    "tafelberg-suriname": "Tafelberg, Suriname",
+    "tahiti-teahupoo-surf-break": "Teahupoʻo",
+    "tai-long-wan": "Tai Long Wan, Sai Kung",
+    "tai-o-stilt-village": "Tai O",
+    "takht-sri-damdama-sahib": "Takht Sri Damdama Sahib",
+    "takht-sri-hazur-sahib": "Hazur Sahib",
+    "takht-sri-kesgarh-sahib": "Takht Sri Keshgarh Sahib",
+    "talampaya-canyon": "Talampaya National Park",
+    "tallinn-city-walls": "Walls of Tallinn",
+    "tam-coc": "Tam Cốc – Bích Động",
+    "tambopata-clay-licks": "Chuncho clay lick",
+    "tamshing-monastery": "Tamzhing Monastery",
+    "tana-toraja": "Tana Toraja Regency",
+    "tangkoko-nature-reserve": "Tangkoko Batuangus Nature Reserve",
+    "tannourine-cedars-reserve": "Tannourine Cedar Forest Nature Reserve",
+    "taormina-greek-theatre": "Ancient theatre of Taormina",
+    "tara-national-park-banjska-stena": "Banjska Stena",
+    "tash-rabat-caravanserai": "Tash Rabat",
+    "tasiilaq-flower-valley": "Flower Valley (Tasiilaq)",
+    "taveuni-bouma-falls": "Tavoro Waterfalls",
+    "taxila-buddhist-ruins": "Taxila",
+    "te-puia-pohutu-geyser": "Pohutu Geyser",
+    "teatro-solis": "Solís Theatre",
+    "tegallalang-rice-terraces": "Tegallalang Rice Terraces",
+    "telica-volcano": "Telica",
+    "temple-of-hatshepsut": "Mortuary Temple of Hatshepsut",
+    "temple-of-poseidon-sounion": "Temple of Poseidon, Sounion",
+    "terjit-oasis": "Terjit",
+    "tet-paul-nature-trail": "Tet Paul Nature Trail",
+    "the-baths-virgin-gorda": "The Baths (British Virgin Islands)",
+    "the-pinnacles-nambung": "The Pinnacles (Western Australia)",
+    "the-wave-coyote-buttes": "The Wave (Arizona)",
+    "theth-blue-eye": "Blue Eye of Theth",
+    "thingvellir-almannagja": "Almannagjá",
+    "thistlegorm-wreck": "SS Thistlegorm",
+    "thrumshingla-national-park": "Thrumshingla National Park",
+    "thula-fortress": "Thula",
+    "thunderball-grotto": "Thunderball Grotto",
+    "tianshan-tianchi": "Heavenly Lake of Tianshan",
+    "tiger-leaping-gorge": "Tiger Leaping Gorge",
+    "tikehau-lagoon": "Tikehau",
+    "timanfaya": "Timanfaya National Park",
+    "timna-park": "Timna Valley",
+    "tintamarre-island": "Île Tintamarre",
+    "titou-gorge": "Titou Gorge",
+    "to-sua-ocean-trench": "To-Sua Ocean Trench",
+    "tobago-main-ridge-forest": "Tobago Main Ridge Forest Reserve",
+    "tobago-nylon-pool": "Nylon Pool",
+    "todra-gorge": "Todra Gorge",
+    "tolar-grande-ojos-de-mar": "Ojos de Mar",
+    "tolbachik-volcano": "Tolbachik",
+    "toledo-cathedral": "Toledo Cathedral",
+    "tolmin-gorges": "Tolmin Gorges",
+    "tomb-of-king-kongmin": "Tomb of King Kongmin",
+    "tombs-of-the-kings-paphos": "Tombs of the Kings (Paphos)",
+    "tongariro-emerald-lakes": "Emerald Lakes (Tongariro)",
+    "topkap-palace": "Topkapı Palace",
+    "torotoro-national-park": "Torotoro National Park",
+    "tovkhon-monastery": "Tövkhön Monastery",
+    "trafalgar-falls": "Trafalgar Falls",
+    "train-to-the-clouds-viaducto-la-polvorilla": "La Polvorilla viaduct",
+    "transfagarasan-balea-lake": "Bâlea Lake",
+    "tresor-nature-reserve": "Trésor Regional Nature Reserve",
+    "trinity-college-long-room": "Old Library, Trinity College Dublin",
+    "tripoli-citadel": "Citadel of Raymond de Saint-Gilles",
+    "trogir-cathedral": "Cathedral of St. Lawrence, Trogir",
+    "trummelbach-falls": "Trümmelbach Falls",
+    "tsim-sha-tsui-waterfront": "Tsim Sha Tsui Promenade",
+    "tufi-fjords": "Tufi",
+    "tulamben-liberty-wreck": "USAT Liberty",
+    "tulum-ruins": "Tulum",
+    "tumpak-sewu-falls": "Tumpak Sewu",
+    "tundavala-gap": "Tundavala Gap",
+    "tunupa-volcano": "Tunupa",
+    "tuol-sleng-genocide-museum": "Tuol Sleng Genocide Museum",
+    "turda-salt-mine": "Salina Turda",
+    "turkmenbashi-ruhy-mosque": "Türkmenbaşy Ruhy Mosque",
+    "turpan-jiaohe-ruins": "Jiaohe ruins",
+    "twillingate-iceberg-alley": "Twillingate",
+    "tyre-roman-hippodrome": "Tyre Hippodrome",
+    "ubirr-rock-art": "Ubirr",
+    "udaipur-city-palace": "City Palace, Udaipur"
+  },
+  "new_points": [
+    "tadrart-rouge",
+    "tafelberg-suriname",
+    "tahiti-teahupoo-surf-break",
+    "tai-kwun",
+    "tai-long-wan",
+    "tai-o-stilt-village",
+    "taipei-101",
+    "takachiho-gorge",
+    "takakkaw-falls",
+    "takht-sri-damdama-sahib",
+    "takht-sri-hazur-sahib",
+    "takht-sri-kesgarh-sahib",
+    "talampaya-canyon",
+    "tallinn-city-walls",
+    "taman-negara",
+    "tamshing-monastery",
+    "tanah-lot",
+    "tangkoko-nature-reserve",
+    "tanjung-puting-national-park",
+    "tannforsen",
+    "taormina-greek-theatre",
+    "tara-national-park-banjska-stena",
+    "tara-river-canyon",
+    "tasermiut-fjord",
+    "tash-rabat-caravanserai",
+    "tasman-glacier",
+    "tatacoa-desert",
+    "tate-modern",
+    "tatev-monastery",
+    "tateyama-kurobe-alpine-route",
+    "taveuni-bouma-falls",
+    "tawang-monastery",
+    "tayrona-national-park",
+    "tazumal",
+    "te-puia-pohutu-geyser",
+    "teatro-colon",
+    "teatro-solis",
+    "tegallalang-rice-terraces",
+    "telica-volcano",
+    "temple-of-hatshepsut",
+    "temple-of-poseidon-sounion",
+    "temple-of-the-tooth",
+    "temppeliaukio-church",
+    "tenorio-volcano-national-park",
+    "terjit-oasis",
+    "tet-paul-nature-trail",
+    "thames-barrier",
+    "the-baths-virgin-gorda",
+    "the-pinnacles-nambung",
+    "the-wave-coyote-buttes",
+    "theth-blue-eye",
+    "thiksey-monastery",
+    "thingvellir-almannagja",
+    "thistlegorm-wreck",
+    "thorsmork",
+    "three-gorges-dam",
+    "thrumshingla-national-park",
+    "thunderball-grotto",
+    "tian-tan-buddha",
+    "tiananmen-square",
+    "tianmen-mountain",
+    "tianshan-tianchi",
+    "tiger-leaping-gorge",
+    "tijuca-national-park",
+    "timanfaya",
+    "timna-park",
+    "tintamarre-island",
+    "tirta-empul-temple",
+    "titanic-belfast",
+    "titou-gorge",
+    "to-sua-ocean-trench",
+    "tobacco-bay",
+    "tobago-cays",
+    "tobago-main-ridge-forest",
+    "tobago-nylon-pool",
+    "todra-gorge",
+    "tokyo-skytree",
+    "tokyo-tower",
+    "tolar-grande-ojos-de-mar",
+    "tolbachik-volcano",
+    "tolmin-gorges",
+    "tombstone-territorial-park",
+    "tongariro-emerald-lakes",
+    "topes-de-collantes",
+    "topkap-palace",
+    "torngat-mountains-national-park",
+    "torotoro-national-park",
+    "tortuguero-national-park",
+    "tottori-sand-dunes",
+    "tovkhon-monastery",
+    "tower-bridge",
+    "trafalgar-falls",
+    "train-to-the-clouds-viaducto-la-polvorilla",
+    "trakai-island-castle",
+    "transfagarasan-balea-lake",
+    "tre-cime-di-lavaredo",
+    "tresor-nature-reserve",
+    "trinity-college-long-room",
+    "tripoli-citadel",
+    "trollstigen",
+    "trolltunga",
+    "trongsa-dzong",
+    "trou-aux-cerfs",
+    "trummelbach-falls",
+    "trunk-bay",
+    "tsarevets-fortress",
+    "tsim-sha-tsui-waterfront",
+    "tsitsikamma-national-park",
+    "tugela-falls",
+    "tulamben-liberty-wreck",
+    "tulum-ruins",
+    "tumpak-sewu-falls",
+    "tundavala-gap",
+    "tunupa-volcano",
+    "turda-salt-mine",
+    "turkmenbashi-ruhy-mosque",
+    "tusheti-national-park",
+    "tuzbair-salt-flat",
+    "twelve-apostles",
+    "tyre-roman-hippodrome",
+    "u-bein-bridge",
+    "ubirr-rock-art",
+    "udaipur-city-palace",
+    "udawalawe-national-park"
+  ],
+  "accepted_alias_ids": [
+    "tafelberg-suriname",
+    "tai-long-wan",
+    "tai-o-stilt-village",
+    "taormina-greek-theatre",
+    "tash-rabat-caravanserai",
+    "te-puia-pohutu-geyser",
+    "temple-of-poseidon-sounion",
+    "terjit-oasis",
+    "the-pinnacles-nambung",
+    "the-wave-coyote-buttes",
+    "thistlegorm-wreck",
+    "tianshan-tianchi",
+    "tobago-main-ridge-forest",
+    "tobago-nylon-pool",
+    "tolar-grande-ojos-de-mar",
+    "tolbachik-volcano",
+    "transfagarasan-balea-lake",
+    "tresor-nature-reserve",
+    "tulum-ruins",
+    "tunupa-volcano",
+    "turkmenbashi-ruhy-mosque",
+    "tyre-roman-hippodrome",
+    "ubirr-rock-art"
+  ],
+  "reused_points": {
+    "tomb-of-king-kongmin": "component:1278-008",
+    "tombs-of-the-kings-paphos": "component:79-002",
+    "trogir-cathedral": "component:810-001",
+    "tuol-sleng-genocide-museum": "component:1748-002",
+    "turpan-jiaohe-ruins": "component:1442-006"
+  },
+  "manual_point_rationales": {
+    "tallinn-city-walls": "Named northwestern wall stretch in Old Tallinn rather than the centre of the wider historic district.",
+    "tazumal": "Specific Tazumal archaeological complex rather than Chalchuapa city.",
+    "three-gorges-dam": "Representative named structure in Sandouping, not the reservoir or town.",
+    "titanic-belfast": "Named visitor museum building, not the Belfast dockyard as a whole.",
+    "tulamben-liberty-wreck": "Named mapped underwater cultural wreck location, not the beach or village; no dive or navigation instructions.",
+    "udaipur-city-palace": "Named City Palace complex on Lake Pichola; not Udaipur city or the separate Lake Palace.",
+    "tundavala-gap": "Published representative geosite point from field study; distinct from the Serra da Leba viewpoint.",
+    "tannforsen": "Named falls on Indalsälven rather than the separate nature reserve area.",
+    "tet-paul-nature-trail": "Mapped named nature trail entrance, not a Pitons peak or whole management-area marker.",
+    "the-baths-virgin-gorda": "Named The Baths beach-and-boulders visitor site at Virgin Gorda, cross-checked against the published location reference; not Spanish Town.",
+    "theth-blue-eye": "Mapped Blue Eye spring at Kaprre by Theth, distinct from the Blue Eye of southern Albania.",
+    "thingvellir-almannagja": "Representative directly mapped public Almannagjá gorge reference, not the whole park point.",
+    "thunderball-grotto": "Named Thunderball Grotto itself rather than Staniel Cay island or marina.",
+    "titou-gorge": "Representative mapped Titou Gorge feature in Saint George, not Trafalgar Falls or a stream segment arbitrarily chosen.",
+    "to-sua-ocean-trench": "Named To-Sua water-filled hole rather than neighbouring To-Le Sua or the village.",
+    "tolmin-gorges": "Representative position in the named Tolmin gorge complex rather than Tolmin town or a parking reference.",
+    "trafalgar-falls": "Named waterfalls upstream of the homonymous village in Dominica.",
+    "train-to-the-clouds-viaducto-la-polvorilla": "Named viaduct itself, not the train route’s Salta or San Antonio de los Cobres endpoint.",
+    "trinity-college-long-room": "Correct historic Old Library, not the adjacent Long Room Hub research building.",
+    "tsarevets-fortress": "Named Tsarevets fortress in Veliko Tarnovo rather than the city centre or Trapezitsa.",
+    "tsim-sha-tsui-waterfront": "Representative public waterfront marker at the Avenue of Stars promenade, not the general Tsim Sha Tsui neighbourhood.",
+    "twelve-apostles": "Parks Victoria publishes the named visitor lookout; reject the religious homonym and do not infer a point at a particular offshore stack.",
+    "telica-volcano": "Named Telica volcanic edifice position, not the homonymous municipality.",
+    "tahiti-teahupoo-surf-break": "Named offshore Teahupoʻo surf break; reject the older municipality-based competition venue coordinate. Not a navigation or access instruction.",
+    "takachiho-gorge": "Independently geotagged public gorge vantage looking toward Manai Falls, not Takachiho town.",
+    "talampaya-canyon": "Named canyon visitor zone distinct from Talampaya National Park’s far broader coordinate.",
+    "tara-national-park-banjska-stena": "Named Banjska Stena viewing platform confirmed against independent location photographs; not the Tara River canyon in Montenegro.",
+    "taveuni-bouma-falls": "Published GPS reference for named Tavoro Falls on Taveuni, not Bouma village or the entire heritage park. Longitude is west of the antimeridian.",
+    "tegallalang-rice-terraces": "Mapped named Ceking/Tegallalang terrace attraction, not the administrative district or Jatiluwih terraces.",
+    "tongariro-emerald-lakes": "Named representative lake point on the Emerald Lakes cluster, not the general Alpine Crossing or the whole volcanic area.",
+    "tumpak-sewu-falls": "Lumajang district lists the named falls separately from Goa Tetes; use its visitor-site reference, not the road entry.",
+    "tuzbair-salt-flat": "Named Tuzbayyr Sory marsh/flat geographic feature, not the distant spring or one of several cliff viewpoints."
+  },
+  "territory_checks": {
+    "tai-long-wan": "Unqualified lookup led to another Hong Kong Big Wave Bay; verified specifically against the Sai Kung bay.",
+    "tomb-of-king-kongmin": "GeoData KR tag reflects neither this named monument’s actual territory nor the UNESCO component; retain PRK under Kaesong.",
+    "tian-tan-buddha": "Public Buddha landmark is spatially distinct from the separately selected Po Lin monastery; one coordinates record does not imply a visit to both.",
+    "tianshan-tianchi": "Heavenly Lake is a named feature within the Bogda setting; do not copy the Xinjiang Tianshan property coordinate."
+  },
+  "nearby_pairs": [
+    {
+      "left_id": "po-lin-monastery",
+      "right_id": "tai-o-stilt-village",
+      "distance_m": 4501.21
+    },
+    {
+      "left_id": "british-museum",
+      "right_id": "tate-modern",
+      "distance_m": 2298.94
+    },
+    {
+      "left_id": "st-paul-s-cathedral-london",
+      "right_id": "tate-modern",
+      "distance_m": 671.5
+    },
+    {
+      "left_id": "big-ben",
+      "right_id": "tate-modern",
+      "distance_m": 1914.55
+    },
+    {
+      "left_id": "buckingham-palace",
+      "right_id": "tate-modern",
+      "distance_m": 3044.86
+    },
+    {
+      "left_id": "burlington-arcade",
+      "right_id": "tate-modern",
+      "distance_m": 2833.74
+    },
+    {
+      "left_id": "london-eye",
+      "right_id": "tate-modern",
+      "distance_m": 1471.91
+    },
+    {
+      "left_id": "el-ateneo-grand-splendid",
+      "right_id": "teatro-colon",
+      "distance_m": 1155.34
+    },
+    {
+      "left_id": "palacio-barolo",
+      "right_id": "teatro-colon",
+      "distance_m": 975.77
+    },
+    {
+      "left_id": "recoleta-cemetery",
+      "right_id": "teatro-colon",
+      "distance_m": 1712.23
+    },
+    {
+      "left_id": "la-boca-caminito",
+      "right_id": "teatro-colon",
+      "distance_m": 4637.16
+    },
+    {
+      "left_id": "palacio-salvo",
+      "right_id": "teatro-solis",
+      "distance_m": 295.32
+    },
+    {
+      "left_id": "rio-celeste",
+      "right_id": "tenorio-volcano-national-park",
+      "distance_m": 4304.08
+    },
+    {
+      "left_id": "pitons",
+      "right_id": "tet-paul-nature-trail",
+      "distance_m": 2114.21
+    },
+    {
+      "left_id": "sulphur-springs",
+      "right_id": "tet-paul-nature-trail",
+      "distance_m": 2419.22
+    },
+    {
+      "left_id": "silfra",
+      "right_id": "thingvellir-almannagja",
+      "distance_m": 655.72
+    },
+    {
+      "left_id": "thingvellir-almannagja",
+      "right_id": "thingvellir-national-park",
+      "distance_m": 4580.59
+    },
+    {
+      "left_id": "po-lin-monastery",
+      "right_id": "tian-tan-buddha",
+      "distance_m": 322.85
+    },
+    {
+      "left_id": "tai-o-stilt-village",
+      "right_id": "tian-tan-buddha",
+      "distance_m": 4217.24
+    },
+    {
+      "left_id": "forbidden-city",
+      "right_id": "tiananmen-square",
+      "distance_m": 1517.11
+    },
+    {
+      "left_id": "temple-of-heaven",
+      "right_id": "tiananmen-square",
+      "distance_m": 2678.84
+    },
+    {
+      "left_id": "pinel-island",
+      "right_id": "tintamarre-island",
+      "distance_m": 3876.28
+    },
+    {
+      "left_id": "tegallalang-rice-terraces",
+      "right_id": "tirta-empul-temple",
+      "distance_m": 4219.93
+    },
+    {
+      "left_id": "boiling-lake",
+      "right_id": "titou-gorge",
+      "distance_m": 3483.84
+    },
+    {
+      "left_id": "buccoo-reef",
+      "right_id": "tobago-nylon-pool",
+      "distance_m": 578.33
+    },
+    {
+      "left_id": "senso-ji",
+      "right_id": "tokyo-skytree",
+      "distance_m": 1367.78
+    },
+    {
+      "left_id": "shibuya-crossing",
+      "right_id": "tokyo-tower",
+      "distance_m": 4066.37
+    },
+    {
+      "left_id": "meiji-shrine",
+      "right_id": "tokyo-tower",
+      "distance_m": 4620.37
+    },
+    {
+      "left_id": "kato-paphos-archaeological-park",
+      "right_id": "tombs-of-the-kings-paphos",
+      "distance_m": 1857.9
+    },
+    {
+      "left_id": "dolmabahce-palace",
+      "right_id": "topkap-palace",
+      "distance_m": 3292.84
+    },
+    {
+      "left_id": "galata-tower",
+      "right_id": "topkap-palace",
+      "distance_m": 1629.57
+    },
+    {
+      "left_id": "basilica-cistern",
+      "right_id": "topkap-palace",
+      "distance_m": 757.7
+    },
+    {
+      "left_id": "blue-mosque",
+      "right_id": "topkap-palace",
+      "distance_m": 1038.82
+    },
+    {
+      "left_id": "grand-bazaar-istanbul",
+      "right_id": "topkap-palace",
+      "distance_m": 1374.66
+    },
+    {
+      "left_id": "hagia-sophia",
+      "right_id": "topkap-palace",
+      "distance_m": 583.98
+    },
+    {
+      "left_id": "british-museum",
+      "right_id": "tower-bridge",
+      "distance_m": 3886.55
+    },
+    {
+      "left_id": "st-paul-s-cathedral-london",
+      "right_id": "tower-bridge",
+      "distance_m": 1834.39
+    },
+    {
+      "left_id": "big-ben",
+      "right_id": "tower-bridge",
+      "distance_m": 3455.56
+    },
+    {
+      "left_id": "buckingham-palace",
+      "right_id": "tower-bridge",
+      "distance_m": 4643.19
+    },
+    {
+      "left_id": "burlington-arcade",
+      "right_id": "tower-bridge",
+      "distance_m": 4514.47
+    },
+    {
+      "left_id": "london-eye",
+      "right_id": "tower-bridge",
+      "distance_m": 3063.02
+    },
+    {
+      "left_id": "tate-modern",
+      "right_id": "tower-bridge",
+      "distance_m": 1685.81
+    },
+    {
+      "left_id": "tate-modern",
+      "right_id": "tower-of-london",
+      "distance_m": 1626.74
+    },
+    {
+      "left_id": "tower-bridge",
+      "right_id": "tower-of-london",
+      "distance_m": 281.07
+    },
+    {
+      "left_id": "titou-gorge",
+      "right_id": "trafalgar-falls",
+      "distance_m": 967.3
+    },
+    {
+      "left_id": "boiling-lake",
+      "right_id": "trafalgar-falls",
+      "distance_m": 4341.29
+    },
+    {
+      "left_id": "kilmainham-gaol",
+      "right_id": "trinity-college-long-room",
+      "distance_m": 3456.52
+    },
+    {
+      "left_id": "tai-kwun",
+      "right_id": "tsim-sha-tsui-waterfront",
+      "distance_m": 2450.63
+    },
+    {
+      "left_id": "royal-palace-phnom-penh",
+      "right_id": "tuol-sleng-genocide-museum",
+      "distance_m": 2132.94
+    },
+    {
+      "left_id": "tet-paul-nature-trail",
+      "right_id": "unesco-1161",
+      "distance_m": 2114.21
+    },
+    {
+      "left_id": "temppeliaukio-church",
+      "right_id": "unesco-583",
+      "distance_m": 4471.94
+    },
+    {
+      "left_id": "titou-gorge",
+      "right_id": "unesco-814",
+      "distance_m": 1936.99
+    },
+    {
+      "left_id": "trafalgar-falls",
+      "right_id": "unesco-814",
+      "distance_m": 2902.16
+    },
+    {
+      "left_id": "tiananmen-square",
+      "right_id": "unesco-881",
+      "distance_m": 2678.84
+    },
+    {
+      "left_id": "temple-of-hatshepsut",
+      "right_id": "valley-of-the-kings",
+      "distance_m": 561.45
+    }
+  ],
+  "candidate_holds": {
+    "tadoussac-whale-watching-bay": "No fixed named visitor site was verified for the mobile wildlife experience; avoid port/town substitution.",
+    "tam-coc": "The cave cluster position is coarse and the relationship to the separately selected Trang An experience needs care. Do not copy the wider property marker.",
+    "tambopata-clay-licks": "The reserve contains multiple licks; the name is too broad for choosing one as a default, and no public viewing point was confirmed.",
+    "tana-toraja": "The whole regency’s rounded point does not identify a named visitable cultural destination.",
+    "taroko-gorge": "The source names the entire national park rather than the narrower gorge.",
+    "tari-valley": "No verified location for the named valley visitor experience, independent of Tari town.",
+    "tasiilaq-flower-valley": "No confirmed named map location; the settlement is not a stand-in.",
+    "taxila-buddhist-ruins": "Taxila serial property and modern city are not interchangeable. The local component numbering needs reconciliation with the official Dharmarajika table before reuse.",
+    "templo-mayor": "The independent temple point is within 31 m of two current UNESCO catalogue components for different extents. Do not infer identity or duplicate points without an explicit decision.",
+    "thakhek-loop": "A multi-day circuit has no single confirmed public point in this scope.",
+    "thula-fortress": "The existing results describe the settlement; no distinct public fort point was confirmed.",
+    "tikehau-lagoon": "The candidate identifies the atoll, not the lagoon experience.",
+    "tofo-marine-waters": "No fixed point for the named offshore experience; do not use Tofo town or assumed animal locations.",
+    "tozeur-oasis": "A city coordinate would not identify the oasis; no distinct location verified.",
+    "tsavo-national-park": "The name conflates Tsavo East and West. Do not choose one without a clear identity.",
+    "tufi-fjords": "Tufi town is not a verified representative point for this plural fjord system.",
+    "tuli-block": "The broad reserve corridor contains separately managed areas; no fixed verified public reference.",
+    "twillingate-iceberg-alley": "Town location does not identify an iceberg-viewing experience; seasonal drift makes it misleading as a dedicated point.",
+    "toledo-cathedral": "The current catalogue property reference differs from the verified cathedral footprint by about 49 m. Do not silently substitute the adjacent city-scale marker.",
+    "tannourine-cedars-reserve": "Official reserve documentation identifies the approach but a credible named reserve coordinate was not verified; one secondary latitude/longitude notation has invalid minutes.",
+    "tarangire-national-park": "Published one-decimal approximation is too coarse. A reliable named gate or park point was not confirmed."
+  },
+  "collision_holds": {},
+  "batch_resolved": 129,
+  "approved_selected_pair_count": 49,
+  "pending_selected_pairs": [
+    {
+      "left_id": "buccoo-reef",
+      "right_id": "tobago-nylon-pool",
+      "distance_m": 578.33,
+      "severity": "REVIEW",
+      "both_selected": true,
+      "reason": "Nylon Pool is a named shallow pool in the broader Buccoo marine area; keep its own pin without inferring visit equivalence or selecting both as distinct visits."
+    },
+    {
+      "left_id": "titou-gorge",
+      "right_id": "unesco-814",
+      "distance_m": 1936.99,
+      "severity": "CONTEXT",
+      "both_selected": true,
+      "reason": "The named canyon visit is independently mapped; its treatment relative to the umbrella Morne Trois Pitons inscription remains open."
+    },
+    {
+      "left_id": "rio-celeste",
+      "right_id": "tenorio-volcano-national-park",
+      "distance_m": 4304.08,
+      "severity": "CONTEXT",
+      "both_selected": true,
+      "reason": "The public Río Celeste waterfall is inside the broader national park. Coordinate sources identify separate feature/park points, not independent visit equivalence."
+    }
+  ],
+  "identity_notes": {
+    "temple-of-the-tooth": "Alternative Kandy temple nomination remains a stable reserve ID without a second pin.",
+    "trunk-bay": "Alternate Saint John beach/yacht bay nomination remains a stable ID without a second pin.",
+    "taxila-buddhist-ruins": "The local component number and official Taxila table differ for Dharmarajika; do not silently relabel or map until catalogue correction.",
+    "trinity-college-long-room": "Research building “Long Room Hub” is not the Long Room. The Old Library point is used."
+  }
+}

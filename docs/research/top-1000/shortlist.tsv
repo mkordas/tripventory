@@ -2451,7 +2451,7 @@ tadrart-rouge	Tadrart Rouge	DZA	NATURAL_SITE	nomination:editorial							desert-f
 tafelberg-suriname	Tafelberg Suriname	SUR	NATURAL_SITE	nomination:editorial							mountain-landform
 tahiti-teahupoo-surf-break	Teahupoʻo Surf Break	PYF	NATURAL_SITE	https://tahititourisme.pf/en-pf/activities/points-of-interest/teahupoo-point-teahupoo-en-en-pf-3335612/							water-feature
 tai-kwun	Tai Kwun	HKG	LANDMARK	nomination:editorial							museum
-tai-long-wan	Tai Long Wan	HKG	NATURAL_SITE	nomination:editorial							beach
+tai-long-wan	Tai Long Wan	HKG	NATURAL_SITE	https://www.discoverhongkong.com/eng/explore/great-outdoor/tai-long-wan.html	Tai Long Wan (Sai Kung)|Big Wave Bay, Sai Kung						beach
 tai-o-stilt-village	Tai O Stilt Village	HKG	NATURAL_SITE	nomination:editorial							historic-quarter
 taipei-101	Taipei 101	TWN	LANDMARK	nomination:editorial							observation-deck|skyscraper
 taj-mahal	Taj Mahal	IND	LANDMARK	catalogue:taj-mahal							mausoleum
@@ -2467,7 +2467,7 @@ tam-coc	Tam Coc	VNM	NATURAL_SITE	nomination:editorial							karst-landscape
 taman-negara	Taman Negara	MYS	PARK	nomination:editorial							national-park
 tambopata-clay-licks	Tambopata Clay Licks	PER	NATURAL_SITE	nomination:editorial							birdwatching
 tamgaly-petroglyphs	Tanbaly (Tamgaly) Petroglyphs	KAZ	LANDMARK	https://whc.unesco.org/en/list/1145/	Tamgaly Petroglyphs|Tanbaly Petroglyphs						petroglyph-site
-tamshing-monastery	Tamshing Monastery	BTN	LANDMARK	nomination:editorial							buddhist-temple|monastery
+tamshing-monastery	Tamshing Monastery	BTN	LANDMARK	nomination:editorial	Tamzhing Monastery						buddhist-temple|monastery
 tana-toraja	Tana Toraja	IDN	NATURAL_SITE	nomination:editorial							cultural-landscape
 tanah-lot	Tanah Lot	IDN	NATURAL_SITE	nomination:editorial							hindu-temple
 tangkoko-nature-reserve	Tangkoko Nature Reserve	IDN	PARK	nomination:editorial							primate-watching|protected-area
@@ -2489,15 +2489,15 @@ tate-modern	Tate Modern	GBR	LANDMARK	https://www.visitlondon.com/things-to-do/lo
 tatev-monastery	Tatev Monastery	ARM	LANDMARK	nomination:editorial							monastery
 tateyama-kurobe-alpine-route	Tateyama Kurobe Alpine Route	JPN	NATURAL_SITE	https://www.alpen-route.com/en/							transport-infrastructure
 tatra	Tatra National Park	POL|SVK	PARK	catalogue:tatra							mountain-landform|national-park
-taveuni-bouma-falls	Taveuni Bouma Falls	FJI	WATERFALL	nomination:editorial							waterfall
+taveuni-bouma-falls	Taveuni Bouma Falls	FJI	WATERFALL	nomination:editorial	Tavoro Falls|Bouma Waterfalls						waterfall
 tawang-monastery	Tawang Monastery	IND	LANDMARK	nomination:editorial							buddhist-temple|monastery
 taxila-buddhist-ruins	Taxila Buddhist Ruins	PAK	LANDMARK	https://whc.unesco.org/en/list/139/							archaeology
 tayrona-national-park	Tayrona National Park	COL	PARK	https://www.parquesnacionales.gov.co/nuestros-parques/pnn-tayrona/							national-park
 tazumal	Tazumal	SLV	LANDMARK	nomination:editorial							ancient-settlement|maya-civilization
-te-puia-pohutu-geyser	Te Puia Pohutu Geyser	NZL	NATURAL_SITE	nomination:editorial							geyser
+te-puia-pohutu-geyser	Te Puia Pohutu Geyser	NZL	NATURAL_SITE	nomination:editorial	Pōhutu Geyser|Pohutu Geyser						geyser
 teatro-colon	Teatro Colón	ARG	LANDMARK	nomination:editorial							opera-house
 teatro-solis	Teatro Solís	URY	LANDMARK	nomination:editorial							performing-arts-venue
-tegallalang-rice-terraces	Tegallalang Rice Terraces	IDN	NATURAL_SITE	nomination:editorial							rice-terraces
+tegallalang-rice-terraces	Tegallalang Rice Terraces	IDN	NATURAL_SITE	nomination:editorial	Ceking Rice Terraces|Tegalalang Rice Terraces						rice-terraces
 teide	Teide	ESP	VOLCANO	catalogue:teide							mountain-peak
 telica-volcano	Telica Volcano	NIC	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
 tell-es-sultan-jericho	Tell es-Sultan Jericho	PSE	LANDMARK	https://whc.unesco.org/en/list/1687/							ancient-settlement
@@ -2560,10 +2560,10 @@ tofo-marine-waters	Tofo Marine Waters	MOZ	NATURAL_SITE	nomination:editorial					
 tokyo-skytree	Tokyo Skytree	JPN	LANDMARK	https://www.gotokyo.org/en/see-and-do/attractions/index.html							engineering|observation-deck|observation-tower
 tokyo-tower	Tokyo Tower	JPN	LANDMARK	https://en.tokyotower.co.jp/							observation-deck|observation-tower
 tolar-grande-ojos-de-mar	Tolar Grande Ojos de Mar	ARG	NATURAL_SITE	nomination:editorial							unusual-water-colour
-tolbachik-volcano	Tolbachik Volcano	RUS	NATURAL_SITE	https://volcano.si.edu/volcanolist_holocene.cfm							volcanic-landform
+tolbachik-volcano	Tolbachik Volcano	RUS	VOLCANO	https://volcano.si.edu/volcano.cfm?vn=300240							volcanic-landform
 toledo-cathedral	Toledo Cathedral	ESP	LANDMARK	nomination:editorial							cathedral
 tolmin-gorges	Tolmin Gorges	SVN	CANYON	nomination:editorial							canyon
-tomb-of-king-kongmin	Tomb of King Kongmin	PRK	LANDMARK	nomination:editorial							archaeological-tomb
+tomb-of-king-kongmin	Tomb of King Kongmin	PRK	LANDMARK	https://whc.unesco.org/en/list/1278/maps/	Mausoleum of King Kongmin						archaeological-tomb
 tombs-of-the-kings-paphos	Tombs of the Kings Paphos	CYP	LANDMARK	https://whc.unesco.org/en/list/79/							necropolis
 tombstone-territorial-park	Tombstone Territorial Park	CAN	NATURAL_SITE	nomination:editorial							mountain-landform|protected-area
 tongariro-emerald-lakes	Emerald Lakes, Tongariro	NZL	NATURAL_SITE	https://www.doc.govt.nz/tongariroalpinecrossing							lake
@@ -2596,7 +2596,7 @@ trongsa-dzong	Trongsa Dzong	BTN	LANDMARK	nomination:editorial							fortress
 trou-aux-cerfs	Trou aux Cerfs	MUS	NATURAL_SITE	nomination:editorial							volcanic-crater
 troy-archaeological-site	Troy Archaeological Site	TUR	LANDMARK	https://whc.unesco.org/en/list/849/	Archaeological Site of Troy						ancient-settlement
 trummelbach-falls	Trümmelbach Falls	CHE	WATERFALL	nomination:editorial							waterfall
-trunk-bay	Trunk Bay	VIR	NATURAL_SITE	nomination:editorial	Trunk Bay St John						beach
+trunk-bay	Trunk Bay	VIR	NATURAL_SITE	nomination:editorial	Trunk Bay, St John						beach
 tsarevets-fortress	Tsarevets Fortress	BGR	LANDMARK	nomination:editorial							fortress
 tsavo-national-park	Tsavo National Park	KEN	PARK	nomination:editorial							national-park|safari-site
 tsim-sha-tsui-waterfront	Tsim Sha Tsui Waterfront	HKG	LANDMARK	nomination:editorial							waterfront
@@ -2608,7 +2608,7 @@ tugela-falls	Tugela Falls	ZAF	WATERFALL	https://www.guinnessworldrecords.com/wor
 tulamben-liberty-wreck	Tulamben Liberty Wreck	IDN	NATURAL_SITE	https://kemlu.go.id/washington/berita/the-indonesian-navy-and-the-united-states-embassy-are-strengthening-the-cooperative-relationship-between-indonesia-usa-at-the-shipwreck-of-the-usat-liberty?type=publication							wreck-dive
 tuli-block	Tuli Block	BWA	NATURAL_SITE	nomination:editorial							safari-site
 tulum-ruins	Tulum Ruins	MEX	LANDMARK	nomination:editorial							ancient-settlement|maya-civilization
-tumpak-sewu-falls	Tumpak Sewu Falls	IDN	WATERFALL	nomination:editorial							waterfall
+tumpak-sewu-falls	Tumpak Sewu Falls	IDN	WATERFALL	nomination:editorial	Coban Sewu						waterfall
 tundavala-gap	Tundavala Gap	AGO	NATURAL_SITE	nomination:editorial							natural-viewpoint
 tunupa-volcano	Tunupa Volcano	BOL	NATURAL_SITE	nomination:editorial							mountain-peak|volcanic-landform
 tuol-sleng-genocide-museum	Tuol Sleng Genocide Museum	KHM	LANDMARK	nomination:editorial							history-museum|memorial
