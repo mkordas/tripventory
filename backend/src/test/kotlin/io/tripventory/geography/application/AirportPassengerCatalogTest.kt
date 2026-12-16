@@ -801,4 +801,78 @@ class AirportPassengerCatalogTest {
             assertEquals(source, row.source, code)
         }
     }
+
+    @Test
+    fun croatianAfricanAndOsloPassengerFiguresRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected0 = mapOf(
+            "OSI" to 42128L,
+            "LSZ" to 1990L,
+            "BWK" to 17518L
+        )
+        expected0.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://podaci.dzs.hr/2025/en/97492", row.source, code)
+        }
+        val expected1 = mapOf(
+            "ACC" to 3625778L
+        )
+        expected1.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.gacl.com.gh/traffic-statistics-2019/", row.source, code)
+        }
+        val expected2 = mapOf(
+            "KGL" to 1384541L
+        )
+        expected2.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.mininfra.gov.rw/fileadmin/user_upload/Mininfra/Publications/Reports/INFRASTRUCTURE_SECTOR_ANNUAL_REPORT_FOR_FY_2024-25.pdf#page=17", row.source, code)
+        }
+        val expected3 = mapOf(
+            "EBB" to 2515686L
+        )
+        expected3.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.ubos.org/wp-content/uploads/publications/04_2026KEI-140th-Issue-Q4-2025-26-Oct-Dec.pdf#page=53", row.source, code)
+        }
+        val expected4 = mapOf(
+            "LUN" to 1680995L
+        )
+        expected4.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2024, row.year, code)
+            assertEquals("https://www.zacl.co.zm/application/files/1617/5460/0723/ZACL_2024_Annual_Report_Final.pdf#page=44", row.source, code)
+        }
+        val expected5 = mapOf(
+            "OSL" to 27069000L
+        )
+        expected5.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://om.avinor.no/siteassets/om-avinor/finansielle-rapporter/avinor_annual-and-sustainability-report_2025_eng.pdf#page=28", row.source, code)
+        }
+        val expected6 = mapOf(
+            "CAI" to 31100000L,
+            "JNB" to 19700000L,
+            "ADD" to 13100000L,
+            "HRG" to 11400000L
+        )
+        expected6.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.afraa.org/wp-content/uploads/2026/11/AFRAA_AR_2026_%E2%88%9A.pdf#page=27", row.source, code)
+        }
+    }
 }
