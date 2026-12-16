@@ -101,6 +101,8 @@ class ScreenshotSelectionTest(unittest.TestCase):
             self.assertEqual(len(expected), screens.MAX_IMAGES + 1)
             self.assertEqual(selected, expected[:screens.MAX_IMAGES])
             self.assertEqual(unknown, ["Automatic selection exceeds image budget; specify affected views."])
+            for name in expected:
+                self.assertEqual(screens.select(name, []), ([name], []))
         self.assertEqual(screens.select("collections-personal-edit-phone", [])[0],
                          ["collections-personal-edit-phone"])
 
@@ -265,6 +267,11 @@ class ScreenshotSelectionTest(unittest.TestCase):
                 owner for view in all_views for owner in screens.scenario_filters(root, [view])
             )),
         )
+        self.assertEqual(screens.scenario_filters(root, all_views + all_views), all_owners)
+        logbook = screens.scenario_filters(root, [name for name, _ in screens.VIEWS["logbook"]])
+        self.assertEqual(len(logbook), 2)
+        self.assertTrue(all(name.startswith("io.tripventory.e2e.LogbookWebE2ETest.") for name in logbook))
+        self.assertEqual(screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/timeline/LifeLogbookPanel.kt"]), ([name for name, _ in screens.VIEWS["logbook"]], []))
         visits = ["visits-wide", "visits-phone", "visits-filled-wide", "visits-filled-phone"]
         self.assertEqual(screens.select("visits", [])[0], visits)
         self.assertEqual(

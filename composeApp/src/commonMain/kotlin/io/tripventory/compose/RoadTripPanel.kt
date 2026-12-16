@@ -181,6 +181,7 @@ fun RoadTripPanel(
     val modePosition = remember { BringIntoViewRequester() }
     var quickModeRequired by remember { mutableStateOf(false) }
     var quickCityFocus by remember { mutableStateOf(false) }
+    var modeMenuPresent by remember { mutableStateOf(false) }
     var quickFinishRequired by remember { mutableStateOf(false) }
     var editRequests by remember { mutableStateOf(0) }
     LaunchedEffect(editRequests) { if (editRequests > 0) editorPosition.bringIntoView() }
@@ -659,6 +660,7 @@ fun RoadTripPanel(
                 TravelModeSelector(
                     travelMode, strings, enabled = true, tagPrefix = "trip-mode",
                     selectionRequired = quickModeRequired,
+                    onMenuPresenceChanged = { modeMenuPresent = it },
                     modifier = Modifier.bringIntoViewRequester(modePosition),
                     onSelect = {
                         travelMode = it
@@ -716,12 +718,15 @@ fun RoadTripPanel(
                         onQuickCaptureHandled()
                     }
                 }
-                LaunchedEffect(quickCityFocus) {
-                    if (quickCityFocus) {
+                LaunchedEffect(quickCityFocus, modeMenuPresent, quickModeRequired, quickFinishRequired) {
+                    if (quickCityFocus && !modeMenuPresent && !quickModeRequired && !quickFinishRequired) {
+                        // Menu disposal (not the selection click) is the handoff point.
+                        // Let the popup restore the owner's focus and the enabled field
+                        // remeasure before moving focus to the next input.
                         androidx.compose.runtime.withFrameNanos { }
                         cityPosition.bringIntoView()
-                        // The exposed menu restores focus to its anchor on dismissal. Retry
-                        // the handoff while that transition is running, stopping when focused.
+                        androidx.compose.runtime.withFrameNanos { }
+                        // Retry the handoff if popup focus restoration is still settling.
                         repeat(8) {
                             if (!cityFocused) {
                                 androidx.compose.runtime.withFrameNanos { }

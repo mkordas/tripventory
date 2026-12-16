@@ -417,11 +417,16 @@ fun App(
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val expandedLayout = maxWidth >= 840.dp
                 val railWidth = if (expandedLayout) 96.dp else 0.dp
-                val mainContentMaxWidth = if (route is AppRoute.FlightDetail) 1280.dp else 1040.dp
+                val isLogbook = route == AppRoute.Logbook
+                val mainContentMaxWidth = when {
+                    isLogbook -> 760.dp
+                    route is AppRoute.FlightDetail -> 1280.dp
+                    else -> 1040.dp
+                }
                 val bodyWidth = maxWidth - railWidth
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
-                // Flight detail uses its header action; other narrow screens use a dedicated dock.
-                val captureInHeader = route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
+                // Detail, logbook and Explore use header capture; other narrow screens use a dedicated dock.
+                val captureInHeader = isLogbook || route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
                 val dockCapture = hasSyncConflicts || (!captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp)
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
@@ -466,14 +471,22 @@ fun App(
                             modifier = Modifier.align(Alignment.End).padding(horizontal = 20.dp, vertical = 4.dp)
                         )
                         OfflineCopyNotice(offlineCopyStatus, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                        if (isLogbook) {
+                            io.tripventory.compose.timeline.LogbookHeader(
+                                onBack = { navigate(AppRoute.RoadTrips) },
+                                onCapture = { showQuickCapture = true },
+                                onSettings = if (expandedLayout) null else ({ showOptionsDialog = true }),
+                                modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = mainContentMaxWidth)
+                            )
+                        }
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 20.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = if (isLogbook) 8.dp else 20.dp, end = 20.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                if (route !is AppRoute.FlightDetail) item {
+                if (!isLogbook && route !is AppRoute.FlightDetail) item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -901,13 +914,9 @@ fun App(
                 if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
                     item {
                         Spacer(Modifier.height(8.dp))
-                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            val creditWidth = if ((route as? AppRoute.Explore)?.section == "visits") 640.dp else mainContentMaxWidth
-                            Box(Modifier.widthIn(max = creditWidth).fillMaxWidth()) {
-                                TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
-                                    Text(strings.text(UiText.GEO_CREDIT), style = MaterialTheme.typography.labelSmall)
-                                }
-                            }
+                        Text(strings.text(UiText.SHARED_UI_NOTE), style = MaterialTheme.typography.labelSmall)
+                        TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
+                            Text(strings.text(UiText.GEO_CREDIT), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }

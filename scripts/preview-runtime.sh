@@ -286,6 +286,30 @@ if $fresh; then
   if [[ "$flights/$visits/$trips" != "10/6/2" ]]; then tail -n 60 "$state/backend.log" >&2; exit 1; fi
   printf '%s\n' "$db_key" >"$state/db-key"
 fi
+# Exercise the real history wire contract before publishing the preview, including reused databases.
+# Read-only requests: no fixture mutation and no dependence on today's anniversary count.
+# Default-valued DTO fields may be omitted by kotlinx.serialization; the shared client
+# supplies the same defaults. Reject present fields with the wrong type.
+if ! curl -fsS "$url/api/v1/logbook?limit=30" | jq -e '
+  (.entries | type == "array") and
+  (if has("eras") then (.eras | type == "array") else true end) and
+  all(.entries[]; (.occurredOn == null or (.occurredOn | type == "string")) and
+                  (.endsOn == null or (.endsOn | type == "string")))' >/dev/null; then
+  echo "Preview smoke failed: logbook HTTP response or wire contract" >&2
+  tail -n 60 "$state/backend.log" >&2
+  exit 1
+fi
+today="$(date -u +%F)"
+if ! curl -fsS "$url/api/v1/logbook/on-this-day?date=$today&limit=8" | jq -e --arg today "$today" '
+  .date == $today and
+  (if has("entries") then (.entries | type == "array") else true end) and
+  (if has("highlights") then (.highlights | type == "array") else true end) and
+  all((.entries // [])[]; (.occurredOn | type == "string")) and
+  all((.highlights // [])[]; (.occurredOn | type == "string"))' >/dev/null; then
+  echo "Preview smoke failed: on-this-day HTTP response or wire contract" >&2
+  tail -n 60 "$state/backend.log" >&2
+  exit 1
+fi
 # Assert the old API and unscoped API do not reach this application's database.
 [[ "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/api/v1/flights")" == 404 ]]
 if [[ "$previous_scope" =~ ^/preview/p[0-9]+-[a-f0-9]{40}-[a-f0-9]{32}$ ]]; then

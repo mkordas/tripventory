@@ -1,0 +1,31 @@
+{
+  "checkpoints": [
+    [
+      "logbook-wide-dark",
+      "desktop"
+    ],
+    [
+      "logbook-phone-dark",
+      "mobile"
+    ],
+    [
+      "logbook-error-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/timeline/*Logbook*.kt",
+    "composeApp/src/**/timeline/OnThisDaySection.kt",
+    "e2eTest/src/**/LogbookWebE2ETest.kt"
+  ],
+  "rules": [
+    {
+      "priority": 195,
+      "order": 0,
+      "patterns": [
+        "*logbook*",
+        "*onthisday*"
+      ]
+    }
+  ]
+}
