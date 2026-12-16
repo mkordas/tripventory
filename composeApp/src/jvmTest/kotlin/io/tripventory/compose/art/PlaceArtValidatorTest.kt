@@ -102,7 +102,7 @@ class PlaceArtValidatorTest {
             val drawnKey = keys[2]
             val proofFile = File(artRoot, "renderer-equivalence.json")
             val initial = PlaceArtEditionLoader.load(root, artRoot).copy(repoRoot = fakeRepo)
-            val template = syntheticRendererProof()
+            val template = syntheticRendererProof().copy(activeRendererVersion = PlaceArtRendererIdentity.currentVersion())
             // Simulate old review bytes, then restore one newly bound review below.
             val freshFile = initial.artworkReviewFile(shard, freshKey)
             val freshBytes = freshFile.readBytes()
