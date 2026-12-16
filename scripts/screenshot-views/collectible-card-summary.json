@@ -1,0 +1,22 @@
+{
+  "checkpoints": [
+    [
+      "country-card-summary-wide",
+      "desktop"
+    ],
+    [
+      "rarest-airport-summary-phone",
+      "mobile"
+    ],
+    [
+      "unesco-summary-wide",
+      "desktop"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/CardDetailsDisclosure.kt",
+    "composeApp/src/**/CountryInfoCard.kt",
+    "composeApp/src/**/RarestVisitedAirportsPanel.kt",
+    "composeApp/src/**/WorldSetCard.kt"
+  ]
+}
