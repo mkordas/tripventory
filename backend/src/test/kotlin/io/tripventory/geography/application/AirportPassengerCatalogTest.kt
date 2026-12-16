@@ -255,4 +255,81 @@ class AirportPassengerCatalogTest {
         val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
         AirportPassengerCatalog.parse(text)
     }
+    @Test
+    fun uzbekNepalAndColombian2025PassengerFiguresRetainReviewedSources() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected0 = mapOf(
+            "TAS" to 9_986_445L,
+            "AZN" to 93_964L,
+            "BHK" to 574_036L,
+            "KSQ" to 176_331L,
+            "NVI" to 49_110L,
+            "NMA" to 867_367L,
+            "NCU" to 330_707L,
+            "SKD" to 1_521_158L,
+            "TMJ" to 349_227L,
+            "UGC" to 862_522L,
+            "FEG" to 693_397L
+        )
+        expected0.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://gov.uz/ru/uzcaa/sections/view/128827", row.source, code)
+        }
+        val expected1 = mapOf(
+            "KEP" to 535_926L,
+            "BIR" to 735_534L,
+            "BDP" to 395_038L,
+            "BHR" to 224_741L,
+            "JKR" to 303_236L,
+            "LUA" to 137_207L,
+            "SIF" to 224_372L,
+            "SKH" to 150_906L,
+            "DHI" to 314_667L,
+            "JMO" to 39_620L,
+            "IMK" to 35_367L,
+            "TMI" to 29_533L,
+            "JUM" to 11_977L,
+            "DOP" to 5_579L,
+            "BJU" to 10_518L,
+            "BHP" to 3_030L,
+            "PPL" to 4_675L,
+            "RUM" to 638L,
+            "TPJ" to 583L,
+            "FEB" to 305L
+        )
+        expected1.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://giwmscdnone.gov.np/media/pdf_upload/Nepal%20tourism%20statistics%202025_ibddtm6.pdf#page=101", row.source, code)
+        }
+        val expected2 = mapOf(
+            "KTM" to 9_614_501L
+        )
+        expected2.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://giwmscdnone.gov.np/media/pdf_upload/Nepal%20tourism%20statistics%202025_ibddtm6.pdf", row.source, code)
+        }
+        val expected3 = mapOf(
+            "BOG" to 45_470_707L,
+            "CLO" to 6_903_591L,
+            "SMR" to 3_787_820L,
+            "BAQ" to 3_260_194L,
+            "PEI" to 2_636_158L,
+            "BGA" to 2_039_037L,
+            "MZL" to 66_714L
+        )
+        expected3.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://colombiabound.com/en/data/transport", row.source, code)
+        }
+        assertEquals(15_504_264L, expected0.values.sum())
+    }
 }
