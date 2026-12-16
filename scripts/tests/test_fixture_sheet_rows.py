@@ -1,7 +1,9 @@
 """Verify the independent PNG row hashing protocol without third-party modules."""
 import hashlib
+import os
 import pathlib
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -62,6 +64,67 @@ class FixtureSheetRowsTest(unittest.TestCase):
             (root / "registry.tsv").write_text("art_key\nfirst\nsecond\n")
             with self.assertRaises(ValueError):
                 row_hashes(root / "sheet.png", root / "registry.tsv")
+
+
+class FixtureComparisonVerdictTest(unittest.TestCase):
+    def run_comparison(self, changed, proof_changed=False, invalid_base=False):
+        script = pathlib.Path(__file__).resolve().parents[1] / "compare-fixture-art.sh"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp) / "repo"
+            root.mkdir()
+            out = pathlib.Path(tmp) / "evidence"
+
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-c", "user.name=Fixture Test", "-c",
+                     "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+                     *args], cwd=root, text=True, stderr=subprocess.STDOUT
+                ).strip()
+
+            git("init", "-q")
+            (root / "scripts").mkdir()
+            (root / "scripts/place-art.sh").write_text(
+                '#!/bin/bash\nset -eu\n'
+                'if [[ "$1" == validate ]]; then test ! -f invalid-base; '
+                'elif [[ "$1" == sheet ]]; then cp sheet.bin "$5"; else exit 2; fi\n'
+            )
+            (root / "sheet.bin").write_bytes(b"identical baseline bytes")
+            if invalid_base:
+                (root / "invalid-base").touch()
+            git("add", ".")
+            git("commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+            if changed:
+                (root / "sheet.bin").write_bytes(b"changed revision bytes")
+            git("add", ".")
+            git("commit", "--allow-empty", "-qm", "revision")
+            revision = git("rev-parse", "HEAD")
+            result = subprocess.run(
+                ["bash", str(script), base, revision, str(out)], cwd=root,
+                env={**os.environ, "PROOF_CHANGED": str(proof_changed).lower()},
+                capture_output=True, text=True
+            )
+            return result.returncode, (out / "report.txt").read_text()
+
+    def test_identical_diagnostic_passes(self):
+        code, report = self.run_comparison(changed=False)
+        self.assertEqual(0, code)
+        self.assertIn("result=IDENTICAL_PNG_BYTES", report)
+
+    def test_changed_diagnostic_fails(self):
+        code, report = self.run_comparison(changed=True)
+        self.assertNotEqual(0, code)
+        self.assertIn("result=DIFFERENT_PNG_BYTES", report)
+
+    def test_missing_changed_proof_fails_even_for_identical_images(self):
+        code, report = self.run_comparison(changed=False, proof_changed=True)
+        self.assertNotEqual(0, code)
+        self.assertIn("result=MISSING_CHANGED_FIXTURE_PROOF", report)
+
+    def test_invalid_baseline_fails(self):
+        code, report = self.run_comparison(changed=False, invalid_base=True)
+        self.assertNotEqual(0, code)
+        self.assertIn("result=BASE_NOT_VALIDATED", report)
 
 
 if __name__ == "__main__":

@@ -78,7 +78,7 @@ Changing **any** SVG byte (even with an updated registry `source_hash`), place m
 
 ## 5. Renderer-only regression diagnostics
 
-When the fixture validation fails on a pull request, CI may also generate the `place-art-render-equivalence` artifact. It validates the exact tested base before comparing its fixture contact sheet with the tested merge revision (all 12 size/state/theme columns). The report records both commit SHAs, the baseline validation log, both PNGs and their SHA-256 hashes. Identical PNG bytes are evidence for the sampled renders only, not a G3/G4 approval or a substitute for the active renderer binding. The validator remains authoritative; different output or an invalid baseline fails the comparison.
+When the fixture validation fails on a pull request, CI may also generate the `place-art-render-equivalence` artifact. It validates the exact tested base before comparing its fixture contact sheet with the tested merge revision (all 12 size/state/theme columns). The report records both commit SHAs, the baseline validation log, both PNGs and their SHA-256 hashes. Identical PNG bytes are evidence for the sampled renders only, not a G3/G4 approval or a substitute for the active renderer binding. The validator remains authoritative; different output or an invalid baseline fails the diagnostic comparison. Only the independently verified per-artwork migration below permits intended differences. A changed but missing proof also fails explicitly.
 
 ### Exact fixture-only transition
 

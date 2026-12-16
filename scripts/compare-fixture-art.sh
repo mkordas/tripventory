@@ -48,7 +48,12 @@ fi
 (cd "$out" && sha256sum base.png revision.png > sha256.txt)
 
 proof="$root/catalogue-art/fixtures/renderer-equivalence.json"
-if [[ "${PROOF_CHANGED:-false}" == "true" && -f "$proof" ]]; then
+if [[ "${PROOF_CHANGED:-false}" == "true" ]]; then
+  if [[ ! -f "$proof" ]]; then
+    echo "result=MISSING_CHANGED_FIXTURE_PROOF" >> "$out/report.txt"
+    cat "$out/report.txt"
+    exit 1
+  fi
   # The extension of an existing proof must reproduce the already validated
   # baseline in full before any individual row can retain its review.
   python3 "$root/scripts/fixture_sheet_rows.py" "$out/base.png" "$baseline/catalogue-art/fixtures/registry/fixtures-01.tsv" > "$out/base-rows.tsv"
@@ -105,7 +110,9 @@ elif cmp -s "$out/base.png" "$out/revision.png"; then
   echo "result=IDENTICAL_PNG_BYTES" >> "$out/report.txt"
 else
   echo "result=DIFFERENT_PNG_BYTES" >> "$out/report.txt"
-  # This is diagnostic evidence after a failed validation, not approval of a
-  # changed drawing. The authoritative validator remains red if it failed.
+  # An unmatched comparison must remain red. Only the verified migration
+  # branch above can accept differences in intentionally redrawn rows.
+  cat "$out/report.txt"
+  exit 1
 fi
 cat "$out/report.txt"
