@@ -9,6 +9,7 @@
 # Statistics Canada table 23-10-0253-01: annual enplaned and deplaned passengers. Adapted from Statistics Canada, reference year 2025, released 2026-07-21. This does not constitute endorsement.
 # Basel-Mulhouse: BSL is the canonical statistical key for physical airport LFSB; MLH and EAP are aliases, not separate passenger observations.
 # Corporacion America Airports (20 Jan 2026), 2025 total passenger traffic by named airport, pp. 7–8: domestic, international and transit; published in thousands, expanded to passengers without claiming unit precision.
+# 2025 South America: CAAP totals include transit, rounded to thousands; Quito and Santiago rounded to 0.1 million; Ositran operator and performance reports retain source-specific scope and precision (see audit).
 iata	passengers	year	source
 ATL	106302208	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
 DXB	95192160	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
@@ -100,7 +101,7 @@ MEL	25690854	2022	wikidata-p3872-2026-12-07
 BER	26034961	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDB
 SAN	25320556	2025	wikidata-p3872-2026-12-07
 BWI	25215520	2025	wikidata-p3872-2026-12-07
-SCL	24925660	2023	wikidata-p3872-2026-12-07
+SCL	26500000	2025	https://concesiones.mop.gob.cl/aeropuerto-arturo-merino-benitez-recibio-reconocimiento-por-ser-el-de-mayor-puntualidad-a-nivel-mundial/
 DCA	24889473	2025	wikidata-p3872-2026-12-07
 TPA	24811253	2025	wikidata-p3872-2026-12-07
 GMP	24524065	2022	wikidata-p3872-2026-12-07
@@ -110,7 +111,7 @@ CTS	23968186	2024	wikidata-p3872-2026-12-07
 MAN	23369770	2022	wikidata-p3872-2026-12-07
 STN	23319523	2022	wikidata-p3872-2026-12-07
 AUH	22935316	2023	wikidata-p3872-2026-12-07
-LIM	22876785	2023	wikidata-p3872-2026-12-07
+LIM	25456041	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2026/02/boletin-estadistico-febrero-2026.pdf
 ATH	22728750	2022	wikidata-p3872-2026-12-07
 OSL	22467510	2022	wikidata-p3872-2026-12-07
 CKG	21673547	2022	wikidata-p3872-2026-12-07
@@ -364,7 +365,7 @@ GEG	4350330	2025	wikidata-p3872-2026-12-07
 BOM	4338966	2022	wikidata-p3872-2026-12-07
 SRQ	4322408	2023	wikidata-p3872-2026-12-07
 BDO	4310000	2018	wikidata-p3872-2026-12-07
-UIO	4300000	2022	wikidata-p3872-2026-12-07
+UIO	5400000	2025	https://www.quiport.com/asi-fue-2025-para-el-aeropuerto-de-quito-expansion-liderazgo-regional-eficiencia-operativa-y-reconocimientos/
 KOA	4297272	2023	wikidata-p3872-2026-12-07
 GUA	4276751	2023	wikidata-p3872-2026-12-07
 KJA	4263566	2025	wikidata-p3872-2026-12-07
@@ -395,7 +396,7 @@ BGW	3797413	2019	wikidata-p3872-2026-12-07
 INC	3785776	2022	wikidata-p3872-2026-12-07
 TUS	3751557	2023	wikidata-p3872-2026-12-07
 CFU	4608966	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGKR
-GYE	3747000	2022	wikidata-p3872-2026-12-07
+GYE	4174000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 SMR	3745615	2022	wikidata-p3872-2026-12-07
 LGB	3739307	2023	wikidata-p3872-2026-12-07
 SDJ	3722742	2024	wikidata-p3872-2026-12-07
@@ -457,7 +458,7 @@ BHM	3032150	2019	wikidata-p3872-2026-12-07
 BAQ	3030937	2022	wikidata-p3872-2026-12-07
 SYZ	3011211	2019	wikidata-p3872-2026-12-07
 LCY	3009313	2022	wikidata-p3872-2026-12-07
-CUZ	3004412	2023	wikidata-p3872-2026-12-07
+CUZ	4772100	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-corpac-2025.pdf
 ADZ	3001923	2022	wikidata-p3872-2026-12-07
 MYJ	3000352	2024	wikidata-p3872-2026-12-07
 MCX	3000000	2025	wikidata-p3872-2026-12-07
@@ -554,7 +555,7 @@ COS	2134618	2022	wikidata-p3872-2026-12-07
 RTM	2355719	2025	https://www.cbs.nl/en-gb/figures/detail/37478eng
 BGA	2101787	2022	wikidata-p3872-2026-12-07
 PGK	2089803	2018	wikidata-p3872-2026-12-07
-MVD	2084836	2025	wikidata-p3872-2026-12-07
+MVD	2141000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 PTP	2077233	2022	wikidata-p3872-2026-12-07
 KWJ	2068625	2022	wikidata-p3872-2026-12-07
 OVD	2051514	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
@@ -622,7 +623,7 @@ MAA	1712571	2022	wikidata-p3872-2026-12-07
 TGZ	1708535	2025	wikidata-p3872-2026-12-07
 ODS	1694022	2019	wikidata-p3872-2026-12-07
 OAX	1693042	2023	wikidata-p3872-2026-12-07
-AQP	1691716	2022	wikidata-p3872-2026-12-07
+AQP	2374205	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/PN2026_AAP_Segundo-Grupo-de-Aeropuertos-de-Provincia.pdf
 DAY	1691552	2019	wikidata-p3872-2026-12-07
 JMK	1570129	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGMK
 CGP	1687000	2018	wikidata-p3872-2026-12-07
@@ -805,7 +806,7 @@ BAV	1018957	2022	wikidata-p3872-2026-12-07
 ANF	1012942	2022	wikidata-p3872-2026-12-07
 RSU	1010333	2022	wikidata-p3872-2026-12-07
 ARH	1000000	2022	wikidata-p3872-2026-12-07
-PIU	991786	2022	wikidata-p3872-2026-12-07
+PIU	1076372	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
 YKS	986064	2022	wikidata-p3872-2026-12-07
 JAC	986000	2023	wikidata-p3872-2026-12-07
 BSR	984985	2019	wikidata-p3872-2026-12-07
@@ -816,7 +817,7 @@ MFE	964246	2023	wikidata-p3872-2026-12-07
 FAR	961552	2019	wikidata-p3872-2026-12-07
 DCS	959321	2022	wikidata-p3872-2026-12-07
 DSA	959321	2022	wikidata-p3872-2026-12-07
-IQT	956933	2022	wikidata-p3872-2026-12-07
+IQT	1079419	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
 CIT	955412	2019	wikidata-p3872-2026-12-07
 LPB	950000	2008	wikidata-p3872-2026-12-07
 REN	950000	2025	wikidata-p3872-2026-12-07
@@ -852,7 +853,7 @@ HRL	908910	2023	wikidata-p3872-2026-12-07
 GRX	1152871	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 MSO	907508	2019	wikidata-p3872-2026-12-07
 FSC	913093	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFKF
-TPP	901806	2022	wikidata-p3872-2026-12-07
+TPP	1228300	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
 ABD	898889	2019	wikidata-p3872-2026-12-07
 CJC	898730	2022	wikidata-p3872-2026-12-07
 NKM	894954	2024	wikidata-p3872-2026-12-07
@@ -922,7 +923,7 @@ ZYI	767553	2022	wikidata-p3872-2026-12-07
 ANU	767490	2018	wikidata-p3872-2026-12-07
 YQR	764128	2022	wikidata-p3872-2026-12-07
 IBR	760423	2024	wikidata-p3872-2026-12-07
-TRU	759526	2022	wikidata-p3872-2026-12-07
+TRU	956210	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
 GPT	757276	2019	wikidata-p3872-2026-12-07
 SUB	750375	2019	wikidata-p3872-2026-12-07
 SCV	769248	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=RO_LRSV
@@ -1004,7 +1005,7 @@ ACY	632691	2022	wikidata-p3872-2026-12-07
 UVF	632478	2017	wikidata-p3872-2026-12-07
 OUL	547743	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FI_EFOU
 SOU	631329	2022	wikidata-p3872-2026-12-07
-PCL	630684	2022	wikidata-p3872-2026-12-07
+PCL	710398	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
 IOS	629056	2022	wikidata-p3872-2026-12-07
 KLO	628803	2022	wikidata-p3872-2026-12-07
 PNR	628582	2017	wikidata-p3872-2026-12-07
@@ -1021,7 +1022,7 @@ AOI	600787	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/d
 WXN	605582	2022	wikidata-p3872-2026-12-07
 FNT	605212	2019	wikidata-p3872-2026-12-07
 PMW	604975	2022	wikidata-p3872-2026-12-07
-CIX	602069	2022	wikidata-p3872-2026-12-07
+CIX	1007073	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
 MQM	845453	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCR
 HSG	597610	2024	wikidata-p3872-2026-12-07
 BIR	596453	2019	wikidata-p3872-2026-12-07
@@ -1094,7 +1095,7 @@ ZAH	485466	2019	wikidata-p3872-2026-12-07
 EVV	484850	2019	wikidata-p3872-2026-12-07
 ROK	484711	2022	wikidata-p3872-2026-12-07
 PUQ	483909	2022	wikidata-p3872-2026-12-07
-JUL	482971	2022	wikidata-p3872-2026-12-07
+JUL	666302	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/PN2026_AAP_Segundo-Grupo-de-Aeropuertos-de-Provincia.pdf
 MLB	482578	2019	wikidata-p3872-2026-12-07
 BUZ	481772	2019	wikidata-p3872-2026-12-07
 HME	481371	2012	wikidata-p3872-2026-12-07
@@ -1108,7 +1109,7 @@ GAU	474624	2022	wikidata-p3872-2026-12-07
 YXS	474485	2019	wikidata-p3872-2026-12-07
 TZL	474336	2022	wikidata-p3872-2026-12-07
 EAS	472667	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
-CJA	473567	2022	wikidata-p3872-2026-12-07
+CJA	681121	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
 BRQ	704384	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=CZ_LKTB
 COO	471288	2019	wikidata-p3872-2026-12-07
 SHI	470860	2024	wikidata-p3872-2026-12-07
@@ -1182,7 +1183,7 @@ TBB	403000	2018	wikidata-p3872-2026-12-07
 BDA	402925	2016	wikidata-p3872-2026-12-07
 RAS	402890	2019	wikidata-p3872-2026-12-07
 YQQ	401664	2019	wikidata-p3872-2026-12-07
-TBP	401336	2022	wikidata-p3872-2026-12-07
+TBP	431560	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
 WMX	401068	2017	wikidata-p3872-2026-12-07
 DZA	400866	2022	wikidata-p3872-2026-12-07
 VCS	400000	2017	wikidata-p3872-2026-12-07
@@ -1198,7 +1199,7 @@ DNZ	459055	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/d
 BWA	388378	2019	wikidata-p3872-2026-12-07
 WHA	387216	2022	wikidata-p3872-2026-12-07
 SCE	387068	2019	wikidata-p3872-2026-12-07
-TCQ	387045	2022	wikidata-p3872-2026-12-07
+TCQ	567027	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/PN2026_AAP_Segundo-Grupo-de-Aeropuertos-de-Provincia.pdf
 SNO	386687	2019	wikidata-p3872-2026-12-07
 OST	393731	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=BE_EBOS
 JGN	384831	2022	wikidata-p3872-2026-12-07
@@ -1309,10 +1310,10 @@ IPH	315673	2018	wikidata-p3872-2026-12-07
 TLK	313737	2018	wikidata-p3872-2026-12-07
 SPD	313000	2018	wikidata-p3872-2026-12-07
 MAB	379347	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
-AYP	312128	2022	wikidata-p3872-2026-12-07
+AYP	485165	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/PN2026_AAP_Segundo-Grupo-de-Aeropuertos-de-Provincia.pdf
 LZN	311653	2019	wikidata-p3872-2026-12-07
 DLH	311062	2019	wikidata-p3872-2026-12-07
-PEM	310488	2022	wikidata-p3872-2026-12-07
+PEM	582418	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/PN2026_AAP_Segundo-Grupo-de-Aeropuertos-de-Provincia.pdf
 BJA	309070	2017	wikidata-p3872-2026-12-07
 KCA	307898	2022	wikidata-p3872-2026-12-07
 LCK	307700	2019	wikidata-p3872-2026-12-07
@@ -1332,7 +1333,7 @@ VXE	300681	2024	wikidata-p3872-2026-12-07
 SCN	307223	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDR
 SLY	298104	2018	wikidata-p3872-2026-12-07
 BRO	298000	2023	wikidata-p3872-2026-12-07
-TYL	297583	2022	wikidata-p3872-2026-12-07
+TYL	265500	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
 ERC	460427	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCD
 IDR	297507	2022	wikidata-p3872-2026-12-07
 BSG	296398	2017	wikidata-p3872-2026-12-07
@@ -1391,7 +1392,7 @@ GCW	265768	2019	wikidata-p3872-2026-12-07
 BPX	265440	2022	wikidata-p3872-2026-12-07
 YWH	264801	2017	wikidata-p3872-2026-12-07
 PZI	262827	2022	wikidata-p3872-2026-12-07
-GPS	262647	2018	wikidata-p3872-2026-12-07
+GPS	528000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 LOE	262236	2019	wikidata-p3872-2026-12-07
 FKS	261503	2024	wikidata-p3872-2026-12-07
 APO	261396	2022	wikidata-p3872-2026-12-07
@@ -1529,7 +1530,7 @@ YUM	200960	2019	wikidata-p3872-2026-12-07
 QSF	200578	2019	wikidata-p3872-2026-12-07
 RNN	148860	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DK_EKRN
 IVL	249789	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FI_EFIV
-JAU	197397	2022	wikidata-p3872-2026-12-07
+JAU	104800	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-corpac-2025.pdf
 MAQ	197132	2019	wikidata-p3872-2026-12-07
 JXA	196858	2022	wikidata-p3872-2026-12-07
 SZH	195955	2025	wikidata-p3872-2026-12-07
@@ -1592,7 +1593,7 @@ JMJ	177082	2022	wikidata-p3872-2026-12-07
 UDR	175642	2022	wikidata-p3872-2026-12-07
 LGG	118336	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=BE_EBLG
 KCM	328485	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCN
-HUU	174321	2022	wikidata-p3872-2026-12-07
+HUU	125900	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-corpac-2025.pdf
 YQY	174052	2019	wikidata-p3872-2026-12-07
 MME	173006	2022	wikidata-p3872-2026-12-07
 UPN	173005	2023	wikidata-p3872-2026-12-07
@@ -1737,7 +1738,7 @@ GWT	119763	2022	wikidata-p3872-2026-12-07
 TYR	119614	2019	wikidata-p3872-2026-12-07
 YWK	119132	2016	wikidata-p3872-2026-12-07
 ZOS	119130	2022	wikidata-p3872-2026-12-07
-PDP	119000	2022	wikidata-p3872-2026-12-07
+PDP	155000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 SLA	1452000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 PPN	118592	2022	wikidata-p3872-2026-12-07
 PPG	118492	2019	wikidata-p3872-2026-12-07
@@ -2519,7 +2520,7 @@ WYS	17976	2019	wikidata-p3872-2026-12-07
 SCR	26495	2025	https://data.riksdagen.se/dokument/HEB360
 AYX	17799	2022	wikidata-p3872-2026-12-07
 PMY	183000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
-CHH	17707	2022	wikidata-p3872-2026-12-07
+CHH	42900	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
 EMK	17464	2019	wikidata-p3872-2026-12-07
 CEZ	17438	2019	wikidata-p3872-2026-12-07
 MKM	17387	2021	wikidata-p3872-2026-12-07
@@ -3523,7 +3524,7 @@ PNE	362	2019	wikidata-p3872-2026-12-07
 LSF	350	2019	wikidata-p3872-2026-12-07
 BVY	348	2019	wikidata-p3872-2026-12-07
 FID	348	2019	wikidata-p3872-2026-12-07
-ATA	346	2022	wikidata-p3872-2026-12-07
+ATA	85123	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
 TGQ	343	2022	wikidata-p3872-2026-12-07
 DWH	342	2019	wikidata-p3872-2026-12-07
 KWF	342	2019	wikidata-p3872-2026-12-07
@@ -3739,7 +3740,7 @@ AAV	88	2009	wikidata-p3872-2026-12-07
 UMT	88	2019	wikidata-p3872-2026-12-07
 VPZ	88	2019	wikidata-p3872-2026-12-07
 SXV	87	2022	wikidata-p3872-2026-12-07
-ANS	86	2019	wikidata-p3872-2026-12-07
+ANS	4600	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-corpac-2025.pdf
 CET	86	2009	wikidata-p3872-2026-12-07
 HIO	86	2019	wikidata-p3872-2026-12-07
 SDS	86	2016	wikidata-p3872-2026-12-07
