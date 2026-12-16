@@ -43,9 +43,11 @@ import io.tripventory.shared.domain.SavedFlightOption
 @Composable
 internal fun FlightHistoryHeader(
     flights: List<SavedFlightOption>,
+    availability: FlightHistoryAvailability,
     editing: Boolean,
     toolsOpen: Boolean,
     strings: UiStrings,
+    onRetry: () -> Unit,
     onAddOrClose: () -> Unit,
     onImport: () -> Unit,
     onTools: () -> Unit
@@ -53,13 +55,31 @@ internal fun FlightHistoryHeader(
     val airports = remember(flights) { SavedFlightFilter.airports(flights).count { it.isNotBlank() } }
     Column(Modifier.fillMaxWidth().testTag("flight-history-header"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(flights.size.toString(), modifier = Modifier.weight(1f).testTag("flight-history-total"),
+            Text(if (availability.hasKnownTotal) flights.size.toString() else "—", modifier = Modifier.weight(1f).testTag("flight-history-total"),
                 style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
             Button(onClick = onAddOrClose, modifier = Modifier.testTag(if (editing) "close-flight-editor" else "open-flight-editor")) {
                 Text(strings.text(if (editing) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.FLIGHT_ADD))
             }
         }
-        Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (availability.hasKnownTotal) {
+            Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (availability != FlightHistoryAvailability.READY) {
+            val label = when (availability) {
+                FlightHistoryAvailability.LOADING -> UiText.STATE_LOADING
+                FlightHistoryAvailability.CACHED -> "flight.list.cached"
+                FlightHistoryAvailability.PARTIAL -> "flight.list.partial"
+                FlightHistoryAvailability.UNAVAILABLE -> "flight.list.unavailable"
+                FlightHistoryAvailability.READY -> error("Ready has no availability notice")
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(label), modifier = Modifier.weight(1f).testTag("flight-history-availability"),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (availability != FlightHistoryAvailability.LOADING) {
+                    TextButton(onClick = onRetry, modifier = Modifier.testTag("flight-history-retry")) { Text(strings.text(UiText.STATE_RETRY)) }
+                }
+            }
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
                 Text(strings.text(UiTextAviation.IMPORT_FLIGHTS))
@@ -80,6 +100,7 @@ internal fun flightHistoryMonth(flight: SavedFlightOption): String? =
 
 internal fun LazyListScope.flightHistoryItems(
     flights: List<SavedFlightOption>,
+    availability: FlightHistoryAvailability,
     airports: Map<String, AirportSnapshotEntryDto>,
     filter: SavedFlightFilter,
     strings: UiStrings,
@@ -89,7 +110,9 @@ internal fun LazyListScope.flightHistoryItems(
     val countryOf = { iata: String -> airports[iata]?.countryName }
     val shown = filter.apply(flights, countryOf)
     if (flights.isEmpty()) {
-        item("flight-history-empty") { Text(strings.text("flight.timeline.empty"), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (availability == FlightHistoryAvailability.READY) {
+            item("flight-history-empty") { Text(strings.text("flight.timeline.empty"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-history-empty")) }
+        }
         return
     }
     item("flight-history-filters") { FlightListFilterBar(flights, filter, countryOf, strings, onFilter) }
