@@ -1,35 +1,54 @@
 # Living Atlas · Concept #3 pilot
 
-This pilot applies the owner-approved Concept #3 from PR #249 to six additional subjects. The first three rows use the exact production vectors for Eiffel Tower, Matterhorn and Taj Mahal. Those miniatures are the references for TV-890 and subsequent artwork. [Owner decision OD-39](../../docs/architecture/OWNER_DECISIONS.md) · [Approved production artwork](../places/production) · [Approval and hashes](../places/production/owner-approved.json) · [PR #291](https://github.com/mkordas/tripventory/pull/291)
+Matterhorn is the principal reference for silhouette, large light and shadow planes, and depth. The first three rows in both sheets use the exact approved Eiffel Tower, Matterhorn and Taj Mahal artwork from PR #249. The six remaining studies are proposals in PR #285. [Production vectors](../places/production) · [Approval and hashes](../places/production/owner-approved.json) · [Original experiment and evidence](https://github.com/mkordas/tripventory/blob/63f0af4ae7cd2a973752088355764b378799902a/catalogue-art/pilot/COMPARISON.md)
 
-The initial engraved, paper-cut and poster studies, their recognition results and the second-author sample are preserved in the [original experiment](https://github.com/mkordas/tripventory/blob/63f0af4ae7cd2a973752088355764b378799902a/catalogue-art/pilot/COMPARISON.md). Those results apply to the historical drawings.
+## Drawing and photo references
 
-## New pilot drawings
+The photo references informed the palette and structure. Colors use the closest existing renderer tokens. The drawings use a shared silhouette and ink states, identifying detail at 48 dp, and place-specific surroundings at 128 dp.
 
-The glyph keeps the dominant silhouette and its broadest tonal planes. The icon adds identifying detail and the plate extends the architecture or landscape into its surroundings. Ghost and inked both use the same vectors.
+| Place | Reference cues and drawing choices |
+| --- | --- |
+| Colosseum | The surviving travertine wall rises above the broken outer ring. The near and far arcades follow different curves. Broad sand-colored stones meet the darker openings, with bands of weathered stone and shadow between levels. [Exterior](https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg) · [Aerial view](https://commons.wikimedia.org/wiki/File:Rom_Colosseum_Sept_2021_3.jpg) · [Vaults](https://commons.wikimedia.org/wiki/File:Colosseum_1000689.jpg) |
+| Iguazú Falls | At Devil’s Throat, a wide near curtain drops along the left side while shorter faces recede across the gorge. Dark wet rock and rainforest frame the off-center mist basin below. [Curved rim](https://whc.unesco.org/uploads/thumbs/site_0303_0001-360-360-20151104151046.jpg) · [Lip and mist](https://whc.unesco.org/uploads/thumbs/site_0303_0003-360-360-20151104151047.jpg) · [Gorge and outlet](https://whc.unesco.org/uploads/thumbs/site_0303_0008-360-360-20151104151050.jpg) |
+| Honghe Hani Rice Terraces | The flooded paddies bend around the slope and widen downhill. Dark earth separates olive fields from slate reflections. The more distant ridge and moisture belong to the plate. [Flooded contours](https://whc.unesco.org/uploads/thumbs/site_1111_0007-360-360-20221003165410.jpg) · [Light on the terraces](https://whc.unesco.org/uploads/thumbs/site_1111_0027-360-360-20241025155424.jpg) · [Whole slope](https://whc.unesco.org/uploads/thumbs/site_1111_0005-360-360-20130620150612.jpg) |
+| Chartres Cathedral | The west front groups three portals below a rose, with a taller articulated north spire and a simpler south spire. The palette uses weathered stone with cool shadow and roof planes. [West front](https://commons.wikimedia.org/wiki/File:Chartres_JBU01.JPG) · [Stone and portals](https://whc.unesco.org/uploads/thumbs/site_0081_0015-360-360-20251022163533.jpg) · [Upward exterior view](https://whc.unesco.org/uploads/thumbs/site_0081_0016-360-360-20251022163533.jpg) |
+| Historic Centre of Brugge | The Belfry’s square shaft and narrower crown rise above unequal canal houses. Copper is used in small planes of brick and tile. Darker continuous water carries broken reflections. [Belfry](https://whc.unesco.org/uploads/thumbs/site_0996_0004-360-360-20260220112605.jpg) · [Canal-side buildings and tower](https://whc.unesco.org/uploads/thumbs/site_0996_0005-360-360-20260220112606.jpg) · [Canal reflections](https://whc.unesco.org/uploads/thumbs/site_0996_0003-360-360-20260220112605.jpg) |
+| Struve Geodetic Arc | The Fuglenes Meridian Column at Hammerfest has a patinated globe, cradle, tapered granite column and stepped plinth. The wider plate includes the real waterfront setting and two quiet survey triangles near the ground. [Monument and plinth](https://whc.unesco.org/uploads/thumbs/site_1187_0001-360-360-20151104154840.jpg) · [Fjord setting](https://whc.unesco.org/uploads/thumbs/site_1187_0002-360-360-20151104154840.jpg) · [Globe and cradle](https://whc.unesco.org/uploads/thumbs/site_1187_0003-360-360-20151104154841.jpg) |
 
-| Subject | Glyph and icon | Plate |
+## Rendered comparison
+
+The stamp sheet uses the shipped renderer at 24, 48 and 128 dp. The column labels mark ghost and inked as G and I, and dark and paper as D and L. The 24 dp glyph uses its largest planes. Explore renders those same glyph layers on a dedicated 36 dp raster and map backdrop. At 48 dp, arches, masonry, water and vegetation gain detail. The 128 dp plate adds the setting.
+
+![Approved production artwork and six pilot illustrations at 24, 48 and 128 dp in ghost and inked](stamp-sheet.png)
+
+The maps are original-size crops from actual desktop Chromium Explore screenshots with a temporary nine-place pack, paired at the same location and state. The first pair uses the current 36 dp raster and 1.5 dp outline. The second uses a 42 dp raster, a dark 48 dp backing, a borderless ghost marker, and a 0.75 dp low-opacity outline and dot for inked. Selection keeps the existing halo. The prototype was built for local capture.
+
+![Actual Explore captures comparing current 36 dp and quieter 42 dp marker presentations](map-sheet.png)
+
+[Full Explore capture of the inked Brugge prototype](explore-map-context.png)
+
+## Review
+
+**Design verdict: fail for owner approval.** The independent reviewer found that the quieter map marker gives the illustration more room. The dot is less salient than the current bright ring, and the captures represent a single highlighted landmark at a time. At 128 dp, the deeper Iguazú foreground and the Colosseum’s arcade are visible. At map size, Iguazú still reads as a general waterfall, and the Struve globe and plinth are easy to mistake for another monument.
+
+A separate reviewer received shuffled, unlabeled, actual-size inked crops at 24, 48 and 128 dp in that order. The reviewer committed guesses before seeing the next size. Earlier versions went through two separate blind passes that informed revisions to waterfall depth, terrace contours, and architecture. The final pass is reported below, including wrong first choices.
+
+| Place | Final free response at 24 / 48 / 128 dp | Independent estimates (art / authenticity / recognition) |
 | --- | --- | --- |
-| Chartres Cathedral | Unequal Gothic spires, pointed entrance and rose window | Tapered stone approach and sparse cloud shapes |
-| Colosseum | Broken outer ring, two arcade levels and curved front | Layered paving following the base of the amphitheatre |
-| Historic Centre of Brugge | Tall belfry and stepped gables | Canal perspective and broken water reflections |
-| Iguazú Falls | Curved rim with staggered water curtains | Forest above the lip, rock planes, spray and the plunge pool |
-| Honghe Hani Rice Terraces | Flooded contours with visible risers | Layered ridges and curved terraces continuing down the slope |
-| Struve Geodetic Arc | Two connected survey triangles and station points | Stylized terrain supporting the symbolic motif |
+| Colosseum | Colosseum / Colosseum / Colosseum | 8.9 / 9.0 / 9.2 |
+| Iguazú Falls | Cliff or waterfall / Niagara first and Iguazú plausible / Iguazú first and Niagara plausible | 8.6 / 8.7 / 7.8 |
+| Honghe Hani Rice Terraces | Layered landscape / terraces, possible Machu Picchu / terraces, possible Machu Picchu | 8.4 / 8.7 / 7.4 |
+| Struve Geodetic Arc | Statue of Liberty / Statue of Liberty / Statue of Liberty association with an atypical globe | 8.4 / 9.0 / 6.8 |
+| Chartres Cathedral | Gothic church or castle / Sagrada Família / Sagrada Família | 8.6 / 8.8 / 8.3 |
+| Historic Centre of Brugge | Castle / possible Neuschwanstein / civic building and bell tower | 8.4 / 8.6 / 7.8 |
 
-## Renderer evidence
+The three reference controls were recognized at 48 and 128 dp. Eiffel Tower and Taj Mahal were recognized at 24 dp, and Matterhorn was tentatively recognized. The independent estimates use Matterhorn as the quality anchor and weigh compact recognition most heavily. This is pilot feedback from independent model reviewers. The six catalogue entries remain at the drawing stage and require formal factual and recognition sign-off before production.
 
-The stamp sheet shows ghost (G) and inked (I) at 24, 48 and 128 dp in dark (D) and paper (L). The first three rows come from the approved production sources. The remaining six rows are the proposed drawings. The dark map sheet uses the app's 36 dp glyph and a temporary demo pack.
-
-![The three approved production miniatures and six Concept #3 pilot drawings in both ink states and palettes](stamp-sheet.png)
-
-![Ghost and inked 36 dp Explore map markers for the Concept #3 pilot](map-sheet.png)
-
-**Independent design verdict: pass for the pilot.** At 36 dp, the paired spires at Chartres and the central belfry and stepped gables at Brugge read as distinct silhouettes. The revised Iguazú has visible descending curtains and a clearer pool, especially in inked. Honghe stays abstract at 24 dp and gains its hillside terrace context at the larger sizes. Chromium opened the intended place details for all nine markers in both states.
+Chromium confirmed that all nine markers opened the expected entity detail and rendered the expected ghost or inked state in both map variants. The approved art guard matched the original vectors, aliases and production pack against PR #249.
 
 ## Reproduce the stamp sheet
 
-Run from the repository root. The temporary source directory lets the renderer show the signed-off originals alongside the pilot. Only the six pilot drawings are passed to the pilot validator.
+Run from the repository root. The temporary source directory allows direct comparison with all three originals. The pilot validator covers the six proposals.
 
 ```sh
 scripts/place-art.sh validate --shard pilot
@@ -40,5 +59,3 @@ cp catalogue-art/pilot/concept-3/*.svg "$scratch/pilot/02-pilot/"
 scripts/place-art.sh sheet --shard pilot --art-root "$scratch" --out build/place-art/sheets/concept-3.png
 scripts/place-art.sh sheet --shard production --out build/place-art/sheets/production.png
 ```
-
-The six new drawings are pilot proposals. Catalogue release still requires factual and blind visual review for each drawing.

@@ -1,24 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,slate">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="sand,slate">
   <g id="backdrop">
-    <path d="M 4 25 Q 10 18 17 24 Q 23 19 29 25 Z M 73 18 Q 80 13 85 17 Q 91 15 93 19 Z M 5 71 L 20 64 L 78 65 L 92 75 L 92 91 H 5 Z" class="t-light" fill-rule="evenodd" />
-    <path d="M 5 80 L 21 73 L 75 73 L 92 81 V 91 H 5 Z" class="t-mid" fill-rule="evenodd" />
-    <path d="M 33 91 L 46 72 H 54 L 69 91 Z" class="t-shade" fill-rule="evenodd" />
-    <path d="M 6 80 L 24 72 L 38 73 L 16 84 Z M 68 75 L 81 74 L 92 81 V 86 Z" class="t-a2" fill-rule="evenodd" />
-    <path d="M 40 86 H 61 L 64 89 H 37 Z M 44 79 H 56 L 58 81 H 42 Z" class="t-light" fill-rule="evenodd" />
+    <path d="M1 77 L8 70 L13 70 L16 72 L24 72 L33 75 L68 73 L80 74 L86 69 L94 72 L95 83 L78 85 L65 91 L32 93 L2 87 Z" class="t-light"/>
+    <path d="M3 83 L23 80 L36 81 L51 84 L70 83 L86 81 L93 83 L76 86 L68 90 L34 92 L19 88 Z" class="t-mid"/>
+    <path d="M20 86 L39 83 L56 85 L74 84 L68 87 L57 88 L38 87 L30 89 Z M27 91 L40 89 L54 90 L63 89 L65 90 L52 93 L37 93 Z" class="t-shade"/>
+    <path d="M7 53 L10 45 L13 53 L12 61 L15 65 L12 70 L5 71 L6 60 Z M85 68 L84 62 L89 54 L90 60 L94 66 L94 75 L84 74 Z" class="t-light"/>
   </g>
   <g id="subject">
-    <path d="M 12 77 V 45 H 17 V 34 H 20 V 17 L 25 8 L 29 17 L 33 20 L 35 28 V 44 H 41 L 48 39 L 55 44 H 59 V 29 L 69 14 L 77 30 V 44 H 83 V 77 Z M 40 77 V 68 Q 42 62 47 60 Q 53 62 55 68 V 77 Z" class="t-ink" fill-rule="evenodd" />
-    <path d="M 25 8 L 29 17 L 33 20 L 35 28 V 49 H 30 V 27 L 27 23 Z M 69 14 L 77 30 V 44 H 83 V 77 H 70 V 40 L 72 31 Z" class="t-shade" fill-rule="evenodd" />
-    <path d="M 12 70 H 36 V 77 H 12 Z M 58 71 H 82 V 77 H 58 Z" class="t-mid" fill-rule="evenodd" />
-    <path d="M 39 48 L 48 41 L 57 48 L 54 51 L 48 47 L 42 51 Z" class="t-light" fill-rule="evenodd" />
+    <path d="M27 82 L27 61 L28.68 59 L28.68 43 L31.2 40 L31.2 32 L34.56 28 L36.24 19 L39.6 12 L40.44 4 L42.96 14 L45.48 20 L47.16 25 L46.32 33 L49.68 39 L49.68 49 L54.72 47 L58.08 42 L58.92 32 L62.28 24 L65.64 15 L69.84 30 L70.68 41 L74.04 45 L74.04 60 L79.08 64 L80.76 77 L74.04 82 L63.96 85 L42.12 86 Z" class="t-light"/>
+    <path d="M27 81 L27 61 L28.68 59 L28.68 43 L31.2 42 L31.2 32 L34.56 29 L36.24 19 L38.76 14 L40.44 4 L42.96 17 L44.64 22 L44.64 31 L48 37 L48 47 L51.36 43 L56.4 41 L61.44 45 L61.44 39 L63.96 28 L65.64 18 L69.84 34 L70.68 44 L72.36 48 L72.36 81 L63.96 85 L42.96 86 Z" class="t-a1"/>
+    <path d="M31.2 33 L35.4 29 L37.08 21 L40.44 12 L39.6 23 L41.28 28 L37.92 33 L37.92 44 L33.72 50 L33.72 82 L28.68 82 L28.68 62 L30.36 59 L30.36 45 L32.88 42 Z M61.44 42 L63.96 31 L65.64 15 L65.64 34 L67.32 41 L65.64 46 L65.64 82 L63.12 84 L61.44 82 Z" class="t-shade"/>
+    <path d="M68.16 41 L70.68 43 L71.52 50 L77.4 53 L79.92 61 L74.04 63 L73.2 80 L69.84 84 L69 58 Z" class="t-a2"/>
+    <path d="M33.72 60 L34.56 50 L37.08 45 L38.76 50 L38.76 59 Z M41.28 56 L41.28 47 L43.8 42 L45.48 47 L45.48 55 Z M63.12 60 L63.12 52 L65.64 47 L68.16 52 L68.16 60 Z M48.84 54 Q50.52 49 54.72 49 Q59.76 49 61.44 54 Q63.12 59 58.92 62 Q55.56 65 51.36 62 Q48.84 61 48.84 57 Z M45.48 85 V75 L48.84 70 L50.52 76 V86 Z M52.2 85 V73 L56.4 67 L60.6 73 V85 Z M62.28 84 V76 L65.64 71 L68.16 75 V83 Z" class="t-light"/>
+    <path d="M40.44 67 L55.56 63 L69.84 64 L70.68 67 L54.72 66 L40.44 70 Z M47.16 46 L56.4 39 L62.28 44 L61.44 47 L55.56 43 L48 49 Z" class="t-shade"/>
   </g>
   <g id="detail">
-    <path d="M 20 45 V 35 L 24 29 L 28 35 V 45 Z M 62 44 V 35 L 66 29 L 70 35 V 44 Z M 18 68 V 58 Q 21 53 25 52 Q 28 54 31 58 V 68 Z M 62 68 V 58 Q 65 54 68 52 Q 72 55 75 58 V 68 Z" class="t-light" fill-rule="evenodd" />
-    <path d="M 48 49 Q 55 49 55 55 Q 55 61 48 61 Q 41 61 41 55 Q 41 49 48 49 Z" class="t-a2" fill-rule="evenodd" />
-    <path d="M 48 51 L 49 54 L 53 55 L 49 56 L 48 59 L 47 56 L 43 55 L 47 54 Z M 21 65 V 59 L 25 55 L 27 60 V 65 Z M 65 65 V 59 L 69 55 L 71 60 V 65 Z" class="t-ink" fill-rule="evenodd" />
-    <path d="M 15 48 H 35 V 50 H 15 Z M 59 47 H 80 V 49 H 59 Z" class="t-shade" fill-rule="evenodd" />
+    <path d="M34.56 41 L34.56 36 L37.92 32 L37.08 40 Z M40.44 38 L40.44 34 L42.96 31 L45.48 35 L45.48 39 Z M61.44 44 L65.64 42 L69.84 44 L70.68 46 L65.64 45 L62.28 47 Z" class="t-mid"/>
+    <path d="M53.88 52 L58.08 52 L59.76 55 L58.08 56 L59.76 58 L57.24 60 L55.56 58 L53.88 60 L51.36 58 L53.04 56 L51.36 54 Z" class="t-a2"/>
+    <path d="M54.72 53 L56.4 53 L56.4 55 L58.08 55 L58.08 57 L56.4 57 L56.4 59 L54.72 59 L54.72 57 L53.04 57 L53.04 55 L54.72 55 Z" class="t-a1"/>
+    <path d="M53.04 76 L56.4 70 L58.92 75 L58.92 84 L56.4 84 L56.4 76 L54.72 79 L54.72 85 L53.04 85 Z M46.32 76 L48.84 73 L49.68 76 L49.68 85 L48 85 L48 78 Z M63.12 77 L65.64 73 L67.32 76 L67.32 83 L65.64 83 L65.64 77 L63.96 79 L63.96 84 L63.12 84 Z" class="t-mid"/>
+    <path d="M30.36 80 L30.36 69 L32.04 65 L32.88 81 Z M35.4 81 L35.4 67 L37.92 64 L38.76 83 Z M42.12 84 L42.12 73 L43.8 71 L43.8 85 Z M70.68 82 L70.68 68 L72.36 66 L73.2 81 Z" class="t-shade"/>
+    <path d="M28.68 63 L40.44 60 L46.32 60 L46.32 62 L28.68 65 Z M29.52 83 L43.8 85 L63.96 84 L73.2 81 L76.56 82 L64.8 87 L44.64 88 L29.52 86 Z" class="t-mid"/>
   </g>
   <g id="accent">
-    <path d="M 13 72 H 32 L 30 74 H 13 Z M 61 73 H 81 V 75 H 64 Z" class="t-a1" fill-rule="evenodd" />
+    <path d="M40.44 5 L42.96 14 L44.64 19 L42.96 19 L40.44 14 L37.92 21 L37.08 25 L35.4 27 L37.08 19 Z M66.48 18 L69.84 30 L69.84 40 L68.16 39 L67.32 32 Z" class="t-mid"/>
   </g>
 </svg>
