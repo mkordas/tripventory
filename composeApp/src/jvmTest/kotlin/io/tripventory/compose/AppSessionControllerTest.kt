@@ -3,6 +3,7 @@ package io.tripventory.compose
 import com.russhwolf.settings.Settings
 import io.tripventory.shared.api.AirportDto
 import io.tripventory.shared.api.DashboardSummaryDto
+import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightCandidateDto
 import io.tripventory.shared.api.FlightCorrectionRequestDto
@@ -77,6 +78,10 @@ class AppSessionControllerTest {
     private class FakeFlightApi : FlightApi {
         val calls = mutableListOf<String>()
         var flights: List<FlightActivityDto> = emptyList()
+        var dateOnlyFlights: List<DateOnlyFlightDto> = emptyList()
+        var timedFailure = false
+        var dateOnlyFailure = false
+        var flightsGate: CompletableDeferred<Unit>? = null
         val airportGates = mutableMapOf<String, CompletableDeferred<List<AirportDto>>>()
 
         fun airportGate(query: String) = airportGates.getOrPut(query) { CompletableDeferred() }
@@ -88,7 +93,16 @@ class AppSessionControllerTest {
         override suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto> { calls += "searchFlights"; return emptyList() }
         override suspend fun searchFlightsByNumber(request: FlightNumberSearchRequest): List<FlightCandidateDto> { calls += "searchFlightsByNumber"; return emptyList() }
         override suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto = error("not used")
-        override suspend fun myFlights(): List<FlightActivityDto> { calls += "myFlights"; return flights }
+        override suspend fun myFlights(): List<FlightActivityDto> {
+            calls += "myFlights"
+            flightsGate?.await()
+            if (timedFailure) error("offline")
+            return flights
+        }
+        override suspend fun myDateOnlyFlights(): List<DateOnlyFlightDto> {
+            if (dateOnlyFailure) error("offline")
+            return dateOnlyFlights
+        }
         override suspend fun flightTimeline(page: Int, size: Int, year: Int?, timeZoneId: String?, airline: String?, airport: String?, status: String?): FlightTimelinePageDto =
             error("not used")
         override suspend fun flightStatistics(timeZoneId: String?, year: Int?): FlightStatisticsDto {
@@ -290,5 +304,70 @@ class AppSessionControllerTest {
         val s = setup()
         s.controller.loadDashboardSummary()
         assertNotNull(s.controller.dashboard.value.errorMessage)
+    }
+
+    @Test
+    fun `cold history is loading until both sources confirm empty`() = runTest {
+        val s = setup()
+        s.api.flightsGate = CompletableDeferred()
+        launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        assertTrue(!s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        s.api.flightsGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertTrue(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertEquals(emptyList(), s.controller.state.value.savedFlights)
+    }
+
+    @Test
+    fun `both failed history sources stay unknown and retry recovers`() = runTest {
+        val s = setup()
+        s.api.timedFailure = true
+        s.api.dateOnlyFailure = true
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.UNAVAILABLE, s.controller.flightHistoryAvailability.value)
+        assertTrue(!s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        s.api.timedFailure = false
+        s.api.dateOnlyFailure = false
+        s.api.flights = listOf(flight("f1"))
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("f1"), s.controller.state.value.savedFlights.map { it.id })
+    }
+
+    @Test
+    fun `one failed source exposes only partial history and never an exact total`() = runTest {
+        val s = setup()
+        s.api.timedFailure = true
+        s.api.dateOnlyFlights = listOf(DateOnlyFlightDto(
+            id = "date", flightNumber = null, originIata = "KRK", destinationIata = "FRA",
+            departureDate = "2020-05-01", arrivalDate = "2020-05-01"
+        ))
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertTrue(!s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertEquals(listOf("date"), s.controller.state.value.savedFlights.map { it.id })
+        s.api.timedFailure = false
+        s.api.flights = listOf(flight("timed"))
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `failed refresh keeps both cached sources and marks them cached`() = runTest {
+        val storage = MapStorage()
+        val cache = OfflineReadCache(storage, "acct-a")
+        cache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), listOf(flight("cached")))
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), emptyList())
+        val s = setup(storage = storage)
+        assertEquals(FlightHistoryAvailability.CACHED, s.controller.flightHistoryAvailability.value)
+        s.api.timedFailure = true
+        s.api.dateOnlyFailure = true
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.CACHED, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("cached"), s.controller.state.value.savedFlights.map { it.id })
     }
 }

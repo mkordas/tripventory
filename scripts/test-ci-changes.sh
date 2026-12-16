@@ -59,7 +59,7 @@ run_case "jvm tool scripts"   "true false false false false"  $'scripts/check.sh
 run_case "web-only scripts"   "true true false false false"   $'scripts/run-web-e2e.sh\nscripts/run-local-demo.sh\nscripts/preview-launch.sh\nscripts/lib/local-postgis.sh'
 run_case "ios test script"    "false false false true false"  $'scripts/run-ios-xcode-tests.sh'
 run_case "helper/test scripts" "false false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh\nscripts/check-pr-body.sh\nscripts/wait-ci.sh\nscripts/ci-failures.sh\nscripts/ci-art-shards.sh\nscripts/warm-devbox.sh'
-run_case "art fixtures/meta"  "true false false false false"  $'catalogue-art/places/fixtures/a.svg\ncatalogue-art/fixtures/manifest.json\ncatalogue-art/manifest.json'
+run_case "art fixtures/meta"  "true false false false false"  $'catalogue-art/places/production/a.svg\ncatalogue-art/fixtures/manifest.json\ncatalogue-art/manifest.json'
 run_case "art shard content"  "false false false false false" $'catalogue-art/places/unesco/01/unesco-0001.svg\ncatalogue-art/briefs/unesco-01.tsv'
 run_case "unknown path"       "true true true true false"     $'gradle.properties'
 run_case "docs + backend"     "true true false false false"   $'docs/x.md\nbackend/src/A.kt'

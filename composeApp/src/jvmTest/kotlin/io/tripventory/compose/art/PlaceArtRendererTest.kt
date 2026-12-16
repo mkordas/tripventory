@@ -19,10 +19,6 @@ import io.tripventory.shared.art.PlaceArtPackIndex
 import io.tripventory.shared.art.PlaceArtSvgSubset
 import io.tripventory.shared.domain.RarityTier
 import java.io.File
-import java.awt.Color as AwtColor
-import java.awt.Font
-import java.awt.image.BufferedImage
-import javax.imageio.ImageIO
 import kotlinx.coroutines.test.runTest
 import kotlin.test.assertSame
 import kotlin.test.assertNotSame
@@ -36,18 +32,18 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
 class PlaceArtRendererTest {
-    private val fixtureKeys = listOf("sight-eiffel-tower", "sight-matterhorn", "unesco-0252")
+    private val productionKeys = listOf("sight-eiffel-tower", "sight-matterhorn", "unesco-0252")
 
     @BeforeTest
     fun initSkiko() {
         registerSkikoComposeImplementation()
     }
 
-    private fun fixtureStore(): PlaceArtStore {
-        val dir = locateFixturesDir()
-        val drawings = fixtureKeys.map { key ->
+    private fun productionSourceStore(): PlaceArtStore {
+        val dir = locateProductionDir()
+        val drawings = productionKeys.map { key ->
             val file = File(dir, "$key.svg")
-            assertTrue(file.isFile, "Missing fixture SVG: ${file.absolutePath}")
+            assertTrue(file.isFile, "Missing production SVG: ${file.absolutePath}")
             PlaceArtSvgSubset.parse(key, file.readText(Charsets.UTF_8))
         }
         val pack = PlaceArtPack.write(drawings)
@@ -68,14 +64,14 @@ class PlaceArtRendererTest {
     }
 
     @Test
-    fun bundledPackMatchesCompiledFixtureDrawings() {
+    fun bundledPackMatchesCompiledProductionDrawings() = runTest {
         val artDir = locateBundledArtDir()
         val indexFile = File(artDir, PlaceArtPackIndex.INDEX_FILE_NAME)
         assertTrue(indexFile.isFile, "Expected compiled pack index at ${indexFile.absolutePath}")
         val index = PlaceArtPackIndex.decode(indexFile.readBytes())
-        assertEquals(fixtureKeys, index.artKeys())
-        val compiled = PlaceArtPack.write(fixtureKeys.map { key ->
-            PlaceArtSvgSubset.parse(key, File(locateFixturesDir(), "$key.svg").readText(Charsets.UTF_8))
+        assertEquals(productionKeys, index.artKeys())
+        val compiled = PlaceArtPack.write(productionKeys.map { key ->
+            PlaceArtSvgSubset.parse(key, File(locateProductionDir(), "$key.svg").readText(Charsets.UTF_8))
         })
         assertTrue(compiled.indexBytes.contentEquals(indexFile.readBytes()), "Bundled index must match source SVGs")
         for (chunk in compiled.chunks) {
@@ -88,19 +84,29 @@ class PlaceArtRendererTest {
             assertTrue(chunkFile.length() < PlaceArtPack.MAX_ALLOWED_CHUNK_BYTES, "Chunk exceeds 512 KB cap")
         }
         val store = PlaceArtStore.default
-        for (key in fixtureKeys) {
+        for (key in productionKeys) {
             assertNotNull(store.getSyncOrNull(key), "Default bundled store should resolve '$key'")
         }
-        assertEquals("unesco-0252", store.getSyncOrNull("sight-taj-mahal")?.artKey,
-            "The canonical catalogue key must also resolve the bundled Taj Mahal pilot")
+        val taj = assertNotNull(store.getSyncOrNull("unesco-0252"))
+        for (alias in listOf("sight-taj-mahal", "unesco-252", "unesco-0252")) {
+            val coldStore = PlaceArtStore(BundledPlaceArtByteSource)
+            assertEquals(taj, coldStore.get(alias), "Cold async lookup: $alias")
+            assertEquals(taj, PlaceArtStore(BundledPlaceArtByteSource).getSyncOrNull(alias), "Cold sync lookup: $alias")
+            assertSame(store.getSyncOrNull("unesco-0252"), store.getSyncOrNull(alias), "Cached lookup: $alias")
+            assertSame(
+                store.mapGlyph("unesco-0252", InkState.INKED, 36, true),
+                assertNotNull(store.mapGlyph(alias, InkState.INKED, 36, true)),
+                "Map raster cache must share the drawing: $alias"
+            )
+        }
     }
 
     @Test
     fun goldenRendersAcrossThreeLodsFourStatesAndLightDarkAreDeterministicAndDistinct() {
-        val store = fixtureStore()
+        val store = productionSourceStore()
         val lodSizes = listOf(ArtLod.GLYPH to 24, ArtLod.ICON to 48, ArtLod.PLATE to 128)
 
-        for (key in fixtureKeys) {
+        for (key in productionKeys) {
             val hashes = LinkedHashMap<String, String>()
             for ((lod, px) in lodSizes) {
                 for (state in InkState.entries) {
@@ -141,7 +147,7 @@ class PlaceArtRendererTest {
 
     @Test
     fun composablePlaceArtMatchesRasterizerAndSupportsOverlaysProgressAndFallback() {
-        val store = fixtureStore()
+        val store = productionSourceStore()
         val key = "sight-eiffel-tower"
         val sizePx = 64
 
@@ -228,7 +234,7 @@ class PlaceArtRendererTest {
 
     @Test
     fun compactLandmarksRetainTheirEssentialVisualFeatures() {
-        val store = fixtureStore()
+        val store = productionSourceStore()
         for (size in listOf(24, 48)) {
             val scale = size / 24
             fun sample(bitmap: ImageBitmap, x: Int, y: Int): Int {
@@ -273,7 +279,7 @@ class PlaceArtRendererTest {
 
     @Test
     fun publishedArtRendersWhileUnpublishedKeysRespectHiddenPlaceholderPolicy() {
-        val store = fixtureStore()
+        val store = productionSourceStore()
         fun render(key: String?): String {
             val scene = ImageComposeScene(96, 96, density = Density(1f, 1f)) {
                 CompositionLocalProvider(LocalPlaceArtStore provides store) {
@@ -297,7 +303,7 @@ class PlaceArtRendererTest {
 
     @Test
     fun mapGlyphCacheReusesCanonicalAliasesAndSeparatesStateThemeAndSize() = runTest {
-        val store = fixtureStore()
+        val store = productionSourceStore()
         val first = assertNotNull(store.mapGlyph("unesco-0252", InkState.INKED, 24, true))
         assertSame(first, store.mapGlyph("sight-taj-mahal", InkState.INKED, 24, true))
         assertNotSame(first, store.mapGlyph("unesco-0252", InkState.GHOST, 24, true))
@@ -309,8 +315,8 @@ class PlaceArtRendererTest {
 
     @Test
     fun inkAnimationStartsAtMutedArtworkAndPreservesDetails() {
-        val store = fixtureStore()
-        for (key in fixtureKeys) {
+        val store = productionSourceStore()
+        for (key in productionKeys) {
             for (size in listOf(24, 48, 128)) {
                 val ghost = PlaceArtRasterizer.bitmap(key, InkState.GHOST, size, store = store)
                 val start = PlaceArtRasterizer.bitmap(key, InkState.INKED, size, progress = 0f, store = store)
@@ -322,49 +328,32 @@ class PlaceArtRendererTest {
     }
 
     @Test
-    fun renderSignatureContactSheetForReview() {
-        val store = fixtureStore()
-        val sizes = listOf(24, 48, 128)
-        val states = listOf(InkState.GHOST, InkState.INKED)
-        val cell = 148
-        val labelWidth = 142
-        val header = 52
-        val image = BufferedImage(labelWidth + cell * sizes.size * states.size, header + cell * fixtureKeys.size, BufferedImage.TYPE_INT_ARGB)
-        val graphics = image.createGraphics()
-        try {
-            graphics.color = AwtColor(0x10, 0x15, 0x22)
-            graphics.fillRect(0, 0, image.width, image.height)
-            graphics.font = Font("SansSerif", Font.PLAIN, 13)
-            for ((row, key) in fixtureKeys.withIndex()) {
-                graphics.color = AwtColor(0xd5, 0xde, 0xec)
-                graphics.drawString(listOf("Eiffel Tower", "Matterhorn", "Taj Mahal")[row], 12, header + row * cell + cell / 2)
-                for ((stateIndex, state) in states.withIndex()) {
-                    for ((sizeIndex, size) in sizes.withIndex()) {
-                        val column = stateIndex * sizes.size + sizeIndex
-                        val x = labelWidth + column * cell
-                        val bitmap = PlaceArtRasterizer.bitmap(key, state, size, store = store)
-                        val pixels = IntArray(size * size)
-                        bitmap.readPixels(pixels)
-                        val tile = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
-                        tile.setRGB(0, 0, size, size, pixels, 0, size)
-                        graphics.color = AwtColor(0xd5, 0xde, 0xec)
-                        if (row == 0) graphics.drawString("${state.name.lowercase()} · $size dp", x + 12, 30)
-                        graphics.drawImage(tile, x + (cell - size) / 2, header + row * cell + (cell - size) / 2, null)
+    fun packagedSignatureArtMatchesPinnedPixelsAndRendersContactSheet() {
+        val source = BundledPlaceArtByteSource
+        val output = File("build/reports/tests/place-art/evidence/signature-contact-sheet.png")
+        PlaceArtContactSheetGenerator.generateProduction(source, output)
+
+        val expected = File(locateProductionDir(), "dark-render-sha256.tsv").readLines()
+            .filter { it.isNotBlank() && !it.startsWith("#") }.drop(1)
+        val store = PlaceArtStore(source)
+        val actual = buildList {
+            for (key in productionKeys) {
+                val drawing = assertNotNull(store.getSyncOrNull(key), "Missing packaged art for $key")
+                for (state in listOf(InkState.GHOST, InkState.INKED)) {
+                    for (size in listOf(24, 36, 48, 128)) {
+                        val lod = if (size == 36) ArtLod.GLYPH else ArtLod.forSizePx(size)
+                        val bitmap = PlaceArtRasterizer.renderDrawing(drawing, state, size, lod = lod)
+                        add("$key\t${state.name}\t$size\t${sha256(bitmap)}")
                     }
                 }
             }
-        } finally {
-            graphics.dispose()
         }
-        // Included in the existing jvm-test-reports CI artifact; no committed PNG.
-        val output = File("build/reports/tests/place-art/evidence/signature-contact-sheet-dark.png")
-        assertTrue(output.parentFile.mkdirs() || output.parentFile.isDirectory)
-        assertTrue(ImageIO.write(image, "png", output))
+        assertEquals(expected, actual, "Packaged signature artwork pixels differ from the protected render baseline")
     }
 
     @Test
     fun detailArtworkCanUseCardSurfaceWithoutASecondPlate() {
-        val store = fixtureStore()
+        val store = productionSourceStore()
         val sizePx = 128
         fun render(background: Boolean): IntArray {
             val scene = ImageComposeScene(sizePx, sizePx, density = Density(1f, 1f)) {
@@ -394,10 +383,10 @@ class PlaceArtRendererTest {
         assertTrue(integrated.count { it ushr 24 > 200 } > 500, "Integrated art still contains the mountain")
     }
 
-    private fun locateFixturesDir(): File =
-        listOf(File("catalogue-art/places/fixtures"), File("../catalogue-art/places/fixtures"))
+    private fun locateProductionDir(): File =
+        listOf(File("catalogue-art/places/production"), File("../catalogue-art/places/production"))
             .firstOrNull { it.isDirectory }
-            ?: error("Could not locate catalogue-art/places/fixtures from ${File(".").absolutePath}")
+            ?: error("Could not locate catalogue-art/places/production from ${File(".").absolutePath}")
 
     private fun locateBundledArtDir(): File =
         listOf(

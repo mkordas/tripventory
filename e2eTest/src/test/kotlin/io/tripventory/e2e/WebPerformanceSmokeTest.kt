@@ -66,16 +66,16 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         val toOverview = mutableListOf<Double>()
         repeat(5) {
             toFlights += elapsedMs {
-                page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
+                page.locator("#navigation-flights").clickCompose()
                 page.waitForCondition { page.url().endsWith("#/flights") }
-                page.getByLabel("Origin airport").waitFor()
+                page.locator("#flight-history-header").waitFor()
                 nextFrame()
             }
-            // The flight list is below the search form and lazily composed. Verify
+            // The flight list is lazily composed. Verify
             // the actual card separately, without charging scrolling to navigation.
             revealFlightCard()
             toOverview += elapsedMs {
-                page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+                page.locator("#navigation-overview").clickCompose()
                 overviewReady()
             }
         }
@@ -143,7 +143,7 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
             seedManualFlight("LH${1300 + index}", "KRK", "FRA", "${day}T08:00", "${day}T09:40")
         }
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         val cards = page.locator("[id^='flight-item-']")
         val first = revealFlightCard()
         val id = checkNotNull(first.getAttribute("id"))

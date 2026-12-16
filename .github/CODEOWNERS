@@ -1,0 +1,6 @@
+# The owner approves any change to the protected signature edition or its verification.
+/.github/CODEOWNERS @mkordas
+/.github/workflows/ci.yml @mkordas
+/catalogue-art/places/production/ @mkordas
+/composeApp/src/commonMain/composeResources/files/art/ @mkordas
+/scripts/check-approved-place-art.py @mkordas
