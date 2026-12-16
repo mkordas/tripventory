@@ -330,6 +330,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
             mapBox != null && listBox != null && listBox.y > mapBox.y
         }
         assertThat(firstResult).containsText("UNESCO · Mixed")
+        val listBox = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        val firstBox = checkNotNull(firstResult.boundingBox())
+        assertTrue(
+            firstBox.y >= listBox.y - 1.0 && firstBox.y + firstBox.height <= listBox.y + listBox.height + 1.0,
+            "First UNESCO filtered result must fit unclipped above mobile bottom navigation: first=$firstBox, list=$listBox"
+        )
         captureEvidence("unesco-filtered-mobile-dark")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
 

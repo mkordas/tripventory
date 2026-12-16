@@ -93,9 +93,17 @@ internal fun ExploreScreen(
     }
 
     val exploreViewModel = remember(accountNamespace) { ExploreViewModelStore.getOrCreate(accountNamespace) }
+    var quickCheckInOpen by remember(accountNamespace) { mutableStateOf(false) }
+    LaunchedEffect(quickCapture) {
+        if (quickCapture) {
+            quickCheckInOpen = true
+        }
+    }
+    val showQuickCheckIn = selectedSection == ExploreSection.MAP && (quickCheckInOpen || quickCapture)
 
     fun selectSection(target: ExploreSection) {
         focusManager.clearFocus(force = true)
+        quickCheckInOpen = false
         if (target != ExploreSection.MAP) {
             openedSections = openedSections + target
         }
@@ -103,7 +111,7 @@ internal fun ExploreScreen(
         onSectionChanged?.invoke(target.routeSegment)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         PrimaryScrollableTabRow(
             selectedTabIndex = selectedSection.ordinal,
             containerColor = MaterialTheme.colorScheme.background,
@@ -129,7 +137,24 @@ internal fun ExploreScreen(
             }
         }
 
-        if (selectedSection == ExploreSection.MAP) {
+        if (showQuickCheckIn) {
+            ExploreQuickCheckInSearch(
+                api = api,
+                airportCatalogue = airportCatalogue,
+                placeCatalogue = placeCatalogue,
+                readCache = readCache,
+                offlineOutbox = offlineOutbox,
+                accountNamespace = accountNamespace,
+                countryPrefsVersion = countryPrefsVersion,
+                requestFocus = quickCapture,
+                onFocusHandled = onQuickCaptureHandled,
+                onSelectEntity = { id ->
+                    quickCheckInOpen = false
+                    (onSearchEntity ?: onOpenEntity)?.invoke(id)
+                },
+                onClose = { quickCheckInOpen = false },
+            )
+        } else if (selectedSection == ExploreSection.MAP) {
             ExploreMapScreen(
                 viewModel = exploreViewModel,
                 api = api,
@@ -140,9 +165,6 @@ internal fun ExploreScreen(
                 countryPrefsVersion = countryPrefsVersion,
                 active = true,
                 onOpenEntity = { id -> onOpenEntity?.invoke(id) },
-                onSearchEntity = { id -> (onSearchEntity ?: onOpenEntity)?.invoke(id) },
-                quickCapture = quickCapture,
-                onQuickCaptureHandled = onQuickCaptureHandled,
             )
         }
 

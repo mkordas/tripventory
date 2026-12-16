@@ -1,6 +1,7 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.ui.unit.IntSize
+import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.explore.map.AtlasTerritoryOptions
 import io.tripventory.compose.explore.map.MapCameraState
@@ -88,6 +89,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
     private var lastViewportSize: IntSize = IntSize.Zero
     private var preSearchCamera: Pair<GeoPoint, Double>? = null
     private var preSearchWasOverview: Boolean = false
+    private var pendingFilterFit: Boolean = false
 
     /**
      * Loads ONLY validated [ExploreCatalogue] editions via [PlaceOfflineCatalogue.exploreCatalogue].
@@ -98,17 +100,19 @@ internal class ExploreViewModel(val accountNamespace: String) {
         locale: String,
         forceRefresh: Boolean = false,
     ) {
-        if (placeCatalogue == null) {
-            _uiState.value = _uiState.value.copy(
-                catalogueLoading = false,
-                catalogueOffline = false,
-            )
+        if (placeCatalogue == null || (forceRefresh && catalogueMutex.isLocked)) {
+            if (placeCatalogue == null) {
+                _uiState.value = _uiState.value.copy(
+                    catalogueLoading = false,
+                    catalogueOffline = false,
+                )
+            }
             return
         }
         catalogueMutex.withLock {
             val previous = _uiState.value.catalogue
             val localeChanged = loadedLocale != null && loadedLocale != locale
-            val cached = runCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull()
+            val cached = cancellableRunCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull()
             if (cached != null) {
                 loadedLocale = locale
                 val today = Clock.System.now().toString().substringBefore('T')
@@ -120,21 +124,22 @@ internal class ExploreViewModel(val accountNamespace: String) {
                         catalogueLoadedDate = catalogueLoadedDate ?: today,
                     )
                 }
+                applyInitialFilterFramingIfNeeded(cached)
             } else if (previous == null) {
-                updateState { copy(catalogueLoading = true, catalogueError = null) }
+                updateState { copy(catalogueLoading = true, catalogueOffline = false, catalogueError = null) }
             }
 
             if (!forceRefresh && !localeChanged && refreshAttempted && (_uiState.value.catalogue != null)) {
                 return
             }
-            refreshAttempted = true
 
-            val refreshResult = runCatching { placeCatalogue.refresh() }
+            val refreshResult = cancellableRunCatching { placeCatalogue.refresh() }
             refreshResult.onSuccess { outcome ->
                 when (outcome) {
                     is PlaceRefreshResult.Updated -> {
-                        val validated = runCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull()
+                        val validated = cancellableRunCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull()
                         if (validated != null) {
+                            refreshAttempted = true
                             loadedLocale = locale
                             val today = Clock.System.now().toString().substringBefore('T')
                             updateState {
@@ -162,11 +167,14 @@ internal class ExploreViewModel(val accountNamespace: String) {
                         }
                     }
                     is PlaceRefreshResult.Unchanged -> {
-                        if (cached != null) {
+                        val current = cancellableRunCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull() ?: cached
+                        if (current != null) {
+                            refreshAttempted = true
+                            loadedLocale = locale
                             val today = Clock.System.now().toString().substringBefore('T')
                             updateState {
                                 copy(
-                                    catalogue = cached,
+                                    catalogue = current,
                                     catalogueLoading = false,
                                     catalogueFresh = true,
                                     catalogueOffline = false,
@@ -174,7 +182,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                                     catalogueLoadedDate = catalogueLoadedDate ?: today,
                                 )
                             }
-                            applyInitialFilterFramingIfNeeded(cached)
+                            applyInitialFilterFramingIfNeeded(current)
                         } else {
                             updateState {
                                 copy(
@@ -193,7 +201,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                                 catalogue = cached ?: previous,
                                 catalogueLoading = false,
                                 catalogueFresh = false,
-                                catalogueOffline = (cached ?: previous) == null,
+                                catalogueOffline = false,
                                 catalogueError = IllegalStateException("Offline storage quota exceeded"),
                             )
                         }
@@ -227,10 +235,17 @@ internal class ExploreViewModel(val accountNamespace: String) {
     /** Updates the private Explore state snapshot (Been/Want/Go again/freshness) and recomputes counts. */
     fun updateExploreSnapshot(snapshot: ExploreStoreSnapshot) {
         val current = _uiState.value.stateSnapshot
-        if (current.serverRevision != null &&
+        val emptyProjection = snapshot.state.footprintBeenIds.isEmpty() &&
+            snapshot.state.evidencesByPlace.isEmpty() &&
+            snapshot.state.wantEpisodesByPlace.isEmpty() &&
+            snapshot.appliedPendingCount == 0 &&
+            snapshot.heldBackCount == 0 &&
+            snapshot.conflicts.isEmpty()
+        if (current.accountNamespace == snapshot.accountNamespace &&
+            current.serverRevision != null &&
             snapshot.serverRevision == null &&
             snapshot.freshness == ExploreFreshness.STALE_OFFLINE &&
-            snapshot.state == ExploreState.EMPTY
+            emptyProjection
         ) {
             return
         }
@@ -284,6 +299,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
     /** Recomputes synchronized list + map nodes when the map settles on a new viewport/zoom. */
     fun onMapSettled(bounds: GeoBounds, zoom: Int) {
         hasUserCameraPosition = true
+        pendingFilterFit = false
         preSearchCamera = null
         preSearchWasOverview = false
         updateState {
@@ -313,20 +329,28 @@ internal class ExploreViewModel(val accountNamespace: String) {
             )
         }
         val index = _uiState.value.catalogue?.index
-        if (normalized != null && !_uiState.value.mapHidden && index != null) {
-            fitCameraToMatchingPlaces(index, nextFilter, _uiState.value.stateSnapshot.state)
-        } else if (previous != null && normalized == null) {
-            val saved = preSearchCamera
-            preSearchCamera = null
-            val wasOverview = preSearchWasOverview
-            preSearchWasOverview = false
-            if (saved != null && !_uiState.value.mapHidden) {
-                if (wasOverview) {
-                    resetSightOverview(camera)
-                } else {
-                    camera.moveTo(saved.first, saved.second)
+        if (normalized != null) {
+            if (!_uiState.value.mapHidden && index != null && camera.viewportSize.width > 0 && camera.viewportSize.height > 0) {
+                pendingFilterFit = false
+                fitCameraToMatchingPlaces(index, nextFilter, _uiState.value.stateSnapshot.state)
+            } else {
+                pendingFilterFit = true
+            }
+        } else {
+            pendingFilterFit = false
+            if (previous != null) {
+                val saved = preSearchCamera
+                preSearchCamera = null
+                val wasOverview = preSearchWasOverview
+                preSearchWasOverview = false
+                if (saved != null && !_uiState.value.mapHidden) {
+                    if (wasOverview) {
+                        resetSightOverview(camera)
+                    } else {
+                        camera.moveTo(saved.first, saved.second)
+                    }
+                    syncBoundsFromCamera()
                 }
-                syncBoundsFromCamera()
             }
         }
     }
@@ -347,15 +371,25 @@ internal class ExploreViewModel(val accountNamespace: String) {
                 sheetStop = if (sheetStop == ExploreSheetStop.PEEK) ExploreSheetStop.HALF else sheetStop,
             )
         }
-        val cat = _uiState.value.catalogue ?: return
-        if (!_uiState.value.mapHidden && _uiState.value.viewportResult.mappedIds.isEmpty()) {
-            fitCameraToMatchingPlaces(cat.index, nextFilter, _uiState.value.stateSnapshot.state)
+        val cat = _uiState.value.catalogue
+        if (cat != null && !_uiState.value.mapHidden && camera.viewportSize.width > 0 && camera.viewportSize.height > 0) {
+            pendingFilterFit = false
+            if (_uiState.value.viewportResult.mappedIds.isEmpty()) {
+                fitCameraToMatchingPlaces(cat.index, nextFilter, _uiState.value.stateSnapshot.state)
+            }
+        } else {
+            pendingFilterFit = true
         }
     }
 
     /** Toggles or clears the UNESCO facet bar filter without disturbing other filter criteria. */
     fun setUnescoKinds(kinds: Set<UnescoKind>) {
         val nextFilter = _uiState.value.query.filter.copy(unescoKinds = kinds)
+        if (kinds.isEmpty()) {
+            pendingFilterFit = false
+        } else if (_uiState.value.mapHidden) {
+            pendingFilterFit = true
+        }
         updateState {
             copy(
                 query = query.copy(filter = nextFilter),
@@ -399,6 +433,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val anchor = index?.let { it.anchorFor(placeId, current.query.bounds) ?: it.anchorFor(placeId, null) }
         if (anchor != null && !current.mapHidden) {
             hasUserCameraPosition = true
+            pendingFilterFit = false
             camera.moveTo(anchor, max(camera.zoom, 5.0))
             val bounds = camera.visibleBounds
             val zoom = camera.integerZoom
@@ -432,6 +467,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                 ExploreNodeTapOutcome.ShowOverlap(node)
             } else {
                 hasUserCameraPosition = true
+                pendingFilterFit = false
                 val previousZoom = camera.zoom
                 camera.fit(node.bounds)
                 if (camera.zoom <= previousZoom) {
@@ -457,6 +493,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     fun zoomIn() {
         hasUserCameraPosition = true
+        pendingFilterFit = false
         preSearchCamera = null
         preSearchWasOverview = false
         camera.moveTo(camera.center, camera.zoom + 1.0)
@@ -465,6 +502,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     fun zoomOut() {
         hasUserCameraPosition = true
+        pendingFilterFit = false
         preSearchCamera = null
         preSearchWasOverview = false
         camera.moveTo(camera.center, camera.zoom - 1.0)
@@ -473,6 +511,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     fun resetCamera() {
         hasUserCameraPosition = true
+        pendingFilterFit = false
         preSearchCamera = null
         preSearchWasOverview = false
         val index = _uiState.value.catalogue?.index
@@ -496,12 +535,25 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     fun setMapHidden(hidden: Boolean) {
+        val returningToMap = _uiState.value.mapHidden && !hidden
         updateState {
             copy(
                 mapHidden = hidden,
+                sheetStop = if (!hidden && sheetStop == ExploreSheetStop.FULL) ExploreSheetStop.HALF else sheetStop,
                 showUnmapped = if (hidden) false else showUnmapped,
                 overlapCluster = null,
             )
+        }
+        if (returningToMap) {
+            val current = _uiState.value
+            val cat = current.catalogue
+            if (cat != null) {
+                val filter = current.query.filter
+                if (!filter.queryText.isNullOrBlank() && current.viewportResult.mappedIds.isEmpty()) {
+                    pendingFilterFit = true
+                }
+                applyInitialFilterFramingIfNeeded(cat)
+            }
         }
     }
 
@@ -536,13 +588,14 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     private fun applyInitialFilterFramingIfNeeded(catalogue: ExploreCatalogue) {
         val current = _uiState.value
-        if (current.mapHidden) return
+        if (!pendingFilterFit || current.mapHidden || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
         val filter = current.query.filter
         if (!filter.queryText.isNullOrBlank()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.stateSnapshot.state)
         } else if (filter.unescoKinds.isNotEmpty() && current.viewportResult.mappedIds.isEmpty()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.stateSnapshot.state)
         }
+        pendingFilterFit = false
     }
 
     private fun fitCameraToMatchingPlaces(index: ExploreIndex, filter: ExploreFilter, state: ExploreState) {

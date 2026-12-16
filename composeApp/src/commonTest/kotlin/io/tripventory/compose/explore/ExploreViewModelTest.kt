@@ -13,11 +13,15 @@ import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.shared.explore.WantEpisode
 import io.tripventory.shared.offline.OfflineCacheStorage
+import io.tripventory.shared.offline.OfflineExploreOverlay
 import io.tripventory.shared.offline.places.PlaceCatalogSync
 import io.tripventory.shared.offline.places.PlaceLocalStore
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceSnapshotFetch
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlin.math.abs
@@ -450,16 +454,193 @@ class ExploreViewModelTest {
         vm.updateExploreSnapshot(hydrated)
         assertEquals("rev-42", vm.uiState.value.stateSnapshot.serverRevision)
 
-        // Simulated remount initial emission before ExploreStateStore.loadCached finishes
+        // Real OfflineExploreOverlay.project(serverState = null) produces isStale = true (!= ExploreState.EMPTY).
+        val uninitializedProjection = OfflineExploreOverlay.project(serverState = null, outbox = emptyList())
+        assertTrue(uninitializedProjection.state.isStale)
         vm.updateExploreSnapshot(
             ExploreStoreSnapshot(
                 accountNamespace = "acct-remount-guard",
-                state = ExploreState.EMPTY,
+                state = uninitializedProjection.state,
                 serverRevision = null,
                 freshness = ExploreFreshness.STALE_OFFLINE,
             )
         )
         assertEquals("rev-42", vm.uiState.value.stateSnapshot.serverRevision)
         assertEquals(setOf("p-colosseum"), vm.uiState.value.stateSnapshot.state.footprintBeenIds)
+
+        // Genuine offline transition with known serverRevision must still apply.
+        vm.updateExploreSnapshot(
+            ExploreStoreSnapshot(
+                accountNamespace = "acct-remount-guard",
+                state = ExploreState(footprintBeenIds = setOf("p-colosseum"), isStale = true),
+                serverRevision = "rev-42",
+                catalogueEdition = "v1",
+                freshness = ExploreFreshness.STALE_OFFLINE,
+            )
+        )
+        assertEquals(ExploreFreshness.STALE_OFFLINE, vm.uiState.value.stateSnapshot.freshness)
+
+        // Switching account namespace replaces the snapshot even when uninitialized.
+        vm.updateExploreSnapshot(
+            ExploreStoreSnapshot(
+                accountNamespace = "acct-other",
+                state = uninitializedProjection.state,
+                serverRevision = null,
+                freshness = ExploreFreshness.STALE_OFFLINE,
+            )
+        )
+        assertEquals("acct-other", vm.uiState.value.stateSnapshot.accountNamespace)
+        assertNull(vm.uiState.value.stateSnapshot.serverRevision)
+    }
+
+    @Test
+    fun `cancelling loadCatalogue mid-refresh while cached edition is shown rethrows cancellation and retries on return`() = runTest {
+        val v1 = validSnapshot("v1", basePlaces())
+        val v2 = validSnapshot("v2", basePlaces() + attraction("p-taj", "Taj Mahal", 27.1751, 78.0421, prominence = 10))
+        val gate = kotlinx.coroutines.CompletableDeferred<PlaceSnapshotFetch>()
+        var fetchCalls = 0
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        store.save(v1)
+        val sync = PlaceCatalogSync({ _ ->
+            fetchCalls++
+            if (fetchCalls == 1) gate.await() else PlaceSnapshotFetch.Updated(v2)
+        }, store)
+        val cat = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
+
+        val vm = ExploreViewModel("acct-cancel-retry")
+        val firstJob = launch(start = CoroutineStart.UNDISPATCHED) {
+            vm.loadCatalogue(cat, "en")
+        }
+        assertEquals("v1", vm.uiState.value.catalogue?.version)
+        firstJob.cancel()
+        firstJob.join()
+
+        // Cancellation must not leave the screen marked offline or prevent retrying on return.
+        assertFalse(vm.uiState.value.catalogueOffline)
+        assertNull(vm.uiState.value.catalogueError)
+        assertEquals("v1", vm.uiState.value.catalogue?.version)
+
+        vm.loadCatalogue(cat, "en")
+        assertEquals(2, fetchCalls)
+        assertEquals("v2", vm.uiState.value.catalogue?.version)
+        assertTrue(vm.uiState.value.catalogueFresh)
+        assertFalse(vm.uiState.value.catalogueOffline)
+    }
+
+    @Test
+    fun `304 Unchanged reloads valid edition written concurrently during refresh`() = runTest {
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        store.save(PlaceSnapshotDto(version = "v-legacy", places = basePlaces(), exploreEdition = null))
+        val sync = PlaceCatalogSync({ _ ->
+            store.save(validSnapshot("v2", basePlaces()))
+            PlaceSnapshotFetch.NotModified
+        }, store)
+        val cat = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
+
+        val vm = ExploreViewModel("acct-unchanged-concurrent")
+        vm.loadCatalogue(cat, "en")
+        val ui = vm.uiState.value
+        assertEquals("v2", ui.catalogue?.version)
+        assertTrue(ui.catalogueFresh)
+        assertFalse(ui.catalogueOffline)
+        assertNull(ui.catalogueError)
+    }
+
+    @Test
+    fun `QuotaExceeded with empty cache keeps catalogueOffline false and surfaces error`() = runTest {
+        val quotaStorage = object : OfflineCacheStorage {
+            override fun getStringOrNull(key: String): String? = null
+            override fun putString(key: String, value: String) {
+                throw IllegalStateException("QuotaExceededError: storage limit reached")
+            }
+            override fun remove(key: String) = Unit
+        }
+        val store = PlaceLocalStore(quotaStorage)
+        val sync = PlaceCatalogSync({ _ -> PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }, store)
+        val cat = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
+
+        val vm = ExploreViewModel("acct-quota-empty")
+        vm.loadCatalogue(cat, "en")
+        val ui = vm.uiState.value
+        assertNull(ui.catalogue)
+        assertFalse(ui.catalogueOffline)
+        assertFalse(ui.catalogueFresh)
+        assertNotNull(ui.catalogueError)
+    }
+
+    @Test
+    fun `late Unchanged and Updated responses do not undo manual map pan during search`() = runTest {
+        val v1 = validSnapshot("v1", basePlaces())
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        store.save(v1)
+        val deferred = kotlinx.coroutines.CompletableDeferred<PlaceSnapshotFetch>()
+        val sync = PlaceCatalogSync({ _ -> deferred.await() }, store)
+        val cat = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
+
+        val vm = ExploreViewModel("acct-late-304")
+        vm.camera.updateViewport(IntSize(800, 560), 1f)
+        vm.onViewportMeasured(800f)
+
+        val job = launch(start = CoroutineStart.UNDISPATCHED) {
+            vm.loadCatalogue(cat, "en")
+        }
+        vm.setQueryText("Mixed")
+
+        // User manually pans to Ibiza (omitting St Kilda) while refresh is still in flight.
+        val ibizaBounds = GeoBounds(south = 38.0, west = 0.5, north = 40.0, east = 2.5)
+        vm.camera.fit(ibizaBounds)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        val settledCenter = vm.camera.center
+        val settledZoom = vm.camera.zoom
+        val settledIds = vm.uiState.value.displayedIds
+        assertEquals(listOf("p-kotor-mixed"), settledIds)
+
+        deferred.complete(PlaceSnapshotFetch.NotModified)
+        job.join()
+
+        assertEquals(settledCenter, vm.camera.center)
+        assertEquals(settledZoom, vm.camera.zoom)
+        assertEquals(settledIds, vm.uiState.value.displayedIds)
+
+        // Repeat with a late Updated response during a second manual search pan.
+        val updatedDeferred = kotlinx.coroutines.CompletableDeferred<PlaceSnapshotFetch>()
+        val sync2 = PlaceCatalogSync({ _ -> updatedDeferred.await() }, store)
+        val cat2 = PlaceOfflineCatalogue(store = store, sync = sync2, dispatcher = Dispatchers.Unconfined)
+        val v2 = validSnapshot("v2", basePlaces())
+        val job2 = launch(start = CoroutineStart.UNDISPATCHED) {
+            vm.loadCatalogue(cat2, "en", forceRefresh = true)
+        }
+        updatedDeferred.complete(PlaceSnapshotFetch.Updated(v2))
+        job2.join()
+
+        assertEquals(settledCenter, vm.camera.center)
+        assertEquals(settledZoom, vm.camera.zoom)
+        assertEquals(settledIds, vm.uiState.value.displayedIds)
+    }
+
+    @Test
+    fun `returning from full list mode restores a map-visible sheet stop and fits query entered while map was hidden`() = runTest {
+        val sydney = attraction("p-sydney", "Sydney Opera House", -33.8568, 151.2153, prominence = 8)
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces() + sydney)) }
+        val vm = ExploreViewModel("acct-show-map")
+        vm.camera.updateViewport(IntSize(390, 208), 1f)
+        vm.onViewportMeasured(390f)
+        vm.loadCatalogue(cat, "en")
+
+        // Zoom onto Rome first, expand phone sheet to FULL, switch to Full list, search Sydney, then tap Show map.
+        vm.camera.moveTo(GeoPoint(41.8902, 12.4922), 7.0)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        vm.setSheetStop(ExploreSheetStop.FULL)
+        vm.setMapHidden(true)
+        vm.setQueryText("Sydney")
+        assertTrue("p-sydney" in vm.uiState.value.displayedIds)
+
+        vm.setMapHidden(false)
+        val restored = vm.uiState.value
+        assertFalse(restored.mapHidden)
+        assertEquals(ExploreSheetStop.HALF, restored.sheetStop)
+        assertTrue(abs(vm.camera.center.lat - (-33.8568)) < 2.0, "Expected camera fitted near Sydney, got ${vm.camera.center}")
+        assertTrue("p-sydney" in restored.displayedIds)
+        assertTrue(restored.nodes.any { it is MapNode.Place && it.id == "p-sydney" })
     }
 }

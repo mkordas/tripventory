@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -47,9 +48,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.map.ExploreMap
@@ -90,14 +91,10 @@ internal fun ExploreMapScreen(
     countryPrefsVersion: Int,
     active: Boolean,
     onOpenEntity: (String) -> Unit,
-    onSearchEntity: (String) -> Unit,
-    quickCapture: Boolean,
-    onQuickCaptureHandled: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    val searchFocus = remember { FocusRequester() }
     val uiState by viewModel.uiState.collectAsState()
 
     val exploreStore = remember(accountNamespace, api, readCache, offlineOutbox) {
@@ -116,21 +113,6 @@ internal fun ExploreMapScreen(
         val modelText = uiState.query.filter.queryText.orEmpty()
         if (modelText.isEmpty() && searchInput.isNotBlank()) {
             searchInput = ""
-        }
-    }
-
-    var quickCaptureSearchActive by remember(accountNamespace) { mutableStateOf(false) }
-    LaunchedEffect(quickCapture, active) {
-        if (quickCapture && active) {
-            searchInput = ""
-            viewModel.setQueryText("")
-            quickCaptureSearchActive = true
-            if (uiState.sheetStop == ExploreSheetStop.PEEK) {
-                viewModel.setSheetStop(ExploreSheetStop.HALF)
-            }
-            androidx.compose.runtime.withFrameNanos { }
-            runCatching { searchFocus.requestFocus() }
-            onQuickCaptureHandled()
         }
     }
 
@@ -162,12 +144,7 @@ internal fun ExploreMapScreen(
     val openEntity: (String) -> Unit = { id ->
         focusManager.clearFocus(force = true)
         viewModel.selectPlace(id)
-        if (quickCaptureSearchActive) {
-            quickCaptureSearchActive = false
-            onSearchEntity(id)
-        } else {
-            onOpenEntity(id)
-        }
+        onOpenEntity(id)
     }
 
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
@@ -225,7 +202,6 @@ internal fun ExploreMapScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .semantics { contentDescription = mapSearchLabel }
-                            .focusRequester(searchFocus)
                             .testTag("explore-omni-search"),
                     )
                 }
@@ -277,12 +253,13 @@ internal fun ExploreMapScreen(
         )
     }
 
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     Column(
         modifier = Modifier.fillMaxWidth().testTag("explore-map-screen"),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            if (maxWidth >= 640.dp) {
+            if (maxWidth >= 640.dp * fontScale) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -294,7 +271,7 @@ internal fun ExploreMapScreen(
             } else {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     searchField(Modifier.fillMaxWidth())
                     FlowRow(
@@ -358,7 +335,6 @@ internal fun ExploreMapScreen(
                             )
                             ExplorePlaceList(
                                 uiState = uiState,
-                                quickCaptureSearchActive = quickCaptureSearchActive,
                                 onSelectAndCenter = viewModel::selectPlaceAndCenter,
                                 onOpenPlace = openEntity,
                                 onRetryCatalogue = retryLoad,
@@ -400,7 +376,6 @@ internal fun ExploreMapScreen(
                                 )
                                 ExplorePlaceList(
                                     uiState = uiState,
-                                    quickCaptureSearchActive = quickCaptureSearchActive,
                                     onSelectAndCenter = viewModel::selectPlaceAndCenter,
                                     onOpenPlace = openEntity,
                                     onRetryCatalogue = retryLoad,
@@ -415,7 +390,6 @@ internal fun ExploreMapScreen(
                 PhoneExploreSheetLayout(
                     viewModel = viewModel,
                     uiState = uiState,
-                    quickCaptureSearchActive = quickCaptureSearchActive,
                     onOpenEntity = openEntity,
                     onRetryCatalogue = retryLoad,
                 )
@@ -428,7 +402,6 @@ internal fun ExploreMapScreen(
 private fun PhoneExploreSheetLayout(
     viewModel: ExploreViewModel,
     uiState: ExploreUiState,
-    quickCaptureSearchActive: Boolean,
     onOpenEntity: (String) -> Unit,
     onRetryCatalogue: () -> Unit,
 ) {
@@ -442,16 +415,21 @@ private fun PhoneExploreSheetLayout(
 
     Column(
         modifier = Modifier.fillMaxWidth().testTag("explore-phone-sheet-host"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.FULL) {
+            val mapHeight = when {
+                uiState.sheetStop == ExploreSheetStop.PEEK -> 340.dp
+                uiState.unescoBarVisible -> 152.dp
+                else -> 192.dp
+            }
             ExploreInteractiveMapPane(
                 viewModel = viewModel,
                 uiState = uiState,
                 onOpenEntity = onOpenEntity,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(if (uiState.sheetStop == ExploreSheetStop.PEEK) 360.dp else 208.dp),
+                    .height(mapHeight),
             )
         }
 
@@ -467,8 +445,8 @@ private fun PhoneExploreSheetLayout(
             modifier = sheetModifier,
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Column(
                     modifier = Modifier
@@ -497,7 +475,7 @@ private fun PhoneExploreSheetLayout(
                             },
                         ),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     if (!uiState.mapHidden) {
                         Box(
@@ -573,7 +551,6 @@ private fun PhoneExploreSheetLayout(
                 if (showList) {
                     ExplorePlaceList(
                         uiState = uiState,
-                        quickCaptureSearchActive = quickCaptureSearchActive,
                         onSelectAndCenter = viewModel::selectPlaceAndCenter,
                         onOpenPlace = onOpenEntity,
                         onRetryCatalogue = onRetryCatalogue,
@@ -652,7 +629,7 @@ private fun ExploreInteractiveMapPane(
             val compactControls = maxWidth < 520.dp
             val controlsAlignment = if (compactControls) Alignment.BottomEnd else Alignment.TopEnd
             Box(Modifier.align(controlsAlignment).padding(6.dp)) {
-                val controlFace: @Composable (String, Boolean) -> Unit = { symbol, enabled ->
+                val controlFace: @Composable (ImageVector, Boolean) -> Unit = { icon, enabled ->
                     Surface(
                         modifier = Modifier.size(32.dp),
                         shape = RoundedCornerShape(10.dp),
@@ -660,10 +637,11 @@ private fun ExploreInteractiveMapPane(
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                symbol,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.55f),
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.55f),
+                                modifier = Modifier.size(18.dp),
                             )
                         }
                     }
@@ -675,20 +653,20 @@ private fun ExploreInteractiveMapPane(
                         modifier = Modifier.size(48.dp)
                             .semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN) }
                             .testTag("explore-map-zoom-in"),
-                    ) { controlFace("+", viewModel.camera.zoom < MapCameraState.MAX_ZOOM) }
+                    ) { controlFace(Icons.Filled.Add, viewModel.camera.zoom < MapCameraState.MAX_ZOOM) }
                     IconButton(
                         onClick = viewModel::zoomOut,
                         enabled = viewModel.camera.zoom > viewModel.camera.minimumZoom + 0.000001,
                         modifier = Modifier.size(48.dp)
                             .semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT) }
                             .testTag("explore-map-zoom-out"),
-                    ) { controlFace("−", viewModel.camera.zoom > viewModel.camera.minimumZoom + 0.000001) }
+                    ) { controlFace(TripventoryIcons.Remove, viewModel.camera.zoom > viewModel.camera.minimumZoom + 0.000001) }
                     IconButton(
                         onClick = viewModel::resetCamera,
                         modifier = Modifier.size(48.dp)
                             .semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }
                             .testTag("explore-map-reset"),
-                    ) { controlFace("↺", true) }
+                    ) { controlFace(TripventoryIcons.CenterFocusStrong, true) }
                 }
                 if (compactControls) Row { controls() } else Column { controls() }
             }

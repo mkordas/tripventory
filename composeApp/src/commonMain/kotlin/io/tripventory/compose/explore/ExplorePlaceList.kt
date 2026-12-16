@@ -24,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.common.EmptyState
@@ -72,7 +74,6 @@ private fun InkState.toArtInkState(): ArtInkState = when (this) {
 @Composable
 internal fun ExplorePlaceList(
     uiState: ExploreUiState,
-    quickCaptureSearchActive: Boolean,
     onSelectAndCenter: (String) -> Unit,
     onOpenPlace: (String) -> Unit,
     onRetryCatalogue: () -> Unit,
@@ -146,14 +147,32 @@ internal fun ExplorePlaceList(
     )
 
     Column(modifier = modifier.fillMaxWidth().testTag("explore-place-list"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (catalogue != null && (uiState.catalogueOffline || (!uiState.catalogueFresh && uiState.catalogueError != null) || uiState.stateSnapshot.isStale)) {
+        val showCachedRetry = uiState.catalogueOffline || uiState.catalogueError != null
+        if (catalogue != null && (showCachedRetry || (!uiState.catalogueFresh && uiState.catalogueError != null) || uiState.stateSnapshot.isStale)) {
             val isOfflineNotice = uiState.catalogueOffline || uiState.stateSnapshot.freshness == ExploreFreshness.STALE_OFFLINE
             val staleDate = if (isOfflineNotice) null else (uiState.catalogueLoadedDate ?: catalogue.version)
-            OfflineOrStaleNotice(
-                offline = isOfflineNotice,
-                lastUpdated = staleDate,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OfflineOrStaleNotice(
+                    offline = isOfflineNotice,
+                    lastUpdated = staleDate,
+                    modifier = Modifier.weight(1f),
+                )
+                if (showCachedRetry) {
+                    TextButton(
+                        onClick = {
+                            focusManager.clearFocus(force = true)
+                            onRetryCatalogue()
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-catalogue-retry"),
+                    ) {
+                        Text(strings.text(UiText.STATE_RETRY))
+                    }
+                }
+            }
         }
 
         when (screenState) {
@@ -231,8 +250,7 @@ internal fun ExplorePlaceList(
 
                     items(mappedPlaces, key = { it.id }) { place ->
                         val isSelected = place.id == selectedId
-                        val shouldOpenDirectly = quickCaptureSearchActive ||
-                            !uiState.query.filter.queryText.isNullOrBlank() ||
+                        val shouldOpenDirectly = !uiState.query.filter.queryText.isNullOrBlank() ||
                             uiState.mapHidden ||
                             isSelected
                         ExplorePlaceRow(
@@ -322,7 +340,7 @@ private fun ExplorePlaceRow(
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
                 .clickable(role = Role.Button, onClick = onRowClick)
-                .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+                .padding(start = 12.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -336,7 +354,7 @@ private fun ExplorePlaceRow(
             )
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(1.dp),
             ) {
                 Text(
                     text = place.name,
