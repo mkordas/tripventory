@@ -38,7 +38,7 @@ if [[ "${SCREENSHOT_RENDER_SUCCEEDED:-false}" != true ]]; then
      "$previous" == *"<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"* &&
      "$previous" == *$'\n'"$refresh_marker"$'\n'"**Status: Pending**"* ]] || exit 0
   body="${previous%%$'\n'$refresh_marker*}"
-  body+=$'\n'"$refresh_marker"$'\n'"**Status: Failed** · Screenshot refresh failed. [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID). No new evidence was published; retained images, if any, are from a previous successful capture of this exact plan. This is not visual approval."
+  body+=$'\n'"$refresh_marker"$'\n'"**Status: Failed** · Screenshot refresh failed. [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID). No new evidence was published; retained images, if any, are from a previous successful capture of this HEAD and visual selection; its source revision is shown above. This is not visual approval."
   check --metadata-only
   gh api -X PATCH "repos/$repo/issues/comments/$(jq -er .id <<<"$existing")" -f body="$body" >/dev/null
   echo "Render or publication failed; no partial evidence published."
@@ -47,6 +47,10 @@ fi
 check
 key="$(jq -er .key "$dir/plan.json")"
 [[ "$key" =~ ^[0-9a-f]{16}$ ]]
+# Selection identity excludes optional execution acceleration, never HEAD or
+# requested views. The full plan key/digest still guard the render reservation.
+selection_key="$(jq -cS 'del(.key, .merge)' "$dir/plan.json" | sha256sum | cut -d' ' -f1)"
+[[ "$selection_key" =~ ^[0-9a-f]{64}$ ]]
 prefix="PR-$pr/$head/$key"
 revision="$head"
 if [[ "$source_mode" == merge ]]; then revision="$(jq -er .merge.revision "$dir/plan.json")"; fi
@@ -76,6 +80,7 @@ else
   body+="Tested branch HEAD: $head"$'\n'
 fi
 body+="Selection: $key · [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'
+body+="<!-- pr-screenshot-selection: $selection_key -->"$'\n'
 body+="<!-- pr-screenshot-target: $key -->"$'\n'
 body+="<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"$'\n'
 if [[ "$source_mode" == merge ]]; then
