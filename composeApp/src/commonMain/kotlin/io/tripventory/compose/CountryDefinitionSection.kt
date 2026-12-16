@@ -90,36 +90,40 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
                 )
             }
         }
-        if (ui.actions.isNotEmpty()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                ui.actions.forEach { option ->
-                    AssistChip(
-                        onClick = { ui.onApply(option.action) }, enabled = !ui.busy,
-                        label = { Text(option.label, style = MaterialTheme.typography.labelMedium) },
-                        modifier = Modifier.testTag("overview-country-definition-${option.action.kind.name.lowercase()}")
-                    )
-                    // Which territories a change touches: a small link next to its chip and a short scrolling list (no floating
-                    // tooltip layer, which crashed the web build).
-                    if (option.affected.isNotEmpty()) {
-                        var open by remember(option.action) { mutableStateOf(false) }
-                        TextButton(
-                            onClick = { open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                            modifier = Modifier.height(32.dp).testTag("overview-country-definition-which")
-                        ) {
-                            Text(if (open) strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_HIDE) else strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_SHOW, option.affected.size), style = MaterialTheme.typography.labelMedium)
-                        }
-                        if (open) Text(
-                            strings.text(if (option.action.kind == DefinitionAction.Kind.EXCLUDE) UiTextWorld.OVERVIEW_COUNT_REMOVES else UiTextWorld.OVERVIEW_COUNT_ADDS, option.affected.joinToString(", ")),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.fillMaxWidth().heightIn(max = 72.dp).verticalScroll(rememberScrollState()).testTag("overview-country-definition-affected")
+        if (ui.actions.isNotEmpty() || ui.compare != null) {
+            CardDetailsDisclosure("country-definition", "overview-country-definition-toggle", strings.text(UiTextWorld.OVERVIEW_OPEN_SETTINGS)) {
+            if (ui.actions.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    ui.actions.forEach { option ->
+                        AssistChip(
+                            onClick = { ui.onApply(option.action) }, enabled = !ui.busy,
+                            label = { Text(option.label, style = MaterialTheme.typography.labelMedium) },
+                            modifier = Modifier.testTag("overview-country-definition-${option.action.kind.name.lowercase()}")
                         )
+                        // Which territories a change touches: a small link next to its chip and a short scrolling list (no floating
+                        // tooltip layer, which crashed the web build).
+                        if (option.affected.isNotEmpty()) {
+                            var open by remember(option.action) { mutableStateOf(false) }
+                            TextButton(
+                                onClick = { open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                modifier = Modifier.height(32.dp).testTag("overview-country-definition-which")
+                            ) {
+                                Text(if (open) strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_HIDE) else strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_SHOW, option.affected.size), style = MaterialTheme.typography.labelMedium)
+                            }
+                            if (open) Text(
+                                strings.text(if (option.action.kind == DefinitionAction.Kind.EXCLUDE) UiTextWorld.OVERVIEW_COUNT_REMOVES else UiTextWorld.OVERVIEW_COUNT_ADDS, option.affected.joinToString(", ")),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 72.dp).verticalScroll(rememberScrollState()).testTag("overview-country-definition-affected")
+                            )
+                        }
                     }
                 }
+            }
+                ui.compare?.let { CountryComparePanel(it, strings) }
             }
         }
         if (ui.busy) Text(strings.text(UiTextWorld.OVERVIEW_COUNT_SAVING), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (ui.failed) Text(strings.text(UiTextWorld.OVERVIEW_COUNT_FAILED), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
-        ui.compare?.let { CountryComparePanel(it, strings) }
     }
 }
 
