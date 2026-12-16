@@ -700,14 +700,15 @@ fun RoadTripPanel(
                 val donePosition = remember { BringIntoViewRequester() }
                 LaunchedEffect(quickCapture) {
                     if (quickCapture) {
-                        androidx.compose.runtime.withFrameNanos { }
-                        // A new capture must never append stops to an existing trip by accident.
-                        // Let the user explicitly finish the previous editor; never save/discard on navigation.
+                        // Set the gate before yielding a frame: a fast selection must not be overwritten
+                        // by a late quick-capture effect. Never append to an unfinished previous trip.
                         if (selectedCities.isNotEmpty()) {
                             quickFinishRequired = true
+                            androidx.compose.runtime.withFrameNanos { }
                             donePosition.bringIntoView()
                         } else {
                             quickModeRequired = true
+                            androidx.compose.runtime.withFrameNanos { }
                             modePosition.bringIntoView()
                         }
                         onQuickCaptureHandled()
