@@ -756,4 +756,49 @@ class AirportPassengerCatalogTest {
         }
         assertEquals(1_861_066L, expected1.values.sum())
     }
+
+    @Test
+    fun additional2025AirportPassengerFiguresRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = listOf(
+            Triple("USH", 1128000L, "https://www.scribd.com/document/988368036/Informe-Mensual-Diciembre-2025-ANAC"),
+            Triple("FTE", 891000L, "https://www.scribd.com/document/988368036/Informe-Mensual-Diciembre-2025-ANAC"),
+            Triple("CPC", 349000L, "https://www.scribd.com/document/988368036/Informe-Mensual-Diciembre-2025-ANAC"),
+            Triple("ROS", 407000L, "https://www.scribd.com/document/988368036/Informe-Mensual-Diciembre-2025-ANAC"),
+            Triple("REL", 289000L, "https://www.scribd.com/document/988368036/Informe-Mensual-Diciembre-2025-ANAC"),
+            Triple("CNQ", 218000L, "https://www.scribd.com/document/988368036/Informe-Mensual-Diciembre-2025-ANAC"),
+            Triple("SFN", 104000L, "https://www.scribd.com/document/988368036/Informe-Mensual-Diciembre-2025-ANAC"),
+            Triple("IAH", 48131213L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("DTW", 33372682L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("FLL", 32208419L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("BNA", 25715851L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("BWI", 25215520L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("TPA", 24811253L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("HNL", 22115182L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("MDW", 19379940L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("PDX", 18563132L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("DAL", 16824528L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("STL", 15303756L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("HOU", 13943759L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("MSY", 12429729L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("MCI", 11459954L, "https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_North_America#2025"),
+            Triple("BOS", 43236013L, "https://www.meetboston.com/press-room/statistics-and-reports/"),
+            Triple("PHL", 30136790L, "https://www.phl.org/newsroom/2025-volume"),
+            Triple("AUS", 21666852L, "https://www.flyaustin.com/environmental-affairs"),
+            Triple("RDU", 15644658L, "https://www.rdu.com/about-us/public-information/statistics"),
+            Triple("SMF", 13912718L, "https://flysmf.gov/articles/sacramento-international-airport-sets-new-records-in-2025-accelerates-growth-and-expansion"),
+            Triple("SNA", 11369865L, "https://www.ocair.com/news/2026/01/22/statistics-december-2025/"),
+            Triple("CLE", 10003833L, "https://www.clevelandairport.com/about-cle/news-press/cleveland-hopkins-calendar-year-passenger-activity-down-slightly"),
+            Triple("SJC", 10675167L, "https://www.sanfranciscoairports.net/san-jose/flights/statistics"),
+            Triple("IND", 10616093L, "https://centipedia.org/articles/indianapolis-international-airport"),
+            Triple("PIT", 9848440L, "https://en.wikipedia.org/wiki/Pittsburgh_International_Airport")
+        )
+        expected.forEach { (code, passengers, source) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals(source, row.source, code)
+        }
+    }
 }
