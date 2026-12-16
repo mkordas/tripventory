@@ -840,3 +840,15 @@ Batch 004 reviewed 150 records: 73 sourced points, one exact reuse of the existi
 Batch 005 reviewed the final 98 records: 22 sourced points and 76 documented holds. Examples include the official Norwegian gazetteer for Romsdalseggen, the public entrance to Nyerere National Park, and the named Mangrove Lagoon within Salt River Bay. Corrected the coordinate candidate collection without substituting a peak for a route, a settlement for a water body, or a wildlife observation for a stable place. Two nearby contextual relationships stay open: Champagne Reef / Scotts Head Marine Reserve and Path of the Gods / Positano.
 
 **Second pass complete:** 698 previously unresolved nominations reviewed, 401 now resolved and 297 still without a verified representative point; **2,888 of 3,185 shortlist places have a point**. Remaining holds have per-record reasons. No ranking, shortlist membership, runtime catalogue, artwork or visit logic changed.
+
+### Representative-anchor follow-up
+
+For the unresolved shortlist, a documented location at the named feature is
+preferred. A park, archipelago, route, or mobile wildlife experience may instead
+use a specifically verified public visitor centre, trailhead, pier, viewpoint,
+or representative feature. The `representative-anchor-NNN.json` ledgers record
+which kind of location was selected, the source, and why that point fits the
+record. A listed coordinate does not imply access, guaranteed wildlife sightings,
+the extent of the attraction, or visit credit. No country codes or product
+identities are changed by an anchor. A close parent/child reference is a prompt
+for editorial review, not permission to award two visits or merge the records.
