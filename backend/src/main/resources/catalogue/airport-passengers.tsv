@@ -8,6 +8,7 @@
 # Eurostat avia_paoa: annual passengers carried; direct transit excluded. Adapted by Tripventory; Eurostat is not responsible for the adaptation.
 # Statistics Canada table 23-10-0253-01: annual enplaned and deplaned passengers. Adapted from Statistics Canada, reference year 2025, released 2026-07-21. This does not constitute endorsement.
 # Basel-Mulhouse: BSL is the canonical statistical key for physical airport LFSB; MLH and EAP are aliases, not separate passenger observations.
+# Corporacion America Airports (20 Jan 2026), 2025 total passenger traffic by named airport, pp. 7–8: domestic, international and transit; published in thousands, expanded to passengers without claiming unit precision.
 iata	passengers	year	source
 ATL	106302208	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
 DXB	95192160	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
@@ -185,7 +186,7 @@ TIJ	12324600	2022	wikidata-p3872-2026-12-07
 SJU	12197553	2023	wikidata-p3872-2026-12-07
 NCE	15219575	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFMN
 VCP	11917144	2022	wikidata-p3872-2026-12-07
-EZE	11911000	2025	wikidata-p3872-2026-12-07
+EZE	12002000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 MED	11891855	2025	wikidata-p3872-2026-12-07
 VCE	11836223	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIPZ
 VLC	11848069	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
@@ -721,7 +722,7 @@ RYG	1304379	2016	wikidata-p3872-2026-12-07
 VAN	1164376	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCI
 LCG	1292166	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 MMX	856286	2025	https://data.riksdagen.se/dokument/HEB360
-AEP	1287415	2022	wikidata-p3872-2026-12-07
+AEP	17815000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 SAP	1270997	2023	wikidata-p3872-2026-12-07
 SBA	1268000	2023	wikidata-p3872-2026-12-07
 YYT	1260000	2023	wikidata-p3872-2026-12-07
@@ -1452,7 +1453,7 @@ GFK	234964	2019	wikidata-p3872-2026-12-07
 PSM	233806	2019	wikidata-p3872-2026-12-07
 RFD	233534	2019	wikidata-p3872-2026-12-07
 PNA	233528	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
-BRC	232703	2022	wikidata-p3872-2026-12-07
+BRC	2563000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 OHD	264989	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=MK_LWOH
 IGT	231633	2018	wikidata-p3872-2026-12-07
 MLU	231186	2019	wikidata-p3872-2026-12-07
@@ -1504,7 +1505,7 @@ YAM	211277	2019	wikidata-p3872-2026-12-07
 CMI	211118	2019	wikidata-p3872-2026-12-07
 PBO	210756	2022	wikidata-p3872-2026-12-07
 VDA	209515	2017	wikidata-p3872-2026-12-07
-COR	209109	2022	wikidata-p3872-2026-12-07
+COR	3261000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 ROR	207996	2019	wikidata-p3872-2026-12-07
 ABX	207953	2022	wikidata-p3872-2026-12-07
 AYQ	207869	2022	wikidata-p3872-2026-12-07
@@ -1570,7 +1571,7 @@ WKJ	183403	2024	wikidata-p3872-2026-12-07
 LTO	183381	2025	wikidata-p3872-2026-12-07
 NNM	183127	2018	wikidata-p3872-2026-12-07
 ADF	388265	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCP
-MDZ	182388	2022	wikidata-p3872-2026-12-07
+MDZ	2648000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 YYR	182158	2019	wikidata-p3872-2026-12-07
 SIT	181678	2019	wikidata-p3872-2026-12-07
 POG	181145	2016	wikidata-p3872-2026-12-07
@@ -1737,7 +1738,7 @@ TYR	119614	2019	wikidata-p3872-2026-12-07
 YWK	119132	2016	wikidata-p3872-2026-12-07
 ZOS	119130	2022	wikidata-p3872-2026-12-07
 PDP	119000	2022	wikidata-p3872-2026-12-07
-SLA	118722	2022	wikidata-p3872-2026-12-07
+SLA	1452000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 PPN	118592	2022	wikidata-p3872-2026-12-07
 PPG	118492	2019	wikidata-p3872-2026-12-07
 HUN	118152	2019	wikidata-p3872-2026-12-07
@@ -1752,7 +1753,7 @@ PZS	116486	2019	wikidata-p3872-2026-12-07
 WNH	115989	2022	wikidata-p3872-2026-12-07
 YQX	115978	2024	wikidata-p3872-2026-12-07
 NZC	115810	2022	wikidata-p3872-2026-12-07
-IGR	115779	2022	wikidata-p3872-2026-12-07
+IGR	1785000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 KSF	115597	2022	wikidata-p3872-2026-12-07
 BTK	115548	2018	wikidata-p3872-2026-12-07
 CNN	115459	2022	wikidata-p3872-2026-12-07
@@ -1856,7 +1857,7 @@ TWC	91902	2022	wikidata-p3872-2026-12-07
 NJC	91839	2019	wikidata-p3872-2026-12-07
 BVE	91621	2022	wikidata-p3872-2026-12-07
 RNJ	91610	2024	wikidata-p3872-2026-12-07
-NQN	91137	2022	wikidata-p3872-2026-12-07
+NQN	1387000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 RKZ	90783	2022	wikidata-p3872-2026-12-07
 RAH	90757	2019	wikidata-p3872-2026-12-07
 IGS	90718	2016	wikidata-p3872-2026-12-07
@@ -1972,7 +1973,7 @@ HFA	69677	2022	wikidata-p3872-2026-12-07
 SSJ	87872	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENST
 NZL	69284	2022	wikidata-p3872-2026-12-07
 OZZ	69237	2022	wikidata-p3872-2026-12-07
-TUC	69167	2022	wikidata-p3872-2026-12-07
+TUC	857000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 DDG	68846	2022	wikidata-p3872-2026-12-07
 JIL	68624	2005	wikidata-p3872-2026-12-07
 BRA	68617	2022	wikidata-p3872-2026-12-07
@@ -2137,7 +2138,7 @@ ALO	47006	2019	wikidata-p3872-2026-12-07
 BZL	47000	2018	wikidata-p3872-2026-12-07
 PSG	46958	2019	wikidata-p3872-2026-12-07
 GTE	46864	2022	wikidata-p3872-2026-12-07
-CRD	46535	2022	wikidata-p3872-2026-12-07
+CRD	577000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 NQU	46452	2022	wikidata-p3872-2026-12-07
 SGD	64144	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DK_EKSB
 WSK	46275	2022	wikidata-p3872-2026-12-07
@@ -2146,7 +2147,7 @@ RDP	46203	2022	wikidata-p3872-2026-12-07
 KYD	46149	2019	wikidata-p3872-2026-12-07
 NHV	45857	2022	wikidata-p3872-2026-12-07
 BFM	45704	2019	wikidata-p3872-2026-12-07
-JUJ	45698	2022	wikidata-p3872-2026-12-07
+JUJ	492000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 HMA	45641	2019	wikidata-p3872-2026-12-07
 DBC	45636	2022	wikidata-p3872-2026-12-07
 OAL	45538	2022	wikidata-p3872-2026-12-07
@@ -2255,7 +2256,7 @@ WST	36586	2019	wikidata-p3872-2026-12-07
 DCM	36445	2022	wikidata-p3872-2026-12-07
 COZ	36172	2007	wikidata-p3872-2026-12-07
 BIK	36141	2015	wikidata-p3872-2026-12-07
-MDQ	36116	2022	wikidata-p3872-2026-12-07
+MDQ	300000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 MWZ	36096	2017	wikidata-p3872-2026-12-07
 PAH	35964	2019	wikidata-p3872-2026-12-07
 LPP	35792	2015	wikidata-p3872-2026-12-07
@@ -2284,7 +2285,7 @@ IKI	33809	2024	wikidata-p3872-2026-12-07
 OLZ	33653	2017	wikidata-p3872-2026-12-07
 VKG	33544	2014	wikidata-p3872-2026-12-07
 MVF	33409	2022	wikidata-p3872-2026-12-07
-PSS	33397	2022	wikidata-p3872-2026-12-07
+PSS	331000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 CYS	33392	2019	wikidata-p3872-2026-12-07
 RVD	33296	2022	wikidata-p3872-2026-12-07
 URG	33051	2022	wikidata-p3872-2026-12-07
@@ -2360,7 +2361,7 @@ PLX	27098	2018	wikidata-p3872-2026-12-07
 YHU	27090	2019	wikidata-p3872-2026-12-07
 TJL	26829	2022	wikidata-p3872-2026-12-07
 OTH	26786	2019	wikidata-p3872-2026-12-07
-RES	26774	2022	wikidata-p3872-2026-12-07
+RES	225000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 KJI	26750	2022	wikidata-p3872-2026-12-07
 MHQ	42308	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FI_EFMA
 TNO	26624	2017	wikidata-p3872-2026-12-07
@@ -2456,7 +2457,7 @@ YIE	20527	2022	wikidata-p3872-2026-12-07
 BED	20470	2019	wikidata-p3872-2026-12-07
 NYR	20460	2017	wikidata-p3872-2026-12-07
 BZK	20444	2017	wikidata-p3872-2026-12-07
-UAQ	20443	2022	wikidata-p3872-2026-12-07
+UAQ	200000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 SDY	20404	2019	wikidata-p3872-2026-12-07
 MSK	20331	2022	wikidata-p3872-2026-12-07
 THQ	20294	2022	wikidata-p3872-2026-12-07
@@ -2469,7 +2470,7 @@ ALS	20088	2019	wikidata-p3872-2026-12-07
 UIN	20066	2019	wikidata-p3872-2026-12-07
 HNS	20026	2019	wikidata-p3872-2026-12-07
 VGZ	20008	2022	wikidata-p3872-2026-12-07
-BHI	20002	2022	wikidata-p3872-2026-12-07
+BHI	242000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 MIU	20002	2018	wikidata-p3872-2026-12-07
 SJL	20000	2022	wikidata-p3872-2026-12-07
 LRS	24976	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGLE
@@ -2478,7 +2479,7 @@ ITB	19920	2022	wikidata-p3872-2026-12-07
 KLV	17997	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=CZ_LKKV
 DTU	19897	2022	wikidata-p3872-2026-12-07
 KSD	29172	2025	https://data.riksdagen.se/dokument/HEB360
-RGL	19836	2022	wikidata-p3872-2026-12-07
+RGL	131000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 BHS	19809	2019	wikidata-p3872-2026-12-07
 THX	19684	2017	wikidata-p3872-2026-12-07
 AGB	19544	2016	wikidata-p3872-2026-12-07
@@ -2500,7 +2501,7 @@ VDZ	18802	2019	wikidata-p3872-2026-12-07
 UIP	18764	2022	wikidata-p3872-2026-12-07
 JOE	41487	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FI_EFJO
 SOJ	18745	2022	wikidata-p3872-2026-12-07
-SDE	18666	2022	wikidata-p3872-2026-12-07
+SDE	224000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 CHX	18664	2015	wikidata-p3872-2026-12-07
 YIV	18567	2021	wikidata-p3872-2026-12-07
 DOP	18463	2019	wikidata-p3872-2026-12-07
@@ -2517,7 +2518,7 @@ LLK	18000	2019	wikidata-p3872-2026-12-07
 WYS	17976	2019	wikidata-p3872-2026-12-07
 SCR	26495	2025	https://data.riksdagen.se/dokument/HEB360
 AYX	17799	2022	wikidata-p3872-2026-12-07
-PMY	17731	2022	wikidata-p3872-2026-12-07
+PMY	183000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 CHH	17707	2022	wikidata-p3872-2026-12-07
 EMK	17464	2019	wikidata-p3872-2026-12-07
 CEZ	17438	2019	wikidata-p3872-2026-12-07
@@ -2576,7 +2577,7 @@ AJY	14859	2019	wikidata-p3872-2026-12-07
 FXE	14772	2019	wikidata-p3872-2026-12-07
 CAQ	14768	2022	wikidata-p3872-2026-12-07
 MOQ	14755	2018	wikidata-p3872-2026-12-07
-CTC	14684	2022	wikidata-p3872-2026-12-07
+CTC	88000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 MGW	14608	2019	wikidata-p3872-2026-12-07
 KGP	14481	2019	wikidata-p3872-2026-12-07
 FYU	14474	2019	wikidata-p3872-2026-12-07
@@ -2625,7 +2626,7 @@ ACH	60645	2025	https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master
 JGA	12798	2022	wikidata-p3872-2026-12-07
 AUU	12793	2022	wikidata-p3872-2026-12-07
 ILR	12764	2018	wikidata-p3872-2026-12-07
-RGA	12741	2022	wikidata-p3872-2026-12-07
+RGA	143000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 AGR	12663	2022	wikidata-p3872-2026-12-07
 JST	12618	2019	wikidata-p3872-2026-12-07
 MPA	12614	2019	wikidata-p3872-2026-12-07
@@ -2765,12 +2766,12 @@ MKP	9193	2022	wikidata-p3872-2026-12-07
 SOW	9148	2019	wikidata-p3872-2026-12-07
 GBI	9117	2022	wikidata-p3872-2026-12-07
 BKC	9106	2019	wikidata-p3872-2026-12-07
-EQS	9049	2022	wikidata-p3872-2026-12-07
+EQS	96000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 EEK	9046	2019	wikidata-p3872-2026-12-07
 KUK	9006	2019	wikidata-p3872-2026-12-07
 EDR	8993	2022	wikidata-p3872-2026-12-07
 IBA	8980	2018	wikidata-p3872-2026-12-07
-FMA	8952	2022	wikidata-p3872-2026-12-07
+FMA	90000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 YPM	8950	2019	wikidata-p3872-2026-12-07
 MRQ	8929	2019	wikidata-p3872-2026-12-07
 GGW	8894	2019	wikidata-p3872-2026-12-07
@@ -2852,7 +2853,7 @@ VRY	7171	2022	wikidata-p3872-2026-12-07
 AKP	7150	2019	wikidata-p3872-2026-12-07
 HGI	7083	2022	wikidata-p3872-2026-12-07
 SFS	7059	2009	wikidata-p3872-2026-12-07
-LUQ	7055	2022	wikidata-p3872-2026-12-07
+LUQ	60000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 BHU	7039	2022	wikidata-p3872-2026-12-07
 LEH	7039	2022	wikidata-p3872-2026-12-07
 ZGI	7023	2021	wikidata-p3872-2026-12-07
@@ -2890,7 +2891,7 @@ YSK	6397	2015	wikidata-p3872-2026-12-07
 SKK	6382	2019	wikidata-p3872-2026-12-07
 YZS	6323	2011	wikidata-p3872-2026-12-07
 ADK	6318	2019	wikidata-p3872-2026-12-07
-IRJ	6308	2022	wikidata-p3872-2026-12-07
+IRJ	82000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 ABL	6300	2019	wikidata-p3872-2026-12-07
 EIE	6264	2016	wikidata-p3872-2026-12-07
 EVG	6252	2022	wikidata-p3872-2026-12-07
@@ -2954,7 +2955,7 @@ LME	5207	2022	wikidata-p3872-2026-12-07
 KZI	4573	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGKZ
 URS	5129	2019	wikidata-p3872-2026-12-07
 NLI	5128	2019	wikidata-p3872-2026-12-07
-AFA	5107	2022	wikidata-p3872-2026-12-07
+AFA	51000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 LUD	5103	2019	wikidata-p3872-2026-12-07
 PEX	5088	2017	wikidata-p3872-2026-12-07
 KSO	3043	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGKA
@@ -3014,7 +3015,7 @@ JRF	4079	2014	wikidata-p3872-2026-12-07
 KLN	4076	2019	wikidata-p3872-2026-12-07
 WMO	4072	2019	wikidata-p3872-2026-12-07
 TBD	4060	2022	wikidata-p3872-2026-12-07
-RSA	4057	2022	wikidata-p3872-2026-12-07
+RSA	42000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 UKG	4039	2017	wikidata-p3872-2026-12-07
 MXJ	4037	2018	wikidata-p3872-2026-12-07
 IXI	4035	2022	wikidata-p3872-2026-12-07
@@ -3048,7 +3049,7 @@ ANE	3646	2022	wikidata-p3872-2026-12-07
 BYF	3615	2022	wikidata-p3872-2026-12-07
 HCR	3606	2019	wikidata-p3872-2026-12-07
 YHD	3596	2015	wikidata-p3872-2026-12-07
-RHD	3591	2022	wikidata-p3872-2026-12-07
+RHD	19000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 TCL	3586	2019	wikidata-p3872-2026-12-07
 PBE	3573	2019	wikidata-p3872-2026-12-07
 CQF	3572	2022	wikidata-p3872-2026-12-07
@@ -3075,7 +3076,7 @@ ADH	3340	2017	wikidata-p3872-2026-12-07
 FKL	3338	2019	wikidata-p3872-2026-12-07
 OUI	3328	2022	wikidata-p3872-2026-12-07
 UAP	3321	2022	wikidata-p3872-2026-12-07
-PRA	3320	2022	wikidata-p3872-2026-12-07
+PRA	43000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 EBU	3305	2022	wikidata-p3872-2026-12-07
 YNL	3295	2017	wikidata-p3872-2026-12-07
 CHR	3274	2022	wikidata-p3872-2026-12-07
@@ -3094,7 +3095,7 @@ YNG	3036	2019	wikidata-p3872-2026-12-07
 QSR	3028	2017	wikidata-p3872-2026-12-07
 VHV	3014	2017	wikidata-p3872-2026-12-07
 TMT	3005	2022	wikidata-p3872-2026-12-07
-VDM	3000	2022	wikidata-p3872-2026-12-07
+VDM	35000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 TYE	2988	2019	wikidata-p3872-2026-12-07
 BIU	2983	2019	wikidata-p3872-2026-12-07
 AIF	2981	2002	wikidata-p3872-2026-12-07
@@ -3133,7 +3134,7 @@ GNU	2648	2019	wikidata-p3872-2026-12-07
 WAA	2634	2019	wikidata-p3872-2026-12-07
 AHN	2628	2019	wikidata-p3872-2026-12-07
 RRR	2628	2022	wikidata-p3872-2026-12-07
-RCU	2614	2022	wikidata-p3872-2026-12-07
+RCU	11000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 KOC	2601	2019	wikidata-p3872-2026-12-07
 TEI	2596	2022	wikidata-p3872-2026-12-07
 NNL	2594	2019	wikidata-p3872-2026-12-07
