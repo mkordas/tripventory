@@ -186,7 +186,11 @@
     "filter": {
       "categories": [
         "WATERFALL"
-      ]
+      ],
+      "tags_any": [
+        "waterfall"
+      ],
+      "match": "any"
     }
   },
   {
@@ -206,7 +210,11 @@
     "filter": {
       "categories": [
         "PEAK"
-      ]
+      ],
+      "tags_any": [
+        "mountain-peak"
+      ],
+      "match": "any"
     }
   },
   {
@@ -216,7 +224,11 @@
     "filter": {
       "categories": [
         "CAVE"
-      ]
+      ],
+      "tags_any": [
+        "cave"
+      ],
+      "match": "any"
     }
   },
   {
@@ -226,7 +238,11 @@
     "filter": {
       "categories": [
         "CANYON"
-      ]
+      ],
+      "tags_any": [
+        "canyon"
+      ],
+      "match": "any"
     }
   },
   {
@@ -1461,6 +1477,216 @@
     "filter": {
       "tags_any": [
         "fossil-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-mountain-passes",
+    "name": "Top 20 Mountain Passes",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "mountain-pass"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-mountain-ridges",
+    "name": "Top 10 Mountain Ridges",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "mountain-ridge"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-valleys",
+    "name": "Top 25 Iconic Valleys",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "valley"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-glacial-valleys",
+    "name": "Top 10 Glacial Valleys",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "glacial-valley"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-plateaus",
+    "name": "Top 10 Plateaus",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "plateau"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-cliffs",
+    "name": "Top 20 Iconic Cliffs",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "cliff"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-coastal-cliffs",
+    "name": "Top 10 Coastal Cliffs",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "coastal-cliff"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-headlands",
+    "name": "Top 10 Headlands",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "headland"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-sea-stacks",
+    "name": "Top 10 Sea Stacks",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "sea-stack"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-sea-caves",
+    "name": "Top 10 Sea Caves",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "sea-cave"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-karst",
+    "name": "Top 20 Karst Landscapes",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "karst-landscape"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-volcanic-landforms",
+    "name": "Top 25 Volcanic Landforms",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "volcanic-landform"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-calderas",
+    "name": "Top 10 Calderas",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "caldera"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-volcanic-craters",
+    "name": "Top 10 Volcanic Craters",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "volcanic-crater"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-impact-craters",
+    "name": "Top 10 Impact Craters",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "impact-crater"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-coastal-landscapes",
+    "name": "Top 25 Coastal Landscapes",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "coastal-landscape"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-island-landscapes",
+    "name": "Top 25 Island Landscapes",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "island-landscape"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-archipelagos",
+    "name": "Top 10 Archipelagos",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "archipelago"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-natural-viewpoints",
+    "name": "Top 25 Natural Viewpoints",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "natural-viewpoint"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-cultural-landscapes",
+    "name": "Top 25 Cultural Landscapes",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "cultural-landscape"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-rice-terraces",
+    "name": "Top 10 Rice Terraces",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "rice-terraces"
       ]
     }
   }

@@ -179,7 +179,7 @@
   ],
   "ice-cave": [
     "ice-feature",
-    "geology"
+    "cave"
   ],
   "crater": [
     "geology"
@@ -413,5 +413,87 @@
   ],
   "rapa-nui-heritage": [
     "ancient-civilization-site"
+  ],
+  "mountain-landform": [
+    "natural-wonder"
+  ],
+  "mountain-pass": [
+    "mountain-landform"
+  ],
+  "mountain-ridge": [
+    "mountain-landform"
+  ],
+  "mountain-peak": [
+    "mountain-landform"
+  ],
+  "valley": [
+    "geology"
+  ],
+  "glacial-valley": [
+    "valley"
+  ],
+  "canyon": [
+    "valley"
+  ],
+  "plateau": [
+    "geology"
+  ],
+  "cliff": [
+    "rock-formation"
+  ],
+  "coastal-cliff": [
+    "cliff",
+    "shore-feature"
+  ],
+  "headland": [
+    "shore-feature"
+  ],
+  "sea-stack": [
+    "rock-formation",
+    "shore-feature"
+  ],
+  "sea-cave": [
+    "cave",
+    "shore-feature"
+  ],
+  "cave": [
+    "geology"
+  ],
+  "karst-landscape": [
+    "geology"
+  ],
+  "volcanic-landform": [
+    "geology"
+  ],
+  "caldera": [
+    "volcanic-landform"
+  ],
+  "volcanic-crater": [
+    "crater",
+    "volcanic-landform"
+  ],
+  "impact-crater": [
+    "crater"
+  ],
+  "waterfall": [
+    "water-feature"
+  ],
+  "coastal-landscape": [
+    "shore-feature"
+  ],
+  "island-landscape": [
+    "natural-wonder"
+  ],
+  "archipelago": [
+    "natural-wonder"
+  ],
+  "natural-viewpoint": [
+    "viewpoint"
+  ],
+  "cultural-landscape": [
+    "cultural-site"
+  ],
+  "rice-terraces": [
+    "cultural-landscape"
   ]
 }

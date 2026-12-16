@@ -137,5 +137,18 @@ class CollectionsTest(unittest.TestCase):
         self.assertFalse(matches(row("f", "fossil-site"), {"tags_any": ["archaeology", "prehistoric-site"]}))
         self.assertFalse(matches(row("r", "archaeological-replica"), {"tags_any": ["archaeology", "cave-art"]}))
 
+
+    def test_landscape_hierarchy_and_primary_category_union(self):
+        self.assertTrue(matches(row("c", "coastal-cliff"), {"tags_all": ["cliff", "shore-feature", "natural-wonder"]}))
+        self.assertTrue(matches(row("c", "sea-cave"), {"tags_all": ["cave", "shore-feature"]}))
+        self.assertTrue(matches(row("i", "ice-cave"), {"tags_all": ["cave", "ice-feature", "geology"]}))
+        self.assertTrue(matches(row("v", "volcanic-crater"), {"tags_all": ["crater", "volcanic-landform"]}))
+        self.assertFalse(matches(row("i", "impact-crater"), {"tags_any": ["volcanic-landform"]}))
+        self.assertFalse(matches(row("p", "mountain-pass"), {"tags_any": ["mountain-peak"]}))
+        self.assertFalse(matches(row("v", "viewpoint"), {"tags_any": ["natural-viewpoint"]}))
+        d = definition(2, categories=["WATERFALL"], tags_any=["waterfall"], match="any")
+        result = build([row("a", "-", category="WATERFALL"), row("b", "waterfall"), row("c", "bridge")], [d], "edition-1")
+        self.assertEqual(["a", "b"], [x["id"] for x in result["collections"][0]["members"]])
+
 if __name__ == "__main__":
     unittest.main()
