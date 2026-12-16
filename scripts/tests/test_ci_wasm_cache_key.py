@@ -1,0 +1,72 @@
+"""Cache keys must reuse unrelated edits but invalidate any web build input."""
+
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "ci-wasm-cache-key.py"
+
+
+class WasmCacheKeyTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.git("init", "-q")
+        self.git("config", "user.name", "Fixture")
+        self.git("config", "user.email", "fixture@example.invalid")
+        self.write("composeApp/src/commonMain/App.kt", "initial")
+        self.commit()
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.root)
+
+    def write(self, name, content):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    def commit(self):
+        self.git("add", "-A")
+        self.git("commit", "-qm", "fixture")
+
+    def key(self):
+        return subprocess.check_output([sys.executable, str(SCRIPT)], cwd=self.root).strip()
+
+    def test_unrelated_sources_and_docs_do_not_invalidate(self):
+        before = self.key()
+        for path in ("backend/src/main/resources/catalogue/data.tsv", "e2eTest/src/test/Test.kt", "docs/guide.md"):
+            self.write(path, "changed")
+            self.commit()
+            self.assertEqual(before, self.key(), path)
+
+    def test_every_build_input_invalidates(self):
+        for path in ("composeApp/src/commonMain/App.kt", "composeApp/src/commonMain/composeResources/files/a.svg",
+                     "shared/src/commonMain/Domain.kt", "gradle/libs.versions.toml", "gradle.properties",
+                     "settings.gradle.kts", "backend/build.gradle.kts", "e2eTest/build.gradle.kts",
+                     "kotlin-js-store/yarn.lock", "unknown-build-input.txt"):
+            before = self.key()
+            self.write(path, "changed")
+            self.commit()
+            self.assertNotEqual(before, self.key(), path)
+
+    def test_deletion_and_rename_invalidate(self):
+        before = self.key()
+        self.git("mv", "composeApp/src/commonMain/App.kt", "composeApp/src/commonMain/New.kt")
+        self.commit()
+        renamed = self.key()
+        self.assertNotEqual(before, renamed)
+        self.git("rm", "composeApp/src/commonMain/New.kt")
+        self.commit()
+        self.assertNotEqual(renamed, self.key())
+
+    def test_key_uses_committed_tree_not_working_directory(self):
+        before = self.key()
+        self.write("composeApp/src/commonMain/App.kt", "uncommitted")
+        self.assertEqual(before, self.key())
+
+
+if __name__ == "__main__":
+    unittest.main()
