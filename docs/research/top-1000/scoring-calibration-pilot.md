@@ -46,3 +46,22 @@
 1. A second reviewer independently rates the same five dimensions without seeing these scores; compare absolute criterion disagreements and total differences. Flag a criterion difference >= 2 or weighted total difference >= 1.0 for discussion; thresholds are proposed workflow signals, not measured error bounds.
 2. Compare like-for-like anchors, e.g. Iguazu/Victoria/Akaka; Giza/Petra/Dholavira; Eiffel/Golden Gate/Falkirk; Taj/Admont; Menga/Dholavira. Challenge halo effects, especially fame leaking into significance and iconicity into appeal.
 3. Agree the rubric and representative anchors with the owner, resolve bounded scope and source questions, and pin a version before writing scores into staging. Review moderate and weak reserve comparators as a subsequent blind pilot; this shortlist-biased sample does not calibrate the full 0–10 range. Do not force unique totals or ranks.
+
+## Reserve comparators (12 additional proposals; same editor, not blind)
+
+These rows are deliberately outside the shortlist. They broaden the score range and test visual impact against engineering or historical significance. All have a direct identity reference; public access, photography, current conditions and comparative quality are not automatically established. No TSV scoring fields changed. In particular, atmospheric sites are rated as places, not as guaranteed sightings under perfect weather. This is not a second independent review.
+
+| ID | Wow | Unique | Significance | Appeal | Iconic | Weighted total | Rationale |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| takeda-castle-ruins | 8 | 7.5 | 7 | 7.5 | 6.5 | 7.450 | Castle remains and cloud scenery; grade the place without assuming ideal weather. |
+| k-gari-maheno-shipwreck | 7.5 | 6.5 | 6 | 7.5 | 6 | 6.800 | Recognizable rusted ship against the beach, with a more distinctive setting. |
+| nippur-ziggurat | 5.5 | 8 | 9 | 5 | 5.5 | 6.750 | Major archaeological importance despite limited surviving visual scale. |
+| seikan-railway-tunnel | 4 | 9 | 8.5 | 5 | 7 | 6.600 | Internationally significant undersea railway engineering; passenger views are limited. |
+| phu-chi-fa | 7.5 | 6 | 5 | 7.5 | 5 | 6.375 | Prominent summit with mist views; multiple comparable peaks. |
+| drammen-spiral-tunnel | 6.5 | 7.5 | 5.5 | 6.5 | 4.5 | 6.350 | Interesting spiral engineering and a local viewpoint, not global symbolic stature. |
+| unkai-terrace-tomamu | 8 | 5.5 | 3.5 | 7.5 | 4.5 | 6.050 | Dedicated elevated viewing decks; cloud inversion is not unique to this place. |
+| dimitrios-shipwreck | 7 | 5.5 | 3.5 | 7 | 4.5 | 5.675 | Photogenic shore wreck; compare with other accessible wrecks, no historical premium. |
+| aiyoeweng-sea-of-mist-skywalk | 7 | 5 | 3.5 | 7 | 4 | 5.500 | Elevated mist viewing structure; many competing viewing experiences. |
+| eisenhower-johnson-memorial-tunnel | 4.5 | 6.5 | 6.5 | 4.5 | 4.5 | 5.400 | Important regional infrastructure; driving through is less distinctive visually. |
+| cleary-summit-aurora-viewpoint | 7 | 5 | 3.5 | 6.5 | 3.5 | 5.375 | Established aurora viewing location; aurora itself is not a unique local entity. |
+| ethel-beach-shipwreck | 5 | 5.5 | 5 | 5.5 | 4 | 5.100 | Historical remnants on a beach; visibility varies; avoid treating absence as guaranteed. |

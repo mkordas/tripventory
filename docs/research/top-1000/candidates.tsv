@@ -16,7 +16,7 @@ abu-simbel-temples	Abu Simbel Temples	EGY	LANDMARK	nomination:editorial							an
 abuja-national-mosque	Abuja National Mosque	NGA	LANDMARK	nomination:editorial							mosque
 abuko-nature-reserve	Abuko Nature Reserve	GMB	PARK	nomination:editorial							protected-area|wildlife-site
 abuna-yemata-guh	Abuna Yemata Guh	ETH	NATURAL_SITE	nomination:editorial							church
-abydos-temple-of-seti-i	Abydos Temple of Seti I	EGY	LANDMARK	nomination:editorial							ancient-egypt|ancient-temple
+abydos-temple-of-seti-i	Abydos Temple of Seti I	EGY	LANDMARK	https://egymonuments.gov.eg/news/completion-of-the-restoration-of-a-chapel-dedicated-to-the-god-amun-ra-in-the-temple-of-seti-i-at-abydos							ancient-egypt|ancient-temple
 acacus-mountains	Acacus Mountains	LBY	NATURAL_SITE	nomination:editorial							mountain-landform
 acadia-national-park	Acadia National Park	USA	PARK	https://www.nps.gov/acad/index.htm							national-park
 acatenango-volcano	Acatenango Volcano	GTM	NATURAL_SITE	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
@@ -85,7 +85,7 @@ al-muizz-street	Al Muizz Street	EGY	NATURAL_SITE	nomination:editorial							icon
 al-mutanabbi-street	Al Mutanabbi Street	IRQ	NATURAL_SITE	nomination:editorial							iconic-street
 al-saflieni-hypogeum	Ħal Saflieni Hypogeum	MLT	LANDMARK	https://whc.unesco.org/en/list/130/							archaeological-tomb|prehistoric-site
 al-thakira-mangroves	Al Thakira Mangroves	QAT	NATURAL_SITE	nomination:editorial							wetland
-al-wahbah-crater	Al Wahbah Crater	SAU	NATURAL_SITE	nomination:editorial							crater
+al-wahbah-crater	Al Wahbah Crater	SAU	NATURAL_SITE	https://www.visitsaudi.com/en/taif/attractions/al-wahbah-crater-in-taif							crater
 al-zubarah-fort	Al Zubarah Fort	QAT	LANDMARK	https://whc.unesco.org/en/list/1402/							fortress
 ala-archa-national-park	Ala Archa National Park	KGZ	NATURAL_SITE	nomination:editorial							mountain-landform|national-park
 ala-kul-lake	Ala Kul Lake	KGZ	NATURAL_SITE	nomination:editorial							lake
@@ -1166,7 +1166,7 @@ dampier-peninsula-kooljaman	Dampier Peninsula Kooljaman	AUS	NATURAL_SITE	nominat
 dana-biosphere-reserve	Dana Biosphere Reserve	JOR	NATURAL_SITE	nomination:editorial							protected-area
 danakil	Danakil Depression	ETH	DESERT	catalogue:danakil							basin
 danakil-depression-dallol	Danakil Depression Dallol	ETH	NATURAL_SITE	nomination:editorial							geothermal-feature|unusual-water-colour
-danao-sea-of-clouds-bohol	Danao Sea of Clouds Bohol	PHL	NATURAL_SITE	nomination:editorial							atmospheric-phenomenon|natural-viewpoint
+danao-sea-of-clouds-bohol	Danao Sea of Clouds Bohol	PHL	NATURAL_SITE	https://tourism.bohol.gov.ph/visitbohol-danao/							atmospheric-phenomenon|natural-viewpoint
 danau-kaco	Danau Kaco	IDN	NATURAL_SITE	nomination:editorial							lake|unusual-water-colour
 danau-sentarum-national-park	Danau Sentarum National Park	IDN	NATURAL_SITE	nomination:editorial							national-park
 danco-island	Danco Island	ATA	NATURAL_SITE	https://www.ats.aq/devAS/e/Ats/Guideline/8e21f6da-0c45-45d4-b122-5dd99603f0d6							island-landscape
@@ -1941,7 +1941,7 @@ hokkaido	Hokkaido	JPN	ISLAND	catalogue:hokkaido
 hol-chan-marine-reserve	Hol Chan Marine Reserve	BLZ	NATURAL_SITE	nomination:editorial							dive-site|marine-protected-area
 hollywood-sign	Hollywood Sign	USA	LANDMARK	catalogue:hollywood-sign							monument
 hombori-hand-of-fatima	Hombori Hand of Fatima	MLI	NATURAL_SITE	nomination:editorial							rock-formation
-homer-tunnel-lookout	Homer Tunnel Lookout	NZL	NATURAL_SITE	nomination:editorial							transport-tunnel
+homer-tunnel-lookout	Homer Tunnel Lookout	NZL	NATURAL_SITE	https://www.nzta.govt.nz/projects/sh94-milford-road?refpage=%2Fprojects%2Fmilfordroad%2Fgallery%2FHomer-tunnel-on-milford-road-road-view.jsp							transport-tunnel
 hon-yen-phu-yen	Hon Yen Phu Yen	VNM	NATURAL_SITE	nomination:editorial							coastal-landscape
 honda-bay-starfish-island	Honda Bay Starfish Island	PHL	NATURAL_SITE	nomination:editorial							island-landscape
 hong-islands-krabi	Hong Islands Krabi	THA	NATURAL_SITE	nomination:editorial							archipelago
@@ -2138,7 +2138,7 @@ jodrell-bank-observatory	Jodrell Bank Observatory	GBR	LANDMARK	https://whc.unesc
 joffre-gorge	Joffre Gorge	AUS	NATURAL_SITE	nomination:editorial							canyon
 jog-falls	Jog Falls	IND	WATERFALL	catalogue:jog-falls							waterfall
 jokhang-temple	Jokhang Temple	CHN	LANDMARK	https://whc.unesco.org/en/list/707/							buddhist-temple
-jokulsarlon-glacier-lagoon	Jokulsarlon Glacier Lagoon	ISL	NATURAL_SITE	nomination:editorial							ice-feature|lagoon
+jokulsarlon-glacier-lagoon	Jokulsarlon Glacier Lagoon	ISL	NATURAL_SITE	https://www.visiticeland.com/article/vatnajokull/							ice-feature|lagoon
 jomblang-cave	Jomblang Cave	IDN	NATURAL_SITE	nomination:editorial							cave
 josephine-falls	Josephine Falls	AUS	NATURAL_SITE	nomination:editorial							waterfall
 joshua-tree-national-park	Joshua Tree National Park	USA	PARK	https://www.nps.gov/jotr/index.htm?device=c							national-park
@@ -3886,7 +3886,7 @@ phong-nha-cave	Phong Nha Cave	VNM	NATURAL_SITE	nomination:editorial							cave
 phophonyane-falls	Phophonyane Falls	SWZ	NATURAL_SITE	nomination:editorial							waterfall
 phra-nang-cave-beach	Phra Nang Cave Beach	THA	NATURAL_SITE	nomination:editorial							beach
 phraya-nakhon-cave	Phraya Nakhon Cave	THA	CAVE	nomination:editorial							cave
-phu-chi-fa	Phu Chi Fa	THA	NATURAL_SITE	nomination:editorial							natural-viewpoint
+phu-chi-fa	Phu Chi Fa	THA	NATURAL_SITE	https://www.tourismthailand.org/attraction/phu-chi-fa-national-park							atmospheric-phenomenon|natural-viewpoint
 phu-quoc-an-thoi-islands	Phu Quoc An Thoi Islands	VNM	NATURAL_SITE	nomination:editorial							archipelago
 phu-quoc-sao-beach	Phu Quoc Sao Beach	VNM	NATURAL_SITE	nomination:editorial							beach
 phuket	Phuket	THA	ISLAND	catalogue:phuket							
@@ -5934,7 +5934,7 @@ zelenci-springs	Zelenci Springs	SVN	NATURAL_SITE	nomination:editorial							wate
 zembra-island	Zembra Island	TUN	NATURAL_SITE	nomination:editorial							island-landscape
 zhangjiajie-national-forest-park	Zhangjiajie National Forest Park	CHN	NATURAL_SITE	nomination:editorial							protected-area
 ziama-massif	Ziama Massif	GIN	NATURAL_SITE	nomination:editorial							mountain-landform
-ziggurat-of-ur	Ziggurat of Ur	IRQ	LANDMARK	nomination:editorial							mesopotamian-civilization|ziggurat
+ziggurat-of-ur	Ziggurat of Ur	IRQ	LANDMARK	https://whc.unesco.org/en/list/1481/							mesopotamian-civilization|ziggurat
 zinave-national-park	Zinave National Park	MOZ	NATURAL_SITE	nomination:editorial							national-park
 zion	Zion National Park	USA	PARK	catalogue:zion							national-park
 zion-narrows	The Narrows, Zion	USA	NATURAL_SITE	https://www.nps.gov/zion/planyourvisit/thenarrows.htm?=___psv__p_43556200__t_w_							canyon

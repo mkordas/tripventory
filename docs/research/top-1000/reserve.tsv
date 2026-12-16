@@ -45,6 +45,7 @@ aiguille-du-midi-cable-car	Aiguille du Midi Cable Car	FRA	LANDMARK	nomination:ed
 aihole-durga-temple	Aihole Durga Temple	IND	LANDMARK	nomination:editorial							hindu-temple
 aiken-spring-devil-s-eye	Aiken Spring Devil's Eye	CHN	NATURAL_SITE	nomination:editorial							spring
 ainu-upopoy-museum	Ainu Upopoy Museum	JPN	LANDMARK	nomination:editorial							museum
+aiyoeweng-sea-of-mist-skywalk	Aiyoeweng Sea of Mist Skywalk	THA	LANDMARK	https://www.tourismthailand.org/Attraction/aiyoeweng-sea-of-mist-viewpoint-and-skywalk-aiyoeweng							atmospheric-phenomenon|natural-viewpoint
 aizawl-solomon-s-temple	Aizawl Solomon's Temple	IND	LANDMARK	nomination:editorial							church
 ajinkyatara-fort-view	Ajinkyatara Fort View	IND	NATURAL_SITE	nomination:editorial							fortress
 ajmer-sharif-dargah	Ajmer Sharif Dargah	IND	LANDMARK	nomination:editorial							religious-shrine
@@ -80,7 +81,7 @@ alcazar-of-segovia	Alcázar of Segovia	ESP	LANDMARK	https://whc.unesco.org/en/li
 alchi-monastery	Alchi Monastery	IND	LANDMARK	nomination:editorial							monastery
 aldeyjarfoss	Aldeyjarfoss	ISL	NATURAL_SITE	https://www.northiceland.is/en/destinations/nature/scenic-nature/aldeyjarfoss							waterfall
 alerce-andino-national-park	Alerce Andino National Park	CHL	NATURAL_SITE	nomination:editorial							national-park
-algar-do-carvao	Algar do Carvão	PRT	NATURAL_SITE	nomination:editorial							cave
+algar-do-carvao	Algar do Carvão	PRT	NATURAL_SITE	https://www.visitazores.com/en/explore/algar-do-carvao-0							cave
 algonquin-provincial-park	Algonquin Provincial Park	CAN	NATURAL_SITE	nomination:editorial							protected-area
 ali-qapu-palace	Ali Qapu Palace	IRN	LANDMARK	nomination:editorial							palace
 alibaug-kolaba-fort	Alibaug Kolaba Fort	IND	NATURAL_SITE	nomination:editorial							fortress
@@ -806,6 +807,7 @@ citadel-hill-halifax	Citadel Hill Halifax	CAN	LANDMARK	nomination:editorial					
 city-museum-st-louis	City Museum St Louis	USA	LANDMARK	nomination:editorial							museum
 ciudad-de-itas	Ciudad de Itas	BOL	NATURAL_SITE	nomination:editorial							rock-formation
 civita-di-bagnoregio	Civita di Bagnoregio	ITA	LANDMARK	nomination:editorial							historic-quarter
+cleary-summit-aurora-viewpoint	Cleary Summit Aurora Viewpoint	USA	NATURAL_SITE	https://www.travelalaska.com/explore-alaska/itineraries/celebrate-winter-in-fairbanks	Cleary Summit						atmospheric-phenomenon|natural-viewpoint
 clifton-suspension-bridge	Clifton Suspension Bridge	GBR	LANDMARK	nomination:editorial							bridge
 cloud-gate	Cloud Gate	USA	LANDMARK	nomination:editorial							monumental-statue
 cloudland-canyon	Cloudland Canyon	USA	NATURAL_SITE	nomination:editorial							canyon
@@ -1013,6 +1015,7 @@ dientes-de-navarino	Dientes de Navarino	CHL	NATURAL_SITE	nomination:editorial			
 digha-marine-coast	Digha Marine Coast	IND	NATURAL_SITE	nomination:editorial							coastal-landscape
 diglipur-ross-and-smith-islands	Diglipur Ross and Smith Islands	IND	NATURAL_SITE	nomination:editorial							archipelago
 dihing-patkai-national-park	Dihing Patkai National Park	IND	NATURAL_SITE	nomination:editorial							national-park
+dimitrios-shipwreck	Dimitrios Shipwreck, Selinitsa	GRC	LANDMARK	https://www.visitgreece.gr/en/experiences/culture/archaeological-sites-monuments/the-beaches-of-gythio	Dimitrios Shipwreck						land-wreck
 dimmuborgir	Dimmuborgir	ISL	NATURAL_SITE	nomination:editorial							lava-field|rock-formation
 dimna-lake	Dimna Lake	IND	NATURAL_SITE	nomination:editorial							lake
 dinosaur-national-monument	Dinosaur National Monument	USA	NATURAL_SITE	https://www.nps.gov/dino/index.htm							fossil-site
@@ -1064,7 +1067,7 @@ dover-castle	Dover Castle	GBR	LANDMARK	nomination:editorial							castle
 dovrefjell	Dovrefjell	NOR	NATURAL_SITE	nomination:editorial							mountain-landform
 dowa-rock-temple	Dowa Rock Temple	LKA	NATURAL_SITE	nomination:editorial							buddhist-temple
 drach-caves	Drach Caves	ESP	NATURAL_SITE	nomination:editorial							cave
-drammen-spiral-tunnel	Drammen Spiral Tunnel	NOR	LANDMARK	nomination:editorial							transport-tunnel
+drammen-spiral-tunnel	Drammen Spiral Tunnel	NOR	LANDMARK	https://www.visitnorway.com/listings//spiralen/269331/							transport-tunnel
 dream-lake-rocky-mountain	Dream Lake, Rocky Mountain	USA	NATURAL_SITE	https://www.nps.gov/romo/planyourvisit/hiking.htm							lake
 drepung-monastery	Drepung Monastery	CHN	LANDMARK	nomination:editorial							monastery
 dresden-frauenkirche	Dresden Frauenkirche	DEU	LANDMARK	nomination:editorial							church
@@ -1122,7 +1125,7 @@ eider-barrage	Eider Barrage	DEU	LANDMARK	nomination:editorial							flood-barrie
 eiheiji-monastery	Eiheiji Monastery	JPN	LANDMARK	nomination:editorial							monastery
 eikando-temple	Eikando Temple	JPN	LANDMARK	nomination:editorial							buddhist-temple
 eilean-donan-castle	Eilean Donan Castle	GBR	LANDMARK	nomination:editorial							castle
-eisenhower-johnson-memorial-tunnel	Eisenhower Johnson Memorial Tunnel	USA	LANDMARK	nomination:editorial							transport-tunnel
+eisenhower-johnson-memorial-tunnel	Eisenhower Johnson Memorial Tunnel	USA	LANDMARK	https://www.codot.gov/travel/ejmt							transport-tunnel
 ejina-populus-euphratica-forest	Ejina Populus Euphratica Forest	CHN	NATURAL_SITE	nomination:editorial							forest
 ek-balam	Ek Balam	MEX	LANDMARK	nomination:editorial							ancient-settlement|maya-civilization
 ekambareswarar-temple	Ekambareswarar Temple	IND	LANDMARK	nomination:editorial							hindu-temple
@@ -1223,6 +1226,7 @@ fisher-towers	Fisher Towers	USA	NATURAL_SITE	nomination:editorial							rock-for
 fisherman-s-wharf-sea-lions	Fisherman's Wharf Sea Lions	USA	LANDMARK	nomination:editorial							pinniped-watching|waterfront
 five-colored-beach-burqin	Five-Colored Beach Burqin	CHN	NATURAL_SITE	nomination:editorial							beach
 five-finger-rapids	Five Finger Rapids	CAN	NATURAL_SITE	nomination:editorial							natural-phenomenon
+fjellheisen-storsteinen-viewpoint	Storsteinen, Fjellheisen	NOR	NATURAL_SITE	https://www.visittromso.no/travel/getting-around/sights	Storsteinen						atmospheric-phenomenon|natural-viewpoint
 fl-ibanen-bergen	Fløibanen Bergen	NOR	LANDMARK	https://www.visitnorway.com/listings/floibanen-funicular/15351/							funicular
 flam-railway	Flåm Railway	NOR	LANDMARK	https://www.vy.no/en/train/routes/the-flam-railway	Flåmsbana						engineering|mountain-railway|scenic-railway
 flaming-gorge	Flaming Gorge	USA	NATURAL_SITE	nomination:editorial							canyon
@@ -2996,6 +3000,7 @@ nineveh-archaeological-site	Nineveh Archaeological Site	IRQ	LANDMARK	https://whc
 ningbo-tianyi-pavilion	Ningbo Tianyi Pavilion	CHN	LANDMARK	nomination:editorial							historic-library
 ningwu-ice-cave	Ningwu Ice Cave	CHN	NATURAL_SITE	nomination:editorial							ice-cave
 nippur-archaeological-site	Nippur Archaeological Site	IRQ	LANDMARK	https://whc.unesco.org/en/tentativelists/6173/							ancient-settlement|mesopotamian-civilization
+nippur-ziggurat	Nippur Ziggurat	IRQ	LANDMARK	https://whc.unesco.org/en/tentativelists/6173	E-kur Ziggurat						mesopotamian-civilization|ziggurat
 niseko-mount-yotei	Niseko Mount Yotei	JPN	NATURAL_SITE	nomination:editorial							mountain-landform
 niyodo-river-nakatsu-gorge	Niyodo River Nakatsu Gorge	JPN	NATURAL_SITE	nomination:editorial							canyon
 noboribetsu-hell-valley	Noboribetsu Hell Valley	JPN	LANDMARK	nomination:editorial							geothermal-feature
@@ -3248,7 +3253,7 @@ peradeniya-royal-botanic-gardens	Peradeniya Royal Botanic Gardens	LKA	LANDMARK	n
 perce-rock	Percé Rock	CAN	NATURAL_SITE	nomination:editorial							rock-formation
 pergamon-acropolis	Pergamon Acropolis	TUR	LANDMARK	https://whc.unesco.org/en/list/1457							ancient-greece|ancient-settlement
 perge-ruins	Perge Ruins	TUR	LANDMARK	nomination:editorial							archaeology
-perito-moreno-glacier	Perito Moreno Glacier	ARG	NATURAL_SITE	nomination:editorial							glacier
+perito-moreno-glacier	Perito Moreno Glacier	ARG	NATURAL_SITE	https://www.argentina.gob.ar/parquesnacionales/patagonia-austral/parque-nacional-los-glaciares/actividades							glacier
 periyar-tiger-reserve	Periyar Tiger Reserve	IND	NATURAL_SITE	nomination:editorial							protected-area
 petar-caverna-santana	PETAR Caverna Santana	BRA	NATURAL_SITE	nomination:editorial							cave
 peter-iredale-shipwreck	Peter Iredale Shipwreck	USA	LANDMARK	nomination:editorial							land-wreck
@@ -3272,7 +3277,7 @@ pichincha-rucu	Pichincha Rucu	ECU	NATURAL_SITE	nomination:editorial							mounta
 pico-da-bandeira	Pico da Bandeira	BRA	NATURAL_SITE	nomination:editorial							mountain-peak
 pico-da-neblina	Pico da Neblina	BRA	NATURAL_SITE	nomination:editorial							mountain-peak
 pico-de-orizaba	Pico de Orizaba	MEX	VOLCANO	https://volcano.si.edu/volcano.cfm?vn=341100	Citlaltépetl						mountain-peak
-pico-do-arieiro	Pico do Arieiro	PRT	NATURAL_SITE	nomination:editorial							mountain-peak
+pico-do-arieiro	Pico do Arieiro	PRT	NATURAL_SITE	https://visitmadeira.com/en/blog/jackson-groves/a-scenic-hike-from-funchal-to-pico-do-areeiro/							atmospheric-phenomenon|mountain-peak
 pico-mountain	Mount Pico	PRT	PEAK	https://parquesnaturais.azores.gov.pt/en/parques/5/trilho/37	Ponta do Pico|Montanha do Pico						mountain-peak
 pico-ruivo	Pico Ruivo	PRT	NATURAL_SITE	nomination:editorial							mountain-peak
 picos-de-europa-naranjo-de-bulnes	Naranjo de Bulnes	ESP	PEAK	https://www.miteco.gob.es/es/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/picos-europa/guia-visitante/ruta-reconquista.html	Picu Urriellu						mountain-peak
@@ -3758,6 +3763,7 @@ seealpsee	Seealpsee	CHE	NATURAL_SITE	nomination:editorial							lake
 sefa-utaki	Sefa Utaki	JPN	LANDMARK	nomination:editorial							religious-shrine
 segesta-temple	Segesta Temple	ITA	LANDMARK	nomination:editorial							temple
 segovia-aqueduct	Segovia Aqueduct	ESP	LANDMARK	https://whc.unesco.org/en/list/311							ancient-rome|aqueduct|engineering
+seikan-railway-tunnel	Seikan Railway Tunnel	JPN	LANDMARK	https://www.jrhokkaido.co.jp/network/seikan/02.html	Seikan Tunnel						transport-tunnel
 seikan-tunnel-memorial-museum	Seikan Tunnel Memorial Museum	JPN	LANDMARK	nomination:editorial							museum
 seitan-limania	Seitan Limania	GRC	NATURAL_SITE	nomination:editorial							beach
 seixal-black-sand-beach	Seixal Black Sand Beach	PRT	NATURAL_SITE	nomination:editorial							beach
@@ -4077,7 +4083,7 @@ taitung-sanxiantai	Taitung Sanxiantai	TWN	NATURAL_SITE	nomination:editorial					
 takachiho-shrine	Takachiho Shrine	JPN	LANDMARK	nomination:editorial							religious-shrine
 takaya-shrine-kagawa	Takaya Shrine Kagawa	JPN	LANDMARK	nomination:editorial							shinto-shrine
 takayama-sanmachi-suji	Takayama Sanmachi Suji	JPN	LANDMARK	nomination:editorial							historic-quarter
-takeda-castle-ruins	Takeda Castle Ruins	JPN	LANDMARK	nomination:editorial							archaeology|castle
+takeda-castle-ruins	Takeda Castle Ruins	JPN	LANDMARK	https://www.japan.travel/en/spot/1023/							archaeology|atmospheric-phenomenon|castle
 takeo-shrine-sacred-camphor	Takeo Shrine Sacred Camphor	JPN	LANDMARK	nomination:editorial							notable-tree|shinto-shrine
 taketomi-island-kondoi-beach	Taketomi Island Kondoi Beach	JPN	NATURAL_SITE	nomination:editorial							beach
 takht-e-soleyman	Takht-e Soleyman	IRN	LANDMARK	nomination:editorial							ancient-settlement
@@ -4461,6 +4467,7 @@ unesco-999	Pantanal Conservation Area	BRA	NATURAL_SITE	https://whc.unesco.org/en
 universal-orlando-wizarding-world	Universal Orlando Wizarding World	USA	LANDMARK	nomination:editorial							recreation-site
 universal-studios-hollywood	Universal Studios Hollywood	USA	LANDMARK	nomination:editorial							recreation-site
 universal-studios-japan	Universal Studios Japan	JPN	LANDMARK	nomination:editorial							recreation-site
+unkai-terrace-tomamu	Unkai Terrace, Tomamu	JPN	NATURAL_SITE	https://www.japan.travel/en/spot/1873/	Unkai Terrace						atmospheric-phenomenon|natural-viewpoint
 unzen-jigoku	Unzen Jigoku	JPN	NATURAL_SITE	nomination:editorial							geothermal-feature
 uplistsikhe-cave-city	Uplistsikhe Cave City	GEO	LANDMARK	nomination:editorial							ancient-settlement
 upper-kachura-lake	Upper Kachura Lake	PAK	NATURAL_SITE	nomination:editorial							lake

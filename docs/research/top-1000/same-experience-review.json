@@ -198,6 +198,13 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "nippur-ziggurat",
+    "alternate_ids": [
+      "nippur-archaeological-site"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "paharpur-buddhist-monastery",
     "alternate_ids": [
       "unesco-322"
