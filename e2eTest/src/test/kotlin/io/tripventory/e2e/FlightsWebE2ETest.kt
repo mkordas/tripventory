@@ -82,9 +82,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         for (step in 0 until 24) {
             if (panel.count() > 0) break
             val bounds = checkNotNull(list.boundingBox())
-            page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
+            page.mouse().move(bounds.x + 12.0, bounds.y + bounds.height / 2.0)
             page.mouse().wheel(0.0, bounds.height * 0.4)
-            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            try {
+                panel.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED).setTimeout(500.0))
+                break
+            } catch (_: TimeoutError) {
+                // Let the lazy list compose after each wheel step instead of overscrolling.
+            }
         }
         panel.waitFor()
         toggle.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
@@ -102,7 +107,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         methodToggle.clickComposeInMainList()
         method.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         if (evidenceRequested("rarest-airport-summary-phone")) {
-            card.scrollComposeIntoView(bottomInset = 160.0)
+            card.scrollComposeInMainList()
             captureEvidence("rarest-airport-summary-phone")
         }
         toggle.clickComposeInMainList()
@@ -110,8 +115,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(1, state.count(), "Expansion must not duplicate collector state")
         assertTrue(counts.innerText().contains("Take-offs 1"))
         if (evidenceRequested("rarest-airport-expanded-phone")) {
-            counts.scrollComposeIntoView(bottomInset = 160.0)
-            card.scrollComposeIntoView(bottomInset = 160.0)
+            card.scrollComposeInMainList()
             captureEvidence("rarest-airport-expanded-phone")
         }
         toggle.clickComposeInMainList()
