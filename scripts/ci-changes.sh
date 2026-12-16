@@ -25,6 +25,7 @@ while IFS= read -r f; do
     # Screenshot plumbing is web-only; its contract tests run unconditionally in the changes job.
     scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
     scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py) ;; # changes job runs both screenshot test modules
+    scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
     scripts/place-art.sh|scripts/check.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py|scripts/owner-decision-doctor.py|scripts/tests/*) jvm=true ;;
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;
     scripts/run-ios-xcode-tests.sh) ios=true ;;
