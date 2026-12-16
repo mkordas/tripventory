@@ -1,6 +1,7 @@
 package io.tripventory.compose.art
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.ImageBitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
@@ -101,6 +102,61 @@ class PlaceArtStore internal constructor(
     }
 
     private val cache = MutableStateFlow(CacheState())
+    private data class GlyphKey(val artKey: String, val state: InkState, val sizePx: Int, val darkTheme: Boolean)
+    private val glyphCache = LinkedHashMap<GlyphKey, ImageBitmap>()
+    private val glyphMutex = Mutex()
+    private var glyphBytes = 0L
+    private var glyphCacheGeneration = 0L
+
+    /** Shared, bounded raster cache for map surfaces; vectors remain canonical. */
+    internal suspend fun mapGlyph(artKey: String, state: InkState, sizePx: Int, darkTheme: Boolean): ImageBitmap? =
+        glyphMutex.withLock {
+            val generation = cache.value.generation
+            if (glyphCacheGeneration != generation) resetGlyphCache(generation)
+            val requested = artKey.trim().takeIf { it.isNotEmpty() } ?: return@withLock null
+            val canonical = cache.value.drawingKey(requested)
+            val key = GlyphKey(canonical, state, sizePx, darkTheme)
+            glyphCache.remove(key)?.let { image ->
+                glyphCache[key] = image
+                return@withLock image
+            }
+            val drawing = get(requested) ?: return@withLock null
+            val resolvedKey = key.copy(artKey = drawing.artKey)
+            glyphCache.remove(resolvedKey)?.let { image ->
+                glyphCache[resolvedKey] = image
+                return@withLock image
+            }
+            val image = PlaceArtRasterizer.renderDrawing(drawing, state, sizePx, darkTheme, ArtLod.GLYPH)
+            val bytes = sizePx.toLong() * sizePx * 4
+            if (generation == cache.value.generation && bytes <= MAX_GLYPH_BYTES) {
+                glyphCache[resolvedKey] = image
+                glyphBytes += bytes
+                val iterator = glyphCache.entries.iterator()
+                while ((glyphCache.size > MAX_GLYPH_ENTRIES || glyphBytes > MAX_GLYPH_BYTES) && iterator.hasNext()) {
+                    val evicted = iterator.next().key
+                    glyphBytes -= evicted.sizePx.toLong() * evicted.sizePx * 4
+                    iterator.remove()
+                }
+            }
+            image
+        }
+
+    private fun resetGlyphCache(generation: Long) {
+        glyphCache.clear()
+        glyphBytes = 0L
+        glyphCacheGeneration = generation
+    }
+
+    private fun clearGlyphCache() {
+        // If a glyph is currently loading, its generation check prevents republishing stale data.
+        if (!glyphMutex.tryLock()) return
+        try {
+            resetGlyphCache(cache.value.generation)
+        } finally {
+            glyphMutex.unlock()
+        }
+    }
+
     val chunkLoadCount: Int get() = cache.value.chunkLoadCount
     val cachedDrawingCount: Int get() = cache.value.drawings.size
     val cachedChunkCount: Int get() = cache.value.chunks.size
@@ -159,6 +215,7 @@ class PlaceArtStore internal constructor(
             state.copy(chunks = emptyMap(), drawings = state.drawings.trimTo(keepDrawings),
                 generation = state.generation + 1)
         }
+        clearGlyphCache()
     }
 
     /** Evicts least-recently-used drawings until at most [targetSize] remain. */
@@ -166,6 +223,7 @@ class PlaceArtStore internal constructor(
         cache.update { state ->
             state.copy(drawings = state.drawings.trimTo(targetSize), generation = state.generation + 1)
         }
+        clearGlyphCache()
     }
 
     fun clear() {
@@ -173,6 +231,7 @@ class PlaceArtStore internal constructor(
             state.copy(drawings = emptyMap(), chunks = emptyMap(), generation = state.generation + 1,
                 indexDecodeAttempts = 0, indexDecodesInFlight = 0, indexEpoch = state.indexEpoch + 1)
         }
+        clearGlyphCache()
     }
 
     /** Published legacy packs pad UNESCO refs; the art registry uses unpadded numeric refs. Exact keys win. */
@@ -285,6 +344,8 @@ class PlaceArtStore internal constructor(
     companion object {
         // Permit one fresh read after malformed bytes, but do not hammer a broken bundled pack.
         private const val MAX_INDEX_DECODE_ATTEMPTS = 2
+        private const val MAX_GLYPH_ENTRIES = 256
+        private const val MAX_GLYPH_BYTES = 4L * 1024 * 1024
         const val DEFAULT_MAX_CACHED_DRAWINGS: Int = 128
         const val DEFAULT_MAX_CACHED_CHUNKS: Int = 4
 

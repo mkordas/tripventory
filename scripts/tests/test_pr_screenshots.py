@@ -81,6 +81,13 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.select("localization-pl", [])[0], names)
         self.assertEqual(screens.select("localization-pl mobile", [])[0], names[:2] + names[3:])
 
+    def test_signature_views_are_selectable(self):
+        names, unknown = screens.select("signature-matterhorn mobile, signature-eiffel-inked-detail-dark", [])
+        self.assertEqual(names, [n for n, size in screens.VIEWS["signature-matterhorn"] if size == "mobile"] + ["signature-eiffel-inked-detail-dark"])
+        self.assertFalse(unknown)
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        self.assertEqual(len(screens.scenario_filters(root, names)), 3)
+
     def test_collection_checkpoints_are_selectable(self):
         names = ["collections-related-unesco-wide", "collections-related-unesco-phone"]
         self.assertEqual(screens.select("collection-related-unesco", [])[0], names)
@@ -88,9 +95,14 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.select("collections-world-icons-wide, collections-members-phone", [])[0],
                          ["collections-world-icons-wide", "collections-members-phone"])
         for changed in ("WorldSetCard.kt", "CollectionArtwork.kt", "CollectibleEmblems.kt", "TravelDataPanel.kt"):
-            selected, _ = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/" + changed])
-            self.assertEqual(selected, [name for group in ("collection-rosters", "collection-related-unesco", "collection-states")
-                                        for name, _ in screens.VIEWS[group]])
+            selected, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/" + changed])
+            expected = [name for group in ("collection-rosters", "collection-related-unesco", "collection-states")
+                        for name, _ in screens.VIEWS[group]]
+            self.assertEqual(len(expected), screens.MAX_IMAGES + 1)
+            self.assertEqual(selected, expected[:screens.MAX_IMAGES])
+            self.assertEqual(unknown, ["Automatic selection exceeds image budget; specify affected views."])
+        self.assertEqual(screens.select("collections-personal-edit-phone", [])[0],
+                         ["collections-personal-edit-phone"])
 
     def test_artifacts_must_be_exact(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -245,7 +257,23 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
         self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
         all_views = [name for group in screens.VIEWS.values() for name, _ in group]
-        self.assertEqual(len(screens.scenario_filters(root, all_views)), 23)
+        all_owners = screens.scenario_filters(root, all_views)
+        self.assertEqual(all_owners, list(dict.fromkeys(all_owners)))
+        self.assertEqual(
+            all_owners,
+            list(dict.fromkeys(
+                owner for view in all_views for owner in screens.scenario_filters(root, [view])
+            )),
+        )
+        visits = ["visits-wide", "visits-phone", "visits-filled-wide", "visits-filled-phone"]
+        self.assertEqual(screens.select("visits", [])[0], visits)
+        self.assertEqual(
+            screens.scenario_filters(root, visits),
+            [
+                "io.tripventory.e2e.OverviewWebE2ETest.overview is the default screen and each section keeps its address after a refresh",
+                "io.tripventory.e2e.CountriesWebE2ETest.visits capture keeps year precision and shows a populated history",
+            ],
+        )
         quick = ["quick-capture-wide", "quick-capture-phone", "quick-story-wide", "quick-story-phone"]
         quick_owners = screens.scenario_filters(root, quick)
         self.assertEqual(len(quick_owners), 1)

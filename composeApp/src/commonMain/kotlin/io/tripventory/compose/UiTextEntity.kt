@@ -16,6 +16,7 @@ object UiTextEntity {
     const val CATEGORY_PREFIX = "entity.category_"
     const val TP = "entity.tp"
     const val BECAUSE = "entity.because"
+    const val RARITY_DETAILS = "entity.rarity_details"
     const val NO_RARITY = "entity.no_rarity"
     const val PART_OF = "entity.part_of"
     const val INSIDE = "entity.inside"

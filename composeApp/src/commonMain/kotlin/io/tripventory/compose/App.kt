@@ -324,6 +324,11 @@ fun App(
     }
     fun navigate(target: AppRoute) {
         clearCapture()
+        if (route.destination() == target.destination() && route != target &&
+            (route is AppRoute.EntityCard || target is AppRoute.EntityCard)
+        ) {
+            mainListState.requestScrollToItem(0)
+        }
         logbookMemory.navigating(route, target)
         if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
         route = target
@@ -355,6 +360,11 @@ fun App(
             val current = AppRoutes.parse(raw)
             if (current != route) {
                 clearCapture()
+                if (route.destination() == current.destination() &&
+                    (route is AppRoute.EntityCard || current is AppRoute.EntityCard)
+                ) {
+                    mainListState.requestScrollToItem(0)
+                }
                 logbookMemory.navigating(route, current)
                 if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
                 route = current
@@ -891,9 +901,13 @@ fun App(
                 if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
                     item {
                         Spacer(Modifier.height(8.dp))
-                        Text(strings.text(UiText.SHARED_UI_NOTE), style = MaterialTheme.typography.labelSmall)
-                        TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
-                            Text(strings.text(UiText.GEO_CREDIT), style = MaterialTheme.typography.labelSmall)
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            val creditWidth = if ((route as? AppRoute.Explore)?.section == "visits") 640.dp else mainContentMaxWidth
+                            Box(Modifier.widthIn(max = creditWidth).fillMaxWidth()) {
+                                TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
+                                    Text(strings.text(UiText.GEO_CREDIT), style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
                         }
                     }
                 }

@@ -7,6 +7,14 @@
     [
       "visits-phone",
       "mobile"
+    ],
+    [
+      "visits-filled-wide",
+      "desktop"
+    ],
+    [
+      "visits-filled-phone",
+      "mobile"
     ]
   ],
   "paths": [],

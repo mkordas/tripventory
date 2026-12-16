@@ -20,6 +20,59 @@ class CountriesWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
+    fun `visits capture keeps year precision and shows a populated history`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/visits")
+        val search = page.locator("#visit-place-search")
+        search.waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
+        page.fillCompose("Where have you been?", "Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Paris · City")).clickComposeAndDismiss()
+        fun saveVisit(expectedPrecision: String, start: String, end: String) {
+            val save = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+                Page.GetByRoleOptions().setName("Save visit").setExact(true))
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(save).isEnabled()
+            val response = page.waitForResponse(
+                { it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" },
+                { save.clickCompose() }
+            )
+            assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+            val body = response.request().postData().orEmpty()
+            assertTrue(body.contains("\"precision\":\"$expectedPrecision\""), body)
+            assertTrue(body.contains("\"startsOn\":\"$start\""), body)
+            assertTrue(body.contains("\"endsOn\":\"$end\""), body)
+            page.getByText("Visit saved").waitFor()
+            save.waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+                .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        }
+
+        page.locator("#visit-when").clickCompose()
+        page.locator("#visit-when-year-2025").clickComposeAndDismiss()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-when"))
+            .containsText("2025")
+        page.locator("#visit-when-done").clickComposeAndDismiss()
+        saveVisit("YEAR", "2025-01-01", "2025-12-31")
+        val paris = page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Paris"))
+        paris.waitFor()
+        page.getByText("2025", Page.GetByTextOptions().setExact(true)).waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
+        page.fillCompose("Where have you been?", "Colosseum")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Colosseum · Attraction")).clickComposeAndDismiss()
+        page.selectDate("visit-when", "2026-06-15")
+        page.locator("#visit-when-done").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        saveVisit("EXACT_DAY", "2026-06-15", "2026-06-15")
+        val sight = page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Colosseum"))
+        sight.waitFor()
+        page.getByText("June 15, 2026", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#visit-feedback").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        captureResponsiveEvidence("visits-filled-wide", "visits-filled-phone", sight)
+    }
+
+    @Test
     fun `CSV import visit history and dynamic collection progress form one travel data flow`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -42,7 +95,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
         page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.selectPlacesTab("Visits")
-        page.fillCompose("Search a city, attraction or place", "Paris")
+        page.fillCompose("Where have you been?", "Paris")
 
         page.selectPlacesTab("Explore")
         val collectionId = createParisCollection()
@@ -56,7 +109,9 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save visit")).clickCompose()
         page.getByText("Visit saved").waitFor()
-        page.getByText("Visit · Paris · November 10, 2025 · Exact day", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Paris")).waitFor()
+        page.getByText("November 10, 2025", Page.GetByTextOptions().setExact(true)).waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
 
         page.selectPlacesTab("Explore")
         assertCollectionProgress("1 / 1")
@@ -115,7 +170,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.selectPlacesTab("Visits")
 
-        page.fillCompose("Search a city, attraction or place", "Colosseum")
+        page.fillCompose("Where have you been?", "Colosseum")
         page.getByRole(
             com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Colosseum · Attraction")
@@ -194,13 +249,12 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.navigate("$webBaseUrl/#/explore")
         val shelf = page.locator("#airport-contacts-shelf")
         shelf.waitFor()
-        shelf.scrollIntoViewIfNeeded()
-        val rows = page.locator("[id^='airport-contact-']:not([id^='airport-contact-flight-']):not([id='airport-contact-explain'])")
+        val rows = shelf.locator("[id^='airport-contact-']:not([id^='airport-contact-flight-']):not([id='airport-contact-explain'])")
         rows.first().waitFor()
         assertTrue(rows.count() >= 1, "expected at least one airport-only country")
-        rows.first().clickCompose()
+        rows.first().clickComposeInMainList()
         page.locator("#airport-contact-explain").waitFor()
-        page.locator("#airport-contacts-layer").clickCompose()
+        page.locator("#airport-contacts-layer").clickComposeInMainList()
         captureEvidence("airport-contacts-wide-dark")
 
         // The same session-only layer on the world map: Poland is marked, nothing else changes.

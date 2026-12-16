@@ -16,7 +16,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
@@ -152,7 +151,7 @@ internal data class PlaceArtPalette(
  * Shared signature-art composable (`EXPLORE_ARCHITECTURE.md#renderer`).
  * Renders the canonical miniature at [ArtLod] derived from [size], in one of the four [InkState]s,
  * with optional [rarity] frame, [postmark], and stroke-by-stroke [progress] ink-in.
- * Falls back to the TV-207 [CollectibleCategory] emblem in a dashed "in production" frame when art is missing.
+ * Falls back to the TV-207 [CollectibleCategory] emblem in a quiet, rounded category tile when art is missing.
  */
 @Composable
 fun PlaceArt(
@@ -413,26 +412,28 @@ private fun DrawScope.drawMissingArtPlaceholder(
     originY: Float,
     artSide: Float
 ) {
-    val dashLen = (artSide * 0.10f).coerceAtLeast(2f)
-    val gapLen = (artSide * 0.07f).coerceAtLeast(1.5f)
-    val frameStroke = (artSide * 0.045f).coerceIn(1f, 2.5f)
-    val corner = artSide * 0.14f
+    val corner = artSide * 0.20f
     drawRoundRect(
-        color = palette.placeholderFrame.copy(alpha = 0.72f),
+        color = palette.placeholderFrame.copy(alpha = 0.12f),
         topLeft = Offset(originX, originY),
         size = Size(artSide, artSide),
         cornerRadius = CornerRadius(corner, corner),
-        style = Stroke(
-            width = frameStroke,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashLen, gapLen), 0f)
-        )
     )
+    if (rarity == null && lod != ArtLod.GLYPH) {
+        drawRoundRect(
+            color = palette.placeholderFrame.copy(alpha = 0.24f),
+            topLeft = Offset(originX, originY),
+            size = Size(artSide, artSide),
+            cornerRadius = CornerRadius(corner, corner),
+            style = Stroke(width = (artSide * 0.018f).coerceIn(0.8f, 1.4f)),
+        )
+    }
 
     val vector: ImageVector = CollectibleEmblems.of(category)
-    val emblemSide = artSide * if (lod == ArtLod.GLYPH) 0.72f else 0.60f
+    val emblemSide = artSide * if (lod == ArtLod.GLYPH) 0.76f else 0.68f
     val emblemOffset = (artSide - emblemSide) / 2f
     val tint = when (state) {
-        InkState.GHOST, InkState.WANT -> palette.pencil.copy(alpha = 0.75f)
+        InkState.GHOST, InkState.WANT -> palette.pencil.copy(alpha = 0.90f)
         InkState.INKED, InkState.GO_AGAIN -> rarity?.accent() ?: palette.shade
     }
     val sx = emblemSide / vector.viewportWidth
