@@ -73,10 +73,15 @@ jobs:
             pull_request)
               flags="$(bash scripts/ci-changes.sh "$BASE_SHA")"
               if [[ "$SAME_REPO" == true ]]; then
-                gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/pr-body"
-                spec="$(python3 scripts/pr-screenshots.py field --body "$RUNNER_TEMP/pr-body")"
-                if [[ -n "$spec" && "$spec" != auto && "$spec" != none ]]; then
-                  flags="$(sed 's/^web=false$/web=true/' <<< "$flags")"
+                # Evidence requests are advisory to functional path selection.
+                # A bad selector or transient API error must not suppress the normal checks.
+                if gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/pr-body" &&
+                    spec="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$RUNNER_TEMP/pr-body")"; then
+                  if [[ -n "$spec" && "$spec" != auto && "$spec" != none ]]; then
+                    flags="$(sed 's/^web=false$/web=true/' <<< "$flags")"
+                  fi
+                else
+                  echo "::warning::Could not read screenshot selector; retaining normal path-based CI checks." >&2
                 fi
               fi
               printf '%s\n' "$flags"
@@ -396,9 +401,6 @@ jobs:
   verify-browser:
     name: Web E2E (${{ matrix.browser }})
     needs: [changes, build-web-e2e]
-    outputs:
-      screenshot-ready: ${{ steps.screenshot-plan.outputs.ready }}
-      screenshot-base: ${{ steps.screenshot-plan.outputs.base }}
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -455,25 +457,6 @@ jobs:
           path: build/ci-web-e2e/web
       - name: Install Mesa software WebGL and Xvfb libraries
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
-      - name: Select current PR screenshot views
-        id: screenshot-plan
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && matrix.browser == 'chromium'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ needs.changes.outputs.tested_base }}
-        run: |
-          dir="$RUNNER_TEMP/pr-screenshots"
-          mkdir -p "$dir"
-          [[ "$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
-          rc=0
-          views="$(python3 scripts/pr-screenshots.py plan --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --base "$BASE_SHA" --revision "$GITHUB_SHA" --dir "$dir")" || rc=$?
-          if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot request"; exit 0; fi
-          [[ "$rc" == 0 ]] || exit "$rc"
-          echo "base=$BASE_SHA" >> "$GITHUB_OUTPUT"
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-          printf 'TRIPVENTORY_SCREENSHOT_DIR=%s\nTRIPVENTORY_SCREENSHOT_VIEWS=%s\n' "$dir" "$views" >> "$GITHUB_ENV"
       - name: Run PostGIS-backed web E2E
         run: |
           export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/backend -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
@@ -508,7 +491,109 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  capture-evidence:
+    name: Capture PR UI evidence
+    needs: [changes, build-web-e2e]
+    if: needs.changes.outputs.web == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      screenshot-ready: ${{ steps.evidence-upload.outcome == 'success' }}
+      screenshot-base: ${{ steps.screenshot-plan.outputs.base }}
+      render-succeeded: ${{ steps.capture.outcome == 'success' || steps.screenshot-plan.outputs.capture != 'true' }}
+    env:
+      TRIPVENTORY_E2E_BROWSER: chromium
+      TRIPVENTORY_E2E_INCLUDE_TAGS: smoke
+      TRIPVENTORY_E2E_INSTALL_DEPS: "true"
+      TRIPVENTORY_WEB_DIST_DIR: ${{ github.workspace }}/build/ci-web-e2e/web
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Select current PR screenshot views
+        id: screenshot-plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ needs.changes.outputs.tested_base }}
+        run: |
+          start=$SECONDS
+          trap 'echo "seconds=$((SECONDS-start))" >> "$GITHUB_OUTPUT"' EXIT
+          dir="$RUNNER_TEMP/pr-screenshots"
+          mkdir -p "$dir"
+          [[ "$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
+          rc=0
+          views="$(python3 scripts/pr-screenshots.py plan --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --base "$BASE_SHA" --revision "$GITHUB_SHA" --dir "$dir")" || rc=$?
+          if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot request"; exit 0; fi
+          [[ "$rc" == 0 ]] || exit "$rc"
+          echo "base=$BASE_SHA" >> "$GITHUB_OUTPUT"
+          if [[ -n "$views" ]]; then
+            python3 scripts/pr-screenshots.py filters --plan "$dir/plan.json" > "$RUNNER_TEMP/screenshot-filters"
+            echo "capture=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "count=$(jq '.views | length' "$dir/plan.json")" >> "$GITHUB_OUTPUT"
+          printf 'TRIPVENTORY_SCREENSHOT_DIR=%s\nTRIPVENTORY_SCREENSHOT_VIEWS=%s\n' "$dir" "$views" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v5
+        if: steps.screenshot-plan.outputs.capture == 'true'
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Cache pinned Gradle distribution
+        if: steps.screenshot-plan.outputs.capture == 'true'
+        uses: actions/cache@v5
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - name: Cache Playwright browser binaries
+        if: steps.screenshot-plan.outputs.capture == 'true'
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ 'chromium' }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.screenshot-plan.outputs.capture == 'true'
+      - name: Download bundle revision
+        if: steps.screenshot-plan.outputs.capture == 'true'
+        uses: actions/download-artifact@v5
+        with:
+          name: web-e2e-revision
+          path: ${{ runner.temp }}/web-e2e-revision
+      - name: Verify the tested bundle revision
+        if: steps.screenshot-plan.outputs.capture == 'true'
+        run: |
+          actual="$(git rev-parse HEAD)"
+          [[ "$actual" == "$GITHUB_SHA" && "$(cat "$RUNNER_TEMP/web-e2e-revision/web-e2e-revision.txt")" == "$actual" ]] || { echo "Web E2E bundle revision mismatch"; exit 1; }
+      - name: Download prebuilt backend JAR
+        if: steps.screenshot-plan.outputs.capture == 'true'
+        uses: actions/download-artifact@v5
+        with:
+          name: web-e2e-backend-jar
+          path: build/ci-web-e2e/backend
+      - name: Download prebuilt Compose Wasm dist
+        if: steps.screenshot-plan.outputs.capture == 'true'
+        uses: actions/download-artifact@v5
+        with:
+          name: web-e2e-wasm-dist
+          path: build/ci-web-e2e/web
+      - name: Install Mesa software WebGL and Xvfb libraries
+        if: steps.screenshot-plan.outputs.capture == 'true'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
+      - name: Capture only selected smoke scenarios
+        id: capture
+        if: steps.screenshot-plan.outputs.capture == 'true'
+        run: |
+          start=$SECONDS
+          trap 'echo "seconds=$((SECONDS-start))" >> "$GITHUB_OUTPUT"' EXIT
+          export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/backend -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
+          args=()
+          while IFS= read -r method; do args+=(--tests "$method"); done < "$RUNNER_TEMP/screenshot-filters"
+          (( ${#args[@]} > 0 ))
+          bash scripts/run-web-e2e.sh "${args[@]}"
       - uses: actions/upload-artifact@v5
+        id: evidence-upload
         if: ${{ !cancelled() && steps.screenshot-plan.outputs.ready == 'true' }}
         with:
           name: pr-ui-evidence
@@ -517,11 +602,22 @@ jobs:
           overwrite: true
           retention-days: 14
 
+      - name: Summarize screenshot capture
+        if: always()
+        env:
+          PLAN: ${{ steps.screenshot-plan.outcome }}
+          CAPTURE: ${{ steps.capture.outcome }}
+          COUNT: ${{ steps.screenshot-plan.outputs.count }}
+          PLAN_SECONDS: ${{ steps.screenshot-plan.outputs.seconds }}
+          CAPTURE_SECONDS: ${{ steps.capture.outputs.seconds }}
+        run: |
+          printf '## PR UI evidence (separate from functional E2E)\n\n- Plan: %s (%ss)\n- Capture: %s (%ss)\n- Requested images: %s\n' "$PLAN" "${PLAN_SECONDS:-n/a}" "$CAPTURE" "${CAPTURE_SECONDS:-n/a}" "${COUNT:-n/a}" >> "$GITHUB_STEP_SUMMARY"
+
   publish-evidence:
     name: Publish UI evidence to the PR
-    needs: [changes, verify-browser]
+    needs: [changes, capture-evidence]
     # Same-repository PRs only; render job has read-only permissions. Never publish fork artifacts.
-    if: ${{ always() && !cancelled() && needs.verify-browser.outputs.screenshot-ready == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ always() && !cancelled() && needs.capture-evidence.outputs.screenshot-ready == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
     concurrency:
       group: pr-screenshot-write-${{ github.event.pull_request.number }}
       queue: max
@@ -547,11 +643,11 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_SHA: ${{ needs.changes.outputs.tested_base }}
-          SCREENSHOT_BASE: ${{ needs.verify-browser.outputs.screenshot-base }}
+          SCREENSHOT_BASE: ${{ needs.capture-evidence.outputs.screenshot-base }}
           SCREENSHOT_RETRY_ENABLED: "true"
           SCREENSHOT_RETRY_ATTEMPT: "0"
           SCREENSHOT_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          SCREENSHOT_RENDER_SUCCEEDED: ${{ needs.verify-browser.result == 'success' }}
+          SCREENSHOT_RENDER_SUCCEEDED: ${{ needs.capture-evidence.outputs.render-succeeded == 'true' }}
         run: |
           # During rollout, never run the PR's privileged publisher as a fallback.
           if ! grep -Fxq 'PUBLISH_PROTOCOL = 2' scripts/pr-screenshots.py; then
