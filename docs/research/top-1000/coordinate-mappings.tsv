@@ -197,9 +197,13 @@ makli-necropolis	unesco:143	https://whc.unesco.org/en/list/143/	Reviewed recogni
 malbork-castle	unesco:847	https://whc.unesco.org/en/list/847/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point
 manas-national-park	unesco:338	https://whc.unesco.org/en/list/338/maps/	Representative pin at the overlapping Indian Manas wildlife site in Assam, not Bhutan’s Royal Manas or a park-boundary assertion.
 manaus-amazon-theatre	component:1774-002	https://whc.unesco.org/en/list/1774/maps/	Named Teatro Amazonas in Manaus; not the Theatro da Paz component in Belém.
+mapungubwe-hill	component:1099-001	https://whc.unesco.org/en/list/1099/maps/	The pinned landscape point falls at the named archaeological hill; use as representative feature only, not the whole park.
 margravial-opera-house-bayreuth	unesco:1379	https://whc.unesco.org/en/list/1379/	Exact normalized official property title and complete territory set; coordinate reuse only
+marib-temple-of-awwam	component:1700-002	https://whc.unesco.org/en/list/1700/maps/	Awām Temple is the explicitly named component.
 matera-sassi	unesco:670	https://whc.unesco.org/en/list/670/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 matobo-hills	unesco:306	https://whc.unesco.org/en/list/306/	Exact normalized official property title and complete territory set; coordinate reuse only
+megiddo-archaeological-site	component:1108-001	https://whc.unesco.org/en/list/1108/maps/	Explicit named Tel Megiddo component, not the other biblical tels.
+melaka-historic-centre	component:1223-001	https://whc.unesco.org/en/list/1223/maps/	Named Historic City of Melaka component, not George Town or the modern city centroid.
 mer-de-glace	achievement:mont-blanc/mer-de-glace	https://www.montenverstrain.com/en/homepage/	Reviewed achievement territory: Mer de Glace glacier is in France; parent Mont Blanc spans FRA and ITA; reuse glacier point, not the station
 mesa-verde-national-park	unesco:27	https://whc.unesco.org/en/list/27/	Exact normalized official property title and complete territory set; coordinate reuse only
 mir-castle	unesco:625	https://whc.unesco.org/en/list/625/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point
@@ -209,6 +213,9 @@ monte-alban	component:415-002	https://whc.unesco.org/en/list/415/maps/	Reviewed 
 moraine-lake	achievement:banff/moraine-lake	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
 morskie-oko	achievement:tatra/morskie-oko	https://tpn.gov.pl/szlaki-turystyczne/palenica-bialczanska-morskie-oko-i-spacer-wokol-morskiego-oka	Reviewed achievement territory: Morskie Oko is in Poland; parent Tatras spans POL and SVK; reuse existing lake point only
 mostar-old-bridge	unesco:946	https://www.islamicarchitecturalheritage.com/listings/old-bridge-in-mostar#description	WHC representative point lies at Stari Most and agrees with bridge-specific heritage record; pin reuse only, not equivalent property scope or visits
+mount-mulanje	unesco:1201	https://whc.unesco.org/en/list/1201/maps/	Representative property point for the named cultural mountain landscape; not a summit or visit criterion.
+mount-nemrut-statues	unesco:448	https://whc.unesco.org/en/list/448/maps/	Existing inscribed property point is at the hilltop temple-tomb and statue complex.
+mount-triglav	achievement:triglav/summit	https://www.slovenia.info/en/stories/triglav-tips-for-a-safe-and-responsible-ascent	Existing named summit coordinate is a representative point for the peak, not the national park and not achievement or visit credit.
 museum-island-pergamon-museum	unesco:896	https://whc.unesco.org/en/list/896/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 n-royfjord	component:1195-002	https://whc.unesco.org/en/list/1195/maps/	Named WHC component 1195-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 nan-madol	unesco:1503	https://whc.unesco.org/en/list/1503/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence

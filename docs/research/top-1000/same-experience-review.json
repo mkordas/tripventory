@@ -233,9 +233,23 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "moliniere-underwater-sculpture-park",
+    "alternate_ids": [
+      "underwater-sculpture-park"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "mount-pinatubo-crater",
     "alternate_ids": [
       "mount-pinatubo-crater-lake"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "mount-scenery-saba",
+    "alternate_ids": [
+      "saba-mount-scenery"
     ],
     "status": "provisional-same-experience-review"
   },

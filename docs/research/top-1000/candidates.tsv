@@ -3002,7 +3002,7 @@ marakele-national-park	Marakele National Park	ZAF	NATURAL_SITE	nomination:editor
 maramures-merry-cemetery	Maramureș Merry Cemetery	ROU	LANDMARK	nomination:editorial							cultural-site
 mararison-island	Mararison Island	PHL	NATURAL_SITE	nomination:editorial							island-landscape
 maratua-island	Maratua Island	IDN	NATURAL_SITE	nomination:editorial							island-landscape
-marble-caves-general-carrera	Marble Caves General Carrera	CHL	CAVE	nomination:editorial							cave
+marble-caves-general-carrera	Marble Caves General Carrera	CHL	CAVE	https://geositiosdechile.sernageomin.cl/wp-content/uploads/sites/4/2024/05/Libro%20Geositios%20de%20Chile%202024.pdf#page=117							cave
 marble-mountains-da-nang	Marble Mountains Da Nang	VNM	NATURAL_SITE	nomination:editorial							rock-formation
 marcahuasi-stone-forest	Marcahuasi Stone Forest	PER	NATURAL_SITE	nomination:editorial							rock-formation
 mardin-deyrulzafaran-monastery	Mardin Deyrulzafaran Monastery	TUR	LANDMARK	nomination:editorial							monastery
@@ -3014,7 +3014,7 @@ margoon-waterfall	Margoon Waterfall	IRN	NATURAL_SITE	nomination:editorial							
 maria-cristina-falls	Maria Cristina Falls	PHL	NATURAL_SITE	nomination:editorial							waterfall
 maria-island-fossil-cliffs	Maria Island Fossil Cliffs	AUS	NATURAL_SITE	nomination:editorial							cliff
 maria-island-painted-cliffs	Maria Island Painted Cliffs	AUS	NATURAL_SITE	nomination:editorial							cliff
-marib-temple-of-awwam	Marib Temple of Awwam	YEM	LANDMARK	nomination:editorial							ancient-temple
+marib-temple-of-awwam	Marib Temple of Awwam	YEM	LANDMARK	https://whc.unesco.org/en/list/1700/maps/							ancient-temple
 marienfluss-valley	Marienfluss Valley	NAM	NATURAL_SITE	nomination:editorial							valley
 marietas-islands	Marietas Islands	MEX	ISLAND	nomination:editorial							archipelago
 marigot-bay	Marigot Bay	LCA	NATURAL_SITE	nomination:editorial							coastal-landscape
@@ -3102,13 +3102,13 @@ medanos-de-coro	Médanos de Coro	VEN	NATURAL_SITE	nomination:editorial							dun
 medinet-habu	Medinet Habu	EGY	LANDMARK	nomination:editorial							ancient-egypt|ancient-temple
 medjumbe-island	Medjumbe Island	MOZ	NATURAL_SITE	nomination:editorial							island-landscape
 meenakshi-temple	Meenakshi Temple	IND	LANDMARK	nomination:editorial							hindu-temple
-megiddo-archaeological-site	Megiddo Archaeological Site	ISR	LANDMARK	nomination:editorial							ancient-settlement
+megiddo-archaeological-site	Megiddo Archaeological Site	ISR	LANDMARK	https://whc.unesco.org/en/list/1108/maps/							ancient-settlement
 mehrangarh-fort	Mehrangarh Fort	IND	LANDMARK	nomination:editorial							fortress
 meiringspoort-gorge	Meiringspoort Gorge	ZAF	NATURAL_SITE	nomination:editorial							canyon
 meke-crater-lake	Meke Crater Lake	TUR	NATURAL_SITE	nomination:editorial							lake
 meknes-bab-mansour	Meknes Bab Mansour	MAR	LANDMARK	nomination:editorial							architecture
 mekong-delta-cai-rang-floating-market	Mekong Delta Cai Rang Floating Market	VNM	NATURAL_SITE	nomination:editorial							market
-melaka-historic-centre	Melaka Historic Centre	MYS	LANDMARK	nomination:editorial							historic-quarter
+melaka-historic-centre	Melaka Historic Centre	MYS	LANDMARK	https://whc.unesco.org/en/list/1223/maps/							historic-quarter
 melba-gully-glow-worms	Melba Gully Glow Worms	AUS	NATURAL_SITE	nomination:editorial							bioluminescence-site
 melbourne-brighton-bathing-boxes	Melbourne Brighton Bathing Boxes	AUS	LANDMARK	nomination:editorial							architecture
 melbourne-hosier-lane	Melbourne Hosier Lane	AUS	LANDMARK	nomination:editorial							iconic-street
@@ -3352,7 +3352,7 @@ mount-robert-circuit	Mount Robert Circuit	NZL	NATURAL_SITE	nomination:editorial	
 mount-roraima	Mount Roraima	BRA|GUY|VEN	PEAK	catalogue:mount-roraima							mountain-peak
 mount-ruapehu	Mount Ruapehu	NZL	NATURAL_SITE	nomination:editorial							mountain-landform
 mount-rushmore	Mount Rushmore	USA	LANDMARK	catalogue:mount-rushmore							monumental-statue
-mount-scenery-saba	Mount Scenery Saba	BES	NATURAL_SITE	nomination:editorial	Saba Mount Scenery						mountain-peak|volcanic-landform
+mount-scenery-saba	Mount Scenery Saba	BES	NATURAL_SITE	https://www.sabatourism.com/mount-scenery/	Saba Mount Scenery						mountain-peak|volcanic-landform
 mount-semeru	Mount Semeru	IDN	NATURAL_SITE	nomination:editorial							mountain-landform
 mount-sibayak	Mount Sibayak	IDN	NATURAL_SITE	nomination:editorial							mountain-landform
 mount-sinabung	Mount Sinabung	IDN	NATURAL_SITE	nomination:editorial							mountain-landform
@@ -3360,7 +3360,7 @@ mount-sinai	Mount Sinai	EGY	PEAK	catalogue:mount-sinai							mountain-peak
 mount-st-helens	Mount St. Helens	USA	VOLCANO	catalogue:mount-st-helens							volcanic-landform
 mount-tambora	Mount Tambora	IDN	NATURAL_SITE	nomination:editorial							mountain-landform
 mount-tapochau	Mount Tapochau	MNP	NATURAL_SITE	nomination:editorial							mountain-landform
-mount-taranaki	Mount Taranaki	NZL	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
+mount-taranaki	Taranaki Maunga	NZL	VOLCANO	https://www.linz.govt.nz/our-work/new-zealand-geographic-board/place-name-stories/place-names-cooks-voyages	Mount Taranaki|Mount Egmont						mountain-peak|volcanic-landform
 mount-tarawera	Mount Tarawera	NZL	NATURAL_SITE	nomination:editorial							mountain-landform
 mount-toubkal	Mount Toubkal	MAR	NATURAL_SITE	nomination:editorial							mountain-peak
 mount-triglav	Mount Triglav	SVN	PEAK	https://www.slovenia.info/en/stories/triglav-tips-for-a-safe-and-responsible-ascent							mountain-peak

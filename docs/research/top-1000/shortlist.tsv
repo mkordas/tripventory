@@ -1548,14 +1548,14 @@ mar-saba-monastery	Mar Saba Monastery	PSE	LANDMARK	nomination:editorial							mo
 maracana-stadium	Maracanã Stadium	BRA	LANDMARK	nomination:editorial							stadium
 maracas-bay	Maracas Bay	TTO	NATURAL_SITE	nomination:editorial							beach
 maramures-merry-cemetery	Maramureș Merry Cemetery	ROU	LANDMARK	nomination:editorial							cultural-site
-maras-salt-mines	Maras Salt Mines	PER	LANDMARK	https://www.peru.travel/attractions/maras-moray							saltworks
-marble-caves-general-carrera	Marble Caves General Carrera	CHL	CAVE	nomination:editorial							cave
+maras-salt-mines	Maras Salt Mines	PER	LANDMARK	https://whc.unesco.org/en/tentativelists/6412/							saltworks
+marble-caves-general-carrera	Marble Caves General Carrera	CHL	CAVE	https://geositiosdechile.sernageomin.cl/wp-content/uploads/sites/4/2024/05/Libro%20Geositios%20de%20Chile%202024.pdf#page=117							cave
 marble-mountains-da-nang	Marble Mountains Da Nang	VNM	NATURAL_SITE	nomination:editorial							rock-formation
 marcahuasi-stone-forest	Marcahuasi Stone Forest	PER	NATURAL_SITE	nomination:editorial							rock-formation
 mardin-deyrulzafaran-monastery	Mardin Deyrulzafaran Monastery	TUR	LANDMARK	nomination:editorial							monastery
 margarita-playa-el-agua	Margarita Playa El Agua	VEN	NATURAL_SITE	nomination:editorial							beach
 margravial-opera-house-bayreuth	Margravial Opera House Bayreuth	DEU	LANDMARK	https://whc.unesco.org/en/list/1379							opera-house
-marib-temple-of-awwam	Marib Temple of Awwam	YEM	LANDMARK	nomination:editorial							ancient-temple
+marib-temple-of-awwam	Marib Temple of Awwam	YEM	LANDMARK	https://whc.unesco.org/en/list/1700/maps/							ancient-temple
 marietas-islands	Marietas Islands	MEX	ISLAND	nomination:editorial							archipelago
 marigot-bay	Marigot Bay	LCA	NATURAL_SITE	nomination:editorial							coastal-landscape
 marina-bay-sands	Marina Bay Sands	SGP	LANDMARK	catalogue:marina-bay-sands							modern-architecture|observation-deck
@@ -1590,10 +1590,10 @@ mcway-falls	McWay Falls	USA	WATERFALL	https://www.parks.ca.gov/?page_id=578					
 meads-bay	Meads Bay	AIA	NATURAL_SITE	nomination:editorial							beach
 medanos-de-coro	Médanos de Coro	VEN	NATURAL_SITE	nomination:editorial							dune
 meenakshi-temple	Meenakshi Temple	IND	LANDMARK	nomination:editorial							hindu-temple
-megiddo-archaeological-site	Megiddo Archaeological Site	ISR	LANDMARK	nomination:editorial							ancient-settlement
+megiddo-archaeological-site	Megiddo Archaeological Site	ISR	LANDMARK	https://whc.unesco.org/en/list/1108/maps/							ancient-settlement
 mehrangarh-fort	Mehrangarh Fort	IND	LANDMARK	nomination:editorial							fortress
 meiji-shrine	Meiji Jingu	JPN	LANDMARK	https://www.gotokyo.org/en/see-and-do/attractions/index.html	Meiji Shrine						shinto-shrine
-melaka-historic-centre	Melaka Historic Centre	MYS	LANDMARK	nomination:editorial							historic-quarter
+melaka-historic-centre	Melaka Historic Centre	MYS	LANDMARK	https://whc.unesco.org/en/list/1223/maps/							historic-quarter
 melissani-cave	Melissani Cave	GRC	CAVE	nomination:editorial							cave
 melk-abbey	Melk Abbey	AUT	LANDMARK	nomination:editorial							monastery
 mendenhall-glacier	Mendenhall Glacier	USA	NATURAL_SITE	https://www.fs.usda.gov/sites/nfs/files/r10/tongass/publication/MendenhallBrochure2025_0.pdf							glacier
@@ -1705,10 +1705,10 @@ mount-rinjani	Mount Rinjani	IDN	VOLCANO	https://volcano.si.edu/volcanolist_holoc
 mount-robson	Mount Robson	CAN	PEAK	https://bcparks.ca/mount-robson-park/							mountain-peak
 mount-roraima	Mount Roraima	BRA|GUY|VEN	PEAK	catalogue:mount-roraima							mountain-peak
 mount-rushmore	Mount Rushmore	USA	LANDMARK	catalogue:mount-rushmore							monumental-statue
-mount-scenery-saba	Mount Scenery Saba	BES	NATURAL_SITE	nomination:editorial	Saba Mount Scenery						mountain-peak|volcanic-landform
+mount-scenery-saba	Mount Scenery Saba	BES	NATURAL_SITE	https://www.sabatourism.com/mount-scenery/	Saba Mount Scenery						mountain-peak|volcanic-landform
 mount-sinai	Mount Sinai	EGY	PEAK	catalogue:mount-sinai							mountain-peak
 mount-st-helens	Mount St. Helens	USA	VOLCANO	catalogue:mount-st-helens							volcanic-landform
-mount-taranaki	Mount Taranaki	NZL	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
+mount-taranaki	Taranaki Maunga	NZL	VOLCANO	https://www.linz.govt.nz/our-work/new-zealand-geographic-board/place-name-stories/place-names-cooks-voyages	Mount Taranaki|Mount Egmont						mountain-peak|volcanic-landform
 mount-thor	Mount Thor	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/nu/auyuittuq/info/plan/ebauche-plan-draft-plan-2026							cliff|mountain-peak
 mount-toubkal	Mount Toubkal	MAR	NATURAL_SITE	nomination:editorial							mountain-peak
 mount-triglav	Mount Triglav	SVN	PEAK	https://www.slovenia.info/en/stories/triglav-tips-for-a-safe-and-responsible-ascent							mountain-peak
