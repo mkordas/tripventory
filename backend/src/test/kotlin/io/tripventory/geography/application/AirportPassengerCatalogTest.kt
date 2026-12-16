@@ -580,4 +580,97 @@ class AirportPassengerCatalogTest {
         assertTrue(rows.all { it.year == 2025 })
         assertEquals(18_194_768L, rows.sumOf { it.passengers })
     }
+
+    @Test
+    fun scottishAndEurasianPassengerSourcesRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected0 = mapOf(
+            "BRR" to 11_296L,
+            "BEB" to 26_069L,
+            "CAL" to 7_308L,
+            "DND" to 31_556L,
+            "INV" to 805_946L,
+            "ILY" to 31_392L,
+            "KOI" to 137_744L,
+            "SYY" to 100_591L,
+            "LSI" to 308_320L,
+            "TRE" to 9_957L,
+            "WIC" to 8_546L
+        )
+        expected0.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.hial.co.uk/downloads/file/1096/hial-annual-report-and-accounts-2024-2025#page=9", row.source, code)
+        }
+        val expected1 = mapOf(
+            "NQZ" to 9_200_000L
+        )
+        expected1.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.gov.kz/org/transport/press/news/details/1199536?lang=ru", row.source, code)
+        }
+        val expected2 = mapOf(
+            "CIT" to 2_500_000L
+        )
+        expected2.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.gov.kz/org/shymkent-zhol-kolik/press/news/details/1155315?lang=ru", row.source, code)
+        }
+        val expected3 = mapOf(
+            "SGC" to 2_214_034L
+        )
+        expected3.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://www.airport-surgut.ru/company/press-center/news/54972499/", row.source, code)
+        }
+        val expected4 = mapOf(
+            "LED" to 20_700_000L,
+            "DME" to 13_860_000L,
+            "AER" to 12_500_000L,
+            "SVX" to 8_385_000L,
+            "GYD" to 7_640_000L,
+            "RMO" to 6_080_431L,
+            "EVN" to 5_615_789L,
+            "KZN" to 5_380_000L,
+            "KGD" to 5_000_000L,
+            "UFA" to 4_929_715L,
+            "MRV" to 4_600_000L,
+            "KJA" to 4_263_566L,
+            "IKT" to 4_048_738L,
+            "KUF" to 3_570_000L,
+            "MSQ" to 3_025_000L,
+            "TJM" to 2_764_000L,
+            "KHV" to 2_578_000L,
+            "CEK" to 2_160_421L,
+            "DYU" to 2_160_248L,
+            "PEE" to 2_004_861L,
+            "SCO" to 1_700_000L,
+            "OMS" to 1_630_000L,
+            "VOG" to 1_540_000L,
+            "UUS" to 1_460_000L,
+            "ZIA" to 1_426_000L,
+            "MMK" to 1_410_000L,
+            "GUW" to 1_400_000L,
+            "GOJ" to 1_400_000L,
+            "GSV" to 1_064_000L,
+            "BQS" to 1_051_000L,
+            "YKS" to 1_040_000L,
+            "NUX" to 1_036_000L
+        )
+        expected4.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_the_former_Soviet_Union#2025_statistics", row.source, code)
+        }
+        assertEquals(1_478_725L, expected0.values.sum())
+    }
 }
