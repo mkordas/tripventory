@@ -5,6 +5,7 @@ on:
     paths:
       - 'docs/research/top-1000/coordinate-batches/batch-*.json'
       - 'docs/research/top-1000/discover_external_coordinates.py'
+      - 'docs/research/top-1000/discover_wikipedia_coordinates.py'
       - '.github/workflows/top-1000-coordinate-batch.yml'
 permissions:
   contents: read
@@ -17,6 +18,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+      - name: Fetch Wikipedia primary point candidates
+        run: |
+          set -euo pipefail
+          batch=$(find docs/research/top-1000/coordinate-batches -name 'batch-*.json' | sort | tail -1)
+          mkdir -p "$RUNNER_TEMP/coordinate-review"
+          python3 docs/research/top-1000/discover_wikipedia_coordinates.py --batch "$batch" --cache "$RUNNER_TEMP/coordinate-review/wiki-cache" --output "$RUNNER_TEMP/coordinate-review/wikipedia.json" --user-agent 'TripventoryCoordinateResearch/1.0 (https://github.com/mkordas/tripventory)'
       - name: Fetch candidate coordinates for fixed batch
         run: |
           set -euo pipefail
