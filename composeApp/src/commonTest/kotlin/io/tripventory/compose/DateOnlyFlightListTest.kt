@@ -43,4 +43,12 @@ class DateOnlyFlightListTest {
         assertNull(flightHistoryMonth(flight.copy(scheduledDepartureLocal = null)))
         assertNull(flightHistoryMonth(flight.copy(scheduledDepartureLocal = "2020-13-01")))
     }
+
+    @Test
+    fun `history controls stack at large text or narrow content widths`() {
+        assertTrue(flightHistoryControlsInline(350f, 1f))
+        assertTrue(!flightHistoryControlsInline(350f, 2f))
+        assertTrue(!flightHistoryControlsInline(240f, 1f))
+        assertTrue(flightHistoryControlsInline(900f, 2f))
+    }
 }
