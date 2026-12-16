@@ -72,10 +72,27 @@ while IFS= read -r f; do
     catalogue-art/fixtures/*)
       add_shard "fixtures/01"
       ;;
+    .github/workflows/ci.yml)
+      # Reuse the same revision-aware proof as the platform selector.
+      # Only known isolated platform steps can skip the full art sweep.
+      scope=all
+      if [ "$1" != "--stdin" ]; then
+        scope="$(cd "$root" && python3 scripts/ci-workflow-scope.py "$1")" || scope=all
+      fi
+      case "$scope" in
+        "") scope=all ;;
+      esac
+      for group in $scope; do
+        case "$group" in
+          jvm|web|android|ios) ;;
+          *) add_shard "fixtures/01"; add_drawn_canonical_shards; break ;;
+        esac
+      done
+      ;;
     catalogue-art/STYLE.md|catalogue-art/manifest.json|catalogue-art/unesco-metadata.tsv|\
     catalogue-art/places-metadata.json|backend/src/main/resources/catalogue/sets/*|\
     backend/src/main/resources/catalogue/sets-i18n/*|backend/src/main/resources/catalogue/continents-m49.json|\
-    scripts/place-art.sh|scripts/ci-art-shards.sh|.github/workflows/ci.yml|gradle/libs.versions.toml|\
+    scripts/place-art.sh|scripts/ci-art-shards.sh|scripts/ci-workflow-scope.py|gradle/libs.versions.toml|\
     composeApp/src/jvmMain/kotlin/io/tripventory/compose/art/*|\
     shared/src/commonMain/kotlin/io/tripventory/shared/art/*|\
     composeApp/src/commonMain/kotlin/io/tripventory/compose/art/*)
