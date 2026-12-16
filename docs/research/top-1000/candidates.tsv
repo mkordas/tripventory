@@ -2569,7 +2569,7 @@ lahij-copper-craft-quarter	Lahij Copper Craft Quarter	AZE	LANDMARK	nomination:ed
 lahore-fort	Lahore Fort	PAK	LANDMARK	https://whc.unesco.org/en/list/171/							fortress
 lahos-island	Lahos Island	PHL	NATURAL_SITE	nomination:editorial							island-landscape
 lak-lake	Lak Lake	VNM	NATURAL_SITE	nomination:editorial							lake
-lake-abbe	Lake Abbe	DJI	NATURAL_SITE	nomination:editorial							lake
+lake-abbe	Lake Abbe	DJI|ETH	NATURAL_SITE	https://water.igad.int/lakes							lake
 lake-abbe-limestone-chimneys	Lake Abbe Limestone Chimneys	DJI	NATURAL_SITE	nomination:editorial							lake
 lake-abijatta-shalla	Lake Abijatta Shalla	ETH	NATURAL_SITE	nomination:editorial							lake
 lake-afrera	Lake Afrera	ETH	NATURAL_SITE	nomination:editorial							lake
@@ -2607,7 +2607,7 @@ lake-itasy	Lake Itasy	MDG	NATURAL_SITE	nomination:editorial							lake
 lake-kaniere	Lake Kaniere	NZL	NATURAL_SITE	nomination:editorial							lake
 lake-kariba	Lake Kariba	ZWE	NATURAL_SITE	nomination:editorial							lake
 lake-kasudsuran	Lake Kasudsuran	PHL	NATURAL_SITE	nomination:editorial							lake
-lake-kivu	Lake Kivu	RWA	NATURAL_SITE	nomination:editorial							lake
+lake-kivu	Lake Kivu	COD|RWA	NATURAL_SITE	https://www.rema.gov.rw/our-work-1/projects/ldcf-iii-7							lake
 lake-kivu-idjwi-island	Lake Kivu Idjwi Island	COD	NATURAL_SITE	nomination:editorial							island-landscape
 lake-kutubu	Lake Kutubu	PNG	NATURAL_SITE	nomination:editorial							lake
 lake-lalolalo	Lake Lalolalo	WLF	NATURAL_SITE	nomination:editorial							lake
@@ -2631,7 +2631,7 @@ lake-mutanda	Lake Mutanda	UGA	NATURAL_SITE	nomination:editorial							lake
 lake-naivasha	Lake Naivasha	KEN	NATURAL_SITE	nomination:editorial							lake
 lake-naivasha-crescent-island	Lake Naivasha Crescent Island	KEN	NATURAL_SITE	nomination:editorial							island-landscape
 lake-nakuru	Lake Nakuru	KEN	NATURAL_SITE	https://whc.unesco.org/en/list/1060/							lake
-lake-natron	Lake Natron	TZA	NATURAL_SITE	nomination:editorial							lake
+lake-natron	Lake Natron	KEN|TZA	NATURAL_SITE	https://rsis.ramsar.org/RISapp/files/RAM/RAM_059_TZ_en.pdf#page=15							lake
 lake-niassa-mozambique	Lake Niassa Mozambique	MOZ	NATURAL_SITE	nomination:editorial							lake
 lake-nyos	Lake Nyos	CMR	NATURAL_SITE	nomination:editorial							lake
 lake-ohau	Lake Ohau	NZL	NATURAL_SITE	nomination:editorial							lake
@@ -2664,7 +2664,7 @@ lake-te-anau-glowworm-caves	Lake Te Anau Glowworm Caves	NZL	NATURAL_SITE	nominat
 lake-tekapo	Lake Tekapo	NZL	NATURAL_SITE	nomination:editorial							lake
 lake-tekapo-church-of-the-good-shepherd	Lake Tekapo Church of the Good Shepherd	NZL	NATURAL_SITE	nomination:editorial							lake
 lake-tempe	Lake Tempe	IDN	NATURAL_SITE	nomination:editorial							lake
-lake-tengano	Lake Tengano	SLB	NATURAL_SITE	nomination:editorial							lake
+lake-tengano	Lake Tegano	SLB	NATURAL_SITE	https://whc.unesco.org/en/list/854/	Lake Tengano|Lake Tungano						lake
 lake-tengrela-hippos	Lake Tengrela Hippos	BFA	NATURAL_SITE	nomination:editorial							lake
 lake-titicaca	Lake Titicaca	BOL|PER	LANDMARK	catalogue:lake-titicaca							lake
 lake-toba	Lake Toba	IDN	NATURAL_SITE	https://www.unesco.org/en/iggp/toba-caldera-unesco-global-geopark?hub=67817							lake
@@ -2713,7 +2713,7 @@ laswitan-lagoon	Laswitan Lagoon	PHL	NATURAL_SITE	nomination:editorial							lago
 lata-kinjang-waterfall	Lata Kinjang Waterfall	MYS	NATURAL_SITE	nomination:editorial							waterfall
 lau-islands-bay-of-islands	Lau Islands Bay of Islands	FJI	NATURAL_SITE	nomination:editorial							archipelago|bay
 lauca-national-park	Lauca National Park	CHL	PARK	https://www.conaf.cl/parque_nacionales/parque-nacional-lauca/							national-park
-lavaux-chexbres-photo-spot	Lavaux Vineyard Terraces at Chexbres	CHE	LANDMARK	https://www.myswitzerland.com/en-ch/experiences/photo-spot-lavaux/	Lavaux Photo Spot						cultural-landscape
+lavaux-chexbres-photo-spot	Lavaux Vineyard Terraces at Chexbres	CHE	LANDMARK	https://www.montreuxriviera.com/en/P33203/photo-spot-grand-tour-lavaux	Lavaux Photo Spot						cultural-landscape
 lavena-coastal-walk	Lavena Coastal Walk	FJI	NATURAL_SITE	nomination:editorial							scenic-trail
 lawachara-national-park	Lawachara National Park	BGD	PARK	nomination:editorial							national-park|wildlife-site
 lawang-sewu-semarang	Lawang Sewu Semarang	IDN	LANDMARK	nomination:editorial							architecture

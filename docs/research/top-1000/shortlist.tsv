@@ -1370,7 +1370,7 @@ laguna-verde	Laguna Verde	BOL	NATURAL_SITE	nomination:editorial							lake|unusu
 lagunas-altiplanicas	Lagunas Altiplanicas	CHL	NATURAL_SITE	nomination:editorial							lake
 lahij-copper-craft-quarter	Lahij Copper Craft Quarter	AZE	LANDMARK	nomination:editorial							historic-quarter
 lahore-fort	Lahore Fort	PAK	LANDMARK	https://whc.unesco.org/en/list/171/							fortress
-lake-abbe	Lake Abbe	DJI	NATURAL_SITE	nomination:editorial							lake
+lake-abbe	Lake Abbe	DJI|ETH	NATURAL_SITE	https://water.igad.int/lakes							lake
 lake-assal	Lake Assal	DJI	NATURAL_SITE	nomination:editorial							lake
 lake-atitlan	Lake Atitlán	GTM	NATURAL_SITE	nomination:editorial							lake
 lake-bled	Lake Bled	SVN	NATURAL_SITE	https://www.bled.si/en/what-to-see-do/attractions/1/lake-bled/	Blejsko jezero						lake
@@ -1381,13 +1381,13 @@ lake-bunyonyi	Lake Bunyonyi	UGA	NATURAL_SITE	nomination:editorial							lake
 lake-coatepeque	Lake Coatepeque	SLV	NATURAL_SITE	nomination:editorial							lake
 lake-hillier	Lake Hillier	AUS	NATURAL_SITE	nomination:editorial							lake
 lake-kawaguchiko	Lake Kawaguchiko	JPN	NATURAL_SITE	https://www.japan.travel/en/spot/1329/							lake
-lake-kivu	Lake Kivu	RWA	NATURAL_SITE	nomination:editorial							lake
+lake-kivu	Lake Kivu	COD|RWA	NATURAL_SITE	https://www.rema.gov.rw/our-work-1/projects/ldcf-iii-7							lake
 lake-louise	Lake Louise	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/ab/banff/visit/les10-top10/louise							lake
 lake-manyara-national-park	Lake Manyara National Park	TZA	PARK	https://www.tanzaniaparks.go.tz/tourism/visitor-information/tariff							national-park|safari-site
 lake-matheson	Lake Matheson	NZL	NATURAL_SITE	https://www.doc.govt.nz/parks-and-recreation/commercial-operators/west-coast/							lake
 lake-naivasha	Lake Naivasha	KEN	NATURAL_SITE	nomination:editorial							lake
 lake-nakuru	Lake Nakuru	KEN	NATURAL_SITE	https://whc.unesco.org/en/list/1060/							lake
-lake-natron	Lake Natron	TZA	NATURAL_SITE	nomination:editorial							lake
+lake-natron	Lake Natron	KEN|TZA	NATURAL_SITE	https://rsis.ramsar.org/RISapp/files/RAM/RAM_059_TZ_en.pdf#page=15							lake
 lake-o-hara	Lake O'Hara	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/bc/yoho/activ/randonnee-hike/ohara/sentiers-trails							lake
 lake-pukaki	Lake Pukaki	NZL	NATURAL_SITE	nomination:editorial							lake
 lake-retba	Lake Retba	SEN	NATURAL_SITE	nomination:editorial							lake
@@ -1396,7 +1396,7 @@ lake-sevan	Lake Sevan	ARM	NATURAL_SITE	nomination:editorial							lake
 lake-tahoe-emerald-bay	Emerald Bay, Lake Tahoe	USA	NATURAL_SITE	https://visitlaketahoe.com/parks/emerald-bay/							lake
 lake-tana-monasteries	Lake Tana Monasteries	ETH	NATURAL_SITE	nomination:editorial							monastery
 lake-tekapo	Lake Tekapo	NZL	NATURAL_SITE	nomination:editorial							lake
-lake-tengano	Lake Tengano	SLB	NATURAL_SITE	nomination:editorial							lake
+lake-tengano	Lake Tegano	SLB	NATURAL_SITE	https://whc.unesco.org/en/list/854/	Lake Tengano|Lake Tungano						lake
 lake-titicaca	Lake Titicaca	BOL|PER	LANDMARK	catalogue:lake-titicaca							lake
 lake-toba	Lake Toba	IDN	NATURAL_SITE	https://www.unesco.org/en/iggp/toba-caldera-unesco-global-geopark?hub=67817							lake
 lake-tuz	Lake Tuz	TUR	NATURAL_SITE	nomination:editorial							lake
@@ -1423,7 +1423,7 @@ las-vegas-strip	Las Vegas Strip	USA	LANDMARK	nomination:editorial							iconic-s
 lascaux-iv	Lascaux IV	FRA	LANDMARK	https://lascaux.fr/en/visit-lascaux-iv/							archaeological-replica
 lauca-national-park	Lauca National Park	CHL	PARK	https://www.conaf.cl/parque_nacionales/parque-nacional-lauca/							national-park
 lauterbrunnen-valley	Lauterbrunnen Valley	CHE	NATURAL_SITE	nomination:editorial							glacial-valley
-lavaux-chexbres-photo-spot	Lavaux Vineyard Terraces at Chexbres	CHE	LANDMARK	https://www.myswitzerland.com/en-ch/experiences/photo-spot-lavaux/	Lavaux Photo Spot						cultural-landscape
+lavaux-chexbres-photo-spot	Lavaux Vineyard Terraces at Chexbres	CHE	LANDMARK	https://www.montreuxriviera.com/en/P33203/photo-spot-grand-tour-lavaux	Lavaux Photo Spot						cultural-landscape
 lawachara-national-park	Lawachara National Park	BGD	PARK	nomination:editorial							national-park|wildlife-site
 laza-waterfalls	Laza Waterfalls	AZE	WATERFALL	nomination:editorial							waterfall
 le-morne-brabant	Le Morne Brabant	MUS	NATURAL_SITE	https://whc.unesco.org/en/list/1259/							mountain-peak
@@ -1534,7 +1534,7 @@ manarola	Manarola	ITA	LANDMARK	https://whc.unesco.org/en/list/826/							histori
 manas-national-park	Manas National Park	IND	PARK	https://whc.unesco.org/en/list/338/							national-park|wildlife-site
 manasija-monastery	Manasija Monastery	SRB	LANDMARK	nomination:editorial							monastery
 manaslu	Manaslu	NPL	PEAK	catalogue:manaslu							mountain-peak
-manaus-amazon-theatre	Manaus Amazon Theatre	BRA	LANDMARK	nomination:editorial							opera-house
+manaus-amazon-theatre	Manaus Amazon Theatre	BRA	LANDMARK	https://whc.unesco.org/en/list/1774/							opera-house
 mangart-saddle	Mangart Saddle	SVN	NATURAL_SITE	nomination:editorial							mountain-pass
 mangel-halto-reef	Mangel Halto Reef	ABW	NATURAL_SITE	nomination:editorial							coral-reef
 mangystau-bozzhyra	Mangystau Bozzhyra	KAZ	NATURAL_SITE	nomination:editorial							rock-formation
