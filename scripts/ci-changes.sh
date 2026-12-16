@@ -58,7 +58,7 @@ while IFS= read -r f; do
     iosApp/*) jvm=true; ios=true ;;
     composeApp/src/wasmJsMain/*|e2eTest/*) jvm=true; web=true; ui=true ;;
     backend/*) jvm=true; web=true ;;
-    catalogue-art/places/fixtures/*|catalogue-art/fixtures/*|catalogue-art/manifest.json) jvm=true ;;
+    catalogue-art/places/production/*|catalogue-art/fixtures/*|catalogue-art/manifest.json) jvm=true ;;
     catalogue-art/*) ;; # verified by changes (generate-art-registry.py --check) + validate-place-art
     *) all ;;                                                           # unknown: fail safe
   esac
