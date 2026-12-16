@@ -28,4 +28,27 @@ class AirportPassengerRecentSourcesTest {
             rows.getValue("PRN").passengers
         )
     }
+
+    @Test
+    fun beirutAndThreeUsAirportCalendar2025ObservationsRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = listOf(
+            Triple("BEY", 7_011_129L, "https://www.banqueduliban.gov.lb/economicandfinancialdatasub.php?code=1&docId=9&filecode=100"),
+            Triple("BZN", 2_809_419L, "https://bozemanairport.com/blog@p=47/yearend2025"),
+            Triple("PIE", 2_794_235L, "https://fly2pie.com/wp-content/uploads/2026/10/PIEPassengerHistory.pdf#page=1"),
+            Triple("ROC", 2_797_112L, "https://www.rocairport.com/files/mcaa/2025/annual/MCAA%202025%20Annual%20Public%20Authorities%20Report.pdf#page=3")
+        )
+        expected.forEach { (code, passengers, source) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals(source, row.source, code)
+        }
+        assertEquals(3_591_356L + 3_417_030L + 2_743L, rows.getValue("BEY").passengers)
+        assertEquals(
+            listOf(174_038L, 194_876L, 291_976L, 240_468L, 242_492L, 300_278L, 320_746L, 231_379L, 154_028L, 216_782L, 197_012L, 230_160L).sum(),
+            rows.getValue("PIE").passengers
+        )
+    }
 }
