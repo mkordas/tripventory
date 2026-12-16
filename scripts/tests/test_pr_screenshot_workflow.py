@@ -272,6 +272,8 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         body = json.loads(self.state.read_text())["comments"][0]["body"]
         self.assertIn("Status: Pending", body)
         self.assertIn("old.png", body)
+        self.assertIn("Previous evidence: Published", body)
+        self.assertNotIn("Status: Published", body)
         self.assertIn("pr-screenshot-run: 2", body)
         self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "false"
         self.env["GITHUB_RUN_ID"] = "1"
@@ -290,6 +292,36 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.env["GITHUB_RUN_ID"] = "3"
         self.command("/screenshots flights")
         self.assertNotIn("old.png", json.loads(self.state.read_text())["comments"][0]["body"])
+
+    def test_refresh_preserves_images_when_merge_bundle_becomes_ready(self):
+        directory = self.command("/screenshots flights mobile")
+        plan = json.loads((directory / "plan.json").read_text())
+        state = json.loads(self.state.read_text())
+        pending = state["comments"][0]["body"]
+        published = pending.split("\n<!-- pr-screenshot-refresh -->")[0]
+        published += f"\nTested branch HEAD: {HEAD}\n**Status: Published**\n![flight-list-phone](https://example.invalid/old.png)"
+        state["comments"][0]["body"] = published
+        state["ready_artifacts"] = ["web-e2e-revision", "web-e2e-backend-jar", "web-e2e-wasm-dist"]
+        self.data = state
+        self.env["GITHUB_RUN_ID"] = "2"
+        directory = self.command()
+        next_plan = json.loads((directory / "plan.json").read_text())
+        self.assertNotEqual(plan["key"], next_plan["key"])
+        self.assertIn("merge", next_plan)
+        body = json.loads(self.state.read_text())["comments"][0]["body"]
+        self.assertIn("old.png", body)
+        self.assertIn("Tested branch HEAD: " + HEAD, body)
+        self.assertIn("pr-screenshot-target: " + next_plan["key"], body)
+        self.assertNotIn("pr-screenshot-target: " + plan["key"], body)
+        self.assertIn("Previous evidence: Published", body)
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "false"
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        failed = json.loads(self.state.read_text())["comments"][0]["body"]
+        self.assertIn("Status: Failed", failed)
+        self.assertIn("old.png", failed)
+        self.assertNotIn("Status: Published", failed)
 
     def test_terminal_failure_ignores_changed_selector_and_completed_comment(self):
         directory = self.command("/screenshots flights mobile")
@@ -374,6 +406,9 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("steps.head-cache.outputs.hit != 'true'", renderer)
         self.assertNotIn("cancel-in-progress: true", renderer)
         self.assertIn("report-failure:", caller)
+        self.assertIn("Report request artifact upload failure", caller)
+        self.assertIn("failure() && steps.request.outputs.refresh == 'true'", caller)
+        self.assertIn('publish-evidence.sh "$RUNNER_TEMP/pr-head-plan"', caller)
         self.assertIn("needs.publish.result != 'success'", caller)
         self.assertIn("Summarize screenshot planning", caller)
         self.assertIn("Summarize screenshot rendering", renderer)
