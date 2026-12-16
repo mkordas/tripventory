@@ -2773,7 +2773,7 @@ Forty disjoint drawing batches, all P0 and all blocked by TV-890 (golden set, af
 - **Verify:** Focused route/layout and existing navigation/Quick Capture tests; web smoke including root-to-detail/back and direct-link paths; V3 current-head captures for flight/place detail and representative root/wide states, independent HIGH design verdict.
 
 ### TV-895 - Simplify crowded collectible cards with progressive disclosure
-**PLANNED** · Med · M · P1 · Depends: TV-894 · Lanes: compose-ui/country-cards, compose-ui/airport-previews, compose-ui/explore/collections
+**PLANNED** · Med · M · P1 · Depends: TV-235 · Lanes: compose-ui/country-cards, compose-ui/airport-previews, compose-ui/explore/collections
 - **Contract:** [PRODUCT_PRINCIPLES §5.2](../architecture/PRODUCT_PRINCIPLES.md#52-visual-composition-and-interaction-craft).
 - **Spec:** Keep identity, rarity, visit status, safety warnings and primary actions visible. Move secondary country facts and definition configuration, rare airport collector detail and UNESCO breakdown behind accessible inline disclosures. Preserve complete entity detail, counts and existing actions; no API or domain changes.
 - **Accept:** Phone-first default cards, accessible 48 dp disclosure controls, per-entity state, no hidden warnings, no loss of taxonomy or statistics; retain existing compact Memory Hunt and search rows.
