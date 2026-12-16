@@ -106,7 +106,9 @@ enum class PlaceArtAccentHue(val key: String, val wireId: Int, val lightArgb: Lo
     AMBER("amber", 12, 0xFFD4881CL, 0xFFF0AD42L),
     FOREST("forest", 13, 0xFF286648L, 0xFF49936EL),
     COPPER("copper", 14, 0xFFB8653BL, 0xFFDA885EL),
-    ICE("ice", 15, 0xFF7CA6C4L, 0xFFA8D0EBL);
+    ICE("ice", 15, 0xFF7CA6C4L, 0xFFA8D0EBL),
+    UMBER("umber", 16, 0xFF69503EL, 0xFF89715BL),
+    BRICK("brick", 17, 0xFF934D3BL, 0xFFC17A60L);
 
     companion object {
         val CANONICAL_ATLAS_KEYS: Set<String> = setOf(
