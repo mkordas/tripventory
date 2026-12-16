@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,7 +79,8 @@ fun AirportExplorerPanel(
 
     var collectorView by remember(accountNamespace) { mutableStateOf<Pair<AirportSnapshotEntryDto, AirportCounters?>?>(null) }
     val identifier = selected?.lookupIdentifier
-    LaunchedEffect(identifier, collector) {
+    val catalogueRevision = collector?.catalogue?.revision?.collectAsState()?.value
+    LaunchedEffect(identifier, collector, catalogueRevision) {
         collectorView = null
         val id = selected?.geoEntityId
         if (collector != null && id != null) {
@@ -282,10 +284,24 @@ private fun AirportProfileHeader(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             maxItemsInEachRow = if (wide) 2 else 1
         ) {
-            AirportIdentityCard(profile, collectorView, onOpenUrl,
+            AirportIdentityCard(profile, onOpenUrl,
                 modifier = if (wide) Modifier.width(identityWidth).fillMaxRowHeight() else Modifier.fillMaxWidth())
             AirportWeatherCard(profile.weather, airport.latitude, airport.longitude,
                 modifier = if (wide) Modifier.width(weatherWidth).fillMaxRowHeight() else Modifier.fillMaxWidth(), expandedLayout = wide)
+        }
+    }
+    // Reference data may arrive after the profile. Keep variable-height collection details
+    // out of the equal-height identity/weather pair, regardless of catalogue timing.
+    collectorView?.let { (entry, counters) ->
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier.fillMaxWidth().testTag("airport-profile-collector")
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AirportRarityBadge(entry)
+                AirportCollectorDetails(entry, counters)
+            }
         }
     }
 }
@@ -294,7 +310,6 @@ private fun AirportProfileHeader(
 @Composable
 private fun AirportIdentityCard(
     profile: AirportProfileDto,
-    collectorView: Pair<AirportSnapshotEntryDto, AirportCounters?>?,
     onOpenUrl: (String) -> Unit,
     modifier: Modifier
 ) {
@@ -341,10 +356,6 @@ private fun AirportIdentityCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            collectorView?.let { (entry, counters) ->
-                AirportRarityBadge(entry)
-                AirportCollectorDetails(entry, counters, Modifier.testTag("airport-profile-collector"))
-            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 profile.mapUrl?.let { url ->
                     OutlinedButton(onClick = { onOpenUrl(url) }) { Text(strings.text(UiTextAviation.AIRPORT_MAP)) }

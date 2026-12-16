@@ -35,4 +35,20 @@ class DateOnlyFlightListTest {
         assertEquals(listOf("new", "old"), merged.map { it.id })
         assertEquals("LH1", merged.first().flightNumber)
     }
+    @Test
+    fun `history groups date only flights and actual local departure months without inventing dates`() {
+        val flight = dto("a", "2020-12-31").toSavedOption()
+        assertEquals("2020-12", flightHistoryMonth(flight))
+        assertEquals("2021-01", flightHistoryMonth(flight.copy(actualDepartureLocal = "2021-01-01T00:05")))
+        assertNull(flightHistoryMonth(flight.copy(scheduledDepartureLocal = null)))
+        assertNull(flightHistoryMonth(flight.copy(scheduledDepartureLocal = "2020-13-01")))
+    }
+
+    @Test
+    fun `history controls stack at large text or narrow content widths`() {
+        assertTrue(flightHistoryControlsInline(350f, 1f))
+        assertTrue(!flightHistoryControlsInline(350f, 2f))
+        assertTrue(!flightHistoryControlsInline(240f, 1f))
+        assertTrue(flightHistoryControlsInline(900f, 2f))
+    }
 }

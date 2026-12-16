@@ -41,10 +41,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
+
+/** Availability of both saved-flight sources; an empty list is not proof of an empty history. */
+internal enum class FlightHistoryAvailability {
+    LOADING, READY, CACHED, PARTIAL, UNAVAILABLE;
+
+    val hasKnownTotal: Boolean get() = this == READY || this == CACHED
+}
 
 /**
  * The account-scoped session behind [App]: server reads, the add-flight search, the offline queue and flight
@@ -63,6 +72,10 @@ internal class AppSessionController(
     private val strings: () -> UiStrings,
     private val airportFallback: suspend (String) -> List<AirportOption> = { emptyList() }
 ) {
+    private var timedHistoryKnown = cachedFlightsOrNull() != null
+    private var dateOnlyHistoryKnown = cachedDateOnlyFlightsOrNull() != null
+    private val historyLoadMutex = Mutex()
+    private val _flightHistoryAvailability = MutableStateFlow(cachedHistoryAvailability())
     private val _state = MutableStateFlow(initialFlightState())
     private val _dashboard = MutableStateFlow(initialDashboard())
     private val _flightStats = MutableStateFlow(initialFlightStats())
@@ -71,6 +84,7 @@ internal class AppSessionController(
     private val _selectedRecapYear = MutableStateFlow<Int?>(null)
 
     val state: StateFlow<AddFlightState> = _state.asStateFlow()
+    val flightHistoryAvailability: StateFlow<FlightHistoryAvailability> = _flightHistoryAvailability.asStateFlow()
     val dashboard: StateFlow<DashboardUiState> = _dashboard.asStateFlow()
     val flightStats: StateFlow<FlightStatisticsUiState> = _flightStats.asStateFlow()
     val pendingMutations: StateFlow<List<PendingMutation>> = _pendingMutations.asStateFlow()
@@ -81,11 +95,21 @@ internal class AppSessionController(
     private var destinationSearchJob: Job? = null
     private var flightSearchJob: Job? = null
 
-    private fun cachedFlights(): List<FlightActivityDto> =
-        readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
+    private fun cachedFlightsOrNull(): List<FlightActivityDto>? =
+        readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
 
-    private fun cachedDateOnlyFlights(): List<DateOnlyFlightDto> =
-        readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())).orEmpty()
+    private fun cachedDateOnlyFlightsOrNull(): List<DateOnlyFlightDto>? =
+        readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()))
+
+    private fun cachedFlights(): List<FlightActivityDto> = cachedFlightsOrNull().orEmpty()
+
+    private fun cachedDateOnlyFlights(): List<DateOnlyFlightDto> = cachedDateOnlyFlightsOrNull().orEmpty()
+
+    private fun cachedHistoryAvailability(): FlightHistoryAvailability = when {
+        timedHistoryKnown && dateOnlyHistoryKnown -> FlightHistoryAvailability.CACHED
+        timedHistoryKnown || dateOnlyHistoryKnown -> FlightHistoryAvailability.PARTIAL
+        else -> FlightHistoryAvailability.LOADING
+    }
 
     private fun initialFlightState(): AddFlightState {
         val saved = mergeSavedFlights(cachedFlights(), cachedDateOnlyFlights())
@@ -116,6 +140,9 @@ internal class AppSessionController(
      */
     suspend fun start() = coroutineScope {
         close() // searches started under the previous user's token
+        timedHistoryKnown = cachedFlightsOrNull() != null
+        dateOnlyHistoryKnown = cachedDateOnlyFlightsOrNull() != null
+        _flightHistoryAvailability.value = cachedHistoryAvailability()
         _state.value = initialFlightState()
         _selectedRecapYear.value = null
         _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.AccountReset)
@@ -204,21 +231,35 @@ internal class AppSessionController(
             }
     }
 
-    suspend fun loadMyFlights() {
-        runCatching { flightApi.myFlights() }
-            .onSuccess { flights ->
-                readCache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), flights)
-                // Date-only flights are best effort: a failure here must not hide the timed flights.
-                val dateOnly = runCatching { flightApi.myDateOnlyFlights() }.getOrNull()
-                    ?.also { readCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), it) }
-                    ?: cachedDateOnlyFlights()
-                dispatch(FlightsLoaded(mergeSavedFlights(flights, dateOnly)))
+    suspend fun loadMyFlights() = historyLoadMutex.withLock {
+        if (_flightHistoryAvailability.value == FlightHistoryAvailability.UNAVAILABLE) {
+            _flightHistoryAvailability.value = FlightHistoryAvailability.LOADING
+        }
+        // Each source is independent; a failed refresh must not erase the other source or its cached rows.
+        val timed = runCatching { flightApi.myFlights() }.onFailure { if (it is CancellationException) throw it }
+        val dates = runCatching { flightApi.myDateOnlyFlights() }.onFailure { if (it is CancellationException) throw it }
+        timed.getOrNull()?.let { flights ->
+            readCache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), flights)
+            timedHistoryKnown = true
+        }
+        dates.getOrNull()?.let { flights ->
+            readCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), flights)
+            dateOnlyHistoryKnown = true
+        }
+        _state.update { current ->
+            val timedRows = timed.getOrNull()?.map { it.toSavedOption() } ?: current.savedFlights.filterNot { it.dateOnly }
+            val dateRows = dates.getOrNull()?.map { it.toSavedOption() } ?: current.savedFlights.filter { it.dateOnly }
+            val rows = if (dateRows.isEmpty()) timedRows else (timedRows + dateRows).sortedByDescending {
+                (it.actualDepartureLocal ?: it.scheduledDepartureLocal).orEmpty().take(10)
             }
-            .onFailure {
-                if (_state.value.savedFlights.isEmpty()) {
-                    dispatch(OperationFailed(strings().text(UiText.GENERIC_ERROR)))
-                }
-            }
+            AddFlightReducer.reduce(current, FlightsLoaded(rows))
+        }
+        _flightHistoryAvailability.value = when {
+            timed.isSuccess && dates.isSuccess -> FlightHistoryAvailability.READY
+            timedHistoryKnown && dateOnlyHistoryKnown -> FlightHistoryAvailability.CACHED
+            timedHistoryKnown || dateOnlyHistoryKnown || _state.value.savedFlights.isNotEmpty() -> FlightHistoryAvailability.PARTIAL
+            else -> FlightHistoryAvailability.UNAVAILABLE
+        }
     }
 
     fun onOriginChanged(value: String) {
