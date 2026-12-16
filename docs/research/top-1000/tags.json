@@ -219,5 +219,15 @@
   "stupa": "Named Buddhist stupa, chorten or equivalent relic monument; does not by itself imply an active temple.",
   "obelisk": "Named monumental obelisk as the visitor subject.",
   "historic-cemetery": "Named historic cemetery or commemorative burial ground; not automatically an ancient necropolis.",
-  "polar-geography": "Named geographical polar feature or point; does not assert physical access or expedition completion."
+  "polar-geography": "Named geographical polar feature or point; does not assert physical access or expedition completion.",
+  "defensive-wall": "Named defensive wall or fortification line, not necessarily an urban wall.",
+  "pagoda": "Named East or Southeast Asian pagoda as the visitor subject; a tower form is not automatically a stupa or a functioning temple.",
+  "historic-house": "Named historic residence, mansion or coherent residential ensemble as the visitor subject.",
+  "civic-building": "Named civic or governmental building as the subject of the visit, without implying interior access.",
+  "zoo-aquarium": "Named zoo or aquarium as a visitor subject; does not assert wild wildlife observation or conservation status.",
+  "sandbar": "Named sandbar or tidal sand spit as the visitor subject; access may be tidal or seasonal.",
+  "spring": "Named natural freshwater or mineral spring; geothermal identity requires separate evidence.",
+  "strait": "Named strait, channel or marine passage as the visitor subject; not a terrestrial mountain pass.",
+  "geographic-corridor": "Named geographic corridor as a landscape subject; no implication of a bounded attraction or access.",
+  "religious-school": "Named historic religious educational institution such as a madrasa as the visitor subject; not automatically a temple."
 }

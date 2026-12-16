@@ -175,7 +175,8 @@
     "geothermal-feature"
   ],
   "hot-spring": [
-    "geothermal-feature"
+    "geothermal-feature",
+    "spring"
   ],
   "ice-cave": [
     "ice-feature",
@@ -629,7 +630,7 @@
     "cultural-site"
   ],
   "city-walls": [
-    "defensive-architecture"
+    "defensive-wall"
   ],
   "stepwell": [
     "water-infrastructure",
@@ -646,5 +647,37 @@
   ],
   "polar-geography": [
     "natural-wonder"
+  ],
+  "defensive-wall": [
+    "defensive-architecture"
+  ],
+  "pagoda": [
+    "sacred-architecture"
+  ],
+  "historic-house": [
+    "architecture",
+    "cultural-site"
+  ],
+  "civic-building": [
+    "architecture"
+  ],
+  "zoo-aquarium": [
+    "recreation-site"
+  ],
+  "sandbar": [
+    "shore-feature"
+  ],
+  "spring": [
+    "water-feature"
+  ],
+  "strait": [
+    "water-feature"
+  ],
+  "geographic-corridor": [
+    "natural-wonder"
+  ],
+  "religious-school": [
+    "sacred-architecture",
+    "cultural-site"
   ]
 }

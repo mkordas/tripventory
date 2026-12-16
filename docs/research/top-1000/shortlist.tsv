@@ -66,7 +66,7 @@ aleppo-citadel	Aleppo Citadel	SYR	LANDMARK	nomination:editorial							fortress
 ales-stenar	Ales Stenar	SWE	LANDMARK	nomination:editorial							megalithic-site
 aletsch-glacier	Aletsch Glacier	CHE	NATURAL_SITE	nomination:editorial							glacier
 alexander-nevsky-cathedral-sofia	Alexander Nevsky Cathedral Sofia	BGR	LANDMARK	nomination:editorial							cathedral
-alexandria-bibliotheca	Bibliotheca Alexandrina	EGY	LANDMARK	https://www.bibalex.org/en/Page/visits	Alexandria Bibliotheca						historic-library
+alexandria-bibliotheca	Bibliotheca Alexandrina	EGY	LANDMARK	https://www.bibalex.org/en/Page/visits	Alexandria Bibliotheca						architecture
 algar-do-carvao	Algar do Carvão	PRT	NATURAL_SITE	nomination:editorial							cave
 alhambra	Alhambra	ESP	LANDMARK	catalogue:alhambra							palace
 alinja-castle	Alinja Castle	AZE	LANDMARK	nomination:editorial							castle
@@ -3070,7 +3070,7 @@ wai-o-tapu	Wai-O-Tapu	NZL	NATURAL_SITE	nomination:editorial							geothermal-fea
 waimea-canyon	Waimea Canyon	USA	NATURAL_SITE	nomination:editorial							canyon
 waitomo	Waitomo Glowworm Caves	NZL	CAVE	catalogue:waitomo							bioluminescence-site
 wakatobi-national-park	Wakatobi National Park	IDN	PARK	nomination:editorial							coral-reef|dive-site|national-park
-wakhan-corridor	Wakhan Corridor	AFG	NATURAL_SITE	nomination:editorial							mountain-landform
+wakhan-corridor	Wakhan Corridor	AFG	NATURAL_SITE	nomination:editorial							geographic-corridor
 wakhan-valley	Wakhan Valley	TJK	NATURAL_SITE	nomination:editorial							valley
 warsaw-royal-castle	Warsaw Royal Castle	POL	LANDMARK	nomination:editorial							palace
 washington-monument	Washington Monument	USA	LANDMARK	https://www.nps.gov/wamo/index.htm							monument
