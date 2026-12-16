@@ -565,7 +565,7 @@ black-river-morass	Black River Morass	JAM	NATURAL_SITE	nomination:editorial					
 blackdown-tableland-national-park	Blackdown Tableland National Park	AUS	NATURAL_SITE	nomination:editorial							national-park
 blagaj-tekke	Blagaj Tekke	BIH	LANDMARK	nomination:editorial							monastery
 blanche-marie-falls	Blanche Marie Falls	SUR	NATURAL_SITE	nomination:editorial							waterfall
-blarney-castle	Blarney Castle	IRL	LANDMARK	nomination:editorial							castle
+blarney-castle	Blarney Castle	IRL	LANDMARK	https://www.discoverireland.ie/cork/blarney-castle-and-gardens							castle
 bled-castle	Bled Castle	SVN	LANDMARK	nomination:editorial							castle
 bloody-bay-wall-little-cayman	Bloody Bay Wall Little Cayman	CYM	NATURAL_SITE	nomination:editorial							dive-site
 blouberg-nature-reserve	Blouberg Nature Reserve	ZAF	NATURAL_SITE	nomination:editorial							protected-area
@@ -729,7 +729,7 @@ burias-island-animasola	Burias Island Animasola	PHL	NATURAL_SITE	nomination:edit
 burj-al-arab	Burj Al Arab	ARE	LANDMARK	nomination:editorial							skyscraper
 burj-khalifa	Burj Khalifa	ARE	LANDMARK	catalogue:burj-khalifa							engineering|observation-deck|skyscraper
 burnt-mountain-damaraland	Burnt Mountain Damaraland	NAM	NATURAL_SITE	nomination:editorial							rock-formation
-burren-poulnabrone-dolmen	Burren Poulnabrone Dolmen	IRL	NATURAL_SITE	nomination:editorial							dolmen|prehistoric-site
+burren-poulnabrone-dolmen	Burren Poulnabrone Dolmen	IRL	NATURAL_SITE	https://heritageireland.ie/unguided-sites/poulnabrone-portal-tomb/							dolmen|prehistoric-site
 busanga-plains	Busanga Plains	ZMB	NATURAL_SITE	nomination:editorial							grassland|safari-site
 bushrangers-bay	Bushrangers Bay	AUS	NATURAL_SITE	nomination:editorial							bay
 busselton-jetty	Busselton Jetty	AUS	NATURAL_SITE	nomination:editorial							maritime-infrastructure
@@ -1020,7 +1020,7 @@ clarens-sandstone-cliffs	Clarens sandstone cliffs	ZAF	NATURAL_SITE	nomination:ed
 clay-cliffs-omarama	Clay Cliffs Omarama	NZL	NATURAL_SITE	nomination:editorial							cliff
 cleland-wildlife-park	Cleland Wildlife Park	AUS	NATURAL_SITE	nomination:editorial							zoo-aquarium
 cleopatra-spring-siwa	Cleopatra Spring Siwa	EGY	NATURAL_SITE	nomination:editorial							spring
-cliffs-of-moher	Cliffs of Moher	IRL	NATURAL_SITE	nomination:editorial							coastal-cliff
+cliffs-of-moher	Cliffs of Moher	IRL	NATURAL_SITE	https://www.discoverireland.ie/clare/car-free-cliffs-of-moher-lahinch							coastal-cliff
 clifton-beaches	Clifton Beaches	ZAF	NATURAL_SITE	nomination:editorial							beach
 cloud-9-reef-fiji	Cloud 9 Reef Fiji	FJI	NATURAL_SITE	nomination:editorial							coral-reef
 cloud-forest-abr	Cloud Forest Abr	IRN	NATURAL_SITE	nomination:editorial							forest
@@ -1042,7 +1042,7 @@ coffee-bay	Coffee Bay	ZAF	NATURAL_SITE	nomination:editorial							bay
 coffin-bay-national-park	Coffin Bay National Park	AUS	NATURAL_SITE	nomination:editorial							national-park
 coiba-national-park	Coiba National Park	PAN	NATURAL_SITE	https://whc.unesco.org/en/list/1138/	Coiba National Park and its Special Zone of Marine Protection						marine-protected-area|national-park
 col-des-b-ufs	Col des Bœufs	REU	NATURAL_SITE	nomination:editorial							mountain-pass
-colca-canyon	Colca Canyon	PER	NATURAL_SITE	nomination:editorial							canyon
+colca-canyon	Colca Canyon	PER	NATURAL_SITE	https://www.peru.travel/attractions/colca-canyon							canyon
 colo-i-suva-forest	Colo i Suva Forest	FJI	NATURAL_SITE	nomination:editorial							forest
 cologne-cathedral	Cologne Cathedral	DEU	LANDMARK	catalogue:cologne-cathedral							cathedral
 colombier-beach	Colombier Beach	BLM	NATURAL_SITE	nomination:editorial							beach
@@ -1244,7 +1244,7 @@ dholavira	Dholavira	IND	LANDMARK	https://whc.unesco.org/en/list/1645/							anci
 diamond-beach	Diamond Beach	ISL	NATURAL_SITE	nomination:editorial							beach
 diamond-beach-nusa-penida	Diamond Beach Nusa Penida	IDN	NATURAL_SITE	nomination:editorial							beach
 diamond-falls	Diamond Falls	LCA	NATURAL_SITE	nomination:editorial							waterfall
-diamond-hill-connemara	Diamond Hill Connemara	IRL	NATURAL_SITE	nomination:editorial							mountain-peak
+diamond-hill-connemara	Diamond Hill Connemara	IRL	NATURAL_SITE	https://www.discoverireland.ie/galway/diamond-hill							mountain-peak
 diamond-lake-wanaka	Diamond Lake Wanaka	NZL	NATURAL_SITE	nomination:editorial							lake
 diamond-rock-martinique	Diamond Rock Martinique	MTQ	NATURAL_SITE	nomination:editorial							rock-formation
 dian-fossey-karisoke	Dian Fossey Karisoke	RWA	NATURAL_SITE	nomination:editorial							cultural-site
@@ -1259,7 +1259,7 @@ dilmun-burial-mounds	Dilmun Burial Mounds	BHR	LANDMARK	https://whc.unesco.org/en
 dilwara-temples	Dilwara Temples	IND	LANDMARK	nomination:editorial							jain-temple
 dinant-citadel	Dinant Citadel	BEL	LANDMARK	nomination:editorial							fortress
 dinder-national-park	Dinder National Park	SDN	NATURAL_SITE	nomination:editorial							national-park
-dingle-slea-head	Dingle Slea Head	IRL	NATURAL_SITE	nomination:editorial							headland
+dingle-slea-head	Dingle Slea Head	IRL	NATURAL_SITE	https://www.discoverireland.ie/kerry/car-free-slea-head-dingle							headland
 diosso-gorge	Diosso Gorge	COG	NATURAL_SITE	nomination:editorial							canyon
 dip-falls	Dip Falls	AUS	NATURAL_SITE	nomination:editorial							waterfall
 diriyah-at-turaif	Diriyah At-Turaif	SAU	LANDMARK	nomination:editorial							historic-quarter
@@ -1302,7 +1302,7 @@ dougga-ruins	Dougga Ruins	TUN	LANDMARK	nomination:editorial							archaeology
 douglas-apsley-national-park	Douglas Apsley National Park	AUS	NATURAL_SITE	nomination:editorial							national-park
 douiret-berber-village	Douiret Berber Village	TUN	LANDMARK	nomination:editorial							historic-village
 douz-sahara-dunes	Douz Sahara Dunes	TUN	NATURAL_SITE	nomination:editorial							dune
-downpatrick-head	Downpatrick Head	IRL	NATURAL_SITE	nomination:editorial							headland
+downpatrick-head	Downpatrick Head	IRL	NATURAL_SITE	https://www.discoverireland.ie/mayo/downpatrick-head							headland
 dragon-s-back	Dragon's Back	HKG	NATURAL_SITE	nomination:editorial	Dragon's Back Ridge						mountain-ridge
 dragon-s-back-ridge	Dragon's Back Ridge	HKG	NATURAL_SITE	nomination:editorial							mountain-ridge
 drakensberg-amphitheatre	Drakensberg Amphitheatre	ZAF	NATURAL_SITE	nomination:editorial							cliff
@@ -1321,7 +1321,7 @@ ducie-atoll	Ducie Atoll	PCN	NATURAL_SITE	nomination:editorial							atoll
 dudhsagar-falls	Dudhsagar Falls	IND	WATERFALL	nomination:editorial							waterfall
 duiker-island	Duiker Island	ZAF	NATURAL_SITE	nomination:editorial							island-landscape
 dumaguete-apo-island	Dumaguete Apo Island	PHL	NATURAL_SITE	nomination:editorial							island-landscape
-dun-aonghasa	Dún Aonghasa	IRL	LANDMARK	nomination:editorial							fortress
+dun-aonghasa	Dún Aonghasa	IRL	LANDMARK	https://heritageireland.ie/visit/places-to-visit/dun-aonghasa/							fortress
 dunajec-gorge	Dunajec Gorge	POL	NATURAL_SITE	nomination:editorial							canyon
 dunas-de-bani	Dunas de Baní	DOM	NATURAL_SITE	nomination:editorial							dune
 dune-45	Dune 45	NAM	NATURAL_SITE	nomination:editorial							dune
@@ -1329,7 +1329,7 @@ dunedin-railway-station	Dunedin Railway Station	NZL	LANDMARK	nomination:editoria
 dunedin-tunnel-beach	Dunedin Tunnel Beach	NZL	DESERT	nomination:editorial							beach
 dungonab-bay	Dungonab Bay	SDN	NATURAL_SITE	nomination:editorial							bay
 dunn-s-river-falls	Dunn's River Falls	JAM	NATURAL_SITE	nomination:editorial							waterfall
-dunquin-pier	Dunquin Pier	IRL	NATURAL_SITE	nomination:editorial							coastal-landscape
+dunquin-pier	Dunquin Pier	IRL	NATURAL_SITE	https://www.discoverireland.ie/kerry/ce-dhun-chaoin-dunquin-pier							coastal-landscape
 duomo-florence	Florence Cathedral	ITA	LANDMARK	catalogue:duomo-florence							cathedral
 durham-cathedral	Durham Cathedral	GBR	LANDMARK	https://whc.unesco.org/en/list/370/							cathedral
 durmitor-black-lake	Durmitor Black Lake	MNE	NATURAL_SITE	nomination:editorial							lake
@@ -1593,7 +1593,7 @@ gansbaai-shark-waters	Gansbaai Shark Waters	ZAF	NATURAL_SITE	nomination:editoria
 gantheaume-point	Gantheaume Point	AUS	NATURAL_SITE	nomination:editorial							headland
 ganvie-stilt-village	Ganvie Stilt Village	BEN	LANDMARK	nomination:editorial							historic-quarter
 gao-tomb-of-askia	Gao Tomb of Askia	MLI	LANDMARK	nomination:editorial							archaeological-tomb
-gap-of-dunloe	Gap of Dunloe	IRL	NATURAL_SITE	nomination:editorial							mountain-pass
+gap-of-dunloe	Gap of Dunloe	IRL	NATURAL_SITE	https://www.discoverireland.ie/kerry/gap-of-dunloe							mountain-pass
 garden-of-the-sleeping-giant	Garden of the Sleeping Giant	FJI	NATURAL_SITE	nomination:editorial							botanical-garden
 gardens-by-the-bay	Gardens by the Bay	SGP	LANDMARK	catalogue:gardens-by-the-bay							botanical-garden|urban-park
 garm-chashma-hot-springs	Garm Chashma Hot Springs	TJK	NATURAL_SITE	nomination:editorial							hot-spring
@@ -1660,7 +1660,7 @@ glacier-national-park	Glacier National Park	USA	PARK	catalogue:glacier-national-
 gladden-spit	Gladden Spit	BLZ	NATURAL_SITE	nomination:editorial							dive-site|whale-shark-watching
 glass-house-mountains	Glass House Mountains	AUS	NATURAL_SITE	nomination:editorial							mountain-landform
 glen-helen-gorge	Glen Helen Gorge	AUS	NATURAL_SITE	nomination:editorial							canyon
-glendalough-monastic-site	Glendalough Monastic Site	IRL	LANDMARK	nomination:editorial							monastery
+glendalough-monastic-site	Glendalough Monastic Site	IRL	LANDMARK	https://www.discoverireland.ie/wicklow/glendalough-visitor-centre							monastery
 glenorchy-paradise	Glenorchy Paradise	NZL	NATURAL_SITE	nomination:editorial							natural-viewpoint|valley
 glow-worm-tunnel-newnes	Glow Worm Tunnel Newnes	AUS	NATURAL_SITE	nomination:editorial							bioluminescence-site
 goa-basilica-of-bom-jesus	Goa Basilica of Bom Jesus	IND	LANDMARK	nomination:editorial							basilica
@@ -2037,7 +2037,7 @@ indian-river-dominica	Indian River Dominica	DMA	NATURAL_SITE	nomination:editoria
 indio-maiz-biological-reserve	Indio Maíz Biological Reserve	NIC	NATURAL_SITE	nomination:editorial							protected-area
 inhaca-island	Inhaca Island	MOZ	NATURAL_SITE	nomination:editorial							island-landscape
 inhotim	Inhotim	BRA	LANDMARK	https://www.inhotim.org.br/en/institucional/sobre-o-inhotim/							art-museum
-inishmore-wormhole	Inishmore Wormhole	IRL	NATURAL_SITE	nomination:editorial							geology
+inishmore-wormhole	Inishmore Wormhole	IRL	NATURAL_SITE	https://www.discoverireland.ie/galway/aran-off-road-experience							geology
 injidup-natural-spa	Injidup Natural Spa	AUS	NATURAL_SITE	nomination:editorial							spring
 inle-lake	Inle Lake	MMR	NATURAL_SITE	nomination:editorial							lake
 inle-lake-indein-pagodas	Inle Lake Indein Pagodas	MMR	NATURAL_SITE	nomination:editorial							pagoda
@@ -2361,7 +2361,7 @@ kilauea	Kīlauea	USA	VOLCANO	catalogue:kilauea							volcanic-landform
 kilim-geoforest-park	Kilim Geoforest Park	MYS	NATURAL_SITE	nomination:editorial							protected-area
 kilim-karst-geoforest-park	Kilim Karst Geoforest Park	MYS	NATURAL_SITE	nomination:editorial							karst-landscape|protected-area
 kilimanjaro	Mount Kilimanjaro	TZA	VOLCANO	catalogue:kilimanjaro							mountain-peak
-kilmainham-gaol	Kilmainham Gaol	IRL	LANDMARK	nomination:editorial							historic-prison
+kilmainham-gaol	Kilmainham Gaol	IRL	LANDMARK	https://heritageireland.ie/places-to-visit/kilmainham-gaol/							historic-prison
 kilsby-sinkhole	Kilsby Sinkhole	AUS	NATURAL_SITE	nomination:editorial							sinkhole
 kiluan-bay-dolphins	Kiluan Bay Dolphins	IDN	NATURAL_SITE	nomination:editorial							dolphin-watching
 kilwa-kisiwani-coast	Kilwa Kisiwani Coast	TZA	NATURAL_SITE	nomination:editorial							coastal-landscape
@@ -2496,7 +2496,7 @@ kubu-island	Kubu Island	BWA	ISLAND	nomination:editorial							island-landscape
 kuching-sarawak-cultural-village	Kuching Sarawak Cultural Village	MYS	LANDMARK	nomination:editorial							recreation-site
 kudat-tip-of-borneo	Kudat Tip of Borneo	MYS	NATURAL_SITE	nomination:editorial							headland
 kudremukh-national-park	Kudremukh National Park	IND	NATURAL_SITE	nomination:editorial							national-park
-kuelap-fortress	Kuelap Fortress	PER	LANDMARK	nomination:editorial							fortress
+kuelap-fortress	Kuelap Fortress	PER	LANDMARK	https://www.peru.travel/attractions/kuelap							fortress
 kugitang-gap-gyrkgyz-cave	Kugitang Gap Gyrkgyz Cave	TKM	NATURAL_SITE	nomination:editorial							cave
 kui-buri-elephant-reserve	Kui Buri Elephant Reserve	THA	NATURAL_SITE	nomination:editorial							terrestrial-wildlife
 kuirau-park	Kuirau Park	NZL	NATURAL_SITE	nomination:editorial							geothermal-feature|urban-park
@@ -2615,7 +2615,7 @@ lake-lanao	Lake Lanao	PHL	NATURAL_SITE	nomination:editorial							lake
 lake-langano	Lake Langano	ETH	NATURAL_SITE	nomination:editorial							lake
 lake-lanoto-o	Lake Lanoto'o	WSM	NATURAL_SITE	nomination:editorial							lake
 lake-lanutavake	Lake Lanutavake	WLF	NATURAL_SITE	nomination:editorial							lake
-lake-louise	Lake Louise	CAN	NATURAL_SITE	nomination:editorial							lake
+lake-louise	Lake Louise	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/ab/banff/visit/les10-top10/louise							lake
 lake-macdonnell-pink-lake	Lake MacDonnell Pink Lake	AUS	NATURAL_SITE	nomination:editorial							lake
 lake-mainit	Lake Mainit	PHL	NATURAL_SITE	nomination:editorial							lake
 lake-malawi-cape-maclear	Lake Malawi Cape Maclear	MWI	NATURAL_SITE	nomination:editorial							lake
@@ -2937,7 +2937,7 @@ maldives-male-atoll	Maldives	MDV	ISLAND	catalogue:maldives-male-atoll
 male-atoll-banana-reef	Male Atoll Banana Reef	MDV	NATURAL_SITE	nomination:editorial							coral-reef
 malekula-maskelyne-islands	Malekula Maskelyne Islands	VUT	NATURAL_SITE	nomination:editorial							archipelago
 maletsunyane-falls	Maletsunyane Falls	LSO	WATERFALL	nomination:editorial							waterfall
-maligne-lake	Maligne Lake	CAN	NATURAL_SITE	nomination:editorial							lake
+maligne-lake	Maligne Lake	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/ab/jasper/activ/itineraires-itineraries/lac-maligne							lake
 malino-highlands	Malino Highlands	IDN	NATURAL_SITE	nomination:editorial							mountain-landform
 mallorca	Mallorca	ESP	ISLAND	catalogue:mallorca							
 malolotja-nature-reserve	Malolotja Nature Reserve	SWZ	NATURAL_SITE	nomination:editorial							protected-area
@@ -3173,7 +3173,7 @@ mitiaro-vai-nauri-cave	Mitiaro Vai Nauri Cave	COK	NATURAL_SITE	nomination:editor
 mitre-peak	Mitre Peak	NZL	NATURAL_SITE	nomination:editorial							mountain-peak
 mitsinjo-forest	Mitsinjo Forest	MDG	NATURAL_SITE	nomination:editorial							forest
 miyazaki-aoshima	Miyazaki Aoshima	JPN	NATURAL_SITE	nomination:editorial							shinto-shrine
-mizen-head	Mizen Head	IRL	NATURAL_SITE	nomination:editorial							headland
+mizen-head	Mizen Head	IRL	NATURAL_SITE	https://www.discoverireland.ie/cork/mizen-head							headland
 mkambati-nature-reserve	Mkambati Nature Reserve	ZAF	NATURAL_SITE	nomination:editorial							protected-area
 mkhaya-game-reserve	Mkhaya Game Reserve	SWZ	NATURAL_SITE	nomination:editorial							protected-area
 mkomazi-national-park	Mkomazi National Park	TZA	NATURAL_SITE	nomination:editorial							national-park
@@ -3227,7 +3227,7 @@ moorea-magic-mountain	Moorea Magic Mountain	PYF	NATURAL_SITE	nomination:editoria
 moorea-opunohu-bay	Moorea Opunohu Bay	PYF	NATURAL_SITE	nomination:editorial							bay
 moorea-temae-beach	Moorea Temae Beach	PYF	NATURAL_SITE	nomination:editorial							beach
 moqua-well	Moqua Well	NRU	NATURAL_SITE	nomination:editorial							water-feature
-moraine-lake	Moraine Lake	CAN	NATURAL_SITE	nomination:editorial							lake
+moraine-lake	Moraine Lake	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/ab/banff/visit/les10-top10/louise							lake
 moremi-game-reserve	Moremi Game Reserve	BWA	PARK	nomination:editorial							protected-area|safari-site
 morere-hot-springs	Morere Hot Springs	NZL	NATURAL_SITE	nomination:editorial							hot-spring
 moreton-island-tangalooma-wrecks	Moreton Island Tangalooma Wrecks	AUS	NATURAL_SITE	nomination:editorial							wreck-dive
@@ -3670,7 +3670,7 @@ old-san-juan	Old San Juan	PRI	LANDMARK	https://whc.unesco.org/en/list/266/						
 old-sana-a-bab-al-yemen	Old Sana'a Bab al Yemen	YEM	LANDMARK	nomination:editorial							architecture
 old-town-lijiang	Old Town of Lijiang	CHN	LANDMARK	https://whc.unesco.org/en/list/811							historic-quarter
 olduvai-gorge	Olduvai Gorge	TZA	NATURAL_SITE	nomination:editorial							archaeology
-ollantaytambo-fortress	Ollantaytambo Fortress	PER	LANDMARK	nomination:editorial							ancient-settlement|inca-civilization
+ollantaytambo-fortress	Ollantaytambo Fortress	PER	LANDMARK	https://www.peru.travel/attractions/cusco-s-archaeological-sites							ancient-settlement|inca-civilization
 olpererhutte-bridge	Olpererhütte Bridge	AUT	NATURAL_SITE	nomination:editorial							bridge
 olumo-rock	Olumo Rock	NGA	NATURAL_SITE	nomination:editorial							rock-formation
 olveston-historic-home	Olveston Historic Home	NZL	LANDMARK	nomination:editorial							historic-house
@@ -3865,7 +3865,7 @@ petrified-forest-khorixas	Petrified Forest Khorixas	NAM	NATURAL_SITE	nomination:
 petrified-forest-national-park	Petrified Forest National Park	USA	PARK	https://www.nps.gov/pefo/index.htm							national-park
 petronas-towers	Petronas Towers	MYS	LANDMARK	catalogue:petronas-towers							engineering|observation-deck|skyscraper
 petronas-twin-towers	Petronas Twin Towers	MYS	LANDMARK	nomination:editorial							engineering|skyscraper
-peyto-lake	Peyto Lake	CAN	NATURAL_SITE	nomination:editorial							lake
+peyto-lake	Peyto Lake	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/ab/banff/visit/promenadedesglaciers-icefieldsparkway							lake
 pha-chor-canyon	Pha Chor Canyon	THA	NATURAL_SITE	nomination:editorial							canyon
 pha-taem-cliff	Pha Taem Cliff	THA	NATURAL_SITE	nomination:editorial							cliff
 pha-that-luang	Pha That Luang	LAO	NATURAL_SITE	nomination:editorial							buddhist-temple
@@ -4553,14 +4553,14 @@ skazka-canyon	Skazka Canyon	KGZ	CANYON	nomination:editorial	Skazka Fairy Tale Ca
 skazka-fairy-tale-canyon	Skazka Fairy Tale Canyon	KGZ	NATURAL_SITE	nomination:editorial							canyon
 skeleton-coast	Skeleton Coast	NAM	NATURAL_SITE	nomination:editorial							coastal-landscape
 skeleton-coast-shipwrecks	Skeleton Coast Shipwrecks	NAM	NATURAL_SITE	nomination:editorial							land-wreck
-skellig-michael	Skellig Michael	IRL	LANDMARK	nomination:editorial							monastery
+skellig-michael	Skellig Michael	IRL	LANDMARK	https://heritageireland.ie/visit/places-to-visit/sceilg-mhichil/							monastery
 skippers-canyon	Skippers Canyon	NZL	NATURAL_SITE	nomination:editorial							canyon
 skocjan-caves	Škocjan Caves	SVN	CAVE	catalogue:skocjan-caves							cave
 skogafoss	Skógafoss	ISL	WATERFALL	catalogue:skogafoss							waterfall
 skoura-palm-grove	Skoura Palm Grove	MAR	NATURAL_SITE	nomination:editorial							forest
 skull-island-vona-vona	Skull Island Vona Vona	SLB	ISLAND	nomination:editorial							cultural-site
 skye	Isle of Skye	GBR	ISLAND	catalogue:skye							
-slieve-league-cliffs	Slieve League Cliffs	IRL	NATURAL_SITE	nomination:editorial							coastal-cliff
+slieve-league-cliffs	Slieve League Cliffs	IRL	NATURAL_SITE	https://www.discoverireland.ie/donegal/sliabh-liag-slieve-league							coastal-cliff
 slope-point	Slope Point	NZL	NATURAL_SITE	nomination:editorial							headland
 slovak-paradise-sucha-bela	Slovak Paradise Suchá Belá	SVK	NATURAL_SITE	nomination:editorial							canyon
 slowinski-national-park-moving-dunes	Słowiński National Park Moving Dunes	POL	NATURAL_SITE	nomination:editorial							dune
