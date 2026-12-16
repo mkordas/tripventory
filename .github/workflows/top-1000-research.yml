@@ -5,12 +5,14 @@ on:
     paths:
       - 'docs/research/top-1000/**'
       - 'backend/src/main/resources/catalogue/sets/**'
+      - 'backend/src/main/resources/catalogue/attraction-achievements.tsv'
       - '.github/workflows/top-1000-research.yml'
   push:
     branches: [main]
     paths:
       - 'docs/research/top-1000/**'
       - 'backend/src/main/resources/catalogue/sets/**'
+      - 'backend/src/main/resources/catalogue/attraction-achievements.tsv'
       - '.github/workflows/top-1000-research.yml'
 permissions:
   contents: read
@@ -32,3 +34,5 @@ jobs:
         run: python3 docs/research/top-1000/audit_collections.py > /dev/null
       - name: Validate coordinate resolver and proximity review
         run: python3 docs/research/top-1000/audit_coordinates.py > /dev/null
+      - name: Validate subattraction references
+        run: python3 docs/research/top-1000/validate_subattractions.py

@@ -1,0 +1,20 @@
+parent_id	child_id	resolution	existing_ref	reason
+arches	arches-delicate-arch	REUSE_ACHIEVEMENT	arches/delicate-arch	Reuse the existing signature arch achievement.
+bwindi	bwindi-buhoma-gorilla-trekking	RELATED_ACHIEVEMENT	bwindi/gorilla-trek	Existing achievement covers the activity, not the specific sector; retain Buhoma as named sector, not a second award.
+crater-lake	crater-lake-watchman-overlook	PENDING_COMPONENT_REVIEW		Signature caldera viewpoint; not another attraction.
+death-valley	death-valley-badwater-basin	REUSE_ACHIEVEMENT	death-valley/badwater-basin	Reuse the existing salt-flat achievement; keep actual visit criterion.
+death-valley	zabriskie-point	REUSE_ACHIEVEMENT	death-valley/zabriskie-point	Reuse the existing viewpoint achievement.
+haleakala-national-park	haleakala-crater	PENDING_COMPONENT_REVIEW		Kalahaku Overlook represents the volcanic landscape; retain the named viewpoint.
+old-quebec	chateau-frontenac	PENDING_COMPONENT_REVIEW		Historic district already selected; hotel is a signature landmark within it.
+sequoia-national-park	sequoia-general-sherman-tree	PENDING_COMPONENT_REVIEW		Recognizable park; retain its iconic named tree as an optional visit.
+sossusvlei	big-daddy-dune	RELATED_ACHIEVEMENT	sossusvlei/big-daddy-summit	Existing summit achievement is narrower than viewing the dune; retain the nomination and do not infer summit completion.
+sossusvlei	deadvlei	REUSE_ACHIEVEMENT	sossusvlei/deadvlei	Reuse the existing clay-pan achievement.
+torres-del-paine	torres-del-paine-base-torres	REUSE_ACHIEVEMENT	torres-del-paine/base-of-towers	Reuse the existing Base Torres achievement; retain distinct Grey Glacier as its own selection.
+unesco-1026	val-d-orcia-chapel-of-vitaleta	PENDING_COMPONENT_REVIEW		Recognizable cultural landscape; retain its signature chapel.
+unesco-2	quito-la-compania-de-jesus	PENDING_COMPONENT_REVIEW		Historic centre already selected; church is a specific optional visit.
+unesco-638	huanglong-travertine-pools	PENDING_COMPONENT_REVIEW		Recognizable Huanglong property; preserve the travertine-pool visit.
+unesco-640	zhangjiajie-yuanjiajie-pillars	PENDING_COMPONENT_REVIEW		Famous Wulingyuan/Zhangjiajie scenic area; retain its specific pillar panorama.
+yellowstone	grand-prismatic-spring	REUSE_ACHIEVEMENT	yellowstone/grand-prismatic	Reuse the existing manual spring achievement.
+yellowstone	old-faithful	REUSE_ACHIEVEMENT	yellowstone/old-faithful	Reuse the existing manual geyser achievement.
+yosemite	yosemite-tunnel-view	REUSE_ACHIEVEMENT	yosemite/tunnel-view	Reuse the existing viewpoint achievement; independently exceptional Yosemite Falls remains selected.
+zion	zion-narrows	REUSE_ACHIEVEMENT	zion/the-narrows	Reuse the existing Narrows achievement; separate hike Angels Landing remains selected.
