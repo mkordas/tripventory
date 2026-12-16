@@ -2635,7 +2635,7 @@ uluru	Uluru	AUS	LANDMARK	catalogue:uluru							rock-formation
 uluwatu-temple	Uluwatu Temple	IDN	LANDMARK	nomination:editorial							hindu-temple
 umayyad-mosque-damascus	Umayyad Mosque Damascus	SYR	LANDMARK	https://whc.unesco.org/en/list/20/							mosque
 umi-jigoku	Umi Jigoku (Sea Hell)	JPN	NATURAL_SITE	https://www.japan.travel/en/experiences-in-japan/2934/	Umi-jigoku						geothermal-feature
-umm-qais	Umm Qais	JOR	LANDMARK	nomination:editorial							ancient-rome|ancient-settlement
+umm-qais	Umm Qais	JOR	LANDMARK	https://whc.unesco.org/en/tentativelists/1558	Gadara|Umm Qays						ancient-rome|ancient-settlement
 una-strbacki-buk	Una Štrbački Buk	BIH	WATERFALL	nomination:editorial							waterfall
 undara-lava-tubes	Undara Lava Tubes	AUS	CAVE	nomination:editorial							cave
 unesco-1004	Imperial Tombs of the Ming and Qing Dynasties	CHN	LANDMARK	https://whc.unesco.org/en/list/1004/							archaeological-tomb
@@ -3013,7 +3013,7 @@ unesco-988	Catalan Romanesque Churches of the Vall de Boí	ESP	LANDMARK	https://
 unesco-989	Archaeological Site of Atapuerca	ESP	LANDMARK	https://whc.unesco.org/en/list/989/							prehistoric-site
 unesco-99	Natural and Cultural Heritage of the Ohrid region	ALB|MKD	MIXED_SITE	https://whc.unesco.org/en/list/99/							cultural-landscape
 unesco-990	Assisi, the Basilica of San Francesco and Other Franciscan Sites	ITA	LANDMARK	https://whc.unesco.org/en/list/990/							basilica
-upper-mustang-lo-manthang	Upper Mustang Lo Manthang	NPL	NATURAL_SITE	nomination:editorial							historic-quarter
+upper-mustang-lo-manthang	Upper Mustang Lo Manthang	NPL	NATURAL_SITE	https://whc.unesco.org/en/tentativelists/5256/	Lo Manthang|Lo Mantang (walled city)						historic-quarter
 us-capitol	US Capitol	USA	LANDMARK	https://www.visitthecapitol.gov/							architecture
 ushguli	Ushguli	GEO	NATURAL_SITE	nomination:editorial							historic-quarter
 ushiku-daibutsu	Ushiku Daibutsu	JPN	LANDMARK	https://www.guinnessworldrecords.com/world-records/84499-tallest-bronze-sculpture							monumental-statue
@@ -3042,7 +3042,7 @@ van-gogh-museum	Van Gogh Museum	NLD	LANDMARK	nomination:editorial							art-muse
 vang-vieng-karst	Vang Vieng Karst	LAO	NATURAL_SITE	nomination:editorial							karst-landscape
 vank-cathedral	Vank Cathedral	IRN	LANDMARK	nomination:editorial							cathedral
 varanasi-ghats	Varanasi Ghats	IND	LANDMARK	catalogue:varanasi-ghats							sacred-architecture
-vardzia	Vardzia	GEO	NATURAL_SITE	nomination:editorial	Vardzia Cave Monastery						monastery
+vardzia	Vardzia	GEO	LANDMARK	nomination:editorial	Vardzia Cave Monastery						monastery
 vasa-museum	Vasa Museum	SWE	LANDMARK	nomination:editorial							history-museum
 vatnajokull	Vatnajökull National Park	ISL	PARK	catalogue:vatnajokull	Vatnajökull National Park - Dynamic Nature of Fire and Ice						ice-feature|national-park
 vava-u-islands	Vava'u Islands	TON	ISLAND	nomination:editorial							archipelago
@@ -3051,7 +3051,7 @@ venice-st-mark-s-basilica	Venice St Mark's Basilica	ITA	LANDMARK	https://whc.une
 vernazza	Vernazza	ITA	LANDMARK	https://whc.unesco.org/en/list/826/							historic-quarter
 verona-arena	Verona Arena	ITA	LANDMARK	https://www.arena.it/en							ancient-rome|ancient-theatre
 versailles	Palace of Versailles	FRA	LANDMARK	catalogue:versailles							palace
-very-large-array	Very Large Array Visitor Center	USA	LANDMARK	https://www.aoc.nrao.edu/epo/puente/visit/	Karl G. Jansky Very Large Array						observatory
+very-large-array	Very Large Array Visitor Center	USA	LANDMARK	https://public.nrao.edu/visit/very-large-array/	Karl G. Jansky Very Large Array						observatory
 vestrahorn	Vestrahorn	ISL	NATURAL_SITE	nomination:editorial							mountain-peak
 vesuvius	Mount Vesuvius	ITA	VOLCANO	catalogue:vesuvius							mountain-peak
 vianden-castle	Vianden Castle	LUX	LANDMARK	nomination:editorial							castle
@@ -3103,7 +3103,7 @@ washington-monument	Washington Monument	USA	LANDMARK	https://www.nps.gov/wamo/in
 washington-slagbaai-national-park	Washington Slagbaai National Park	BES	PARK	nomination:editorial							national-park
 wat-arun	Wat Arun	THA	LANDMARK	catalogue:wat-arun							buddhist-temple
 wat-pho	Wat Pho	THA	LANDMARK	nomination:editorial							buddhist-temple
-wat-phou	Wat Phou	LAO	NATURAL_SITE	nomination:editorial							hindu-temple
+wat-phou	Wat Phou	LAO	LANDMARK	https://whc.unesco.org/en/list/481/	Vat Phou|Wat Phu						hindu-temple
 wat-phra-that-doi-suthep	Wat Phra That Doi Suthep	THA	NATURAL_SITE	nomination:editorial							buddhist-temple
 wat-rong-khun	Wat Rong Khun	THA	LANDMARK	nomination:editorial							buddhist-temple
 wat-rong-suea-ten	Wat Rong Suea Ten	THA	NATURAL_SITE	nomination:editorial							buddhist-temple

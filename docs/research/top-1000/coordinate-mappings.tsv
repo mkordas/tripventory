@@ -352,7 +352,9 @@ villa-tugendhat	unesco:1052	https://whc.unesco.org/en/list/1052/	Reviewed recogn
 vinales-valley	unesco:840	https://whc.unesco.org/en/list/840/	Exact normalized official property title and complete territory set; coordinate reuse only
 visegrad-bridge	unesco:1260	https://whc.unesco.org/en/list/1260/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 vlkolinec	unesco:622	https://whc.unesco.org/en/list/622/	Exact normalized official property title and complete territory set; coordinate reuse only
+wat-phou	component:481-001	https://whc.unesco.org/en/list/481/maps/	Named Vat Phou temple complex; the serial property title also includes associated ancient settlements. The component and independently found temple pin coincide.
 west-lake-hangzhou	unesco:1334	https://whc.unesco.org/en/list/1334/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+western-wall	curated:western-wall-jerusalem	https://en.wikipedia.org/wiki/Western_Wall	Exact Western Wall coordinate independently agrees with the existing curated source. Its unselected broader editorial label does not equate the wall and the Old City or propagate visits.
 willemstad-historic-centre	unesco:819	https://whc.unesco.org/en/list/819/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 wulong-karst	component:1248-006	https://whc.unesco.org/en/list/1248/maps/	Named WHC component 1248bis-006 reconciled to unique existing pinned point within 3 m; representative coordinate only
 wurzburg-residence	unesco:169	https://whc.unesco.org/en/list/169/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point

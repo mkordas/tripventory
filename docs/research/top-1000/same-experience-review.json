@@ -380,6 +380,13 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "vardzia",
+    "alternate_ids": [
+      "vardzia-cave-monastery"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "wenchi-crater-lake",
     "alternate_ids": [
       "wonchi-crater-lake"
