@@ -659,7 +659,31 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "HISTORIC_ENGLAND_NHLE",
+          "featureId": "1226284",
+          "url": "https://historicengland.org.uk/listing/the-list/list-entry/1226284",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "51.4994720330",
+            "longitude": "-0.1246922130"
+          },
+          "distanceMetersFromCatalogue": 136.7,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Original National Grid reference TQ 30267 79504; EPSG:27700 E=530267 N=179504. Converted to EPSG:4326 using PROJ inverse British National Grid then EPSG:1314 OSGB36 to WGS 84 (6), stated operation accuracy 2 m. OSTN15 grid was unavailable. Decimal digits retained for reproducibility, not survey accuracy.",
+          "license": {
+            "name": "Open Government Licence v3.0 (official listing text; maps excluded)",
+            "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+            "attribution": "Historic England, National Heritage List for England, entry 1226284, National Grid Reference.",
+            "shareAlike": false
+          },
+          "note": "This is the listing reference for the entire Palace of Westminster, which includes Elizabeth Tower. It is not a separately surveyed Elizabeth Tower point; do not use it to move Big Ben."
+        }
+      ]
     },
     "blue-grotto": {
       "coordinates": {
@@ -7682,7 +7706,31 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "HISTORIC_ENGLAND_NHLE",
+          "featureId": "1002061",
+          "url": "https://historicengland.org.uk/listing/the-list/list-entry/1002061",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "51.5082778654",
+            "longitude": "-0.0765164796"
+          },
+          "distanceMetersFromCatalogue": 47,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Original National Grid reference TQ 33585 80570; EPSG:27700 E=533585 N=180570. Converted to EPSG:4326 using PROJ inverse British National Grid then EPSG:1314 OSGB36 to WGS 84 (6), stated operation accuracy 2 m. OSTN15 grid was unavailable. Decimal digits retained for reproducibility, not survey accuracy.",
+          "license": {
+            "name": "Open Government Licence v3.0 (official listing text; maps excluded)",
+            "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+            "attribution": "Historic England, National Heritage List for England, entry 1002061, National Grid Reference.",
+            "shareAlike": false
+          },
+          "note": "Scheduled monument encompasses the fortress complex. The listing reference is not necessarily the tourist entrance or a particular tower."
+        }
+      ]
     },
     "trevi-fountain": {
       "coordinates": {
