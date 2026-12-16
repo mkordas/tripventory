@@ -24,7 +24,7 @@ jobs:
   changes:
     name: Select jobs for this change
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       tested_base: ${{ steps.tested-revision.outputs.base }}
       jvm: ${{ steps.flags.outputs.jvm }}
@@ -47,6 +47,37 @@ jobs:
         run: |
           base="$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")"
           printf 'base=%s\n' "$base" >> "$GITHUB_OUTPUT"
+      - name: Select workflows for static validation
+        id: workflow-lint
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          base="$BASE_SHA"
+          if [[ "$EVENT" == push ]]; then base="$BEFORE_SHA"; fi
+          enabled="$(bash scripts/ci-workflow-lint-needed.sh "$EVENT" "$base")"
+          printf 'enabled=%s\n' "$enabled" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@v6
+        if: steps.workflow-lint.outputs.enabled == 'true'
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Validate GitHub Actions workflow syntax and expressions
+        if: steps.workflow-lint.outputs.enabled == 'true'
+        env:
+          GOBIN: ${{ runner.temp }}/workflow-lint
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          # v1.7.12 predates GitHub's concurrency.queue field. The exception
+          # is limited to that diagnostic; runner labels are configured separately.
+          "$GOBIN/actionlint" -shellcheck= -pyflakes= -ignore 'unexpected key "queue" for "concurrency" section'
+      - name: Ensure YAML parser for workflow scope
+        run: |
+          if ! python3 -c 'import yaml'; then
+            python3 -m pip install --disable-pip-version-check --target "$RUNNER_TEMP/ci-python" 'PyYAML==6.0.3'
+            echo "PYTHONPATH=$RUNNER_TEMP/ci-python" >> "$GITHUB_ENV"
+          fi
       - name: Verify path-rule table and screenshot selection tests
         run: |
           bash scripts/test-ci-changes.sh
@@ -66,20 +97,10 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ steps.tested-revision.outputs.base }}
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           case "$EVENT" in
             pull_request)
               flags="$(bash scripts/ci-changes.sh "$BASE_SHA")"
-              if [[ "$SAME_REPO" == true ]]; then
-                gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/pr-body"
-                spec="$(python3 scripts/pr-screenshots.py field --body "$RUNNER_TEMP/pr-body")"
-                if [[ -n "$spec" && "$spec" != auto && "$spec" != none ]]; then
-                  flags="$(sed 's/^web=false$/web=true/' <<< "$flags")"
-                fi
-              fi
               printf '%s\n' "$flags"
               ;;
             # Owner decision 2026-12-07: pushes to main run JVM + web smoke only; Android device and iOS run nightly.
@@ -461,9 +482,6 @@ jobs:
   verify-browser:
     name: Web E2E (${{ matrix.browser }})
     needs: [changes, build-web-e2e]
-    outputs:
-      screenshot-ready: ${{ steps.screenshot-plan.outputs.ready }}
-      screenshot-base: ${{ steps.screenshot-plan.outputs.base }}
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -520,25 +538,6 @@ jobs:
           path: build/ci-web-e2e/web
       - name: Install Mesa software WebGL and Xvfb libraries
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
-      - name: Select current PR screenshot views
-        id: screenshot-plan
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && matrix.browser == 'chromium'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ needs.changes.outputs.tested_base }}
-        run: |
-          dir="$RUNNER_TEMP/pr-screenshots"
-          mkdir -p "$dir"
-          [[ "$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
-          rc=0
-          views="$(python3 scripts/pr-screenshots.py plan --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --base "$BASE_SHA" --revision "$GITHUB_SHA" --dir "$dir")" || rc=$?
-          if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot request"; exit 0; fi
-          [[ "$rc" == 0 ]] || exit "$rc"
-          echo "base=$BASE_SHA" >> "$GITHUB_OUTPUT"
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-          printf 'TRIPVENTORY_SCREENSHOT_DIR=%s\nTRIPVENTORY_SCREENSHOT_VIEWS=%s\n' "$dir" "$views" >> "$GITHUB_ENV"
       - name: Run PostGIS-backed web E2E
         run: |
           export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/backend -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
@@ -572,56 +571,3 @@ jobs:
             **/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
-
-      - uses: actions/upload-artifact@v5
-        if: ${{ !cancelled() && steps.screenshot-plan.outputs.ready == 'true' }}
-        with:
-          name: pr-ui-evidence
-          path: ${{ runner.temp }}/pr-screenshots/
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 14
-
-  publish-evidence:
-    name: Publish UI evidence to the PR
-    needs: [changes, verify-browser]
-    # Same-repository PRs only; render job has read-only permissions. Never publish fork artifacts.
-    if: ${{ always() && !cancelled() && needs.verify-browser.outputs.screenshot-ready == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
-    concurrency:
-      group: pr-screenshot-write-${{ github.event.pull_request.number }}
-      queue: max
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      pull-requests: write
-      actions: write
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          persist-credentials: false
-      - uses: actions/download-artifact@v5
-        with:
-          name: pr-ui-evidence
-          path: evidence-in
-      - name: Push screenshots to pr-evidence and comment on the PR
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ needs.changes.outputs.tested_base }}
-          SCREENSHOT_BASE: ${{ needs.verify-browser.outputs.screenshot-base }}
-          SCREENSHOT_RETRY_ENABLED: "true"
-          SCREENSHOT_RETRY_ATTEMPT: "0"
-          SCREENSHOT_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          SCREENSHOT_RENDER_SUCCEEDED: ${{ needs.verify-browser.result == 'success' }}
-        run: |
-          # During rollout, never run the PR's privileged publisher as a fallback.
-          if ! grep -Fxq 'PUBLISH_PROTOCOL = 2' scripts/pr-screenshots.py; then
-            echo "Trusted publisher protocol not yet available on default branch; skipping evidence publication."
-            exit 0
-          fi
-          [[ "$SCREENSHOT_BASE" == "$BASE_SHA" && -n "$BASE_SHA" ]] || { echo "Inconsistent tested PR base"; exit 1; }
-          bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"

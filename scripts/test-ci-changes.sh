@@ -35,6 +35,20 @@ run_case "module gradle.kts"  "true true true true false"     $'backend/build.gr
 run_case "settings gradle"    "true true true true false"     $'settings.gradle.kts'
 run_case "version catalog"    "true true true true false"     $'gradle/libs.versions.toml'
 run_case "screenshot manifest" "false true false false true" "scripts/screenshot-views/new-view.json"
+run_case "screenshot planner" "false true false false true" $'scripts/pr-screenshots.py'
+run_case "screenshot publisher" "false true false false true" $'scripts/publish-evidence.sh'
+run_case "screenshot requester" "false true false false true" $'scripts/request-pr-screenshots.sh'
+run_case "screenshot bundle reuse" "false true false false true" $'scripts/reuse-screenshot-bundle.sh'
+run_case "screenshot workflow" "false true false false true" $'.github/workflows/pr-screenshots.yml'
+run_case "screenshot contract tests only" "false false false false false" $'scripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py'
+run_case "screenshot plus iOS" "true true false true true" $'scripts/pr-screenshots.py\nshared/src/iosMain/kotlin/A.kt'
+run_case "screenshot plus Android" "true true true false true" $'scripts/publish-evidence.sh\nandroidApp/src/main/AndroidManifest.xml'
+run_case "screenshot plus core workflow" "true true true true true" $'scripts/pr-screenshots.py\n.github/workflows/ci.yml'
+run_case "screenshot plus unknown script" "true true true true true" $'scripts/pr-screenshots.py\nscripts/new-unclassified-tool.sh'
+run_case "classifier edit" "true true true true false" $'scripts/ci-changes.sh'
+run_case "shared iOS" "true false false true false" $'shared/src/iosMain/kotlin/Platform.kt'
+run_case "unknown workflow" "true true true true false" $'.github/workflows/new-unclassified.yml'
+run_case "other Python test" "true false false false false" $'scripts/tests/test_data_doctor.py'
 run_case "workflow edit"      "true true true true false"     $'.github/workflows/ci.yml'
 run_case "non-ci workflow"    "false false false false false" $'.github/workflows/devcontainer.yml\n.github/workflows/pr-title.yml\n.github/workflows/pr-body.yml\n.github/workflows/backlog-doctor.yml\n.github/workflows/pr-preview.yml\n.github/workflows/performance.yml\n.github/workflows/preview-runtime-image.yml'
 run_case "devcontainer only"  "false false false false false" $'.devcontainer/Dockerfile\n.devcontainer/devcontainer.json'
@@ -75,5 +89,135 @@ check_git "git: rename android->common" "true true true false true"
 git_run checkout -q -b side "$base"; git_run mv docs/a.md docs/c.md; git_run commit -qm docrename
 git_run checkout -q main; git_run reset -q --hard "$base"; git_run merge -q --ff-only side 2>/dev/null
 check_git "git: docs rename" "false false false false false"
+
+
+# A missing YAML parser is fail-safe in production, but these tests must
+# exercise the actual narrowing branch. Install PyYAML before running locally.
+if ! python3 -c 'import yaml'; then
+  echo "PyYAML is required for workflow scope tests (python3 -m pip install PyYAML==6.0.3)" >&2
+  exit 1
+fi
+# Real workflow step edits: preserve job names and gate metadata while narrowing
+# only the affected platform. Use the actual workflow to catch layout drift.
+git_run reset -q --hard "$base"
+mkdir -p "$tmp/.github/workflows"
+cp "$root/.github/workflows/ci.yml" "$tmp/.github/workflows/ci.yml"
+git_run add .github/workflows/ci.yml; git_run commit -qm workflow-base
+base="$(git_run rev-parse HEAD)"
+
+workflow_edit() { # unique old fragment, replacement
+  python3 - "$tmp/.github/workflows/ci.yml" "$1" "$2" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+s = p.read_text()
+assert s.count(sys.argv[2]) == 1, sys.argv[2]
+p.write_text(s.replace(sys.argv[2], sys.argv[3]))
+PY
+}
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: Run updated web E2E'
+git_run commit -qam web-step
+check_git "git: web workflow step only" "false true false false false"
+workflow_edit 'name: Build framework, Xcode app, and run XCUITest' 'name: Build and verify iOS'
+git_run commit -qam ios-step
+check_git "git: mixed web and iOS workflow steps" "false true false true false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Build Android debug and instrumentation APKs' 'name: Build Android APKs'
+git_run commit -qam android-step
+check_git "git: Android workflow step only" "false false true false false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Run JVM verification' 'name: Run updated JVM verification'
+git_run commit -qam jvm-step
+check_git "git: JVM workflow step only" "true false false false false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Push screenshots to pr-evidence and comment on the PR' 'name: Publish screenshots'
+git_run commit -qam publisher-step
+check_git "git: publisher workflow step only" "false true false false false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Select jobs for this change' 'name: Changed selector'
+git_run commit -qam selector
+check_git "git: selector job metadata fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Compute job flags' 'name: Compute revised job flags'
+git_run commit -qam selector-step
+check_git "git: selector job step fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'timeout-minutes: 75' 'timeout-minutes: 70'
+git_run commit -qam job-metadata
+check_git "git: job metadata fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'JAVA_VERSION: "21"' 'JAVA_VERSION: "25"'
+git_run commit -qam global
+check_git "git: workflow-wide environment fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+printf '\n  new-job:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: echo new\n' >> "$tmp/.github/workflows/ci.yml"
+git_run commit -qam unknown-job
+check_git "git: unknown job fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: &shared_name Run PostGIS-backed web E2E'
+git_run commit -qam anchor
+check_git "git: YAML anchor fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Run PostGIS-backed web E2E' $'name: Run PostGIS-backed web E2E\n        name: Duplicate'
+git_run commit -qam duplicate-key
+check_git "git: duplicate YAML key fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: ['
+git_run commit -qam malformed
+check_git "git: malformed YAML fail-safe" "true true true true false"
+git_run reset -q --hard "$base"
+git_run rm -q .github/workflows/ci.yml; git_run commit -qm deleted
+check_git "git: workflow deletion fail-safe" "true true true true false"
+
+# A metadata change may already be on main when a later step-only edit
+# arrives. Prove that the baseline itself must obey the routing contract.
+git_run reset -q --hard "$base"
+workflow_edit 'needs: [changes, build-web-e2e]' 'needs: [changes, build-web-e2e, verify-ios]'
+git_run commit -qam cross-group-baseline
+original_base="$base"
+base="$(git_run rev-parse HEAD)"
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: Verify browser'
+git_run commit -qam cross-group-step
+check_git "git: existing cross-group dependency fails safe" "true true true true false"
+git_run reset -q --hard "$original_base"
+workflow_edit "if: needs.changes.outputs.android == 'true'" "if: needs.changes.outputs.jvm == 'true' && needs.changes.outputs.android == 'true'"
+git_run commit -qam altered-gate
+base="$(git_run rev-parse HEAD)"
+workflow_edit 'name: Build Android debug and instrumentation APKs' 'name: Build Android APKs'
+git_run commit -qam altered-gate-step
+check_git "git: existing unexpected job gate fails safe" "true true true true false"
+git_run reset -q --hard "$original_base"
+base="$original_base"
+
+check_lint() {
+  local name="$1" expected="$2" event="$3" revision="$4" got
+  got="$(cd "$tmp" && bash "$root/scripts/ci-workflow-lint-needed.sh" "$event" "$revision")" || { echo "FAIL $name: script error"; fail=1; return; }
+  if [ "$got" = "$expected" ]; then echo "ok   $name"; else echo "FAIL $name: expected '$expected' got '$got'"; fail=1; fi
+}
+check_lint "lint: unchanged push" false push "$base"
+echo changed >> "$tmp/docs/a.md"; git_run commit -qam docs
+check_lint "lint: docs push" false push "$base"
+check_lint "lint: docs PR" false pull_request "$base"
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: Verify web'
+git_run commit -qam workflow
+echo changed-again >> "$tmp/docs/a.md"; git_run commit -qam docs-after-workflow
+check_lint "lint: multi-commit push includes workflow" true push "$base"
+check_lint "lint: PR includes workflow" true pull_request "$base"
+old_tip="$(git_run rev-parse HEAD)"
+git_run reset -q --hard "$base"
+echo force >> "$tmp/docs/a.md"; git_run commit -qam force-push
+check_lint "lint: force push removes previous workflow edit" true push "$old_tip"
+git_run reset -q --hard "$base"
+echo 'self-hosted-runner: {}' > "$tmp/.github/actionlint.yaml"
+git_run add .github/actionlint.yaml; git_run commit -qm lint-config
+check_lint "lint: configuration edit" true push "$base"
+git_run reset -q --hard "$base"
+git_run rm -q .github/workflows/ci.yml; git_run commit -qm delete-workflow
+check_lint "lint: workflow deletion" true push "$base"
+check_lint "lint: missing event base" true push ""
+check_lint "lint: initial push" true push 0000000000000000000000000000000000000000
+check_lint "lint: unavailable base" true push 1111111111111111111111111111111111111111
+check_lint "lint: schedule" true schedule ""
+check_lint "lint: manual" true workflow_dispatch ""
 
 [ "$fail" -eq 0 ] && echo "all ci-changes cases passed" || { echo "ci-changes tests FAILED" >&2; exit 1; }

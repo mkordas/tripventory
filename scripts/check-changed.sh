@@ -45,6 +45,7 @@ need_wasm=false
 need_e2e_compile=false
 need_digest=false
 need_script_tests=false
+need_screenshot_tests=false
 need_art_registry=false
 
 while IFS= read -r f; do
@@ -58,11 +59,14 @@ while IFS= read -r f; do
     scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/check-digest.sh)
       need_digest=true
       ;;
-    scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/ci-failures.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)
+    scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/ci-workflow-scope.py|scripts/ci-workflow-lint-needed.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/ci-failures.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)
       need_script_tests=true
       ;;
     scripts/place-art.sh)
       need_compose_art=true
+      ;;
+    scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py)
+      need_screenshot_tests=true
       ;;
     scripts/generate-art-registry.py|scripts/tests/*)
       need_art_registry=true
@@ -138,10 +142,14 @@ steps=()
 if $need_script_tests; then
   steps+=(
     "bash scripts/test-ci-changes.sh"
+    "bash scripts/test-ci-art-shards.sh"
     "bash scripts/test-check-changed.sh"
     "bash scripts/test-wait-ci.sh"
     "bash scripts/test-check-pr-body.sh"
   )
+fi
+if $need_screenshot_tests; then
+  steps+=("python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'")
 fi
 if $need_art_registry && [ -f "catalogue-art/manifest.json" ]; then
   steps+=("python3 scripts/generate-art-registry.py --check --base-ref $mb")
