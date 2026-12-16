@@ -221,27 +221,25 @@ internal fun WrappedVideoPanel(
                     }
                     if (sideBySide) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Top) {
-                            Column(Modifier.widthIn(max = 420.dp).weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                MotionPreviewCanvas(story, frame, format, fonts, reduced, safeZone)
-                                Scrub()
-                            }
+                            MotionPreviewCanvas(story, frame, format, fonts, reduced, safeZone)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 LengthAndPreview()
                                 Notices()
                                 Transport()
+                                Scrub()
                             }
                         }
                     } else {
                         LengthAndPreview()
-                        Notices()
                         Box(Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
                             MotionPreviewCanvas(story, frame, format, fonts, reduced, safeZone)
-                            // Sit above the global capture FAB on phone (20.dp + 56.dp) plus a little air.
+                            // Sit above the global capture dock on phone (about 56.dp) plus a little air.
                             Box(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 12.dp, bottom = 88.dp)) {
                                 Transport()
                             }
                         }
                         Scrub()
+                        Notices()
                     }
                 }
             }

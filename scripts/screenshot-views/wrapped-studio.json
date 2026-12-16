@@ -10,6 +10,7 @@
     "composeApp/src/**/wrapped/WrappedVideoPanel.kt",
     "composeApp/src/**/wrapped/WrappedMotionAssembler.kt",
     "composeApp/src/**/motion/**",
+    "composeApp/src/**/UiTextMotion.kt",
     "e2eTest/src/**/WrappedWebE2ETest.kt"
   ]
 }
