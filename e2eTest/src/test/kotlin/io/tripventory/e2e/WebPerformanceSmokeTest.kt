@@ -66,7 +66,7 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         val toOverview = mutableListOf<Double>()
         repeat(5) {
             toFlights += elapsedMs {
-                page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
+                page.locator("#navigation-flights").clickCompose()
                 page.waitForCondition { page.url().endsWith("#/flights") }
                 page.locator("#flight-history-header").waitFor()
                 nextFrame()
@@ -75,7 +75,7 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
             // the actual card separately, without charging scrolling to navigation.
             revealFlightCard()
             toOverview += elapsedMs {
-                page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+                page.locator("#navigation-overview").clickCompose()
                 overviewReady()
             }
         }

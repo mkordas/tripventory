@@ -35,8 +35,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
     fun `quick import opens the actual import hub from another destination`() = withFailureArtifact {
-        page.setViewportSize(390, 844)
         page.navigate("$webBaseUrl/#/overview")
         capture("import")
         page.waitForCondition { page.url().endsWith("#/flights/import") }
@@ -46,8 +46,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
     fun `quick flight opens the origin input ready for typing`() = withFailureArtifact {
-        page.setViewportSize(390, 844)
         page.navigate("$webBaseUrl/#/explore")
         capture("add-flight")
         page.waitForCondition { page.url().endsWith("#/flights") }
@@ -61,8 +61,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
     fun `quick trip requires transport selection before typing a city`() = withFailureArtifact {
-        page.setViewportSize(390, 844)
         page.navigate("$webBaseUrl/#/overview")
         capture("add-trip")
         page.waitForCondition { page.url().endsWith("#/trips") }
@@ -87,8 +87,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
     fun `quick check in selects a place and opens the confirmation without an extra tap`() = withFailureArtifact {
-        page.setViewportSize(390, 844)
         page.navigate("$webBaseUrl/#/overview")
         capture("check-in")
         page.waitForCondition { page.url().endsWith("#/explore") }

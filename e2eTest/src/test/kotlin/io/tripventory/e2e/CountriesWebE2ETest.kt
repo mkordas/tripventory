@@ -75,7 +75,7 @@ class CountriesWebE2ETest : WebE2ESupport() {
     @Test
     fun `CSV import visit history and dynamic collection progress form one travel data flow`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#navigation-flights").clickCompose()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Import")).clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights/import") }
@@ -93,15 +93,15 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Flight data check", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.selectPlacesTab("Visits")
+        page.locator("#navigation-explore").clickCompose()
+        page.selectPlacesTab("visits")
         page.fillCompose("Where have you been?", "Paris")
 
-        page.selectPlacesTab("Explore")
+        page.selectPlacesTab("discover")
         val collectionId = createParisCollection()
         assertParisMembership(collectionId, visited = false)
 
-        page.selectPlacesTab("Visits")
+        page.selectPlacesTab("visits")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-place-search")).hasText("Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Paris · City")).clickComposeAndDismiss()
@@ -113,7 +113,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("November 10, 2025", Page.GetByTextOptions().setExact(true)).waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
 
-        page.selectPlacesTab("Explore")
+        page.selectPlacesTab("discover")
         assertCollectionProgress("1 / 1")
         assertParisMembership(collectionId, visited = true)
     }
@@ -167,8 +167,8 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     @Test
     fun `visiting a curated top sight updates Home World Collections progress cleanly`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.selectPlacesTab("Visits")
+        page.locator("#navigation-explore").clickCompose()
+        page.selectPlacesTab("visits")
 
         page.fillCompose("Where have you been?", "Colosseum")
         page.getByRole(
@@ -182,7 +182,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         ).clickCompose()
         page.getByText("Visit saved").waitFor()
 
-        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#navigation-overview").clickCompose()
         page.getByText("Top Sights Collection").waitFor()
         page.locator("#home-sights-browse-all").waitFor()
         val progress = page.request().get("$backendBaseUrl/api/v1/sights/top-1000/progress")
@@ -202,8 +202,8 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     fun `country visit dates retain partial precision and can be cleared`() = withFailureArtifact {
         enableManualCountryMarking()
         page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.selectPlacesTab("Explore")
+        page.locator("#navigation-explore").clickCompose()
+        page.selectPlacesTab("discover")
         page.fillCompose("Search country or territory", "France")
         page.getByLabel("France, France flag, Not visited").clickCompose()
         page.getByText("+ date", Page.GetByTextOptions().setExact(true)).clickCompose()
