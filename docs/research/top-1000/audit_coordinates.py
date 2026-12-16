@@ -155,8 +155,13 @@ def resolve(pool, catalogue, mappings, additions):
             countries = frozenset(row[2].split("|"))
             # UNESCO component records do not have individual territory codes;
             # explicit component mappings may narrow (not expand) their property.
+            # Achievements inherit their parent's territory set too. A narrower
+            # territory is allowed only with an explicit, individually reviewed
+            # child-territory assertion in the mapping, not by name or proximity.
+            reviewed_child = (existing.identity.startswith("achievement:") and key in mappings
+                              and mappings[key]["reason"].startswith("Reviewed achievement territory: "))
             compatible = (countries <= existing.countries if existing.identity.startswith("component:")
-                          else countries == existing.countries)
+                          or reviewed_child else countries == existing.countries)
             if not compatible:
                 raise ValueError(f"Coordinate country mismatch: {key}")
             resolved[key] = existing

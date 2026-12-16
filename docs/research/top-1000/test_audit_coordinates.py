@@ -42,6 +42,17 @@ class CoordinatesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             resolve(pool, {"curated:a": p(1, 2, countries="CAN")}, {}, {})
 
+    def test_reviewed_achievement_territory_narrowing(self):
+        target = p(45, 6, "achievement:mountain/view", countries="FRA|ITA")
+        catalogue = {"achievement:mountain/view": target}
+        mapping = {"target": "achievement:mountain/view", "source": "https://example.org/view",
+                   "reason": "Reviewed achievement territory: French summit"}
+        self.assertIs(target, resolve({"a": row("a", "FRA")}, catalogue, {"a": mapping}, {})["a"])
+        with self.assertRaises(ValueError):
+            resolve({"a": row("a", "CHE")}, catalogue, {"a": mapping}, {})
+        with self.assertRaises(ValueError):
+            resolve({"a": row("a", "FRA")}, catalogue, {"a": {**mapping, "reason": "name match"}}, {})
+
     def test_invalid_coordinates(self):
         for lat, lon in (("NaN", 1), (91, 0), (0, 181), (0, "inf")):
             with self.subTest(lat=lat, lon=lon), self.assertRaises(ValueError):
