@@ -226,7 +226,7 @@ internal fun WorldSetCard(
             }
             WorldSetProgressBar(summary.fraction(), tint)
 
-            if (classified) {
+            if (classified && expanded) {
                 val counts = remember(summary.members) {
                     summary.members.groupBy { it.unescoKind }.mapValues { (_, rows) -> rows.count { it.visited } to rows.size }
                 }
@@ -274,7 +274,6 @@ internal fun WorldSetCard(
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false)
                                                 }
                                             }
-                                            WorldSetProgressBar(if (total == 0) 0f else collected.toFloat() / total, color)
                                         }
                                     }
                                 }
@@ -438,7 +437,8 @@ private fun WorldSetMemberRow(
                     countryName = member.countryName,
                     countriesByName = countriesByName
                 )
-                member.unescoKind?.let {
+                // Cross-listed sets belong on the full entity card; keep metadata here only without a detail destination.
+                if (memberId == null || onOpenMember == null) member.unescoKind?.let {
                     UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
                         member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
                 }
