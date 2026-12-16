@@ -123,6 +123,8 @@ jobs:
             echo "::error::Requested test merge base mismatch: expected $BASE_SHA, got $tested_base"
             exit 1
           }
+          start=$SECONDS
+          trap 'echo "seconds=$((SECONDS-start))" >> "$GITHUB_OUTPUT"' EXIT
           dir="$RUNNER_TEMP/pr-screenshots"
           mkdir -p "$dir"
           rc=0
@@ -130,11 +132,12 @@ jobs:
           if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot request; not rendering."; exit 0; fi
           [[ "$rc" == 0 ]] || exit "$rc"
           printf 'TRIPVENTORY_SCREENSHOT_DIR=%s\nTRIPVENTORY_SCREENSHOT_VIEWS=%s\n' "$dir" "$views" >> "$GITHUB_ENV"
-          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "count=$(jq '.views | length' "$dir/plan.json")" >> "$GITHUB_OUTPUT"
           if [[ -n "$views" ]]; then
             python3 engine/scripts/pr-screenshots.py filters --plan "$dir/plan.json" --root target/e2eTest/src/test/kotlin/io/tripventory/e2e > "$RUNNER_TEMP/filters"
             echo "capture=true" >> "$GITHUB_OUTPUT"
           fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v5
         if: steps.plan.outputs.capture == 'true'
         with:
@@ -153,9 +156,12 @@ jobs:
         if: steps.plan.outputs.capture == 'true'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
       - name: Capture only requested scenarios
+        id: capture
         if: steps.plan.outputs.capture == 'true'
         working-directory: target
         run: |
+          start=$SECONDS
+          trap 'echo "seconds=$((SECONDS-start))" >> "$GITHUB_OUTPUT"' EXIT
           args=()
           while IFS= read -r method; do args+=(--tests "$method"); done < "$RUNNER_TEMP/filters"
           (( ${#args[@]} > 0 ))
@@ -168,6 +174,16 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           overwrite: true
+      - name: Summarize screenshot capture
+        if: always()
+        env:
+          PLAN: ${{ steps.plan.outcome }}
+          CAPTURE: ${{ steps.capture.outcome }}
+          COUNT: ${{ steps.plan.outputs.count }}
+          PLAN_SECONDS: ${{ steps.plan.outputs.seconds }}
+          CAPTURE_SECONDS: ${{ steps.capture.outputs.seconds }}
+        run: |
+          printf '## PR UI evidence\n\n- Plan: %s (%ss)\n- Capture: %s (%ss)\n- Requested images: %s\n' "$PLAN" "${PLAN_SECONDS:-n/a}" "$CAPTURE" "${CAPTURE_SECONDS:-n/a}" "${COUNT:-n/a}" >> "$GITHUB_STEP_SUMMARY"
   publish:
     needs: [request, render]
     if: ${{ always() && !cancelled() && needs.render.outputs.ready == 'true' }}
