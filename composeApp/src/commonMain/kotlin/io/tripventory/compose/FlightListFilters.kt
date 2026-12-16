@@ -48,17 +48,17 @@ internal fun FlightListFilterBar(
     }
     androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().testTag("flight-filters")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
-            value = filter.query,
-            onValueChange = { onChange(filter.copy(query = it)) },
-            label = { Text(strings.text(UiTextAviation.FLIGHT_FILTER_SEARCH)) },
-            singleLine = true,
-            modifier = Modifier.weight(1f).testTag("flight-filter-search")
-        )
-        OutlinedButton(onClick = { focus.clearFocus(force = true); expanded = !expanded }, modifier = Modifier.testTag("flight-filter-toggle")) {
-            val label = strings.text("flight.list.filters")
-            Text(if (selectedCount == 0) label else "$label ($selectedCount)")
-        }
+            OutlinedTextField(
+                value = filter.query,
+                onValueChange = { onChange(filter.copy(query = it)) },
+                label = { Text(strings.text(UiTextAviation.FLIGHT_FILTER_SEARCH)) },
+                singleLine = true,
+                modifier = Modifier.weight(1f).testTag("flight-filter-search")
+            )
+            OutlinedButton(onClick = { focus.clearFocus(force = true); expanded = !expanded }, modifier = Modifier.testTag("flight-filter-toggle")) {
+                val label = strings.text("flight.list.filters")
+                Text(if (selectedCount == 0) label else "$label ($selectedCount)")
+            }
         }
         if (expanded) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_YEAR), filter.year, SavedFlightFilter.years(flights), all, "flight-filter-year") { onChange(filter.copy(year = it)) }
