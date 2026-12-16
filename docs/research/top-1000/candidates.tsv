@@ -1,6 +1,6 @@
 id	name	countries	category	source	aliases	wow	unique	significance	appeal	iconic	tags
-27-charcos-de-damajagua	27 Charcos de Damajagua	DOM	NATURAL_SITE	nomination:editorial							waterfall
-a-ma-temple	A-Ma Temple	MAC	LANDMARK	nomination:editorial							temple
+27-charcos-de-damajagua	27 Charcos de Damajagua	DOM	NATURAL_SITE	https://www.godominicanrepublic.com/things-to-do/27-charcos-de-damajagua							waterfall
+a-ma-temple	A-Ma Temple	MAC	LANDMARK	https://www.macaotourism.gov.mo/en/sightseeing/macao-world-heritage/a-ma-temple							temple
 aapravasi-ghat	Aapravasi Ghat	MUS	LANDMARK	nomination:editorial							architecture|museum
 abaco-elbow-cay	Abaco Elbow Cay	BHS	NATURAL_SITE	nomination:editorial							island-landscape
 abaiang-atoll	Abaiang Atoll	KIR	NATURAL_SITE	nomination:editorial							atoll
@@ -33,7 +33,7 @@ addo-elephant-national-park	Addo Elephant National Park	ZAF	PARK	https://www.san
 addu-atoll-british-loyalty-wreck	Addu Atoll British Loyalty Wreck	MDV	NATURAL_SITE	nomination:editorial							wreck-dive
 adelaide-central-market	Adelaide Central Market	AUS	LANDMARK	nomination:editorial							market
 adelaide-hills-mount-lofty	Adelaide Hills Mount Lofty	AUS	NATURAL_SITE	nomination:editorial							mountain-landform|natural-viewpoint
-admont-abbey-library	Admont Abbey Library	AUT	LANDMARK	nomination:editorial							historic-library
+admont-abbey-library	Admont Abbey Library	AUT	LANDMARK	https://stiftadmont.at/en/museum/							historic-library
 adrar-terjit-oasis	Adrar Terjit Oasis	MRT	NATURAL_SITE	nomination:editorial							oasis
 adrspach-teplice-rocks	Adršpach-Teplice Rocks	CZE	NATURAL_SITE	nomination:editorial							rock-formation
 adulis-archaeological-site	Adulis Archaeological Site	ERI	LANDMARK	nomination:editorial							archaeology
@@ -43,7 +43,7 @@ afriski-mahlasela-pass	Afriski Mahlasela Pass	LSO	NATURAL_SITE	nomination:editor
 afu-aau-waterfall	Afu Aau Waterfall	WSM	NATURAL_SITE	nomination:editorial							waterfall
 agadez-grand-mosque	Agadez Grand Mosque	NER	LANDMARK	nomination:editorial							mosque
 agadez-historic-centre	Agadez Historic Centre	NER	LANDMARK	https://whc.unesco.org/en/list/1268/							historic-quarter
-agar-qim	Ħaġar Qim	MLT	LANDMARK	nomination:editorial							megalithic-site|prehistoric-site
+agar-qim	Ħaġar Qim	MLT	LANDMARK	https://heritagemalta.mt/explore/hagar-qim-and-mnajdra-archaeological-park/							megalithic-site|prehistoric-site
 agatti-island	Agatti Island	IND	ISLAND	nomination:editorial							island-landscape
 aggtelek-baradla-cave	Aggtelek Baradla Cave	HUN	CAVE	https://whc.unesco.org/en/list/725/							cave
 agumbe-rainforest	Agumbe Rainforest	IND	NATURAL_SITE	nomination:editorial							forest
@@ -55,12 +55,12 @@ aihole	Aihole	IND	NATURAL_SITE	nomination:editorial							ancient-settlement|hin
 ailinglaplap-atoll	Ailinglaplap Atoll	MHL	NATURAL_SITE	nomination:editorial							atoll
 ain-dubai	Ain Dubai	ARE	LANDMARK	https://www.visitdubai.com/en/places-to-visit/ain-dubai	Dubai Eye						observation-wheel
 air-mountains	Aïr Mountains	NER	NATURAL_SITE	nomination:editorial							mountain-landform
-ait-benhaddou	Ait Benhaddou	MAR	NATURAL_SITE	nomination:editorial							historic-quarter
+ait-benhaddou	Ait Benhaddou	MAR	NATURAL_SITE	https://whc.unesco.org/en/list/444							historic-quarter
 ait-bouguemez-valley	Aït Bouguemez Valley	MAR	NATURAL_SITE	nomination:editorial							valley
 aitutaki-lagoon	Aitutaki Lagoon	COK	NATURAL_SITE	nomination:editorial							lagoon
 aitutaki-moturakau	Aitutaki Moturakau	COK	NATURAL_SITE	nomination:editorial							island-landscape
 ajanta-caves	Ajanta Caves	IND	LANDMARK	catalogue:ajanta-caves							archaeology|buddhist-temple
-ajloun-castle	Ajloun Castle	JOR	LANDMARK	nomination:editorial							castle
+ajloun-castle	Ajloun Castle	JOR	LANDMARK	https://international.visitjordan.com/whattodo/history-culture/							castle
 akagera-national-park	Akagera National Park	RWA	PARK	https://www.africanparks.org/the-parks/akagera							national-park|safari-site
 akakus-mountains-rock-art	Akakus Mountains Rock Art	LBY	NATURAL_SITE	nomination:editorial							rock-art
 akamaru-island	Akamaru Island	PYF	NATURAL_SITE	nomination:editorial							island-landscape
@@ -76,7 +76,7 @@ akrotiri-archaeological-site	Akrotiri Archaeological Site	GRC	LANDMARK	https://w
 aksu-canyon	Aksu Canyon	KAZ	NATURAL_SITE	nomination:editorial							canyon
 aksum-obelisks	Aksum Obelisks	ETH	NATURAL_SITE	https://whc.unesco.org/en/list/15/							archaeology
 al-ahsa-oasis	Al Ahsa Oasis	SAU	NATURAL_SITE	https://whc.unesco.org/en/list/1563/							cultural-landscape|oasis
-al-ain-oasis	Al Ain Oasis	ARE	LANDMARK	nomination:editorial							cultural-landscape|oasis
+al-ain-oasis	Al Ain Oasis	ARE	LANDMARK	https://whc.unesco.org/en/list/1343/							cultural-landscape|oasis
 al-askari-shrine-samarra	Al-Askari Shrine Samarra	IRQ	LANDMARK	nomination:editorial							religious-shrine
 al-attarine-madrasa	Al Attarine Madrasa	MAR	LANDMARK	nomination:editorial							religious-school
 al-azhar-mosque	Al Azhar Mosque	EGY	LANDMARK	nomination:editorial							mosque
@@ -97,9 +97,9 @@ albi-cathedral	Albi Cathedral	FRA	LANDMARK	https://whc.unesco.org/en/list/1337/	
 alcatraz	Alcatraz Island	USA	LANDMARK	catalogue:alcatraz							historic-prison
 alcazar-de-colon	Alcázar de Colón	DOM	LANDMARK	nomination:editorial							palace
 alegria-beach-siargao	Alegria Beach Siargao	PHL	NATURAL_SITE	nomination:editorial							beach
-aleppo-citadel	Aleppo Citadel	SYR	LANDMARK	nomination:editorial							fortress
+aleppo-citadel	Aleppo Citadel	SYR	LANDMARK	https://whc.unesco.org/en/list/21							fortress
 ales-stenar	Ales Stenar	SWE	LANDMARK	nomination:editorial							megalithic-site
-aletsch-glacier	Aletsch Glacier	CHE	NATURAL_SITE	nomination:editorial							glacier
+aletsch-glacier	Aletsch Glacier	CHE	NATURAL_SITE	https://whc.unesco.org/en/list/1037							glacier
 alexander-nevsky-cathedral-sofia	Alexander Nevsky Cathedral Sofia	BGR	LANDMARK	nomination:editorial							cathedral
 alexandra-falls	Alexandra Falls	MUS	NATURAL_SITE	nomination:editorial							waterfall
 alexandria-bibliotheca	Bibliotheca Alexandrina	EGY	LANDMARK	https://www.bibalex.org/en/Page/visits	Alexandria Bibliotheca						architecture|historic-library
@@ -143,12 +143,12 @@ ambrym-mount-marum	Ambrym Mount Marum	VUT	NATURAL_SITE	nomination:editorial					
 ambua-tari-valley	Ambua Tari Valley	PNG	NATURAL_SITE	nomination:editorial							valley
 amed-japanese-shipwreck	Amed Japanese Shipwreck	IDN	NATURAL_SITE	nomination:editorial							wreck-dive
 amedee-lighthouse-reef	Amédée Lighthouse Reef	NCL	NATURAL_SITE	nomination:editorial							coral-reef
-amman-citadel	Amman Citadel	JOR	LANDMARK	nomination:editorial							fortress
-amman-roman-theatre	Amman Roman Theatre	JOR	LANDMARK	nomination:editorial							ancient-rome|ancient-theatre
+amman-citadel	Amman Citadel	JOR	LANDMARK	https://international.visitjordan.com/wheretogo/amman/							fortress
+amman-roman-theatre	Amman Roman Theatre	JOR	LANDMARK	https://international.visitjordan.com/wheretogo/amman/							ancient-rome|ancient-theatre
 ammeln-valley	Ammeln Valley	MAR	NATURAL_SITE	nomination:editorial							valley
 amogjar-pass	Amogjar Pass	MRT	NATURAL_SITE	nomination:editorial							mountain-pass
 ampefy-lily-falls	Ampefy Lily Falls	MDG	NATURAL_SITE	nomination:editorial							waterfall
-amsterdam-canal-belt	Amsterdam Canal Belt	NLD	LANDMARK	nomination:editorial							canal
+amsterdam-canal-belt	Amsterdam Canal Belt	NLD	LANDMARK	https://whc.unesco.org/en/list/1349							canal
 anakao	Anakao	MDG	NATURAL_SITE	nomination:editorial							beach|coastal-landscape
 anakao-nosy-ve	Anakao Nosy Ve	MDG	NATURAL_SITE	nomination:editorial							island-landscape
 analamazaotra-indri-reserve	Analamazaotra Indri Reserve	MDG	NATURAL_SITE	nomination:editorial							primate-watching
@@ -188,7 +188,7 @@ anna-creek-painted-hills	Anna Creek Painted Hills	AUS	NATURAL_SITE	nomination:ed
 annandale-falls	Annandale Falls	GRD	NATURAL_SITE	nomination:editorial							waterfall
 annapurna	Annapurna I	NPL	PEAK	catalogue:annapurna							mountain-peak
 annapurna-base-camp	Annapurna Base Camp	NPL	NATURAL_SITE	nomination:editorial							mountain-landform
-anne-frank-house	Anne Frank House	NLD	LANDMARK	nomination:editorial							memorial|museum
+anne-frank-house	Anne Frank House	NLD	LANDMARK	https://www.annefrank.org/en/museum/tickets/							memorial|museum
 annobon-lago-a-pot	Annobón Lago A Pot	GNQ	NATURAL_SITE	nomination:editorial							lake
 anse-chastanet-reef	Anse Chastanet Reef	LCA	NATURAL_SITE	nomination:editorial							coral-reef
 anse-cocos	Anse Cocos	SYC	NATURAL_SITE	nomination:editorial							beach
@@ -216,7 +216,7 @@ ao-phang-nga-james-bond-island	Ao Phang Nga James Bond Island	THA	NATURAL_SITE	n
 aoraki-mount-cook-hooker-valley	Aoraki Mount Cook Hooker Valley	NZL	NATURAL_SITE	nomination:editorial							glacial-valley
 aouk-national-park	Aouk National Park	TCD	NATURAL_SITE	nomination:editorial							national-park
 apamea-colonnade	Apamea Colonnade	SYR	LANDMARK	nomination:editorial							ancient-rome|ancient-settlement
-apartheid-museum	Apartheid Museum	ZAF	LANDMARK	nomination:editorial							history-museum
+apartheid-museum	Apartheid Museum	ZAF	LANDMARK	https://www.apartheidmuseum.org/about-the-museum							history-museum
 apartheid-museum-johannesburg	Apartheid Museum Johannesburg	ZAF	LANDMARK	nomination:editorial							history-museum
 apataki-lagoon	Apataki Lagoon	PYF	NATURAL_SITE	nomination:editorial							lagoon
 aphrodite-s-rock	Aphrodite's Rock	CYP	NATURAL_SITE	nomination:editorial							rock-formation
@@ -873,7 +873,7 @@ cat-ba-national-park	Cat Ba National Park	VNM	NATURAL_SITE	nomination:editorial	
 cat-tien-national-park	Cat Tien National Park	VNM	PARK	nomination:editorial							national-park
 catalina-island-reef	Catalina Island Reef	DOM	NATURAL_SITE	nomination:editorial							coral-reef
 cataract-gorge-launceston	Cataract Gorge Launceston	AUS	NATURAL_SITE	nomination:editorial							canyon
-catatumbo-lightning-lake-maracaibo	Catatumbo Lightning Lake Maracaibo	VEN	NATURAL_SITE	nomination:editorial							lightning-site
+catatumbo-lightning-lake-maracaibo	Catatumbo Lightning Lake Maracaibo	VEN	NATURAL_SITE	https://journals.ametsoc.org/doi/10.1175/BAMS-D-14-00193.1							atmospheric-phenomenon|lightning-site
 catedral-primada-de-america	Catedral Primada de América	DOM	LANDMARK	nomination:editorial							cathedral
 cathedral-caves-catlins	Cathedral Caves Catlins	NZL	NATURAL_SITE	nomination:editorial							cave
 cathedral-cove	Cathedral Cove	NZL	LANDMARK	https://www.doc.govt.nz/cathedral-cove-walk							natural-arch
@@ -2154,7 +2154,7 @@ jvari-monastery	Jvari Monastery	GEO	LANDMARK	nomination:editorial							monaster
 k-gari-champagne-pools	K'gari Champagne Pools	AUS	NATURAL_SITE	nomination:editorial							water-feature
 k-gari-eli-creek	K'gari Eli Creek	AUS	NATURAL_SITE	nomination:editorial							river
 k-gari-lake-mckenzie	K'gari Lake McKenzie	AUS	NATURAL_SITE	nomination:editorial							lake
-k-gari-maheno-shipwreck	K'gari Maheno Shipwreck	AUS	NATURAL_SITE	nomination:editorial							land-wreck
+k-gari-maheno-shipwreck	K'gari Maheno Shipwreck	AUS	NATURAL_SITE	https://parks.qld.gov.au/parks/kgari-fraser/journeys/eastern-beach-scenic-drive							land-wreck
 k2	K2	CHN|PAK	PEAK	catalogue:k2							mountain-peak
 kabigan-falls	Kabigan Falls	PHL	NATURAL_SITE	nomination:editorial							waterfall
 kabul-gardens-of-babur	Kabul Gardens of Babur	AFG	LANDMARK	nomination:editorial							garden
@@ -2923,7 +2923,7 @@ makemo-pass	Makemo Pass	PYF	NATURAL_SITE	nomination:editorial							strait
 makgadikgadi-pans	Makgadikgadi Pans	BWA	NATURAL_SITE	nomination:editorial							salt-flat
 makhtesh-ramon	Makhtesh Ramon	ISR	NATURAL_SITE	nomination:editorial							canyon
 makira-natural-park	Makira Natural Park	MDG	NATURAL_SITE	nomination:editorial							protected-area
-makkah-clock-tower-museum	Makkah Clock Tower Museum	SAU	LANDMARK	https://www.nusuk.sa/en/discover/makkah/1108/	Makkah Royal Clock Tower						museum
+makkah-clock-tower-museum	Makkah Clock Tower Museum	SAU	LANDMARK	https://www.nusuk.sa/en/discover/makkah/1108/	Makkah Royal Clock Tower						clock-tower|museum
 malacca-a-famosa	Malacca A Famosa	MYS	LANDMARK	nomination:editorial							fortress
 malacca-dutch-square	Malacca Dutch Square	MYS	LANDMARK	nomination:editorial							city-square
 malamala-game-reserve	MalaMala Game Reserve	ZAF	NATURAL_SITE	nomination:editorial							protected-area|safari-site

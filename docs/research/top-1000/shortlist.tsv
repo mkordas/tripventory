@@ -1,8 +1,8 @@
 id	name	countries	category	source	aliases	wow	unique	significance	appeal	iconic	tags
-27-charcos-de-damajagua	27 Charcos de Damajagua	DOM	NATURAL_SITE	nomination:editorial							waterfall
-9-11-memorial	9/11 Memorial	USA	LANDMARK	nomination:editorial							memorial
-a-ma-temple	A-Ma Temple	MAC	LANDMARK	nomination:editorial							temple
-aare-gorge	Aare Gorge	CHE	NATURAL_SITE	nomination:editorial							canyon
+27-charcos-de-damajagua	27 Charcos de Damajagua	DOM	NATURAL_SITE	https://www.godominicanrepublic.com/things-to-do/27-charcos-de-damajagua							waterfall
+9-11-memorial	9/11 Memorial	USA	LANDMARK	https://www.911memorial.org/visit							memorial
+a-ma-temple	A-Ma Temple	MAC	LANDMARK	https://www.macaotourism.gov.mo/en/sightseeing/macao-world-heritage/a-ma-temple							temple
+aare-gorge	Aare Gorge	CHE	NATURAL_SITE	https://aareschlucht.ch/en/info/information							canyon
 abaco-elbow-cay	Abaco Elbow Cay	BHS	NATURAL_SITE	nomination:editorial							island-landscape
 abisko-national-park	Abisko National Park	SWE	NATURAL_SITE	nomination:editorial							national-park
 abismo-anhumas	Abismo Anhumas	BRA	NATURAL_SITE	nomination:editorial							cave
@@ -23,22 +23,22 @@ actun-tunichil-muknal-cave	Actun Tunichil Muknal Cave	BLZ	NATURAL_SITE	nominatio
 adam-s-peak	Adam's Peak	LKA	NATURAL_SITE	nomination:editorial							mountain-peak
 addo-elephant-national-park	Addo Elephant National Park	ZAF	PARK	https://www.sanparks.org/parks/addo-elephant							national-park|safari-site
 addu-atoll-british-loyalty-wreck	Addu Atoll British Loyalty Wreck	MDV	NATURAL_SITE	nomination:editorial							wreck-dive
-admont-abbey-library	Admont Abbey Library	AUT	LANDMARK	nomination:editorial							historic-library
+admont-abbey-library	Admont Abbey Library	AUT	LANDMARK	https://stiftadmont.at/en/museum/							historic-library
 adrspach-teplice-rocks	Adršpach-Teplice Rocks	CZE	NATURAL_SITE	nomination:editorial							rock-formation
 agadez-historic-centre	Agadez Historic Centre	NER	LANDMARK	https://whc.unesco.org/en/list/1268/							historic-quarter
-agar-qim	Ħaġar Qim	MLT	LANDMARK	nomination:editorial							megalithic-site|prehistoric-site
+agar-qim	Ħaġar Qim	MLT	LANDMARK	https://heritagemalta.mt/explore/hagar-qim-and-mnajdra-archaeological-park/							megalithic-site|prehistoric-site
 aggtelek-baradla-cave	Aggtelek Baradla Cave	HUN	CAVE	https://whc.unesco.org/en/list/725/							cave
 aguas-livres-aqueduct-alcantara	Águas Livres Aqueduct Alcântara	PRT	LANDMARK	https://www.visitportugal.com/en/node/137369/1000							aqueduct
 ahaggar-mountains	Ahaggar Mountains	DZA	NATURAL_SITE	nomination:editorial							mountain-landform
 ahsan-manzil	Ahsan Manzil	BGD	LANDMARK	nomination:editorial							palace
-aiguille-du-midi	Aiguille du Midi	FRA	NATURAL_SITE	nomination:editorial							mountain-peak
+aiguille-du-midi	Aiguille du Midi	FRA	NATURAL_SITE	https://aiguilledumidi.montblancnaturalresort.com/en							mountain-peak
 ain-dubai	Ain Dubai	ARE	LANDMARK	https://www.visitdubai.com/en/places-to-visit/ain-dubai	Dubai Eye						observation-wheel
-ait-benhaddou	Ait Benhaddou	MAR	NATURAL_SITE	nomination:editorial							historic-quarter
+ait-benhaddou	Ait Benhaddou	MAR	NATURAL_SITE	https://whc.unesco.org/en/list/444							historic-quarter
 aitutaki-lagoon	Aitutaki Lagoon	COK	NATURAL_SITE	nomination:editorial							lagoon
 ajanta-caves	Ajanta Caves	IND	LANDMARK	catalogue:ajanta-caves							archaeology|buddhist-temple
-ajloun-castle	Ajloun Castle	JOR	LANDMARK	nomination:editorial							castle
+ajloun-castle	Ajloun Castle	JOR	LANDMARK	https://international.visitjordan.com/whattodo/history-culture/							castle
 akagera-national-park	Akagera National Park	RWA	PARK	https://www.africanparks.org/the-parks/akagera							national-park|safari-site
-akaka-falls	Akaka Falls	USA	NATURAL_SITE	nomination:editorial							waterfall
+akaka-falls	Akaka Falls	USA	NATURAL_SITE	https://dlnr.hawaii.gov/dsp/parks/Hawaii/akaka-falls-state-park/							waterfall
 akamas-blue-lagoon	Akamas Blue Lagoon	CYP	NATURAL_SITE	nomination:editorial							lagoon
 akashi-kaikyo-bridge	Akashi Kaikyō Bridge	JPN	LANDMARK	https://www.jb-honshi.co.jp/english/bridgeworld/scheduled.html	Akashi Kaikyo Bridge						bridge|engineering
 akchour-waterfalls	Akchour Waterfalls	MAR	WATERFALL	nomination:editorial							waterfall
@@ -48,7 +48,7 @@ aksu-canyon	Aksu Canyon	KAZ	NATURAL_SITE	nomination:editorial							canyon
 aksu-zhabagly-nature-reserve	Aksu-Zhabagly Nature Reserve	KAZ	NATURAL_SITE	nomination:editorial							protected-area
 aksum-obelisks	Aksum Obelisks	ETH	NATURAL_SITE	https://whc.unesco.org/en/list/15/							archaeology
 al-ahsa-oasis	Al Ahsa Oasis	SAU	NATURAL_SITE	https://whc.unesco.org/en/list/1563/							cultural-landscape|oasis
-al-ain-oasis	Al Ain Oasis	ARE	LANDMARK	nomination:editorial							cultural-landscape|oasis
+al-ain-oasis	Al Ain Oasis	ARE	LANDMARK	https://whc.unesco.org/en/list/1343/							cultural-landscape|oasis
 al-askari-shrine-samarra	Al-Askari Shrine Samarra	IRQ	LANDMARK	nomination:editorial							religious-shrine
 al-balad-jeddah	Al Balad Jeddah	SAU	LANDMARK	https://whc.unesco.org/en/list/1361							historic-quarter
 al-fateh-grand-mosque	Al Fateh Grand Mosque	BHR	LANDMARK	nomination:editorial							mosque
@@ -63,9 +63,9 @@ alcatraz	Alcatraz Island	USA	LANDMARK	catalogue:alcatraz							historic-prison
 alcazar-de-colon	Alcázar de Colón	DOM	LANDMARK	nomination:editorial							palace
 alcazar-of-segovia	Alcázar of Segovia	ESP	LANDMARK	https://whc.unesco.org/en/list/311							castle
 aldeyjarfoss	Aldeyjarfoss	ISL	NATURAL_SITE	nomination:editorial							waterfall
-aleppo-citadel	Aleppo Citadel	SYR	LANDMARK	nomination:editorial							fortress
+aleppo-citadel	Aleppo Citadel	SYR	LANDMARK	https://whc.unesco.org/en/list/21							fortress
 ales-stenar	Ales Stenar	SWE	LANDMARK	nomination:editorial							megalithic-site
-aletsch-glacier	Aletsch Glacier	CHE	NATURAL_SITE	nomination:editorial							glacier
+aletsch-glacier	Aletsch Glacier	CHE	NATURAL_SITE	https://whc.unesco.org/en/list/1037							glacier
 alexander-nevsky-cathedral-sofia	Alexander Nevsky Cathedral Sofia	BGR	LANDMARK	nomination:editorial							cathedral
 alexandria-bibliotheca	Bibliotheca Alexandrina	EGY	LANDMARK	https://www.bibalex.org/en/Page/visits	Alexandria Bibliotheca						architecture|historic-library
 algar-do-carvao	Algar do Carvão	PRT	NATURAL_SITE	nomination:editorial							cave
@@ -88,11 +88,11 @@ amber-fort	Amber Fort	IND	LANDMARK	catalogue:amber-fort							fortress
 amber-mountain-national-park	Amber Mountain National Park	MDG	PARK	nomination:editorial							national-park
 amboro-national-park	Amboró National Park	BOL	NATURAL_SITE	nomination:editorial							national-park|wildlife-site
 amboseli-observation-hill	Observation Hill, Amboseli	KEN	NATURAL_SITE	https://kws.go.ke/park/amboseli-national-park/							natural-viewpoint|safari-site
-american-museum-of-natural-history	American Museum of Natural History	USA	LANDMARK	nomination:editorial							natural-history-museum
-amman-citadel	Amman Citadel	JOR	LANDMARK	nomination:editorial							fortress
-amman-roman-theatre	Amman Roman Theatre	JOR	LANDMARK	nomination:editorial							ancient-rome|ancient-theatre
+american-museum-of-natural-history	American Museum of Natural History	USA	LANDMARK	https://www.amnh.org/plan-your-visit							natural-history-museum
+amman-citadel	Amman Citadel	JOR	LANDMARK	https://international.visitjordan.com/wheretogo/amman/							fortress
+amman-roman-theatre	Amman Roman Theatre	JOR	LANDMARK	https://international.visitjordan.com/wheretogo/amman/							ancient-rome|ancient-theatre
 amoreira-aqueduct-elvas	Amoreira Aqueduct Elvas	PRT	LANDMARK	https://whc.unesco.org/en/list/1367							aqueduct
-amsterdam-canal-belt	Amsterdam Canal Belt	NLD	LANDMARK	nomination:editorial							canal
+amsterdam-canal-belt	Amsterdam Canal Belt	NLD	LANDMARK	https://whc.unesco.org/en/list/1349							canal
 anakao	Anakao	MDG	NATURAL_SITE	nomination:editorial							beach|coastal-landscape
 anavilhanas-archipelago	Anavilhanas Archipelago	BRA	NATURAL_SITE	nomination:editorial							archipelago
 ancient-merv	Ancient Merv	TKM	LANDMARK	https://whc.unesco.org/en/list/886/							ancient-settlement
@@ -112,7 +112,7 @@ annandale-falls	Annandale Falls	GRD	NATURAL_SITE	nomination:editorial							wate
 annapurna	Annapurna I	NPL	PEAK	catalogue:annapurna							mountain-peak
 annapurna-base-camp	Annapurna Base Camp	NPL	NATURAL_SITE	nomination:editorial							mountain-landform
 annapurna-circuit-thorong-la	Annapurna Circuit Thorong La	NPL	NATURAL_SITE	nomination:editorial							mountain-pass
-anne-frank-house	Anne Frank House	NLD	LANDMARK	nomination:editorial							memorial|museum
+anne-frank-house	Anne Frank House	NLD	LANDMARK	https://www.annefrank.org/en/museum/tickets/							memorial|museum
 anse-chastanet-reef	Anse Chastanet Reef	LCA	NATURAL_SITE	nomination:editorial							coral-reef
 anse-dufour	Anse Dufour	MTQ	NATURAL_SITE	nomination:editorial							beach
 anse-georgette	Anse Georgette	SYC	NATURAL_SITE	nomination:editorial							beach
@@ -126,7 +126,7 @@ antwerp-central-station	Antwerp Central Station	BEL	LANDMARK	nomination:editoria
 anuradhapura	Anuradhapura	LKA	LANDMARK	https://whc.unesco.org/en/list/200/							buddhist-temple
 apamea-colonnade	Apamea Colonnade	SYR	LANDMARK	nomination:editorial							ancient-rome|ancient-settlement
 aparados-da-serra-itaimbezinho	Aparados da Serra Itaimbezinho	BRA	NATURAL_SITE	nomination:editorial							canyon
-apartheid-museum	Apartheid Museum	ZAF	LANDMARK	nomination:editorial							history-museum
+apartheid-museum	Apartheid Museum	ZAF	LANDMARK	https://www.apartheidmuseum.org/about-the-museum							history-museum
 aphrodisias-ruins	Aphrodisias Ruins	TUR	LANDMARK	https://whc.unesco.org/en/list/1519/							ancient-rome|ancient-settlement
 aphrodite-s-rock	Aphrodite's Rock	CYP	NATURAL_SITE	nomination:editorial							rock-formation
 apo-island-marine-sanctuary	Apo Island Marine Sanctuary	PHL	ISLAND	nomination:editorial							marine-protected-area|marine-wildlife
@@ -446,7 +446,7 @@ castillo-san-felipe-del-morro	Castillo San Felipe del Morro	PRI	LANDMARK	nominat
 castlerigg-stone-circle	Castlerigg Stone Circle	GBR	LANDMARK	https://www.english-heritage.org.uk/visit/places/castlerigg-stone-circle/							prehistoric-site|stone-circle
 catalhoyuk	Çatalhöyük	TUR	LANDMARK	https://whc.unesco.org/en/list/1405/							prehistoric-site
 catalina-island-reef	Catalina Island Reef	DOM	NATURAL_SITE	nomination:editorial							coral-reef
-catatumbo-lightning-lake-maracaibo	Catatumbo Lightning Lake Maracaibo	VEN	NATURAL_SITE	nomination:editorial							lightning-site
+catatumbo-lightning-lake-maracaibo	Catatumbo Lightning Lake Maracaibo	VEN	NATURAL_SITE	https://journals.ametsoc.org/doi/10.1175/BAMS-D-14-00193.1							atmospheric-phenomenon|lightning-site
 catedral-primada-de-america	Catedral Primada de América	DOM	LANDMARK	nomination:editorial							cathedral
 cathedral-cove	Cathedral Cove	NZL	LANDMARK	https://www.doc.govt.nz/cathedral-cove-walk							natural-arch
 catherine-palace	Catherine Palace, Tsarskoye Selo	RUS	LANDMARK	https://tzar.ru/en/objects/ekaterininsky?special_version=N	Catherine Palace						palace
@@ -1530,7 +1530,7 @@ majuro-lagoon	Majuro Lagoon	MHL	NATURAL_SITE	nomination:editorial							lagoon
 makalu	Makalu	CHN|NPL	PEAK	catalogue:makalu							mountain-peak
 makgadikgadi-pans	Makgadikgadi Pans	BWA	NATURAL_SITE	nomination:editorial							salt-flat
 makhtesh-ramon	Makhtesh Ramon	ISR	NATURAL_SITE	nomination:editorial							canyon
-makkah-clock-tower-museum	Makkah Clock Tower Museum	SAU	LANDMARK	https://www.nusuk.sa/en/discover/makkah/1108/	Makkah Royal Clock Tower						museum
+makkah-clock-tower-museum	Makkah Clock Tower Museum	SAU	LANDMARK	https://www.nusuk.sa/en/discover/makkah/1108/	Makkah Royal Clock Tower						clock-tower|museum
 makli-necropolis	Makli Necropolis	PAK	LANDMARK	https://whc.unesco.org/en/list/143							necropolis
 malapascua-kimud-shoal	Kimud Shoal, Malapascua	PHL	NATURAL_SITE	https://cebu.travel/diving/sites/kimud-shoal							dive-site|shark-watching
 malbork-castle	Malbork Castle	POL	LANDMARK	https://whc.unesco.org/en/list/847/	Castle of the Teutonic Order in Malbork						castle

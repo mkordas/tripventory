@@ -1,14 +1,14 @@
 id	name	countries	category	source	aliases	wow	unique	significance	appeal	iconic	tags
-9-11-memorial	9/11 Memorial	USA	LANDMARK	nomination:editorial							memorial
+9-11-memorial	9/11 Memorial	USA	LANDMARK	https://www.911memorial.org/visit							memorial
 900-kandi-forest	900 Kandi Forest	IND	NATURAL_SITE	nomination:editorial							forest
-aare-gorge	Aare Gorge	CHE	NATURAL_SITE	nomination:editorial							canyon
+aare-gorge	Aare Gorge	CHE	NATURAL_SITE	https://aareschlucht.ch/en/info/information							canyon
 abant-lake	Abant Lake	TUR	NATURAL_SITE	nomination:editorial							lake
 abashiri-drift-ice-coast	Abashiri Drift Ice Coast	JPN	NATURAL_SITE	nomination:editorial							ice-phenomenon
 abbaye-de-senanque	Abbaye de Sénanque	FRA	LANDMARK	nomination:editorial							monastery
 abbey-library-of-st-gallen	Abbey Library of St Gallen	CHE	LANDMARK	nomination:editorial							historic-library
 aberdeen-falls	Aberdeen Falls	LKA	NATURAL_SITE	nomination:editorial							waterfall
 abhaneri-chand-baori	Abhaneri Chand Baori	IND	LANDMARK	nomination:editorial							engineering|stepwell
-abisko-aurora-sky-station	Abisko Aurora Sky Station	SWE	NATURAL_SITE	nomination:editorial							dark-sky-site
+abisko-aurora-sky-station	Abisko Aurora Sky Station	SWE	NATURAL_SITE	https://www.swedishtouristassociation.com/guides/aurora-sky-station/							atmospheric-phenomenon|dark-sky-site
 abismo-anhumas	Abismo Anhumas	BRA	NATURAL_SITE	nomination:editorial							cave
 abra-del-acay	Abra del Acay	ARG	NATURAL_SITE	nomination:editorial							mountain-pass
 abrolhos-marine-national-park	Abrolhos Marine National Park	BRA	NATURAL_SITE	https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/marinho/lista-de-ucs/parna-marinho-dos-abrolhos/guia-do-visitante/informacoes-sobre-visitacao							marine-protected-area|national-park|wildlife-site
@@ -40,7 +40,7 @@ ahsan-manzil	Ahsan Manzil	BGD	LANDMARK	nomination:editorial							palace
 ahu-akivi	Ahu Akivi	CHL	LANDMARK	nomination:editorial							monumental-statue|rapa-nui-heritage
 ahu-tahai	Ahu Tahai	CHL	LANDMARK	nomination:editorial							monumental-statue|rapa-nui-heritage
 aiguestortes-sant-maurici	Aigüestortes Sant Maurici	ESP	NATURAL_SITE	nomination:editorial							national-park
-aiguille-du-midi	Aiguille du Midi	FRA	NATURAL_SITE	nomination:editorial							mountain-peak
+aiguille-du-midi	Aiguille du Midi	FRA	NATURAL_SITE	https://aiguilledumidi.montblancnaturalresort.com/en							mountain-peak
 aiguille-du-midi-cable-car	Aiguille du Midi Cable Car	FRA	LANDMARK	nomination:editorial							aerial-cableway
 aihole-durga-temple	Aihole Durga Temple	IND	LANDMARK	nomination:editorial							hindu-temple
 aiken-spring-devil-s-eye	Aiken Spring Devil's Eye	CHN	NATURAL_SITE	nomination:editorial							spring
@@ -48,7 +48,7 @@ ainu-upopoy-museum	Ainu Upopoy Museum	JPN	LANDMARK	nomination:editorial							mu
 aizawl-solomon-s-temple	Aizawl Solomon's Temple	IND	LANDMARK	nomination:editorial							church
 ajinkyatara-fort-view	Ajinkyatara Fort View	IND	NATURAL_SITE	nomination:editorial							fortress
 ajmer-sharif-dargah	Ajmer Sharif Dargah	IND	LANDMARK	nomination:editorial							religious-shrine
-akaka-falls	Akaka Falls	USA	NATURAL_SITE	nomination:editorial							waterfall
+akaka-falls	Akaka Falls	USA	NATURAL_SITE	https://dlnr.hawaii.gov/dsp/parks/Hawaii/akaka-falls-state-park/							waterfall
 akasawa-forest	Akasawa Forest	JPN	NATURAL_SITE	nomination:editorial							forest
 akazawa-natural-recreational-forest	Akazawa Natural Recreational Forest	JPN	NATURAL_SITE	nomination:editorial							forest
 akihabara-electric-town	Akihabara Electric Town	JPN	LANDMARK	nomination:editorial							urban-site
@@ -119,7 +119,7 @@ amazon-river-iquitos	Amazon River Iquitos	PER	NATURAL_SITE	nomination:editorial	
 amboli-forest	Amboli Forest	IND	NATURAL_SITE	nomination:editorial							forest
 amboli-waterfall	Amboli Waterfall	IND	NATURAL_SITE	nomination:editorial							waterfall
 ambuluwawa-tower	Ambuluwawa Tower	LKA	LANDMARK	nomination:editorial							observation-tower
-american-museum-of-natural-history	American Museum of Natural History	USA	LANDMARK	nomination:editorial							natural-history-museum
+american-museum-of-natural-history	American Museum of Natural History	USA	LANDMARK	https://www.amnh.org/plan-your-visit							natural-history-museum
 amiakhum-falls	Amiakhum Falls	BGD	NATURAL_SITE	nomination:editorial							waterfall
 amir-chakhmaq-complex	Amir Chakhmaq Complex	IRN	LANDMARK	nomination:editorial							religious-shrine
 amoreira-aqueduct-elvas	Amoreira Aqueduct Elvas	PRT	LANDMARK	https://whc.unesco.org/en/list/1367							aqueduct
@@ -477,6 +477,7 @@ bosque-de-piedras-huayllay	Bosque de Piedras Huayllay	PER	NATURAL_SITE	nominatio
 bosque-petrificado-sarmiento	Bosque Petrificado Sarmiento	ARG	NATURAL_SITE	nomination:editorial							fossil-site
 bosques-petrificados-de-jaramillo	Bosques Petrificados de Jaramillo	ARG	NATURAL_SITE	nomination:editorial							fossil-site
 boston-freedom-trail	Boston Freedom Trail	USA	LANDMARK	nomination:editorial							scenic-trail
+boston-tidal-barrier	Boston Tidal Barrier	GBR	LANDMARK	https://www.gov.uk/government/news/boston-barrier-flood-gate-fully-operational	Boston Barrier						engineering|flood-barrier
 botero-plaza-medellin	Botero Plaza Medellín	COL	LANDMARK	nomination:editorial							city-square
 boundary-waters-canoe-area	Boundary Waters Canoe Area	USA	NATURAL_SITE	nomination:editorial							protected-area
 bow-lake	Bow Lake	CAN	NATURAL_SITE	nomination:editorial							lake
@@ -1567,11 +1568,12 @@ harappa-archaeological-site	Harappa Archaeological Site	PAK	LANDMARK	https://whc
 harbin-saint-sophia-cathedral	Harbin Saint Sophia Cathedral	CHN	LANDMARK	nomination:editorial							cathedral
 harding-icefield	Harding Icefield	USA	NATURAL_SITE	nomination:editorial							ice-feature
 harihareshwar-coast	Harihareshwar Coast	IND	NATURAL_SITE	nomination:editorial							coastal-landscape
-haringvliet-sluices	Haringvliet Sluices	NLD	LANDMARK	nomination:editorial							flood-barrier
+haringvliet-sluices	Haringvliet Sluices	NLD	LANDMARK	https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/haringvlietsluizen							flood-barrier
 harishchandragad-konkan-kada	Harishchandragad Konkan Kada	IND	NATURAL_SITE	nomination:editorial							cliff
 harlech-castle	Harlech Castle	GBR	LANDMARK	nomination:editorial							castle
 harran-beehive-houses	Harran Beehive Houses	TUR	LANDMARK	nomination:editorial							historic-village
 harrat-khaybar-white-volcanoes	Harrat Khaybar White Volcanoes	SAU	NATURAL_SITE	nomination:editorial							volcanic-landform
+hartel-storm-surge-barrier	Hartel Storm Surge Barrier	NLD	LANDMARK	https://www.portofrotterdam.com/en/building-port/safe-port/flood-risk-management/areas	Hartelkering						engineering|flood-barrier
 hasdeo-arand-forest	Hasdeo Arand Forest	IND	NATURAL_SITE	nomination:editorial							forest
 hasedera-kamakura	Hasedera Kamakura	JPN	LANDMARK	nomination:editorial							buddhist-temple
 hasedera-nara	Hasedera Nara	JPN	LANDMARK	nomination:editorial							buddhist-temple
@@ -1641,6 +1643,7 @@ hokkaido-asahikawa-asahiyama-zoo	Hokkaido Asahikawa Asahiyama Zoo	JPN	LANDMARK	n
 hokkaido-historical-village	Hokkaido Historical Village	JPN	LANDMARK	nomination:editorial							historic-village|recreation-site
 hokkaido-shakotan-kamui-cape	Hokkaido Shakotan Kamui Cape	JPN	LANDMARK	nomination:editorial							coastal-landscape|headland
 holbox-punta-mosquito	Holbox Punta Mosquito	MEX	NATURAL_SITE	nomination:editorial							sandbar
+hollandsche-ijssel-barrier	Hollandsche IJssel Barrier	NLD	LANDMARK	https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/hollandsche-ijsselkering	Hollandsche IJsselkering						engineering|flood-barrier
 hollongapar-gibbon-sanctuary	Hollongapar Gibbon Sanctuary	IND	NATURAL_SITE	nomination:editorial							primate-watching
 homer-spit	Homer Spit	USA	NATURAL_SITE	nomination:editorial							sandbar
 homigot-sunrise-square	Homigot Sunrise Square	KOR	NATURAL_SITE	nomination:editorial							city-square
@@ -2223,7 +2226,7 @@ kyoto-imperial-palace	Kyoto Imperial Palace	JPN	LANDMARK	nomination:editorial			
 kyzyl-kala	Kyzyl Kala	UZB	LANDMARK	nomination:editorial							fortress
 kyzylkup-tiramisu-mountains	Kyzylkup Tiramisu Mountains	KAZ	NATURAL_SITE	nomination:editorial							mountain-landform
 l-anse-aux-meadows-viking-site	L'Anse aux Meadows Viking Site	CAN	LANDMARK	https://whc.unesco.org/en/list/4/							archaeology
-l-rdal-tunnel	Lærdal Tunnel	NOR	LANDMARK	nomination:editorial							transport-tunnel
+l-rdal-tunnel	Lærdal Tunnel	NOR	LANDMARK	https://www.visitnorway.com/listings//laerdalstunnelen-worlds-longest-road-tunnel/121166/							transport-tunnel
 la-boca-caminito	La Boca Caminito	ARG	LANDMARK	nomination:editorial							iconic-street
 la-bombonera-stadium	La Bombonera Stadium	ARG	LANDMARK	nomination:editorial							stadium
 la-bufadora	La Bufadora	MEX	NATURAL_SITE	nomination:editorial							coastal-blowhole
@@ -2290,6 +2293,7 @@ laitlum-canyon	Laitlum Canyon	IND	NATURAL_SITE	nomination:editorial							canyon
 lake-akan	Lake Akan	JPN	NATURAL_SITE	nomination:editorial							lake
 lake-baikal-olkhon-island	Lake Baikal Olkhon Island	RUS	NATURAL_SITE	nomination:editorial							island-landscape
 lake-biwa-ukimido	Lake Biwa Ukimido	JPN	NATURAL_SITE	nomination:editorial							lake
+lake-borgne-surge-barrier	Lake Borgne Surge Barrier	USA	LANDMARK	https://www.mvn.usace.army.mil/Media/Images/igphoto/2000759789/	IHNC-Lake Borgne Surge Barrier						engineering|flood-barrier
 lake-clark-national-park	Lake Clark National Park	USA	NATURAL_SITE	nomination:editorial							national-park
 lake-crescent	Lake Crescent	USA	NATURAL_SITE	nomination:editorial							lake
 lake-ikeda	Lake Ikeda	JPN	NATURAL_SITE	nomination:editorial							lake
@@ -2472,7 +2476,7 @@ madmaheshwar-valley	Madmaheshwar Valley	IND	NATURAL_SITE	nomination:editorial			
 madu-river-mangroves	Madu River Mangroves	LKA	NATURAL_SITE	nomination:editorial							wetland
 madurai-meenakshi-temple	Madurai Meenakshi Temple	IND	LANDMARK	nomination:editorial							temple
 maduru-oya-national-park	Maduru Oya National Park	LKA	NATURAL_SITE	nomination:editorial							national-park
-maeslant-storm-surge-barrier	Maeslant Storm Surge Barrier	NLD	LANDMARK	nomination:editorial							flood-barrier
+maeslant-storm-surge-barrier	Maeslant Storm Surge Barrier	NLD	LANDMARK	https://www.rijkswaterstaat.nl/en/projects/iconic-structures/maeslant-barrier							flood-barrier
 magdalena-island-penguins	Magdalena Island Penguins	CHL	NATURAL_SITE	nomination:editorial							penguin-colony
 magnetic-hill-ladakh	Magnetic Hill Ladakh	IND	NATURAL_SITE	nomination:editorial							viewpoint
 magod-falls	Magod Falls	IND	NATURAL_SITE	nomination:editorial							waterfall
@@ -3457,6 +3461,7 @@ ramappa-temple	Ramappa Temple	IND	LANDMARK	nomination:editorial							temple
 ramchandi-beach	Ramchandi Beach	IND	NATURAL_SITE	nomination:editorial							beach
 ramnagar-turtle-beach	Ramnagar Turtle Beach	IND	NATURAL_SITE	nomination:editorial							beach
 ramoji-film-city	Ramoji Film City	IND	LANDMARK	nomination:editorial							recreation-site
+ramspol-storm-surge-barrier	Ramspol Storm Surge Barrier	NLD	LANDMARK	https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/stormvloedkeringen/stormvloedkering-ramspol	Ramspolkering						engineering|flood-barrier
 ranchi-jagannath-temple	Ranchi Jagannath Temple	IND	LANDMARK	nomination:editorial							temple
 randha-falls	Randha Falls	IND	NATURAL_SITE	nomination:editorial							waterfall
 raneh-falls-canyon	Raneh Falls Canyon	IND	NATURAL_SITE	nomination:editorial							canyon
@@ -4790,4 +4795,4 @@ ziro-apatani-villages	Ziro Apatani Villages	IND	LANDMARK	nomination:editorial			
 zugspitze	Zugspitze	DEU	NATURAL_SITE	nomination:editorial							mountain-peak
 zuluk-silk-route-zigzags	Zuluk Silk Route Zigzags	IND	NATURAL_SITE	nomination:editorial							scenic-road
 zumaia-flysch	Zumaia Flysch	ESP	NATURAL_SITE	nomination:editorial							geology
-zytglogge-bern	Zytglogge Bern	CHE	LANDMARK	nomination:editorial							clock-tower
+zytglogge-bern	Zytglogge Bern	CHE	LANDMARK	https://bern.com/en/explore/tourist-attractions/attractions/zytglogge-clock-tower							clock-tower
