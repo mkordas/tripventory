@@ -1143,4 +1143,29 @@ class AirportPassengerCatalogTest {
             assertEquals(source, row.source, code)
         }
     }
+
+    @Test
+    fun majorAirportCalendar2025ObservationsRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = listOf(
+            Triple("HKG", 61_000_000L, "https://www.hongkongairport.com/en/media-centre/press-release/2026/pr_1849"),
+            Triple("MUC", 43_405_600L, "https://report2025.munich-airport.com/impact-report/sustainable-development/sustainability-indicators/"),
+            Triple("DOH", 54_300_000L, "https://qna.org.qa/en/news/news-details?date=21%2F01%2F2026&id=hamad-international-airport-marks-a-year-of-operational-strength-and-global-connectivity-in-2025"),
+            Triple("AUH", 32_500_000L, "https://www.adairports.ae/en/our-expertise/zayed-international"),
+            Triple("ATH", 33_993_746L, "https://media.aia.gr/assets/aiaportal/media/root/corporate/statistics/passengers-traffic-new/passenger_traffic_december_2025_en.pdf#page=1"),
+            Triple("PTY", 20_981_855L, "https://www.tocumenaero.com/en/corporativo/noticias/tocumen-cierra-2025-en-la-cima-record-de-pasajeros-y-el-aeropuerto-mediano-mas-puntual-del-mundo"),
+            Triple("SAT", 10_740_694L, "https://flysanantonio.com/wp-content/uploads/2026/01/December-2025.pdf#page=1"),
+            Triple("RSW", 11_154_458L, "https://www.flylcpa.com/app/uploads/2026/08/Total-Passengers-July-2026.pdf#page=1"),
+            Triple("MFM", 7_520_000L, "https://www.macau-airport.com/en/media-centre/news/news-details/32658"),
+            Triple("TIA", 11_640_044L, "https://www.tirana-airport.com/media/documents/1769690922697b572a2d637.pdf#page=1"),
+            Triple("BAH", 9_740_000L, "https://www.aaco.org/media-center/news/industry/bahrain-international-airport-sets-operational-records-in-2025")
+        )
+        expected.forEach { (code, passengers, source) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals(source, row.source, code)
+        }
+    }
 }

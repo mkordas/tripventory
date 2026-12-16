@@ -400,3 +400,20 @@ Both documented static CSV routes returned HTTP 403 in live CI, including run 49
 
 ## Sixty-sixth pass: bounded Eurostat live API retries
 - Workflow 49793246615 passed all eight existing offline importer tests but failed when the Eurostat API returned HTTP 500. Add a maximum of three live fetch attempts for HTTP 429, 500, 502, 503, 504 and timeouts, with bounded backoff and numeric Retry-After capped at 30 seconds. Non-transient errors and exhausted retries still fail; no silent stale fallback, no relaxed snapshot integrity checks, no changed review or catalogue eligibility rules. Snapshot replay remains unchanged. Four deterministic mocked tests added for retry recovery, exhaustion, permanent HTTP error and timeout/non-timeout URL errors. Latest CI confirmation pending.
+
+## Sixty-seventh pass: major airport calendar-2025 totals
+- Refresh 11 legacy Wikidata-only rows; 1661/4356 direct-URL coverage. Preserve all earlier documented rows, airport keys, years and source scopes outside this batch. Exact airport-specific annual totals where available; no airport-group totals, fiscal-year totals or enplanements-only figures substituted.
+- Visually inspected the four operator PDF pages for ATH, TIA, SAT and RSW. Monthly totals independently sum to ATH 33,993,746, TIA 11,640,044 and RSW 11,154,458. ATH December figures remain provisional in the cited edition; TIA includes scheduled, scheduled charter and ad hoc passengers. SAT memo heading has an apparent January 2025 date typo but the subject and explicit full-year figures refer to 2025; RSW uses the later July 2026 retrospective chart. MUC uses total passenger volume, not commercial-only subtotal.
+- HKG (reported 61 million), DOH (54.3 million, Qatar News Agency citing airport), AUH (32.5 million), MFM (7.52 million), BAH (9.74 million, AACO citing airport) are published rounded figures, not unit-precision counts. KWI deferred pending coherent official full-year airport data. WLG left unchanged because existing documented FY2025 observation differs in reporting period; calendar-year operator figure 5,126,713 is a future candidate. Commercial redistribution review remains open.
+- HKG: 61000000; https://www.hongkongairport.com/en/media-centre/press-release/2026/pr_1849
+- MUC: 43405600; https://report2025.munich-airport.com/impact-report/sustainable-development/sustainability-indicators/
+- DOH: 54300000; https://qna.org.qa/en/news/news-details?date=21%2F01%2F2026&id=hamad-international-airport-marks-a-year-of-operational-strength-and-global-connectivity-in-2025
+- AUH: 32500000; https://www.adairports.ae/en/our-expertise/zayed-international
+- ATH: 33993746; https://media.aia.gr/assets/aiaportal/media/root/corporate/statistics/passengers-traffic-new/passenger_traffic_december_2025_en.pdf#page=1
+- PTY: 20981855; https://www.tocumenaero.com/en/corporativo/noticias/tocumen-cierra-2025-en-la-cima-record-de-pasajeros-y-el-aeropuerto-mediano-mas-puntual-del-mundo
+- SAT: 10740694; https://flysanantonio.com/wp-content/uploads/2026/01/December-2025.pdf#page=1
+- RSW: 11154458; https://www.flylcpa.com/app/uploads/2026/08/Total-Passengers-July-2026.pdf#page=1
+- MFM: 7520000; https://www.macau-airport.com/en/media-centre/news/news-details/32658
+- TIA: 11640044; https://www.tirana-airport.com/media/documents/1769690922697b572a2d637.pdf#page=1
+- BAH: 9740000; https://www.aaco.org/media-center/news/industry/bahrain-international-airport-sets-operational-records-in-2025
+- Regression test pins all 11 values and sources. Unique IATA keys, existing direct-source rows and coverage floor checked before commit. Full CI pending.
