@@ -1,4 +1,7 @@
 component_ref	source_component_ref	name	source
+1011-006	1011-006	Zvartnots archaeological site	https://whc.unesco.org/en/list/1011/maps/
+1035-001	1035bis-001	Chapada dos Veadeiros National Park	https://whc.unesco.org/en/list/1035/maps/
+1035-002	1035bis-002	Emas National Park	https://whc.unesco.org/en/list/1035/maps/
 1054-001	1054-001	Church of Peace, Jawor	https://whc.unesco.org/en/list/1054/maps/
 1054-002	1054-002	Church of Peace, Świdnica	https://whc.unesco.org/en/list/1054/maps/
 1060-001	1060rev-001	Lake Elementaita	https://whc.unesco.org/en/list/1060/maps/
@@ -13,6 +16,27 @@ component_ref	source_component_ref	name	source
 121-005	121bis-005	Bauddhanath	https://whc.unesco.org/en/list/121/maps/
 121-006	121bis-006	Pashupati	https://whc.unesco.org/en/list/121/maps/
 121-007	121bis-007	Changunarayan	https://whc.unesco.org/en/list/121/maps/
+1229-001	1229-001	Crac des Chevaliers	https://whc.unesco.org/en/list/1229/maps/
+1229-002	1229-002	Qal’at Salah El-Din	https://whc.unesco.org/en/list/1229/maps/
+1248-001	1248bis-001	Shilin Karst, Naigu Stone Forest	https://whc.unesco.org/en/list/1248/maps/
+1248-002	1248bis-002	Shilin Karst, Suogeyi Village	https://whc.unesco.org/en/list/1248/maps/
+1248-003	1248bis-003	Libo Karst, Xiaoqijong	https://whc.unesco.org/en/list/1248/maps/
+1248-004	1248bis-004	Libo Karst, Dongduo	https://whc.unesco.org/en/list/1248/maps/
+1248-005	1248bis-005	Wulong Karst, Qingkou Giant Doline	https://whc.unesco.org/en/list/1248/maps/
+1248-006	1248bis-006	Wulong Karst, Three Natural Bridges	https://whc.unesco.org/en/list/1248/maps/
+1248-007	1248bis-007	Wulong Karst, Furong Cave	https://whc.unesco.org/en/list/1248/maps/
+1248-008	1248bis-008	Guilin Karst, Putao Fenling	https://whc.unesco.org/en/list/1248/maps/
+1248-009	1248bis-009	Guilin Karst, Lijiang Fengcong	https://whc.unesco.org/en/list/1248/maps/
+1248-010	1248bis-010	Shibing Karst	https://whc.unesco.org/en/list/1248/maps/
+1248-011	1248bis-011	Jinfoshan Karst	https://whc.unesco.org/en/list/1248/maps/
+1248-012	1248bis-012	Huanjiang Karst	https://whc.unesco.org/en/list/1248/maps/
+1481-001	1481-001	Huwaizah Marshes, Iraqi side	https://whc.unesco.org/en/list/1481/maps/
+1481-002	1481-002	Central Marshes	https://whc.unesco.org/en/list/1481/maps/
+1481-003	1481-003	East Hammar Marshes	https://whc.unesco.org/en/list/1481/maps/
+1481-004	1481-004	West Hammar Marshes	https://whc.unesco.org/en/list/1481/maps/
+1481-005	1481-005	Uruk archaeological city	https://whc.unesco.org/en/list/1481/maps/
+1481-006	1481-006	Ur archaeological city	https://whc.unesco.org/en/list/1481/maps/
+1481-007	1481-007	Tell Eridu	https://whc.unesco.org/en/list/1481/maps/
 1487-001	1487-001	Royal Palace and Palatine Chapel	https://whc.unesco.org/en/list/1487/maps/
 1487-002	1487-002	San Giovanni degli Eremiti	https://whc.unesco.org/en/list/1487/maps/
 1487-003	1487-003	Santa Maria dell’Ammiraglio	https://whc.unesco.org/en/list/1487/maps/
@@ -30,6 +54,23 @@ component_ref	source_component_ref	name	source
 1496-006	1496rev-006	Jacobs House	https://whc.unesco.org/en/list/1496/maps/
 1496-007	1496rev-007	Taliesin West	https://whc.unesco.org/en/list/1496/maps/
 1496-008	1496rev-008	Solomon R. Guggenheim Museum	https://whc.unesco.org/en/list/1496/maps/
+1501-001	1501-001	Menga and Viera Dolmens	https://whc.unesco.org/en/list/1501/maps/
+1501-002	1501-002	Tholos of El Romeral	https://whc.unesco.org/en/list/1501/maps/
+1501-003	1501-003	La Peña de los Enamorados	https://whc.unesco.org/en/list/1501/maps/
+1501-004	1501-004	El Torcal de Antequera	https://whc.unesco.org/en/list/1501/maps/
+1582-001	1582rev-001	Castle of San Lorenzo	https://whc.unesco.org/en/list/1582/maps/
+1582-002	1582rev-002	Camino de Cruces Section 1	https://whc.unesco.org/en/list/1582/maps/
+1582-003	1582rev-003	Camino de Cruces Section 2	https://whc.unesco.org/en/list/1582/maps/
+1582-004	1582rev-004	Camino de Cruces Section 3	https://whc.unesco.org/en/list/1582/maps/
+1582-005	1582rev-005	Panamá Viejo archaeological site	https://whc.unesco.org/en/list/1582/maps/
+1582-006	1582rev-006	Historic District of Panamá	https://whc.unesco.org/en/list/1582/maps/
+1670-001	1670-001	Channakeshava Temple	https://whc.unesco.org/en/list/1670/maps/
+1670-002	1670-002	Hoysalesvara Temple	https://whc.unesco.org/en/list/1670/maps/
+1670-003	1670-003	Keshava Temple	https://whc.unesco.org/en/list/1670/maps/
+1746-001	1746-001	Tiwai Island	https://whc.unesco.org/en/list/1746/maps/
+1746-002	1746-002	Gola South	https://whc.unesco.org/en/list/1746/maps/
+1746-003	1746-003	Gola Central	https://whc.unesco.org/en/list/1746/maps/
+1746-004	1746-004	Gola North	https://whc.unesco.org/en/list/1746/maps/
 203-001	203-001	Royal Saltworks of Arc-et-Senans	https://whc.unesco.org/en/list/203/maps/
 203-002	203bis-002	Great Saltworks of Salins-les-Bains	https://whc.unesco.org/en/list/203/maps/
 247-001	247rev-001	Chittorgarh Fort	https://whc.unesco.org/en/list/247/maps/
@@ -38,9 +79,19 @@ component_ref	source_component_ref	name	source
 247-004	247rev-004	Gagron Fort	https://whc.unesco.org/en/list/247/maps/
 247-005	247rev-005	Amber Fort	https://whc.unesco.org/en/list/247/maps/
 247-006	247rev-006	Jaisalmer Fort	https://whc.unesco.org/en/list/247/maps/
+250-001	250-001	Brihadisvara Temple, Thanjavur	https://whc.unesco.org/en/list/250/maps/
+250-002	250bis-002	Brihadisvara Temple, Gangaikondacholapuram	https://whc.unesco.org/en/list/250/maps/
+250-003	250bis-003	Airavatesvara Temple, Darasuram	https://whc.unesco.org/en/list/250/maps/
+275-001	291-001	São Miguel das Missões	https://whc.unesco.org/en/list/275/maps/
+275-002	291-002	San Ignacio Mini	https://whc.unesco.org/en/list/275/maps/
+275-003	291-003	Nuestra Señora de Santa Ana	https://whc.unesco.org/en/list/275/maps/
+275-004	291-004	Nuestra Señora de Loreto	https://whc.unesco.org/en/list/275/maps/
+275-005	291-005	Santa María la Mayor	https://whc.unesco.org/en/list/275/maps/
 32-001	32bis-001	Wieliczka Salt Mine	https://whc.unesco.org/en/list/32/maps/
 32-002	32ter-002	Bochnia Salt Mine	https://whc.unesco.org/en/list/32/maps/
 32-003	32ter-003	Wieliczka Saltworks Castle	https://whc.unesco.org/en/list/32/maps/
+335-001	335bis-001	Nanda Devi National Park	https://whc.unesco.org/en/list/335/maps/
+335-002	335bis-002	Valley of Flowers National Park	https://whc.unesco.org/en/list/335/maps/
 383-001	383bis-001	Seville Cathedral	https://whc.unesco.org/en/list/383/maps/
 383-002	383bis-002	Seville Alcázar	https://whc.unesco.org/en/list/383/maps/
 383-003	383bis-003	Archivo de Indias	https://whc.unesco.org/en/list/383/maps/
@@ -53,6 +104,20 @@ component_ref	source_component_ref	name	source
 527-003	527ter-003	Church of the Saviour at Berestove	https://whc.unesco.org/en/list/527/maps/
 648-001	648-001	Trinidad Jesuit Mission	https://whc.unesco.org/en/list/648/maps/
 648-002	648-002	Jesús de Tavarangue	https://whc.unesco.org/en/list/648/maps/
+678-001	678-001	Citadel of Hué and Imperial City	https://whc.unesco.org/en/list/678/maps/
+678-002	678-002	Thien Mu Pagoda	https://whc.unesco.org/en/list/678/maps/
+678-003	678-003	Temple of Letters and Temple of Military	https://whc.unesco.org/en/list/678/maps/
+678-004	678-004	Royal Arena and Voi Re Temple	https://whc.unesco.org/en/list/678/maps/
+678-005	678-005	Duc Duc Tomb	https://whc.unesco.org/en/list/678/maps/
+678-006	678-006	Nam Giao Esplanade	https://whc.unesco.org/en/list/678/maps/
+678-007	678-007	Tu Duc Tomb	https://whc.unesco.org/en/list/678/maps/
+678-008	678-008	Dong Khanh Tomb	https://whc.unesco.org/en/list/678/maps/
+678-009	678-009	Hon Chen Temple	https://whc.unesco.org/en/list/678/maps/
+678-010	678-010	Thieu Tri Tomb	https://whc.unesco.org/en/list/678/maps/
+678-011	678-011	Khai Dinh Tomb	https://whc.unesco.org/en/list/678/maps/
+678-012	678-012	Minh Mang Tomb	https://whc.unesco.org/en/list/678/maps/
+678-013	678-013	Gia Long Tomb	https://whc.unesco.org/en/list/678/maps/
+678-014	678-014	Tran Hai Fortress	https://whc.unesco.org/en/list/678/maps/
 688-001	688-001	Kamigamo Shrine	https://whc.unesco.org/en/list/688/maps/
 688-002	688-002	Shimogamo Shrine	https://whc.unesco.org/en/list/688/maps/
 688-003	688-003	To-ji	https://whc.unesco.org/en/list/688/maps/
@@ -70,6 +135,9 @@ component_ref	source_component_ref	name	source
 688-015	688-015	Ryoan-ji	https://whc.unesco.org/en/list/688/maps/
 688-016	688-016	Hongan-ji	https://whc.unesco.org/en/list/688/maps/
 688-017	688-017	Nijo-jo	https://whc.unesco.org/en/list/688/maps/
+707-001	707-001	Potala Palace	https://whc.unesco.org/en/list/707/maps/
+707-002	707-002	Jokhang Temple Monastery	https://whc.unesco.org/en/list/707/maps/
+707-003	707-003	Norbulingka	https://whc.unesco.org/en/list/707/maps/
 722-001	722-001	Batad Rice Terraces	https://whc.unesco.org/en/list/722/maps/
 722-002	722-002	Bangaan Rice Terraces	https://whc.unesco.org/en/list/722/maps/
 722-003	722-003	Mayoyao Central Rice Terraces	https://whc.unesco.org/en/list/722/maps/
@@ -87,6 +155,15 @@ component_ref	source_component_ref	name	source
 829-005	829ter-005	Herculaneum	https://whc.unesco.org/en/list/829/maps/
 829-006	829ter-006	Villa of the Papyri	https://whc.unesco.org/en/list/829/maps/
 829-007	829ter-007	Theatre of Herculaneum	https://whc.unesco.org/en/list/829/maps/
+850-001	850-001	Ouadi Qadisha	https://whc.unesco.org/en/list/850/maps/
+850-002	850-002	Forest of the Cedars	https://whc.unesco.org/en/list/850/maps/
+870-001	870-001	Todai-ji	https://whc.unesco.org/en/list/870/maps/
+870-002	870-002	Kofuku-ji	https://whc.unesco.org/en/list/870/maps/
+870-003	870-003	Kasuga-Taisha and Kasugayama forest	https://whc.unesco.org/en/list/870/maps/
+870-004	870-004	Gango-ji	https://whc.unesco.org/en/list/870/maps/
+870-005	870-005	Yakushi-ji	https://whc.unesco.org/en/list/870/maps/
+870-006	870-006	Toshodai-ji	https://whc.unesco.org/en/list/870/maps/
+870-007	870-007	Nara Palace Site	https://whc.unesco.org/en/list/870/maps/
 944-001	944ter-001	Darjeeling Himalayan Railway	https://whc.unesco.org/en/list/944/maps/
 944-002	944ter-002	Nilgiri Mountain Railway	https://whc.unesco.org/en/list/944/maps/
 944-003	944ter-003	Kalka Shimla Railway	https://whc.unesco.org/en/list/944/maps/

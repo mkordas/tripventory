@@ -28,10 +28,12 @@ banteay-srei	achievement:angkor-wat/banteay-srei	https://github.com/mkordas/trip
 baptism-site-bethany-beyond-the-jordan	unesco:1446	https://whc.unesco.org/en/list/1446/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 batad-rice-terraces	component:722-001	https://whc.unesco.org/en/list/722/maps/	Reviewed named component in pinned serial-component research: Rice Terrace Clusters of Banaue: Battad (Batad) (722-001); reuse point only
 batalha-monastery	unesco:264	https://whc.unesco.org/en/list/264/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point
+belur-chennakeshava-temple	component:1670-001	https://whc.unesco.org/en/list/1670/maps/	Named WHC component 1670-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
 bhaktapur-durbar-square	component:121-003	https://whc.unesco.org/en/list/121/maps/	Named WHC component 121bis-003 reconciled to unique existing pinned point within 3 m; representative coordinate only
 bochnia-salt-mine	component:32-002	https://whc.unesco.org/en/list/32/maps/	Named WHC component 32ter-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 bodh-gaya-mahabodhi-temple	unesco:1056	https://whc.unesco.org/en/list/1056/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 boudhanath-stupa	component:121-005	https://whc.unesco.org/en/list/121/maps/	Named WHC component 121bis-005 reconciled to unique existing pinned point within 3 m; representative coordinate only
+brihadisvara-temple	component:250-001	https://whc.unesco.org/en/list/250/maps/	Named WHC component 250-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
 brimstone-hill-fortress	unesco:910	https://whc.unesco.org/en/list/910/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point
 budj-bim-cultural-landscape	unesco:1577	https://whc.unesco.org/en/list/1577/	Exact normalized official property title and complete territory set; coordinate reuse only
 butrint	unesco:570	https://whc.unesco.org/en/list/570/	Exact normalized official property title and complete territory set; coordinate reuse only
@@ -41,11 +43,14 @@ calakmul	unesco:1061	https://whc.unesco.org/en/list/1061/	Exact normalized prope
 canterbury-cathedral	component:496-001	https://whc.unesco.org/en/list/496/maps/	Reviewed named component in pinned serial-component research: Canterbury Cathedral (496-001); reuse point only
 caral	unesco:1269	https://whc.unesco.org/en/list/1269/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 carcassonne-cite	unesco:345	https://whc.unesco.org/en/list/345/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+casco-viejo-panama	component:1582-006	https://whc.unesco.org/en/list/1582/maps/	Named WHC component 1582rev-006 reconciled to unique existing pinned point within 3 m; representative coordinate only
 castel-del-monte	unesco:398	https://whc.unesco.org/en/list/398/	Exact normalized official property title and complete territory set; coordinate reuse only
 catalhoyuk	unesco:1405	https://whc.unesco.org/en/list/1405/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+cedars-of-god	component:850-002	https://whc.unesco.org/en/list/850/maps/	Named WHC component 850-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 cefalu-cathedral	component:1487-008	https://whc.unesco.org/en/list/1487/maps/	Named WHC component 1487-008 reconciled to unique existing pinned point within 3 m; representative coordinate only
 cenote-ik-kil	achievement:chichen-itza/cenote-ik-kil	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
 changdeokgung-palace	unesco:816	https://whc.unesco.org/en/list/816/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+chapada-dos-veadeiros	component:1035-001	https://whc.unesco.org/en/list/1035/maps/	Named WHC component 1035bis-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
 chhatrapati-shivaji-terminus	unesco:945	https://whc.unesco.org/en/list/945/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 chief-roi-mata-s-domain	unesco:1280	https://whc.unesco.org/en/list/1280/	Exact normalized official property title and complete territory set; coordinate reuse only
 chiloe-churches	unesco:971	https://whc.unesco.org/en/list/971/	Exact normalized official property title and complete territory set; coordinate reuse only
@@ -96,6 +101,7 @@ grey-glacier	achievement:torres-del-paine/grey-glacier	https://github.com/mkorda
 guanajuato-historic-centre	unesco:482	https://whc.unesco.org/en/list/482/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 guggenheim-museum-new-york	component:1496-008	https://whc.unesco.org/en/list/1496/maps/	Named WHC component 1496rev-008 reconciled to unique existing pinned point within 3 m; representative coordinate only
 haghpat-monastery	component:777-001	https://whc.unesco.org/en/list/777/maps/	Named WHC component 777-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
+halebidu-hoysaleswara-temple	component:1670-002	https://whc.unesco.org/en/list/1670/maps/	Named WHC component 1670-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 harar-jugol	unesco:1189	https://whc.unesco.org/en/list/1189/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 hatra	unesco:277	https://whc.unesco.org/en/list/277/	Exact normalized official property title and complete territory set; coordinate reuse only
 hattusha	unesco:377	https://whc.unesco.org/en/list/377/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
@@ -105,16 +111,20 @@ herculaneum	component:829-005	https://whc.unesco.org/en/list/829/maps/	Named WHC
 hiroshima-peace-memorial	unesco:775	https://whc.unesco.org/en/list/775/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 hoi-an-ancient-town	unesco:948	https://whc.unesco.org/en/list/948/	Exact normalized official property title and complete territory set; coordinate reuse only
 huangshan-yellow-mountain	unesco:547	https://whc.unesco.org/en/list/547/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+hue-imperial-city	component:678-001	https://whc.unesco.org/en/list/678/maps/	Named WHC component 678-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
 humayun-s-tomb	unesco:232	https://whc.unesco.org/en/list/232/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 ilha-de-mozambique	unesco:599	https://whc.unesco.org/en/list/599/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 independence-hall-philadelphia	unesco:78	https://whc.unesco.org/en/list/78/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 jaisalmer-fort	component:247-006	https://whc.unesco.org/en/list/247/maps/	Named WHC component 247rev-006 reconciled to unique existing pinned point within 3 m; representative coordinate only
 jesus-de-tavarangue	component:648-002	https://whc.unesco.org/en/list/648/maps/	Named WHC component 648-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 jodrell-bank-observatory	unesco:1594	https://whc.unesco.org/en/list/1594/	Exact normalized official property title and complete territory set; coordinate reuse only
+jokhang-temple	component:707-002	https://whc.unesco.org/en/list/707/maps/	Named WHC component 707-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 jungfraujoch	achievement:jungfrau/jungfraujoch	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
+kasuga-taisha	component:870-003	https://whc.unesco.org/en/list/870/maps/	Named WHC component 870-003 reconciled to unique existing pinned point within 3 m; representative coordinate only
 kathmandu-durbar-square	component:121-001	https://whc.unesco.org/en/list/121/maps/	Named WHC component 121bis-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
 kato-paphos-archaeological-park	component:79-001	https://whc.unesco.org/en/list/79/maps/	Reviewed named component in pinned serial-component research: Aphrodite's Sacred City at Kato Paphos Town (79-001); reuse point only
 kazanlak-thracian-tomb	unesco:44	https://whc.unesco.org/en/list/44/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point
+khai-dinh-tomb	component:678-011	https://whc.unesco.org/en/list/678/maps/	Named WHC component 678-011 reconciled to unique existing pinned point within 3 m; representative coordinate only
 khajuraho-temples	unesco:240	https://whc.unesco.org/en/list/240/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 khiva-itchan-kala	unesco:543	https://whc.unesco.org/en/list/543/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 kiyomizu-dera	component:688-004	https://whc.unesco.org/en/list/688/maps/	Named WHC component 688-004 reconciled to unique existing pinned point within 3 m; representative coordinate only
@@ -134,6 +144,7 @@ las-medulas	unesco:803	https://whc.unesco.org/en/list/803/	Exact normalized offi
 le-morne-brabant	achievement:mauritius/le-morne-brabant	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
 leshan-giant-buddha	component:779-002	https://whc.unesco.org/en/list/779/maps/	Reviewed named component in pinned serial-component research: Leshan Giant Buddha Scenic Area (779-002); reuse point only
 levuka-historical-port	unesco:1399	https://whc.unesco.org/en/list/1399/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+libo-karst	component:1248-003	https://whc.unesco.org/en/list/1248/maps/	Named WHC component 1248bis-003 reconciled to unique existing pinned point within 3 m; representative coordinate only
 longmen-grottoes	unesco:1003	https://whc.unesco.org/en/list/1003/	Exact normalized official property title and complete territory set; coordinate reuse only
 luang-prabang-old-town	unesco:479	https://whc.unesco.org/en/list/479/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 m-zab-valley	unesco:188	https://whc.unesco.org/en/list/188/	Exact normalized official property title and complete territory set; coordinate reuse only
@@ -151,6 +162,7 @@ moraine-lake	achievement:banff/moraine-lake	https://github.com/mkordas/tripvento
 museum-island-pergamon-museum	unesco:896	https://whc.unesco.org/en/list/896/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 n-royfjord	component:1195-002	https://whc.unesco.org/en/list/1195/maps/	Named WHC component 1195-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 nan-madol	unesco:1503	https://whc.unesco.org/en/list/1503/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+nara-todai-ji	component:870-001	https://whc.unesco.org/en/list/870/maps/	Named WHC component 870-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
 nesvizh-palace	unesco:1196	https://whc.unesco.org/en/list/1196/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 nilgiri-mountain-railway	component:944-002	https://whc.unesco.org/en/list/944/maps/	Named WHC component 944ter-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 old-faithful	achievement:yellowstone/old-faithful	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
@@ -164,6 +176,7 @@ palau-de-la-musica-catalana	component:804-001	https://whc.unesco.org/en/list/804
 palenque	unesco:411	https://whc.unesco.org/en/list/411/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 palermo-palatine-chapel	component:1487-001	https://whc.unesco.org/en/list/1487/maps/	Named WHC component 1487-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
 palmyra-ruins	unesco:23	https://whc.unesco.org/en/list/23/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+panama-viejo	component:1582-005	https://whc.unesco.org/en/list/1582/maps/	Named WHC component 1582rev-005 reconciled to unique existing pinned point within 3 m; representative coordinate only
 pashupatinath-temple	component:121-006	https://whc.unesco.org/en/list/121/maps/	Named WHC component 121bis-006 reconciled to unique existing pinned point within 3 m; representative coordinate only
 patan-durbar-square	component:121-002	https://whc.unesco.org/en/list/121/maps/	Named WHC component 121bis-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 pattadakal	unesco:239	https://whc.unesco.org/en/list/239/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
@@ -176,6 +189,7 @@ porec-euphrasian-basilica	unesco:809	https://whc.unesco.org/en/list/809/	Reviewe
 poverty-point-earthworks	unesco:1435	https://whc.unesco.org/en/list/1435/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point
 qadisha-valley	component:850-001	https://whc.unesco.org/en/list/850/maps/	Reviewed named component in pinned serial-component research: Ouadi Qadisha (850-001); reuse point only
 qal-at-al-bahrain	unesco:1192	https://whc.unesco.org/en/list/1192/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+qal-at-salah-el-din	component:1229-002	https://whc.unesco.org/en/list/1229/maps/	Named WHC component 1229-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 quebrada-de-humahuaca	unesco:1116	https://whc.unesco.org/en/list/1116/	Exact normalized official property title and complete territory set; coordinate reuse only
 qutb-minar	unesco:233	https://whc.unesco.org/en/list/233/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 raiatea-taputapuatea	unesco:1529	https://whc.unesco.org/en/list/1529/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
@@ -190,8 +204,10 @@ royal-saltworks-arc-et-senans	component:203-001	https://whc.unesco.org/en/list/2
 ryoan-ji-rock-garden	component:688-015	https://whc.unesco.org/en/list/688/maps/	Named WHC component 688-015 reconciled to unique existing pinned point within 3 m; representative coordinate only
 saint-sophia-cathedral-kyiv	component:527-001	https://whc.unesco.org/en/list/527/maps/	Reviewed named component in pinned serial-component research: Saint-Sophia Cathedral (527ter-001; pinned 527-001); reuse point only
 saloum-delta	unesco:1359	https://whc.unesco.org/en/list/1359/	Exact normalized official property title and complete territory set; coordinate reuse only
+san-ignacio-mini-jesuit-ruins	component:275-002	https://whc.unesco.org/en/list/275/maps/	Named WHC component 291-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 san-miguel-de-allende-historic-centre	component:1274-001	https://whc.unesco.org/en/list/1274/maps/	Reviewed named component in pinned serial-component research: Protective town of San Miguel (1274-001); reuse point only
 sanahin-monastery	component:777-002	https://whc.unesco.org/en/list/777/maps/	Named WHC component 777-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
+sao-miguel-das-missoes	component:275-001	https://whc.unesco.org/en/list/275/maps/	Named WHC component 291-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
 sarazm	unesco:1141	https://whc.unesco.org/en/list/1141/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 semmering-railway	unesco:785	https://whc.unesco.org/en/list/785/	Exact normalized official property title and complete territory set; coordinate reuse only
 seongsan-ilchulbong	achievement:jeju/seongsan-ilchulbong	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
@@ -222,6 +238,7 @@ tierradentro	unesco:743	https://whc.unesco.org/en/list/743/	Reviewed recognizabl
 timbuktu	unesco:119	https://whc.unesco.org/en/list/119/	Exact normalized official property title and complete territory set; coordinate reuse only
 timgad	unesco:194	https://whc.unesco.org/en/list/194/	Exact normalized official property title and complete territory set; coordinate reuse only
 tipasa	unesco:193	https://whc.unesco.org/en/list/193/	Exact normalized official property title and complete territory set; coordinate reuse only
+tiwai-island	component:1746-001	https://whc.unesco.org/en/list/1746/maps/	Named WHC component 1746-001 reconciled to unique existing pinned point within 3 m; representative coordinate only
 tiwanaku	unesco:567	https://whc.unesco.org/en/list/567/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 tiya-stelae	unesco:12	https://whc.unesco.org/en/list/12/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 torres-del-paine-base-torres	achievement:torres-del-paine/base-of-towers	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
@@ -232,6 +249,7 @@ tsingy-de-bemaraha	achievement:madagascar/tsingy-de-bemaraha	https://github.com/
 tsodilo-hills	unesco:1021	https://whc.unesco.org/en/list/1021/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 twyfelfontein	unesco:1255	https://whc.unesco.org/en/list/1255/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 uxmal	component:791-001	https://whc.unesco.org/en/list/791/maps/	Reviewed named component in pinned serial-component research: Uxmal (791-001); reuse point only
+valley-of-flowers	component:335-002	https://whc.unesco.org/en/list/335/maps/	Named WHC component 335bis-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 vigan-historic-town	unesco:502	https://whc.unesco.org/en/list/502/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 villa-adriana	unesco:907	https://whc.unesco.org/en/list/907/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 villa-d-este-tivoli	unesco:1025	https://whc.unesco.org/en/list/1025/	Exact normalized official property title and complete territory set; coordinate reuse only
@@ -242,9 +260,11 @@ visegrad-bridge	unesco:1260	https://whc.unesco.org/en/list/1260/	Reviewed recogn
 vlkolinec	unesco:622	https://whc.unesco.org/en/list/622/	Exact normalized official property title and complete territory set; coordinate reuse only
 west-lake-hangzhou	unesco:1334	https://whc.unesco.org/en/list/1334/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 willemstad-historic-centre	unesco:819	https://whc.unesco.org/en/list/819/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+wulong-karst	component:1248-006	https://whc.unesco.org/en/list/1248/maps/	Named WHC component 1248bis-006 reconciled to unique existing pinned point within 3 m; representative coordinate only
 wurzburg-residence	unesco:169	https://whc.unesco.org/en/list/169/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point
 yin-xu	unesco:1114	https://whc.unesco.org/en/list/1114/	Exact normalized official property title and complete territory set; coordinate reuse only
 yosemite-tunnel-view	achievement:yosemite/tunnel-view	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
 yungang-grottoes	unesco:1039	https://whc.unesco.org/en/list/1039/	Exact normalized official property title and complete territory set; coordinate reuse only
 zabriskie-point	achievement:death-valley/zabriskie-point	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
 zion-narrows	achievement:zion/the-narrows	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
+zvartnots-cathedral-ruins	component:1011-006	https://whc.unesco.org/en/list/1011/maps/	Named WHC component 1011-006 reconciled to unique existing pinned point within 3 m; representative coordinate only
