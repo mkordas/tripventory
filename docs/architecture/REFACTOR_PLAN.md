@@ -136,13 +136,31 @@ Evidence (`gh api .../actions/runs`, 2026-12-07):
   `jvm|web|android|ios=true|false` for `$GITHUB_OUTPUT`; a `changes` job feeds `if:` on each job
   (skipped jobs satisfy required checks; read the branch-protection check names first).
 - Rules: only `docs/**`, `*.md`, `.github/*TEMPLATE*` → digest check only. `backend/**` → JVM + web.
-  `shared/**`, `composeApp/src/commonMain/**` → all. `androidMain`/`androidApp` → JVM + Android.
-  `iosMain`/`iosApp` → JVM + iOS. `wasmJsMain`/`e2eTest` → JVM + web. Build files (`*.gradle.kts`,
-  `gradle/**`, `.github/workflows/**`, `scripts/**`) → all.
+  Shared/common Compose application changes → JVM + web + Android (iOS nightly, owner decision
+  2026-12-14); explicit shared/Compose `iosMain` and `iosApp` → JVM + iOS.
+  `androidMain`/`androidApp` → JVM + Android for Compose/Android; `wasmJsMain`/`e2eTest` → JVM + web
+  for Compose/E2E. Screenshot manifests, planner, publisher, requester, bundle reuse and
+  the dedicated screenshot workflow → web smoke + unconditional screenshot contract tests;
+  screenshot contract test-only changes → unconditional contract tests. Mixed changes union flags.
+  Central CI job-step changes can select only their proven independent job group (JVM, Android,
+  iOS or web, including screenshot publication); the exact merge-base and HEAD workflow are compared.
+  Global settings, routing/digest/art jobs, job metadata or layout changes, YAML references, unknown
+  jobs, the classifier, Gradle and unclassified scripts/workflows remain full-matrix fail-safe.
+  Path-only callers lack revision context and conservatively select the full matrix for central CI.
+  The YAML-node parser uses PyYAML; CI installs it only if unavailable. Local workflow-scope
+  tests require PyYAML (`python3 -m pip install PyYAML==6.0.3`); missing parser at runtime selects all.
+  Narrow routing requires both revisions to satisfy the known job dependency and gate contract.
+  The art-shard selector shares the workflow proof: isolated platform steps skip the broad art
+  sweep; actual art changes still select their shards, and ambiguous/global/art changes select all.
+  Workflow and actionlint configuration changes run pinned actionlint in the always-on changes
+  job on PRs and pushes (using the push event's before SHA, including multi-commit/force pushes);
+  unavailable revisions and nightly/manual runs also lint.
+  Local changes to either selector helper run the routing and art regression suites.
+  Preserve existing check names and the full nightly matrix.
 - Push to `main`: JVM + web smoke only; Android device and iOS run nightly (owner decision
   2026-12-07). Pull requests still run Android and iOS whenever the rules above select them.
 - Tests FIRST: `scripts/test-ci-changes.sh`, a table of file lists → expected flags (empty diff,
-  docs-only, mixed, rename, workflow edit = all).
+  docs-only, mixed, rename, isolated workflow step edits, global/unknown workflow edits = all).
 - Acceptance: test script green; this PR's own run shows the expected jobs; a docs-only PR shows
   only the digest job; nightly job list unchanged.
 
