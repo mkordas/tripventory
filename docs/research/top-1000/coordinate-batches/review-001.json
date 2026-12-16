@@ -24,7 +24,25 @@
     "amazon-meeting-of-waters",
     "absheron-national-park",
     "aggtelek-baradla-cave",
-    "aitutaki-lagoon"
+    "aitutaki-lagoon",
+    "bamburgh-castle",
+    "baltit-fort",
+    "basilica-cistern",
+    "batu-caves",
+    "belgrade-fortress",
+    "berlin-cathedral",
+    "berlin-tv-tower",
+    "belvedere-palace-vienna",
+    "blarney-castle",
+    "bled-castle",
+    "bojnice-castle",
+    "bodie-ghost-town",
+    "boiling-lake",
+    "bixby-bridge-big-sur",
+    "bob-marley-museum",
+    "bobotov-kuk",
+    "bimmah-sinkhole",
+    "bondi-beach"
   ],
   "deferred_manually": [
     [
@@ -63,6 +81,76 @@
           "jemaa-el-fnaa",
           801,
           true
+        ]
+      ]
+    ],
+    [
+      "basilica-cistern",
+      [
+        [
+          "hagia-sophia",
+          212,
+          true
+        ],
+        [
+          "blue-mosque",
+          307,
+          true
+        ]
+      ]
+    ],
+    [
+      "berlin-cathedral",
+      [
+        [
+          "museum-island-pergamon-museum",
+          180,
+          true
+        ],
+        [
+          "brandenburg-gate",
+          1616,
+          true
+        ]
+      ]
+    ],
+    [
+      "berlin-tv-tower",
+      [
+        [
+          "berlin-cathedral",
+          593,
+          true
+        ],
+        [
+          "museum-island-pergamon-museum",
+          743,
+          true
+        ],
+        [
+          "brandenburg-gate",
+          2206,
+          true
+        ]
+      ]
+    ],
+    [
+      "boiling-lake",
+      [
+        [
+          "unesco-814",
+          1949,
+          true
+        ]
+      ]
+    ],
+    [
+      "bobotov-kuk",
+      [
+        [
+          "unesco-100",
+          1570,
+          false
         ]
       ]
     ]

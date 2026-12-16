@@ -4,8 +4,10 @@ import argparse
 import hashlib
 import json
 import math
+import unicodedata
 from pathlib import Path
 import re
+import sys
 import time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -81,21 +83,89 @@ def entities(client, ids):
     return result
 
 
-def discover(client, queue, known_qids):
-    hits = {}
+def normalized(value):
+    return "".join(c for c in unicodedata.normalize("NFKD", value.casefold())
+                   if c.isalnum() and not unicodedata.combining(c))
+
+
+def title_candidates(client, queue):
+    """Use batched direct enwiki title lookup before expensive CirrusSearch."""
+    hits = {row["id"]: [] for row in queue}
+    objects = {}
+    errors = []
+    for start in range(0, len(queue), 40):
+        chunk = queue[start:start + 40]
+        titles = [row["name"] for row in chunk if "|" not in row["name"]]
+        if not titles:
+            continue
+        try:
+            payload = client.get(action="wbgetentities", sites="enwiki", titles="|".join(titles),
+                                 redirects="yes", props="claims|labels|descriptions|aliases|sitelinks",
+                                 sitefilter="enwiki", languages="en|pl|de|es|fr|it|pt")
+        except (OSError, ValueError) as exc:
+            errors.append(f"Direct title batch {start}: {exc}")
+            continue
+        for key, entity in payload.get("entities", {}).items():
+            qid = entity.get("id", key)
+            if not QID.fullmatch(qid):
+                continue
+            objects[qid] = entity
+            variants = [entity.get("sitelinks", {}).get("enwiki", {}).get("title", ""),
+                        *[v.get("value", "") for v in entity.get("labels", {}).values()],
+                        *[v.get("value", "") for values_ in entity.get("aliases", {}).values() for v in values_]]
+            keys = {normalized(v) for v in variants if v}
+            for row in chunk:
+                if normalized(row["name"]) in keys:
+                    hits[row["id"]].append(qid)
+    return hits, objects, errors
+
+
+def discover(client, queue, known_qids, bulk=False):
+    hits, objects, errors = title_candidates(client, queue) if bulk else ({}, {}, [])
+    search_available = True
     for row in queue:
-        search = client.get(action="wbsearchentities", search=row["name"], language="en",
-                            uselang="en", type="item", limit=8)
+        if hits.get(row["id"]):
+            continue
+        if not search_available:
+            hits[row["id"]] = []
+            continue
+        try:
+            search = client.get(action="wbsearchentities", search=row["name"], language="en",
+                                uselang="en", type="item", limit=8)
+        except (OSError, ValueError) as exc:
+            if not bulk:
+                raise
+            errors.append(f"Search stopped at {row['id']}: {exc}")
+            hits[row["id"]] = []
+            search_available = False
+            continue
         hits[row["id"]] = [r["id"] for r in search.get("search", [])
                            if QID.fullmatch(r.get("id", ""))]
-    objects = entities(client, [q for ids in hits.values() for q in ids])
+    missing = sorted({q for ids in hits.values() for q in ids} - objects.keys())
+    if bulk:
+        for start in range(0, len(missing), 50):
+            try:
+                objects.update(entities(client, missing[start:start + 50]))
+            except (OSError, ValueError) as exc:
+                errors.append(f"Entity enrichment batch {start}: {exc}")
+                break
+    else:
+        objects.update(entities(client, missing))
     country_ids = {q for entity in objects.values() for q in entity_ids(entity, "P17")}
-    countries = entities(client, country_ids)
+    try:
+        countries = entities(client, country_ids)
+    except (OSError, ValueError) as exc:
+        if not bulk:
+            raise
+        errors.append(f"Country enrichment: {exc}")
+        countries = {}
     report = []
     for row in queue:
         candidates = []
         for qid in hits[row["id"]]:
             entity = objects.get(qid, {})
+            if not entity:
+                continue
             canonical = entity.get("id", qid)
             if not QID.fullmatch(canonical):
                 continue
@@ -113,6 +183,8 @@ def discover(client, queue, known_qids):
                                "status": "REVIEW_REQUIRED"})
         report.append({"id": row["id"], "name": row["name"], "countries": row["countries"],
                        "candidates": candidates})
+    for error in errors:
+        print(error, file=sys.stderr)
     return report
 
 
@@ -150,7 +222,7 @@ def main():
         if row["wikidata_id"]:
             known.setdefault(row["wikidata_id"], []).append("unesco:" + row["unesco_ref"])
     client = Client(args.cache, args.user_agent, offline=args.offline)
-    result = discover(client, queue[args.offset:args.offset + args.limit], known)
+    result = discover(client, queue[args.offset:args.offset + args.limit], known, bulk=bool(args.batch))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {len(result)} candidate groups; no mappings or coordinates changed")

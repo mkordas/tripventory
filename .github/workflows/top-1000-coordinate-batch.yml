@@ -4,6 +4,8 @@ on:
     branches: [docs/top-1000-research-framework]
     paths:
       - 'docs/research/top-1000/coordinate-batches/batch-*.json'
+      - 'docs/research/top-1000/discover_external_coordinates.py'
+      - '.github/workflows/top-1000-coordinate-batch.yml'
 permissions:
   contents: read
 concurrency:
