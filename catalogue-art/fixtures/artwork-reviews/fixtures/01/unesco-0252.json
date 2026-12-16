@@ -6,7 +6,7 @@
     "briefSha256": "e1ddc619bdca19c88ca5f93654bd346a2e6ae8e012d55cff74cac64f82ac375f",
     "directionSha256": "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
     "factualReviewSha256": "7d9e8dfb1c0ae224ae209b7e63ef58da184646ecbad27048e60f47655e1c0626",
-    "rendererVersion": "tv-place-art-v2-86155999d218c1b654a5029d1ceeabd969865171",
+    "rendererVersion": "tv-place-art-v2-3b01bf65d4a3c9f6aed552d6940e7f7d489048bd",
     "author": "fixture-artist",
     "g1": {
         "passed": true,
@@ -36,7 +36,7 @@
             "e1ddc619bdca19c88ca5f93654bd346a2e6ae8e012d55cff74cac64f82ac375f",
             "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
             "7d9e8dfb1c0ae224ae209b7e63ef58da184646ecbad27048e60f47655e1c0626",
-            "tv-place-art-v2-86155999d218c1b654a5029d1ceeabd969865171"
+            "tv-place-art-v2-3b01bf65d4a3c9f6aed552d6940e7f7d489048bd"
         ]
     },
     "g4": {
@@ -67,7 +67,7 @@
                     "e1ddc619bdca19c88ca5f93654bd346a2e6ae8e012d55cff74cac64f82ac375f",
                     "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
                     "7d9e8dfb1c0ae224ae209b7e63ef58da184646ecbad27048e60f47655e1c0626",
-                    "tv-place-art-v2-86155999d218c1b654a5029d1ceeabd969865171"
+                    "tv-place-art-v2-3b01bf65d4a3c9f6aed552d6940e7f7d489048bd"
                 ]
             }
         ]

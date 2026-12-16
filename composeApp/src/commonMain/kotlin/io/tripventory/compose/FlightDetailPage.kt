@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -311,9 +312,13 @@ private fun FlightHeaderRoute(
             val connectorWidth = (routeWidth * (if (wide) 0.32f else 0.20f)).coerceIn(48.dp * scale, (if (wide) 184.dp else 120.dp) * scale)
             val cardWidth = (routeWidth - connectorWidth) / 2
             Row(Modifier.width(routeWidth).testTag("flight-detail-route-horizontal"), verticalAlignment = Alignment.Top) {
-                AirportColumn(origin, airports, counters[airports[origin]?.geoEntityId], departure, Modifier.width(cardWidth), onOpenPlace, wide)
+                Box(Modifier.width(cardWidth).align(Alignment.Top)) {
+                    AirportColumn(origin, airports, counters[airports[origin]?.geoEntityId], departure, Modifier.fillMaxWidth(), onOpenPlace, wide)
+                }
                 FlightDetailConnector(Modifier.width(connectorWidth).align(Alignment.CenterVertically), duration, strings, emphasis = wide)
-                AirportColumn(destination, airports, counters[airports[destination]?.geoEntityId], arrival, Modifier.width(cardWidth), onOpenPlace, wide)
+                Box(Modifier.width(cardWidth).align(Alignment.Top)) {
+                    AirportColumn(destination, airports, counters[airports[destination]?.geoEntityId], arrival, Modifier.fillMaxWidth(), onOpenPlace, wide)
+                }
             }
         }
     }

@@ -33,10 +33,12 @@ class UnescoSetSummaryTest {
     @Test
     fun preservesIndependentUnescoKindAndAttractionCategory() {
         val summary = UnescoSetSummary.summary(
-            listOf(item(1, "Machu Picchu", true).copy(unescoKind = "MIXED"), item(2, "Other")),
+            listOf(item(1, "Machu Picchu", true).copy(unescoKind = "MIXED", thumbnailCategoryCode = "RUINS"), item(2, "Other")),
             "UNESCO", "sub", { "$it c" }, { "$it k" }
         )
         assertEquals(io.tripventory.shared.explore.UnescoKind.MIXED, summary.members.first().unescoKind)
+        assertEquals("LANDMARK", summary.members.first().categoryCode)
+        assertEquals("RUINS", summary.members.first().thumbnailCategoryCode)
         assertNull(summary.members.last().unescoKind)
         assertEquals(1, summary.collected)
     }

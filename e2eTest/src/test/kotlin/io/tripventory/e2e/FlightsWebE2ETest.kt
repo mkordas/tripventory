@@ -43,6 +43,19 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val card = page.locator("[id^='flight-item-']").first()
         revealBelow(card)
         assertEquals(0, page.getByText("Change history").count(), "The per-flight change history button was removed")
+        // A wheel scroll can still be animating after the card enters the viewport.
+        // Click only once its real canvas-backed bounds stop moving.
+        card.scrollComposeIntoView()
+        var lastBounds = card.boundingBox()
+        var stableFrames = 0
+        page.waitForCondition {
+            val current = card.boundingBox()
+            stableFrames = if (current != null && lastBounds != null &&
+                kotlin.math.abs(current.y - lastBounds!!.y) < 0.5 &&
+                kotlin.math.abs(current.height - lastBounds!!.height) < 0.5) stableFrames + 1 else 0
+            lastBounds = current
+            stableFrames >= 3
+        }
         card.clickCompose()
         page.waitForCondition { page.url().contains("#/flights/") }
         page.locator("#flight-detail-number").waitFor()
@@ -205,10 +218,19 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-route-horizontal").waitFor()
         departureTile.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         arrivalTile.waitFor()
+        // Semantics for the catalogue-backed cards may be updated separately after reload.
+        // Wait for the intended geometry, then retain both original layout assertions.
+        page.locator("#flight-header-compact").waitFor()
+        page.waitForCondition {
+            val origin = departureTile.boundingBox() ?: return@waitForCondition false
+            val destination = arrivalTile.boundingBox() ?: return@waitForCondition false
+            origin.x + origin.width <= destination.x && kotlin.math.abs(origin.y - destination.y) < 20.0
+        }
         val originBounds = departureTile.boundingBox()!!
         val destinationBounds = arrivalTile.boundingBox()!!
         assertTrue(originBounds.x + originBounds.width <= destinationBounds.x, "Mobile route endpoints must be side by side")
-        assertTrue(kotlin.math.abs(originBounds.y - destinationBounds.y) < 20.0, "Mobile route endpoints must share a row")
+        assertTrue(kotlin.math.abs(originBounds.y - destinationBounds.y) < 20.0,
+            "Mobile route endpoints must share a row: origin=$originBounds destination=$destinationBounds")
         page.locator("#flight-header-compact").waitFor()
         val phoneHeader = page.locator("#flight-detail-header").boundingBox()!!
         page.locator("#navigation-options").waitFor()

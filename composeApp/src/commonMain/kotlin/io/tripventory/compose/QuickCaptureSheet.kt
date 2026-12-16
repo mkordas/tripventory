@@ -41,6 +41,7 @@ import kotlinx.coroutines.launch
 
 internal object UiTextQuickCapture {
     const val TITLE = "quick.title"
+    const val ACTION = "quick.action"
     const val ADD_TRIP = "quick.add_trip"
     const val CHECK_IN = "quick.check_in"
     const val IMPORT_FLIGHTS = "quick.import_flights"
