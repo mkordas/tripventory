@@ -169,6 +169,25 @@ class MotionScriptDecoderTest {
     }
 
     @Test
+    fun rejectsFlagGridAndComparisonFrameBoundsAndOverflowingRoutes() {
+        val known = setOf("be", "nl", "lu", "benelux_membership")
+        fun grid(frames: Int) = editorialJson.replace(
+            """{"type":"COLLECTION_REVEAL","id":"set","frames":150,"factRefs":["benelux_membership"],"particles":12}""",
+            """{"type":"FLAG_GRID","id":"flags","frames":$frames,"factRefs":["be","nl","lu"]}""",
+        )
+        fun cmp(start: Long, duration: Long, frames: Int = 90) = editorialJson.replace(
+            """{"type":"COLLECTION_REVEAL","id":"set","frames":150,"factRefs":["benelux_membership"],"particles":12}""",
+            """{"type":"COMPARISON","id":"cmp","frames":$frames,"methodKey":"motion.compare.equality","factRefs":["be","nl"],"leftStart":$start,"leftDuration":$duration,"rightStart":0,"rightDuration":0}""",
+        )
+        assertEquals(MotionError("$.scenes[2].frames", MotionErrorCode.OUT_OF_RANGE, "60..300"), first(grid(30), known))
+        assertEquals(MotionError("$.scenes[2].frames", MotionErrorCode.OUT_OF_RANGE, "60..300"), first(grid(301), known))
+        assertEquals(MotionError("$.scenes[2].frames", MotionErrorCode.OUT_OF_RANGE, "60..300"), first(cmp(0, 0, 30), known))
+        assertEquals(MotionError("$.scenes[2].leftDuration", MotionErrorCode.OUT_OF_RANGE, "duration 0..90"), first(cmp(0, 2147483647), known))
+        assertEquals(MotionError("$.scenes[2].leftStart", MotionErrorCode.OUT_OF_RANGE, "start 0..89"), first(cmp(2147483647, 1), known))
+        assertEquals(MotionError("$.scenes[2].leftDuration", MotionErrorCode.OUT_OF_RANGE, "duration 0..10"), first(cmp(80, 11), known))
+    }
+
+    @Test
     fun fuzzedMutationsNeverThrow() {
         val rnd = kotlin.random.Random(1234)
         repeat(400) {

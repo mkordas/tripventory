@@ -1,6 +1,9 @@
 package io.tripventory.compose.motion.scenes
 
+import io.tripventory.shared.domain.motion.MotionFactKind
 import io.tripventory.shared.domain.motion.MotionFactPrecision
+import io.tripventory.shared.domain.motion.MotionFactScope
+import io.tripventory.shared.domain.motion.MotionFactScopeKind
 import io.tripventory.shared.domain.motion.MotionFactValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -64,14 +67,42 @@ class ComparisonPlannerTest {
         assertEquals(0, ComparisonPlanner.permille(0, 10, 20, 90, reduced = false))
         assertEquals(0, ComparisonPlanner.permille(10, 10, 20, 90, reduced = false))
         assertEquals(500, ComparisonPlanner.permille(20, 10, 20, 90, reduced = false))
+        assertEquals(1000, ComparisonPlanner.permille(29, 10, 20, 90, reduced = false))
         assertEquals(1000, ComparisonPlanner.permille(30, 10, 20, 90, reduced = false))
         assertEquals(1000, ComparisonPlanner.permille(89, 10, 20, 90, reduced = false))
         assertEquals(1000, ComparisonPlanner.permille(0, 10, 20, 90, reduced = true))
+        assertEquals(1000, ComparisonPlanner.permille(89, 0, 90, 90, reduced = false))
+        assertEquals(1000, ComparisonPlanner.permille(89, 80, 0, 90, reduced = false))
+        assertEquals(500, ComparisonPlanner.permille(85, 80, 0, 90, reduced = false))
         val default = ComparisonPlanner.permille(27, 0, 0, 90, reduced = false)
         assertEquals(500, default)
         assertEquals(100, MotionNumberFormat.countUp(100, 1000))
         assertEquals(50, MotionNumberFormat.countUp(100, 500))
         assertNull(ComparisonPlanner.amount(unknown))
         assertEquals(MotionFactPrecision.UNKNOWN, unknown.precision)
+        assertFalse(ComparisonPlanner.routeFits(0, Int.MAX_VALUE, 90))
+        assertFalse(ComparisonPlanner.routeFits(Int.MAX_VALUE, 1, 90))
+        assertFalse(ComparisonPlanner.routeFits(80, 11, 90))
+        assertTrue(ComparisonPlanner.routeFits(80, 10, 90))
+        assertTrue(ComparisonPlanner.routeFits(0, 0, 90))
+    }
+
+    @Test
+    fun `equality needs the same kind of of unit precision and scope`() {
+        val ofA = MotionSceneFixtures.fact("oa", MotionFactValue.Count(5, 10))
+        val ofB = MotionSceneFixtures.fact("ob", MotionFactValue.Count(5, 12))
+        assertEquals(ComparisonEligibility.INCOMPARABLE, plan(ofA, ofB).eligibility)
+        val year = km.copy(scope = MotionFactScope(MotionFactScopeKind.YEAR, 2024))
+        assertEquals(ComparisonEligibility.INCOMPARABLE, plan(km, year).eligibility)
+        val distance = km.copy(kind = MotionFactKind.DISTANCE)
+        assertEquals(ComparisonEligibility.INCOMPARABLE, plan(km, distance).eligibility)
+        val approx = km2.copy(precision = MotionFactPrecision.APPROXIMATE)
+        val approxPlan = plan(km, approx)
+        assertEquals(ComparisonEligibility.COMPARABLE, approxPlan.eligibility)
+        assertFalse(approxPlan.equalityAllowed)
+        assertFalse(approxPlan.showTie(1000, 1000))
+        assertFalse(ComparisonPlanner.valuesEqual(km, approx))
+        assertTrue(ComparisonPlanner.valuesEqual(km, km2))
+        assertEquals("100\u00A0km", MotionNumberFormat.display(km, "en", 1000))
     }
 }

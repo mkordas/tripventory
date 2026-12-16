@@ -64,6 +64,8 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
     fun muted() = CollectorTextTokens.Muted
     val accent: Color get() = MotionSceneStyle.palette.accent
     fun px(designPx: Float) = designPx * scale
+    /** Canvas pixels back to the 1080-wide design space [text] expects. */
+    fun design(canvasPx: Float) = if (scale == 0f) canvasPx else canvasPx / scale
 }
 
 /** Locale grouping for whole numbers; pure Kotlin so every platform and the JVM tests agree. */

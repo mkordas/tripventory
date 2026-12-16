@@ -77,6 +77,9 @@ class ComparisonSceneTest {
         MotionFormat.entries.forEach { assertEquals(MotionSupport.Supported, r.support(scene(), it, CollectorMotion.REDUCED)) }
         assertTrue(r.support(MotionScene.Comparison("x", 10, methodKey = ComparisonPlanner.EQUALITY_METHOD, factRefs = listOf(left.id, right.id)), MotionFormat.STORY_9_16) is MotionSupport.Unsupported)
         assertTrue(r.support(MotionScene.Comparison("x", 90, methodKey = ComparisonPlanner.EQUALITY_METHOD, factRefs = listOf(left.id)), MotionFormat.STORY_9_16) is MotionSupport.Unsupported)
+        assertTrue(r.support(scene(leftStart = Int.MAX_VALUE), MotionFormat.STORY_9_16) is MotionSupport.Unsupported)
+        assertTrue(r.support(scene(leftDuration = Int.MAX_VALUE), MotionFormat.STORY_9_16) is MotionSupport.Unsupported)
+        assertTrue(r.support(scene(frames = 301), MotionFormat.STORY_9_16) is MotionSupport.Unsupported)
     }
 
     @Test

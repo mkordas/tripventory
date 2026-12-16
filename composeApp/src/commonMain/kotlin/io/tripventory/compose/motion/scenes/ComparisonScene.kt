@@ -13,7 +13,9 @@ import io.tripventory.compose.motion.MotionFrameInput
 import io.tripventory.compose.motion.MotionSceneContribution
 import io.tripventory.compose.motion.MotionSceneKind
 import io.tripventory.shared.domain.motion.MotionFact
+import io.tripventory.shared.domain.motion.MotionFactPrecision
 import io.tripventory.shared.domain.motion.MotionFactValue
+import io.tripventory.shared.domain.motion.MotionLimits
 import io.tripventory.shared.domain.motion.MotionScene
 
 internal enum class ComparisonEligibility { COMPARABLE, INCOMPARABLE, MISSING }
@@ -42,14 +44,8 @@ internal class ComparisonPlan(
 internal object ComparisonPlanner {
     const val EQUALITY_METHOD = "motion.compare.equality"
     const val TIE_KEY = "motion.compare.tie"
-    const val MIN_FRAMES = 60
-    const val MAX_FRAMES = 300
-
-    fun unit(fact: MotionFact): String? = when (val v = fact.value) {
-        is MotionFactValue.Count -> "count"
-        is MotionFactValue.Measure -> v.unit
-        MotionFactValue.Unknown, MotionFactValue.Present -> null
-    }
+    const val MIN_FRAMES = MotionLimits.COMPARISON_MIN_FRAMES
+    const val MAX_FRAMES = MotionLimits.COMPARISON_MAX_FRAMES
 
     fun amount(fact: MotionFact?): Long? = when (val v = fact?.value) {
         is MotionFactValue.Count -> v.n
@@ -57,15 +53,46 @@ internal object ComparisonPlanner {
         else -> null
     }
 
+    fun valuesEqual(left: MotionFact, right: MotionFact): Boolean {
+        if (left.kind != right.kind || left.methodKey != right.methodKey || left.scope != right.scope) return false
+        if (left.precision != MotionFactPrecision.EXACT || right.precision != MotionFactPrecision.EXACT) return false
+        return when (val lv = left.value) {
+            is MotionFactValue.Count -> {
+                val rv = right.value as? MotionFactValue.Count ?: return false
+                lv.n == rv.n && lv.of == rv.of
+            }
+            is MotionFactValue.Measure -> {
+                val rv = right.value as? MotionFactValue.Measure ?: return false
+                lv.amount == rv.amount && lv.unit == rv.unit
+            }
+            else -> false
+        }
+    }
+
+    /** Inclusive last local frame of a route; duration 0 means the default 60 % hold, clamped to the remaining frames. */
+    fun effectiveDuration(start: Int, duration: Int, sceneFrames: Int): Int {
+        val s = start.coerceIn(0, (sceneFrames - 1).coerceAtLeast(0))
+        val remaining = (sceneFrames - s).coerceAtLeast(1)
+        val requested = if (duration > 0) duration else (sceneFrames * 3 / 5).coerceAtLeast(1)
+        return requested.coerceAtMost(remaining)
+    }
+
     fun permille(localFrame: Int, start: Int, duration: Int, sceneFrames: Int, reduced: Boolean): Int {
         if (reduced) return 1000
         val s = start.coerceIn(0, (sceneFrames - 1).coerceAtLeast(0))
-        val d = if (duration > 0) duration else (sceneFrames * 3 / 5).coerceAtLeast(1)
+        val d = effectiveDuration(s, duration, sceneFrames)
+        val last = s + d - 1
         return when {
-            localFrame <= s -> 0
-            localFrame >= s + d -> 1000
+            localFrame < s -> 0
+            localFrame >= last -> 1000
             else -> ((localFrame - s) * 1000) / d
         }
+    }
+
+    fun routeFits(start: Int, duration: Int, sceneFrames: Int): Boolean {
+        if (start !in 0 until sceneFrames) return false
+        if (duration < 0) return false
+        return duration <= sceneFrames - start
     }
 
     fun plan(
@@ -77,17 +104,24 @@ internal object ComparisonPlanner {
         rightStart: Int,
         rightDuration: Int,
     ): ComparisonPlan {
+        fun missing(f: MotionFact?) = f == null || f.value is MotionFactValue.Unknown || f.value is MotionFactValue.Present
         val eligibility = when {
-            left == null || right == null -> ComparisonEligibility.MISSING
-            unit(left) == null || unit(right) == null -> ComparisonEligibility.MISSING
-            unit(left) != unit(right) || left.methodKey != right.methodKey -> ComparisonEligibility.INCOMPARABLE
-            else -> ComparisonEligibility.COMPARABLE
+            missing(left) || missing(right) -> ComparisonEligibility.MISSING
+            left!!.kind != right!!.kind || left.methodKey != right.methodKey || left.scope != right.scope -> ComparisonEligibility.INCOMPARABLE
+            left.value is MotionFactValue.Count && right.value is MotionFactValue.Count ->
+                if ((left.value as MotionFactValue.Count).of == (right.value as MotionFactValue.Count).of) ComparisonEligibility.COMPARABLE
+                else ComparisonEligibility.INCOMPARABLE
+            left.value is MotionFactValue.Measure && right.value is MotionFactValue.Measure ->
+                if ((left.value as MotionFactValue.Measure).unit == (right.value as MotionFactValue.Measure).unit) ComparisonEligibility.COMPARABLE
+                else ComparisonEligibility.INCOMPARABLE
+            else -> ComparisonEligibility.INCOMPARABLE
         }
+        val equal = eligibility == ComparisonEligibility.COMPARABLE && left != null && right != null && valuesEqual(left, right)
         return ComparisonPlan(
             ComparisonSide(left, leftStart, leftDuration),
             ComparisonSide(right, rightStart, rightDuration),
             eligibility,
-            equalityAllowed = methodKey == EQUALITY_METHOD && eligibility == ComparisonEligibility.COMPARABLE,
+            equalityAllowed = methodKey == EQUALITY_METHOD && equal,
         )
     }
 }
@@ -107,8 +141,8 @@ internal class ComparisonScene(private val env: MotionSceneEnvironment) : Motion
             scene.frames < ComparisonPlanner.MIN_FRAMES -> MotionSceneIssue.TOO_SHORT.message
             scene.frames > ComparisonPlanner.MAX_FRAMES -> MotionSceneIssue.TOO_LONG.message
             refs != 2 -> "needs exactly two facts"
-            scene.leftStart < 0 || scene.rightStart < 0 -> "route start is negative"
-            scene.leftDuration < 0 || scene.rightDuration < 0 -> "route duration is negative"
+            !ComparisonPlanner.routeFits(scene.leftStart, scene.leftDuration, scene.frames) ||
+                !ComparisonPlanner.routeFits(scene.rightStart, scene.rightDuration, scene.frames) -> "route does not fit the scene"
             else -> null
         }
     }
@@ -167,10 +201,6 @@ internal class ComparisonScene(private val env: MotionSceneEnvironment) : Motion
         val label = fact?.label ?: fact?.labelKey?.let { env.text.resolve(it, input.locale) }
         if (label != null) {
             p.text(label, y + p.px(8f), 32f, 18f, FontWeight.Medium, p.accent, 2, reveal, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
-        }
-        val unit = fact?.let { ComparisonPlanner.unit(it) }?.takeIf { it != "count" }
-        if (unit != null && fact.value !is MotionFactValue.Unknown) {
-            p.text(unit, rect.bottom - p.px(40f), 22f, 14f, FontWeight.Bold, p.muted(), 1, reveal, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
         }
     }
 }

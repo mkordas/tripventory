@@ -5,10 +5,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.text.font.FontWeight
 import io.tripventory.compose.CUSTOM_FLAGS
+import io.tripventory.compose.countryFlagArtworkKey
 import io.tripventory.compose.drawCustomFlag
 import io.tripventory.compose.motion.CollectorMotion
 import io.tripventory.compose.motion.MotionCapability
@@ -43,8 +46,8 @@ internal class FlagTile(
 )
 
 internal object FlagGridPlanner {
-    const val MIN_FRAMES = 60
-    const val MAX_FRAMES = 300
+    const val MIN_FRAMES = MotionLimits.FLAG_GRID_MIN_FRAMES
+    const val MAX_FRAMES = MotionLimits.FLAG_GRID_MAX_FRAMES
     const val STAGGER = 80
 
     fun columns(n: Int): Int = when {
@@ -58,7 +61,7 @@ internal object FlagGridPlanner {
         facts.take(MotionLimits.MAX_FLAG_GRID).map { fact ->
             val meta = metaSource.meta(fact.id)
             val redacted = meta?.redacted == true
-            val key = meta?.flagAssetKey ?: meta?.mapKey
+            val key = countryFlagArtworkKey(meta?.mapKey, meta?.flagAssetKey)
             val custom = key?.takeIf { it in CUSTOM_FLAGS }
             val emoji = meta?.flagEmoji?.takeIf { custom == null }
             FlagTile(
@@ -144,14 +147,22 @@ internal class FlagGridScene(
                 Offset(flagRect.left, flagRect.top), Size(flagRect.width, flagRect.height), CornerRadius(radius, radius),
             )
         }
-        if (tile.showFlag && tile.customKey != null && flagRect.width > 2f && flagRect.height > 2f) {
+        val fade = (reveal * alpha).coerceIn(0f, 1f)
+        if (tile.showFlag && tile.customKey != null && flagRect.width > 2f && flagRect.height > 2f && fade > 0f) {
             with(scope) {
                 inset(flagRect.left, flagRect.top, size.width - flagRect.right, size.height - flagRect.bottom) {
-                    drawCustomFlag(tile.customKey)
+                    if (fade >= 0.999f) drawCustomFlag(tile.customKey) else drawIntoCanvas { canvas ->
+                        canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint().apply { this.alpha = fade })
+                        drawCustomFlag(tile.customKey)
+                        canvas.restore()
+                    }
                 }
             }
         } else if (tile.showFlag && tile.emoji != null) {
-            p.text(tile.emoji, flagRect.top + flagRect.height * 0.12f, flagRect.height * 0.55f, 18f, FontWeight.Medium, Color.White, 1, reveal, left = flagRect.left, width = flagRect.width, floor = flagRect.bottom)
+            p.text(
+                tile.emoji, flagRect.top + flagRect.height * 0.12f, p.design(flagRect.height * 0.55f), 18f, FontWeight.Medium, Color.White, 1, reveal,
+                left = flagRect.left, width = flagRect.width, floor = flagRect.bottom,
+            )
         }
         val name = tile.name
         if (name != null) {

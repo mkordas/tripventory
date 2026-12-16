@@ -81,6 +81,7 @@ class FlagGridSceneTest {
         assertTrue(r.support(MotionScene.FlagGrid("x", 10, factRefs = listOf(items[0].id)), MotionFormat.STORY_9_16) is MotionSupport.Unsupported)
         assertTrue(r.support(MotionScene.FlagGrid("x", 90, factRefs = emptyList()), MotionFormat.STORY_9_16) is MotionSupport.Unsupported)
         assertTrue(r.support(MotionScene.FlagGrid("x", 90, factRefs = (1..13).map { "f$it" }), MotionFormat.STORY_9_16) is MotionSupport.Unsupported)
+        assertTrue(r.support(MotionScene.FlagGrid("x", 301, factRefs = listOf(items[0].id)), MotionFormat.STORY_9_16) is MotionSupport.Unsupported)
     }
 
     @Test

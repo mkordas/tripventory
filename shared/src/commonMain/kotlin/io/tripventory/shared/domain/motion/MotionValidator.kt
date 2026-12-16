@@ -108,14 +108,18 @@ object MotionValidator {
             if (!MotionLimits.headlineKeyPattern.matches(scene.methodKey)) {
                 err("$base.methodKey", MotionErrorCode.INVALID_HEADLINE_KEY, "locale key motion.* required")
             }
-            fun route(name: String, start: Int, duration: Int) {
-                if (start !in 0 until scene.frames) err("$base.$name", MotionErrorCode.OUT_OF_RANGE, "start 0..${scene.frames - 1}")
-                if (duration < 0 || start + duration > scene.frames) {
-                    err("$base.$name", MotionErrorCode.OUT_OF_RANGE, "duration must fit the scene")
+            fun route(startField: String, durationField: String, start: Int, duration: Int) {
+                if (start !in 0 until scene.frames) {
+                    err("$base.$startField", MotionErrorCode.OUT_OF_RANGE, "start 0..${scene.frames - 1}")
+                    return
+                }
+                val remaining = scene.frames - start
+                if (duration < 0 || duration > remaining) {
+                    err("$base.$durationField", MotionErrorCode.OUT_OF_RANGE, "duration 0..$remaining")
                 }
             }
-            route("leftStart", scene.leftStart, scene.leftDuration)
-            route("rightStart", scene.rightStart, scene.rightDuration)
+            route("leftStart", "leftDuration", scene.leftStart, scene.leftDuration)
+            route("rightStart", "rightDuration", scene.rightStart, scene.rightDuration)
         }
         if (scene is MotionScene.FlagGrid) {
             scene.creditKey?.let { key ->

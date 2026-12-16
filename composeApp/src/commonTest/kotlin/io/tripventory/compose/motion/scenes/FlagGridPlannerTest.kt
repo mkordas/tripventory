@@ -40,5 +40,9 @@ class FlagGridPlannerTest {
         val custom = FlagGridPlanner.plan(listOf(fact), { MotionFlagMeta(mapKey = "KOSOVO") }) { "Kosovo" }.single()
         assertEquals("KOSOVO", custom.customKey)
         assertTrue(custom.showFlag)
+        val ensign = FlagGridPlanner.plan(listOf(fact), { MotionFlagMeta(mapKey = "ASCENSION_ISLAND", flagAssetKey = "SAINT_HELENA") }) { "Ascension" }.single()
+        assertEquals("ASCENSION_ISLAND", ensign.customKey)
+        val sharedAsset = FlagGridPlanner.plan(listOf(fact), { MotionFlagMeta(mapKey = "SABA", flagAssetKey = "BONAIRE") }) { "Saba" }.single()
+        assertEquals("BONAIRE", sharedAsset.customKey)
     }
 }

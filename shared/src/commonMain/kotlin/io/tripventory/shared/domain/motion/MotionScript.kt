@@ -240,6 +240,10 @@ object MotionLimits {
     const val MAX_FACT_REFS_PER_SCENE = 100
     const val MAX_RANKED_ROWS = 8
     const val MAX_FLAG_GRID = 12
+    const val FLAG_GRID_MIN_FRAMES = 60
+    const val FLAG_GRID_MAX_FRAMES = 300
+    const val COMPARISON_MIN_FRAMES = 60
+    const val COMPARISON_MAX_FRAMES = 300
     const val MAX_PARTICLES = 200
     const val MAX_ID_LENGTH = 64
     const val MAX_ERRORS = 50
