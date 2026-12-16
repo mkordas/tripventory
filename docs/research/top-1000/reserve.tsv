@@ -3195,7 +3195,7 @@ paradesi-synagogue	Paradesi Synagogue	IND	LANDMARK	nomination:editorial							sy
 paradise-beach-gokarna	Paradise Beach Gokarna	IND	NATURAL_SITE	nomination:editorial							beach
 parambikulam-tiger-reserve	Parambikulam Tiger Reserve	IND	NATURAL_SITE	nomination:editorial							protected-area
 parasnath-shikharji	Parasnath Shikharji	IND	LANDMARK	nomination:editorial							jain-temple|pilgrimage-route
-paraty-historic-waterfront	Paraty Historic Waterfront	BRA	LANDMARK	nomination:editorial							waterfront
+paraty-historic-waterfront	Paraty Historic Waterfront	BRA	LANDMARK	https://whc.unesco.org/en/list/1308/maps/							waterfront
 parc-national-de-la-jacques-cartier	Parc national de la Jacques-Cartier	CAN	NATURAL_SITE	nomination:editorial							national-park
 paricutin-volcano	Paricutín Volcano	MEX	NATURAL_SITE	nomination:editorial							mountain-peak|volcanic-landform
 parinacota-volcano	Parinacota Volcano	CHL	NATURAL_SITE	nomination:editorial							volcanic-landform
@@ -3303,7 +3303,7 @@ pio-xi-glacier	Pío XI Glacier	CHL	NATURAL_SITE	nomination:editorial							glaci
 pipa-dolphin-bay	Pipa Dolphin Bay	BRA	NATURAL_SITE	nomination:editorial							dolphin-watching
 pipiwai-trail-bamboo-forest	Pipiwai Trail Bamboo Forest	USA	NATURAL_SITE	nomination:editorial							forest
 pisa-leaning-tower	Pisa Leaning Tower	ITA	LANDMARK	nomination:editorial							historic-tower
-pisac-ruins	Pisac Ruins	PER	LANDMARK	https://www.peru.travel/attractions/cusco-s-archaeological-sites							ancient-settlement|inca-civilization
+pisac-ruins	Pisac Ruins	PER	LANDMARK	https://www.culturacusco.gob.pe/parques-arqueologicos/pisaq/	Pisaq Archaeological Park						ancient-settlement|inca-civilization
 pitawala-pathana	Pitawala Pathana	LKA	NATURAL_SITE	nomination:editorial							plateau
 pitchavaram-backwaters	Pitchavaram Backwaters	IND	NATURAL_SITE	nomination:editorial							wetland
 pizol-five-lakes	Pizol Five Lakes	CHE	NATURAL_SITE	nomination:editorial							lake

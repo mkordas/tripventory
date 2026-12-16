@@ -9,6 +9,7 @@ abismo-anhumas	gruta-do-lago-azul	APPROVED_DISTINCT	Distinct visitor destination
 acatenango-volcano	fuego-volcano	APPROVED_DISTINCT	Distinct visitor destinations or visible features: distinct volcanic summit with a separate trail network; neighboring volcanic edifice; a visible subject, not a summit-access claim.
 aguas-livres-aqueduct-alcantara	jeronimos-monastery	APPROVED_DISTINCT	Distinct visitor destinations: aqueduct crossing the Alcântara valley; monastic complex in Belém.
 ahsan-manzil	lalbagh-fort	APPROVED_DISTINCT	Distinct visitor destinations or visible features: riverside palace and museum; separate Mughal fort complex in Dhaka.
+ain-dubai	palm-jumeirah	APPROVED_DISTINCT	Distinct experiences at separate places: the observation wheel on Bluewaters Island and the separate purpose-built palm-shaped island.
 al-fateh-grand-mosque	muharraq-pearling-path	APPROVED_DISTINCT	Distinct experiences at separate places: the mosque in Manama across the bay and the historical visitor route through Muharraq.
 alcatraz	golden-gate-bridge	APPROVED_DISTINCT	Separate island prison complex and bridge.
 alcazar-de-colon	catedral-primada-de-america	APPROVED_DISTINCT	Distinct visitor destinations: colonial palace; cathedral on Parque Colón.
@@ -35,6 +36,7 @@ arc-de-triomphe	louvre	APPROVED_DISTINCT	Independent triumphal arch and museum.
 arc-de-triomphe	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the monumental arch at Place Charles de Gaulle and the art museum in the converted Orsay railway station.
 arc-de-triomphe	notre-dame-paris	APPROVED_DISTINCT	Distinct visitor destinations: triumphal arch at Place Charles de Gaulle; cathedral on Île de la Cité.
 arc-de-triomphe	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the monumental arch at Place Charles de Gaulle and the independent opera house.
+arc-de-triomphe	passage-des-panoramas	APPROVED_DISTINCT	Distinct experiences at separate places: the monumental arch at Place Charles de Gaulle and the Passage des Panoramas arcade at Boulevard Montmartre.
 art-institute-of-chicago	cloud-gate	APPROVED_DISTINCT	Distinct visitor destinations: art museum; public sculpture in Millennium Park.
 artscience-museum	gardens-by-the-bay	APPROVED_DISTINCT	Distinct visitor destinations: museum with its own exhibitions in a purpose-built building; gardens across Bayfront Avenue.
 artscience-museum	marina-bay-sands	APPROVED_DISTINCT	Distinct visitor destinations: museum with its own exhibitions in a purpose-built building; hotel towers and SkyPark observation experience.
@@ -71,6 +73,8 @@ blue-mosque	grand-bazaar-istanbul	APPROVED_DISTINCT	Distinct visitor destination
 blue-mosque	hagia-sophia	APPROVED_DISTINCT	Separate historic religious buildings with distinct architecture and interiors.
 borghese-gallery	castel-sant-angelo	APPROVED_DISTINCT	Distinct visitor destinations: art museum in Villa Borghese; mausoleum and fortress.
 borghese-gallery	colosseum	APPROVED_DISTINCT	Distinct visitor destinations: art museum in Villa Borghese; Roman amphitheatre.
+borghese-gallery	pantheon-rome	APPROVED_DISTINCT	Distinct experiences at separate places: the art gallery in Villa Borghese and the Pantheon temple and church.
+borghese-gallery	piazza-navona	APPROVED_DISTINCT	Distinct experiences at separate places: the art gallery in Villa Borghese and the public square at the former Stadium of Domitian.
 borghese-gallery	roman-forum	APPROVED_DISTINCT	Distinct visitor destinations: art museum in Villa Borghese; Roman civic and archaeological complex.
 borghese-gallery	st-peters-basilica	APPROVED_DISTINCT	Distinct visitor destinations: art museum in Villa Borghese; basilica in Vatican City.
 borghese-gallery	trevi-fountain	APPROVED_DISTINCT	Distinct visitor destinations: art museum in Villa Borghese; public fountain at Piazza di Trevi.
@@ -113,6 +117,8 @@ casa-mila	park-guell	APPROVED_DISTINCT	Distinct visitor destinations: La Pedrera
 casa-mila	sagrada-familia	APPROVED_DISTINCT	Distinct visitor destinations: La Pedrera at Passeig de Gràcia 92 (component 320-003); basilica and separate Gaudí UNESCO component.
 casino-de-monte-carlo	oceanographic-museum-monaco	APPROVED_DISTINCT	Distinct experiences at separate places: the casino and opera building in Monte Carlo and the marine museum on the Monaco-Ville cliff.
 castel-sant-angelo	colosseum	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; Roman amphitheatre.
+castel-sant-angelo	pantheon-rome	APPROVED_DISTINCT	Distinct experiences at separate places: the Castel Sant’Angelo museum and fortress and the Pantheon temple and church.
+castel-sant-angelo	piazza-navona	APPROVED_DISTINCT	Distinct experiences at separate places: the Castel Sant’Angelo museum and fortress and the public square at the former Stadium of Domitian.
 castel-sant-angelo	roman-forum	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; Roman civic and archaeological complex.
 castel-sant-angelo	st-peters-basilica	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; basilica in Vatican City.
 castel-sant-angelo	trevi-fountain	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; public fountain at Piazza di Trevi.
@@ -132,18 +138,24 @@ centre-pompidou	louvre	APPROVED_DISTINCT	Distinct visitor destinations: modern-a
 centre-pompidou	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the Beaubourg modern-art institution and the art museum in the converted Orsay railway station.
 centre-pompidou	notre-dame-paris	APPROVED_DISTINCT	Distinct visitor destinations: modern-art museum on Place Georges-Pompidou; cathedral on Île de la Cité.
 centre-pompidou	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the Beaubourg modern-art institution and the independent opera house.
+centre-pompidou	paris-catacombs	APPROVED_DISTINCT	Distinct experiences at separate places: the Beaubourg modern-art institution and the public underground ossuary at Denfert-Rochereau.
+centre-pompidou	passage-des-panoramas	APPROVED_DISTINCT	Distinct experiences at separate places: the Beaubourg modern-art institution and the Passage des Panoramas arcade at Boulevard Montmartre.
 changdeokgung-palace	dongdaemun-design-plaza	APPROVED_DISTINCT	Distinct visitor destinations: Changdeokgung royal palace and garden; modern design exhibition complex.
 changdeokgung-palace	gyeongbokgung	APPROVED_DISTINCT	Distinct visitor destinations: Changdeokgung royal palace and garden; Gyeongbokgung royal palace.
 changdeokgung-palace	n-seoul-tower	APPROVED_DISTINCT	Distinct experiences at separate places: the Changdeokgung palace complex and the Namsan summit observation tower.
 changdeokgung-palace	unesco-738	APPROVED_DISTINCT	Distinct visitor destinations: Changdeokgung royal palace and garden; Jongmyo royal ancestral shrine.
 chapultepec-castle	national-museum-of-anthropology-mexico-city	APPROVED_DISTINCT	Distinct experiences at separate places: the separate historical museum and castle on Chapultepec hill and the dedicated anthropology collection at its own museum.
 chapultepec-castle	palacio-de-bellas-artes	APPROVED_DISTINCT	Distinct experiences at separate places: the separate historical museum and castle on Chapultepec hill and the fine arts and performing arts palace in Centro Histórico.
+charles-bridge	prague-astronomical-clock	APPROVED_DISTINCT	Distinct experiences at separate places: the Vltava bridge and the clock on the Old Town Hall.
 charles-bridge	prague-castle	APPROVED_DISTINCT	Separate bridge and castle complex.
+charles-bridge	prague-dancing-house	APPROVED_DISTINCT	Distinct experiences at separate places: the Vltava bridge and the contemporary Dancing House on the riverfront.
 chellah	hassan-tower-rabat	APPROVED_DISTINCT	Distinct visitor destinations or visible features: archaeological necropolis; unfinished minaret in the Hassan Mosque precinct.
 chhatrapati-shivaji-terminus	gateway-of-india	APPROVED_DISTINCT	Distinct visitor destinations or visible features: heritage railway terminus; waterfront commemorative arch.
 chi-lin-nunnery	lion-rock	APPROVED_DISTINCT	Distinct visitor destinations or visible features: temple complex at Diamond Hill; distinct mountain on the Kowloon skyline.
 christ-the-redeemer	maracana-stadium	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate hilltop monument on Corcovado; football stadium.
 church-of-the-savior-on-spilled-blood	hermitage-winter-palace	APPROVED_DISTINCT	Distinct visitor destinations: church on the Griboyedov Canal; museum and palace on Palace Square.
+colosseum	pantheon-rome	APPROVED_DISTINCT	Distinct experiences at separate places: the Flavian amphitheatre and the Pantheon temple and church.
+colosseum	piazza-navona	APPROVED_DISTINCT	Distinct experiences at separate places: the Flavian amphitheatre and the public square at the former Stadium of Domitian.
 colosseum	roman-forum	APPROVED_DISTINCT	Distinct visitor destinations: Roman amphitheatre; Roman civic and archaeological complex.
 colosseum	st-peters-basilica	APPROVED_DISTINCT	Separate amphitheatre and basilica.
 colosseum	trevi-fountain	APPROVED_DISTINCT	Separate amphitheatre and fountain.
@@ -157,11 +169,14 @@ dongdaemun-design-plaza	unesco-738	APPROVED_DISTINCT	Distinct visitor destinatio
 drangarnir	mulafossur-waterfall	APPROVED_DISTINCT	Distinct experiences at separate places: the sea arch offshore and the Gásadalur coastal waterfall.
 dubai-frame	museum-of-the-future	APPROVED_DISTINCT	Distinct experiences at separate places: the viewpoint structure in Zabeel Park and the distinct science and design museum on Sheikh Zayed Road.
 duomo-florence	galleria-dell-accademia-david	APPROVED_DISTINCT	Distinct visitor destinations or visible features: cathedral complex on Piazza del Duomo; independent art museum housing Michelangelo’s David.
+duomo-florence	ponte-vecchio	APPROVED_DISTINCT	Distinct experiences at separate places: the Cathedral of Santa Maria del Fiore and the medieval bridge over the Arno.
 eiffel-tower	galerie-vivienne	APPROVED_DISTINCT	Distinct visitor destinations or visible features: observation tower on Champ de Mars; covered shopping passage.
 eiffel-tower	louvre	APPROVED_DISTINCT	Separate observation tower and museum.
 eiffel-tower	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the tower on the Champ de Mars and the art museum in the converted Orsay railway station.
 eiffel-tower	notre-dame-paris	APPROVED_DISTINCT	Separate tower and cathedral.
 eiffel-tower	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the tower on the Champ de Mars and the independent opera house.
+eiffel-tower	paris-catacombs	APPROVED_DISTINCT	Distinct experiences at separate places: the observation tower at the Champ de Mars and the public underground ossuary at Denfert-Rochereau.
+eiffel-tower	passage-des-panoramas	APPROVED_DISTINCT	Distinct experiences at separate places: the observation tower at the Champ de Mars and the Passage des Panoramas arcade at Boulevard Montmartre.
 eiger	jungfraujoch	APPROVED_DISTINCT	Distinct visitor destinations: separate mountain summit and visible subject; railway destination at the col.
 el-ateneo-grand-splendid	palacio-barolo	APPROVED_DISTINCT	Distinct experiences at separate places: the former theater now occupied by a bookshop and the early twentieth-century office palace.
 el-capitan	yosemite-falls	APPROVED_DISTINCT	Distinct visitor destinations: granite formation on the north side of Yosemite Valley; different waterfall with its own viewing areas.
@@ -182,6 +197,9 @@ galerie-vivienne	louvre	APPROVED_DISTINCT	Distinct visitor destinations or visib
 galerie-vivienne	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the covered Galerie Vivienne shopping arcade and the art museum in the converted Orsay railway station.
 galerie-vivienne	notre-dame-paris	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered shopping passage; cathedral on Île de la Cité.
 galerie-vivienne	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the covered Galerie Vivienne shopping arcade and the independent opera house.
+galerie-vivienne	paris-catacombs	APPROVED_DISTINCT	Distinct experiences at separate places: the Galerie Vivienne covered shopping arcade and the public underground ossuary at Denfert-Rochereau.
+galerie-vivienne	passage-des-panoramas	APPROVED_DISTINCT	Distinct experiences at separate places: the Galerie Vivienne covered shopping arcade and the Passage des Panoramas arcade at Boulevard Montmartre.
+galleria-dell-accademia-david	ponte-vecchio	APPROVED_DISTINCT	Distinct experiences at separate places: the museum housing Michelangelo’s David and the medieval bridge over the Arno.
 galleria-vittorio-emanuele-ii	milan-cathedral	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered shopping arcade next to the cathedral; cathedral and rooftop route on Piazza del Duomo.
 galleria-vittorio-emanuele-ii	unesco-93	APPROVED_DISTINCT	Distinct visitor destinations or visible features: shopping arcade on Piazza del Duomo; church and refectory of Santa Maria delle Grazie.
 gardens-by-the-bay	marina-bay-sands	APPROVED_DISTINCT	Distinct visitor destinations: gardens across Bayfront Avenue; hotel towers and SkyPark observation experience.
@@ -230,6 +248,7 @@ jemaa-el-fnaa	majorelle-garden	APPROVED_DISTINCT	Distinct visitor destinations o
 jokhang-temple	potala-palace	APPROVED_DISTINCT	Distinct visitor destinations: temple in the Barkhor old town; separately visitable component of UNESCO 707; palace on Marpo Ri; separately visitable component of UNESCO 707.
 juche-tower	kim-il-sung-square	APPROVED_DISTINCT	Distinct visitor destinations or visible features: monument on the east bank of the Taedong; public square on the other riverbank.
 juche-tower	mansudae-grand-monument	APPROVED_DISTINCT	Distinct visitor destinations or visible features: monument on the opposite bank of the Taedong; separate hilltop monument.
+juche-tower	pyongyang-arch-of-triumph	APPROVED_DISTINCT	Distinct experiences at separate places: the tower on the opposing Taedong bank and the separately located Arch of Triumph.
 jungfrau	jungfraujoch	APPROVED_DISTINCT	Distinct visitor destinations: mountain summit and visible subject; railway destination at the col.
 jvari-monastery	svetitskhoveli-cathedral	APPROVED_DISTINCT	Distinct visitor destinations: hilltop monastery on the east bank; cathedral in central Mtskheta.
 kasuga-taisha	nara-todai-ji	APPROVED_DISTINCT	Distinct visitor destinations: Shinto shrine in Nara; Buddhist temple and Great Buddha hall.
@@ -237,9 +256,11 @@ kathmandu-durbar-square	pashupatinath-temple	APPROVED_DISTINCT	Distinct visitor 
 kathmandu-durbar-square	patan-durbar-square	APPROVED_DISTINCT	Distinct visitor destinations: historic square in central Kathmandu; distinct historic square in Lalitpur.
 kathmandu-durbar-square	swayambhunath	APPROVED_DISTINCT	Distinct visitor destinations: historic square in central Kathmandu; hilltop Buddhist complex.
 kim-il-sung-square	mansudae-grand-monument	APPROVED_DISTINCT	Distinct visitor destinations or visible features: public square near the Taedong; separate hilltop monument.
+kim-il-sung-square	pyongyang-arch-of-triumph	APPROVED_DISTINCT	Distinct experiences at separate places: the public square beside the Taedong river and the separately located Arch of Triumph.
 kinkaku-ji	ryoan-ji-rock-garden	APPROVED_DISTINCT	Distinct visitor destinations: Golden Pavilion temple; separate Zen temple and rock garden.
 koutoubia-mosque	majorelle-garden	APPROVED_DISTINCT	Distinct visitor destinations or visible features: mosque and historic minaret; separate designed garden and art museum.
 kumsusan-palace-of-the-sun	mansudae-grand-monument	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate mausoleum complex in northeastern Pyongyang; separate hilltop monument.
+kumsusan-palace-of-the-sun	pyongyang-arch-of-triumph	APPROVED_DISTINCT	Distinct experiences at separate places: the separately located mausoleum complex and the separately located Arch of Triumph.
 kutna-hora-sedlec-ossuary	unesco-732	APPROVED_DISTINCT	Distinct visitor destinations or visible features: chapel and ossuary at Sedlec; historic town centre and St Barbara’s Church; the currently pinned component is distinct from the ossuary.
 kyiv-pechersk-lavra	saint-sophia-cathedral-kyiv	APPROVED_DISTINCT	Distinct visitor destinations: monastery and cave complex; cathedral precinct; geographically separate component of the same inscription.
 la-boca-caminito	palacio-barolo	APPROVED_DISTINCT	Distinct experiences at separate places: the Caminito street museum in La Boca and the early twentieth-century office palace.
@@ -253,11 +274,17 @@ london-eye	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations or vi
 louvre	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the Louvre palace art museum and the art museum in the converted Orsay railway station.
 louvre	notre-dame-paris	APPROVED_DISTINCT	Separate museum/palace and cathedral.
 louvre	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the Louvre palace art museum and the independent opera house.
+louvre	paris-catacombs	APPROVED_DISTINCT	Distinct experiences at separate places: the Louvre palace art museum and the public underground ossuary at Denfert-Rochereau.
+louvre	passage-des-panoramas	APPROVED_DISTINCT	Distinct experiences at separate places: the Louvre palace art museum and the Passage des Panoramas arcade at Boulevard Montmartre.
+madrid-royal-palace	prado-museum	APPROVED_DISTINCT	Distinct experiences at separate places: the royal residence on the west side of central Madrid and the Prado’s independent art collection and museum.
 maho-beach	mullet-bay	APPROVED_DISTINCT	Distinct experiences at separate places: the distinct beach beside the airport runway and Mullet Bay’s separately named beach west of Maho.
 maiden-tower-baku	old-city-baku	APPROVED_DISTINCT	Distinct experiences at separate places: the standalone Maiden Tower visit and a district-scale walk through Icherisheher.
+mansudae-grand-monument	pyongyang-arch-of-triumph	APPROVED_DISTINCT	Distinct experiences at separate places: the monument at Mansu Hill and the separately located Arch of Triumph.
 maracana-stadium	unesco-1548	APPROVED_DISTINCT	Distinct visitor destinations or visible features: football stadium; archaeological wharf site in the port area.
 marina-bay-sands	national-gallery-singapore	APPROVED_DISTINCT	Distinct experiences at separate places: the integrated resort and its own observation experience and the former City Hall and Supreme Court art museum.
 merdeka-118	petronas-towers	APPROVED_DISTINCT	Distinct visitor destinations or visible features: skyscraper on the former Stadium Merdeka site; separate twin towers at KLCC.
+merida-mukumbari-cable-car	pico-bolivar	APPROVED_DISTINCT	Distinct experiences at separate places: the cable-car journey and its terminal and the distinct physical summit of Pico Bolívar (a lift visit is not a summit visit).
+metropol-parasol-seville	plaza-de-espana-seville	APPROVED_DISTINCT	Distinct experiences at separate places: the modern canopy and viewpoint at Plaza de la Encarnación and the Ibero-American Exposition square in María Luisa Park.
 metropol-parasol-seville	seville-alcazar	APPROVED_DISTINCT	Distinct visitor destinations or visible features: contemporary public structure and walkway on Plaza de la Encarnación; royal palace complex.
 metropol-parasol-seville	seville-cathedral-giralda	APPROVED_DISTINCT	Distinct visitor destinations or visible features: contemporary public structure and walkway on Plaza de la Encarnación; cathedral and Giralda tower.
 metropolitan-museum-of-art	museum-of-modern-art	APPROVED_DISTINCT	Distinct experiences at separate places: the separate encyclopedic collection on Fifth Avenue and the Midtown Museum of Modern Art collection.
@@ -266,6 +293,8 @@ milan-cathedral	unesco-93	APPROVED_DISTINCT	Distinct visitor destinations or vis
 morskie-oko	rysy	APPROVED_DISTINCT	Morskie Oko is a lake visit and Rysy is a separate high-mountain summit objective beyond the lake; no summit credit from a lakeside visit. https://tpn.gov.pl/szlaki-turystyczne/palenica-bialczanska-morskie-oko-i-spacer-wokol-morskiego-oka
 musee-d-orsay	notre-dame-paris	APPROVED_DISTINCT	Distinct experiences at separate places: the art museum in the converted Orsay railway station and the cathedral on Île de la Cité.
 musee-d-orsay	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the art museum in the converted Orsay railway station and the independent opera house.
+musee-d-orsay	paris-catacombs	APPROVED_DISTINCT	Distinct experiences at separate places: the art museum in the former Gare d’Orsay and the public underground ossuary at Denfert-Rochereau.
+musee-d-orsay	passage-des-panoramas	APPROVED_DISTINCT	Distinct experiences at separate places: the art museum in the former Gare d’Orsay and the Passage des Panoramas arcade at Boulevard Montmartre.
 museum-of-islamic-art-doha	national-museum-of-qatar	APPROVED_DISTINCT	Distinct experiences at separate places: the specialized Islamic arts museum on the peninsula and the national-history museum around the former palace.
 museum-of-modern-art	times-square	APPROVED_DISTINCT	Distinct experiences at separate places: the Midtown Museum of Modern Art collection and the Broadway commercial square.
 museum-of-tomorrow-rio	unesco-1548	APPROVED_DISTINCT	Distinct experiences at separate places: the science museum at Pier Mauá and the separate archaeological remains of Valongo Wharf.
@@ -277,11 +306,30 @@ national-museum-african-american-history-culture	white-house	APPROVED_DISTINCT	D
 national-museum-of-anthropology-mexico-city	palacio-de-bellas-artes	APPROVED_DISTINCT	Distinct experiences at separate places: the dedicated anthropology collection at its own museum and the fine arts and performing arts palace in Centro Histórico.
 national-wwii-museum	new-orleans-french-quarter	APPROVED_DISTINCT	Distinct experiences at separate places: the dedicated museum campus in the Warehouse District and the French Quarter historic neighborhood walk.
 notre-dame-paris	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the cathedral on Île de la Cité and the independent opera house.
+notre-dame-paris	paris-catacombs	APPROVED_DISTINCT	Distinct experiences at separate places: the cathedral on Île de la Cité and the public underground ossuary at Denfert-Rochereau.
+notre-dame-paris	passage-des-panoramas	APPROVED_DISTINCT	Distinct experiences at separate places: the cathedral on Île de la Cité and the Passage des Panoramas arcade at Boulevard Montmartre.
 padua-scrovegni-chapel	unesco-824	APPROVED_DISTINCT	Distinct visitor destinations: chapel and frescoes; University of Padua botanical garden.
+palais-garnier	paris-catacombs	APPROVED_DISTINCT	Distinct experiences at separate places: the independent opera house on Place de l’Opéra and the public underground ossuary at Denfert-Rochereau.
+palais-garnier	passage-des-panoramas	APPROVED_DISTINCT	Distinct experiences at separate places: the independent opera house on Place de l’Opéra and the Passage des Panoramas arcade at Boulevard Montmartre.
 palau-de-la-musica-catalana	park-guell	APPROVED_DISTINCT	Distinct visitor destinations: concert hall designed by Domènech i Montaner; Gaudí public park.
 palau-de-la-musica-catalana	sagrada-familia	APPROVED_DISTINCT	Distinct visitor destinations: concert hall designed by Domènech i Montaner; Gaudí basilica.
+pantheon-rome	piazza-navona	APPROVED_DISTINCT	Distinct experiences at separate places: the Pantheon temple and church and the public square at the former Stadium of Domitian.
+pantheon-rome	roman-forum	APPROVED_DISTINCT	Distinct experiences at separate places: the Pantheon temple and church and the Forum archaeological site.
+pantheon-rome	st-peters-basilica	APPROVED_DISTINCT	Distinct experiences at separate places: the Pantheon temple and church and the Vatican basilica.
+pantheon-rome	trevi-fountain	APPROVED_DISTINCT	Distinct experiences at separate places: the Pantheon temple and church and the Trevi Fountain landmark at Piazza di Trevi.
+paris-catacombs	passage-des-panoramas	APPROVED_DISTINCT	Distinct experiences at separate places: the public underground ossuary at Denfert-Rochereau and the Passage des Panoramas arcade at Boulevard Montmartre.
 park-guell	sagrada-familia	APPROVED_DISTINCT	Separate designed park and basilica, distinct visitor experiences.
 pashupatinath-temple	patan-durbar-square	APPROVED_DISTINCT	Distinct visitor destinations: Hindu temple beside the Bagmati; distinct historic square in Lalitpur.
+pena-palace	quinta-da-regaleira	APPROVED_DISTINCT	Distinct experiences at separate places: the hilltop Pena royal palace and the separately managed Regaleira estate and gardens.
+piazza-navona	roman-forum	APPROVED_DISTINCT	Distinct experiences at separate places: the public square at the former Stadium of Domitian and the Forum archaeological site.
+piazza-navona	st-peters-basilica	APPROVED_DISTINCT	Distinct experiences at separate places: the public square at the former Stadium of Domitian and the Vatican basilica.
+piazza-navona	trevi-fountain	APPROVED_DISTINCT	Distinct experiences at separate places: the public square at the former Stadium of Domitian and the Trevi Fountain landmark at Piazza di Trevi.
+pike-place-market	space-needle	APPROVED_DISTINCT	Distinct experiences at separate places: the working public market near Seattle’s waterfront and the observation tower in Seattle Center.
+plaza-de-espana-seville	seville-alcazar	APPROVED_DISTINCT	Distinct experiences at separate places: the Ibero-American Exposition square in María Luisa Park and the distinct royal palace compound.
+plaza-de-espana-seville	seville-cathedral-giralda	APPROVED_DISTINCT	Distinct experiences at separate places: the Ibero-American Exposition square in María Luisa Park and the cathedral and Giralda.
+prague-astronomical-clock	prague-castle	APPROVED_DISTINCT	Distinct experiences at separate places: the clock on the Old Town Hall and the separate castle complex above Malá Strana.
+prague-astronomical-clock	prague-dancing-house	APPROVED_DISTINCT	Distinct experiences at separate places: the clock on the Old Town Hall and the contemporary Dancing House on the riverfront.
+prague-castle	prague-dancing-house	APPROVED_DISTINCT	Distinct experiences at separate places: the separate castle complex above Malá Strana and the contemporary Dancing House on the riverfront.
 ring-of-brodgar	stones-of-stenness	APPROVED_DISTINCT	Ring of Brodgar and Stones of Stenness are separate named monuments and WHC components (514bis-003 and 514bis-002); retain both visitor experiences, not duplicate pins. https://whc.unesco.org/en/list/514/maps/
 roman-forum	st-peters-basilica	APPROVED_DISTINCT	Distinct visitor destinations: Roman civic and archaeological complex; basilica in Vatican City.
 roman-forum	trevi-fountain	APPROVED_DISTINCT	Distinct visitor destinations: Roman civic and archaeological complex; public fountain at Piazza di Trevi.

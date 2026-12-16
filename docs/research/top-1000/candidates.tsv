@@ -3762,7 +3762,7 @@ palenque	Palenque	MEX	LANDMARK	https://whc.unesco.org/en/list/411/							ancient
 palitana-shatrunjaya	Palitana Shatrunjaya	IND	NATURAL_SITE	nomination:editorial							jain-temple
 paliton-beach	Paliton Beach	PHL	NATURAL_SITE	nomination:editorial							beach
 pallas-yllastunturi	Pallas-Yllästunturi	FIN	NATURAL_SITE	https://www.luontoon.fi/en/articles/seasonal-cycle-of-hiking-conditions-in-northern-finland							mountain-landform
-palm-jumeirah	Palm Jumeirah	ARE	LANDMARK	nomination:editorial							engineering
+palm-jumeirah	Palm Jumeirah	ARE	ISLAND	nomination:editorial							engineering
 palm-valley-finke-gorge	Palm Valley Finke Gorge	AUS	NATURAL_SITE	nomination:editorial							canyon
 palma-cathedral	Palma Cathedral	ESP	LANDMARK	nomination:editorial							cathedral
 palmerston-atoll	Palmerston Atoll	COK	NATURAL_SITE	nomination:editorial							atoll
@@ -3775,10 +3775,10 @@ pamir-afghan-little-pamir	Pamir Afghan Little Pamir	AFG	NATURAL_SITE	nomination:
 pamir-highway-ak-baital	Pamir Highway Ak Baital	TJK	NATURAL_SITE	nomination:editorial							mountain-pass|scenic-road
 pamir-highway-ak-baital-pass	Pamir Highway Ak Baital Pass	TJK	NATURAL_SITE	nomination:editorial							mountain-pass
 pamplemousses-botanical-garden	Pamplemousses Botanical Garden	MUS	NATURAL_SITE	nomination:editorial							botanical-garden
-panama-canal-miraflores-locks	Panama Canal Miraflores Locks	PAN	LANDMARK	nomination:editorial							canal|engineering
+panama-canal-miraflores-locks	Panama Canal Miraflores Locks	PAN	LANDMARK	nomination:editorial	Miraflores Locks						canal|engineering
 panama-viejo	Panamá Viejo	PAN	LANDMARK	https://whc.unesco.org/en/list/1582/maps/							ancient-settlement
 panampangan-island	Panampangan Island	PHL	NATURAL_SITE	nomination:editorial							island-landscape
-pancake-rocks-punakaiki	Pancake Rocks Punakaiki	NZL	NATURAL_SITE	https://www.doc.govt.nz/pancake-rocks-and-blowholes-walk							rock-formation
+pancake-rocks-punakaiki	Pancake Rocks Punakaiki	NZL	NATURAL_SITE	https://www.doc.govt.nz/pancake-rocks-and-blowholes-walk	Pancake Rocks and Blowholes|Dolomite Point						rock-formation
 pangalanes-canal	Pangalanes Canal	MDG	NATURAL_SITE	nomination:editorial							canal
 pangasinan-enchanted-cave	Pangasinan Enchanted Cave	PHL	NATURAL_SITE	nomination:editorial							cave
 panglao-alona-beach	Panglao Alona Beach	PHL	NATURAL_SITE	nomination:editorial							beach
@@ -3787,14 +3787,14 @@ panjshir-valley	Panjshir Valley	AFG	NATURAL_SITE	nomination:editorial							vall
 panmunjom-joint-security-area	Panmunjom Joint Security Area	KOR|PRK	LANDMARK	https://www.cambridge.org/core/journals/european-journal-of-international-security/article/visual-autoethnography-and-international-security-insights-from-the-korean-dmz/FD2FF8604DE84CCF6A5685BD53D15749							cultural-site
 panna-national-park	Panna National Park	IND	NATURAL_SITE	nomination:editorial							national-park
 panteon-nacional-de-los-heroes-asuncion	Panteón Nacional de los Héroes Asunción	PRY	LANDMARK	nomination:editorial							mausoleum
-paoay-church	Paoay Church	PHL	LANDMARK	nomination:editorial							church
+paoay-church	Paoay Church	PHL	LANDMARK	https://whc.unesco.org/en/list/677/maps/	San Agustin Church (Paoay)						church
 papamoa-beach	Papamoa Beach	NZL	NATURAL_SITE	nomination:editorial							beach
 papapapaitai-falls	Papapapaitai Falls	WSM	NATURAL_SITE	nomination:editorial							waterfall
-papaseea-sliding-rocks	Papaseea Sliding Rocks	WSM	NATURAL_SITE	nomination:editorial							water-feature
+papaseea-sliding-rocks	Papaseea Sliding Rocks	WSM	NATURAL_SITE	https://www.samoa.travel/plan-book/activities/papaseea-sliding-rocks	Papase’ea Sliding Rocks						water-feature
 papeete-notre-dame-cathedral	Papeete Notre Dame Cathedral	PYF	LANDMARK	nomination:editorial							cathedral
 paradise-bay	Paradise Bay	ATA	NATURAL_SITE	https://www.ats.aq/eiesreports/mostvisitedsites/							penguin-colony
 paradise-bay-antarctica	Paradise Bay Antarctica	ATA	NATURAL_SITE	nomination:editorial							bay
-paradise-cave	Paradise Cave	VNM	CAVE	nomination:editorial							cave
+paradise-cave	Thiên Đường Cave (Paradise Cave)	VNM	CAVE	nomination:editorial	Paradise Cave|Thien Duong Cave						cave
 paradise-cave-vietnam	Paradise Cave Vietnam	VNM	NATURAL_SITE	nomination:editorial							cave
 paradise-valley-agadir	Paradise Valley Agadir	MAR	NATURAL_SITE	nomination:editorial							valley
 paranal-observatory	Paranal Observatory	CHL	LANDMARK	https://www.eso.org/public/about-eso/visitors/paranal/	Very Large Telescope						observatory
@@ -3810,7 +3810,7 @@ pashupatinath-temple	Pashupatinath Temple	NPL	LANDMARK	https://whc.unesco.org/en
 pasochoa-volcano	Pasochoa Volcano	ECU	NATURAL_SITE	nomination:editorial							volcanic-landform
 pasonanca-natural-park	Pasonanca Natural Park	PHL	NATURAL_SITE	nomination:editorial							protected-area
 passe-en-s-reef	Passe en S Reef	MYT	NATURAL_SITE	nomination:editorial							coral-reef|dive-site
-passu-cones	Passu Cones	PAK	NATURAL_SITE	nomination:editorial							mountain-landform
+passu-cones	Passu Cones	PAK	NATURAL_SITE	nomination:editorial	Tupopdan|Passu Cathedral						mountain-landform
 pastoruri-glacier	Pastoruri Glacier	PER	NATURAL_SITE	nomination:editorial							glacier
 pataua-coast	Pataua Coast	NZL	NATURAL_SITE	nomination:editorial							coastal-landscape
 pattadakal	Pattadakal	IND	LANDMARK	https://whc.unesco.org/en/list/239/							hindu-temple
@@ -3868,11 +3868,11 @@ petronas-twin-towers	Petronas Twin Towers	MYS	LANDMARK	nomination:editorial					
 peyto-lake	Peyto Lake	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/ab/banff/visit/promenadedesglaciers-icefieldsparkway							lake
 pha-chor-canyon	Pha Chor Canyon	THA	NATURAL_SITE	nomination:editorial							canyon
 pha-taem-cliff	Pha Taem Cliff	THA	NATURAL_SITE	nomination:editorial							cliff
-pha-that-luang	Pha That Luang	LAO	NATURAL_SITE	nomination:editorial							buddhist-temple
+pha-that-luang	Pha That Luang	LAO	LANDMARK	nomination:editorial							buddhist-temple
 phang-nga-bay	Phang Nga Bay	THA	NATURAL_SITE	nomination:editorial							coastal-landscape|karst-landscape
 phanom-rung-historical-park	Phanom Rung Historical Park	THA	LANDMARK	nomination:editorial							ancient-temple|khmer-civilization
 phaselis-ancient-city	Phaselis Ancient City	TUR	LANDMARK	nomination:editorial							ancient-settlement
-philae-temple	Philae Temple	EGY	LANDMARK	nomination:editorial							ancient-egypt|ancient-temple
+philae-temple	Philae Temple	EGY	LANDMARK	https://whc.unesco.org/en/list/88/maps/	Philae Temple Complex|Agilkia						ancient-egypt|ancient-temple
 philippine-eagle-center	Philippine Eagle Center	PHL	NATURAL_SITE	nomination:editorial							wildlife-conservation-centre
 phillip-island-norfolk	Phillip Island Norfolk	NFK	NATURAL_SITE	nomination:editorial							island-landscape
 phillip-island-penguin-parade	Phillip Island Penguin Parade	AUS	NATURAL_SITE	nomination:editorial							penguin-colony
@@ -3898,7 +3898,7 @@ pichavaram-mangroves	Pichavaram Mangroves	IND	NATURAL_SITE	nomination:editorial	
 pico-basile	Pico Basilé	GNQ	NATURAL_SITE	nomination:editorial							mountain-peak
 pico-bolivar	Pico Bolívar	VEN	NATURAL_SITE	nomination:editorial							mountain-peak
 pico-bonito-national-park	Pico Bonito National Park	HND	PARK	nomination:editorial							birdwatching|national-park
-pico-cao-grande	Pico Cao Grande	STP	NATURAL_SITE	nomination:editorial							rock-formation
+pico-cao-grande	Pico Cão Grande	STP	NATURAL_SITE	nomination:editorial	Pico Cao Grande						rock-formation
 pico-do-fogo	Pico do Fogo	CPV	NATURAL_SITE	nomination:editorial							mountain-peak|volcanic-landform
 pico-duarte	Pico Duarte	DOM	NATURAL_SITE	nomination:editorial							mountain-peak
 pieter-both-mountain	Pieter Both Mountain	MUS	NATURAL_SITE	nomination:editorial							mountain-landform
@@ -3933,7 +3933,7 @@ piva-canyon	Piva Canyon	MNE	CANYON	nomination:editorial							canyon
 plain-of-jars	Plain of Jars	LAO	LANDMARK	https://whc.unesco.org/en/list/1587/							archaeology
 plaosan-temple	Plaosan Temple	IDN	LANDMARK	nomination:editorial							buddhist-temple
 playa-lagun	Playa Lagun	CUW	NATURAL_SITE	nomination:editorial							beach
-playa-rincon	Playa Rincón	DOM	NATURAL_SITE	nomination:editorial							beach
+playa-rincon	Playa Rincón	DOM	NATURAL_SITE	https://dgcine.gob.do/locaciones/en/es_do/location/playa-rincon-2/	Playa Rincón						beach
 plettenberg-bay-whale-waters	Plettenberg Bay Whale Waters	ZAF	NATURAL_SITE	nomination:editorial							whale-watching
 plitvice-lakes	Plitvice Lakes National Park	HRV	PARK	catalogue:plitvice-lakes							national-park|water-feature
 plovdiv-roman-theatre	Plovdiv Roman Theatre	BGR	LANDMARK	nomination:editorial							ancient-rome|ancient-theatre
@@ -3943,7 +3943,7 @@ po-lin-monastery	Po Lin Monastery	HKG	LANDMARK	nomination:editorial							buddhi
 po-nagar-cham-towers	Po Nagar Cham Towers	VNM	LANDMARK	nomination:editorial							ancient-temple|hindu-temple|historic-tower
 poas-volcano	Poás Volcano	CRI	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
 pobiti-kamani	Pobiti Kamani	BGR	NATURAL_SITE	nomination:editorial							rock-formation
-pocitelj-fortress	Počitelj Fortress	BIH	LANDMARK	nomination:editorial							fortress
+pocitelj-fortress	Počitelj Fortress	BIH	LANDMARK	nomination:editorial	Počitelj Citadel						fortress
 podocarpus-national-park	Podocarpus National Park	ECU	PARK	nomination:editorial							national-park
 pohnpei-kepirohi-waterfall	Pohnpei Kepirohi Waterfall	FSM	NATURAL_SITE	nomination:editorial							waterfall
 pohnpei-liduduhniap-falls	Pohnpei Liduduhniap Falls	FSM	NATURAL_SITE	nomination:editorial							waterfall
@@ -3976,7 +3976,7 @@ port-hills	Port Hills	NZL	NATURAL_SITE	nomination:editorial							mountain-landf
 port-jackson-beach	Port Jackson Beach	NZL	NATURAL_SITE	nomination:editorial							beach
 port-launay-marine-park	Port Launay Marine Park	SYC	NATURAL_SITE	nomination:editorial							marine-protected-area
 port-lincoln-shark-cage-diving-waters	Port Lincoln Shark Cage Diving Waters	AUS	NATURAL_SITE	nomination:editorial							shark-watching
-port-lockroy	Port Lockroy	ATA	LANDMARK	https://ukaht.org/places/port-lockroy/							museum
+port-lockroy	Port Lockroy	ATA	LANDMARK	https://ukaht.org/places/port-lockroy/	Goudier Island Base A						museum
 port-macquarie-koala-hospital	Port Macquarie Koala Hospital	AUS	NATURAL_SITE	nomination:editorial							wildlife-conservation-centre
 port-royal-archaeological-site	Port Royal Archaeological Site	JAM	LANDMARK	nomination:editorial							archaeology
 port-stephens-stockton-sand-dunes	Port Stephens Stockton Sand Dunes	AUS	NATURAL_SITE	nomination:editorial							dune
@@ -4025,7 +4025,7 @@ pulangbato-falls	Pulangbato Falls	PHL	NATURAL_SITE	nomination:editorial							wa
 pulau-dayang-bunting	Pulau Dayang Bunting	MYS	NATURAL_SITE	nomination:editorial							island-landscape
 pulau-ubin-chek-jawa	Pulau Ubin Chek Jawa	SGP	NATURAL_SITE	nomination:editorial							island-landscape
 pulau-weh-iboih-reef	Pulau Weh Iboih Reef	IDN	NATURAL_SITE	nomination:editorial							coral-reef
-pulhapanzak-waterfall	Pulhapanzak Waterfall	HND	WATERFALL	nomination:editorial							waterfall
+pulhapanzak-waterfall	Pulhapanzak Waterfall	HND	WATERFALL	nomination:editorial	Cataratas de Pulhapanzak						waterfall
 punakha-dzong	Punakha Dzong	BTN	LANDMARK	nomination:editorial							fortress
 puncak-jaya	Puncak Jaya	IDN	PEAK	catalogue:puncak-jaya							mountain-peak
 puning-hot-springs	Puning Hot Springs	PHL	NATURAL_SITE	nomination:editorial							hot-spring
@@ -4034,7 +4034,7 @@ punta-del-diablo	Punta del Diablo	URY	NATURAL_SITE	nomination:editorial							he
 punta-tombo	Punta Tombo	ARG	NATURAL_SITE	nomination:editorial							penguin-colony
 pupu-hydro-walkway	Pupu Hydro Walkway	NZL	NATURAL_SITE	nomination:editorial							industrial-heritage|scenic-trail
 pura-meru-lombok	Pura Meru Lombok	IDN	LANDMARK	nomination:editorial							hindu-temple
-purace-national-park	Puracé National Park	COL	PARK	https://www.parquesnacionales.gov.co/nuestros-parques/pnn-purace/							national-park
+purace-national-park	Puracé National Park	COL	PARK	https://www.parquesnacionales.gov.co/nuestros-parques/pnn-purace/	Parque Nacional Natural Puracé						national-park
 purmamarca-hill-of-seven-colors	Purmamarca Hill of Seven Colors	ARG	NATURAL_SITE	nomination:editorial							rock-formation
 purnululu-bungle-bungle-cathedral-gorge	Purnululu Bungle Bungle Cathedral Gorge	AUS	NATURAL_SITE	nomination:editorial							canyon
 putangirua-pinnacles	Pūtangirua Pinnacles	NZL	NATURAL_SITE	https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/putangirua-pinnacles-scenic-reserve/things-to-do/pinnacles-ridge-track/							rock-formation
@@ -4043,7 +4043,7 @@ puyehue-national-park	Puyehue National Park	CHL	PARK	nomination:editorial							
 pyengana-valley	Pyengana Valley	AUS	NATURAL_SITE	nomination:editorial							valley
 pyin-oo-lwin-anisakan-falls	Pyin Oo Lwin Anisakan Falls	MMR	NATURAL_SITE	nomination:editorial							waterfall
 pyongyang-arch-of-triumph	Pyongyang Arch of Triumph	PRK	LANDMARK	nomination:editorial							monument
-pyramiden-ghost-town	Pyramiden Ghost Town	SJM	NATURAL_SITE	nomination:editorial							industrial-heritage
+pyramiden-ghost-town	Pyramiden Ghost Town	SJM	LANDMARK	nomination:editorial	Pyramiden						industrial-heritage
 pyramids-giza	Pyramids of Giza	EGY	LANDMARK	catalogue:pyramids-giza							ancient-egypt|pyramid
 pyramids-of-meroe	Pyramids of Meroë	SDN	LANDMARK	catalogue:pyramids-of-meroe							ancient-nubia|pyramid
 qadisha-valley	Qadisha Valley	LBN	NATURAL_SITE	https://whc.unesco.org/en/list/850/							valley
@@ -4052,9 +4052,9 @@ qal-at-al-bahrain	Qal'at al Bahrain	BHR	LANDMARK	https://whc.unesco.org/en/list/
 qal-at-salah-el-din	Qal'at Salah El-Din	SYR	LANDMARK	https://whc.unesco.org/en/list/1229/							fortress
 qasr-al-hosn	Qasr Al Hosn	ARE	LANDMARK	nomination:editorial							fortress
 qasr-al-watan	Qasr Al Watan	ARE	LANDMARK	nomination:editorial							palace
-qasr-amra	Qasr Amra	JOR	LANDMARK	nomination:editorial							architecture
-qassiarsuk-norse-ruins	Qassiarsuk Norse Ruins	GRL	NATURAL_SITE	nomination:editorial							archaeology
-qeshm-chahkooh-canyon	Qeshm Chahkooh Canyon	IRN	CANYON	nomination:editorial							canyon
+qasr-amra	Qasr Amra	JOR	LANDMARK	https://whc.unesco.org/en/list/327/	Qusayr Amra						architecture
+qassiarsuk-norse-ruins	Qassiarsuk Norse Ruins	GRL	LANDMARK	nomination:editorial	Brattahlíð|Brattahlid						archaeology
+qeshm-chahkooh-canyon	Qeshm Chahkooh Canyon	IRN	CANYON	https://qeshmgeopark.ir/geosites/view/6	Chahkooh Gorge|Chah Kuh Canyon						canyon
 qingshui-cliffs	Qingshui Cliffs	TWN	NATURAL_SITE	nomination:editorial							coastal-cliff
 qohaito-ruins	Qohaito Ruins	ERI	LANDMARK	nomination:editorial							archaeology
 qooroq-ice-fjord	Qooroq Ice Fjord	GRL	NATURAL_SITE	nomination:editorial							fjord
@@ -4077,7 +4077,7 @@ raa-atoll-manta-reef	Raa Atoll Manta Reef	MDV	NATURAL_SITE	nomination:editorial	
 rabat-hassan-tower	Rabat Hassan Tower	MAR	LANDMARK	nomination:editorial							historic-tower
 rabaul-simpson-harbour	Rabaul Simpson Harbour	PNG	NATURAL_SITE	nomination:editorial							bay
 rabaul-tavurvur-volcano	Rabaul Tavurvur Volcano	PNG	NATURAL_SITE	nomination:editorial							volcanic-landform
-rabaul-volcano	Rabaul Volcano	PNG	VOLCANO	nomination:editorial							volcanic-landform
+rabaul-volcano	Rabaul Caldera	PNG	VOLCANO	https://volcano.si.edu/volcano.cfm?vn=252140	Rabaul Volcano						volcanic-landform
 raglan-bridal-veil-falls	Raglan Bridal Veil Falls	NZL	NATURAL_SITE	nomination:editorial							waterfall
 raglan-manu-bay	Raglan Manu Bay	NZL	NATURAL_SITE	nomination:editorial							bay
 raiatea-faaroa-river	Raiatea Faaroa River	PYF	NATURAL_SITE	nomination:editorial							river
