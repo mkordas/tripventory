@@ -51,8 +51,8 @@ proof="$root/catalogue-art/fixtures/renderer-equivalence.json"
 if [[ "${PROOF_CHANGED:-false}" == "true" && -f "$proof" ]]; then
   # The extension of an existing proof must reproduce the already validated
   # baseline in full before any individual row can retain its review.
-  java "$root/scripts/FixtureSheetRows.java" "$out/base.png" "$baseline/catalogue-art/fixtures/registry/fixtures-01.tsv" > "$out/base-rows.tsv"
-  java "$root/scripts/FixtureSheetRows.java" "$out/revision.png" "$root/catalogue-art/fixtures/registry/fixtures-01.tsv" > "$out/revision-rows.tsv"
+  python3 "$root/scripts/fixture_sheet_rows.py" "$out/base.png" "$baseline/catalogue-art/fixtures/registry/fixtures-01.tsv" > "$out/base-rows.tsv"
+  python3 "$root/scripts/fixture_sheet_rows.py" "$out/revision.png" "$root/catalogue-art/fixtures/registry/fixtures-01.tsv" > "$out/revision-rows.tsv"
   python3 - "$root" "$base" "$out" <<'PY'
 import hashlib, json, pathlib, subprocess, sys
 root, base, out = pathlib.Path(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3])

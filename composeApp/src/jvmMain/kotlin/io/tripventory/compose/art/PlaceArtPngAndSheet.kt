@@ -188,7 +188,7 @@ internal object PlaceArtContactSheetGenerator {
     }
 
     /** SHA-256 of each complete row, in scanline RGBA byte order, without PNG encoding.
-     * Keep the layout contract synchronized with scripts/FixtureSheetRows.java. */
+     * Keep the layout contract synchronized with scripts/fixture_sheet_rows.py. */
     fun rowHashes(sheet: File, keys: List<String>): Map<String, String> {
         val image = requireNotNull(ImageIO.read(sheet))
         require(keys.distinct().size == keys.size)
