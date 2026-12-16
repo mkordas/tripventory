@@ -31,6 +31,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -558,21 +562,25 @@ internal fun OmniSearchResultRow(
 ) {
     val strings = LocalUiStrings.current
     val tint = item.rarityTier?.accent() ?: MaterialTheme.colorScheme.primary
+    var artReady by remember(item.id, item.artKey) { mutableStateOf(false) }
+    val artState = if (item.visited) InkState.INKED else InkState.GHOST
+    val resultTag = "explore-result-${item.id}" + if (artReady) "-art-ready-${artState.name.lowercase()}" else ""
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp)
-            .testTag("explore-result-${item.id}"),
+            .testTag(resultTag),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (item.unescoKind != null) {
             CollectionArtwork(item.artKey, item.attractionCategory, item.unescoKind, item.visited,
-                fallbackCategory = item.unescoKind.emblem())
+                fallbackCategory = item.unescoKind.emblem(), onPublishedArt = { artReady = it })
         } else if (item.artKey != null) {
             PlaceArt(item.artKey, CollectibleCategory.fromPlaceCode(item.attractionCategory),
-                if (item.visited) InkState.INKED else InkState.GHOST, 48.dp,
+                artState, 48.dp,
+                onArtReady = { artReady = it },
                 missingArt = {
                     item.emblem?.let { emblem ->
                         CollectibleEmblem(category = emblem, tint = tint, modifier = Modifier.size(20.dp))

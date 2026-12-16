@@ -324,6 +324,11 @@ fun App(
     }
     fun navigate(target: AppRoute) {
         clearCapture()
+        if (route.destination() == target.destination() && route != target &&
+            (route is AppRoute.EntityCard || target is AppRoute.EntityCard)
+        ) {
+            mainListState.requestScrollToItem(0)
+        }
         logbookMemory.navigating(route, target)
         if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
         route = target
@@ -355,6 +360,11 @@ fun App(
             val current = AppRoutes.parse(raw)
             if (current != route) {
                 clearCapture()
+                if (route.destination() == current.destination() &&
+                    (route is AppRoute.EntityCard || current is AppRoute.EntityCard)
+                ) {
+                    mainListState.requestScrollToItem(0)
+                }
                 logbookMemory.navigating(route, current)
                 if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
                 route = current

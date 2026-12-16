@@ -1,8 +1,10 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +35,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
@@ -50,9 +55,10 @@ import io.tripventory.compose.UiTextVisitEdit
 import io.tripventory.compose.VisitEditSheet
 import io.tripventory.compose.VisitUndoRow
 import io.tripventory.compose.map.EntityGeometryMap
-import io.tripventory.compose.rarityGlow
+import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.EntityDetailDto
@@ -96,6 +102,7 @@ internal fun EntityDetailPage(
     // Buttons that remove themselves (or the form they sit in) release focus first: Compose Web throws 'layouts are not part of the same hierarchy' otherwise.
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var entity by remember(entityId) { mutableStateOf<EntityDetailDto?>(null) }
+    var showRarityDetails by remember(entityId) { mutableStateOf(false) }
     var missing by remember(entityId) { mutableStateOf(false) }
     var loadFailed by remember(entityId) { mutableStateOf(false) }
     var reload by remember { mutableStateOf(0) }
@@ -133,91 +140,173 @@ internal fun EntityDetailPage(
             card == null -> LoadingState()
             else -> {
                 val tier = card.rarityTier?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
-                Card(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp).rarityGlow(tier).testTag("entity-card"),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                ) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
-                            Text(
-                                entityKindLabel(card, strings), style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                            )
-                        }
-                        if (card.entityType == "ATTRACTION" && (card.artKey != null || card.unescoKind != null)) {
-                            PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
-                                if (card.visited) InkState.INKED else InkState.GHOST, 96.dp,
-                                modifier = Modifier.align(Alignment.CenterHorizontally).testTag("entity-place-art"),
-                                showMissingArt = card.unescoKind != null)
-                        }
-                        unescoKind(card.unescoKind)?.let { UnescoKindLabel(it, Modifier.testTag("entity-unesco-kind")) }
-                        Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
-                        if (tier != null) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                RarityBadge(tier)
-                                card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("entity-tp")) }
-                            }
-                            card.rarityBecause?.let { Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-because")) }
-                        } else {
-                            Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-rarity"))
-                        }
-                        val latitude = card.latitude
-                        val longitude = card.longitude
-                        if (latitude != null && longitude != null) {
-                            // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
-                                    .padding(vertical = 4.dp).testTag("entity-location")
-                            ) {
-                                Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                                Text(
-                                    strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
-                                )
-                            }
-                        }
-                        notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
-                        // The form opens right here under the button; at the page bottom it sat below the whole achievements list and looked like a dead tap.
-                        if (!sheetOpen) ActionPill(
-                            text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
-                            modifier = Modifier.testTag("entity-mark-visited"),
-                            onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
-                        )
-                        if (sheetOpen) {
-                            LaunchedEffect(openCheckIn) {
-                                if (openCheckIn) {
-                                    androidx.compose.runtime.withFrameNanos { }
-                                    checkInPosition.bringIntoView()
-                                    onCheckInOpened()
-                                }
-                            }
-                            HumanCheckInSheet(
-                                entity = card, today = today, busy = saving, failedMessage = saveFailed,
-                                modifier = Modifier.bringIntoViewRequester(checkInPosition),
-                                onDismiss = { sheetOpen = false; if (openCheckIn) onCheckInOpened() },
-                                onConfirm = { dates, countryIds ->
-                                    scope.launch {
-                                        saving = true; saveFailed = null
-                                        try {
-                                            api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn,
-                                                countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }))
-                                            sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
-                                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                                            throw cancelled
-                                        } catch (error: Exception) {
-                                            saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
-                                        }
-                                        saving = false
-                                    }
-                                }
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val artStore = LocalPlaceArtStore.current
+                    var publishedArt by remember(card.artKey, artStore) {
+                        mutableStateOf(card.artKey?.let { artStore.cachedOrNull(it) } != null)
+                    }
+                    LaunchedEffect(card.artKey, artStore) {
+                        publishedArt = artStore.get(card.artKey) != null
+                    }
+                    val hasArt = card.entityType == "ATTRACTION" && (publishedArt || card.unescoKind != null)
+                    val sideMap = maxWidth >= 880.dp && hasArt && card.geometry != null
+                    val locationMap: @Composable (Modifier, Boolean) -> Unit = { mapModifier, side ->
+                        card.geometry?.let { geometry ->
+                            EntityGeometryMap(
+                                geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name),
+                                modifier = mapModifier,
+                                artKey = card.artKey.takeIf { card.entityType == "ATTRACTION" },
+                                artState = if (card.visited) InkState.INKED else InkState.GHOST,
+                                placeLabel = card.name.takeIf { card.entityType == "ATTRACTION" },
+                                sidePanel = side,
+                                priorityCountryNames = card.countrySides.ifEmpty {
+                                    card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.take(1)
+                                }.map { it.name }.toSet(),
                             )
                         }
                     }
-                }
-                card.geometry?.let { geometry ->
-                    EntityGeometryMap(geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name))
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Card(
+                            Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("entity-card"),
+                            shape = RoundedCornerShape(20.dp),
+                            border = BorderStroke(1.dp, (tier?.accent() ?: MaterialTheme.colorScheme.outlineVariant).copy(alpha = 0.38f)),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                val summary: @Composable (Modifier) -> Unit = { summaryModifier ->
+                                    BoxWithConstraints(summaryModifier) {
+                                        val wide = maxWidth >= 460.dp
+                                        val baseArtSize = when {
+                                            maxWidth >= 640.dp -> 176.dp
+                                            wide -> 144.dp
+                                            else -> 112.dp
+                                        }
+                                        // Match the optical weight of the slim tower to the broader landmark silhouettes.
+                                        val artSize = if (card.artKey == "sight-eiffel-tower") baseArtSize * 1.10f else baseArtSize
+                                        val artwork: @Composable () -> Unit = {
+                                            androidx.compose.foundation.layout.Box(Modifier.testTag("entity-place-art")) {
+                                                PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
+                                                    if (card.visited) InkState.INKED else InkState.GHOST, artSize,
+                                                    readyTestTag = "entity-place-art-ready", plateBackground = false,
+                                                    showMissingArt = card.unescoKind != null)
+                                            }
+                                        }
+                                        val information: @Composable () -> Unit = {
+                                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                                                    Text(
+                                                        entityKindLabel(card, strings), style = MaterialTheme.typography.labelMedium,
+                                                        color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                                    )
+                                                }
+                                                unescoKind(card.unescoKind)?.let { UnescoKindLabel(it, Modifier.testTag("entity-unesco-kind")) }
+                                                Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
+                                                if (tier != null) {
+                                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                        RarityBadge(tier)
+                                                        card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("entity-tp")) }
+                                                        if (!card.rarityBecause.isNullOrBlank()) {
+                                                            IconToggleButton(
+                                                                checked = showRarityDetails,
+                                                                onCheckedChange = { showRarityDetails = it },
+                                                                modifier = Modifier.size(48.dp).testTag("entity-rarity-details"),
+                                                            ) {
+                                                                Icon(Icons.Filled.Info, contentDescription = strings.text(UiTextEntity.RARITY_DETAILS),
+                                                                    modifier = Modifier.size(18.dp), tint = if (showRarityDetails) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                                                            }
+                                                        }
+                                                    }
+                                                    if (showRarityDetails) card.rarityBecause?.let {
+                                                        Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-because"))
+                                                    }
+                                                } else {
+                                                    Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-rarity"))
+                                                }
+                                                val latitude = card.latitude
+                                                val longitude = card.longitude
+                                                if (latitude != null && longitude != null) {
+                                                    // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
+                                                    Row(
+                                                        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+                                                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
+                                                            .padding(vertical = 4.dp).testTag("entity-location")
+                                                    ) {
+                                                        Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                                        Text(
+                                                            strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
+                                                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
+                                                        )
+                                                    }
+                                                }
+                                                notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
+                                                if (!sheetOpen) ActionPill(
+                                                    text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
+                                                    modifier = Modifier.testTag("entity-mark-visited"),
+                                                    onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
+                                                )
+                                            }
+                                        }
+                                        if (wide && hasArt) {
+                                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                Column(Modifier.weight(1f)) { information() }
+                                                artwork()
+                                            }
+                                        } else {
+                                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                if (hasArt) {
+                                                    androidx.compose.foundation.layout.Box(Modifier.align(Alignment.CenterHorizontally)) { artwork() }
+                                                }
+                                                information()
+                                            }
+                                        }
+                                    }
+                                }
+                                if (sideMap) {
+                                    Row(
+                                        Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        summary(Modifier.weight(1.55f))
+                                        locationMap(Modifier.weight(1f), true)
+                                    }
+                                } else {
+                                    summary(Modifier.fillMaxWidth())
+                                }
+                                if (sheetOpen) {
+                                    LaunchedEffect(openCheckIn) {
+                                        if (openCheckIn) {
+                                            androidx.compose.runtime.withFrameNanos { }
+                                            checkInPosition.bringIntoView()
+                                            onCheckInOpened()
+                                        }
+                                    }
+                                    HumanCheckInSheet(
+                                        entity = card, today = today, busy = saving, failedMessage = saveFailed,
+                                        modifier = Modifier.bringIntoViewRequester(checkInPosition),
+                                        onDismiss = { sheetOpen = false; if (openCheckIn) onCheckInOpened() },
+                                        onConfirm = { dates, countryIds ->
+                                            scope.launch {
+                                                saving = true; saveFailed = null
+                                                try {
+                                                    api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn,
+                                                        countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }))
+                                                    sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
+                                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                                    throw cancelled
+                                                } catch (error: Exception) {
+                                                    saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
+                                                }
+                                                saving = false
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        if (!sideMap) locationMap(Modifier.fillMaxWidth(), false)
+                    }
                 }
                 if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }
                 if (card.ancestors.isNotEmpty()) EntitySection(strings.text(UiTextEntity.PART_OF)) {

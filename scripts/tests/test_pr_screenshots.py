@@ -81,6 +81,13 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.select("localization-pl", [])[0], names)
         self.assertEqual(screens.select("localization-pl mobile", [])[0], names[:2] + names[3:])
 
+    def test_signature_views_are_selectable(self):
+        names, unknown = screens.select("signature-matterhorn mobile, signature-eiffel-inked-detail-dark", [])
+        self.assertEqual(names, [n for n, size in screens.VIEWS["signature-matterhorn"] if size == "mobile"] + ["signature-eiffel-inked-detail-dark"])
+        self.assertFalse(unknown)
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        self.assertEqual(len(screens.scenario_filters(root, names)), 3)
+
     def test_collection_checkpoints_are_selectable(self):
         names = ["collections-related-unesco-wide", "collections-related-unesco-phone"]
         self.assertEqual(screens.select("collection-related-unesco", [])[0], names)
@@ -94,6 +101,8 @@ class ScreenshotSelectionTest(unittest.TestCase):
             self.assertEqual(len(expected), screens.MAX_IMAGES + 1)
             self.assertEqual(selected, expected[:screens.MAX_IMAGES])
             self.assertEqual(unknown, ["Automatic selection exceeds image budget; specify affected views."])
+        self.assertEqual(screens.select("collections-personal-edit-phone", [])[0],
+                         ["collections-personal-edit-phone"])
 
     def test_artifacts_must_be_exact(self):
         with tempfile.TemporaryDirectory() as tmp:

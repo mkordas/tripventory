@@ -83,11 +83,17 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(201, visit.statusCode(), visit.body())
         page.setViewportSize(390, 844)
         page.navigate("$webBaseUrl/#/explore/$italy")
+        val rarityDetails = page.locator("#entity-rarity-details")
+        rarityDetails.waitFor()
         val because = page.locator("#entity-because")
+        assertEquals(0, because.count(), "Rarity explanation is collapsed by default in Polish too")
+        rarityDetails.clickComposeInMainList()
         because.waitFor()
         assertTrue(because.innerText().contains("szacunek katalogowy"))
         assertTrue(!because.innerText().contains("leisure visitors"))
-        page.locator("#memory-hunt-start").clickCompose()
+        rarityDetails.clickComposeInMainList()
+        because.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#memory-hunt-start").clickComposeInMainList()
         val mark = page.locator("[id^='memory-hunt-mark-']").first()
         mark.waitFor()
         mark.scrollComposeIntoView()
@@ -577,6 +583,130 @@ class OverviewWebE2ETest : WebE2ESupport() {
         captureEvidence("memory-hunt-phone-dark")
     }
 
+    /** Compose accessibility DOM nodes may be replaced during resize or check-in recomposition.
+     * Scroll the actual canvas, then re-resolve the locator after layout; never retain an element handle.
+     */
+    private fun prepareSignatureEvidence(target: Locator) {
+        target.waitFor()
+        target.scrollComposeIntoView()
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        target.waitFor()
+        val viewport = checkNotNull(page.viewportSize())
+        if (viewport.width < 840) {
+            page.locator("#main-scroll-list").waitFor()
+            // Explore's capture action is part of the scrolling header. It can leave
+            // the viewport while scrolling, so only the target must remain fully visible.
+            val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            // Bring the target into the actual scroll viewport, not merely the browser window.
+            for (attempt in 0 until 8) {
+                val box = target.boundingBox() ?: break
+                val top = list.y + 8.0
+                val bottom = list.y + list.height - 8.0
+                if (box.y >= top && box.y + box.height <= bottom) break
+                val delta = if (box.y < top) box.y - top - 8.0 else box.y + box.height - bottom + 8.0
+                page.mouse().move(list.x + 8.0, list.y + list.height / 2.0)
+                page.mouse().wheel(0.0, delta)
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            }
+            val box = checkNotNull(target.boundingBox())
+            assertTrue(box.y >= list.y - 1.0 && box.y + box.height <= list.y + list.height + 1.0,
+                "Signature artwork must fit inside the scroll viewport")
+            val capture = page.locator("#global-quick-capture")
+            if (capture.count() > 0) capture.boundingBox()?.let { action ->
+                assertTrue(box.x + box.width <= action.x + 1.0 || action.x + action.width <= box.x + 1.0 ||
+                    box.y + box.height <= action.y + 1.0 || action.y + action.height <= box.y + 1.0,
+                    "Signature artwork must not overlap Quick Capture")
+            }
+        }
+        val box = checkNotNull(target.boundingBox())
+        assertTrue(box.y >= -1.0 && box.y + box.height <= viewport.height + 1.0,
+            "Signature artwork must be in the viewport before capturing evidence")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `Explore map draws signature glyphs and opens the actual attraction`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
+        val marker = page.locator("#explore-map-art-sight-matterhorn")
+        marker.waitFor()
+        page.locator("#explore-sight-map").scrollComposeIntoView()
+        captureEvidence("signature-explore-matterhorn-map-wide-dark")
+        page.setViewportSize(390, 844)
+        marker.waitFor()
+        prepareSignatureEvidence(page.locator("#explore-sight-map"))
+        captureEvidence("signature-explore-matterhorn-map-phone-dark")
+        marker.clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        page.locator("#entity-place-art-ready-ghost").waitFor()
+        page.locator("#entity-name").filter(Locator.FilterOptions().setHasText("Matterhorn")).waitFor()
+        // Verify map-to-detail return independently of deep screenshot scrolling.
+        page.locator("#entity-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        page.locator("#explore-omni-search").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `signature art is visible for the three approved sights`() = withFailureArtifact {
+        resetDemoTravelData()
+        for ((name, key) in listOf("Eiffel Tower" to "eiffel", "Taj Mahal" to "taj-mahal")) {
+            // Each artwork scenario starts on the canonical hub at a known viewport.
+            page.setViewportSize(1440, 1000)
+            page.navigate("$webBaseUrl/#/explore")
+            page.waitForCondition { page.url().endsWith("#/explore") }
+            page.locator("#explore-omni-search").waitFor()
+            page.fillCompose("Search countries, cities, sights or airports", name)
+            val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText(name)).first()
+            row.waitFor()
+            page.locator("[id^='explore-result-'][id$='-art-ready-ghost']")
+                .filter(Locator.FilterOptions().setHasText(name)).first().waitFor()
+            if (key == "eiffel") captureEvidence("signature-eiffel-search-dark")
+            else captureEvidence("signature-taj-mahal-search-dark")
+            val mapMarker = page.locator(
+                if (key == "eiffel") "#explore-map-art-sight-eiffel-tower"
+                else "#explore-map-art-sight-taj-mahal, #explore-map-art-unesco-252, #explore-map-art-unesco-0252"
+            ).first()
+            mapMarker.waitFor()
+            page.locator("#explore-sight-map").scrollComposeIntoView()
+            if (key == "eiffel") captureEvidence("signature-explore-eiffel-map-dark")
+            else captureEvidence("signature-explore-taj-mahal-map-dark")
+            page.setViewportSize(390, 844)
+            mapMarker.waitFor()
+            prepareSignatureEvidence(page.locator("#explore-sight-map"))
+            if (key == "eiffel") captureEvidence("signature-explore-eiffel-map-phone-dark")
+            else captureEvidence("signature-explore-taj-mahal-map-phone-dark")
+            // Open from the visible phone map before resizing: a desktop row can move
+            // under the pointer while the responsive Compose tree is being rebuilt.
+            mapMarker.clickCompose()
+            page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+            page.setViewportSize(1440, 1000)
+            page.locator("#entity-name").filter(Locator.FilterOptions().setHasText(name)).waitFor()
+            page.locator("#entity-place-art-ready-ghost").waitFor()
+            page.locator("#entity-no-visits").waitFor()
+            if (key == "eiffel") captureEvidence("signature-eiffel-ghost-detail-dark")
+            else captureEvidence("signature-taj-mahal-ghost-detail-dark")
+            page.locator("#entity-mark-visited").clickCompose()
+            page.locator("#checkin-confirm").clickCompose()
+            page.getByText("Marked as visited").waitFor()
+            page.locator("#entity-place-art-ready-inked").waitFor()
+            if (key == "eiffel") captureEvidence("signature-eiffel-inked-detail-dark")
+            else captureEvidence("signature-taj-mahal-inked-detail-dark")
+            prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
+            if (key == "eiffel") captureEvidence("signature-eiffel-map-dark")
+            else captureEvidence("signature-taj-mahal-map-dark")
+            page.setViewportSize(390, 844)
+            prepareSignatureEvidence(page.locator("#entity-place-art-ready-inked"))
+            if (key == "eiffel") captureEvidence("signature-eiffel-phone-dark")
+            else captureEvidence("signature-taj-mahal-phone-dark")
+            prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
+            if (key == "eiffel") captureEvidence("signature-eiffel-detail-map-phone-dark")
+            else captureEvidence("signature-taj-mahal-detail-map-phone-dark")
+        }
+    }
+
     @Test
     @Tag("smoke")
     fun `a border sight can be marked visited in both countries as one visit that can be edited`() = withFailureArtifact {
@@ -587,6 +717,17 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#entity-no-visits").waitFor()
+        page.locator("#entity-place-art-ready-ghost").waitFor()
+        captureEvidence("signature-matterhorn-ghost-detail-dark")
+        val context = page.locator("#entity-map-country-context")
+        context.waitFor()
+        assertTrue(context.innerText().contains("Switzerland") && context.innerText().contains("Italy"))
+        // Rarity provenance is still accessible, but must not clutter the default card.
+        assertEquals(0, page.locator("#entity-because").count())
+        page.locator("#entity-rarity-details").clickCompose()
+        page.locator("#entity-because").waitFor()
+        page.locator("#entity-rarity-details").clickCompose()
+        page.locator("#entity-because").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
 
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-sheet").waitFor()
@@ -596,6 +737,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         sides.nth(1).clickCompose()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
+        page.locator("#entity-place-art-ready-inked").waitFor()
+        captureEvidence("signature-matterhorn-inked-detail-dark")
+        prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
+        captureEvidence("signature-matterhorn-map-dark")
+        page.setViewportSize(390, 844)
+        prepareSignatureEvidence(page.locator("#entity-place-art-ready-inked"))
+        captureEvidence("signature-matterhorn-phone-dark")
+        prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
+        captureEvidence("signature-matterhorn-detail-map-phone-dark")
+        page.setViewportSize(1440, 1000)
         // One visit that lists both countries, not one visit per country.
         page.locator("#entity-visit-sides").waitFor()
         assertEquals(1, page.locator("#entity-visit").count())
@@ -665,7 +816,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-country-definition").waitFor()
         val savedBefore = page.locator("#overview-country-counted").innerText()
 
-        page.locator("#overview-country-compare-toggle").clickCompose()
+        page.locator("#overview-country-compare-toggle").clickComposeInMainList()
         page.locator("#overview-country-compare").waitFor()
         assertEquals(0, page.locator("#overview-country-compare-unavailable").count())
         page.locator("#overview-country-compare-saved").waitFor()
