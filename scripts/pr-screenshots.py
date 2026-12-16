@@ -287,6 +287,14 @@ class StalePlan(ValueError):
     """An obsolete request is not a functional CI failure."""
 
 
+class MergeConflict(ValueError):
+    """GitHub confirms that the current head and base cannot be merged."""
+
+
+class MergePending(ValueError):
+    """GitHub has not produced a consistent merge within the request budget."""
+
+
 def tested_merge_base(head, revision):
     """Use the immutable tested merge object, not a possibly older event payload base."""
     if not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (head, revision)):
@@ -327,25 +335,46 @@ def pr_snapshot(repo, pr, head):
     return data
 
 
-def resolve_current(repo, pr, head, attempts=10):
-    """Resolve the current merge once GitHub's refs and immutable object agree."""
-    if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head):
-        raise ValueError("Invalid PR or head.")
+def resolve_current(repo, pr, head, attempts=16, timeout=120):
+    """Bounded request retry with exponential backoff; never guess a merge SHA."""
+    if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head) or attempts < 1 or timeout < 0:
+        raise ValueError("Invalid PR, head or retry budget.")
+    deadline = time.monotonic() + timeout
+    conflict_base = None
+    last_error = None
     for attempt in range(attempts):
-        data = pr_snapshot(repo, pr, head)
-        base = branch_tip(repo, data["base"]["ref"])
-        revision = data.get("merge_commit_sha") or ""
-        if re.fullmatch(r"[0-9a-f]{40}", revision) and data.get("mergeable") is True:
-            try:
-                parents = merge_parents(repo, revision)
-            except subprocess.CalledProcessError:
-                parents = []
-            if parents == [base, head]:
-                return {"base": base, "revision": revision}
-        print(f"Waiting for a consistent test merge (attempt {attempt + 1}): base={base} revision={revision}", file=sys.stderr)
-        if attempt + 1 < attempts:
-            time.sleep(2)
-    raise ValueError("No consistent test merge. GitHub may be recomputing it or the PR has conflicts.")
+        try:
+            data = pr_snapshot(repo, pr, head)
+            base = branch_tip(repo, data["base"]["ref"])
+            revision = data.get("merge_commit_sha") or ""
+            last_error = None
+            if re.fullmatch(r"[0-9a-f]{40}", revision) and data.get("mergeable") is True:
+                try:
+                    parents = merge_parents(repo, revision)
+                except subprocess.CalledProcessError:
+                    parents = []
+                if parents == [base, head] and branch_tip(repo, data["base"]["ref"]) == base:
+                    return {"base": base, "revision": revision}
+            # A false result for old PR metadata can describe the previous base.
+            # Require two observations of a conflict for the same live base.
+            if data.get("mergeable") is False and data["base"].get("sha") == base:
+                if conflict_base == base:
+                    raise MergeConflict("Current PR has merge conflicts; resolve them before requesting screenshots.")
+                conflict_base = base
+            else:
+                conflict_base = None
+            print(f"Waiting for a consistent test merge (attempt {attempt + 1}): base={base} revision={revision} mergeable={data.get('mergeable')}", file=sys.stderr)
+        except subprocess.CalledProcessError as error:
+            last_error = error
+            conflict_base = None
+            print(f"Temporary GitHub API failure during merge resolution (attempt {attempt + 1}).", file=sys.stderr)
+        remaining = deadline - time.monotonic()
+        if attempt + 1 >= attempts or remaining <= 0:
+            break
+        time.sleep(min(2 ** min(attempt, 4), 16, remaining))
+    if last_error is not None:
+        raise last_error
+    raise MergePending("GitHub test merge is still pending after the bounded retry; no screenshots were captured.")
 
 
 def target_key(pr, head, base, spec):
@@ -582,6 +611,12 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
+    except MergeConflict as error:
+        print(error, file=sys.stderr)
+        sys.exit(4)
+    except MergePending as error:
+        print(error, file=sys.stderr)
+        sys.exit(5)
     except StalePlan as error:
         print(error, file=sys.stderr)
         sys.exit(3)
