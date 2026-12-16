@@ -355,6 +355,24 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertFalse(self.outputs.exists())
         self.assertIn("Actual screenshots already published", json.loads(self.state.read_text())["comments"][0]["body"])
 
+    def test_current_failed_render_reports_failure_without_publishing(self):
+        self.data["pr"]["body"] = "Screenshots: flights mobile"
+        self.prepare({"action": "created"})
+        directory = self.root / "evidence"
+        result = subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "plan",
+                                 "--repo", "owner/repo", "--pr", "42", "--head", HEAD,
+                                 "--base", BASE, "--revision", REV, "--dir", str(directory)],
+                                cwd=ROOT, env=self.env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "false"
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        state = json.loads(self.state.read_text())
+        self.assertIn("Status: Failed", state["comments"][0]["body"])
+        self.assertIn("not visual approval", state["comments"][0]["body"])
+        self.assertNotIn("![", state["comments"][0]["body"])
+        self.assertNotIn("pr-screenshot-target:", state["comments"][0]["body"])
+
     def test_publisher_does_not_write_on_stale_base_or_selection(self):
         self.prepare({"action": "created"})
         directory = self.root / "evidence"
