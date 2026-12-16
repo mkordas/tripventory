@@ -40,6 +40,8 @@ run_case "screenshot publisher" "false true false false true" $'scripts/publish-
 run_case "screenshot requester" "false true false false true" $'scripts/request-pr-screenshots.sh'
 run_case "screenshot bundle reuse" "false true false false true" $'scripts/reuse-screenshot-bundle.sh'
 run_case "screenshot workflow" "false true false false true" $'.github/workflows/pr-screenshots.yml'
+run_case "screenshot renderer" "false true false false true" ".github/workflows/render-pr-screenshots.yml"
+run_case "screenshot HEAD bundle" "false true false false true" "scripts/head-screenshot-bundle.sh"
 run_case "screenshot contract tests only" "false false false false false" $'scripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py'
 run_case "screenshot plus iOS" "true true false true true" $'scripts/pr-screenshots.py\nshared/src/iosMain/kotlin/A.kt'
 run_case "screenshot plus Android" "true true true false true" $'scripts/publish-evidence.sh\nandroidApp/src/main/AndroidManifest.xml'
