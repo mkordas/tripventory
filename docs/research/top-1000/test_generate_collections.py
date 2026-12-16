@@ -150,5 +150,17 @@ class CollectionsTest(unittest.TestCase):
         result = build([row("a", "-", category="WATERFALL"), row("b", "waterfall"), row("c", "bridge")], [d], "edition-1")
         self.assertEqual(["a", "b"], [x["id"] for x in result["collections"][0]["members"]])
 
+
+    def test_transport_industry_and_modern_icons(self):
+        self.assertTrue(matches(row("r", "mountain-railway"), {"tags_all": ["rail-infrastructure", "transport-infrastructure"]}))
+        self.assertFalse(matches(row("r", "mountain-railway"), {"tags_any": ["scenic-railway", "engineering"]}))
+        self.assertFalse(matches(row("c", "aerial-cableway"), {"tags_any": ["funicular", "rail-infrastructure"]}))
+        self.assertTrue(matches(row("s", "space-museum"), {"tags_all": ["space-heritage", "science-museum", "museum"]}))
+        self.assertFalse(matches(row("s", "space-museum"), {"tags_any": ["spaceport"]}))
+        self.assertTrue(matches(row("m", "salt-mine"), {"tags_all": ["mine", "industrial-heritage"]}))
+        self.assertFalse(matches(row("s", "saltworks"), {"tags_any": ["salt-mine"]}))
+        self.assertFalse(matches(row("w", "land-wreck"), {"tags_any": ["wreck-dive"]}))
+        self.assertFalse(matches(row("t", "historic-tower"), {"tags_any": ["observation-tower"]}))
+
 if __name__ == "__main__":
     unittest.main()

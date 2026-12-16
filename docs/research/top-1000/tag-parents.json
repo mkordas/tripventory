@@ -83,7 +83,7 @@
     "transport-infrastructure"
   ],
   "scenic-railway": [
-    "transport-infrastructure"
+    "rail-infrastructure"
   ],
   "elevator": [
     "transport-infrastructure"
@@ -229,7 +229,7 @@
     "archaeology"
   ],
   "observatory": [
-    "cultural-site"
+    "scientific-facility"
   ],
   "memorial": [
     "cultural-site"
@@ -495,5 +495,90 @@
   ],
   "rice-terraces": [
     "cultural-landscape"
+  ],
+  "rail-infrastructure": [
+    "transport-infrastructure"
+  ],
+  "rail-station": [
+    "rail-infrastructure"
+  ],
+  "mountain-railway": [
+    "rail-infrastructure"
+  ],
+  "aerial-cableway": [
+    "transport-infrastructure"
+  ],
+  "funicular": [
+    "rail-infrastructure"
+  ],
+  "transport-tunnel": [
+    "transport-infrastructure"
+  ],
+  "maritime-infrastructure": [
+    "transport-infrastructure"
+  ],
+  "lighthouse": [
+    "maritime-infrastructure"
+  ],
+  "historic-port": [
+    "maritime-infrastructure",
+    "cultural-site"
+  ],
+  "industrial-heritage": [
+    "cultural-site"
+  ],
+  "mine": [
+    "industrial-heritage"
+  ],
+  "salt-mine": [
+    "mine"
+  ],
+  "saltworks": [
+    "industrial-heritage"
+  ],
+  "windmill": [
+    "industrial-heritage"
+  ],
+  "space-heritage": [
+    "cultural-site"
+  ],
+  "spaceport": [
+    "space-heritage",
+    "infrastructure"
+  ],
+  "space-museum": [
+    "space-heritage",
+    "science-museum"
+  ],
+  "scientific-facility": [
+    "cultural-site"
+  ],
+  "modern-architecture": [
+    "architecture"
+  ],
+  "modernist-architecture": [
+    "modern-architecture"
+  ],
+  "sports-venue": [
+    "architecture"
+  ],
+  "stadium": [
+    "sports-venue"
+  ],
+  "historic-tower": [
+    "architecture"
+  ],
+  "clock-tower": [
+    "historic-tower"
+  ],
+  "observation-wheel": [
+    "viewpoint",
+    "recreation-site"
+  ],
+  "historic-prison": [
+    "cultural-site"
+  ],
+  "land-wreck": [
+    "cultural-site"
   ]
 }

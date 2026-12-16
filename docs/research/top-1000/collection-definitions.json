@@ -1689,5 +1689,255 @@
         "rice-terraces"
       ]
     }
+  },
+  {
+    "id": "world-top-20-rail-infrastructure",
+    "name": "Top 20 Rail Icons",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "rail-infrastructure"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-rail-stations",
+    "name": "Top 10 Railway Stations",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "rail-station"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-mountain-railways",
+    "name": "Top 10 Mountain Railways",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "mountain-railway"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-aerial-cableways",
+    "name": "Top 10 Aerial Cableways",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "aerial-cableway"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-funiculars",
+    "name": "Top 10 Funiculars",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "funicular"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-transport-tunnels",
+    "name": "Top 10 Transport Tunnels",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "transport-tunnel"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-lighthouses",
+    "name": "Top 10 Lighthouses",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "lighthouse"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-historic-ports",
+    "name": "Top 10 Historic Ports",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "historic-port"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-industrial-heritage",
+    "name": "Top 25 Industrial Heritage Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "industrial-heritage"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-mines",
+    "name": "Top 10 Mines",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "mine"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-salt-mines",
+    "name": "Top 5 Salt Mines",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "salt-mine"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-saltworks",
+    "name": "Top 10 Saltworks",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "saltworks"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-windmills",
+    "name": "Top 10 Windmills",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "windmill"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-space-heritage",
+    "name": "Top 10 Spaceflight Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "space-heritage"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-spaceports",
+    "name": "Top 5 Spaceports",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "spaceport"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-space-museums",
+    "name": "Top 10 Space Museums",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "space-museum"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-scientific-facilities",
+    "name": "Top 10 Scientific Facilities",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "scientific-facility"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-modern-architecture",
+    "name": "Top 25 Modern Architecture",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "modern-architecture"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-modernist-architecture",
+    "name": "Top 10 Modernist Architecture",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "modernist-architecture"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-stadiums",
+    "name": "Top 10 Stadiums",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "stadium"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-historic-towers",
+    "name": "Top 20 Historic Towers",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "historic-tower"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-clock-towers",
+    "name": "Top 10 Clock Towers",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "clock-tower"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-observation-wheels",
+    "name": "Top 10 Observation Wheels",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "observation-wheel"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-historic-prisons",
+    "name": "Top 10 Historic Prisons",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "historic-prison"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-land-wrecks",
+    "name": "Top 10 Land and Shore Wreck Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "land-wreck"
+      ]
+    }
   }
 ]
