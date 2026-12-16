@@ -23,7 +23,7 @@ internal fun runPlaceArtCli(args: List<String>, repoRoot: File = File(".")): Int
         return if (args.isEmpty()) 2 else 0
     }
     return when (val cmd = args.first()) {
-        "pack" -> runPackCommand(args.drop(1))
+        "pack" -> runPackCommand(args.drop(1), repoRoot)
         "validate" -> runValidateCommand(args.drop(1), repoRoot)
         "sheet" -> runSheetCommand(args.drop(1), repoRoot)
         "recognize" -> runRecognizeCommand(args.drop(1), repoRoot)
@@ -34,9 +34,11 @@ internal fun runPlaceArtCli(args: List<String>, repoRoot: File = File(".")): Int
     }
 }
 
-internal fun runPackCommand(args: List<String>): Int {
-    var srcDir = File("catalogue-art/places")
-    var outDir = File("composeApp/src/commonMain/composeResources/files/art")
+internal fun runPackCommand(args: List<String>, repoRoot: File = File(".")): Int {
+    val productionSource = File(repoRoot, "catalogue-art/places/production").canonicalFile
+    val productionResources = File(repoRoot, "composeApp/src/commonMain/composeResources/files/art").canonicalFile
+    var srcDir = productionSource
+    var outDir = productionResources
     var maxChunkBytes = PlaceArtPack.DEFAULT_MAX_CHUNK_BYTES
 
     var i = 0
@@ -53,6 +55,9 @@ internal fun runPackCommand(args: List<String>): Int {
         i++
     }
 
+    if (outDir.canonicalFile == productionResources && srcDir.canonicalFile != productionSource) {
+        return failArg("The bundled pack must be compiled from catalogue-art/places/production; use --out for previews")
+    }
     if (!srcDir.isDirectory) {
         System.err.println("Place-art source directory not found: ${srcDir.path}")
         return 1
@@ -177,10 +182,25 @@ internal fun runSheetCommand(args: List<String>, repoRoot: File = File(".")): In
     }
 
     val targetShard = shardArg ?: return failArg("sheet requires --shard <name>")
-    val resolvedArtRoot = PlaceArtEditionLoader.resolveArtRoot(repoRoot, artRootOverride, targetShard)
     val slug = targetShard.replace('/', '-')
     val targetOut = outFile ?: File(repoRoot, "build/place-art/sheets/$slug.png")
 
+    if (targetShard == "production") {
+        if (artRootOverride != null) return failArg("The production sheet uses the bundled pack and has no --art-root")
+        return try {
+            val resources = File(repoRoot, "composeApp/src/commonMain/composeResources/files/art")
+            val source = InMemoryPlaceArtByteSource(resources.listFiles().orEmpty().filter { it.isFile }
+                .associate { it.name to it.readBytes() })
+            PlaceArtContactSheetGenerator.generateProduction(source, targetOut)
+            println("Generated production contact sheet -> ${targetOut.path}")
+            0
+        } catch (e: Exception) {
+            System.err.println("Production place-art sheet failed: ${e.message}")
+            1
+        }
+    }
+
+    val resolvedArtRoot = PlaceArtEditionLoader.resolveArtRoot(repoRoot, artRootOverride, targetShard)
     return try {
         val edition = if (targetShard == "pilot" && !File(resolvedArtRoot, "manifest.json").isFile) {
             LoadedEdition(repoRoot, resolvedArtRoot, emptySet(), emptySet(), emptyMap(), emptyMap())
@@ -351,6 +371,7 @@ Subcommands:
   pack [--src <dir>] [--out <dir>] [--max-chunk-bytes <bytes>]
        Validates every SVG in <src> against the strict place-art subset and compiles
        deterministic <512 KB binary pack chunks + places-index.bin into <out>.
+       Defaults to the canonical production source and bundled resource directory.
 
   validate (--shard <name> | --final) [--art-root <dir>]
        Runs G1 (structure + 24dp silhouette legibility), G2 (32x32 whole-edition
@@ -359,6 +380,7 @@ Subcommands:
 
   sheet --shard <name> [--out <file>] [--art-root <dir>]
        Renders a deterministic PNG contact sheet (24/48/128 dp x ghost/inked x dark/light).
+       The production shard reads bundled pack bytes and also renders the 36 dp map glyph.
 
   recognize prepare --shard <name> [--art-key <key>] [--out <dir>] [--seed <seed>] [--art-root <dir>]
        Emits blind ICON renders + 5 shuffled nearest candidates without answer leakage.
