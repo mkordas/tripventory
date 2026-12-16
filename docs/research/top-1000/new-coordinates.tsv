@@ -121,6 +121,7 @@ askja	65.033	-16.783	https://en.wikipedia.org/wiki/Askja
 aso-nakadake-crater	32.8841192	131.0847112	https://www.openstreetmap.org/way/1374807130
 aspendos-theatre	36.938708	31.17234	https://www.turkisharchaeonews.net/object/theatre-aspendos
 assekrem	23.303531	6.915956	https://www.wikidata.org/wiki/Q23823514
+atauro-island-coral-reefs	-8.2267167	125.6133667	https://www.conservation.org/docs/default-source/publication-pdfs/mrap_ci_timor-leste_aug-2012.pdf#page=7
 athabasca-falls	52.66417	-117.88361	https://en.wikipedia.org/wiki/Athabasca_Falls
 atlantic-ocean-road	63.0167	7.3545	https://www.wikidata.org/wiki/Q756561
 atomium	50.89472	4.34111	https://en.wikipedia.org/wiki/Atomium
@@ -333,6 +334,7 @@ castel-sant-angelo	41.9031	12.4663	https://en.wikipedia.org/?curid=298009
 castillo-san-cristobal	18.467222	-66.111111	https://en.wikipedia.org/?curid=707763
 castillo-san-felipe-del-morro	18.47083333	-66.12416667	https://en.wikipedia.org/?curid=707758
 castlerigg-stone-circle	54.6028366	-3.098384	https://en.wikipedia.org/?curid=1306602
+catatumbo-lightning-lake-maracaibo	9.75	-71.65	https://journals.ametsoc.org/doi/10.1175/BAMS-D-14-00193.1
 catedral-primada-de-america	18.47277779	-69.8838889	https://en.wikipedia.org/?curid=19730315
 cathedral-cove	-36.8286573	175.7903481	https://www.openstreetmap.org/node/10766475132
 catherine-palace	59.716111	30.395556	https://en.wikipedia.org/?curid=827457
@@ -376,6 +378,7 @@ chimtarga-pass	39.189300	68.198300	https://www.openstreetmap.org/node/2383071856
 chinhoyi-caves	-17.35	30.125	https://en.wikipedia.org/?curid=991962
 chitrakote-falls	19.206497	81.699978	https://www.wikidata.org/wiki/Q38372
 chitral-kalash-valleys	35.700556	71.691389	https://en.wikipedia.org/?curid=30060522
+chobe-riverfront	-17.84335	25.1435833	https://www.fotofeeling.com/Infos/chobenationalpark_gps.php
 chocolate-hills-bohol	9.916667	124.166667	https://en.wikipedia.org/?curid=318873
 cholula-great-pyramid	19.0575	-98.30194444	https://en.wikipedia.org/?curid=1838352
 choquequirao	-13.39277778	-72.87388889	https://en.wikipedia.org/?curid=6978562
@@ -683,6 +686,7 @@ grand-canal-venice	45.442222	12.326389	https://www.wikidata.org/wiki/Q309243
 grand-central-terminal	40.7528	-73.9772	https://en.wikipedia.org/?curid=301591
 grand-egyptian-museum	29.995	31.1193	https://en.wikipedia.org/?curid=5359115
 grand-mosque-kuwait	29.37888889	47.97472222	https://en.wikipedia.org/?curid=3195430
+grand-riviere-coast	14.87318	-61.17819	https://www.observatoire-eau-martinique.fr/app/uploads/1/2025/09/CREOCEAN-Cartographie-ZEE-VERSION-2-13-08-2020-light.pdf#page=39
 grande-anse-deshaies	16.320943	-61.790221	https://fr.wikipedia.org/?curid=1785800
 great-astrolabe-reef	-18.8619	178.4984	https://en.wikipedia.org/?curid=26793426
 great-basin-national-park	39.006	-114.22	https://en.wikipedia.org/?curid=215927
@@ -975,6 +979,7 @@ kulikalon-lakes	39.25694444	68.16361111	https://en.wikipedia.org/?curid=39047646
 kulusuk-island	65.55	-37.11666667	https://en.wikipedia.org/?curid=26678426
 kumsusan-palace-of-the-sun	39.06416667	125.7875	https://en.wikipedia.org/?curid=8898174
 kungsleden	68.35791	18.77800	https://www.openstreetmap.org/node/470919463
+kunya-urgench-mausoleums	42.31121	59.13709	https://www.openstreetmap.org/way/327393110
 kuranda-scenic-railway	-16.8811	145.7100	https://en.wikipedia.org/wiki/Freshwater_railway_station%2C_Queensland
 kuranda-skyrail-rainforest-cableway	-16.84723	145.69574	https://www.athertontablelands.com.au/wp-content/uploads/2018/06/Skyrail.pdf#page=1
 kuressaare-castle	58.24689	22.47929	https://www.wikidata.org/wiki/Q1768091
@@ -1077,6 +1082,7 @@ lion-s-head	-33.93472222	18.38916667	https://en.wikipedia.org/?curid=1720309
 little-bay-anguilla	18.2285	-63.071167	https://portolea.com/en/anguilla/little-bay/
 little-corn-island	12.283333	-82.983333	https://geographic.org/geographic_names/name.php?c=nicaragua&fid=4453&uni=-1645027
 liuwa-plain-national-park	-14.5	22.48333333	https://en.wikipedia.org/?curid=3049095
+living-root-bridges-meghalaya	25.25135	91.67159	https://livingrootbridges.com/2017/04/30/nongriat-3-double-decker-root-bridge/
 livingston-siete-altares	15.85402	-88.79197	https://www.openstreetmap.org/node/12610053811
 liwa-oasis-moreeb-dune	22.97966667	53.78622222	https://en.wikipedia.org/?curid=26875841
 liwonde-national-park	-14.83333333	35.33333333	https://en.wikipedia.org/?curid=3490281
@@ -1657,8 +1663,10 @@ santa-cruz-island-painted-cave	34.07082	-119.85628	https://www.openstreetmap.org
 santa-elena-cloud-forest	10.344199	-84.790133	https://www.openstreetmap.org/way/310530200
 santa-maria-santiaguito	14.7394444	-91.5683333	https://volcano.si.edu/volcano.cfm?vn=342030
 santa-rosa-national-park	10.88361111	-85.775	https://en.wikipedia.org/?curid=4606239
+santo-antao-paul-valley	17.1034	-25.0628	https://capeverdeairports.com/cova-crater/
 santo-domingo-de-guzman-oaxaca	17.06555556	-96.72305556	https://en.wikipedia.org/?curid=752449
 saona-island	18.15555556	-68.69944444	https://en.wikipedia.org/?curid=2318790
+sapa-rice-terraces	22.40243	103.83665	https://www.openstreetmap.org/node/5918784286
 saqqara-step-pyramid	29.8711	31.2167	https://en.wikipedia.org/?curid=113090
 sarajevo-bascarsija	43.859	18.43	https://en.wikipedia.org/?curid=2200501
 sarakiniko-beach-milos	36.74270	24.45828	https://www.geonames.org/9166689/sarakiniko.html
@@ -1749,6 +1757,7 @@ slovak-paradise-sucha-bela	48.9630278	20.3850833	https://www.ffs.sk/pdf/FFS-16-3
 slowinski-national-park-moving-dunes	54.748703	17.417793	https://pomorskie.travel/obiekt/wydma-lacka/
 smithsonian-national-museum-of-natural-history	38.8913	-77.0259	https://en.wikipedia.org/?curid=700610
 sniezne-kotly	50.78333333	15.56666667	https://en.wikipedia.org/?curid=25566022
+snow-hill-island-emperor-penguins	-64.466667	-57.2	https://data.aad.gov.au/aadc/gaz/display_name.cfm?gaz_id=111248
 snowdon-yr-wyddfa	53.06849722	-4.07623056	https://en.wikipedia.org/?curid=189891
 soca-great-gorge	46.33539	13.64541	https://antena.fe.uni-lj.si/literatura/SPZ-PAS/pdf/003_Velikakorita.pdf#page=1
 socotra-arher-sand-dunes	12.5496	54.4610	https://socotra.guide/places/arher-beach-dunes
@@ -1993,6 +2002,7 @@ valley-of-fire	36.47222222	-114.5375	https://en.wikipedia.org/?curid=1674925
 valley-of-the-gods	37.236389	-109.813611	https://en.wikipedia.org/?curid=22974980
 valparaiso-cerro-alegre-ascensors	-33.04384	-71.62659	https://www.openstreetmap.org/node/257689273
 van-gogh-museum	52.3583	4.8811	https://en.wikipedia.org/?curid=155508
+vang-vieng-karst	18.923675	102.386907	https://commons.wikimedia.org/wiki/File%3AKarst_peaks_and_green_paddy_fields_under_a_stormy_sky%2C_South_view_from_Mount_Nam_Xay%2C_Vang_Vieng%2C_Laos.jpg
 vank-cathedral	32.634911	51.655833	https://en.wikipedia.org/?curid=2730364
 vardzia	41.38091667	43.28376111	https://en.wikipedia.org/?curid=2818958
 vasa-museum	59.32794	18.09139	https://en.wikipedia.org/?curid=833528
