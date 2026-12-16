@@ -614,5 +614,37 @@
   "coastal-blowhole": [
     "geology",
     "shore-feature"
+  ],
+  "bay": [
+    "water-feature",
+    "shore-feature"
+  ],
+  "river": [
+    "water-feature"
+  ],
+  "peninsula": [
+    "shore-feature"
+  ],
+  "historic-village": [
+    "cultural-site"
+  ],
+  "city-walls": [
+    "defensive-architecture"
+  ],
+  "stepwell": [
+    "water-infrastructure",
+    "architecture"
+  ],
+  "stupa": [
+    "sacred-architecture"
+  ],
+  "obelisk": [
+    "monument"
+  ],
+  "historic-cemetery": [
+    "cultural-site"
+  ],
+  "polar-geography": [
+    "natural-wonder"
   ]
 }

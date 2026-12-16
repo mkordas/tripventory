@@ -209,5 +209,15 @@
   "scenic-trail": "Named walking or hiking route as the visitor subject; does not imply route completion.",
   "pilgrimage-route": "Named historically or currently significant pilgrimage route as the visitor subject; not necessarily a temple or completed pilgrimage.",
   "desert-landscape": "Named desert landscape as the visitor subject, without requiring a specific dune or rock formation.",
-  "coastal-blowhole": "Named natural coastal blowhole as the visitor subject."
+  "coastal-blowhole": "Named natural coastal blowhole as the visitor subject.",
+  "bay": "Named bay or cove as the principal visitor subject; excludes sites merely located at a bay.",
+  "river": "Named river or bounded river experience as the subject of the visit, not a feature merely near it.",
+  "peninsula": "Named peninsula as the visitor subject; extent remains subject to visit-scope review.",
+  "historic-village": "Named historic or vernacular settlement as the visitor subject; not every inhabited village.",
+  "city-walls": "Named historic urban defensive walls or bounded ramparts as the subject of the visit.",
+  "stepwell": "Named historic stepped well or water-access structure as the visitor subject.",
+  "stupa": "Named Buddhist stupa, chorten or equivalent relic monument; does not by itself imply an active temple.",
+  "obelisk": "Named monumental obelisk as the visitor subject.",
+  "historic-cemetery": "Named historic cemetery or commemorative burial ground; not automatically an ancient necropolis.",
+  "polar-geography": "Named geographical polar feature or point; does not assert physical access or expedition completion."
 }

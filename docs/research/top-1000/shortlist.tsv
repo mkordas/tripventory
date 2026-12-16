@@ -2346,7 +2346,7 @@ sotano-de-las-golondrinas	Sótano de las Golondrinas	MEX	CAVE	https://sic.gob.mx
 soufriere-hills-volcano	Soufrière Hills Volcano	MSR	NATURAL_SITE	nomination:editorial							mountain-peak|volcanic-landform
 souq-waqif	Souq Waqif	QAT	LANDMARK	nomination:editorial							market
 south-luangwa-national-park	South Luangwa National Park	ZMB	PARK	nomination:editorial							national-park|safari-site
-south-pole	South Pole	ATA	NATURAL_SITE	https://www.nsf.gov/od/opp/ail/usap-facilities							
+south-pole	South Pole	ATA	NATURAL_SITE	https://www.nsf.gov/od/opp/ail/usap-facilities							polar-geography
 south-water-caye-marine-reserve	South Water Caye Marine Reserve	BLZ	NATURAL_SITE	nomination:editorial							marine-protected-area|underwater-site
 space-needle	Space Needle	USA	LANDMARK	catalogue:space-needle							observation-deck|observation-tower
 spinalonga-fortress	Spinalonga Fortress	GRC	LANDMARK	nomination:editorial							fortress
@@ -3070,7 +3070,7 @@ wai-o-tapu	Wai-O-Tapu	NZL	NATURAL_SITE	nomination:editorial							geothermal-fea
 waimea-canyon	Waimea Canyon	USA	NATURAL_SITE	nomination:editorial							canyon
 waitomo	Waitomo Glowworm Caves	NZL	CAVE	catalogue:waitomo							bioluminescence-site
 wakatobi-national-park	Wakatobi National Park	IDN	PARK	nomination:editorial							coral-reef|dive-site|national-park
-wakhan-corridor	Wakhan Corridor	AFG	NATURAL_SITE	nomination:editorial							
+wakhan-corridor	Wakhan Corridor	AFG	NATURAL_SITE	nomination:editorial							mountain-landform
 wakhan-valley	Wakhan Valley	TJK	NATURAL_SITE	nomination:editorial							valley
 warsaw-royal-castle	Warsaw Royal Castle	POL	LANDMARK	nomination:editorial							palace
 washington-monument	Washington Monument	USA	LANDMARK	https://www.nps.gov/wamo/index.htm							monument
