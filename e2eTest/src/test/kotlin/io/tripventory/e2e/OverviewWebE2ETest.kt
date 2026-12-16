@@ -854,14 +854,17 @@ class OverviewWebE2ETest : WebE2ESupport() {
         definitionToggle.focus()
         page.keyboard().press("Enter")
         definitionContent.waitFor()
-        assertTrue(definitionToggle.containsActiveElement(), "Opening details keeps keyboard focus on the trigger")
+        // Check the actual DOM focus, not a matching (potentially null) accessible label.
+        fun hasFocus(target: Locator): Boolean =
+            target.evaluate("element => element === document.activeElement || element.contains(document.activeElement)") as Boolean
+        page.waitForCondition { hasFocus(definitionToggle) }
         page.keyboard().press("Tab")
-        assertTrue(definitionContent.containsActiveElement(), "Tab enters the expanded definition controls")
+        page.waitForCondition { hasFocus(definitionContent) }
         page.keyboard().press("Shift+Tab")
-        assertTrue(definitionToggle.containsActiveElement(), "Shift+Tab returns to the disclosure")
+        page.waitForCondition { hasFocus(definitionToggle) }
         page.keyboard().press("Space")
         definitionContent.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        assertTrue(definitionToggle.containsActiveElement(), "Closing details keeps keyboard focus on the trigger")
+        page.waitForCondition { hasFocus(definitionToggle) }
         definitionToggle.clickComposeInMainList()
         page.locator("#overview-country-compare-toggle").clickComposeInMainList()
         page.locator("#overview-country-compare").waitFor()

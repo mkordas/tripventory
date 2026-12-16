@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -61,7 +60,6 @@ internal fun RarestVisitedAirportsPanel(
         rows = RarestVisitedAirports.top(airports, loadVisitedAirportIds(airports, readCache, outbox))
     }
     val list = rows ?: return
-    val focus = LocalFocusManager.current
     var showMethod by remember { mutableStateOf(false) }
     Card(
         modifier = Modifier.fillMaxWidth().testTag("rarest-visited-airports"),
@@ -73,7 +71,7 @@ internal fun RarestVisitedAirportsPanel(
                 Text(strings.text(UiTextWorld.RAREST_TITLE), style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 IconButton(
-                    onClick = { focus.clearFocus(force = true); showMethod = !showMethod },
+                    onClick = { showMethod = !showMethod },
                     modifier = Modifier.size(48.dp).testTag("rarest-airport-method-toggle").semantics {
                         stateDescription = strings.text(if (showMethod) UiTextWorld.OVERVIEW_FLAGS_SHOW_LESS else UiTextEntity.SET_SHOW_MORE)
                     }
