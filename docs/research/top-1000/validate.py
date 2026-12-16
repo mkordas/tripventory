@@ -14,7 +14,8 @@ from urllib.parse import urlsplit
 FIELDS = "id name countries category source aliases wow unique significance appeal iconic tags".split()
 MAX_SHORTLIST_SIZE = 5000
 WEIGHTS = (30, 25, 20, 15, 10)
-SCORES = {Decimal(i) / 2 for i in range(21)}
+SCORE_PATTERN = re.compile(r"(?:[0-9]\.[0-9]{2}|10\.00)")
+TOTAL_DECIMAL_PLACES = 4
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 TAG_DEFINITIONS = json.loads(Path(__file__).with_name("tags.json").read_text(encoding="utf-8"))
 
@@ -133,13 +134,10 @@ def inspect(path):
                     continue
                 labels[norm].append((key, frozenset(sides)))
             if any(scores):
-                if not all(re.fullmatch(r"(?:[0-9]|10)(?:\.[05])?", score) for score in scores):
-                    errors.append(f"line {line}: all five scores must be 0..10 in half steps")
+                if not all(SCORE_PATTERN.fullmatch(score) for score in scores):
+                    errors.append(f"line {line}: all five scores must be 0.00..10.00 in hundredths (exactly two decimal places)")
                     continue
                 values = [Decimal(score) for score in scores]
-                if not all(value in SCORES for value in values):
-                    errors.append(f"line {line}: score out of range")
-                    continue
                 ranked.append((total(values), key, name))
     pairs = set()
     for entries in labels.values():
@@ -223,7 +221,7 @@ def main():
             print(f"{country}\t{amount}")
     if args.rank:
         for score, key, name in ranked:
-            print(f"{score:.3f}\t{key}\t{name}")
+            print(f"{score:.{TOTAL_DECIMAL_PLACES}f}\t{key}\t{name}")
     return 0
 
 

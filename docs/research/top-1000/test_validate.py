@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from validate import FIELDS, MAX_SHORTLIST_SIZE, inspect_shortlist
+from decimal import Decimal
+
+from validate import FIELDS, MAX_SHORTLIST_SIZE, inspect_shortlist, total
 
 
 class ShortlistTest(unittest.TestCase):
@@ -102,6 +104,28 @@ class ShortlistTest(unittest.TestCase):
         changed[-1] = "bridge"
         self.write(shortlist=[changed, *self.rows[1:]])
         self.assertTrue(any("missing or differs" in e for e in inspect_shortlist(self.root)[0]))
+
+    def test_hundredth_scores_and_exact_totals(self):
+        for scores, expected in (
+                (["0.00"] * 5, Decimal("0.0000")),
+                (["10.00"] * 5, Decimal("10.0000")),
+                (["9.99", "9.98", "9.97", "9.96", "9.95"], Decimal("9.9750")),
+                (["0.00", "0.00", "0.00", "0.01", "0.00"], Decimal("0.0015"))):
+            with self.subTest(scores=scores):
+                self.rows[0][6:11] = scores
+                self.write(candidates=self.rows[:1], shortlist=self.rows[:1])
+                errors, _, ranked, _, _ = inspect_shortlist(self.root)
+                self.assertEqual([], errors)
+                self.assertEqual(expected, ranked[0][0])
+                self.assertEqual(expected, total([Decimal(s) for s in scores]))
+
+    def test_rejects_noncanonical_or_out_of_range_scores(self):
+        for score in ("10.01", "-0.01", "9.999", "9.9", "9", "9,99",
+                      "09.99", "NaN", "Infinity", "1e0", "", "+9.99", "９.９９"):
+            with self.subTest(score=score):
+                self.rows[0][6:11] = ["8.00", "8.00", "8.00", "8.00", score]
+                self.write(candidates=self.rows[:1], shortlist=self.rows[:1])
+                self.assertTrue(any("hundredths" in e for e in inspect_shortlist(self.root)[0]))
 
     def test_editorial_source_gate(self):
         self.rows[0][4] = "nomination:editorial"

@@ -1,5 +1,6 @@
 """Deterministic collection generation on synthetic data."""
 import json
+from decimal import Decimal
 import unittest
 from pathlib import Path
 
@@ -8,6 +9,7 @@ from validate import build_tag_ancestors
 
 
 def row(key, tags, score="8", category="LANDMARK", country="USA", source=None):
+    score = f"{Decimal(score):.2f}" if score else ""
     return [key, key, country, category, source or "https://example.org/" + key,
             "", *([score] * 5), tags]
 
@@ -29,6 +31,23 @@ class CollectionsTest(unittest.TestCase):
         self.assertEqual(result, build(reversed(rows), [d], "edition-1"))
         self.assertEqual(["a", "z"], [x["id"] for x in result["collections"][0]["members"]])
         self.assertEqual("ready", result["collections"][0]["status"])
+
+    def test_hundredth_precision_preserves_distinct_weighted_totals(self):
+        a, b = row("a", "bridge", "8.00"), row("b", "bridge", "8.00")
+        a[10] = "8.01"  # iconic, 10% -> +0.0010
+        b[9] = "8.01"   # appeal, 15% -> +0.0015
+        result = build([a, b], [definition()], "edition-1")
+        self.assertEqual([{"id": "b", "score": "8.0015"},
+                          {"id": "a", "score": "8.0010"}],
+                         result["collections"][0]["members"])
+        self.assertEqual(result, build([b, a], [definition()], "edition-1"))
+
+    def test_generator_rejects_invalid_precision(self):
+        a = row("a", "bridge")
+        for value in ("8.001", "10.01", "8,01", ""):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                a[6] = value
+                build([a], [definition(1)])
 
     def test_preview_and_release_gate(self):
         rows = [row("a", "bridge", ""), row("b", "", "8")]

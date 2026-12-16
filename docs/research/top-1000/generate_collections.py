@@ -6,7 +6,8 @@ from decimal import Decimal
 from pathlib import Path
 import sys
 
-from validate import TAG_DEFINITIONS, SLUG, expand_tags, inspect_shortlist, read_rows, total
+from validate import (TAG_DEFINITIONS, SLUG, SCORE_PATTERN, TOTAL_DECIMAL_PLACES,
+                      expand_tags, inspect_shortlist, read_rows, total)
 
 ROOT = Path(__file__).parent
 CATEGORIES = {"CANYON", "CAVE", "DESERT", "ISLAND", "LANDMARK", "MIXED_SITE",
@@ -63,6 +64,9 @@ def matches(row, f):
 def build(rows, definitions, edition=None):
     validate_definitions(definitions)
     rows = list(rows)
+    if any(any(r[6:11]) and not all(SCORE_PATTERN.fullmatch(s) for s in r[6:11])
+           for r in rows):
+        raise ValueError("All five scores must be 0.00..10.00 in hundredths")
     unclassified = sum(not r[-1] for r in rows)
     unscored = sum(not all(r[6:11]) for r in rows)
     unsourced = sum(r[4] == "nomination:editorial" for r in rows)
@@ -81,7 +85,7 @@ def build(rows, definitions, edition=None):
         )
         ready = not (unclassified or unscored or unsourced) and len(ranked) >= d["limit"]
         # Never publish an incomplete Top N. Preview may show tentative ranked IDs.
-        items = [{"id": key, "score": f"{score:.3f}"} for score, key in ranked[:d["limit"]]]
+        items = [{"id": key, "score": f"{score:.{TOTAL_DECIMAL_PLACES}f}"} for score, key in ranked[:d["limit"]]]
         collections.append({
             "id": d["id"], "name": d["name"], "limit": d["limit"],
             "eligible": len(eligible), "ranked": len(ranked),
