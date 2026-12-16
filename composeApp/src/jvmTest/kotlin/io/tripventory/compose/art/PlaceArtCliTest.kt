@@ -17,14 +17,13 @@ class PlaceArtCliTest {
         try {
             assertEquals(0, runPlaceArtCli(listOf("--help"), repoRoot))
             assertEquals(2, runPlaceArtCli(listOf("unknown-cmd"), repoRoot))
-            assertEquals(0, runPlaceArtCli(listOf("validate", "--shard", "fixtures/01"), repoRoot))
+            val artCopy = copySyntheticReviewedFixtures(repoRoot, tmpDir)
+            assertEquals(0, runPlaceArtCli(listOf("validate", "--shard", "fixtures/01", "--art-root", artCopy.absolutePath), repoRoot))
 
             val sheetOut = File(tmpDir, "fixtures-01.png")
             assertEquals(0, runPlaceArtCli(listOf("sheet", "--shard", "fixtures/01", "--out", sheetOut.absolutePath), repoRoot))
             assertTrue(sheetOut.isFile && sheetOut.length() > 0L)
 
-            val artCopy = File(tmpDir, "fixtures")
-            File(repoRoot, "catalogue-art/fixtures").copyRecursively(artCopy, overwrite = true)
             val pktDir = File(tmpDir, "pkt")
             assertEquals(
                 0,

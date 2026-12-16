@@ -41,15 +41,20 @@ class PlaceArtValidatorTest {
     @Test
     fun fixtureShardPassesEvenWithIncompleteOtherShard() {
         val root = locateRepoRoot()
-        val edition = PlaceArtEditionLoader.load(root, File(root, "catalogue-art/fixtures"))
-        val report = PlaceArtValidator.validate(edition, ValidateMode.Shard("fixtures/01"))
-        assertTrue(report.passed, "Expected fixtures/01 to pass, got: ${report.errors}")
-        assertEquals(3, report.reviewedCount)
-        assertEquals(3, report.totalTargetRows)
+        val tmpRoot = Files.createTempDirectory("place-art-shard").toFile()
+        try {
+            val edition = PlaceArtEditionLoader.load(root, copySyntheticReviewedFixtures(root, tmpRoot))
+            val report = PlaceArtValidator.validate(edition, ValidateMode.Shard("fixtures/01"))
+            assertTrue(report.passed, "Expected fixtures/01 to pass, got: ${report.errors}")
+            assertEquals(3, report.reviewedCount)
+            assertEquals(3, report.totalTargetRows)
 
-        val finalReport = PlaceArtValidator.validate(edition, ValidateMode.Final)
-        assertFalse(finalReport.passed, "--final must fail while fixtures/02 is BRIEFED")
-        assertTrue(finalReport.errors.any { "fixtures/02" in it || "BRIEFED" in it }, finalReport.errors.toString())
+            val finalReport = PlaceArtValidator.validate(edition, ValidateMode.Final)
+            assertFalse(finalReport.passed, "--final must fail while fixtures/02 is BRIEFED")
+            assertTrue(finalReport.errors.any { "fixtures/02" in it || "BRIEFED" in it }, finalReport.errors.toString())
+        } finally {
+            tmpRoot.deleteRecursively()
+        }
     }
 
     @Test
@@ -543,9 +548,7 @@ class PlaceArtValidatorTest {
     }
 
     private fun copyFixturesEdition(repoRoot: File, tmpRoot: File, singleShardOnly: Boolean): File {
-        val src = File(repoRoot, "catalogue-art/fixtures")
-        val dst = File(tmpRoot, "fixtures")
-        src.copyRecursively(dst, overwrite = true)
+        val dst = copySyntheticReviewedFixtures(repoRoot, tmpRoot)
         if (singleShardOnly) {
             val manifest = """
                 {
