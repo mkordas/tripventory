@@ -332,4 +332,50 @@ class AirportPassengerCatalogTest {
         }
         assertEquals(15_504_264L, expected0.values.sum())
     }
+
+    @Test
+    fun eastAfricanAirportStatisticsKeepSourceAndObservationYear() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected0 = mapOf(
+            "NBO" to 8_913_853L,
+            "MBA" to 1_689_054L,
+            "WIL" to 656_536L,
+            "EDL" to 303_189L
+        )
+        expected0.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals("https://libraryir.parliament.go.ke/server/api/core/bitstreams/a3e27dd0-df8a-4b7d-a1e6-955b96f6f24c/content#page=114", row.source, code)
+        }
+        val expected1 = mapOf(
+            "DAR" to 2_732_450L,
+            "ZNZ" to 2_153_121L,
+            "JRO" to 868_250L,
+            "BKZ" to 44_259L,
+            "MWZ" to 320_732L,
+            "ARK" to 385_569L,
+            "LKY" to 36_878L,
+            "DOD" to 162_849L,
+            "TGT" to 18_228L,
+            "TKQ" to 38_717L,
+            "MFA" to 28_675L,
+            "MYW" to 16_399L,
+            "TBO" to 13_414L,
+            "MUZ" to 4_850L,
+            "SGX" to 19_766L,
+            "IRI" to 9_583L,
+            "QSI" to 1_094L,
+            "NCH" to 794L,
+            "KIY" to 249L,
+            "LDI" to 167L
+        )
+        expected1.forEach { (code, passengers) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2024, row.year, code)
+            assertEquals("https://tcaa.go.tz/uploads/documents/en-1790676431-CIVIL%20AVIATION%20ANNUAL%20STATISTICS%20-2024.pdf#page=16", row.source, code)
+        }
+    }
 }
