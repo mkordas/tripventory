@@ -63,8 +63,24 @@ internal fun RarestVisitedAirportsPanel(
                     }
                     Text(listOfNotNull(airport.cityName, airport.countryName).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                     Text(strings.passengersLine(airport.annualPassengers ?: 0, airport.passengersYear), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val personal = counters[airport.geoEntityId]
+                    val state = personal?.state
+                    state?.let {
+                        Text(strings.collectorStateLabel(it), style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("airport-collector-state-${airport.iataCode}"))
+                    }
                     CardDetailsDisclosure(airport.geoEntityId, "rarest-airport-details-${airport.iataCode}") {
-                        AirportCollectorDetails(airport, counters[airport.geoEntityId])
+                        // The canonical state is already visible above; do not render it a second time.
+                        AirportCollectorDetails(airport, counters = null)
+                        if (personal != null && state != null) {
+                            Text(
+                                strings.text(UiTextAviation.AIRPORT_COLLECTOR_COUNTS, personal.flownTakeoffs, personal.qualifyingStayLandings, personal.transitLandings, personal.groundVisits),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("rarest-airport-counts-${airport.iataCode}")
+                            )
+                        }
                     }
                 }
             }
