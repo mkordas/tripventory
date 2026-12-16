@@ -30,10 +30,10 @@ class StartupWebE2ETest : WebE2ESupport() {
         page.unroute("**/composeApp.js")
         shell.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
         page.getByText("Your travel in numbers").waitFor()
-        page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#navigation-flights").clickCompose()
         page.locator("#flight-history-header").waitFor()
         page.locator("#open-flight-editor").clickCompose()
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#origin-airport-field").waitFor()
     }
 
     @Test

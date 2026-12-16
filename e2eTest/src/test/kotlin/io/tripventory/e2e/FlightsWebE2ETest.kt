@@ -1,6 +1,5 @@
 package io.tripventory.e2e
 
-import com.microsoft.playwright.Browser
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
@@ -66,6 +65,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("polish")
+    @Tag("mobile")
     fun `Polish flight detail has readable labels and header capture`() = withFailureArtifact {
         page.route("https://api.open-meteo.com/**") { route ->
             route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
@@ -74,14 +74,23 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
-        page.getByText("Loty", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        val card = page.locator("[id^='flight-item-']").first()
-        revealBelow(card)
-        card.clickCompose()
-        page.waitForCondition { page.url().contains("#/flights/") }
-        page.setViewportSize(390, 844)
+        page.locator("#navigation-flights").waitFor()
+        assertTrue(page.locator("#navigation-flights").innerText().contains("Loty"))
+        page.locator("#flight-history-header").waitFor()
+        // A visible semantics card can still be clipped by the phone's capture dock.
+        // Reuse the list-aware pointer path, which also verifies the exact flight route.
+        openFlight("LH1363")
+        // A map label is rendered only after the atlas resource has been decoded.
+        // Do not tear down the page while its initial resource request is in flight.
+        page.locator("#flight-map-label-KRK").waitFor()
+        page.locator("#flight-map-label-FRA").waitFor()
+        val detailUrl = page.url()
         page.reload()
+        page.waitForCondition { page.url() == detailUrl }
         page.locator("#flight-detail-number").waitFor()
+        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#flight-map-label-KRK").waitFor()
+        page.locator("#flight-map-label-FRA").waitFor()
         page.locator("#flight-detail-booking-edit").waitFor()
         page.locator("#airport-card-KRK").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
@@ -221,13 +230,32 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Semantics for the catalogue-backed cards may be updated separately after reload.
         // Wait for the intended geometry, then retain both original layout assertions.
         page.locator("#flight-header-compact").waitFor()
+        var settledRoute: Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>? = null
         page.waitForCondition {
-            val origin = departureTile.boundingBox() ?: return@waitForCondition false
-            val destination = arrivalTile.boundingBox() ?: return@waitForCondition false
-            origin.x + origin.width <= destination.x && kotlin.math.abs(origin.y - destination.y) < 20.0
+            fun routeBounds(): Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>? {
+                val origin = departureTile.boundingBox() ?: return null
+                val destination = arrivalTile.boundingBox() ?: return null
+                return origin to destination
+            }
+            fun aligned(route: Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>): Boolean {
+                val (origin, destination) = route
+                return origin.x + origin.width <= destination.x && kotlin.math.abs(origin.y - destination.y) < 20.0
+            }
+            fun stable(before: com.microsoft.playwright.options.BoundingBox, after: com.microsoft.playwright.options.BoundingBox): Boolean =
+                kotlin.math.abs(before.x - after.x) < 1.0 && kotlin.math.abs(before.y - after.y) < 1.0 &&
+                    kotlin.math.abs(before.width - after.width) < 1.0 && kotlin.math.abs(before.height - after.height) < 1.0
+            val before = routeBounds() ?: return@waitForCondition false
+            if (!aligned(before)) return@waitForCondition false
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            val after = routeBounds() ?: return@waitForCondition false
+            if (!aligned(after) || !stable(before.first, after.first) || !stable(before.second, after.second)) {
+                return@waitForCondition false
+            }
+            settledRoute = after
+            true
         }
-        val originBounds = departureTile.boundingBox()!!
-        val destinationBounds = arrivalTile.boundingBox()!!
+        // Assert the same settled geometry that satisfied the wait, not a later transient frame.
+        val (originBounds, destinationBounds) = checkNotNull(settledRoute)
         assertTrue(originBounds.x + originBounds.width <= destinationBounds.x, "Mobile route endpoints must be side by side")
         assertTrue(kotlin.math.abs(originBounds.y - destinationBounds.y) < 20.0,
             "Mobile route endpoints must share a row: origin=$originBounds destination=$destinationBounds")
@@ -485,6 +513,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("airline-visual")
+    @Tag("mobile")
     fun `airline artwork audit on narrow phone at one physical pixel per dp`() = withFailureArtifact {
         auditAirlineArtwork(1)
     }
@@ -500,7 +529,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
     private fun auditAirlineArtwork(dpr: Int) {
         org.junit.jupiter.api.Assumptions.assumeTrue(System.getenv("TRIPVENTORY_AIRLINE_VISUAL_AUDIT") == "true",
             "Enable only for airline artwork/renderer changes or explicit local review")
-        page.setViewportSize(390, 844)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         assertEquals(dpr.toDouble(), (page.evaluate("window.devicePixelRatio") as Number).toDouble())
         page.route("https://api.open-meteo.com/**") { route ->
@@ -985,7 +1013,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `user searches airports selects flight and sees planned flight in travel log`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#open-flight-editor").clickCompose()
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#origin-airport-field").waitFor()
 
         page.fillCompose("Origin airport", "Kraków")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
@@ -1095,7 +1123,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `form controls expose accessible names and accept text input`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#open-flight-editor").clickCompose()
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#origin-airport-field").waitFor()
 
         val origin = page.getByLabel("Origin airport")
         val destination = page.getByLabel("Destination airport")
@@ -1170,28 +1198,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("cross-browser")
+    @Tag("mobile")
+    @Tag("smoke")
     fun `shared UI remains usable at a mobile viewport`() = withFailureArtifact {
-        val artifacts = artifactsDirectory().resolve(currentTestName)
-        bestEffortCapture {
-            context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("desktop-context-trace.zip")))
-        }
-        context.close()
-        Files.createDirectories(artifacts.resolve("video"))
-        context = browser.newContext(
-            Browser.NewContextOptions()
-                .setViewportSize(390, 844)
-                .setLocale("en-GB")
-                .setTimezoneId("Europe/Warsaw")
-                .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
-                .setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE)
-                .setRecordVideoDir(artifacts.resolve("video"))
-        )
-        context.tracing().start(com.microsoft.playwright.Tracing.StartOptions().setScreenshots(true).setSnapshots(true))
-        page = context.newPage()
-        attachBrowserDiagnostics(page, artifacts)
+        assertEquals(390, requireNotNull(page.viewportSize()).width)
+        assertEquals(844, requireNotNull(page.viewportSize()).height)
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#open-flight-editor").clickCompose()
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#origin-airport-field").waitFor()
         val addFlightButton = page.locator("#close-flight-editor")
         assertTrue(addFlightButton.isVisible)
         // The mobile viewport must expose the complete capture form within the app's
@@ -1202,6 +1216,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         departureDate.waitFor()
         assertTrue(origin.isVisible, "Origin airport must be visible at a mobile viewport")
         assertTrue(departureDate.isVisible, "Departure date must be visible at a mobile viewport")
+        // Prove the controls can receive actual pointer/keyboard input inside the
+        // Compose scroll pane, not just report visible semantics nodes.
+        page.locator("#origin-airport-field").clickComposeInMainList()
+        page.keyboard().insertText("KRK")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(origin).hasText("KRK")
+        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
+        departureDate.clickComposeInMainList()
+        page.locator("#departure-date-field-step-year").waitFor()
         val documentWidth = (page.evaluate("document.documentElement.scrollWidth") as Number).toInt()
         assertTrue(documentWidth <= 390, "The shared UI must not overflow a 390px mobile viewport (document width: $documentWidth)")
     }
