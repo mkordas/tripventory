@@ -95,9 +95,15 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.select("collections-world-icons-wide, collections-members-phone", [])[0],
                          ["collections-world-icons-wide", "collections-members-phone"])
         for changed in ("WorldSetCard.kt", "CollectionArtwork.kt", "CollectibleEmblems.kt", "TravelDataPanel.kt"):
-            selected, _ = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/" + changed])
-            self.assertEqual(selected, [name for group in ("collection-rosters", "collection-related-unesco", "collection-states")
-                                        for name, _ in screens.VIEWS[group]])
+            selected, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/" + changed])
+            expected = [name for group in ("collection-rosters", "collection-related-unesco", "collection-states")
+                        for name, _ in screens.VIEWS[group]]
+            self.assertEqual(selected, expected[:screens.MAX_IMAGES])
+            self.assertEqual(unknown, ["Automatic selection exceeds image budget; specify affected views."]
+                             if len(expected) > screens.MAX_IMAGES else [])
+        # The omitted automatic checkpoint remains explicitly selectable.
+        self.assertEqual(screens.select("collections-personal-edit-phone", [])[0],
+                         ["collections-personal-edit-phone"])
 
     def test_artifacts_must_be_exact(self):
         with tempfile.TemporaryDirectory() as tmp:
