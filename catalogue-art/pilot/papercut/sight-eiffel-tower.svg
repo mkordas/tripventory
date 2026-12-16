@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="slate,copper">
+  <g id="backdrop">
+    <path class="t-shade" fill-rule="evenodd" d="M8 76Q23 66 34 73Q62 65 88 76V87H8Z"/>
+    <circle class="t-mid" cx="65" cy="31" r="17"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" fill-rule="evenodd" d="M46 9H51L54 38 64 62 81 84H66Q55 67 48 68Q40 67 29 84H14L31 62 41 38Z M42 45H55L48 29Z M36 59H61L49 47Z"/>
+    <path class="t-light" fill-rule="evenodd" d="M46 9H49L45 37 36 58 30 70 20 84H14L31 62 41 38Z M49 47L43 58H36Z"/>
+    <path class="t-mid" fill-rule="evenodd" d="M54 39L64 62 81 84H73L58 65 51 47 55 45Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-paper" fill-rule="evenodd" d="M30 70L40 65 36 73 25 77Z M59 66L67 71 72 77 63 73Z"/>
+    <path class="t-light" fill="none" stroke-width="2" d="M45 37H53M36 58H60"/>
+  </g>
+  <g id="accent">
+    <path class="t-a2" fill-rule="evenodd" d="M33 60H64L62 64H30Z"/>
+  </g>
+</svg>

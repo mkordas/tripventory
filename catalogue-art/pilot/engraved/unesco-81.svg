@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="slate,amber">
+  <g id="backdrop">
+    <path class="t-mid" fill="none" stroke-width="1.5" d="M6 81H15M82 81H90M8 87H32M59 87H89M6 70H13M84 70H90"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" fill-rule="evenodd" d="M15 84V46H20V36H24V22L29 10 34 22 38 27V53H44L49 47 55 53H60V32L67 14 74 32V48H80V84Z M26 55V39Q29 32 32 39V55Z M66 52V37Q68 32 70 37V52Z M42 84V74Q42 68 49 64Q56 68 56 74V84Z"/>
+  </g>
+  <g id="detail">
+    <circle class="t-paper" cx="49" cy="57" r="6"/>
+    <circle class="t-mid" cx="49" cy="57" r="3"/>
+    <path class="t-paper" fill="none" stroke-width="1.5" d="M23 60H35M22 64H36M64 60H75M63 64H76M22 70H35M22 75H35M63 70H76M63 75H76M24 30H35"/>
+  </g>
+  <g id="accent">
+    <path class="t-a2" fill-rule="evenodd" d="M42 60H56L54 62H44Z"/>
+  </g>
+</svg>

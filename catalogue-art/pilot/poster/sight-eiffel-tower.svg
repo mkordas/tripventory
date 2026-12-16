@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="slate,copper">
+  <g id="backdrop">
+    <circle class="t-a2" cx="62" cy="34" r="22"/>
+    <path class="t-shade" fill-rule="evenodd" d="M10 83H86V88H10Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" fill-rule="evenodd" d="M45 9H51L55 38 64 59 82 85H65L57 73 48 67 39 73 31 85H14L32 59 41 38Z M42 43H54L48 30Z M35 57H61L48 46Z"/>
+    <path class="t-light" fill-rule="evenodd" d="M45 9H48L44 40 35 60 18 85H14L32 59 41 38Z M48 46L41 57H35Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-mid" fill-rule="evenodd" d="M55 39L64 58 81 84H75L60 66 52 46Z"/>
+    <path class="t-paper" fill-rule="evenodd" d="M25 71L33 66H38L32 74Z M59 66H64L71 73H65Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a2" fill-rule="evenodd" d="M32 58H64L67 63H29Z"/>
+  </g>
+</svg>

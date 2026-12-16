@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="terracotta,ochre">
+  <g id="backdrop">
+    <circle class="t-mid" cx="62" cy="42" r="26"/>
+    <path class="t-shade" fill-rule="evenodd" d="M7 73H89L79 88H16Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" fill-rule="evenodd" d="M9 71V51H16V45H20V40H26V46H31V51H35V62H40V33H43V24H47L50 13 53 24H57V33H60V61H65V53H69V43H73V38H78V45H83V51H87V71Z M45 49H55V38L50 35 45 38Z"/>
+    <path class="t-light" fill-rule="evenodd" d="M9 54H30V71H9Z M42 33H48V71H41Z M66 55H86V71H65Z"/>
+    <path class="t-mid" fill-rule="evenodd" d="M14 49H30V53H10Z M71 47H82V52H67Z M51 51H59V70H51Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-shade" fill-rule="evenodd" d="M15 61H22V67H15Z M24 60H29V67H24Z M71 59H76V66H71Z M79 60H83V66H79Z"/>
+    <path class="t-light" fill="none" stroke-width="2" d="M18 79H45M50 83H76M29 76H56M60 77H83"/>
+  </g>
+  <g id="accent">
+    <path class="t-a1" fill-rule="evenodd" d="M9 69H35V72H9Z M65 69H87V72H65Z"/>
+  </g>
+</svg>

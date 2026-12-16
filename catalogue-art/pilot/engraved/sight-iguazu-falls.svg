@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="teal,forest">
+  <g id="backdrop">
+    <path class="t-mid" fill="none" stroke-width="1.5" d="M6 28L19 24 23 25 31 18 42 23 48 20 63 22 70 18 90 23M8 80Q23 77 34 82T56 82T77 81L90 85M26 88Q46 85 60 88"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" fill-rule="evenodd" d="M9 29Q23 21 43 31Q68 19 87 31L82 57 73 66 74 43 65 50 63 69 55 75 55 54 46 57 45 77 37 78 34 53 26 49 29 70 21 66 13 53Z"/>
+    <path class="t-light" fill-rule="evenodd" d="M10 30Q25 23 43 36Q60 21 86 32L82 40Q64 37 51 51L43 54Q26 42 12 41Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-paper" fill="none" stroke-width="1.5" d="M16 46L19 58M24 47L26 62M37 56L40 71M58 57V67M69 49L66 62M80 44L77 55M22 34Q33 35 42 43M52 43Q63 34 73 34"/>
+  </g>
+  <g id="accent">
+    <path class="t-a1" fill-rule="evenodd" d="M33 76Q50 81 68 73L65 77 45 83 31 80Z"/>
+  </g>
+</svg>
