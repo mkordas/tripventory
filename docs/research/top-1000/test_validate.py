@@ -12,7 +12,7 @@ class ShortlistTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.rows = [[f"site-{i:04d}", f"Site {i}", "USA", "LANDMARK",
-                      f"https://example.org/{i}", "", *[""] * 5]
+                      f"https://example.org/{i}", "", *[""] * 6]
                      for i in range(3000)]
 
     def write(self, candidates=None, reserve=None, shortlist=None):
@@ -40,7 +40,7 @@ class ShortlistTest(unittest.TestCase):
 
     def test_growth_and_capacity(self):
         rows = [[f"site-{i:04d}", f"Site {i}", "USA", "LANDMARK",
-                 f"https://example.org/{i}", "", *[""] * 5]
+                 f"https://example.org/{i}", "", *[""] * 6]
                 for i in range(MAX_SHORTLIST_SIZE + 1)]
         for count in (3001, MAX_SHORTLIST_SIZE):
             with self.subTest(count=count):
@@ -79,11 +79,29 @@ class ShortlistTest(unittest.TestCase):
         self.assertTrue(any("shortlist.tsv: possible duplicate" in e for e in inspect_shortlist(self.root)[0]))
 
     def test_reserve_collision_is_advisory(self):
-        alternative = ["site-3000", "Site 0", "USA", "LANDMARK", "https://example.org/3000", "", *[""] * 5]
+        alternative = ["site-3000", "Site 0", "USA", "LANDMARK", "https://example.org/3000", "", *[""] * 6]
         self.write(candidates=[*self.rows, alternative])
         errors, warnings, *_ = inspect_shortlist(self.root)
         self.assertEqual([], errors)
         self.assertTrue(any("candidates.tsv: possible duplicate" in w for w in warnings))
+
+    def test_tag_contract(self):
+        for tags in ("unknown", "bridge|bridge", "skyscraper|bridge", "bridge|"):
+            with self.subTest(tags=tags):
+                self.rows[0][-1] = tags
+                self.write()
+                self.assertTrue(any("unknown, duplicate or unsorted tags" in e for e in inspect_shortlist(self.root)[0]))
+        for tags in ("", "-", "bridge|engineering"):
+            with self.subTest(tags=tags):
+                self.rows[0][-1] = tags
+                self.write()
+                self.assertEqual([], inspect_shortlist(self.root)[0])
+
+    def test_tag_drift(self):
+        changed = self.rows[0].copy()
+        changed[-1] = "bridge"
+        self.write(shortlist=[changed, *self.rows[1:]])
+        self.assertTrue(any("missing or differs" in e for e in inspect_shortlist(self.root)[0]))
 
     def test_editorial_source_gate(self):
         self.rows[0][4] = "nomination:editorial"

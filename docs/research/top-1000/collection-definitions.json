@@ -1,0 +1,286 @@
+[
+  {
+    "id": "world-top-10-skyscrapers",
+    "name": "Top 10 Iconic Skyscrapers",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "skyscraper"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-observation-towers",
+    "name": "Top 10 Observation Towers",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "observation-tower"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-bridges",
+    "name": "Top 20 Iconic Bridges",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "bridge"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-engineering",
+    "name": "Top 50 Engineering Wonders",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "engineering"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-castles",
+    "name": "Top 50 Castles",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "castle"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-palaces",
+    "name": "Top 25 Palaces",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "palace"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-cathedrals",
+    "name": "Top 25 Cathedrals",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "cathedral"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-mosques",
+    "name": "Top 25 Mosques",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "mosque"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-buddhist-temples",
+    "name": "Top 25 Buddhist Temples",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "buddhist-temple"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-sacred-architecture",
+    "name": "Top 25 Sacred Architecture",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "sacred-architecture"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-archaeology",
+    "name": "Top 50 Archaeological Wonders",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "archaeology"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-geology",
+    "name": "Top 50 Geological Wonders",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "geology"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-beaches",
+    "name": "Top 50 Iconic Beaches",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "beach"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-scenic-roads",
+    "name": "Top 25 Scenic Roads",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "scenic-road"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-scenic-railways",
+    "name": "Top 20 Scenic Railways",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "scenic-railway"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-museums",
+    "name": "Top 50 Museums",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "museum"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-glaciers",
+    "name": "Top 20 Glaciers",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "glacier"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-statues",
+    "name": "Top 20 Monumental Statues",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "monumental-statue"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-waterfalls",
+    "name": "Top 25 Waterfalls",
+    "limit": 25,
+    "filter": {
+      "categories": [
+        "WATERFALL"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-volcanoes",
+    "name": "Top 25 Volcanoes",
+    "limit": 25,
+    "filter": {
+      "categories": [
+        "VOLCANO"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-mountains",
+    "name": "Top 50 Mountain Peaks",
+    "limit": 50,
+    "filter": {
+      "categories": [
+        "PEAK"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-caves",
+    "name": "Top 20 Caves",
+    "limit": 20,
+    "filter": {
+      "categories": [
+        "CAVE"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-canyons",
+    "name": "Top 10 Canyons",
+    "limit": 10,
+    "filter": {
+      "categories": [
+        "CANYON"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-desert-wonders",
+    "name": "Top 25 Desert Wonders",
+    "limit": 25,
+    "filter": {
+      "categories": [
+        "DESERT"
+      ],
+      "tags_any": [
+        "desert-formation"
+      ],
+      "match": "any"
+    }
+  },
+  {
+    "id": "world-top-10",
+    "name": "World Top 10",
+    "limit": 10,
+    "filter": {}
+  },
+  {
+    "id": "world-top-100",
+    "name": "World Top 100",
+    "limit": 100,
+    "filter": {}
+  },
+  {
+    "id": "world-top-500",
+    "name": "World Top 500",
+    "limit": 500,
+    "filter": {}
+  },
+  {
+    "id": "world-top-1000",
+    "name": "World Top 1000",
+    "limit": 1000,
+    "filter": {}
+  },
+  {
+    "id": "world-top-5000",
+    "name": "World Top 5000",
+    "limit": 5000,
+    "filter": {}
+  },
+  {
+    "id": "japan-top-25",
+    "name": "Top 25 Japan",
+    "limit": 25,
+    "filter": {
+      "countries": [
+        "JPN"
+      ]
+    }
+  }
+]

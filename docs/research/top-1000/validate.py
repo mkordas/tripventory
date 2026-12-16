@@ -2,6 +2,7 @@
 """Read-only checks for the editorial candidate pool. Python standard library only."""
 import argparse
 import csv
+import json
 from collections import defaultdict
 from decimal import Decimal
 from pathlib import Path
@@ -10,11 +11,13 @@ import sys
 import unicodedata
 from urllib.parse import urlsplit
 
-FIELDS = "id name countries category source aliases wow unique significance appeal iconic".split()
+FIELDS = "id name countries category source aliases wow unique significance appeal iconic tags".split()
 MAX_SHORTLIST_SIZE = 5000
 WEIGHTS = (30, 25, 20, 15, 10)
 SCORES = {Decimal(i) / 2 for i in range(21)}
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+TAG_DEFINITIONS = json.loads(Path(__file__).with_name("tags.json").read_text(encoding="utf-8"))
+
 
 
 def normalized(value):
@@ -40,7 +43,11 @@ def inspect(path):
             if len(row) != len(FIELDS):
                 errors.append(f"line {line}: expected {len(FIELDS)} fields, got {len(row)}")
                 continue
-            key, name, countries, category, source, aliases, *scores = row
+            key, name, countries, category, source, aliases, *scores, tags = row
+            if tags and tags != "-":
+                values = tags.split("|")
+                if values != sorted(set(values)) or any(t not in TAG_DEFINITIONS for t in values):
+                    errors.append(f"line {line}: unknown, duplicate or unsorted tags")
             if any(value != value.strip() for value in row):
                 errors.append(f"line {line}: surrounding whitespace")
             if not SLUG.fullmatch(key):

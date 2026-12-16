@@ -1,0 +1,71 @@
+"""Deterministic collection generation on synthetic data."""
+import json
+import unittest
+from pathlib import Path
+
+from generate_collections import build, matches, validate_definitions
+
+
+def row(key, tags, score="8", category="LANDMARK", country="USA", source=None):
+    return [key, key, country, category, source or "https://example.org/" + key,
+            "", *([score] * 5), tags]
+
+
+def definition(limit=2, **filters):
+    return {"id": "test-top", "name": "Top test", "limit": limit, "filter": filters}
+
+
+class CollectionsTest(unittest.TestCase):
+    def test_repository_definitions(self):
+        definitions = json.loads(Path(__file__).with_name("collection-definitions.json").read_text())
+        validate_definitions(definitions)
+
+    def test_rank_and_tie_break(self):
+        rows = [row("z", "skyscraper", "9"), row("a", "skyscraper", "9"),
+                row("b", "skyscraper", "8"), row("c", "observation-tower", "10")]
+        d = definition(tags_any=["skyscraper"])
+        result = build(rows, [d], "edition-1")
+        self.assertEqual(result, build(reversed(rows), [d], "edition-1"))
+        self.assertEqual(["a", "z"], [x["id"] for x in result["collections"][0]["members"]])
+        self.assertEqual("ready", result["collections"][0]["status"])
+
+    def test_preview_and_release_gate(self):
+        rows = [row("a", "bridge", ""), row("b", "", "8")]
+        result = build(rows, [definition(tags_any=["bridge"])])
+        self.assertTrue(result["preview"])
+        self.assertEqual(1, result["unclassified"])
+        self.assertEqual(1, result["unscored"])
+        self.assertEqual("incomplete", result["collections"][0]["status"])
+        with self.assertRaises(ValueError):
+            build(rows, [definition()], "edition-1")
+
+    def test_insufficient_members(self):
+        result = build([row("a", "bridge")], [definition(tags_any=["bridge"])], "edition-1")
+        self.assertEqual([], result["collections"][0]["members"])
+        self.assertEqual("incomplete", result["collections"][0]["status"])
+
+    def test_no_tags_and_multiple_memberships(self):
+        rows = [row("a", "bridge|engineering"), row("b", "-")]
+        a = definition(1, tags_any=["bridge"])
+        b = {**definition(1, tags_any=["engineering"]), "id": "second-top"}
+        result = build(rows, [a, b], "edition-1")
+        self.assertEqual([["a"], ["a"]], [[x["id"] for x in c["members"]] for c in result["collections"]])
+
+    def test_geography_and_or_filter(self):
+        f = {"categories": ["DESERT"], "tags_any": ["geology"], "match": "any", "countries": ["USA"]}
+        self.assertTrue(matches(row("a", "geology", country="CAN|USA"), f))
+        self.assertTrue(matches(row("b", "-", category="DESERT"), f))
+        self.assertFalse(matches(row("c", "geology", country="CAN"), f))
+
+    def test_invalid_definition(self):
+        for d in (definition(0), definition(tags_any=["made-up"]), definition(categories=["MOUNTAIN"])):
+            with self.assertRaises(ValueError):
+                validate_definitions([d])
+
+    def test_editorial_source_gate(self):
+        with self.assertRaises(ValueError):
+            build([row("a", "bridge", source="nomination:editorial")], [definition(1)], "edition-1")
+
+
+if __name__ == "__main__":
+    unittest.main()
