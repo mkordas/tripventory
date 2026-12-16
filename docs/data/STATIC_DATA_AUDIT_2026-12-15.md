@@ -452,3 +452,18 @@ Both documented static CSV routes returned HTTP 403 in live CI, including run 49
 - FRS: 314646; https://www.prensa.gob.gt/comunicado/aeropuerto-mundo-maya-esta-listo-para-recibir-los-viajeros-en-temporada-alta
 - SAL: 5200000; https://diario.elmundo.sv/economia/el-aeropuerto-internacional-de-el-salvador-recibio-92163-pasajeros-menos-en-2025
 - Ten newly documented existing rows, 1691/4356 direct-URL coverage (eight primary/operator or government and two secondary sources). All earlier source-bearing rows preserved. Regression tests pin exact stored figures, source and year; full CI and commercial reuse review pending.
+
+## Seventy-first pass: US airport authority calendar-2025 observations
+- Ten existing Wikidata-only rows replaced with airport authority publications, exact calendar-year totals. Six numeric values already matched (OAK, PBI, RIC, RNO, GEG, ILM); four updated (SAV, TYS, GSP, AVL). No existing source-bearing rows changed, no new IATA keys, no enplanement-only values doubled. Source scope remains operator-specific.
+- Visually inspected PDF pages OAK p.1, PBI p.1, RNO p.10, GEG p.4. OAK 4,595,430 enplanements + 4,615,079 deplanements. RNO and GEG independently sum all 12 monthly totals; SAV and ILM sum all 12 months in each direction and reconcile published annual subtotals; GSP published annual directional subtotals reconcile. In total 72 monthly observations checked. AVL press release has a duplicated 'million' after 2,240,877; headline, CEO quotation and about section confirm 2.24 million, not trillions. Exact number interpreted accordingly. CVG secondary report, PSP rounded press release and inaccessible direct DSM release deferred in favor of exact primary sources.
+- OAK: 9210509; https://www.iflyoak.com/wp-content/uploads/2026/07/December-2025-Monthly-Statistical-Report-Revised-Landing-Weight.pdf#page=1
+- PBI: 8657372; https://assets.simpleviewinc.com/simpleview/image/upload/v1/clients/pbi/December_2025_Traffic_Report_c96b1989-c917-4d20-aeb3-0c519402577b.pdf#page=1
+- RIC: 4922994; https://flyrichmond.com/ric-sets-passenger-and-cargo-records-in-2025/
+- RNO: 4912900; https://www.renoairport.com/wp-content/uploads/2025/10/02-12-2026-Board-Agenda_packet-1.pdf#page=10
+- GEG: 4350330; https://business.spokaneairports.net/core/files/business/uploads/files/2-28-2026%20Web%20Stats.pdf#page=4
+- SAV: 4234531; https://savannahairport.com/business/news-and-media/stats/
+- TYS: 3630410; https://flyknoxville.com/reflecting-on-a-record-year-for-air-service-at-tys/
+- GSP: 3043621; https://gspairport.com/statistics/
+- AVL: 2240877; https://www2.flyavl.com/article/asheville-regional-airport-posts-second-highest-year-history-224-million-passengers-2025
+- ILM: 1826994; https://flyilm.com/airport-documents/
+- Direct-URL coverage 1701/4356; baseline advanced to match. Unique keys and preservation of all prior source-bearing observations checked before commit. Added regression test pinning all ten figures, years and source URLs. Full CI and commercial redistribution review pending.

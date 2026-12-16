@@ -1241,4 +1241,28 @@ class AirportPassengerCatalogTest {
         }
         assertEquals(6_295_909L, rows.getValue("KIN").passengers + rows.getValue("MBJ").passengers)
     }
+
+    @Test
+    fun usAirportAuthorityCalendar2025ObservationsRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = listOf(
+            Triple("OAK", 9_210_509L, "https://www.iflyoak.com/wp-content/uploads/2026/07/December-2025-Monthly-Statistical-Report-Revised-Landing-Weight.pdf#page=1"),
+            Triple("PBI", 8_657_372L, "https://assets.simpleviewinc.com/simpleview/image/upload/v1/clients/pbi/December_2025_Traffic_Report_c96b1989-c917-4d20-aeb3-0c519402577b.pdf#page=1"),
+            Triple("RIC", 4_922_994L, "https://flyrichmond.com/ric-sets-passenger-and-cargo-records-in-2025/"),
+            Triple("RNO", 4_912_900L, "https://www.renoairport.com/wp-content/uploads/2025/10/02-12-2026-Board-Agenda_packet-1.pdf#page=10"),
+            Triple("GEG", 4_350_330L, "https://business.spokaneairports.net/core/files/business/uploads/files/2-28-2026%20Web%20Stats.pdf#page=4"),
+            Triple("SAV", 4_234_531L, "https://savannahairport.com/business/news-and-media/stats/"),
+            Triple("TYS", 3_630_410L, "https://flyknoxville.com/reflecting-on-a-record-year-for-air-service-at-tys/"),
+            Triple("GSP", 3_043_621L, "https://gspairport.com/statistics/"),
+            Triple("AVL", 2_240_877L, "https://www2.flyavl.com/article/asheville-regional-airport-posts-second-highest-year-history-224-million-passengers-2025"),
+            Triple("ILM", 1_826_994L, "https://flyilm.com/airport-documents/")
+        )
+        expected.forEach { (code, passengers, source) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals(source, row.source, code)
+        }
+    }
 }
