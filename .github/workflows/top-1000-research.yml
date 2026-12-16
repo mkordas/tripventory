@@ -6,6 +6,9 @@ on:
       - 'docs/research/top-1000/**'
       - 'backend/src/main/resources/catalogue/sets/**'
       - 'backend/src/main/resources/catalogue/attraction-achievements.tsv'
+      - 'backend/src/main/resources/catalogue/attraction-achievements-i18n/**'
+      - 'backend/src/main/resources/catalogue/sets-i18n/**'
+      - 'scripts/serial-component-candidates.json'
       - '.github/workflows/top-1000-research.yml'
   push:
     branches: [main]
@@ -13,6 +16,9 @@ on:
       - 'docs/research/top-1000/**'
       - 'backend/src/main/resources/catalogue/sets/**'
       - 'backend/src/main/resources/catalogue/attraction-achievements.tsv'
+      - 'backend/src/main/resources/catalogue/attraction-achievements-i18n/**'
+      - 'backend/src/main/resources/catalogue/sets-i18n/**'
+      - 'scripts/serial-component-candidates.json'
       - '.github/workflows/top-1000-research.yml'
 permissions:
   contents: read

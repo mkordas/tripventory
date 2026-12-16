@@ -9,7 +9,7 @@ CAT = ROOT.parents[2] / "backend/src/main/resources/catalogue"
 
 def rows(path):
     with path.open(encoding="utf-8", newline="") as stream:
-        return list(csv.DictReader(stream, delimiter="\t"))
+        return list(csv.DictReader((line for line in stream if not line.startswith("#")), delimiter="\t"))
 
 def validate(root=ROOT, catalogue=CAT):
     pool = {r["id"]: r for name in ("candidates.tsv", "reserve.tsv") for r in rows(root / name)}
