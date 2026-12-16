@@ -46,7 +46,11 @@ internal fun RoadTripQueuedRow(item: QueuedPastTrip, strings: UiStrings, onDisca
                 Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
-                    strings.text(if (conflict) UiTextWorld.ROAD_QUEUED_CONFLICT else UiTextWorld.ROAD_QUEUED_WAITING),
+                    if (conflict) {
+                        offlineConflictDetailMessage(item.conflictMessage, strings.text(UiTextWorld.ROAD_QUEUED_CONFLICT))
+                    } else {
+                        strings.text(UiTextWorld.ROAD_QUEUED_WAITING)
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = if (conflict) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                     modifier = Modifier.testTag("road-trip-queued-status")
