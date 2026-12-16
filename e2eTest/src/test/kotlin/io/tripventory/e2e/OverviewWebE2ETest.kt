@@ -820,9 +820,17 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val factsToggle = page.locator("#overview-country-facts-toggle")
         val facts = page.locator("#overview-country-facts-toggle-content")
         assertEquals(0, facts.count(), "Secondary country facts start collapsed")
+        val card = page.locator("#overview-country-panel")
         if (evidenceRequested("country-card-summary-wide")) {
-            page.locator("#overview-country-name").scrollComposeIntoView()
+            card.scrollComposeIntoView()
             captureEvidence("country-card-summary-wide")
+        }
+        if (evidenceRequested("country-card-summary-phone")) {
+            val wide = checkNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            card.scrollComposeIntoView(bottomInset = 160.0)
+            captureEvidence("country-card-summary-phone")
+            page.setViewportSize(wide.width, wide.height)
         }
         factsToggle.clickComposeInMainList()
         facts.waitFor()

@@ -280,11 +280,24 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val toggle = page.locator("#world-set-toggle-unesco-heritage")
         toggle.waitFor()
         assertThat(mixed).hasCount(0)
+        val card = page.locator("#world-set-unesco-heritage")
         if (evidenceRequested("unesco-summary-wide")) {
-            toggle.scrollComposeIntoView()
+            card.scrollComposeIntoView()
             captureEvidence("unesco-summary-wide")
         }
-        toggle.clickComposeInMainList()
+        if (evidenceRequested("unesco-summary-phone") || evidenceRequested("unesco-expanded-phone")) {
+            val wide = checkNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            card.scrollComposeIntoView(bottomInset = 160.0)
+            captureEvidence("unesco-summary-phone")
+            toggle.clickComposeInMainList()
+            mixed.waitFor()
+            card.scrollComposeIntoView(bottomInset = 160.0)
+            captureEvidence("unesco-expanded-phone")
+            page.setViewportSize(wide.width, wide.height)
+        } else {
+            toggle.clickComposeInMainList()
+        }
         mixed.waitFor()
         mixed.scrollComposeIntoView()
         captureEvidence("unesco-collection-desktop")

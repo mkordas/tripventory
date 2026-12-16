@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.border
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -51,6 +52,7 @@ import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.CountryStatus
 import io.tripventory.shared.domain.TravelSafety
+import io.tripventory.shared.domain.RarityTier
 
 /** What the card offers below the country's facts. */
 internal sealed interface CountryCardActions {
@@ -100,34 +102,38 @@ internal fun CountryInfoCard(
     val rarity = CountryRarity.of(country.annualVisitors)
     val accent = rarity?.accent() ?: MaterialTheme.colorScheme.outline
     val shape = RoundedCornerShape(22.dp)
-    // A still outer glow in the rarity colour, drawn as fading rings: the rarer the country, the stronger it is. It never moves.
-    val glow = rarity?.tier.glow()
+    val tier = rarity?.tier
+    val highlighted = tier != null && tier != RarityTier.COMMON
+    val glow = tier.glow()
     // The glow breathes: the rarer the country, the faster and deeper. The value is read while drawing, so the card is not recomposed.
-    val breath = androidx.compose.animation.core.rememberInfiniteTransition().animateFloat(
+    val breath = if (highlighted) androidx.compose.animation.core.rememberInfiniteTransition().animateFloat(
         initialValue = 0f, targetValue = 1f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
             androidx.compose.animation.core.tween(glow.breathMillis, easing = androidx.compose.animation.core.FastOutSlowInEasing),
             androidx.compose.animation.core.RepeatMode.Reverse
         )
-    )
+    ) else null
     Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
+        border = BorderStroke(if (highlighted) 1.5.dp else 1.dp,
+            if (highlighted) accent.copy(alpha = 0.55f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
         modifier = modifier.fillMaxWidth().drawBehind {
-            val pulse = 1f - glow.depth * (1f - breath.value)
-            drawGlow(accent, glow.strength * pulse, 22.dp.toPx(), (10f + 6f * pulse).dp.toPx())
+            if (breath != null) {
+                val pulse = 1f - glow.depth * (1f - breath.value)
+                drawGlow(accent, glow.strength * pulse, 22.dp.toPx(), (10f + 6f * pulse).dp.toPx())
+            }
         }
             .testTag("overview-country-panel")
     ) {
-        Column(Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0.0f)))).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = if (highlighted) 0.12f else 0.035f), accent.copy(alpha = 0.0f)))).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(
                     Modifier.size(width = 64.dp, height = 52.dp).clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center
                 ) { CountryFlag(country, Modifier.size(width = 36.dp, height = 24.dp)) }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                         Text(country.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("overview-country-name"))
                         if (visits >= 2) Text(
                             "×$visits", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accent,
@@ -135,12 +141,16 @@ internal fun CountryInfoCard(
                                 .testTag("overview-country-visits")
                         )
                     }
+                    if (dependentOf != null && CountryStatus.DEPENDENT in CountryStatus.of(country.categoryCodes)) {
+                        Text(strings.text(UiTextWorld.OVERVIEW_DEPENDENT_OF, dependentOf), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (rarity != null) RarityBadge(rarity.tier)
                         StatusPill(visited = country.visited, onMapOtherYear = notVisitedInYear != null, strings = strings)
                     }
                 }
-                TextButton(onClick = onClose, modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
+                TextButton(onClick = onClose, modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
             }
             TravelSafety.of(country.safetyLevel)?.let { TravelSafetyBadge(it) }
             if (notVisitedInYear != null) {
@@ -171,9 +181,9 @@ internal fun CountryInfoCard(
                         // Hovering (or tapping) a status label explains it right in the card; a floating tooltip layer froze the web build.
                         if (explains) LaunchedEffect(hovered) { if (hovered) explained = status else if (explained == status) explained = null }
                         Text(
-                            if (status == CountryStatus.DEPENDENT && dependentOf != null) strings.text(UiTextWorld.OVERVIEW_DEPENDENT_OF, dependentOf) else strings.text(status.labelKey()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            strings.text(status.labelKey()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
-                                .then(if (explains) Modifier.hoverable(interaction).clickable(interactionSource = interaction, indication = null) { explained = if (explained == status) null else status } else Modifier)
+                                .then(if (explains) Modifier.heightIn(min = 48.dp).hoverable(interaction).clickable(interactionSource = interaction, indication = null) { explained = if (explained == status) null else status } else Modifier)
                                 .padding(horizontal = 10.dp, vertical = 3.dp).testTag("overview-country-status")
                         )
                     }

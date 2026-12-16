@@ -11,6 +11,22 @@
     [
       "unesco-summary-wide",
       "desktop"
+    ],
+    [
+      "country-card-summary-phone",
+      "mobile"
+    ],
+    [
+      "rarest-airport-expanded-phone",
+      "mobile"
+    ],
+    [
+      "unesco-summary-phone",
+      "mobile"
+    ],
+    [
+      "unesco-expanded-phone",
+      "mobile"
     ]
   ],
   "paths": []

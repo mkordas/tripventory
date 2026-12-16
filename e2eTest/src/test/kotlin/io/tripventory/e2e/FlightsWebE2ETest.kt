@@ -90,14 +90,26 @@ class FlightsWebE2ETest : WebE2ESupport() {
         state.waitFor()
         assertEquals("Visited by air", state.innerText())
         assertEquals(0, counts.count(), "Detailed counters start collapsed")
+        val card = page.locator("#airport-card-KRK")
+        val methodToggle = page.locator("#rarest-airport-method-toggle")
+        val method = page.locator("#rarest-airport-method")
+        assertEquals(0, method.count(), "Ranking explanation starts collapsed")
+        methodToggle.clickCompose(bottomInset = 160.0)
+        method.waitFor()
+        methodToggle.clickCompose(bottomInset = 160.0)
+        method.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         if (evidenceRequested("rarest-airport-summary-phone")) {
-            state.scrollComposeIntoView(bottomInset = 112.0)
+            card.scrollComposeIntoView(bottomInset = 160.0)
             captureEvidence("rarest-airport-summary-phone")
         }
         toggle.clickCompose(bottomInset = 112.0)
         counts.waitFor()
         assertEquals(1, state.count(), "Expansion must not duplicate collector state")
         assertTrue(counts.innerText().contains("Take-offs 1"))
+        if (evidenceRequested("rarest-airport-expanded-phone")) {
+            card.scrollComposeIntoView(bottomInset = 160.0)
+            captureEvidence("rarest-airport-expanded-phone")
+        }
         toggle.clickCompose(bottomInset = 112.0)
         counts.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         state.waitFor()

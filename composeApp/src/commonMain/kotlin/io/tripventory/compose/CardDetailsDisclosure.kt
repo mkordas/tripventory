@@ -3,6 +3,7 @@ package io.tripventory.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -43,6 +44,7 @@ internal fun CardDetailsDisclosure(
                 focus.clearFocus(force = true)
                 expanded = !expanded
             },
+            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag).semantics {
                 stateDescription = strings.text(if (expanded) UiTextWorld.OVERVIEW_FLAGS_SHOW_LESS else UiTextEntity.SET_SHOW_MORE)
             }

@@ -1,14 +1,21 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -20,9 +27,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportCounters
@@ -49,45 +61,83 @@ internal fun RarestVisitedAirportsPanel(
         rows = RarestVisitedAirports.top(airports, loadVisitedAirportIds(airports, readCache, outbox))
     }
     val list = rows ?: return
+    val focus = LocalFocusManager.current
+    var showMethod by remember { mutableStateOf(false) }
     Card(
         modifier = Modifier.fillMaxWidth().testTag("rarest-visited-airports"),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(strings.text(UiTextWorld.RAREST_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiTextWorld.RAREST_INTRO), style = MaterialTheme.typography.bodySmall)
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(strings.text(UiTextWorld.RAREST_TITLE), style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                IconButton(
+                    onClick = { focus.clearFocus(force = true); showMethod = !showMethod },
+                    modifier = Modifier.size(48.dp).testTag("rarest-airport-method-toggle").semantics {
+                        stateDescription = strings.text(if (showMethod) UiTextWorld.OVERVIEW_FLAGS_SHOW_LESS else UiTextEntity.SET_SHOW_MORE)
+                    }
+                ) {
+                    Icon(Icons.Filled.Info, contentDescription = strings.text(UiTextSightAchievements.DETAILS),
+                        tint = if (showMethod) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (showMethod) Text(strings.text(UiTextWorld.RAREST_INTRO), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("rarest-airport-method"))
             if (list.isEmpty()) Text(strings.text(UiTextWorld.RAREST_EMPTY), style = MaterialTheme.typography.bodyMedium)
             list.forEach { airport ->
-                // 16 dp of space around each card holds its glow.
-                AirportRarityCard(airport, Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("${airport.iataCode} · ${airport.name}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        AirportRarityBadge(airport)
-                    }
-                    Text(listOfNotNull(airport.cityName, airport.countryName).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-                    Text(strings.passengersLine(airport.annualPassengers ?: 0, airport.passengersYear), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    val personal = counters[airport.geoEntityId]
-                    val state = personal?.state
-                    state?.let {
-                        Text(strings.collectorStateLabel(it), style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.testTag("airport-collector-state-${airport.iataCode}"))
-                    }
-                    CardDetailsDisclosure(airport.geoEntityId, "rarest-airport-details-${airport.iataCode}") {
-                        // The canonical state is already visible above; do not render it a second time.
-                        AirportCollectorDetails(airport, counters = null)
-                        if (personal != null && state != null) {
-                            Text(
-                                strings.text(UiTextAviation.AIRPORT_COLLECTOR_COUNTS, personal.flownTakeoffs, personal.qualifyingStayLandings, personal.transitLandings, personal.groundVisits),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.testTag("rarest-airport-counts-${airport.iataCode}")
-                            )
+                androidx.compose.runtime.key(airport.geoEntityId) {
+                    RarestAirportCard(airport) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(airport.iataCode, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            AirportRarityBadge(airport)
+                        }
+                        Text(airport.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        val location = listOfNotNull(airport.cityName, airport.countryName).distinct().joinToString(" · ")
+                        if (location.isNotBlank()) Text(location, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        airport.annualPassengers?.let { passengers ->
+                            Text(strings.passengersLine(passengers, airport.passengersYear), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        val personal = counters[airport.geoEntityId]
+                        val state = personal?.state
+                        state?.let {
+                            Text(strings.collectorStateLabel(it), style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("airport-collector-state-${airport.iataCode}"))
+                        }
+                        CardDetailsDisclosure(airport.geoEntityId, "rarest-airport-details-${airport.iataCode}") {
+                            // The canonical state is already visible above; do not render it a second time.
+                            AirportCollectorDetails(airport, counters = null)
+                            if (personal != null && state != null) {
+                                Text(
+                                    strings.text(UiTextAviation.AIRPORT_COLLECTOR_COUNTS, personal.flownTakeoffs, personal.qualifyingStayLandings, personal.transitLandings, personal.groundVisits),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.testTag("rarest-airport-counts-${airport.iataCode}")
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/** Common is deliberately quiet; a rare collection item earns the existing tier-coloured frame. */
+@Composable
+private fun RarestAirportCard(airport: AirportSnapshotEntryDto, content: @Composable () -> Unit) {
+    val rarity = airport.displayRarity()
+    if (rarity.tier == RarityTier.COMMON && !rarity.isVaulted) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().testTag("airport-card-${airport.iataCode}"),
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        ) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) { content() }
+        }
+    } else {
+        AirportRarityCard(airport, Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), compact = true, content = content)
     }
 }

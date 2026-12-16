@@ -78,7 +78,7 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val tint = if (ui.counted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(tint.copy(alpha = 0.08f)).padding(horizontal = 12.dp, vertical = 8.dp).testTag("overview-country-definition"),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.045f)).padding(horizontal = 10.dp, vertical = 4.dp).testTag("overview-country-definition"),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -99,7 +99,7 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
                             AssistChip(
                                 onClick = { focus.clearFocus(force = true); ui.onApply(option.action) }, enabled = !ui.busy,
                                 label = { Text(option.label, style = MaterialTheme.typography.labelMedium) },
-                                modifier = Modifier.testTag("overview-country-definition-${option.action.kind.name.lowercase()}")
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("overview-country-definition-${option.action.kind.name.lowercase()}")
                             )
                             // Which territories a change touches: a small link next to its chip and a short scrolling list (no floating
                             // tooltip layer, which crashed the web build).
