@@ -4116,7 +4116,7 @@ rangitoto-island-lava-caves	Rangitoto Island Lava Caves	NZL	NATURAL_SITE	nominat
 rani-ki-vav	Rani ki Vav	IND	LANDMARK	https://whc.unesco.org/en/list/922/							water-infrastructure
 ranomafana-national-park	Ranomafana National Park	MDG	PARK	nomination:editorial							national-park|primate-watching
 ranthambore	Ranthambore National Park	IND	PARK	catalogue:ranthambore							national-park|safari-site
-raouche-pigeon-rocks	Raouché Pigeon Rocks	LBN	NATURAL_SITE	nomination:editorial							natural-arch
+raouche-pigeon-rocks	Raouché Pigeon Rocks	LBN	NATURAL_SITE	nomination:editorial	Raouché Rocks|Pigeon Rocks (Beirut)						natural-arch
 rapa-iti-bay-of-ahurei	Rapa Iti Bay of Ahurei	PYF	NATURAL_SITE	nomination:editorial							bay
 rapa-nui-ahu-tongariki	Ahu Tongariki	CHL	LANDMARK	https://whc.unesco.org/en/list/715/							rapa-nui-heritage
 rapa-nui-rano-raraku	Rano Raraku Moai Quarry	CHL	LANDMARK	https://whc.unesco.org/en/list/715/							rapa-nui-heritage
@@ -4134,7 +4134,7 @@ rawanduz-canyon	Rawanduz Canyon	IRQ	CANYON	nomination:editorial							canyon
 rawhiti-cave	Rawhiti Cave	NZL	NATURAL_SITE	nomination:editorial							cave
 rayen-citadel	Rayen Citadel	IRN	LANDMARK	nomination:editorial							fortress
 razorback-track	Razorback Track	AUS	NATURAL_SITE	nomination:editorial							scenic-trail
-reach-falls	Reach Falls	JAM	WATERFALL	nomination:editorial							waterfall
+reach-falls	Reach Falls	JAM	WATERFALL	nomination:editorial	Reach Falls (Portland Parish)						waterfall
 recherche-archipelago	Recherche Archipelago	AUS	NATURAL_SITE	nomination:editorial							archipelago
 red-fort-delhi	Red Fort Delhi	IND	LANDMARK	nomination:editorial							fortress
 red-lotus-lake-udon-thani	Red Lotus Lake Udon Thani	THA	NATURAL_SITE	nomination:editorial							lake|unusual-water-colour
@@ -4159,13 +4159,13 @@ ribat-of-monastir	Ribat of Monastir	TUN	LANDMARK	nomination:editorial							fort
 richard-serra-east-west-west-east	Richard Serra East-West West-East	QAT	LANDMARK	nomination:editorial							monumental-statue
 richat-structure	Richat Structure	MRT	NATURAL_SITE	nomination:editorial							rock-formation
 richtersveld-transfrontier-park	Richtersveld Transfrontier Park	ZAF	NATURAL_SITE	nomination:editorial							protected-area
-riga-art-nouveau-district	Riga Art Nouveau District	LVA	LANDMARK	nomination:editorial							architecture
+riga-art-nouveau-district	Riga Art Nouveau District	LVA	LANDMARK	https://www.liveriga.com/en/1582-art-nouveau-museum	Art Nouveau Quarter|Alberta iela						architecture
 riisitunturi	Riisitunturi	FIN	PARK	https://www.luontoon.fi/en/articles/seasonal-cycle-of-hiking-conditions-in-northern-finland							national-park
 rijksmuseum	Rijksmuseum	NLD	LANDMARK	nomination:editorial							art-museum
 rimatara-parakeet-habitat	Rimatara Parakeet Habitat	PYF	NATURAL_SITE	nomination:editorial							birdwatching
 rinca-island-dragon-habitat	Rinca Island Dragon Habitat	IDN	NATURAL_SITE	nomination:editorial							terrestrial-wildlife
 rio-camuy-cave-park	Río Camuy Cave Park	PRI	CAVE	nomination:editorial							cave
-rio-celeste	Rio Celeste	CRI	NATURAL_SITE	nomination:editorial							unusual-water-colour
+rio-celeste	Rio Celeste	CRI	NATURAL_SITE	nomination:editorial	Río Celeste|Catarata Río Celeste						unusual-water-colour
 rio-claro-canyon	Río Claro Canyon	COL	NATURAL_SITE	nomination:editorial							canyon
 rio-dulce-canyon	Río Dulce Canyon	GTM	CANYON	nomination:editorial							canyon
 rio-frio-cave	Rio Frio Cave	BLZ	CAVE	nomination:editorial							cave
@@ -4194,7 +4194,7 @@ robertsport-beaches	Robertsport Beaches	LBR	NATURAL_SITE	nomination:editorial			
 roche-ecrite	Roche Écrite	REU	NATURAL_SITE	nomination:editorial							mountain-peak
 rochester-falls	Rochester Falls	MUS	NATURAL_SITE	nomination:editorial							waterfall
 rock-of-cashel	Rock of Cashel	IRL	LANDMARK	https://heritageireland.ie/visit/places-to-visit/the-rock-of-cashel/							sacred-architecture
-rock-of-gibraltar	Rock of Gibraltar	GIB	LANDMARK	https://www.visitgibraltar.gi/see-and-do/gibraltar-nature-reserve-upper-rock							rock-formation
+rock-of-gibraltar	Rock of Gibraltar	GIB	NATURAL_SITE	https://www.visitgibraltar.gi/see-and-do/gibraltar-nature-reserve-upper-rock							rock-formation
 rocky-cape-national-park	Rocky Cape National Park	AUS	NATURAL_SITE	nomination:editorial							national-park
 rocky-mountain-national-park	Rocky Mountain National Park	USA	PARK	https://www.nps.gov/romo/index.htm							national-park
 rodrigues-francois-leguat-giant-tortoise-reserve	Rodrigues François Leguat Giant Tortoise Reserve	MUS	NATURAL_SITE	nomination:editorial							terrestrial-wildlife
@@ -4235,7 +4235,7 @@ ruacana-falls	Ruacana Falls	NAM	NATURAL_SITE	nomination:editorial							waterfal
 ruaha-national-park	Ruaha National Park	TZA	PARK	https://www.tanzaniaparks.go.tz/tourism/visitor-information/tariff							national-park|safari-site
 ruakuri-cave	Ruakuri Cave	NZL	NATURAL_SITE	nomination:editorial							cave
 rubiah-island	Rubiah Island	IDN	NATURAL_SITE	nomination:editorial							island-landscape
-rubjerg-knude-lighthouse	Rubjerg Knude Lighthouse	DNK	NATURAL_SITE	nomination:editorial							lighthouse
+rubjerg-knude-lighthouse	Rubjerg Knude Lighthouse	DNK	LANDMARK	nomination:editorial							lighthouse
 rugen	Rügen	DEU	ISLAND	catalogue:rugen							
 rugova-canyon	Rugova Canyon	XKX	CANYON	nomination:editorial							canyon
 ruins-of-st-paul-s	Ruins of St Paul's	MAC	LANDMARK	nomination:editorial							church
@@ -4264,7 +4264,7 @@ sabratha	Sabratha	LBY	NATURAL_SITE	https://whc.unesco.org/en/list/184/							anc
 sabratha-theatre	Sabratha Theatre	LBY	LANDMARK	nomination:editorial							ancient-rome|ancient-theatre
 sabtang-island-stone-villages	Sabtang Island Stone Villages	PHL	NATURAL_SITE	nomination:editorial							historic-village
 sadu-house	Sadu House	KWT	LANDMARK	nomination:editorial							architecture|history-museum
-sagada-hanging-coffins	Sagada Hanging Coffins	PHL	NATURAL_SITE	nomination:editorial							archaeological-tomb
+sagada-hanging-coffins	Sagada Hanging Coffins	PHL	LANDMARK	nomination:editorial							archaeological-tomb
 sagaing-hill-pagodas	Sagaing Hill Pagodas	MMR	LANDMARK	nomination:editorial							pagoda
 sagarmatha	Sagarmatha National Park	NPL	PARK	catalogue:sagarmatha							national-park
 sagay-marine-reserve	Sagay Marine Reserve	PHL	NATURAL_SITE	nomination:editorial							marine-protected-area
@@ -4273,7 +4273,7 @@ sagrada-familia	Sagrada Família	ESP	LANDMARK	catalogue:sagrada-familia							ba
 saguaro-signal-hill	Signal Hill, Saguaro	USA	NATURAL_SITE	https://www.nps.gov/places/signal-hill.htm							natural-viewpoint
 sahara	Sahara	DZA|EGY|ESH|LBY|MAR|MLI|MRT|NER|SDN|TCD|TUN	DESERT	catalogue:sahara							desert-landscape
 saigon-central-post-office	Saigon Central Post Office	VNM	LANDMARK	nomination:editorial							civic-building
-saimaluu-tash-petroglyphs	Saimaluu Tash Petroglyphs	KGZ	LANDMARK	nomination:editorial							petroglyph-site
+saimaluu-tash-petroglyphs	Saimaluu Tash Petroglyphs	KGZ	LANDMARK	https://whc.unesco.org/en/tentativelists/1512/	Saimaly-Tash|Saymaluu-Tash						petroglyph-site
 saint-basil-s-cathedral	Saint Basil's Cathedral	RUS	LANDMARK	nomination:editorial							cathedral
 saint-catherine-monastery	Saint Catherine Monastery	EGY	LANDMARK	https://whc.unesco.org/en/list/954/							monastery
 saint-catherine-s-monastery	Saint Catherine's Monastery	EGY	LANDMARK	nomination:editorial							monastery
@@ -4284,7 +4284,7 @@ saint-helena-whale-shark-waters	Saint Helena Whale Shark Waters	SHN	NATURAL_SITE
 saint-isaac-s-cathedral	Saint Isaac's Cathedral	RUS	LANDMARK	nomination:editorial							cathedral
 saint-louis-faidherbe-bridge	Saint Louis Faidherbe Bridge	SEN	LANDMARK	nomination:editorial							bridge
 saint-lucia	Saint Lucia	LCA	ISLAND	catalogue:saint-lucia							
-saint-peter-and-paul-cathedral-paramaribo	Saint Peter and Paul Cathedral Paramaribo	SUR	LANDMARK	nomination:editorial							cathedral
+saint-peter-and-paul-cathedral-paramaribo	Saint Peter and Paul Cathedral Paramaribo	SUR	LANDMARK	nomination:editorial	Cathedral-Basilica of Saints Peter and Paul|Saint Peter and Paul Cathedral, Paramaribo						cathedral
 saint-sophia-cathedral-kyiv	Saint Sophia Cathedral Kyiv	UKR	LANDMARK	https://whc.unesco.org/en/list/527/							cathedral
 sainte-anne-marine-national-park	Sainte Anne Marine National Park	SYC	NATURAL_SITE	nomination:editorial							national-park
 sainte-luce-forest	Sainte Luce Forest	MDG	NATURAL_SITE	nomination:editorial							forest
@@ -4292,7 +4292,7 @@ sainte-marie-whale-waters	Sainte Marie Whale Waters	MDG	NATURAL_SITE	nomination:
 saipan-grotto	Saipan Grotto	MNP	NATURAL_SITE	nomination:editorial							cave|dive-site
 saiwa-swamp-national-park	Saiwa Swamp National Park	KEN	NATURAL_SITE	nomination:editorial							national-park
 sajama-national-park	Sajama National Park	BOL	PARK	nomination:editorial							mountain-landform|national-park
-saksun-lagoon	Saksun Lagoon	FRO	NATURAL_SITE	nomination:editorial							lagoon
+saksun-lagoon	Saksun Lagoon	FRO	NATURAL_SITE	nomination:editorial	Pollur|Saksun Lagoon						lagoon
 sal-pedra-de-lume-salt-crater	Sal Pedra de Lume Salt Crater	CPV	NATURAL_SITE	nomination:editorial							saltworks|volcanic-crater
 sal-shark-bay	Sal Shark Bay	CPV	NATURAL_SITE	nomination:editorial							shark-watching
 sal-uopa-waterfall	Sal uopa Waterfall	IDN	NATURAL_SITE	nomination:editorial							waterfall
@@ -4304,9 +4304,9 @@ salar-de-uyuni	Salar de Uyuni	BOL	NATURAL_SITE	catalogue:salar-de-uyuni							sa
 saleaula-lava-fields	Saleaula Lava Fields	WSM	NATURAL_SITE	nomination:editorial							volcanic-landform
 saleh-bay-whale-sharks	Saleh Bay Whale Sharks	IDN	NATURAL_SITE	nomination:editorial							whale-shark-watching
 saleman-bay	Saleman Bay	IDN	NATURAL_SITE	nomination:editorial							bay
-salinas-grandes-jujuy	Salinas Grandes Jujuy	ARG	NATURAL_SITE	nomination:editorial							salt-flat
+salinas-grandes-jujuy	Salinas Grandes Jujuy	ARG	NATURAL_SITE	nomination:editorial	Salinas Grandes (Jujuy and Salta)						salt-flat
 saline-beach	Saline Beach	BLM	NATURAL_SITE	nomination:editorial							beach
-salisbury-plain-king-penguins	Salisbury Plain King Penguins	SGS	NATURAL_SITE	nomination:editorial							penguin-colony
+salisbury-plain-king-penguins	Salisbury Plain King Penguins	SGS	NATURAL_SITE	https://gov.gs/wp-content/uploads/2022/10/Salisbury-Plain.pdf							penguin-colony
 saloum-delta	Saloum Delta	SEN	NATURAL_SITE	https://whc.unesco.org/en/list/1359/							water-feature|wetland
 salt-cathedral-of-zipaquira	Salt Cathedral of Zipaquira	COL	LANDMARK	nomination:editorial	Zipaquirá Salt Cathedral						cathedral
 salt-cay-whale-waters	Salt Cay Whale Waters	TCA	NATURAL_SITE	nomination:editorial							whale-watching
@@ -4332,7 +4332,7 @@ san-agustin-church-manila	San Agustin Church Manila	PHL	LANDMARK	nomination:edit
 san-blas-guna-yala-islands	San Blas Guna Yala Islands	PAN	NATURAL_SITE	nomination:editorial							archipelago
 san-blas-islands	San Blas Islands	PAN	ISLAND	nomination:editorial	San Blas Guna Yala Islands						archipelago
 san-miguel-de-allende-historic-centre	San Miguel de Allende Historic Centre	MEX	LANDMARK	https://whc.unesco.org/en/list/1274/							historic-quarter
-san-rafael-glacier	San Rafael Glacier	CHL	NATURAL_SITE	nomination:editorial							glacier
+san-rafael-glacier	San Rafael Glacier	CHL	NATURAL_SITE	https://science.nasa.gov/photojournal/space-radar-image-of-san-rafael-glacier-chile/							glacier
 san-vicente-long-beach	San Vicente Long Beach	PHL	NATURAL_SITE	nomination:editorial							beach
 sanahin-monastery	Sanahin Monastery	ARM	LANDMARK	https://whc.unesco.org/en/list/777/							monastery
 sanchi-stupa	Sanchi Stupa	IND	LANDMARK	https://whc.unesco.org/en/list/524/							buddhist-temple
@@ -4346,17 +4346,17 @@ sanganeb-marine-national-park	Sanganeb Atoll	SDN	NATURAL_SITE	https://whc.unesco
 sangardak-waterfall	Sangardak Waterfall	UZB	NATURAL_SITE	nomination:editorial							waterfall
 sangay-volcano	Sangay Volcano	ECU	NATURAL_SITE	nomination:editorial							volcanic-landform
 sangti-valley	Sangti Valley	IND	NATURAL_SITE	nomination:editorial							valley
-sani-pass	Sani Pass	LSO	NATURAL_SITE	nomination:editorial							mountain-pass
+sani-pass	Sani Pass	LSO|ZAF	NATURAL_SITE	nomination:editorial							mountain-pass
 sani-top-lesotho	Sani Top Lesotho	LSO	NATURAL_SITE	nomination:editorial							mountain-pass
 sanssouci-palace	Sanssouci Palace	DEU	LANDMARK	https://whc.unesco.org/en/list/532/							palace
-santa-ana-volcano	Santa Ana Volcano	SLV	NATURAL_SITE	https://volcano.si.edu/volcanolist_holocene.cfm							volcanic-landform
+santa-ana-volcano	Santa Ana Volcano	SLV	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							volcanic-landform
 santa-catalina-reef	Santa Catalina Reef	PAN	NATURAL_SITE	nomination:editorial							coral-reef
 santa-claus-village	Santa Claus Village	FIN	LANDMARK	nomination:editorial							recreation-site
 santa-elena-cloud-forest	Santa Elena Cloud Forest	CRI	NATURAL_SITE	nomination:editorial							forest
 santa-isabel-island	Santa Isabel Island	SLB	NATURAL_SITE	nomination:editorial							island-landscape
 santa-maria-beach-sal	Santa Maria Beach Sal	CPV	NATURAL_SITE	nomination:editorial							beach
 santa-maria-church-ilocos	Santa Maria Church Ilocos	PHL	LANDMARK	nomination:editorial							church
-santa-maria-santiaguito	Santa María Santiaguito	GTM	NATURAL_SITE	nomination:editorial							volcanic-landform
+santa-maria-santiaguito	Santiaguito Lava Domes	GTM	VOLCANO	https://volcano.si.edu/volcano.cfm?vn=342030	Santa María Santiaguito|Santiaguito						volcanic-landform
 santa-rosa-national-park	Santa Rosa National Park	CRI	PARK	https://www.sinac.go.cr/ES/turismo/Paginas/parquesnacionales.aspx							national-park
 santiago-de-compostela-cathedral	Santiago de Compostela Cathedral	ESP	LANDMARK	https://whc.unesco.org/en/list/347/							cathedral
 santiago-serra-malagueta	Santiago Serra Malagueta	CPV	NATURAL_SITE	nomination:editorial							mountain-landform
@@ -4383,7 +4383,7 @@ sardinia	Sardinia	ITA	ISLAND	catalogue:sardinia
 sarek-rapadalen	Sarek Rapadalen	SWE	NATURAL_SITE	nomination:editorial							valley
 sark-la-coupee	Sark La Coupée	GGY	LANDMARK	nomination:editorial							coastal-landscape|scenic-trail
 sarnath	Sarnath	IND	NATURAL_SITE	nomination:editorial							buddhist-temple|stupa
-sary-mogol-tulpar-kul	Sary Mogol Tulpar Kul	KGZ	NATURAL_SITE	nomination:editorial							lake
+sary-mogol-tulpar-kul	Sary Mogol Tulpar Kul	KGZ	NATURAL_SITE	nomination:editorial	Tulpar-Kul|Tulpar-Köl						lake
 sas-bahu-temple	Sas Bahu Temple	IND	LANDMARK	nomination:editorial							hindu-temple
 sasak-sade-village-lombok	Sasak Sade Village Lombok	IDN	LANDMARK	nomination:editorial							historic-village
 satonda-crater-lake	Satonda Crater Lake	IDN	NATURAL_SITE	nomination:editorial							lake
@@ -4398,7 +4398,7 @@ sawa-i-lau-caves	Sawa-i-Lau Caves	FJI	NATURAL_SITE	nomination:editorial							ca
 saziley-marine-park	Saziley Marine Park	MYT	NATURAL_SITE	nomination:editorial							marine-protected-area
 sbeitla-roman-ruins	Sbeitla Roman Ruins	TUN	LANDMARK	nomination:editorial							archaeology
 scarisoara-ice-cave	Scărișoara Ice Cave	ROU	CAVE	nomination:editorial							ice-cave
-schafberg	Schafberg	AUT	NATURAL_SITE	nomination:editorial							mountain-peak
+schafberg	Schafberg	AUT	PEAK	nomination:editorial	Schafberg (Salzkammergut)						mountain-peak
 schonbrunn	Schönbrunn Palace	AUT	LANDMARK	catalogue:schonbrunn							palace
 scoresby-sund	Scoresby Sund	GRL	NATURAL_SITE	nomination:editorial							fjord
 scotts-head-marine-reserve	Scotts Head Marine Reserve	DMA	NATURAL_SITE	nomination:editorial							marine-protected-area|underwater-site
@@ -4424,9 +4424,9 @@ semonkong-gorge	Semonkong Gorge	LSO	NATURAL_SITE	nomination:editorial							cany
 semuc-champey	Semuc Champey	GTM	NATURAL_SITE	nomination:editorial							water-feature
 semuliki-national-park	Semuliki National Park	UGA	PARK	nomination:editorial							national-park
 semuliki-national-park-sempaya-hot-springs	Semuliki National Park Sempaya Hot Springs	UGA	NATURAL_SITE	nomination:editorial							hot-spring
-senado-square	Senado Square	MAC	LANDMARK	nomination:editorial							city-square
+senado-square	Senado Square	MAC	LANDMARK	nomination:editorial	Largo do Senado|Senate Square						city-square
 sendang-gile-waterfall	Sendang Gile Waterfall	IDN	NATURAL_SITE	nomination:editorial							waterfall
-senja-segla	Senja Segla	NOR	NATURAL_SITE	nomination:editorial							mountain-peak
+senja-segla	Senja Segla	NOR	PEAK	nomination:editorial	Segla (Senja)						mountain-peak
 senso-ji	Sensō-ji	JPN	LANDMARK	catalogue:senso-ji							buddhist-temple
 seokguram-grotto	Seokguram Grotto	KOR	LANDMARK	https://whc.unesco.org/en/list/736/							buddhist-temple
 seongsan-ilchulbong	Seongsan Ilchulbong	KOR	NATURAL_SITE	https://www.visitjeju.net/en/detail/view?contentsid=CONT_000000000500349&menuId=DOM_000001817000000002							volcanic-crater

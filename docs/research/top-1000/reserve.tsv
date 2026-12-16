@@ -3526,7 +3526,7 @@ riding-mountain-national-park	Riding Mountain National Park	CAN	NATURAL_SITE	nom
 ries-crater-nordlingen-rim	Ries Crater Nördlingen Rim	DEU	NATURAL_SITE	nomination:editorial							impact-crater
 riffelsee	Riffelsee	CHE	NATURAL_SITE	nomination:editorial							lake
 rih-dil-view	Rih Dil View	IND	NATURAL_SITE	nomination:editorial							natural-viewpoint
-rijal-almaa-heritage-village	Rijal Almaa Heritage Village	SAU	LANDMARK	nomination:editorial							historic-quarter
+rijal-almaa-heritage-village	Rijal Almaa Heritage Village	SAU	LANDMARK	https://whc.unesco.org/en/tentativelists/6030/							historic-quarter
 rimbi-waterfall	Rimbi Waterfall	IND	NATURAL_SITE	nomination:editorial							waterfall
 rincon-de-la-vieja	Rincón de la Vieja	CRI	NATURAL_SITE	nomination:editorial							volcanic-landform
 ring-of-brodgar	Ring of Brodgar	GBR	LANDMARK	https://whc.unesco.org/en/list/514/							prehistoric-site|stone-circle
@@ -3599,7 +3599,7 @@ sabarmati-ashram	Sabarmati Ashram	IND	LANDMARK	nomination:editorial							cultur
 sach-pass	Sach Pass	IND	NATURAL_SITE	nomination:editorial							mountain-pass
 saco-do-mamangua	Saco do Mamanguá	BRA	NATURAL_SITE	nomination:editorial							bay
 sacra-di-san-michele	Sacra di San Michele	ITA	LANDMARK	nomination:editorial							monastery
-sacre-c-ur	Sacré-Cœur	FRA	LANDMARK	https://www.sacre-coeur-montmartre.com/en/homepage/							basilica
+sacre-c-ur	Sacré-Cœur	FRA	LANDMARK	https://www.sacre-coeur-montmartre.com/en/homepage/	Sacré-Cœur de Montmartre|Basilica of the Sacred Heart of Paris						basilica
 sacro-bosco-bomarzo	Sacro Bosco Bomarzo	ITA	LANDMARK	nomination:editorial							garden
 sacsayhuaman	Sacsayhuamán	PER	LANDMARK	https://www.peru.travel/attractions/cusco-s-archaeological-sites							inca-civilization
 saddle-peak-national-park	Saddle Peak National Park	IND	NATURAL_SITE	nomination:editorial							national-park
@@ -3613,7 +3613,7 @@ saguenay-fjord	Saguenay Fjord	CAN	NATURAL_SITE	nomination:editorial							fjord
 saif-ul-malook-lake	Saif ul Malook Lake	PAK	NATURAL_SITE	nomination:editorial							lake
 saiho-ji-moss-temple	Saiho-ji Moss Temple	JPN	LANDMARK	nomination:editorial							temple
 saint-joseph-s-oratory	Saint Joseph's Oratory	CAN	LANDMARK	nomination:editorial							basilica
-saint-malo-ramparts	Saint-Malo Ramparts	FRA	LANDMARK	nomination:editorial							defensive-architecture
+saint-malo-ramparts	Saint-Malo Ramparts	FRA	LANDMARK	https://www.saint-malo.fr/mes_contacts/porte-saint-vincent/							defensive-architecture
 saint-martin-s-island	Saint Martin's Island	BGD	NATURAL_SITE	nomination:editorial							island-landscape
 sainte-chapelle	Sainte-Chapelle	FRA	LANDMARK	https://whc.unesco.org/en/list/600							church
 sajek-valley	Sajek Valley	BGD	NATURAL_SITE	nomination:editorial							valley
@@ -3643,7 +3643,7 @@ salto-grande-torres-del-paine	Salto Grande Torres del Paine	CHL	NATURAL_SITE	nom
 salto-huilo-huilo	Salto Huilo Huilo	CHL	NATURAL_SITE	nomination:editorial							waterfall
 salton-sea	Salton Sea	USA	NATURAL_SITE	nomination:editorial							lake
 saltstraumen	Saltstraumen	NOR	NATURAL_SITE	nomination:editorial							tidal-phenomenon
-salvador-pelourinho	Salvador Pelourinho	BRA	LANDMARK	nomination:editorial							historic-quarter
+salvador-pelourinho	Salvador Pelourinho	BRA	LANDMARK	https://whc.unesco.org/en/list/309/	Pelourinho|Largo do Pelourinho						historic-quarter
 sam-sand-dunes-jaisalmer	Sam Sand Dunes, Jaisalmer	IND	NATURAL_SITE	https://www.tourism.rajasthan.gov.in/jaisalmer.html							dune
 samaipata-cuevas-waterfalls	Samaipata Cuevas Waterfalls	BOL	NATURAL_SITE	nomination:editorial							waterfall
 samaria-gorge	Samaria Gorge	GRC	CANYON	nomination:editorial							canyon
@@ -3724,7 +3724,7 @@ sarez-lake	Sarez Lake	TJK	NATURAL_SITE	nomination:editorial							lake
 sariska-tiger-reserve	Sariska Tiger Reserve	IND	NATURAL_SITE	nomination:editorial							protected-area
 sarnath-dhamek-stupa	Sarnath Dhamek Stupa	IND	LANDMARK	nomination:editorial							stupa
 sarobetsu-wetland	Sarobetsu Wetland	JPN	NATURAL_SITE	nomination:editorial							wetland
-sary-chelek-lake	Sary Chelek Lake	KGZ	NATURAL_SITE	nomination:editorial							lake
+sary-chelek-lake	Sary Chelek Lake	KGZ	NATURAL_SITE	nomination:editorial	Lake Sary-Chelek						lake
 sary-jaz-valley	Sary Jaz Valley	KGZ	NATURAL_SITE	nomination:editorial							valley
 saryeoni-forest	Saryeoni Forest	KOR	NATURAL_SITE	nomination:editorial							forest
 sarykum-dune	Sarykum Dune	RUS	NATURAL_SITE	nomination:editorial							dune
