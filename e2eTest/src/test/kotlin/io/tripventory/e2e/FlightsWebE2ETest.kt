@@ -715,6 +715,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#global-quick-capture").clickCompose()
         page.locator("#quick-capture-add-flight").waitFor()
 
+        // A narrower phone and a longer translation still expose the actions without horizontal overflow.
+        page.evaluate("localStorage.setItem('tripventory.ui.language', 'de')")
+        page.setViewportSize(320, 844)
+        page.reload()
+        page.getByText("Meine Flüge", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#open-flight-editor").waitFor()
+        page.locator("#flight-filter-search").waitFor()
+        page.locator("#flight-filter-toggle").clickCompose()
+        page.locator("#flight-filter-year").waitFor()
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 320)
+
     }
 
     @Test
