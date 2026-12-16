@@ -1,5 +1,6 @@
 # Commercial and notable passenger aircraft types (ICAO type designators). Produced = approximate total airframes built to date (all variants of the row).
 # Figures are rounded public totals used only to rank rarity tiers; they are not authoritative manufacturer delivery statistics.
+# DC85: original Series 50 deliveries; DC87: 110 Series 60 conversions (overlapping airframes, not additional production). Do not sum variant counts to infer unique family production.
 # A220 and 787: delivered airframes through November 2026 are a lower-bound proxy for production, not counts including undelivered/test airframes. MD-80: completed historical variant totals.
 icao	manufacturer	family	model	propulsion	produced	production_status	classic	source
 BCS1	Airbus	A220	A220-100	JET	75	IN_PRODUCTION	false	https://en.wikipedia.org/wiki/List_of_Airbus_A220_orders_and_deliveries#By_type
@@ -84,7 +85,7 @@ BRIT	Bristol	Britannia	Britannia	TURBOPROP	85	OUT_OF_PRODUCTION	true	public-prod
 L101	Lockheed	L-1011	TriStar	JET	250	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 DC10	McDonnell Douglas	DC-10	DC-10	JET	386	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 MD11	McDonnell Douglas	MD-11	MD-11	JET	200	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
-DC85	Douglas	DC-8	DC-8-50	JET	293	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+DC85	Douglas	DC-8	DC-8-50	JET	142	OUT_OF_PRODUCTION	true	https://en.wikipedia.org/wiki/Douglas_DC-8#Deliveries
 DC86	Douglas	DC-8	DC-8-60	JET	262	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 DC87	Douglas	DC-8	DC-8-70	JET	110	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 DC91	Douglas	DC-9	DC-9-10	JET	137	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026

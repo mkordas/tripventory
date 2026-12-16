@@ -148,4 +148,14 @@ class AircraftCatalogTest {
         assertTrue(airlines.any { it.name == "Pan American World Airways" && it.activeTo == 1991 })
         assertTrue(airlines.any { it.name == "Lufthansa" && it.activeTo == null })
     }
+
+    @Test
+    fun dc8Series50UsesItsOwnOriginalDeliveryCount() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv")).associateBy { it.icao }
+        assertEquals(142, types.getValue("DC85").produced)
+        assertEquals(262, types.getValue("DC86").produced)
+        // Series 70 is a conversion of Series 60 aircraft, not additional original production.
+        assertEquals(110, types.getValue("DC87").produced)
+        assertEquals(556, listOf(29, 34, 57, 32, types.getValue("DC85").produced, types.getValue("DC86").produced).sum())
+    }
 }
