@@ -19,6 +19,13 @@ internal fun copySyntheticReviewedFixtures(repoRoot: File, tmpRoot: File): File 
     }
     check(!target.exists()) { "Expected a new temporary fixture directory" }
     check(source.copyRecursively(target))
+    // Positive-path protocol tests require reviewed drawings regardless of the
+    // real fixture review lifecycle. Promote only the temporary test edition.
+    val registry = File(target, "registry/fixtures-01.tsv")
+    val rows = PlaceArtTsvCodec.readRegistry(registry)
+    PlaceArtTsvCodec.writeRegistryPreservingComments(registry, rows.map {
+        if (it.status == "DRAWN") it.copy(status = "REVIEWED") else it
+    })
     val edition = PlaceArtEditionLoader.load(repoRoot, target)
     val version = PlaceArtRendererIdentity.currentVersion()
     val json = Json { prettyPrint = true; encodeDefaults = true }

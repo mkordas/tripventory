@@ -42,9 +42,8 @@ EXPECTED_IF = {
     "validate-place-art": "needs.changes.outputs.art_shards != ''",
     "compare-fixture-art": (
         "!cancelled() && github.event_name == 'pull_request' && "
-        "(needs.validate-place-art.result == 'failure' || "
-        "needs.changes.outputs.fixture_proof_changed == 'true') && "
-        "contains(needs.changes.outputs.art_shards, 'fixtures/01')"
+        "(needs.validate-place-art.result == 'failure' || needs.changes.outputs.fixture_proof_changed == 'true') "
+        "&& contains(needs.changes.outputs.art_shards, 'fixtures/01')"
     ),
     "verify-android": "needs.changes.outputs.android == 'true'",
     "verify-ios": ("needs.changes.outputs.ios == 'true' && "

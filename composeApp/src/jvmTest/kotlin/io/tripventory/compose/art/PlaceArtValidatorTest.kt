@@ -38,12 +38,22 @@ class PlaceArtValidatorTest {
         }
     }
 
+    private fun syntheticRendererProof() = FixtureRendererProof(
+        schemaVersion = 1,
+        reviewedRendererVersion = "tv-place-art-v2-" + "1".repeat(40),
+        activeRendererVersion = "tv-place-art-v2-" + "2".repeat(40),
+        validatedBase = "3".repeat(40),
+        comparedRevision = "4".repeat(40),
+        workflowRunId = 1L,
+        artifactId = 2L,
+        sheetSha256 = "5".repeat(64),
+        reviewGitBlobs = mapOf("first" to "6".repeat(40), "second" to "7".repeat(40)),
+        rowSha256 = mapOf("first" to "8".repeat(64), "second" to "9".repeat(64))
+    )
+
     @Test
     fun fixtureEquivalenceRejectsAnyChangedVersionEvidenceOrRenderedBytes() {
-        val root = locateRepoRoot()
-        val proof = Json.decodeFromString<FixtureRendererProof>(
-            File(root, "catalogue-art/fixtures/renderer-equivalence.json").readText()
-        )
+        val proof = syntheticRendererProof()
         assertTrue(FixtureRendererEquivalence.matches(
             proof, proof.activeRendererVersion, proof.reviewGitBlobs, proof.sheetSha256
         ))
@@ -51,14 +61,89 @@ class PlaceArtValidatorTest {
             proof, proof.reviewedRendererVersion, proof.reviewGitBlobs, proof.sheetSha256
         ))
         assertFalse(FixtureRendererEquivalence.matches(
-            proof, proof.activeRendererVersion, proof.reviewGitBlobs - proof.reviewGitBlobs.keys.first(), proof.sheetSha256
+            proof, proof.activeRendererVersion, proof.reviewGitBlobs - "first", proof.sheetSha256
         ))
         assertFalse(FixtureRendererEquivalence.matches(
             proof, proof.activeRendererVersion, proof.reviewGitBlobs, "0".repeat(64)
         ))
-        val edition = PlaceArtEditionLoader.load(root, File(root, "catalogue-art/fixtures"))
-        assertEquals(null, FixtureRendererEquivalence.reviewedVersion(edition, ValidateMode.Final, proof.activeRendererVersion))
-        assertEquals(null, FixtureRendererEquivalence.reviewedVersion(edition, ValidateMode.Shard("golden"), proof.activeRendererVersion))
+    }
+
+    @Test
+    fun fixtureRowEquivalenceRejectsChangedHashReviewOrRenderer() {
+        val proof = syntheticRendererProof()
+        val key = "first"
+        val blob = proof.reviewGitBlobs.getValue(key)
+        val hash = proof.rowSha256.getValue(key)
+        assertTrue(FixtureRendererEquivalence.matchesRow(proof, proof.activeRendererVersion, key, blob, hash))
+        assertFalse(FixtureRendererEquivalence.matchesRow(proof, proof.activeRendererVersion, key, blob, "0".repeat(64)))
+        assertFalse(FixtureRendererEquivalence.matchesRow(proof, proof.activeRendererVersion, key, "0".repeat(40), hash))
+        assertFalse(FixtureRendererEquivalence.matchesRow(proof, proof.reviewedRendererVersion, key, blob, hash))
+        assertFalse(FixtureRendererEquivalence.matchesRow(proof, proof.activeRendererVersion, "unknown", blob, hash))
+        assertFalse(FixtureRendererEquivalence.matchesRow(proof.copy(rowSha256 = mapOf(key to hash)), proof.activeRendererVersion, key, blob, hash))
+    }
+
+    @Test
+    fun fixtureRowEquivalenceFollowsReviewLifecycleWithoutPinningRealEvidence() {
+        val root = locateRepoRoot()
+        val tmp = Files.createTempDirectory("synthetic-fixture-equivalence").toFile()
+        try {
+            // Exercise the canonical-path restriction in a disposable fake repository.
+            // Neither the checked-in continuity proof nor real review files are used as evidence.
+            val fakeRepo = File(tmp, "repo")
+            val artRoot = File(fakeRepo, "catalogue-art/fixtures")
+            check(copySyntheticReviewedFixtures(root, tmp).copyRecursively(artRoot))
+            val shard = "fixtures/01"
+            val mode = ValidateMode.Shard(shard)
+            val registry = File(artRoot, "registry/fixtures-01.tsv")
+            val rows = PlaceArtTsvCodec.readRegistry(registry)
+            val keys = rows.filter { it.status == "REVIEWED" }.map { it.artKey }
+            assertTrue(keys.size >= 3, "Synthetic fixture needs three drawable subjects")
+            val freshKey = keys[1]
+            val drawnKey = keys[2]
+            val proofFile = File(artRoot, "renderer-equivalence.json")
+            val initial = PlaceArtEditionLoader.load(root, artRoot).copy(repoRoot = fakeRepo)
+            val template = syntheticRendererProof().copy(activeRendererVersion = PlaceArtRendererIdentity.currentVersion())
+            // Simulate old review bytes, then restore one newly bound review below.
+            val freshFile = initial.artworkReviewFile(shard, freshKey)
+            val freshBytes = freshFile.readBytes()
+            for (key in keys) {
+                val review = initial.artworkReviewFile(shard, key)
+                val evidence = Json.decodeFromString<ArtworkReviewEvidence>(review.readText())
+                review.writeText(prettyJson.encodeToString(evidence.copy(rendererVersion = template.reviewedRendererVersion)))
+            }
+            val (title, items) = PlaceArtContactSheetGenerator.collectItems(initial, shard)
+            val sheet = File(tmp, "synthetic.png")
+            PlaceArtContactSheetGenerator.generate(title, items, sheet)
+            val proof = template.copy(
+                sheetSha256 = sha256Hex(sheet),
+                reviewGitBlobs = keys.associateWith {
+                    PlaceArtRendererIdentity.gitBlobSha(initial.artworkReviewFile(shard, it).readBytes())
+                },
+                rowSha256 = PlaceArtContactSheetGenerator.rowHashes(sheet, items.map { it.key }).filterKeys { it in keys }
+            )
+            proofFile.writeText(prettyJson.encodeToString(proof))
+            assertEquals(
+                keys.associateWith { proof.reviewedRendererVersion },
+                FixtureRendererEquivalence.reviewedVersions(initial, mode, proof.activeRendererVersion)
+            )
+
+            freshFile.writeBytes(freshBytes)
+            PlaceArtTsvCodec.writeRegistryPreservingComments(registry, rows.map {
+                if (it.artKey == drawnKey) it.copy(status = "DRAWN") else it
+            })
+            val current = PlaceArtEditionLoader.load(root, artRoot).copy(repoRoot = fakeRepo)
+            assertEquals(
+                keys.filterNot { it == freshKey || it == drawnKey }.associateWith { proof.reviewedRendererVersion },
+                FixtureRendererEquivalence.reviewedVersions(current, mode, proof.activeRendererVersion)
+            )
+            assertTrue(FixtureRendererEquivalence.reviewedVersions(current, ValidateMode.Final, proof.activeRendererVersion).isEmpty())
+            assertTrue(FixtureRendererEquivalence.reviewedVersions(current, ValidateMode.Shard("golden"), proof.activeRendererVersion).isEmpty())
+            assertTrue(FixtureRendererEquivalence.reviewedVersions(current.copy(repoRoot = root), mode, proof.activeRendererVersion).isEmpty())
+            check(proofFile.delete())
+            assertTrue(FixtureRendererEquivalence.reviewedVersions(current, mode, proof.activeRendererVersion).isEmpty())
+        } finally {
+            tmp.deleteRecursively()
+        }
     }
 
     @Test

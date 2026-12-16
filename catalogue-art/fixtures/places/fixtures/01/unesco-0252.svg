@@ -1,22 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ice,teal">
   <g id="backdrop">
     <rect x="8" y="12" width="80" height="72" rx="10" class="t-light" />
-    <path d="M10 78 L86 78 L86 84 L10 84 Z" class="t-a2" />
+    <path d="M10 78 L86 78 L86 86 L10 86 Z" class="t-a2" />
   </g>
   <g id="subject">
-    <path d="M48 14 C38 22 32 32 32 42 L64 42 C64 32 58 22 48 14 Z" class="t-ink" />
-    <rect x="22" y="42" width="52" height="34" class="t-ink" />
-    <rect x="11" y="24" width="6" height="52" class="t-ink" />
-    <rect x="79" y="24" width="6" height="52" class="t-ink" />
+    <path d="M48 9 C45 17 31 22 31 33 C31 40 36 44 39 45 L57 45 C60 44 65 40 65 33 C65 22 51 17 48 9 Z" class="t-ink" />
+    <path d="M31 46 L65 46 L65 76 L31 76 Z M8 76 L8 33 L12 26 L16 33 L16 76 Z M21 76 L21 43 L24 36 L27 43 L27 76 Z M69 76 L69 43 L72 36 L75 43 L75 76 Z M80 76 L80 33 L84 26 L88 33 L88 76 Z M8 76 L88 76 L88 80 L8 80 Z" class="t-ink" />
   </g>
   <g id="detail">
-    <path d="M40 76 L40 55 C40 48 56 48 56 55 L56 76 Z" class="t-paper" />
-    <path d="M27 76 L27 60 C27 56 35 56 35 60 L35 76 Z" class="t-shade" />
-    <path d="M61 76 L61 60 C61 56 69 56 69 60 L69 76 Z" class="t-shade" />
-    <line x1="22" y1="42" x2="74" y2="42" class="t-paper" fill="none" stroke-width="1.5" />
+    <path d="M38 76 L38 58 Q38 52 48 46 Q58 52 58 58 L58 76 Z" class="t-paper" />
+    <path d="M33 72 L33 61 Q33 57 35 55 Q37 57 37 61 L37 72 Z M59 72 L59 61 Q59 57 61 55 Q63 57 63 61 L63 72 Z" class="t-shade" />
+    <path d="M8 47 L16 47 M8 62 L16 62 M80 47 L88 47 M80 62 L88 62 M21 57 L27 57 M69 57 L75 57 M31 46 L65 46" class="t-paper" fill="none" stroke-width="1.5" />
   </g>
   <g id="accent">
-    <line x1="48" y1="8" x2="48" y2="16" class="t-a1" fill="none" stroke-width="2" />
-    <line x1="40" y1="80" x2="56" y2="80" class="t-paper" fill="none" stroke-width="1.5" />
+    <line x1="48" y1="6" x2="48" y2="12" class="t-a1" fill="none" stroke-width="2" />
+    <path d="M42 84 L54 84" class="t-paper" fill="none" stroke-width="1.5" />
   </g>
 </svg>
