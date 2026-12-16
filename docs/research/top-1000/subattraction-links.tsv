@@ -5,6 +5,9 @@ crater-lake	crater-lake-watchman-overlook	PENDING_COMPONENT_REVIEW		Signature ca
 death-valley	death-valley-badwater-basin	REUSE_ACHIEVEMENT	death-valley/badwater-basin	Reuse the existing salt-flat achievement; keep actual visit criterion.
 death-valley	zabriskie-point	REUSE_ACHIEVEMENT	death-valley/zabriskie-point	Reuse the existing viewpoint achievement.
 haleakala-national-park	haleakala-crater	PENDING_COMPONENT_REVIEW		Kalahaku Overlook represents the volcanic landscape; retain the named viewpoint.
+hampi	hampi-lotus-mahal	PENDING_COMPONENT_REVIEW		Keep the named Royal Enclosure visit at recognizable Hampi; no separate inscription or automatic visit credit.
+hampi	hampi-virupaksha-temple	PENDING_COMPONENT_REVIEW		Keep the named Virupaksha Temple visit within Hampi; no automatic visit credit or ownership change.
+hampi	hampi-vittala-temple-stone-chariot	PENDING_COMPONENT_REVIEW		Keep the temple and Stone Chariot as a named Hampi experience without another ranking slot.
 old-quebec	chateau-frontenac	PENDING_COMPONENT_REVIEW		Historic district already selected; hotel is a signature landmark within it.
 sequoia-national-park	sequoia-general-sherman-tree	PENDING_COMPONENT_REVIEW		Recognizable park; retain its iconic named tree as an optional visit.
 sossusvlei	big-daddy-dune	RELATED_ACHIEVEMENT	sossusvlei/big-daddy-summit	Existing summit achievement is narrower than viewing the dune; retain the nomination and do not infer summit completion.
@@ -12,6 +15,8 @@ sossusvlei	deadvlei	REUSE_ACHIEVEMENT	sossusvlei/deadvlei	Reuse the existing cla
 torres-del-paine	torres-del-paine-base-torres	REUSE_ACHIEVEMENT	torres-del-paine/base-of-towers	Reuse the existing Base Torres achievement; retain distinct Grey Glacier as its own selection.
 unesco-1026	val-d-orcia-chapel-of-vitaleta	PENDING_COMPONENT_REVIEW		Recognizable cultural landscape; retain its signature chapel.
 unesco-2	quito-la-compania-de-jesus	PENDING_COMPONENT_REVIEW		Historic centre already selected; church is a specific optional visit.
+unesco-637	jiuzhaigou-five-flower-lake	PENDING_COMPONENT_REVIEW		Signature lake of the recognizable Jiuzhaigou Valley visit; retain as a named subattraction without claiming a separate World Heritage component.
+unesco-637	jiuzhaigou-nuorilang-waterfall	PENDING_COMPONENT_REVIEW		Signature waterfall of the Jiuzhaigou Valley visit; retain the named experience without a second ranking slot.
 unesco-638	huanglong-travertine-pools	PENDING_COMPONENT_REVIEW		Recognizable Huanglong property; preserve the travertine-pool visit.
 unesco-640	zhangjiajie-yuanjiajie-pillars	PENDING_COMPONENT_REVIEW		Famous Wulingyuan/Zhangjiajie scenic area; retain its specific pillar panorama.
 yellowstone	grand-prismatic-spring	REUSE_ACHIEVEMENT	yellowstone/grand-prismatic	Reuse the existing manual spring achievement.
