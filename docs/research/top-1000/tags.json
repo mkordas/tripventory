@@ -244,5 +244,12 @@
   "tidal-phenomenon": "Named geographically anchored observable tidal phenomenon; visit alone does not establish witnessing it.",
   "surf-break": "Named surf break as a geographic visitor subject; does not imply surfing.",
   "tea-landscape": "Named tea-growing landscape or estate as the visitor subject.",
-  "viewing-walkway": "Named engineered elevated, canopy or cliffside viewing walkway as a visitor subject."
+  "viewing-walkway": "Named engineered elevated, canopy or cliffside viewing walkway as a visitor subject.",
+  "mountain-hut": "Named mountain refuge or hut as the visitor subject; does not establish a summit ascent.",
+  "trekking-base-camp": "Named expedition or trekking base camp as a geographic destination; does not imply completing the approach or climbing a summit.",
+  "geoglyph": "Named intentionally constructed ground figure or geoglyph as an archaeological visitor subject.",
+  "dark-sky-site": "Named dark-sky observation destination; does not imply an atmospheric phenomenon or successful observation.",
+  "travertine-terrace": "Named natural mineral-deposition terrace landscape as a visitor subject.",
+  "military-heritage": "Named historic military structure or bounded military heritage site; excludes an ordinary transport tunnel.",
+  "historic-cistern": "Named historic water-storage structure or cistern as a visitor subject."
 }

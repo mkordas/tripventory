@@ -728,5 +728,27 @@
   "viewing-walkway": [
     "viewpoint",
     "architecture"
+  ],
+  "mountain-hut": [
+    "architecture"
+  ],
+  "trekking-base-camp": [
+    "mountain-landform"
+  ],
+  "geoglyph": [
+    "archaeology"
+  ],
+  "dark-sky-site": [
+    "natural-phenomenon"
+  ],
+  "travertine-terrace": [
+    "geology"
+  ],
+  "military-heritage": [
+    "cultural-site"
+  ],
+  "historic-cistern": [
+    "water-infrastructure",
+    "architecture"
   ]
 }
