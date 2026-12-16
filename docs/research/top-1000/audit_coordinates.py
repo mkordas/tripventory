@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""Resolve existing catalogue coordinates and review geographic proximity, without copying points."""
+import argparse
+import csv
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from itertools import product
+import json
+import math
+from pathlib import Path
+import re
+import sys
+from urllib.parse import urlsplit
+
+from validate import inspect_shortlist, read_rows
+
+ROOT = Path(__file__).parent
+CATALOGUE = ROOT.parents[2] / "backend/src/main/resources/catalogue/sets"
+EARTH_RADIUS_M = 6371008.8
+MAX_DISTANCE_M = 5000
+CELL = 2 * math.sin(MAX_DISTANCE_M / (2 * EARTH_RADIUS_M))
+NEIGHBORS = tuple(product((-1, 0, 1), repeat=3))
+
+
+@dataclass(frozen=True)
+class Point:
+    latitude: float
+    longitude: float
+    countries: frozenset
+    identity: str
+    source: str
+
+
+def tsv(path, fields=None):
+    with path.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader((line for line in stream if not line.startswith("#")),
+                                delimiter="\t", quoting=csv.QUOTE_NONE)
+        if fields is not None and reader.fieldnames != list(fields):
+            raise ValueError(f"{path.name}: invalid header")
+        for row in reader:
+            if None in row or any(v is None or v != v.strip() for v in row.values()):
+                raise ValueError(f"{path.name}: invalid row")
+            yield row
+
+
+def unique_rows(path, key, fields=None):
+    result = {}
+    for row in tsv(path, fields):
+        value = row[key]
+        if not value or value in result:
+            raise ValueError(f"{path.name}: empty or duplicate key {value}")
+        result[value] = row
+    return result
+
+
+def https(value):
+    parsed = urlsplit(value)
+    return parsed.scheme == "https" and bool(parsed.hostname) and not any(c.isspace() for c in value)
+
+
+def point(lat, lon, countries, identity, source):
+    lat, lon = float(lat), float(lon)
+    if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
+        raise ValueError(f"Invalid coordinate for {identity}")
+    return Point(lat, lon, frozenset(countries.split("|")), identity, source)
+
+
+def load_catalogue(directory):
+    """Use manifest-declared curated sets, then explicit UNESCO property/component identities."""
+    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    curated = {}
+    for entry in manifest["sets"]:
+        path = directory.parent / entry["file"]
+        for row in tsv(path):
+            key = row["slug"]
+            p = point(row["latitude"], row["longitude"], row["countries"],
+                      "curated:" + key, "catalogue:" + key)
+            if key in curated and curated[key] != p:
+                raise ValueError(f"Conflicting curated coordinates: {key}")
+            curated[key] = p
+    properties = {}
+    for ref, row in unique_rows(directory / "unesco-sites.tsv", "unesco_ref").items():
+        properties[ref] = point(row["latitude"], row["longitude"], row["country_codes"],
+                                "unesco:" + ref, "unesco:" + ref)
+    components = {}
+    for row in tsv(directory / "unesco-components.tsv"):
+        ref, component = row["unesco_ref"], row["component_ref"]
+        if component in components or ref not in properties:
+            raise ValueError(f"Invalid UNESCO component: {component}")
+        parent = properties[ref]
+        components[component] = point(row["latitude"], row["longitude"],
+                                      "|".join(sorted(parent.countries)),
+                                      "component:" + component, "component:" + component)
+    linked = set()
+    for slug, row in unique_rows(directory / "unesco-curated-map.tsv", "slug").items():
+        ref = row["unesco_ref"]
+        if slug not in curated or ref not in properties or ref in linked:
+            raise ValueError(f"Invalid curated UNESCO mapping: {slug}")
+        linked.add(ref)
+        p = curated[slug]
+        if p.countries != properties[ref].countries:
+            raise ValueError(f"Curated UNESCO country mismatch: {slug}")
+        # Existing reviewed mapping identifies the same property. Reuse curated point
+        # for both IDs; no source files are rewritten.
+        canonical = Point(p.latitude, p.longitude, p.countries, "unesco:" + ref, p.source)
+        curated[slug] = properties[ref] = canonical
+    return {**{"curated:" + k: v for k, v in curated.items()},
+            **{"unesco:" + k: v for k, v in properties.items()},
+            **{"component:" + k: v for k, v in components.items()}}
+
+
+def resolve(pool, catalogue, mappings, additions):
+    """Only explicit identities are accepted. A source URL alone is never a mapping."""
+    for key in set(mappings) | set(additions):
+        if key not in pool:
+            raise ValueError(f"Coordinate entry has unknown nomination: {key}")
+    resolved = {}
+    for key, row in sorted(pool.items()):
+        direct = "curated:" + key
+        if direct not in catalogue and re.fullmatch(r"unesco-[0-9]+", key):
+            direct = "unesco:" + key[7:]
+            if direct not in catalogue:
+                raise ValueError(f"Missing UNESCO property for canonical ID: {key}")
+        existing = catalogue.get(direct)
+        if key in mappings:
+            m = mappings[key]
+            if existing is not None or not https(m["source"]) or not m["reason"]:
+                raise ValueError(f"Redundant or undocumented coordinate mapping: {key}")
+            existing = catalogue.get(m["target"])
+            if existing is None:
+                raise ValueError(f"Unknown coordinate target: {m['target']}")
+        if key in additions:
+            a = additions[key]
+            if existing is not None:
+                raise ValueError(f"Remove redundant copied coordinates: {key}")
+            if not https(a["source"]):
+                raise ValueError(f"Missing coordinate source: {key}")
+            existing = point(a["latitude"], a["longitude"], row[2],
+                             "research:" + key, a["source"])
+        if existing is not None:
+            countries = frozenset(row[2].split("|"))
+            # UNESCO component records do not have individual territory codes;
+            # explicit component mappings may narrow (not expand) their property.
+            compatible = (countries <= existing.countries if existing.identity.startswith("component:")
+                          else countries == existing.countries)
+            if not compatible:
+                raise ValueError(f"Coordinate country mismatch: {key}")
+            resolved[key] = existing
+    return resolved
+
+
+def xyz(p):
+    lat, lon = math.radians(p.latitude), math.radians(p.longitude)
+    return (math.cos(lat) * math.cos(lon), math.cos(lat) * math.sin(lon), math.sin(lat))
+
+
+def distance(a, b):
+    # Unit-sphere chord distance, numerically stable near zero and at the dateline.
+    chord = math.dist(a, b)
+    return 2 * EARTH_RADIUS_M * math.asin(min(1.0, chord / 2))
+
+
+def proximity_pairs(resolved):
+    """3D spatial hash: 27 neighboring cells, exact spherical distance check."""
+    grid = defaultdict(list)
+    for key, p in sorted(resolved.items()):
+        vector = xyz(p)
+        cell = tuple(math.floor(v / CELL) for v in vector)
+        for offset in NEIGHBORS:
+            neighbor = tuple(a + b for a, b in zip(cell, offset))
+            for other, other_vector in grid[neighbor]:
+                meters = distance(vector, other_vector)
+                if meters <= MAX_DISTANCE_M:
+                    yield other, key, meters
+        grid[cell].append((key, vector))
+
+
+def read_approvals(path, pool):
+    approvals = {}
+    for row in tsv(path, ("left_id", "right_id", "decision", "reason")):
+        pair = row["left_id"], row["right_id"]
+        if (pair[0] >= pair[1] or pair in approvals or any(k not in pool for k in pair)
+                or row["decision"] != "APPROVED_DISTINCT" or not row["reason"]):
+            raise ValueError(f"Invalid or duplicate proximity approval: {pair}")
+        approvals[pair] = row["reason"]
+    return approvals
+
+
+def audit(pool, shortlist, resolved, approvals):
+    selected = set(shortlist)
+    nearby = []
+    observed = set()
+    identities = defaultdict(list)
+    for key, p in resolved.items():
+        identities[p.identity].append(key)
+    identity_conflicts = [sorted(ids) for ids in identities.values()
+                          if len(selected.intersection(ids)) > 1]
+    for left, right, meters in proximity_pairs(resolved):
+        pair = left, right
+        observed.add(pair)
+        same = resolved[left].identity == resolved[right].identity
+        if same and pair in approvals:
+            raise ValueError(f"Cannot approve identical catalogue identity as distinct: {pair}")
+        if pair in approvals:
+            continue
+        if left not in selected and right not in selected:
+            continue
+        nearby.append({"left_id": left, "right_id": right,
+                       "distance_m": round(meters, 2),
+                       "severity": "IDENTICAL_IDENTITY" if same else
+                       "CRITICAL" if meters <= 100 else "REVIEW" if meters <= 1000 else "CONTEXT",
+                       "both_selected": left in selected and right in selected})
+    nearby.sort(key=lambda r: (not r["both_selected"], r["distance_m"], r["left_id"], r["right_id"]))
+    # An approval that no longer corresponds to two nearby resolved points must be revisited.
+    stale = sorted(set(approvals) - observed)
+    return {"pool_size": len(pool), "pool_resolved": len(resolved),
+            "shortlist_size": len(selected), "shortlist_resolved": len(selected & resolved.keys()),
+            "shortlist_sources": dict(sorted(Counter(
+                resolved[key].source.split(":")[0] for key in selected & resolved.keys()).items())),
+            "missing_shortlist": sorted(selected - resolved.keys()),
+            "missing_pool": sorted(pool.keys() - resolved.keys()),
+            "selected_identity_conflicts": sorted(identity_conflicts),
+            "pending_selected_pairs": sum(r["both_selected"] for r in nearby),
+            "pending_selected_by_severity": dict(sorted(Counter(
+                r["severity"] for r in nearby if r["both_selected"]).items())),
+            "review_pairs": nearby, "approved_pairs": len(approvals) - len(stale),
+            "stale_approvals": stale}
+
+
+def repository_report(root=ROOT, catalogue_dir=CATALOGUE):
+    candidates, reserve, shortlist = (read_rows(root / name) for name in
+                                     ("candidates.tsv", "reserve.tsv", "shortlist.tsv"))
+    if candidates.keys() & reserve.keys():
+        raise ValueError("Overlapping nomination IDs")
+    pool = candidates | reserve
+    if any(pool.get(k) != row for k, row in shortlist.items()):
+        raise ValueError("Shortlist differs from nomination pool")
+    mappings = unique_rows(root / "coordinate-mappings.tsv", "id",
+                           ("id", "target", "source", "reason"))
+    additions = unique_rows(root / "new-coordinates.tsv", "id",
+                            ("id", "latitude", "longitude", "source"))
+    resolved = resolve(pool, load_catalogue(catalogue_dir), mappings, additions)
+    report = audit(pool, shortlist, resolved, read_approvals(root / "approved-proximity-pairs.tsv", pool))
+    report["coordinate_mappings"] = len(mappings)
+    report["new_coordinates"] = len(additions)
+    return report
+
+
+def require_ready(report):
+    if (report["missing_shortlist"] or report["selected_identity_conflicts"]
+            or report["pending_selected_pairs"] or report["stale_approvals"]):
+        raise ValueError("Coordinate review incomplete; run audit_coordinates.py before publishing")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--require-ready", action="store_true", help="Reject incomplete publication review")
+    args = parser.parse_args()
+    try:
+        errors, _, _, _, _ = inspect_shortlist(ROOT)
+        if errors:
+            raise ValueError("; ".join(errors))
+        report = repository_report()
+        print(json.dumps(report, indent=2))
+        if args.require_ready:
+            require_ready(report)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

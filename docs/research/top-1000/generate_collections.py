@@ -108,6 +108,9 @@ def main():
         errors, _, _, _, _ = inspect_shortlist(ROOT, bool(args.edition))
         if errors:
             raise ValueError("; ".join(errors))
+        if args.edition:
+            from audit_coordinates import repository_report, require_ready
+            require_ready(repository_report())
         definitions = json.loads((ROOT / "collection-definitions.json").read_text(encoding="utf-8"))
         result = build(read_rows(ROOT / "shortlist.tsv").values(), definitions, args.edition)
         payload = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
