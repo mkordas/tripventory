@@ -1041,4 +1041,27 @@ class AirportPassengerCatalogTest {
             assertEquals("https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=8", row.source, code)
         }
     }
+
+    @Test
+    fun selected2025AirportObservationsHaveDocumentedSources() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = listOf(
+            Triple("TUN", 7424405L, "https://fracs.aero/wp-content/uploads/2026/04/ATD_Trends_Bulletin_0426_en.pdf#page=7"),
+            Triple("DJE", 2370512L, "https://fracs.aero/wp-content/uploads/2026/04/ATD_Trends_Bulletin_0426_en.pdf#page=7"),
+            Triple("MIR", 1737387L, "https://fracs.aero/wp-content/uploads/2026/04/ATD_Trends_Bulletin_0426_en.pdf#page=7"),
+            Triple("NBE", 1472000L, "https://www.lapresse.tn/2026/03/10/laeroport-denfidha-bientot-relie-a-tunis-carthage-par-un-train-rapide/"),
+            Triple("HRI", 140614L, "https://news.lk/current-affairs/mattala-rajapaksa-international-airport-records-highest-passenger-traffic-in-2025"),
+            Triple("ZYL", 887385L, "https://thetourisminternational.com/air-travel-tops-10m-passengers-in-first-six-months/"),
+            Triple("CXB", 661283L, "https://thetourisminternational.com/air-travel-tops-10m-passengers-in-first-six-months/"),
+            Triple("CPT", 11113490L, "https://capeargus.co.za/saturday-star/news/2026-02-11-acsa-sees-remarkable-passenger-growth-during-peak-travel-season/"),
+            Triple("GRJ", 911354L, "https://capeargus.co.za/saturday-star/news/2026-02-11-acsa-sees-remarkable-passenger-growth-during-peak-travel-season/")
+        )
+        expected.forEach { (code, passengers, source) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals(source, row.source, code)
+        }
+    }
 }
