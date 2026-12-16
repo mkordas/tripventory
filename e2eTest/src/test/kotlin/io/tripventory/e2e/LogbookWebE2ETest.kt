@@ -59,11 +59,9 @@ class LogbookWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
     fun `wrap up and quick capture remain usable on the phone`() = withFailureArtifact {
         seedHistory()
-        // Start with the target viewport. Do not mix canvas re-layout from screenshot
-        // resizing with pointer actions: a visible semantics node can still have old coordinates.
-        page.setViewportSize(390, 844)
         page.navigate("$webBaseUrl/#/trips?view=logbook")
         val rows = page.locator("[id='logbook-entry']")
         assertThat(rows).hasCount(2)

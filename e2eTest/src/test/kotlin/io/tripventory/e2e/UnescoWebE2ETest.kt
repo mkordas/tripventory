@@ -277,6 +277,27 @@ class UnescoWebE2ETest : WebE2ESupport() {
     fun `UNESCO category progress opens the matching Explore filter and captures responsive UI`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
         val mixed = page.locator("#unesco-filter-mixed")
+        val toggle = page.locator("#world-set-toggle-unesco-heritage")
+        toggle.waitFor()
+        assertThat(mixed).hasCount(0)
+        val card = page.locator("#world-set-unesco-heritage")
+        if (evidenceRequested("unesco-summary-wide")) {
+            card.scrollComposeIntoView()
+            captureEvidence("unesco-summary-wide")
+        }
+        if (evidenceRequested("unesco-summary-phone") || evidenceRequested("unesco-expanded-phone")) {
+            val wide = checkNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            card.scrollComposeIntoView(bottomInset = 160.0)
+            captureEvidence("unesco-summary-phone")
+            toggle.clickComposeInMainList()
+            mixed.waitFor()
+            mixed.scrollComposeIntoView(bottomInset = 160.0)
+            captureEvidence("unesco-expanded-phone")
+            page.setViewportSize(wide.width, wide.height)
+        } else {
+            toggle.clickComposeInMainList()
+        }
         mixed.waitFor()
         mixed.scrollComposeIntoView()
         captureEvidence("unesco-collection-desktop")
