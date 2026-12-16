@@ -2,11 +2,14 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenu
@@ -47,17 +50,32 @@ internal fun FlightListFilterBar(
         SavedFlightFilter.airports(flights).mapNotNull(countryOf).distinct().sorted()
     }
     androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().testTag("flight-filters")) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val search: @Composable (Modifier) -> Unit = { modifier ->
             OutlinedTextField(
                 value = filter.query,
                 onValueChange = { onChange(filter.copy(query = it)) },
                 label = { Text(strings.text(UiTextAviation.FLIGHT_FILTER_SEARCH)) },
                 singleLine = true,
-                modifier = Modifier.weight(1f).testTag("flight-filter-search")
+                modifier = modifier.testTag("flight-filter-search")
             )
+        }
+        val toggle: @Composable () -> Unit = {
             OutlinedButton(onClick = { focus.clearFocus(force = true); expanded = !expanded }, modifier = Modifier.testTag("flight-filter-toggle")) {
                 val label = strings.text("flight.list.filters")
                 Text(if (selectedCount == 0) label else "$label ($selectedCount)")
+            }
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (flightHistoryControlsInline(maxWidth.value, LocalDensity.current.fontScale)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    search(Modifier.weight(1f))
+                    toggle()
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    search(Modifier.fillMaxWidth())
+                    toggle()
+                }
             }
         }
         if (expanded) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
