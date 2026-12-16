@@ -228,6 +228,7 @@ chellah	hassan-tower-rabat	APPROVED_DISTINCT	Distinct visitor destinations or vi
 chhatrapati-shivaji-terminus	gateway-of-india	APPROVED_DISTINCT	Distinct visitor destinations or visible features: heritage railway terminus; waterfront commemorative arch.
 chi-lin-nunnery	lion-rock	APPROVED_DISTINCT	Distinct visitor destinations or visible features: temple complex at Diamond Hill; distinct mountain on the Kowloon skyline.
 christ-the-redeemer	copacabana-beach	APPROVED_DISTINCT	The Copacabana shoreline and the Cristo Redentor monument are distinct physical visitor sites.
+christ-the-redeemer	ipanema-beach	APPROVED_DISTINCT	Ipanema beach is a named shoreline; Cristo Redentor is a separate hilltop monument.
 christ-the-redeemer	maracana-stadium	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate hilltop monument on Corcovado; football stadium.
 christoffel-mountain	grote-knip-beach	APPROVED_DISTINCT	Christoffelberg summit and Grote Knip Beach are different sites on Curaçao.
 christoffel-mountain	playa-lagun	APPROVED_DISTINCT	Christoffelberg is a named summit and Playa Lagun is a separate coastal beach.
@@ -246,6 +247,7 @@ colosseum	roman-forum	APPROVED_DISTINCT	Distinct visitor destinations: Roman amp
 colosseum	sistine-chapel	APPROVED_DISTINCT	Distinct named experiences and separate locations: Colosseum and Sistine Chapel. Neither point is used to infer a visit to the other.
 colosseum	st-peters-basilica	APPROVED_DISTINCT	Separate amphitheatre and basilica.
 colosseum	trevi-fountain	APPROVED_DISTINCT	Separate amphitheatre and fountain.
+copacabana-beach	ipanema-beach	APPROVED_DISTINCT	Ipanema and Copacabana are separate named Rio beaches on opposite sides of the Arpoador peninsula; no alternate-name merge.
 copacabana-beach	sugarloaf-mountain	APPROVED_DISTINCT	A named beach and the Sugarloaf peak are physically distinct; the existing Copacabana New Year event marker does not turn the beach into Sugarloaf or the event itself.
 coricancha-cusco	cusco-cathedral	APPROVED_DISTINCT	Cusco Cathedral and the Qorikancha temple/Santo Domingo complex are independently named buildings on separate plots.
 coricancha-cusco	sacsayhuaman	APPROVED_DISTINCT	Qorikancha and Sacsayhuamán are separately mapped Inca sites; adjacency within Cusco does not combine them.
@@ -272,6 +274,7 @@ dongdaemun-design-plaza	unesco-738	APPROVED_DISTINCT	Distinct visitor destinatio
 donggung-palace-wolji-pond	gyeongju-tumuli-park	APPROVED_DISTINCT	Donggung/Wolji is a palace and pond complex; Daereungwon is a separately sited tomb park.
 drangarnir	mulafossur-waterfall	APPROVED_DISTINCT	Distinct experiences at separate places: the sea arch offshore and the Gásadalur coastal waterfall.
 dubai-frame	museum-of-the-future	APPROVED_DISTINCT	Distinct experiences at separate places: the viewpoint structure in Zabeel Park and the distinct science and design museum on Sheikh Zayed Road.
+dun-aonghasa	inishmore-wormhole	APPROVED_DISTINCT	Dún Aonghasa is a prehistoric fort at the edge of the cliff; Poll na bPéist is a separately named rock pool a kilometre away.
 duomo-florence	galleria-dell-accademia-david	APPROVED_DISTINCT	Distinct visitor destinations or visible features: cathedral complex on Piazza del Duomo; independent art museum housing Michelangelo’s David.
 duomo-florence	ponte-vecchio	APPROVED_DISTINCT	Distinct experiences at separate places: the Cathedral of Santa Maria del Fiore and the medieval bridge over the Arno.
 duomo-florence	uffizi-gallery	APPROVED_DISTINCT	Distinct named locations: the Uffizi art museum in its own historic building and Florence Cathedral. No visit propagation.
@@ -328,6 +331,7 @@ galleria-vittorio-emanuele-ii	unesco-93	APPROVED_DISTINCT	Distinct visitor desti
 gardens-by-the-bay	marina-bay-sands	APPROVED_DISTINCT	Distinct visitor destinations: gardens across Bayfront Avenue; hotel towers and SkyPark observation experience.
 gardens-by-the-bay	national-gallery-singapore	APPROVED_DISTINCT	Distinct experiences at separate places: the horticultural complex across the bay and the former City Hall and Supreme Court art museum.
 gardens-by-the-bay	singapore-flyer	APPROVED_DISTINCT	The Singapore Flyer is an independent observation wheel north of the park, not a feature inside it.
+garni-temple	symphony-of-stones-garni	APPROVED_DISTINCT	Garni Temple is a named building on the plateau; the basalt columns are a distinct geological attraction below it.
 gerlach	rysy	APPROVED_DISTINCT	Separate named mountain summits.
 ggantija-temples	gozo-cittadella	APPROVED_DISTINCT	Distinct visitor destinations or visible features: prehistoric temple site in Xagħra; fortified hilltop complex in Victoria.
 gold-museum-bogota	monserrate-sanctuary-bogota	APPROVED_DISTINCT	Distinct visitor destinations or visible features: archaeological museum in central Bogotá; separate hilltop sanctuary.
@@ -371,7 +375,9 @@ high-line	museum-of-modern-art	APPROVED_DISTINCT	Distinct experiences at separat
 high-line	times-square	APPROVED_DISTINCT	Distinct visitor destinations: linear elevated park on the West Side; commercial square around Broadway and Seventh Avenue.
 high-roller-las-vegas	las-vegas-strip	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separately accessible observation wheel off the boulevard; named walkable boulevard and streetscape, not the observation ride.
 hisham-s-palace	tell-es-sultan-jericho	APPROVED_DISTINCT	Distinct visitor destinations: early Islamic archaeological palace; separate prehistoric tell.
+horseshoe-bay-beach	jobson-s-cove	APPROVED_DISTINCT	Jobson’s Cove and Horseshoe Bay are different Bermuda beach inlets with separate shore footprints.
 huayna-picchu	machu-picchu	APPROVED_DISTINCT	Separate summit climb and citadel visit; no automatic visit propagation.
+humantay-lake	salkantay-pass	APPROVED_DISTINCT	Abra Salkantay is a mountain saddle; Humantay Lake is a separate named lake.
 humayun-s-tomb	india-gate	APPROVED_DISTINCT	Distinct visitor destinations: Mughal garden tomb; public memorial arch on Kartavya Path.
 humayun-s-tomb	lotus-temple-delhi	APPROVED_DISTINCT	Distinct visitor destinations or visible features: Mughal garden tomb; Baháʼí House of Worship well away from the tomb.
 hundertwasser-house-vienna	st-stephen-s-cathedral-vienna	APPROVED_DISTINCT	Distinct named experiences and separate locations: Hundertwasser House and St Stephen's Cathedral Vienna. Neither point is used to infer a visit to the other.
@@ -399,6 +405,7 @@ kilmainham-gaol	trinity-college-long-room	APPROVED_DISTINCT	Distinct named exper
 kim-il-sung-square	mansudae-grand-monument	APPROVED_DISTINCT	Distinct visitor destinations or visible features: public square near the Taedong; separate hilltop monument.
 kim-il-sung-square	pyongyang-arch-of-triumph	APPROVED_DISTINCT	Distinct experiences at separate places: the public square beside the Taedong river and the separately located Arch of Triumph.
 kinkaku-ji	ryoan-ji-rock-garden	APPROVED_DISTINCT	Distinct visitor destinations: Golden Pavilion temple; separate Zen temple and rock garden.
+kirstenbosch-botanical-garden	table-mountain	APPROVED_DISTINCT	Kirstenbosch is a separately operated botanical garden on the eastern slopes; the Table Mountain peak/plateau entry is not that garden.
 knowth-passage-tomb	newgrange	APPROVED_DISTINCT	Knowth and Newgrange are separate passage tombs with separately named visitor routes within Brú na Bóinne.
 koutoubia-mosque	majorelle-garden	APPROVED_DISTINCT	Distinct visitor destinations or visible features: mosque and historic minaret; separate designed garden and art museum.
 krakow-main-market-square	wawel-castle	APPROVED_DISTINCT	Rynek Główny is Kraków’s civic square; Wawel Castle is a different footprint and institution. The historic-centre/curated linkage is not square identity.
@@ -418,6 +425,7 @@ lincoln-memorial	washington-monument	APPROVED_DISTINCT	Distinct named locations:
 lincoln-memorial	white-house	APPROVED_DISTINCT	Separate memorial and executive residence.
 lion-s-head	table-mountain	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate Cape Town summit and trail; distinct flat-topped mountain massif.
 lion-s-head	zeitz-mocaa	APPROVED_DISTINCT	Distinct named locations: the contemporary art museum in Cape Town’s converted waterfront grain silo and Lion's Head. No visit propagation.
+little-bay-anguilla	shoal-bay-east	APPROVED_DISTINCT	The protected Little Bay cove and the separate Shoal Bay East coastline are independently identifiable destinations in Anguilla.
 london-eye	natural-history-museum-london	APPROVED_DISTINCT	Distinct experiences at separate places: the observation wheel on the South Bank and the natural history galleries in South Kensington.
 london-eye	st-paul-s-cathedral-london	APPROVED_DISTINCT	Distinct named experiences and separate locations: London Eye and St Paul's Cathedral London. Neither point is used to infer a visit to the other.
 london-eye	tate-modern	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: London Eye and Tate Modern. Neither point implies a visit to the other.
@@ -443,6 +451,7 @@ maracana-stadium	unesco-1548	APPROVED_DISTINCT	Distinct visitor destinations or 
 marina-bay-sands	national-gallery-singapore	APPROVED_DISTINCT	Distinct experiences at separate places: the integrated resort and its own observation experience and the former City Hall and Supreme Court art museum.
 marina-bay-sands	singapore-flyer	APPROVED_DISTINCT	The Marina Bay Sands resort is on a different footprint from the independently accessed Singapore Flyer.
 mayreau-salt-whistle-bay	tobago-cays	APPROVED_DISTINCT	Salt Whistle Bay is on Mayreau. Tobago Cays refers to the distinct adjacent offshore cay group, not another name for the bay.
+meads-bay	rendezvous-bay	APPROVED_DISTINCT	Meads Bay and Rendezvous Bay are distinct named bays in Anguilla, not alternate labels.
 meiji-shrine	shibuya-crossing	APPROVED_DISTINCT	Distinct named experiences and separate locations: Meiji Jingu and Shibuya Crossing. Neither point is used to infer a visit to the other.
 meiji-shrine	tokyo-tower	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Meiji Jingu and Tokyo Tower. Neither point implies a visit to the other.
 merdeka-118	petronas-towers	APPROVED_DISTINCT	Distinct visitor destinations or visible features: skyscraper on the former Stadium Merdeka site; separate twin towers at KLCC.
