@@ -1006,7 +1006,7 @@ haw-par-villa	Haw Par Villa	SGP	NATURAL_SITE	nomination:editorial							recreati
 hawa-mahal	Hawa Mahal	IND	LANDMARK	nomination:editorial							palace
 head-of-bight-whale-lookout	Head of Bight Whale Lookout	AUS	NATURAL_SITE	nomination:editorial							whale-watching
 heart-of-voh	Heart of Voh	NCL	NATURAL_SITE	nomination:editorial							wetland
-hebron-ibrahimi-mosque	Hebron Ibrahimi Mosque	PSE	LANDMARK	nomination:editorial							mosque
+hebron-ibrahimi-mosque	Hebron Ibrahimi Mosque	PSE	LANDMARK	https://whc.unesco.org/en/documents/209520							mosque
 hegra-alula	Hegra AlUla	SAU	LANDMARK	https://whc.unesco.org/en/list/1293/	Hegra Archaeological Site (al-Hijr / Madâin Sâlih)						archaeological-tomb
 heidelberg-castle	Heidelberg Castle	DEU	LANDMARK	nomination:editorial							castle
 hekla	Hekla	ISL	VOLCANO	catalogue:hekla							volcanic-landform
@@ -1021,10 +1021,10 @@ hermanus-walker-bay	Hermanus Walker Bay	ZAF	NATURAL_SITE	nomination:editorial			
 hermitage-winter-palace	Winter Palace and Hermitage	RUS	LANDMARK	catalogue:hermitage-winter-palace							palace
 herodium	Herodium	ISR	LANDMARK	nomination:editorial							archaeology
 heviz-thermal-lake	Hévíz Thermal Lake	HUN	NATURAL_SITE	nomination:editorial							hot-spring|lake
-heydar-aliyev-center	Heydar Aliyev Center	AZE	LANDMARK	nomination:editorial							modern-architecture
+heydar-aliyev-center	Heydar Aliyev Center	AZE	LANDMARK	https://zhfoundation.com/collections/heydar-aliyev-centre/							modern-architecture
 hierve-el-agua	Hierve el Agua	MEX	LANDMARK	nomination:editorial							geothermal-feature
 high-line	High Line	USA	LANDMARK	https://edc.nyc/project/high-line							urban-park
-high-roller-las-vegas	High Roller Las Vegas	USA	LANDMARK	https://www.visitlasvegas.com/experience/post/cant-miss-las-vegas-attractions/							observation-wheel
+high-roller-las-vegas	High Roller Las Vegas	USA	LANDMARK	https://newsroom.caesars.com/Property-Fact-Sheets/The-LINQ-Hotel--Experience/							observation-wheel
 hill-of-crosses	Hill of Crosses	LTU	LANDMARK	nomination:editorial							religious-shrine
 himeji-castle	Himeji Castle	JPN	LANDMARK	catalogue:himeji-castle							castle
 hingol-national-park-princess-of-hope	Hingol National Park Princess of Hope	PAK	NATURAL_SITE	nomination:editorial							rock-formation
@@ -1042,7 +1042,7 @@ hoi-an-ancient-town	Hoi An Ancient Town	VNM	LANDMARK	https://whc.unesco.org/en/l
 hol-chan-marine-reserve	Hol Chan Marine Reserve	BLZ	NATURAL_SITE	nomination:editorial							dive-site|marine-protected-area
 hollywood-sign	Hollywood Sign	USA	LANDMARK	catalogue:hollywood-sign							monument
 hong-kong-unesco-global-geopark	Hong Kong UNESCO Global Geopark	HKG	NATURAL_SITE	nomination:editorial							geology
-hooker-valley	Hooker Valley	NZL	NATURAL_SITE	https://www.doc.govt.nz/hooker-valley-track							glacial-valley
+hooker-valley	Hooker Valley Track	NZL	NATURAL_SITE	https://www.doc.govt.nz/hooker-valley-track	Hooker Valley						glacial-valley
 hoover-dam	Hoover Dam	USA	LANDMARK	https://www.usbr.gov/lc/hooverdam/service/							dam|engineering
 hope-bay	Hope Bay	ATA	NATURAL_SITE	nomination:editorial							penguin-colony
 hopewell-rocks	Hopewell Rocks	CAN	NATURAL_SITE	https://www.nbparks.ca/en/parks/33/hopewell-rocks-provincial-park							rock-formation
@@ -1113,7 +1113,7 @@ isle-of-pines	Isle of Pines	NCL	NATURAL_SITE	nomination:editorial							island-l
 isle-royale-national-park	Isle Royale National Park	USA	PARK	https://www.nps.gov/isro/index.htm							national-park
 isletas-de-granada	Isletas de Granada	NIC	NATURAL_SITE	nomination:editorial							archipelago
 issyk-kul-lake	Issyk Kul Lake	KGZ	NATURAL_SITE	nomination:editorial							lake
-itaipu-dam	Itaipu Dam	BRA|PRY	LANDMARK	https://www.itaipu.gov.br/visitas/como-visitar-itaipu							dam|engineering
+itaipu-dam	Itaipu Dam	BRA|PRY	LANDMARK	https://www.itaipu.gov.br/energia/barragem							dam|engineering
 itsukushima-shrine	Itsukushima Shrine	JPN	LANDMARK	catalogue:itsukushima-shrine							shinto-shrine
 iwokrama-forest-canopy	Iwokrama Forest Canopy	GUY	NATURAL_SITE	nomination:editorial							forest|scenic-trail
 iwokrama-rainforest	Iwokrama Rainforest	GUY	NATURAL_SITE	nomination:editorial							forest
@@ -1132,16 +1132,16 @@ jasna-gora-monastery	Jasna Góra Monastery	POL	LANDMARK	https://jasnagora.pl/inf
 jatiluwih-rice-terraces	Jatiluwih Rice Terraces	IDN	NATURAL_SITE	nomination:editorial							rice-terraces
 jau-national-park	Jaú National Park	BRA	PARK	https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/copy_of_unidades-de-conservacao/parna/lista-dos-parques-nacionais							national-park
 jebel-akhdar	Jebel Akhdar	OMN	NATURAL_SITE	nomination:editorial							mountain-landform
-jebel-barkal	Jebel Barkal	SDN	NATURAL_SITE	nomination:editorial							archaeology
+jebel-barkal	Jebel Barkal	SDN	NATURAL_SITE	https://whc.unesco.org/en/list/1073/maps/							archaeology
 jebel-shams	Jebel Shams	OMN	NATURAL_SITE	nomination:editorial							mountain-landform
 jeita-grotto	Jeita Grotto	LBN	CAVE	nomination:editorial							cave
-jeju-hallasan	Hallasan, Baengnokdam Crater	KOR	VOLCANO	https://m.visitjeju.net/en/detail/view?contentsid=CNTS_000000000019970							volcanic-crater
+jeju-hallasan	Hallasan, Baengnokdam Crater	KOR	VOLCANO	https://www.visitjeju.net/en/detail/view?contentsid=CNTS_000000000019970							volcanic-crater
 jellyfish-lake	Jellyfish Lake	PLW	NATURAL_SITE	nomination:editorial							lake|marine-wildlife|underwater-site
 jemaa-el-fnaa	Jemaa el-Fnaa	MAR	LANDMARK	catalogue:jemaa-el-fnaa							city-square|market
 jenolan-caves	Jenolan Caves	AUS	CAVE	nomination:editorial							cave
 jeongbang-waterfall	Jeongbang Waterfall	KOR	WATERFALL	https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=110885							waterfall
 jerash	Jerash	JOR	LANDMARK	https://international.visitjordan.com/wheretogo/jerash/	Jerash Ruins						ancient-rome|ancient-settlement
-jeronimos-monastery	Jerónimos Monastery	PRT	LANDMARK	nomination:editorial							monastery
+jeronimos-monastery	Jerónimos Monastery	PRT	LANDMARK	https://whc.unesco.org/en/list/263/maps/							monastery
 jesus-de-tavarangue	Jesús de Tavarangue	PRY	LANDMARK	https://whc.unesco.org/en/list/648/							archaeology
 jeti-oguz	Jeti Oguz	KGZ	NATURAL_SITE	nomination:editorial	Jeti Oguz Seven Bulls						rock-formation
 jewel-changi-rain-vortex	Jewel Changi Rain Vortex	SGP	NATURAL_SITE	nomination:editorial							modern-architecture
@@ -1165,7 +1165,7 @@ juan-fernandez-robinson-crusoe-island	Juan Fernández Robinson Crusoe Island	CHL
 juche-tower	Juche Tower	PRK	LANDMARK	nomination:editorial							monument|observation-deck
 jungfrau	Jungfrau	CHE	PEAK	catalogue:jungfrau							mountain-peak
 jungfraujoch	Jungfraujoch	CHE	LANDMARK	https://www.jungfrau.ch/en-gb/arrival-at-station-car-parks/jungfraujoch-railway-station/	Top of Europe						mountain-pass
-jvari-monastery	Jvari Monastery	GEO	LANDMARK	nomination:editorial							monastery
+jvari-monastery	Jvari Monastery	GEO	LANDMARK	https://whc.unesco.org/en/list/708/maps/							monastery
 k2	K2	CHN|PAK	PEAK	catalogue:k2							mountain-peak
 kaali-main-crater	Kaali Main Meteorite Crater	EST	NATURAL_SITE	https://rmk.ee/en/exploring-nature/where-to-go/kaali-meteorite-crater/	Kaali Crater						impact-crater
 kabul-gardens-of-babur	Kabul Gardens of Babur	AFG	LANDMARK	nomination:editorial							garden

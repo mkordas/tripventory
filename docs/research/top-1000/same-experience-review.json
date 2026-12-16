@@ -149,6 +149,13 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "horseshoe-bay-beach",
+    "alternate_ids": [
+      "horseshoe-bay-bermuda"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "humayun-s-tomb",
     "alternate_ids": [
       "unesco-232"

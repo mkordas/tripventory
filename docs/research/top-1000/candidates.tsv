@@ -1877,7 +1877,7 @@ head-of-bight-whale-lookout	Head of Bight Whale Lookout	AUS	NATURAL_SITE	nominat
 heaphy-track	Heaphy Track	NZL	NATURAL_SITE	nomination:editorial							scenic-trail
 heart-of-voh	Heart of Voh	NCL	NATURAL_SITE	nomination:editorial							wetland
 heart-reef	Heart Reef	AUS	NATURAL_SITE	nomination:editorial							coral-reef
-hebron-ibrahimi-mosque	Hebron Ibrahimi Mosque	PSE	LANDMARK	nomination:editorial							mosque
+hebron-ibrahimi-mosque	Hebron Ibrahimi Mosque	PSE	LANDMARK	https://whc.unesco.org/en/documents/209520							mosque
 hegra-alula	Hegra AlUla	SAU	LANDMARK	https://whc.unesco.org/en/list/1293/	Hegra Archaeological Site (al-Hijr / Madâin Sâlih)						archaeological-tomb
 hekla	Hekla	ISL	VOLCANO	catalogue:hekla							volcanic-landform
 helen-reef	Helen Reef	PLW	NATURAL_SITE	nomination:editorial							coral-reef
@@ -1895,7 +1895,7 @@ hermitage-winter-palace	Winter Palace and Hermitage	RUS	LANDMARK	catalogue:hermi
 herodium	Herodium	ISR	LANDMARK	nomination:editorial							archaeology
 heron-island	Heron Island	AUS	NATURAL_SITE	nomination:editorial							island-landscape
 heviz-thermal-lake	Hévíz Thermal Lake	HUN	NATURAL_SITE	nomination:editorial							hot-spring|lake
-heydar-aliyev-center	Heydar Aliyev Center	AZE	LANDMARK	nomination:editorial							modern-architecture
+heydar-aliyev-center	Heydar Aliyev Center	AZE	LANDMARK	https://zhfoundation.com/collections/heydar-aliyev-centre/							modern-architecture
 hidden-beach-el-nido	Hidden Beach El Nido	PHL	NATURAL_SITE	nomination:editorial							beach
 hideaway-island-reef	Hideaway Island Reef	VUT	NATURAL_SITE	nomination:editorial							coral-reef
 hienghene-brooding-hen-rock	Hienghène Brooding Hen Rock	NCL	NATURAL_SITE	nomination:editorial							rock-formation
@@ -1947,7 +1947,7 @@ honda-bay-starfish-island	Honda Bay Starfish Island	PHL	NATURAL_SITE	nomination:
 hong-islands-krabi	Hong Islands Krabi	THA	NATURAL_SITE	nomination:editorial							archipelago
 hong-kong-geopark-hexagonal-columns	Hong Kong Geopark Hexagonal Columns	HKG	NATURAL_SITE	nomination:editorial							geology
 hong-kong-unesco-global-geopark	Hong Kong UNESCO Global Geopark	HKG	NATURAL_SITE	nomination:editorial							geology
-hooker-valley	Hooker Valley	NZL	NATURAL_SITE	https://www.doc.govt.nz/hooker-valley-track							glacial-valley
+hooker-valley	Hooker Valley Track	NZL	NATURAL_SITE	https://www.doc.govt.nz/hooker-valley-track	Hooker Valley						glacial-valley
 hope-bay	Hope Bay	ATA	NATURAL_SITE	nomination:editorial							penguin-colony
 hopetoun-falls	Hopetoun Falls	AUS	NATURAL_SITE	nomination:editorial							waterfall
 horizontal-falls	Horizontal Falls	AUS	NATURAL_SITE	https://marinewaters.fish.wa.gov.au/resource/fact-sheet-talbot-bay/							tidal-phenomenon|water-feature
@@ -2071,7 +2071,7 @@ isletas-de-granada	Isletas de Granada	NIC	NATURAL_SITE	nomination:editorial					
 issyk-kul-lake	Issyk Kul Lake	KGZ	NATURAL_SITE	nomination:editorial							lake
 isthmus-peak	Isthmus Peak	NZL	NATURAL_SITE	nomination:editorial							mountain-peak
 istiqlal-mosque-jakarta	Istiqlal Mosque Jakarta	IDN	LANDMARK	nomination:editorial							mosque
-itaipu-dam	Itaipu Dam	BRA|PRY	LANDMARK	https://www.itaipu.gov.br/visitas/como-visitar-itaipu							dam|engineering
+itaipu-dam	Itaipu Dam	BRA|PRY	LANDMARK	https://www.itaipu.gov.br/energia/barragem							dam|engineering
 itanda-falls	Itanda Falls	UGA	NATURAL_SITE	nomination:editorial							waterfall
 itbayat-rapang-cliffs	Itbayat Rapang Cliffs	PHL	NATURAL_SITE	nomination:editorial							cliff
 ithala-game-reserve	Ithala Game Reserve	ZAF	NATURAL_SITE	nomination:editorial							protected-area
@@ -2100,7 +2100,7 @@ jasper	Jasper National Park	CAN	PARK	catalogue:jasper							national-park
 jatiluwih-rice-terraces	Jatiluwih Rice Terraces	IDN	NATURAL_SITE	nomination:editorial							rice-terraces
 jebel-akhdar	Jebel Akhdar	OMN	NATURAL_SITE	nomination:editorial							mountain-landform
 jebel-akhdar-libya	Jebel Akhdar Libya	LBY	NATURAL_SITE	nomination:editorial							mountain-landform
-jebel-barkal	Jebel Barkal	SDN	NATURAL_SITE	nomination:editorial							archaeology
+jebel-barkal	Jebel Barkal	SDN	NATURAL_SITE	https://whc.unesco.org/en/list/1073/maps/							archaeology
 jebel-barkal-temple	Jebel Barkal Temple	SDN	LANDMARK	nomination:editorial							ancient-nubia|ancient-temple
 jebel-hafeet-tombs	Jebel Hafeet Tombs	ARE	LANDMARK	nomination:editorial							necropolis
 jebel-jais	Jebel Jais	ARE	NATURAL_SITE	nomination:editorial							mountain-landform
@@ -2114,7 +2114,7 @@ jenolan-caves	Jenolan Caves	AUS	CAVE	nomination:editorial							cave
 jerash	Jerash	JOR	LANDMARK	https://international.visitjordan.com/wheretogo/jerash/	Jerash Ruins						ancient-rome|ancient-settlement
 jerash-ruins	Jerash Ruins	JOR	LANDMARK	nomination:editorial							archaeology
 jermuk-waterfall	Jermuk Waterfall	ARM	NATURAL_SITE	nomination:editorial							waterfall
-jeronimos-monastery	Jerónimos Monastery	PRT	LANDMARK	nomination:editorial							monastery
+jeronimos-monastery	Jerónimos Monastery	PRT	LANDMARK	https://whc.unesco.org/en/list/263/maps/							monastery
 jervis-bay-hyams-beach	Jervis Bay Hyams Beach	AUS	NATURAL_SITE	nomination:editorial							beach
 jesus-de-tavarangue	Jesús de Tavarangue	PRY	LANDMARK	https://whc.unesco.org/en/list/648/							archaeology
 jeti-oguz	Jeti Oguz	KGZ	NATURAL_SITE	nomination:editorial	Jeti Oguz Seven Bulls						rock-formation
@@ -2150,7 +2150,7 @@ jubba-rock-art	Jubba Rock Art	SAU	LANDMARK	nomination:editorial							rock-art
 juche-tower	Juche Tower	PRK	LANDMARK	nomination:editorial							monument|observation-deck
 jungfrau	Jungfrau	CHE	PEAK	catalogue:jungfrau							mountain-peak
 jurien-bay-sea-lions	Jurien Bay Sea Lions	AUS	NATURAL_SITE	nomination:editorial							pinniped-watching
-jvari-monastery	Jvari Monastery	GEO	LANDMARK	nomination:editorial							monastery
+jvari-monastery	Jvari Monastery	GEO	LANDMARK	https://whc.unesco.org/en/list/708/maps/							monastery
 k-gari-champagne-pools	K'gari Champagne Pools	AUS	NATURAL_SITE	nomination:editorial							water-feature
 k-gari-eli-creek	K'gari Eli Creek	AUS	NATURAL_SITE	nomination:editorial							river
 k-gari-lake-mckenzie	K'gari Lake McKenzie	AUS	NATURAL_SITE	nomination:editorial							lake

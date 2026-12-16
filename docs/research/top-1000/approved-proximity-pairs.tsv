@@ -1,10 +1,12 @@
 left_id	right_id	decision	reason
 9-11-memorial	brooklyn-bridge	APPROVED_DISTINCT	Distinct visitor destinations: memorial at the World Trade Center site; East River bridge crossing.
 9-11-memorial	empire-state-building	APPROVED_DISTINCT	Distinct visitor destinations: memorial at the World Trade Center; observation skyscraper on Fifth Avenue.
+9-11-memorial	high-line	APPROVED_DISTINCT	Distinct visitor destinations: memorial at the World Trade Center; linear elevated park on the West Side.
 9-11-memorial	statue-of-liberty	APPROVED_DISTINCT	Separate memorial in Manhattan and monument on Liberty Island.
 a-ma-temple	guia-fortress	APPROVED_DISTINCT	Distinct visitor destinations or visible features: temple in southwestern Macao; fort and lighthouse on Guia Hill.
 abismo-anhumas	gruta-do-lago-azul	APPROVED_DISTINCT	Distinct visitor destinations or visible features: vertical cave reached by descent; different limestone cave and blue lake.
 acatenango-volcano	fuego-volcano	APPROVED_DISTINCT	Distinct visitor destinations or visible features: distinct volcanic summit with a separate trail network; neighboring volcanic edifice; a visible subject, not a summit-access claim.
+aguas-livres-aqueduct-alcantara	jeronimos-monastery	APPROVED_DISTINCT	Distinct visitor destinations: aqueduct crossing the Alcântara valley; monastic complex in Belém.
 alcatraz	golden-gate-bridge	APPROVED_DISTINCT	Separate island prison complex and bridge.
 alcazar-de-colon	catedral-primada-de-america	APPROVED_DISTINCT	Distinct visitor destinations: colonial palace; cathedral on Parque Colón.
 alcazar-de-colon	fortaleza-ozama	APPROVED_DISTINCT	Distinct visitor destinations: colonial palace at Plaza de España; fortress overlooking the Ozama River.
@@ -12,6 +14,7 @@ american-museum-of-natural-history	central-park	APPROVED_DISTINCT	Distinct visit
 american-museum-of-natural-history	empire-state-building	APPROVED_DISTINCT	Distinct visitor destinations: natural history museum on Central Park West; observation skyscraper on Fifth Avenue.
 american-museum-of-natural-history	grand-central-terminal	APPROVED_DISTINCT	Distinct visitor destinations or visible features: natural history museum on Central Park West; operating railway terminal on 42nd Street.
 american-museum-of-natural-history	guggenheim-museum-new-york	APPROVED_DISTINCT	Independent museums on opposite sides of Central Park.
+american-museum-of-natural-history	high-line	APPROVED_DISTINCT	Distinct visitor destinations: natural history museum on Central Park West; linear elevated park on the West Side.
 american-museum-of-natural-history	times-square	APPROVED_DISTINCT	Independent museum and public square in different Manhattan neighborhoods.
 amman-citadel	amman-roman-theatre	APPROVED_DISTINCT	Distinct archaeological sites on the citadel hill and in the downtown valley, independently visited.
 amsterdam-canal-belt	anne-frank-house	APPROVED_DISTINCT	Individual historic house museum within the wider canal district; separate museum experience.
@@ -37,6 +40,8 @@ basilica-cistern	grand-bazaar-istanbul	APPROVED_DISTINCT	Distinct visitor destin
 basilica-cistern	hagia-sophia	APPROVED_DISTINCT	Distinct visitor destinations: underground Byzantine reservoir; former Byzantine basilica and later mosque.
 basilica-notre-dame-d-afrique	casbah-of-algiers	APPROVED_DISTINCT	Distinct visitor destinations: hilltop basilica outside the historic Kasbah; inscribed historic urban quarter.
 bauhaus-dessau-building	unesco-534	APPROVED_DISTINCT	Distinct visitor destinations: Bauhaus school building; separately inscribed Dessau-Wörlitz garden landscape.
+belem-tower	jeronimos-monastery	APPROVED_DISTINCT	Distinct visitor destinations: fortified Tagus tower; monastic complex in Belém.
+belvedere-palace-vienna	hundertwasser-house-vienna	APPROVED_DISTINCT	Distinct visitor destinations: palace and museum complex; residential landmark in Landstraße.
 berlin-cathedral	berlin-tv-tower	APPROVED_DISTINCT	Distinct visitor destinations: cathedral on Museum Island; observation tower at Alexanderplatz.
 berlin-cathedral	brandenburg-gate	APPROVED_DISTINCT	Distinct visitor destinations: cathedral on Museum Island; historic city gate at Pariser Platz.
 berlin-cathedral	museum-island-pergamon-museum	APPROVED_DISTINCT	Distinct visitor destinations: cathedral on Museum Island; Pergamon museum in a distinct building on Museum Island.
@@ -61,6 +66,7 @@ british-museum	buckingham-palace	APPROVED_DISTINCT	Distinct visitor destinations
 british-museum	burlington-arcade	APPROVED_DISTINCT	Distinct visitor destinations: Bloomsbury antiquities museum; covered shopping arcade.
 british-museum	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: Bloomsbury antiquities museum; historic fortress on the Thames.
 brooklyn-bridge	empire-state-building	APPROVED_DISTINCT	Distinct visitor destinations: East River bridge crossing; observation skyscraper on Fifth Avenue.
+brooklyn-bridge	high-line	APPROVED_DISTINCT	Distinct visitor destinations: bridge crossing the East River; linear elevated park on the West Side.
 brooklyn-bridge	statue-of-liberty	APPROVED_DISTINCT	Distinct visitor destinations: East River bridge crossing; monument on Liberty Island.
 buckingham-palace	burlington-arcade	APPROVED_DISTINCT	Distinct visitor destinations: royal palace; covered shopping arcade.
 buckingham-palace	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: royal palace; historic fortress on the Thames.
@@ -118,6 +124,7 @@ eiger	jungfraujoch	APPROVED_DISTINCT	Distinct visitor destinations: separate mou
 el-capitan	yosemite-falls	APPROVED_DISTINCT	Distinct visitor destinations: granite formation on the north side of Yosemite Valley; different waterfall with its own viewing areas.
 empire-state-building	grand-central-terminal	APPROVED_DISTINCT	Distinct visitor destinations or visible features: observation skyscraper on Fifth Avenue; operating railway terminal on 42nd Street.
 empire-state-building	guggenheim-museum-new-york	APPROVED_DISTINCT	Distinct visitor destinations: observation skyscraper on Fifth Avenue; art museum on Museum Mile.
+empire-state-building	high-line	APPROVED_DISTINCT	Distinct visitor destinations: observation skyscraper on Fifth Avenue; linear elevated park on the West Side.
 empire-state-building	times-square	APPROVED_DISTINCT	Distinct visitor destinations: observation skyscraper on Fifth Avenue; commercial square centered on Broadway and Seventh Avenue.
 everest	lhotse	APPROVED_DISTINCT	Separate named mountain summits.
 fisherman-s-bastion	hungarian-parliament	APPROVED_DISTINCT	Distinct visitor destinations: terrace and towers next to Matthias Church; parliament on the opposite bank of the Danube.
@@ -132,8 +139,10 @@ galleria-vittorio-emanuele-ii	unesco-93	APPROVED_DISTINCT	Distinct visitor desti
 gardens-by-the-bay	marina-bay-sands	APPROVED_DISTINCT	Distinct visitor destinations: gardens across Bayfront Avenue; hotel towers and SkyPark observation experience.
 gerlach	rysy	APPROVED_DISTINCT	Separate named mountain summits.
 ggantija-temples	gozo-cittadella	APPROVED_DISTINCT	Distinct visitor destinations or visible features: prehistoric temple site in Xagħra; fortified hilltop complex in Victoria.
+golden-waterfall-taiwan	jiufen	APPROVED_DISTINCT	Distinct visitor destinations: waterfall in the Jinguashi area; historical settlement and old street.
 grand-bazaar-istanbul	hagia-sophia	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered historic market precinct; former Byzantine basilica and later mosque.
 grand-central-terminal	guggenheim-museum-new-york	APPROVED_DISTINCT	Distinct visitor destinations or visible features: operating railway terminal on 42nd Street; art museum on Museum Mile.
+grand-central-terminal	high-line	APPROVED_DISTINCT	Distinct visitor destinations: railway terminal on 42nd Street; linear elevated park on the West Side.
 grand-central-terminal	times-square	APPROVED_DISTINCT	Distinct visitor destinations or visible features: operating railway terminal on 42nd Street; commercial square around Broadway and Seventh Avenue.
 grand-egyptian-museum	pyramids-giza	APPROVED_DISTINCT	Distinct visitor destinations or visible features: museum complex distinct from the archaeological plateau; pyramid complex on Giza Plateau.
 grand-palace-bangkok	wat-arun	APPROVED_DISTINCT	Separate palace complex and temple across the river.
@@ -142,9 +151,18 @@ guggenheim-museum-new-york	times-square	APPROVED_DISTINCT	Distinct visitor desti
 gyeongbokgung	unesco-738	APPROVED_DISTINCT	Gyeongbokgung palace and Jongmyo ancestral shrine are distinct complexes.
 haghpat-monastery	sanahin-monastery	APPROVED_DISTINCT	Distinct visitor destinations: monastery in Haghpat; monastery in Sanahin.
 hanoi-temple-of-literature	unesco-1328	APPROVED_DISTINCT	Distinct visitor destinations or visible features: Confucian temple and historic academy; imperial citadel complex.
+hemkund-sahib-gurdwara	valley-of-flowers	APPROVED_DISTINCT	Distinct visitor destinations: lakeside Sikh shrine reached by a different branch of the trail; national park valley with its own walking route.
+herat-citadel	herat-friday-mosque	APPROVED_DISTINCT	Distinct visitor destinations: historic citadel at the western edge of the old city; congregational mosque east of the citadel.
+high-line	times-square	APPROVED_DISTINCT	Distinct visitor destinations: linear elevated park on the West Side; commercial square around Broadway and Seventh Avenue.
+hisham-s-palace	tell-es-sultan-jericho	APPROVED_DISTINCT	Distinct visitor destinations: early Islamic archaeological palace; separate prehistoric tell.
 huayna-picchu	machu-picchu	APPROVED_DISTINCT	Separate summit climb and citadel visit; no automatic visit propagation.
+humayun-s-tomb	india-gate	APPROVED_DISTINCT	Distinct visitor destinations: Mughal garden tomb; public memorial arch on Kartavya Path.
+india-gate	jama-masjid-delhi	APPROVED_DISTINCT	Distinct visitor destinations: public memorial arch on Kartavya Path; congregational mosque in Old Delhi.
+india-gate	unesco-231	APPROVED_DISTINCT	Distinct visitor destinations: public memorial arch on Kartavya Path; Red Fort complex.
+jama-masjid-delhi	unesco-231	APPROVED_DISTINCT	Distinct visitor destinations: congregational mosque in Old Delhi; Red Fort complex.
 jokhang-temple	potala-palace	APPROVED_DISTINCT	Distinct visitor destinations: temple in the Barkhor old town; separately visitable component of UNESCO 707; palace on Marpo Ri; separately visitable component of UNESCO 707.
 jungfrau	jungfraujoch	APPROVED_DISTINCT	Distinct visitor destinations: mountain summit and visible subject; railway destination at the col.
+jvari-monastery	svetitskhoveli-cathedral	APPROVED_DISTINCT	Distinct visitor destinations: hilltop monastery on the east bank; cathedral in central Mtskheta.
 kasuga-taisha	nara-todai-ji	APPROVED_DISTINCT	Distinct visitor destinations: Shinto shrine in Nara; Buddhist temple and Great Buddha hall.
 kathmandu-durbar-square	pashupatinath-temple	APPROVED_DISTINCT	Distinct visitor destinations: historic square in central Kathmandu; Hindu temple beside the Bagmati.
 kathmandu-durbar-square	patan-durbar-square	APPROVED_DISTINCT	Distinct visitor destinations: historic square in central Kathmandu; distinct historic square in Lalitpur.

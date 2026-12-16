@@ -1,0 +1,371 @@
+{
+  "batch_id": "005",
+  "reviewed_name_count": 150,
+  "name_reviews": [
+    {
+      "id": "horseshoe-bay-beach",
+      "same_name_ids": [
+        "horseshoe-bay-bermuda"
+      ]
+    },
+    {
+      "id": "jerash",
+      "same_name_ids": [
+        "jerash-ruins"
+      ]
+    },
+    {
+      "id": "jeti-oguz",
+      "same_name_ids": [
+        "jeti-oguz-seven-bulls"
+      ]
+    },
+    {
+      "id": "kaluts-lut-desert",
+      "same_name_ids": [
+        "lut-desert-kaluts"
+      ]
+    }
+  ],
+  "wikipedia_status_counts": {
+    "NO_PRIMARY_POINT": 73,
+    "REVIEW_REQUIRED": 76,
+    "SECTION_REDIRECT_REVIEW": 1
+  },
+  "alias_status_counts": {
+    "NO_PRIMARY_POINT": 9,
+    "REVIEW_REQUIRED": 54
+  },
+  "alias_titles_attempted": {
+    "heart-of-voh": "Heart of Voh",
+    "hebron-ibrahimi-mosque": "Cave of the Patriarchs",
+    "hemis-monastery": "Hemis Monastery",
+    "hemkund-sahib-gurdwara": "Hemkund Sahib",
+    "herat-friday-mosque": "Great Mosque of Herat",
+    "hermanus-walker-bay": "Walker Bay",
+    "heviz-thermal-lake": "Lake Hévíz",
+    "high-roller-las-vegas": "High Roller (Ferris wheel)",
+    "hingol-national-park-princess-of-hope": "Princess of Hope",
+    "hissar-fortress": "Hissar Fortress",
+    "hoh-rain-forest": "Hoh Rainforest",
+    "hohensalzburg-fortress": "Hohensalzburg Castle",
+    "hooker-valley": "Hooker Valley Track",
+    "hopewell-rocks": "The Hopewell Rocks",
+    "horizontal-falls": "Horizontal Falls",
+    "hormuz-rainbow-island": "Hormuz Island",
+    "hornsund-fjord": "Hornsund",
+    "horseshoe-bay-beach": "Horseshoe Bay, Bermuda",
+    "horton-plains-world-s-end": "World's End, Sri Lanka",
+    "horyu-ji-temple": "Hōryū-ji",
+    "hpa-an-kawgun-cave": "Kawgun Cave",
+    "huaca-del-sol-y-de-la-luna": "Huaca de la Luna",
+    "huacachina-oasis": "Huacachina",
+    "humantay-lake": "Laguna Humantay",
+    "hundertwasser-house-vienna": "Hundertwasserhaus",
+    "hustai-national-park": "Khustain Nuruu National Park",
+    "hvitserkur": "Hvítserkur",
+    "ibera-wetlands": "Iberá Wetlands",
+    "icehotel-jukkasjarvi": "Icehotel (Jukkasjärvi)",
+    "idanre-hills": "Idanre Hill",
+    "ile-aux-cerfs": "Île aux Cerfs",
+    "iles-du-salut": "Îles du Salut",
+    "ilheu-das-rolas": "Ilhéu das Rolas",
+    "imam-ali-shrine-najaf": "Imam Ali Shrine",
+    "imam-husayn-shrine-karbala": "Imam Husayn Shrine",
+    "inishmore-wormhole": "Poll na bPeist",
+    "intramuros-manila": "Intramuros",
+    "ipanema-beach": "Ipanema",
+    "ishak-pasha-palace": "Ishak Pasha Palace",
+    "iskanderkul-lake": "Iskanderkul",
+    "isla-holbox": "Holbox",
+    "isle-of-pines": "Isle of Pines (New Caledonia)",
+    "issyk-kul-lake": "Issyk-Kul",
+    "iwokrama-rainforest": "Iwokrama Forest",
+    "jagannath-temple-puri": "Jagannath Temple, Puri",
+    "jajce-pliva-waterfall": "Pliva Waterfall",
+    "jalapao-dunes": "Jalapão State Park",
+    "jama-masjid-delhi": "Jama Masjid, Delhi",
+    "jasna-gora-monastery": "Jasna Góra Monastery",
+    "jau-national-park": "Jaú National Park",
+    "jeju-hallasan": "Hallasan",
+    "jeongbang-waterfall": "Jeongbang Falls",
+    "jewel-changi-rain-vortex": "Jewel Changi Airport",
+    "jiufen": "Jiufen",
+    "joao-vieira-poilao-marine-park": "João Vieira and Poilão Marine National Park",
+    "jokulsarlon-glacier-lagoon": "Jökulsárlón",
+    "jvari-monastery": "Jvari Monastery",
+    "kaali-main-crater": "Kaali crater",
+    "kabul-gardens-of-babur": "Bagh-e Babur",
+    "kairouan-great-mosque": "Great Mosque of Kairouan",
+    "kakadu-jim-jim-falls": "Jim Jim Falls",
+    "kalandula-falls": "Kalandula Falls",
+    "kamakura-great-buddha": "Kōtoku-in"
+  },
+  "new_points": [
+    "hebron-ibrahimi-mosque",
+    "heidelberg-castle",
+    "hell-s-gate-national-park",
+    "hemis-monastery",
+    "hemkund-sahib-gurdwara",
+    "henri-pittier-national-park",
+    "herat-citadel",
+    "herat-friday-mosque",
+    "heviz-thermal-lake",
+    "heydar-aliyev-center",
+    "hierve-el-agua",
+    "high-line",
+    "high-roller-las-vegas",
+    "hill-of-crosses",
+    "hingol-national-park-princess-of-hope",
+    "hisham-s-palace",
+    "hitachi-seaside-park",
+    "hlane-royal-national-park",
+    "hochosterwitz-castle",
+    "hoh-rain-forest",
+    "hohensalzburg-fortress",
+    "hohenzollern-castle",
+    "hol-chan-marine-reserve",
+    "hooker-valley",
+    "hoover-dam",
+    "hopewell-rocks",
+    "horizontal-falls",
+    "hornsund-fjord",
+    "horseshoe-bay-beach",
+    "horton-plains-world-s-end",
+    "hoverla",
+    "hpa-an-kawgun-cave",
+    "huacachina-oasis",
+    "huahine",
+    "huajiang-grand-canyon-bridge",
+    "huangguoshu-waterfall",
+    "huilo-huilo-biological-reserve",
+    "hundertwasser-house-vienna",
+    "hustai-national-park",
+    "hutheesing-jain-temple",
+    "hvitserkur",
+    "hwange-national-park",
+    "ibera-wetlands",
+    "icehotel-jukkasjarvi",
+    "ifrane-national-park",
+    "ile-a-vache",
+    "ile-aux-cerfs",
+    "iles-du-salut",
+    "ilheu-das-rolas",
+    "imam-ali-shrine-najaf",
+    "imam-husayn-shrine-karbala",
+    "india-gate",
+    "indio-maiz-biological-reserve",
+    "inhotim",
+    "inle-lake",
+    "intramuros-manila",
+    "iona-national-park",
+    "irazu-volcano",
+    "isalo-national-park",
+    "ischigualasto-provincial-park",
+    "ishak-pasha-palace",
+    "iskanderkul-lake",
+    "isla-holbox",
+    "isle-of-pines",
+    "isle-royale-national-park",
+    "issyk-kul-lake",
+    "itaipu-dam",
+    "iximche",
+    "iya-valley",
+    "jagannath-temple-puri",
+    "jajce-pliva-waterfall",
+    "jama-masjid-delhi",
+    "jame-asr-hassanil-bolkiah-mosque",
+    "jardin-de-balata",
+    "jasna-gora-monastery",
+    "jau-national-park",
+    "jebel-shams",
+    "jeita-grotto",
+    "jeju-hallasan",
+    "jellyfish-lake",
+    "jenolan-caves",
+    "jeongbang-waterfall",
+    "jigme-dorji-national-park",
+    "jigme-singye-wangchuck-national-park",
+    "jigokudani-monkey-park",
+    "jiufen",
+    "joao-vieira-poilao-marine-park",
+    "joffre-lakes",
+    "jokulsarlon-glacier-lagoon",
+    "jostedalsbreen",
+    "juche-tower",
+    "kaali-main-crater",
+    "kabul-gardens-of-babur",
+    "kafue-national-park",
+    "kaindy-lake",
+    "kairouan-great-mosque",
+    "kakadu-jim-jim-falls",
+    "kalambo-falls",
+    "kalandula-falls",
+    "kamakhya-temple",
+    "kamakura-great-buddha"
+  ],
+  "accepted_alias_ids": [
+    "hebron-ibrahimi-mosque",
+    "hemkund-sahib-gurdwara",
+    "heviz-thermal-lake",
+    "high-roller-las-vegas",
+    "hingol-national-park-princess-of-hope",
+    "hornsund-fjord",
+    "horton-plains-world-s-end",
+    "hpa-an-kawgun-cave",
+    "huacachina-oasis",
+    "hundertwasser-house-vienna",
+    "icehotel-jukkasjarvi",
+    "imam-ali-shrine-najaf",
+    "imam-husayn-shrine-karbala",
+    "intramuros-manila",
+    "isle-of-pines",
+    "jagannath-temple-puri",
+    "joao-vieira-poilao-marine-park",
+    "jokulsarlon-glacier-lagoon",
+    "kaali-main-crater",
+    "kabul-gardens-of-babur"
+  ],
+  "accepted_named_wikidata_ids": [
+    "heidelberg-castle",
+    "hierve-el-agua",
+    "high-line",
+    "huajiang-grand-canyon-bridge",
+    "inhotim",
+    "itaipu-dam",
+    "jajce-pliva-waterfall",
+    "jigokudani-monkey-park",
+    "kairouan-great-mosque"
+  ],
+  "reused_points": {
+    "horyu-ji-temple": "component:660-001",
+    "jebel-barkal": "component:1073-001",
+    "jeronimos-monastery": "component:263-001",
+    "jvari-monastery": "component:708-003"
+  },
+  "manual_point_rationales": {
+    "hooker-valley": "DOC mapped trail start at White Horse Hill; not the old achievement point, campground, or the end of the trail.",
+    "jeju-hallasan": "Jeju Tourism Organization named Baengnokdam crater point; distinct from the existing generalized Hallasan achievement point.",
+    "hoh-rain-forest": "NPS named Hall of Mosses visitor start, not a centroid of the Hoh rainforest."
+  },
+  "territory_checks": {
+    "heydar-aliyev-center": "WP country tag TR conflicts with Baku coordinates and the architect foundation’s named Azerbaijan site.",
+    "high-roller-las-vegas": "WP country tag IT conflicts with the coordinates and the operator’s Las Vegas listing.",
+    "jeongbang-waterfall": "WP country tag GB conflicts with Jeju coordinates and the Korean tourism authority’s named waterfall.",
+    "iles-du-salut": "ESA confirms French Guiana territory; the GeoData FR code is not substituted for the catalogue territory.",
+    "hornsund-fjord": "Named fjord is in Spitsbergen/Svalbard; keep the catalogue’s SJM territory code.",
+    "kalambo-falls": "Preserve both countries for the boundary falls (TZA|ZMB); a one-sided provider tag is not full scope.",
+    "itaipu-dam": "Use BRA|PRY; the operator confirms the dam and its river are binational."
+  },
+  "nearby_pairs": [
+    {
+      "left_id": "herat-citadel",
+      "right_id": "herat-friday-mosque",
+      "distance_m": 731.48
+    },
+    {
+      "left_id": "9-11-memorial",
+      "right_id": "high-line",
+      "distance_m": 4137.19
+    },
+    {
+      "left_id": "brooklyn-bridge",
+      "right_id": "high-line",
+      "distance_m": 4792.02
+    },
+    {
+      "left_id": "empire-state-building",
+      "right_id": "high-line",
+      "distance_m": 1634.25
+    },
+    {
+      "left_id": "grand-central-terminal",
+      "right_id": "high-line",
+      "distance_m": 2394.65
+    },
+    {
+      "left_id": "american-museum-of-natural-history",
+      "right_id": "high-line",
+      "distance_m": 4439.38
+    },
+    {
+      "left_id": "belvedere-palace-vienna",
+      "right_id": "hundertwasser-house-vienna",
+      "distance_m": 1779.23
+    },
+    {
+      "left_id": "humayun-s-tomb",
+      "right_id": "india-gate",
+      "distance_m": 3003.89
+    },
+    {
+      "left_id": "india-gate",
+      "right_id": "jama-masjid-delhi",
+      "distance_m": 4226.12
+    },
+    {
+      "left_id": "belem-tower",
+      "right_id": "jeronimos-monastery",
+      "distance_m": 1062.01
+    },
+    {
+      "left_id": "aguas-livres-aqueduct-alcantara",
+      "right_id": "jeronimos-monastery",
+      "distance_m": 4748.98
+    },
+    {
+      "left_id": "golden-waterfall-taiwan",
+      "right_id": "jiufen",
+      "distance_m": 2178.88
+    },
+    {
+      "left_id": "jvari-monastery",
+      "right_id": "svetitskhoveli-cathedral",
+      "distance_m": 1160.03
+    },
+    {
+      "left_id": "hisham-s-palace",
+      "right_id": "tell-es-sultan-jericho",
+      "distance_m": 1932.71
+    },
+    {
+      "left_id": "high-line",
+      "right_id": "times-square",
+      "distance_m": 1965.03
+    },
+    {
+      "left_id": "india-gate",
+      "right_id": "unesco-231",
+      "distance_m": 4879.01
+    },
+    {
+      "left_id": "jama-masjid-delhi",
+      "right_id": "unesco-231",
+      "distance_m": 904.25
+    },
+    {
+      "left_id": "india-gate",
+      "right_id": "unesco-232",
+      "distance_m": 3003.89
+    },
+    {
+      "left_id": "hemkund-sahib-gurdwara",
+      "right_id": "valley-of-flowers",
+      "distance_m": 4038.22
+    }
+  ],
+  "candidate_holds": {
+    "herodium": "Coordinate is in the West Bank but staging lists ISR; retain for territory-policy review rather than silently assigning a new territory.",
+    "hormuz-rainbow-island": "Island-level point does not locate a specifically named rainbow landscape.",
+    "ipanema-beach": "Beach title redirects to a section of the neighborhood; neighborhood coordinate is not beach evidence.",
+    "jerash": "Primary point is for the modern city, not the archaeological site; retain likely duplicate Jerash Ruins for review.",
+    "jewel-changi-rain-vortex": "Article point describes the whole retail complex, not the specific feature.",
+    "huayhuash-circuit": "Primary point is the mountain range, not a named trail or access point for the circuit.",
+    "huaca-del-sol-y-de-la-luna": "Alternate article is one temple; do not silently substitute it for the pair of monument areas.",
+    "jalapao-dunes": "Provider located the park, not the individual dune destination.",
+    "hong-kong-unesco-global-geopark": "No agreed representative site for the dispersed geopark.",
+    "kaikoura-whale-waters": "Shore city or generic marine area is not evidence for the named viewing waters."
+  },
+  "collision_holds": {},
+  "batch_resolved": 105
+}
