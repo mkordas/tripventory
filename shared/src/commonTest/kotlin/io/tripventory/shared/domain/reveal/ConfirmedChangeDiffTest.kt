@@ -233,6 +233,44 @@ class ConfirmedChangeDiffTest {
     }
 
     @Test
+    fun `mixed-kind overflow keeps higher-priority discoveries inside the 100 cap`() {
+        // 1 FIRST_ITEM + 3 sets + 3 trophies + 98 entities = 105; cap must keep FIRST_ITEM/sets/trophies.
+        val entityIds = (1..98).map { "entity-${it.toString().padStart(3, '0')}" }.toSet()
+        val result = ConfirmedChangeDiff.diff(
+            before = ConfirmedChangeFixtures.emptyState(),
+            after = ConfirmedChangeFixtures.withEligible(
+                entityIds = entityIds,
+                completedSetIds = setOf("set-a", "set-b", "set-c"),
+                unlockedTrophyTiers = setOf(
+                    ConfirmedChangeFixtures.trophy("fam-a", RarityTier.COMMON),
+                    ConfirmedChangeFixtures.trophy("fam-b", RarityTier.RARE),
+                    ConfirmedChangeFixtures.trophy("fam-c", RarityTier.EPIC),
+                ),
+                eligibleItemCount = 1,
+            ),
+        )
+
+        assertEquals(105, result.totalDiscoveries)
+        assertEquals(ConfirmedChangeDiff.MAX_DISCOVERIES, result.discoveries.size)
+        assertEquals(
+            listOf(
+                "FIRST_ITEM:FIRST_STAMP",
+                "SET_COMPLETED:set-a",
+                "SET_COMPLETED:set-b",
+                "SET_COMPLETED:set-c",
+                "TROPHY_TIER:fam-a:COMMON",
+                "TROPHY_TIER:fam-b:RARE",
+                "TROPHY_TIER:fam-c:EPIC",
+            ),
+            result.discoveries.take(7).map { it.key },
+        )
+        assertEquals(93, result.discoveries.count { it.kind == DiscoveryKind.NEW_ENTITY })
+        assertEquals("NEW_ENTITY:entity-001", result.discoveries[7].key)
+        assertEquals("NEW_ENTITY:entity-093", result.discoveries.last().key)
+        assertTrue(result.discoveries.none { it.refId == "entity-094" })
+    }
+
+    @Test
     fun `independently resolved snapshots with the same canonical IDs yield one discovery each`() {
         // Inputs are already-canonical (no alias table). Two resolution paths that collapse to the
         // same geo_entity_id / set id / trophy key must produce identical diffs and a single key each.
