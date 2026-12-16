@@ -224,7 +224,7 @@
       "existing_same_experience_group": null
     }
   ],
-  "batch_resolved": 70,
+  "batch_resolved": 87,
   "accepted_from_wikipedia_replay": [
     "bottom-bay",
     "boulders-beach",
@@ -482,5 +482,66 @@
       "article": "Copacabana, Rio de Janeiro",
       "section": "Copacabana Beach"
     }
-  ]
+  ],
+  "follow_up": {
+    "new_points": [
+      "bonneville-salt-flats",
+      "borghese-gallery",
+      "braulio-carrillo-national-park",
+      "burabay-national-park",
+      "cajas-national-park",
+      "campo-de-piedra-pomez",
+      "canyon-de-chelly",
+      "carnac-stones",
+      "cathedral-cove",
+      "central-kalahari-game-reserve",
+      "chi-lin-nunnery",
+      "cochamo-valley",
+      "cocora-valley",
+      "colca-canyon",
+      "conguillio-national-park",
+      "corcovado-national-park",
+      "corinth-canal"
+    ],
+    "reused_points": {},
+    "manual_point_rationales": {
+      "bonneville-salt-flats": "Utah tourism office coordinates for the parking at the end of the access road, matching the BLM directions.",
+      "campo-de-piedra-pomez": "Named protected-area article point. Its identity and scope are consistent with CONICET geologic study and distinct from Cerro Blanco.",
+      "canyon-de-chelly": "NPS White House Overlook, a named canyon viewpoint; not an access-status or trail-opening claim.",
+      "cathedral-cove": "Named mapped arch entrance; the DOC walk identifies the arch between the two coves, not the marine reserve centroid."
+    },
+    "provider_status_counts": {
+      "NO_PRIMARY_POINT": 89,
+      "REVIEW_REQUIRED": 39,
+      "SECTION_REDIRECT_REVIEW": 2
+    },
+    "new_nearby_pairs": [
+      {
+        "left_id": "borghese-gallery",
+        "right_id": "castel-sant-angelo",
+        "distance_m": 2473.28
+      },
+      {
+        "left_id": "borghese-gallery",
+        "right_id": "colosseum",
+        "distance_m": 2668.68
+      },
+      {
+        "left_id": "borghese-gallery",
+        "right_id": "roman-forum",
+        "distance_m": 2479.58
+      },
+      {
+        "left_id": "borghese-gallery",
+        "right_id": "st-peters-basilica",
+        "distance_m": 3438.87
+      },
+      {
+        "left_id": "borghese-gallery",
+        "right_id": "trevi-fountain",
+        "distance_m": 1652.14
+      }
+    ],
+    "runner_evidence": "https://github.com/mkordas/tripventory/actions/runs/49845143022"
+  }
 }

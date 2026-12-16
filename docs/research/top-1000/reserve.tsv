@@ -575,7 +575,7 @@ camp-nou	Camp Nou	ESP	LANDMARK	nomination:editorial							stadium
 campbell-bay-national-park	Campbell Bay National Park	IND	NATURAL_SITE	nomination:editorial							national-park
 campeche-island	Campeche Island	BRA	NATURAL_SITE	nomination:editorial							island-landscape
 campo-de-criptana-windmills	Campo de Criptana Windmills	ESP	LANDMARK	nomination:editorial							windmill
-campo-de-piedra-pomez	Campo de Piedra Pómez	ARG	NATURAL_SITE	nomination:editorial							rock-formation
+campo-de-piedra-pomez	Campo de Piedra Pómez	ARG	NATURAL_SITE	https://ri.conicet.gov.ar/server/api/core/bitstreams/6232a842-354f-40f0-9d9f-63cec8bc3ca1/content							rock-formation
 canadian-museum-for-human-rights	Canadian Museum for Human Rights	CAN	LANDMARK	nomination:editorial							museum
 cangshan-mountain	Cangshan Mountain	CHN	NATURAL_SITE	nomination:editorial							mountain-landform
 cannon-beach-haystack-rock	Cannon Beach Haystack Rock	USA	NATURAL_SITE	https://www.nps.gov/places/haystack-rock.htm							rock-formation
@@ -1112,7 +1112,7 @@ echo-point-munnar	Echo Point Munnar	IND	NATURAL_SITE	nomination:editorial							
 ecola-state-park	Ecola State Park	USA	NATURAL_SITE	nomination:editorial							protected-area
 eden-project	Eden Project	GBR	LANDMARK	nomination:editorial							science-museum
 edge-of-the-world-saudi-arabia	Edge of the World Saudi Arabia	SAU	NATURAL_SITE	nomination:editorial							cliff
-edinburgh-castle	Edinburgh Castle	GBR	LANDMARK	https://www.edinburghcastle.scot/the-castle/history/							castle
+edinburgh-castle	Edinburgh Castle	GBR	LANDMARK	https://www.edinburghcastle.scot/plan-your-visit/getting-here/							castle
 edo-wonderland-nikko	Edo Wonderland Nikko	JPN	LANDMARK	nomination:editorial							recreation-site
 eduard-bohlen-shipwreck	Eduard Bohlen Shipwreck	NAM	LANDMARK	nomination:editorial							land-wreck
 eduardo-avaroa-reserve	Eduardo Avaroa Reserve	BOL	NATURAL_SITE	nomination:editorial							protected-area
@@ -1124,7 +1124,7 @@ eibsee	Eibsee	DEU	NATURAL_SITE	nomination:editorial							lake
 eider-barrage	Eider Barrage	DEU	LANDMARK	nomination:editorial							flood-barrier
 eiheiji-monastery	Eiheiji Monastery	JPN	LANDMARK	nomination:editorial							monastery
 eikando-temple	Eikando Temple	JPN	LANDMARK	nomination:editorial							buddhist-temple
-eilean-donan-castle	Eilean Donan Castle	GBR	LANDMARK	https://www.eileandonancastle.com/							castle
+eilean-donan-castle	Eilean Donan Castle	GBR	LANDMARK	https://portal.historicenvironment.scot/apex/f?p=1505:300:::::VIEWTYPE,VIEWREF:designation,LB7209							castle
 eisenhower-johnson-memorial-tunnel	Eisenhower Johnson Memorial Tunnel	USA	LANDMARK	https://www.codot.gov/travel/ejmt							transport-tunnel
 ejina-populus-euphratica-forest	Ejina Populus Euphratica Forest	CHN	NATURAL_SITE	nomination:editorial							forest
 ek-balam	Ek Balam	MEX	LANDMARK	nomination:editorial							ancient-settlement|maya-civilization

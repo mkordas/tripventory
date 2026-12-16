@@ -953,7 +953,7 @@ cherrapunji	Cherrapunji	IND	NATURAL_SITE	nomination:editorial							plateau
 chettinad-mansions	Chettinad Mansions	IND	NATURAL_SITE	nomination:editorial							historic-house
 cheung-chau-tung-wan	Cheung Chau Tung Wan	HKG	NATURAL_SITE	nomination:editorial							beach
 chhatrapati-shivaji-terminus	Chhatrapati Shivaji Terminus	IND	LANDMARK	https://whc.unesco.org/en/list/945/							rail-station
-chi-lin-nunnery	Chi Lin Nunnery	HKG	LANDMARK	nomination:editorial							buddhist-temple|monastery
+chi-lin-nunnery	Chi Lin Nunnery	HKG	LANDMARK	https://www.gohk.gov.hk/en/spots/spot_detail.php?spot=Chi+Lin+Nunnery+%26+Nan+Lian+Garden							buddhist-temple|monastery
 chiang-mai-elephant-nature-park	Chiang Mai Elephant Nature Park	THA	NATURAL_SITE	nomination:editorial							wildlife-conservation-centre
 chicamocha-canyon	Chicamocha Canyon	COL	CANYON	nomination:editorial							canyon
 chichen-itza	Chichén Itzá	MEX	LANDMARK	catalogue:chichen-itza							ancient-settlement|maya-civilization
@@ -1093,7 +1093,7 @@ cotopaxi	Cotopaxi	ECU	VOLCANO	catalogue:cotopaxi							mountain-peak
 cousin-island	Cousin Island	SYC	ISLAND	nomination:editorial							island-landscape
 cousin-island-bird-reserve	Cousin Island Bird Reserve	SYC	NATURAL_SITE	nomination:editorial							protected-area|seabird-colony
 cox-s-bazar-beach	Cox's Bazar Beach	BGD	NATURAL_SITE	nomination:editorial							beach
-cradle-mountain	Cradle Mountain	AUS	NATURAL_SITE	nomination:editorial							mountain-peak
+cradle-mountain	Cradle Mountain	AUS	PEAK	https://parks.tas.gov.au/explore-our-parks/cradle-mountain/cradle-summit							mountain-peak
 cradle-mountain-dove-lake	Cradle Mountain Dove Lake	AUS	NATURAL_SITE	nomination:editorial							lake
 cradle-mountain-summit	Cradle Mountain Summit	AUS	NATURAL_SITE	nomination:editorial							mountain-peak
 cradle-of-humankind	Cradle of Humankind	ZAF	NATURAL_SITE	nomination:editorial							fossil-site|prehistoric-site
@@ -1111,7 +1111,7 @@ crystal-cave-bermuda	Crystal Cave Bermuda	BMU	CAVE	nomination:editorial	Crystal 
 crystal-caves-bermuda	Crystal Caves Bermuda	BMU	NATURAL_SITE	nomination:editorial							cave
 crystal-mountain-egypt	Crystal Mountain Egypt	EGY	NATURAL_SITE	nomination:editorial							rock-formation
 ctesiphon-taq-kasra	Ctesiphon Taq Kasra	IRQ	LANDMARK	nomination:editorial							archaeology
-cu-chi-tunnels	Cu Chi Tunnels	VNM	LANDMARK	nomination:editorial							cultural-site
+cu-chi-tunnels	Cu Chi Tunnels	VNM	LANDMARK	https://vietnam.travel/things-to-do/7-must-see-attractions-hcmc/							cultural-site
 cuatro-islas	Cuatro Islas	PHL	NATURAL_SITE	nomination:editorial							archipelago
 cuba	Cuba	CUB	ISLAND	catalogue:cuba							
 cuc-phuong-national-park	Cuc Phuong National Park	VNM	NATURAL_SITE	nomination:editorial							national-park
@@ -1303,10 +1303,10 @@ douglas-apsley-national-park	Douglas Apsley National Park	AUS	NATURAL_SITE	nomin
 douiret-berber-village	Douiret Berber Village	TUN	LANDMARK	nomination:editorial							historic-village
 douz-sahara-dunes	Douz Sahara Dunes	TUN	NATURAL_SITE	nomination:editorial							dune
 downpatrick-head	Downpatrick Head	IRL	NATURAL_SITE	https://www.discoverireland.ie/mayo/downpatrick-head							headland
-dragon-s-back	Dragon's Back	HKG	NATURAL_SITE	nomination:editorial	Dragon's Back Ridge						mountain-ridge
+dragon-s-back	Dragon's Back	HKG	NATURAL_SITE	https://enjoyleisure.afcd.gov.hk/en-US/activities/fisheries/dragons-back-79	Dragon's Back Ridge						mountain-ridge
 dragon-s-back-ridge	Dragon's Back Ridge	HKG	NATURAL_SITE	nomination:editorial							mountain-ridge
 drakensberg-amphitheatre	Drakensberg Amphitheatre	ZAF	NATURAL_SITE	nomination:editorial							cliff
-drangarnir	Drangarnir	FRO	NATURAL_SITE	nomination:editorial							natural-arch
+drangarnir	Drangarnir	FRO	NATURAL_SITE	https://visitfaroeislands.com/en/whatson/places/place/drangarnir-the-sea-stacks?lang=en							natural-arch
 drangarnir-sea-stacks	Drangarnir Sea Stacks	FRO	NATURAL_SITE	nomination:editorial							sea-stack
 drawaqa-manta-ray-passage	Drawaqa Manta Ray Passage	FJI	NATURAL_SITE	nomination:editorial							ray-watching
 dray-nur-waterfall	Dray Nur Waterfall	VNM	NATURAL_SITE	nomination:editorial							waterfall
@@ -1322,7 +1322,7 @@ dudhsagar-falls	Dudhsagar Falls	IND	WATERFALL	nomination:editorial							waterfa
 duiker-island	Duiker Island	ZAF	NATURAL_SITE	nomination:editorial							island-landscape
 dumaguete-apo-island	Dumaguete Apo Island	PHL	NATURAL_SITE	nomination:editorial							island-landscape
 dun-aonghasa	Dún Aonghasa	IRL	LANDMARK	https://heritageireland.ie/visit/places-to-visit/dun-aonghasa/							fortress
-dunajec-gorge	Dunajec Gorge	POL	CANYON	https://life.pieninypn.pl/pl/990/0/szlaki-turystyczne.html							canyon
+dunajec-gorge	Dunajec Gorge	POL|SVK	CANYON	https://life.pieninypn.pl/pl/993/0/przekraczanie-granicy-panstwa-w-ppn.html							canyon
 dunas-de-bani	Dunas de Baní	DOM	NATURAL_SITE	nomination:editorial							dune
 dune-45	Dune 45	NAM	NATURAL_SITE	nomination:editorial							dune
 dunedin-railway-station	Dunedin Railway Station	NZL	LANDMARK	nomination:editorial							rail-station
@@ -1416,7 +1416,7 @@ englishman-s-bay	Englishman's Bay	TTO	NATURAL_SITE	nomination:editorial							be
 ennedi-plateau	Ennedi Plateau	TCD	NATURAL_SITE	nomination:editorial							plateau
 ennedi-plateau-aloba-arch	Ennedi Plateau Aloba Arch	TCD	NATURAL_SITE	nomination:editorial							natural-arch
 ephesus	Ephesus	TUR	LANDMARK	catalogue:ephesus							ancient-greece|ancient-rome|ancient-settlement
-epupa-falls	Epupa Falls	NAM	WATERFALL	nomination:editorial							waterfall
+epupa-falls	Epupa Falls	AGO|NAM	WATERFALL	https://eia.meft.gov.na/screening/3108_eia_epl_9162_full_compressed.pdf#page=29							waterfall
 eqi-glacier	Eqi Glacier	GRL	NATURAL_SITE	nomination:editorial							glacier
 eqip-sermia-glacier	Eqip Sermia Glacier	GRL	NATURAL_SITE	nomination:editorial							glacier
 eravikulam-national-park	Eravikulam National Park	IND	NATURAL_SITE	nomination:editorial							national-park
@@ -1507,7 +1507,7 @@ fitzgerald-river-national-park	Fitzgerald River National Park	AUS	NATURAL_SITE	n
 fitzroy-falls	Fitzroy Falls	AUS	NATURAL_SITE	nomination:editorial							waterfall
 fitzroy-island-nudey-beach	Fitzroy Island Nudey Beach	AUS	NATURAL_SITE	nomination:editorial							beach
 fjadrargljufur	Fjadrargljufur	ISL	NATURAL_SITE	nomination:editorial							canyon
-fjadrargljufur-canyon	Fjaðrárgljúfur Canyon	ISL	CANYON	nomination:editorial	Fjadrargljufur						canyon
+fjadrargljufur-canyon	Fjaðrárgljúfur Canyon	ISL	CANYON	https://ust.is/nattura/natturuverndarsvaedi/fridlyst-svaedi/sudurland/fjadrargljufur/	Fjadrargljufur						canyon
 flaming-cliffs-bayanzag	Flaming Cliffs Bayanzag	MNG	NATURAL_SITE	nomination:editorial							cliff
 flea-bay-penguins	Flea Bay Penguins	NZL	NATURAL_SITE	nomination:editorial							penguin-colony
 fleurieu-peninsula-rapid-bay	Fleurieu Peninsula Rapid Bay	AUS	NATURAL_SITE	nomination:editorial							bay

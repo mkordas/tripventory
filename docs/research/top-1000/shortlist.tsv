@@ -391,7 +391,7 @@ callanish-stones	Callanish Stones	GBR	LANDMARK	https://portal.historicenvironmen
 cambridge-king-s-college-chapel	Cambridge King's College Chapel	GBR	LANDMARK	https://www.kings.cam.ac.uk/kings-college-chapel							church
 cameron-highlands-tea-plantations	Cameron Highlands Tea Plantations	MYS	NATURAL_SITE	nomination:editorial							cultural-landscape
 caminito-del-rey	Caminito del Rey	ESP	NATURAL_SITE	https://www.caminitodelrey.info/en/your-visit/mandatory-standards							canyon
-campo-de-piedra-pomez	Campo de Piedra Pómez	ARG	NATURAL_SITE	nomination:editorial							rock-formation
+campo-de-piedra-pomez	Campo de Piedra Pómez	ARG	NATURAL_SITE	https://ri.conicet.gov.ar/server/api/core/bitstreams/6232a842-354f-40f0-9d9f-63cec8bc3ca1/content							rock-formation
 canaima-lagoon	Canaima Lagoon	VEN	NATURAL_SITE	https://whc.unesco.org/en/list/701/							lagoon
 canakkale-1915-bridge	1915 Çanakkale Bridge	TUR	LANDMARK	https://www.guinnessworldrecords.com/world-records/420795-longest-bridge-span	1915 Canakkale Bridge						bridge|engineering
 candy-cane-mountains-khizi	Candy Cane Mountains Khizi	AZE	NATURAL_SITE	nomination:editorial							rock-formation
@@ -493,7 +493,7 @@ chefchaouen-medina	Chefchaouen Medina	MAR	LANDMARK	nomination:editorial							hi
 chellah	Chellah	MAR	NATURAL_SITE	nomination:editorial							ancient-settlement
 chernivtsi-university-residence	Chernivtsi University Residence	UKR	LANDMARK	nomination:editorial							architecture
 chhatrapati-shivaji-terminus	Chhatrapati Shivaji Terminus	IND	LANDMARK	https://whc.unesco.org/en/list/945/							rail-station
-chi-lin-nunnery	Chi Lin Nunnery	HKG	LANDMARK	nomination:editorial							buddhist-temple|monastery
+chi-lin-nunnery	Chi Lin Nunnery	HKG	LANDMARK	https://www.gohk.gov.hk/en/spots/spot_detail.php?spot=Chi+Lin+Nunnery+%26+Nan+Lian+Garden							buddhist-temple|monastery
 chicamocha-canyon	Chicamocha Canyon	COL	CANYON	nomination:editorial							canyon
 chichen-itza	Chichén Itzá	MEX	LANDMARK	catalogue:chichen-itza							ancient-settlement|maya-civilization
 chichicastenango-santo-tomas-church	Chichicastenango Santo Tomás Church	GTM	LANDMARK	nomination:editorial							church
@@ -577,13 +577,13 @@ cotahuasi-canyon	Cotahuasi Canyon	PER	CANYON	https://whc.unesco.org/en/tentative
 cotopaxi	Cotopaxi	ECU	VOLCANO	catalogue:cotopaxi							mountain-peak
 cousin-island	Cousin Island	SYC	ISLAND	nomination:editorial							island-landscape
 cox-s-bazar-beach	Cox's Bazar Beach	BGD	NATURAL_SITE	nomination:editorial							beach
-cradle-mountain	Cradle Mountain	AUS	NATURAL_SITE	nomination:editorial							mountain-peak
+cradle-mountain	Cradle Mountain	AUS	PEAK	https://parks.tas.gov.au/explore-our-parks/cradle-mountain/cradle-summit							mountain-peak
 crater-lake	Crater Lake National Park	USA	PARK	https://www.nps.gov/crla/index.htm	Crater Lake						national-park
 creux-du-van	Creux du Van	CHE	NATURAL_SITE	nomination:editorial							cliff
 crystal-cave-bermuda	Crystal Cave Bermuda	BMU	CAVE	nomination:editorial	Crystal Caves Bermuda						cave
 crystal-river-three-sisters-springs	Crystal River Three Sisters Springs	USA	NATURAL_SITE	https://www.fws.gov/locations/crystal-river-national-wildlife-refuge/wildlife-watching							marine-wildlife
 ctesiphon-taq-kasra	Ctesiphon Taq Kasra	IRQ	LANDMARK	nomination:editorial							archaeology
-cu-chi-tunnels	Cu Chi Tunnels	VNM	LANDMARK	nomination:editorial							cultural-site
+cu-chi-tunnels	Cu Chi Tunnels	VNM	LANDMARK	https://vietnam.travel/things-to-do/7-must-see-attractions-hcmc/							cultural-site
 cuenca-new-cathedral	Cuenca New Cathedral	ECU	LANDMARK	nomination:editorial							cathedral
 cueva-de-las-manos-canyon	Cueva de las Manos	ARG	LANDMARK	https://whc.unesco.org/en/list/936/	Cave of the Hands|Cueva de las Manos, Río Pinturas						rock-art
 cueva-del-guacharo	Cueva del Guácharo	VEN	CAVE	nomination:editorial							cave
@@ -680,9 +680,9 @@ doubtful-sound	Doubtful Sound	NZL	NATURAL_SITE	https://www.doc.govt.nz/doubtfuls
 dougga	Dougga	TUN	LANDMARK	https://whc.unesco.org/en/list/794/							ancient-rome|ancient-settlement
 douro-valley-pinhao	Douro Valley Pinhão	PRT	LANDMARK	https://whc.unesco.org/en/list/1046							cultural-landscape
 downpatrick-head	Downpatrick Head	IRL	NATURAL_SITE	https://www.discoverireland.ie/mayo/downpatrick-head							headland
-dragon-s-back	Dragon's Back	HKG	NATURAL_SITE	nomination:editorial	Dragon's Back Ridge						mountain-ridge
+dragon-s-back	Dragon's Back	HKG	NATURAL_SITE	https://enjoyleisure.afcd.gov.hk/en-US/activities/fisheries/dragons-back-79	Dragon's Back Ridge						mountain-ridge
 drakensberg-amphitheatre	Drakensberg Amphitheatre	ZAF	NATURAL_SITE	nomination:editorial							cliff
-drangarnir	Drangarnir	FRO	NATURAL_SITE	nomination:editorial							natural-arch
+drangarnir	Drangarnir	FRO	NATURAL_SITE	https://visitfaroeislands.com/en/whatson/places/place/drangarnir-the-sea-stacks?lang=en							natural-arch
 dream-lake-rocky-mountain	Dream Lake, Rocky Mountain	USA	NATURAL_SITE	https://www.nps.gov/romo/planyourvisit/hiking.htm							lake
 dresden-frauenkirche	Dresden Frauenkirche	DEU	LANDMARK	nomination:editorial							church
 drombeg-stone-circle	Drombeg Stone Circle	IRL	LANDMARK	https://heritageireland.ie/unguided-sites/drombeg-stone-circle/							prehistoric-site|stone-circle
@@ -694,7 +694,7 @@ dubrovnik-old-town	Dubrovnik Old Town	HRV	LANDMARK	catalogue:dubrovnik-old-town	
 dudhsagar-falls	Dudhsagar Falls	IND	WATERFALL	nomination:editorial							waterfall
 dujiangyan-irrigation-system	Dujiangyan Irrigation System	CHN	LANDMARK	https://whc.unesco.org/en/list/1001/							engineering|water-infrastructure
 dun-aonghasa	Dún Aonghasa	IRL	LANDMARK	https://heritageireland.ie/visit/places-to-visit/dun-aonghasa/							fortress
-dunajec-gorge	Dunajec Gorge	POL	CANYON	https://life.pieninypn.pl/pl/990/0/szlaki-turystyczne.html							canyon
+dunajec-gorge	Dunajec Gorge	POL|SVK	CANYON	https://life.pieninypn.pl/pl/993/0/przekraczanie-granicy-panstwa-w-ppn.html							canyon
 dunas-de-bani	Dunas de Baní	DOM	NATURAL_SITE	nomination:editorial							dune
 dune-du-pilat	Dune du Pilat	FRA	LANDMARK	nomination:editorial							dune
 dunn-s-river-falls	Dunn's River Falls	JAM	WATERFALL	nomination:editorial							waterfall
@@ -713,13 +713,13 @@ east-side-gallery	East Side Gallery	DEU	LANDMARK	nomination:editorial							cult
 eastern-highlands-nyanga	Eastern Highlands Nyanga	ZWE	NATURAL_SITE	nomination:editorial							mountain-landform
 edfu-temple	Edfu Temple	EGY	LANDMARK	https://egymonuments.gov.eg/en/monuments/temple-of-edfu/							ancient-egypt|ancient-temple
 edge-of-the-world	Edge of the World	SAU	NATURAL_SITE	https://www.visitsaudi.com/en/see-do/destinations/riyadh/edge-of-the-world							desert-formation
-edinburgh-castle	Edinburgh Castle	GBR	LANDMARK	https://www.edinburghcastle.scot/the-castle/history/							castle
+edinburgh-castle	Edinburgh Castle	GBR	LANDMARK	https://www.edinburghcastle.scot/plan-your-visit/getting-here/							castle
 eduardo-avaroa-national-reserve	Eduardo Avaroa National Reserve	BOL	NATURAL_SITE	nomination:editorial							protected-area
 egeskov-castle	Egeskov Castle	DNK	LANDMARK	nomination:editorial							castle
 egyptian-museum-cairo	Egyptian Museum Cairo	EGY	LANDMARK	https://egymonuments.gov.eg/museums/egyptian-museum							history-museum
 eiffel-tower	Eiffel Tower	FRA	LANDMARK	catalogue:eiffel-tower							engineering|observation-deck|observation-tower
 eiger	Eiger	CHE	PEAK	catalogue:eiger							mountain-peak
-eilean-donan-castle	Eilean Donan Castle	GBR	LANDMARK	https://www.eileandonancastle.com/							castle
+eilean-donan-castle	Eilean Donan Castle	GBR	LANDMARK	https://portal.historicenvironment.scot/apex/f?p=1505:300:::::VIEWTYPE,VIEWREF:designation,LB7209							castle
 ein-gedi	Ein Gedi	ISR	NATURAL_SITE	nomination:editorial	Ein Gedi Oasis						oasis|protected-area
 eisriesenwelt	Eisriesenwelt	AUT	CAVE	catalogue:eisriesenwelt	Eisriesenwelt Ice Cave						ice-cave
 ekom-nkam-falls	Ekom Nkam Falls	CMR	WATERFALL	nomination:editorial							waterfall
@@ -747,7 +747,7 @@ engilchek-glacier	Engilchek Glacier	KGZ	NATURAL_SITE	nomination:editorial							
 englishman-s-bay	Englishman's Bay	TTO	NATURAL_SITE	nomination:editorial							beach
 enshi-grand-canyon	Enshi Grand Canyon	CHN	CANYON	nomination:editorial							canyon
 ephesus	Ephesus	TUR	LANDMARK	catalogue:ephesus							ancient-greece|ancient-rome|ancient-settlement
-epupa-falls	Epupa Falls	NAM	WATERFALL	nomination:editorial							waterfall
+epupa-falls	Epupa Falls	AGO|NAM	WATERFALL	https://eia.meft.gov.na/screening/3108_eia_epl_9162_full_compressed.pdf#page=29							waterfall
 eqi-glacier	Eqi Glacier	GRL	NATURAL_SITE	nomination:editorial							glacier
 erawan-falls	Erawan Falls	THA	WATERFALL	nomination:editorial							waterfall
 erdap-iron-gates	Đerdap Iron Gates	SRB	NATURAL_SITE	nomination:editorial							canyon
@@ -792,7 +792,7 @@ fiordland-gertrude-saddle	Gertrude Saddle	NZL	NATURAL_SITE	https://www.doc.govt.
 fish-river-canyon	Fish River Canyon	NAM	CANYON	https://visitnamibia.com.na/2022/02/fish-river-canyon/							canyon
 fisherman-s-bastion	Fisherman's Bastion	HUN	LANDMARK	nomination:editorial							architecture
 fitz-roy	Fitz Roy	ARG|CHL	PEAK	catalogue:fitz-roy							mountain-peak
-fjadrargljufur-canyon	Fjaðrárgljúfur Canyon	ISL	CANYON	nomination:editorial	Fjadrargljufur						canyon
+fjadrargljufur-canyon	Fjaðrárgljúfur Canyon	ISL	CANYON	https://ust.is/nattura/natturuverndarsvaedi/fridlyst-svaedi/sudurland/fjadrargljufur/	Fjadrargljufur						canyon
 fl-ibanen-bergen	Fløibanen Bergen	NOR	LANDMARK	https://www.visitnorway.com/listings/floibanen-funicular/15351/							funicular
 flam-railway	Flåm Railway	NOR	LANDMARK	https://www.vy.no/en/train/routes/the-flam-railway	Flåmsbana						engineering|mountain-railway|scenic-railway
 flaming-cliffs-bayanzag	Flaming Cliffs Bayanzag	MNG	NATURAL_SITE	nomination:editorial							cliff

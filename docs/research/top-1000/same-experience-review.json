@@ -99,6 +99,13 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "dragon-s-back",
+    "alternate_ids": [
+      "dragon-s-back-ridge"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "dunedin-tunnel-beach",
     "alternate_ids": [
       "tunnel-beach-dunedin"
@@ -109,6 +116,13 @@
     "canonical_id": "eisriesenwelt",
     "alternate_ids": [
       "eisriesenwelt-ice-cave"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "fjadrargljufur-canyon",
+    "alternate_ids": [
+      "fjadrargljufur"
     ],
     "status": "provisional-same-experience-review"
   },
