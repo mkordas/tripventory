@@ -22,6 +22,7 @@ gyeongbokgung	unesco-738	APPROVED_DISTINCT	Gyeongbokgung palace and Jongmyo ance
 huayna-picchu	machu-picchu	APPROVED_DISTINCT	Separate summit climb and citadel visit; no automatic visit propagation.
 lincoln-memorial	white-house	APPROVED_DISTINCT	Separate memorial and executive residence.
 louvre	notre-dame-paris	APPROVED_DISTINCT	Separate museum/palace and cathedral.
+morskie-oko	rysy	APPROVED_DISTINCT	Morskie Oko is a lake visit and Rysy is a separate high-mountain summit objective beyond the lake; no summit credit from a lakeside visit. https://tpn.gov.pl/szlaki-turystyczne/palenica-bialczanska-morskie-oko-i-spacer-wokol-morskiego-oka
 park-guell	sagrada-familia	APPROVED_DISTINCT	Separate designed park and basilica, distinct visitor experiences.
 ring-of-brodgar	stones-of-stenness	APPROVED_DISTINCT	Ring of Brodgar and Stones of Stenness are separate named monuments and WHC components (514bis-003 and 514bis-002); retain both visitor experiences, not duplicate pins. https://whc.unesco.org/en/list/514/maps/
 st-peters-basilica	trevi-fountain	APPROVED_DISTINCT	Separate basilica and fountain.
