@@ -78,7 +78,7 @@ alberobello-trulli	Alberobello Trulli	ITA	LANDMARK	https://whc.unesco.org/en/lis
 alcantara-gorge	Alcantara Gorge	ITA	NATURAL_SITE	nomination:editorial							canyon
 alcazar-of-segovia	Alcázar of Segovia	ESP	LANDMARK	https://whc.unesco.org/en/list/311							castle
 alchi-monastery	Alchi Monastery	IND	LANDMARK	nomination:editorial							monastery
-aldeyjarfoss	Aldeyjarfoss	ISL	NATURAL_SITE	nomination:editorial							waterfall
+aldeyjarfoss	Aldeyjarfoss	ISL	NATURAL_SITE	https://www.northiceland.is/en/destinations/nature/scenic-nature/aldeyjarfoss							waterfall
 alerce-andino-national-park	Alerce Andino National Park	CHL	NATURAL_SITE	nomination:editorial							national-park
 algar-do-carvao	Algar do Carvão	PRT	NATURAL_SITE	nomination:editorial							cave
 algonquin-provincial-park	Algonquin Provincial Park	CAN	NATURAL_SITE	nomination:editorial							protected-area
@@ -1836,6 +1836,7 @@ japanese-peace-pagoda-unawatuna	Japanese Peace Pagoda Unawatuna	LKA	LANDMARK	nom
 japfu-peak	Japfu Peak	IND	NATURAL_SITE	nomination:editorial							mountain-peak
 jardines-de-la-reina	Jardines de la Reina	CUB	NATURAL_SITE	nomination:editorial							coral-reef|dive-site|marine-protected-area
 jasmund-chalk-cliffs	Jasmund Chalk Cliffs	DEU	NATURAL_SITE	nomination:editorial							coastal-cliff
+jasper-pyramid-island-dark-sky	Pyramid Island, Jasper	CAN	NATURAL_SITE	https://parks.canada.ca/voyage-travel/conseils-tips/~/link.aspx?_id=03038F177E7044559197C51732328A87&_z=z&wbdisable=true	Pyramid Island						natural-viewpoint
 jaswant-garh-war-memorial	Jaswant Garh War Memorial	IND	NATURAL_SITE	nomination:editorial							memorial
 jaswant-thada	Jaswant Thada	IND	LANDMARK	nomination:editorial							mausoleum
 jata-shankar-cave	Jata Shankar Cave	IND	NATURAL_SITE	nomination:editorial							cave
@@ -2043,7 +2044,7 @@ kel-suu-lake	Kel Suu Lake	KGZ	NATURAL_SITE	nomination:editorial							lake
 kelaniya-raja-maha-vihara	Kelaniya Raja Maha Vihara	LKA	LANDMARK	nomination:editorial							buddhist-temple
 kemmangundi-z-point	Kemmangundi Z Point	IND	NATURAL_SITE	nomination:editorial							natural-viewpoint
 ken-gharial-sanctuary	Ken Gharial Sanctuary	IND	NATURAL_SITE	nomination:editorial							wildlife-site
-kennedy-space-center	Kennedy Space Center Visitor Complex	USA	LANDMARK	https://www.kennedyspacecenter.com/							space-museum
+kennedy-space-center	Kennedy Space Center Visitor Complex	USA	LANDMARK	https://www.kennedyspacecenter.com/launches-and-events/see-a-launch/launch-viewing/							space-museum|spaceport
 kenting-baisha-beach	Kenting Baisha Beach	TWN	NATURAL_SITE	nomination:editorial							beach
 kenting-eluanbi-lighthouse	Kenting Eluanbi Lighthouse	TWN	NATURAL_SITE	nomination:editorial							lighthouse
 keokradong-mountain	Keokradong Mountain	BGD	NATURAL_SITE	nomination:editorial							mountain-landform
@@ -2226,7 +2227,7 @@ kyoto-imperial-palace	Kyoto Imperial Palace	JPN	LANDMARK	nomination:editorial			
 kyzyl-kala	Kyzyl Kala	UZB	LANDMARK	nomination:editorial							fortress
 kyzylkup-tiramisu-mountains	Kyzylkup Tiramisu Mountains	KAZ	NATURAL_SITE	nomination:editorial							mountain-landform
 l-anse-aux-meadows-viking-site	L'Anse aux Meadows Viking Site	CAN	LANDMARK	https://whc.unesco.org/en/list/4/							archaeology
-l-rdal-tunnel	Lærdal Tunnel	NOR	LANDMARK	https://www.visitnorway.com/listings//laerdalstunnelen-worlds-longest-road-tunnel/121166/							transport-tunnel
+l-rdal-tunnel	Lærdal Tunnel	NOR	LANDMARK	https://www.visitnorway.com/listings/l%C3%A6rdalstunnelen/121166/							transport-tunnel
 la-boca-caminito	La Boca Caminito	ARG	LANDMARK	nomination:editorial							iconic-street
 la-bombonera-stadium	La Bombonera Stadium	ARG	LANDMARK	nomination:editorial							stadium
 la-bufadora	La Bufadora	MEX	NATURAL_SITE	nomination:editorial							coastal-blowhole
@@ -3631,6 +3632,7 @@ salina-de-janubio	Salina de Janubio	ESP	LANDMARK	nomination:editorial							salt
 salinas-and-aguada-blanca-reserve	Salinas and Aguada Blanca Reserve	PER	NATURAL_SITE	nomination:editorial							protected-area
 salinas-de-anana	Salinas de Añana	ESP	LANDMARK	nomination:editorial							saltworks
 salkantay-pass	Salkantay Pass	PER	NATURAL_SITE	nomination:editorial							mountain-pass
+sallatunturi-nature-observation-point	Sallatunturi Nature Observation Point	FIN	NATURAL_SITE	https://www.visitfinland.com/en/product/046e9c01-7ad9-4b9b-a1c6-fb268a9ac151/nature-observation-point-summit-of-sallatunturi-salla/							atmospheric-phenomenon|natural-viewpoint
 salto-del-agrio	Salto del Agrio	ARG	NATURAL_SITE	nomination:editorial							waterfall
 salto-grande-torres-del-paine	Salto Grande Torres del Paine	CHL	NATURAL_SITE	nomination:editorial							waterfall
 salto-huilo-huilo	Salto Huilo Huilo	CHL	NATURAL_SITE	nomination:editorial							waterfall
@@ -4156,6 +4158,7 @@ tengchong-volcano-park	Tengchong Volcano Park	CHN	NATURAL_SITE	nomination:editor
 tengger-desert	Tengger Desert	CHN	NATURAL_SITE	nomination:editorial							desert-landscape
 tengwang-pavilion	Tengwang Pavilion	CHN	LANDMARK	nomination:editorial							historic-tower
 tenryu-ji	Tenryu-ji	JPN	LANDMARK	nomination:editorial							buddhist-temple
+teopanzolco-archaeological-site	Teopanzolco Archaeological Site	MEX	LANDMARK	https://lugares.inah.gob.mx/en/node/4468	Teopanzolco						ancient-temple|aztec-civilization
 teotihuacan-pyramid-of-the-sun	Teotihuacan Pyramid of the Sun	MEX	LANDMARK	nomination:editorial							pyramid
 tequila-agave-fields	Tequila Agave Fields	MEX	LANDMARK	nomination:editorial							cultural-landscape
 teriberka-dragon-egg-beach	Teriberka Dragon Egg Beach	RUS	NATURAL_SITE	nomination:editorial							beach

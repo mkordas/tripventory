@@ -7,102 +7,10 @@
     "status": "provisional-same-experience-review"
   },
   {
-    "canonical_id": "chiloe-churches",
-    "alternate_ids": [
-      "unesco-971"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "nilgiri-mountain-railway",
-    "alternate_ids": [
-      "ooty-nilgiri-mountain-railway"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "unesco-344",
-    "alternate_ids": [
-      "pont-du-gard"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "eisriesenwelt",
-    "alternate_ids": [
-      "eisriesenwelt-ice-cave"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "gobustan-rock-art",
-    "alternate_ids": [
-      "gobustan-rock-engravings",
-      "unesco-1076"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "twyfelfontein",
-    "alternate_ids": [
-      "twyfelfontein-rock-engravings"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "tamgaly-petroglyphs",
-    "alternate_ids": [
-      "unesco-1145"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "meteor-crater-arizona",
-    "alternate_ids": [
-      "meteor-crater-visitor-site"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
     "canonical_id": "aral-sea-ship-cemetery",
     "alternate_ids": [
       "aral-sea-muynak-ship-cemetery",
       "aral-sea-ship-graveyard"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "laas-geel-rock-art",
-    "alternate_ids": [
-      "laas-geel-cave-paintings"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "hatra",
-    "alternate_ids": [
-      "hatra-ruins"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "mohenjo-daro",
-    "alternate_ids": [
-      "unesco-138"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "wurzburg-residence",
-    "alternate_ids": [
-      "unesco-169"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "cordoba-mosque-cathedral",
-    "alternate_ids": [
-      "mezquita-cordoba"
     ],
     "status": "provisional-same-experience-review"
   },
@@ -135,6 +43,20 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "chiloe-churches",
+    "alternate_ids": [
+      "unesco-971"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "cordoba-mosque-cathedral",
+    "alternate_ids": [
+      "mezquita-cordoba"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "dambulla-cave-temple",
     "alternate_ids": [
       "unesco-561"
@@ -142,9 +64,45 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "dholavira",
+    "alternate_ids": [
+      "dholavira-harappan-site"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "divrigi-great-mosque",
     "alternate_ids": [
       "unesco-358"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "dunedin-tunnel-beach",
+    "alternate_ids": [
+      "tunnel-beach-dunedin"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "eisriesenwelt",
+    "alternate_ids": [
+      "eisriesenwelt-ice-cave"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "gobustan-rock-art",
+    "alternate_ids": [
+      "gobustan-rock-engravings",
+      "unesco-1076"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "hatra",
+    "alternate_ids": [
+      "hatra-ruins"
     ],
     "status": "provisional-same-experience-review"
   },
@@ -170,9 +128,23 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "kelimutu-crater-lakes",
+    "alternate_ids": [
+      "flores-kelimutu-crater-lakes"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "konark-sun-temple",
     "alternate_ids": [
       "unesco-246"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "laas-geel-rock-art",
+    "alternate_ids": [
+      "laas-geel-cave-paintings"
     ],
     "status": "provisional-same-experience-review"
   },
@@ -191,9 +163,37 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "meteor-crater-arizona",
+    "alternate_ids": [
+      "meteor-crater-visitor-site"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "mir-castle",
     "alternate_ids": [
       "unesco-625"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "mohenjo-daro",
+    "alternate_ids": [
+      "unesco-138"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "mount-pinatubo-crater",
+    "alternate_ids": [
+      "mount-pinatubo-crater-lake"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "nilgiri-mountain-railway",
+    "alternate_ids": [
+      "ooty-nilgiri-mountain-railway"
     ],
     "status": "provisional-same-experience-review"
   },
@@ -212,6 +212,13 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "tamgaly-petroglyphs",
+    "alternate_ids": [
+      "unesco-1145"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "temple-of-heaven",
     "alternate_ids": [
       "unesco-881"
@@ -226,23 +233,16 @@
     "status": "provisional-same-experience-review"
   },
   {
-    "canonical_id": "dunedin-tunnel-beach",
+    "canonical_id": "twyfelfontein",
     "alternate_ids": [
-      "tunnel-beach-dunedin"
+      "twyfelfontein-rock-engravings"
     ],
     "status": "provisional-same-experience-review"
   },
   {
-    "canonical_id": "mount-pinatubo-crater",
+    "canonical_id": "unesco-344",
     "alternate_ids": [
-      "mount-pinatubo-crater-lake"
-    ],
-    "status": "provisional-same-experience-review"
-  },
-  {
-    "canonical_id": "kelimutu-crater-lakes",
-    "alternate_ids": [
-      "flores-kelimutu-crater-lakes"
+      "pont-du-gard"
     ],
     "status": "provisional-same-experience-review"
   },
@@ -250,6 +250,13 @@
     "canonical_id": "wenchi-crater-lake",
     "alternate_ids": [
       "wonchi-crater-lake"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "wurzburg-residence",
+    "alternate_ids": [
+      "unesco-169"
     ],
     "status": "provisional-same-experience-review"
   }
