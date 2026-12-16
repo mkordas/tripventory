@@ -27,7 +27,7 @@ internal fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier, em
     val strings = LocalUiStrings.current
     val flagDescription = strings.text(UiTextWorld.COUNTRY_FLAG, item.name)
     // Ascension and Tristan da Cunha share Saint Helena's catalogue flag key but fly their own ensigns.
-    val key = if (item.mapKey in OWN_ENSIGNS) item.mapKey else item.flagAssetKey ?: item.mapKey
+    val key = countryFlagArtworkKey(item.mapKey, item.flagAssetKey) ?: item.mapKey
     if (key in CUSTOM_FLAGS) {
         Canvas(modifier.clip(RoundedCornerShape(4.dp)).background(Color.White).semantics {
             contentDescription = flagDescription
@@ -50,7 +50,13 @@ internal val CUSTOM_FLAGS = setOf(
     "TRISTAN_DA_CUNHA", "ASCENSION_ISLAND"
 )
 
-private val OWN_ENSIGNS = setOf("TRISTAN_DA_CUNHA", "ASCENSION_ISLAND")
+internal val OWN_ENSIGNS = setOf("TRISTAN_DA_CUNHA", "ASCENSION_ISLAND")
+
+/** Catalogue asset key vs territory map key: Ascension and Tristan da Cunha share Saint Helena's asset but fly their own ensigns. */
+internal fun countryFlagArtworkKey(mapKey: String?, flagAssetKey: String?): String? {
+    val map = mapKey ?: return flagAssetKey
+    return if (map in OWN_ENSIGNS) map else flagAssetKey ?: map
+}
 
 internal fun DrawScope.drawCustomFlag(key: String) {
     val w = size.width

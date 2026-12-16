@@ -2779,3 +2779,8 @@ Forty disjoint drawing batches, all P0 and all blocked by TV-890 (golden set, af
 - **Accept:** Phone-first default cards, accessible 48 dp disclosure controls, per-entity state, no hidden warnings, no loss of taxonomy or statistics; retain existing compact Memory Hunt and search rows.
 - **Verify:** Existing country comparison and collection smoke paths extended for collapsed and expanded states; current-head visual gate on phone and desktop.
 
+### TV-896 - Put flight history first
+**PLANNED** · Med · M · P1 · Depends: TV-236, TV-277 · Lanes: compose-ui/flights, file/App.kt, file/flight-list-screen
+- **Spec:** Root Flights opens on saved history; compact full-history counts, search, collapsed advanced filters, local departure month groups. Explicit add and import actions; airport tools remain reachable above the list. Reuse shared Compose, existing capture and detail flows, no backend changes.
+- **Accept:** Quick Capture and Discovery open the same editor directly; manual/date-only and offline paths preserved; successful scheduled capture returns to history. Preserve stable flight IDs and list position on detail return, localized PL/EN and all existing locales; no false airport-visit claims. Inspect phone and wide first-view captures.
+- **Verify:** scripts/check.sh composeApp '*Flight*'; existing flight, Quick Capture and Android smoke tests; current-head Flights visual gate.

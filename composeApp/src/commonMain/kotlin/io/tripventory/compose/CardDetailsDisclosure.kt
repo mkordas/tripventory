@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -36,16 +39,18 @@ internal fun CardDetailsDisclosure(
     content: @Composable () -> Unit
 ) {
     val strings = LocalUiStrings.current
-    val focus = LocalFocusManager.current
+    val triggerFocus = remember(identity) { FocusRequester() }
+    var contentHasFocus by remember(identity) { mutableStateOf(false) }
     var expanded by remember(identity) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TextButton(
             onClick = {
-                focus.clearFocus(force = true)
+                // The trigger remains mounted. Preserve keyboard focus; only rescue focus from a removed descendant.
+                if (expanded && contentHasFocus) triggerFocus.requestFocus()
                 expanded = !expanded
             },
             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag).semantics {
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).focusRequester(triggerFocus).testTag(tag).semantics {
                 stateDescription = strings.text(if (expanded) UiTextWorld.OVERVIEW_FLAGS_SHOW_LESS else UiTextEntity.SET_SHOW_MORE)
             }
         ) {
@@ -58,7 +63,7 @@ internal fun CardDetailsDisclosure(
             }
         }
         if (expanded) Column(
-            Modifier.fillMaxWidth().testTag("$tag-content"),
+            Modifier.fillMaxWidth().onFocusChanged { contentHasFocus = it.hasFocus }.focusGroup().testTag("$tag-content"),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) { content() }
     }

@@ -72,14 +72,14 @@ Default off. Opt-in, reversible, and explained in one screen. Raw auto-visit sam
 
 ## Signature art
 
-Every active curated attraction and UNESCO property gets its own original miniature — the real place, recognisable by its real defining feature: the Eiffel Tower's lattice taper, Sigiriya's rock and plateau, the Matterhorn's bent pyramid. Never a category glyph, never a recoloured template.
+Every active curated attraction and UNESCO property gets its own original miniature — the real place, recognisable by its real defining feature: the Eiffel Tower's lattice taper, Sigiriya's rock and plateau, the Matterhorn's steep, asymmetric summit. Never a category glyph, never a recoloured template.
 
 - **One drawing, three sizes:** a bold silhouette for map pins (24 dp), the icon (32–64 dp) and a detailed plate (128 dp and up) for the entity page, album and exports.
 - **One drawing, four states:** ghost, want, inked and inked-with-postmark are rendered from the same layers — nothing is drawn twice.
 - **Layered for motion:** backdrop, subject, detail and accent layers let the same drawing ink in stroke by stroke, drift in parallax in Wrapped and assemble in motion scenes.
 - **Themed by tokens:** drawings use named tones, not fixed colours, so dark app chrome, monochrome print and independent Wrapped/export palettes work without redrawing; light is available only as an offscreen artwork palette.
 - **Where it appears:** map pins and clusters, list rows, entity page hero, set and collection members, trophy cards, the stamp album, the ink-in moment, Discovery Inbox suggestions, Wrapped slides, Studio templates (stamp sheet, Dream Map poster, postcard), motion scenes and share cards.
-- **How quality is kept:** an owner-chosen art direction from a three-style pilot; a written brief per place naming the features that must be visible; an automatic check that no two silhouettes are confusable; a blind recognition test by an independent reviewer; contact sheets in every art PR. Details: [art contract](../architecture/EXPLORE_ARCHITECTURE.md#place-art).
+- **How quality is kept:** owner-approved Concept #3 from PR #249, embodied by the three [production miniatures](../../catalogue-art/places/production); a written brief per place naming the features that must be visible; an automatic check that no two silhouettes are confusable; a blind recognition test by an independent reviewer; contact sheets in every art PR. Details: [art contract](../architecture/EXPLORE_ARCHITECTURE.md#place-art).
 - Category emblems (TV-207) remain for filter chips and as the labelled placeholder while a drawing is still in production. They never count as coverage. Release requires 100 % of the active catalogue.
 
 ## After the trip
