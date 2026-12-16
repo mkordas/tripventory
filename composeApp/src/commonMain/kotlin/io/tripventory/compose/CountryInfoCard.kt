@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -99,6 +100,7 @@ internal fun CountryInfoCard(
     dependentOf: String? = null
 ) {
     val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
     val rarity = CountryRarity.of(country.annualVisitors)
     val accent = rarity?.accent() ?: MaterialTheme.colorScheme.outline
     val shape = RoundedCornerShape(22.dp)
@@ -150,7 +152,7 @@ internal fun CountryInfoCard(
                         StatusPill(visited = country.visited, onMapOtherYear = notVisitedInYear != null, strings = strings)
                     }
                 }
-                TextButton(onClick = onClose, modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
+                TextButton(onClick = { focus.clearFocus(force = true); onClose() }, modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
             }
             TravelSafety.of(country.safetyLevel)?.let { TravelSafetyBadge(it) }
             if (notVisitedInYear != null) {
@@ -180,12 +182,14 @@ internal fun CountryInfoCard(
                         val explains = status.noteKey() != null
                         // Hovering (or tapping) a status label explains it right in the card; a floating tooltip layer froze the web build.
                         if (explains) LaunchedEffect(hovered) { if (hovered) explained = status else if (explained == status) explained = null }
-                        Text(
-                            strings.text(status.labelKey()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
+                        Box(
+                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
                                 .then(if (explains) Modifier.heightIn(min = 48.dp).hoverable(interaction).clickable(interactionSource = interaction, indication = null) { explained = if (explained == status) null else status } else Modifier)
-                                .padding(horizontal = 10.dp, vertical = 3.dp).testTag("overview-country-status")
-                        )
+                                .padding(horizontal = 10.dp, vertical = 6.dp).testTag("overview-country-status"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(strings.text(status.labelKey()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
                 explained?.noteKey()?.let { noteKey -> Text(

@@ -292,7 +292,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             captureEvidence("unesco-summary-phone")
             toggle.clickComposeInMainList()
             mixed.waitFor()
-            card.scrollComposeIntoView(bottomInset = 160.0)
+            mixed.scrollComposeIntoView(bottomInset = 160.0)
             captureEvidence("unesco-expanded-phone")
             page.setViewportSize(wide.width, wide.height)
         } else {

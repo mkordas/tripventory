@@ -821,14 +821,24 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val facts = page.locator("#overview-country-facts-toggle-content")
         assertEquals(0, facts.count(), "Secondary country facts start collapsed")
         val card = page.locator("#overview-country-panel")
+        val hover = page.locator("#overview-flag-hover-name")
+        assertTrue(hover.count() == 0 || !hover.innerText().contains("Italy"), "Selected flag must not repeat the card identity")
+        fun frameCountryCard(bottomInset: Double) {
+            factsToggle.scrollComposeIntoView(bottomInset)
+            card.scrollComposeIntoView(bottomInset)
+            val title = checkNotNull(page.locator("#overview-country-name").boundingBox())
+            val bottom = checkNotNull(factsToggle.boundingBox())
+            assertTrue(title.y >= 0 && bottom.y + bottom.height <= checkNotNull(page.viewportSize()).height - bottomInset,
+                "Country screenshot must include both identity and the final disclosure")
+        }
         if (evidenceRequested("country-card-summary-wide")) {
-            card.scrollComposeIntoView()
+            frameCountryCard(10.0)
             captureEvidence("country-card-summary-wide")
         }
         if (evidenceRequested("country-card-summary-phone")) {
             val wide = checkNotNull(page.viewportSize())
             page.setViewportSize(390, 844)
-            card.scrollComposeIntoView(bottomInset = 160.0)
+            frameCountryCard(160.0)
             captureEvidence("country-card-summary-phone")
             page.setViewportSize(wide.width, wide.height)
         }

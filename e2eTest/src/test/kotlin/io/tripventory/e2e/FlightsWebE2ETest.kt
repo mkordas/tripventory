@@ -107,6 +107,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(1, state.count(), "Expansion must not duplicate collector state")
         assertTrue(counts.innerText().contains("Take-offs 1"))
         if (evidenceRequested("rarest-airport-expanded-phone")) {
+            counts.scrollComposeIntoView(bottomInset = 160.0)
             card.scrollComposeIntoView(bottomInset = 160.0)
             captureEvidence("rarest-airport-expanded-phone")
         }
