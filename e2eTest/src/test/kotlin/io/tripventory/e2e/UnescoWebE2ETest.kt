@@ -277,6 +277,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
     fun `UNESCO category progress opens the matching Explore filter and captures responsive UI`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
         val mixed = page.locator("#unesco-filter-mixed")
+        page.locator("#world-set-toggle-unesco-heritage").clickComposeInMainList()
         mixed.waitFor()
         mixed.scrollComposeIntoView()
         captureEvidence("unesco-collection-desktop")
