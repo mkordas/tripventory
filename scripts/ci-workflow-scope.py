@@ -18,7 +18,7 @@ SCOPES = {
     "verify-ios": "ios",
     "build-web-e2e": "web",
     "verify-browser": "web",
-    "publish-evidence": "web",
+    "compare-fixture-art": "all",
 }
 # The selector assumes these exact prerequisite chains and gating expressions.
 # Even a previously merged graph/gate change must not enable narrow routing
@@ -33,7 +33,7 @@ EXPECTED_NEEDS = {
     "verify-ios": {"changes"},
     "build-web-e2e": {"changes"},
     "verify-browser": {"changes", "build-web-e2e"},
-    "publish-evidence": {"changes", "verify-browser"},
+    "compare-fixture-art": {"changes", "validate-place-art"},
 }
 EXPECTED_IF = {
     "changes": None,
@@ -45,10 +45,10 @@ EXPECTED_IF = {
                    "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"),
     "build-web-e2e": "needs.changes.outputs.web == 'true'",
     "verify-browser": "needs.changes.outputs.web == 'true'",
-    "publish-evidence": (
-        "always() && !cancelled() && needs.verify-browser.outputs.screenshot-ready == 'true' "
-        "&& github.event_name == 'pull_request' && "
-        "github.event.pull_request.head.repo.full_name == github.repository"
+    "compare-fixture-art": (
+        "!cancelled() && github.event_name == 'pull_request' && "
+        "(needs.validate-place-art.result == 'failure' || needs.changes.outputs.fixture_proof_changed == 'true') "
+        "&& contains(needs.changes.outputs.art_shards, 'fixtures/01')"
     ),
 }
 
