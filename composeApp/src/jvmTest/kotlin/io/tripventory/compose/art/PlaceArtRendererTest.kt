@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.compose.motion.CollectorArtwork
 import io.tripventory.compose.motion.CollectorMark
 import io.tripventory.compose.motion.CollectorPalette
@@ -47,12 +48,33 @@ class PlaceArtRendererTest {
     }
 
     @Test
+    fun collectionPictogramsDifferentiateCuratedLandmarksAndParkLandscapes() {
+        val landmarks = listOf("sight-pyramids-giza", "sight-colosseum", "sight-angkor-wat", "sight-sagrada-familia",
+            "sight-big-ben", "sight-tower-of-london", "sight-notre-dame-paris", "sight-ha-long-bay")
+        assertEquals(landmarks.size, landmarks.map { assertNotNull(CollectibleEmblems.collectionPictogram(it)).name }.toSet().size)
+        val parks = listOf("sight-amboseli", "sight-arches", "sight-banff", "sight-tatra", "sight-vatnajokull",
+            "sight-torres-del-paine", "sight-serengeti")
+        assertEquals(parks.size, parks.map { assertNotNull(CollectibleEmblems.collectionPictogram(it)).name }.toSet().size)
+        assertEquals(null, CollectibleEmblems.collectionPictogram("sight-unknown"))
+        assertNotEquals(CollectibleEmblems.Landmark, CollectibleEmblems.WorldIcons)
+        assertNotEquals(CollectibleEmblems.Industrial, CollectibleEmblems.Waterfall)
+    }
+
+    @Test
     fun bundledPackMatchesCompiledFixtureDrawings() {
         val artDir = locateBundledArtDir()
         val indexFile = File(artDir, PlaceArtPackIndex.INDEX_FILE_NAME)
         assertTrue(indexFile.isFile, "Expected compiled pack index at ${indexFile.absolutePath}")
         val index = PlaceArtPackIndex.decode(indexFile.readBytes())
         assertEquals(fixtureKeys, index.artKeys())
+        val compiled = PlaceArtPack.write(fixtureKeys.map { key ->
+            PlaceArtSvgSubset.parse(key, File(locateFixturesDir(), "$key.svg").readText(Charsets.UTF_8))
+        })
+        assertTrue(compiled.indexBytes.contentEquals(indexFile.readBytes()), "Bundled index must match source SVGs")
+        for (chunk in compiled.chunks) {
+            assertTrue(chunk.bytes.contentEquals(File(artDir, chunk.fileName).readBytes()),
+                "Bundled art chunk must match source SVGs: ${chunk.fileName}")
+        }
         for (i in 0 until index.chunkCount) {
             val chunkFile = File(artDir, PlaceArtPackIndex.chunkFileName(i))
             assertTrue(chunkFile.isFile, "Missing chunk ${chunkFile.absolutePath}")
@@ -62,6 +84,8 @@ class PlaceArtRendererTest {
         for (key in fixtureKeys) {
             assertNotNull(store.getSyncOrNull(key), "Default bundled store should resolve '$key'")
         }
+        assertEquals("unesco-0252", store.getSyncOrNull("sight-taj-mahal")?.artKey,
+            "The canonical catalogue key must also resolve the bundled Taj Mahal pilot")
     }
 
     @Test
@@ -193,6 +217,75 @@ class PlaceArtRendererTest {
         } finally {
             markScene.close()
         }
+    }
+
+    @Test
+    fun compactLandmarksRetainTheirEssentialVisualFeatures() {
+        val store = fixtureStore()
+        for (size in listOf(24, 48)) {
+            val scale = size / 24
+            fun sample(bitmap: ImageBitmap, x: Int, y: Int): Int {
+                val pixels = IntArray(size * size)
+                bitmap.readPixels(pixels)
+                return pixels[(y * scale + scale / 2) * size + x * scale + scale / 2]
+            }
+            fun alpha(pixel: Int): Int = pixel ushr 24
+            fun brightness(pixel: Int): Int = ((pixel shr 16) and 255) + ((pixel shr 8) and 255) + (pixel and 255)
+            for (state in listOf(InkState.GHOST, InkState.INKED)) {
+                val eiffel = PlaceArtRasterizer.bitmap("sight-eiffel-tower", state, size, store = store)
+                assertTrue(alpha(sample(eiffel, 12, 19)) < 32, "Eiffel arch must remain open at $size dp ($state)")
+                assertTrue(alpha(sample(eiffel, 7, 19)) > 180, "Eiffel left leg must remain visible")
+                assertTrue(alpha(sample(eiffel, 16, 19)) > 180, "Eiffel right leg must remain visible")
+                val mountain = PlaceArtRasterizer.bitmap("sight-matterhorn", state, size, store = store)
+                // Sample the broad snow face and outer shaded ridge, not an individual snow streak.
+                val left = sample(mountain, 10, 13)
+                val right = sample(mountain, 15, 13)
+                assertTrue(alpha(left) > 180 && alpha(right) > 180, "Matterhorn faces must remain visible")
+                assertTrue(kotlin.math.abs(brightness(left) - brightness(right)) > 45,
+                    "Matterhorn must retain contrasting faces rather than a flat triangle at $size dp ($state)")
+                val taj = PlaceArtRasterizer.bitmap("unesco-0252", state, size, store = store)
+                val entrance = sample(taj, 12, 15)
+                val marble = sample(taj, 9, 12)
+                assertTrue(alpha(entrance) > 180 && alpha(marble) > 180)
+                assertTrue(brightness(marble) - brightness(entrance) > 90,
+                    "Taj Mahal central entrance must be distinct from marble at $size dp ($state)")
+                // At the level of the rear shafts, all four towers are separated
+                // from the central building by actual transparent pixels.
+                val pixels = IntArray(size * size)
+                taj.readPixels(pixels)
+                val y = size * 13 / 24
+                val runs = (0 until size).fold(0 to false) { (count, inside), x ->
+                    val filled = alpha(pixels[y * size + x]) >= 128
+                    (count + if (filled && !inside) 1 else 0) to filled
+                }.first
+                assertEquals(5, runs, "Expected four separate minarets and one central building at $size dp ($state)")
+            }
+        }
+    }
+
+
+    @Test
+    fun publishedArtRendersWhileUnpublishedKeysRespectHiddenPlaceholderPolicy() {
+        val store = fixtureStore()
+        fun render(key: String?): String {
+            val scene = ImageComposeScene(96, 96, density = Density(1f, 1f)) {
+                CompositionLocalProvider(LocalPlaceArtStore provides store) {
+                    if (key != null) PlaceArt(key, CollectibleCategory.MONUMENT, InkState.GHOST, 96.dp,
+                        reducedMotion = true, showMissingArt = false)
+                }
+            }
+            return try {
+                scene.render(0L).use { sha256(it.toComposeImageBitmap()) }
+            } finally {
+                scene.close()
+            }
+        }
+        val empty = render(null)
+        assertEquals(empty, render("sight-unpublished"))
+        val hashes = listOf("sight-eiffel-tower", "sight-matterhorn", "sight-taj-mahal").map { key ->
+            render(key).also { assertNotEquals(empty, it, "Published art did not render for $key") }
+        }
+        assertEquals(3, hashes.toSet().size, "Published place art must not collapse to the same placeholder")
     }
 
     private fun locateFixturesDir(): File =

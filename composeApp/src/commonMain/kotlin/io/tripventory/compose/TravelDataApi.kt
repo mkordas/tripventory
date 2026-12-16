@@ -37,6 +37,7 @@ import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.api.RarestFindsDto
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import io.tripventory.shared.api.CollectionMemberDto
+import io.tripventory.shared.api.CollectionMembersPageDto
 import io.tripventory.shared.api.CreateCollectionRequestDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.CsvImportPreviewDto
@@ -136,6 +137,8 @@ interface TravelDataApi {
     suspend fun listCollections(): List<CollectionDto>
     suspend fun createCollection(request: CreateCollectionRequestDto): CollectionDto
     suspend fun listCollectionMembers(collectionId: String): List<CollectionMemberDto>
+    suspend fun collectionMembersPage(collectionId: String, cursor: String?, query: String, limit: Int): CollectionMembersPageDto =
+        throw UnsupportedOperationException("Collection paging unavailable")
     suspend fun addCollectionMember(collectionId: String, geoEntityId: String)
     suspend fun removeCollectionMember(collectionId: String, geoEntityId: String)
     suspend fun exportPersonalArchiveJson(): String = throw UnsupportedOperationException("Archive export not configured")
@@ -375,6 +378,13 @@ class KtorTravelDataApi(
         http.post("$baseUrl/api/v1/collections") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
     }
 
+    override suspend fun collectionMembersPage(collectionId: String, cursor: String?, query: String, limit: Int): CollectionMembersPageDto = call { token ->
+        http.get("$baseUrl/api/v1/collections/$collectionId/members") {
+            auth(token); parameter("filter", "ALL"); parameter("limit", limit)
+            cursor?.let { parameter("cursor", it) }
+            if (query.isNotBlank()) parameter("q", query)
+        }.body()
+    }
     override suspend fun listCollectionMembers(collectionId: String): List<CollectionMemberDto> = call { token ->
         http.get("$baseUrl/api/v1/collections/$collectionId/members") { auth(token) }.body()
     }

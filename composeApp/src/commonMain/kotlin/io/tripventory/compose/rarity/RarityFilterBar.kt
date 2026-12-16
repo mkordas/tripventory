@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -24,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -76,19 +78,36 @@ internal fun RarityFilterBar(
                 }
             }
         } else {
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag(testTagPrefix),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                RarityTierOrder.forEach { tier ->
-                    RarityTierTile(
-                        tier = tier,
-                        tally = tallies[tier] ?: RarityTally(0, 0),
-                        isOn = tier in selected,
-                        onToggle = { onToggle(tier) },
-                        testTagPrefix = testTagPrefix,
-                        modifier = Modifier.width(116.dp)
-                    )
+            val scroll = rememberScrollState()
+            val viewport = maxWidth
+            val viewportPx = with(LocalDensity.current) { viewport.toPx() }
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(scroll).testTag(testTagPrefix),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    RarityTierOrder.forEach { tier ->
+                        RarityTierTile(
+                            tier = tier,
+                            tally = tallies[tier] ?: RarityTally(0, 0),
+                            isOn = tier in selected,
+                            onToggle = { onToggle(tier) },
+                            testTagPrefix = testTagPrefix,
+                            modifier = Modifier.width(116.dp)
+                        )
+                    }
+                }
+                // A persistent thumb makes the hidden tiers discoverable without adding another button.
+                if (scroll.maxValue in 1 until Int.MAX_VALUE && viewportPx > 0f) {
+                    val thumb = (viewport * (viewportPx / (viewportPx + scroll.maxValue))).coerceIn(minOf(24.dp, viewport), viewport)
+                    val position = scroll.value.toFloat() / scroll.maxValue
+                    Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                        .testTag("$testTagPrefix-scroll-track")) {
+                        Box(Modifier.offset(x = (viewport - thumb) * position.coerceIn(0f, 1f))
+                            .width(thumb).height(3.dp).clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.onSurfaceVariant))
+                    }
                 }
             }
         }

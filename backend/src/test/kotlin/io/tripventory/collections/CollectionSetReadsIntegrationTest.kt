@@ -74,6 +74,101 @@ class CollectionSetReadsIntegrationTest {
     }
 
     @Test
+    fun `system set membership is read only and both member reads carry canonical artwork`() {
+        val attraction = member("Test heritage")
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code, unesco_ref) VALUES (?, 'LANDMARK', '987654321')", attraction)
+        val summary = collections.list(userId).single { it.id == setId }
+        assertEquals("SYSTEM_SET", summary.kind)
+        val full = collections.members(userId, setId).single()
+        val paged = collections.pagedMembers(userId, setId, "ALL", null, 2).items.single()
+        assertEquals("LANDMARK", full.categoryCode)
+        assertEquals("unesco-987654321", full.artKey)
+        assertEquals(full, paged)
+        assertThrows(io.tripventory.common.NotFoundException::class.java) {
+            collections.removeMember(userId, setId, attraction)
+        }
+        assertThrows(io.tripventory.common.NotFoundException::class.java) {
+            collections.addMember(userId, setId, attraction)
+        }
+        assertEquals(listOf(attraction), collections.members(userId, setId).map { it.geoEntityId })
+    }
+
+    @Test
+    fun `curated member reads use registry art keys and localized country metadata`() {
+        val icons = collections.list(userId).single { it.systemCode == "WORLD_ICONS_250" }
+        val full = collections.members(userId, icons.id)
+        val eiffel = full.single { it.name == "Eiffel Tower" }
+        val taj = full.single { it.name == "Taj Mahal" }
+        assertEquals("sight-eiffel-tower", eiffel.artKey)
+        assertEquals("France", eiffel.countryName)
+        assertEquals("sight-taj-mahal", taj.artKey)
+        assertEquals("CULTURAL", taj.unescoKind)
+        assertEquals("India", taj.countryName)
+        val falls = full.single { it.artKey == "sight-iguazu-falls" }
+        val wall = full.single { it.artKey == "sight-great-wall" }
+        assertNull(falls.unescoKind)
+        assertEquals(listOf("303", "355"), falls.relatedUnescoRefs)
+        assertEquals("NATURAL", falls.relatedUnescoKind)
+        assertEquals("Iguaçu National Park · Brazil", falls.relatedUnescoLabels["355"])
+        assertNull(wall.unescoKind)
+        assertEquals(listOf("438"), wall.relatedUnescoRefs)
+        assertEquals("CULTURAL", wall.relatedUnescoKind)
+        assertEquals(falls, collections.pagedMembers(userId, icons.id, "ALL", null, 30, query = falls.name).items.single())
+        assertEquals(wall, collections.pagedMembers(userId, icons.id, "ALL", null, 30, query = wall.name).items.single())
+        val paged = collections.pagedMembers(userId, icons.id, "ALL", null, 200).items
+        assertEquals(eiffel, paged.single { it.geoEntityId == eiffel.geoEntityId })
+        val localized = collections.pagedMembers(userId, icons.id, "ALL", null, 30,
+            languageTag = "pl", query = "Wieża Eiffla").items.single()
+        assertEquals(eiffel.geoEntityId, localized.geoEntityId)
+        assertEquals("Wieża Eiffla", localized.name)
+        assertEquals("Francja", localized.countryName)
+        val unesco = collections.list(userId).single { it.systemCode == "WORLD_UNESCO" }
+        val quito = collections.pagedMembers(userId, unesco.id, "ALL", null, 30, query = "City of Quito").items.single()
+        assertEquals("LANDMARK", quito.categoryCode)
+        assertEquals("CULTURAL", quito.unescoKind)
+        assertEquals("OLD_TOWN", quito.thumbnailCategoryCode)
+    }
+
+    @Test
+    fun `search finds members beyond the first page and binds cursors to the search`() {
+        member("Alpha")
+        member("Beta crater")
+        member("Zulu crater")
+        val first = collections.pagedMembers(userId, setId, "ALL", null, 1, query = "CRATER")
+        assertEquals(listOf("Beta crater"), first.items.map { it.name })
+        assertNotNull(first.nextCursor)
+        val second = collections.pagedMembers(userId, setId, "ALL", first.nextCursor, 1, query = "CRATER")
+        assertEquals(listOf("Zulu crater"), second.items.map { it.name })
+        assertNull(second.nextCursor)
+        assertThrows(IllegalArgumentException::class.java) {
+            collections.pagedMembers(userId, setId, "ALL", first.nextCursor, 1, query = "Zulu")
+        }
+        assertEquals(emptyList<Any>(), collections.pagedMembers(userId, setId, "ALL", null, 1, query = "%").items)
+    }
+
+    @Test
+    fun `private membership mutations invalidate cursors but idempotent adds do not`() {
+        val first = member("First")
+        val second = member("Second")
+        val collection = collections.create(userId, "Cursor regression", null)
+        try {
+            collections.addMember(userId, collection.id, first)
+            collections.addMember(userId, collection.id, second)
+            val page = collections.pagedMembers(userId, collection.id, "ALL", null, 1)
+            assertNotNull(page.nextCursor)
+            collections.addMember(userId, collection.id, first)
+            assertEquals(listOf(second), collections.pagedMembers(userId, collection.id, "ALL", page.nextCursor, 1).items.map { it.geoEntityId })
+            collections.removeMember(userId, collection.id, second)
+            assertThrows(IllegalArgumentException::class.java) {
+                collections.pagedMembers(userId, collection.id, "ALL", page.nextCursor, 1)
+            }
+        } finally {
+            jdbc.update("DELETE FROM collection_member WHERE collection_id = ?", collection.id)
+            jdbc.update("DELETE FROM collection WHERE id = ?", collection.id)
+        }
+    }
+
+    @Test
     fun `paged members use keyset pages and reject a cursor after an edition change`() {
         member("Alpha")
         member("Beta")

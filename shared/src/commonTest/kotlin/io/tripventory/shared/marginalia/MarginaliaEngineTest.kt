@@ -37,6 +37,18 @@ class MarginaliaEngineTest {
 
     @Test fun zeroFlightsReturnNothing() = assertTrue(MarginaliaEngine.facts(fx.facts(), MarginaliaCatalogueValues(today)).isEmpty())
 
+    @Test fun repeatedRoutesUseExactHistoricalCoordinatesAndKeepEvidenceOrder() {
+        val a = ap("A", lon = 170.0)
+        val b = ap("B", lon = -170.0)
+        val moved = b.copy(longitude = 160.0)
+        val unknown = b.copy(longitude = null)
+        val result = run(listOf(fl("first", a, b), fl("second", a, b),
+            fl("moved", a, moved), fl("unknown", a, unknown)))
+        assertEquals(2.0, num(result.getValue("DATE_LINE"), "n"))
+        assertEquals(listOf("first", "second"), result.getValue("DATE_LINE").evidence.map { it.id })
+        assertEquals(listOf(MarginNote("distanceShare", 3, 4)), result.getValue("DATE_LINE").notes)
+    }
+
     @Test fun earthLapsThreshold() {
         assertNull(run(listOf(fl("a", o, ap("B", lon = 90.0))))["EARTH_LAPS"]) // 10,008 km < 0.25 laps
         val f = run(listOf(fl("a", o, ap("C", lon = 91.0))))["EARTH_LAPS"]

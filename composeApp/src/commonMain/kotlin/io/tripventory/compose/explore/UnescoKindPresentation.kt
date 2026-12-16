@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -97,20 +101,30 @@ internal fun UnescoKindFilterBar(
     onSelection: (Set<UnescoKind>) -> Unit,
     modifier: Modifier = Modifier,
     allTotal: Int = counts.values.sum(),
-    emptyMeansAll: Boolean = false
+    emptyMeansAll: Boolean = false,
+    compact: Boolean = false
 ) {
     val strings = LocalUiStrings.current
     val all = UnescoKind.entries.toSet()
-    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 2.dp)) {
         val allSelected = selected == all || (emptyMeansAll && selected.isEmpty())
-        FilterChip(
-            selected = allSelected,
-            onClick = { onSelection(if (emptyMeansAll) emptySet() else all) },
-            label = { Text("${strings.text(UiTextWorld.UNESCO_ALL)} · $allTotal") },
-            modifier = Modifier.heightIn(min = 48.dp).testTag("unesco-kind-all")
-        )
-        if (!emptyMeansAll && selected.isNotEmpty()) TextButton(onClick = { onSelection(emptySet()) },
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            FilterChip(
+                selected = allSelected,
+                onClick = { onSelection(if (emptyMeansAll) emptySet() else all) },
+                label = { Text("${strings.text(if (compact) UiTextWorld.EXPLORE_CAT_ALL else UiTextWorld.UNESCO_ALL)} · $allTotal") },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("unesco-kind-all")
+            )
+            if (compact && !emptyMeansAll && selected.isNotEmpty()) {
+                IconButton(onClick = { onSelection(emptySet()) },
+                    modifier = Modifier.size(48.dp).testTag("unesco-kind-clear")) {
+                    Icon(Icons.Filled.Clear, contentDescription = strings.text(UiTextWorld.UNESCO_CLEAR),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+        if (!compact && !emptyMeansAll && selected.isNotEmpty()) TextButton(onClick = { onSelection(emptySet()) },
             modifier = Modifier.heightIn(min = 48.dp).testTag("unesco-kind-clear")) {
             Text(strings.text(UiTextWorld.UNESCO_CLEAR))
         }

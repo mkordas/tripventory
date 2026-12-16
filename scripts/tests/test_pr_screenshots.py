@@ -81,6 +81,17 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.select("localization-pl", [])[0], names)
         self.assertEqual(screens.select("localization-pl mobile", [])[0], names[:2] + names[3:])
 
+    def test_collection_checkpoints_are_selectable(self):
+        names = ["collections-related-unesco-wide", "collections-related-unesco-phone"]
+        self.assertEqual(screens.select("collection-related-unesco", [])[0], names)
+        self.assertEqual(screens.select("collection-related-unesco mobile", [])[0], names[1:])
+        self.assertEqual(screens.select("collections-world-icons-wide, collections-members-phone", [])[0],
+                         ["collections-world-icons-wide", "collections-members-phone"])
+        for changed in ("WorldSetCard.kt", "CollectionArtwork.kt", "CollectibleEmblems.kt", "TravelDataPanel.kt"):
+            selected, _ = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/" + changed])
+            self.assertEqual(selected, [name for group in ("collection-rosters", "collection-related-unesco", "collection-states")
+                                        for name, _ in screens.VIEWS[group]])
+
     def test_artifacts_must_be_exact(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = pathlib.Path(tmp)
@@ -264,6 +275,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
                         "composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/main.kt",
                         "e2eTest/src/test/kotlin/io/tripventory/e2e/StartupWebE2ETest.kt"):
             self.assertEqual(screens.select("auto", [changed]), (startup, []))
+        self.assertEqual(len(screens.scenario_filters(root, screens.select("collection-related-unesco", [])[0])), 1)
         with self.assertRaises(ValueError):
             screens.scenario_filters(root, ["unknown-view"])
 

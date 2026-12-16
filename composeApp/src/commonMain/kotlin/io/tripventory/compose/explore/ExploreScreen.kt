@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Surface
@@ -36,6 +35,7 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextAviation
+import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.VisitHistoryCard
 import io.tripventory.compose.WorldCountriesCard
@@ -412,6 +412,7 @@ private fun ExploreHubContent(
         scope.launch { searchInView.bringIntoView() }
     }
 
+    val countriesByName = remember(countryProgress) { collectionCountriesByName(countryProgress?.countries.orEmpty()) }
     val worldSetEntries = remember(countryProgress, activeCountries, sights, unescoSights, airportSets, strings) {
         buildList<Pair<WorldSetSummary, (() -> Unit)?>> {
             countryProgress?.let { progress ->
@@ -431,17 +432,28 @@ private fun ExploreHubContent(
                 add(
                     WorldSetSummary(
                         id = "unesco-sights",
-                        title = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_TITLE),
+                        title = strings.text(UiTextEntity.SET_WORLD_ICONS),
                         subtitle = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_SUBTITLE),
                         collected = visitedSights,
                         total = sights.size,
-                        category = CollectibleCategory.UNESCO,
+                        category = CollectibleCategory.LANDMARK,
                         accentTier = RarityTier.EPIC,
                         members = sights.map { sight ->
                             WorldSetMemberPreview(
-                                label = "#${sight.rank} · ${sight.name}",
+                                label = sight.name,
+                                rank = sight.rank,
                                 detail = sight.countryName,
-                                visited = sight.visited
+                                countryName = sight.countryName,
+                                visited = sight.visited,
+                                entityId = sight.geoEntityId,
+                                unescoKind = unescoKind(sight.unescoKind),
+                                artKey = sight.illustrationAssetKey,
+                                categoryCode = sight.categoryCode,
+                                worldSetCodes = sight.worldSetCodes,
+                                thumbnailCategoryCode = sight.thumbnailCategoryCode,
+                                relatedUnescoKind = unescoKind(sight.relatedUnescoKind),
+                                relatedUnescoRefs = sight.relatedUnescoRefs,
+                                relatedUnescoLabels = sight.relatedUnescoLabels
                             )
                         }
                     ) to null
@@ -478,7 +490,9 @@ private fun ExploreHubContent(
                             WorldSetMemberPreview(
                                 label = "${airport.iataCode} · ${airport.name}",
                                 detail = listOfNotNull(airport.cityName, airport.countryName).joinToString(", ").ifBlank { null },
-                                visited = airport.geoEntityId in visitedIds
+                                visited = airport.geoEntityId in visitedIds,
+                                entityId = airport.geoEntityId,
+                                entityType = "AIRPORT"
                             )
                         }
                     ) to null
@@ -552,17 +566,7 @@ private fun ExploreHubContent(
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            rarityBrowseItems.forEachIndexed { index, item ->
-                                if (index > 0) {
-                                    HorizontalDivider(
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                                        modifier = Modifier.padding(horizontal = 14.dp)
-                                    )
-                                }
-                                OmniSearchResultRow(item = item, onClick = { handleResultClick(item) })
-                            }
-                        }
+                        OmniSearchResultList(rarityBrowseItems, ::handleResultClick)
                     }
                 }
             }
@@ -629,36 +633,26 @@ private fun ExploreHubContent(
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val twoColumns = maxWidth >= 640.dp
-                if (twoColumns) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        // The detailed UNESCO breakdown deserves the full row. A final unpaired
-                        // collection also fills the row instead of leaving half the screen empty.
-                        val compact = worldSetEntries.filter { it.first.id != "unesco-heritage" }
-                        compact.chunked(2).forEach { pair ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                pair.forEach { (summary, action) ->
-                                    WorldSetCard(
-                                        summary = summary, onAction = action, onOpenMember = onOpenEntity,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-                            }
-                        }
-                        worldSetEntries.filter { it.first.id == "unesco-heritage" }.forEach { (summary, action) ->
-                            WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
-                                onBrowseUnesco = ::browseUnesco)
+                val columns = if (maxWidth >= 640.dp) 2 else 1
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // Same composition/order at every width, including when a device rotates.
+                    val featured = worldSetEntries.filter { it.first.id == "unesco-heritage" || it.first.id == "unesco-sights" }
+                    featured.forEach { (summary, action) ->
+                        key(summary.id) {
+                            WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity, countriesByName = countriesByName,
+                                onBrowseUnesco = if (summary.id == "unesco-heritage") ::browseUnesco else null)
                         }
                     }
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        worldSetEntries.forEach { (summary, action) ->
-                            WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity,
-                                onBrowseUnesco = if (summary.id == "unesco-heritage") ::browseUnesco else null)
+                    worldSetEntries.filterNot { it in featured }.chunked(columns).forEach { pair ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.Top) {
+                            pair.forEach { (summary, action) ->
+                                key(summary.id) {
+                                    WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity, countriesByName = countriesByName,
+                                        modifier = Modifier.weight(1f))
+                                }
+                            }
+                            // A lone card fills the row; never leave an empty half-column.
                         }
                     }
                 }
@@ -666,7 +660,11 @@ private fun ExploreHubContent(
         }
 
         ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections", collectionsInView)
-        CollectionsCard(api = api, accountNamespace = accountNamespace, active = active, placeCatalogue = placeCatalogue)
+        CollectionsCard(api = api, accountNamespace = accountNamespace, active = active, placeCatalogue = placeCatalogue,
+            onOpenEntity = onOpenEntity, showHeading = false, countriesByName = countriesByName, representedSystemCodes = buildSet {
+                if (sights.isNotEmpty()) add("WORLD_ICONS_250")
+                if (unescoSights.isNotEmpty()) add("WORLD_UNESCO")
+            })
 
         ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)
         var airportLayerOn by remember(accountNamespace) { mutableStateOf(false) }

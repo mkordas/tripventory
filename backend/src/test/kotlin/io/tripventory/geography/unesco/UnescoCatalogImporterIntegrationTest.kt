@@ -82,6 +82,31 @@ class UnescoCatalogImporterIntegrationTest {
     }
 
     @Test
+    fun `Great Wall and Iguazu expose related UNESCO properties without merging identities`() {
+        importer.importCatalog()
+        setSync.sync()
+        val rows = sightRepository.findCatalogItems(UUID.randomUUID(), "WORLD_ICONS_250",
+            io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage("en"))
+        val wall = rows.single { it.rank == 9 }
+        val falls = rows.single { it.rank == 6 }
+        assertEquals(listOf("438"), wall.relatedUnescoRefs)
+        assertEquals("CULTURAL", wall.relatedUnescoKind)
+        assertEquals(listOf("303", "355"), falls.relatedUnescoRefs)
+        assertEquals("NATURAL", falls.relatedUnescoKind)
+        for (row in listOf(wall, falls)) {
+            assertEquals(null, row.unescoRef)
+            assertEquals(null, row.unescoKind)
+            assertTrue("WORLD_UNESCO" !in row.worldSetCodes)
+        }
+        val owners = jdbc.query("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id IN ('303', '355', '438')",
+            { rs, _ -> rs.getObject(1, UUID::class.java) })
+        assertEquals(3, owners.toSet().size)
+        assertTrue(owners.none { it.toString() == falls.geoEntityId || it.toString() == wall.geoEntityId })
+        assertEquals(loader.sites.size, setSync.sync())
+        assertTrue(sightRepository.unescoEditionAvailable())
+    }
+
+    @Test
     fun `the WORLD_UNESCO set lists every active property once and is idempotent`() {
         importer.importCatalog()
         val size = setSync.sync()

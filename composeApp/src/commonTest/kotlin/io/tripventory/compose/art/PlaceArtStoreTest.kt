@@ -2,8 +2,14 @@ package io.tripventory.compose.art
 
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.art.PlaceArtPack
+import io.tripventory.shared.art.PlaceArtPackIndex
 import io.tripventory.shared.art.PlaceArtSvgSubset
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -50,6 +56,100 @@ class PlaceArtStoreTest {
 
         assertNotNull(store.get("sight-item-12"))
         assertTrue(store.cachedChunkCount <= 2)
+    }
+
+    @Test
+    fun paddedAndUnpaddedUnescoKeysResolveTheSamePublishedDrawing() = runTest {
+        val store = PlaceArtStore(InMemoryPlaceArtByteSource(PlaceArtPack.write(listOf(
+            drawing("unesco-3"), drawing("unesco-0252"), drawing("unesco-4"), drawing("unesco-0004")
+        ))))
+        assertEquals("unesco-3", store.get("unesco-0003")?.artKey)
+        assertEquals("unesco-3", store.cachedOrNull("unesco-3")?.artKey)
+        assertEquals("unesco-0252", store.getSyncOrNull("unesco-252")?.artKey)
+        assertEquals("unesco-0004", store.get("unesco-0004")?.artKey)
+        assertEquals("unesco-4", store.get("unesco-4")?.artKey)
+        assertNull(store.get("unesco-0003-suffix"))
+        assertEquals(4, store.cachedDrawingCount)
+    }
+
+    @Test
+    fun legacyTajMahalResolvesWithoutDuplicatingItsDrawing() = runTest {
+        val legacy = PlaceArtStore(InMemoryPlaceArtByteSource(PlaceArtPack.write(listOf(drawing("unesco-0252")))))
+        assertEquals("unesco-0252", legacy.get("sight-taj-mahal")?.artKey)
+        assertEquals("unesco-0252", legacy.getSyncOrNull("unesco-252")?.artKey)
+        assertEquals(1, legacy.cachedDrawingCount)
+        val current = PlaceArtStore(InMemoryPlaceArtByteSource(PlaceArtPack.write(listOf(drawing("sight-taj-mahal")))))
+        assertEquals("sight-taj-mahal", current.get("unesco-0252")?.artKey)
+        assertEquals("sight-taj-mahal", current.getSyncOrNull("sight-taj-mahal")?.artKey)
+        assertEquals(1, current.cachedDrawingCount)
+    }
+
+    @Test
+    fun concurrentLookupsShareIndexAndChunkAndCancellationDoesNotPoisonIndex() = runTest {
+        val pack = PlaceArtPack.write(listOf(drawing("unesco-0252"), drawing("sight-matterhorn")))
+        val delegate = InMemoryPlaceArtByteSource(pack)
+        var indexReads = 0
+        var chunkReads = 0
+        val source = object : PlaceArtByteSource {
+            override suspend fun readBytes(fileName: String): ByteArray? {
+                if (fileName == PlaceArtPackIndex.INDEX_FILE_NAME) indexReads++ else chunkReads++
+                delay(10)
+                return delegate.readBytes(fileName)
+            }
+        }
+        val store = PlaceArtStore(source)
+        val cancelled = async { store.get("sight-taj-mahal") }
+        yield()
+        cancelled.cancelAndJoin()
+        val first = async { store.get("sight-taj-mahal") }
+        val second = async { store.get("sight-matterhorn") }
+        assertEquals("unesco-0252", first.await()?.artKey)
+        assertEquals("sight-matterhorn", second.await()?.artKey)
+        assertEquals(2, indexReads)
+        assertEquals(1, chunkReads)
+    }
+
+    @Test
+    fun synchronousReadAndEvictionDuringAsyncLoadDoNotRestoreEvictedCache() = runTest {
+        val delegate = InMemoryPlaceArtByteSource(PlaceArtPack.write(listOf(drawing("sight-matterhorn"))))
+        val chunkStarted = CompletableDeferred<Unit>()
+        val resumeChunk = CompletableDeferred<Unit>()
+        val source = object : PlaceArtByteSource {
+            override suspend fun readBytes(fileName: String): ByteArray? {
+                if (fileName != PlaceArtPackIndex.INDEX_FILE_NAME) {
+                    chunkStarted.complete(Unit)
+                    resumeChunk.await()
+                }
+                return delegate.readBytes(fileName)
+            }
+            override fun readBytesSyncOrNull(fileName: String): ByteArray? = delegate.readBytesSyncOrNull(fileName)
+        }
+        val store = PlaceArtStore(source)
+        val pending = async { store.get("sight-matterhorn") }
+        chunkStarted.await()
+        assertNotNull(store.getSyncOrNull("sight-matterhorn"))
+        assertEquals(1, store.cachedDrawingCount)
+        store.onLowMemory()
+        resumeChunk.complete(Unit)
+        assertNotNull(pending.await())
+        assertEquals(0, store.cachedDrawingCount)
+        assertEquals(0, store.cachedChunkCount)
+        assertNotNull(store.getSyncOrNull("sight-matterhorn"))
+        assertEquals(1, store.cachedDrawingCount)
+    }
+
+    @Test
+    fun transientMissingIndexCanBeRetried() = runTest {
+        val delegate = InMemoryPlaceArtByteSource(PlaceArtPack.write(listOf(drawing("sight-matterhorn"))))
+        var fail = true
+        val source = object : PlaceArtByteSource {
+            override suspend fun readBytes(fileName: String): ByteArray? =
+                if (fail) null else delegate.readBytes(fileName)
+        }
+        val store = PlaceArtStore(source)
+        assertNull(store.get("sight-matterhorn"))
+        fail = false
+        assertEquals("sight-matterhorn", store.get("sight-matterhorn")?.artKey)
     }
 
     @Test

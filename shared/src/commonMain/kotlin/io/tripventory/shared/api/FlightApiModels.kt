@@ -525,8 +525,14 @@ data class CollectionDto(
     val description: String? = null,
     val memberCount: Int,
     val visitedCount: Int,
-    val createdAt: String
-)
+    val createdAt: String,
+    val kind: String? = null,
+    val nameKey: String? = null,
+    val systemCode: String? = null
+) {
+    /** Unknown ownership (including old cached responses) is read-only. */
+    val editable: Boolean get() = kind == "USER_COLLECTION"
+}
 
 @Serializable
 data class CreateCollectionRequestDto(val name: String, val description: String? = null)
@@ -537,7 +543,25 @@ data class CollectionMemberDto(
     val entityType: String,
     val name: String,
     val visited: Boolean,
-    val addedAt: String
+    val addedAt: String,
+    val categoryCode: String? = null,
+    val artKey: String? = null,
+    val unescoKind: String? = null,
+    val countryName: String? = null,
+    /** Presentation hint only; never used for classification, progress or rarity. */
+    val thumbnailCategoryCode: String? = null,
+    /** Geographic association only, not UNESCO membership or collected progress. */
+    val relatedUnescoRefs: List<String> = emptyList(),
+    val relatedUnescoKind: String? = null,
+    /** Localized official property name and country, keyed by UNESCO reference. */
+    val relatedUnescoLabels: Map<String, String> = emptyMap()
+)
+
+@Serializable
+data class CollectionMembersPageDto(
+    val items: List<CollectionMemberDto>,
+    val nextCursor: String? = null,
+    val editionToken: Long
 )
 
 @Serializable
@@ -757,7 +781,14 @@ data class SightCatalogItemDto(
     val componentCount: Int = 0,
     val unescoKind: String? = null,
     val worldSetCodes: List<String> = emptyList(),
-    val unescoRef: String? = null
+    val unescoRef: String? = null,
+    /** Optional presentation hint from the canonical name. */
+    val thumbnailCategoryCode: String? = null,
+    /** Geographic association only, not UNESCO membership or collected progress. */
+    val relatedUnescoRefs: List<String> = emptyList(),
+    val relatedUnescoKind: String? = null,
+    /** Localized official property name and country, keyed by UNESCO reference. */
+    val relatedUnescoLabels: Map<String, String> = emptyMap()
 )
 
 @Serializable
