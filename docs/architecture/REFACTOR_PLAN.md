@@ -136,9 +136,13 @@ Evidence (`gh api .../actions/runs`, 2026-12-07):
   `jvm|web|android|ios=true|false` for `$GITHUB_OUTPUT`; a `changes` job feeds `if:` on each job
   (skipped jobs satisfy required checks; read the branch-protection check names first).
 - Rules: only `docs/**`, `*.md`, `.github/*TEMPLATE*` → digest check only. `backend/**` → JVM + web.
-  `shared/**`, `composeApp/src/commonMain/**` → all. `androidMain`/`androidApp` → JVM + Android.
-  `iosMain`/`iosApp` → JVM + iOS. `wasmJsMain`/`e2eTest` → JVM + web. Build files (`*.gradle.kts`,
-  `gradle/**`, `.github/workflows/**`, `scripts/**`) → all.
+  Shared/common Compose application changes → JVM + web + Android (iOS nightly, owner decision
+  2026-12-14); explicit shared/Compose `iosMain` and `iosApp` → JVM + iOS.
+  `androidMain`/`androidApp` → JVM + Android for Compose/Android; `wasmJsMain`/`e2eTest` → JVM + web
+  for Compose/E2E. Screenshot manifests, planner, publisher, requester, bundle reuse and
+  the dedicated screenshot workflow → web smoke + unconditional screenshot contract tests;
+  screenshot contract test-only changes → unconditional contract tests. Mixed changes union flags.
+  Central CI, classifier, Gradle and unclassified scripts/workflows remain full-matrix fail-safe.
 - Push to `main`: JVM + web smoke only; Android device and iOS run nightly (owner decision
   2026-12-07). Pull requests still run Android and iOS whenever the rules above select them.
 - Tests FIRST: `scripts/test-ci-changes.sh`, a table of file lists → expected flags (empty diff,

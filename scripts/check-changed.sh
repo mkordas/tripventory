@@ -45,6 +45,7 @@ need_wasm=false
 need_e2e_compile=false
 need_digest=false
 need_script_tests=false
+need_screenshot_tests=false
 need_art_registry=false
 
 while IFS= read -r f; do
@@ -63,6 +64,9 @@ while IFS= read -r f; do
       ;;
     scripts/place-art.sh)
       need_compose_art=true
+      ;;
+    scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py)
+      need_screenshot_tests=true
       ;;
     scripts/generate-art-registry.py|scripts/tests/*)
       need_art_registry=true
@@ -142,6 +146,9 @@ if $need_script_tests; then
     "bash scripts/test-wait-ci.sh"
     "bash scripts/test-check-pr-body.sh"
   )
+fi
+if $need_screenshot_tests; then
+  steps+=("python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'")
 fi
 if $need_art_registry && [ -f "catalogue-art/manifest.json" ]; then
   steps+=("python3 scripts/generate-art-registry.py --check --base-ref $mb")

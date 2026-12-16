@@ -21,13 +21,16 @@ while IFS= read -r f; do
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
     .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/performance.yml|.github/workflows/preview-runtime-image.yml) ;; # own workflows only
     scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/check-digest.sh|scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-failures.sh|scripts/wait-ci.sh|scripts/test-wait-ci.sh|scripts/test-ci-changes.sh|scripts/test-check-changed.sh|scripts/test-release-plan.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh) ;; # checked by digest/changes/own self-tests
+    # Screenshot plumbing is web-only; its contract tests run unconditionally in the changes job.
+    scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml) web=true; ui=true ;;
+    scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py) ;; # changes job runs both screenshot test modules
     scripts/place-art.sh|scripts/check.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py|scripts/owner-decision-doctor.py|scripts/tests/*) jvm=true ;;
-    scripts/screenshot-views/*.json) web=true; ui=true ;;
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;
     scripts/run-ios-xcode-tests.sh) ios=true ;;
     *.gradle.kts|gradle/*|gradle.properties|.github/workflows/*|scripts/*) all ;; # build and CI plumbing
     # Owner decision 2026-12-14: PRs run iOS only on iOS-specific or build/workflow changes; common KMP changes are verified on iOS nightly.
     shared/src/commonTest/*|shared/src/jvmTest/*) jvm=true ;;
+    shared/src/iosMain/*) jvm=true; ios=true ;;
     shared/*) jvm=true; web=true; android=true ;;
     composeApp/src/jvmMain/*|composeApp/src/jvmTest/*|composeApp/src/commonTest/*) jvm=true ;;
     composeApp/src/commonMain/*) jvm=true; web=true; android=true; ui=true ;;
