@@ -1286,7 +1286,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val identity = page.locator("#airport-profile-identity")
         identity.waitFor()
         page.locator("#airport-profile-country-flag").waitFor()
+        val collector = page.locator("#airport-profile-collector")
+        collector.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.waitForCondition {
+            val collectorBounds = collector.boundingBox()
             val airportBounds = identity.boundingBox()
             val weatherBounds = weatherCard.boundingBox()
             val temperature = page.locator("#airport-weather-temperature").boundingBox()
@@ -1295,7 +1298,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val gusts = page.locator("#airport-weather-gusts").boundingBox()
             val humidity = page.locator("#airport-weather-humidity").boundingBox()
             airportBounds != null && weatherBounds != null && temperature != null && feelsLike != null &&
-                wind != null && gusts != null && humidity != null &&
+                wind != null && gusts != null && humidity != null && collectorBounds != null &&
+                collectorBounds.y >= maxOf(airportBounds.y + airportBounds.height, weatherBounds.y + weatherBounds.height) - 1 &&
                 weatherBounds.x >= airportBounds.x + airportBounds.width - 1 &&
                 kotlin.math.abs(weatherBounds.y - airportBounds.y) <= 2 &&
                 weatherBounds.width < airportBounds.width &&
