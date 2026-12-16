@@ -17,6 +17,7 @@
 # 2025 Indonesia: DGCA domestic + international arrivals/departures, direct transit excluded. Australia: Flight Unpacked adaptation of BITRE calendar-year RPT passenger movements (CC BY 4.0, adapted by Tripventory). USA: ACI North America final counts. See audit.
 # Additional 2025 AU BITRE/Flight Unpacked CC BY 4.0; US airport authorities, MX AFAC and Cartagena operator. Some authority totals are rounded; precision documented in audit.
 # China CAAC calendar 2025 national throughput ranking (official table hosted by Zhuhai airport), page-specific source. Prior secondary figures replaced with the official table. Full positive rows reconcile to 1,529,045,687 passengers; no blanks treated as zero.
+# Morocco ONDA/HCP 2025 commercial passengers; Georgia GCAA 2025; Chile JAC-derived named airport movements; ADP annual operator counts. See audit for provenance.
 iata	passengers	year	source
 ATL	106302208	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
 DXB	95192160	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/
@@ -195,12 +196,12 @@ SJU	12197553	2023	wikidata-p3872-2026-12-07
 NCE	15219575	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFMN
 VCP	13198612	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 EZE	12002000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
-MED	11891855	2025	wikidata-p3872-2026-12-07
+MED	11891855	2025	https://presse.groupeadp.fr/2025-traffic/?lang=en
 VCE	11836223	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIPZ
 VLC	11848069	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 WUH	31339277	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=1
 MCI	11459954	2025	wikidata-p3872-2026-12-07
-ALA	11426650	2024	wikidata-p3872-2026-12-07
+ALA	11930941	2025	https://presse.groupeadp.fr/2025-traffic/?lang=en
 HRG	11425529	2025	wikidata-p3872-2026-12-07
 SXF	11417435	2019	wikidata-p3872-2026-12-07
 SNA	11369865	2025	wikidata-p3872-2026-12-07
@@ -265,13 +266,13 @@ SOF	8382684	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/
 BRI	8018794	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIBD
 ALG	7975412	2018	wikidata-p3872-2026-12-07
 BRS	7945038	2022	wikidata-p3872-2026-12-07
-AMM	7837501	2022	wikidata-p3872-2026-12-07
+AMM	9789851	2025	https://presse.groupeadp.fr/2025-traffic/?lang=en
 KEF	8129930	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IS_BIKF
 OGG	7736001	2023	wikidata-p3872-2026-12-07
 IKA	7672152	2024	wikidata-p3872-2026-12-07
 YEG	7658691	2025	https://doi.org/10.25318/2310025301-eng
 MFM	7641495	2024	wikidata-p3872-2026-12-07
-CMN	7637643	2022	wikidata-p3872-2026-12-07
+CMN	11456284	2025	https://www.hcp.ma/file/249432/#page=92
 BPN	5212079	2025	https://hubud.kemenhub.go.id/publikasi-file/206
 LOS	7496318	2019	wikidata-p3872-2026-12-07
 SJD	7529887	2025	https://www.sec.gov/Archives/edgar/data/1347557/000119312526161714/pac-20251231.htm
@@ -349,7 +350,7 @@ BUF	4961000	2024	wikidata-p3872-2026-12-07
 CWB	6171434	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/
 RIC	4922994	2025	wikidata-p3872-2026-12-07
 RNO	4912900	2025	wikidata-p3872-2026-12-07
-RAK	4903681	2022	wikidata-p3872-2026-12-07
+RAK	10197822	2025	https://www.hcp.ma/file/249432/#page=92
 WRO	4900876	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf
 UFA	4900000	2025	wikidata-p3872-2026-12-07
 ORF	4892594	2025	wikidata-p3872-2026-12-07
@@ -469,7 +470,7 @@ CUZ	4772100	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/
 ADZ	3001923	2022	wikidata-p3872-2026-12-07
 MYJ	3283785	2025	https://data-bake.com/data/airport-passengers-trend/
 MCX	3000000	2025	wikidata-p3872-2026-12-07
-TBS	2998785	2022	wikidata-p3872-2026-12-07
+TBS	5414762	2025	https://gcaa.ge/%E1%83%92%E1%83%90%E1%83%93%E1%83%90%E1%83%A7%E1%83%95%E1%83%90%E1%83%9C%E1%83%98%E1%83%9A-%E1%83%9B%E1%83%92%E1%83%96%E1%83%90%E1%83%95%E1%83%A0%E1%83%97%E1%83%90-%E1%83%A0%E1%83%90%E1%83%9D%E1%83%93//
 USM	3030000	2025	https://www.caat.or.th/wp-content/uploads/2026/06/CAAT-%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%B3%E0%B8%9B%E0%B8%B5-2568_50M_U.pdf#page=41
 RMO	2995530	2019	wikidata-p3872-2026-12-07
 ALB	2992984	2019	wikidata-p3872-2026-12-07
@@ -611,7 +612,7 @@ KBR	1718887	2025	https://www.mot.gov.my/en/Statistik%20Udara/2025%204%20-%20SUKU
 SZG	1774454	2025	https://www.statistik.at/fileadmin/announcement/2026/02/20260219Zivilluftfahrt2025EN.pdf
 TUU	1786960	2019	wikidata-p3872-2026-12-07
 XNA	1782474	2019	wikidata-p3872-2026-12-07
-AGA	1774605	2022	wikidata-p3872-2026-12-07
+AGA	3495881	2025	https://www.hcp.ma/file/249432/#page=92
 LIL	1700437	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFQQ
 QRO	1767376	2023	wikidata-p3872-2026-12-07
 AZA	1763710	2019	wikidata-p3872-2026-12-07
@@ -694,7 +695,7 @@ UUS	1460000	2025	wikidata-p3872-2026-12-07
 KMQ	1509415	2025	https://data-bake.com/data/airport-passengers-trend/
 TSR	1458022	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=RO_LRTR
 NBE	1453863	2019	wikidata-p3872-2026-12-07
-TNG	1432175	2022	wikidata-p3872-2026-12-07
+TNG	2812029	2025	https://www.hcp.ma/file/249432/#page=92
 ETH	1424098	2014	wikidata-p3872-2026-12-07
 AAL	1480777	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DK_EKYT
 DYU	1422204	2019	wikidata-p3872-2026-12-07
@@ -723,7 +724,7 @@ OKJ	1470690	2025	https://data-bake.com/data/airport-passengers-trend/
 SID	1588000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
 MLG	439074	2025	https://hubud.kemenhub.go.id/publikasi-file/206
 BCD	2080000	2025	https://mb.com.ph/2026/05/18/local-philippine-airports-lost-millions-of-passengers-in-2025
-FEZ	1319192	2022	wikidata-p3872-2026-12-07
+FEZ	1922102	2025	https://www.hcp.ma/file/249432/#page=92
 EOH	1193558	2025	https://www.sec.gov/Archives/edgar/data/1123452/000110465926001361/tm262296d1_ex99-1.htm
 SPC	1533415	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 RYG	1304379	2016	wikidata-p3872-2026-12-07
@@ -810,7 +811,7 @@ YXX	1025655	2025	wikidata-p3872-2026-12-07
 PKY	811795	2025	https://hubud.kemenhub.go.id/publikasi-file/206
 KRL	2959190	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=2
 BAV	1965255	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=2
-ANF	1012942	2022	wikidata-p3872-2026-12-07
+ANF	2836978	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 RSU	1010333	2022	wikidata-p3872-2026-12-07
 ARH	1000000	2022	wikidata-p3872-2026-12-07
 PIU	1076372	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
@@ -862,36 +863,36 @@ MSO	907508	2019	wikidata-p3872-2026-12-07
 FSC	913093	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFKF
 TPP	1228300	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/informe-desempeno-adp-2025.pdf
 ABD	898889	2019	wikidata-p3872-2026-12-07
-CJC	898730	2022	wikidata-p3872-2026-12-07
+CJC	2921061	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 NKM	918668	2025	https://data-bake.com/data/airport-passengers-trend/
 ACA	684452	2025	https://www.sec.gov/Archives/edgar/data/1378239/000110465926051987/omab-20251231x20f.htm
 TPS	1014092	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LICT
 YCU	2873454	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=2
 TNR	890591	2017	wikidata-p3872-2026-12-07
-CCP	885529	2022	wikidata-p3872-2026-12-07
+CCP	2219688	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 ASU	885052	2022	wikidata-p3872-2026-12-07
 INN	882876	2025	https://www.statistik.at/fileadmin/announcement/2026/02/20260219Zivilluftfahrt2025EN.pdf
 GOI	6502274	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf
-IQQ	877212	2022	wikidata-p3872-2026-12-07
+IQQ	1628622	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 YNZ	2034871	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=2
 PSC	876030	2019	wikidata-p3872-2026-12-07
 UBJ	886411	2025	https://data-bake.com/data/airport-passengers-trend/
-RBA	873305	2022	wikidata-p3872-2026-12-07
+RBA	2169214	2025	https://www.hcp.ma/file/249432/#page=92
 PSR	1108618	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIBP
 ABE	868014	2019	wikidata-p3872-2026-12-07
 ERZ	1268079	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCE
 YIW	3684507	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=2
 ASJ	876044	2025	https://data-bake.com/data/airport-passengers-trend/
 CWL	857397	2022	wikidata-p3872-2026-12-07
-OUD	855911	2022	wikidata-p3872-2026-12-07
+OUD	1167875	2025	https://www.hcp.ma/file/249432/#page=92
 WIL	854000	2019	wikidata-p3872-2026-12-07
 TIV	1475724	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=ME_LYTV
-PMC	847830	2022	wikidata-p3872-2026-12-07
+PMC	1963850	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 UYN	3106499	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=2
 CPT	843148	2022	wikidata-p3872-2026-12-07
 RMU	949046	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 DRS	882442	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDC
-NDR	836742	2022	wikidata-p3872-2026-12-07
+NDR	1238227	2025	https://www.hcp.ma/file/249432/#page=92
 CIF	1900454	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=2
 ATW	832780	2022	wikidata-p3872-2026-12-07
 SBN	832280	2019	wikidata-p3872-2026-12-07
@@ -914,7 +915,7 @@ LEI	801949	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&b
 XDS	800000	2016	wikidata-p3872-2026-12-07
 USN	799726	2022	wikidata-p3872-2026-12-07
 BTR	799182	2019	wikidata-p3872-2026-12-07
-KUT	796063	2022	wikidata-p3872-2026-12-07
+KUT	1824720	2025	https://gcaa.ge/%E1%83%92%E1%83%90%E1%83%93%E1%83%90%E1%83%A7%E1%83%95%E1%83%90%E1%83%9C%E1%83%98%E1%83%9A-%E1%83%9B%E1%83%92%E1%83%96%E1%83%90%E1%83%95%E1%83%A0%E1%83%97%E1%83%90-%E1%83%A0%E1%83%90%E1%83%9D%E1%83%93//
 EVE	906449	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENEV
 SXM	792740	2018	wikidata-p3872-2026-12-07
 HTN	1939110	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=2
@@ -981,7 +982,7 @@ NNY	1036774	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_2
 VCL	673000	2017	wikidata-p3872-2026-12-07
 WMT	1221929	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=3
 RAI	753000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
-LSC	668428	2022	wikidata-p3872-2026-12-07
+LSC	1664949	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 EZS	1104710	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCA
 MLX	849945	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAT
 JRO	665149	2012	wikidata-p3872-2026-12-07
@@ -1022,7 +1023,7 @@ BIS	623236	2019	wikidata-p3872-2026-12-07
 HAU	571683	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENHD
 OUA	619370	2019	wikidata-p3872-2026-12-07
 BVC	670000	2025	https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1
-BUS	616885	2022	wikidata-p3872-2026-12-07
+BUS	1230200	2025	https://gcaa.ge/%E1%83%92%E1%83%90%E1%83%93%E1%83%90%E1%83%A7%E1%83%95%E1%83%90%E1%83%9C%E1%83%98%E1%83%9A-%E1%83%9B%E1%83%92%E1%83%96%E1%83%90%E1%83%95%E1%83%A0%E1%83%97%E1%83%90-%E1%83%A0%E1%83%90%E1%83%9D%E1%83%93//
 ASE	616286	2019	wikidata-p3872-2026-12-07
 UME	721355	2025	https://data.riksdagen.se/dokument/HEB360
 AOI	600787	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIPY
@@ -1101,7 +1102,7 @@ HNA	499766	2025	https://data-bake.com/data/airport-passengers-trend/
 ZAH	485466	2019	wikidata-p3872-2026-12-07
 EVV	484850	2019	wikidata-p3872-2026-12-07
 ROK	642777	2025	https://flightunpacked.com/airport/rockhampton/
-PUQ	483909	2022	wikidata-p3872-2026-12-07
+PUQ	957353	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 JUL	666302	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/PN2026_AAP_Segundo-Grupo-de-Aeropuertos-de-Provincia.pdf
 MLB	482578	2019	wikidata-p3872-2026-12-07
 BUZ	481772	2019	wikidata-p3872-2026-12-07
@@ -1130,7 +1131,7 @@ PPP	549694	2025	https://flightunpacked.com/airport/proserpine/
 LMM	713574	2025	https://www.sec.gov/Archives/edgar/data/1347557/000119312526161714/pac-20251231.htm
 MTJ	463140	2022	wikidata-p3872-2026-12-07
 DZH	462123	2022	wikidata-p3872-2026-12-07
-ZCO	459942	2022	wikidata-p3872-2026-12-07
+ZCO	968898	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 FUG	1021934	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=3
 NPL	455000	2019	wikidata-p3872-2026-12-07
 CRW	453668	2019	wikidata-p3872-2026-12-07
@@ -1285,7 +1286,7 @@ LAN	333952	2019	wikidata-p3872-2026-12-07
 LNK	333422	2019	wikidata-p3872-2026-12-07
 TTT	257611	2025	https://www.tafla.org.tw/Upload/File/%E6%B0%91%E8%88%AA%E5%B1%80114%E5%B9%B4%E5%A0%B1.pdf#page=34
 MSR	637803	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCK
-ARI	331449	2022	wikidata-p3872-2026-12-07
+ARI	641757	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 TRV	4739564	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf
 IXC	3899878	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf
 YHM	329595	2025	wikidata-p3872-2026-12-07
@@ -1295,7 +1296,7 @@ LMP	360046	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/d
 MOT	328206	2019	wikidata-p3872-2026-12-07
 OAJ	327406	2019	wikidata-p3872-2026-12-07
 VDC	326624	2022	wikidata-p3872-2026-12-07
-CPO	325823	2022	wikidata-p3872-2026-12-07
+CPO	645853	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 SRY	325763	2019	wikidata-p3872-2026-12-07
 YDF	325316	2019	wikidata-p3872-2026-12-07
 BLD	323704	2019	wikidata-p3872-2026-12-07
@@ -1329,7 +1330,7 @@ YIC	478269	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20
 JJD	307168	2022	wikidata-p3872-2026-12-07
 VIT	307284	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true
 DEB	186100	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=HU_LHDC
-BBA	304207	2022	wikidata-p3872-2026-12-07
+BBA	605945	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 EYP	303140	2022	wikidata-p3872-2026-12-07
 PAG	302856	2022	wikidata-p3872-2026-12-07
 AZO	302508	2019	wikidata-p3872-2026-12-07
@@ -1479,7 +1480,7 @@ CJB	3445244	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25An
 YTS	223722	2019	wikidata-p3872-2026-12-07
 SQD	834070	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=3
 EGC	242323	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFBE
-VIL	222480	2022	wikidata-p3872-2026-12-07
+VIL	346082	2025	https://www.hcp.ma/file/249432/#page=92
 PPB	221962	2022	wikidata-p3872-2026-12-07
 PDV	199871	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=BG_LBPD
 NDJ	221328	2016	wikidata-p3872-2026-12-07
@@ -1518,7 +1519,7 @@ ROR	207996	2019	wikidata-p3872-2026-12-07
 ABX	223358	2025	https://flightunpacked.com/airports/
 AYQ	352580	2025	https://flightunpacked.com/airports/
 KUM	202028	2025	https://data-bake.com/data/airport-passengers-trend/
-EUN	206458	2022	wikidata-p3872-2026-12-07
+EUN	313932	2025	https://www.hcp.ma/file/249432/#page=92
 PSE	205826	2019	wikidata-p3872-2026-12-07
 UNN	205184	2019	wikidata-p3872-2026-12-07
 SGU	204594	2019	wikidata-p3872-2026-12-07
@@ -1557,7 +1558,7 @@ WJU	193239	2022	wikidata-p3872-2026-12-07
 MQF	193175	2018	wikidata-p3872-2026-12-07
 CJM	192162	2019	wikidata-p3872-2026-12-07
 AGH	168501	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=SE_ESTA
-ZAL	191767	2022	wikidata-p3872-2026-12-07
+ZAL	279041	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 RRJ	191388	2022	wikidata-p3872-2026-12-07
 GNB	261459	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFLS
 KAD	191083	2019	wikidata-p3872-2026-12-07
@@ -1569,7 +1570,7 @@ ENA	190478	2019	wikidata-p3872-2026-12-07
 YOL	190063	2019	wikidata-p3872-2026-12-07
 XAI	303868	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=4
 CFE	248543	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFLC
-TTU	187777	2022	wikidata-p3872-2026-12-07
+TTU	377858	2025	https://www.hcp.ma/file/249432/#page=92
 DIL	187032	2019	wikidata-p3872-2026-12-07
 LYH	186412	2019	wikidata-p3872-2026-12-07
 FNI	246395	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFTW
@@ -1744,7 +1745,7 @@ ROW	120434	2019	wikidata-p3872-2026-12-07
 GWT	119763	2022	wikidata-p3872-2026-12-07
 TYR	119614	2019	wikidata-p3872-2026-12-07
 YWK	119132	2016	wikidata-p3872-2026-12-07
-ZOS	119130	2022	wikidata-p3872-2026-12-07
+ZOS	315809	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 PDP	155000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 SLA	1452000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 PPN	118592	2022	wikidata-p3872-2026-12-07
@@ -1841,7 +1842,7 @@ MOV	100435	2025	https://flightunpacked.com/airports/
 DPO	148650	2025	https://flightunpacked.com/airports/
 JGD	235716	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=4
 LEA	110498	2025	https://flightunpacked.com/airports/
-ESU	96354	2022	wikidata-p3872-2026-12-07
+ESU	310436	2025	https://www.hcp.ma/file/249432/#page=92
 WUZ	96125	2022	wikidata-p3872-2026-12-07
 JLN	96010	2019	wikidata-p3872-2026-12-07
 TIS	95957	2022	wikidata-p3872-2026-12-07
@@ -1892,7 +1893,7 @@ VGA	1437125	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25An
 SZY	87054	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf
 BAY	86928	2024	wikidata-p3872-2026-12-07
 ISC	86846	2022	wikidata-p3872-2026-12-07
-AHU	86805	2022	wikidata-p3872-2026-12-07
+AHU	137769	2025	https://www.hcp.ma/file/249432/#page=92
 JNZ	86629	2022	wikidata-p3872-2026-12-07
 CGX	86483	2002	wikidata-p3872-2026-12-07
 MLO	121008	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGML
@@ -1980,7 +1981,7 @@ NOP	116483	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/d
 HFA	69677	2022	wikidata-p3872-2026-12-07
 SSJ	87872	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENST
 NZL	185255	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=5
-OZZ	69237	2022	wikidata-p3872-2026-12-07
+OZZ	154706	2025	https://www.hcp.ma/file/249432/#page=92
 TUC	857000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf
 DDG	95286	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=5
 JIL	68624	2005	wikidata-p3872-2026-12-07
@@ -2021,7 +2022,7 @@ YYB	63025	2013	wikidata-p3872-2026-12-07
 PET	62995	2022	wikidata-p3872-2026-12-07
 FTU	62740	2018	wikidata-p3872-2026-12-07
 NSK	62593	2019	wikidata-p3872-2026-12-07
-PNT	62244	2022	wikidata-p3872-2026-12-07
+PNT	310315	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 RNI	62200	2015	wikidata-p3872-2026-12-07
 XCR	70508	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFOK
 BIF	61784	2019	wikidata-p3872-2026-12-07
@@ -2087,7 +2088,7 @@ HUO	169575	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20
 DUT	54464	2019	wikidata-p3872-2026-12-07
 RHI	54406	2019	wikidata-p3872-2026-12-07
 GGG	54320	2019	wikidata-p3872-2026-12-07
-ERH	54226	2022	wikidata-p3872-2026-12-07
+ERH	121567	2025	https://www.hcp.ma/file/249432/#page=92
 KEJ	53958	2019	wikidata-p3872-2026-12-07
 QOW	53957	2018	wikidata-p3872-2026-12-07
 TLQ	886878	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=3
@@ -2503,7 +2504,7 @@ YEC	19043	2003	wikidata-p3872-2026-12-07
 FYJ	86447	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=5
 EBG	19029	2022	wikidata-p3872-2026-12-07
 SKU	17879	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGSY
-GLN	18850	2022	wikidata-p3872-2026-12-07
+GLN	32031	2025	https://www.hcp.ma/file/249432/#page=92
 TCR	283968	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf
 VDZ	18802	2019	wikidata-p3872-2026-12-07
 UIP	18764	2022	wikidata-p3872-2026-12-07
@@ -2544,7 +2545,7 @@ ABS	16848	2022	wikidata-p3872-2026-12-07
 FOD	16656	2019	wikidata-p3872-2026-12-07
 ISK	16561	2022	wikidata-p3872-2026-12-07
 AUX	16533	2022	wikidata-p3872-2026-12-07
-IPC	16276	2022	wikidata-p3872-2026-12-07
+IPC	291994	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 KKQ	16238	2022	wikidata-p3872-2026-12-07
 HQL	16209	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=6
 HNH	16112	2019	wikidata-p3872-2026-12-07
@@ -2629,7 +2630,7 @@ APJ	12909	2025	wikidata-p3872-2026-12-07
 ILI	12892	2019	wikidata-p3872-2026-12-07
 AHJ	28107	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=6
 LUP	12830	2019	wikidata-p3872-2026-12-07
-WPU	12828	2022	wikidata-p3872-2026-12-07
+WPU	44129	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac
 ACH	60645	2025	https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master
 JGA	153640	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf
 AUU	12793	2022	wikidata-p3872-2026-12-07
@@ -2713,7 +2714,7 @@ CNM	10448	2019	wikidata-p3872-2026-12-07
 KLH	169617	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf
 OER	26953	2025	https://data.riksdagen.se/dokument/HEB360
 VHM	10397	2022	wikidata-p3872-2026-12-07
-OZG	10394	2022	wikidata-p3872-2026-12-07
+OZG	12547	2025	https://www.hcp.ma/file/249432/#page=92
 ONK	10388	2017	wikidata-p3872-2026-12-07
 SHL	92720	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf
 NRA	10362	2022	wikidata-p3872-2026-12-07
@@ -2934,7 +2935,7 @@ TLT	5830	2019	wikidata-p3872-2026-12-07
 CAL	5812	2022	wikidata-p3872-2026-12-07
 YTM	5791	2009	wikidata-p3872-2026-12-07
 YGL	5789	2011	wikidata-p3872-2026-12-07
-TTA	5779	2022	wikidata-p3872-2026-12-07
+TTA	13681	2025	https://www.hcp.ma/file/249432/#page=92
 LPD	5724	2022	wikidata-p3872-2026-12-07
 IAR	5704	2019	wikidata-p3872-2026-12-07
 RSH	5672	2019	wikidata-p3872-2026-12-07
@@ -4329,7 +4330,7 @@ WRL	4	2019	wikidata-p3872-2026-12-07
 ARQ	3	2019	wikidata-p3872-2026-12-07
 CCI	3	2013	wikidata-p3872-2026-12-07
 COH	3	2022	wikidata-p3872-2026-12-07
-BEM	2	2022	wikidata-p3872-2026-12-07
+BEM	78215	2025	https://www.hcp.ma/file/249432/#page=92
 BMX	2	2017	wikidata-p3872-2026-12-07
 BNW	2	2019	wikidata-p3872-2026-12-07
 CAD	2	2017	wikidata-p3872-2026-12-07
