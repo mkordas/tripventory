@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,6 +39,10 @@ import io.tripventory.shared.domain.FlightNumberInput
 import io.tripventory.shared.domain.FlightSearchPhase
 import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
+
+/** Stack text-heavy controls instead of squeezing them at accessibility font scales. */
+internal fun flightHistoryControlsInline(widthDp: Float, fontScale: Float): Boolean =
+    widthDp / fontScale.coerceAtLeast(1f) >= 260f
 
 /** The root Flights screen is a history first; capture and airport tools are explicit actions. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -54,11 +60,26 @@ internal fun FlightHistoryHeader(
 ) {
     val airports = remember(flights) { SavedFlightFilter.airports(flights).count { it.isNotBlank() } }
     Column(Modifier.fillMaxWidth().testTag("flight-history-header"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(if (availability.hasKnownTotal) flights.size.toString() else "—", modifier = Modifier.weight(1f).testTag("flight-history-total"),
+        val total: @Composable (Modifier) -> Unit = { modifier ->
+            Text(if (availability.hasKnownTotal) flights.size.toString() else "—", modifier = modifier.testTag("flight-history-total"),
                 style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+        }
+        val capture: @Composable () -> Unit = {
             Button(onClick = onAddOrClose, modifier = Modifier.testTag(if (editing) "close-flight-editor" else "open-flight-editor")) {
                 Text(strings.text(if (editing) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.FLIGHT_ADD))
+            }
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (flightHistoryControlsInline(maxWidth.value, LocalDensity.current.fontScale)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    total(Modifier.weight(1f))
+                    capture()
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    total(Modifier)
+                    capture()
+                }
             }
         }
         if (availability.hasKnownTotal) {
