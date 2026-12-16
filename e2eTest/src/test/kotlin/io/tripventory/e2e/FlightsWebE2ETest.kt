@@ -80,6 +80,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // A visible semantics card can still be clipped by the phone's capture dock.
         // Reuse the list-aware pointer path, which also verifies the exact flight route.
         openFlight("LH1363")
+        // A map label is rendered only after the atlas resource has been decoded.
+        // Do not tear down the page while its initial resource request is in flight.
+        page.locator("#flight-map-label-KRK").waitFor()
+        page.locator("#flight-map-label-FRA").waitFor()
+        val detailUrl = page.url()
+        page.reload()
+        page.waitForCondition { page.url() == detailUrl }
+        page.locator("#flight-detail-number").waitFor()
+        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#flight-map-label-KRK").waitFor()
+        page.locator("#flight-map-label-FRA").waitFor()
         page.locator("#flight-detail-booking-edit").waitFor()
         page.locator("#airport-card-KRK").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
@@ -1188,6 +1199,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("cross-browser")
     @Tag("mobile")
+    @Tag("smoke")
     fun `shared UI remains usable at a mobile viewport`() = withFailureArtifact {
         assertEquals(390, requireNotNull(page.viewportSize()).width)
         assertEquals(844, requireNotNull(page.viewportSize()).height)
@@ -1204,6 +1216,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         departureDate.waitFor()
         assertTrue(origin.isVisible, "Origin airport must be visible at a mobile viewport")
         assertTrue(departureDate.isVisible, "Departure date must be visible at a mobile viewport")
+        // Prove the controls can receive actual pointer/keyboard input inside the
+        // Compose scroll pane, not just report visible semantics nodes.
+        page.locator("#origin-airport-field").clickComposeInMainList()
+        page.keyboard().insertText("KRK")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(origin).hasText("KRK")
+        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
+        departureDate.clickComposeInMainList()
+        page.locator("#departure-date-field-step-year").waitFor()
         val documentWidth = (page.evaluate("document.documentElement.scrollWidth") as Number).toInt()
         assertTrue(documentWidth <= 390, "The shared UI must not overflow a 390px mobile viewport (document width: $documentWidth)")
     }
