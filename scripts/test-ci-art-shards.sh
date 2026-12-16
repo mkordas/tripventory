@@ -32,6 +32,7 @@ run_case "registry and brief" "unesco-cultural/12 unesco-natural/03" $'catalogue
 run_case "reviews and artwork reviews" "non-unesco/05 unesco-cultural/02" $'catalogue-art/reviews/non-unesco/05/sight-eiffel-tower.json\ncatalogue-art/artwork-reviews/unesco-cultural/02/unesco-100.json'
 run_case "validator tooling" "fixtures/01" $'scripts/place-art.sh\ncomposeApp/src/jvmMain/kotlin/io/tripventory/compose/art/PlaceArtQualityGates.kt'
 run_case "shared subset" "fixtures/01" $'shared/src/commonMain/kotlin/io/tripventory/shared/art/PlaceArtSvgSubset.kt'
+run_case "approved production change" "fixtures/01" 'catalogue-art/places/production/sight-eiffel-tower.svg'
 run_case "fixtures change" "fixtures/01" $'catalogue-art/fixtures/manifest.json'
 run_case "pilot svg" "pilot" $'catalogue-art/pilot/engraved/sight-eiffel-tower.svg'
 run_case "style guide on empty canonical" "fixtures/01" $'catalogue-art/STYLE.md'

@@ -3,6 +3,7 @@ package io.tripventory.compose.art
 import androidx.compose.ui.graphics.ImageBitmap
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.art.PlaceArtDrawing
+import io.tripventory.shared.art.PlaceArtPackIndex
 import io.tripventory.shared.art.PlaceArtSvgSubset
 import java.awt.image.BufferedImage
 import java.io.File
@@ -179,7 +180,11 @@ internal object PlaceArtContactSheetGenerator {
             val category = edition.placesByKey[row.artKey]?.category?.let { CollectibleCategory.fromPlaceCode(it) }
             ContactSheetItem(
                 key = row.artKey,
-                statusLabel = if (row.siblingOf.isNotEmpty()) "${row.status} (${row.siblingOf})" else row.status,
+                statusLabel = when {
+                    edition.approvedSvgFile(row.artKey) != null -> "OWNER APPROVED / ${row.status}"
+                    row.siblingOf.isNotEmpty() -> "${row.status} (${row.siblingOf})"
+                    else -> row.status
+                },
                 drawing = drawing,
                 category = category
             )
@@ -212,9 +217,36 @@ internal object PlaceArtContactSheetGenerator {
         }.toMap()
     }
 
-    fun generate(title: String, items: List<ContactSheetItem>, outFile: File) {
+    fun generateProduction(source: PlaceArtByteSource, outFile: File) {
+        val index = PlaceArtPackIndex.decode(
+            requireNotNull(source.readBytesSyncOrNull(PlaceArtPackIndex.INDEX_FILE_NAME)) {
+                "Missing production artwork index"
+            }
+        )
+        val store = PlaceArtStore(source)
+        val items = index.artKeys().map { key ->
+            ContactSheetItem(key, "PRODUCTION", requireNotNull(store.getSyncOrNull(key)) {
+                "Missing production drawing for $key"
+            })
+        }
+        require(items.isNotEmpty()) { "Production artwork pack is empty" }
+        generate("production", items, outFile, includeMapGlyph = true)
+    }
+
+    fun generate(
+        title: String,
+        items: List<ContactSheetItem>,
+        outFile: File,
+        includeMapGlyph: Boolean = false
+    ) {
         PlaceArtSkikoBootstrap.ensureInitialized()
-        val colsWidth = COLUMNS.sumOf { max(it.boxSizePx, 52) } + (COLUMNS.size - 1) * COL_GAP
+        val columns = if (includeMapGlyph) {
+            COLUMNS.take(4) + COLUMNS.take(4).map { it.copy(label = "36" + it.label.drop(2), sizePx = 36) } +
+                COLUMNS.drop(4)
+        } else {
+            COLUMNS
+        }
+        val colsWidth = columns.sumOf { max(it.boxSizePx, 52) } + (columns.size - 1) * COL_GAP
         val totalWidth = PADDING * 2 + LABEL_WIDTH + COL_GAP + colsWidth
         val totalHeight = PADDING * 2 + BANNER_HEIGHT + max(1, items.size) * (ROW_HEIGHT + ROW_GAP)
 
@@ -232,10 +264,10 @@ internal object PlaceArtContactSheetGenerator {
         )
 
         var colX = PADDING + LABEL_WIDTH + COL_GAP
-        val colPositions = IntArray(COLUMNS.size)
-        val colWidths = IntArray(COLUMNS.size)
-        for (c in COLUMNS.indices) {
-            val col = COLUMNS[c]
+        val colPositions = IntArray(columns.size)
+        val colWidths = IntArray(columns.size)
+        for (c in columns.indices) {
+            val col = columns[c]
             val cw = max(col.boxSizePx, 52)
             colPositions[c] = colX
             colWidths[c] = cw
@@ -251,8 +283,8 @@ internal object PlaceArtContactSheetGenerator {
             PixelFont5x7.drawText(canvas, PADDING + 10, rowY + 46, item.key.take(36), TEXT_PRIMARY, scale = 1)
             PixelFont5x7.drawText(canvas, PADDING + 10, rowY + 62, item.statusLabel.take(36), TEXT_MUTED, scale = 1)
 
-            for (c in COLUMNS.indices) {
-                val col = COLUMNS[c]
+            for (c in columns.indices) {
+                val col = columns[c]
                 val cellX = colPositions[c] + (colWidths[c] - col.boxSizePx) / 2
                 val cellY = rowY + (ROW_HEIGHT - col.boxSizePx) / 2
                 val tileBg = if (col.darkTheme) DARK_TILE_BG else LIGHT_TILE_BG

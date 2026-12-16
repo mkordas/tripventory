@@ -1719,6 +1719,12 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
                     ready_shard: str | None = None) -> list[str]:
     errors: list[str] = []
     art_dir = root / "catalogue-art"
+    production = art_dir / "places" / "production"
+    approval = production / "owner-approved.json"
+    approved_sources = {
+        record["canonicalKey"]: production / f'{record["packKey"]}.svg'
+        for record in json.loads(approval.read_text(encoding="utf-8"))["artwork"]
+    } if approval.is_file() else {}
     reg_dir = art_dir / "registry"
     briefs_dir = art_dir / "briefs"
 
@@ -1806,8 +1812,11 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
                 errors.append(f"{ak}: BRIEFED row must not have source_hash")
             if (status in ("DRAWN", "REVIEWED") or shash) and not SHA256_RE.fullmatch(shash):
                 errors.append(f"{ak}: {status} row must have 64-char sha256 source_hash")
+            shard_svg = art_dir / "places" / r["shard"] / f"{ak}.svg"
+            if ak in approved_sources and shard_svg.is_file():
+                errors.append(f"{ak}: approved production drawing already exists; remove duplicate shard SVG")
             if status in {"DRAWN", "REVIEWED"}:
-                svg = art_dir / "places" / r["shard"] / f"{ak}.svg"
+                svg = approved_sources.get(ak, shard_svg)
                 if not svg.is_file():
                     errors.append(f"{ak}: {status} requires an existing SVG")
                 elif hashlib.sha256(svg.read_bytes()).hexdigest() != shash:
