@@ -1,5 +1,6 @@
 # Commercial and notable passenger aircraft types (ICAO type designators). Produced = approximate total airframes built to date (all variants of the row).
 # Figures are rounded public totals used only to rank rarity tiers; they are not authoritative manufacturer delivery statistics.
+# TU95 is not a Tu-114 designator; DC82 is not independently verified. Raw historical flight codes remain unchanged and resolve as unknown.
 # DC85: original Series 50 deliveries; DC87: 110 Series 60 conversions (overlapping airframes, not additional production). Do not sum variant counts to infer unique family production.
 # A220 and 787: delivered airframes through November 2026 are a lower-bound proxy for production, not counts including undelivered/test airframes. MD-80: completed historical variant totals.
 icao	manufacturer	family	model	propulsion	produced	production_status	classic	source
@@ -165,7 +166,6 @@ IL18	Ilyushin	Il-18	Il-18	TURBOPROP	678	OUT_OF_PRODUCTION	true	public-production
 T134	Tupolev	Tu-134	Tu-134	JET	852	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 T154	Tupolev	Tu-154	Tu-154	JET	923	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 T204	Tupolev	Tu-204	Tu-204/214	JET	85	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
-TU95	Tupolev	Tu-114	Tu-114	TURBOPROP	32	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 YK40	Yakovlev	Yak-40	Yak-40	JET	1011	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 YK42	Yakovlev	Yak-42	Yak-42	JET	185	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
 SU95	Sukhoi	Superjet	Superjet 100	JET	230	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
@@ -173,7 +173,6 @@ MC21	Irkut	MC-21	MC-21-300	JET	2	IN_PRODUCTION	false	public-production-totals-ap
 C919	COMAC	C919	C919	JET	25	IN_PRODUCTION	false	public-production-totals-approx-2026
 AR21	COMAC	ARJ21	ARJ21	JET	150	IN_PRODUCTION	false	public-production-totals-approx-2026
 MA60	Xian	MA60	MA60	TURBOPROP	160	IN_PRODUCTION	false	public-production-totals-approx-2026
-DC82	Douglas	DC-8	DC-8-20/30	JET	95	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 CVLT	Convair	CV-580	Convair 580	TURBOPROP	170	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 HERN	de Havilland	Heron	DH.114 Heron	PISTON	150	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 A400	Airbus	A400M	A400M Atlas	TURBOPROP	120	IN_PRODUCTION	false	public-production-totals-approx-2026

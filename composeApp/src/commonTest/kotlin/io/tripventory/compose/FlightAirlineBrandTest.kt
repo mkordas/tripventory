@@ -257,6 +257,63 @@ class FlightAirlineBrandTest {
         assertEquals("Warsaw Cargo", name("WCG", "2026-12-15"))
     }
 
+
+    @Test
+    fun historicalTextRecordsCannotBeOverriddenByCurrentNamesOrMarks() {
+        val history = listOf(
+            HistoricalCarrier("SR", "SWR", "Swissair", 1931, kotlinx.datetime.LocalDate(2002, 3, 31)),
+            HistoricalCarrier("BA", "BOA", "BOAC", 1940, kotlinx.datetime.LocalDate(1974, 3, 31)),
+            HistoricalCarrier("D8", "IBK", "Norwegian Air International", 2015, kotlinx.datetime.LocalDate(2021, 4, 30))
+        )
+        val identities = FlightAirlineIdentities(listOf(
+            AirlineIdentity("swiss-international-air-lines", "SWISS", "LX", "SWR", 2002, null, null, sha),
+            AirlineIdentity("extra-sdr", "Sundair", "SR", "SDR", 2017, null, null, sha),
+            AirlineIdentity("british-airways", "British Airways", "BA", "BAW", 1974, null, null, sha),
+            AirlineIdentity("norwegian-air-sweden", "Norwegian Air Sweden", "D8", "NSZ", 2018, null, null, sha)
+        ), market = listOf(MarketCarrier("SR", "SDR", "Sundair", 2017, "")), historical = history)
+        val legacy = mapOf("D8" to "Norwegian Air International", "SR" to "Sundair")
+        fun resolve(code: String, date: String?) = assertNotNull(identities.resolve(code, "", airlineDepartureDate(date), legacy))
+        fun unknown(code: String, date: String?) {
+            val result = resolve(code, date)
+            assertEquals(code, result.name)
+            assertNull(result.identity)
+            assertTrue(result.sharedIdentities.isEmpty())
+        }
+        assertEquals("Swissair", resolve("SR", "1999-01-01").name)
+        assertEquals("Swissair", resolve("SWR", "2002-03-30").name)
+        unknown("SWR", "2002-03-31")
+        assertEquals("SWISS", resolve("SWR", "2002-04-01").name)
+        assertEquals("SWISS", resolve("LX", "2002-03-31").name)
+        assertEquals("Sundair", resolve("SR", "2020-01-01").name)
+        unknown("SR", "2010-01-01")
+        unknown("SR", null)
+        unknown("SWR", null)
+        assertEquals("BOAC", resolve("BA", "1970-01-01").name)
+        unknown("BA", "1974-03-31")
+        assertEquals("British Airways", resolve("BA", "1974-04-01").name)
+        unknown("BA", null)
+        assertEquals("Norwegian Air International", resolve("D8", "2019-01-01").name)
+        assertEquals("Norwegian Air International", resolve("IBK", "2021-04-30").name)
+        unknown("D8", "2014-12-31")
+        unknown("D8", "2021-05-01")
+        unknown("D8", "2021-10-31")
+        assertEquals("Norwegian Air Sweden", resolve("D8", "2021-11-01").name)
+        unknown("D8", null)
+    }
+
+    @Test
+    fun nameOnlyMarketSuccessorDoesNotDisambiguateAnUndatedReusedCode() {
+        val identities = FlightAirlineIdentities(
+            listOf(AirlineIdentity("old-4m", "Old operator", "4M", "DSM", 2005, 2020, null, sha)),
+            listOf(MarketCarrier("4M", "MGH", "New operator", 2022, ""))
+        )
+        val unresolved = assertNotNull(identities.resolve("4M", "", null))
+        assertEquals("4M", unresolved.name)
+        assertNull(unresolved.identity)
+        assertEquals("Old operator", identities.resolve("4M", "", airlineDepartureDate("2019-01-01"))?.name)
+        assertEquals("New operator", identities.resolve("4M", "", airlineDepartureDate("2023-01-01"))?.name)
+    }
+
     private fun airlineRasterFor(rasters: Map<String, AirlineRaster>, carrier: ResolvedFlightCarrier, date: kotlinx.datetime.LocalDate?) =
         airlineRasterFor(carrier, date) { rasters[it.slug] }
 

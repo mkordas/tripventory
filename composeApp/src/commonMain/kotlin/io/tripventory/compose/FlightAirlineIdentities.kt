@@ -85,7 +85,10 @@ internal class FlightAirlineIdentities(
     private val hawaiianOperatingCutover = LocalDate(2025, 10, 29)
     private val wizzMaltaStart = LocalDate(2022, 9, 27)
     private val successorStarts = mapOf("km-malta-airlines" to LocalDate(2024, 3, 31),
-        "ita-airways" to LocalDate(2021, 10, 15))
+        "ita-airways" to LocalDate(2021, 10, 15),
+        "british-airways" to LocalDate(1974, 3, 31),
+        "swiss-international-air-lines" to LocalDate(2002, 3, 31),
+        "norwegian-air-sweden" to LocalDate(2021, 11, 1))
 
     private fun candidatesFor(code: String, date: LocalDate?): List<AirlineIdentity> {
         val hawaiian = bySlug["hawaiian-airlines"]
@@ -114,36 +117,49 @@ internal class FlightAirlineIdentities(
                 brand.takeIf { departure != null && departure >= wizzMaltaStart }
             )
         }
-        val alias = market.singleOrNull { (it.iata == code || it.icao == code) && it.target.isNotEmpty() }
-        if (alias != null && (departure == null || alias.from == null || departure.year >= alias.from)) {
-            val target = bySlug[alias.target]
-            return ResolvedFlightCarrier(code, alias.name, target.takeIf { departure != null })
-        }
         val datedHistory = historical.filter { it.matches(code) }
-        val candidates = candidatesFor(code, departure).filter { candidate ->
-            departure == null || (historical.none { it.icao == candidate.icao && !it.existsOn(departure) } &&
-                successorStarts[candidate.slug]?.let { departure >= it } != false)
+        val eligibleHistory = datedHistory.filter { departure == null || it.existsOn(departure) }
+        val possible = candidatesFor(code, departure)
+        val eligible = possible.filter { candidate ->
+            departure == null || (
+                candidate.existsIn(departure.year) &&
+                    historical.none { it.icao == candidate.icao && it.iata == candidate.iata && !it.existsOn(departure) } &&
+                    successorStarts[candidate.slug]?.let { departure >= it } != false
+                )
         }
-        // New historical records are text-only until their artwork is individually approved.
-        val historicalMatch = datedHistory.singleOrNull { departure == null || it.existsOn(departure) }
-        if (candidates.isEmpty()) {
-            val current = market.singleOrNull { (it.iata == code || it.icao == code) && (departure == null || it.from == null || departure.year >= it.from) }
-            if (current != null) return ResolvedFlightCarrier(code, current.name, null)
-            if (historicalMatch != null) return ResolvedFlightCarrier(code, historicalMatch.name, null)
-            if (datedHistory.isNotEmpty()) return ResolvedFlightCarrier(code, code, null)
-            val historicalHawaiian = (code == "HA" || code == "HAL") && bySlug.containsKey("hawaiian-airlines")
-            return ResolvedFlightCarrier(code, if (historicalHawaiian) code else legacy[code] ?: code, null)
+        val marketMatches = market.filter { it.iata == code || it.icao == code }
+        val eligibleMarket = marketMatches.filter { member ->
+            (departure == null || member.from == null || departure.year >= member.from) &&
+                // A market name is not independent evidence that a known carrier was active on this date.
+                (carriers.none { it.icao == member.icao && it.iata == member.iata } ||
+                    eligible.any { it.icao == member.icao && it.iata == member.iata }) &&
+                (departure == null || historical.none {
+                    it.icao == member.icao && it.iata == member.iata && !it.existsOn(departure)
+                })
         }
-        // SL is an official IATA controlled duplicate (Thai Lion Air / SAS Connect).
-        // Date alone cannot disambiguate overlapping operation; explicit ICAO can.
-        val eligible = if (departure == null) candidates else candidates.filter { it.existsIn(departure.year) }
-        if (eligible.isEmpty() && departure != null) {
-            val current = market.singleOrNull { (it.iata == code || it.icao == code) && it.from != null && departure.year >= it.from }
-            if (current != null) return ResolvedFlightCarrier(code, current.name, null)
+        val identityPairs = eligible.map { it.icao to it.iata }.toSet()
+        val otherPairs = (eligibleHistory.map { it.icao to it.iata } +
+            eligibleMarket.map { it.icao to it.iata }).toSet()
+        // A text-only historical/market operator can compete with an artwork identity.
+        // Never allow the artwork pack or current market name to hide that ambiguity.
+        if ((identityPairs + otherPairs).size > 1 && (otherPairs - identityPairs).isNotEmpty()) {
+            return ResolvedFlightCarrier(code, code, null)
         }
-        if (eligible.isEmpty() && historicalMatch != null) return ResolvedFlightCarrier(code, historicalMatch.name, null)
         val identity = eligible.singleOrNull()
         if (identity != null) return ResolvedFlightCarrier(code, identity.name, identity)
+        if (eligible.isEmpty()) {
+            val historic = eligibleHistory.singleOrNull()
+            if (historic != null) return ResolvedFlightCarrier(code, historic.name, null)
+            val member = eligibleMarket.singleOrNull()
+            if (member != null) {
+                val target = bySlug[member.target]
+                return ResolvedFlightCarrier(code, member.name, target.takeIf { departure != null })
+            }
+            val historicalHawaiian = (code == "HA" || code == "HAL") && bySlug.containsKey("hawaiian-airlines")
+            val known = possible.isNotEmpty() || byCode[code].orEmpty().isNotEmpty() ||
+                datedHistory.isNotEmpty() || marketMatches.isNotEmpty() || historicalHawaiian
+            return ResolvedFlightCarrier(code, if (known) code else legacy[code] ?: code, null)
+        }
         // Different marks remain ambiguous. An identical mark may identify a brand group,
         // but never select an individual carrier or label it as such.
         val shared = eligible.takeIf { it.size > 1 && it.map { member -> member.markSha }.distinct().size == 1 }.orEmpty()

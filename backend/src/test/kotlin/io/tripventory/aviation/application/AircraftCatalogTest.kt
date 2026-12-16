@@ -176,4 +176,20 @@ class AircraftCatalogTest {
         assertEquals(AircraftRarity.UNCOMMON, AircraftRarity.of(types.getValue("B703").produced, true))
         assertEquals(AircraftRarity.RARE, AircraftRarity.of(types.getValue("B720").produced, true))
     }
+
+    @Test
+    fun unsupportedHistoricalCodesRemainRawAndDoNotAwardInventedRarity() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv")).associate {
+            it.icao to io.tripventory.shared.flight.AircraftTypeInfo(it.icao, "${it.manufacturer} ${it.model}", it.produced, it.classic)
+        }
+        val flights = listOf("TU95", "DC82").map { io.tripventory.shared.flight.FlownAircraft(it, "TEST-TAIL") }
+        val fleet = io.tripventory.shared.flight.PersonalFleet.build(flights, types).associateBy { it.typeCode }
+        assertEquals(setOf("TU95", "DC82"), fleet.keys)
+        fleet.values.forEach {
+            assertEquals(it.typeCode, it.label)
+            assertNull(it.rarity)
+            assertEquals(1, it.flights)
+            assertEquals(listOf("TEST-TAIL" to 1), it.tails)
+        }
+    }
 }
