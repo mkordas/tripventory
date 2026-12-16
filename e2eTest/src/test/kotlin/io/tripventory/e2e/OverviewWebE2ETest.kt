@@ -18,11 +18,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("polish")
+    @Tag("mobile")
     fun `Polish mobile and desktop collections have readable copy and unobstructed controls`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate(webBaseUrl)
         page.getByText("Twoje podróże w liczbach", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.setViewportSize(390, 844)
         val dock = page.locator("#global-action-dock")
         val list = page.locator("#main-scroll-list")
         val capture = page.locator("#global-quick-capture")
@@ -273,12 +273,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT))
 
-        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#navigation-trips").clickCompose()
+        page.locator("#road-trip-city-search").waitFor()
         page.waitForCondition { page.url().endsWith("#/trips") }
         page.reload()
-        page.getByLabel("Search a place you visited").waitFor()
-        captureResponsiveEvidence("trips-wide", "trips-phone", page.getByLabel("Search a place you visited"))
+        page.locator("#road-trip-city-search").waitFor()
+        captureResponsiveEvidence("trips-wide", "trips-phone", page.locator("#road-trip-city-search"))
 
         page.navigate("$webBaseUrl/#/places/visits")
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
@@ -293,10 +293,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         page.locator("#explore-tab-discover").clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore") }
-        page.getByLabel("Search countries, cities, sights or airports").waitFor()
+        page.locator("#explore-omni-search").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
         page.locator("#explore-world-collections-title").waitFor()
-        captureResponsiveEvidence("explore-wide", "explore-phone", page.getByLabel("Search countries, cities, sights or airports"))
+        captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-omni-search"))
     }
 
     private fun assertDarkCanvas() {
@@ -336,10 +336,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     fun `overview figures follow completed flights and chart them by month`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#navigation-overview").clickCompose()
         page.getByText("Your travel in numbers").waitFor()
 
-        page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#navigation-flights").clickCompose()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -351,8 +351,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Flight TV1001 added to your travel log").waitFor()
 
         // Complete the flight and verify flown distance updates in Overview
-        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#navigation-overview").clickCompose()
+        page.locator("#navigation-flights").clickCompose()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Enter actual flight details")).clickCompose()
         page.fillCompose("Local departure (YYYY-MM-DDTHH:MM:SS)", "2027-06-15T06:35:00")
@@ -365,7 +365,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The flight detail summary labels the corrected values with their source.
         page.getByText("Source: Your correction").first().waitFor()
 
-        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#navigation-overview").clickCompose()
         page.getByText("Flights flown", Page.GetByTextOptions().setExact(true)).first().waitFor()
 
 
@@ -424,9 +424,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         warning.waitFor(hidden)
 
         fun reopenOverview() {
-            page.getByText("Trips", exact).clickCompose()
-            page.getByLabel("Search a place you visited").waitFor()
-            page.getByText("Overview", exact).clickCompose()
+            page.locator("#navigation-trips").clickCompose()
+            page.locator("#road-trip-city-search").waitFor()
+            page.locator("#navigation-overview").clickCompose()
         }
 
         reopenOverview()
@@ -441,7 +441,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     fun `opening a sight from Explore search shows its card and one tap marks it visited`() = withFailureArtifact {
         resetDemoTravelData()
         page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.locator("#navigation-explore").clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         // Compose testTags render as DOM ids.
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
@@ -482,7 +482,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.onRequest { request ->
             if (request.method() == "GET" && request.url().endsWith("/api/v1/entities/$sightId")) detailRequests++
         }
-        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#navigation-overview").clickCompose()
         val sights = page.locator("#home-sights-browse-all")
         val landmarks = page.getByLabel("Collected landmarks", Page.GetByLabelOptions().setExact(true))
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
@@ -532,7 +532,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     fun `memory hunt on a collected country skips for now and saves one place without resetting the list`() = withFailureArtifact {
         resetDemoTravelData()
         page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.locator("#navigation-explore").clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
@@ -628,7 +628,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     fun `Explore map draws signature glyphs and opens the actual attraction`() = withFailureArtifact {
         resetDemoTravelData()
         page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.locator("#navigation-explore").clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         val marker = page.locator("#explore-map-art-sight-matterhorn")
         marker.waitFor()
@@ -712,7 +712,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     fun `a border sight can be marked visited in both countries as one visit that can be edited`() = withFailureArtifact {
         resetDemoTravelData()
         page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.locator("#navigation-explore").clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
@@ -771,7 +771,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     fun `attraction card shows a separate achievement checklist that survives reload and can be undone`() = withFailureArtifact {
         resetDemoTravelData()
         page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.locator("#navigation-explore").clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
@@ -802,7 +802,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         resetDemoTravelData()
         // A collected country is what the Overview shows flags for: mark one sight in Italy first (as the memory hunt test does).
         page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.locator("#navigation-explore").clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }

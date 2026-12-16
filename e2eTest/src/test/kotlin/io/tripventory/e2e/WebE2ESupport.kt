@@ -54,10 +54,11 @@ abstract class WebE2ESupport {
         val artifacts = artifactsDirectory().resolve(currentTestName)
         Files.createDirectories(artifacts.resolve("video"))
         val hiDpi = "hidpi" in testInfo.tags
+        val mobile = hiDpi || "mobile" in testInfo.tags
         // The large logo sweep has its own compact PNG evidence; avoid huge redundant videos/traces.
         captureBrowserEvidence = recordBrowserEvidence && "airline-visual" !in testInfo.tags
         val options = Browser.NewContextOptions()
-            .setViewportSize(if (hiDpi) 390 else 1440, if (hiDpi) 844 else 1000)
+            .setViewportSize(if (mobile) 390 else 1440, if (mobile) 844 else 1000)
             .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
             .setLocale(if ("polish" in testInfo.tags) "pl-PL" else "en-GB")
             .setTimezoneId("Europe/Warsaw")
@@ -238,10 +239,8 @@ abstract class WebE2ESupport {
             .clickComposeAndDismiss()
     }
 
-    protected fun Page.selectPlacesTab(label: String) {
-        getByRole(com.microsoft.playwright.options.AriaRole.TAB, Page.GetByRoleOptions().setName(label).setExact(true))
-            .and(locator("[id^=\"explore-tab-\"]"))
-            .clickCompose()
+    protected fun Page.selectPlacesTab(tag: String) {
+        locator("#explore-tab-$tag").clickCompose()
     }
 
     /**
