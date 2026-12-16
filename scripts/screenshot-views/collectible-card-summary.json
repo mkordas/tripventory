@@ -13,10 +13,5 @@
       "desktop"
     ]
   ],
-  "paths": [
-    "composeApp/src/**/CardDetailsDisclosure.kt",
-    "composeApp/src/**/CountryInfoCard.kt",
-    "composeApp/src/**/RarestVisitedAirportsPanel.kt",
-    "composeApp/src/**/WorldSetCard.kt"
-  ]
+  "paths": []
 }
