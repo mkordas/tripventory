@@ -40,6 +40,8 @@ run_case "screenshot publisher" "false true false false true" $'scripts/publish-
 run_case "screenshot requester" "false true false false true" $'scripts/request-pr-screenshots.sh'
 run_case "screenshot bundle reuse" "false true false false true" $'scripts/reuse-screenshot-bundle.sh'
 run_case "screenshot workflow" "false true false false true" $'.github/workflows/pr-screenshots.yml'
+run_case "screenshot renderer" "false true false false true" ".github/workflows/render-pr-screenshots.yml"
+run_case "screenshot HEAD bundle" "false true false false true" "scripts/head-screenshot-bundle.sh"
 run_case "screenshot contract tests only" "false false false false false" $'scripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py'
 run_case "screenshot plus iOS" "true true false true true" $'scripts/pr-screenshots.py\nshared/src/iosMain/kotlin/A.kt'
 run_case "screenshot plus Android" "true true true false true" $'scripts/publish-evidence.sh\nandroidApp/src/main/AndroidManifest.xml'
@@ -130,9 +132,9 @@ workflow_edit 'name: Run JVM verification' 'name: Run updated JVM verification'
 git_run commit -qam jvm-step
 check_git "git: JVM workflow step only" "true false false false false"
 git_run reset -q --hard "$base"
-workflow_edit 'name: Push screenshots to pr-evidence and comment on the PR' 'name: Publish screenshots'
-git_run commit -qam publisher-step
-check_git "git: publisher workflow step only" "false true false false false"
+workflow_edit 'name: Place-art render equivalence evidence' 'name: Revised art equivalence evidence'
+git_run commit -qam art-metadata
+check_git "git: art job metadata fail-safe" "true true true true false"
 git_run reset -q --hard "$base"
 workflow_edit 'name: Select jobs for this change' 'name: Changed selector'
 git_run commit -qam selector
