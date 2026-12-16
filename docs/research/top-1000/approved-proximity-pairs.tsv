@@ -9,6 +9,7 @@ abismo-anhumas	gruta-do-lago-azul	APPROVED_DISTINCT	Distinct visitor destination
 acatenango-volcano	fuego-volcano	APPROVED_DISTINCT	Distinct visitor destinations or visible features: distinct volcanic summit with a separate trail network; neighboring volcanic edifice; a visible subject, not a summit-access claim.
 aguas-livres-aqueduct-alcantara	jeronimos-monastery	APPROVED_DISTINCT	Distinct visitor destinations: aqueduct crossing the Alcântara valley; monastic complex in Belém.
 ahsan-manzil	lalbagh-fort	APPROVED_DISTINCT	Distinct visitor destinations or visible features: riverside palace and museum; separate Mughal fort complex in Dhaka.
+al-fateh-grand-mosque	muharraq-pearling-path	APPROVED_DISTINCT	Distinct experiences at separate places: the mosque in Manama across the bay and the historical visitor route through Muharraq.
 alcatraz	golden-gate-bridge	APPROVED_DISTINCT	Separate island prison complex and bridge.
 alcazar-de-colon	catedral-primada-de-america	APPROVED_DISTINCT	Distinct visitor destinations: colonial palace; cathedral on Parque Colón.
 alcazar-de-colon	fortaleza-ozama	APPROVED_DISTINCT	Distinct visitor destinations: colonial palace at Plaza de España; fortress overlooking the Ozama River.
@@ -18,6 +19,7 @@ american-museum-of-natural-history	grand-central-terminal	APPROVED_DISTINCT	Dist
 american-museum-of-natural-history	guggenheim-museum-new-york	APPROVED_DISTINCT	Independent museums on opposite sides of Central Park.
 american-museum-of-natural-history	high-line	APPROVED_DISTINCT	Distinct visitor destinations: natural history museum on Central Park West; linear elevated park on the West Side.
 american-museum-of-natural-history	metropolitan-museum-of-art	APPROVED_DISTINCT	Distinct visitor destinations or visible features: natural history museum across Central Park West; encyclopedic museum on Fifth Avenue.
+american-museum-of-natural-history	museum-of-modern-art	APPROVED_DISTINCT	Distinct experiences at separate places: the dedicated natural-history museum on the Upper West Side and the Midtown Museum of Modern Art collection.
 american-museum-of-natural-history	times-square	APPROVED_DISTINCT	Independent museum and public square in different Manhattan neighborhoods.
 amman-citadel	amman-roman-theatre	APPROVED_DISTINCT	Distinct archaeological sites on the citadel hill and in the downtown valley, independently visited.
 amsterdam-canal-belt	anne-frank-house	APPROVED_DISTINCT	Individual historic house museum within the wider canal district; separate museum experience.
@@ -30,10 +32,13 @@ arc-de-triomphe	centre-pompidou	APPROVED_DISTINCT	Distinct visitor destinations:
 arc-de-triomphe	eiffel-tower	APPROVED_DISTINCT	Independent monuments at Place Charles de Gaulle and Champ de Mars.
 arc-de-triomphe	galerie-vivienne	APPROVED_DISTINCT	Distinct visitor destinations or visible features: triumphal arch at Place Charles de Gaulle; covered shopping passage.
 arc-de-triomphe	louvre	APPROVED_DISTINCT	Independent triumphal arch and museum.
+arc-de-triomphe	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the monumental arch at Place Charles de Gaulle and the art museum in the converted Orsay railway station.
 arc-de-triomphe	notre-dame-paris	APPROVED_DISTINCT	Distinct visitor destinations: triumphal arch at Place Charles de Gaulle; cathedral on Île de la Cité.
+arc-de-triomphe	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the monumental arch at Place Charles de Gaulle and the independent opera house.
 art-institute-of-chicago	cloud-gate	APPROVED_DISTINCT	Distinct visitor destinations: art museum; public sculpture in Millennium Park.
 artscience-museum	gardens-by-the-bay	APPROVED_DISTINCT	Distinct visitor destinations: museum with its own exhibitions in a purpose-built building; gardens across Bayfront Avenue.
 artscience-museum	marina-bay-sands	APPROVED_DISTINCT	Distinct visitor destinations: museum with its own exhibitions in a purpose-built building; hotel towers and SkyPark observation experience.
+artscience-museum	national-gallery-singapore	APPROVED_DISTINCT	Distinct experiences at separate places: the ArtScience Museum on the Marina Bay waterfront and the former City Hall and Supreme Court art museum.
 badshahi-mosque	lahore-fort	APPROVED_DISTINCT	Distinct visitor destinations: mosque west of the fort; walled royal fort complex.
 bahia-palace	jemaa-el-fnaa	APPROVED_DISTINCT	Distinct visitor destinations: palace complex; public market square.
 bahia-palace	koutoubia-mosque	APPROVED_DISTINCT	Distinct visitor destinations or visible features: palace complex; the Kutubiyya mosque and its minaret.
@@ -57,6 +62,7 @@ big-ben	british-museum	APPROVED_DISTINCT	Distinct visitor destinations: Westmins
 big-ben	buckingham-palace	APPROVED_DISTINCT	Distinct visitor destinations: Westminster clock tower; royal palace.
 big-ben	burlington-arcade	APPROVED_DISTINCT	Distinct visitor destinations: Westminster clock tower; covered shopping arcade.
 big-ben	london-eye	APPROVED_DISTINCT	Distinct visitor destinations or visible features: Westminster clock tower; observation wheel across the Thames.
+big-ben	natural-history-museum-london	APPROVED_DISTINCT	Distinct experiences at separate places: the Westminster clock tower and the natural history galleries in South Kensington.
 big-ben	tower-of-london	APPROVED_DISTINCT	Separate clock tower and fortress.
 bled-castle	lake-bled	APPROVED_DISTINCT	Distinct visitor destinations or visible features: castle on a cliff above the lake; named glacial lake and visitor destination.
 blue-mosque	dolmabahce-palace	APPROVED_DISTINCT	Distinct visitor destinations: Sultan Ahmed Mosque; separate Bosphorus palace.
@@ -74,21 +80,26 @@ brimstone-hill-fortress	mount-liamuiga	APPROVED_DISTINCT	Distinct visitor destin
 british-museum	buckingham-palace	APPROVED_DISTINCT	Distinct visitor destinations: Bloomsbury antiquities museum; royal palace.
 british-museum	burlington-arcade	APPROVED_DISTINCT	Distinct visitor destinations: Bloomsbury antiquities museum; covered shopping arcade.
 british-museum	london-eye	APPROVED_DISTINCT	Distinct visitor destinations or visible features: museum in Bloomsbury; observation wheel across the Thames.
+british-museum	natural-history-museum-london	APPROVED_DISTINCT	Distinct experiences at separate places: the distinct antiquities museum in Bloomsbury and the natural history galleries in South Kensington.
 british-museum	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: Bloomsbury antiquities museum; historic fortress on the Thames.
 brooklyn-bridge	empire-state-building	APPROVED_DISTINCT	Distinct visitor destinations: East River bridge crossing; observation skyscraper on Fifth Avenue.
 brooklyn-bridge	high-line	APPROVED_DISTINCT	Distinct visitor destinations: bridge crossing the East River; linear elevated park on the West Side.
 brooklyn-bridge	statue-of-liberty	APPROVED_DISTINCT	Distinct visitor destinations: East River bridge crossing; monument on Liberty Island.
 buckingham-palace	burlington-arcade	APPROVED_DISTINCT	Distinct visitor destinations: royal palace; covered shopping arcade.
 buckingham-palace	london-eye	APPROVED_DISTINCT	Distinct visitor destinations or visible features: royal palace; observation wheel across the Thames.
+buckingham-palace	natural-history-museum-london	APPROVED_DISTINCT	Distinct experiences at separate places: the royal residence and the natural history galleries in South Kensington.
 buckingham-palace	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: royal palace; historic fortress on the Thames.
 buda-castle	fisherman-s-bastion	APPROVED_DISTINCT	Distinct visitor destinations: royal palace on Castle Hill; terrace and towers next to Matthias Church.
 buda-castle	hungarian-parliament	APPROVED_DISTINCT	Separate castle complex and parliament building.
 bukchon-hanok-village	changdeokgung-palace	APPROVED_DISTINCT	Distinct visitor destinations: historic residential neighborhood; individual royal palace.
 bukchon-hanok-village	dongdaemun-design-plaza	APPROVED_DISTINCT	Distinct visitor destinations: historic residential neighborhood; modern design exhibition complex.
 bukchon-hanok-village	gyeongbokgung	APPROVED_DISTINCT	Distinct visitor destinations: historic residential neighborhood; different royal palace west of Bukchon.
+bukchon-hanok-village	n-seoul-tower	APPROVED_DISTINCT	Distinct experiences at separate places: the Bukchon residential heritage quarter and the Namsan summit observation tower.
 bukchon-hanok-village	unesco-738	APPROVED_DISTINCT	Distinct visitor destinations: historic residential neighborhood; Jongmyo royal ancestral shrine.
 burj-khalifa	dubai-frame	APPROVED_DISTINCT	Distinct visitor destinations: Downtown Dubai skyscraper; separate observation structure in Zabeel Park.
+burj-khalifa	museum-of-the-future	APPROVED_DISTINCT	Distinct experiences at separate places: the Downtown Dubai observation skyscraper and the distinct science and design museum on Sheikh Zayed Road.
 burlington-arcade	london-eye	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered shopping arcade; observation wheel across the Thames.
+burlington-arcade	natural-history-museum-london	APPROVED_DISTINCT	Distinct experiences at separate places: the covered shopping arcade in Mayfair and the natural history galleries in South Kensington.
 burlington-arcade	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: covered shopping arcade; historic fortress on the Thames.
 butrint	ksamil-islands	APPROVED_DISTINCT	Distinct visitor destinations or visible features: inland archaeological complex on a separate peninsula; offshore islets reached from Ksamil.
 carbet-falls	la-soufriere-guadeloupe	APPROVED_DISTINCT	Distinct visitor destinations or visible features: waterfalls in the Grand Carbet river valley; distinct volcanic summit and visible subject.
@@ -100,25 +111,33 @@ casa-batllo	sagrada-familia	APPROVED_DISTINCT	Distinct visitor destinations: Gau
 casa-mila	palau-de-la-musica-catalana	APPROVED_DISTINCT	Distinct visitor destinations: La Pedrera at Passeig de Gràcia 92 (component 320-003); concert hall distinct from the Gaudí buildings.
 casa-mila	park-guell	APPROVED_DISTINCT	Distinct visitor destinations: La Pedrera at Passeig de Gràcia 92 (component 320-003); public park and separate Gaudí UNESCO component.
 casa-mila	sagrada-familia	APPROVED_DISTINCT	Distinct visitor destinations: La Pedrera at Passeig de Gràcia 92 (component 320-003); basilica and separate Gaudí UNESCO component.
+casino-de-monte-carlo	oceanographic-museum-monaco	APPROVED_DISTINCT	Distinct experiences at separate places: the casino and opera building in Monte Carlo and the marine museum on the Monaco-Ville cliff.
 castel-sant-angelo	colosseum	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; Roman amphitheatre.
 castel-sant-angelo	roman-forum	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; Roman civic and archaeological complex.
 castel-sant-angelo	st-peters-basilica	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; basilica in Vatican City.
 castel-sant-angelo	trevi-fountain	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; public fountain at Piazza di Trevi.
 castillo-san-felipe-del-morro	la-fortaleza-san-juan	APPROVED_DISTINCT	Distinct visitor destinations or visible features: headland fortress at the entrance to San Juan Bay; separately named governor’s residence within the same inscription.
+castillo-san-felipe-del-morro	old-san-juan	APPROVED_DISTINCT	Distinct experiences at separate places: the independently identifiable headland fortress and a district-scale walk through historic Old San Juan.
 catedral-primada-de-america	fortaleza-ozama	APPROVED_DISTINCT	Distinct visitor destinations: colonial cathedral on Parque Colón; fortress overlooking the Ozama River.
 cenote-ik-kil	chichen-itza	APPROVED_DISTINCT	Distinct visitor destinations: separate cenote outside the archaeological visit; Maya archaeological complex.
 central-park	empire-state-building	APPROVED_DISTINCT	Distinct visitor destinations: public park; observation skyscraper on Fifth Avenue.
 central-park	grand-central-terminal	APPROVED_DISTINCT	Distinct visitor destinations or visible features: public park; operating railway terminal on 42nd Street.
 central-park	guggenheim-museum-new-york	APPROVED_DISTINCT	Distinct visitor destinations: public park; independent art museum on Fifth Avenue.
 central-park	metropolitan-museum-of-art	APPROVED_DISTINCT	Distinct visitor destinations or visible features: public park; encyclopedic museum on Fifth Avenue.
+central-park	museum-of-modern-art	APPROVED_DISTINCT	Distinct experiences at separate places: the city’s large urban park and the Midtown Museum of Modern Art collection.
 central-park	times-square	APPROVED_DISTINCT	Distinct visitor destinations: public park; commercial square.
 centre-pompidou	eiffel-tower	APPROVED_DISTINCT	Distinct visitor destinations: modern-art museum on Place Georges-Pompidou; observation tower on Champ de Mars.
 centre-pompidou	galerie-vivienne	APPROVED_DISTINCT	Distinct visitor destinations or visible features: modern-art museum at Place Georges-Pompidou; covered shopping passage.
 centre-pompidou	louvre	APPROVED_DISTINCT	Distinct visitor destinations: modern-art museum on Place Georges-Pompidou; independent art museum in the Louvre Palace.
+centre-pompidou	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the Beaubourg modern-art institution and the art museum in the converted Orsay railway station.
 centre-pompidou	notre-dame-paris	APPROVED_DISTINCT	Distinct visitor destinations: modern-art museum on Place Georges-Pompidou; cathedral on Île de la Cité.
+centre-pompidou	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the Beaubourg modern-art institution and the independent opera house.
 changdeokgung-palace	dongdaemun-design-plaza	APPROVED_DISTINCT	Distinct visitor destinations: Changdeokgung royal palace and garden; modern design exhibition complex.
 changdeokgung-palace	gyeongbokgung	APPROVED_DISTINCT	Distinct visitor destinations: Changdeokgung royal palace and garden; Gyeongbokgung royal palace.
+changdeokgung-palace	n-seoul-tower	APPROVED_DISTINCT	Distinct experiences at separate places: the Changdeokgung palace complex and the Namsan summit observation tower.
 changdeokgung-palace	unesco-738	APPROVED_DISTINCT	Distinct visitor destinations: Changdeokgung royal palace and garden; Jongmyo royal ancestral shrine.
+chapultepec-castle	national-museum-of-anthropology-mexico-city	APPROVED_DISTINCT	Distinct experiences at separate places: the separate historical museum and castle on Chapultepec hill and the dedicated anthropology collection at its own museum.
+chapultepec-castle	palacio-de-bellas-artes	APPROVED_DISTINCT	Distinct experiences at separate places: the separate historical museum and castle on Chapultepec hill and the fine arts and performing arts palace in Centro Histórico.
 charles-bridge	prague-castle	APPROVED_DISTINCT	Separate bridge and castle complex.
 chellah	hassan-tower-rabat	APPROVED_DISTINCT	Distinct visitor destinations or visible features: archaeological necropolis; unfinished minaret in the Hassan Mosque precinct.
 chhatrapati-shivaji-terminus	gateway-of-india	APPROVED_DISTINCT	Distinct visitor destinations or visible features: heritage railway terminus; waterfront commemorative arch.
@@ -133,17 +152,24 @@ dolmabahce-palace	galata-tower	APPROVED_DISTINCT	Distinct visitor destinations o
 dolmabahce-palace	grand-bazaar-istanbul	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate Bosphorus royal palace; covered historic market precinct.
 dolmabahce-palace	hagia-sophia	APPROVED_DISTINCT	Distinct visitor destinations: separate Bosphorus palace; former Byzantine basilica and later mosque.
 dongdaemun-design-plaza	gyeongbokgung	APPROVED_DISTINCT	Distinct visitor destinations: modern design exhibition complex; Gyeongbokgung royal palace.
+dongdaemun-design-plaza	n-seoul-tower	APPROVED_DISTINCT	Distinct experiences at separate places: the Dongdaemun design exhibition venue and the Namsan summit observation tower.
 dongdaemun-design-plaza	unesco-738	APPROVED_DISTINCT	Distinct visitor destinations: modern design exhibition complex; Jongmyo royal ancestral shrine.
+drangarnir	mulafossur-waterfall	APPROVED_DISTINCT	Distinct experiences at separate places: the sea arch offshore and the Gásadalur coastal waterfall.
+dubai-frame	museum-of-the-future	APPROVED_DISTINCT	Distinct experiences at separate places: the viewpoint structure in Zabeel Park and the distinct science and design museum on Sheikh Zayed Road.
 duomo-florence	galleria-dell-accademia-david	APPROVED_DISTINCT	Distinct visitor destinations or visible features: cathedral complex on Piazza del Duomo; independent art museum housing Michelangelo’s David.
 eiffel-tower	galerie-vivienne	APPROVED_DISTINCT	Distinct visitor destinations or visible features: observation tower on Champ de Mars; covered shopping passage.
 eiffel-tower	louvre	APPROVED_DISTINCT	Separate observation tower and museum.
+eiffel-tower	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the tower on the Champ de Mars and the art museum in the converted Orsay railway station.
 eiffel-tower	notre-dame-paris	APPROVED_DISTINCT	Separate tower and cathedral.
+eiffel-tower	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the tower on the Champ de Mars and the independent opera house.
 eiger	jungfraujoch	APPROVED_DISTINCT	Distinct visitor destinations: separate mountain summit and visible subject; railway destination at the col.
+el-ateneo-grand-splendid	palacio-barolo	APPROVED_DISTINCT	Distinct experiences at separate places: the former theater now occupied by a bookshop and the early twentieth-century office palace.
 el-capitan	yosemite-falls	APPROVED_DISTINCT	Distinct visitor destinations: granite formation on the north side of Yosemite Valley; different waterfall with its own viewing areas.
 empire-state-building	grand-central-terminal	APPROVED_DISTINCT	Distinct visitor destinations or visible features: observation skyscraper on Fifth Avenue; operating railway terminal on 42nd Street.
 empire-state-building	guggenheim-museum-new-york	APPROVED_DISTINCT	Distinct visitor destinations: observation skyscraper on Fifth Avenue; art museum on Museum Mile.
 empire-state-building	high-line	APPROVED_DISTINCT	Distinct visitor destinations: observation skyscraper on Fifth Avenue; linear elevated park on the West Side.
 empire-state-building	metropolitan-museum-of-art	APPROVED_DISTINCT	Distinct visitor destinations or visible features: observation skyscraper on Fifth Avenue; encyclopedic museum on Fifth Avenue.
+empire-state-building	museum-of-modern-art	APPROVED_DISTINCT	Distinct experiences at separate places: the Midtown observation skyscraper and the Midtown Museum of Modern Art collection.
 empire-state-building	times-square	APPROVED_DISTINCT	Distinct visitor destinations: observation skyscraper on Fifth Avenue; commercial square centered on Broadway and Seventh Avenue.
 everest	lhotse	APPROVED_DISTINCT	Separate named mountain summits.
 fisherman-s-bastion	hungarian-parliament	APPROVED_DISTINCT	Distinct visitor destinations: terrace and towers next to Matthias Church; parliament on the opposite bank of the Danube.
@@ -153,10 +179,13 @@ fushimi-inari	kiyomizu-dera	APPROVED_DISTINCT	Distinct visitor destinations: Ina
 galata-tower	grand-bazaar-istanbul	APPROVED_DISTINCT	Distinct visitor destinations or visible features: medieval tower north of the Golden Horn; covered historic market precinct.
 galata-tower	hagia-sophia	APPROVED_DISTINCT	Distinct visitor destinations or visible features: medieval tower north of the Golden Horn; former Byzantine basilica and later mosque.
 galerie-vivienne	louvre	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered shopping passage; palace art museum.
+galerie-vivienne	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the covered Galerie Vivienne shopping arcade and the art museum in the converted Orsay railway station.
 galerie-vivienne	notre-dame-paris	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered shopping passage; cathedral on Île de la Cité.
+galerie-vivienne	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the covered Galerie Vivienne shopping arcade and the independent opera house.
 galleria-vittorio-emanuele-ii	milan-cathedral	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered shopping arcade next to the cathedral; cathedral and rooftop route on Piazza del Duomo.
 galleria-vittorio-emanuele-ii	unesco-93	APPROVED_DISTINCT	Distinct visitor destinations or visible features: shopping arcade on Piazza del Duomo; church and refectory of Santa Maria delle Grazie.
 gardens-by-the-bay	marina-bay-sands	APPROVED_DISTINCT	Distinct visitor destinations: gardens across Bayfront Avenue; hotel towers and SkyPark observation experience.
+gardens-by-the-bay	national-gallery-singapore	APPROVED_DISTINCT	Distinct experiences at separate places: the horticultural complex across the bay and the former City Hall and Supreme Court art museum.
 gerlach	rysy	APPROVED_DISTINCT	Separate named mountain summits.
 ggantija-temples	gozo-cittadella	APPROVED_DISTINCT	Distinct visitor destinations or visible features: prehistoric temple site in Xagħra; fortified hilltop complex in Victoria.
 gold-museum-bogota	monserrate-sanctuary-bogota	APPROVED_DISTINCT	Distinct visitor destinations or visible features: archaeological museum in central Bogotá; separate hilltop sanctuary.
@@ -165,14 +194,17 @@ grand-bazaar-istanbul	hagia-sophia	APPROVED_DISTINCT	Distinct visitor destinatio
 grand-central-terminal	guggenheim-museum-new-york	APPROVED_DISTINCT	Distinct visitor destinations or visible features: operating railway terminal on 42nd Street; art museum on Museum Mile.
 grand-central-terminal	high-line	APPROVED_DISTINCT	Distinct visitor destinations: railway terminal on 42nd Street; linear elevated park on the West Side.
 grand-central-terminal	metropolitan-museum-of-art	APPROVED_DISTINCT	Distinct visitor destinations or visible features: railway terminal on 42nd Street; encyclopedic museum on Fifth Avenue.
+grand-central-terminal	museum-of-modern-art	APPROVED_DISTINCT	Distinct experiences at separate places: the rail terminal and the Midtown Museum of Modern Art collection.
 grand-central-terminal	times-square	APPROVED_DISTINCT	Distinct visitor destinations or visible features: operating railway terminal on 42nd Street; commercial square around Broadway and Seventh Avenue.
 grand-egyptian-museum	pyramids-giza	APPROVED_DISTINCT	Distinct visitor destinations or visible features: museum complex distinct from the archaeological plateau; pyramid complex on Giza Plateau.
 grand-mosque-kuwait	kuwait-towers	APPROVED_DISTINCT	Distinct visitor destinations or visible features: religious landmark; observation towers at the waterfront.
 grand-palace-bangkok	wat-arun	APPROVED_DISTINCT	Separate palace complex and temple across the river.
 griffith-observatory	hollywood-sign	APPROVED_DISTINCT	Distinct visitor destinations or visible features: public observatory and exhibitions; hillside landmark on Mount Lee.
 guggenheim-museum-new-york	metropolitan-museum-of-art	APPROVED_DISTINCT	Distinct visitor destinations or visible features: independently visitable modern art museum; encyclopedic museum on Fifth Avenue.
+guggenheim-museum-new-york	museum-of-modern-art	APPROVED_DISTINCT	Distinct experiences at separate places: the separate Guggenheim collection on Museum Mile and the Midtown Museum of Modern Art collection.
 guggenheim-museum-new-york	times-square	APPROVED_DISTINCT	Distinct visitor destinations: art museum on Museum Mile; commercial square centered on Broadway and Seventh Avenue.
 guia-fortress	macau-tower	APPROVED_DISTINCT	Distinct visitor destinations or visible features: fort and lighthouse on Guia Hill; observation tower on the waterfront.
+gyeongbokgung	n-seoul-tower	APPROVED_DISTINCT	Distinct experiences at separate places: the Gyeongbokgung palace complex and the Namsan summit observation tower.
 gyeongbokgung	unesco-738	APPROVED_DISTINCT	Gyeongbokgung palace and Jongmyo ancestral shrine are distinct complexes.
 haghpat-monastery	sanahin-monastery	APPROVED_DISTINCT	Distinct visitor destinations: monastery in Haghpat; monastery in Sanahin.
 hamburg-elbphilharmonie	miniatur-wunderland	APPROVED_DISTINCT	Distinct visitor destinations or visible features: concert hall at the Elbe waterfront; model railway exhibition in a different Speicherstadt building.
@@ -180,7 +212,9 @@ hanoi-temple-of-literature	unesco-1328	APPROVED_DISTINCT	Distinct visitor destin
 hemkund-sahib-gurdwara	valley-of-flowers	APPROVED_DISTINCT	Distinct visitor destinations: lakeside Sikh shrine reached by a different branch of the trail; national park valley with its own walking route.
 herat-citadel	herat-friday-mosque	APPROVED_DISTINCT	Distinct visitor destinations: historic citadel at the western edge of the old city; congregational mosque east of the citadel.
 heydar-aliyev-center	maiden-tower-baku	APPROVED_DISTINCT	Distinct visitor destinations or visible features: modern cultural centre outside the old city; historic tower within the fortified city.
+heydar-aliyev-center	old-city-baku	APPROVED_DISTINCT	Distinct experiences at separate places: the modern cultural center outside the walled city and a district-scale walk through Icherisheher.
 high-line	metropolitan-museum-of-art	APPROVED_DISTINCT	Distinct visitor destinations or visible features: linear elevated park on the West Side; encyclopedic museum on Fifth Avenue.
+high-line	museum-of-modern-art	APPROVED_DISTINCT	Distinct experiences at separate places: the linear park on the former freight line and the Midtown Museum of Modern Art collection.
 high-line	times-square	APPROVED_DISTINCT	Distinct visitor destinations: linear elevated park on the West Side; commercial square around Broadway and Seventh Avenue.
 high-roller-las-vegas	las-vegas-strip	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separately accessible observation wheel off the boulevard; named walkable boulevard and streetscape, not the observation ride.
 hisham-s-palace	tell-es-sultan-jericho	APPROVED_DISTINCT	Distinct visitor destinations: early Islamic archaeological palace; separate prehistoric tell.
@@ -190,6 +224,7 @@ humayun-s-tomb	lotus-temple-delhi	APPROVED_DISTINCT	Distinct visitor destination
 india-gate	jama-masjid-delhi	APPROVED_DISTINCT	Distinct visitor destinations: public memorial arch on Kartavya Path; congregational mosque in Old Delhi.
 india-gate	unesco-231	APPROVED_DISTINCT	Distinct visitor destinations: public memorial arch on Kartavya Path; Red Fort complex.
 jama-masjid-delhi	unesco-231	APPROVED_DISTINCT	Distinct visitor destinations: congregational mosque in Old Delhi; Red Fort complex.
+jeita-grotto	our-lady-of-lebanon-harissa	APPROVED_DISTINCT	Distinct experiences at separate places: the cave complex in the valley and the Marian pilgrimage shrine above Jounieh.
 jemaa-el-fnaa	koutoubia-mosque	APPROVED_DISTINCT	Distinct visitor destinations or visible features: public market square; the Kutubiyya mosque and its minaret.
 jemaa-el-fnaa	majorelle-garden	APPROVED_DISTINCT	Distinct visitor destinations or visible features: public market square; separate designed garden and art museum.
 jokhang-temple	potala-palace	APPROVED_DISTINCT	Distinct visitor destinations: temple in the Barkhor old town; separately visitable component of UNESCO 707; palace on Marpo Ri; separately visitable component of UNESCO 707.
@@ -207,17 +242,41 @@ koutoubia-mosque	majorelle-garden	APPROVED_DISTINCT	Distinct visitor destination
 kumsusan-palace-of-the-sun	mansudae-grand-monument	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate mausoleum complex in northeastern Pyongyang; separate hilltop monument.
 kutna-hora-sedlec-ossuary	unesco-732	APPROVED_DISTINCT	Distinct visitor destinations or visible features: chapel and ossuary at Sedlec; historic town centre and St Barbara’s Church; the currently pinned component is distinct from the ossuary.
 kyiv-pechersk-lavra	saint-sophia-cathedral-kyiv	APPROVED_DISTINCT	Distinct visitor destinations: monastery and cave complex; cathedral precinct; geographically separate component of the same inscription.
+la-boca-caminito	palacio-barolo	APPROVED_DISTINCT	Distinct experiences at separate places: the Caminito street museum in La Boca and the early twentieth-century office palace.
+la-fortaleza-san-juan	old-san-juan	APPROVED_DISTINCT	Distinct experiences at separate places: the independently identifiable governor’s fortress and a district-scale walk through historic Old San Juan.
+lincoln-memorial	national-air-and-space-museum	APPROVED_DISTINCT	Distinct experiences at separate places: the memorial on the west end of the Mall and the Smithsonian aerospace museum building on the National Mall.
+lincoln-memorial	national-museum-african-american-history-culture	APPROVED_DISTINCT	Distinct experiences at separate places: the memorial on the west end of the Mall and the Smithsonian’s dedicated African American history museum.
 lincoln-memorial	white-house	APPROVED_DISTINCT	Separate memorial and executive residence.
 lion-s-head	table-mountain	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate Cape Town summit and trail; distinct flat-topped mountain massif.
+london-eye	natural-history-museum-london	APPROVED_DISTINCT	Distinct experiences at separate places: the observation wheel on the South Bank and the natural history galleries in South Kensington.
 london-eye	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations or visible features: observation wheel across the Thames; fortress downstream on the Thames.
+louvre	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the Louvre palace art museum and the art museum in the converted Orsay railway station.
 louvre	notre-dame-paris	APPROVED_DISTINCT	Separate museum/palace and cathedral.
+louvre	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the Louvre palace art museum and the independent opera house.
+maho-beach	mullet-bay	APPROVED_DISTINCT	Distinct experiences at separate places: the distinct beach beside the airport runway and Mullet Bay’s separately named beach west of Maho.
+maiden-tower-baku	old-city-baku	APPROVED_DISTINCT	Distinct experiences at separate places: the standalone Maiden Tower visit and a district-scale walk through Icherisheher.
 maracana-stadium	unesco-1548	APPROVED_DISTINCT	Distinct visitor destinations or visible features: football stadium; archaeological wharf site in the port area.
+marina-bay-sands	national-gallery-singapore	APPROVED_DISTINCT	Distinct experiences at separate places: the integrated resort and its own observation experience and the former City Hall and Supreme Court art museum.
 merdeka-118	petronas-towers	APPROVED_DISTINCT	Distinct visitor destinations or visible features: skyscraper on the former Stadium Merdeka site; separate twin towers at KLCC.
 metropol-parasol-seville	seville-alcazar	APPROVED_DISTINCT	Distinct visitor destinations or visible features: contemporary public structure and walkway on Plaza de la Encarnación; royal palace complex.
 metropol-parasol-seville	seville-cathedral-giralda	APPROVED_DISTINCT	Distinct visitor destinations or visible features: contemporary public structure and walkway on Plaza de la Encarnación; cathedral and Giralda tower.
+metropolitan-museum-of-art	museum-of-modern-art	APPROVED_DISTINCT	Distinct experiences at separate places: the separate encyclopedic collection on Fifth Avenue and the Midtown Museum of Modern Art collection.
 metropolitan-museum-of-art	times-square	APPROVED_DISTINCT	Distinct visitor destinations or visible features: encyclopedic museum on Fifth Avenue; commercial square around Broadway and Seventh Avenue.
 milan-cathedral	unesco-93	APPROVED_DISTINCT	Distinct visitor destinations or visible features: cathedral and rooftop route on Piazza del Duomo; church and refectory of Santa Maria delle Grazie.
 morskie-oko	rysy	APPROVED_DISTINCT	Morskie Oko is a lake visit and Rysy is a separate high-mountain summit objective beyond the lake; no summit credit from a lakeside visit. https://tpn.gov.pl/szlaki-turystyczne/palenica-bialczanska-morskie-oko-i-spacer-wokol-morskiego-oka
+musee-d-orsay	notre-dame-paris	APPROVED_DISTINCT	Distinct experiences at separate places: the art museum in the converted Orsay railway station and the cathedral on Île de la Cité.
+musee-d-orsay	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the art museum in the converted Orsay railway station and the independent opera house.
+museum-of-islamic-art-doha	national-museum-of-qatar	APPROVED_DISTINCT	Distinct experiences at separate places: the specialized Islamic arts museum on the peninsula and the national-history museum around the former palace.
+museum-of-modern-art	times-square	APPROVED_DISTINCT	Distinct experiences at separate places: the Midtown Museum of Modern Art collection and the Broadway commercial square.
+museum-of-tomorrow-rio	unesco-1548	APPROVED_DISTINCT	Distinct experiences at separate places: the science museum at Pier Mauá and the separate archaeological remains of Valongo Wharf.
+n-seoul-tower	unesco-738	APPROVED_DISTINCT	Distinct experiences at separate places: the Namsan summit observation tower and the Jongmyo royal ancestral shrine.
+national-air-and-space-museum	national-museum-african-american-history-culture	APPROVED_DISTINCT	Distinct experiences at separate places: the Smithsonian aerospace museum building on the National Mall and the Smithsonian’s dedicated African American history museum.
+national-air-and-space-museum	white-house	APPROVED_DISTINCT	Distinct experiences at separate places: the Smithsonian aerospace museum building on the National Mall and the executive residence.
+national-gallery-singapore	unesco-1483	APPROVED_DISTINCT	Distinct experiences at separate places: the former City Hall and Supreme Court art museum and the historic tropical botanic gardens.
+national-museum-african-american-history-culture	white-house	APPROVED_DISTINCT	Distinct experiences at separate places: the Smithsonian’s dedicated African American history museum and the executive residence.
+national-museum-of-anthropology-mexico-city	palacio-de-bellas-artes	APPROVED_DISTINCT	Distinct experiences at separate places: the dedicated anthropology collection at its own museum and the fine arts and performing arts palace in Centro Histórico.
+national-wwii-museum	new-orleans-french-quarter	APPROVED_DISTINCT	Distinct experiences at separate places: the dedicated museum campus in the Warehouse District and the French Quarter historic neighborhood walk.
+notre-dame-paris	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the cathedral on Île de la Cité and the independent opera house.
 padua-scrovegni-chapel	unesco-824	APPROVED_DISTINCT	Distinct visitor destinations: chapel and frescoes; University of Padua botanical garden.
 palau-de-la-musica-catalana	park-guell	APPROVED_DISTINCT	Distinct visitor destinations: concert hall designed by Domènech i Montaner; Gaudí public park.
 palau-de-la-musica-catalana	sagrada-familia	APPROVED_DISTINCT	Distinct visitor destinations: concert hall designed by Domènech i Montaner; Gaudí basilica.

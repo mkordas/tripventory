@@ -1720,12 +1720,12 @@ mu-cang-chai-rice-terraces	Mu Cang Chai Rice Terraces	VNM	NATURAL_SITE	nominatio
 mu-ko-ang-thong	Mu Ko Ang Thong	THA	NATURAL_SITE	nomination:editorial							archipelago
 mud-volcanoes-berca	Pâclele Mari Mud Volcanoes	ROU	NATURAL_SITE	https://buzauland.org/hiking-and-cycling/the-small-and-large-mud-volcanoes/							geology
 mudjin-harbour	Mudjin Harbour	TCA	NATURAL_SITE	nomination:editorial							coastal-landscape
-muharraq-pearling-path	Muharraq Pearling Path	BHR	LANDMARK	nomination:editorial							cultural-landscape
-mui-ne-white-sand-dunes	Mui Ne White Sand Dunes	VNM	DESERT	nomination:editorial							desert-formation|dune
-mulafossur-waterfall	Múlafossur Waterfall	FRO	WATERFALL	nomination:editorial							waterfall
+muharraq-pearling-path	Muharraq Pearling Path	BHR	LANDMARK	https://pearlingpath.bh/en/visitor-information/							cultural-landscape
+mui-ne-white-sand-dunes	Mui Ne White Sand Dunes	VNM	DESERT	nomination:editorial	Bàu Trắng|Bau Trang White Sand Dunes						desert-formation|dune
+mulafossur-waterfall	Múlafossur Waterfall	FRO	WATERFALL	https://visitvagar.fo/en/see-do0/culture-attractions/viewpoints/mulafossur							waterfall
 mulagljufur-canyon	Múlagljúfur Canyon	ISL	CANYON	nomination:editorial							canyon
-mullerthal-schiessentumpel	Mullerthal Schiessentümpel	LUX	NATURAL_SITE	nomination:editorial							waterfall
-mullet-bay	Mullet Bay	SXM	NATURAL_SITE	nomination:editorial							beach
+mullerthal-schiessentumpel	Mullerthal Schiessentümpel	LUX	WATERFALL	https://www.mullerthal.lu/place/schiessentumpel-waterfalls	Schiessentümpel|Schéissendëmpel						waterfall
+mullet-bay	Mullet Bay	SXM	NATURAL_SITE	https://www.visitstmaarten.com/beaches/mullet-bay-beach/							beach
 multnomah-falls	Multnomah Falls	USA	WATERFALL	https://www.fs.usda.gov/r06/columbiarivergorge/recreation/multnomah-falls							waterfall
 munnar-tea-plantations	Munnar Tea Plantations	IND	NATURAL_SITE	nomination:editorial							cultural-landscape
 murchison-falls	Murchison Falls	UGA	WATERFALL	https://ugandawildlife.org/national-parks/murchison-falls-national-park/							waterfall
@@ -1744,14 +1744,14 @@ n-royfjord	Nærøyfjord	NOR	NATURAL_SITE	https://whc.unesco.org/en/list/1195/			
 n-seoul-tower	N Seoul Tower	KOR	LANDMARK	https://english.visitseoul.net/attractions?curPage=1	Namsan Seoul Tower						observation-deck|observation-tower
 na-pali-coast	Nā Pali Coast	USA	NATURAL_SITE	https://dlnr.hawaii.gov/dsp/parks/kauai/napali-coast-state-wilderness-park/							coastal-landscape
 nahuel-huapi-lake	Nahuel Huapi Lake	ARG	NATURAL_SITE	https://barilocheturismo.gob.ar/es/lago-nahuel-huapi							lake
-nakhchivan-momine-khatun-mausoleum	Nakhchivan Momine Khatun Mausoleum	AZE	LANDMARK	nomination:editorial							mausoleum
+nakhchivan-momine-khatun-mausoleum	Nakhchivan Momine Khatun Mausoleum	AZE	LANDMARK	nomination:editorial	Momine Khatun Mausoleum|Möminə Xatun türbəsi						mausoleum
 nam-et-phou-louey-national-park	Nam Et Phou Louey National Park	LAO	PARK	nomination:editorial							national-park|wildlife-site
-namakdan-salt-cave	Namakdan Salt Cave	IRN	CAVE	nomination:editorial							cave
+namakdan-salt-cave	Namakdan Salt Cave	IRN	CAVE	https://iugs-geoheritage.org/geoheritage_sites/namakdan-salt-dome/							cave
 namaqualand-wildflowers	Namaqualand Wildflowers	ZAF	NATURAL_SITE	nomination:editorial							natural-phenomenon
 namtso-lake	Namtso Lake, Tashi Peninsula	CHN	NATURAL_SITE	https://www.chinahighlights.com/nagqu/attraction/lake-namtso.htm	Nam Co|Lake Namtso						lake
 nan-madol	Nan Madol	FSM	LANDMARK	https://whc.unesco.org/en/list/1503/							ancient-settlement
-nanda-blue-hole	Nanda Blue Hole	VUT	NATURAL_SITE	nomination:editorial							sinkhole
-nanda-devi	Nanda Devi	IND	NATURAL_SITE	https://whc.unesco.org/en/list/335/							mountain-peak
+nanda-blue-hole	Nanda Blue Hole	VUT	NATURAL_SITE	https://www.vanuatu.travel/en/things-to-do/blue-holes	Jackie’s Blue Hole						sinkhole
+nanda-devi	Nanda Devi	IND	NATURAL_SITE	https://en.wikipedia.org/wiki/Nanda_Devi							mountain-peak
 nanga-parbat	Nanga Parbat	PAK	PEAK	catalogue:nanga-parbat							mountain-peak
 naoshima-art-island	Naoshima Art Island	JPN	ISLAND	https://benesse-artsite.jp/en/							cultural-site
 naples-national-archaeological-museum	Naples National Archaeological Museum	ITA	LANDMARK	https://www.museoarcheologiconapoli.it/en/							history-museum
@@ -1766,13 +1766,13 @@ national-air-and-space-museum	National Air and Space Museum	USA	LANDMARK	https:/
 national-gallery-singapore	National Gallery Singapore	SGP	LANDMARK	nomination:editorial							art-museum
 national-museum-african-american-history-culture	National Museum of African American History and Culture	USA	LANDMARK	https://nmaahc.si.edu/about/about-museum							history-museum
 national-museum-of-anthropology-mexico-city	National Museum of Anthropology Mexico City	MEX	LANDMARK	https://inah.gob.mx/museos/museo-nacional-de-antropologia							history-museum
-national-museum-of-qatar	National Museum of Qatar	QAT	LANDMARK	nomination:editorial							history-museum
+national-museum-of-qatar	National Museum of Qatar	QAT	LANDMARK	https://whc.unesco.org/en/tentativelists/6815/							history-museum
 national-palace-museum-taipei	National Palace Museum Taipei	TWN	LANDMARK	https://www.npm.gov.tw/?lang=2							art-museum
 national-pantheon-caracas	National Pantheon Caracas	VEN	LANDMARK	nomination:editorial							sacred-architecture
 national-park-of-american-samoa-tutuila	National Park of American Samoa Tutuila	ASM	NATURAL_SITE	nomination:editorial							national-park
 national-wwii-museum	National WWII Museum	USA	LANDMARK	https://www.nationalww2museum.org/							history-museum
 natural-history-museum-london	Natural History Museum London	GBR	LANDMARK	https://www.nhm.ac.uk/							natural-history-museum
-natural-pool-conchi	Natural Pool Conchi	ABW	NATURAL_SITE	nomination:editorial							water-feature
+natural-pool-conchi	Natural Pool Conchi	ABW	NATURAL_SITE	https://www.aruba.com/us/explore/natural-pool	Conchi|Cura di Tortuga						water-feature
 navagio-beach	Navagio Beach	GRC	NATURAL_SITE	nomination:editorial							beach
 nazareth-basilica-of-the-annunciation	Nazareth Basilica of the Annunciation	ISR	LANDMARK	nomination:editorial							basilica
 nazca-lines	Nazca Lines	PER	LANDMARK	catalogue:nazca-lines							archaeology
@@ -1796,9 +1796,9 @@ nijhum-dwip-national-park	Nijhum Dwip National Park	BGD	PARK	nomination:editoria
 nikko-toshogu	Nikko Toshogu	JPN	LANDMARK	https://whc.unesco.org/en/list/913/							shinto-shrine
 nilgiri-mountain-railway	Nilgiri Mountain Railway	IND	LANDMARK	https://whc.unesco.org/en/list/944/							engineering|mountain-railway|scenic-railway
 nine-arch-bridge	Nine Arch Bridge	LKA	LANDMARK	nomination:editorial							bridge
-ninh-binh-hang-mua	Ninh Binh Hang Mua	VNM	NATURAL_SITE	nomination:editorial							natural-viewpoint
+ninh-binh-hang-mua	Ninh Binh Hang Mua	VNM	NATURAL_SITE	https://dulichninhbinh.com.vn/en/item/1781	Hang Múa|Mua Cave Viewpoint						natural-viewpoint
 nisa-parthian-fortress	Nisa Parthian Fortress	TKM	LANDMARK	https://whc.unesco.org/en/list/1242/							fortress
-nitmiluk-gorge	Nitmiluk Gorge	AUS	CANYON	nomination:editorial							canyon
+nitmiluk-gorge	Nitmiluk Gorge	AUS	CANYON	https://nt.gov.au/parks/find-a-park/nitmiluk-national-park/nitmiluk-gorge	Katherine Gorge						canyon
 nizwa-fort	Nizwa Fort	OMN	LANDMARK	nomination:editorial							fortress
 nohkalikai-falls	Nohkalikai Falls	IND	WATERFALL	nomination:editorial							waterfall
 noravank-monastery	Noravank Monastery	ARM	LANDMARK	nomination:editorial							monastery
@@ -1809,13 +1809,13 @@ notre-dame-basilica-montreal	Notre-Dame Basilica Montreal	CAN	LANDMARK	https://w
 notre-dame-paris	Notre-Dame de Paris	FRA	LANDMARK	catalogue:notre-dame-paris							cathedral
 nouabale-ndoki-national-park	Nouabale Ndoki National Park	COG	PARK	nomination:editorial							national-park|wildlife-site
 nouragues-nature-reserve	Nouragues Nature Reserve	GUF	NATURAL_SITE	nomination:editorial							protected-area
-nourlangie-rock-art	Burrungkuy (Nourlangie) Rock Art	AUS	LANDMARK	https://parksaustralia.gov.au/news/kakadu-site-opening-update/							rock-art
+nourlangie-rock-art	Burrungkuy (Nourlangie) Rock Art	AUS	LANDMARK	https://parksaustralia.gov.au/news/kakadu-site-opening-update/	Nourlangie Rock|Burrunggui						rock-art
 nubra-valley-hunder-dunes	Hunder Sand Dunes	IND	NATURAL_SITE	https://ladakh.gov.in/tourism/							dune
 nugget-point	Nugget Point	NZL	NATURAL_SITE	https://www.doc.govt.nz/parks-and-recreation/places-to-go/otago/places/catlins-coastal-area/things-to-do/nugget-point-tokata-walks/							headland
 nuku-hiva	Nuku Hiva	PYF	NATURAL_SITE	nomination:editorial							island-landscape
-nukus-savitsky-museum	Nukus Savitsky Museum	UZB	LANDMARK	nomination:editorial							art-museum
+nukus-savitsky-museum	Nukus Savitsky Museum	UZB	LANDMARK	https://savitskymuseum.uz/en/visitors	Nukus Museum of Art|Savitsky Museum						art-museum
 nusa-penida-kelingking-beach	Nusa Penida Kelingking Beach	IDN	NATURAL_SITE	nomination:editorial							beach
-nuuk-sermitsiaq-mountain	Nuuk Sermitsiaq Mountain	GRL	NATURAL_SITE	nomination:editorial							mountain-peak
+nuuk-sermitsiaq-mountain	Nuuk Sermitsiaq Mountain	GRL	NATURAL_SITE	nomination:editorial	Sermitsiaq|Saddle Mountain						mountain-peak
 nxai-pan-national-park	Nxai Pan National Park	BWA	PARK	nomination:editorial							national-park|safari-site
 nyerere-national-park	Nyerere National Park	TZA	PARK	https://www.tanzaniaparks.go.tz/tourism/visitor-information/tariff							national-park|safari-site
 nyhavn	Nyhavn	DNK	LANDMARK	nomination:editorial							iconic-street|waterfront
@@ -1838,7 +1838,7 @@ old-city-baku	Old City Baku	AZE	LANDMARK	https://whc.unesco.org/en/list/958/				
 old-city-sana-a	Old City Sana'a	YEM	LANDMARK	nomination:editorial							historic-quarter
 old-man-of-storr	Old Man of Storr	GBR	NATURAL_SITE	https://www.visitscotland.com/places-to-go/islands/isle-skye?view=Standard							rock-formation
 old-quebec	Historic District of Old Québec	CAN	LANDMARK	https://whc.unesco.org/en/list/300/							historic-quarter
-old-san-juan	Old San Juan	PRI	LANDMARK	https://whc.unesco.org/en/list/266/							historic-quarter
+old-san-juan	Old San Juan	PRI	LANDMARK	https://www.nps.gov/saju/index.htm							historic-quarter
 old-town-lijiang	Old Town of Lijiang	CHN	LANDMARK	https://whc.unesco.org/en/list/811							historic-quarter
 olduvai-gorge	Olduvai Gorge	TZA	NATURAL_SITE	nomination:editorial							archaeology
 ollantaytambo-fortress	Ollantaytambo Fortress	PER	LANDMARK	https://www.peru.travel/attractions/cusco-s-archaeological-sites							ancient-settlement|inca-civilization
@@ -1855,7 +1855,7 @@ oosterschelde-storm-surge-barrier	Oosterschelde Storm Surge Barrier	NLD	LANDMARK
 orango-national-park	Orango National Park	GNB	PARK	nomination:editorial							national-park
 orava-castle	Orava Castle	SVK	LANDMARK	nomination:editorial							castle
 oresund-bridge	Øresund Bridge	DNK|SWE	LANDMARK	https://www.visitdenmark.com/denmark/plan-your-trip/the-oresund-bridge-gdk711853	Öresund Bridge						bridge|engineering
-orheiul-vechi	Orheiul Vechi	MDA	LANDMARK	nomination:editorial							archaeology
+orheiul-vechi	Orheiul Vechi	MDA	LANDMARK	https://whc.unesco.org/en/tentativelists/6220/	Old Orhei|Orheiul Vechi Archaeological Landscape						archaeology
 orient-bay	Orient Bay	MAF	NATURAL_SITE	nomination:editorial							beach
 orinduik-falls	Orinduik Falls	BRA|GUY	WATERFALL	https://tourismguyana.gy/the-kaieteur-and-orinduik-experience/							waterfall
 orinoco-delta	Orinoco Delta	VEN	NATURAL_SITE	nomination:editorial							water-feature
@@ -1867,7 +1867,7 @@ osorno-volcano	Osorno Volcano	CHL	VOLCANO	https://volcano.si.edu/volcanolist_hol
 ostrog-monastery	Ostrog Monastery	MNE	LANDMARK	nomination:editorial							monastery
 osum-canyon	Osum Canyon	ALB	CANYON	nomination:editorial							canyon
 osun-osogbo-sacred-grove	Osun Osogbo Sacred Grove	NGA	LANDMARK	https://whc.unesco.org/en/list/1118/							sacred-architecture
-ouidah-door-of-no-return	Ouidah Door of No Return	BEN	NATURAL_SITE	nomination:editorial							memorial
+ouidah-door-of-no-return	Ouidah Door of No Return	BEN	LANDMARK	nomination:editorial							memorial
 oulanka-national-park	Oulanka National Park	FIN	PARK	https://www.luontoon.fi/en/articles/seasonal-cycle-of-hiking-conditions-in-northern-finland							national-park
 our-lady-of-lebanon-harissa	Our Lady of Lebanon Harissa	LBN	LANDMARK	nomination:editorial							monumental-statue
 our-lady-of-the-rocks-perast	Our Lady of the Rocks Perast	MNE	LANDMARK	nomination:editorial							church

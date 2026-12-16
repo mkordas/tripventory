@@ -3390,14 +3390,14 @@ mudjin-harbour	Mudjin Harbour	TCA	NATURAL_SITE	nomination:editorial							coasta
 mudumalai-tiger-reserve	Mudumalai Tiger Reserve	IND	NATURAL_SITE	nomination:editorial							protected-area
 mudumu-national-park	Mudumu National Park	NAM	NATURAL_SITE	nomination:editorial							national-park
 mueller-hut	Mueller Hut	NZL	NATURAL_SITE	nomination:editorial							mountain-hut
-muharraq-pearling-path	Muharraq Pearling Path	BHR	LANDMARK	nomination:editorial							cultural-landscape
+muharraq-pearling-path	Muharraq Pearling Path	BHR	LANDMARK	https://pearlingpath.bh/en/visitor-information/							cultural-landscape
 mui-ne-fairy-stream	Mui Ne Fairy Stream	VNM	NATURAL_SITE	nomination:editorial							river
-mui-ne-white-sand-dunes	Mui Ne White Sand Dunes	VNM	DESERT	nomination:editorial							desert-formation|dune
-mulafossur-waterfall	Múlafossur Waterfall	FRO	WATERFALL	nomination:editorial							waterfall
+mui-ne-white-sand-dunes	Mui Ne White Sand Dunes	VNM	DESERT	nomination:editorial	Bàu Trắng|Bau Trang White Sand Dunes						desert-formation|dune
+mulafossur-waterfall	Múlafossur Waterfall	FRO	WATERFALL	https://visitvagar.fo/en/see-do0/culture-attractions/viewpoints/mulafossur							waterfall
 mulagljufur-canyon	Múlagljúfur Canyon	ISL	CANYON	nomination:editorial							canyon
 mulifanua-lapita-site	Mulifanua Lapita Site	WSM	LANDMARK	nomination:editorial							archaeology
-mullerthal-schiessentumpel	Mullerthal Schiessentümpel	LUX	NATURAL_SITE	nomination:editorial							waterfall
-mullet-bay	Mullet Bay	SXM	NATURAL_SITE	nomination:editorial							beach
+mullerthal-schiessentumpel	Mullerthal Schiessentümpel	LUX	WATERFALL	https://www.mullerthal.lu/place/schiessentumpel-waterfalls	Schiessentümpel|Schéissendëmpel						waterfall
+mullet-bay	Mullet Bay	SXM	NATURAL_SITE	https://www.visitstmaarten.com/beaches/mullet-bay-beach/							beach
 mulu-clearwater-cave	Mulu Clearwater Cave	MYS	NATURAL_SITE	nomination:editorial							cave
 mulu-deer-cave	Mulu Deer Cave	MYS	NATURAL_SITE	nomination:editorial							cave
 mulu-pinnacles	Mulu Pinnacles	MYS	NATURAL_SITE	nomination:editorial							rock-formation
@@ -3441,7 +3441,7 @@ nadab-lookout-ubirr	Nadab Lookout Ubirr	AUS	NATURAL_SITE	nomination:editorial			
 nagsasa-cove	Nagsasa Cove	PHL	NATURAL_SITE	nomination:editorial							bay
 nahuel-huapi-lake	Nahuel Huapi Lake	ARG	NATURAL_SITE	https://barilocheturismo.gob.ar/es/lago-nahuel-huapi							lake
 nairobi-national-park	Nairobi National Park	KEN	NATURAL_SITE	nomination:editorial							national-park
-nakhchivan-momine-khatun-mausoleum	Nakhchivan Momine Khatun Mausoleum	AZE	LANDMARK	nomination:editorial							mausoleum
+nakhchivan-momine-khatun-mausoleum	Nakhchivan Momine Khatun Mausoleum	AZE	LANDMARK	nomination:editorial	Momine Khatun Mausoleum|Möminə Xatun türbəsi						mausoleum
 nakupenda-sandbank	Nakupenda Sandbank	TZA	NATURAL_SITE	nomination:editorial							sandbar
 nalanda-ruins	Nalanda Ruins	IND	LANDMARK	nomination:editorial							archaeology
 naletale-ruins	Naletale Ruins	ZWE	LANDMARK	nomination:editorial							archaeology
@@ -3462,8 +3462,8 @@ namu-a-island	Namu'a Island	WSM	NATURAL_SITE	nomination:editorial							island-l
 namugongo-martyrs-shrine	Namugongo Martyrs Shrine	UGA	LANDMARK	nomination:editorial							religious-shrine
 nan-lian-garden	Nan Lian Garden	HKG	LANDMARK	nomination:editorial							garden
 nan-madol	Nan Madol	FSM	LANDMARK	https://whc.unesco.org/en/list/1503/							ancient-settlement
-nanda-blue-hole	Nanda Blue Hole	VUT	NATURAL_SITE	nomination:editorial							sinkhole
-nanda-devi	Nanda Devi	IND	NATURAL_SITE	https://whc.unesco.org/en/list/335/							mountain-peak
+nanda-blue-hole	Nanda Blue Hole	VUT	NATURAL_SITE	https://www.vanuatu.travel/en/things-to-do/blue-holes	Jackie’s Blue Hole						sinkhole
+nanda-devi	Nanda Devi	IND	NATURAL_SITE	https://en.wikipedia.org/wiki/Nanda_Devi							mountain-peak
 nandankanan	Nandankanan	IND	NATURAL_SITE	nomination:editorial							zoo-aquarium
 nanga-parbat	Nanga Parbat	PAK	PEAK	catalogue:nanga-parbat							mountain-peak
 nanumea-atoll	Nanumea Atoll	TUV	NATURAL_SITE	nomination:editorial							atoll
@@ -3488,12 +3488,12 @@ national-gallery-singapore	National Gallery Singapore	SGP	LANDMARK	nomination:ed
 national-monument-jakarta	National Monument Jakarta	IDN	LANDMARK	nomination:editorial							monument
 national-museum-african-american-history-culture	National Museum of African American History and Culture	USA	LANDMARK	https://nmaahc.si.edu/about/about-museum							history-museum
 national-museum-of-fine-arts-manila	National Museum of Fine Arts Manila	PHL	LANDMARK	nomination:editorial							museum
-national-museum-of-qatar	National Museum of Qatar	QAT	LANDMARK	nomination:editorial							history-museum
+national-museum-of-qatar	National Museum of Qatar	QAT	LANDMARK	https://whc.unesco.org/en/tentativelists/6815/							history-museum
 national-pantheon-caracas	National Pantheon Caracas	VEN	LANDMARK	nomination:editorial							sacred-architecture
 national-park-of-american-samoa-tutuila	National Park of American Samoa Tutuila	ASM	NATURAL_SITE	nomination:editorial							national-park
 natitingou-tata-somba-houses	Natitingou Tata Somba Houses	BEN	LANDMARK	nomination:editorial							historic-village
 natural-bridge-albany	Natural Bridge Albany	AUS	NATURAL_SITE	nomination:editorial							natural-arch
-natural-pool-conchi	Natural Pool Conchi	ABW	NATURAL_SITE	nomination:editorial							water-feature
+natural-pool-conchi	Natural Pool Conchi	ABW	NATURAL_SITE	https://www.aruba.com/us/explore/natural-pool	Conchi|Cura di Tortuga						water-feature
 nature-s-valley	Nature's Valley	ZAF	NATURAL_SITE	nomination:editorial							valley
 naviti-island	Naviti Island	FJI	NATURAL_SITE	nomination:editorial							island-landscape
 navua-river	Navua River	FJI	NATURAL_SITE	nomination:editorial							river
@@ -3552,11 +3552,11 @@ nine-arch-bridge	Nine Arch Bridge	LKA	LANDMARK	nomination:editorial							bridge
 ninety-mile-beach	Ninety Mile Beach	NZL	NATURAL_SITE	nomination:editorial							beach
 ningaloo-jurabi-turtle-centre	Ningaloo Jurabi Turtle Centre	AUS	NATURAL_SITE	nomination:editorial							wildlife-conservation-centre
 ningaloo-reef-turquoise-bay	Ningaloo Reef Turquoise Bay	AUS	NATURAL_SITE	nomination:editorial							coral-reef
-ninh-binh-hang-mua	Ninh Binh Hang Mua	VNM	NATURAL_SITE	nomination:editorial							natural-viewpoint
+ninh-binh-hang-mua	Ninh Binh Hang Mua	VNM	NATURAL_SITE	https://dulichninhbinh.com.vn/en/item/1781	Hang Múa|Mua Cave Viewpoint						natural-viewpoint
 nino-konis-santana-national-park	Nino Konis Santana National Park	TLS	NATURAL_SITE	nomination:editorial							national-park
 nioumachoua-islets	Nioumachoua Islets	COM	NATURAL_SITE	nomination:editorial							archipelago
 nisa-parthian-fortress	Nisa Parthian Fortress	TKM	LANDMARK	https://whc.unesco.org/en/list/1242/							fortress
-nitmiluk-gorge	Nitmiluk Gorge	AUS	CANYON	nomination:editorial							canyon
+nitmiluk-gorge	Nitmiluk Gorge	AUS	CANYON	https://nt.gov.au/parks/find-a-park/nitmiluk-national-park/nitmiluk-gorge	Katherine Gorge						canyon
 niuafo-ou-volcano	Niuafo'ou Volcano	TON	NATURAL_SITE	nomination:editorial							volcanic-landform
 niuatoputapu-lagoon	Niuatoputapu Lagoon	TON	NATURAL_SITE	nomination:editorial							lagoon
 nizwa-fort	Nizwa Fort	OMN	LANDMARK	nomination:editorial							fortress
@@ -3595,7 +3595,7 @@ nouabale-ndoki-national-park	Nouabale Ndoki National Park	COG	PARK	nomination:ed
 nouadhibou-cap-blanc-monk-seals	Nouadhibou Cap Blanc Monk Seals	MRT	NATURAL_SITE	nomination:editorial							pinniped-watching
 noumea-duck-island-reef	Nouméa Duck Island Reef	NCL	NATURAL_SITE	nomination:editorial							coral-reef
 nouragues-nature-reserve	Nouragues Nature Reserve	GUF	NATURAL_SITE	nomination:editorial							protected-area
-nourlangie-rock-art	Burrungkuy (Nourlangie) Rock Art	AUS	LANDMARK	https://parksaustralia.gov.au/news/kakadu-site-opening-update/							rock-art
+nourlangie-rock-art	Burrungkuy (Nourlangie) Rock Art	AUS	LANDMARK	https://parksaustralia.gov.au/news/kakadu-site-opening-update/	Nourlangie Rock|Burrunggui						rock-art
 nsumbu-national-park	Nsumbu National Park	ZMB	NATURAL_SITE	nomination:editorial							national-park
 ntwetwe-pan-meerkats	Ntwetwe Pan Meerkats	BWA	NATURAL_SITE	nomination:editorial							terrestrial-wildlife|wetland
 nubra-valley	Nubra Valley	IND	NATURAL_SITE	nomination:editorial							valley
@@ -3617,7 +3617,7 @@ nusa-ceningan-blue-lagoon	Nusa Ceningan Blue Lagoon	IDN	NATURAL_SITE	nomination:
 nusa-lembongan-devil-s-tear	Nusa Lembongan Devil's Tear	IDN	NATURAL_SITE	nomination:editorial							coastal-blowhole
 nusa-penida-broken-beach	Nusa Penida Broken Beach	IDN	NATURAL_SITE	nomination:editorial							beach
 nusa-penida-kelingking-beach	Nusa Penida Kelingking Beach	IDN	NATURAL_SITE	nomination:editorial							beach
-nuuk-sermitsiaq-mountain	Nuuk Sermitsiaq Mountain	GRL	NATURAL_SITE	nomination:editorial							mountain-peak
+nuuk-sermitsiaq-mountain	Nuuk Sermitsiaq Mountain	GRL	NATURAL_SITE	nomination:editorial	Sermitsiaq|Saddle Mountain						mountain-peak
 nxai-pan-national-park	Nxai Pan National Park	BWA	PARK	nomination:editorial							national-park|safari-site
 nyakasura-waterfall	Nyakasura Waterfall	UGA	NATURAL_SITE	nomination:editorial							waterfall
 nyanga-national-park	Nyanga National Park	ZWE	NATURAL_SITE	nomination:editorial							national-park
@@ -3666,7 +3666,7 @@ old-dongola	Old Dongola	SDN	LANDMARK	nomination:editorial							ancient-settleme
 old-faithful	Old Faithful Geyser	USA	NATURAL_SITE	https://www.nps.gov/places/old-faithful-geyser.htm							geyser
 old-havana	Old Havana	CUB	NATURAL_SITE	nomination:editorial							historic-quarter
 old-quebec	Historic District of Old Québec	CAN	LANDMARK	https://whc.unesco.org/en/list/300/							historic-quarter
-old-san-juan	Old San Juan	PRI	LANDMARK	https://whc.unesco.org/en/list/266/							historic-quarter
+old-san-juan	Old San Juan	PRI	LANDMARK	https://www.nps.gov/saju/index.htm							historic-quarter
 old-sana-a-bab-al-yemen	Old Sana'a Bab al Yemen	YEM	LANDMARK	nomination:editorial							architecture
 old-town-lijiang	Old Town of Lijiang	CHN	LANDMARK	https://whc.unesco.org/en/list/811							historic-quarter
 olduvai-gorge	Olduvai Gorge	TZA	NATURAL_SITE	nomination:editorial							archaeology
@@ -3700,7 +3700,7 @@ ord-river	Ord River	AUS	NATURAL_SITE	nomination:editorial							river
 oresund-bridge	Øresund Bridge	DNK|SWE	LANDMARK	https://www.visitdenmark.com/denmark/plan-your-trip/the-oresund-bridge-gdk711853	Öresund Bridge						bridge|engineering
 organ-pipes-damaraland	Organ Pipes Damaraland	NAM	NATURAL_SITE	nomination:editorial							rock-formation
 organ-pipes-national-park-victoria	Organ Pipes National Park Victoria	AUS	NATURAL_SITE	nomination:editorial							national-park
-orheiul-vechi	Orheiul Vechi	MDA	LANDMARK	nomination:editorial							archaeology
+orheiul-vechi	Orheiul Vechi	MDA	LANDMARK	https://whc.unesco.org/en/tentativelists/6220/	Old Orhei|Orheiul Vechi Archaeological Landscape						archaeology
 oribi-gorge	Oribi Gorge	ZAF	NATURAL_SITE	nomination:editorial							canyon
 orient-bay	Orient Bay	MAF	NATURAL_SITE	nomination:editorial							beach
 orinduik-falls	Orinduik Falls	BRA|GUY	WATERFALL	https://tourismguyana.gy/the-kaieteur-and-orinduik-experience/							waterfall
@@ -3718,7 +3718,7 @@ otama-beach	Otama Beach	NZL	NATURAL_SITE	nomination:editorial							beach
 ouadane-ancient-ksar	Ouadane Ancient Ksar	MRT	LANDMARK	nomination:editorial							fortress
 oualata-ksar	Oualata Ksar	MRT	LANDMARK	nomination:editorial							fortress
 oudtshoorn-ostrich-farms	Oudtshoorn Ostrich Farms	ZAF	NATURAL_SITE	nomination:editorial							terrestrial-wildlife
-ouidah-door-of-no-return	Ouidah Door of No Return	BEN	NATURAL_SITE	nomination:editorial							memorial
+ouidah-door-of-no-return	Ouidah Door of No Return	BEN	LANDMARK	nomination:editorial							memorial
 oukaimeden-high-atlas	Oukaïmeden High Atlas	MAR	NATURAL_SITE	nomination:editorial							mountain-landform
 oulanka-national-park	Oulanka National Park	FIN	PARK	https://www.luontoon.fi/en/articles/seasonal-cycle-of-hiking-conditions-in-northern-finland							national-park
 ounianga-lakes	Ounianga Lakes	TCD	NATURAL_SITE	nomination:editorial							lake
