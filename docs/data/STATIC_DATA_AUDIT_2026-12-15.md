@@ -436,3 +436,19 @@ Both documented static CSV routes returned HTTP 403 in live CI, including run 49
 - MKE: 5874372; https://www.mitchellairport.com/application/files/1117/6970/7896/Historic_Enplaned_Deplaned.pdf#page=3
 - JAX: 7573048; https://flyjacksonville.com/PDFs/enplanements.pdf#page=1
 - Nine newly documented existing rows, 1681/4356 direct-URL coverage. Preserve all prior source-bearing rows; no changed eligibility rules. Regression test pins nine values and source URLs; commercial reuse and full CI pending.
+
+## Seventieth pass: Israel, US, Aruba, Jamaica and Central America calendar 2025
+- IAA Ben Gurion annual report p.4 visually checked: 18,470,531 international + 689,629 domestic = 19,160,160. No Ramon/Haifa figures taken from partial-year reports. BDL final calendar-year PDF p.1 visually checked: 3,327,905 enplaned + 3,333,966 deplaned = 6,661,871; 12 monthly totals independently reconcile. ABQ and BOI airport/operator official annual totals (BOI exact legacy match). No FAA enplanements doubled or substituted.
+- Aruba Airport Authority annual report p.13 visually checked: 3,414,277 total passengers, not the 1,649,956 revenue-generating subset. Jamaica CAA Q4 statistical report pp.6,9 visually checked. KIN 896,274 embarked + 901,114 disembarked + 3,311 transit; MBJ 2,248,317 embarked + 2,220,491 disembarked + 26,402 transit. Both monthly series independently reconcile to 6,295,909 combined, also matching the published national combined direction totals. Regulator MBJ differs by 160 from operator's current web table; prefer coherent regulator edition for both. Four other aerodromes total 39,928 (arrivals + departures), but KTP/NEG/POT/OCJ absent from existing statistical keys; no new rows introduced. IFIA is operator abbreviation, not IATA.
+- GUA: Prensa Libre quoting airport operations chief, 2,573,651 arrivals + 2,555,884 departures = 5,129,535 (secondary source, not direct DGAC download). FRS: government statement 23 Nov 2026 explicitly compares first ten months of 2026 (342,176) to full 2025 (27,530 fewer), derived 314,646; alternate secondary values not substituted. SAL: Diario El Mundo citing CEPA annual total 5.20 million, includes transit and transfers; rounded to ten thousand, not exact precision; original CEPA full report not retrieved. All sources calendar year 2025; source-specific scope remains non-harmonised.
+- TLV: 19160160; https://www.iaa.gov.il/media/adbcefcf/%D7%93%D7%95%D7%97-%D7%A9%D7%A0%D7%AA%D7%99-2025-%D7%90%D7%A0%D7%92%D7%9C%D7%99%D7%AA-%D7%9E%D7%95%D7%A0%D7%92%D7%A9.pdf#page=4
+- BDL: 6661871; https://bradleyairport.com/wp-content/uploads/2026/01/Calendar-Year-2025-Passenger-Numbers-FINAL.pdf#page=1
+- ABQ: 5274764; https://www.abqsunport.com/facts-figures/
+- BOI: 5229399; https://www.iflyboise.com/press-room/media-center/2026/january/new-milestone-for-passenger-traffic-just-in-time-for-boi-100/
+- AUA: 3414277; https://www.airportaruba.com/storage/app/media/PDF/AAA-ANNUAL-REPORT-2025.pdf#page=13
+- MBJ: 4495210; https://www.jcaa.gov.jm/wp-content/uploads/2026/02/JCAA-Statistical-Report-Oct-Dec-2025.pdf#page=6
+- KIN: 1800699; https://www.jcaa.gov.jm/wp-content/uploads/2026/02/JCAA-Statistical-Report-Oct-Dec-2025.pdf#page=6
+- GUA: 5129535; https://www.prensalibre.com/guatemala/comunitario/aeropuerto-la-aurora-supera-los-5-millones-de-pasajeros-y-marca-record-en-transito-aereo/
+- FRS: 314646; https://www.prensa.gob.gt/comunicado/aeropuerto-mundo-maya-esta-listo-para-recibir-los-viajeros-en-temporada-alta
+- SAL: 5200000; https://diario.elmundo.sv/economia/el-aeropuerto-internacional-de-el-salvador-recibio-92163-pasajeros-menos-en-2025
+- Ten newly documented existing rows, 1691/4356 direct-URL coverage (eight primary/operator or government and two secondary sources). All earlier source-bearing rows preserved. Regression tests pin exact stored figures, source and year; full CI and commercial reuse review pending.

@@ -1216,4 +1216,29 @@ class AirportPassengerCatalogTest {
         }
         assertEquals(9_355_742L, rows.getValue("CMH").passengers + rows.getValue("LCK").passengers)
     }
+
+    @Test
+    fun israelUsAndCaribbeanCalendar2025ObservationsRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = listOf(
+            Triple("TLV", 19_160_160L, "https://www.iaa.gov.il/media/adbcefcf/%D7%93%D7%95%D7%97-%D7%A9%D7%A0%D7%AA%D7%99-2025-%D7%90%D7%A0%D7%92%D7%9C%D7%99%D7%AA-%D7%9E%D7%95%D7%A0%D7%92%D7%A9.pdf#page=4"),
+            Triple("BDL", 6_661_871L, "https://bradleyairport.com/wp-content/uploads/2026/01/Calendar-Year-2025-Passenger-Numbers-FINAL.pdf#page=1"),
+            Triple("ABQ", 5_274_764L, "https://www.abqsunport.com/facts-figures/"),
+            Triple("BOI", 5_229_399L, "https://www.iflyboise.com/press-room/media-center/2026/january/new-milestone-for-passenger-traffic-just-in-time-for-boi-100/"),
+            Triple("AUA", 3_414_277L, "https://www.airportaruba.com/storage/app/media/PDF/AAA-ANNUAL-REPORT-2025.pdf#page=13"),
+            Triple("MBJ", 4_495_210L, "https://www.jcaa.gov.jm/wp-content/uploads/2026/02/JCAA-Statistical-Report-Oct-Dec-2025.pdf#page=6"),
+            Triple("KIN", 1_800_699L, "https://www.jcaa.gov.jm/wp-content/uploads/2026/02/JCAA-Statistical-Report-Oct-Dec-2025.pdf#page=6"),
+            Triple("GUA", 5_129_535L, "https://www.prensalibre.com/guatemala/comunitario/aeropuerto-la-aurora-supera-los-5-millones-de-pasajeros-y-marca-record-en-transito-aereo/"),
+            Triple("FRS", 314_646L, "https://www.prensa.gob.gt/comunicado/aeropuerto-mundo-maya-esta-listo-para-recibir-los-viajeros-en-temporada-alta"),
+            Triple("SAL", 5_200_000L, "https://diario.elmundo.sv/economia/el-aeropuerto-internacional-de-el-salvador-recibio-92163-pasajeros-menos-en-2025")
+        )
+        expected.forEach { (code, passengers, source) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals(source, row.source, code)
+        }
+        assertEquals(6_295_909L, rows.getValue("KIN").passengers + rows.getValue("MBJ").passengers)
+    }
 }
