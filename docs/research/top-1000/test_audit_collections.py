@@ -34,6 +34,46 @@ class CoverageAuditTest(unittest.TestCase):
         self.assertEqual(["a"], queue["known_matches"][-1]["possible_same_name_ids"])
         self.assertNotIn("review_queue", audit({"a": a}, pool, [definition()]))
 
+    def test_provisional_aliases_do_not_fill_distinct_collection_slots(self):
+        a = row("a", "cathedral")
+        b = row("b", "church", "", source="nomination:editorial")
+        c = row("c", "church", "", source="nomination:editorial")
+        pool = {"a": a, "b": b, "c": c}
+        group = {"canonical_id": "a", "alternate_ids": ["b"],
+                 "status": "provisional-same-experience-review"}
+        result = audit({"a": a}, pool, [definition(3, tags_any=["church"])], True, [group])
+        collection = result["collections"][0]
+        self.assertEqual(0, collection["gap_after_known_pool_matches"])
+        self.assertEqual(2, collection["distinct_pool_matches"])
+        self.assertEqual(1, collection["distinct_outside_matches_not_selected"])
+        self.assertEqual(1, collection["distinct_gap_after_pool_matches"])
+        self.assertEqual(2, collection["distinct_gap_after_referenced_matches"])
+        self.assertEqual(2, collection["distinct_gap_after_https_matches"])
+        self.assertEqual(1, result["thematic_distinct_pool_gaps"])
+        matches = result["review_queue"][0]["known_matches"]
+        self.assertTrue(matches[0]["already_selected_experience"])
+        self.assertFalse(matches[1]["already_selected_experience"])
+        self.assertEqual(["a"], audit({"a": a, "b": b}, pool, [definition(3)],
+                                      groups=[group])["shortlist_provisional_experience_collisions"])
+        self.assertEqual(3, len(pool))
+
+    def test_rejects_invalid_experience_review_groups(self):
+        a, b = row("a", "bridge"), row("b", "bridge")
+        pool = {"a": a, "b": b}
+        group = {"canonical_id": "a", "alternate_ids": ["b"],
+                 "status": "provisional-same-experience-review"}
+        for groups in ([group, group], [{**group, "alternate_ids": ["missing"]}],
+                       [{**group, "alternate_ids": ["a"]}], [{**group, "status": "invalid"}]):
+            with self.subTest(groups=groups), self.assertRaises(ValueError):
+                audit({"a": a}, pool, [definition(2)], groups=groups)
+
+    def test_catalogue_reference_is_not_a_direct_https_reference(self):
+        a = row("a", "bridge", source="catalogue:a")
+        result = audit({"a": a}, {"a": a}, [definition(1)])
+        collection = result["collections"][0]
+        self.assertEqual(1, collection["distinct_pool_matches_with_reference"])
+        self.assertEqual(0, collection["distinct_pool_matches_with_https"])
+
     def test_capacity_is_not_a_thematic_shortage(self):
         a = row("a", "")
         d = {**definition(5000), "id": "world-top-5000"}

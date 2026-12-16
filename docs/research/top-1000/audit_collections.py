@@ -27,13 +27,40 @@ def possible_duplicate_names(pool):
     return sorted(pairs)
 
 
-def audit(shortlist, pool, definitions, include_review_queue=False):
+def experience_keys(pool, groups):
+    """Conservative grouping for coverage only; never merge or rename a nomination."""
+    if not isinstance(groups, list):
+        raise ValueError("Same-experience review must be a list")
+    result = {}
+    for group in groups:
+        if (not isinstance(group, dict)
+                or set(group) != {"canonical_id", "alternate_ids", "status"}
+                or group["status"] != "provisional-same-experience-review"
+                or not isinstance(group["canonical_id"], str)
+                or not isinstance(group["alternate_ids"], list)
+                or not group["alternate_ids"]
+                or any(not isinstance(key, str) for key in group["alternate_ids"])):
+            raise ValueError("Invalid same-experience review group")
+        canonical = group["canonical_id"]
+        members = [canonical, *group["alternate_ids"]]
+        if len(set(members)) != len(members) or any(
+                key not in pool or key in result for key in members):
+            raise ValueError(f"Unknown, repeated or overlapping experience ID: {canonical}")
+        for key in members:
+            result[key] = canonical
+    return result
+
+
+def audit(shortlist, pool, definitions, include_review_queue=False, groups=None):
     validate_definitions(definitions)
     if any(pool.get(key) != row for key, row in shortlist.items()):
         raise ValueError("Shortlist differs from nomination pool")
     outside = {key: row for key, row in pool.items() if key not in shortlist}
     rows = list(shortlist.values())
     outside_rows = list(outside.values())
+    aliases = experience_keys(pool, [] if groups is None else groups)
+    def key(row):
+        return aliases.get(row[0], row[0])
     result = []
     duplicate_pairs = possible_duplicate_names(pool)
     duplicate_peers = defaultdict(set)
@@ -43,24 +70,35 @@ def audit(shortlist, pool, definitions, include_review_queue=False):
     review_queue = []
     for definition in definitions:
         f = definition["filter"]
-        selected = sum(matches(row, f) for row in rows)
+        selected_matches = [row for row in rows if matches(row, f)]
+        selected = len(selected_matches)
         outside_matches = [row for row in outside_rows if matches(row, f)]
         additional = len(outside_matches)
         target = definition["limit"]
         gap = max(0, target - selected)
-        if include_review_queue and gap and definition["id"] not in CAPACITY_ONLY:
+        selected_keys = {key(row) for row in selected_matches}
+        all_matches = selected_matches + outside_matches
+        distinct_keys = {key(row) for row in all_matches}
+        referenced_keys = {key(row) for row in all_matches
+                           if row[4] != "nomination:editorial"}
+        direct_url_keys = {key(row) for row in all_matches if row[4].startswith("https://")}
+        distinct_gap = max(0, target - len(selected_keys))
+        if include_review_queue and distinct_gap and definition["id"] not in CAPACITY_ONLY:
             # Evidence-reference availability is a workflow priority, not a quality rank.
             ordered = sorted(outside_matches, key=lambda row: (
                 row[4] == "nomination:editorial", row[0]))
             review_queue.append({
                 "collection_id": definition["id"],
                 "shortlist_gap": gap,
+                "distinct_shortlist_gap": distinct_gap,
                 "known_matches": [{
                     "id": row[0],
                     "name": row[1],
                     "countries": row[2],
                     "source": row[4],
                     "possible_same_name_ids": sorted(duplicate_peers[row[0]]),
+                    "provisional_experience_id": key(row),
+                    "already_selected_experience": key(row) in selected_keys,
                 } for row in ordered],
             })
         result.append({
@@ -70,6 +108,14 @@ def audit(shortlist, pool, definitions, include_review_queue=False):
             "outside_known_matches": additional,
             "shortlist_gap": gap,
             "gap_after_known_pool_matches": max(0, gap - additional),
+            "distinct_shortlist_matches": len(selected_keys),
+            "distinct_outside_matches_not_selected": len(distinct_keys - selected_keys),
+            "distinct_pool_matches": len(distinct_keys),
+            "distinct_gap_after_pool_matches": max(0, target - len(distinct_keys)),
+            "distinct_pool_matches_with_reference": len(referenced_keys),
+            "distinct_gap_after_referenced_matches": max(0, target - len(referenced_keys)),
+            "distinct_pool_matches_with_https": len(direct_url_keys),
+            "distinct_gap_after_https_matches": max(0, target - len(direct_url_keys)),
             "capacity_only": definition["id"] in CAPACITY_ONLY,
         })
     result.sort(key=lambda c: (-c["shortlist_gap"], c["id"]))
@@ -87,6 +133,16 @@ def audit(shortlist, pool, definitions, include_review_queue=False):
         "classified_pool_size": sum(bool(row[-1]) for row in pool.values()),
         "pool_unused_effective_tags": sorted(set(TAG_ANCESTORS) - pool_used),
         "possible_duplicate_name_pairs": duplicate_pairs,
+        "provisional_same_experience_groups": len(set(aliases.values())),
+        "shortlist_provisional_experience_collisions": sorted(
+            canonical for canonical in set(aliases.values())
+            if sum(aliases.get(row[0]) == canonical for row in rows) > 1),
+        "thematic_distinct_pool_gaps": sum(
+            bool(c["distinct_gap_after_pool_matches"]) for c in result if not c["capacity_only"]),
+        "thematic_distinct_referenced_pool_gaps": sum(
+            bool(c["distinct_gap_after_referenced_matches"]) for c in result if not c["capacity_only"]),
+        "thematic_distinct_https_pool_gaps": sum(
+            bool(c["distinct_gap_after_https_matches"]) for c in result if not c["capacity_only"]),
         "unclassified_shortlist_ids": sorted(row[0] for row in rows if not row[-1]),
         "unclassified_outside_shortlist": sum(not row[-1] for row in outside_rows),
         "unscored_shortlist": sum(not all(row[6:11]) for row in rows),
@@ -116,7 +172,13 @@ def main():
     definitions = json.loads((ROOT / "collection-definitions.json").read_text(encoding="utf-8"))
     pool = read_rows(ROOT / "candidates.tsv") | read_rows(ROOT / "reserve.tsv")
     shortlist = read_rows(ROOT / "shortlist.tsv")
-    print(json.dumps(audit(shortlist, pool, definitions, args.review_queue), indent=2, ensure_ascii=False))
+    try:
+        groups = json.loads((ROOT / "same-experience-review.json").read_text(encoding="utf-8"))
+        report = audit(shortlist, pool, definitions, args.review_queue, groups)
+    except (OSError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0
 
 
