@@ -158,4 +158,22 @@ class AircraftCatalogTest {
         assertEquals(110, types.getValue("DC87").produced)
         assertEquals(556, listOf(29, 34, 57, 32, types.getValue("DC85").produced, types.getValue("DC86").produced).sum())
     }
+
+    @Test
+    fun classic707And720HaveDistinctTypeEntriesAndDeliveryProxies() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv")).associateBy { it.icao }
+        val expected = mapOf("B701" to 146, "B703" to 617, "B720" to 154)
+        expected.forEach { (code, produced) ->
+            val type = types.getValue(code)
+            assertEquals(produced, type.produced, code)
+            assertEquals("OUT_OF_PRODUCTION", type.productionStatus, code)
+            assertTrue(type.classic, code)
+            assertEquals("https://www.howmany.travel/pages/prod/boeing707pl.php", type.source, code)
+        }
+        // The separate military-designator series are outside these three commercial model groups.
+        assertEquals(1010, expected.keys.sumOf { types.getValue(it).produced } + 93)
+        assertEquals(AircraftRarity.EPIC, AircraftRarity.of(types.getValue("B701").produced, true))
+        assertEquals(AircraftRarity.UNCOMMON, AircraftRarity.of(types.getValue("B703").produced, true))
+        assertEquals(AircraftRarity.RARE, AircraftRarity.of(types.getValue("B720").produced, true))
+    }
 }

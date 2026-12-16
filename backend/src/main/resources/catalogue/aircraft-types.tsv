@@ -35,6 +35,9 @@ AN28	Antonov	An-28	An-28	TURBOPROP	190	OUT_OF_PRODUCTION	false	public-production
 A140	Antonov	An-140	An-140	TURBOPROP	50	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
 AN32	Antonov	An-32	An-32	TURBOPROP	370	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
 A148	Antonov	An-148	An-148/158	JET	45	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B701	Boeing	707	707-100/220	JET	146	OUT_OF_PRODUCTION	true	https://www.howmany.travel/pages/prod/boeing707pl.php
+B703	Boeing	707	707-300/420	JET	617	OUT_OF_PRODUCTION	true	https://www.howmany.travel/pages/prod/boeing707pl.php
+B720	Boeing	720	720	JET	154	OUT_OF_PRODUCTION	true	https://www.howmany.travel/pages/prod/boeing707pl.php
 B712	Boeing	717	717-200	JET	156	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
 B721	Boeing	727	727-100	JET	407	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
 B722	Boeing	727	727-200	JET	1260	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
