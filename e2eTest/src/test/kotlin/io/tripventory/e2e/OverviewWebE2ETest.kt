@@ -57,6 +57,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         val cultural = page.locator("#unesco-filter-cultural")
         val natural = page.locator("#unesco-filter-natural")
+        assertEquals(0, cultural.count(), "UNESCO breakdown is collapsed by default")
+        page.locator("#world-set-toggle-unesco-heritage").clickComposeInMainList()
         page.waitForCondition {
             val first = cultural.boundingBox() ?: return@waitForCondition false
             val second = natural.boundingBox() ?: return@waitForCondition false
@@ -815,7 +817,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-flag-IT").clickCompose()
         page.locator("#overview-country-definition").waitFor()
         val savedBefore = page.locator("#overview-country-counted").innerText()
-
+        val factsToggle = page.locator("#overview-country-facts-toggle")
+        val facts = page.locator("#overview-country-facts-toggle-content")
+        assertEquals(0, facts.count(), "Secondary country facts start collapsed")
+        factsToggle.clickComposeInMainList()
+        facts.waitFor()
+        factsToggle.clickComposeInMainList()
+        facts.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertEquals(0, page.locator("#overview-country-compare-toggle").count(), "Definition tools start collapsed")
+        page.locator("#overview-country-definition-toggle").clickComposeInMainList()
         page.locator("#overview-country-compare-toggle").clickComposeInMainList()
         page.locator("#overview-country-compare").waitFor()
         assertEquals(0, page.locator("#overview-country-compare-unavailable").count())
