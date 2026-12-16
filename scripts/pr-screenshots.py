@@ -449,17 +449,26 @@ def retry_if_advanced(repo, pr, head, base, plan, attempt, default_branch):
 
 
 def exact_snapshot(repo, pr, head, revision, base):
-    """Allow transient merge calculation, but never substitute a different revision."""
-    for attempt in range(3):
-        data = pr_snapshot(repo, pr, head)
-        if branch_tip(repo, data["base"]["ref"]) != base:
-            raise StalePlan("Live base branch advanced.")
-        if data.get("mergeable") is None and attempt < 2:
-            time.sleep(2)
-            continue
-        if data.get("merge_commit_sha") != revision or data.get("mergeable") is not True or merge_parents(repo, revision) != [base, head]:
-            raise StalePlan("GitHub test merge changed or is not ready.")
-        return data
+    """Retry temporary GitHub metadata gaps, but never substitute a different revision."""
+    for attempt in range(5):
+        try:
+            data = pr_snapshot(repo, pr, head)
+            if branch_tip(repo, data["base"]["ref"]) != base:
+                raise StalePlan("Live base branch advanced.")
+            ready = data.get("mergeable")
+            actual = data.get("merge_commit_sha")
+            if ready is False or (ready is True and actual and actual != revision):
+                raise StalePlan("GitHub test merge changed or is not mergeable.")
+            if ready is True and actual == revision:
+                if merge_parents(repo, revision) != [base, head]:
+                    raise StalePlan("GitHub test merge has different parents.")
+                return data
+        except subprocess.CalledProcessError:
+            if attempt == 4:
+                raise
+        if attempt < 4:
+            time.sleep(2 ** (attempt + 1))
+    raise StalePlan("GitHub test merge is not ready after bounded retry.")
 
 
 def live(repo, pr, head, revision, base):
