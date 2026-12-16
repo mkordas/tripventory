@@ -130,9 +130,11 @@ workflow_edit 'name: Run JVM verification' 'name: Run updated JVM verification'
 git_run commit -qam jvm-step
 check_git "git: JVM workflow step only" "true false false false false"
 git_run reset -q --hard "$base"
-workflow_edit 'name: Push screenshots to pr-evidence and comment on the PR' 'name: Publish screenshots'
-git_run commit -qam publisher-step
-check_git "git: publisher workflow step only" "false true false false false"
+# Screenshot publishing lives in pr-screenshots.yml; keep a second web-only
+# step edit on build-web-e2e so routing still narrows after that move.
+workflow_edit 'name: Build backend JAR, Compose Wasm dist, and E2E test classes' 'name: Build updated web E2E artifacts'
+git_run commit -qam web-build-step
+check_git "git: build-web-e2e workflow step only" "false true false false false"
 git_run reset -q --hard "$base"
 workflow_edit 'name: Select jobs for this change' 'name: Changed selector'
 git_run commit -qam selector
