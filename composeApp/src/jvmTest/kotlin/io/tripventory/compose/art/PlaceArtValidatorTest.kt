@@ -57,8 +57,32 @@ class PlaceArtValidatorTest {
             proof, proof.activeRendererVersion, proof.reviewGitBlobs, "0".repeat(64)
         ))
         val edition = PlaceArtEditionLoader.load(root, File(root, "catalogue-art/fixtures"))
-        assertEquals(null, FixtureRendererEquivalence.reviewedVersion(edition, ValidateMode.Final, proof.activeRendererVersion))
-        assertEquals(null, FixtureRendererEquivalence.reviewedVersion(edition, ValidateMode.Shard("golden"), proof.activeRendererVersion))
+        assertTrue(FixtureRendererEquivalence.reviewedVersions(edition, ValidateMode.Final, proof.activeRendererVersion).isEmpty())
+        assertTrue(FixtureRendererEquivalence.reviewedVersions(edition, ValidateMode.Shard("golden"), proof.activeRendererVersion).isEmpty())
+    }
+
+    @Test
+    fun fixtureRowEquivalencePreservesOnlyUnchangedReviewedArtwork() {
+        val root = locateRepoRoot()
+        val edition = PlaceArtEditionLoader.load(root, File(root, "catalogue-art/fixtures"))
+        val proof = Json.decodeFromString<FixtureRendererProof>(
+            File(edition.artRoot, "renderer-equivalence.json").readText()
+        )
+        val key = "sight-eiffel-tower"
+        val blob = proof.reviewGitBlobs.getValue(key)
+        val hash = proof.rowSha256.getValue(key)
+        assertTrue(FixtureRendererEquivalence.matchesRow(proof, proof.activeRendererVersion, key, blob, hash))
+        assertFalse(FixtureRendererEquivalence.matchesRow(proof, proof.activeRendererVersion, key, blob, "0".repeat(64)))
+        assertFalse(FixtureRendererEquivalence.matchesRow(proof, proof.activeRendererVersion, key, "0".repeat(40), hash))
+        assertFalse(FixtureRendererEquivalence.matchesRow(proof, proof.reviewedRendererVersion, key, blob, hash))
+        assertFalse(FixtureRendererEquivalence.matchesRow(proof, proof.activeRendererVersion, "unknown", blob, hash))
+        assertFalse(FixtureRendererEquivalence.matchesRow(proof.copy(rowSha256 = mapOf(key to hash)), proof.activeRendererVersion, key, blob, hash))
+
+        val actual = FixtureRendererEquivalence.reviewedVersions(edition, ValidateMode.Shard("fixtures/01"), proof.activeRendererVersion)
+        val rows = edition.shards.getValue("fixtures/01").registryRows
+        assertEquals(proof.reviewedRendererVersion, actual[key])
+        assertTrue(rows.filter { it.status != "REVIEWED" }.none { it.artKey in actual })
+        assertTrue(FixtureRendererEquivalence.reviewedVersions(edition, ValidateMode.Final, proof.activeRendererVersion).isEmpty())
     }
 
     @Test
