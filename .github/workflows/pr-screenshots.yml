@@ -70,7 +70,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: bash scripts/request-pr-screenshots.sh
+        run: |
+          start=$SECONDS
+          trap 'echo "seconds=$((SECONDS-start))" >> "$GITHUB_OUTPUT"' EXIT
+          bash scripts/request-pr-screenshots.sh
+      - name: Summarize screenshot planning
+        if: always()
+        env:
+          OUTCOME: ${{ steps.request.outcome }}
+          COUNT: ${{ steps.request.outputs.count }}
+          DURATION: ${{ steps.request.outputs.seconds }}
+        run: |
+          printf '## Screenshot planning\n\n- Outcome: %s\n- Duration (s): %s\n- Requested images: %s\n' "$OUTCOME" "${DURATION:-n/a}" "${COUNT:-n/a}" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v5
         if: steps.request.outputs.refresh == 'true'
         with:
@@ -78,6 +89,19 @@ jobs:
           path: ${{ runner.temp }}/pr-head-plan/plan.json
           if-no-files-found: error
           retention-days: 7
+      # The plan is still local if artifact upload fails. Report under the
+      # request job's existing write lock, without requiring the failed artifact.
+      - name: Report request artifact upload failure
+        if: failure() && steps.request.outputs.refresh == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
+          HEAD_SHA: ${{ steps.request.outputs.head }}
+          PLAN_DIGEST: ${{ steps.request.outputs.digest }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          SCREENSHOT_RENDER_SUCCEEDED: "false"
+        run: bash scripts/publish-evidence.sh "$RUNNER_TEMP/pr-head-plan" "$PR" "$HEAD_SHA" "$PLAN_DIGEST" head
   render-merge:
     needs: request
     if: needs.request.outputs.refresh == 'true' && needs.request.outputs.capture == 'true' && needs.request.outputs.merge_revision != ''
@@ -155,3 +179,40 @@ jobs:
           SCREENSHOT_RENDER_SUCCEEDED: "true"
           SOURCE_MODE: ${{ needs.render-merge.outputs.rendered == 'true' && needs.render-merge.result == 'success' && 'merge' || 'head' }}
         run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$PLAN_DIGEST" "$SOURCE_MODE"
+
+  report-failure:
+    # Only terminal failure, never an intermediate merge failure followed by
+    # a successful HEAD capture. The trusted script ignores stale reservations.
+    needs: [request, render-merge, render-head, publish]
+    if: >-
+      always() && !cancelled() && needs.request.result == 'success' &&
+      needs.request.outputs.refresh == 'true' && needs.publish.result != 'success' &&
+      needs.render-merge.outputs.obsolete != 'true' && needs.render-head.outputs.obsolete != 'true'
+    concurrency:
+      group: pr-screenshot-write-${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
+      queue: max
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: pr-head-plan
+          path: evidence-plan
+      - name: Report current terminal screenshot failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
+          HEAD_SHA: ${{ needs.request.outputs.head }}
+          PLAN_DIGEST: ${{ needs.request.outputs.digest }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          SCREENSHOT_RENDER_SUCCEEDED: "false"
+        run: bash scripts/publish-evidence.sh evidence-plan "$PR" "$HEAD_SHA" "$PLAN_DIGEST" head

@@ -1,18 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="slate,ice">
   <g id="backdrop">
     <circle cx="48" cy="46" r="38" class="t-light" />
-    <path d="M12 78 L32 56 L46 68 L70 52 L84 78 Z" class="t-mid" />
+    <path d="M12 78 L29 62 L42 70 L64 56 L84 78 Z" class="t-mid" />
   </g>
   <g id="subject">
-    <path d="M12 82 L38 42 L50 10 L59 26 L70 52 L84 82 Z" class="t-ink" />
+    <path d="M10 82 L22 72 L31 59 L38 45 L43 31 L45 18 L43 8 L50 12 L57 21 L61 34 L69 49 L75 62 L86 82 Z" class="t-ink" />
+    <path d="M43 8 L50 12 L57 21 L61 34 L69 49 L75 62 L86 82 L68 82 L61 68 L56 55 L52 42 L51 28 L47 19 Z" class="t-shade" />
+    <path d="M50 12 L57 21 L61 34 L69 49 L75 62 L86 82 L77 78 L65 64 L62 51 L56 43 L55 31 Z" class="t-paper" />
   </g>
   <g id="detail">
-    <path d="M50 10 L46 44 L36 82 L12 82 L38 42 Z" class="t-shade" />
-    <path d="M50 10 L57 34 L48 56 L58 82 L70 52 L59 26 Z" class="t-paper" />
-    <polyline points="24,66 38,52 46,58 59,44 72,64" class="t-ink" fill="none" stroke-width="1.5" />
+    <path d="M45 18 L43 31 L38 45 L31 59 L22 72 L35 66 L43 54 L48 38 L48 26 Z" class="t-mid" />
+    <path d="M53 39 L62 51 L65 64 L58 58 L55 49 Z M37 67 L47 58 L43 72 L32 78 Z" class="t-shade" />
   </g>
   <g id="accent">
-    <path d="M50 10 L59 26 L53 33 L47 23 Z" class="t-a2" />
+    <path d="M43 8 L50 12 L57 21 L51 19 L48 24 L46 16 Z" class="t-a2" />
     <path d="M16 83 L80 83" class="t-a1" fill="none" stroke-width="2" />
   </g>
 </svg>

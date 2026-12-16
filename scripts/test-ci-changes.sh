@@ -40,6 +40,8 @@ run_case "screenshot publisher" "false true false false true" $'scripts/publish-
 run_case "screenshot requester" "false true false false true" $'scripts/request-pr-screenshots.sh'
 run_case "screenshot bundle reuse" "false true false false true" $'scripts/reuse-screenshot-bundle.sh'
 run_case "screenshot workflow" "false true false false true" $'.github/workflows/pr-screenshots.yml'
+run_case "screenshot renderer" "false true false false true" ".github/workflows/render-pr-screenshots.yml"
+run_case "screenshot HEAD bundle" "false true false false true" "scripts/head-screenshot-bundle.sh"
 run_case "screenshot contract tests only" "false false false false false" $'scripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py'
 run_case "screenshot plus iOS" "true true false true true" $'scripts/pr-screenshots.py\nshared/src/iosMain/kotlin/A.kt'
 run_case "screenshot plus Android" "true true true false true" $'scripts/publish-evidence.sh\nandroidApp/src/main/AndroidManifest.xml'
@@ -130,9 +132,20 @@ workflow_edit 'name: Run JVM verification' 'name: Run updated JVM verification'
 git_run commit -qam jvm-step
 check_git "git: JVM workflow step only" "true false false false false"
 git_run reset -q --hard "$base"
+# Publication now belongs to the separate trusted screenshot workflow.
+# The path table above covers its web/UI routing; the core CI no longer has
+# a publisher job. Fixture proof edits intentionally select all platforms.
 workflow_edit 'name: Compare reviewed base and tested merge revision' 'name: Compare fixture render evidence'
-git_run commit -qam fixture-step
-check_git "git: fixture evidence step fails safe" "true true true true false"
+git_run commit -qam fixture-proof-step
+check_git "git: fixture proof workflow step fails safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit 'needs: [changes, validate-place-art]' 'needs: [changes, validate-place-art, verify-ios]'
+git_run commit -qam fixture-proof-dependency
+check_git "git: fixture proof dependency fails safe" "true true true true false"
+git_run reset -q --hard "$base"
+workflow_edit "needs.changes.outputs.fixture_proof_changed == 'true'" "needs.changes.outputs.fixture_proof_changed == 'false'"
+git_run commit -qam fixture-proof-gate
+check_git "git: fixture proof gate fails safe" "true true true true false"
 git_run reset -q --hard "$base"
 workflow_edit 'name: Select jobs for this change' 'name: Changed selector'
 git_run commit -qam selector
@@ -186,6 +199,13 @@ base="$(git_run rev-parse HEAD)"
 workflow_edit 'name: Build Android debug and instrumentation APKs' 'name: Build Android APKs'
 git_run commit -qam altered-gate-step
 check_git "git: existing unexpected job gate fails safe" "true true true true false"
+git_run reset -q --hard "$original_base"
+workflow_edit "needs.changes.outputs.fixture_proof_changed == 'true'" "needs.changes.outputs.fixture_proof_changed == 'false'"
+git_run commit -qam altered-proof-gate
+base="$(git_run rev-parse HEAD)"
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: Verify browser'
+git_run commit -qam altered-proof-gate-step
+check_git "git: existing unexpected fixture proof gate fails safe" "true true true true false"
 git_run reset -q --hard "$original_base"
 base="$original_base"
 

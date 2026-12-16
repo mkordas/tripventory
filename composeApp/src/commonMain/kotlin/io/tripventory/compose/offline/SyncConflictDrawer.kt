@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
+import io.tripventory.compose.offlineConflictDetailMessage
 import io.tripventory.shared.offline.ConflictChoice
 import io.tripventory.shared.offline.ConflictResolution
 import io.tripventory.shared.offline.MutationState
@@ -82,7 +83,10 @@ internal fun SyncConflictDrawer(
             conflicts.forEach { mutation ->
                 val waiting = queue.count { it !== mutation && it.state != MutationState.CONFLICT && streamOf(it) == streamOf(mutation) }
                 Column(Modifier.fillMaxWidth().testTag("sync-conflict-${mutation.clientMutationId}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(mutation.conflictMessage ?: strings.text(UiText.CONFLICT_REVIEW), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        offlineConflictDetailMessage(mutation.conflictMessage, strings.text(UiText.CONFLICT_REVIEW)),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                     if (waiting > 0) Text(strings.text(UiTextOffline.BLOCKED, waiting), style = MaterialTheme.typography.labelSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ConflictResolution.choices(mutation).forEach { choice ->

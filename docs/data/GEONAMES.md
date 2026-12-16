@@ -31,7 +31,7 @@ One place is one canonical entity, regardless of how its name is written in anot
 
 Search is language-independent: a name or alias can find the canonical entity even when the current UI locale is different. This avoids separate records for names such as `Kraków`, `Cracovia` and `Krakow`.
 
-Android/iOS derive the locale from the platform; the browser reads `navigator.language`. The shared `App(languageTag = ...)` entry point accepts an override, and all current Ktor API clients send `Accept-Language`. API display values are localized for place/airport search, trip stops/country names, visits and collection members. A complete translation catalogue for static UI copy, date/number formatting and an in-app language selector are separate follow-up work; adding a GeoNames data language does not require code changes.
+Android/iOS derive the locale from the platform; the browser reads `navigator.language`. The shared `App(languageTag = ...)` entry point accepts an override, and all current Ktor API clients send `Accept-Language`. API display values are localized for place/airport search, trip stops/country names, visits and collection members. Static UI copy, date/number formatting and the in-app language selector are already shipped as seven complete offline packs (`en`, `pl`, `de`, `es`, `fr`, `it`, `pt`); adding another GeoNames data language does not require a schema or app-code change when the alias already exists in the source dump.
 
 ## Distance semantics
 
