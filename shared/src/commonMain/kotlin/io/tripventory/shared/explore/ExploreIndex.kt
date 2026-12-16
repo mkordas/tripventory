@@ -160,6 +160,9 @@ class ExploreIndex(
         val bounds = q.bounds
         val mappedMatched = ArrayList<Entry>()
         val unmappedMatched = ArrayList<Entry>()
+        // Entries are already in canonical order. Collect the global result
+        // during filtering rather than merging the same matches afterwards.
+        val globalProminenceIds = if (bounds == null && q.sort == ExploreSort.PROMINENCE) ArrayList<String>() else null
 
         var mappedBeen = 0
         var mappedWant = 0
@@ -172,6 +175,7 @@ class ExploreIndex(
                 val inkState = state.inkStateOf(entry.place.id)
                 if (hasStatusFilter && !compiledFilter.matchesStatus(inkState)) continue
                 unmappedMatched.add(entry)
+                globalProminenceIds?.add(entry.place.id)
                 if (inkState == InkState.INKED || inkState == InkState.GO_AGAIN) unmappedBeen++
                 if (inkState == InkState.WANT || inkState == InkState.GO_AGAIN) unmappedWant++
                 continue
@@ -184,6 +188,7 @@ class ExploreIndex(
             if (hasStatusFilter && !compiledFilter.matchesStatus(inkState)) continue
 
             mappedMatched.add(entry)
+            globalProminenceIds?.add(entry.place.id)
             if (inkState == InkState.INKED || inkState == InkState.GO_AGAIN) mappedBeen++
             if (inkState == InkState.WANT || inkState == InkState.GO_AGAIN) mappedWant++
         }
@@ -204,8 +209,8 @@ class ExploreIndex(
         }
 
         return if (bounds == null) {
-            val combinedIds = if (q.sort == ExploreSort.PROMINENCE) {
-                mergeByProminence(mappedMatched, unmappedMatched)
+            val combinedIds = if (globalProminenceIds != null) {
+                globalProminenceIds
             } else {
                 val combined = ArrayList<Entry>(mappedMatched.size + unmappedMatched.size)
                 combined.addAll(mappedMatched)
@@ -254,7 +259,8 @@ class ExploreIndex(
         val compiledFilter = CompiledFilter(q.filter)
         val hasStatic = compiledFilter.hasStaticConstraints
         val bounds = q.bounds
-        val cells = HashMap<Pair<Long, Long>, MutableCell>()
+        // Each grid axis is at most 2^30 at MAX_ZOOM; linear keys fit in Long.
+        val cells = HashMap<Long, MutableCell>()
 
         for (entry in entries) {
             if (!entry.mappable) continue
@@ -267,7 +273,7 @@ class ExploreIndex(
             val py = anchor.my * worldDp
             val cx = floor(px / cellSizeDp).toLong().coerceIn(0L, gridDim - 1L)
             val cy = floor(py / cellSizeDp).toLong().coerceIn(0L, gridDim - 1L)
-            val key = cx to cy
+            val key = cx * gridDim + cy
 
             val member = CellMember(
                 entry = entry,
@@ -302,12 +308,14 @@ class ExploreIndex(
             1L
         }
         val binWidth = worldDp / binCount
-        val bins = HashMap<Pair<Long, Long>, MutableList<RenderMarker>>()
+        val bins = HashMap<Long, MutableList<RenderMarker>>()
         val accepted = ArrayList<MutableCell>()
 
-        fun bin(px: Double, py: Double): Pair<Long, Long> =
-            floor(px / binWidth).toLong().coerceIn(0L, binCount - 1) to
-                floor(py / binWidth).toLong().coerceIn(0L, binCount - 1)
+        fun binCoordinate(pixel: Double): Long =
+            floor(pixel / binWidth).toLong().coerceIn(0L, binCount - 1)
+
+        fun bin(px: Double, py: Double): Long =
+            binCoordinate(px) * binCount + binCoordinate(py)
 
         fun addMarkers(cell: MutableCell) {
             for (member in cell.renderedMembers()) {
@@ -330,13 +338,14 @@ class ExploreIndex(
             var collision: MutableCell? = null
             if (minSpacingSq > 0.0) {
                 for (member in cell.renderedMembers()) {
-                    val (bx, by) = bin(member.px, member.py)
+                    val bx = binCoordinate(member.px)
+                    val by = binCoordinate(member.py)
                     for (dx in -1L..1L) {
                         val nx = ((bx + dx) % binCount + binCount) % binCount
                         for (dy in -1L..1L) {
                             val ny = by + dy
                             if (ny !in 0L until binCount) continue
-                            for (marker in bins[nx to ny].orEmpty()) {
+                            for (marker in bins[nx * binCount + ny].orEmpty()) {
                                 if (pixelDistanceSq(member.px, member.py, marker.member.px, marker.member.py, worldDp) < minSpacingSq) {
                                     val previous = collision
                                     if (previous == null || memberComparator.compare(marker.cell.members[0], previous.members[0]) < 0) {
@@ -353,11 +362,16 @@ class ExploreIndex(
                 accepted.add(cell)
                 if (minSpacingSq > 0.0) addMarkers(cell)
             } else {
-                removeMarkers(winner)
+                // A collapsed group (or a single place) already has exactly the
+                // marker that survives the merge. Only expanded multi-marker
+                // groups need their spatial-bin registrations rebuilt.
+                val markersChanged = winner.expanded && winner.members.size > 1
+                if (markersChanged) removeMarkers(winner)
                 winner.members.addAll(cell.members)
+                winner.membersNeedSort = true
                 winner.expanded = false
                 // The first member was processed earlier and remains the most prominent.
-                addMarkers(winner)
+                if (markersChanged) addMarkers(winner)
             }
         }
 
@@ -368,7 +382,8 @@ class ExploreIndex(
                 for (m in members) result.add(MapNode.Place(id = m.entry.place.id, anchor = m.anchor))
                 continue
             }
-            members.sortWith(memberComparator)
+            // Entries were inserted in prominence order; only merged cells need sorting.
+            if (cell.membersNeedSort) members.sortWith(memberComparator)
             val top = members[0]
             result.add(
                 MapNode.Cluster(
@@ -610,37 +625,12 @@ class ExploreIndex(
         val members: MutableList<CellMember>,
     ) {
         var expanded: Boolean = false
+        var membersNeedSort: Boolean = false
 
         fun renderedMembers(): List<CellMember> = if (expanded) members else listOf(members[0])
     }
 
     private class RenderMarker(val cell: MutableCell, val member: CellMember)
-
-    private fun mergeByProminence(
-        a: List<Entry>,
-        b: List<Entry>,
-    ): List<String> {
-        if (b.isEmpty()) return ArrayList<String>(a.size).apply { for (e in a) add(e.place.id) }
-        if (a.isEmpty()) return ArrayList<String>(b.size).apply { for (e in b) add(e.place.id) }
-        val out = ArrayList<String>(a.size + b.size)
-        var i = 0
-        var j = 0
-        while (i < a.size && j < b.size) {
-            val pa = a[i].place
-            val pb = b[j].place
-            val cmp = pa.prominence.compareTo(pb.prominence).let { if (it != 0) it else pa.id.compareTo(pb.id) }
-            if (cmp <= 0) {
-                out.add(pa.id)
-                i++
-            } else {
-                out.add(pb.id)
-                j++
-            }
-        }
-        while (i < a.size) out.add(a[i++].place.id)
-        while (j < b.size) out.add(b[j++].place.id)
-        return out
-    }
 
     private class CompiledFilter(filter: ExploreFilter) {
         val status = filter.status
