@@ -61,6 +61,12 @@ report_blocked() {
   jq -r '.body // ""' "$work/blocked.json" > "$work/blocked-body"
   [[ "$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/blocked-body")" == "$initial_selector" ]] || return 0
   current_base="$(tip "$(jq -er .base.ref "$work/blocked.json")")"
+  # The merge can become available (or the base advance) after resolution
+  # returns. Do not label the newly observed base as definitely conflicting.
+  if [[ "$status" == Conflicting ]] && ! jq -e --arg b "$current_base" '.base.sha == $b and .mergeable == false' "$work/blocked.json" >/dev/null; then
+    status=Pending
+    reason="The PR merge state changed during request resolution. Run /screenshots again."
+  fi
   existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0] // empty')"
   # Do not destroy an already published result for this head/base.
   if [[ -n "$existing" ]] && jq -e --arg h "$head" --arg b "$current_base" '.body | contains($h) and contains("Base: " + $b + " · Tested revision: ") and contains("Selection: ")' <<<"$existing" >/dev/null; then
