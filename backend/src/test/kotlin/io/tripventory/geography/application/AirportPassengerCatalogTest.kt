@@ -1120,4 +1120,27 @@ class AirportPassengerCatalogTest {
             assertEquals("https://www.caa.co.uk/Documents/Download/24007/87fb7670-4e10-4aeb-942d-509238aa25a1/17553/#page=3", row.source, code)
         }
     }
+
+    @Test
+    fun caribbeanAndSharjahCalendar2025ObservationsRemainTraceable() {
+        val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        val rows = AirportPassengerCatalog.parse(text).associateBy { it.iataCode }
+        val expected = listOf(
+            Triple("PUJ", 11_013_443L, "https://www.idac.gob.do/es/descarga/34714/?tmstv=1774686313#page=8"),
+            Triple("STI", 2_223_567L, "https://www.idac.gob.do/es/descarga/34714/?tmstv=1774686313#page=8"),
+            Triple("LRM", 252_853L, "https://www.idac.gob.do/es/descarga/34714/?tmstv=1774686313#page=8"),
+            Triple("SJU", 13_643_714L, "https://tourism.pr.gov/wp-content/uploads/2025/09/Passenger-Movement-DIF.pdf#page=1"),
+            Triple("BQN", 685_877L, "https://tourism.pr.gov/wp-content/uploads/2025/09/Passenger-Movement-DIF.pdf#page=1"),
+            Triple("PSE", 201_464L, "https://tourism.pr.gov/wp-content/uploads/2025/09/Passenger-Movement-DIF.pdf#page=1"),
+            Triple("GCM", 1_420_354L, "https://www.caymanairports.com/assets/documents/Jan-Dec2025-1775119516-ubDAUl.pdf#page=13"),
+            Triple("CYB", 121_192L, "https://www.caymanairports.com/assets/documents/2025CKIA-1775119533-hSaLRA.pdf#page=13"),
+            Triple("SHJ", 19_480_000L, "https://www.wam.ae/en/article/byc8spi-sharjah-airport-welcomes-more-than-194-million")
+        )
+        expected.forEach { (code, passengers, source) ->
+            val row = rows.getValue(code)
+            assertEquals(passengers, row.passengers, code)
+            assertEquals(2025, row.year, code)
+            assertEquals(source, row.source, code)
+        }
+    }
 }
