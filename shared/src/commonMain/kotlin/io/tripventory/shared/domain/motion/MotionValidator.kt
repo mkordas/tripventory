@@ -104,6 +104,30 @@ object MotionValidator {
         if (scene is MotionScene.CollectionReveal && scene.particles !in 0..MotionLimits.MAX_PARTICLES) {
             err("$base.particles", MotionErrorCode.OUT_OF_RANGE, "0..${MotionLimits.MAX_PARTICLES}")
         }
+        if (scene is MotionScene.Comparison) {
+            if (!MotionLimits.headlineKeyPattern.matches(scene.methodKey)) {
+                err("$base.methodKey", MotionErrorCode.INVALID_HEADLINE_KEY, "locale key motion.* required")
+            }
+            fun route(startField: String, durationField: String, start: Int, duration: Int) {
+                if (start !in 0 until scene.frames) {
+                    err("$base.$startField", MotionErrorCode.OUT_OF_RANGE, "start 0..${scene.frames - 1}")
+                    return
+                }
+                val remaining = scene.frames - start
+                if (duration < 0 || duration > remaining) {
+                    err("$base.$durationField", MotionErrorCode.OUT_OF_RANGE, "duration 0..$remaining")
+                }
+            }
+            route("leftStart", "leftDuration", scene.leftStart, scene.leftDuration)
+            route("rightStart", "rightDuration", scene.rightStart, scene.rightDuration)
+        }
+        if (scene is MotionScene.FlagGrid) {
+            scene.creditKey?.let { key ->
+                if (!MotionLimits.headlineKeyPattern.matches(key)) {
+                    err("$base.creditKey", MotionErrorCode.INVALID_HEADLINE_KEY, "locale key motion.* required")
+                }
+            }
+        }
 
         val refs = scene.factRefList
         if (spec != null && refs.size !in spec.minFacts..spec.maxFacts) {

@@ -47,6 +47,7 @@ need_digest=false
 need_script_tests=false
 need_screenshot_tests=false
 need_art_registry=false
+need_approved_art=false
 
 while IFS= read -r f; do
   [ -n "$f" ] || continue
@@ -89,6 +90,11 @@ while IFS= read -r f; do
     composeApp/src/jvmMain/*|composeApp/src/jvmTest/*|composeApp/src/commonTest/*)
       need_compose=true
       ;;
+    catalogue-art/places/production/*|composeApp/src/commonMain/composeResources/files/art/*|scripts/check-approved-place-art.py)
+      need_approved_art=true
+      need_compose_art=true
+      need_art_registry=true
+      ;;
     composeApp/src/commonMain/*)
       need_compose=true
       need_wasm=true
@@ -111,7 +117,7 @@ while IFS= read -r f; do
     backend/*)
       need_backend=true
       ;;
-    catalogue-art/places/fixtures/*|catalogue-art/fixtures/*|catalogue-art/manifest.json)
+    catalogue-art/fixtures/*|catalogue-art/manifest.json)
       need_compose_art=true
       need_art_registry=true
       ;;
@@ -139,6 +145,11 @@ if [ "$gradle_modules" -ge 2 ]; then
 fi
 
 steps=()
+if $need_approved_art; then
+  approved_art_check="python3 scripts/check-approved-place-art.py"
+  if ! $use_stdin; then approved_art_check="$approved_art_check --base-ref $mb"; fi
+  steps+=("$approved_art_check")
+fi
 if $need_script_tests; then
   steps+=(
     "bash scripts/test-ci-changes.sh"

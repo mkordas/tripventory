@@ -340,6 +340,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Your travel in numbers").waitFor()
 
         page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#open-flight-editor").clickCompose()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")

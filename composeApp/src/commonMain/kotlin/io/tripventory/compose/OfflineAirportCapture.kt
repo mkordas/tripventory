@@ -41,8 +41,8 @@ internal fun rememberAirportCatalogue(api: FlightApi, preferences: Settings): Ai
  * Background refresh only: starts well after the first screen, is bounded in time so a weak connection never keeps it
  * hanging, fails silently and keeps the previous copy. A 304 makes a repeat run nearly free.
  */
-internal suspend fun AirportOfflineCatalogue.refreshInBackground() {
-    delay(AIRPORT_REFRESH_DELAY_MS)
+internal suspend fun AirportOfflineCatalogue.refreshInBackground(immediate: Boolean = false) {
+    if (!immediate) delay(AIRPORT_REFRESH_DELAY_MS)
     bestEffort { withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { refresh() } }
 }
 

@@ -69,7 +69,7 @@ while IFS= read -r f; do
     catalogue-art/pilot/*)
       add_shard "pilot"
       ;;
-    catalogue-art/fixtures/*)
+    catalogue-art/places/production/*|catalogue-art/fixtures/*|scripts/check-approved-place-art.py)
       add_shard "fixtures/01"
       ;;
     .github/workflows/ci.yml)
