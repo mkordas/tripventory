@@ -107,7 +107,7 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
                                 var open by remember(option.action) { mutableStateOf(false) }
                                 TextButton(
                                     onClick = { focus.clearFocus(force = true); open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                    modifier = Modifier.height(32.dp).testTag("overview-country-definition-which")
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("overview-country-definition-which")
                                 ) {
                                     Text(if (open) strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_HIDE) else strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_SHOW, option.affected.size), style = MaterialTheme.typography.labelMedium)
                                 }
@@ -138,8 +138,8 @@ private fun CountryComparePanel(ui: CountryCompareUi, strings: UiStrings) {
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var open by remember { mutableStateOf(false) }
     TextButton(
-        onClick = { open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-        modifier = Modifier.height(32.dp).testTag("overview-country-compare-toggle")
+        onClick = { focus.clearFocus(force = true); open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+        modifier = Modifier.heightIn(min = 48.dp).testTag("overview-country-compare-toggle")
     ) {
         Text(strings.text(if (open) UiTextWorld.OVERVIEW_COUNT_COMPARE_CLOSE else UiTextWorld.OVERVIEW_COUNT_COMPARE_OPEN), style = MaterialTheme.typography.labelLarge)
     }
