@@ -12,7 +12,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
     fun `user adds a historical road trip by choosing cities in the order visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.locator("#navigation-trips").clickCompose()
+        page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
         page.locator("#trip-mode").clickCompose()
         page.locator("#trip-mode-FERRY").clickCompose()
@@ -41,7 +41,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             else route.resume()
         }
         page.navigate(webBaseUrl)
-        page.locator("#navigation-trips").clickCompose()
+        page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2026-08-01")
         page.fillCompose("Search a place you visited", "Paris")
@@ -61,7 +61,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
     fun `hiking is a selectable mode and is retained for a historical trip`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.locator("#navigation-trips").clickCompose()
+        page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
         page.locator("#trip-mode").clickCompose()
         page.locator("#trip-mode-HIKING").clickCompose()
@@ -78,7 +78,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
     fun `a trip opens on its own page with a map and a shareable summary`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.locator("#navigation-trips").clickCompose()
+        page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
         // Dated far before every other E2E trip: the first-time chip is server-side and counts the whole history.
         page.selectDate("road-trip-dates", "2000-07-01")
@@ -102,7 +102,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
     fun `a trip can be named, and a deleted trip comes back with undo`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.locator("#navigation-trips").clickCompose()
+        page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
         page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
@@ -124,7 +124,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Tag("cross-browser")
     fun `road trip web surface is retrospective only and does not offer GPS recording`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.locator("#navigation-trips").clickCompose()
+        page.locator("#navigation-road_trips").clickCompose()
         page.getByText("GPS capture is available in the Android and iOS apps. Use the web app to add trips you have already taken.").first().waitFor()
         val recordButton = page.getByRole(
             com.microsoft.playwright.options.AriaRole.BUTTON,
@@ -138,7 +138,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
     fun `tab adds the first suggested place and keeps typing in the search field`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.locator("#navigation-trips").clickCompose()
+        page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
         page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("+ Paris · France")).waitFor()

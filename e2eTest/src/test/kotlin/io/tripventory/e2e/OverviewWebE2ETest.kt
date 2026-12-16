@@ -273,7 +273,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT))
 
-        page.locator("#navigation-trips").clickCompose()
+        page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
         page.waitForCondition { page.url().endsWith("#/trips") }
         page.reload()
@@ -424,7 +424,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         warning.waitFor(hidden)
 
         fun reopenOverview() {
-            page.locator("#navigation-trips").clickCompose()
+            page.locator("#navigation-road_trips").clickCompose()
             page.locator("#road-trip-city-search").waitFor()
             page.locator("#navigation-overview").clickCompose()
         }
