@@ -472,8 +472,71 @@ jobs:
             notifications
             nodejs
             yarn
+      - name: Fingerprint production Wasm inputs
+        id: wasm-key
+        shell: bash
+        run: |
+          python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py
+          inputs="$(python3 scripts/ci-wasm-cache-key.py)"
+          runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
+          printf 'key=ci-production-wasm-v1-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
+      - name: Restore exact production Wasm distribution
+        id: wasm-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            composeApp/build/dist/wasmJs/productionExecutable/
+            composeApp/build/ci-wasm-cache-key.txt
+          key: ${{ steps.wasm-key.outputs.key }}
+      - name: Verify restored Wasm distribution
+        id: wasm-reuse
+        shell: bash
+        env:
+          CACHE_HIT: ${{ steps.wasm-cache.outputs.cache-hit }}
+          EXPECTED_KEY: ${{ steps.wasm-key.outputs.key }}
+        run: |
+          dist=composeApp/build/dist/wasmJs/productionExecutable
+          marker=composeApp/build/ci-wasm-cache-key.txt
+          reuse=false
+          if [[ "$CACHE_HIT" == true && -f "$marker" && -s "$dist/index.html" ]] &&
+             [[ "$(cat "$marker")" == "$EXPECTED_KEY" ]] &&
+             [[ -n "$(find "$dist" -type f -name '*.wasm' -size +0c -print -quit)" ]]; then
+            reuse=true
+          else
+            rm -rf "$dist" "$marker"
+          fi
+          printf 'reuse=%s\n' "$reuse" >> "$GITHUB_OUTPUT"
       - name: Build backend JAR, Compose Wasm dist, and E2E test classes
-        run: ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDistribution :e2eTest:testClasses
+        id: web-build
+        shell: bash
+        env:
+          WASM_REUSE: ${{ steps.wasm-reuse.outputs.reuse }}
+          EXPECTED_KEY: ${{ steps.wasm-key.outputs.key }}
+        run: |
+          tasks=(:backend:bootJar :e2eTest:testClasses)
+          if [[ "$WASM_REUSE" != true ]]; then
+            tasks+=(:composeApp:wasmJsBrowserDistribution)
+          fi
+          SECONDS=0
+          ./gradlew --stacktrace "${tasks[@]}"
+          printf 'Production Wasm cache reused: %s; Gradle build: %ss\n' "$WASM_REUSE" "$SECONDS" >> "$GITHUB_STEP_SUMMARY"
+          dist=composeApp/build/dist/wasmJs/productionExecutable
+          test -s "$dist/index.html"
+          test -n "$(find "$dist" -type f -name '*.wasm' -size +0c -print -quit)"
+          cacheable=false
+          if [[ "$WASM_REUSE" != true ]] && git diff --quiet HEAD --; then
+            printf '%s\n' "$EXPECTED_KEY" > composeApp/build/ci-wasm-cache-key.txt
+            cacheable=true
+          fi
+          printf 'cacheable=%s\n' "$cacheable" >> "$GITHUB_OUTPUT"
+      - name: Save production Wasm distribution from main
+        if: steps.web-build.outputs.cacheable == 'true' && steps.wasm-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            composeApp/build/dist/wasmJs/productionExecutable/
+            composeApp/build/ci-wasm-cache-key.txt
+          key: ${{ steps.wasm-key.outputs.key }}
       - name: Record exact production bundle revision
         run: |
           git rev-parse HEAD > "$RUNNER_TEMP/web-e2e-revision.txt"
