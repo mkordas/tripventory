@@ -57,6 +57,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         val cultural = page.locator("#unesco-filter-cultural")
         val natural = page.locator("#unesco-filter-natural")
+        assertEquals(0, cultural.count(), "UNESCO breakdown is collapsed by default")
+        page.locator("#world-set-toggle-unesco-heritage").clickComposeInMainList()
         page.waitForCondition {
             val first = cultural.boundingBox() ?: return@waitForCondition false
             val second = natural.boundingBox() ?: return@waitForCondition false
@@ -816,9 +818,63 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-flag-IT").clickCompose()
         page.locator("#overview-country-definition").waitFor()
         val savedBefore = page.locator("#overview-country-counted").innerText()
-
+        val factsToggle = page.locator("#overview-country-facts-toggle")
+        val facts = page.locator("#overview-country-facts-toggle-content")
+        assertEquals(0, facts.count(), "Secondary country facts start collapsed")
+        val card = page.locator("#overview-country-panel")
+        val hover = page.locator("#overview-flag-hover-name")
+        assertTrue(hover.count() == 0 || !hover.innerText().contains("Italy"), "Selected flag must not repeat the card identity")
+        fun frameCountryCard(bottomInset: Double) {
+            factsToggle.scrollComposeIntoView(bottomInset)
+            card.scrollComposeIntoView(bottomInset)
+            val title = checkNotNull(page.locator("#overview-country-name").boundingBox())
+            val bottom = checkNotNull(factsToggle.boundingBox())
+            assertTrue(title.y >= 0 && bottom.y + bottom.height <= checkNotNull(page.viewportSize()).height - bottomInset,
+                "Country screenshot must include both identity and the final disclosure")
+        }
+        if (evidenceRequested("country-card-summary-wide")) {
+            frameCountryCard(10.0)
+            captureEvidence("country-card-summary-wide")
+        }
+        if (evidenceRequested("country-card-summary-phone")) {
+            val wide = checkNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            frameCountryCard(160.0)
+            captureEvidence("country-card-summary-phone")
+            page.setViewportSize(wide.width, wide.height)
+        }
+        factsToggle.clickComposeInMainList()
+        facts.waitFor()
+        factsToggle.clickComposeInMainList()
+        facts.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertEquals(0, page.locator("#overview-country-compare-toggle").count(), "Definition tools start collapsed")
+        val definitionToggle = page.locator("#overview-country-definition-toggle")
+        val definitionContent = page.locator("#overview-country-definition-toggle-content")
+        // A DOM .focus() on the semantics overlay does not establish Compose canvas focus.
+        // Establish focus via a real pointer activation, then exercise the actual keyboard
+        // behavior without moving focus programmatically between keys.
+        definitionToggle.clickComposeInMainList()
+        definitionContent.waitFor()
+        page.keyboard().press("Space")
+        definitionContent.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.keyboard().press("Enter")
+        definitionContent.waitFor()
+        // Italy has no quick definition switches: Tab must enter the read-only comparison.
+        assertEquals(0, definitionContent.locator("[id^='overview-country-definition-']").count(),
+            "Keyboard fixture must have only the comparison action")
+        page.keyboard().press("Tab")
+        page.keyboard().press("Enter")
+        val compare = page.locator("#overview-country-compare")
+        compare.waitFor()
+        page.keyboard().press("Space")
+        compare.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.keyboard().press("Shift+Tab")
+        page.keyboard().press("Space")
+        definitionContent.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.keyboard().press("Enter")
+        definitionContent.waitFor()
         page.locator("#overview-country-compare-toggle").clickComposeInMainList()
-        page.locator("#overview-country-compare").waitFor()
+        compare.waitFor()
         assertEquals(0, page.locator("#overview-country-compare-unavailable").count())
         page.locator("#overview-country-compare-saved").waitFor()
         page.locator("#overview-country-compare-other").waitFor()

@@ -64,6 +64,67 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `rarest airport keeps visit state visible while collector details are disclosed`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-header").waitFor()
+        assertEquals(0, page.locator("#origin-airport-field").count(), "History opens without the flight editor")
+        page.locator("#flight-airport-tools").clickCompose()
+        assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
+        // Scroll the actual main-list gutter, not the map or any nested scrolling surface.
+        // The large AirportInsights item is composed lazily; its catalogue can arrive asynchronously.
+        val list = page.locator("#main-scroll-list")
+        list.waitFor()
+        val panel = page.locator("#rarest-visited-airports")
+        val toggle = page.locator("#rarest-airport-details-KRK")
+        for (step in 0 until 24) {
+            if (panel.count() > 0) break
+            val bounds = checkNotNull(list.boundingBox())
+            page.mouse().move(bounds.x + 12.0, bounds.y + bounds.height / 2.0)
+            page.mouse().wheel(0.0, bounds.height * 0.4)
+            try {
+                panel.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED).setTimeout(500.0))
+                break
+            } catch (_: TimeoutError) {
+                // Let the lazy list compose after each wheel step instead of overscrolling.
+            }
+        }
+        panel.waitFor()
+        toggle.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        val state = page.locator("#airport-collector-state-KRK")
+        val counts = page.locator("#rarest-airport-counts-KRK")
+        state.waitFor()
+        assertEquals("Visited by air", state.innerText())
+        assertEquals(0, counts.count(), "Detailed counters start collapsed")
+        val card = panel.locator("#airport-card-KRK")
+        val methodToggle = page.locator("#rarest-airport-method-toggle")
+        val method = page.locator("#rarest-airport-method")
+        assertEquals(0, method.count(), "Ranking explanation starts collapsed")
+        methodToggle.clickComposeInMainList()
+        method.waitFor()
+        methodToggle.clickComposeInMainList()
+        method.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        if (evidenceRequested("rarest-airport-summary-phone")) {
+            card.scrollComposeInMainList()
+            captureEvidence("rarest-airport-summary-phone")
+        }
+        toggle.clickComposeInMainList()
+        counts.waitFor()
+        assertEquals(1, state.count(), "Expansion must not duplicate collector state")
+        assertTrue(counts.innerText().contains("Take-offs 1"))
+        if (evidenceRequested("rarest-airport-expanded-phone")) {
+            card.scrollComposeInMainList()
+            captureEvidence("rarest-airport-expanded-phone")
+        }
+        toggle.clickComposeInMainList()
+        counts.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        state.waitFor()
+        assertEquals("Visited by air", state.innerText())
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("polish")
     @Tag("mobile")
     fun `Polish flight detail has readable labels and header capture`() = withFailureArtifact {
