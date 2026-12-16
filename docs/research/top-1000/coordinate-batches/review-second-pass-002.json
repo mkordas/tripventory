@@ -1,0 +1,1395 @@
+{
+  "schema_version": 1,
+  "phase": "second-pass",
+  "batch_id": "002",
+  "decisions": {
+    "addu-atoll-british-loyalty-wreck": {
+      "status": "HELD",
+      "reason": "Addu lagoon coordinate does not locate the named British Loyalty wreck.",
+      "scope": "Addu Atoll British Loyalty Wreck",
+      "source": "https://mapcarta.com/14910678",
+      "first_pass": "batch-001"
+    },
+    "ahaggar-mountains": {
+      "status": "SOURCE_POINT",
+      "reason": "Representative Ahaggar mountain-range position, not a town.",
+      "scope": "Ahaggar Mountains",
+      "source": "https://en.wikipedia.org/?curid=552593",
+      "latitude": 23.288889,
+      "longitude": 5.533611,
+      "first_pass": "batch-001"
+    },
+    "akamas-blue-lagoon": {
+      "status": "SOURCE_POINT",
+      "reason": "Official guide’s Blue Lagoon marker, explicitly distinguished from Fontana Amorosa and the peninsula centroid.",
+      "scope": "Akamas Blue Lagoon",
+      "source": "https://visitcyprus.com/wp-content/uploads/files/CYPRUS_DIVE_SITES.pdf#page=19",
+      "latitude": 35.082731,
+      "longitude": 32.307472,
+      "first_pass": "batch-001"
+    },
+    "alkefjellet-bird-cliffs": {
+      "status": "SOURCE_POINT",
+      "reason": "Gazetteered Alkefjellet cliff, not mountain-summit point or seasonal bird observation.",
+      "scope": "Alkefjellet Bird Cliffs",
+      "source": "https://mapcarta.com/17809956",
+      "latitude": 79.57854,
+      "longitude": 18.51016,
+      "first_pass": "batch-001"
+    },
+    "alleppey-backwaters": {
+      "status": "HELD",
+      "reason": "Need independently designated Alappuzha backwater feature. Neither entire Kerala network nor a single business marker identifies it.",
+      "scope": "Alleppey Backwaters",
+      "source": "https://mapcarta.com/N13591852404",
+      "first_pass": "batch-001"
+    },
+    "alpe-di-siusi": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Seiser Alm alpine meadow/plateau, not the cableway.",
+      "scope": "Alpe di Siusi",
+      "source": "https://en.wikipedia.org/?curid=22068083",
+      "latitude": 46.541111,
+      "longitude": 11.644719,
+      "first_pass": "batch-001"
+    },
+    "altai-tavan-bogd": {
+      "status": "HELD",
+      "reason": "National park and Tavan Bogd mountain massif have different scopes and pins. Nomination must distinguish them before pin reuse.",
+      "scope": "Altai Tavan Bogd",
+      "source": "https://en.wikipedia.org/wiki/Altai_Tavan_Bogd_National_Park",
+      "first_pass": "batch-001"
+    },
+    "amboseli-observation-hill": {
+      "status": "SOURCE_POINT",
+      "reason": "Mapped Observation Hill viewpoint within Amboseli, not broader park marker.",
+      "scope": "Observation Hill, Amboseli",
+      "source": "https://www.openstreetmap.org/node/611260685",
+      "latitude": -2.67214,
+      "longitude": 37.23826,
+      "first_pass": "batch-001"
+    },
+    "anakao": {
+      "status": "HELD",
+      "reason": "Municipality/census point does not independently establish the intended coastal attraction.",
+      "scope": "Anakao",
+      "source": "https://en.wikipedia.org/wiki/Anakao",
+      "first_pass": "batch-001"
+    },
+    "anavilhanas-archipelago": {
+      "status": "SOURCE_POINT",
+      "reason": "References the named river archipelago rather than the wider national park.",
+      "scope": "Anavilhanas Archipelago",
+      "source": "https://mapcarta.com/19676346",
+      "latitude": -2.7,
+      "longitude": -60.75,
+      "first_pass": "batch-001"
+    },
+    "andaman-radhanagar-beach": {
+      "status": "SOURCE_POINT",
+      "reason": "Radhanagar beach on Havelock/Swaraj Dweep, not R(am)anagar beach namesake.",
+      "scope": "Andaman Radhanagar Beach",
+      "source": "https://en.wikipedia.org/?curid=48381681",
+      "latitude": 11.982,
+      "longitude": 92.964,
+      "first_pass": "batch-001"
+    },
+    "andros-blue-holes": {
+      "status": "HELD",
+      "reason": "Andros-wide blue holes include individually named sites outside the bounded park. No record-level evidence the park is the intended extent.",
+      "scope": "Andros Blue Holes",
+      "source": "https://en.wikipedia.org/wiki/Blue_Holes_National_Park",
+      "first_pass": "batch-001"
+    },
+    "anegada-horseshoe-reef": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Horse Shoe Reef shoal off Anegada, not the similarly named hotel or a specific dive route.",
+      "scope": "Anegada Horseshoe Reef",
+      "source": "https://mapcarta.com/19500850",
+      "latitude": 18.66667,
+      "longitude": -64.2,
+      "first_pass": "batch-001"
+    },
+    "anse-chastanet-reef": {
+      "status": "SOURCE_POINT",
+      "reason": "NOAA archived field survey’s explicitly named Anse Chastanet reef point; not the beach, resort or a navigation instruction.",
+      "scope": "Anse Chastanet Reef",
+      "source": "https://repository.library.noaa.gov/view/noaa/24845/noaa_24845_DS1.pdf#page=4",
+      "latitude": 13.863567,
+      "longitude": -61.079583,
+      "first_pass": "batch-001"
+    },
+    "anse-dufour": {
+      "status": "SOURCE_POINT",
+      "reason": "Beach at Les Anses-d’Arlet, explicitly not the Le Prêcheur namesake.",
+      "scope": "Anse Dufour",
+      "source": "https://bord-de-mer.com/annuaire/fiche/anse-dufour/",
+      "latitude": 14.52582,
+      "longitude": -61.08959,
+      "first_pass": "batch-001"
+    },
+    "anse-noire": {
+      "status": "HELD",
+      "reason": "There are multiple similarly named bays. Official site confirms Les Anses-d'Arlet, but extracted GeoNames cove was the wrong part of the island.",
+      "scope": "Anse Noire",
+      "source": "https://www.martinique.org/en/things-to-do/public-natural-sites/anse-noire",
+      "first_pass": "batch-001"
+    },
+    "aparados-da-serra-itaimbezinho": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Cânion Itaimbezinho map feature rather than Aparados da Serra park or Itaimbezinho village.",
+      "scope": "Aparados da Serra Itaimbezinho",
+      "source": "https://www.openstreetmap.org/node/2694805995",
+      "latitude": -29.16457,
+      "longitude": -50.09294,
+      "first_pass": "batch-001"
+    },
+    "apo-reef-natural-park": {
+      "status": "SOURCE_POINT",
+      "reason": "Representative mapped natural park footprint rather than the smaller reef or Apo Island in Negros.",
+      "scope": "Apo Reef Natural Park",
+      "source": "https://www.openstreetmap.org/way/181365709",
+      "latitude": 12.6714,
+      "longitude": 120.4792,
+      "first_pass": "batch-001"
+    },
+    "aqaba-coral-reef": {
+      "status": "HELD",
+      "reason": "Reserve/coral reefs and property boundaries need explicit scope reconciliation; do not copy a recreational dive pin or a regional center.",
+      "scope": "Aqaba Coral Reef",
+      "source": "https://whc.unesco.org/en/list/1742/",
+      "first_pass": "batch-001"
+    },
+    "aral-sea-ship-cemetery": {
+      "status": "SOURCE_POINT",
+      "reason": "Regional tourism authority pin for the Muynak ship graveyard site, not the present coast.",
+      "scope": "Aral Sea Ship Cemetery",
+      "source": "https://karakalpakstan.travel/media-and-resources/media-and-resources-62/?setlang=fr",
+      "latitude": 43.790139,
+      "longitude": 59.033972,
+      "first_pass": "batch-001"
+    },
+    "ari-atoll-whale-shark-waters": {
+      "status": "HELD",
+      "reason": "Seasonal/mobile offshore activity; do not use atoll town, hotel, or speculative whale-shark point.",
+      "scope": "Ari Atoll Whale Shark Waters",
+      "first_pass": "batch-001"
+    },
+    "arslanbob-walnut-forest": {
+      "status": "HELD",
+      "reason": "Named walnut forest is outside the village center; no corroborated representative forest/visitor site.",
+      "scope": "Arslanbob Walnut Forest",
+      "source": "https://en.wikipedia.org/wiki/Arslanbob",
+      "first_pass": "batch-001"
+    },
+    "aso-nakadake-crater": {
+      "status": "HELD",
+      "reason": "Nakadake summit, overall Aso caldera and public active crater footprint are separate locations. Preserve the crater-specific scope.",
+      "scope": "Aso Nakadake Crater",
+      "source": "https://www.japan.travel/en/experiences-in-japan/779/",
+      "first_pass": "batch-001"
+    },
+    "atauro-island-coral-reefs": {
+      "status": "HELD",
+      "reason": "Dispersed reefs are not the island/municipality center; requires a bounded reef area or specific reef.",
+      "scope": "Atauro Island Coral Reefs",
+      "source": "https://timor-leste.conservation.org/projects/northern-marine-conservation-blue-economy",
+      "first_pass": "batch-001"
+    },
+    "avakas-gorge": {
+      "status": "SOURCE_POINT",
+      "reason": "Mapped gorge point, preserving distinction from Akamas peninsula and upstream trail entrance.",
+      "scope": "Avakas Gorge",
+      "source": "https://mapcarta.com/Avakas_Gorge",
+      "latitude": 34.9246,
+      "longitude": 32.3463,
+      "first_pass": "batch-001"
+    },
+    "awaza-caspian-coast": {
+      "status": "HELD",
+      "reason": "The district marker is not a verified point for its coast.",
+      "scope": "Awaza Caspian Coast",
+      "source": "https://en.wikipedia.org/wiki/Awaza",
+      "first_pass": "batch-001"
+    },
+    "ayo-rock-formations": {
+      "status": "SOURCE_POINT",
+      "reason": "Specific Ayo rock site footprint, not Casibari or the Ayo settlement.",
+      "scope": "Ayo Rock Formations",
+      "source": "https://www.openstreetmap.org/way/43109643",
+      "latitude": 12.53221,
+      "longitude": -69.97199,
+      "first_pass": "batch-001"
+    },
+    "bacalar-lagoon": {
+      "status": "SOURCE_POINT",
+      "reason": "Representative location for the lagoon itself, not Bacalar town.",
+      "scope": "Bacalar Lagoon",
+      "source": "https://en.wikipedia.org/?curid=40820252",
+      "latitude": 18.75,
+      "longitude": -88.315,
+      "first_pass": "batch-001"
+    },
+    "badab-e-surt-terraces": {
+      "status": "SOURCE_POINT",
+      "reason": "Specific named travertine terraces, not the wider region.",
+      "scope": "Badab-e Surt Terraces",
+      "source": "https://en.wikipedia.org/?curid=29962900",
+      "latitude": 36.354722,
+      "longitude": 53.856389,
+      "first_pass": "batch-001"
+    },
+    "banaue-rice-terraces": {
+      "status": "SOURCE_POINT",
+      "reason": "Banaue Main Viewpoint, not a whole-terraces or UNESCO serial-property marker. The UNESCO tentative-list extension names Viewpoint in Central Banaue separately from inscribed Batad. The prior 1.5 km apparent pair was an artifact of the displaced Batad reference.",
+      "scope": "Banaue Rice Terraces Viewpoint",
+      "source": "https://www.openstreetmap.org/node/2251421239",
+      "latitude": 16.93547,
+      "longitude": 121.05731,
+      "first_pass": "batch-001",
+      "scope_source": "https://whc.unesco.org/en/tentativelists/6721/"
+    },
+    "bangweulu-wetlands": {
+      "status": "SOURCE_POINT",
+      "reason": "Representative wetland protected area, not Lake Bangweulu itself.",
+      "scope": "Bangweulu Wetlands",
+      "source": "https://en.wikipedia.org/?curid=3158291",
+      "latitude": -11.6,
+      "longitude": 30.083333,
+      "first_pass": "batch-001"
+    },
+    "barbuda-pink-sand-beach": {
+      "status": "HELD",
+      "reason": "The record does not distinguish an officially named pink-sand beach from generic stretches of Barbuda shoreline.",
+      "scope": "Barbuda Pink Sand Beach",
+      "first_pass": "batch-001"
+    },
+    "bassin-bleu": {
+      "status": "SOURCE_POINT",
+      "reason": "Named cascade/pools at Jacmel, not the commune of the same name elsewhere.",
+      "scope": "Bassin Bleu",
+      "source": "https://en.wikipedia.org/wiki/Bassin_Bleu_%28Jacmel%29",
+      "latitude": 18.2342,
+      "longitude": -72.5881,
+      "first_pass": "batch-001"
+    },
+    "batanes-rolling-hills": {
+      "status": "SOURCE_POINT",
+      "reason": "Public Vayang Rolling Hills viewpoint in Basco, the named attraction in Batanes; not the regional centroid.",
+      "scope": "Batanes Rolling Hills",
+      "source": "https://www.openstreetmap.org/node/2638592461",
+      "latitude": 20.46524,
+      "longitude": 121.96374,
+      "first_pass": "batch-001"
+    },
+    "bathsheba-beach": {
+      "status": "SOURCE_POINT",
+      "reason": "Beach listing in Saint Joseph; not the Bathsheba town marker.",
+      "scope": "Bathsheba Beach",
+      "source": "https://en.wikipedia.org/wiki/List_of_beaches_in_Barbados",
+      "latitude": 13.214404,
+      "longitude": -59.523035,
+      "first_pass": "batch-001"
+    },
+    "bavella-needles": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Corsican Aiguilles massif, not the nearby road pass.",
+      "scope": "Bavella Needles",
+      "source": "https://fr.wikipedia.org/?curid=1557576",
+      "latitude": 41.81528,
+      "longitude": 9.2175,
+      "first_pass": "batch-001"
+    },
+    "bay-of-fundy-burntcoat-head": {
+      "status": "SOURCE_POINT",
+      "reason": "Canadian Hydrographic Service shoreline point specifically named Burntcoat Head, not the inland hamlet.",
+      "scope": "Bay of Fundy Burntcoat Head",
+      "source": "https://www.tides.gc.ca/en/stations/00270/",
+      "latitude": 45.311475,
+      "longitude": -63.805688,
+      "first_pass": "batch-001"
+    },
+    "bay-of-islands-hole-in-the-rock": {
+      "status": "SOURCE_POINT",
+      "reason": "Named natural arch within Motukōkako, not the parent island’s coarse coordinate.",
+      "scope": "Motukōkako (Hole in the Rock)",
+      "source": "https://www.openstreetmap.org/node/1225316470",
+      "latitude": -35.16566,
+      "longitude": 174.33906,
+      "first_pass": "batch-001"
+    },
+    "bay-of-pigs-punta-perdiz": {
+      "status": "HELD",
+      "reason": "Recreational sources differ by kilometers; authoritative geosite / named shore footprint not yet reconciled.",
+      "scope": "Bay of Pigs Punta Perdiz",
+      "source": "https://www.cibercuba.com/s/gacetaoficial/resolucion-31-de-2022-de-ministerio-de-energia-y-minas",
+      "first_pass": "batch-001"
+    },
+    "beagle-channel": {
+      "status": "HELD",
+      "reason": "International strait; need an Argentina-only visitor anchor or an explicit shared-landscape scope, not a unilateral water marker.",
+      "scope": "Beagle Channel",
+      "source": "https://en.wikipedia.org/wiki/Beagle_Channel",
+      "first_pass": "batch-001"
+    },
+    "beqa-lagoon": {
+      "status": "HELD",
+      "reason": "No independently corroborated named lagoon point; the island and various diving points are not interchangeable.",
+      "scope": "Beqa Lagoon",
+      "first_pass": "batch-001"
+    },
+    "besseggen-ridge": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Besseggen ridge, not just the adjacent lake.",
+      "scope": "Besseggen Ridge",
+      "source": "https://en.wikipedia.org/?curid=9950269",
+      "latitude": 61.50422,
+      "longitude": 8.73196,
+      "first_pass": "batch-001"
+    },
+    "bhedaghat-marble-rocks": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Marble Rocks gorge on the Narmada near Bhedaghat.",
+      "scope": "Bhedaghat Marble Rocks",
+      "source": "https://en.wikipedia.org/?curid=2109955",
+      "latitude": 23.1312,
+      "longitude": 79.7965,
+      "first_pass": "batch-001"
+    },
+    "big-bend-santa-elena-canyon": {
+      "status": "HELD",
+      "reason": "NPS distinguishes overlook, exhibit, and trailhead. Printed coordinate found for trailhead only; do not copy it to overlook.",
+      "scope": "Santa Elena Canyon Overlook",
+      "source": "https://www.nps.gov/places/santa-elena-canyon-overlook.htm",
+      "first_pass": "batch-001"
+    },
+    "bigipan-nature-reserve": {
+      "status": "SOURCE_POINT",
+      "reason": "Published representative center of the Bigi Pan Key Biodiversity Area/management area, not simply the lake or settlement.",
+      "scope": "Bigipan Nature Reserve",
+      "source": "https://www.keybiodiversityareas.org/en/site/factsheet/23529",
+      "latitude": 5.9483,
+      "longitude": -56.7538,
+      "first_pass": "batch-001"
+    },
+    "bimini-sapona-wreck": {
+      "status": "SOURCE_POINT",
+      "reason": "Published wreck site of SS Sapona, not a general Bimini marker.",
+      "scope": "Bimini Sapona Wreck",
+      "source": "https://en.wikipedia.org/?curid=8814706",
+      "latitude": 25.650667,
+      "longitude": -79.293217,
+      "first_pass": "batch-001"
+    },
+    "bioluminescent-bay-grand-cayman": {
+      "status": "HELD",
+      "reason": "Marine zone and tourism operation markers need scope reconciliation with the bay itself.",
+      "scope": "Bioluminescent Bay Grand Cayman",
+      "source": "https://caymanport.com/wp-content/uploads/PortRegs%282025_Revision%29%28LG12S4%29.pdf#page=74",
+      "first_pass": "batch-001"
+    },
+    "biotopo-del-quetzal": {
+      "status": "SOURCE_POINT",
+      "reason": "Recognized protected area Biotopo del Quetzal, not an arbitrary quetzal observation.",
+      "scope": "Biotopo del Quetzal",
+      "source": "https://es.wikipedia.org/?curid=7999731",
+      "latitude": 15.1911,
+      "longitude": -90.233,
+      "first_pass": "batch-001"
+    },
+    "bisti-de-na-zin-wilderness": {
+      "status": "SOURCE_POINT",
+      "reason": "Representative named Bisti/De-Na-Zin Wilderness, not another badlands.",
+      "scope": "Bisti De-Na-Zin Wilderness",
+      "source": "https://en.wikipedia.org/?curid=16772852",
+      "latitude": 36.304444,
+      "longitude": -108.118056,
+      "first_pass": "batch-001"
+    },
+    "black-river-morass": {
+      "status": "HELD",
+      "reason": "Need named Lower/Upper Morass identity or explicitly bounded whole wetland; not Black River town.",
+      "scope": "Black River Morass",
+      "first_pass": "batch-001"
+    },
+    "bloody-bay-wall-little-cayman": {
+      "status": "HELD",
+      "reason": "Underwater wall feature and marine park footprint do not share an interchangeable representative point.",
+      "scope": "Bloody Bay Wall Little Cayman",
+      "first_pass": "batch-001"
+    },
+    "blue-cave-bisevo": {
+      "status": "HELD",
+      "reason": "Article pin is rounded to island scale; precise cave mouth not independently corroborated in this pass.",
+      "scope": "Blue Cave Biševo",
+      "source": "https://en.wikipedia.org/wiki/Blue_Grotto_%28Bi%C5%A1evo%29",
+      "first_pass": "batch-001"
+    },
+    "blue-corner": {
+      "status": "SOURCE_POINT",
+      "reason": "Stable named Blue Corner geosite distinct from other Palau dive features; not a navigation instruction.",
+      "scope": "Blue Corner",
+      "source": "https://en.wikipedia.org/?curid=64042108",
+      "latitude": 7.133611,
+      "longitude": 134.220278,
+      "first_pass": "batch-001",
+      "scope_source": "https://coralreefpalau.org/wp-content/uploads/2017/04/Colin-PL-2009-Marine-Environments-of-Palau.pdf#page=39"
+    },
+    "blue-grotto-malta": {
+      "status": "HELD",
+      "reason": "Rounded cave-system pin and boat departure point do not identify the arch.",
+      "scope": "Blue Grotto Malta",
+      "source": "https://en.wikipedia.org/wiki/Blue_Grotto_%28Malta%29",
+      "first_pass": "batch-001"
+    },
+    "blue-hole-dahab": {
+      "status": "HELD",
+      "reason": "Exact entity identified but no reliably sourced sinkhole coordinate collected.",
+      "scope": "Blue Hole Dahab",
+      "source": "https://en.wikipedia.org/wiki/Blue_Hole_%28Red_Sea%29",
+      "first_pass": "batch-001"
+    },
+    "blue-hole-ocho-rios": {
+      "status": "SOURCE_POINT",
+      "reason": "Island Gully Falls swimming and waterfall attraction near Ocho Rios; excludes the much further town/coarse listing coordinate.",
+      "scope": "Blue Hole Ocho Rios",
+      "source": "https://www.openstreetmap.org/node/7004450649",
+      "latitude": 18.36322,
+      "longitude": -77.0485,
+      "first_pass": "batch-001"
+    },
+    "blue-holes-palau": {
+      "status": "SOURCE_POINT",
+      "reason": "Fixed publicly named Blue Holes feature, not the Blue Corner point.",
+      "scope": "Blue Holes Palau",
+      "source": "https://www.openstreetmap.org/node/5042664345",
+      "latitude": 7.1372,
+      "longitude": 134.22256,
+      "first_pass": "batch-001",
+      "scope_source": "https://coralreefpalau.org/wp-content/uploads/2017/04/Colin-PL-2009-Marine-Environments-of-Palau.pdf#page=39"
+    },
+    "blue-mountains-peak": {
+      "status": "HELD",
+      "reason": "Highest named Blue Mountain summit rather than the park centroid. Within 100 m of an existing coordinate; identity must be adjudicated before accepting an overlapping point.",
+      "scope": "Blue Mountains Peak",
+      "source": "https://en.wikipedia.org/?curid=4446010",
+      "candidate": [
+        "18.04666667",
+        "-76.57916667"
+      ],
+      "close_evidence": [
+        {
+          "id": "achievement:jamaica/blue-mountain-peak",
+          "distance_m": 5.11
+        }
+      ],
+      "first_pass": "batch-001"
+    },
+    "blue-mountains-three-sisters": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Katoomba rock formation, verified against NSW official attraction identity; not Echo Point lookout.",
+      "scope": "Blue Mountains Three Sisters",
+      "source": "https://en.wikipedia.org/wiki/Three_Sisters_%28Australia%29",
+      "latitude": -33.73556,
+      "longitude": 150.31444,
+      "first_pass": "batch-001"
+    },
+    "blue-river-provincial-park": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Parc provincial de la Rivière Bleue in New Caledonia, not a nearby river by itself.",
+      "scope": "Blue River Provincial Park",
+      "source": "https://en.wikipedia.org/?curid=47754063",
+      "latitude": -22.108889,
+      "longitude": 166.66,
+      "first_pass": "batch-001"
+    },
+    "bocas-del-toro": {
+      "status": "SOURCE_POINT",
+      "reason": "Representative location of the archipelago rather than Bocas town.",
+      "scope": "Bocas del Toro",
+      "source": "https://en.wikipedia.org/?curid=23223784",
+      "latitude": 9.261752,
+      "longitude": -82.151281,
+      "first_pass": "batch-001"
+    },
+    "bonaire-salt-pans": {
+      "status": "HELD",
+      "reason": "Aggregates large salt works and Pekelmeer; do not use lake or tourist-pier point without confirming scope.",
+      "scope": "Bonaire Salt Pans",
+      "first_pass": "batch-001"
+    },
+    "bonaventure-island-gannet-colony": {
+      "status": "SOURCE_POINT",
+      "reason": "Published representative Bonaventure colony location rather than island centroid; public park visitor attraction.",
+      "scope": "Bonaventure Island Gannet Colony",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13613985/",
+      "latitude": 48.4943,
+      "longitude": -64.1608,
+      "first_pass": "batch-001"
+    },
+    "bonito-rio-da-prata": {
+      "status": "HELD",
+      "reason": "Prata river, managed floating excursion and eponymous valley have different points.",
+      "scope": "Bonito Rio da Prata",
+      "first_pass": "batch-001"
+    },
+    "bora-bora-matira-beach": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Matira beach footprint, not the peninsula’s road junction or the island center.",
+      "scope": "Matira Beach",
+      "source": "https://www.openstreetmap.org/way/96471663",
+      "latitude": -16.53763,
+      "longitude": -151.74204,
+      "first_pass": "batch-002"
+    },
+    "boracay-white-beach": {
+      "status": "HELD",
+      "reason": "Official map shows long multi-station beach, while third-party markers differ substantially; no appropriate representative point verified from beach geometry.",
+      "scope": "Boracay White Beach",
+      "source": "https://www.tpb.gov.ph/wp-content/uploads/2023/10/Boracay-Map.pdf#page=1",
+      "first_pass": "batch-002"
+    },
+    "brandberg-white-lady": {
+      "status": "SOURCE_POINT",
+      "reason": "Exact mapped White Lady public rock-art site, not Brandberg summit or trail start.",
+      "scope": "Brandberg White Lady",
+      "source": "https://www.openstreetmap.org/node/261715610",
+      "latitude": -21.11062,
+      "longitude": 14.66266,
+      "first_pass": "batch-002"
+    },
+    "briksdal-glacier": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Briksdalsbreen glacier outlet rather than the Jostedalsbreen ice cap.",
+      "scope": "Briksdal Glacier",
+      "source": "https://en.wikipedia.org/?curid=8809638",
+      "latitude": 61.665833,
+      "longitude": 6.89,
+      "first_pass": "batch-002"
+    },
+    "bryce-canyon-amphitheatre": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Bryce Amphitheater geographic area, rather than entire park or a single lookout.",
+      "scope": "Bryce Canyon Amphitheatre",
+      "source": "https://www.geonames.org/5535937/bryce-amphitheater.html",
+      "latitude": 37.62637,
+      "longitude": -112.15075,
+      "first_pass": "batch-002"
+    },
+    "buck-island-reef-national-monument": {
+      "status": "HELD",
+      "reason": "Existing candidate-only alias Buck Island Reef requires explicit identity review before authorizing a second or shared marker.",
+      "scope": "Buck Island Reef National Monument",
+      "source": "https://www.nps.gov/buis/planyourvisit/know-before-you-go.htm",
+      "first_pass": "batch-002"
+    },
+    "bukit-lawang": {
+      "status": "HELD",
+      "reason": "Pin mixes village and sanctuary; should establish intended public visitable natural footprint.",
+      "scope": "Bukit Lawang",
+      "source": "https://en.wikipedia.org/wiki/Bukit_Lawang",
+      "first_pass": "batch-002"
+    },
+    "buracona-blue-eye": {
+      "status": "HELD",
+      "reason": "Article pin describes Buracona bay, not the small Blue Eye cave; no exact cave corroboration.",
+      "scope": "Buracona Blue Eye",
+      "source": "https://www.buracona.com/en/",
+      "first_pass": "batch-002"
+    },
+    "burren-poulnabrone-dolmen": {
+      "status": "SOURCE_POINT",
+      "reason": "Named built dolmen, not a generalized Burren landscape point.",
+      "scope": "Burren Poulnabrone Dolmen",
+      "source": "https://en.wikipedia.org/?curid=4300577",
+      "latitude": 53.04869,
+      "longitude": -9.140021,
+      "first_pass": "batch-002"
+    },
+    "cabo-polonio": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Cabo Polonio publicly visited settlement on the peninsula, not the National Park extent.",
+      "scope": "Cabo Polonio",
+      "source": "https://en.wikipedia.org/?curid=4155835",
+      "latitude": -34.3975,
+      "longitude": -53.789167,
+      "first_pass": "batch-002"
+    },
+    "cabo-rojo-los-morrillos": {
+      "status": "HELD",
+      "reason": "Distinguish Los Morrillos headland, lighthouse building, and adjacent photo point before acceptance.",
+      "scope": "Cabo Rojo Los Morrillos",
+      "source": "https://en.wikipedia.org/wiki/Los_Morrillos_%28Cabo_Rojo%29",
+      "first_pass": "batch-002"
+    },
+    "cabot-trail": {
+      "status": "HELD",
+      "reason": "Multi-stop historic highway loop has no designated one-point visit proxy.",
+      "scope": "Cabot Trail",
+      "source": "https://parks.canada.ca/voyage-travel/region/atl/itin/itin3",
+      "first_pass": "batch-002"
+    },
+    "cadini-di-misurina": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Cadini di Misurina mountain group rather than the surrounding Dolomites.",
+      "scope": "Cadini di Misurina",
+      "source": "https://en.wikipedia.org/?curid=61475555",
+      "latitude": 46.583288,
+      "longitude": 12.191391,
+      "first_pass": "batch-002"
+    },
+    "calanque-d-en-vau": {
+      "status": "SOURCE_POINT",
+      "reason": "Named French coastal calanque, not unrelated Calanques National Park anchor.",
+      "scope": "Calanque d'En-Vau",
+      "source": "https://fr.wikipedia.org/?curid=951281",
+      "latitude": 43.200548,
+      "longitude": 5.502157,
+      "first_pass": "batch-002"
+    },
+    "cameron-highlands-tea-plantations": {
+      "status": "HELD",
+      "reason": "Multiple independent estates; general Cameron Highlands district point is not a plantation.",
+      "scope": "Cameron Highlands Tea Plantations",
+      "source": "https://en.wikipedia.org/wiki/Cameron_Highlands",
+      "first_pass": "batch-002"
+    },
+    "canaima-lagoon": {
+      "status": "SOURCE_POINT",
+      "reason": "Specific named lagoon below the falls, not broad Canaima property or river access.",
+      "scope": "Canaima Lagoon",
+      "source": "https://es.wikipedia.org/wiki/Laguna_de_Canaima",
+      "latitude": 6.246694,
+      "longitude": -62.850722,
+      "first_pass": "batch-002"
+    },
+    "candy-cane-mountains-khizi": {
+      "status": "SOURCE_POINT",
+      "reason": "Named striped Khizi mountain landscape site; tourism authority confirms the distinct locality.",
+      "scope": "Candy Cane Mountains Khizi",
+      "source": "https://www.openstreetmap.org/node/4784210892",
+      "latitude": 40.87734,
+      "longitude": 49.1971,
+      "first_pass": "batch-002"
+    },
+    "cannon-beach-haystack-rock": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Oregon coastal stack off Cannon Beach, not another Haystack Rock.",
+      "scope": "Cannon Beach Haystack Rock",
+      "source": "https://en.wikipedia.org/?curid=1301080",
+      "latitude": 45.884444,
+      "longitude": -123.968056,
+      "first_pass": "batch-002"
+    },
+    "cano-cristales": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Caño Cristales river feature rather than La Macarena town.",
+      "scope": "Caño Cristales",
+      "source": "https://en.wikipedia.org/?curid=28306513",
+      "latitude": 2.264167,
+      "longitude": -73.794444,
+      "first_pass": "batch-002"
+    },
+    "cape-cross-seal-reserve": {
+      "status": "SOURCE_POINT",
+      "reason": "Cape Cross protected reserve footprint, not simply the Cape Cross headland.",
+      "scope": "Cape Cross Seal Reserve",
+      "source": "https://www.openstreetmap.org/way/123551685",
+      "latitude": -21.7639,
+      "longitude": 13.9623,
+      "first_pass": "batch-002"
+    },
+    "cape-greco-sea-caves": {
+      "status": "SOURCE_POINT",
+      "reason": "Named sea caves site west of Cape Greco, not the peninsula’s representative point.",
+      "scope": "Cape Greco Sea Caves",
+      "source": "https://www.openstreetmap.org/way/599198996",
+      "latitude": 34.96828,
+      "longitude": 34.05419,
+      "first_pass": "batch-002"
+    },
+    "capelinhos-volcano": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Faial Capelinhos volcano not island centroid.",
+      "scope": "Capelinhos Volcano",
+      "source": "https://en.wikipedia.org/?curid=1163236",
+      "latitude": 38.601,
+      "longitude": -28.834,
+      "first_pass": "batch-002"
+    },
+    "caravelle-peninsula": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Presqu’île de la Caravelle peninsula/nature reserve representative point.",
+      "scope": "Caravelle Peninsula",
+      "source": "https://fr.wikipedia.org/?curid=187824",
+      "latitude": 14.753,
+      "longitude": -60.909,
+      "first_pass": "batch-002"
+    },
+    "cardamom-mountains": {
+      "status": "HELD",
+      "reason": "Range crosses Cambodia and Thailand; source gives a large-scale route-unusable point without identifying intended Cambodian scope.",
+      "scope": "Cardamom Mountains",
+      "source": "https://en.wikipedia.org/wiki/Cardamom_Mountains",
+      "first_pass": "batch-002"
+    },
+    "cares-gorge": {
+      "status": "HELD",
+      "reason": "Official route and canyon feature are not interchangeable when the plotted point is just a trail reference.",
+      "scope": "Cares Gorge",
+      "source": "https://www.miteco.gob.es/es/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/picos-europa/guia-visitante/ruta-reconquista.html",
+      "first_pass": "batch-002"
+    },
+    "carlisle-bay-shipwrecks": {
+      "status": "HELD",
+      "reason": "Multiple wrecks offshore; general bay centroid cannot stand in for all wrecks.",
+      "scope": "Carlisle Bay Shipwrecks",
+      "source": "https://en.wikipedia.org/wiki/Carlisle_Bay,_Barbados",
+      "first_pass": "batch-002"
+    },
+    "caroni-bird-sanctuary": {
+      "status": "HELD",
+      "reason": "Existing reserve alias already covers same wetland experience. Need exact sanctuary scope vs general swamp point and duplicate adjudication.",
+      "scope": "Caroni Bird Sanctuary",
+      "source": "https://visittrinidad.tt/attractions/caroni-swamp-bird-sanctuary/",
+      "first_pass": "batch-002"
+    },
+    "carretera-austral-queulat-hanging-glacier": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Ventisquero Colgante feature in Cisnes, not the generalized Nevado Queulat glacier or roadside stop.",
+      "scope": "Carretera Austral Queulat Hanging Glacier",
+      "source": "https://www.openstreetmap.org/node/4216600690",
+      "latitude": -44.41758,
+      "longitude": -72.49885,
+      "first_pass": "batch-002"
+    },
+    "carriacou-sandy-island": {
+      "status": "HELD",
+      "reason": "Benthic transect at named waters is not the fixed Sandy Island landform.",
+      "scope": "Carriacou Sandy Island",
+      "source": "https://www.mdpi.com/1424-2818/13/7/288",
+      "first_pass": "batch-002"
+    },
+    "cascate-del-mulino-saturnia": {
+      "status": "SOURCE_POINT",
+      "reason": "Saturnia’s named thermal cascade in Manciano, distinct from homonymous waterfalls.",
+      "scope": "Cascate del Mulino Saturnia",
+      "source": "https://www.openstreetmap.org/node/1100885447",
+      "latitude": 42.64826,
+      "longitude": 11.51278,
+      "first_pass": "batch-002"
+    },
+    "catalina-island-reef": {
+      "status": "HELD",
+      "reason": "Identifies island not reef complex; several candidate sites and no canonical scoped one.",
+      "scope": "Catalina Island Reef",
+      "source": "https://en.wikipedia.org/wiki/Catalina_Island_%28Dominican_Republic%29",
+      "first_pass": "batch-002"
+    },
+    "catatumbo-lightning-lake-maracaibo": {
+      "status": "HELD",
+      "reason": "Weather phenomenon is not fixed; climatological frequency maximum is not a visitor place.",
+      "scope": "Catatumbo Lightning Lake Maracaibo",
+      "source": "https://journals.ametsoc.org/doi/10.1175/BAMS-D-14-00193.1",
+      "first_pass": "batch-002"
+    },
+    "cayos-cochinos": {
+      "status": "SOURCE_POINT",
+      "reason": "Representative named island group point, not just Cayos Cochinos village.",
+      "scope": "Cayos Cochinos",
+      "source": "https://en.wikipedia.org/?curid=1940437",
+      "latitude": 15.971942,
+      "longitude": -86.475372,
+      "first_pass": "batch-002"
+    },
+    "cellular-jail-port-blair": {
+      "status": "SOURCE_POINT",
+      "reason": "Historic Cellular Jail building footprint in Port Blair, not its watchtower or city center.",
+      "scope": "Cellular Jail Port Blair",
+      "source": "https://www.openstreetmap.org/way/1101216326",
+      "latitude": 11.67435,
+      "longitude": 92.74777,
+      "first_pass": "batch-002"
+    },
+    "cenderawasih-bay-whale-sharks": {
+      "status": "HELD",
+      "reason": "Mobile encounters span several sites; a bay centroid is not the animal experience.",
+      "scope": "Cenderawasih Bay Whale Sharks",
+      "source": "https://www.conservation.org/press/decade-long-whale-shark-study-highlights-need-to-protect-broader-habitat-across-the-indo-pacific",
+      "first_pass": "batch-002"
+    },
+    "cenote-dos-ojos": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Cenote Dos Ojos cave entrance, not the flooded system’s general pin.",
+      "scope": "Cenote Dos Ojos",
+      "source": "https://www.openstreetmap.org/node/732995989",
+      "latitude": 20.32473,
+      "longitude": -87.39061,
+      "first_pass": "batch-002"
+    },
+    "cerro-torre": {
+      "status": "HELD",
+      "reason": "Exact mountain recognized but first-pass issue of international border point and source needs resolution within existing single-territory record.",
+      "scope": "Cerro Torre",
+      "source": "https://en.wikipedia.org/wiki/Cerro_Torre",
+      "first_pass": "batch-002"
+    },
+    "cetina-spring": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Cetina spring, not the downstream river or town.",
+      "scope": "Cetina Spring",
+      "source": "https://www.openstreetmap.org/node/1556195627",
+      "latitude": 43.97688,
+      "longitude": 16.42989,
+      "first_pass": "batch-002"
+    },
+    "chalk-sound": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Chalk Sound lagoon representative point, not the nearby beach vending site.",
+      "scope": "Chalk Sound",
+      "source": "https://mapcarta.com/19499740",
+      "latitude": 21.76282,
+      "longitude": -72.29274,
+      "first_pass": "batch-002"
+    },
+    "chamarel-seven-coloured-earth": {
+      "status": "SOURCE_POINT",
+      "reason": "Specific seven-colored Chamarel geological formation, not town or separate waterfall.",
+      "scope": "Chamarel Seven Coloured Earth",
+      "source": "https://en.wikipedia.org/?curid=29482700",
+      "latitude": -20.440278,
+      "longitude": 57.373333,
+      "first_pass": "batch-002"
+    },
+    "champagne-beach": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Espiritu Santo beach, resolves Champagne Beach namesake ambiguity.",
+      "scope": "Champagne Beach",
+      "source": "https://www.openstreetmap.org/way/319792305",
+      "latitude": -15.14351,
+      "longitude": 167.1205,
+      "first_pass": "batch-002"
+    },
+    "champagne-reef": {
+      "status": "SOURCE_POINT",
+      "reason": "Named geothermal vent feature at Champagne Reef, not the onshore access or neighboring settlement.",
+      "scope": "Champagne Reef",
+      "source": "https://www.openstreetmap.org/node/4650862491",
+      "latitude": 15.24474,
+      "longitude": -61.37332,
+      "first_pass": "batch-002"
+    },
+    "chand-baori-abhaneri": {
+      "status": "SOURCE_POINT",
+      "reason": "Specific Abhaneri stepwell; not an Abhaneri settlement marker.",
+      "scope": "Chand Baori Abhaneri",
+      "source": "https://en.wikipedia.org/?curid=18769449",
+      "latitude": 27.0073,
+      "longitude": 76.6065,
+      "first_pass": "batch-002"
+    },
+    "changbai-mountain-heavenly-lake": {
+      "status": "HELD",
+      "reason": "Shared China–DPRK lake; combined lake center does not establish a China-side visitor site.",
+      "scope": "Changbai Mountain Heavenly Lake",
+      "source": "https://en.wikipedia.org/wiki/Heaven_Lake",
+      "first_pass": "batch-002"
+    },
+    "chapada-diamantina-morro-do-pai-inacio": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Morro do Pai Inácio in Chapada Diamantina, not national park or town.",
+      "scope": "Chapada Diamantina Morro do Pai Inácio",
+      "source": "https://pt.wikipedia.org/?curid=5981548",
+      "latitude": -12.4575,
+      "longitude": -41.47306,
+      "first_pass": "batch-002"
+    },
+    "chapman-s-peak-drive": {
+      "status": "HELD",
+      "reason": "Road length and park boundaries differ from the mountain mark; no route anchor established by the nomination.",
+      "scope": "Chapman's Peak Drive",
+      "source": "https://commons.wikimedia.org/wiki/File%3AChapmansPeakDrive.jpg",
+      "first_pass": "batch-002"
+    },
+    "chebika-oasis": {
+      "status": "HELD",
+      "reason": "Rounded town-class pin cannot establish oasis versus the hamlet.",
+      "scope": "Chebika Oasis",
+      "source": "https://en.wikipedia.org/wiki/Chebika%2C_Tozeur",
+      "first_pass": "batch-002"
+    },
+    "chicamocha-canyon": {
+      "status": "SOURCE_POINT",
+      "reason": "Representative Chicamocha Canyon point, not its tourist theme park or cableway.",
+      "scope": "Chicamocha Canyon",
+      "source": "https://en.wikipedia.org/?curid=36968946",
+      "latitude": 6.75,
+      "longitude": -73.033333,
+      "first_pass": "batch-002"
+    },
+    "chilbo-mountains": {
+      "status": "HELD",
+      "reason": "No corroborated exact Chilbo visitor footprint despite feature-name evidence.",
+      "scope": "Chilbo Mountains",
+      "first_pass": "batch-002"
+    },
+    "chimtarga-pass": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Fann Mountains saddle, not the separate summit.",
+      "scope": "Chimtarga Pass",
+      "source": "https://www.openstreetmap.org/node/2383071856",
+      "latitude": 39.1893,
+      "longitude": 68.1983,
+      "first_pass": "batch-002"
+    },
+    "chitral-kalash-valleys": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Kalasha Valleys group in Chitral, not Chitral city.",
+      "scope": "Chitral Kalash Valleys",
+      "source": "https://en.wikipedia.org/?curid=30060522",
+      "latitude": 35.700556,
+      "longitude": 71.691389,
+      "first_pass": "batch-002"
+    },
+    "chobe-riverfront": {
+      "status": "HELD",
+      "reason": "Broad riverfront experience cannot inherit Chobe park center or one arbitrary boat point.",
+      "scope": "Chobe Riverfront",
+      "source": "https://botswanatourism.co.bw/explore/chobe-national-park",
+      "first_pass": "batch-002"
+    },
+    "chocolate-hills-bohol": {
+      "status": "SOURCE_POINT",
+      "reason": "Representative Bohol Chocolate Hills landform, not a tourism facility.",
+      "scope": "Chocolate Hills Bohol",
+      "source": "https://en.wikipedia.org/?curid=318873",
+      "latitude": 9.916667,
+      "longitude": 124.166667,
+      "first_pass": "batch-002"
+    },
+    "chott-el-djerid": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Tunisian salt lake, not an adjacent oasis or town.",
+      "scope": "Chott el Djerid",
+      "source": "https://en.wikipedia.org/?curid=6205201",
+      "latitude": 33.7,
+      "longitude": 8.43,
+      "first_pass": "batch-002"
+    },
+    "christmas-island-red-crab-migration": {
+      "status": "HELD",
+      "reason": "Recurring wildlife migration, not an enduring point; island centroid or ad hoc sighting would mislead.",
+      "scope": "Christmas Island Red Crab Migration",
+      "source": "https://parksaustralia.gov.au/news/millions-of-crabs-march-on-christmas-island/",
+      "first_pass": "batch-002"
+    },
+    "christoffel-mountain": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Christoffelberg summit in Curaçao, not general national park.",
+      "scope": "Christoffel Mountain",
+      "source": "https://en.wikipedia.org/?curid=2312706",
+      "latitude": 12.336944,
+      "longitude": -69.123056,
+      "first_pass": "batch-002"
+    },
+    "churchill-polar-bears": {
+      "status": "HELD",
+      "reason": "Town center is not location of a dispersed mobile wildlife experience.",
+      "scope": "Churchill Polar Bears",
+      "source": "https://en.wikipedia.org/wiki/Churchill%2C_Manitoba",
+      "first_pass": "batch-002"
+    },
+    "chuuk-lagoon": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Chuuk natural lagoon, not the wreck cluster or Weno center.",
+      "scope": "Chuuk Lagoon",
+      "source": "https://en.wikipedia.org/?curid=842773",
+      "latitude": 7.415,
+      "longitude": 151.735,
+      "first_pass": "batch-002"
+    },
+    "cirque-de-gavarnie": {
+      "status": "SOURCE_POINT",
+      "reason": "Specific Gavarnie cirque, not the broad transboundary UNESCO mountain property.",
+      "scope": "Cirque de Gavarnie",
+      "source": "https://en.wikipedia.org/?curid=4276836",
+      "latitude": 42.696944,
+      "longitude": -0.008056,
+      "first_pass": "batch-002"
+    },
+    "cloud-forest-singapore": {
+      "status": "SOURCE_POINT",
+      "reason": "Specific Cloud Forest conservatory footprint; adjacent Flower Dome and general Gardens by the Bay markers are not substitutes.",
+      "scope": "Cloud Forest Singapore",
+      "source": "https://www.openstreetmap.org/way/171142597",
+      "latitude": 1.28388,
+      "longitude": 103.86604,
+      "first_pass": "batch-002",
+      "scope_source": "https://www.gardensbythebay.com.sg/en/things-to-do/attractions/cloud-forest.html"
+    },
+    "cueva-del-guacharo": {
+      "status": "SOURCE_POINT",
+      "reason": "Mapped cave entrance in Municipio Caripe supported by Venezuelan Inparques identity. Excludes Colombian namesake and wider park.",
+      "scope": "Cueva del Guácharo",
+      "source": "https://mapcarta.com/39527782",
+      "latitude": 10.17156,
+      "longitude": -63.55363,
+      "first_pass": "batch-003"
+    },
+    "diamond-falls": {
+      "status": "SOURCE_POINT",
+      "reason": "Named cascade, not the gardens or entrance.",
+      "scope": "Diamond Falls",
+      "source": "https://www.openstreetmap.org/node/1042617329",
+      "latitude": 13.85011,
+      "longitude": -61.04787,
+      "first_pass": "batch-003"
+    },
+    "dudhsagar-falls": {
+      "status": "SOURCE_POINT",
+      "reason": "Goa–Karnataka waterfall itself.",
+      "scope": "Dudhsagar Falls",
+      "source": "https://en.wikipedia.org/?curid=2592560",
+      "latitude": 15.31277,
+      "longitude": 74.31416,
+      "first_pass": "batch-003"
+    },
+    "ekom-nkam-falls": {
+      "status": "SOURCE_POINT",
+      "reason": "Named chutes, distinct from downstream village; same site cross-checked against GeoNames.",
+      "scope": "Ekom Nkam Falls",
+      "source": "https://fr.wikipedia.org/wiki/Chutes_d%27Ekom",
+      "latitude": 5.062304,
+      "longitude": 10.029402,
+      "first_pass": "batch-003"
+    },
+    "epupa-falls": {
+      "status": "SOURCE_POINT",
+      "reason": "Mapped Epupa waterfall feature on the shared Kunene border; retains both nominated territories and excludes the village and aerodrome.",
+      "scope": "Epupa Falls",
+      "source": "https://mapcarta.com/19060960",
+      "latitude": -17.00058,
+      "longitude": 13.24399,
+      "first_pass": "batch-003"
+    },
+    "erawan-falls": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Erawan waterfall complex marker rather than park centroid or individual numbered tier.",
+      "scope": "Erawan Falls",
+      "source": "https://www.openstreetmap.org/node/2509420743",
+      "latitude": 14.36829,
+      "longitude": 99.1443,
+      "first_pass": "batch-003"
+    },
+    "falls-of-baleine": {
+      "status": "HELD",
+      "reason": "Official attraction confirms named cascade; the university point describes a field station above the surrounding locality, not the cascade.",
+      "scope": "Falls of Baleine",
+      "source": "https://nationalparks.gov.vc/nationalparks/index.php/hiking/12-falls-of-baleine",
+      "first_pass": "batch-003"
+    },
+    "florence-falls-litchfield": {
+      "status": "SOURCE_POINT",
+      "reason": "Northern Territory official placename for the Litchfield falls.",
+      "scope": "Florence Falls, Litchfield",
+      "source": "https://www.ntlis.nt.gov.au/placenames/view.jsp?id=12907",
+      "latitude": -13.0989,
+      "longitude": 130.7806,
+      "first_pass": "batch-003"
+    },
+    "fossa-waterfall": {
+      "status": "SOURCE_POINT",
+      "reason": "Gazetteered Streymoy waterfall, not the named stream or roadside viewing position.",
+      "scope": "Fossa Waterfall",
+      "source": "https://mapcarta.com/17589648",
+      "latitude": 62.25109,
+      "longitude": -7.07753,
+      "first_pass": "batch-004"
+    },
+    "gozalandia-waterfalls": {
+      "status": "SOURCE_POINT",
+      "reason": "Puerto Rico DRNA survey's Cascada Robles (Gozalandia), converted from DMS; not its parking pin.",
+      "scope": "Gozalandia Waterfalls",
+      "source": "https://www.drna.pr.gov/wp-content/uploads/formidable/Gu%C3%ADa-de-Saltos-y-Ca%C3%ADdas-de-Agua-de-Puerto-RicoRes.pdf#page=188",
+      "latitude": 18.361075,
+      "longitude": -66.983204,
+      "first_pass": "batch-004"
+    },
+    "hang-en-cave": {
+      "status": "HELD",
+      "reason": "Mapped cave landing/feature point differs by about 1.8 km from the encyclopedia cave coordinate; show which of several entrances each pin denotes before replacing the hold near Son Doong.",
+      "scope": "Hang En Cave",
+      "source": "https://mapcarta.com/N4387489190",
+      "first_pass": "batch-004"
+    },
+    "jomblang-cave": {
+      "status": "HELD",
+      "reason": "Gunungkidul official source confirms cave versus Semarang locality, but no independently corroborated entrance point yet.",
+      "scope": "Jomblang Cave",
+      "source": "https://gunungkidulkab.go.id/gua-jomblang/",
+      "first_pass": "batch-005"
+    },
+    "kama-meru-waterfall": {
+      "status": "SOURCE_POINT",
+      "reason": "Kama Merú cascade on the Gran Sabana, not its nearby village namesake.",
+      "scope": "Kama Merú Waterfall",
+      "source": "https://www.openstreetmap.org/node/6530080716",
+      "latitude": 5.41607,
+      "longitude": -61.21986,
+      "first_pass": "batch-005"
+    },
+    "karfiguela-falls": {
+      "status": "SOURCE_POINT",
+      "reason": "Representative Karfiguéla cascade position on the Komoé, not Karfiguéla village.",
+      "scope": "Karfiguela Falls",
+      "source": "https://en.wikipedia.org/wiki/Cascades_de_Karfigu%C3%A9la",
+      "latitude": 10.722278,
+      "longitude": -4.821,
+      "first_pass": "batch-006"
+    },
+    "kozjak-waterfall": {
+      "status": "SOURCE_POINT",
+      "reason": "Named waterfall footprint at Kobarid, not the trailhead or tributary.",
+      "scope": "Kozjak Waterfall",
+      "source": "https://www.openstreetmap.org/node/484226651",
+      "latitude": 46.26194,
+      "longitude": 13.59261,
+      "first_pass": "batch-006"
+    },
+    "kugitang-gap-gyrkgyz-cave": {
+      "status": "HELD",
+      "reason": "Cave is a specific pilgrimage site, not the Hojapil reserve center or nearby Gap-Gotan cave; no corroborated entrance pin.",
+      "scope": "Kugitang Gap Gyrkgyz Cave",
+      "source": "https://www.atlasobscura.com/places/kyrk-gyz-cave",
+      "first_pass": "batch-006"
+    },
+    "la-fortuna-waterfall": {
+      "status": "SOURCE_POINT",
+      "reason": "Named La Fortuna cascade; not the town namesake.",
+      "scope": "La Fortuna Waterfall",
+      "source": "https://en.wikipedia.org/?curid=12749642",
+      "latitude": 10.448097,
+      "longitude": -84.668256,
+      "first_pass": "batch-006"
+    },
+    "lanquin-caves": {
+      "status": "SOURCE_POINT",
+      "reason": "Map identifies Cueva Lanquín itself; national park and town point are excluded.",
+      "scope": "Lanquin Caves",
+      "source": "https://www.openstreetmap.org/node/1264393781",
+      "latitude": 15.58073,
+      "longitude": -89.99106,
+      "first_pass": "batch-007"
+    },
+    "laza-waterfalls": {
+      "status": "HELD",
+      "reason": "Several named Laza cascade nodes are spread across the valley; a singular one and the village are not automatically this plural attraction.",
+      "scope": "Laza Waterfalls",
+      "source": "https://mapcarta.com/N3690229716",
+      "first_pass": "batch-007"
+    },
+    "llanos-de-cortes-waterfall": {
+      "status": "SOURCE_POINT",
+      "reason": "Tagged Catarata Llanos de Cortés cascade, not the mislabeled parking point.",
+      "scope": "Llanos de Cortés Waterfall",
+      "source": "https://www.openstreetmap.org/node/3262252805",
+      "latitude": 10.5243,
+      "longitude": -85.2986,
+      "first_pass": "batch-007"
+    },
+    "middleham-falls": {
+      "status": "SOURCE_POINT",
+      "reason": "Named Middleham cascade in Morne Trois Pitons, not the trailhead or UNESCO whole property.",
+      "scope": "Middleham Falls",
+      "source": "https://www.openstreetmap.org/node/1914316986",
+      "latitude": 15.34834,
+      "longitude": -61.33579,
+      "first_pass": "batch-008"
+    },
+    "millennium-cave-espiritu-santo": {
+      "status": "HELD",
+      "reason": "Official experience comprises cave, gorge, and village approach. Other tourism pin not demonstrably the entrance/cave.",
+      "scope": "Millennium Cave Espiritu Santo",
+      "source": "https://www.vanuatu.travel/en/millennium-cave-tours",
+      "first_pass": "batch-008"
+    },
+    "montezuma-waterfall": {
+      "status": "SOURCE_POINT",
+      "reason": "Exact Costa Rican Montezuma cascade; avoids Tasmania namesake and Costa Rican village.",
+      "scope": "Montezuma Waterfall",
+      "source": "https://www.openstreetmap.org/node/566810058",
+      "latitude": 9.65224,
+      "longitude": -85.07243,
+      "first_pass": "batch-008"
+    },
+    "ryongmun-cave": {
+      "status": "HELD",
+      "reason": "Tentative List confirms Ryongmun Cave scope but covers Songam too; exact independent entrance not confirmed.",
+      "scope": "Ryongmun Cave",
+      "source": "https://whc.unesco.org/en/tentativelists/6962/",
+      "first_pass": "batch-011"
+    },
+    "salto-de-jimenoa": {
+      "status": "HELD",
+      "reason": "Two separately mapped Jimenoa cascades, I and II. Natural Monument umbrella pin is not evidence that the ambiguous shortlist name means either specific waterfall.",
+      "scope": "Salto de Jimenoa",
+      "source": "https://mapcarta.com/W728269097",
+      "first_pass": "batch-011"
+    },
+    "undara-lava-tubes": {
+      "status": "HELD",
+      "reason": "Specimen locality is Wind Tunnel lava tube only, neither the whole system nor a confirmed public named access.",
+      "scope": "Undara Lava Tubes",
+      "source": "https://avh.ala.org.au/occurrences/e18d9a6f-3b77-4dc6-8f46-81f5e2433cde",
+      "first_pass": "batch-014"
+    }
+  },
+  "reviewed_name_count": 150,
+  "decision_counts": {
+    "HELD": 58,
+    "SOURCE_POINT": 92
+  },
+  "correction_outside_cohort": {
+    "id": "batad-rice-terraces",
+    "previous_target": "component:722-001",
+    "previous_latitude": 16.92444,
+    "previous_longitude": 121.06556,
+    "latitude": 16.934143,
+    "longitude": 121.136595,
+    "distance_m": 7633,
+    "source": "https://www.smujo.id/biodiv/article/view/11018",
+    "crosschecks": [
+      "https://commons.wikimedia.org/wiki/File:Banaue_Philippines_Batad-Rice-Terraces-01.jpg",
+      "https://whc.unesco.org/en/list/00722/maps/",
+      "https://whc.unesco.org/en/tentativelists/6721/",
+      "https://pia.gov.ph/news/typhoon-damaged-batad-rice-terraces-set-for-restoration-call-for-support-continues/"
+    ],
+    "reason": "The existing reused UNESCO point matches the published table but falls 7.6 km west of the actual Batad amphitheatre. The research paper fixes the object near corroborating geotagged imagery; national reporting confirms the amphitheatre’s identity. The historical UNESCO designation remains valid. The Main Viewpoint is a distinct spot in the Central Banaue tentative extension. Replace only the incorrect staging map point; do not silently rewrite runtime component geometry or remove heritage status."
+  },
+  "nearby_pairs": [
+    {
+      "left_id": "blue-corner",
+      "right_id": "blue-holes-palau",
+      "distance_m": 471.87,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Two independently named reef features, the Blue Corner point and Blue Holes opening. They are often combined on a trip; no automatic equivalence or dive route."
+    },
+    {
+      "left_id": "artscience-museum",
+      "right_id": "cloud-forest-singapore",
+      "distance_m": 832.78,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Marina Bay Sands museum building and the Cloud Forest conservatory are separate attractions."
+    },
+    {
+      "left_id": "anse-chastanet-reef",
+      "right_id": "diamond-falls",
+      "distance_m": 3736.42,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Nearshore Anse Chastanet reef and Diamond botanical gardens waterfall are independently mapped coastal and inland sites."
+    },
+    {
+      "left_id": "cloud-forest-singapore",
+      "right_id": "gardens-by-the-bay",
+      "distance_m": 371.28,
+      "decision": "PENDING_SCOPE",
+      "reason": "The Cloud Forest conservatory lies inside Gardens by the Bay; keep its verified building point without assuming two independent visit credits."
+    },
+    {
+      "left_id": "arenal-volcano",
+      "right_id": "la-fortuna-waterfall",
+      "distance_m": 4156.26,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Arenal is a volcano and La Fortuna Falls is a named cataract on a separate visitor site."
+    },
+    {
+      "left_id": "cloud-forest-singapore",
+      "right_id": "marina-bay-sands",
+      "distance_m": 596.03,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Cloud Forest conservatory and Marina Bay Sands complex are distinct visitor facilities and footprints."
+    },
+    {
+      "left_id": "cloud-forest-singapore",
+      "right_id": "national-gallery-singapore",
+      "distance_m": 1739.28,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Singapore’s National Gallery and the glasshouse conservatory are distinct attractions."
+    },
+    {
+      "left_id": "ayo-rock-formations",
+      "right_id": "natural-pool-conchi",
+      "distance_m": 4787.06,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Ayo is the inland boulder site; Conchi is a coastal pool within Arikok, not a duplicate label."
+    },
+    {
+      "left_id": "christoffel-mountain",
+      "right_id": "playa-lagun",
+      "distance_m": 3627.11,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Christoffelberg is a named summit and Playa Lagun is a separate coastal beach."
+    },
+    {
+      "left_id": "christoffel-mountain",
+      "right_id": "shete-boka-national-park",
+      "distance_m": 3432.04,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Christoffelberg summit and the named Shete Boka coastal park occupy different landforms and visitor scopes."
+    },
+    {
+      "left_id": "cloud-forest-singapore",
+      "right_id": "singapore-flyer",
+      "distance_m": 688.41,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Singapore Flyer observation wheel and Cloud Forest conservatory are distinct on opposite sides of the bay waterway."
+    },
+    {
+      "left_id": "anse-chastanet-reef",
+      "right_id": "sulphur-springs",
+      "distance_m": 4607.36,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The offshore reef and inland Sulphur Springs geothermal site are separate Saint Lucia experiences."
+    },
+    {
+      "left_id": "diamond-falls",
+      "right_id": "sulphur-springs",
+      "distance_m": 1361.62,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Diamond Falls is a named cataract and garden visit, distinct from the Sulphur Springs geothermal site."
+    },
+    {
+      "left_id": "diamond-falls",
+      "right_id": "tet-paul-nature-trail",
+      "distance_m": 3663.59,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Diamond Falls and Tet Paul are separately scoped waterfall/garden and hillside-trail stops."
+    },
+    {
+      "left_id": "middleham-falls",
+      "right_id": "titou-gorge",
+      "distance_m": 2429.79,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Middleham cascade and Titou Gorge are separate named features, not alternate markers for one canyon."
+    },
+    {
+      "left_id": "middleham-falls",
+      "right_id": "trafalgar-falls",
+      "distance_m": 2301.01,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Separate named waterfalls along different park access trails."
+    },
+    {
+      "left_id": "middleham-falls",
+      "right_id": "unesco-814",
+      "distance_m": 3669.03,
+      "decision": "PENDING_SCOPE",
+      "reason": "Middleham is a named waterfall inside Morne Trois Pitons National Park; parent-to-feature visit scope is unresolved, not a reason to copy the park point."
+    }
+  ],
+  "name_scope_review": {
+    "banaue-rice-terraces": "Roadside Banaue Main Viewpoint and the inscribed Batad amphitheatre are separate. Their apparent proximity at the old coordinate was investigated and resolved.",
+    "blue-corner": "Blue Corner and Blue Holes are independently locatable even when shown on one operator itinerary.",
+    "cloud-forest-singapore": "Building scope confirmed, still a potential subexperience of Gardens by the Bay."
+  }
+}

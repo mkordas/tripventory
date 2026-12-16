@@ -36,6 +36,8 @@ angkor-wat	ta-prohm	APPROVED_DISTINCT	Distinct visitor destinations: independent
 annandale-falls	seven-sisters-falls-grenada	APPROVED_DISTINCT	Annandale and Seven Sisters are distinct named Grenada waterfall sites in different valleys.
 anne-frank-house	rijksmuseum	APPROVED_DISTINCT	Distinct experiences at separate places: the separately operated historic house museum and the Museumplein collection and its own building.
 anne-frank-house	van-gogh-museum	APPROVED_DISTINCT	Distinct named locations: the separately ticketed Van Gogh collection building in Museumplein and Anne Frank House. No visit propagation.
+anse-chastanet-reef	diamond-falls	APPROVED_DISTINCT	Nearshore Anse Chastanet reef and Diamond botanical gardens waterfall are independently mapped coastal and inland sites.
+anse-chastanet-reef	sulphur-springs	APPROVED_DISTINCT	The offshore reef and inland Sulphur Springs geothermal site are separate Saint Lucia experiences.
 anse-georgette	anse-lazio	APPROVED_DISTINCT	Distinct visitor destinations: beach on Praslin; different named beach on Praslin.
 anse-georgette	cousin-island	APPROVED_DISTINCT	Distinct visitor destinations: beach on Praslin; different island southwest of Praslin.
 anse-georgette	curieuse-island	APPROVED_DISTINCT	Distinct visitor destinations: beach on Praslin; different island north of Praslin.
@@ -50,13 +52,16 @@ arc-de-triomphe	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separat
 arc-de-triomphe	passage-des-panoramas	APPROVED_DISTINCT	Distinct experiences at separate places: the monumental arch at Place Charles de Gaulle and the Passage des Panoramas arcade at Boulevard Montmartre.
 arc-de-triomphe	sacre-c-ur	APPROVED_DISTINCT	Distinct experiences at separate places: the monumental arch at Place Charles de Gaulle and the hilltop Montmartre basilica.
 arc-de-triomphe	sainte-chapelle	APPROVED_DISTINCT	Distinct experiences at separate places: the monumental arch at Place Charles de Gaulle and the separate chapel within the former royal precinct.
+arenal-volcano	la-fortuna-waterfall	APPROVED_DISTINCT	Arenal is a volcano and La Fortuna Falls is a named cataract on a separate visitor site.
 argyle-waterfall	tobago-main-ridge-forest	APPROVED_DISTINCT	Argyle is the specifically documented waterfall visit; the Main Ridge Forest is a distinct, broader reserve with a separate representative point. Do not equate visits.
 ark-fortress-bukhara	bukhara-poi-kalyan	APPROVED_DISTINCT	Bukhara’s Ark fortress and the Po-i-Kalyan worship complex are different enclosed sites.
 art-institute-of-chicago	cloud-gate	APPROVED_DISTINCT	Distinct visitor destinations: art museum; public sculpture in Millennium Park.
+artscience-museum	cloud-forest-singapore	APPROVED_DISTINCT	The Marina Bay Sands museum building and the Cloud Forest conservatory are separate attractions.
 artscience-museum	gardens-by-the-bay	APPROVED_DISTINCT	Distinct visitor destinations: museum with its own exhibitions in a purpose-built building; gardens across Bayfront Avenue.
 artscience-museum	marina-bay-sands	APPROVED_DISTINCT	Distinct visitor destinations: museum with its own exhibitions in a purpose-built building; hotel towers and SkyPark observation experience.
 artscience-museum	national-gallery-singapore	APPROVED_DISTINCT	Distinct experiences at separate places: the ArtScience Museum on the Marina Bay waterfront and the former City Hall and Supreme Court art museum.
 artscience-museum	singapore-flyer	APPROVED_DISTINCT	ArtScience Museum is at Marina Bay Sands; the Singapore Flyer is the separate observation wheel.
+ayo-rock-formations	natural-pool-conchi	APPROVED_DISTINCT	Ayo is the inland boulder site; Conchi is a coastal pool within Arikok, not a duplicate label.
 badshahi-mosque	lahore-fort	APPROVED_DISTINCT	Distinct visitor destinations: mosque west of the fort; walled royal fort complex.
 bahia-palace	ben-youssef-madrasa	APPROVED_DISTINCT	Bahia Palace and Ben Youssef Madrasa are distinct buildings and public visit sites within the medina.
 bahia-palace	jemaa-el-fnaa	APPROVED_DISTINCT	Distinct visitor destinations: palace complex; public market square.
@@ -104,6 +109,7 @@ bled-castle	lake-bled	APPROVED_DISTINCT	Distinct visitor destinations or visible
 bled-castle	vintgar-gorge	APPROVED_DISTINCT	Distinct named locations: the separate Radovna River gorge walkway, not on Lake Bled and Bled Castle. No visit propagation.
 block-arcade-melbourne	flinders-street-station	APPROVED_DISTINCT	Melbourne’s Block Arcade and Flinders Street railway station are independent buildings with different use.
 block-arcade-melbourne	unesco-1131	APPROVED_DISTINCT	The Block Arcade building is distinct from the Royal Exhibition Building and Carlton Gardens.
+blue-corner	blue-holes-palau	APPROVED_DISTINCT	Two independently named reef features, the Blue Corner point and Blue Holes opening. They are often combined on a trip; no automatic equivalence or dive route.
 blue-mosque	dolmabahce-palace	APPROVED_DISTINCT	Distinct visitor destinations: Sultan Ahmed Mosque; separate Bosphorus palace.
 blue-mosque	galata-tower	APPROVED_DISTINCT	Distinct visitor destinations or visible features: Sultan Ahmed Mosque; medieval tower north of the Golden Horn.
 blue-mosque	grand-bazaar-istanbul	APPROVED_DISTINCT	Distinct visitor destinations or visible features: Sultan Ahmed Mosque; covered historic market precinct.
@@ -218,11 +224,16 @@ chellah	hassan-tower-rabat	APPROVED_DISTINCT	Distinct visitor destinations or vi
 chhatrapati-shivaji-terminus	gateway-of-india	APPROVED_DISTINCT	Distinct visitor destinations or visible features: heritage railway terminus; waterfront commemorative arch.
 chi-lin-nunnery	lion-rock	APPROVED_DISTINCT	Distinct visitor destinations or visible features: temple complex at Diamond Hill; distinct mountain on the Kowloon skyline.
 christ-the-redeemer	maracana-stadium	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate hilltop monument on Corcovado; football stadium.
+christoffel-mountain	playa-lagun	APPROVED_DISTINCT	Christoffelberg is a named summit and Playa Lagun is a separate coastal beach.
+christoffel-mountain	shete-boka-national-park	APPROVED_DISTINCT	Christoffelberg summit and the named Shete Boka coastal park occupy different landforms and visitor scopes.
 church-of-the-savior-on-spilled-blood	hermitage-winter-palace	APPROVED_DISTINCT	Distinct visitor destinations: church on the Griboyedov Canal; museum and palace on Palace Square.
 church-of-the-savior-on-spilled-blood	saint-isaac-s-cathedral	APPROVED_DISTINCT	Distinct experiences at separate places: the distinct Church of the Savior on Spilled Blood and the cathedral at St Isaac’s Square.
 chureito-pagoda	lake-kawaguchiko	APPROVED_DISTINCT	Chureito Pagoda is a specific monument; Lake Kawaguchiko is a separate natural attraction.
 citadel-of-saladin	egyptian-museum-cairo	APPROVED_DISTINCT	The Tahrir Square Egyptian Museum and the Saladin Citadel are distinct sites.
 citadelle-laferriere	haiti-sans-souci-palace	APPROVED_DISTINCT	The Sans-Souci palace in Milot is distinct from the mountaintop Citadelle within the jointly inscribed property.
+cloud-forest-singapore	marina-bay-sands	APPROVED_DISTINCT	The Cloud Forest conservatory and Marina Bay Sands complex are distinct visitor facilities and footprints.
+cloud-forest-singapore	national-gallery-singapore	APPROVED_DISTINCT	Singapore’s National Gallery and the glasshouse conservatory are distinct attractions.
+cloud-forest-singapore	singapore-flyer	APPROVED_DISTINCT	The Singapore Flyer observation wheel and Cloud Forest conservatory are distinct on opposite sides of the bay waterway.
 colosseum	pantheon-rome	APPROVED_DISTINCT	Distinct experiences at separate places: the Flavian amphitheatre and the Pantheon temple and church.
 colosseum	piazza-navona	APPROVED_DISTINCT	Distinct experiences at separate places: the Flavian amphitheatre and the public square at the former Stadium of Domitian.
 colosseum	roman-forum	APPROVED_DISTINCT	Distinct visitor destinations: Roman amphitheatre; Roman civic and archaeological complex.
@@ -233,6 +244,8 @@ coricancha-cusco	cusco-cathedral	APPROVED_DISTINCT	Cusco Cathedral and the Qorik
 coricancha-cusco	sacsayhuaman	APPROVED_DISTINCT	Qorikancha and Sacsayhuamán are separately mapped Inca sites; adjacency within Cusco does not combine them.
 cusco-cathedral	sacsayhuaman	APPROVED_DISTINCT	Cusco Cathedral and the distinct Sacsayhuamán archaeological site are separate destinations.
 dachstein-ice-cave	hallstatt-village	APPROVED_DISTINCT	Distinct visitor destinations or visible features: independently accessible alpine cave near Obertraun; lakeside village and historic settlement.
+diamond-falls	sulphur-springs	APPROVED_DISTINCT	Diamond Falls is a named cataract and garden visit, distinct from the Sulphur Springs geothermal site.
+diamond-falls	tet-paul-nature-trail	APPROVED_DISTINCT	Diamond Falls and Tet Paul are separately scoped waterfall/garden and hillside-trail stops.
 doges-palace	grand-canal-venice	APPROVED_DISTINCT	The Grand Canal is a separate public waterway experience; the Doge’s Palace is a specific building.
 doges-palace	venice-st-mark-s-basilica	APPROVED_DISTINCT	St Mark’s Basilica and the separate Doge’s Palace have distinct building footprints and visitor entries on the same piazza.
 dolmabahce-palace	galata-tower	APPROVED_DISTINCT	Distinct visitor destinations or visible features: separate Bosphorus royal palace; medieval tower north of the Golden Horn.
@@ -420,6 +433,8 @@ metropol-parasol-seville	seville-alcazar	APPROVED_DISTINCT	Distinct visitor dest
 metropol-parasol-seville	seville-cathedral-giralda	APPROVED_DISTINCT	Distinct visitor destinations or visible features: contemporary public structure and walkway on Plaza de la Encarnación; cathedral and Giralda tower.
 metropolitan-museum-of-art	museum-of-modern-art	APPROVED_DISTINCT	Distinct experiences at separate places: the separate encyclopedic collection on Fifth Avenue and the Midtown Museum of Modern Art collection.
 metropolitan-museum-of-art	times-square	APPROVED_DISTINCT	Distinct visitor destinations or visible features: encyclopedic museum on Fifth Avenue; commercial square around Broadway and Seventh Avenue.
+middleham-falls	titou-gorge	APPROVED_DISTINCT	Middleham cascade and Titou Gorge are separate named features, not alternate markers for one canyon.
+middleham-falls	trafalgar-falls	APPROVED_DISTINCT	Separate named waterfalls along different park access trails.
 milan-cathedral	unesco-93	APPROVED_DISTINCT	Distinct visitor destinations or visible features: cathedral and rooftop route on Piazza del Duomo; church and refectory of Santa Maria delle Grazie.
 monteverde-cloud-forest	santa-elena-cloud-forest	APPROVED_DISTINCT	Distinct experiences at separate places: the separately managed Monteverde cloud-forest reserve and the distinct Santa Elena cloud-forest reserve.
 morskie-oko	rysy	APPROVED_DISTINCT	Morskie Oko is a lake visit and Rysy is a separate high-mountain summit objective beyond the lake; no summit credit from a lakeside visit. https://tpn.gov.pl/szlaki-turystyczne/palenica-bialczanska-morskie-oko-i-spacer-wokol-morskiego-oka
