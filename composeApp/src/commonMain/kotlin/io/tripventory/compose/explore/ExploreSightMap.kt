@@ -1,0 +1,278 @@
+package io.tripventory.compose.explore
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiTextWorld
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import io.tripventory.compose.explore.map.ExploreMap
+import io.tripventory.compose.explore.map.MapCameraState
+import io.tripventory.compose.explore.map.MapNodeMetadata
+import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.explore.AutoVisitMode
+import io.tripventory.shared.explore.ExploreIndex
+import io.tripventory.shared.explore.ExplorePlace
+import io.tripventory.shared.explore.ExploreQuery
+import io.tripventory.shared.explore.GeoBounds
+import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.MapNode
+import io.tripventory.shared.explore.InkState
+import io.tripventory.compose.UiText
+
+/** The existing catalogue snapshot supplies real coordinates, identity and visit progress.
+ * Serial components not supplied by this endpoint are not synthesized. */
+internal fun sightMapPlaces(sights: List<SightCatalogItemDto>): List<ExplorePlace> =
+    sights.distinctBy { it.geoEntityId }.map { sight ->
+        ExplorePlace(
+            id = sight.geoEntityId, name = sight.name, lat = sight.latitude, lon = sight.longitude,
+            categoryCode = sight.categoryCode, unescoKind = unescoKind(sight.unescoKind),
+            rarity = RarityTier.entries.firstOrNull { it.name == sight.rarityTier },
+            prominence = sight.rank, countryIso3 = emptyList(), setCodes = sight.worldSetCodes,
+            artKey = sight.illustrationAssetKey, componentCount = sight.componentCount,
+            componentPoints = emptyList(), autoVisit = AutoVisitMode.OFF,
+        )
+    }
+
+/** In Web Mercator the inhabited continents and Greenland span about 66% of a world
+ * in Y (84°N to 57°S). Keep a little space around that envelope for marker centres. */
+internal fun sightOverviewHeightDp(widthDp: Float): Float =
+    if (widthDp < 520f) 256f else (widthDp * 0.70f).coerceAtLeast(360f)
+
+private fun sightOverviewCenter(widthDp: Float): GeoPoint {
+    if (widthDp < 520f) return GeoPoint(15.0, 0.0)
+    val midY = (MapCameraState.latToMercatorY(84.0) + MapCameraState.latToMercatorY(-57.0)) / 2.0
+    return GeoPoint(MapCameraState.mercatorYToLat(midY), 0.0)
+}
+
+internal fun resetSightOverview(camera: MapCameraState) {
+    val widthDp = camera.viewportSize.width / camera.density
+    camera.moveTo(sightOverviewCenter(widthDp), camera.minimumZoom)
+}
+
+private fun atSightOverview(camera: MapCameraState, widthDp: Float): Boolean {
+    val center = sightOverviewCenter(widthDp)
+    return abs(camera.zoom - camera.minimumZoom) < 1e-6 &&
+        abs(camera.center.lat - center.lat) < 1e-6 && abs(camera.center.lon) < 1e-6
+}
+
+/** The offline atlas carries national outlines, not local street/terrain detail. */
+internal fun fitSightSearch(camera: MapCameraState, points: List<GeoPoint>) {
+    if (points.isEmpty()) return
+    if (points.size == 1) {
+        camera.moveTo(points.single(), 5.0)
+    } else {
+        camera.fit(GeoBounds.fromPoints(points))
+        if (camera.zoom > 6.0) camera.moveTo(camera.center, 6.0)
+    }
+}
+
+@Composable
+internal fun ExploreSightMap(
+    sights: List<SightCatalogItemDto>,
+    snapshot: ExploreStoreSnapshot,
+    query: String,
+    title: String,
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val strings = LocalUiStrings.current
+    val places = remember(sights) { sightMapPlaces(sights) }
+    // Keep the 44 dp illustrated markers and their hit targets separated.
+    val index = remember(places) { ExploreIndex(places, minMarkerSpacingDp = 52.0) }
+    val state = snapshot.state
+    val camera = remember { MapCameraState(center = GeoPoint(15.0, 0.0), zoom = 1.0, preventRepeatedWorld = true) }
+    var viewport by remember { mutableStateOf(GeoBounds.WORLD to 1) }
+    var previousQuery by remember { mutableStateOf("") }
+    var beforeSearch by remember { mutableStateOf(camera.center to camera.zoom) }
+    var beforeSearchWasOverview by remember { mutableStateOf(true) }
+    var overviewWidthDp by remember { mutableStateOf(0f) }
+    var overlapMembers by remember(places) { mutableStateOf<List<String>>(emptyList()) }
+    val mappedPoints = remember(places) { places.mapNotNull { it.primaryPoint } }
+    val focusedSight = if (query.isNotBlank() && mappedPoints.size == 1) {
+        sights.firstOrNull { it.geoEntityId == places.firstOrNull { place -> place.isMappable }?.id }
+    } else null
+    val mappedVisited = remember(places, state) {
+        places.count {
+            it.isMappable && when (state.inkStateOf(it.id)) {
+                InkState.INKED, InkState.GO_AGAIN -> true
+                else -> false
+            }
+        }
+    }
+    // Fit a search once after its results and viewport are known. Panning only
+    // updates the settled viewport, never refits on each frame.
+    LaunchedEffect(query, mappedPoints, camera.viewportSize) {
+        if (camera.viewportSize.width <= 0) return@LaunchedEffect
+        val currentQuery = query.trim()
+        val widthDp = camera.viewportSize.width / camera.density
+        if (currentQuery.isNotEmpty()) {
+            if (previousQuery.isEmpty()) {
+                beforeSearchWasOverview = overviewWidthDp == 0f || atSightOverview(camera, overviewWidthDp)
+                beforeSearch = camera.center to camera.zoom
+            }
+            fitSightSearch(camera, mappedPoints)
+        } else {
+            if (previousQuery.isNotEmpty()) {
+                if (beforeSearchWasOverview) resetSightOverview(camera)
+                else camera.moveTo(beforeSearch.first, beforeSearch.second)
+            } else if (overviewWidthDp == 0f ||
+                (widthDp != overviewWidthDp && atSightOverview(camera, overviewWidthDp))
+            ) {
+                resetSightOverview(camera)
+            }
+            overviewWidthDp = widthDp
+        }
+        previousQuery = currentQuery
+        viewport = camera.visibleBounds to camera.integerZoom
+    }
+    val nodes = remember(index, state, viewport) {
+        index.nodes(ExploreQuery(bounds = viewport.first), state, viewport.second)
+    }
+    val metadata: (MapNode) -> MapNodeMetadata? = remember(index, state) {
+        { node ->
+            val id = when (node) {
+                is MapNode.Place -> node.id
+                is MapNode.Cluster -> node.topPlaceId
+            }
+            index.findById(id)?.let { place ->
+                MapNodeMetadata(
+                    name = place.name, prominence = place.prominence,
+                    inkState = state.inkStateOf(id), artKey = place.artKey,
+                )
+            }
+        }
+    }
+    if (mappedPoints.isEmpty()) return
+    Surface(
+        modifier = modifier.fillMaxWidth().testTag("explore-sight-map-card"),
+        shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    focusedSight?.countryName?.takeIf { it.isNotBlank() }?.let { country ->
+                        Text(country, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Text(if (snapshot.serverRevision == null) strings.text(UiText.STATE_UNKNOWN)
+                    else "$mappedVisited / ${mappedPoints.size}", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (snapshot.isStale && snapshot.serverRevision != null) {
+                Text(strings.text(if (snapshot.freshness == ExploreFreshness.STALE_OFFLINE) UiText.STATE_OFFLINE else UiText.STATE_UNKNOWN), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val compact = maxWidth < 520.dp
+                val mapHeight = if (query.isNotBlank()) {
+                    if (compact) 204.dp else 232.dp
+                } else {
+                    sightOverviewHeightDp(maxWidth.value).dp
+                }
+                Box(Modifier.fillMaxWidth().height(mapHeight).clip(RoundedCornerShape(14.dp))) {
+                    ExploreMap(
+                        camera = camera, nodes = nodes, selectedId = null,
+                        modifier = Modifier.matchParentSize().testTag("explore-sight-map"),
+                        nodeMetadata = metadata,
+                        wheelZoomRequiresModifier = true,
+                        showSinglePlaceLabel = focusedSight != null,
+                        onSettled = { bounds, zoom -> viewport = bounds to zoom; overlapMembers = emptyList() },
+                        onTap = { node ->
+                            when (node) {
+                                is MapNode.Place -> onOpen(node.id)
+                                is MapNode.Cluster -> {
+                                    if (node.isOverlap || camera.integerZoom == MapCameraState.MAX_ZOOM.toInt()) {
+                                        overlapMembers = node.memberIds
+                                    } else {
+                                        val previousZoom = camera.zoom
+                                        camera.fit(node.bounds)
+                                        if (camera.zoom <= previousZoom) camera.moveTo(GeoPoint(node.lat, node.lon), previousZoom + 1.0)
+                                        viewport = camera.visibleBounds to camera.integerZoom
+                                        overlapMembers = emptyList()
+                                    }
+                                }
+                            }
+                        },
+                    )
+                    Box(Modifier.align(Alignment.TopEnd).padding(6.dp)) {
+                        val controlFace: @Composable (String, Boolean) -> Unit = { symbol, enabled ->
+                            Surface(
+                                modifier = Modifier.size(32.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(symbol, style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f))
+                                }
+                            }
+                        }
+                        val controls: @Composable () -> Unit = {
+                            IconButton(
+                                onClick = {
+                                    camera.moveTo(camera.center, camera.zoom + 1.0)
+                                    viewport = camera.visibleBounds to camera.integerZoom
+                                    overlapMembers = emptyList()
+                                },
+                                enabled = camera.zoom < MapCameraState.MAX_ZOOM,
+                                modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN) }.testTag("explore-map-zoom-in"),
+                            ) { controlFace("+", camera.zoom < MapCameraState.MAX_ZOOM) }
+                            IconButton(
+                                onClick = {
+                                    camera.moveTo(camera.center, camera.zoom - 1.0)
+                                    viewport = camera.visibleBounds to camera.integerZoom
+                                    overlapMembers = emptyList()
+                                },
+                                enabled = camera.zoom > camera.minimumZoom + 0.000001,
+                                modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT) }.testTag("explore-map-zoom-out"),
+                            ) { controlFace("−", camera.zoom > camera.minimumZoom + 0.000001) }
+                            IconButton(
+                                onClick = {
+                                    if (query.isNotBlank()) fitSightSearch(camera, mappedPoints)
+                                    else resetSightOverview(camera)
+                                    viewport = camera.visibleBounds to camera.integerZoom
+                                    overlapMembers = emptyList()
+                                },
+                                modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }.testTag("explore-map-reset"),
+                            ) { controlFace("↺", true) }
+                        }
+                        if (compact) Row { controls() } else Column { controls() }
+                    }
+                }
+            }
+            overlapMembers.forEach { id ->
+                index.findById(id)?.let { place ->
+                    TextButton(onClick = { onOpen(id) }, modifier = Modifier.fillMaxWidth()) { Text(place.name) }
+                }
+            }
+        }
+    }
+}

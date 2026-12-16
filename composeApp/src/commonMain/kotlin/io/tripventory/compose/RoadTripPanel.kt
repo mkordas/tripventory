@@ -29,6 +29,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isShiftPressed
@@ -698,6 +699,7 @@ fun RoadTripPanel(
                 }
                 // Keyboard: Tab or Enter adds the first suggestion and stays in the field for the next place.
                 val cityFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+                var cityFocused by remember { mutableStateOf(false) }
                 val cityPosition = remember { BringIntoViewRequester() }
                 val donePosition = remember { BringIntoViewRequester() }
                 LaunchedEffect(quickCapture) {
@@ -724,7 +726,14 @@ fun RoadTripPanel(
                         androidx.compose.runtime.withFrameNanos { }
                         cityPosition.bringIntoView()
                         androidx.compose.runtime.withFrameNanos { }
-                        cityFocus.requestFocus()
+                        // Retry the handoff if popup focus restoration is still settling.
+                        repeat(8) {
+                            if (!cityFocused) {
+                                androidx.compose.runtime.withFrameNanos { }
+                                cityFocus.requestFocus()
+                            }
+                            delay(50)
+                        }
                         quickCityFocus = false
                     }
                 }
@@ -736,19 +745,23 @@ fun RoadTripPanel(
                     autosavePastTrip()
                     bestEffort { cityFocus.requestFocus() }
                 }
-                OutlinedTextField(
-                    value = cityQuery,
-                    enabled = !quickModeRequired && !quickFinishRequired,
-                    onValueChange = { cityQuery = it; searchCities(it) },
-                    modifier = Modifier.fillMaxWidth().bringIntoViewRequester(cityPosition).testTag("road-trip-city-search").focusRequester(cityFocus).onPreviewKeyEvent { event ->
-                        val first = cityOptions.firstOrNull()
-                        if (event.type == KeyEventType.KeyDown && (event.key == Key.Tab || event.key == Key.Enter) && first != null && !event.isShiftPressed) {
-                            addCity(first); true
-                        } else false
-                    },
-                    label = { Text(strings.text(UiTextWorld.CITY_SEARCH)) },
-                    placeholder = { Text(strings.text(UiTextWorld.CITY_ORDER_HELP)) }, singleLine = true
-                )
+                Box(Modifier.fillMaxWidth().then(
+                    if (cityFocused && !quickCityFocus) Modifier.testTag("road-trip-city-focus-ready") else Modifier
+                )) {
+                    OutlinedTextField(
+                        value = cityQuery,
+                        enabled = !quickModeRequired && !quickFinishRequired,
+                        onValueChange = { cityQuery = it; searchCities(it) },
+                        modifier = Modifier.fillMaxWidth().bringIntoViewRequester(cityPosition).testTag("road-trip-city-search").focusRequester(cityFocus).onFocusChanged { cityFocused = it.isFocused }.onPreviewKeyEvent { event ->
+                            val first = cityOptions.firstOrNull()
+                            if (event.type == KeyEventType.KeyDown && (event.key == Key.Tab || event.key == Key.Enter) && first != null && !event.isShiftPressed) {
+                                addCity(first); true
+                            } else false
+                        },
+                        label = { Text(strings.text(UiTextWorld.CITY_SEARCH)) },
+                        placeholder = { Text(strings.text(UiTextWorld.CITY_ORDER_HELP)) }, singleLine = true
+                    )
+                }
                 cityOptions.forEachIndexed { optionIndex, place ->
                     // Live preview: how far this place is from the last one on the route.
                     val previewKm = selectedCities.lastOrNull()?.let { routeDistance(listOf(it, place)).legsKm.firstOrNull() }

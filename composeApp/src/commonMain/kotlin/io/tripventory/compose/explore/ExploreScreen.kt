@@ -17,6 +17,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -273,6 +274,16 @@ private fun ExploreHubContent(
     var setsError by remember(accountNamespace) { mutableStateOf<Throwable?>(null) }
     var setsReload by remember(accountNamespace) { mutableStateOf(0) }
     var lastMembers by remember(accountNamespace) { mutableStateOf(emptyList<LastMemberDto>()) }
+    val exploreStore = remember(accountNamespace, api, readCache, offlineOutbox) {
+        ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
+    }
+    val exploreSnapshot by exploreStore.snapshot.collectAsState()
+    LaunchedEffect(exploreStore, active, setsReload, countryPrefsVersion) {
+        if (active) {
+            exploreStore.loadCached()
+            exploreStore.refresh()
+        }
+    }
 
     LaunchedEffect(api, airportCatalogue, accountNamespace, countryPrefsVersion, active, setsReload) {
         if (!active) return@LaunchedEffect
@@ -351,8 +362,43 @@ private fun ExploreHubContent(
         if (included.isEmpty()) progress.countries else progress.countries.filter { it.counts(included) }
     }
 
-    val allSights = remember(unescoSights, sights) { (unescoSights + sights).distinctBy { it.geoEntityId } }
+    val allSights = remember(unescoSights, sights, exploreSnapshot) {
+        val curated = sights.associateBy { it.geoEntityId }
+        (unescoSights + sights).distinctBy { it.geoEntityId }.map { sight ->
+            val other = curated[sight.geoEntityId]
+            val merged = if (other == null || other === sight) sight else sight.copy(
+                illustrationAssetKey = sight.illustrationAssetKey ?: other.illustrationAssetKey,
+                latitude = sight.latitude ?: other.latitude,
+                longitude = sight.longitude ?: other.longitude,
+            )
+            if (exploreSnapshot.serverRevision == null) merged else merged.copy(
+                visited = when (exploreSnapshot.state.inkStateOf(merged.geoEntityId)) {
+                    io.tripventory.shared.explore.InkState.INKED, io.tripventory.shared.explore.InkState.GO_AGAIN -> true
+                    else -> false
+                },
+            )
+        }
+    }
     val sightMetadata = remember(allSights) { allSights.associateBy { it.geoEntityId } }
+    val projectedSights = remember(sights, sightMetadata) {
+        sights.map { sight ->
+            sightMetadata[sight.geoEntityId]?.let { projected ->
+                sight.copy(visited = projected.visited, illustrationAssetKey = projected.illustrationAssetKey)
+            } ?: sight
+        }
+    }
+    val projectedUnescoSights = remember(unescoSights, sightMetadata) {
+        unescoSights.map { sight ->
+            sightMetadata[sight.geoEntityId]?.let { projected ->
+                sight.copy(visited = projected.visited, illustrationAssetKey = projected.illustrationAssetKey)
+            } ?: sight
+        }
+    }
+    val mapSights = remember(query, selectedCategory, selectedRarities, selectedUnescoKinds, allSights) {
+        if (selectedCategory == OmniSearchCategory.ALL || selectedCategory == OmniSearchCategory.UNESCO_NATURE) {
+            OmniSearchEngine.matchingSights(query, allSights, selectedUnescoKinds, selectedRarities)
+        } else emptyList()
+    }
     val unescoCounts = remember(unescoSights, query, selectedRarities) {
         if (unescoSights.none { unescoKind(it.unescoKind) != null }) emptyMap()
         else {
@@ -413,7 +459,7 @@ private fun ExploreHubContent(
     }
 
     val countriesByName = remember(countryProgress) { collectionCountriesByName(countryProgress?.countries.orEmpty()) }
-    val worldSetEntries = remember(countryProgress, activeCountries, sights, unescoSights, airportSets, strings) {
+    val worldSetEntries = remember(countryProgress, activeCountries, projectedSights, projectedUnescoSights, airportSets, strings) {
         buildList<Pair<WorldSetSummary, (() -> Unit)?>> {
             countryProgress?.let { progress ->
                 add(
@@ -427,18 +473,18 @@ private fun ExploreHubContent(
                     ) to null
                 )
             }
-            if (sights.isNotEmpty()) {
-                val visitedSights = sights.count(SightCatalogItemDto::visited)
+            if (projectedSights.isNotEmpty()) {
+                val visitedSights = projectedSights.count(SightCatalogItemDto::visited)
                 add(
                     WorldSetSummary(
                         id = "unesco-sights",
                         title = strings.text(UiTextEntity.SET_WORLD_ICONS),
                         subtitle = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_SUBTITLE),
                         collected = visitedSights,
-                        total = sights.size,
+                        total = projectedSights.size,
                         category = CollectibleCategory.LANDMARK,
                         accentTier = RarityTier.EPIC,
-                        members = sights.map { sight ->
+                        members = projectedSights.map { sight ->
                             WorldSetMemberPreview(
                                 label = sight.name,
                                 rank = sight.rank,
@@ -459,10 +505,10 @@ private fun ExploreHubContent(
                     ) to null
                 )
             }
-            if (unescoSights.isNotEmpty()) {
+            if (projectedUnescoSights.isNotEmpty()) {
                 add(
                     UnescoSetSummary.summary(
-                        items = unescoSights,
+                        items = projectedUnescoSights,
                         title = strings.text(UiTextWorld.EXPLORE_SET_UNESCO_TITLE),
                         subtitle = strings.text(UiTextWorld.EXPLORE_SET_UNESCO_SUBTITLE),
                         countries = { strings.text(UiTextWorld.EXPLORE_SET_UNESCO_COUNTRIES, it) },
@@ -524,6 +570,19 @@ private fun ExploreHubContent(
             remainingUnescoResults = (matchingUnescoCount - unescoLimit).coerceAtLeast(0),
             onShowMoreUnesco = { unescoLimit += OmniSearchEngine.MAX_LOCAL_PER_CATEGORY }
         )
+
+        if (onOpenEntity != null) {
+            ExploreSightMap(
+                sights = mapSights,
+                snapshot = exploreSnapshot,
+                query = query,
+                title = strings.text(UiTextWorld.COUNTRY_MAP),
+                onOpen = { id ->
+                    focusManager.clearFocus(force = true)
+                    onOpenEntity(id)
+                },
+            )
+        }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(

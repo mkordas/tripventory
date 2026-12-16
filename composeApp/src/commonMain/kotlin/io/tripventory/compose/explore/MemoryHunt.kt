@@ -1,7 +1,10 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -9,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -132,57 +134,75 @@ internal fun MemoryHuntSection(
         notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("memory-hunt-notice")) }
         val shown = state.visible
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("memory-hunt-list")) {
-            shown.forEach { item -> key(item.geoEntityId) {
+            shown.forEachIndexed { index, item -> key(item.geoEntityId) {
                 val id = item.geoEntityId
                 val tier = RarityTier.entries.firstOrNull { it.name == item.rarityTier }
-                Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (index % 2 == 0) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.32f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            PlaceArt(artKey = item.artKey, category = CollectibleCategory.fromPlaceCode(item.categoryCode), state = InkState.GHOST, size = 56.dp, rarity = tier)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().clickable(enabled = !saving, role = Role.Button) { onOpenEntity(id) }
-                                        .testTag("memory-hunt-name"),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.weight(1f))
-                                    androidx.compose.material3.Icon(
-                                        androidx.compose.material.icons.Icons.Filled.KeyboardArrowRight,
-                                        contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                // One category supplies context. All secondary categories and set
-                                // memberships remain on the entity card opened by this row.
-                                (item.categoryCode ?: item.categoryCodes.firstOrNull())?.let { code ->
-                                    val labelKey = UiTextEntity.CATEGORY_PREFIX + code.lowercase()
-                                    val label = strings.text(labelKey).takeIf { it != labelKey }
-                                        ?: code.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
-                                    Text(label, style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.testTag("memory-hunt-category"))
-                                }
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    if (tier != null) RarityBadge(tier)
-                                    item.tp?.let { Text(strings.text(UiTextEntity.TP, it), style = MaterialTheme.typography.labelMedium) }
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val information: @Composable () -> Unit = {
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    PlaceArt(artKey = item.artKey, category = CollectibleCategory.fromPlaceCode(item.categoryCode), state = InkState.GHOST, size = 60.dp)
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().clickable(enabled = !saving, role = Role.Button) { onOpenEntity(id) }
+                                                .testTag("memory-hunt-name"),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                                                modifier = Modifier.weight(1f))
+                                            androidx.compose.material3.Icon(
+                                                androidx.compose.material.icons.Icons.Filled.KeyboardArrowRight,
+                                                contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        // Collection memberships, additional categories and points remain on the entity card.
+                                        // The hunt is a quick recognition task, not a catalogue specification sheet.
+                                        val category = (item.categoryCode ?: item.categoryCodes.firstOrNull())?.let { code ->
+                                            val labelKey = UiTextEntity.CATEGORY_PREFIX + code.lowercase()
+                                            strings.text(labelKey).takeIf { it != labelKey } ?: code.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+                                        }
+                                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            category?.let {
+                                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.testTag("memory-hunt-category"))
+                                            }
+                                            if (tier != null) RarityBadge(tier)
+                                        }
+                                    }
                                 }
                             }
-                        }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ActionPill(text = strings.text(UiTextEntity.HUNT_MARK), icon = StatIcons.Check, filled = true,
-                                enabled = !saving && detailLoading == null && marking?.id != id,
-                                modifier = Modifier.testTag("memory-hunt-mark-$id"), onClick = { focus.clearFocus(force = true); loadDetail(id) })
-                            TextButton(enabled = !saving, onClick = {
-                                focus.clearFocus(force = true)
-                                if (detailLoading == id) { detailLoading = null; detailJob?.cancel() }
-                                if (marking?.id == id) marking = null
-                                if (detailFailed == id) detailFailed = null
-                                state = state.skip(id)
-                            }, modifier = Modifier.testTag("memory-hunt-skip-$id")) { Text(strings.text(UiTextEntity.HUNT_SKIP)) }
+                            val actions: @Composable () -> Unit = {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    ActionPill(text = strings.text(UiTextEntity.HUNT_MARK), icon = StatIcons.Check, filled = true,
+                                        enabled = !saving && detailLoading == null && marking?.id != id,
+                                        modifier = Modifier.testTag("memory-hunt-mark-$id"), onClick = { focus.clearFocus(force = true); loadDetail(id) })
+                                    TextButton(enabled = !saving, onClick = {
+                                        focus.clearFocus(force = true)
+                                        if (detailLoading == id) { detailLoading = null; detailJob?.cancel() }
+                                        if (marking?.id == id) marking = null
+                                        if (detailFailed == id) detailFailed = null
+                                        state = state.skip(id)
+                                    }, modifier = Modifier.testTag("memory-hunt-skip-$id")) { Text(strings.text(UiTextEntity.HUNT_SKIP)) }
+                                }
+                            }
+                            if (maxWidth >= 640.dp) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) { information() }
+                                    actions()
+                                }
+                            } else {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    information()
+                                    actions()
+                                }
+                            }
                         }
                         if (detailLoading == id) Text(strings.text(UiTextEntity.HUNT_LOADING), style = MaterialTheme.typography.bodySmall)
                         if (detailFailed == id) {

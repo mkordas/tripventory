@@ -116,6 +116,8 @@ internal fun CountryMapPicker(
 
     val selected = countries.firstOrNull { it.geoEntityId == selectedCountryId }
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val landmarkGlyphSize = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.roundToPx() }.coerceAtLeast(1)
+    val landmarkGlyphs = rememberCollectedLandmarkGlyphs(landmarkPins, darkTheme, landmarkGlyphSize)
     val oceanTop = if (darkTheme) Color(0xFF0E2238) else Color(0xFFD9EEFA)
     val oceanBottom = if (darkTheme) Color(0xFF0A192B) else Color(0xFFC2E2F5)
     val markColor = io.tripventory.compose.explore.airportContactMarkColor(darkTheme)
@@ -207,7 +209,7 @@ internal fun CountryMapPicker(
                         }
                         .pointerInput(
                             countries, mapRings, includeUkConstituents, isoExpandedGroups, includeDisputedOverlays,
-                            flightRoutes, landmarkPoints, showLandmarks, zoom, panX, panY
+                            flightRoutes, landmarkPoints, landmarkGlyphs, showLandmarks, zoom, panX, panY
                         ) {
                             detectTapGestures { tap ->
                                 val cx = size.width * 0.5f
@@ -219,14 +221,14 @@ internal fun CountryMapPicker(
                                 val hitRadius = (10.dp.toPx() / zoom)
                                 val hitRadiusSq = hitRadius * hitRadius
                                 // A tap on a landmark names it and does not pick a country underneath.
-                                val pinHitSq = (9.dp.toPx() / zoom).let { it * it }
                                 val landmark = if (showLandmarks) landmarkPoints.asSequence()
                                     .map { (pin, p) ->
                                         val dx = mapX - p.first * size.width
                                         val dy = mapY - p.second * size.height
-                                        pin to (dx * dx + dy * dy)
+                                        val hit = (if (pin.artKey?.let { it in landmarkGlyphs } == true) 18.dp else 9.dp).toPx() / zoom
+                                        pin to (dx * dx + dy * dy).takeIf { it <= hit * hit }
                                     }
-                                    .filter { it.second <= pinHitSq }
+                                    .mapNotNull { (pin, distance) -> distance?.let { pin to it } }
                                     .minByOrNull { it.second }?.first else null
                                 tappedLandmark = landmark
                                 if (landmark != null) {
@@ -355,7 +357,8 @@ internal fun CountryMapPicker(
                         if (showLandmarks) {
                             drawCollectedLandmarkPins(
                                 landmarkPoints, attractionIcon, invZoom,
-                                fill = markerVisited, selectedId = tappedLandmark?.geoEntityId, selectedFill = markerSelected
+                                fill = markerVisited, selectedId = tappedLandmark?.geoEntityId, selectedFill = markerSelected,
+                                glyphs = landmarkGlyphs
                             )
                         }
                     }

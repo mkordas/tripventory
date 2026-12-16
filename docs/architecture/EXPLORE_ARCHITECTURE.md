@@ -108,9 +108,9 @@ enum class InkState { GHOST, WANT, INKED, GO_AGAIN }
 object PlaceArtRasterizer { fun bitmap(artKey: String, state: InkState, sizePx: Int): ImageBitmap }
 ```
 
-- `GLYPH` draws the `subject` silhouette (+ `accent`); `ICON` adds `detail`; `PLATE` adds `backdrop`. `GHOST` = outline of `subject` in a pencil tone; `WANT` = ghost + ribbon; `INKED` = full tokens; `GO_AGAIN` = inked + ribbon. Ribbon, rarity frame and postmark are drawn outside the artwork by the renderer, never baked in.
+- `GLYPH` draws the `subject` silhouette (+ `accent`); `ICON` adds `detail`; `PLATE` adds `backdrop`. `GHOST` = the same visible LOD layers in a muted pencil palette, retaining the silhouette and details; `WANT` = ghost + ribbon; `INKED` = full tokens; `GO_AGAIN` = inked + ribbon. Ribbon, rarity frame and postmark are drawn outside the artwork by the renderer, never baked in.
 - `progress` 0→1 inks layers stroke by stroke (ink-in moment, motion scenes). Reduced motion renders `1f`.
-- Missing or failed art: the TV-207 category emblem in a dashed "in production" frame; counted as not covered.
+- Missing or failed art: the TV-207 category emblem in a quiet rounded category tile, distinct from custom illustrations; counted as not covered.
 - The same draw function backs `CollectorMark` (Studio/Wrapped) and Motion scenes through the existing frame contract (TV-535): `CollectorMark.Place(artKey, state)`.
 
 ### Registry and briefs

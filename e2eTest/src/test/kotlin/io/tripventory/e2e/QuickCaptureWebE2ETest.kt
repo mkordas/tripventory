@@ -79,9 +79,10 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(city).isEditable()
         // Wasm accessibility nodes need not be the DOM's activeElement.
         // Verify actual keyboard delivery, without ever clicking/focusing city.
-        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))")
+        train.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#road-trip-city-focus-ready").waitFor()
         page.keyboard().insertText("Paris")
-        assertThat(city).containsText("Paris")
+        assertThat(city).hasText("Paris")
     }
 
     @Test
