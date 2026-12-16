@@ -1,4 +1,7 @@
 import base64
+import hashlib
+import json
+import sys
 import importlib.util
 import pathlib
 import tempfile
@@ -213,7 +216,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         snapshot = {"mergeable": True, "merge_commit_sha": revision, "base": {"ref": "main", "sha": base}}
         ref = {"ref": "refs/heads/main", "object": {"type": "commit", "sha": base}}
         commit = {"sha": revision, "parents": [{"sha": base}, {"sha": head}]}
-        runs = {"workflow_runs": [{"id": 123, "head_sha": head, "event": "pull_request", "pull_requests": [{"number": 42}]}]}
+        runs = {"workflow_runs": [{"id": 123, "head_sha": head, "event": "pull_request", "pull_requests": [{"number": 42, "base": {"sha": base}}]}]}
         artifacts = {"artifacts": [{"name": name, "expired": False, "size_in_bytes": 1} for name in screens.BUNDLE_ARTIFACTS]}
         with patch.object(screens, "gh", side_effect=[ref, commit, runs, artifacts]) as api:
             self.assertEqual(screens.ready_merge("owner/repo", 42, head, snapshot),
@@ -222,6 +225,10 @@ class ScreenshotSelectionTest(unittest.TestCase):
             self.assertTrue(all(0 < call.kwargs["timeout"] <= 8 for call in api.call_args_list))
         with patch.object(screens, "gh", side_effect=[ref, dict(commit, parents=list(reversed(commit["parents"])))]):
             self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
+        stale = {"workflow_runs": [dict(runs["workflow_runs"][0], id=122, pull_requests=[{"number": 42, "base": {"sha": "d" * 40}}]), *runs["workflow_runs"]]}
+        with patch.object(screens, "gh", side_effect=[ref, commit, stale, artifacts]) as api:
+            self.assertEqual(screens.ready_merge("owner/repo", 42, head, snapshot)["run"], 123)
+            self.assertTrue(api.call_args_list[-1].args[0].endswith("/123/artifacts?per_page=100"))
         with patch.object(screens, "gh", side_effect=[ref, commit, runs, {"artifacts": []}]):
             self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
         with patch.object(screens, "gh", side_effect=screens.subprocess.TimeoutExpired("gh", 8)):
@@ -230,6 +237,55 @@ class ScreenshotSelectionTest(unittest.TestCase):
             for mergeable in (False, None):
                 self.assertIsNone(screens.ready_merge("owner/repo", 42, head, dict(snapshot, mergeable=mergeable)))
             api.assert_not_called()
+
+    def test_auto_plan_uses_pinned_diff_despite_base_advancing(self):
+        head, base = "a" * 40, "b" * 40
+        data = {"state": "open", "head": {"sha": head, "ref": "feature", "repo": {"full_name": "owner/repo"}},
+                "base": {"sha": base, "ref": "main"}, "body": "Screenshots: auto", "changed_files": 1, "mergeable": False}
+        newer = dict(data, base={"sha": "c" * 40, "ref": "main"}, changed_files=99)
+        files = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/flight/FlightDetailPage.kt",
+                  "previous_filename": "old.kt"}]
+        with patch.object(screens, "pr_snapshot", side_effect=[data, newer]), \
+             patch.object(screens, "gh", return_value={"files": files}) as api, \
+             patch.object(screens, "registry_at", return_value=screens.VIEWS):
+            plan = screens.head_plan("owner/repo", 42, head)
+            self.assertTrue(plan["views"])
+            self.assertIn(f"/compare/{base}...{head}?", api.call_args.args[0])
+
+    def test_large_compare_falls_back_to_pinned_git_diff(self):
+        head, base = "a" * 40, "b" * 40
+        with patch.object(screens, "gh", return_value={"files": [{"filename": "x"}] * 300}), \
+             patch.object(screens.subprocess, "check_output", side_effect=[b"", b"", b"", b"", b"", b"old.kt\x00new.kt\x00"]) as git:
+            self.assertEqual(screens.immutable_paths("owner/repo", base, head), ["old.kt", "new.kt"])
+            self.assertIn(base + "..." + head, git.call_args.args[0])
+
+    def test_running_renderer_stops_when_reservation_changes(self):
+        head = "a" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = pathlib.Path(tmp)
+            raw = json.dumps({"pr": 42, "head": head, "spec": "auto"}).encode()
+            (directory / "plan.json").write_bytes(raw)
+            digest = hashlib.sha256(raw).hexdigest()
+            with patch.object(screens, "reservation_current", side_effect=[True, False]) as current:
+                code = screens.run_current("owner/repo", 42, head, directory, digest, "123",
+                                           [sys.executable, "-c", "import time; time.sleep(30)"], interval=0.05)
+                self.assertEqual(code, 75)
+                self.assertEqual(current.call_count, 2)
+
+    def test_running_renderer_preserves_failures_and_does_not_pass_token(self):
+        head = "a" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = pathlib.Path(tmp)
+            raw = json.dumps({"pr": 42, "head": head, "spec": "auto"}).encode()
+            (directory / "plan.json").write_bytes(raw)
+            digest = hashlib.sha256(raw).hexdigest()
+            with patch.object(screens, "reservation_current", return_value=True), \
+                 patch.dict(screens.os.environ, {"GH_TOKEN": "dummy", "GITHUB_TOKEN": "dummy"}):
+                code = screens.run_current("owner/repo", 42, head, directory, digest, "123",
+                                           [sys.executable, "-c", "import os; assert 'GH_TOKEN' not in os.environ; assert 'GITHUB_TOKEN' not in os.environ"])
+                self.assertEqual(code, 0)
+                self.assertEqual(screens.run_current("owner/repo", 42, head, directory, digest, "123",
+                                                    [sys.executable, "-c", "raise SystemExit(75)"]), 1)
 
     def test_only_reserved_source_is_allowed(self):
         head, base, revision = "a" * 40, "b" * 40, "c" * 40

@@ -12,6 +12,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import signal
+import tempfile
 import time
 from urllib.parse import quote
 
@@ -353,7 +355,8 @@ def ready_merge(repo, pr, head, snapshot):
             run_id = run["id"]
             if (type(run_id) is not int or run_id <= 0 or run.get("head_sha") != head
                     or run.get("event") != "pull_request"
-                    or not any(p.get("number") == pr for p in run.get("pull_requests", []))):
+                    or not any(p.get("number") == pr and (p.get("base") or {}).get("sha") == base
+                               for p in run.get("pull_requests", []))):
                 continue
             listing = probe(f"repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100")
             ready = {a["name"] for a in listing["artifacts"] if a.get("expired") is False
@@ -366,6 +369,33 @@ def ready_merge(repo, pr, head, snapshot):
     return None
 
 
+def immutable_paths(repo, base, head):
+    """Compare two immutable commits, with a data-only git fallback for API truncation."""
+    if not all(re.fullmatch(r"[0-9a-f]{40}", sha) for sha in (base, head)):
+        raise ValueError("Invalid pinned diff identity.")
+    try:
+        # GitHub compare returns at most 300 files, regardless of pagination.
+        comparison = gh(f"repos/{repo}/compare/{base}...{head}?per_page=1", timeout=20)
+        files = comparison.get("files")
+        if isinstance(files, list) and len(files) < 300:
+            return [p for f in files for p in (f["filename"], f.get("previous_filename", f["filename"]))]
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
+        pass
+    # Never check out or execute PR code in the trusted controller. A bare,
+    # blobless fetch obtains history and trees only; both endpoints stay pinned.
+    with tempfile.TemporaryDirectory(prefix="screenshot-diff-") as directory:
+        def git(*args):
+            return subprocess.check_output(["git", "-C", directory, *args], timeout=120)
+        git("init", "--bare", "-q")
+        git("remote", "add", "origin", f"https://github.com/{repo}.git")
+        git("config", "remote.origin.promisor", "true")
+        git("config", "remote.origin.partialclonefilter", "blob:none")
+        git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
+            "fetch", "--no-tags", "--filter=blob:none", "origin", base, head)
+        return [os.fsdecode(p) for p in git("diff", "--no-ext-diff", "--no-textconv", "--no-renames",
+                                           "--name-only", "-z", base + "..." + head).split(b"\x00") if p]
+
+
 def head_plan(repo, pr, head):
     """Freeze the selection for an exact branch HEAD; base movement is irrelevant."""
     if pr <= 0 or not re.fullmatch(r"[0-9a-f]{40}", head):
@@ -374,16 +404,13 @@ def head_plan(repo, pr, head):
     spec = field(data.get("body") or "")
     files = []
     if spec == "auto":
-        pages = gh("--paginate", "--slurp", f"repos/{repo}/pulls/{pr}/files?per_page=100")
-        if sum(map(len, pages)) != data["changed_files"]:
-            raise ValueError("Incomplete PR file list; cannot select screenshots.")
-        files = [p for page in pages for f in page for p in (f["filename"], f.get("previous_filename", f["filename"]))]
+        files = immutable_paths(repo, data["base"]["sha"], head)
     relevant = any(path.startswith(("composeApp/src/", "e2eTest/src/", REGISTRY_DIR + "/")) for path in files)
     catalogue = registry_at(repo, head) if spec != "none" and (spec != "auto" or relevant) else {}
     names, unknown = select(spec, files, views=catalogue)
     viewports = {name: viewport for entries in catalogue.values() for name, viewport in entries if name in names}
     current = pr_snapshot(repo, pr, head)
-    if field(current.get("body") or "") != spec or (spec == "auto" and current["changed_files"] != data["changed_files"]):
+    if field(current.get("body") or "") != spec:
         raise StalePlan("Screenshot selection changed while preparing the plan.")
     plan = {"pr": pr, "head": head, "revision": head, "spec": spec, "views": names,
             "unmapped": unknown, "viewports": viewports}
@@ -435,6 +462,62 @@ def check_head_plan(repo, pr, head, directory, digest, mode="head", metadata_onl
     if not metadata_only:
         validate_files(directory, plan)
     return plan
+
+
+def reservation_current(repo, pr, head, spec, run):
+    """Only confirmed obsolescence stops work; temporary API failures do not."""
+    try:
+        data = gh(f"repos/{repo}/pulls/{pr}", timeout=5)
+        if (data["state"] != "open" or data["head"]["sha"] != head
+                or (data["head"].get("repo") or {}).get("full_name") != repo
+                or field(data.get("body") or "") != spec
+                or (os.environ.get("DEFAULT_BRANCH") and data["base"]["ref"] != os.environ["DEFAULT_BRANCH"])):
+            return False
+        pages = gh("--paginate", "--slurp", f"repos/{repo}/issues/{pr}/comments?per_page=100", timeout=5)
+        comment = next((c["body"] for page in pages for c in page
+                        if c.get("user", {}).get("login") == "github-actions[bot]"
+                        and c.get("body", "").startswith("<!-- pr-evidence -->")), "")
+        return f"<!-- pr-screenshot-run: {run} -->" in comment
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as error:
+        print(f"Reservation probe unavailable; keeping current work: {error}", file=sys.stderr)
+        return True
+
+
+def run_current(repo, pr, head, directory, digest, run, command, interval=15):
+    """Stop only a superseded renderer's process group, never another job or publisher."""
+    plan = read_plan(directory, digest)
+    if (plan["pr"], plan["head"]) != (pr, head) or not re.fullmatch(r"[0-9]+", run) or not command:
+        raise ValueError("Invalid renderer reservation.")
+    if not reservation_current(repo, pr, head, plan["spec"], run):
+        return 75
+    env = dict(os.environ)
+    env.pop("GH_TOKEN", None)
+    env.pop("GITHUB_TOKEN", None)
+    # No daemon survives a superseded Gradle build. All spawned processes belong
+    # to this job's own process group, not another request's runner.
+    child = subprocess.Popen(command, env=env, start_new_session=True)
+    try:
+        while True:
+            try:
+                code = child.wait(timeout=interval)
+                return 1 if code == 75 else code
+            except subprocess.TimeoutExpired:
+                if not reservation_current(repo, pr, head, plan["spec"], run):
+                    print("Renderer superseded; stopping its process group.", file=sys.stderr)
+                    return 75
+    finally:
+        if child.poll() is None:
+            try:
+                os.killpg(child.pid, signal.SIGTERM)
+                child.wait(timeout=5)
+            except (ProcessLookupError, subprocess.TimeoutExpired):
+                pass
+            finally:
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                child.wait()
 
 
 def validate_files(directory, plan):
@@ -495,6 +578,14 @@ def main():
             cmd.add_argument("--digest", required=True)
             cmd.add_argument("--source", choices=("head", "merge"), default="head")
             cmd.add_argument("--metadata-only", action="store_true")
+    cmd = sub.add_parser("run-current")
+    cmd.add_argument("--repo", required=True)
+    cmd.add_argument("--pr", required=True, type=int)
+    cmd.add_argument("--head", required=True)
+    cmd.add_argument("--dir", required=True, type=Path)
+    cmd.add_argument("--digest", required=True)
+    cmd.add_argument("--run", required=True)
+    cmd.add_argument("command", nargs=argparse.REMAINDER)
     cmd = sub.add_parser("verify-captures")
     cmd.add_argument("--dir", required=True, type=Path)
     cmd.add_argument("--digest", required=True)
@@ -533,6 +624,9 @@ def main():
         args.dir.mkdir(parents=True, exist_ok=True)
         (args.dir / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
         print(",".join(plan["views"]))
+    elif args.action == "run-current":
+        command = args.command[1:] if args.command[:1] == ["--"] else args.command
+        return run_current(args.repo, args.pr, args.head, args.dir, args.digest, args.run, command)
     elif args.action == "verify-captures":
         validate_files(args.dir, read_plan(args.dir, args.digest))
     else:

@@ -29,6 +29,12 @@ if args[:2] == ["run", "download"]:
     elif name == "web-e2e-wasm-dist":
         (destination / "index.html").touch()
         (destination / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
+    elif name.startswith("screenshot-head-v1-"):
+        (destination / "revision.txt").write_text(state["bundle_revision"])
+        (destination / "backend.jar").write_bytes(b"jar")
+        (destination / "web").mkdir()
+        (destination / "web" / "index.html").touch()
+        (destination / "web" / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
     else:
         raise SystemExit(2)
     raise SystemExit(0)
@@ -39,7 +45,12 @@ if endpoint.endswith("/dispatches") and "POST" in args:
     state["dispatches"] = state.get("dispatches", []) + [args]
     state_path.write_text(json.dumps(state))
 elif "/actions/workflows/" in endpoint:
-    print(json.dumps({"workflow_runs": [{"id": 123, "head_sha": state["pr"]["head"]["sha"], "event": "pull_request", "pull_requests": [{"number": 42}]}]}))
+    print(json.dumps({"workflow_runs": [{"id": 123, "head_sha": state["pr"]["head"]["sha"], "event": "pull_request", "pull_requests": [{"number": 42, "base": {"sha": state["pr"]["base"]["sha"]}}]}]}))
+elif "/actions/artifacts?name=" in endpoint:
+    name = endpoint.split("name=")[1].split("&")[0]
+    print(json.dumps({"artifacts": [{"name": name, "expired": False, "size_in_bytes": 1, "workflow_run": {"id": 123}}]}))
+elif "/actions/runs/" in endpoint and "/artifacts" not in endpoint:
+    print(json.dumps({"repository": {"full_name": "owner/repo"}, "path": ".github/workflows/pr-screenshots.yml", "event": "pull_request_target"}))
 elif "/actions/runs/" in endpoint and "/artifacts" in endpoint:
     print(json.dumps({"artifacts": [{"name": n, "expired": False, "size_in_bytes": 1} for n in state.get("ready_artifacts", [])]}))
 elif "/contents/.github/workflows/pr-screenshots.yml?ref=" in endpoint:
@@ -75,6 +86,8 @@ elif "/git/commits/" in endpoint:
     print(json.dumps({"sha": rev, "parents": [{"sha": state.get("actual_base", pr["base"]["sha"])}, {"sha": pr["head"]["sha"]}]}))
 elif "/collaborators/" in endpoint:
     print(state["permission"])
+elif "/compare/" in endpoint:
+    print(json.dumps({"files": state.get("files", [])}))
 elif "/pulls/" in endpoint and endpoint.endswith("/files?per_page=100"):
     print(json.dumps([state.get("files", [])]))
 elif "/pulls/" in endpoint:
@@ -266,6 +279,48 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                 if succeeds:
                     self.assertIn("TRIPVENTORY_BACKEND_JAR=", env_file.read_text())
                     self.assertIn("TRIPVENTORY_WEB_DIST_DIR=", env_file.read_text())
+
+    def test_head_bundle_cache_exact_sha_and_production_marker(self):
+        self.env.update(REVISION=HEAD)
+        for revision, mode, succeeds in [(HEAD, "production-v1", True), (REV, "production-v1", False), (HEAD, "development-v1", False)]:
+            with self.subTest(revision=revision, mode=mode):
+                self.data.update(bundle_revision=revision, bundle_mode=mode)
+                self.prepare({"action": "created"})
+                env_file = Path(self.env["GITHUB_ENV"])
+                env_file.unlink(missing_ok=True)
+                result = self.run_script("head-screenshot-bundle.sh", "restore")
+                self.assertEqual(result.returncode == 0, succeeds, result.stderr)
+                self.assertEqual(env_file.exists(), succeeds)
+
+    def test_hybrid_workflow_contract(self):
+        caller = (ROOT / ".github/workflows/pr-screenshots.yml").read_text()
+        renderer = (ROOT / ".github/workflows/render-pr-screenshots.yml").read_text()
+        # The fallback must also cover a failed optional job whose result was
+        # normalized to success by continue-on-error but emitted no evidence.
+        self.assertIn("needs.render-merge.result != 'success'", caller)
+        self.assertIn("needs.render-merge.outputs.rendered != 'true' && needs.render-merge.outputs.obsolete != 'true'", caller)
+        self.assertIn("needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true'", caller)
+        self.assertIn("inputs.mode == 'merge' && 5 || 45", renderer)
+        self.assertIn("inputs.mode == 'merge' && 3 || 30", renderer)
+        self.assertIn('if [[ "$SOURCE_MODE" == merge ]]; then export CI=false; fi', renderer)
+        self.assertIn("steps.build.outputs.obsolete || steps.capture.outputs.obsolete", renderer)
+        self.assertIn("steps.head-cache.outputs.hit != 'true'", renderer)
+        self.assertNotIn("cancel-in-progress: true", renderer)
+
+    def test_obsolete_renderer_does_not_start_child(self):
+        self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]
+        directory = self.command("/screenshots none")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        state = json.loads(self.state.read_text())
+        state["comments"][0]["body"] = state["comments"][0]["body"].replace("pr-screenshot-run: 1", "pr-screenshot-run: 2")
+        self.state.write_text(json.dumps(state))
+        child_output = self.root / "child-started"
+        result = subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "run-current",
+                                 "--repo", "owner/repo", "--pr", "42", "--head", HEAD, "--dir", str(directory),
+                                 "--digest", digest, "--run", "1", "--", "touch", str(child_output)],
+                                cwd=ROOT, env=self.env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 75, result.stderr)
+        self.assertFalse(child_output.exists())
 
     def test_non_ui_auto_without_previous_evidence_skips_render(self):
         self.data["pr"]["body"] = "Screenshots: auto"

@@ -45,12 +45,12 @@ jobs:
       issues: read
       actions: read
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ inputs.mode == 'merge' && 20 || 45 }}
+    timeout-minutes: ${{ inputs.mode == 'merge' && 5 || 45 }}
     # The optional acceleration cannot make successfully delivered HEAD evidence red.
     continue-on-error: ${{ inputs.mode == 'merge' }}
     outputs:
       rendered: ${{ steps.complete.outputs.rendered }}
-      obsolete: ${{ steps.preflight.outputs.obsolete }}
+      obsolete: ${{ steps.preflight.outputs.obsolete || steps.build.outputs.obsolete || steps.capture.outputs.obsolete }}
     env:
       PR: ${{ inputs.pr }}
       HEAD_SHA: ${{ inputs.head }}
@@ -63,6 +63,7 @@ jobs:
       TRIPVENTORY_E2E_BROWSER: chromium
       TRIPVENTORY_E2E_INCLUDE_TAGS: smoke
       TRIPVENTORY_E2E_INSTALL_DEPS: "true"
+      GRADLE_OPTS: "-Dorg.gradle.daemon=false"
     steps:
       - uses: actions/download-artifact@v5
         with:
@@ -124,28 +125,63 @@ jobs:
       - name: Install software WebGL
         if: steps.preflight.outputs.active == 'true' && inputs.capture
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
-      - name: Build exact branch production bundle
+      - name: Restore exact HEAD production bundle (optional)
+        id: head-cache
         if: steps.preflight.outputs.active == 'true' && inputs.capture && inputs.mode == 'head'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if timeout 60s bash engine/scripts/head-screenshot-bundle.sh restore; then
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build exact branch production bundle
+        id: build
+        if: steps.preflight.outputs.active == 'true' && inputs.capture && inputs.mode == 'head' && steps.head-cache.outputs.hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         working-directory: target
         run: |
-          ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDistribution
-          jar="$(find "$PWD/backend/build/libs" -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' | head -n 1)"
-          [[ -f "$jar" ]]
-          printf 'TRIPVENTORY_BACKEND_JAR=%s\nTRIPVENTORY_WEB_DIST_DIR=%s\n' "$jar" "$PWD/composeApp/build/dist/wasmJs/productionExecutable" >> "$GITHUB_ENV"
+          rc=0
+          python3 ../engine/scripts/pr-screenshots.py run-current --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --dir "$TRIPVENTORY_SCREENSHOT_DIR" --digest "$PLAN_DIGEST" --run "$GITHUB_RUN_ID" -- ./gradlew --no-daemon --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDistribution || rc=$?
+          if [[ "$rc" == 75 ]]; then echo "obsolete=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [[ "$rc" == 0 ]] || exit "$rc"
+          bash ../engine/scripts/head-screenshot-bundle.sh save
+          echo "built=true" >> "$GITHUB_OUTPUT"
+      - name: Retain exact HEAD production bundle independent of selector
+        if: steps.build.outputs.built == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@v5
+        with:
+          name: screenshot-head-v1-${{ inputs.pr }}-${{ inputs.head }}
+          path: ${{ runner.temp }}/head-screenshot-bundle/
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
       - name: Capture only requested scenarios
-        if: steps.preflight.outputs.active == 'true' && inputs.capture
+        id: capture
+        if: steps.preflight.outputs.active == 'true' && inputs.capture && steps.build.outputs.obsolete != 'true'
+        timeout-minutes: ${{ inputs.mode == 'merge' && 3 || 30 }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         working-directory: target
         run: |
           args=()
           while IFS= read -r method; do args+=(--tests "$method"); done < "$RUNNER_TEMP/filters"
           (( ${#args[@]} > 0 ))
           [[ -f "$TRIPVENTORY_BACKEND_JAR" && -f "$TRIPVENTORY_WEB_DIST_DIR/index.html" ]]
-          bash scripts/run-web-e2e.sh "${args[@]}"
+          # Older HEAD/merge revisions retry on CI=true; optional merge never retries.
+          if [[ "$SOURCE_MODE" == merge ]]; then export CI=false; fi
+          rc=0
+          python3 ../engine/scripts/pr-screenshots.py run-current --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --dir "$TRIPVENTORY_SCREENSHOT_DIR" --digest "$PLAN_DIGEST" --run "$GITHUB_RUN_ID" -- bash scripts/run-web-e2e.sh "${args[@]}" || rc=$?
+          if [[ "$rc" == 75 ]]; then echo "obsolete=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [[ "$rc" == 0 ]] || exit "$rc"
       - name: Verify full artifact before publication or fallback
-        if: steps.preflight.outputs.active == 'true'
+        if: steps.preflight.outputs.active == 'true' && steps.build.outputs.obsolete != 'true' && steps.capture.outputs.obsolete != 'true'
         run: python3 engine/scripts/pr-screenshots.py verify-captures --dir "$TRIPVENTORY_SCREENSHOT_DIR" --digest "$PLAN_DIGEST"
       - uses: actions/upload-artifact@v5
-        if: steps.preflight.outputs.active == 'true'
+        if: steps.preflight.outputs.active == 'true' && steps.build.outputs.obsolete != 'true' && steps.capture.outputs.obsolete != 'true'
         with:
           name: pr-ui-evidence-${{ inputs.mode }}
           path: ${{ runner.temp }}/pr-screenshots/
@@ -153,5 +189,5 @@ jobs:
           retention-days: 7
           overwrite: true
       - id: complete
-        if: steps.preflight.outputs.active == 'true'
+        if: steps.preflight.outputs.active == 'true' && steps.build.outputs.obsolete != 'true' && steps.capture.outputs.obsolete != 'true'
         run: echo "rendered=true" >> "$GITHUB_OUTPUT"
