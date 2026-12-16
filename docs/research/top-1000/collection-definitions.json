@@ -282,5 +282,45 @@
         "JPN"
       ]
     }
+  },
+  {
+    "id": "world-top-10-dams",
+    "name": "Top 10 Iconic Dams",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "dam"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-canals",
+    "name": "Top 10 Iconic Canals",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "canal"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-aqueducts",
+    "name": "Top 10 Iconic Aqueducts",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "aqueduct"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-flood-barriers",
+    "name": "Top 10 Flood Barriers",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "flood-barrier"
+      ]
+    }
   }
 ]

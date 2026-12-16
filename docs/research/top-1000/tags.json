@@ -21,5 +21,10 @@
   "monumental-statue": "Named monumental statue or sculpture.",
   "market": "Named market with a distinct on-site experience.",
   "historic-library": "Named library of architectural or cultural significance.",
-  "desert-formation": "Named exceptional desert landform or bounded desert site."
+  "desert-formation": "Named exceptional desert landform or bounded desert site.",
+  "dam": "Named dam or bounded dam visitor site; excludes natural lakes and unrelated reservoirs.",
+  "canal": "Named engineered canal, locks or bounded canal infrastructure experience.",
+  "aqueduct": "Named engineered water-conveyance aqueduct or its bounded visitor site.",
+  "flood-barrier": "Named engineered movable or fixed flood-control barrier.",
+  "elevator": "Named exceptional engineered elevator as a distinct visitor experience."
 }
