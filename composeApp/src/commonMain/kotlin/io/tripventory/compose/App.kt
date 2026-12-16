@@ -503,7 +503,7 @@ fun App(
                             if (selectedDestination == AppDestination.OVERVIEW) {
                                 Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                             } else {
-                                Text(strings.text(selectedDestination.labelKey),
+                                Text(strings.text(if (route == AppRoute.Flights) UiText.MY_FLIGHTS else selectedDestination.labelKey),
                                     modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
