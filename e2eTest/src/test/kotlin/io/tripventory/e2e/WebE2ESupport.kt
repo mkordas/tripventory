@@ -332,7 +332,7 @@ abstract class WebE2ESupport {
             "Booking code" -> "flight-detail-booking-field"
             "Search airports" -> "airport-search"
             "Search flights" -> "flight-filter-search"
-            "Search countries, cities, sights or airports" -> "explore-omni-search"
+            "Search countries, cities, sights or airports", "Search sights and UNESCO places" -> "explore-omni-search"
             else -> error("No stable Compose test tag mapped for field '$label'")
         }
         val field = locator("#$testTag")

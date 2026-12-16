@@ -303,34 +303,45 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("unesco-collection-desktop")
         mixed.clickCompose()
         page.locator("#unesco-browse-explore").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore") }
         val mixedChip = page.locator("#unesco-kind-mixed")
         mixedChip.waitFor()
-        // A wide results panel uses two cards per row rather than stretching one card across the screen.
+        val mapPane = page.locator("#explore-sight-map")
+        val listPane = page.locator("#explore-place-list")
+        mapPane.waitFor()
+        listPane.waitFor()
+        page.waitForCondition {
+            val mapBox = mapPane.boundingBox()
+            val listBox = listPane.boundingBox()
+            mapBox != null && listBox != null && listBox.x > mapBox.x
+        }
         val resultRows = page.locator("[id^=explore-result-]")
-        page.waitForCondition({
-            if (resultRows.count() < 2) false else {
-                val first = resultRows.nth(0).boundingBox()
-                val second = resultRows.nth(1).boundingBox()
-                first != null && second != null && second.x > first.x &&
-                    kotlin.math.abs(first.y - second.y) < 2.0
-            }
-        })
-        // Compose merges the label and title into one accessible result button.
-        val firstResult = page.locator("[id^=explore-result-]").first()
+        page.waitForCondition { resultRows.count() >= 2 }
+        val firstResult = resultRows.first()
         assertThat(firstResult).containsText("UNESCO · Mixed")
         mixedChip.scrollComposeIntoView()
         captureEvidence("unesco-filtered-desktop")
 
         page.setViewportSize(390, 844)
         mixedChip.scrollComposeIntoView()
-        page.waitForCondition({
-            val first = resultRows.nth(0).boundingBox()
-            val second = resultRows.nth(1).boundingBox()
-            first != null && second != null && kotlin.math.abs(first.x - second.x) < 2.0 &&
-                second.y > first.y
-        })
+        page.waitForCondition {
+            val mapBox = mapPane.boundingBox()
+            val listBox = listPane.boundingBox()
+            mapBox != null && listBox != null && listBox.y > mapBox.y
+        }
         assertThat(firstResult).containsText("UNESCO · Mixed")
+        val listBox = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        val firstBox = checkNotNull(firstResult.boundingBox())
+        assertTrue(
+            firstBox.y >= listBox.y - 1.0 && firstBox.y + firstBox.height <= listBox.y + listBox.height + 1.0,
+            "First UNESCO filtered result must fit unclipped above mobile bottom navigation: first=$firstBox, list=$listBox"
+        )
         captureEvidence("unesco-filtered-mobile-dark")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+
+        page.locator("#unesco-kind-clear").clickCompose()
+        page.locator("#unesco-kind-clear").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
+        )
     }
 }

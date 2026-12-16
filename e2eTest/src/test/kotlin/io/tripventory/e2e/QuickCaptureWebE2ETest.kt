@@ -106,4 +106,32 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#checkin-sheet")).isHidden()
         assertThat(page.locator("#entity-no-visits")).isVisible()
     }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `quick check in finds a city and opens its check in confirmation`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.navigate("$webBaseUrl/#/overview")
+        capture("check-in")
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        page.locator("#explore-quick-checkin").waitFor()
+        val search = page.locator("#explore-omni-search")
+        assertThat(search).isVisible()
+        page.locator("#quick-capture-sheet").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        page.keyboard().insertText("Paris")
+        assertThat(search).containsText("Paris")
+        page.locator("[id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText("Paris"))
+            .filter(Locator.FilterOptions().setHasText("Cities"))
+            .first()
+            .clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        assertThat(page.locator("#entity-name")).containsText("Paris")
+        assertThat(page.locator("#checkin-sheet")).isVisible()
+        assertThat(page.locator("#checkin-confirm")).isVisible()
+        page.locator("#checkin-cancel").clickCompose()
+        assertThat(page.locator("#checkin-sheet")).isHidden()
+    }
 }
