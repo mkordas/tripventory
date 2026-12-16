@@ -670,21 +670,51 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `requested flight list preview uses several seeded flights`() = withFailureArtifact {
-        if (!evidenceRequested("flight-list-wide") && !evidenceRequested("flight-list-phone")) return@withFailureArtifact
+        // Deterministic reference metadata: the backend seeds the actual flights, the snapshot
+        // supplies only the three known airport labels for this visual/interaction scenario.
+        page.route("**/api/v1/airports/snapshot") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setBody("""{"version":"flight-list-cities","airports":[
+                    {"geoEntityId":"00000000-0000-0000-0000-000000000001","iataCode":"KRK","name":"Kraków John Paul II International Airport","cityName":"Kraków","countryName":"Poland","timeZoneId":"Europe/Warsaw","lifecycleStatus":"ACTIVE"},
+                    {"geoEntityId":"00000000-0000-0000-0000-000000000002","iataCode":"FRA","name":"Frankfurt Airport","cityName":"Frankfurt","countryName":"Germany","timeZoneId":"Europe/Berlin","lifecycleStatus":"ACTIVE"},
+                    {"geoEntityId":"00000000-0000-0000-0000-000000000003","iataCode":"CDG","name":"Paris Charles de Gaulle Airport","cityName":"Paris","countryName":"France","timeZoneId":"Europe/Paris","lifecycleStatus":"ACTIVE"}
+                ]}"""))
+        }
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LO3002", "FRA", "KRK", "2025-03-05T10:00", "2025-03-05T11:45")
         seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
-        val card = page.locator("[id^='flight-item-']").first()
-        card.waitFor()
+        val cards = page.locator("[id^='flight-item-']")
+        val first = cards.filter(Locator.FilterOptions().setHasText("LO3004")).first()
+        val second = cards.filter(Locator.FilterOptions().setHasText("LO3002")).first()
+        page.waitForCondition({
+            first.count() == 1 && second.count() == 1 &&
+                first.textContent().contains("Kraków") && first.textContent().contains("Paris") &&
+                second.textContent().contains("Frankfurt") && second.textContent().contains("Kraków")
+        }, Page.WaitForConditionOptions().setTimeout(100_000.0))
         captureEvidence("flight-list-wide")
-        if (evidenceRequested("flight-list-phone")) {
-            page.setViewportSize(390, 844)
-            page.locator("#flight-history-header").waitFor()
-            card.waitFor()
-            captureEvidence("flight-list-phone")
+
+        page.setViewportSize(390, 844)
+        val list = page.locator("#main-scroll-list")
+        // No scrolling or shrinking the cards in the test. The complete bounds must
+        // fit inside the actual Compose viewport, which excludes navigation and docks.
+        page.waitForCondition {
+            if (first.count() != 1 || second.count() != 1) return@waitForCondition false
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            val a = first.boundingBox() ?: return@waitForCondition false
+            val b = second.boundingBox() ?: return@waitForCondition false
+            a.y >= viewport.y && b.y >= a.y + a.height &&
+                b.y + b.height <= viewport.y + viewport.height + 1
         }
+        assertEquals(0, page.locator("#global-action-dock").count(), "No redundant capture dock on Flights")
+        assertEquals(0, page.locator("#origin-airport-field").count())
+        captureEvidence("flight-list-phone")
+
+        // The global capture menu is still accessible from the compact header.
+        page.locator("#global-quick-capture").clickCompose()
+        page.locator("#quick-capture-add-flight").waitFor()
+
     }
 
     @Test
@@ -892,6 +922,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(page.locator("#flight-discovery-prompts"))
         page.locator("#flight-discovery-nearby_wonder").first().waitFor()
         assertEquals(0, page.locator("#flight-discovery-nearby_wonder").filter(Locator.FilterOptions().setHasText(sightName)).count())
+    }
+
+    @Test
+    fun `confirmed empty history shows zero and add action`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-empty").waitFor()
+        assertEquals("0", page.locator("#flight-history-total").textContent().trim())
+        assertEquals(0, page.locator("#flight-history-availability").count())
+        page.locator("#open-flight-editor").waitFor()
     }
 
     @Test
