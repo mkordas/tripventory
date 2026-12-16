@@ -36,6 +36,27 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "buck-island-reef-national-monument",
+    "alternate_ids": [
+      "buck-island-reef"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "caesarea",
+    "alternate_ids": [
+      "caesarea-maritima"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "caroni-bird-sanctuary",
+    "alternate_ids": [
+      "caroni-swamp-scarlet-ibis"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "changdeokgung-palace",
     "alternate_ids": [
       "unesco-816"

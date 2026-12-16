@@ -46,11 +46,15 @@ brimstone-hill-fortress	unesco:910	https://whc.unesco.org/en/list/910/	Exact nor
 budj-bim-cultural-landscape	unesco:1577	https://whc.unesco.org/en/list/1577/	Exact normalized official property title and complete territory set; coordinate reuse only
 butrint	unesco:570	https://whc.unesco.org/en/list/570/	Exact normalized official property title and complete territory set; coordinate reuse only
 byblos	unesco:295	https://whc.unesco.org/en/list/295/	Exact normalized official property title and complete territory set; coordinate reuse only
+caernarfon-castle	component:374-002	https://whc.unesco.org/en/list/374/maps/	Named Caernarfon Castle and Town Walls component; point at castle represents the narrower visit.
 cahokia-mounds	unesco:198	https://whc.unesco.org/en/list/198/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 calakmul	unesco:1061	https://whc.unesco.org/en/list/1061/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point
 canterbury-cathedral	component:496-001	https://whc.unesco.org/en/list/496/maps/	Reviewed named component in pinned serial-component research: Canterbury Cathedral (496-001); reuse point only
 caral	unesco:1269	https://whc.unesco.org/en/list/1269/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 carcassonne-cite	unesco:345	https://whc.unesco.org/en/list/345/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+casa-batllo	component:320-006	https://whc.unesco.org/en/list/320/maps/	Named Casa Batlló component; exact pinned map point, not the serial property centroid.
+casa-mila	component:320-003	https://whc.unesco.org/en/list/320/maps/	Named Casa Milà component; exact pinned map point, not the serial property centroid.
+casbah-of-algiers	unesco:565	https://whc.unesco.org/en/list/565/maps/	Same historic quarter; use existing property point.
 casco-viejo-panama	component:1582-006	https://whc.unesco.org/en/list/1582/maps/	Named WHC component 1582rev-006 reconciled to unique existing pinned point within 3 m; representative coordinate only
 castel-del-monte	unesco:398	https://whc.unesco.org/en/list/398/	Exact normalized official property title and complete territory set; coordinate reuse only
 catalhoyuk	unesco:1405	https://whc.unesco.org/en/list/1405/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
@@ -71,6 +75,7 @@ church-of-peace-swidnica	component:1054-002	https://whc.unesco.org/en/list/1054/
 cidade-velha	unesco:1310	https://whc.unesco.org/en/list/1310/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 coiba-national-park	unesco:1138	https://whc.unesco.org/en/list/1138/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point
 convent-of-christ-tomar	unesco:265	https://whc.unesco.org/en/list/265/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
+conwy-castle	component:374-003	https://whc.unesco.org/en/list/374/maps/	Named Conwy Castle and Town Walls component; point at castle represents the narrower visit.
 copan-ruins	unesco:129	https://whc.unesco.org/en/list/129/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 cordoba-mosque-cathedral	curated:mezquita-cordoba	https://whc.unesco.org/en/list/313/	Existing curated localized name matches mosque-cathedral; retain curated point, not historic centre centroid
 cueva-de-las-manos-canyon	unesco:936	https://whc.unesco.org/en/list/936/	Exact normalized property name or alias and matching UNESCO source; reuse existing property point

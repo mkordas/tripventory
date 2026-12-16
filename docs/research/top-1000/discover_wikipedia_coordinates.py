@@ -40,21 +40,31 @@ class WikipediaClient:
 def page_candidates(rows, payload):
     """Follow API-provided redirects, never invent a mapping to a nearby page."""
     q = payload.get("query", {})
-    redirects = {r["from"]: r["to"] for r in q.get("normalized", []) + q.get("redirects", [])}
+    redirects = {r["from"]: r for r in q.get("normalized", []) + q.get("redirects", [])}
     pages = {p["title"]: p for p in q.get("pages", [])}
     for key, row in rows:
         title = row[1].replace("_", " ")
         seen = set()
+        fragment = None
         while title in redirects and title not in seen:
             seen.add(title)
-            title = redirects[title]
+            redirect = redirects[title]
+            title = redirect["to"]
+            fragment = redirect.get("tofragment") or fragment
+        if fragment:
+            # Article-primary coordinates and QIDs describe the whole target,
+            # not necessarily the section the nominated attraction redirected to.
+            yield {"id": key, "name": row[1], "countries": row[2],
+                   "title": title, "section": fragment, "qid": None,
+                   "coordinates": [], "status": "SECTION_REDIRECT_REVIEW"}
+            continue
         p = pages.get(title, {})
         coords = []
         props = p.get("pageprops", {})
         if not p.get("missing") and "disambiguation" not in props and p.get("ns") == 0:
             for c in p.get("coordinates", []):
                 lat, lon = c.get("lat"), c.get("lon")
-                if c.get("globe") != "earth" or "primary" not in c:
+                if c.get("globe") != "earth" or c.get("primary") is not True:
                     continue
                 if not isinstance(lat, (float, int)) or not isinstance(lon, (float, int)):
                     continue
@@ -76,7 +86,7 @@ def discover(client, rows):
         try:
             payload = client.get(action="query", prop="coordinates|pageprops|description",
                                  titles="|".join(titles), redirects=1, coprimary="primary",
-                                 coprop="type|country|region", colimit=50)
+                                 coprop="globe|type|country|region", colimit=50)
         except (OSError, ValueError) as exc:
             print(f"Wikipedia batch {start}: {exc}", file=sys.stderr)
             # Do not keep requesting an overloaded provider.

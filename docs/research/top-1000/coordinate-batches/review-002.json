@@ -3,7 +3,198 @@
   "reviewed_name_count": 200,
   "accepted_manually": [],
   "deferred_manually": [],
-  "nearby_pairs": [],
+  "nearby_pairs": [
+    {
+      "left_id": "big-ben",
+      "right_id": "british-museum",
+      "distance_m": 2085.43
+    },
+    {
+      "left_id": "9-11-memorial",
+      "right_id": "brooklyn-bridge",
+      "distance_m": 1595.3
+    },
+    {
+      "left_id": "british-museum",
+      "right_id": "buckingham-palace",
+      "distance_m": 2312.2
+    },
+    {
+      "left_id": "big-ben",
+      "right_id": "buckingham-palace",
+      "distance_m": 1200.66
+    },
+    {
+      "left_id": "british-museum",
+      "right_id": "burlington-arcade",
+      "distance_m": 1482.28
+    },
+    {
+      "left_id": "big-ben",
+      "right_id": "burlington-arcade",
+      "distance_m": 1425.69
+    },
+    {
+      "left_id": "buckingham-palace",
+      "right_id": "burlington-arcade",
+      "distance_m": 915.2
+    },
+    {
+      "left_id": "casa-batllo",
+      "right_id": "casa-mila",
+      "distance_m": 475.3
+    },
+    {
+      "left_id": "basilica-notre-dame-d-afrique",
+      "right_id": "casbah-of-algiers",
+      "distance_m": 2532.86
+    },
+    {
+      "left_id": "alcazar-de-colon",
+      "right_id": "catedral-primada-de-america",
+      "distance_m": 537.5
+    },
+    {
+      "left_id": "american-museum-of-natural-history",
+      "right_id": "central-park",
+      "distance_m": 786.82
+    },
+    {
+      "left_id": "arc-de-triomphe",
+      "right_id": "centre-pompidou",
+      "distance_m": 4432.7
+    },
+    {
+      "left_id": "bukchon-hanok-village",
+      "right_id": "changdeokgung-palace",
+      "distance_m": 806.98
+    },
+    {
+      "left_id": "art-institute-of-chicago",
+      "right_id": "cloud-gate",
+      "distance_m": 365.45
+    },
+    {
+      "left_id": "castel-sant-angelo",
+      "right_id": "colosseum",
+      "distance_m": 2579.34
+    },
+    {
+      "left_id": "centre-pompidou",
+      "right_id": "eiffel-tower",
+      "distance_m": 4231.75
+    },
+    {
+      "left_id": "central-park",
+      "right_id": "guggenheim-museum-new-york",
+      "distance_m": 543.55
+    },
+    {
+      "left_id": "bukchon-hanok-village",
+      "right_id": "gyeongbokgung",
+      "distance_m": 697.88
+    },
+    {
+      "left_id": "church-of-the-savior-on-spilled-blood",
+      "right_id": "hermitage-winter-palace",
+      "distance_m": 780.71
+    },
+    {
+      "left_id": "centre-pompidou",
+      "right_id": "louvre",
+      "distance_m": 1071.36
+    },
+    {
+      "left_id": "centre-pompidou",
+      "right_id": "notre-dame-paris",
+      "distance_m": 866.89
+    },
+    {
+      "left_id": "casa-batllo",
+      "right_id": "palau-de-la-musica-catalana",
+      "distance_m": 942.26
+    },
+    {
+      "left_id": "casa-mila",
+      "right_id": "palau-de-la-musica-catalana",
+      "distance_m": 1374.1
+    },
+    {
+      "left_id": "casa-batllo",
+      "right_id": "park-guell",
+      "distance_m": 2732.88
+    },
+    {
+      "left_id": "casa-mila",
+      "right_id": "park-guell",
+      "distance_m": 2266.44
+    },
+    {
+      "left_id": "castel-sant-angelo",
+      "right_id": "roman-forum",
+      "distance_m": 1965.25
+    },
+    {
+      "left_id": "casa-batllo",
+      "right_id": "sagrada-familia",
+      "distance_m": 1536.16
+    },
+    {
+      "left_id": "casa-mila",
+      "right_id": "sagrada-familia",
+      "distance_m": 1385.1
+    },
+    {
+      "left_id": "castel-sant-angelo",
+      "right_id": "st-peters-basilica",
+      "distance_m": 1031.1
+    },
+    {
+      "left_id": "brooklyn-bridge",
+      "right_id": "statue-of-liberty",
+      "distance_m": 4450.78
+    },
+    {
+      "left_id": "central-park",
+      "right_id": "times-square",
+      "distance_m": 3186.6
+    },
+    {
+      "left_id": "british-museum",
+      "right_id": "tower-of-london",
+      "distance_m": 3746.19
+    },
+    {
+      "left_id": "buckingham-palace",
+      "right_id": "tower-of-london",
+      "distance_m": 4642.05
+    },
+    {
+      "left_id": "burlington-arcade",
+      "right_id": "tower-of-london",
+      "distance_m": 4458.09
+    },
+    {
+      "left_id": "castel-sant-angelo",
+      "right_id": "trevi-fountain",
+      "distance_m": 1428.05
+    },
+    {
+      "left_id": "cape-point",
+      "right_id": "unesco-1007",
+      "distance_m": 2068.63
+    },
+    {
+      "left_id": "bukchon-hanok-village",
+      "right_id": "unesco-738",
+      "distance_m": 1278.87
+    },
+    {
+      "left_id": "bukchon-hanok-village",
+      "right_id": "unesco-816",
+      "distance_m": 806.98
+    }
+  ],
   "name_reviews": [
     {
       "id": "buck-island-reef-national-monument",
@@ -33,5 +224,263 @@
       "existing_same_experience_group": null
     }
   ],
-  "batch_resolved": 0
+  "batch_resolved": 70,
+  "accepted_from_wikipedia_replay": [
+    "bottom-bay",
+    "boulders-beach",
+    "bran-castle",
+    "brasilia-cathedral",
+    "bratislava-castle",
+    "brest-fortress",
+    "british-museum",
+    "brooklyn-bridge",
+    "brown-bluff",
+    "brownsberg-nature-park",
+    "buccoo-reef",
+    "buckingham-palace",
+    "bukchon-hanok-village",
+    "burana-tower",
+    "burano",
+    "burj-al-arab",
+    "burlington-arcade",
+    "cabo-da-roca",
+    "cabo-girao",
+    "cachoeira-da-fumaca",
+    "cala-goloritze",
+    "callanish-stones",
+    "caminito-del-rey",
+    "canakkale-1915-bridge",
+    "cango-caves",
+    "canon-san-cristobal",
+    "canton-tower",
+    "canyonlands-mesa-arch",
+    "cape-agulhas",
+    "cape-coast-castle",
+    "cape-horn",
+    "cape-point",
+    "cape-reinga",
+    "capitol-reef-hickman-bridge",
+    "carbet-falls",
+    "carcass-island",
+    "casapueblo",
+    "casino-de-monte-carlo",
+    "castel-sant-angelo",
+    "castillo-san-felipe-del-morro",
+    "castlerigg-stone-circle",
+    "catedral-primada-de-america",
+    "cayo-largo",
+    "cayo-levantado",
+    "central-park",
+    "centre-pompidou",
+    "cerro-negro",
+    "cesky-krumlov-castle",
+    "chapultepec-castle",
+    "charyn-canyon",
+    "chateau-de-chambord",
+    "chateau-de-chenonceau",
+    "chateau-de-chillon",
+    "chellah",
+    "chimborazo",
+    "chinhoyi-caves",
+    "cholula-great-pyramid",
+    "choquequirao",
+    "church-of-the-savior-on-spilled-blood",
+    "citadel-of-saladin",
+    "ciudad-perdida",
+    "civita-di-bagnoregio",
+    "cliffs-of-moher",
+    "cloud-gate",
+    "coober-pedy-serbian-orthodox-church"
+  ],
+  "reused_catalogue_points": {
+    "caernarfon-castle": "component:374-002",
+    "casa-batllo": "component:320-006",
+    "casa-mila": "component:320-003",
+    "casbah-of-algiers": "unesco:565",
+    "conwy-castle": "component:374-003"
+  },
+  "runner_evidence": "https://github.com/mkordas/tripventory/actions/runs/49841058309",
+  "live_replay_evidence": {
+    "api": "https://en.wikipedia.org/w/api.php",
+    "parameters": {
+      "prop": "coordinates|pageprops|description",
+      "coprimary": "primary",
+      "coprop": "globe|type|country|region"
+    },
+    "status_counts": {
+      "NO_PRIMARY_POINT": 89,
+      "REVIEW_REQUIRED": 109,
+      "SECTION_REDIRECT_REVIEW": 2
+    }
+  },
+  "unaccepted_coordinate_leads": [
+    {
+      "id": "bora-bora-mount-otemanu",
+      "reason": "Near the selected island; its generalized summit point and distinct visit scope need review."
+    },
+    {
+      "id": "borghese-gallery",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "braulio-carrillo-national-park",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "buck-island-reef-national-monument",
+      "reason": "Island point does not establish offshore reef access or an underwater trail point."
+    },
+    {
+      "id": "bukit-lawang",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "bulguksa-temple",
+      "reason": "Near the selected joint property; hold until its distinct visit allocation is reviewed."
+    },
+    {
+      "id": "burabay-national-park",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "cabo-polonio",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "cabo-pulmo-national-park",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "cabot-trail",
+      "reason": "Named road, but provider point is not verified as an understood visitor stop."
+    },
+    {
+      "id": "cadini-di-misurina",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "cajas-national-park",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "campo-de-piedra-pomez",
+      "reason": "Article redirects to Cerro Blanco caldera, not the pumice field."
+    },
+    {
+      "id": "cano-cristales",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "canyon-de-chelly",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "cardamom-mountains",
+      "reason": "Cross-border mountain range; staging refers only to Cambodia and has no agreed visitor scope."
+    },
+    {
+      "id": "carnac-stones",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "cathedral-cove",
+      "reason": "Article is the marine reserve; its point does not establish the walk or exact arch."
+    },
+    {
+      "id": "cayos-cochinos",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "central-kalahari-game-reserve",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "channel-islands-national-park",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "chapman-s-peak-drive",
+      "reason": "Article point is the mountain/pass, not explicitly the scenic road stop."
+    },
+    {
+      "id": "chi-lin-nunnery",
+      "reason": "Provider country is CN but staging is HKG; obtain territory-specific point evidence."
+    },
+    {
+      "id": "chicamocha-canyon",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "chott-el-djerid",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "church-of-saint-sava",
+      "reason": "Provider country CS is historical; confirm against a current source before importing."
+    },
+    {
+      "id": "church-of-the-holy-sepulchre",
+      "reason": "Provider territory differs from staging; reconcile with repository territory policy before importing."
+    },
+    {
+      "id": "chuuk-lagoon",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "cirque-de-gavarnie",
+      "reason": "Near the selected joint property; verify the independent experience and representative point."
+    },
+    {
+      "id": "citadelle-laferriere",
+      "reason": "Near the selected serial property; verify independent visit scope before approving both."
+    },
+    {
+      "id": "cochamo-valley",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "cocora-valley",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "colca-canyon",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "columbia-river-gorge",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "con-dao-islands",
+      "reason": "Article describes the administrative region; verify a representative named visitor site."
+    },
+    {
+      "id": "conguillio-national-park",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "copper-canyon",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "corcovado-national-park",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    },
+    {
+      "id": "corinth-canal",
+      "reason": "Article has a candidate but exact representative scope or territory evidence not yet accepted."
+    }
+  ],
+  "section_redirects": [
+    {
+      "id": "cape-cross-seal-reserve",
+      "article": "Cape Cross",
+      "section": "Cape Cross Seal Reserve"
+    },
+    {
+      "id": "copacabana-beach",
+      "article": "Copacabana, Rio de Janeiro",
+      "section": "Copacabana Beach"
+    }
+  ]
 }

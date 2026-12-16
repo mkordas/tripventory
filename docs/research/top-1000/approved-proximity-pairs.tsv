@@ -1,16 +1,51 @@
 left_id	right_id	decision	reason
+9-11-memorial	brooklyn-bridge	APPROVED_DISTINCT	Distinct visitor destinations: memorial at the World Trade Center site; East River bridge crossing.
 9-11-memorial	statue-of-liberty	APPROVED_DISTINCT	Separate memorial in Manhattan and monument on Liberty Island.
 alcatraz	golden-gate-bridge	APPROVED_DISTINCT	Separate island prison complex and bridge.
+alcazar-de-colon	catedral-primada-de-america	APPROVED_DISTINCT	Distinct visitor destinations: colonial palace; cathedral on Parque Colón.
+american-museum-of-natural-history	central-park	APPROVED_DISTINCT	Distinct visitor destinations: museum across Central Park West; public park.
 american-museum-of-natural-history	guggenheim-museum-new-york	APPROVED_DISTINCT	Independent museums on opposite sides of Central Park.
 american-museum-of-natural-history	times-square	APPROVED_DISTINCT	Independent museum and public square in different Manhattan neighborhoods.
 amman-citadel	amman-roman-theatre	APPROVED_DISTINCT	Distinct archaeological sites on the citadel hill and in the downtown valley, independently visited.
 amsterdam-canal-belt	anne-frank-house	APPROVED_DISTINCT	Individual historic house museum within the wider canal district; separate museum experience.
+arc-de-triomphe	centre-pompidou	APPROVED_DISTINCT	Distinct visitor destinations: triumphal arch at Place Charles de Gaulle; modern-art museum on Place Georges-Pompidou.
 arc-de-triomphe	eiffel-tower	APPROVED_DISTINCT	Independent monuments at Place Charles de Gaulle and Champ de Mars.
 arc-de-triomphe	louvre	APPROVED_DISTINCT	Independent triumphal arch and museum.
+art-institute-of-chicago	cloud-gate	APPROVED_DISTINCT	Distinct visitor destinations: art museum; public sculpture in Millennium Park.
+basilica-notre-dame-d-afrique	casbah-of-algiers	APPROVED_DISTINCT	Distinct visitor destinations: hilltop basilica outside the historic Kasbah; inscribed historic urban quarter.
+big-ben	british-museum	APPROVED_DISTINCT	Distinct visitor destinations: Westminster clock tower; Bloomsbury antiquities museum.
+big-ben	buckingham-palace	APPROVED_DISTINCT	Distinct visitor destinations: Westminster clock tower; royal palace.
+big-ben	burlington-arcade	APPROVED_DISTINCT	Distinct visitor destinations: Westminster clock tower; covered shopping arcade.
 big-ben	tower-of-london	APPROVED_DISTINCT	Separate clock tower and fortress.
 blue-mosque	hagia-sophia	APPROVED_DISTINCT	Separate historic religious buildings with distinct architecture and interiors.
+british-museum	buckingham-palace	APPROVED_DISTINCT	Distinct visitor destinations: Bloomsbury antiquities museum; royal palace.
+british-museum	burlington-arcade	APPROVED_DISTINCT	Distinct visitor destinations: Bloomsbury antiquities museum; covered shopping arcade.
+british-museum	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: Bloomsbury antiquities museum; historic fortress on the Thames.
+brooklyn-bridge	statue-of-liberty	APPROVED_DISTINCT	Distinct visitor destinations: East River bridge crossing; monument on Liberty Island.
+buckingham-palace	burlington-arcade	APPROVED_DISTINCT	Distinct visitor destinations: royal palace; covered shopping arcade.
+buckingham-palace	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: royal palace; historic fortress on the Thames.
 buda-castle	hungarian-parliament	APPROVED_DISTINCT	Separate castle complex and parliament building.
+bukchon-hanok-village	changdeokgung-palace	APPROVED_DISTINCT	Distinct visitor destinations: historic residential neighborhood; individual royal palace.
+bukchon-hanok-village	gyeongbokgung	APPROVED_DISTINCT	Distinct visitor destinations: historic residential neighborhood; different royal palace west of Bukchon.
+burlington-arcade	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: covered shopping arcade; historic fortress on the Thames.
+casa-batllo	casa-mila	APPROVED_DISTINCT	Distinct visitor destinations: Gaudí building at Passeig de Gràcia 43 (component 320-006); La Pedrera at Passeig de Gràcia 92 (component 320-003).
+casa-batllo	palau-de-la-musica-catalana	APPROVED_DISTINCT	Distinct visitor destinations: Gaudí building at Passeig de Gràcia 43 (component 320-006); concert hall distinct from the Gaudí buildings.
+casa-batllo	park-guell	APPROVED_DISTINCT	Distinct visitor destinations: Gaudí building at Passeig de Gràcia 43 (component 320-006); public park and separate Gaudí UNESCO component.
+casa-batllo	sagrada-familia	APPROVED_DISTINCT	Distinct visitor destinations: Gaudí building at Passeig de Gràcia 43 (component 320-006); basilica and separate Gaudí UNESCO component.
+casa-mila	palau-de-la-musica-catalana	APPROVED_DISTINCT	Distinct visitor destinations: La Pedrera at Passeig de Gràcia 92 (component 320-003); concert hall distinct from the Gaudí buildings.
+casa-mila	park-guell	APPROVED_DISTINCT	Distinct visitor destinations: La Pedrera at Passeig de Gràcia 92 (component 320-003); public park and separate Gaudí UNESCO component.
+casa-mila	sagrada-familia	APPROVED_DISTINCT	Distinct visitor destinations: La Pedrera at Passeig de Gràcia 92 (component 320-003); basilica and separate Gaudí UNESCO component.
+castel-sant-angelo	colosseum	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; Roman amphitheatre.
+castel-sant-angelo	roman-forum	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; Roman civic and archaeological complex.
+castel-sant-angelo	st-peters-basilica	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; basilica in Vatican City.
+castel-sant-angelo	trevi-fountain	APPROVED_DISTINCT	Distinct visitor destinations: mausoleum and fortress; public fountain at Piazza di Trevi.
+central-park	guggenheim-museum-new-york	APPROVED_DISTINCT	Distinct visitor destinations: public park; independent art museum on Fifth Avenue.
+central-park	times-square	APPROVED_DISTINCT	Distinct visitor destinations: public park; commercial square.
+centre-pompidou	eiffel-tower	APPROVED_DISTINCT	Distinct visitor destinations: modern-art museum on Place Georges-Pompidou; observation tower on Champ de Mars.
+centre-pompidou	louvre	APPROVED_DISTINCT	Distinct visitor destinations: modern-art museum on Place Georges-Pompidou; independent art museum in the Louvre Palace.
+centre-pompidou	notre-dame-paris	APPROVED_DISTINCT	Distinct visitor destinations: modern-art museum on Place Georges-Pompidou; cathedral on Île de la Cité.
 charles-bridge	prague-castle	APPROVED_DISTINCT	Separate bridge and castle complex.
+church-of-the-savior-on-spilled-blood	hermitage-winter-palace	APPROVED_DISTINCT	Distinct visitor destinations: church on the Griboyedov Canal; museum and palace on Palace Square.
 colosseum	st-peters-basilica	APPROVED_DISTINCT	Separate amphitheatre and basilica.
 colosseum	trevi-fountain	APPROVED_DISTINCT	Separate amphitheatre and fountain.
 eiffel-tower	louvre	APPROVED_DISTINCT	Separate observation tower and museum.
