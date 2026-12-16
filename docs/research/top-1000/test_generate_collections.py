@@ -106,5 +106,16 @@ class CollectionsTest(unittest.TestCase):
         self.assertFalse(matches(row("a", "natural-arch"), {"tags_any": ["bridge"]}))
         self.assertTrue(matches(row("m", "art-museum"), {"tags_all": ["museum", "cultural-site"]}))
 
+
+    def test_urban_cultural_hierarchy(self):
+        self.assertTrue(matches(row("g", "botanical-garden"), {"tags_all": ["garden", "designed-landscape", "cultural-site"]}))
+        self.assertTrue(matches(row("o", "opera-house"), {"tags_all": ["performing-arts-venue", "cultural-site"]}))
+        self.assertTrue(matches(row("q", "historic-quarter"), {"tags_all": ["urban-site", "cultural-site"]}))
+        self.assertTrue(matches(row("s", "city-square"), {"tags_all": ["public-space", "urban-site"]}))
+        self.assertTrue(matches(row("m", "natural-history-museum"), {"tags_all": ["science-museum", "museum"]}))
+        self.assertTrue(matches(row("a", "ancient-theatre"), {"tags_any": ["archaeology"]}))
+        self.assertFalse(matches(row("a", "ancient-theatre"), {"tags_any": ["opera-house", "performing-arts-venue"]}))
+        self.assertFalse(matches(row("o", "observatory"), {"tags_any": ["observation-tower"]}))
+
 if __name__ == "__main__":
     unittest.main()

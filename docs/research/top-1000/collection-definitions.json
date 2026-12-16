@@ -693,5 +693,215 @@
         "viewpoint"
       ]
     }
+  },
+  {
+    "id": "world-top-50-urban-sites",
+    "name": "Top 50 Urban Icons",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "urban-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-public-spaces",
+    "name": "Top 25 Public Spaces",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "public-space"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-city-squares",
+    "name": "Top 25 City Squares",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "city-square"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-iconic-streets",
+    "name": "Top 20 Iconic Streets",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "iconic-street"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-waterfronts",
+    "name": "Top 10 Urban Waterfronts",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "waterfront"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-historic-quarters",
+    "name": "Top 50 Historic Old Towns",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "historic-quarter"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-designed-landscapes",
+    "name": "Top 25 Designed Landscapes",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "designed-landscape"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-gardens",
+    "name": "Top 25 Iconic Gardens",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "garden"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-botanical-gardens",
+    "name": "Top 10 Botanical Gardens",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "botanical-garden"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-urban-parks",
+    "name": "Top 10 Urban Parks",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "urban-park"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-science-museums",
+    "name": "Top 10 Science Museums",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "science-museum"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-natural-history-museums",
+    "name": "Top 10 Natural History Museums",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "natural-history-museum"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-history-museums",
+    "name": "Top 20 History Museums",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "history-museum"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-opera-houses",
+    "name": "Top 10 Opera Houses",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "opera-house"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-ancient-theatres",
+    "name": "Top 10 Ancient Theatres",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "ancient-theatre"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-observatories",
+    "name": "Top 10 Observatories",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "observatory"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-memorials",
+    "name": "Top 20 Memorial Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "memorial"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-monuments",
+    "name": "Top 25 Iconic Monuments",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "monument"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-shopping-arcades",
+    "name": "Top 10 Historic Shopping Arcades",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "shopping-arcade"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-libraries",
+    "name": "Top 10 Historic Libraries",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "historic-library"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-markets",
+    "name": "Top 20 Iconic Markets",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "market"
+      ]
+    }
   }
 ]

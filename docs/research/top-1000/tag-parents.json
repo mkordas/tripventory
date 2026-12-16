@@ -183,5 +183,62 @@
   ],
   "crater": [
     "geology"
+  ],
+  "public-space": [
+    "urban-site"
+  ],
+  "city-square": [
+    "public-space"
+  ],
+  "iconic-street": [
+    "public-space"
+  ],
+  "waterfront": [
+    "public-space"
+  ],
+  "historic-quarter": [
+    "urban-site",
+    "cultural-site"
+  ],
+  "designed-landscape": [
+    "cultural-site"
+  ],
+  "garden": [
+    "designed-landscape"
+  ],
+  "botanical-garden": [
+    "garden"
+  ],
+  "urban-park": [
+    "designed-landscape",
+    "urban-site"
+  ],
+  "science-museum": [
+    "museum"
+  ],
+  "natural-history-museum": [
+    "science-museum"
+  ],
+  "history-museum": [
+    "museum"
+  ],
+  "opera-house": [
+    "performing-arts-venue"
+  ],
+  "ancient-theatre": [
+    "archaeology"
+  ],
+  "observatory": [
+    "cultural-site"
+  ],
+  "memorial": [
+    "cultural-site"
+  ],
+  "monument": [
+    "cultural-site"
+  ],
+  "shopping-arcade": [
+    "architecture",
+    "urban-site"
   ]
 }
