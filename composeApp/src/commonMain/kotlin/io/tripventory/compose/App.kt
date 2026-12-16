@@ -74,8 +74,6 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
 import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.domain.AddFlightEvent.*
-import io.tripventory.shared.domain.AirportOption
-import io.tripventory.shared.domain.FlightOption
 import io.tripventory.shared.domain.FlightSearchPhase
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.AppRoute
@@ -312,7 +310,9 @@ fun App(
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
     val destinationScroll = androidx.compose.runtime.saveable.rememberSaveable(selectedDestination, saver = LazyListState.Saver) { LazyListState() }
     val overviewScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
+    val flightHistoryScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
     val mainListState = when {
+        route == AppRoute.Flights -> flightHistoryScroll
         route == AppRoute.Logbook -> logbookMemory.logbookScroll
         route == AppRoute.Overview -> overviewScroll
         else -> destinationScroll
@@ -387,10 +387,21 @@ fun App(
     }
     val weatherSource = rememberAirportWeatherSource()
 
-    LaunchedEffect(state.selectedOrigin, state.selectedDestination, state.departureDate) {
+    LaunchedEffect(showFlightEditor, state.selectedOrigin, state.selectedDestination, state.departureDate) {
+        if (!showFlightEditor) return@LaunchedEffect
         delay(400) // debounce: a changed key cancels this effect
         if (state.canSearch) {
             controller.executeSearch()
+        }
+    }
+
+    val flightFocus = androidx.compose.ui.platform.LocalFocusManager.current
+    LaunchedEffect(state.phase, controller) {
+        if (state.phase == FlightSearchPhase.SAVED && showFlightEditor) {
+            flightFocus.clearFocus(force = true)
+            showFlightEditor = false
+            captureFocus = null
+            flightHistoryScroll.requestScrollToItem(0)
         }
     }
 
