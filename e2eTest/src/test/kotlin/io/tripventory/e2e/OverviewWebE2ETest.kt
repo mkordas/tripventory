@@ -665,8 +665,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         marker.waitFor()
         prepareSignatureEvidence(page.locator("#explore-sight-map"))
         captureEvidence("signature-explore-matterhorn-map-phone-dark")
-        page.locator("#explore-sheet-expand").clickCompose()
+        page.locator("#explore-sheet-expand").clickComposeAndDismiss()
+        page.locator("#explore-sight-map").waitFor(
+            Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
+        )
         page.locator("#explore-sheet-collapse").clickCompose()
+        page.locator("#explore-sheet-expand").waitFor()
+        page.locator("#explore-sight-map").waitFor()
+        marker.waitFor()
         marker.clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#entity-place-art-ready-ghost").waitFor()
