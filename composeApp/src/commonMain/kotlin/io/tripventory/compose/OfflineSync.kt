@@ -113,3 +113,12 @@ data class RoadTripTrackAppendPayload(
 data class CountryPreferencesOfflinePayload(
     val countryPreferences: io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 )
+
+/**
+ * Prefer the server/outbox conflict detail so the user can decide how to resolve it.
+ * Fall back to a generic review prompt when no usable detail was stored.
+ */
+fun offlineConflictDetailMessage(conflictMessage: String?, fallback: String): String {
+    val trimmed = conflictMessage?.trim().orEmpty()
+    return if (trimmed.isNotEmpty()) trimmed else fallback
+}
