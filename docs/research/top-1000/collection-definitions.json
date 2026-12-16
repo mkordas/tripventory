@@ -1193,5 +1193,275 @@
         "sinkhole"
       ]
     }
+  },
+  {
+    "id": "world-top-25-ancient-cities",
+    "name": "Top 25 Ancient Cities and Settlements",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "ancient-settlement"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-prehistoric-sites",
+    "name": "Top 20 Prehistoric Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "prehistoric-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-megalithic-sites",
+    "name": "Top 20 Megalithic Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "megalithic-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-stone-circles",
+    "name": "Top 10 Stone Circles",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "stone-circle"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-dolmens",
+    "name": "Top 10 Dolmens",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "dolmen"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-ancient-tombs",
+    "name": "Top 20 Archaeological Tombs",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "archaeological-tomb"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-necropolises",
+    "name": "Top 10 Ancient Necropolises",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "necropolis"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-pyramids",
+    "name": "Top 10 Ancient Pyramids",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "pyramid"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-ziggurats",
+    "name": "Top 5 Ziggurats",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "ziggurat"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-rock-art",
+    "name": "Top 20 Rock Art Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "rock-art"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-petroglyphs",
+    "name": "Top 10 Petroglyph Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "petroglyph-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-cave-art",
+    "name": "Top 10 Cave Art Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "cave-art"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-earthworks",
+    "name": "Top 10 Archaeological Earthworks",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "earthworks"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-ancient-civilizations",
+    "name": "Top 50 Ancient Civilization Sites",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "ancient-civilization-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-ancient-egypt",
+    "name": "Top 20 Ancient Egyptian Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "ancient-egypt"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-ancient-rome",
+    "name": "Top 25 Ancient Roman Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "ancient-rome"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-ancient-greece",
+    "name": "Top 20 Ancient Greek Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "ancient-greece"
+      ]
+    }
+  },
+  {
+    "id": "world-top-15-maya",
+    "name": "Top 15 Maya Sites",
+    "limit": 15,
+    "filter": {
+      "tags_any": [
+        "maya-civilization"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-inca",
+    "name": "Top 10 Inca Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "inca-civilization"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-khmer",
+    "name": "Top 10 Khmer Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "khmer-civilization"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-indus",
+    "name": "Top 5 Indus Civilization Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "indus-civilization"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-mesopotamia",
+    "name": "Top 10 Mesopotamian Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "mesopotamian-civilization"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-achaemenid-persia",
+    "name": "Top 5 Achaemenid Persian Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "achaemenid-persia"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-nubia",
+    "name": "Top 5 Ancient Nubian Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "ancient-nubia"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-aztec",
+    "name": "Top 5 Aztec Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "aztec-civilization"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-rapa-nui",
+    "name": "Top 5 Rapa Nui Archaeological Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "rapa-nui-heritage"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-fossils",
+    "name": "Top 10 Fossil Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "fossil-site"
+      ]
+    }
   }
 ]

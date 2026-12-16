@@ -328,5 +328,90 @@
   ],
   "sinkhole": [
     "geology"
+  ],
+  "ancient-settlement": [
+    "archaeology"
+  ],
+  "prehistoric-site": [
+    "archaeology"
+  ],
+  "megalithic-site": [
+    "archaeology"
+  ],
+  "stone-circle": [
+    "megalithic-site"
+  ],
+  "dolmen": [
+    "megalithic-site",
+    "archaeological-tomb"
+  ],
+  "archaeological-tomb": [
+    "archaeology"
+  ],
+  "necropolis": [
+    "archaeological-tomb"
+  ],
+  "pyramid": [
+    "archaeology"
+  ],
+  "ziggurat": [
+    "archaeology"
+  ],
+  "rock-art": [
+    "archaeology"
+  ],
+  "petroglyph-site": [
+    "rock-art"
+  ],
+  "cave-art": [
+    "rock-art"
+  ],
+  "archaeological-replica": [
+    "cultural-site"
+  ],
+  "earthworks": [
+    "archaeology"
+  ],
+  "ancient-civilization-site": [
+    "archaeology"
+  ],
+  "fossil-site": [
+    "geology"
+  ],
+  "ancient-egypt": [
+    "ancient-civilization-site"
+  ],
+  "ancient-rome": [
+    "ancient-civilization-site"
+  ],
+  "ancient-greece": [
+    "ancient-civilization-site"
+  ],
+  "maya-civilization": [
+    "ancient-civilization-site"
+  ],
+  "inca-civilization": [
+    "ancient-civilization-site"
+  ],
+  "khmer-civilization": [
+    "ancient-civilization-site"
+  ],
+  "indus-civilization": [
+    "ancient-civilization-site"
+  ],
+  "mesopotamian-civilization": [
+    "ancient-civilization-site"
+  ],
+  "achaemenid-persia": [
+    "ancient-civilization-site"
+  ],
+  "ancient-nubia": [
+    "ancient-civilization-site"
+  ],
+  "aztec-civilization": [
+    "ancient-civilization-site"
+  ],
+  "rapa-nui-heritage": [
+    "ancient-civilization-site"
   ]
 }

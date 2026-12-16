@@ -128,5 +128,14 @@ class CollectionsTest(unittest.TestCase):
         self.assertFalse(matches(row("r", "coral-reef"), {"tags_any": ["dive-site"]}))
         self.assertTrue(matches(row("i", "ice-phenomenon"), {"tags_all": ["natural-phenomenon", "ice-feature", "natural-wonder"]}))
 
+
+    def test_archaeology_civilization_hierarchy(self):
+        self.assertTrue(matches(row("g", "pyramid|ancient-egypt"), {"tags_all": ["pyramid", "ancient-egypt", "ancient-civilization-site", "archaeology"]}))
+        self.assertFalse(matches(row("p", "pyramid"), {"tags_any": ["ancient-egypt", "ancient-rome", "archaeological-tomb"]}))
+        self.assertTrue(matches(row("d", "dolmen"), {"tags_all": ["megalithic-site", "archaeological-tomb", "archaeology"]}))
+        self.assertTrue(matches(row("r", "petroglyph-site"), {"tags_all": ["rock-art", "archaeology"]}))
+        self.assertFalse(matches(row("f", "fossil-site"), {"tags_any": ["archaeology", "prehistoric-site"]}))
+        self.assertFalse(matches(row("r", "archaeological-replica"), {"tags_any": ["archaeology", "cave-art"]}))
+
 if __name__ == "__main__":
     unittest.main()
