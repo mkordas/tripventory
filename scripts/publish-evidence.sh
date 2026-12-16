@@ -10,14 +10,9 @@ repo="$REPO"
 [[ "$source_mode" == head || "$source_mode" == merge ]]
 [[ "$pr" =~ ^[0-9]+$ && "$head" =~ ^[0-9a-f]{40}$ && "$digest" =~ ^[0-9a-f]{64}$ ]]
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
-# Failed renders never publish partial evidence; base movement is irrelevant.
-[[ "${SCREENSHOT_RENDER_SUCCEEDED:-false}" == true ]] || {
-  echo "Render did not succeed; not publishing partial evidence."
-  exit 0
-}
 check() {
   local rc=0 current
-  python3 scripts/pr-screenshots.py head-check --repo "$repo" --pr "$pr" --head "$head" --digest "$digest" --dir "$dir" --source "$source_mode" || rc=$?
+  python3 scripts/pr-screenshots.py head-check --repo "$repo" --pr "$pr" --head "$head" --digest "$digest" --dir "$dir" --source "$source_mode" "$@" || rc=$?
   if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot plan; not publishing."; exit 0; fi
   [[ "$rc" == 0 ]] || exit "$rc"
   # A newer request for the same HEAD/selector may have a different frozen plan.
@@ -28,6 +23,27 @@ check() {
     exit 0
   fi
 }
+
+# A terminal failure receives only the trusted request plan, never partial
+# render artifacts. The same lock and current-plan checks guard status writes.
+if [[ "${SCREENSHOT_RENDER_SUCCEEDED:-false}" != true ]]; then
+  check --metadata-only
+  key="$(jq -er .key "$dir/plan.json")"
+  [[ "$key" =~ ^[0-9a-f]{16}$ ]]
+  existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0] // empty')"
+  [[ -n "$existing" ]] || exit 0
+  previous="$(jq -er .body <<<"$existing")"
+  refresh_marker='<!-- pr-screenshot-refresh -->'
+  [[ "$previous" == *"<!-- pr-screenshot-target: $key -->"* &&
+     "$previous" == *"<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"* &&
+     "$previous" == *$'\n'"$refresh_marker"$'\n'"**Status: Pending**"* ]] || exit 0
+  body="${previous%%$'\n'$refresh_marker*}"
+  body+=$'\n'"$refresh_marker"$'\n'"**Status: Failed** · Screenshot refresh failed. [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID). No new evidence was published; retained images, if any, are from a previous successful capture of this exact plan. This is not visual approval."
+  check --metadata-only
+  gh api -X PATCH "repos/$repo/issues/comments/$(jq -er .id <<<"$existing")" -f body="$body" >/dev/null
+  echo "Render or publication failed; no partial evidence published."
+  exit 0
+fi
 check
 key="$(jq -er .key "$dir/plan.json")"
 [[ "$key" =~ ^[0-9a-f]{16}$ ]]
@@ -73,7 +89,7 @@ fi
 if ((${#views[@]} == 0)); then
   if [[ -n "$(comment_id)" ]] || (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
     check
-    comment "$body"$'\n'"No screenshots requested for this revision. This is not visual approval."
+    comment "$body"$'\n'"**Status: No screenshots** · No screenshots requested for this revision. This is not visual approval."
   fi
   exit 0
 fi
@@ -112,6 +128,7 @@ for attempt in 1 2 3 4 5; do
 done
 "$pushed" || { echo "Evidence push failed" >&2; exit 1; }
 image_commit="$(git -C "$work/ev" rev-parse HEAD)"
+body+=$'\n'"**Status: Published**"$'\n'
 for view in "${views[@]}"; do
   body+=$'\n'"**$view**"$'\n'"![$view](https://github.com/$repo/blob/$image_commit/$prefix/$view.png?raw=true)"$'\n'
 done

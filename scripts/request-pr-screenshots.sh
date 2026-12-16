@@ -49,10 +49,25 @@ rc=0
 views="$(python3 scripts/pr-screenshots.py head-plan --repo "$repo" --pr "$pr" --head "$head" --dir "$dir")" || rc=$?
 [[ "$rc" != 3 ]] || exit 0
 [[ "$rc" == 0 ]] || exit "$rc"
+output count "$(jq -er '.views | length' "$dir/plan.json")"
 existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")) )][0] // empty')"
 if [[ -z "$views" && -z "$existing" ]] && [[ "$(jq '.unmapped | length' "$dir/plan.json")" == 0 ]]; then exit 0; fi
 key="$(jq -er .key "$dir/plan.json")"
-pending="<!-- pr-evidence -->"$'\n'"### UI evidence · PR #$pr · $head"$'\n'"Hybrid screenshots pending (HEAD guaranteed). [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'"<!-- pr-screenshot-target: $key -->"$'\n'"<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"
+# Retain a published result only for the exact immutable plan, including its
+# frozen merge candidate. The reservation still moves to the newest run.
+refresh_marker='<!-- pr-screenshot-refresh -->'
+pending="<!-- pr-evidence -->"$'\n'"### UI evidence · PR #$pr · $head"$'\n'"<!-- pr-screenshot-target: $key -->"$'\n'"<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"
+if [[ -n "$existing" ]]; then
+  previous="$(jq -er .body <<<"$existing")"
+  previous="${previous%%$'\n'$refresh_marker*}"
+  if [[ "$previous" == *"### UI evidence · PR #$pr · $head"$'\n'* &&
+        "$previous" == *"<!-- pr-screenshot-target: $key -->"* &&
+        "$previous" == *$'\n'"!["* ]]; then
+    # Keep immutable image links and their original source/run description.
+    pending="$(sed -E "s/^<!-- pr-screenshot-run: [0-9]+ -->$/<!-- pr-screenshot-run: $GITHUB_RUN_ID -->/" <<<"$previous")"
+  fi
+fi
+pending+=$'\n'"$refresh_marker"$'\n'"**Status: Pending** · Screenshot refresh pending. [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID). Retained images, if any, are from a previous successful capture of this exact plan."
 if [[ -n "$existing" ]]; then
   gh api -X PATCH "repos/$repo/issues/comments/$(jq -er .id <<<"$existing")" -f body="$pending" >/dev/null
 else

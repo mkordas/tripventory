@@ -243,6 +243,73 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("newer request superseded", result.stdout)
         self.assertNotIn('"PATCH"', self.log.read_text())
 
+    def test_terminal_failure_reports_without_partial_evidence(self):
+        directory = self.command("/screenshots flights mobile")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "false"
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        body = json.loads(self.state.read_text())["comments"][0]["body"]
+        self.assertIn("Status: Failed", body)
+        self.assertNotIn("Status: Pending", body)
+        self.assertNotIn("![", body)
+        self.assertIn("not visual approval", body)
+        self.assertIn("count=", self.outputs.read_text())
+
+    def test_terminal_failure_preserves_same_plan_images_and_newer_reservation(self):
+        directory = self.command("/screenshots flights mobile")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        key = json.loads((directory / "plan.json").read_text())["key"]
+        state = json.loads(self.state.read_text())
+        published = (f"<!-- pr-evidence -->\\n### UI evidence · PR #42 · {HEAD}\\n"
+                     f"Tested branch HEAD: {HEAD}\\nSelection: {key}\\n"
+                     f"<!-- pr-screenshot-target: {key} -->\\n<!-- pr-screenshot-run: 1 -->\\n"
+                     "**Status: Published**\\n![flight-list-phone](https://example.invalid/old.png)")
+        state["comments"][0]["body"] = published
+        self.data = state
+        self.env["GITHUB_RUN_ID"] = "2"
+        directory = self.command()
+        body = json.loads(self.state.read_text())["comments"][0]["body"]
+        self.assertIn("Status: Pending", body)
+        self.assertIn("old.png", body)
+        self.assertIn("pr-screenshot-run: 2", body)
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "false"
+        self.env["GITHUB_RUN_ID"] = "1"
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(self.state.read_text())["comments"][0]["body"], body)
+        self.env["GITHUB_RUN_ID"] = "2"
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        failed = json.loads(self.state.read_text())["comments"][0]["body"]
+        self.assertIn("Status: Failed", failed)
+        self.assertIn("old.png", failed)
+        self.assertNotIn("Status: Pending", failed)
+        # A different selector must not carry the old images into a new plan.
+        self.data = json.loads(self.state.read_text())
+        self.env["GITHUB_RUN_ID"] = "3"
+        self.command("/screenshots flights")
+        self.assertNotIn("old.png", json.loads(self.state.read_text())["comments"][0]["body"])
+
+    def test_terminal_failure_ignores_changed_selector_and_completed_comment(self):
+        directory = self.command("/screenshots flights mobile")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        state = json.loads(self.state.read_text())
+        pending = state["comments"][0]["body"]
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "false"
+        state["pr"]["body"] = "Screenshots: none"
+        self.state.write_text(json.dumps(state))
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(self.state.read_text())["comments"][0]["body"], pending)
+        state["pr"]["body"] = "Screenshots: flights mobile"
+        completed = pending.split("\\n<!-- pr-screenshot-refresh -->")[0] + "\\n**Status: Published**"
+        state["comments"][0]["body"] = completed
+        self.state.write_text(json.dumps(state))
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(self.state.read_text())["comments"][0]["body"], completed)
+
     def test_ready_merge_candidate_and_branch_fallback_remain_bound_to_same_plan(self):
         self.data["ready_artifacts"] = ["web-e2e-revision", "web-e2e-backend-jar", "web-e2e-wasm-dist"]
         directory = self.command("/screenshots flights mobile")
@@ -306,6 +373,10 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("steps.build.outputs.obsolete || steps.capture.outputs.obsolete", renderer)
         self.assertIn("steps.head-cache.outputs.hit != 'true'", renderer)
         self.assertNotIn("cancel-in-progress: true", renderer)
+        self.assertIn("report-failure:", caller)
+        self.assertIn("needs.publish.result != 'success'", caller)
+        self.assertIn("Summarize screenshot planning", caller)
+        self.assertIn("Summarize screenshot rendering", renderer)
 
     def test_obsolete_renderer_does_not_start_child(self):
         self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]
