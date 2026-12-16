@@ -135,34 +135,14 @@ internal fun CountryInfoCard(
                                 .testTag("overview-country-visits")
                         )
                     }
-                    var explained by remember(country.geoEntityId) { mutableStateOf<CountryStatus?>(null) }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (rarity != null) RarityBadge(rarity.tier)
                         StatusPill(visited = country.visited, onMapOtherYear = notVisitedInYear != null, strings = strings)
-                        CountryStatus.of(country.categoryCodes).forEach { status ->
-                            val interaction = remember { MutableInteractionSource() }
-                            val hovered by interaction.collectIsHoveredAsState()
-                            val explains = status.noteKey() != null
-                            // Hovering (or tapping) a status label explains it right in the card; a floating tooltip layer froze the web build.
-                            if (explains) LaunchedEffect(hovered) { if (hovered) explained = status else if (explained == status) explained = null }
-                            Text(
-                                if (status == CountryStatus.DEPENDENT && dependentOf != null) strings.text(UiTextWorld.OVERVIEW_DEPENDENT_OF, dependentOf) else strings.text(status.labelKey()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
-                                    .then(if (explains) Modifier.hoverable(interaction).clickable(interactionSource = interaction, indication = null) { explained = if (explained == status) null else status } else Modifier)
-                                    .padding(horizontal = 10.dp, vertical = 3.dp).testTag("overview-country-status")
-                            )
-                        }
                     }
-                    explained?.noteKey()?.let { noteKey -> Text(
-                        strings.text(noteKey), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("overview-country-status-note")
-                    ) }
                 }
                 TextButton(onClick = onClose, modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
             }
-            CountryFactsRow(country.population, country.annualVisitors, accent)
             TravelSafety.of(country.safetyLevel)?.let { TravelSafetyBadge(it) }
-            definition?.let { CountryDefinitionSection(it) }
             if (notVisitedInYear != null) {
                 Text(
                     strings.text(if (eraView) UiTextWorld.OVERVIEW_COUNTRY_VISITED_AFTER_ERA else UiTextWorld.OVERVIEW_COUNTRY_VISITED_OTHER_YEAR, notVisitedInYear),
@@ -178,6 +158,32 @@ internal fun CountryInfoCard(
                 )
             }
             if (actions is CountryCardActions.Record && !country.visited && notVisitedInYear == null) MarkVisitedRow(actions)
+            definition?.let { ui ->
+                androidx.compose.runtime.key(country.geoEntityId) { CountryDefinitionSection(ui) }
+            }
+            CardDetailsDisclosure(country.geoEntityId, "overview-country-facts-toggle") {
+                var explained by remember(country.geoEntityId) { mutableStateOf<CountryStatus?>(null) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        CountryStatus.of(country.categoryCodes).forEach { status ->
+                            val interaction = remember { MutableInteractionSource() }
+                            val hovered by interaction.collectIsHoveredAsState()
+                            val explains = status.noteKey() != null
+                            // Hovering (or tapping) a status label explains it right in the card; a floating tooltip layer froze the web build.
+                            if (explains) LaunchedEffect(hovered) { if (hovered) explained = status else if (explained == status) explained = null }
+                            Text(
+                                if (status == CountryStatus.DEPENDENT && dependentOf != null) strings.text(UiTextWorld.OVERVIEW_DEPENDENT_OF, dependentOf) else strings.text(status.labelKey()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
+                                    .then(if (explains) Modifier.hoverable(interaction).clickable(interactionSource = interaction, indication = null) { explained = if (explained == status) null else status } else Modifier)
+                                    .padding(horizontal = 10.dp, vertical = 3.dp).testTag("overview-country-status")
+                            )
+                        }
+                }
+                    explained?.noteKey()?.let { noteKey -> Text(
+                        strings.text(noteKey), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("overview-country-status-note")
+                    ) }
+                CountryFactsRow(country.population, country.annualVisitors, accent)
+            }
         }
     }
 }
