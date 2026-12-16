@@ -190,6 +190,8 @@ class MotionFrameContractTest {
         val scenes = listOf(
             hook, stat, world, MotionScene.CollectionReveal("c", 60, factRefs = emptyList()),
             MotionScene.RankedList("r", 60, headlineKey = "motion.a.b", factRefs = emptyList()),
+            MotionScene.FlagGrid("g", 60, factRefs = emptyList()),
+            MotionScene.Comparison("p", 60, methodKey = "motion.a.b", factRefs = emptyList()),
             MotionScene.EndCard("e", 60, headlineKey = "motion.a.b"),
         )
         assertEquals(MotionSceneKind.entries.toSet(), scenes.map { MotionSceneKind.of(it) }.toSet())

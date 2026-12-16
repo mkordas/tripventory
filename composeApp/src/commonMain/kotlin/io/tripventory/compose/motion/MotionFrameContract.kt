@@ -11,7 +11,7 @@ import io.tripventory.shared.domain.motion.MotionScene
 
 /** Scene families a contribution can render; one per [MotionScene] subtype. */
 internal enum class MotionSceneKind {
-    HOOK, STAT, MAP_SEQUENCE, COLLECTION_REVEAL, RANKED_LIST, END_CARD;
+    HOOK, STAT, MAP_SEQUENCE, COLLECTION_REVEAL, RANKED_LIST, FLAG_GRID, COMPARISON, END_CARD;
 
     companion object {
         fun of(scene: MotionScene): MotionSceneKind = when (scene) {
@@ -20,6 +20,8 @@ internal enum class MotionSceneKind {
             is MotionScene.MapSequence -> MAP_SEQUENCE
             is MotionScene.CollectionReveal -> COLLECTION_REVEAL
             is MotionScene.RankedList -> RANKED_LIST
+            is MotionScene.FlagGrid -> FLAG_GRID
+            is MotionScene.Comparison -> COMPARISON
             is MotionScene.EndCard -> END_CARD
         }
     }

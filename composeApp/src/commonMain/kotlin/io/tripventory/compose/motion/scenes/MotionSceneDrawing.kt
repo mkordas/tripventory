@@ -46,13 +46,15 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
     fun text(
         value: String, top: Float, startPx: Float, minPx: Float, weight: FontWeight, color: Color, maxLines: Int,
         reveal: Float = 1f, spacing: Float = 0f,
+        left: Float = bounds.left, width: Float = bounds.width, align: TextAlign = TextAlign.Center,
+        floor: Float = bounds.bottom,
     ): Float {
         var px = startPx
-        var placed = measurer.place(value, px, color, weight, maxLines, bounds.left, top, bounds.width, TextAlign.Center, spacing)
-        fun overflows() = placed.layout.hasVisualOverflow || top + placed.layout.size.height > bounds.bottom
+        var placed = measurer.place(value, px, color, weight, maxLines, left, top, width, align, spacing)
+        fun overflows() = placed.layout.hasVisualOverflow || top + placed.layout.size.height > floor
         while (overflows() && px > minPx) {
             px = (px * 0.88f).coerceAtLeast(minPx)
-            placed = measurer.place(value, px, color, weight, maxLines, bounds.left, top, bounds.width, TextAlign.Center, spacing)
+            placed = measurer.place(value, px, color, weight, maxLines, left, top, width, align, spacing)
         }
         val slide = if (reduced) 0f else (1f - reveal) * 36f * scale
         with(scope) { drawText(placed.layout, topLeft = Offset(placed.x, placed.y + slide), alpha = alpha * reveal) }
@@ -62,6 +64,8 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
     fun muted() = CollectorTextTokens.Muted
     val accent: Color get() = MotionSceneStyle.palette.accent
     fun px(designPx: Float) = designPx * scale
+    /** Canvas pixels back to the 1080-wide design space [text] expects. */
+    fun design(canvasPx: Float) = if (scale == 0f) canvasPx else canvasPx / scale
 }
 
 /** Locale grouping for whole numbers; pure Kotlin so every platform and the JVM tests agree. */
