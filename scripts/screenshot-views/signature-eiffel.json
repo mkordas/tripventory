@@ -33,9 +33,6 @@
       "mobile"
     ]
   ],
-  "paths": [
-    "catalogue-art/places/fixtures/sight-eiffel-tower.svg",
-    "catalogue-art/fixtures/artwork-reviews/fixtures/01/sight-eiffel-tower.json"
-  ],
+  "paths": [],
   "rules": []
 }

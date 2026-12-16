@@ -29,9 +29,6 @@
       "mobile"
     ]
   ],
-  "paths": [
-    "catalogue-art/places/fixtures/sight-matterhorn.svg",
-    "catalogue-art/fixtures/artwork-reviews/fixtures/01/sight-matterhorn.json"
-  ],
+  "paths": [],
   "rules": []
 }

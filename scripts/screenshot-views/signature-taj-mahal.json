@@ -33,9 +33,6 @@
       "mobile"
     ]
   ],
-  "paths": [
-    "catalogue-art/places/fixtures/unesco-0252.svg",
-    "catalogue-art/fixtures/artwork-reviews/fixtures/01/unesco-0252.json"
-  ],
+  "paths": [],
   "rules": []
 }
