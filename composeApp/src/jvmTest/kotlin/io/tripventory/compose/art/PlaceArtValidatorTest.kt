@@ -39,6 +39,29 @@ class PlaceArtValidatorTest {
     }
 
     @Test
+    fun fixtureEquivalenceRejectsAnyChangedVersionEvidenceOrRenderedBytes() {
+        val root = locateRepoRoot()
+        val proof = Json.decodeFromString<FixtureRendererProof>(
+            File(root, "catalogue-art/fixtures/renderer-equivalence.json").readText()
+        )
+        assertTrue(FixtureRendererEquivalence.matches(
+            proof, proof.activeRendererVersion, proof.reviewGitBlobs, proof.sheetSha256
+        ))
+        assertFalse(FixtureRendererEquivalence.matches(
+            proof, proof.reviewedRendererVersion, proof.reviewGitBlobs, proof.sheetSha256
+        ))
+        assertFalse(FixtureRendererEquivalence.matches(
+            proof, proof.activeRendererVersion, proof.reviewGitBlobs - proof.reviewGitBlobs.keys.first(), proof.sheetSha256
+        ))
+        assertFalse(FixtureRendererEquivalence.matches(
+            proof, proof.activeRendererVersion, proof.reviewGitBlobs, "0".repeat(64)
+        ))
+        val edition = PlaceArtEditionLoader.load(root, File(root, "catalogue-art/fixtures"))
+        assertEquals(null, FixtureRendererEquivalence.reviewedVersion(edition, ValidateMode.Final, proof.activeRendererVersion))
+        assertEquals(null, FixtureRendererEquivalence.reviewedVersion(edition, ValidateMode.Shard("golden"), proof.activeRendererVersion))
+    }
+
+    @Test
     fun fixtureShardPassesEvenWithIncompleteOtherShard() {
         val root = locateRepoRoot()
         val tmpRoot = Files.createTempDirectory("place-art-shard").toFile()

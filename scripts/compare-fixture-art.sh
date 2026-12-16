@@ -58,3 +58,21 @@ else
   exit 1
 fi
 cat "$out/report.txt"
+
+# Changes to a committed fixture continuity proof must independently reproduce
+# the approved baseline and match the actual current comparison.
+if [[ "${PROOF_CHANGED:-false}" == "true" && -f "$root/catalogue-art/fixtures/renderer-equivalence.json" ]]; then
+  python3 - "$root" "$base" "$out" <<'PY'
+import hashlib, json, pathlib, subprocess, sys
+root, base, out = pathlib.Path(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3])
+proof = json.loads((root / "catalogue-art/fixtures/renderer-equivalence.json").read_text())
+assert proof["validatedBase"] == base, "Proof baseline differs from tested PR base"
+assert "renderer=" + proof["reviewedRendererVersion"] in (out / "base-validation.log").read_text()
+assert hashlib.sha256((out / "base.png").read_bytes()).hexdigest() == proof["sheetSha256"]
+for key, blob in proof["reviewGitBlobs"].items():
+    path = f"catalogue-art/fixtures/artwork-reviews/fixtures/01/{key}.json"
+    actual = subprocess.check_output(["git", "-C", str(root), "rev-parse", f"{base}:{path}"], text=True).strip()
+    assert actual == blob, f"Original reviewed evidence differs: {key}"
+print("Committed fixture proof independently reproduced.")
+PY
+fi

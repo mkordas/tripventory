@@ -25,7 +25,7 @@ internal object PlaceArtRendererIdentity {
 
     // Fingerprint actual working-tree bytes, including uncommitted changes.
     // Git blob framing makes the source identity reproducible without invoking Git.
-    private fun gitBlobSha(bytes: ByteArray): String {
+    internal fun gitBlobSha(bytes: ByteArray): String {
         val digest = MessageDigest.getInstance("SHA-1")
         digest.update("blob ${bytes.size}\u0000".toByteArray(Charsets.UTF_8))
         return digest.digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }

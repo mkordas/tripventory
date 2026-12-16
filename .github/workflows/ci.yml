@@ -33,6 +33,7 @@ jobs:
       ios: ${{ steps.flags.outputs.ios }}
       ui: ${{ steps.flags.outputs.ui }}
       art_shards: ${{ steps.art.outputs.shards }}
+      fixture_proof_changed: ${{ steps.art.outputs.fixture_proof_changed }}
       airline_visual: ${{ steps.airline-visual.outputs.enabled }}
     steps:
       - uses: actions/checkout@v5
@@ -99,6 +100,11 @@ jobs:
             shards="$(printf 'catalogue-art/STYLE.md\n' | bash scripts/ci-art-shards.sh --stdin)"
           fi
           printf 'shards=%s\n' "$shards" | tee -a "$GITHUB_OUTPUT"
+          proof_changed=false
+          if [ "$EVENT" = "pull_request" ] && ! git diff --quiet "$BASE_SHA"...HEAD -- catalogue-art/fixtures/renderer-equivalence.json; then
+            proof_changed=true
+          fi
+          printf 'fixture_proof_changed=%s\n' "$proof_changed" >> "$GITHUB_OUTPUT"
 
       - name: Select targeted airline visual sweep
         id: airline-visual
@@ -225,7 +231,7 @@ jobs:
   compare-fixture-art:
     name: Place-art render equivalence evidence
     needs: [changes, validate-place-art]
-    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.validate-place-art.result == 'failure' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && (needs.validate-place-art.result == 'failure' || needs.changes.outputs.fixture_proof_changed == 'true') && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -246,6 +252,7 @@ jobs:
         env:
           TESTED_BASE: ${{ needs.changes.outputs.tested_base }}
           TESTED_REVISION: ${{ github.sha }}
+          PROOF_CHANGED: ${{ needs.changes.outputs.fixture_proof_changed }}
         run: bash scripts/compare-fixture-art.sh "$TESTED_BASE" "$TESTED_REVISION" "$RUNNER_TEMP/place-art-equivalence"
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
