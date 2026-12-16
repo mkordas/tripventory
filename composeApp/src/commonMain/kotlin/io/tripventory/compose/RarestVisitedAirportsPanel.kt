@@ -63,7 +63,9 @@ internal fun RarestVisitedAirportsPanel(
                     }
                     Text(listOfNotNull(airport.cityName, airport.countryName).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                     Text(strings.passengersLine(airport.annualPassengers ?: 0, airport.passengersYear), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    AirportCollectorDetails(airport, counters[airport.geoEntityId])
+                    CardDetailsDisclosure(airport.geoEntityId, "rarest-airport-details-${airport.iataCode}") {
+                        AirportCollectorDetails(airport, counters[airport.geoEntityId])
+                    }
                 }
             }
         }
