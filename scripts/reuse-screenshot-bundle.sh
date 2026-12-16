@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# A bundle without an exact revision manifest is a cache miss, not proof.
+# The trusted request reserved one already-available CI run. Any miss fails
+# this optional attempt, never starts a merge build, and triggers HEAD fallback.
 set -euo pipefail
-root="$(mktemp -d "$RUNNER_TEMP/screenshot-bundle.XXXXXX")"
+[[ "$BUNDLE_RUN" =~ ^[1-9][0-9]*$ && "$REVISION" =~ ^[0-9a-f]{40}$ ]]
 repo="$GITHUB_REPOSITORY"
-runs="$(gh api --paginate --slurp "repos/$repo/actions/workflows/ci.yml/runs?event=pull_request&head_sha=$HEAD_SHA&per_page=100" | jq -r --argjson pr "$PR" '[.[] .workflow_runs[] | select(any(.pull_requests[]?; .number == $pr))][0:5][] .id')"
-while IFS= read -r run; do
-  [[ "$run" =~ ^[0-9]+$ ]] || continue
-  dir="$root/$run"
-  mkdir -p "$dir"
-  if ! gh run download "$run" --repo "$repo" --name web-e2e-revision --dir "$dir/identity"; then continue; fi
-  [[ -f "$dir/identity/web-e2e-revision.txt" && "$(cat "$dir/identity/web-e2e-revision.txt")" == "$REVISION" ]] || continue
-  if ! gh run download "$run" --repo "$repo" --name web-e2e-backend-jar --dir "$dir/backend"; then continue; fi
-  if ! gh run download "$run" --repo "$repo" --name web-e2e-wasm-dist --dir "$dir/web"; then continue; fi
-  jar="$(find "$dir/backend" -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' | head -n 1)"
-  [[ -f "$jar" && -f "$dir/web/index.html" ]] || continue
-  printf 'TRIPVENTORY_BACKEND_JAR=%s\nTRIPVENTORY_WEB_DIST_DIR=%s\n' "$jar" "$dir/web" >> "$GITHUB_ENV"
-  echo "Reusing exact merge bundle from run $run."
-  exit 0
-done <<< "$runs"
-echo "No matching retained bundle; build the current revision."
+root="$(mktemp -d "$RUNNER_TEMP/screenshot-bundle.XXXXXX")"
+gh run download "$BUNDLE_RUN" --repo "$repo" --name web-e2e-revision --dir "$root/identity"
+[[ -f "$root/identity/web-e2e-revision.txt" && "$(cat "$root/identity/web-e2e-revision.txt")" == "$REVISION" ]] || {
+  echo "Retained bundle belongs to a different revision; falling back to HEAD."
+  exit 1
+}
+gh run download "$BUNDLE_RUN" --repo "$repo" --name web-e2e-backend-jar --dir "$root/backend"
+gh run download "$BUNDLE_RUN" --repo "$repo" --name web-e2e-wasm-dist --dir "$root/web"
+mapfile -t jars < <(find "$root/backend" -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' -type f)
+[[ "${#jars[@]}" == 1 && -s "${jars[0]}" && -f "$root/web/index.html" && -f "$root/web/preview-web-mode.txt" && "$(cat "$root/web/preview-web-mode.txt")" == production-v1 ]] || {
+  echo "Incomplete or incompatible production bundle; falling back to HEAD."
+  exit 1
+}
+printf 'TRIPVENTORY_BACKEND_JAR=%s\nTRIPVENTORY_WEB_DIST_DIR=%s\n' "${jars[0]}" "$root/web" >> "$GITHUB_ENV"
+echo "Reusing exact merge bundle from run $BUNDLE_RUN."
