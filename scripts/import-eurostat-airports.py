@@ -9,6 +9,9 @@ import io
 import json
 import pathlib
 import re
+import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -31,6 +34,33 @@ def url(year, airport=None):
     if airport:
         query["rep_airp"] = airport
     return API + "?" + urllib.parse.urlencode(query)
+
+
+def fetch_live(year):
+    """Retry transient HTTP and timeout failures only; never substitute stale data."""
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url(year), timeout=60) as response:
+                return response.read(20_000_001)
+        except urllib.error.HTTPError as error:
+            status = error.code
+            error.close()
+            if status not in {429, 500, 502, 503, 504} or attempt == 2:
+                raise
+            # Respect a numeric Retry-After within the bounded retry budget.
+            retry_after = error.headers.get("Retry-After", "") if error.headers else ""
+            delay = min(30, int(retry_after)) if re.fullmatch(r"[0-9]{1,6}", retry_after) else 2 ** (attempt + 1)
+            reason = f"HTTP {status}"
+        except (urllib.error.URLError, TimeoutError) as error:
+            if isinstance(error, urllib.error.URLError) and not isinstance(error.reason, TimeoutError):
+                raise
+            if attempt == 2:
+                raise
+            delay = 2 ** (attempt + 1)
+            reason = "timeout"
+        print(f"Eurostat transient {reason}; retry {attempt + 2}/3 in {delay}s", file=sys.stderr)
+        time.sleep(delay)
+    raise AssertionError("unreachable retry loop")
 
 
 def observations(doc, year):
@@ -216,8 +246,7 @@ def main():
     if args.snapshot:
         raw = args.snapshot.read_bytes()
     else:
-        with urllib.request.urlopen(url(args.year), timeout=60) as response:
-            raw = response.read(20_000_001)
+        raw = fetch_live(args.year)
     if len(raw) > 20_000_000:
         raise ValueError("Eurostat response exceeds limit")
     catalogue = (CAT / "airport-passengers.tsv").read_text(encoding="utf-8")

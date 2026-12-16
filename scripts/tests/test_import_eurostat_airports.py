@@ -1,6 +1,9 @@
 import importlib.util
+import io
 import pathlib
 import unittest
+import urllib.error
+from unittest.mock import patch
 
 SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "import-eurostat-airports.py"
 SPEC = importlib.util.spec_from_file_location("eurostat_airports", SCRIPT)
@@ -23,6 +26,44 @@ def cube(codes, values, statuses=None):
 
 
 class EurostatAirportTest(unittest.TestCase):
+    def test_live_retry_recovers_http_500_and_rate_limit(self):
+        errors = [
+            urllib.error.HTTPError(mod.url(2025), 500, "temporary", {}, None),
+            urllib.error.HTTPError(mod.url(2025), 429, "rate limited", {"Retry-After": "9"}, None),
+            io.BytesIO(b"snapshot"),
+        ]
+        with patch.object(mod.urllib.request, "urlopen", side_effect=errors) as fetch, patch.object(mod.time, "sleep") as sleep:
+            self.assertEqual(b"snapshot", mod.fetch_live(2025))
+        self.assertEqual(3, fetch.call_count)
+        self.assertEqual([(2,), (9,)], [call.args for call in sleep.call_args_list])
+
+    def test_live_retry_fails_closed_after_three_attempts(self):
+        errors = [urllib.error.HTTPError(mod.url(2025), 503, "unavailable", {}, None) for _ in range(3)]
+        with patch.object(mod.urllib.request, "urlopen", side_effect=errors) as fetch, patch.object(mod.time, "sleep") as sleep:
+            with self.assertRaises(urllib.error.HTTPError):
+                mod.fetch_live(2025)
+        self.assertEqual(3, fetch.call_count)
+        self.assertEqual([(2,), (4,)], [call.args for call in sleep.call_args_list])
+
+    def test_live_retry_does_not_mask_permanent_http_error(self):
+        error = urllib.error.HTTPError(mod.url(2025), 404, "not found", {}, None)
+        with patch.object(mod.urllib.request, "urlopen", side_effect=error) as fetch, patch.object(mod.time, "sleep") as sleep:
+            with self.assertRaises(urllib.error.HTTPError):
+                mod.fetch_live(2025)
+        self.assertEqual(1, fetch.call_count)
+        sleep.assert_not_called()
+
+    def test_live_retry_handles_timeout_but_not_other_url_errors(self):
+        with patch.object(mod.urllib.request, "urlopen", side_effect=[urllib.error.URLError(TimeoutError()), io.BytesIO(b"ok")]) as fetch, patch.object(mod.time, "sleep") as sleep:
+            self.assertEqual(b"ok", mod.fetch_live(2025))
+            self.assertEqual(2, fetch.call_count)
+            sleep.assert_called_once_with(2)
+        with patch.object(mod.urllib.request, "urlopen", side_effect=urllib.error.URLError("invalid certificate")) as fetch, patch.object(mod.time, "sleep") as sleep:
+            with self.assertRaises(urllib.error.URLError):
+                mod.fetch_live(2025)
+            self.assertEqual(1, fetch.call_count)
+            sleep.assert_not_called()
+
     def test_strict_slice(self):
         doc = cube(["DE_EDAA", "DE_EDBB"], {"0": 123}, {"1": "c"})
         self.assertEqual([("DE_EDAA", 123, None), ("DE_EDBB", None, "c")], mod.observations(doc, 2025))

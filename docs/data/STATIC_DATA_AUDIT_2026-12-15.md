@@ -397,3 +397,6 @@ Both documented static CSV routes returned HTTP 403 in live CI, including run 49
 - Cayman Islands Airports Authority, Cayman Brac: 1 existing legacy rows: CYB 121192. Source: https://www.caymanairports.com/assets/documents/2025CKIA-1775119533-hSaLRA.pdf#page=13
 - Sharjah Airport Authority via Emirates News Agency, reported rounded total: 1 existing legacy rows: SHJ 19480000. Source: https://www.wam.ae/en/article/byc8spi-sharjah-airport-welcomes-more-than-194-million
 - 9 newly documented, 1650/4356; previous source-bearing rows and all airport keys preserved. Commercial reuse review remains open. Full CI pending.
+
+## Sixty-sixth pass: bounded Eurostat live API retries
+- Workflow 49793246615 passed all eight existing offline importer tests but failed when the Eurostat API returned HTTP 500. Add a maximum of three live fetch attempts for HTTP 429, 500, 502, 503, 504 and timeouts, with bounded backoff and numeric Retry-After capped at 30 seconds. Non-transient errors and exhausted retries still fail; no silent stale fallback, no relaxed snapshot integrity checks, no changed review or catalogue eligibility rules. Snapshot replay remains unchanged. Four deterministic mocked tests added for retry recovery, exhaustion, permanent HTTP error and timeout/non-timeout URL errors. Latest CI confirmation pending.
