@@ -57,6 +57,19 @@ class CoverageAuditTest(unittest.TestCase):
                                       groups=[group])["shortlist_provisional_experience_collisions"])
         self.assertEqual(3, len(pool))
 
+    def test_selected_alias_with_different_tags_is_not_a_new_experience(self):
+        a = row("a", "bridge")
+        b = row("b", "church")
+        pool = {"a": a, "b": b}
+        group = {"canonical_id": "a", "alternate_ids": ["b"],
+                 "status": "provisional-same-experience-review"}
+        result = audit({"a": a}, pool, [definition(2, tags_any=["church"])], True, [group])
+        collection = result["collections"][0]
+        self.assertEqual(0, collection["distinct_shortlist_matches"])
+        self.assertEqual(1, collection["distinct_pool_matches"])
+        self.assertEqual(0, collection["distinct_outside_matches_not_selected"])
+        self.assertTrue(result["review_queue"][0]["known_matches"][0]["already_selected_experience"])
+
     def test_rejects_invalid_experience_review_groups(self):
         a, b = row("a", "bridge"), row("b", "bridge")
         pool = {"a": a, "b": b}

@@ -61,6 +61,7 @@ def audit(shortlist, pool, definitions, include_review_queue=False, groups=None)
     aliases = experience_keys(pool, [] if groups is None else groups)
     def key(row):
         return aliases.get(row[0], row[0])
+    all_selected_keys = {key(row) for row in rows}
     result = []
     duplicate_pairs = possible_duplicate_names(pool)
     duplicate_peers = defaultdict(set)
@@ -98,7 +99,7 @@ def audit(shortlist, pool, definitions, include_review_queue=False, groups=None)
                     "source": row[4],
                     "possible_same_name_ids": sorted(duplicate_peers[row[0]]),
                     "provisional_experience_id": key(row),
-                    "already_selected_experience": key(row) in selected_keys,
+                    "already_selected_experience": key(row) in all_selected_keys,
                 } for row in ordered],
             })
         result.append({
@@ -109,7 +110,7 @@ def audit(shortlist, pool, definitions, include_review_queue=False, groups=None)
             "shortlist_gap": gap,
             "gap_after_known_pool_matches": max(0, gap - additional),
             "distinct_shortlist_matches": len(selected_keys),
-            "distinct_outside_matches_not_selected": len(distinct_keys - selected_keys),
+            "distinct_outside_matches_not_selected": len(distinct_keys - all_selected_keys),
             "distinct_pool_matches": len(distinct_keys),
             "distinct_gap_after_pool_matches": max(0, target - len(distinct_keys)),
             "distinct_pool_matches_with_reference": len(referenced_keys),
