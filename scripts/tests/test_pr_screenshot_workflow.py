@@ -213,6 +213,20 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("trusted request digest", result.stderr)
         self.assertNotIn('"PATCH"', self.log.read_text())
 
+    def test_newer_request_for_same_head_and_selector_supersedes_old_run(self):
+        self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]
+        directory = self.command("/screenshots none")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "true"
+        state = json.loads(self.state.read_text())
+        state["comments"][0]["body"] = state["comments"][0]["body"].replace("pr-screenshot-run: 1", "pr-screenshot-run: 2")
+        self.state.write_text(json.dumps(state))
+        self.log.write_text("")
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("newer request superseded", result.stdout)
+        self.assertNotIn('"PATCH"', self.log.read_text())
+
     def test_non_ui_auto_without_previous_evidence_skips_render(self):
         self.data["pr"]["body"] = "Screenshots: auto"
         self.command()

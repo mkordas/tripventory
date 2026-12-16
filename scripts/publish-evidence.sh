@@ -14,10 +14,17 @@ work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
   exit 0
 }
 check() {
-  local rc=0
+  local rc=0 current
   python3 scripts/pr-screenshots.py head-check --repo "$repo" --pr "$pr" --head "$head" --digest "$digest" --dir "$dir" || rc=$?
   if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot plan; not publishing."; exit 0; fi
   [[ "$rc" == 0 ]] || exit "$rc"
+  # A newer request for the same HEAD/selector may have a different frozen plan.
+  # Only the run currently reserved by the trusted controller may publish.
+  current="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -r '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0].body // empty')"
+  if [[ "$current" != *"<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"* ]]; then
+    echo "Obsolete screenshot request; a newer request superseded this run."
+    exit 0
+  fi
 }
 check
 key="$(jq -er .key "$dir/plan.json")"
@@ -42,6 +49,7 @@ mapfile -t views < <(jq -r '.views[]' "$dir/plan.json")
 body="$marker"$'\n'"### UI evidence · PR #$pr · $head"$'\n'
 body+="Tested branch HEAD: $head · Selection: $key · [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'
 body+="<!-- pr-screenshot-target: $key -->"$'\n'
+body+="<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"$'\n'
 body+="Branch preview only; integration CI separately tests the proposed merge."$'\n'
 if (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
   body+=$'\n'"**Visual coverage incomplete:** automatic mapping did not cover every changed UI path. Specify affected views or add a reusable scenario. This is not a design pass."$'\n'
