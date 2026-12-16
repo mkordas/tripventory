@@ -11,6 +11,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +40,10 @@ internal fun RarestVisitedAirportsPanel(
 ) {
     var rows by remember { mutableStateOf<List<AirportSnapshotEntryDto>?>(null) }
     var counters by remember { mutableStateOf<Map<String, AirportCounters>>(emptyMap()) }
-    LaunchedEffect(catalogue, readCache, outbox, refreshKey) {
+    // The local catalogue and travel cache can arrive after this lazy panel is first composed.
+    val airportRevision by catalogue.revision.collectAsState()
+    val travelRevision = LocalOfflineCopyStatus.current?.worldmarkRevision
+    LaunchedEffect(catalogue, readCache, outbox, refreshKey, airportRevision, travelRevision) {
         val airports = catalogue.all()
         counters = loadAirportCounters(airports, readCache, outbox)
         rows = RarestVisitedAirports.top(airports, loadVisitedAirportIds(airports, readCache, outbox))
