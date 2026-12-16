@@ -163,6 +163,26 @@
           false
         ]
       ]
+    ],
+    [
+      "anse-georgette",
+      [
+        [
+          "anse-lazio",
+          2296,
+          true
+        ]
+      ]
+    ],
+    [
+      "bailong-elevator",
+      [
+        [
+          "unesco-640",
+          4244,
+          true
+        ]
+      ]
     ]
   ],
   "name_reviews": [
@@ -191,5 +211,105 @@
       ],
       "existing_same_experience_group": null
     }
-  ]
+  ],
+  "accepted_from_runner": [
+    "abismo-anhumas",
+    "andringitra-national-park",
+    "anse-georgette",
+    "antelope-canyon",
+    "asa-wright-nature-centre",
+    "assekrem",
+    "atlantic-ocean-road",
+    "auyan-tepui",
+    "azraq-wetland-reserve",
+    "bahia-de-las-aguilas",
+    "baikonur-cosmodrome",
+    "bailong-elevator",
+    "bako-national-park",
+    "baldan-bereeven-monastery",
+    "baliem-valley",
+    "ballestas-islands",
+    "bandelier-national-monument",
+    "bardenas-reales",
+    "barskoon-waterfall",
+    "basilica-of-our-lady-of-guadalupe",
+    "bay-of-fires",
+    "bazaruto-archipelago",
+    "beiteddine-palace",
+    "belogradchik-rocks",
+    "beng-mealea",
+    "berat-castle",
+    "biogradska-gora",
+    "black-river-gorges-national-park",
+    "blagaj-tekke",
+    "blanche-marie-falls",
+    "blue-bay-marine-park",
+    "blyde-river-canyon",
+    "al-ain-oasis",
+    "albi-cathedral",
+    "acacus-mountains"
+  ],
+  "deferred_from_runner": [
+    [
+      "ben-youssef-madrasa",
+      "identity review",
+      [
+        [
+          "component:331-001",
+          93
+        ]
+      ],
+      [
+        [
+          "jemaa-el-fnaa",
+          749,
+          true
+        ],
+        [
+          "bahia-palace",
+          1211,
+          true
+        ]
+      ],
+      []
+    ],
+    [
+      "anakao",
+      "settlement versus beach experience: scope needs review"
+    ],
+    [
+      "agar-qim",
+      "identity review",
+      [
+        [
+          "component:132-002",
+          39
+        ]
+      ],
+      [],
+      []
+    ],
+    [
+      "aleppo-citadel",
+      "identity review",
+      [
+        [
+          "unesco:21",
+          25
+        ],
+        [
+          "component:21-001",
+          25
+        ]
+      ],
+      [],
+      []
+    ]
+  ],
+  "runner_evidence": {
+    "run_id": 49825361329,
+    "candidate_groups": 149,
+    "groups_with_candidates": 39
+  },
+  "batch_resolved": 86
 }
