@@ -15,13 +15,19 @@ The photo references informed the palette and structure. The focused color pass 
 | Historic Centre of Brugge | The Belfry’s square shaft and narrower crown rise above unequal canal houses. Warm copper-toned brick fronts and slate roof planes reflect in darker canal water. [Belfry](https://whc.unesco.org/uploads/thumbs/site_0996_0004-360-360-20260220112605.jpg) · [Canal-side buildings and tower](https://whc.unesco.org/uploads/thumbs/site_0996_0005-360-360-20260220112606.jpg) · [Canal reflections](https://whc.unesco.org/uploads/thumbs/site_0996_0003-360-360-20260220112605.jpg) |
 | Struve Geodetic Arc | The Fuglenes Meridian Column at Hammerfest has a patinated globe, cradle, tapered granite column and stepped plinth. The wider plate includes the real waterfront setting and two quiet survey triangles near the ground. [Monument and plinth](https://whc.unesco.org/uploads/thumbs/site_1187_0001-360-360-20151104154840.jpg) · [Fjord setting](https://whc.unesco.org/uploads/thumbs/site_1187_0002-360-360-20151104154840.jpg) · [Globe and cradle](https://whc.unesco.org/uploads/thumbs/site_1187_0003-360-360-20151104154841.jpg) |
 
-## Latest focused refinement
+## Earlier focused refinement
 
 Iguazú has a deeper, asymmetric gorge and separated descending curtains, with the existing ice accent keeping the main water planes blue on both backgrounds. Honghe uses broader stepped paddy surfaces and darker risers rather than continuous thin waves. Struve uses a predominantly neutral granite shaft and base with restrained sand-colored highlights and a patinated globe. Colosseum is unchanged; Chartres and Brugge retain their geometry with the existing palette substitutions described above.
 
 ![Local dark-palette vector preview, from left: Iguazú, Honghe, Struve](focused-preview.png)
 
-This compact preview is rendered from the current SVGs using CairoSVG, the existing dark palette and plate layer order, then resized and color-quantized for review. It is not a Compose screenshot. Local XML, path-count, command-count and source-size checks and visual inspection at 24, 48 and 128 dp passed for the three revised sources. The repository validator, official contact sheet regeneration, current map captures and independent recognition review remain pending. No production approval is implied.
+This compact preview was rendered from the earlier SVGs using CairoSVG, the existing dark palette and plate layer order, then resized and color-quantized for review. It is not a Compose screenshot. Local XML, path-count, command-count and source-size checks and visual inspection at 24, 48 and 128 dp passed for the three revised sources. The repository validator, official contact sheet regeneration, current map captures and independent recognition review remain pending. No production approval is implied.
+
+## Current refinement
+
+The final pilot polish preserves the existing palette and renderer. Brugge retains its stepped gable and belfry roof geometry, while broader copper façades, arched openings and quieter canal reflections reduce visual noise. Chartres is widened to improve optical size; the Struve monument is enlarged proportionally. Honghe adds paddy boundary cues at detail size, and Iguazú gains subtle rainforest contours in the plate. Colosseum and all approved production drawings are unchanged.
+
+A local palette-resolved Brugge preview was inspected at 24, 36, 48 and 128 dp on dark and paper backgrounds. Static checks cover the five revised SVGs. The contact sheets and local preview below and above are historical; current official renderer captures and independent recognition review are still required.
 
 ## Earlier rendered comparison
 
