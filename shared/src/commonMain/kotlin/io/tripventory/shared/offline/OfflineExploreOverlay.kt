@@ -388,11 +388,16 @@ object OfflineExploreOverlay {
                 }
             }
             WantAction.UNDO -> {
-                // Restore the previous intent, not an inverse SET/CLEAR with a new date.
-                if (currentIdx >= 0) episodes.removeAt(currentIdx)
-                command.undoPrevious?.let { previous ->
-                    episodes.removeAll { it.episodeId == previous.episodeId }
-                    episodes.add(previous)
+                // Restore the episode the original operation closed. Never insert a stale
+                // pending: snapshot, which becomes a second open dream after that SET syncs.
+                val previous = command.undoPrevious
+                if (previous == null) {
+                    val createdPendingId = command.episodeId?.let { "pending:$it" }
+                    val createdIdx = createdPendingId?.let { id -> episodes.indexOfLast { it.episodeId == id } } ?: -1
+                    val dropIdx = if (createdIdx >= 0) createdIdx else currentIdx
+                    if (dropIdx >= 0) episodes.removeAt(dropIdx)
+                } else {
+                    reopenUndoneEpisode(episodes, previous)
                 }
             }
             WantAction.DELETE_HISTORY -> {
@@ -400,6 +405,23 @@ object OfflineExploreOverlay {
                 if (current != null && current.episodeId == episodeId) return
                 episodes.removeAll { it.episodeId == episodeId }
             }
+        }
+    }
+
+    /**
+     * Reopen the episode a CLEAR actually closed. A `pending:` id that is no longer in the
+     * list was replaced by the server episode when that earlier SET synced.
+     */
+    private fun reopenUndoneEpisode(episodes: MutableList<WantEpisode>, previous: WantEpisode) {
+        val same = episodes.indexOfLast { it.episodeId == previous.episodeId }
+        val target = when {
+            same >= 0 -> same
+            previous.episodeId.startsWith("pending:") -> episodes.indexOfLast { !it.isOpen }
+            else -> -1
+        }
+        if (target >= 0) {
+            val episode = episodes[target]
+            episodes[target] = episode.copy(closedOn = null, closedAtEpochMs = null)
         }
     }
 

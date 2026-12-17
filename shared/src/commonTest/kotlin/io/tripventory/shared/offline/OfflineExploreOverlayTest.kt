@@ -10,6 +10,8 @@ import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.api.WantEpisodeDto
 import io.tripventory.shared.explore.FulfilmentStatus
 import io.tripventory.shared.explore.InkState
+import io.tripventory.shared.explore.WantEpisode
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -284,6 +286,56 @@ class OfflineExploreOverlayTest {
         assertEquals(0, summary.conflicts)
         assertEquals(0, summary.remaining)
         assertEquals(listOf("0", "rev-1"), receivedRevisions)
+    }
+
+    @Test
+    fun `undo after a synced set reopens the server episode and does not add the pending snapshot`() {
+        val placeId = "p1"
+        val server = ExploreStateDto(
+            catalogueEdition = "ed",
+            revision = "rev-2",
+            places = listOf(
+                ExplorePlaceStateDto(
+                    geoEntityId = placeId,
+                    status = ExplorePlaceStatus.WANT,
+                    intentRevision = "2",
+                    evidenceCount = 0,
+                    evidence = emptyList(),
+                    currentIntent = WantEpisodeDto("real-id", placeId, "2026-05-02T10:00:00Z"),
+                ),
+            ),
+        )
+        val clearId = nextId()
+        val clear = wantMutation(placeId, WantAction.CLEAR, expectedRev = "2", clientOccurredAt = "2026-05-02T10:01:00Z", id = clearId)
+        val previous = WantEpisode(
+            episodeId = "pending:set-op",
+            placeId = placeId,
+            wantedOn = LocalDate(2026, 5, 2),
+            wantedAtEpochMs = 1L,
+        )
+        val undo = mutation(
+            "WANT_MUTATE",
+            json.encodeToString(
+                WantMutationEnvelope.serializer(),
+                WantMutationEnvelope(
+                    WantMutationPayload(
+                        placeId,
+                        "pending:$clearId",
+                        WantAction.UNDO,
+                        episodeId = clearId,
+                        clientOccurredAt = "2026-05-02T10:02:00Z",
+                        dependsOnMutationId = clearId,
+                        undoPrevious = previous,
+                    ),
+                ),
+            ),
+            id = nextId(),
+        )
+
+        val episodes = OfflineExploreOverlay.project(server, listOf(clear, undo)).state.wantEpisodesByPlace.getValue(placeId)
+
+        assertEquals(listOf("real-id"), episodes.map { it.episodeId })
+        assertTrue(episodes.single().isOpen)
     }
 
     @Test

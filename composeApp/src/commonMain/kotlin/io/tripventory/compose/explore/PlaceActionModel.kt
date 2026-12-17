@@ -35,6 +35,8 @@ internal data class PlaceActionModel(
     val offerUnlink: Boolean,
     val closedEpisodeIds: List<String>,
     val conflictIds: List<String>,
+    /** Conflicted UNDO cannot be retried: the server also requires the original receipt revision. */
+    val retryableConflictIds: Set<String> = conflictIds.toSet(),
     val beenUncertain: Boolean,
     val wantBlocked: Boolean,
     val awardsTravelPoints: Boolean = false,
@@ -46,6 +48,7 @@ internal fun placeActionModel(
     state: ExploreState,
     placeId: String,
     conflictIds: List<String> = emptyList(),
+    retryableConflictIds: Set<String> = conflictIds.toSet(),
 ): PlaceActionModel {
     val projection = state.project(placeId)
     val episodes = state.wantEpisodesByPlace[placeId].orEmpty().filter { it.placeId == placeId }
@@ -76,6 +79,7 @@ internal fun placeActionModel(
         offerUnlink = !blocked && fulfilled?.explicit == true,
         closedEpisodeIds = episodes.filter { !it.isOpen }.map { it.episodeId },
         conflictIds = conflictIds,
+        retryableConflictIds = retryableConflictIds,
         beenUncertain = projection.isBeenUncertain,
         wantBlocked = blocked,
         awardsTravelPoints = false,
@@ -107,15 +111,33 @@ internal fun undoBulkWant(applied: List<BulkWantStep>): List<BulkWantStep> =
         step.copy(action = inverse)
     }
 
-internal fun wantConflictIds(conflicts: List<PendingMutation>, placeId: String): List<String> =
+internal data class WantConflictRef(val id: String, val retryable: Boolean)
+
+internal fun wantConflictRefs(conflicts: List<PendingMutation>, placeId: String): List<WantConflictRef> =
     conflicts.mapNotNull { mutation ->
         if (mutation.mutationType != "WANT_MUTATE" || mutation.state != MutationState.CONFLICT) return@mapNotNull null
-        val place = runCatching { conflictJson.decodeFromString(WantMutationEnvelope.serializer(), mutation.payloadJson) }
+        val command = runCatching { conflictJson.decodeFromString(WantMutationEnvelope.serializer(), mutation.payloadJson) }
             .getOrNull()
             ?.wantMutation
-            ?.geoEntityId
-        if (place == placeId) mutation.clientMutationId else null
+            ?: return@mapNotNull null
+        if (command.geoEntityId != placeId) return@mapNotNull null
+        WantConflictRef(mutation.clientMutationId, retryable = command.action != WantAction.UNDO)
     }
+
+internal fun wantConflictIds(conflicts: List<PendingMutation>, placeId: String): List<String> =
+    wantConflictRefs(conflicts, placeId).map { it.id }
+
+/** Bulk undo is only for operations the server can still reverse. A conflicted or discarded one is not. */
+internal fun offeredUndoSteps(steps: List<AppliedBulkWant>, conflicts: List<PendingMutation>): List<AppliedBulkWant> {
+    val blocked = conflicts.mapNotNullTo(HashSet()) { mutation ->
+        if (mutation.mutationType == "WANT_MUTATE" && mutation.state == MutationState.CONFLICT) {
+            mutation.clientMutationId
+        } else {
+            null
+        }
+    }
+    return steps.filterNot { it.operationId in blocked }
+}
 
 private fun openEpisode(episodes: List<WantEpisode>, fulfilment: FulfilmentStatus): WantEpisode? {
     val episodeId = when (fulfilment) {

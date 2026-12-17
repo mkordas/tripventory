@@ -54,8 +54,15 @@ internal class ExploreActionSession(
 
     fun launch(block: suspend () -> Unit) { scope.launch { block() } }
 
-    fun model(snapshot: ExploreStoreSnapshot, placeId: String): PlaceActionModel =
-        placeActionModel(snapshot.state, placeId, wantConflictIds(snapshot.conflicts, placeId))
+    fun model(snapshot: ExploreStoreSnapshot, placeId: String): PlaceActionModel {
+        val conflicts = wantConflictRefs(snapshot.conflicts, placeId)
+        return placeActionModel(
+            snapshot.state,
+            placeId,
+            conflicts.map { it.id },
+            conflicts.filter { it.retryable }.map { it.id }.toSet(),
+        )
+    }
 
     fun been(placeId: String) {
         if (!busy && !selecting) onBeen(placeId)
@@ -92,8 +99,16 @@ internal class ExploreActionSession(
         undoSteps = undoSteps.filterNot { it.placeId == placeId }
     }
 
-    suspend fun retry(conflictId: String) = runChange { store.retryConflictWithLatestRevision(conflictId) }
-    suspend fun discard(conflictId: String) = runChange { store.discardConflict(conflictId) }
+    suspend fun retry(conflictId: String) = runChange {
+        // A rejected bulk change is no longer an exact undo target.
+        undoSteps = undoSteps.filterNot { it.operationId == conflictId }
+        store.retryConflictWithLatestRevision(conflictId)
+    }
+
+    suspend fun discard(conflictId: String) = runChange {
+        store.discardConflict(conflictId)
+        undoSteps = undoSteps.filterNot { it.operationId == conflictId }
+    }
 
     suspend fun applyBulk(action: WantAction) {
         if (busy || !canBulk(store.snapshot.value)) return
@@ -119,6 +134,7 @@ internal class ExploreActionSession(
     }
 
     suspend fun undo() = runChange {
+        pruneRejectedUndo()
         for (step in undoSteps.asReversed()) {
             requireKnown(step.placeId)
             store.enqueueWant(step.placeId, WantAction.UNDO, episodeId = step.operationId, undoPrevious = step.previous)
@@ -154,9 +170,14 @@ internal class ExploreActionSession(
                 failed = true
                 if (retryAction == null) retryAction = {}
             }
+            pruneRejectedUndo()
         } finally {
             busy = false
         }
+    }
+
+    private fun pruneRejectedUndo() {
+        undoSteps = offeredUndoSteps(undoSteps, store.snapshot.value.conflicts)
     }
 }
 

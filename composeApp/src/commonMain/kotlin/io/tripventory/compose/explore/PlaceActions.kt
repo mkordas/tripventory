@@ -112,14 +112,16 @@ internal fun PlaceActions(
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 model.conflictIds.forEach { conflictId ->
-                    TextButton(
-                        onClick = {
-                            focus.clearFocus(force = true)
-                            onRetryConflict(conflictId)
-                        },
-                        enabled = enabled,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-want-retry-$conflictId"),
-                    ) { Text(strings.text(UiText.STATE_RETRY)) }
+                    if (conflictId in model.retryableConflictIds) {
+                        TextButton(
+                            onClick = {
+                                focus.clearFocus(force = true)
+                                onRetryConflict(conflictId)
+                            },
+                            enabled = enabled,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-want-retry-$conflictId"),
+                        ) { Text(strings.text(UiText.STATE_RETRY)) }
+                    }
                     TextButton(
                         onClick = {
                             focus.clearFocus(force = true)

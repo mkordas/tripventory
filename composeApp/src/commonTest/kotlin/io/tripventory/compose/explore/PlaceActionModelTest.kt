@@ -106,7 +106,33 @@ class PlaceActionModelTest {
         val model = placeActionModel(state(want = true), "p", wantConflictIds(listOf(conflict), "p"))
         assertTrue(model.wantBlocked)
         assertEquals(listOf(conflict.clientMutationId), model.conflictIds)
+        assertEquals(setOf(conflict.clientMutationId), model.retryableConflictIds)
         assertFalse(model.offerFulfilmentLink)
+    }
+
+    @Test
+    fun rejectedBulkUndoIsDroppedAndUndoConflictCannotBeRetried() {
+        val setId = "22222222-2222-2222-2222-222222222222"
+        val undoId = "33333333-3333-3333-3333-333333333333"
+        val conflicts = listOf(
+            conflict("p", setId, WantAction.SET),
+            conflict("p", undoId, WantAction.UNDO),
+        )
+        val refs = wantConflictRefs(conflicts, "p")
+        assertEquals(listOf(WantConflictRef(setId, true), WantConflictRef(undoId, false)), refs)
+        val model = placeActionModel(
+            state(want = true),
+            "p",
+            refs.map { it.id },
+            refs.filter { it.retryable }.map { it.id }.toSet(),
+        )
+        assertEquals(setOf(setId), model.retryableConflictIds)
+        val previous = WantEpisode("ep", "p", LocalDate(2026, 5, 2))
+        val steps = listOf(
+            AppliedBulkWant("p", setId, previous),
+            AppliedBulkWant("q", "kept", null),
+        )
+        assertEquals(listOf(steps[1]), offeredUndoSteps(steps, conflicts))
     }
 
     @Test
@@ -143,4 +169,15 @@ class PlaceActionModelTest {
 
     private fun day(id: String, on: LocalDate, placeId: String = "p") =
         PlaceEvidence(id, placeId, EvidencePrecision.EXACT_DAY, on, on)
+
+    private fun conflict(placeId: String, id: String, action: WantAction) = PendingMutation(
+        clientMutationId = id,
+        mutationType = "WANT_MUTATE",
+        payloadJson = Json.encodeToString(
+            WantMutationEnvelope.serializer(),
+            WantMutationEnvelope(WantMutationPayload(placeId, "1", action, episodeId = if (action == WantAction.UNDO) "op" else null)),
+        ),
+        createdAtEpochMillis = 0,
+        state = MutationState.CONFLICT,
+    )
 }
