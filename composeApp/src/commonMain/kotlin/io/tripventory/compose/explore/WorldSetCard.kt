@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.SpanStyle
@@ -191,15 +192,20 @@ internal fun WorldSetCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
-                if (summary.members.isNotEmpty()) IconButton(
-                    onClick = { focus.clearFocus(force = true); expanded = !expanded },
-                    modifier = Modifier.testTag("world-set-toggle-${summary.id}")
-                ) {
-                    Icon(
-                        if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                        contentDescription = strings.text(if (expanded) UiTextWorld.EXPLORE_SET_HIDE_MEMBERS else UiTextWorld.EXPLORE_SET_SHOW_MEMBERS),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                if (summary.members.isNotEmpty()) {
+                    val actionLabel = strings.text(if (expanded) UiTextWorld.EXPLORE_SET_HIDE_MEMBERS else UiTextWorld.EXPLORE_SET_SHOW_MEMBERS)
+                    IconButton(
+                        onClick = { focus.clearFocus(force = true); expanded = !expanded },
+                        modifier = Modifier.testTag("world-set-toggle-${summary.id}").semantics {
+                            contentDescription = actionLabel
+                        }
+                    ) {
+                        Icon(
+                            if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
 

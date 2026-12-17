@@ -108,7 +108,8 @@ internal fun WrappedSlide.toRenderModel(strings: UiStrings, displayName: String?
         else -> {
             // A journey deck is titled with its dates ("Your journey · 3 May – 5 May"); with dates hidden it is just "Your journey".
             val period = (lines.firstOrNull { it.value is WrappedValue.DateRange }?.value as? WrappedValue.DateRange)?.takeIf { kind == WrappedSlideKind.JOURNEY_PASSPORT }
-            val kicker = period?.let { strings.text(UiTextWrapped.JOURNEY_TITLE, it.format(strings)) } ?: strings.text(kind.titleKey())
+            val title = period?.let { strings.text(UiTextWrapped.JOURNEY_TITLE, it.format(strings)) } ?: strings.text(kind.titleKey())
+            val kicker = if (timedFlightSubset) "$title · ${strings.text("wrapped.scope.recordedTimes")}" else title
             // The dates already sit in the title, so the hero is the first other figure.
             val body = if (kind == WrappedSlideKind.JOURNEY_PASSPORT) lines.filter { it.value !is WrappedValue.DateRange } else lines
             val hero = body.firstOrNull()

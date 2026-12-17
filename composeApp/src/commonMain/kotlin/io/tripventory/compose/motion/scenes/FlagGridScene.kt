@@ -6,9 +6,13 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import io.tripventory.compose.map.WorldMapRing
+import io.tripventory.compose.motion.map.MotionWorldPreviewPaths
 import androidx.compose.ui.text.font.FontWeight
 import io.tripventory.compose.CUSTOM_FLAGS
 import io.tripventory.compose.countryFlagArtworkKey
@@ -29,6 +33,7 @@ internal class MotionFlagMeta(
     val flagEmoji: String? = null,
     /** When true the artwork is identifying and must be dropped; the localized name key remains. */
     val redacted: Boolean = false,
+    val name: String? = null,
 )
 
 internal fun interface MotionFlagMetaSource {
@@ -53,6 +58,7 @@ internal object FlagGridPlanner {
     fun columns(n: Int): Int = when {
         n <= 1 -> 1
         n <= 4 -> 2
+        n <= 6 -> 2
         n <= 9 -> 3
         else -> 4
     }
@@ -66,7 +72,7 @@ internal object FlagGridPlanner {
             val emoji = meta?.flagEmoji?.takeIf { custom == null }
             FlagTile(
                 fact = fact,
-                name = nameOf(fact),
+                name = if (redacted) nameOf(fact) else meta?.name ?: nameOf(fact),
                 customKey = custom.takeUnless { redacted },
                 emoji = emoji.takeUnless { redacted },
                 showFlag = !redacted && (custom != null || !emoji.isNullOrEmpty()),
@@ -81,7 +87,11 @@ internal object FlagGridPlanner {
 internal class FlagGridScene(
     private val env: MotionSceneEnvironment,
     private val flags: MotionFlagMetaSource = MotionFlagMetaSource.None,
+    /** Local Wrapped uses country stamps rather than platform-dependent flag emoji. */
+    private val stampAtlas: (() -> List<WorldMapRing>)? = null,
 ) : MotionSceneContribution {
+    private var preparedAtlas: List<WorldMapRing>? = null
+    private var stampPaths: MotionWorldPreviewPaths? = null
     override val kind = MotionSceneKind.FLAG_GRID
     override val capabilities: Set<MotionCapability> = MotionSceneRegistry.basicCapabilities
 
@@ -104,18 +114,23 @@ internal class FlagGridScene(
             fact.label ?: fact.labelKey?.let { env.text.resolve(it, input.locale) }
         }
         if (tiles.isEmpty()) return
+        if (stampAtlas != null) {
+            drawStamps(scope, p, input, tiles, stampAtlas.invoke())
+            return
+        }
         val credit = scene.creditKey?.let { env.text.resolve(it, input.locale) }
-        val creditH = if (credit != null) p.px(56f) else 0f
-        val grid = Rect(p.bounds.left, p.bounds.top, p.bounds.right, p.bounds.bottom - creditH)
+        val headingBottom = if (credit != null) p.text(credit, p.bounds.top, 76f, 38f,
+            FontWeight.Bold, p.accent, 2, floor = p.bounds.top + p.bounds.height * 0.24f) else p.bounds.top
+        val grid = Rect(p.bounds.left, headingBottom + p.px(22f), p.bounds.right, p.bounds.bottom)
         val n = tiles.size
         val cols = FlagGridPlanner.columns(n)
         val rows = (n + cols - 1) / cols
-        val gap = p.px(12f)
+        val gap = p.px(20f)
         val tileW = (grid.width - gap * (cols - 1)) / cols
-        val tileH = (grid.height - gap * (rows - 1)) / rows
-        val size = minOf(tileW, tileH * 1.4f, grid.width / cols)
-        val flagH = size * 0.62f
-        val flagW = size
+        val tileH = minOf((grid.height - gap * (rows - 1)) / rows, tileW * if (n == 1) 1.0f else 1.15f)
+        val gridTop = grid.top + (grid.height - tileH * rows - gap * (rows - 1)) / 2f
+        val flagH = minOf(tileW * 0.52f, tileH * 0.57f)
+        val flagW = minOf(tileW * 0.86f, flagH / 0.62f)
         val animate = input.motion != CollectorMotion.REDUCED
         val alpha = input.opacityPermille / 1000f
         tiles.forEachIndexed { i, tile ->
@@ -125,28 +140,84 @@ internal class FlagGridScene(
                 val t = ((p.revealPermille - i * FlagGridPlanner.STAGGER) * 1000f / (1000 - (n - 1).coerceAtLeast(0) * FlagGridPlanner.STAGGER)).coerceIn(0f, 1000f)
                 t / 1000f
             }
-            val cellLeft = grid.left + col * (tileW + gap)
-            val cellTop = grid.top + row * (tileH + gap)
+            val rowCount = minOf(cols, n - row * cols)
+            val cellLeft = grid.left + (grid.width - rowCount * tileW - (rowCount - 1) * gap) / 2f + col * (tileW + gap)
+            val cellTop = gridTop + row * (tileH + gap)
             val cell = Rect(cellLeft, cellTop, cellLeft + tileW, cellTop + tileH)
             val flagLeft = cellLeft + (tileW - flagW) / 2f
-            val flagRect = Rect(flagLeft, cellTop, flagLeft + flagW, cellTop + minOf(flagH, tileH * 0.62f))
+            val flagTop = cellTop + tileH * 0.10f
+            val flagRect = Rect(flagLeft, flagTop, flagLeft + flagW, flagTop + flagH)
             drawTile(scope, p, tile, flagRect, cell, reveal, alpha)
         }
-        if (credit != null) {
-            p.text(credit, p.bounds.bottom - creditH + p.px(8f), 24f, 14f, FontWeight.Medium, p.muted(), 2, p.progress)
+     }
+
+    private fun drawStamps(
+        scope: DrawScope, p: MotionScenePainter, input: MotionFrameInput, tiles: List<FlagTile>, atlas: List<WorldMapRing>,
+    ) {
+        if (preparedAtlas !== atlas) {
+            preparedAtlas = atlas
+            stampPaths = MotionWorldPreviewPaths.build(atlas, Size(1080f, 548f))
+        }
+        p.passportFrame()
+        p.brand()
+        val h = p.bounds.height
+        val heading = env.text.resolve("motion.geo.stamps", input.locale)
+        val top = if (heading != null) p.text(heading, p.bounds.top + h * 0.105f, 76f, 36f,
+            FontWeight.Bold, p.accent, 2, floor = p.bounds.top + h * 0.21f) else p.bounds.top
+        val grid = Rect(p.bounds.left + p.px(24f), top + p.px(16f), p.bounds.right - p.px(24f), p.bounds.bottom - p.px(24f))
+        val n = tiles.size
+        val columns = FlagGridPlanner.columns(n)
+        val rows = (n + columns - 1) / columns
+        val gap = p.px(22f)
+        val w = (grid.width - (columns - 1) * gap) / columns
+        val rowH = minOf((grid.height - (rows - 1) * gap) / rows, w * 1.16f)
+        val start = grid.center.y - (rows * rowH + (rows - 1) * gap) / 2f
+        val alpha = input.opacityPermille / 1000f
+        tiles.forEachIndexed { index, tile ->
+            val row = index / columns
+            val count = minOf(columns, n - row * columns)
+            val left = grid.center.x - (count * w + (count - 1) * gap) / 2f + index % columns * (w + gap)
+            val y = start + row * (rowH + gap)
+            val cell = Rect(left, y, left + w, y + rowH)
+            val center = Offset(cell.center.x, cell.top + rowH * 0.38f)
+            val radius = minOf(w * 0.39f, rowH * 0.30f)
+            val reveal = if (input.motion == CollectorMotion.REDUCED) 1f else
+                ((p.revealPermille - index * FlagGridPlanner.STAGGER).toFloat() /
+                    (1000 - (n - 1) * FlagGridPlanner.STAGGER)).coerceIn(0f, 1f)
+            val key = flags.meta(tile.fact.id)?.takeUnless { it.redacted }?.mapKey
+            val hasArt = key != null && stampPaths?.hasStamp(key) == true
+            if (hasArt) with(scope) {
+                drawCircle(p.accent.copy(alpha = alpha * 0.07f), radius, center)
+                drawCircle(p.accent.copy(alpha = alpha * 0.75f), radius, center, style = Stroke(p.px(5f),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(p.px(14f), p.px(5f)))))
+                drawCircle(p.accent.copy(alpha = alpha * 0.40f), radius * 0.88f, center, style = Stroke(p.px(2f)))
+                // Stable engraved ink marks around the edge, never a fake date or passport number.
+                repeat(24) { mark ->
+                    val theta = mark * 2f * kotlin.math.PI.toFloat() / 24f
+                    val direction = Offset(kotlin.math.cos(theta), kotlin.math.sin(theta))
+                    drawLine(p.accent.copy(alpha = alpha * 0.32f), center + direction * (radius * 0.78f),
+                        center + direction * (radius * 0.84f), p.px(2f))
+                }
+                if (key != null) {
+                    val art = radius * 0.66f
+                    stampPaths?.drawStamp(this, key, Rect(center.x - art, center.y - art, center.x + art, center.y + art),
+                        p.accent.copy(alpha = alpha * (0.50f + reveal * 0.50f)))
+                }
+                drawLine(p.accent.copy(alpha = alpha * 0.7f), Offset(center.x - radius * 0.42f, center.y + radius * 0.73f),
+                    Offset(center.x + radius * 0.42f, center.y + radius * 0.73f), p.px(3f))
+            }
+            tile.name?.let { name ->
+                p.text(name, cell.top + rowH * if (hasArt) 0.72f else 0.30f, if (n == 1) 118f else 60f, 24f,
+                    FontWeight.ExtraBold, Color.White, 2, left = cell.left + p.px(12f),
+                    width = cell.width - p.px(24f), floor = cell.bottom)
+            }
         }
     }
 
     private fun drawTile(
         scope: DrawScope, p: MotionScenePainter, tile: FlagTile, flagRect: Rect, cell: Rect, reveal: Float, alpha: Float,
     ) {
-        val radius = p.px(8f)
-        with(scope) {
-            drawRoundRect(
-                Color.White.copy(alpha = 0.1f * alpha * reveal),
-                Offset(flagRect.left, flagRect.top), Size(flagRect.width, flagRect.height), CornerRadius(radius, radius),
-            )
-        }
+        p.panel(cell, emphasis = true)
         val fade = (reveal * alpha).coerceIn(0f, 1f)
         if (tile.showFlag && tile.customKey != null && flagRect.width > 2f && flagRect.height > 2f && fade > 0f) {
             with(scope) {
@@ -160,15 +231,16 @@ internal class FlagGridScene(
             }
         } else if (tile.showFlag && tile.emoji != null) {
             p.text(
-                tile.emoji, flagRect.top + flagRect.height * 0.12f, p.design(flagRect.height * 0.55f), 18f, FontWeight.Medium, Color.White, 1, reveal,
+                tile.emoji, flagRect.top, p.design(flagRect.height * 0.83f), 18f, FontWeight.Medium, Color.White, 1, reveal,
                 left = flagRect.left, width = flagRect.width, floor = flagRect.bottom,
             )
         }
         val name = tile.name
         if (name != null) {
             p.text(
-                name, flagRect.bottom + p.px(4f), 18f, 10f, FontWeight.Medium, p.muted(), 2, reveal,
-                left = cell.left, width = cell.width, floor = cell.bottom,
+                name, flagRect.bottom + p.px(8f), if (cell.width > p.bounds.width * 0.7f) 96f else 62f, 26f,
+                FontWeight.Bold, Color.White, 2, reveal,
+                left = cell.left + p.px(8f), width = cell.width - p.px(16f), floor = cell.bottom - p.px(8f),
             )
         }
     }
