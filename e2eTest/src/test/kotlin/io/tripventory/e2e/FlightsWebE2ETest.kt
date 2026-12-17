@@ -14,7 +14,9 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import java.nio.file.Files
 import java.util.regex.Pattern
 
-@Order(2)
+// The parallel JUnit scheduler steals from the opposite end of the class queue.
+// Keep the other long class (Overview) at the front and Flights at the back.
+@Order(Int.MAX_VALUE)
 class FlightsWebE2ETest : WebE2ESupport() {
     /** Lazy Compose rows have no DOM node until they are composed near the viewport. */
     private fun revealBelow(locator: Locator) {

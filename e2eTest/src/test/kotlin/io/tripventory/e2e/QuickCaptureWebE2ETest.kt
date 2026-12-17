@@ -54,7 +54,9 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         val origin = page.locator("#origin-airport-field")
         assertThat(origin).isVisible()
         page.locator("#quick-capture-sheet").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        // Wait for Compose's completed focus handoff, not just visible accessibility nodes.
+        // Do not click or programmatically focus the input: actual keyboard delivery is the contract.
+        page.locator("#flight-origin-focus-ready").waitFor()
         page.keyboard().insertText("KRK")
         assertThat(origin).containsText("KRK")
     }
