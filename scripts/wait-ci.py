@@ -31,11 +31,6 @@ METADATA = {
     ".github/workflows/pr-title.yml": ("title", "Check Conventional Commit title"),
     ".github/workflows/pr-body.yml": ("body", "Check PR body"),
 }
-PERFORMANCE_PREFIXES = ("backend/", "shared/", "gradle/")
-PERFORMANCE_FILES = {
-    "gradlew", "gradle.properties", PERFORMANCE_PATH,
-    "scripts/performance_compare.py", "scripts/tests/test_performance_compare.py",
-}
 
 
 @dataclass(frozen=True)
@@ -261,25 +256,6 @@ def ready_event(repo, number):
                 if event.get("event") == "ready_for_review"), default=("", 0))
 
 
-def is_performance_path(path):
-    return (path.startswith(PERFORMANCE_PREFIXES) or path in PERFORMANCE_FILES
-            or ("/" not in path and path.endswith(".gradle.kts")))
-
-
-def performance_scope(repo, number):
-    listing = gh(f"repos/{repo}/pulls/{number}/files?per_page=100", paginate=True)
-    files = [entry for page in listing for entry in page]
-    if len(files) >= 3000:
-        # GitHub truncates this endpoint after 3,000 files. Neither waiting for
-        # a possibly nonexistent run nor claiming not applicable is safe.
-        return None
-    for entry in files:
-        if any(is_performance_path(path)
-               for path in (entry["filename"], entry.get("previous_filename") or "")):
-            return True
-    return False
-
-
 def show(code, lines, failed):
     labels = {0: "PASS", 1: "FAIL", 2: "PENDING", 3: "EVIDENCE_UNAVAILABLE",
               4: "UPDATE_REQUIRED", 5: "SCOPE_UNKNOWN"}
@@ -296,9 +272,7 @@ def wait(repo, opts):
     deadline = time.monotonic() + opts.timeout
     interval = opts.interval
     pr = get_pr(repo, opts.pr)
-    scoped = {}
     extra = [name for name in opts.require_workflow if name != PERFORMANCE]
-    force_performance = PERFORMANCE in opts.require_workflow
     proofs = {}
     expected = getattr(opts, "expect_head", None)
 
@@ -341,8 +315,6 @@ def wait(repo, opts):
                 code, lines = 4, ["Base changed; no current run for: " + ", ".join(blockers)
                                   + ". Update the PR branch from its base, push, then check again."]
             else:
-                identity = (pr.head, pr.base)
-
                 def verdict(scope=False, verify_metadata=False):
                     check = (lambda run, field, label: metadata_is_current(
                         repo, run, field, label, pr, proofs)) if verify_metadata else None
@@ -358,18 +330,10 @@ def wait(repo, opts):
                 if code in (0, 1) and not pr.draft:
                     ready = ready_event(repo, opts.pr)
                     code, lines, failed = verdict()
-                if code == 0 and identity not in scoped:
-                    scoped = {identity: performance_scope(repo, opts.pr)}
-                scope = scoped.get(identity, False)
-                observed_perf = any(workflow_path(run) == PERFORMANCE_PATH
-                                    for run in latest_runs(pages, pr))
                 if code in (0, 1):
-                    require_perf = observed_perf or scope is True or (scope is not None and force_performance)
-                    code, lines, failed = verdict(require_perf, verify_metadata=True)
-                if code == 0 and scope is None and not observed_perf:
-                    code = 5
-                    lines.append("Performance scope unknown: changed-file listing reached GitHub's 3000-file limit. "
-                                 "Verify benchmark applicability and evidence from the full diff, or split the PR.")
+                    # Every PR runs the performance workflow. Its exact-tree scope step owns
+                    # applicability (including explicit N/A); no REST file-list approximation.
+                    code, lines, failed = verdict(True, verify_metadata=True)
                 if code == 0 and (pr.mergeable is not True or not re.fullmatch(r"[a-f0-9]{40}", pr.merge)):
                     code = 2
                     lines.append("Awaiting a current mergeable PR revision.")

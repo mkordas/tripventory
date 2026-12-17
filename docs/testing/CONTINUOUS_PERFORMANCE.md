@@ -14,6 +14,8 @@ retained for seven days. No AI, secrets, paid service or external benchmark stor
   selectors and documentation alone do not affect these JVM/PostGIS benchmarks. Additions,
   deletions and file-mode changes count. Scope inputs and decisions are retained in scope.json.
   No outer workflow path filter can bypass the exact-tree policy. Unaffected PRs skip JDK/Gradle setup.
+  The live CI waiter requires this workflow for every PR; the check itself records explicit N/A.
+  There is no separate REST changed-file scope calculation or 3,000-file limit in the waiter.
   Excluded suites are reported as not measured, never as passing measurements.
   Ordinary full JVM verification (including nightly) retains both suites and all correctness tests.
 - Explore retains its 20k-place fixture and correctness checks. Warm the same index with 30
