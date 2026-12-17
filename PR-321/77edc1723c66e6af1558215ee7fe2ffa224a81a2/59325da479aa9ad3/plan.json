@@ -1,0 +1,39 @@
+{
+  "pr": 321,
+  "head": "77edc1723c66e6af1558215ee7fe2ffa224a81a2",
+  "revision": "77edc1723c66e6af1558215ee7fe2ffa224a81a2",
+  "spec": "auto",
+  "views": [
+    "airport-card-wide",
+    "airport-card-phone",
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "flight-list-wide",
+    "flight-list-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/en.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/es.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/fr.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/LostToTimeShelf.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextAviation.kt"
+  ],
+  "viewports": {
+    "airport-card-wide": "desktop",
+    "airport-card-phone": "mobile",
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile"
+  },
+  "merge": {
+    "revision": "8cb859deda160b33da7fd44ec0abd577d322439a",
+    "base": "6d21d63ccab84a958068bf423b31eb4fd2b448cf",
+    "run": 50179871367
+  },
+  "key": "59325da479aa9ad3"
+}
