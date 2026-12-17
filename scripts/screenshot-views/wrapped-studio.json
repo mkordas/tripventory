@@ -2,6 +2,7 @@
   "checkpoints": [
     ["wrapped-studio-cards-wide", "desktop"],
     ["wrapped-studio-share-only-me-wide", "desktop"],
+    ["wrapped-studio-share-prepared-phone", "mobile"],
     ["wrapped-studio-share-copied-phone", "mobile"],
     ["wrapped-studio-video-wide", "desktop"],
     ["wrapped-studio-video-stat-wide", "desktop"],

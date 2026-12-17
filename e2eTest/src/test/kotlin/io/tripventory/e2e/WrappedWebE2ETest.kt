@@ -108,19 +108,35 @@ class WrappedWebE2ETest : WebE2ESupport() {
                     };
                 }"""
             )
-            page.locator("#wrapped-prepare-link").clickCompose()
-            page.locator("#wrapped-copy-link").waitFor()
+            page.locator("#wrapped-prepare-link").clickComposeInMainList()
+            page.getByText("Share link ready, with private details hidden", Page.GetByTextOptions().setExact(true)).waitFor()
             assertEquals(false, page.evaluate("() => window.__wrappedClipboardAttempted"), "Preparing must not attempt a clipboard write")
-            page.locator("#wrapped-copy-link").clickCompose()
+            verifyMobileShareFeedback("wrapped-studio-share-prepared-phone")
+
+            page.locator("#wrapped-copy-link").clickComposeInMainList()
             page.getByText("Link copied", Page.GetByTextOptions().setExact(true)).waitFor()
             assertEquals(true, page.evaluate("() => window.__wrappedClipboardVerified"), "A fresh gesture must write the public link")
-            page.locator("#wrapped-share-message").scrollComposeIntoView()
-            // The UI shows confirmation only; do not capture a token-bearing fallback input.
-            assertEquals(0, page.locator("#wrapped-share-link-fallback").count())
-            captureEvidence("wrapped-studio-share-copied-phone")
+            verifyMobileShareFeedback("wrapped-studio-share-copied-phone")
         } finally {
             setWrappedPrivacy("ONLY_ME")
         }
+    }
+
+    private fun verifyMobileShareFeedback(view: String) {
+        // Check the production scroll behavior before capture; don't scroll with test helpers to mask a clipped state.
+        page.waitForCondition {
+            val list = page.locator("#main-scroll-list").boundingBox()
+            val group = page.locator("#wrapped-share-group").boundingBox()
+            val copy = page.locator("#wrapped-copy-link").boundingBox()
+            val feedback = page.locator("#wrapped-share-message").boundingBox()
+            list != null && group != null && copy != null && feedback != null &&
+                group.y >= list.y - 1.0 && group.y + group.height <= list.y + list.height + 1.0 &&
+                copy.y >= group.y && feedback.y >= copy.y &&
+                feedback.y + feedback.height <= list.y + list.height - 14.0
+        }
+        // A bearer link is shown only in the manual fallback, never in the published success checkpoints.
+        assertEquals(0, page.locator("#wrapped-share-link-fallback").count())
+        captureEvidence(view)
     }
 
     private fun setWrappedPrivacy(visibility: String) {

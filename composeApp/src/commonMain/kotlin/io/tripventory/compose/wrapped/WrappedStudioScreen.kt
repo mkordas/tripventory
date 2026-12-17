@@ -11,11 +11,14 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -41,6 +45,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -352,39 +357,55 @@ internal fun WrappedStudioScreen(
                 OutlinedButton(onClick = { saveAll() }, modifier = Modifier.testTag("wrapped-save-all")) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
             }
             if (webBaseUrl != null && !rangeMode) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        strings.text(UiTextPrivacy.WRAPPED_LINK_DISCLOSURE),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.widthIn(max = 420.dp).testTag("wrapped-share-disclosure"),
-                    )
-                    if (preparedShareLink == null) {
-                        OutlinedButton(
-                            onClick = { prepareLink() },
-                            enabled = !linkBusy,
-                            modifier = Modifier.testTag("wrapped-prepare-link")
-                        ) { Text(strings.text(if (linkBusy) UiTextPrivacy.CREATING_LINK else UiTextPrivacy.CREATE_WRAPPED_LINK)) }
-                    } else {
-                        OutlinedButton(
-                            onClick = { copyPreparedLink() },
-                            enabled = !linkBusy,
-                            modifier = Modifier.testTag("wrapped-copy-link")
-                        ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
+                val shareGroup = remember { BringIntoViewRequester() }
+                LaunchedEffect(shareMessage) {
+                    if (shareMessage != null) {
+                        withFrameNanos { }
+                        shareGroup.bringIntoView()
                     }
-                    shareMessage?.let {
+                }
+                Surface(
+                    modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
+                        .bringIntoViewRequester(shareGroup)
+                        .testTag("wrapped-share-group")
+                        .semantics { isTraversalGroup = true },
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            it,
+                            strings.text(UiTextPrivacy.WRAPPED_LINK_DISCLOSURE),
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.testTag("wrapped-share-message").semantics { liveRegion = LiveRegionMode.Polite },
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("wrapped-share-disclosure"),
                         )
-                    }
-                    preparedShareLink?.takeIf { showManualShareLink }?.let { link ->
-                        OutlinedTextField(
-                            value = link, onValueChange = {}, readOnly = true, singleLine = true,
-                            label = { Text(strings.text(UiTextPrivacy.COPY_LINK)) },
-                            modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).testTag("wrapped-share-link-fallback"),
-                        )
+                        if (preparedShareLink == null) {
+                            OutlinedButton(
+                                onClick = { prepareLink() },
+                                enabled = !linkBusy,
+                                modifier = Modifier.testTag("wrapped-prepare-link")
+                            ) { Text(strings.text(if (linkBusy) UiTextPrivacy.CREATING_LINK else UiTextPrivacy.CREATE_WRAPPED_LINK)) }
+                        } else {
+                            OutlinedButton(
+                                onClick = { copyPreparedLink() },
+                                enabled = !linkBusy,
+                                modifier = Modifier.testTag("wrapped-copy-link")
+                            ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
+                        }
+                        shareMessage?.let {
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.testTag("wrapped-share-message").semantics { liveRegion = LiveRegionMode.Polite },
+                            )
+                        }
+                        preparedShareLink?.takeIf { showManualShareLink }?.let { link ->
+                            OutlinedTextField(
+                                value = link, onValueChange = {}, readOnly = true, singleLine = true,
+                                label = { Text(strings.text(UiTextPrivacy.COPY_LINK)) },
+                                modifier = Modifier.fillMaxWidth().testTag("wrapped-share-link-fallback"),
+                            )
+                        }
                     }
                 }
             }
