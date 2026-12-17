@@ -18,9 +18,10 @@ internal class HookScene(private val env: MotionSceneEnvironment, private val re
         val scene = input.scene as MotionScene.Hook
         val p = MotionScenePainter(scope, env, input)
         p.background()
-         val h = p.bounds.height
+        p.passportFrame()
+        val h = p.bounds.height
         val center = androidx.compose.ui.geometry.Offset(p.bounds.center.x, p.bounds.top + h * 0.29f)
-        p.orbit(center, minOf(p.bounds.width * 0.29f, h * 0.21f))
+        p.travelArt(MotionTravelArt.GLOBE, center, minOf(p.bounds.width * 0.29f, h * 0.18f))
         val headline = env.text.resolve(scene.headlineKey, input.locale)
         val brand = p.text(MotionSceneStyle.BRAND.uppercase(), p.bounds.top + h * 0.07f,
             46f, 30f, FontWeight.Bold, p.accent, 1, spacing = 6f)

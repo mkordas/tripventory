@@ -55,6 +55,22 @@ class WrappedMotionSnapshotTest {
     }
 
     @Test
+    fun dateOnlyYearHasMatchingPassportAndVideoWithoutChangingExport() {
+        val data = WrappedInput(motionCoverage = timedCache, videoFlightCountsByYear = mapOf(2024 to 2L),
+            videoFlightDistancesByYear = mapOf(2024 to 456.6))
+        val card = WrappedDeckBuilder.build(data, 2024).first()
+        assertEquals(WrappedSlideKind.YEAR_PASSPORT, card.kind)
+        assertEquals(WrappedValue.Count(2), card.lines.single { it.labelKey == "wrapped.line.flights" }.value)
+        assertEquals(WrappedValue.Kilometres(457), card.lines.single { it.labelKey == "wrapped.line.distance" }.value)
+        assertEquals(MotionFactValue.Count(2), build(data, 2024).snapshot.facts.first().value)
+        assertEquals(MotionFactValue.Measure(457, "km"), build(data, 2024).snapshot.facts[1].value)
+        assertEquals(MotionFactValue.Count(0), WrappedMotionSnapshot.buildExportFacts(data, 2024, "en", "catalogue-2026.12").facts.first().value)
+        val missing = data.copy(videoFlightDistancesByYear = emptyMap())
+        assertTrue(WrappedDeckBuilder.build(missing, 2024).first().lines.none { it.labelKey == "wrapped.line.distance" })
+        assertTrue(build(data.copy(videoFlightCountsByYear = null), 2024).incomplete)
+    }
+
+    @Test
     fun yearUsesDepartureLocalPeriodAndDoesNotInventAnnualAwards() {
         val input = WrappedInput(
             flights = listOf(flight(2024), flight(2025), flight(2025, km = null)),

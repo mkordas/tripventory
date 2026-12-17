@@ -88,16 +88,18 @@ internal class MapSequenceScene(
         val atlas = rings()
         val personal = spec.audience == MotionMapAudience.PERSONAL_AGGREGATE && spec.countries.isNotEmpty() && scene.camera == MotionCamera.WORLD
         if (personal) {
+            p.passportFrame()
+            p.brand()
             val fact = input.facts.firstOrNull()
             val headingKey = if (fact?.scope?.year != null) "motion.story.year.recentCountries" else "motion.story.lifetime.selectedCountryList"
             val heading = env.text.resolve(headingKey, input.locale).orEmpty()
             val shown = fact?.let { MotionNumberFormat.display(it, input.locale, 1000) }
                 ?: MotionNumberFormat.format(spec.countries.size.toLong(), input.locale)
             val h = p.bounds.height
-            val y = p.text(shown, p.bounds.top + h * 0.04f, 208f, 60f, FontWeight.ExtraBold, Color.White, 1,
-                floor = p.bounds.top + h * 0.25f)
+            val y = p.text(shown, p.bounds.top + h * 0.10f, 208f, 60f, FontWeight.ExtraBold, Color.White, 1,
+                floor = p.bounds.top + h * 0.29f)
             p.text(heading, y + p.px(12f), 68f, 32f, FontWeight.Bold, p.accent, 2,
-                floor = p.bounds.top + h * 0.36f)
+                floor = p.bounds.top + h * 0.40f)
             // Map coverage and annual attribution remain in accessible scene details.
         }
         val colors = MotionMapColors(
@@ -108,10 +110,10 @@ internal class MapSequenceScene(
         )
         if (personal) {
             with(scope) {
-                val top = p.bounds.top + p.bounds.height * 0.38f
-                val bottom = p.bounds.bottom
+                val top = p.bounds.top + p.bounds.height * 0.42f
+                val bottom = p.bounds.bottom - p.px(24f)
                 if (bottom > top) {
-                    val w = p.bounds.width
+                    val w = p.bounds.width - p.px(48f)
                     val h = bottom - top
                     val worldH = minOf(w / WorldMapProjection.ASPECT_RATIO, h * 0.82f)
                     val worldSize = Size(w, worldH)
@@ -128,7 +130,7 @@ internal class MapSequenceScene(
                     }
                     val reveal = if (reduced || scene.reveal == MotionReveal.SIMULTANEOUS) 1000 else p.revealPermille
                     val focus = preparedFocus
-                    val rect = Rect(p.bounds.left, top, p.bounds.right, bottom)
+                    val rect = Rect(p.bounds.left + p.px(24f), top, p.bounds.right - p.px(24f), bottom)
                     val radius = CornerRadius(p.px(42f))
                     val mask = Path().apply { addRoundRect(RoundRect(rect, radius)) }
                     drawRoundRect(Color(0xFF102F3D).copy(alpha = input.opacityPermille / 1000f),

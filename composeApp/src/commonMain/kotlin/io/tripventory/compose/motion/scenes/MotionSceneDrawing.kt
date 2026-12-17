@@ -6,6 +6,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.VectorGroup
+import androidx.compose.ui.graphics.vector.VectorPath
+import androidx.compose.ui.graphics.vector.toPath
+import io.tripventory.compose.StatIcons
+import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.icons.CollectibleEmblems
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -40,6 +50,31 @@ internal object MotionSceneStyle {
     }
     const val BRAND = "Tripventory"
     const val UNKNOWN = "—"
+}
+
+/** Decorative artwork uses the existing application vectors, not fabricated travel records. */
+internal enum class MotionTravelArt { FLIGHT, GLOBE, SIGHT, COMPASS }
+
+private object MotionTravelPaths {
+    private fun paths(vector: ImageVector): List<Path> = buildList {
+        fun walk(group: VectorGroup) {
+            for (node in group) when (node) {
+                is VectorPath -> add(node.pathData.toPath().also { it.fillType = node.pathFillType })
+                is VectorGroup -> walk(node)
+            }
+        }
+        walk(vector.root)
+    }
+    private val flight by lazy { paths(TripventoryIcons.Flight) }
+    private val globe by lazy { paths(StatIcons.Public) }
+    private val sight by lazy { paths(CollectibleEmblems.WorldIcons) }
+    private val compass by lazy { paths(StatIcons.Explore) }
+    fun of(art: MotionTravelArt) = when (art) {
+        MotionTravelArt.FLIGHT -> flight
+        MotionTravelArt.GLOBE -> globe
+        MotionTravelArt.SIGHT -> sight
+        MotionTravelArt.COMPASS -> compass
+    }
 }
 
 /** Per-frame painter: one instance per draw call, nothing survives between frames. */
@@ -108,6 +143,40 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
         val angle = -0.8f + progress * 0.6f
         val point = Offset(center.x + radius * kotlin.math.cos(angle), center.y + radius * kotlin.math.sin(angle))
         drawCircle(accent.copy(alpha = alpha), px(8f), point)
+    }
+
+    /** Common passport wordmark inside the safe area; no additional factual claim. */
+    fun brand() {
+        text(MotionSceneStyle.BRAND.uppercase(), bounds.top + bounds.height * 0.018f, 35f, 24f,
+            FontWeight.Bold, accent, 1, spacing = 4f, floor = bounds.top + bounds.height * 0.10f)
+    }
+
+    /** Engraved travel motif, with a deterministic ornamental sweep and existing vector artwork. */
+    fun travelArt(art: MotionTravelArt, center: Offset, radius: Float, strength: Float = 1f) = with(scope) {
+        if (radius <= 0f) return@with
+        clipRect(bounds.left, bounds.top, bounds.right, bounds.bottom) {
+            val ink = accent.copy(alpha = alpha * 0.72f * strength)
+            drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = alpha * 0.24f * strength), Color.Transparent),
+                center, radius * 1.28f), radius * 1.28f, center)
+            val top = Offset(center.x - radius, center.y - radius)
+            val size = Size(radius * 2f, radius * 2f)
+            drawCircle(accent.copy(alpha = alpha * 0.22f), radius, center, style = Stroke(px(2f)))
+            drawCircle(accent.copy(alpha = alpha * 0.36f), radius * 0.88f, center,
+                style = Stroke(px(2f), pathEffect = PathEffect.dashPathEffect(floatArrayOf(px(8f), px(6f)))))
+            drawArc(ink, 210f, 145f, false, top, size, style = Stroke(px(4f)))
+            val half = radius * 0.64f
+            val angle = if (art == MotionTravelArt.FLIGHT) -32f + progress * 12f else -5f + progress * 5f
+            withTransform({
+                rotate(angle, center)
+                translate(center.x - half, center.y - half)
+                scale(half * 2f / 24f, half * 2f / 24f, Offset.Zero)
+            }) {
+                MotionTravelPaths.of(art).forEach { drawPath(it, ink) }
+            }
+            val theta = -0.8f + progress * 0.6f
+            drawCircle(accent.copy(alpha = alpha * strength), px(7f),
+                Offset(center.x + radius * kotlin.math.cos(theta), center.y + radius * kotlin.math.sin(theta)))
+        }
     }
 
     fun rule(y: Float, fraction: Float = 0.22f) = with(scope) {

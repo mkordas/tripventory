@@ -177,7 +177,7 @@ internal class ComparisonScene(private val env: MotionSceneEnvironment) : Motion
         val stacked = p.bounds.width / p.bounds.height < 0.7f
         val gap = p.px(24f)
         val editorialFlightYears = scene.methodKey == ComparisonPlanner.FLIGHT_YEARS_METHOD
-        val creditH = if (editorialFlightYears && !plan.showTie(1000, 1000)) 0f else p.px(126f)
+        val creditH = if (editorialFlightYears) 0f else p.px(126f)
         val bodyBottom = p.bounds.bottom - creditH
         if (stacked) {
             val h = ((bodyBottom - y) - gap) / 2f

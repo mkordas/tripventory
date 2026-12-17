@@ -19,8 +19,9 @@ internal class EndCardScene(private val env: MotionSceneEnvironment) : MotionSce
         val scene = input.scene as MotionScene.EndCard
         val p = MotionScenePainter(scope, env, input)
         p.background()
-         val h = p.bounds.height
-        p.orbit(androidx.compose.ui.geometry.Offset(p.bounds.center.x, p.bounds.top + h * 0.30f),
+        p.passportFrame()
+        val h = p.bounds.height
+        p.travelArt(MotionTravelArt.COMPASS, androidx.compose.ui.geometry.Offset(p.bounds.center.x, p.bounds.top + h * 0.30f),
             minOf(p.bounds.width * 0.30f, h * 0.22f))
         val headline = env.text.resolve(scene.headlineKey, input.locale)
         val top = p.bounds.top + h * 0.52f

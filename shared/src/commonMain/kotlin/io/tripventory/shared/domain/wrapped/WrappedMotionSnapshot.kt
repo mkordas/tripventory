@@ -206,7 +206,8 @@ object WrappedMotionSnapshot {
                 coverage.countries == WrappedReadCoverage.CACHED,
             geography,
             collections,
-            incomplete = values.any { it.value == MotionFactValue.Unknown } ||
+            incomplete = (localPreview && input.videoFlightCountsByYear == null) ||
+                values.any { it.value == MotionFactValue.Unknown } ||
                 coverage.places == WrappedReadCoverage.UNAVAILABLE || coverage.trips == WrappedReadCoverage.UNAVAILABLE ||
                 (year != null && (input.places.any { it.year == null } || input.trips.any { it.year == null })) ||
                 (year == null && input.worldmarkSetsComplete != true) ||

@@ -1,5 +1,6 @@
 package io.tripventory.compose.motion.scenes
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontWeight
@@ -34,17 +35,26 @@ internal class StatScene(private val env: MotionSceneEnvironment) : MotionSceneC
         val inset = p.px(36f)
         val left = p.bounds.left + inset
         val width = p.bounds.width - inset * 2
-        // Keep the factual target and context readable even on the first paused frame.
-        // Animation belongs to the decorative orbit, not an ambiguous intermediate count.
-        p.orbit(androidx.compose.ui.geometry.Offset(p.bounds.center.x, p.bounds.top + h * 0.52f),
-            minOf(p.bounds.width * 0.43f, h * 0.34f))
-        p.text(MotionNumberFormat.display(fact, input.locale, 1000), p.bounds.top + h * 0.25f,
+        val art = when (fact.methodKey) {
+            "motion.method.timedFlightsLocal", "motion.method.recordedFlights",
+            "motion.method.timedFlightGreatCircle", "motion.method.recordedFlightGreatCircle" -> MotionTravelArt.FLIGHT
+            "motion.method.recentCountries", "motion.method.selectedCountryList" -> MotionTravelArt.GLOBE
+            "motion.method.recordedAttractions" -> MotionTravelArt.SIGHT
+            else -> MotionTravelArt.COMPASS
+        }
+        p.passportFrame()
+        p.brand()
+        p.travelArt(art, Offset(p.bounds.center.x, p.bounds.top + h * 0.28f),
+            minOf(p.bounds.width * 0.28f, h * 0.16f))
+        // Show the real target from the first paused frame; only the ornament moves.
+        p.text(MotionNumberFormat.display(fact, input.locale, 1000), p.bounds.top + h * 0.45f,
             310f, 56f, FontWeight.ExtraBold, Color.White, 2, left = left, width = width,
-            floor = p.bounds.top + h * 0.62f)
-        if (headline != null) p.text(headline, p.bounds.top + h * 0.64f, 90f, 40f,
-            FontWeight.Bold, p.accent, 3, left = left, width = width, floor = p.bounds.top + h * 0.87f)
-        if (!editorial && caption != null && caption != headline) p.text(caption, p.bounds.top + h * 0.88f,
-            42f, 28f, FontWeight.Medium, p.muted(), 2, left = left, width = width)
-        p.rule(p.bounds.top + h * 0.16f)
+            floor = p.bounds.top + h * 0.72f)
+        if (headline != null) p.text(headline, p.bounds.top + h * 0.73f, 90f, 36f,
+            FontWeight.Bold, p.accent, 3, left = left, width = width, floor = p.bounds.top + h * 0.88f)
+        if (!editorial && caption != null && caption != headline) p.text(caption, p.bounds.top + h * 0.89f,
+            42f, 26f, FontWeight.Medium, p.muted(), 2, left = left, width = width,
+            floor = p.bounds.bottom - p.px(18f))
+
     }
 }

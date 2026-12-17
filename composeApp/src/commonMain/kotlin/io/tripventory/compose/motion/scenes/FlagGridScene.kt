@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.inset
@@ -157,11 +158,13 @@ internal class FlagGridScene(
             preparedAtlas = atlas
             stampPaths = MotionWorldPreviewPaths.build(atlas, Size(1080f, 548f))
         }
+        p.passportFrame()
+        p.brand()
         val h = p.bounds.height
         val heading = env.text.resolve("motion.geo.stamps", input.locale)
-        val top = if (heading != null) p.text(heading, p.bounds.top + h * 0.03f, 76f, 36f,
+        val top = if (heading != null) p.text(heading, p.bounds.top + h * 0.105f, 76f, 36f,
             FontWeight.Bold, p.accent, 2, floor = p.bounds.top + h * 0.21f) else p.bounds.top
-        val grid = Rect(p.bounds.left, top + p.px(16f), p.bounds.right, p.bounds.bottom)
+        val grid = Rect(p.bounds.left + p.px(24f), top + p.px(16f), p.bounds.right - p.px(24f), p.bounds.bottom - p.px(24f))
         val n = tiles.size
         val columns = FlagGridPlanner.columns(n)
         val rows = (n + columns - 1) / columns
@@ -185,8 +188,16 @@ internal class FlagGridScene(
             val hasArt = key != null && stampPaths?.hasStamp(key) == true
             if (hasArt) with(scope) {
                 drawCircle(p.accent.copy(alpha = alpha * 0.07f), radius, center)
-                drawCircle(p.accent.copy(alpha = alpha * 0.55f), radius, center, style = Stroke(p.px(3f)))
-                drawCircle(p.accent.copy(alpha = alpha * 0.22f), radius * 0.88f, center, style = Stroke(p.px(2f)))
+                drawCircle(p.accent.copy(alpha = alpha * 0.75f), radius, center, style = Stroke(p.px(5f),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(p.px(14f), p.px(5f)))))
+                drawCircle(p.accent.copy(alpha = alpha * 0.40f), radius * 0.88f, center, style = Stroke(p.px(2f)))
+                // Stable engraved ink marks around the edge, never a fake date or passport number.
+                repeat(24) { mark ->
+                    val theta = mark * 2f * kotlin.math.PI.toFloat() / 24f
+                    val direction = Offset(kotlin.math.cos(theta), kotlin.math.sin(theta))
+                    drawLine(p.accent.copy(alpha = alpha * 0.32f), center + direction * (radius * 0.78f),
+                        center + direction * (radius * 0.84f), p.px(2f))
+                }
                 if (key != null) {
                     val art = radius * 0.66f
                     stampPaths?.drawStamp(this, key, Rect(center.x - art, center.y - art, center.x + art, center.y + art),
