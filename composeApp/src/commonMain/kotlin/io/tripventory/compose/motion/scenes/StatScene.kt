@@ -1,5 +1,6 @@
 package io.tripventory.compose.motion.scenes
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontWeight
@@ -25,12 +26,35 @@ internal class StatScene(private val env: MotionSceneEnvironment) : MotionSceneC
         val scene = input.scene as MotionScene.Stat
         val p = MotionScenePainter(scope, env, input)
         p.background()
-        val headline = env.text.resolve(scene.headlineKey, input.locale)
-        var y = p.bounds.top + p.bounds.height * 0.1f
-        if (headline != null) y = p.text(headline, y, 60f, 36f, FontWeight.Bold, p.muted(), 2, p.progress)
         val fact = input.facts.firstOrNull() ?: return
-        y += p.px(90f)
-        y = p.text(MotionNumberFormat.display(fact, input.locale, p.revealPermille), y, 220f, 72f, FontWeight.ExtraBold, Color.White, 1)
-        label(fact, input.locale)?.let { p.text(it, y + p.px(16f), 52f, 30f, FontWeight.Medium, p.accent, 2, p.progress) }
+        val h = p.bounds.height
+        val headline = env.text.resolve(scene.headlineKey, input.locale)
+        val caption = label(fact, input.locale)
+        val editorial = fact.methodKey in setOf("motion.method.timedFlightsLocal", "motion.method.recordedFlights",
+            "motion.method.timedFlightGreatCircle", "motion.method.recordedFlightGreatCircle", "motion.method.recentCountries", "motion.method.recordedAttractions", "motion.method.completedTrips")
+        val inset = p.px(36f)
+        val left = p.bounds.left + inset
+        val width = p.bounds.width - inset * 2
+        val art = when (fact.methodKey) {
+            "motion.method.timedFlightsLocal", "motion.method.recordedFlights",
+            "motion.method.timedFlightGreatCircle", "motion.method.recordedFlightGreatCircle" -> MotionTravelArt.FLIGHT
+            "motion.method.recentCountries", "motion.method.selectedCountryList" -> MotionTravelArt.GLOBE
+            "motion.method.recordedAttractions" -> MotionTravelArt.SIGHT
+            else -> MotionTravelArt.COMPASS
+        }
+        p.passportFrame()
+        p.brand()
+        p.travelArt(art, Offset(p.bounds.center.x, p.bounds.top + h * 0.28f),
+            minOf(p.bounds.width * 0.28f, h * 0.16f))
+        // Show the real target from the first paused frame; only the ornament moves.
+        p.text(MotionNumberFormat.display(fact, input.locale, 1000), p.bounds.top + h * 0.45f,
+            310f, 56f, FontWeight.ExtraBold, Color.White, 2, left = left, width = width,
+            floor = p.bounds.top + h * 0.72f)
+        if (headline != null) p.text(headline, p.bounds.top + h * 0.73f, 90f, 36f,
+            FontWeight.Bold, p.accent, 3, left = left, width = width, floor = p.bounds.top + h * 0.88f)
+        if (!editorial && caption != null && caption != headline) p.text(caption, p.bounds.top + h * 0.89f,
+            42f, 26f, FontWeight.Medium, p.muted(), 2, left = left, width = width,
+            floor = p.bounds.bottom - p.px(18f))
+
     }
 }

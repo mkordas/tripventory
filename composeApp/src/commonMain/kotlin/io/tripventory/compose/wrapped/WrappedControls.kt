@@ -69,10 +69,10 @@ internal fun WrappedFilterCard(modifier: Modifier = Modifier, content: @Composab
 
 /** A pill chip with a leading icon and a check mark when selected: the Overview section chip. */
 @Composable
-internal fun WrappedChip(label: String, icon: ImageVector, selected: Boolean, tag: String, onClick: () -> Unit) {
+internal fun WrappedChip(label: String, icon: ImageVector, selected: Boolean, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
     FilterChip(
-        selected = selected, onClick = onClick, shape = RoundedCornerShape(50),
+        selected = selected, onClick = onClick, enabled = enabled, shape = RoundedCornerShape(50),
         leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
         trailingIcon = if (selected) { { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(15.dp)) } } else null,
         label = { Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium) },
@@ -82,7 +82,7 @@ internal fun WrappedChip(label: String, icon: ImageVector, selected: Boolean, ta
             selectedLeadingIconColor = primary, selectedTrailingIconColor = primary
         ),
         border = FilterChipDefaults.filterChipBorder(
-            enabled = true, selected = selected, borderColor = MaterialTheme.colorScheme.outlineVariant,
+            enabled = enabled, selected = selected, borderColor = MaterialTheme.colorScheme.outlineVariant,
             selectedBorderColor = primary.copy(alpha = 0.45f), borderWidth = 1.dp, selectedBorderWidth = 1.dp
         ),
         modifier = Modifier.testTag(tag)

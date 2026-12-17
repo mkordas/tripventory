@@ -16,8 +16,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -55,7 +57,30 @@ import kotlinx.serialization.builtins.serializer
 
 /** Achievements (`#/achievements`): `TP` banner, Multi-Domain Rarity Vault, filterable Trophy Cabinet and the `Epic..Mythic` unlock toast. */
 @Composable
-internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi? = null, journey: io.tripventory.shared.domain.wrapped.WrappedRange? = null, worldmark: Boolean = false) {
+internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi? = null, journey: io.tripventory.shared.domain.wrapped.WrappedRange? = null, worldmark: Boolean = false,
+    onWrappedVisibilityChanged: (Boolean) -> Unit = {},
+) {
+    // All screen state AND its coroutine scope belong to the same account. Disposing this key
+    // cancels pending Wrapped loads, even if the new account happens to have identical inputs.
+    AccountScopedAchievements(accountNamespace) {
+        AccountAchievementsScreen(api, readCache, accountNamespace, airportCatalogue, aircraftTypeApi,
+            journey, worldmark, onWrappedVisibilityChanged)
+    }
+}
+
+/** Keeps the real screen's effects, remember state and child playback in one disposable account subtree. */
+@Composable
+internal fun AccountScopedAchievements(accountNamespace: String, content: @Composable () -> Unit) {
+    key(accountNamespace) { content() }
+}
+
+@Composable
+private fun AccountAchievementsScreen(
+    api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String,
+    airportCatalogue: AirportOfflineCatalogue?, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?,
+    journey: io.tripventory.shared.domain.wrapped.WrappedRange?, worldmark: Boolean,
+    onWrappedVisibilityChanged: (Boolean) -> Unit,
+) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var data by remember(accountNamespace, readCache) {
@@ -104,6 +129,11 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
         }
     }
     wrapped?.let {
+        // Keep the unrelated global capture action out of the studio while retaining sync-conflict access.
+        DisposableEffect(accountNamespace) {
+            onWrappedVisibilityChanged(true)
+            onDispose { onWrappedVisibilityChanged(false) }
+        }
         WrappedStudioScreen(
             it, onBack = { wrapped = null; pendingJourney = null; pendingWorldmark = false }, initialRange = pendingJourney,
             initialKind = if (pendingWorldmark) io.tripventory.shared.domain.wrapped.WrappedSlideKind.WORLDMARK else null

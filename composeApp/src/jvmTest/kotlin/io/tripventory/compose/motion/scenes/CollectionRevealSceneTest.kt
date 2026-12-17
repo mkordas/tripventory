@@ -155,6 +155,29 @@ class CollectionRevealSceneTest {
     }
 
     @Test
+    fun `enlarged badge glow and celebration stay inside safe area throughout reveal`() {
+        for (fmt in MotionFormat.entries) {
+            val w = 108
+            val h = fmt.height / 10
+            val safe = io.tripventory.compose.motion.MotionSafeArea.REELS_V1.bounds(Size(w.toFloat(), h.toFloat()))
+            val background = render(scene(unknown.id), 89, format = fmt)
+            for (refs in listOf(listOf(done.id), listOf(partial.id, done.id))) {
+                val s = scene(*refs.toTypedArray(), particles = 40)
+                for (frame in listOf(0, 20, 45, 89)) {
+                    val pixels = render(s, frame, tier = RarityTier.MYTHIC, format = fmt)
+                    for (y in 0 until h) for (x in 0 until w) {
+                        // Test pixels entirely outside the rectangle, not antialiased boundary pixels.
+                        if (x + 1 <= safe.left || x >= safe.right || y + 1 <= safe.top || y >= safe.bottom) {
+                            assertEquals(background[y * w + x], pixels[y * w + x], "$fmt frame $frame pixel $x,$y")
+                        }
+                    }
+                    assertNotEquals(background.toList(), pixels.toList())
+                }
+            }
+        }
+    }
+
+    @Test
     fun `all seven locales render in both formats and text stays inside the safe area`() {
         MotionLimits.locales.forEach { loc ->
             MotionFormat.entries.forEach { fmt ->
