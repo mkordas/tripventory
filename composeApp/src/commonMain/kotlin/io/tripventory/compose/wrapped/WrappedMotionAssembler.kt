@@ -151,7 +151,8 @@ internal object WrappedMotionAssembler {
         if (modes.size < 2) return story
         val rows = modes.map { (mode, count) ->
             fact.copy(id = MotionFactIds.derive("wrapped-mode-ranking", "${year ?: "all"}/${mode.name}"),
-                value = MotionFactValue.Count(count.toLong()), labelKey = "motion.mode.${mode.name.lowercase()}")
+                value = MotionFactValue.Count(count.toLong()), methodKey = "motion.method.completedTripsByMode",
+                labelKey = "motion.mode.${mode.name.lowercase()}")
         }
         val rank = MotionScene.RankedList(id = scene.id, frames = scene.frames, transition = scene.transition,
             transitionFrames = scene.transitionFrames, easing = scene.easing, headlineKey = "motion.story.tripModes",

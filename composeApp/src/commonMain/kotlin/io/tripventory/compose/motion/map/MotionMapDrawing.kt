@@ -74,13 +74,21 @@ internal class MotionWorldPreviewPaths private constructor(
     private val width: Float,
     private val height: Float,
 ) {
+    // A prepared atlas serves many frames. Retain the reveal order and shared mask groups until
+    // the selected key sequence changes, including when a caller supplies a new equal list.
+    private var groupedKeys: List<String> = emptyList()
+    private var groupsByMask: Map<Path?, List<IndexedValue<String>>> = emptyMap()
+
     fun draw(scope: DrawScope, keys: List<String>, progress: Int, colors: MotionMapColors) = with(scope) {
         clipRect(left, top, left + width, top + height) {
             drawPath(base, colors.land)
             val count = keys.size.coerceAtLeast(1)
             // Group by shared mask: at most two difference clips for the entire frame.
             // Retain original reveal order even when painting different priority bands.
-            val groups = keys.withIndex().groupBy { higherPriorityMasks[it.value] }
+            if (groupedKeys != keys) {
+                groupedKeys = keys.toList()
+                groupsByMask = groupedKeys.withIndex().groupBy { higherPriorityMasks[it.value] }
+            }
             fun DrawScope.drawGroup(items: List<IndexedValue<String>>) {
                 items.forEach { (index, key) ->
                     val start = index * 1000 / count
@@ -93,7 +101,7 @@ internal class MotionWorldPreviewPaths private constructor(
                     tinyMarkers[key]?.let { drawCircle(color, (width * 0.006f).coerceAtLeast(1.5f), it) }
                 }
             }
-            groups.forEach { (mask, items) ->
+            groupsByMask.forEach { (mask, items) ->
                 if (mask == null) drawGroup(items)
                 else clipPath(mask, ClipOp.Difference) { drawGroup(items) }
             }

@@ -177,6 +177,8 @@ class WrappedMotionAssemblerTest {
         val rank = story.script!!.scenes.filterIsInstance<MotionScene.RankedList>().single()
         val facts = rank.factRefs.map { id -> story.renderSnapshot.facts.single { it.id == id } }
         assertEquals(listOf("motion.mode.train", "motion.mode.car"), facts.map { it.labelKey })
+        assertTrue(facts.all { it.methodKey == "motion.method.completedTripsByMode" })
+        assertTrue(story.preview.snapshot.facts.none { it.methodKey == "motion.method.completedTripsByMode" })
         assertEquals(listOf(io.tripventory.shared.domain.motion.MotionFactValue.Count(2), io.tripventory.shared.domain.motion.MotionFactValue.Count(1)), facts.map { it.value })
         assertTrue(MotionFactValidator.validate(story.renderSnapshot).isEmpty())
     }

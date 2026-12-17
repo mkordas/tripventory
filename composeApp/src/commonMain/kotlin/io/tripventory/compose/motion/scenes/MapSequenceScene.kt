@@ -46,6 +46,8 @@ internal class MapSequenceScene(
     private var preparedAtlas: List<WorldMapRing>? = null
     private var preparedSize: Size? = null
     private var preparedPaths: MotionWorldPreviewPaths? = null
+    private var preparedCountries: List<io.tripventory.compose.motion.map.MotionMapCountry>? = null
+    private var preparedKeys: List<String> = emptyList()
 
     override val kind = MotionSceneKind.MAP_SEQUENCE
     override val capabilities: Set<MotionCapability> =
@@ -103,7 +105,11 @@ internal class MapSequenceScene(
                         preparedSize = size
                         preparedPaths = MotionWorldPreviewPaths.build(atlas, size)
                     }
-                    preparedPaths?.draw(this, spec.countries.map { it.key }, if (reduced || scene.reveal == MotionReveal.SIMULTANEOUS) 1000 else p.revealPermille, colors)
+                    if (preparedCountries !== spec.countries) {
+                        preparedCountries = spec.countries
+                        preparedKeys = spec.countries.map { it.key }
+                    }
+                    preparedPaths?.draw(this, preparedKeys, if (reduced || scene.reveal == MotionReveal.SIMULTANEOUS) 1000 else p.revealPermille, colors)
                 }
             }
             return

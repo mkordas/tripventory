@@ -1,6 +1,7 @@
 package io.tripventory.compose.wrapped
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -193,6 +197,8 @@ internal fun WrappedVideoPanel(
     }
 
     val focus = remember { FocusRequester() }
+    var keyboardFocused by remember { mutableStateOf(false) }
+    var keyboardInitialized by remember { mutableStateOf(false) }
     fun togglePlay() {
         val last = MotionPreviewClock.lastIndex(total)
         if (total <= 1 || unsupported != null) return
@@ -202,22 +208,7 @@ internal fun WrappedVideoPanel(
             playing = true
         } else playing = !playing
     }
-    BoxWithConstraints(
-        Modifier.fillMaxWidth().testTag("motion-studio")
-            .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown || total <= 0 || unsupported != null) return@onKeyEvent false
-                val last = MotionPreviewClock.lastIndex(total)
-                when (event.key) {
-                    Key.Spacebar -> { togglePlay(); true }
-                    Key.DirectionRight, Key.PageDown -> { playing = false; frame = MotionPreviewClock.step(frame, total, 10); true }
-                    Key.DirectionLeft, Key.PageUp -> { playing = false; frame = MotionPreviewClock.step(frame, total, -10); true }
-                    Key.MoveHome -> { playing = false; frame = 0; true }
-                    Key.MoveEnd -> { playing = false; frame = last; true }
-                    else -> false
-                }
-            }
-            .focusRequester(focus).focusable(),
-    ) {
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("motion-studio")) {
         val sideBySide = maxWidth >= 760.dp && !expandedPreview
         @Composable
         fun LengthAndPreview() {
@@ -254,6 +245,45 @@ internal fun WrappedVideoPanel(
             if (systemReduced) Text(strings.text("motion.systemReduced"), style = MaterialTheme.typography.labelSmall)
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // A small, stable focus target above the preview avoids scrolling a full-height canvas
+            // into view. Scope shortcuts to this target, not the slider or focused action buttons.
+            if (!rangeMode && !preparingGeography && timeline != null && total > 0 && unsupported == null) {
+                Text(
+                    strings.text("motion.keysHint"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("motion-keyboard")
+                        .focusRequester(focus)
+                        .onFocusChanged { keyboardFocused = it.isFocused }
+                        .onKeyEvent { event ->
+                            if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                            fun seek(target: Int) {
+                                playing = false
+                                playbackEpoch++
+                                frame = MotionPreviewClock.clamp(target, total)
+                            }
+                            when (event.key) {
+                                Key.Spacebar -> { togglePlay(); true }
+                                Key.DirectionRight, Key.PageDown -> { seek(frame + 10); true }
+                                Key.DirectionLeft, Key.PageUp -> { seek(frame - 10); true }
+                                Key.MoveHome -> { seek(0); true }
+                                Key.MoveEnd -> { seek(MotionPreviewClock.lastIndex(total)); true }
+                                else -> false
+                            }
+                        }
+                        .focusable()
+                        .border(1.dp, if (keyboardFocused) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(8.dp))
+                        .padding(4.dp),
+                )
+                // Entering Video puts keyboard focus at the top; changes to an already-ready
+                // story must not steal focus from its setting controls.
+                LaunchedEffect(Unit) {
+                    if (!keyboardInitialized) {
+                        keyboardInitialized = true
+                        focus.requestFocus()
+                    }
+                }
+            }
             when {
                 rangeMode -> {
                     settings()
@@ -342,13 +372,9 @@ internal fun WrappedVideoPanel(
                             }
                         }
                         fun jump(target: Int) {
-                            val scene = timeline.scenes[target.coerceIn(timeline.scenes.indices)]
                             playing = false
                             playbackEpoch++
-                            // A paused scene jump lands on fully revealed content, not a blank first frame.
-                            val next = timeline.scenes.getOrNull(scene.index + 1)
-                            frame = minOf(scene.endFrame - 1, (next?.startFrame ?: scene.endFrame) - 1,
-                                scene.startFrame + maxOf(scene.overlapFrames, scene.scene.frames * 3 / 4)).coerceIn(0, last)
+                            frame = MotionPreviewClock.presentationFrame(timeline, target.coerceIn(timeline.scenes.indices))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             TextButton(onClick = { jump(index - 1) }, enabled = index > 0,

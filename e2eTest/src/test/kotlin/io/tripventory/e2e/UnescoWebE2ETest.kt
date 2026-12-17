@@ -202,11 +202,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.getByText("Marked as visited").waitFor()
         page.navigate("$webBaseUrl/#/explore/collections")
         assertThat(page.locator("#world-set-progress-unesco-sights")).containsText("1 / 250")
-        // A route return may preserve the expanded card. Open it only if the rows are absent,
-        // after the progress refresh and layout have settled. Never toggle an already-open card shut.
+        // Wait for the action's explicit accessible label, not a transient member count.
         val returnedRows = page.locator("[id^=world-set-member-unesco-sights-]")
         toggle.scrollComposeInMainList()
-        if (returnedRows.count() == 0) toggle.clickComposeInMainList()
+        assertThat(toggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
+        if (toggle.getAttribute("aria-label") == "Show items") toggle.clickComposeInMainList()
+        assertThat(toggle).hasAttribute("aria-label", "Hide items")
         assertThat(returnedRows).hasCount(30,
             com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         assertThat(taj).hasCount(1)

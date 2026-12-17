@@ -17,6 +17,7 @@ import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.WorldMapProjection
 import io.tripventory.compose.motion.MotionSceneKind
+import io.tripventory.compose.motion.MotionPreviewClock
 import io.tripventory.compose.motion.scenes.MotionSceneStyle
 import io.tripventory.compose.motion.map.MotionWorldPreviewPaths
 import io.tripventory.compose.motion.map.MotionMapColors
@@ -96,7 +97,15 @@ class WrappedMotionIntegrationTest {
                     val script = assertNotNull(story.script)
                     assertTrue(MotionFactValidator.validate(story.renderSnapshot).isEmpty())
                     assertTrue(MotionValidator.validate(script, story.renderSnapshot.factIds).isEmpty())
-                    assertEquals(duration.totalFrames, story.timeline?.totalFrames)
+                    val timeline = assertNotNull(story.timeline)
+                    assertEquals(duration.totalFrames, timeline.totalFrames)
+                    for (scene in timeline.scenes) {
+                        val frame = MotionPreviewClock.presentationFrame(timeline, scene.index)
+                        val active = timeline.activeAt(frame).single()
+                        assertEquals(scene.scene.id, active.timelineScene.scene.id)
+                        assertEquals(1000, active.opacityPermille)
+                        assertTrue(active.progressPermille >= 600, "presentation must finish revealing ${scene.scene.id}")
+                    }
                     val registry = wrappedPreviewRegistry(env, story, atlas)
                     for (motion in listOf(CollectorMotion.STANDARD, CollectorMotion.REDUCED)) {
                         assertNull(registry.firstUnsupported(script.scenes, script.format, motion, story.renderSnapshot),
@@ -171,6 +180,13 @@ class WrappedMotionIntegrationTest {
         assertEquals(0xFF0000FF.toInt(), pixel(30.0, 0.0))
         assertEquals(0xFF00FF00.toInt(), pixel(15.0, 0.0))
         draw(listOf("ITA", "SMR"))
+        assertEquals(0xFF00FF00.toInt(), pixel(15.0, 0.0))
+        // Reusing the prepared map must not retain an obsolete selection or reveal order.
+        draw(emptyList())
+        assertEquals(0xFF0000FF.toInt(), pixel(30.0, 0.0))
+        assertEquals(0xFF0000FF.toInt(), pixel(15.0, 0.0))
+        draw(listOf("SMR"))
+        assertEquals(0xFF0000FF.toInt(), pixel(30.0, 0.0))
         assertEquals(0xFF00FF00.toInt(), pixel(15.0, 0.0))
     }
 

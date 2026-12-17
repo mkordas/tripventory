@@ -114,7 +114,19 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-next").waitFor()
         assertTrue(page.locator("#wrapped-next").isEnabled(), "fixture must have more than one card")
         page.locator("#wrapped-tab-video").clickComposeInMainList()
-        page.locator("#motion-play").clickComposeInMainList()
+        page.locator("#motion-keyboard").waitFor()
+        // The small Compose keyboard target receives focus on entry. Use the same canvas
+        // bridge as the Cards keyboard test, without clicking a transport button first.
+        page.evaluate("() => document.querySelector('canvas')?.focus()")
+        page.keyboard().press("End")
+        page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:15 / 0:15")).waitFor()
+        page.keyboard().press("Home")
+        page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:00 / 0:15")).waitFor()
+        repeat(3) { page.keyboard().press("ArrowRight") }
+        page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:01 / 0:15")).waitFor()
+        repeat(3) { page.keyboard().press("ArrowLeft") }
+        page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:00 / 0:15")).waitFor()
+        page.keyboard().press("Space")
         page.locator("#motion-pause").waitFor()
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:15 / 0:15"))
             .waitFor(Locator.WaitForOptions().setTimeout(25000.0))
