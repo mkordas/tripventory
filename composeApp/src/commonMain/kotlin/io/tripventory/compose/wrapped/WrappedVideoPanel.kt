@@ -225,6 +225,7 @@ internal fun WrappedVideoPanel(
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("motion-studio")) {
         val sideBySide = maxWidth >= 760.dp
         val previewWidth = if (expandedPreview) 460.dp else 400.dp
+        val widePreviewWidth = minOf(previewWidth, maxWidth * 0.53f)
         @Composable
         fun LengthAndPreview() {
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_LENGTH)) {
@@ -403,7 +404,7 @@ internal fun WrappedVideoPanel(
                     if (sideBySide) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Top) {
                             MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
-                                minOf(previewWidth, maxWidth * 0.53f), showDetails = expandedPreview)
+                                widePreviewWidth, showDetails = expandedPreview)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Transport()
                                 Scrub()
