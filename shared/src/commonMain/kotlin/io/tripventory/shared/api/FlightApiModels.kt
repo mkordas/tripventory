@@ -678,6 +678,7 @@ data class IcsPreviewRequestDto(val icsText: String)
 @Serializable
 data class IcsPassengerConfirmRequestDto(val confirmed: Boolean, val passengerName: String? = null)
 
+/** If asserted, passenger identity must match the saved confirmation; commit never grants consent. */
 @Serializable
 data class IcsCommitRequestDto(val passengerConfirmed: Boolean = false, val passengerName: String? = null)
 

@@ -235,6 +235,32 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         return requests
     }
 
+    @Test
+    @Tag("smoke")
+    fun `editing CSV preview input invalidates its old retry`() = withFailureArtifact {
+        assertEditedInputInvalidatesRetry("csv", "old-csv-input", "new-csv-input")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `editing ICS preview input invalidates its old retry`() = withFailureArtifact {
+        assertEditedInputInvalidatesRetry("ics", "old-ics-input", "new-ics-input")
+    }
+
+    private fun assertEditedInputInvalidatesRetry(kind: String, original: String, edited: String) {
+        val requests = openFailedImport(kind, original)
+
+        page.fillCompose("Flight import", edited, testTagOverride = "flight-$kind-input")
+        page.locator("#flight-$kind-retry").waitFor(hidden())
+        assertEquals(1, requests.size)
+
+        page.locator("#flight-$kind-preview").clickComposeInMainList()
+        page.locator("#flight-$kind-new").waitFor()
+        assertEquals(2, requests.size)
+        assertTrue(requests[0].contains(original))
+        assertTrue(requests[1].contains(edited))
+    }
+
     private fun retryImport(kind: String, requests: List<String>) {
         page.locator("#flight-$kind-retry").clickComposeInMainList()
         page.locator("#flight-$kind-new").waitFor()

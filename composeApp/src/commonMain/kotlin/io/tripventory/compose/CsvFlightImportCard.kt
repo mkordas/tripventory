@@ -166,7 +166,7 @@ internal fun CsvFlightImportCard(
     }
 
     fun submitCsvPreview(text: String = csvText, fromRoute: Boolean = false) {
-        if (busy) return
+        if (busy || (!fromRoute && text != csvText)) return
         busy = true
         message = null
         importError = null
@@ -191,8 +191,10 @@ internal fun CsvFlightImportCard(
                     refreshQualityCount()
                 }
                 .onFailure {
-                    importError = userFacingError(it, strings.text(UiTextWorld.PREVIEW_FAILED))
-                    retryAction = CsvRetryAction.Preview(text, fromRoute)
+                    if (fromRoute || text == csvText) {
+                        importError = userFacingError(it, strings.text(UiTextWorld.PREVIEW_FAILED))
+                        retryAction = CsvRetryAction.Preview(text, fromRoute)
+                    }
                 }
             busy = false
         }
@@ -309,7 +311,14 @@ internal fun CsvFlightImportCard(
             Text(strings.text(UiTextAviation.CSV_REQUIRED), style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
                 value = csvText,
-                onValueChange = { csvText = it },
+                onValueChange = { text ->
+                    csvText = text
+                    val failedPreview = retryAction as? CsvRetryAction.Preview
+                    if (failedPreview != null && !failedPreview.fromRoute && failedPreview.text != text) {
+                        retryAction = null
+                        importError = null
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().testTag("flight-csv-input"),
                 label = { Text(strings.text(UiTextAviation.CSV_CONTENT)) },
                 placeholder = { Text("flight_number,origin_iata,destination_iata,...") },

@@ -213,7 +213,7 @@ private fun IcsFlightImportCard(
     }
 
     fun submitIcsPreview(text: String = icsText) {
-        if (busy) return
+        if (busy || text != icsText) return
         passengerApproval = null
         busy = true; message = null; importError = null; retryAction = null
         scope.launch {
@@ -233,8 +233,10 @@ private fun IcsFlightImportCard(
                     )
                 }
                 .onFailure {
-                    importError = userFacingError(it, strings.text(UiTextImportCleanup.IMPORT_ICS_PREVIEW_FAILED))
-                    retryAction = IcsRetryAction.Preview(text)
+                    if (text == icsText) {
+                        importError = userFacingError(it, strings.text(UiTextImportCleanup.IMPORT_ICS_PREVIEW_FAILED))
+                        retryAction = IcsRetryAction.Preview(text)
+                    }
                 }
             busy = false
         }
@@ -325,7 +327,14 @@ private fun IcsFlightImportCard(
             Text(strings.text(UiTextImportCleanup.IMPORT_ICS_HINT), style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
                 value = icsText,
-                onValueChange = { icsText = it },
+                onValueChange = { text ->
+                    icsText = text
+                    val failedPreview = retryAction as? IcsRetryAction.Preview
+                    if (failedPreview != null && failedPreview.text != text) {
+                        retryAction = null
+                        importError = null
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().testTag("flight-ics-input"),
                 label = { Text(strings.text(UiTextImportCleanup.IMPORT_ICS_CONTENT)) },
                 placeholder = { Text("BEGIN:VCALENDAR\nBEGIN:VEVENT\n...") },

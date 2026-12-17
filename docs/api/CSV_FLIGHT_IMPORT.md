@@ -78,7 +78,7 @@ Staged calendar flight import shares the same review/duplicate/overlap/dated-air
 | `POST` | `/api/v1/imports/flights/ics/{batchId}/review` | Apply row keep/skip/remove decisions. |
 | `POST` | `/api/v1/imports/flights/ics/{batchId}/reset-review` | Reset pending reviewed rows. |
 | `POST` | `/api/v1/imports/flights/ics/{batchId}/confirm-passenger` | Record mandatory passenger-identity confirmation (`confirmed`, optional `passengerName`). |
-| `POST` | `/api/v1/imports/flights/ics/{batchId}/commit` | Commit `READY` rows (`ICS_IMPORT`). Rejected with `409 Conflict` if passenger identity has not been confirmed. |
+| `POST` | `/api/v1/imports/flights/ics/{batchId}/commit` | Commit `READY` rows (`ICS_IMPORT`) using existing confirmation. With `passengerConfirmed: true`, the normalized `passengerName` must match the saved confirmation. Commit cannot grant or change consent. Unconfirmed or mismatched assertions return `409 Conflict`; an exact retry of a committed batch returns the existing result. |
 
 ## Compact views and row pages (`TV-326`)
 
