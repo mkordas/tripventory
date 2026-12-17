@@ -64,13 +64,26 @@ object WrappedMotionSnapshot {
     fun build(
         input: WrappedInput, year: Int?, locale: String, catalogueVersion: String,
         showGeography: Boolean = false,
+    ): WrappedMotionPreview = buildInternal(input, year, locale, catalogueVersion, showGeography, localPreview = true)
+
+    /**
+     * Authoritative export v1 retains its pinned fact definitions and never creates local presentation metadata.
+     * In particular, an unknown denominator is not an exportable country-list fact.
+     */
+    fun buildExportFacts(input: WrappedInput, year: Int?, locale: String, catalogueVersion: String): MotionFactSnapshot =
+        buildInternal(input, year, locale, catalogueVersion, showGeography = false, localPreview = false).snapshot
+
+    private fun buildInternal(
+        input: WrappedInput, year: Int?, locale: String, catalogueVersion: String,
+        showGeography: Boolean, localPreview: Boolean,
     ): WrappedMotionPreview {
         require(catalogueVersion.startsWith("catalogue-") && MotionFactLimits.versionPattern.matches(catalogueVersion))
         val scope = if (year == null) lifetime else MotionFactScope(MotionFactScopeKind.YEAR, year)
         val provenance = MotionFactProvenance(MotionFactSource.DERIVED_READ_TIME, catalogueVersion)
         val coverage = input.motionCoverage
         val collections = LinkedHashMap<String, WrappedSetProgress>()
-        val countriesKnown = coverage.countries != WrappedReadCoverage.UNAVAILABLE && coverage.countryDefinition != null
+        val countriesKnown = coverage.countries != WrappedReadCoverage.UNAVAILABLE &&
+            coverage.countryDefinition?.categories?.isNotEmpty() == true
         val periodCountries = if (countriesKnown) input.countries.filter { year == null || it.lastVisitedOn?.let { date ->
             runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull() == year
         } == true } else emptyList()
@@ -124,29 +137,29 @@ object WrappedMotionSnapshot {
             add(fact("timedFlightGreatCircle", MotionFactKind.DISTANCE, scope, measure, approximate = flights.isNotEmpty()))
             // Count distinct explicit attraction visits and completed trips with known source coverage.
             // Annual attribution is by recorded start year, not an inferred first visit or award.
-            if (coverage.places != WrappedReadCoverage.UNAVAILABLE) {
+            if (localPreview && coverage.places != WrappedReadCoverage.UNAVAILABLE) {
                 val places = input.places.filter { year == null || it.year == year }
                 add(fact("recordedAttractions", MotionFactKind.COUNT, scope, count(places.map { it.id }.filter { it.isNotBlank() }.distinct().size.toLong())))
             }
-            if (coverage.trips != WrappedReadCoverage.UNAVAILABLE) {
+            if (localPreview && coverage.trips != WrappedReadCoverage.UNAVAILABLE) {
                 add(fact("completedTrips", MotionFactKind.COUNT, scope, count(input.trips.count { year == null || it.year == year }.toLong())))
             }
             // Last recorded visit is a narrower, explicitly labeled annual measure, not complete yearly visitation.
             // Count all eligible records, including those without usable geometry, independently of the names opt-in.
-            if (year != null && countriesKnown) {
+            if (localPreview && year != null && countriesKnown) {
                 add(fact("recentCountries", MotionFactKind.COUNT, scope, count(periodCountries.size.toLong()), coverage.countryDefinition?.identity().orEmpty()))
             }
             if (year != null) return@buildList
 
             val definition = coverage.countryDefinition
-            val countryProgress = if (coverage.countries != WrappedReadCoverage.UNAVAILABLE && definition != null) {
+            val countryProgress = if (countriesKnown && (input.countriesTotal ?: 0) > 0) {
                 progress(input.countries.size, input.countriesTotal)
             } else {
                 MotionFactValue.Unknown
             }
             // A missing denominator does not erase the known visited count. Keep the same topic
             // and count it without implying a completion percentage.
-            if (countriesKnown && countryProgress == MotionFactValue.Unknown) {
+            if (localPreview && countriesKnown && input.countriesTotal == null) {
                 add(fact("selectedCountryList", MotionFactKind.COUNT, lifetime, count(input.countries.size.toLong()), definition?.identity().orEmpty()))
             } else {
                 add(fact("selectedCountryList", MotionFactKind.SET_PROGRESS, lifetime, countryProgress, definition?.identity().orEmpty()))
@@ -161,7 +174,7 @@ object WrappedMotionSnapshot {
                     val value = if (set.collectedKnown) progress(set.collected, set.total) else MotionFactValue.Unknown
                     val collection = fact("currentWorldSet", MotionFactKind.SET_PROGRESS, current, value, set.familyId)
                     add(collection)
-                    if (value != MotionFactValue.Unknown) collections[collection.id] = set
+                    if (localPreview && value != MotionFactValue.Unknown) collections[collection.id] = set
                 }
         }
 
@@ -182,7 +195,8 @@ object WrappedMotionSnapshot {
                 coverage.places == WrappedReadCoverage.UNAVAILABLE || coverage.trips == WrappedReadCoverage.UNAVAILABLE ||
                 (year != null && (input.places.any { it.year == null } || input.trips.any { it.year == null })) ||
                 (year == null && input.worldmarkSetsComplete != true) ||
-                (year == null && countriesKnown && progress(input.countries.size, input.countriesTotal) == MotionFactValue.Unknown) ||
+                (!countriesKnown || (year == null && ((input.countriesTotal ?: 0) <= 0 ||
+                    progress(input.countries.size, input.countriesTotal) == MotionFactValue.Unknown))) ||
                 (year != null && countriesKnown && input.countries.any { country ->
                     country.lastVisitedOn?.let { runCatching { kotlinx.datetime.LocalDate.parse(it) }.getOrNull() } == null
                 }) ||

@@ -27,8 +27,8 @@ class WrappedMotionAssemblerTest {
 
     @Test
     fun yearAndLifetimeStoriesAreExactPresets() {
-        val year = WrappedMotionAssembler.story(input(), 2020, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16)
-        val life = WrappedMotionAssembler.story(input(), null, "en", StoryDuration.STANDARD_30S, MotionFormat.PORTRAIT_4_5)
+        val year = WrappedMotionAssembler.story(input(), 2020, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16, currentYear = 2026)
+        val life = WrappedMotionAssembler.story(input(), null, "en", StoryDuration.STANDARD_30S, MotionFormat.PORTRAIT_4_5, currentYear = 2026)
         assertNotNull(year.timeline)
         assertNotNull(life.timeline)
         assertEquals(450, year.timeline!!.totalFrames)
@@ -39,14 +39,14 @@ class WrappedMotionAssemblerTest {
         assertFalse(year.fallback)
         assertEquals(
             year.script,
-            WrappedMotionAssembler.story(input(), 2020, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16).script,
+            WrappedMotionAssembler.story(input(), 2020, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16, currentYear = 2026).script,
         )
     }
 
     @Test
     fun emptyHistoryIsATruthfulFallback() {
         val empty = WrappedInput(motionCoverage = WrappedMotionCoverage(timedFlights = WrappedReadCoverage.CACHED))
-        val story = WrappedMotionAssembler.story(empty, null, "pl", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16)
+        val story = WrappedMotionAssembler.story(empty, null, "pl", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16, currentYear = 2026)
         assertTrue(story.fallback)
         assertEquals(listOf("hook", "end"), story.script!!.scenes.map { it.id })
         assertEquals(450, story.timeline!!.totalFrames)
@@ -56,7 +56,7 @@ class WrappedMotionAssemblerTest {
     fun sparseStoriesRespectBasicRendererDurationLimits() {
         for (duration in StoryDuration.entries) {
             for (data in listOf(WrappedInput(), input(1), input(3))) {
-                val story = WrappedMotionAssembler.story(data, null, "en", duration, MotionFormat.STORY_9_16)
+                val story = WrappedMotionAssembler.story(data, null, "en", duration, MotionFormat.STORY_9_16, currentYear = 2026)
                 val script = assertNotNull(story.script)
                 assertEquals(duration.totalFrames, story.timeline?.totalFrames)
                 script.scenes.filter { it is MotionScene.Hook || it is MotionScene.Stat || it is MotionScene.EndCard }.forEach {
@@ -76,22 +76,22 @@ class WrappedMotionAssemblerTest {
                 countryDefinition = WrappedCountryDefinition(setOf("UN"), true, false, 360, false)),
         )
         for (duration in StoryDuration.entries) {
-            val hidden = WrappedMotionAssembler.story(data, null, "en", duration, MotionFormat.STORY_9_16)
+            val hidden = WrappedMotionAssembler.story(data, null, "en", duration, MotionFormat.STORY_9_16, currentYear = 2026)
             assertTrue(hidden.preview.geography.isEmpty())
             assertTrue(hidden.script!!.scenes.none { it is MotionScene.MapSequence || it is MotionScene.FlagGrid })
             val shown = WrappedMotionAssembler.story(data, null, "en", duration, MotionFormat.STORY_9_16,
-                showGeography = true, atlasAvailable = true)
+                showGeography = true, atlasAvailable = true, currentYear = 2026)
             assertEquals(listOf("FRA", "POL"), shown.preview.geography.map { it.mapKey })
             assertTrue(shown.script!!.scenes.any { it is MotionScene.MapSequence })
             assertTrue(shown.script!!.scenes.any { it is MotionScene.FlagGrid })
             assertEquals(duration.totalFrames, shown.timeline!!.totalFrames)
             assertTrue(MotionFactValidator.validate(shown.renderSnapshot).isEmpty())
             val noAtlas = WrappedMotionAssembler.story(data, null, "en", duration, MotionFormat.STORY_9_16,
-                showGeography = true)
+                showGeography = true, currentYear = 2026)
             assertTrue(noAtlas.script!!.scenes.any { it is MotionScene.FlagGrid })
             assertTrue(noAtlas.script!!.scenes.none { it is MotionScene.MapSequence })
             val annual = WrappedMotionAssembler.story(data, 2025, "en", duration, MotionFormat.STORY_9_16,
-                showGeography = true, atlasAvailable = true)
+                showGeography = true, atlasAvailable = true, currentYear = 2026)
             assertEquals(listOf("POL"), annual.preview.geography.map { it.mapKey })
             assertEquals(duration.totalFrames, annual.timeline!!.totalFrames)
         }
@@ -102,14 +102,14 @@ class WrappedMotionAssemblerTest {
         val base = input(3)
         val data = base.copy(flights = base.flights + base.flights.take(2).map { it.copy(year = 2019) })
         for (duration in StoryDuration.entries) {
-            val story = WrappedMotionAssembler.story(data, 2020, "en", duration, MotionFormat.STORY_9_16)
+            val story = WrappedMotionAssembler.story(data, 2020, "en", duration, MotionFormat.STORY_9_16, currentYear = 2026)
             val comparison = story.script!!.scenes.filterIsInstance<MotionScene.Comparison>().single()
             val facts = comparison.factRefs.map { id -> story.renderSnapshot.facts.single { it.id == id } }
             assertEquals(listOf(2020, 2019), facts.map { it.scope.year })
             assertEquals(listOf(io.tripventory.shared.domain.motion.MotionFactValue.Count(3), io.tripventory.shared.domain.motion.MotionFactValue.Count(2)), facts.map { it.value })
             assertEquals(duration.totalFrames, story.timeline!!.totalFrames)
             assertTrue(MotionFactValidator.validate(story.renderSnapshot).isEmpty())
-            assertTrue(WrappedMotionAssembler.story(base, 2020, "en", duration, MotionFormat.STORY_9_16)
+            assertTrue(WrappedMotionAssembler.story(base, 2020, "en", duration, MotionFormat.STORY_9_16, currentYear = 2026)
                 .script!!.scenes.none { it is MotionScene.Comparison })
         }
     }
@@ -120,10 +120,10 @@ class WrappedMotionAssemblerTest {
             countriesTotal = 195, motionCoverage = WrappedMotionCoverage(countries = WrappedReadCoverage.CACHED,
                 countryDefinition = WrappedCountryDefinition(setOf("UN"), true, false, 360, false)))
         val story = WrappedMotionAssembler.story(data, null, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16,
-            showGeography = true, atlasAvailable = true, atlasKeys = setOf("POL"))
+            showGeography = true, atlasAvailable = true, atlasKeys = setOf("POL"), currentYear = 2026)
         assertEquals(listOf("POL"), story.mapCountries.map { it.mapKey })
         val missing = WrappedMotionAssembler.story(data, null, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16,
-            showGeography = true, atlasAvailable = true, atlasKeys = setOf("GBR"))
+            showGeography = true, atlasAvailable = true, atlasKeys = setOf("GBR"), currentYear = 2026)
         assertTrue(missing.script!!.scenes.none { it is MotionScene.MapSequence })
         assertTrue(missing.script!!.scenes.any { it is MotionScene.FlagGrid })
     }
@@ -136,7 +136,7 @@ class WrappedMotionAssemblerTest {
             WrappedInput(countries = listOf(WrappedCountry("Old", "2020-01-01", mapKey = "AAA"),
                 WrappedCountry("New", "2025-01-01", mapKey = key), WrappedCountry("Missing")),
                 countriesTotal = 195, motionCoverage = coverage),
-            null, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16, showGeography = true, atlasAvailable = true,
+            null, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16, showGeography = true, atlasAvailable = true, currentYear = 2026,
         )
         val a = story("POL")
         val b = story("FRA")
@@ -159,7 +159,7 @@ class WrappedMotionAssemblerTest {
                 io.tripventory.shared.domain.wrapped.WrappedSetProgress("family$it", "unused", 0, 10, null, collectedKnown = false)
             })
         val story = WrappedMotionAssembler.story(data, null, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16,
-            showGeography = true, atlasAvailable = true)
+            showGeography = true, atlasAvailable = true, currentYear = 2026)
         assertEquals(500, story.preview.snapshot.facts.size)
         assertTrue(story.script!!.scenes.any { it is MotionScene.FlagGrid })
         assertTrue(story.renderSnapshot.facts.size < 500)
@@ -173,7 +173,7 @@ class WrappedMotionAssemblerTest {
             io.tripventory.shared.domain.wrapped.WrappedTrip(null, "TRAIN", 2025),
             io.tripventory.shared.domain.wrapped.WrappedTrip(null, "TRAIN", 2025)),
             motionCoverage = WrappedMotionCoverage(trips = WrappedReadCoverage.CACHED))
-        val story = WrappedMotionAssembler.story(data, 2025, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16)
+        val story = WrappedMotionAssembler.story(data, 2025, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16, currentYear = 2026)
         val rank = story.script!!.scenes.filterIsInstance<MotionScene.RankedList>().single()
         val facts = rank.factRefs.map { id -> story.renderSnapshot.facts.single { it.id == id } }
         assertEquals(listOf("motion.mode.train", "motion.mode.car"), facts.map { it.labelKey })
@@ -193,9 +193,9 @@ class WrappedMotionAssemblerTest {
                 places = WrappedReadCoverage.CACHED)
         )
         for (year in listOf(null, 2020)) for (duration in StoryDuration.entries) {
-            val hidden = WrappedMotionAssembler.story(data, year, "en", duration, MotionFormat.STORY_9_16)
+            val hidden = WrappedMotionAssembler.story(data, year, "en", duration, MotionFormat.STORY_9_16, currentYear = 2026)
             val shown = WrappedMotionAssembler.story(data, year, "en", duration, MotionFormat.STORY_9_16,
-                showGeography = true, atlasAvailable = true)
+                showGeography = true, atlasAvailable = true, currentYear = 2026)
             assertEquals(hidden.preview.snapshot.facts, shown.preview.snapshot.facts)
             assertEquals(hidden.plan!!.beats.map { it.metric }.distinct(), shown.plan!!.beats.map { it.metric }.distinct())
             assertTrue(shown.script!!.scenes.any { it is MotionScene.MapSequence })
@@ -208,7 +208,7 @@ class WrappedMotionAssemblerTest {
             motionCoverage = WrappedMotionCoverage(countries = WrappedReadCoverage.CACHED,
                 countryDefinition = WrappedCountryDefinition(setOf("UN"), true, false, 360, false)))
         val story = WrappedMotionAssembler.story(data, null, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16,
-            showGeography = true, atlasAvailable = true)
+            showGeography = true, atlasAvailable = true, currentYear = 2026)
         val map = story.script!!.scenes.filterIsInstance<MotionScene.MapSequence>().single()
         assertEquals(io.tripventory.shared.domain.motion.MotionFactValue.Count(1),
             story.renderSnapshot.facts.single { it.id == map.factRefs.single() }.value)
@@ -230,7 +230,7 @@ class WrappedMotionAssemblerTest {
 
     @Test
     fun unknownCacheIsNotZeroFlights() {
-        val story = WrappedMotionAssembler.story(WrappedInput(), 2020, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16)
+        val story = WrappedMotionAssembler.story(WrappedInput(), 2020, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16, currentYear = 2026)
         assertTrue(story.fallback)
         assertFalse(story.usesCachedReads)
     }

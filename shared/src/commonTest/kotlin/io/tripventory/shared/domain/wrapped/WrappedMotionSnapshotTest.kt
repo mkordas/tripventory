@@ -129,6 +129,42 @@ class WrappedMotionSnapshotTest {
     }
 
     @Test
+    fun localCountOnlyDoesNotChangePinnedExportCountryDefinition() {
+        val known = WrappedInput(countries = listOf(WrappedCountry("France", mapKey = "FRA")),
+            motionCoverage = timedCache.copy(countries = WrappedReadCoverage.SUPPLIED, countryDefinition = definition))
+        fun selected(snapshot: io.tripventory.shared.domain.motion.MotionFactSnapshot) =
+            snapshot.facts.single { it.methodKey == "motion.method.selectedCountryList" }
+        fun exported(input: WrappedInput) = WrappedMotionSnapshot.buildExportFacts(input, null, "en", "catalogue-2026.12")
+        assertEquals(MotionFactValue.Count(1), selected(build(known).snapshot).value)
+        assertEquals(MotionFactValue.Unknown, selected(exported(known)).value)
+        val valid = known.copy(countriesTotal = 195)
+        assertEquals(selected(build(valid).snapshot), selected(exported(valid)))
+        for (invalid in listOf(
+            known.copy(countries = emptyList(), motionCoverage = known.motionCoverage.copy(
+                countryDefinition = definition.copy(categories = emptySet()))),
+            known.copy(countriesTotal = 0),
+        )) {
+            assertEquals(MotionFactValue.Unknown, selected(build(invalid).snapshot).value)
+            assertEquals(MotionFactValue.Unknown, selected(exported(invalid)).value)
+        }
+    }
+
+    @Test
+    fun localOnlyMetricsNeverExtendExportV1() {
+        val data = WrappedInput(countries = listOf(WrappedCountry("France", "2025-01-01", mapKey = "FRA")),
+            countriesTotal = 195, places = listOf(WrappedPlace("id", "Place", 2025)),
+            trips = listOf(WrappedTrip(null, "CAR", 2025)),
+            motionCoverage = timedCache.copy(countries = WrappedReadCoverage.SUPPLIED, countryDefinition = definition,
+                places = WrappedReadCoverage.SUPPLIED, trips = WrappedReadCoverage.SUPPLIED))
+        val local = build(data, 2025).snapshot
+        val export = WrappedMotionSnapshot.buildExportFacts(data, 2025, "en", "catalogue-2026.12")
+        assertEquals(5, local.facts.size)
+        assertEquals(listOf("motion.method.timedFlightsLocal", "motion.method.timedFlightGreatCircle"), export.facts.map { it.methodKey })
+        assertEquals(local.facts.take(2), export.facts)
+        assertFalse(export.privacy.showNames)
+    }
+
+    @Test
     fun snapshotsAreBoundedAndSortSetFactsByStableIdentity() {
         val sets = (0..510).map { WrappedSetProgress("set-$it", "unused", 0, 10, null, collectedKnown = false) }
         val snapshot = build(WrappedInput(setProgress = sets)).snapshot

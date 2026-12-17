@@ -73,7 +73,7 @@ class MotionExportFactsService(
             flights = flights.timedFlownSegments(ownerId, year),
             motionCoverage = periodInput.motionCoverage.copy(timedFlights = WrappedReadCoverage.SUPPLIED)
         )
-        val snapshot = WrappedMotionSnapshot.build(input, year, locale, catalogueVersion).snapshot
+        val snapshot = WrappedMotionSnapshot.buildExportFacts(input, year, locale, catalogueVersion)
         // The canonical snapshot includes the redaction preset and fact values. Bind approval to the owner
         // and methodology as well, even when two accounts' redacted previews are byte-for-byte identical.
         val binding = listOf(ownerId, TIME_ZONE_POLICY, RULES_VERSION, MotionFactValidator.hash(snapshot)).joinToString("\u0000")

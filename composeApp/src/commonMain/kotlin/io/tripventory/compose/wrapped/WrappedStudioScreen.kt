@@ -115,7 +115,7 @@ internal fun WrappedStudioScreen(
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     // Keep the arrow keys working after a click on a period chip or a card change by taking the focus back.
-    LaunchedEffect(year, rangeMode, index) {
+    LaunchedEffect(year, rangeMode, index, studioTab) {
         if (studioTab == WrappedStudioTab.CARDS) runCatching { focus.requestFocus() }
     }
 

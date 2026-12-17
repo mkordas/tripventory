@@ -107,6 +107,34 @@ class WrappedWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `keyboard browses cards after video and playback stops at the last frame`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/achievements")
+        page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-next").waitFor()
+        assertTrue(page.locator("#wrapped-next").isEnabled(), "fixture must have more than one card")
+        page.locator("#wrapped-tab-video").clickComposeInMainList()
+        page.locator("#motion-play").clickComposeInMainList()
+        page.locator("#motion-pause").waitFor()
+        page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:15 / 0:15"))
+            .waitFor(Locator.WaitForOptions().setTimeout(25000.0))
+        page.locator("#motion-play").waitFor()
+        page.locator("#motion-replay").clickComposeInMainList()
+        page.locator("#motion-pause").waitFor()
+        page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[0-2] / 0:15"))).waitFor()
+        page.locator("#wrapped-tab-cards").clickComposeInMainList()
+        page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
+        page.locator("#wrapped-counter").filter(Locator.FilterOptions().setHasText("1 of ")).waitFor()
+        // The semantic DOM mirrors the canvas; DOM focus alone must not replace the Studio's Compose focus.
+        page.evaluate("() => document.querySelector('canvas')?.focus()")
+        page.keyboard().press("ArrowRight")
+        page.locator("#wrapped-counter").filter(Locator.FilterOptions().setHasText("2 of ")).waitFor()
+        page.keyboard().press("ArrowLeft")
+        page.locator("#wrapped-counter").filter(Locator.FilterOptions().setHasText("1 of ")).waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `travel wrapped saves a png in both formats and offers the privacy chips`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
@@ -160,20 +188,13 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-save").waitFor()
         // Mobile screenshots and tab navigation have their own fresh browser context below.
 
-        // Arrow keys browse the cards (only when the deck has more than one).
+        // Card navigation via the buttons is independent from the keyboard regression below.
         val counter = page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().textContent().orEmpty()
         if (!counter.trim().endsWith(" 1")) {
-            // Playwright's forced click lands on the accessibility overlay, not the canvas, so give the canvas the DOM focus first.
-            page.evaluate("() => document.querySelector('canvas')?.focus()")
-            page.keyboard().press("ArrowRight")
-            val moved = runCatching {
-                page.getByText("2 of ", Page.GetByTextOptions().setExact(false)).first().waitFor(Locator.WaitForOptions().setTimeout(4_000.0))
-            }.isSuccess
-            // If the browser did not route the key to the canvas, the Next / Previous buttons must still browse the cards.
-            if (!moved) page.getByText("Next", Page.GetByTextOptions().setExact(true)).clickCompose()
-            page.getByText("2 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
-            page.getByText("Previous", Page.GetByTextOptions().setExact(true)).clickCompose()
-            page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
+            page.locator("#wrapped-next").clickComposeInMainList()
+            page.locator("#wrapped-counter").filter(Locator.FilterOptions().setHasText("2 of ")).waitFor()
+            page.locator("#wrapped-prev").clickComposeInMainList()
+            page.locator("#wrapped-counter").filter(Locator.FilterOptions().setHasText("1 of ")).waitFor()
         }
 
         // Browse the all-time deck before switching to the single-flight year.

@@ -201,9 +201,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         page.navigate("$webBaseUrl/#/explore/collections")
-        toggle.clickCompose()
         assertThat(page.locator("#world-set-progress-unesco-sights")).containsText("1 / 250")
-        assertThat(page.locator("[id^=world-set-member-unesco-sights-]")).hasCount(30,
+        // A route return may preserve the expanded card. Open it only if the rows are absent,
+        // after the progress refresh and layout have settled. Never toggle an already-open card shut.
+        val returnedRows = page.locator("[id^=world-set-member-unesco-sights-]")
+        toggle.scrollComposeInMainList()
+        if (returnedRows.count() == 0) toggle.clickComposeInMainList()
+        assertThat(returnedRows).hasCount(30,
             com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         assertThat(taj).hasCount(1)
         assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))

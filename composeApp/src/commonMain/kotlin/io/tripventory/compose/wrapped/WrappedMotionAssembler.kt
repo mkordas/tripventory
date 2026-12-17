@@ -75,7 +75,7 @@ internal object WrappedMotionAssembler {
         showGeography: Boolean = false,
         atlasAvailable: Boolean = false,
         atlasKeys: Set<String>? = null,
-        currentYear: Int? = null,
+        currentYear: Int,
     ): WrappedMotionStory {
         val preview = WrappedMotionSnapshot.build(input, year, locale, WrappedMotionCatalogue.VERSION, showGeography)
         val context = if (year == null) {
@@ -103,7 +103,7 @@ internal object WrappedMotionAssembler {
         val used = plan?.script?.scenes.orEmpty().flatMap { it.factRefList }.toSet()
         val base = WrappedMotionStory(preview, plan, timeline,
             renderSnapshot = preview.snapshot.copy(facts = preview.snapshot.facts.filter { it.id in used }))
-        val original = if (year != null && (currentYear == null || year < currentYear))
+        val original = if (year != null && year < currentYear)
             withYearComparison(base, input, year) else base
         return withGeography(withTravelModes(original, input, year), input, atlasAvailable, atlasKeys)
     }

@@ -69,6 +69,7 @@ import io.tripventory.compose.motion.scenes.MotionFlagMeta
 import io.tripventory.compose.motion.scenes.MotionFlagMetaSource
 import io.tripventory.compose.motion.scenes.MotionMapSpecSource
 import io.tripventory.compose.StatIcons
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.motion.CollectorMotion
 import io.tripventory.compose.motion.MotionFrameInput
@@ -97,6 +98,8 @@ import kotlin.math.roundToInt
 
 internal enum class WrappedStudioTab { CARDS, VIDEO }
 
+private enum class WrappedAtlasStatus { IDLE, LOADING, READY, FAILED }
+
 internal data class WrappedVideoPreferences(
     val duration: StoryDuration = StoryDuration.SHORT_15S,
     val reduced: Boolean = false,
@@ -123,12 +126,15 @@ internal fun WrappedVideoPanel(
         snapshotFlow { scale.scaleFactor }.collect { systemReduced = it == 0f }
     }
     var atlas by remember { mutableStateOf<List<WorldMapRing>>(emptyList()) }
-    var atlasResolved by remember { mutableStateOf(false) }
-    val preparingGeography = showGeography && !atlasResolved
-    LaunchedEffect(showGeography) {
-        if (showGeography && !atlasResolved) {
+    var atlasStatus by remember { mutableStateOf(WrappedAtlasStatus.IDLE) }
+    var atlasAttempt by remember { mutableIntStateOf(0) }
+    val preparingGeography = showGeography &&
+        (atlasStatus == WrappedAtlasStatus.IDLE || atlasStatus == WrappedAtlasStatus.LOADING)
+    LaunchedEffect(showGeography, atlasAttempt) {
+        if (showGeography && atlasStatus != WrappedAtlasStatus.READY) {
+            atlasStatus = WrappedAtlasStatus.LOADING
             atlas = cancellableRunCatching { WorldMapData.ensureLoaded() }.getOrNull().orEmpty()
-            atlasResolved = true
+            atlasStatus = if (atlas.isEmpty()) WrappedAtlasStatus.FAILED else WrappedAtlasStatus.READY
         }
     }
     val visibleAtlas = remember(atlas, input.motionCoverage.countryDefinition) {
@@ -229,11 +235,21 @@ internal fun WrappedVideoPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_PREVIEW)) {
-                WrappedChip(strings.text("motion.geo.toggle"), StatIcons.Public, showGeography, "motion-geography") { onPreferencesChange(preferences.copy(showGeography = !showGeography)) }
+                WrappedChip(strings.text("motion.geo.toggle"), StatIcons.Public, showGeography, "motion-geography") {
+                    if (!showGeography && atlasStatus != WrappedAtlasStatus.READY) atlasStatus = WrappedAtlasStatus.LOADING
+                    onPreferencesChange(preferences.copy(showGeography = !showGeography))
+                }
                 WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), StatIcons.Straighten, safeZone, "motion-safe-zone") { onPreferencesChange(preferences.copy(safeZone = !safeZone)) }
                 WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reduced || systemReduced, "motion-reduced") {
                     if (!systemReduced) onPreferencesChange(preferences.copy(reduced = !reduced))
                 }
+            }
+            if (showGeography && atlasStatus == WrappedAtlasStatus.FAILED) {
+                Text(strings.text("motion.geo.partialAtlas"), style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = {
+                    atlasStatus = WrappedAtlasStatus.LOADING
+                    atlasAttempt++
+                }, modifier = Modifier.testTag("motion-atlas-retry")) { Text(strings.text(UiText.STATE_RETRY)) }
             }
             if (systemReduced) Text(strings.text("motion.systemReduced"), style = MaterialTheme.typography.labelSmall)
         }
@@ -304,7 +320,9 @@ internal fun WrappedVideoPanel(
                         }
                         if (showGeography && story.preview.geography.isEmpty()) {
                             Text(strings.text("motion.geo.unavailable"), style = MaterialTheme.typography.bodySmall)
-                        } else if (showGeography && story.mapCountries.size < story.preview.geography.size) {
+                        } else if (showGeography && atlasStatus == WrappedAtlasStatus.READY &&
+                            story.mapCountries.size < story.preview.geography.size &&
+                            story.script?.scenes?.any { it is MotionScene.MapSequence } == true) {
                             Text(strings.text("motion.geo.partialAtlas"), style = MaterialTheme.typography.bodySmall)
                         }
                         if (duration == StoryDuration.STANDARD_30S && (story.plan?.beats?.size ?: 0) <= 1) {
@@ -517,10 +535,13 @@ private fun MotionPreviewCanvas(
         }
         if (showDetails && accessibleText.isNotBlank()) {
             var showAllDetails by remember(story, visibleScenes) { mutableStateOf(false) }
+            var detailsOverflow by remember(story, visibleScenes) { mutableStateOf(false) }
             Text(accessibleText, style = MaterialTheme.typography.bodyMedium,
                 maxLines = if (showAllDetails) Int.MAX_VALUE else 4,
-                overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("motion-scene-details"))
-            if (accessibleText.length > 200) {
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { if (!showAllDetails) detailsOverflow = it.hasVisualOverflow },
+                modifier = Modifier.testTag("motion-scene-details"))
+            if (showAllDetails || detailsOverflow) {
                 TextButton(onClick = { showAllDetails = !showAllDetails }) {
                     Text(strings.text(if (showAllDetails) "motion.details.less" else "motion.details.more"))
                 }

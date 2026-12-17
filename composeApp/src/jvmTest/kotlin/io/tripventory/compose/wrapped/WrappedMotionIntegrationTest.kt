@@ -92,7 +92,7 @@ class WrappedMotionIntegrationTest {
             for (year in listOf(null, 2025)) for (duration in StoryDuration.entries) for (format in MotionFormat.entries) {
                 for (geo in listOf(false, true)) {
                     val story = WrappedMotionAssembler.story(input, year, "en", duration, format,
-                        showGeography = geo, atlasAvailable = true, atlasKeys = atlas.map { it.countryKey }.toSet())
+                        showGeography = geo, atlasAvailable = true, atlasKeys = atlas.map { it.countryKey }.toSet(), currentYear = 2026)
                     val script = assertNotNull(story.script)
                     assertTrue(MotionFactValidator.validate(story.renderSnapshot).isEmpty())
                     assertTrue(MotionValidator.validate(script, story.renderSnapshot.factIds).isEmpty())
@@ -175,10 +175,45 @@ class WrappedMotionIntegrationTest {
     }
 
     @Test
+    fun realDisputedOverlayRespectsAtlasVisibilityAndSelection() {
+        // Use the canonical hit-test fixture from WorldMapDataTest, not a guessed coordinate.
+        val lon = 41.02
+        val lat = 43.00
+        assertEquals("ABKHAZIA", WorldMapData.countryAt(lon, lat, includeDisputedOverlays = true))
+        assertEquals("GEO", WorldMapData.countryAt(lon, lat, includeDisputedOverlays = false))
+        val width = 2160
+        val height = 1100
+        val size = Size(width.toFloat(), height.toFloat())
+        val colors = MotionMapColors(Color.Blue, Color.Green, Color.White, Color.White)
+        val mapWidth = minOf(size.width, size.height * WorldMapProjection.ASPECT_RATIO)
+        val mapHeight = mapWidth / WorldMapProjection.ASPECT_RATIO
+        val (nx, ny) = WorldMapProjection.project(lon, lat)
+        val x = ((size.width - mapWidth) / 2f + nx * mapWidth).toInt()
+        val y = ((size.height - mapHeight) / 2f + ny * mapHeight).toInt()
+        fun sample(showDisputed: Boolean, keys: List<String>): Int {
+            val rings = WorldMapData.visibleRings(includeDisputedOverlays = showDisputed)
+                .filter { it.countryKey == "GEO" || it.countryKey == "ABKHAZIA" }
+            val paths = MotionWorldPreviewPaths.build(rings, size)
+            val bitmap = ImageBitmap(width, height)
+            CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), size) {
+                drawRect(Color.Black)
+                paths.draw(this, keys, 1000, colors)
+            }
+            val pixels = IntArray(width * height).also { bitmap.readPixels(it) }
+            return pixels[y * width + x]
+        }
+        // The same coordinate represents the separately selected overlay when visible;
+        // it must not inherit the surrounding state's highlight.
+        assertEquals(0xFF00FF00.toInt(), sample(false, listOf("GEO")))
+        assertEquals(0xFF0000FF.toInt(), sample(true, listOf("GEO")))
+        assertEquals(0xFF00FF00.toInt(), sample(true, listOf("ABKHAZIA")))
+    }
+
+    @Test
     fun productionFramesAreOpaqueAndDeterministicAcrossSeekOrder() {
         for (year in listOf(null, 2025)) for (format in MotionFormat.entries) {
             val story = WrappedMotionAssembler.story(rich, year, "en", StoryDuration.STANDARD_30S, format,
-                showGeography = true, atlasAvailable = true, atlasKeys = atlas.map { it.countryKey }.toSet())
+                showGeography = true, atlasAvailable = true, atlasKeys = atlas.map { it.countryKey }.toSet(), currentYear = 2026)
             val script = assertNotNull(story.script)
             assertTrue(script.scenes.any { it is MotionScene.MapSequence })
             assertTrue(script.scenes.any { it is MotionScene.FlagGrid })
