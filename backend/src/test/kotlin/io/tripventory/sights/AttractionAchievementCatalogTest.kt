@@ -18,7 +18,7 @@ class AttractionAchievementCatalogTest {
 
     @Test
     fun `all approved entries load with copy in all seven locales`() {
-        assertEquals(366, definitions.size)
+        assertEquals(365, definitions.size)
         definitions.forEach { d ->
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.titles.keys, d.slug)
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.criteria.keys, d.slug)
@@ -75,6 +75,13 @@ class AttractionAchievementCatalogTest {
         }
         assertEquals(setOf("alauddin-lakes", "kulikalon-lakes", "chimtarga-pass"),
             definitions.filter { it.parentSlug == "fann-mountains" }.map { it.slug }.toSet())
+    }
+
+    @Test
+    fun `Blue Mountain Peak has one published parent without rewriting the legacy criterion`() {
+        val peak = definitions.single { it.slug == "blue-mountain-peak" }
+        assertEquals("unesco-1356", peak.parentSlug)
+        assertEquals("Reach the summit of Blue Mountain Peak via an open, authorised route.", peak.criteria.getValue("en"))
     }
 
     @Test

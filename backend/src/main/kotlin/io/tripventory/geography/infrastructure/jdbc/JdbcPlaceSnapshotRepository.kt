@@ -7,7 +7,6 @@ import io.tripventory.geography.application.SnapshotCountryParent
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.SnapshotPoint
-import io.tripventory.sights.application.CuratedSightCatalogLoader
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.RowCallbackHandler
 import org.springframework.stereotype.Repository
@@ -23,8 +22,7 @@ import java.util.UUID
 @Repository
 class JdbcPlaceSnapshotRepository(
     private val jdbc: JdbcTemplate,
-    private val unesco: UnescoCatalogLoader,
-    private val curatedSights: CuratedSightCatalogLoader = CuratedSightCatalogLoader()
+    private val unesco: UnescoCatalogLoader
 ) : PlaceSnapshotRepository {
     override fun loadWorldSetAttractions(): List<AttractionSnapshotRow> {
         val raw = jdbc.query(
@@ -54,6 +52,13 @@ class JdbcPlaceSnapshotRepository(
                            AND lower(n.language_tag) IN ('pl','de','es','fr','it','pt')
                          ORDER BY lower(n.language_tag), n.is_preferred_name DESC, n.name_type, n.name
                       ) AS translations,
+                      ARRAY(
+                        SELECT t.language_tag || ':' || t.short_description
+                          FROM standalone_sight_text t
+                          JOIN standalone_sight s ON s.geo_entity_id = t.geo_entity_id
+                         WHERE t.geo_entity_id = e.id AND (s.active OR e.lifecycle_status = 'HISTORICAL')
+                         ORDER BY t.language_tag
+                      ) AS standalone_descriptions,
                       ARRAY(
                         SELECT ST_Y(c.geom)::text || ':' || ST_X(c.geom)::text
                           FROM geo_entity_geometry c
@@ -98,7 +103,7 @@ class JdbcPlaceSnapshotRepository(
                   AND (
                       EXISTS (SELECT 1 FROM sight_catalog_entry sce WHERE sce.geo_entity_id = e.id AND sce.active = TRUE)
                       OR pd.unesco_ref IS NOT NULL
-                      OR e.id = ANY(?::uuid[])
+                      OR EXISTS (SELECT 1 FROM standalone_sight s WHERE s.geo_entity_id = e.id)
                   )""".trimIndent(),
             { rs, _ ->
                 val setArray = rs.getArray("world_set_codes")?.array as? Array<*>
@@ -124,13 +129,15 @@ class JdbcPlaceSnapshotRepository(
                         localizedNames = (rs.getArray("translations").array as Array<*>).associate {
                             it.toString().substringBefore(':') to it.toString().substringAfter(':')
                         },
+                        localizedDescriptions = (rs.getArray("standalone_descriptions").array as Array<*>).associate {
+                            it.toString().substringBefore(':') to it.toString().substringAfter(':')
+                        },
                         componentPoints = (rs.getArray("components").array as Array<*>).map {
                             SnapshotPoint(it.toString().substringBefore(':').toDouble(), it.toString().substringAfter(':').toDouble())
                         }
                     )
                 )
-            },
-            curatedSights.standaloneEntries.map { it.geoEntityId }.toTypedArray()
+            }
         )
         if (raw.isEmpty()) return emptyList()
 

@@ -43,8 +43,76 @@ def entity_source(value):
     return None
 
 
-def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
+def runtime_candidates(directory, catalogue):
+    """Include all production records, even without a research nomination.
+
+    Existing identity projections (e.g. a mapped UNESCO property) are not
+    independent duplicates. Unpinned milestones still participate in name review.
+    """
+    base = directory.parent
+
+    def labels(path):
+        if not path.exists():
+            return {}
+        result = {}
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip() and not line.lstrip().startswith(("#", "!")):
+                key, sep, value = line.partition("=")
+                if sep:
+                    result[key.strip()] = value.strip()
+        return result
+
+    curated_labels = labels(base / "sets-i18n/en.properties")
+    curated_labels.update(labels(base / "standalone-sights-i18n/en.properties"))
+    achievement_labels = labels(base / "attraction-achievements-i18n/en.properties")
+    unesco_labels = labels(directory / "unesco-i18n/en.properties")
+    rows, points = {}, {}
+
+    def add(key, label, countries, coordinate=None):
+        record = "runtime:" + key
+        rows[record] = (record, label, "|".join(sorted(countries)), "", "", "")
+        if coordinate is not None:
+            points[record] = coordinate
+
+    for key, p in sorted(catalogue.items()):
+        kind, code = key.split(":", 1)
+        if kind == "curated":
+            label = curated_labels.get(code + ".name", code.replace("-", " "))
+        elif kind == "achievement":
+            parent, slug = code.split("/", 1)
+            label = achievement_labels.get(parent + "." + slug + ".title", slug.replace("-", " "))
+        elif kind == "unesco":
+            label = unesco_labels.get("unesco." + code + ".name", key)
+        else:
+            # Component source supplies identity and geography, not a component name.
+            label = key
+        add(key, label, p.countries, p)
+
+    achievement_file = base / "attraction-achievements.tsv"
+    if achievement_file.exists():
+        for r in tsv(achievement_file):
+            parent, slug = r["parent_slug"], r["achievement_slug"]
+            key = "achievement:" + parent + "/" + slug
+            if "runtime:" + key in rows:
+                continue
+            p = catalogue.get("curated:" + parent)
+            if p is None and parent.startswith("unesco-"):
+                p = catalogue.get("unesco:" + parent[7:])
+            if p is None:
+                raise ValueError(f"Unknown unpinned achievement parent: {parent}")
+            add(key, achievement_labels.get(parent + "." + slug + ".title", slug.replace("-", " ")), p.countries)
+    return rows, points
+
+
+def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, runtime=None):
     selected = set(shortlist)
+    pool_size, resolved_pool = len(pool), len(resolved)
+    runtime_rows, runtime_points = runtime or ({}, {})
+    if pool.keys() & runtime_rows.keys():
+        raise ValueError("Runtime IDs collide with nomination IDs")
+    runtime_ids = set(runtime_rows)
+    pool = pool | runtime_rows
+    resolved = resolved | runtime_points
     signals = defaultdict(set)
     distances = {}
     groups = defaultdict(set)
@@ -100,6 +168,10 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
             parent = p.identity.removeprefix("achievement:").split("/", 1)[0]
             if parent in pool:
                 parent_ids.add(parent)
+            parent_ids.update(by_identity.get("curated:" + parent, ()))
+            runtime_parent = "runtime:curated:" + parent
+            if runtime_parent in runtime_ids:
+                parent_ids.add(runtime_parent)
             if parent.startswith("unesco-"):
                 parent_ids.update(by_identity.get("unesco:" + parent[7:], ()))
             signal = "runtime_parent_candidate"
@@ -114,6 +186,14 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
             continue
         for parent in parent_ids - {key}:
             signals[tuple(sorted((key, parent)))].add(signal)
+    # Unpinned production milestones still have an explicit parent relationship.
+    for key in runtime_ids - runtime_points.keys():
+        if key.startswith("runtime:achievement:"):
+            parent = key.removeprefix("runtime:achievement:").split("/", 1)[0]
+            parent_key = ("runtime:unesco:" + parent[7:] if parent.startswith("unesco-")
+                          else "runtime:curated:" + parent)
+            if parent_key in runtime_ids:
+                signals[tuple(sorted((key, parent_key)))].add("runtime_parent_candidate")
     for pair in set(approvals) | set(children) | set(decisions):
         signals[pair]  # retain prior decisions even outside the radius
     alias_groups = defaultdict(list)
@@ -124,10 +204,18 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
             signals[pair].add("reviewed_alias_group")
     results = []
     radius_counts = {str(r // 1000): Counter() for r in RADII}
+    runtime_radius_counts = {scope: {str(r // 1000): Counter() for r in RADII}
+                             for scope in ("runtime", "runtime_research")}
     for (left, right), evidence in sorted(signals.items()):
         pair = left, right
         both = left in selected and right in selected
-        scope = "shortlist" if both else "shortlist_pool" if left in selected or right in selected else "pool"
+        runtime_count = int(left in runtime_ids) + int(right in runtime_ids)
+        if runtime_count and "same_catalogue_identity" in evidence:
+            # Known research-to-runtime or curated-to-UNESCO identity projection,
+            # not a second canonical record.
+            continue
+        scope = ("runtime" if runtime_count == 2 else "runtime_research" if runtime_count else
+                 "shortlist" if both else "shortlist_pool" if left in selected or right in selected else "pool")
         same_experience = aliases.get(left, left) == aliases.get(right, right)
         explicit = decisions.get(pair, ("", ""))[0]
         if explicit == "DISTINCT" and (pair in children or same_experience
@@ -154,6 +242,12 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
                 if metres <= radius:
                     radius_counts[str(radius // 1000)]["total"] += 1
                     radius_counts[str(radius // 1000)]["pending" if decision == "PENDING" else "reviewed"] += 1
+        if scope in runtime_radius_counts and metres is not None:
+            for radius in RADII:
+                if metres <= radius:
+                    counts = runtime_radius_counts[scope][str(radius // 1000)]
+                    counts["total"] += 1
+                    counts["pending" if decision == "PENDING" else "reviewed"] += 1
         strong = {"same_catalogue_identity", "exact_name", "shared_entity_source"} & evidence
         moderate = {"same_name_tokens", "similar_name", "shared_property_source", "within_100m",
                     "runtime_parent_candidate", "property_component"} & evidence
@@ -164,12 +258,15 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
                         "signals": sorted(evidence), "priority": priority,
                         "decision": decision, "reason": reason})
     order = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
-    scopes = {"shortlist": 0, "shortlist_pool": 1, "pool": 2}
+    scopes = {"shortlist": 0, "shortlist_pool": 1, "runtime": 2, "runtime_research": 3, "pool": 4}
     results.sort(key=lambda r: (r["decision"] != "PENDING", scopes[r["scope"]],
                                 order[r["priority"]], r["distance_m"] is None,
                                 r["distance_m"] or 0, r["left_id"], r["right_id"]))
-    return {"pool_size": len(pool), "shortlist_size": len(selected),
-            "resolved_pool": len(resolved), "resolved_shortlist": len(selected & resolved.keys()),
+    return {"pool_size": pool_size, "shortlist_size": len(selected),
+            "resolved_pool": resolved_pool, "resolved_shortlist": len(selected & resolved.keys()),
+            "runtime_size": len(runtime_ids), "runtime_resolved": len(runtime_points),
+            "runtime_radius_counts": {scope: {r: dict(c) for r, c in counts.items()}
+                                      for scope, counts in runtime_radius_counts.items()},
             "shortlist_radius_counts": {r: dict(c) for r, c in radius_counts.items()},
             "reviewed_scope_overlaps": sum(r["decision"] == "SCOPE_OVERLAP" for r in results),
             "pending_by_scope_priority": dict(sorted(Counter(
@@ -190,7 +287,8 @@ def repository_audit(root=ROOT, catalogue_dir=CATALOGUE):
     children = {tuple(sorted((r["parent_id"], r["child_id"]))): r["reason"]
                 for r in tsv(root / "subattraction-links.tsv")}
     return audit(pool, shortlist, resolved, read_approvals(root / "approved-proximity-pairs.tsv", pool),
-                 aliases, children, load_decisions(root / "duplicate-decisions.tsv", pool))
+                 aliases, children, load_decisions(root / "duplicate-decisions.tsv", pool),
+                 runtime_candidates(catalogue_dir, catalogue))
 
 
 def require_no_high_priority(report):
@@ -204,7 +302,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary", action="store_true", help="Omit pair details")
     parser.add_argument("--pending-only", action="store_true", help="Include only unresolved pairs")
-    parser.add_argument("--scope", choices=("shortlist", "shortlist_pool", "pool"))
+    parser.add_argument("--scope", choices=("shortlist", "shortlist_pool", "pool", "runtime", "runtime_research"))
     parser.add_argument("--min-priority", choices=("HIGH", "MEDIUM", "LOW"), default="LOW")
     args = parser.parse_args()
     try:

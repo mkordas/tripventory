@@ -352,6 +352,22 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
     }
 
     override fun syncStandaloneSights(entries: List<CuratedSightDefinition>) {
+        val activeIds = entries.map { it.geoEntityId }.toTypedArray()
+        jdbc.update(
+            "UPDATE standalone_sight SET active = FALSE WHERE active AND NOT (geo_entity_id = ANY(?::uuid[]))",
+            activeIds
+        )
+        // Withdrawal from this catalogue is not physical closure. Keep historical
+        // places searchable and retain their last reviewed geography and copy.
+        // Another active set or UNESCO identity still owns active publication.
+        jdbc.update(
+            """UPDATE geo_entity e SET lifecycle_status = 'HISTORICAL', updated_at = now()
+                 WHERE e.lifecycle_status = 'ACTIVE'
+                   AND EXISTS (SELECT 1 FROM standalone_sight s WHERE s.geo_entity_id = e.id AND NOT s.active)
+                   AND NOT EXISTS (SELECT 1 FROM sight_catalog_entry c WHERE c.geo_entity_id = e.id AND c.active)
+                   AND NOT EXISTS (SELECT 1 FROM place_detail p WHERE p.geo_entity_id = e.id AND p.unesco_ref IS NOT NULL)
+                   AND NOT EXISTS (SELECT 1 FROM geo_entity_external_id x WHERE x.geo_entity_id = e.id AND x.source_code = 'UNESCO_WHC')""".trimIndent()
+        )
         entries.forEach { entry ->
             // Reject a split external identity rather than transferring existing visit history.
             val holders = jdbc.query(
@@ -360,6 +376,19 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
             )
             require(holders.all { it == entry.geoEntityId }) { "Unexpected canonical owner for ${entry.slug}" }
             upsertPlace(entry)
+            jdbc.update(
+                """INSERT INTO standalone_sight(geo_entity_id, active) VALUES (?, TRUE)
+                   ON CONFLICT (geo_entity_id) DO UPDATE SET active = TRUE""".trimIndent(),
+                entry.geoEntityId
+            )
+            entry.localizedDescriptions.forEach { (lang, description) ->
+                jdbc.update(
+                    """INSERT INTO standalone_sight_text(geo_entity_id, language_tag, short_description)
+                       VALUES (?, ?, ?)
+                       ON CONFLICT (geo_entity_id, language_tag) DO UPDATE SET short_description = EXCLUDED.short_description""".trimIndent(),
+                    entry.geoEntityId, lang, description
+                )
+            }
         }
     }
 
@@ -454,8 +483,18 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
     }
 
     override fun reconcileCountryRelationships(entries: List<CuratedSightDefinition>) {
-        // This source owns the complete relationship set. Rebuild only its rows, never GeoNames or manual links.
-        jdbc.update("DELETE FROM geo_entity_relationship WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT'")
+        // Rebuild current catalogue links, but keep the last reviewed geography of
+        // withdrawn standalone attractions. A promotion into a set reconciles normally.
+        jdbc.update(
+            """DELETE FROM geo_entity_relationship r
+                 WHERE r.source_code = 'TRIPVENTORY_CURATED_SIGHT'
+                   AND NOT EXISTS (
+                       SELECT 1 FROM standalone_sight s
+                        WHERE s.geo_entity_id = r.child_geo_entity_id AND NOT s.active
+                          AND NOT (s.geo_entity_id = ANY(?::uuid[]))
+                   )""".trimIndent(),
+            entries.map { it.geoEntityId }.distinct().toTypedArray()
+        )
         entries.distinctBy { it.slug }.forEach { entry ->
             entry.countryCodes.distinct().forEach { iso3 ->
                 jdbc.update(

@@ -34,6 +34,9 @@ class PlaceSnapshotIntegrationTest {
     @Autowired
     private lateinit var jdbc: JdbcTemplate
 
+    @Autowired
+    private lateinit var sightRepository: io.tripventory.sights.application.SightCatalogRepository
+
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
     private val mapper = ObjectMapper()
 
@@ -107,9 +110,10 @@ class PlaceSnapshotIntegrationTest {
                    LEFT JOIN sight_catalog_entry s ON s.geo_entity_id = e.id
                    LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
                    WHERE e.entity_type = 'ATTRACTION' AND e.lifecycle_status = 'ACTIVE'
-                     AND (s.active OR pd.unesco_ref IS NOT NULL OR e.id = ANY(?::uuid[]))""",
-                UUID::class.java,
-                io.tripventory.sights.application.CuratedSightCatalogLoader().standaloneEntries.map { it.geoEntityId }.toTypedArray()
+                     AND (s.active OR pd.unesco_ref IS NOT NULL OR EXISTS (
+                         SELECT 1 FROM standalone_sight st WHERE st.geo_entity_id = e.id AND st.active
+                     ))""",
+                UUID::class.java
             )
             assertEquals(expected.map { it.toString() }.toSet(), catalogue.map { it["geoEntityId"].asString() }.toSet())
             assertEquals(
@@ -145,6 +149,9 @@ class PlaceSnapshotIntegrationTest {
                 assertEquals(0, item["worldSetCodes"].size(), sight.slug)
                 assertEquals(sight.latitude, item["latitude"].asDouble(), 0.000001)
                 assertEquals(sight.longitude, item["longitude"].asDouble(), 0.000001)
+                sight.localizedDescriptions.forEach { (lang, description) ->
+                    assertEquals(description, item.path("explore").path("localizedDescriptions").path(lang).asString(), "${sight.slug}/$lang")
+                }
             }
 
             // Seeded curated sights (World Icons / Nature sets) are present
@@ -197,6 +204,41 @@ class PlaceSnapshotIntegrationTest {
             jdbc.update("DELETE FROM place_detail WHERE geo_entity_id = ?", unescoId)
             jdbc.update("DELETE FROM city_detail WHERE geo_entity_id = ?", lodzId)
             jdbc.update("DELETE FROM geo_entity WHERE id IN (?, ?)", lodzId, unescoId)
+        }
+    }
+
+    @Test
+    fun `withdrawn standalone retains historical geography and copy and can be reactivated`() {
+        val loader = io.tripventory.sights.application.CuratedSightCatalogLoader()
+        val target = loader.standaloneEntries.single { it.slug == "ometepe-island" }
+        fun countries() = jdbc.queryForList(
+            "SELECT parent_geo_entity_id FROM geo_entity_relationship WHERE child_geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT'",
+            UUID::class.java, target.geoEntityId
+        ).toSet()
+        fun snapshotEntry(): tools.jackson.databind.JsonNode {
+            val response = get("/api/v1/places/snapshot")
+            assertEquals(200, response.statusCode(), response.body())
+            val entries = mapper.readTree(response.body()).path("places")
+            return (0 until entries.size()).map { entries[it] }.single { it.path("geoEntityId").asString() == target.geoEntityId.toString() }
+        }
+        val originalCountries = countries()
+        assertTrue(originalCountries.isNotEmpty())
+        try {
+            sightRepository.syncStandaloneSights(loader.standaloneEntries.filterNot { it.geoEntityId == target.geoEntityId })
+            sightRepository.reconcileCountryRelationships(loader.allEntries.filterNot { it.geoEntityId == target.geoEntityId })
+            assertEquals(originalCountries, countries())
+            val historical = snapshotEntry()
+            assertEquals("HISTORICAL", historical.path("lifecycleStatus").asString())
+            assertEquals(0, historical.path("worldSetCodes").size())
+            assertEquals(target.localizedDescriptions.getValue("pl"),
+                historical.path("explore").path("localizedDescriptions").path("pl").asString())
+            sightRepository.syncStandaloneSights(loader.standaloneEntries)
+            sightRepository.reconcileCountryRelationships(loader.allEntries)
+            assertEquals("ACTIVE", snapshotEntry().path("lifecycleStatus").asString())
+            assertEquals(originalCountries, countries())
+        } finally {
+            sightRepository.syncStandaloneSights(loader.standaloneEntries)
+            sightRepository.reconcileCountryRelationships(loader.allEntries)
         }
     }
 

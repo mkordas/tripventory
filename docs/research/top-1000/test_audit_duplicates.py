@@ -18,6 +18,32 @@ class DuplicateAuditTest(unittest.TestCase):
         self.assertEqual(3, report["shortlist_radius_counts"]["20"]["total"])
         self.assertEqual([], list(proximity_pairs(resolved, 5000)))
 
+    def test_runtime_only_duplicates_and_research_mirrors(self):
+        a, b = "runtime:achievement:jamaica/peak", "runtime:achievement:unesco-1356/peak"
+        pool = {"nomination": row("nomination", "Blue Mountain Peak", "JAM")}
+        runtime = {a: row(a, "Blue Mountain Peak", "JAM"), b: row(b, "Blue Mountain Peak", "JAM")}
+        points = {a: point(18.0467, -76.5792, "JAM", "achievement:jamaica/peak", ""),
+                  b: point(18.04652, -76.57883, "JAM", "achievement:unesco-1356/peak", "")}
+        result = audit(pool, pool, {"nomination": points[b]}, {}, {}, {}, {}, (runtime, points))
+        pairs = {(r["left_id"], r["right_id"]): r for r in result["pairs"]}
+        pair = pairs[a, b]
+        self.assertEqual("runtime", pair["scope"])
+        self.assertEqual("HIGH", pair["priority"])
+        self.assertIn("within_100m", pair["signals"])
+        self.assertNotIn(("nomination", b), pairs)
+        self.assertEqual("runtime_research", pairs["nomination", a]["scope"])
+        self.assertEqual(1, result["pool_size"])
+        self.assertEqual(2, result["runtime_size"])
+        self.assertEqual(1, result["runtime_radius_counts"]["runtime"]["5"]["total"])
+
+    def test_runtime_unpinned_names_are_reviewed(self):
+        a, b = "runtime:achievement:a/spot", "runtime:achievement:b/spot"
+        rows = {a: row(a, "Hidden Temple"), b: row(b, "Hidden Temple")}
+        report = audit({}, {}, {}, {}, {}, {}, {}, (rows, {}))
+        self.assertEqual("runtime", report["pairs"][0]["scope"])
+        self.assertEqual("HIGH", report["pairs"][0]["priority"])
+        self.assertIsNone(report["pairs"][0]["distance_m"])
+
     def test_exact_name_without_coordinates(self):
         pool = {"a": row("a", "Barú"), "b": row("b", "Baru")}
         report = audit(pool, {"a": pool["a"]}, {}, {}, {}, {}, {})

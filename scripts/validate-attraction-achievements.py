@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Validate the approved attraction-achievement catalogue (TSV + seven locale property files)."""
+import csv
+import json
 import re
 from pathlib import Path
 
@@ -43,6 +45,7 @@ def validate(rows, parents, copy):
     if not rows:
         raise ValueError("Expected a nonempty achievements list")
     seen = set()
+    raw_keys = set()
     for parent, slug, tier, *point in rows:
         validate_point(parent, slug, point)
         if tier not in TIERS:
@@ -51,14 +54,17 @@ def validate(rows, parents, copy):
             raise ValueError(f"Unknown parent: {parent}")
         if not SLUG.fullmatch(slug):
             raise ValueError(f"Invalid achievement slug: {slug}")
-        if (parent, slug) in seen:
-            raise ValueError(f"Duplicate achievement: {(parent, slug)}")
-        seen.add((parent, slug))
+        # Compare canonical keys; retain raw resource keys for translation validation.
+        canonical = parents[parent] if isinstance(parents, dict) else parent
+        if (canonical, slug) in seen:
+            raise ValueError(f"Duplicate achievement for canonical parent: {(parent, slug)}")
+        seen.add((canonical, slug))
+        raw_keys.add((parent, slug))
         for locale in LOCALES:
             for field in ("title", "criterion"):
                 if not copy.get(locale, {}).get(f"{parent}.{slug}.{field}", "").strip():
                     raise ValueError(f"Missing {locale} {field}: {(parent, slug)}")
-    expected = {f"{p}.{s}.{f}" for p, s in seen for f in ("title", "criterion")}
+    expected = {f"{p}.{s}.{f}" for p, s in raw_keys for f in ("title", "criterion")}
     for locale in LOCALES:
         extra = set(copy.get(locale, {})) - expected
         if extra:
@@ -67,11 +73,17 @@ def validate(rows, parents, copy):
 
 
 def main():
-    parents = set()
-    for path in (CATALOGUE / "sets").glob("*.tsv"):
+    parents = {}
+    manifest = json.loads((CATALOGUE / "sets/manifest.json").read_text(encoding="utf-8"))
+    for entry in manifest["sets"]:
+        path = CATALOGUE / entry["file"]
         lines = path.read_text(encoding="utf-8").splitlines()
-        if lines and lines[0].split("\t")[0] == "slug":
-            parents.update(line.split("\t")[0] for line in lines[1:] if line.strip())
+        if not lines or lines[0].split("\t")[0] != "slug":
+            raise ValueError(f"Invalid curated set: {path}")
+        for line in lines[1:]:
+            if line.strip():
+                slug = line.split("\t")[0]
+                parents[slug] = slug
     standalone = (CATALOGUE / "standalone-sights.tsv").read_text(encoding="utf-8").splitlines()
     standalone_rows = [line.split("\t") for line in standalone[1:] if line.strip()]
     if standalone[0] != "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key":
@@ -89,10 +101,19 @@ def main():
         pack = parse_properties((CATALOGUE / "standalone-sights-i18n" / f"{locale}.properties").read_text(encoding="utf-8"))
         if set(pack) != expected or not all(pack.values()):
             raise ValueError(f"Standalone sight locale mismatch: {locale}")
-    parents.update(standalone_slugs)
+    parents.update({slug: slug for slug in standalone_slugs})
     unesco = [line for line in (CATALOGUE / "sets/unesco-sites.tsv").read_text(encoding="utf-8").splitlines()
               if line.strip() and not line.startswith("#")]
-    parents.update("unesco-" + line.split("\t")[0] for line in unesco[1:])
+    for line in unesco[1:]:
+        key = "unesco-" + line.split("\t")[0]
+        parents[key] = key
+    with (CATALOGUE / "sets/unesco-curated-map.tsv").open(encoding="utf-8", newline="") as stream:
+        links = csv.DictReader((line for line in stream if not line.startswith("#")), delimiter="\t")
+        for link in links:
+            key, slug = "unesco-" + link["unesco_ref"], link["slug"]
+            if key not in parents or slug not in parents or slug in standalone_slugs or parents[key] != key:
+                raise ValueError(f"Invalid canonical UNESCO parent link: {link}")
+            parents[key] = parents[slug]
     lines = (CATALOGUE / "attraction-achievements.tsv").read_text(encoding="utf-8").splitlines()
     if lines[0] != "parent_slug\tachievement_slug\ttier\tlatitude\tlongitude":
         raise ValueError("Unexpected achievements.tsv header")

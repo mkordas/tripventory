@@ -35,6 +35,12 @@ class AchievementValidationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             validator.validate([("matterhorn", "summit", "EPIC")] * 2, {"matterhorn"}, copy_for("matterhorn.summit"))
 
+    def test_same_slug_under_two_aliases_of_one_canonical_parent(self):
+        rows = [("curated", "summit", "EPIC"), ("unesco-123", "summit", "EPIC")]
+        parents = {"curated": "curated", "unesco-123": "curated"}
+        with self.assertRaisesRegex(ValueError, "canonical parent"):
+            validator.validate(rows, parents, copy_for("curated.summit", "unesco-123.summit"))
+
     def test_same_slug_different_parent(self):
         rows = [("matterhorn", "summit", "EPIC"), ("everest", "summit", "MYTHIC")]
         copy = copy_for("matterhorn.summit", "everest.summit")

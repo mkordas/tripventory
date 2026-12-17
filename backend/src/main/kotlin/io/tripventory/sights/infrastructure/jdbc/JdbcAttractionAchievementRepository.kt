@@ -88,6 +88,16 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
             // Publish only after all seven locales exist (the published view also enforces this).
             jdbc.update("UPDATE attraction_achievement SET published = true WHERE parent_geo_entity_id = ? AND slug = ?", d.parentGeoEntityId, d.slug)
         }
+        // Verify the exact canonical keys, not only the total number of rows.
+        // A missing locale or parent must fail the atomic import rather than leave an empty checklist.
+        val published = jdbc.query(
+            "SELECT parent_geo_entity_id::text || '/' || slug FROM published_attraction_achievement",
+            { rs, _ -> rs.getString(1) }
+        ).toSet()
+        val expected = keys.toSet()
+        check(published == expected) {
+            "Achievement publication mismatch: missing=${expected - published}, unexpected=${published - expected}"
+        }
     }
 
     private fun ResultSet.nullableDouble(column: String): Double? = getDouble(column).takeUnless { wasNull() }

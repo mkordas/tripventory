@@ -87,7 +87,9 @@ data class ExploreMetadata(
     val aliasConflict: Boolean = false,
     val profileVersion: String? = null,
     val autoVisit: String = "OFF",
-    val unescoRef: String? = null
+    val unescoRef: String? = null,
+    /** Localized catalogue descriptions for standalone sights, including withdrawn historical entries. */
+    val localizedDescriptions: Map<String, String> = emptyMap()
 ) {
     val componentCount get() = componentPoints.size
     fun encoded(): String = kotlinx.serialization.json.Json.encodeToString(serializer(), this)
