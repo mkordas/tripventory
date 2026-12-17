@@ -53,6 +53,29 @@ class PlaceArtPackTest {
     }
 
     @Test
+    fun fixedFoliageTokenRoundTripsWithoutChangingAccentOrLegacyWireIds() {
+        val drawing = PlaceArtSvgSubset.parse(
+            "three-materials",
+            """<svg viewBox="0 0 96 96" data-accents="copper,sand">
+                <g id="subject">
+                    <rect x="10" y="12" width="30" height="70" class="t-a1"/>
+                    <rect x="40" y="12" width="30" height="70" class="t-a2"/>
+                    <rect x="70" y="20" width="14" height="62" class="fill-t-foliage stroke-t-foliage" stroke-width="1.5"/>
+                </g>
+            </svg>"""
+        )
+        assertEquals(PlaceArtAccentHue.COPPER, drawing.accent1)
+        assertEquals(PlaceArtAccentHue.SAND, drawing.accent2)
+        assertEquals((1..8).toList(), PlaceArtToken.entries.map { it.wireId })
+        val foliage = drawing.layer(PlaceArtLayerId.SUBJECT)!!.shapes.last()
+        assertEquals(PlaceArtToken.FOLIAGE, foliage.fill)
+        assertEquals(PlaceArtToken.FOLIAGE, foliage.stroke)
+        val pack = PlaceArtPack.write(listOf(drawing))
+        val entry = PlaceArtPackIndex.decode(pack.indexBytes).entryFor(drawing.artKey)!!
+        assertDrawingsClose(drawing, PlaceArtPack.decodeEntry(pack.chunks[entry.chunkIndex].bytes, entry))
+    }
+
+    @Test
     fun splitsAcrossMultipleChunksUnderBudget() {
         val drawings = (1..20).map { i -> sampleDrawing("sight-place-${i.toString().padStart(2, '0')}", (i % 5).toFloat()) }
         val pack = PlaceArtPack.write(drawings, maxChunkBytes = 900)

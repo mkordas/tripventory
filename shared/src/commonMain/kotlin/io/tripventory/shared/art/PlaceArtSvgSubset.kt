@@ -31,7 +31,8 @@ enum class PlaceArtToken(val className: String, val wireId: Int) {
     LIGHT("t-light", 4),
     PAPER("t-paper", 5),
     ACCENT_1("t-a1", 6),
-    ACCENT_2("t-a2", 7);
+    ACCENT_2("t-a2", 7),
+    FOLIAGE("t-foliage", 8);
 
     companion object {
         fun fromClassName(name: String): PlaceArtToken? = entries.firstOrNull { it.className == name }
@@ -373,11 +374,11 @@ object PlaceArtSvgSubset {
     private fun parsePaint(artKey: String, tag: XmlTag): Triple<PlaceArtToken?, PlaceArtToken?, PlaceArtStrokeWidth?> {
         val fillAttr = tag.attributes["fill"]?.trim()
         if (fillAttr != null && fillAttr != "none") {
-            fail("Raw fill '$fillAttr' is forbidden on <${tag.name}> in '$artKey'; use token classes (t-ink..t-a2) or fill=\"none\"")
+            fail("Raw fill '$fillAttr' is forbidden on <${tag.name}> in '$artKey'; use named token classes or fill=\"none\"")
         }
         val strokeAttr = tag.attributes["stroke"]?.trim()
         if (strokeAttr != null && strokeAttr != "none") {
-            fail("Raw stroke '$strokeAttr' is forbidden on <${tag.name}> in '$artKey'; use token classes (t-ink..t-a2) or stroke=\"none\"")
+            fail("Raw stroke '$strokeAttr' is forbidden on <${tag.name}> in '$artKey'; use named token classes or stroke=\"none\"")
         }
         val strokeWidthAttr = tag.attributes["stroke-width"]
         val strokeWidth = if (strokeWidthAttr != null) {

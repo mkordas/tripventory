@@ -102,6 +102,29 @@ class PlaceArtRendererTest {
     }
 
     @Test
+    fun fixedFoliageUsesNaturalThemeColorsAndRemainsNeutralInGhostState() {
+        val drawing = PlaceArtSvgSubset.parse(
+            "foliage",
+            """<svg viewBox="0 0 96 96" data-accents="copper,sand">
+                <g id="subject"><rect x="12" y="12" width="72" height="72" class="t-foliage"/></g>
+            </svg>"""
+        )
+        for ((dark, expected) in listOf(true to 0xFF78985C.toInt(), false to 0xFF587743.toInt())) {
+            fun centerPixel(state: InkState): Int {
+                val bitmap = PlaceArtRasterizer.renderDrawing(drawing, state, 48, darkTheme = dark, lod = ArtLod.ICON)
+                val pixels = IntArray(48 * 48)
+                bitmap.readPixels(pixels)
+                return pixels[24 * 48 + 24]
+            }
+            assertEquals(expected, centerPixel(InkState.INKED))
+            val ghost = centerPixel(InkState.GHOST)
+            assertEquals(255, ghost ushr 24)
+            assertEquals((ghost ushr 16) and 255, (ghost ushr 8) and 255)
+            assertEquals((ghost ushr 8) and 255, ghost and 255)
+        }
+    }
+
+    @Test
     fun goldenRendersAcrossThreeLodsFourStatesAndLightDarkAreDeterministicAndDistinct() {
         val store = productionSourceStore()
         val lodSizes = listOf(ArtLod.GLYPH to 24, ArtLod.ICON to 48, ArtLod.PLATE to 128)
