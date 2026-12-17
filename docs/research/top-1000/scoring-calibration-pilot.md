@@ -40,7 +40,6 @@
 | stoos-funicular | 8.06 | 8.17 | 7.04 | 7.55 | 6.44 | 7.6450 | Distinct engineering ride; benchmark against other funiculars. |
 | akaka-falls | 8.04 | 6.54 | 6.51 | 8.04 | 6.41 | 7.1960 | Attractive waterfall in lush setting; common experience class. |
 | aare-gorge | 7.91 | 7.12 | 6.09 | 7.96 | 6.12 | 7.1770 | Impressive accessible gorge; many international comparators. |
-
 | abisko-national-park | 8.00 | 7.10 | 7.60 | 8.00 | 7.50 | 7.6450 | Subarctic mountain and lake setting; aurora not a guaranteed visit attribute. |
 | absheron-national-park | 5.50 | 5.70 | 6.50 | 5.80 | 5.20 | 5.7650 | Regional coastal conservation site; limited globally distinctive on-site features. |
 | abu-simbel | 9.30 | 9.40 | 9.70 | 8.90 | 9.10 | 9.3250 | Colossal rock-cut temples and remarkable preservation history. |

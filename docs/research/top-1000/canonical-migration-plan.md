@@ -19,3 +19,13 @@ Reviewed against the current pinned ownership at `7d5289c`. This is a proposed o
 2. Define explicit old-to-canonical identity resolution with original evidence IDs and attribution preserved, including old offline IDs and aliases. Do not move Everest summit visits to Sagarmatha National Park: these are different destinations. Preserve any user evidence recorded against the old owner, and do not infer which experience it meant from an ID or proximity. Resolve ambiguity explicitly rather than inventing a historical visit.
 3. Reconcile art registry/briefs, assignments, aliases, artwork reviews and compiled pack ownership in a coordinated owner-reviewed edition. Keep existing reservations and protected assets; do not silently move a claimed shard or reuse stale visual approvals. The six old UNESCO keys and the Everest/Sagarmatha key separation need explicit historical art resolution.
 4. Exercise fresh and upgraded PostgreSQL/PostGIS installations: existing referenced and unreferenced identities, archived history, repeated imports, explicit confirmations, Want conflicts, country sides, collection progress, snapshot/map/search/footprint, export/erasure and offline reconciliation. Verify identical raw historical evidence and exactly one active place per approved identity; verify art equivalence and stable historical lookup. Only after these checks may the ledger entries be removed and the production duplicate decisions retired. Never bypass the publication gate.
+
+## Read-only database preflight
+
+From the repository checkout, with PostgreSQL connection settings supplied securely through the usual psql environment (do not put credentials in the repository or PR), run against a representative upgraded database:
+
+```sh
+python3 docs/research/top-1000/canonical_migration_preflight.py | psql -X -v ON_ERROR_STOP=1
+```
+
+The generator consumes the pending migration roster, computes the two distinct deterministic UUID formats, and lists actual external-ID and place-detail owners. It inventories aggregate counts across direct canonical foreign keys, achievement-parent foreign keys and conventional UUID columns. It runs in a read-only repeatable-read transaction with a statement timeout and reports no personal identifiers. It is not a complete scan of opaque JSON, archives, offline payloads or external clients; those require separate verification. No counts have been collected from a live or staging database in this session. A zero count is not migration authorization.
