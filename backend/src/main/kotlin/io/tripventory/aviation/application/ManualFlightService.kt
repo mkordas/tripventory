@@ -96,7 +96,7 @@ class ManualFlightService(
         val candidateId = command.clientMutationId.toString()
         repository.findByProviderCandidate(userId, PROVIDER_CODE, candidateId)?.let { existing ->
             val same = existing.candidate.flightNumber == flightNumber &&
-                existing.candidate.originIata == origin.iata && existing.candidate.destinationIata == destination.iata &&
+                repository.scheduledAirportIds(userId, existing.id) == (origin.airport.geoEntityId to destination.airport.geoEntityId) &&
                 existing.candidate.scheduledDeparture.instant == departure.instant &&
                 existing.candidate.scheduledArrival.instant == arrival.instant
             if (!same) throw ConflictException("This request id was already used for a different flight")
@@ -159,7 +159,7 @@ class ManualFlightService(
         val candidateId = command.clientMutationId.toString()
         repository.findDateOnlyByCandidate(userId, PROVIDER_CODE, candidateId)?.let { existing ->
             val same = existing.flightNumber == number && existing.carrierCode == carrier &&
-                existing.originIata == origin.iata && existing.destinationIata == destination.iata &&
+                repository.scheduledAirportIds(userId, existing.id) == (origin.airport.geoEntityId to destination.airport.geoEntityId) &&
                 existing.departureDate == departureDate && existing.arrivalDate == arrivalDate
             if (!same) throw ConflictException("This request id was already used for a different flight")
             return ManualFlightResult(null, created = false, dateOnly = existing)

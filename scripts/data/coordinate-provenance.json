@@ -370,7 +370,31 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "US_CENSUS_TIGERWEB",
+          "featureId": "BAS27_OID_110481139348",
+          "url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_nat_parks_us.html",
+          "crs": "UNSPECIFIED",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "38.7224087",
+            "longitude": "-109.5863196"
+          },
+          "distanceMetersFromCatalogue": 1304.1,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Not applied. The published BAS27 HTML table does not explicitly identify the datum of its internal-point attributes; distances are nominal comparisons of displayed latitude/longitude. TIGER/Line documentation describes NAD83 for its shapefiles, but this alone does not establish the attribute datum for this table.",
+          "license": {
+            "name": "U.S. Census Bureau federal geographic data; individual numeric facts with source attribution, subject to TIGER/Line statistical-use disclaimers",
+            "url": "https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2023/TGRSHP2023_TechDoc.pdf",
+            "attribution": "U.S. Census Bureau, TIGERweb National Parks, Current/BAS27, data as of November 30, 2026.",
+            "shareAlike": false
+          },
+          "note": "Published INTPTLAT/INTPTLON for the named park area (OID 110481139348), not the centroid fields CENTLAT/CENTLON. This is a statistical internal point, not a validated visitor/check-in anchor. Do not replace the editorial point without point-role and datum review."
+        }
+      ]
     },
     "atacama": {
       "coordinates": {
@@ -635,7 +659,31 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "HISTORIC_ENGLAND_NHLE",
+          "featureId": "1226284",
+          "url": "https://historicengland.org.uk/listing/the-list/list-entry/1226284",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "51.4994720330",
+            "longitude": "-0.1246922130"
+          },
+          "distanceMetersFromCatalogue": 136.7,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Original National Grid reference TQ 30267 79504; EPSG:27700 E=530267 N=179504. Converted to EPSG:4326 using PROJ inverse British National Grid then EPSG:1314 OSGB36 to WGS 84 (6), stated operation accuracy 2 m. OSTN15 grid was unavailable. Decimal digits retained for reproducibility, not survey accuracy.",
+          "license": {
+            "name": "Open Government Licence v3.0 (official listing text; maps excluded)",
+            "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+            "attribution": "Historic England, National Heritage List for England, entry 1226284, National Grid Reference.",
+            "shareAlike": false
+          },
+          "note": "This is the listing reference for the entire Palace of Westminster, which includes Elizabeth Tower. It is not a separately surveyed Elizabeth Tower point; do not use it to move Big Ben."
+        }
+      ]
     },
     "blue-grotto": {
       "coordinates": {
@@ -1727,7 +1775,31 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "US_CENSUS_TIGERWEB",
+          "featureId": "BAS27_OID_1103617746547",
+          "url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_nat_parks_us.html",
+          "crs": "UNSPECIFIED",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "63.3672723",
+            "longitude": "-151.0895429"
+          },
+          "distanceMetersFromCatalogue": 28543.8,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Not applied. The published BAS27 HTML table does not explicitly identify the datum of its internal-point attributes; distances are nominal comparisons of displayed latitude/longitude. TIGER/Line documentation describes NAD83 for its shapefiles, but this alone does not establish the attribute datum for this table.",
+          "license": {
+            "name": "U.S. Census Bureau federal geographic data; individual numeric facts with source attribution, subject to TIGER/Line statistical-use disclaimers",
+            "url": "https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2023/TGRSHP2023_TechDoc.pdf",
+            "attribution": "U.S. Census Bureau, TIGERweb National Parks, Current/BAS27, data as of November 30, 2026.",
+            "shareAlike": false
+          },
+          "note": "Published INTPTLAT/INTPTLON for the named park area (OID 1103617746547), not the centroid fields CENTLAT/CENTLON. This is a statistical internal point, not a validated visitor/check-in anchor. Do not replace the editorial point without point-role and datum review."
+        }
+      ]
     },
     "detian-falls": {
       "coordinates": {
@@ -2137,7 +2209,31 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "US_CENSUS_TIGERWEB",
+          "featureId": "BAS27_OID_1104762276822",
+          "url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_nat_parks_us.html",
+          "crs": "UNSPECIFIED",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "25.3786404",
+            "longitude": "-80.9382727"
+          },
+          "distanceMetersFromCatalogue": 10980.1,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Not applied. The published BAS27 HTML table does not explicitly identify the datum of its internal-point attributes; distances are nominal comparisons of displayed latitude/longitude. TIGER/Line documentation describes NAD83 for its shapefiles, but this alone does not establish the attribute datum for this table.",
+          "license": {
+            "name": "U.S. Census Bureau federal geographic data; individual numeric facts with source attribution, subject to TIGER/Line statistical-use disclaimers",
+            "url": "https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2023/TGRSHP2023_TechDoc.pdf",
+            "attribution": "U.S. Census Bureau, TIGERweb National Parks, Current/BAS27, data as of November 30, 2026.",
+            "shareAlike": false
+          },
+          "note": "Published INTPTLAT/INTPTLON for the named park area (OID 1104762276822), not the centroid fields CENTLAT/CENTLON. This is a statistical internal point, not a validated visitor/check-in anchor. Do not replace the editorial point without point-role and datum review."
+        }
+      ]
     },
     "eyjafjallajokull": {
       "coordinates": {
@@ -2354,29 +2450,61 @@
     },
     "fuji": {
       "coordinates": {
-        "latitude": "35.3606",
-        "longitude": "138.7274"
+        "latitude": "35.3608",
+        "longitude": "138.7275"
       },
       "sets": [
         "peaks-volcanoes.tsv",
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "UNVERIFIED",
-        "pointRole": "UNREVIEWED",
-        "source": null,
-        "verifiedAt": null,
-        "reviewedBy": null,
-        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+        "status": "SOURCE_MATCHED",
+        "pointRole": "SUMMIT",
+        "source": {
+          "system": "GSI_JAPAN",
+          "featureId": "Fujisan Kengamine",
+          "url": "https://maps.gsi.go.jp/3d/mountain/mountain.html",
+          "crs": "EPSG:6668",
+          "retrievedAt": "2026-12-16",
+          "derivation": "DIRECT_SOURCE_POINT",
+          "coordinates": {
+            "latitude": "35.3608333333",
+            "longitude": "138.7275000000"
+          },
+          "matchToleranceMeters": 10,
+          "coordinateTransform": "GSI Maps domestic coordinates are JGD2011 (https://cyberjapandata.gsi.go.jp/help/howtouse.html); EPSG:9936 JGD2011 to WGS 84 (1), zero translation, 1 m operation accuracy. DMS converted to decimal degrees and rounded to four decimals for display. Published whole-arcsecond point is not a centimetre survey.",
+          "precisionMeters": 31,
+          "license": {
+            "name": "GSI website Public Data License 1.0; only individual published numeric facts used",
+            "url": "https://www.gsi.go.jp/ENGLISH/page_e30286.html",
+            "attribution": "Tripventory, based on the GSI list of principal mountain elevations (Fujisan Kengamine); DMS converted and rounded.",
+            "shareAlike": false
+          }
+        },
+        "matchedAt": "2026-12-16",
+        "matchedBy": "editorial-audit: GSI summit point and JMA corroboration",
+        "reviewNote": "GSI lists the named Kengamine highest point at 35°21′39″ N, 138°43′39″ E, 3776 m. JMA independently publishes the same point (https://www.data.jma.go.jp/vois/data/tokyo/314_Fujisan/314_index.html). The old catalogue point was 27.5 m from the published coordinates. New rounded point is 3.7 m away. A source match, not final reviewer approval."
       },
       "elevationMeters": "3776",
-      "elevationSemantics": "UNREVIEWED",
+      "elevationSemantics": "FEATURE_MAXIMUM",
       "pointDecision": {
-        "status": "EDITORIAL_SELECTION",
+        "status": "SOURCE_SELECTED",
         "role": "SUMMIT",
-        "label": "Summit/high-point anchor",
-        "rationale": "Tripventory's VOLCANO collection uses the main summit/crater high point as its default achievement anchor. Multi-island or multi-cone volcanic complexes may use a representative point where a single summit would misrepresent the attraction. This role does not verify the stored coordinate.",
-        "decidedAt": "2026-12-10"
+        "label": "Fujisan Kengamine summit",
+        "rationale": "The GSI and JMA named measured highest point is the summit achievement anchor, rather than a nearby triangulation point or crater centre.",
+        "decidedAt": "2026-12-16"
+      },
+      "elevationSource": {
+        "status": "SOURCE_MATCHED",
+        "system": "JMA",
+        "featureId": "Fujisan Kengamine summit",
+        "url": "https://www.data.jma.go.jp/vois/data/tokyo/314_Fujisan/314_index.html",
+        "retrievedAt": "2026-12-16",
+        "valueMeters": 3776,
+        "semantics": "FEATURE_MAXIMUM",
+        "attribution": "Japan Meteorological Agency, Fujisan volcano profile; elevation also published by GSI.",
+        "rightsStatus": "JAPAN_PUBLIC_DATA_LICENSE_1_0",
+        "note": "Official rounded summit elevation in metres. JMA terms https://www.jma.go.jp/jma/en/copyright.html allow reuse with attribution. No source map or photograph reused."
       }
     },
     "fushimi-inari": {
@@ -2585,7 +2713,31 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "US_CENSUS_TIGERWEB",
+          "featureId": "BAS27_OID_1103682459996",
+          "url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_nat_parks_us.html",
+          "crs": "UNSPECIFIED",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "48.6880426",
+            "longitude": "-113.7688039"
+          },
+          "distanceMetersFromCatalogue": 8068,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Not applied. The published BAS27 HTML table does not explicitly identify the datum of its internal-point attributes; distances are nominal comparisons of displayed latitude/longitude. TIGER/Line documentation describes NAD83 for its shapefiles, but this alone does not establish the attribute datum for this table.",
+          "license": {
+            "name": "U.S. Census Bureau federal geographic data; individual numeric facts with source attribution, subject to TIGER/Line statistical-use disclaimers",
+            "url": "https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2023/TGRSHP2023_TechDoc.pdf",
+            "attribution": "U.S. Census Bureau, TIGERweb National Parks, Current/BAS27, data as of November 30, 2026.",
+            "shareAlike": false
+          },
+          "note": "Published INTPTLAT/INTPTLON for the named park area (OID 1103682459996), not the centroid fields CENTLAT/CENTLON. This is a statistical internal point, not a validated visitor/check-in anchor. Do not replace the editorial point without point-role and datum review."
+        }
+      ]
     },
     "gobi": {
       "coordinates": {
@@ -2743,7 +2895,31 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "US_CENSUS_TIGERWEB",
+          "featureId": "BAS27_OID_1101845963264",
+          "url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_nat_parks_us.html",
+          "crs": "UNSPECIFIED",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "36.3258489",
+            "longitude": "-112.8539933"
+          },
+          "distanceMetersFromCatalogue": 70801.6,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Not applied. The published BAS27 HTML table does not explicitly identify the datum of its internal-point attributes; distances are nominal comparisons of displayed latitude/longitude. TIGER/Line documentation describes NAD83 for its shapefiles, but this alone does not establish the attribute datum for this table.",
+          "license": {
+            "name": "U.S. Census Bureau federal geographic data; individual numeric facts with source attribution, subject to TIGER/Line statistical-use disclaimers",
+            "url": "https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2023/TGRSHP2023_TechDoc.pdf",
+            "attribution": "U.S. Census Bureau, TIGERweb National Parks, Current/BAS27, data as of November 30, 2026.",
+            "shareAlike": false
+          },
+          "note": "Published INTPTLAT/INTPTLON for the named park area (OID 1101845963264), not the centroid fields CENTLAT/CENTLON. This is a statistical internal point, not a validated visitor/check-in anchor. Do not replace the editorial point without point-role and datum review."
+        }
+      ]
     },
     "grand-palace-bangkok": {
       "coordinates": {
@@ -5381,7 +5557,31 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "USGS_GNIS",
+          "featureId": "359508",
+          "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/359508",
+          "crs": "EPSG:4269",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "21.4333333",
+            "longitude": "-157.9666667"
+          },
+          "distanceMetersFromCatalogue": 3515.4,
+          "candidateStatus": "OUTSIDE_TOLERANCE",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Nominal NAD83/WGS84 comparison for screening; no datum transformation applied. GNIS states its coordinates are NAD83 (https://www.usgs.gov/us-board-on-geographic-names/what-geographic-names-information-system-gnis).",
+          "license": {
+            "name": "U.S. Geological Survey National Map data, public domain",
+            "url": "https://www.usgs.gov/science/faqs/information-systems",
+            "attribution": "U.S. Geological Survey, GNIS feature 359508, Oʻahu (Island), Hawaii, coordinate sequence 1.",
+            "shareAlike": false
+          },
+          "note": "Official GNIS Island record, coordinate sequence 1 (Waipahu map), with multiple additional map locations. Nominal distance exceeds 10 m screening threshold. A named island reference point is not necessarily the intended visitor or check-in anchor; no change or promotion."
+        }
+      ]
     },
     "okavango-delta": {
       "coordinates": {
@@ -7530,7 +7730,31 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "HISTORIC_ENGLAND_NHLE",
+          "featureId": "1002061",
+          "url": "https://historicengland.org.uk/listing/the-list/list-entry/1002061",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "51.5082778654",
+            "longitude": "-0.0765164796"
+          },
+          "distanceMetersFromCatalogue": 47,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Original National Grid reference TQ 33585 80570; EPSG:27700 E=533585 N=180570. Converted to EPSG:4326 using PROJ inverse British National Grid then EPSG:1314 OSGB36 to WGS 84 (6), stated operation accuracy 2 m. OSTN15 grid was unavailable. Decimal digits retained for reproducibility, not survey accuracy.",
+          "license": {
+            "name": "Open Government Licence v3.0 (official listing text; maps excluded)",
+            "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+            "attribution": "Historic England, National Heritage List for England, entry 1002061, National Grid Reference.",
+            "shareAlike": false
+          },
+          "note": "Scheduled monument encompasses the fortress complex. The listing reference is not necessarily the tourist entrance or a particular tower."
+        }
+      ]
     },
     "trevi-fountain": {
       "coordinates": {
@@ -8084,7 +8308,31 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "US_CENSUS_TIGERWEB",
+          "featureId": "BAS27_OID_1102215199136",
+          "url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_nat_parks_us.html",
+          "crs": "UNSPECIFIED",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "44.6284133",
+            "longitude": "-110.5243918"
+          },
+          "distanceMetersFromCatalogue": 22857.1,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Not applied. The published BAS27 HTML table does not explicitly identify the datum of its internal-point attributes; distances are nominal comparisons of displayed latitude/longitude. TIGER/Line documentation describes NAD83 for its shapefiles, but this alone does not establish the attribute datum for this table.",
+          "license": {
+            "name": "U.S. Census Bureau federal geographic data; individual numeric facts with source attribution, subject to TIGER/Line statistical-use disclaimers",
+            "url": "https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2023/TGRSHP2023_TechDoc.pdf",
+            "attribution": "U.S. Census Bureau, TIGERweb National Parks, Current/BAS27, data as of November 30, 2026.",
+            "shareAlike": false
+          },
+          "note": "Published INTPTLAT/INTPTLON for the named park area (OID 1102215199136), not the centroid fields CENTLAT/CENTLON. This is a statistical internal point, not a validated visitor/check-in anchor. Do not replace the editorial point without point-role and datum review."
+        }
+      ]
     },
     "yosemite": {
       "coordinates": {
@@ -8111,7 +8359,31 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "US_CENSUS_TIGERWEB",
+          "featureId": "BAS27_OID_1103689899165",
+          "url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_nat_parks_us.html",
+          "crs": "UNSPECIFIED",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "37.8527123",
+            "longitude": "-119.5312997"
+          },
+          "distanceMetersFromCatalogue": 1508.3,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Not applied. The published BAS27 HTML table does not explicitly identify the datum of its internal-point attributes; distances are nominal comparisons of displayed latitude/longitude. TIGER/Line documentation describes NAD83 for its shapefiles, but this alone does not establish the attribute datum for this table.",
+          "license": {
+            "name": "U.S. Census Bureau federal geographic data; individual numeric facts with source attribution, subject to TIGER/Line statistical-use disclaimers",
+            "url": "https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2023/TGRSHP2023_TechDoc.pdf",
+            "attribution": "U.S. Census Bureau, TIGERweb National Parks, Current/BAS27, data as of November 30, 2026.",
+            "shareAlike": false
+          },
+          "note": "Published INTPTLAT/INTPTLON for the named park area (OID 1103689899165), not the centroid fields CENTLAT/CENTLON. This is a statistical internal point, not a validated visitor/check-in anchor. Do not replace the editorial point without point-role and datum review."
+        }
+      ]
     },
     "yosemite-falls": {
       "coordinates": {
@@ -8211,7 +8483,31 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "US_CENSUS_TIGERWEB",
+          "featureId": "BAS27_OID_1101521244623",
+          "url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_nat_parks_us.html",
+          "crs": "UNSPECIFIED",
+          "retrievedAt": "2026-12-16",
+          "coordinates": {
+            "latitude": "37.2982684",
+            "longitude": "-113.0264046"
+          },
+          "distanceMetersFromCatalogue": 12,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinateTransform": "Not applied. The published BAS27 HTML table does not explicitly identify the datum of its internal-point attributes; distances are nominal comparisons of displayed latitude/longitude. TIGER/Line documentation describes NAD83 for its shapefiles, but this alone does not establish the attribute datum for this table.",
+          "license": {
+            "name": "U.S. Census Bureau federal geographic data; individual numeric facts with source attribution, subject to TIGER/Line statistical-use disclaimers",
+            "url": "https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2023/TGRSHP2023_TechDoc.pdf",
+            "attribution": "U.S. Census Bureau, TIGERweb National Parks, Current/BAS27, data as of November 30, 2026.",
+            "shareAlike": false
+          },
+          "note": "Published INTPTLAT/INTPTLON for the named park area (OID 1101521244623), not the centroid fields CENTLAT/CENTLON. This is a statistical internal point, not a validated visitor/check-in anchor. Do not replace the editorial point without point-role and datum review."
+        }
+      ]
     }
   }
 }

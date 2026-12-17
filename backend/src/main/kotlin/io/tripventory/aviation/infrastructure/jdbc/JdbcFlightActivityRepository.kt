@@ -130,6 +130,15 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
         { rs, _ -> mapFlight(rs) }, flightId, userId
     ).firstOrNull()
 
+    override fun scheduledAirportIds(userId: UUID, flightId: UUID): Pair<UUID, UUID>? =
+        jdbc.query(
+            """SELECT f.origin_airport_id, f.destination_airport_id FROM flight_activity f
+               JOIN activity a ON a.id = f.activity_id
+               WHERE f.user_id = ? AND a.user_id = f.user_id AND a.id = ? AND a.deleted_at IS NULL""".trimIndent(),
+            { rs, _ -> rs.getObject("origin_airport_id", UUID::class.java) to rs.getObject("destination_airport_id", UUID::class.java) },
+            userId, flightId
+        ).firstOrNull()
+
     override fun findDateOnlyByCandidate(userId: UUID, providerCode: String, candidateId: String): DateOnlyFlight? =
         jdbc.query(selectDateOnly() + " AND f.provider_code = ? AND f.provider_candidate_id = ?", dateOnlyMapper(userId), userId, providerCode, candidateId).firstOrNull()
 

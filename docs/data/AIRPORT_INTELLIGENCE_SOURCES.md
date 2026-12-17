@@ -64,3 +64,7 @@ Important licensing detail: the pricing page distinguishes ordinary commercial u
 ## Product boundaries
 
 This slice provides a searchable global directory, identity and links, aviation weather when a station report exists, and an optional provider-backed flight board. It does not yet curate terminal maps, airport transfer instructions, lounges, shower/rest facilities, spotting areas, or traveller tips. Those fields require a separate sourced content layer and must not be inferred from airport coordinates alone.
+
+## Annual airport passenger statistics: Eurostat
+
+[Eurostat avia_paoa](https://ec.europa.eu/eurostat/databrowser/view/avia_paoa/default/table), accessed 15 December 2026, annual passengers carried (arrivals and departures, excluding direct transit). Selected and adapted by Tripventory; Eurostat is not responsible for this adaptation. The approved rows, exact reporting identifiers and source snapshot hashes are retained in `scripts/data/eurostat-airport-provenance.tsv`. Commercial reuse is limited to EU, EFTA and official candidate countries subject to [Eurostat's exceptions](https://ec.europa.eu/eurostat/help/copyright-notice). Other passenger figures retain their original sources and scope.

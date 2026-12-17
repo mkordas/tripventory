@@ -169,7 +169,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Audit cross-catalogue data integrity
-        run: python3 scripts/data-doctor.py
+        run: python3 scripts/data-doctor.py --baseline scripts/data/quality-baseline.json
       - name: Validate curated coordinate provenance
         run: python3 scripts/validate-coordinate-provenance.py
       - name: Test static catalogue generators and provenance

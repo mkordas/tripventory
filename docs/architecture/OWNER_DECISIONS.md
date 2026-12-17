@@ -139,3 +139,14 @@ All 20 quiz responses are recorded below: 18 answered and two unanswered. Condit
 - Evidence gate: keep actual rights, privacy/security qualification, device tests, configuration and rollout checks. A code review or merge alone does not satisfy them. Record exact supported capability and evidence in the ticket status; never fabricate sign-off.
 - Owner gate: ask only for a concrete missing decision (rendered art comparison, calibrated rank table, audited collection editions/scoring, real paid plan or GCP budget, unresolved rights/privacy, unapproved Gmail/telemetry changes). Keep unrelated work dispatchable.
 - Rejected scope: do not implement Memory Scan or dispatch TV-886. Keep its ID for history; a new explicit owner decision is needed to reopen.
+
+## Owner decisions — static catalogue audit (2026-12-16, PR #264)
+
+| ID | Binding owner decision | Implementation boundary |
+|---|---|---|
+| OD-52 | Correct incorrect historical aircraft codes; preserve raw codes on recorded flights and never infer ambiguous aircraft types. | Catalogue correction and read-time resolution only; no automatic flight rewrites, invented ICAO designators or false rarity. |
+| OD-53 | Merge overlapping UNESCO and curated attractions only when manually verified to be the identical object. | No automatic or name/proximity-only merges. Distinct components, overlapping footprints and transboundary sides are not identity equivalence; preserve visit history, facets, artwork, set counts and canonical TP. |
+| OD-54 | Resolve reused airline designators by flight date; do not guess if the identity remains ambiguous. | Preserve explicit recorded code and show unresolved code when dates or carrier evidence cannot disambiguate. No default to newest operator. |
+| OD-55 | Retain existing country safety ratings as indicative estimates. | Do not remove ratings or certify them as live official advisories; preserve honest unknowns and distinguish dated advisory information. |
+| OD-56 | Continue all remaining material static-audit corrections in PR #264. | Supersedes earlier close-out scope decision for this PR only; no forced airport or tourist-arrival coverage targets, no duplicated concurrent attraction work, no bypass of CI or visual/identity gates. |
+| OD-57 | Owner accepts the residual data-rights risk for the static catalogue audit. | Owner acceptance is not third-party licence clearance and does not authorize distribution prohibited by source terms. Retain attribution, provenance and any actual external rights constraints. |

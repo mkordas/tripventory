@@ -247,6 +247,7 @@ class ManualFlightServiceTest {
     private class FakeRepository(private val intervals: List<ActivityInterval>) : FlightActivityRepository {
         val saved = mutableListOf<FlightActivity>()
         val dateOnly = mutableListOf<io.tripventory.aviation.domain.DateOnlyFlight>()
+        val routes = mutableMapOf<UUID, Pair<UUID, UUID>>()
         val locked = mutableListOf<UUID>()
         val deletedCandidateIds = mutableSetOf<String>()
         override fun candidateIdUsed(userId: UUID, providerCode: String, candidateId: String) =
@@ -264,7 +265,11 @@ class ManualFlightServiceTest {
         override fun findDateOnlyByCandidate(userId: UUID, providerCode: String, candidateId: String) =
             dateOnly.firstOrNull { it.userId == userId && it.candidateId == candidateId }
         override fun saveDateOnly(flight: io.tripventory.aviation.domain.DateOnlyFlight, originAirportId: UUID, destinationAirportId: UUID, providerCode: String, dataQualityLabel: String) =
-            flight.also { dateOnly += it }
+            flight.also { dateOnly += it; routes[it.id] = originAirportId to destinationAirportId }
+        override fun saveWithAirports(activity: FlightActivity, originAirportId: UUID, destinationAirportId: UUID): FlightActivity =
+            save(activity).also { routes[it.id] = originAirportId to destinationAirportId }
+        override fun scheduledAirportIds(userId: UUID, flightId: UUID): Pair<UUID, UUID>? =
+            routes[flightId]?.takeIf { saved.any { it.id == flightId && it.userId == userId } || dateOnly.any { it.id == flightId && it.userId == userId } }
         override fun save(activity: FlightActivity): FlightActivity = activity.also { saved += it }
         override fun findAllForUser(userId: UUID) = saved.filter { it.userId == userId }
         override fun findByIdForUser(userId: UUID, flightId: UUID) = saved.firstOrNull { it.userId == userId && it.id == flightId }
