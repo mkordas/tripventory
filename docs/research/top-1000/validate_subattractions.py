@@ -24,9 +24,13 @@ def validate_link_points(child, ref, research_point, runtime_point):
         raise ValueError(f"Subattraction pin mismatch: {child} / {ref}")
 
 
+def pending_children(root=ROOT):
+    return sorted(r["child_id"] for r in rows(root / "subattraction-links.tsv")
+                  if r["resolution"] == "PENDING_COMPONENT_REVIEW")
+
+
 def require_published_children(root=ROOT):
-    pending = [r["child_id"] for r in rows(root / "subattraction-links.tsv")
-               if r["resolution"] == "PENDING_COMPONENT_REVIEW"]
+    pending = pending_children(root)
     if pending:
         raise ValueError("Subattractions without a published parent/reference: " + ", ".join(sorted(pending)))
 

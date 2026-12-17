@@ -1,7 +1,10 @@
 """Regression tests for the publication evidence gate."""
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from publication_review import review, require_publication_ready
+from publication_review import (review, complete_review, pending_migrations,
+                                require_publication_ready as require_complete_review)
 from test_generate_collections import row
 
 
@@ -10,7 +13,56 @@ def verified(r):
                 category=r[3], source=r[4], reason="Individually reviewed identity")
 
 
+def completed(report, **overrides):
+    coordinates = dict(shortlist_resolved=report["shortlist_size"], pending_selected_pairs=0,
+                       approved_pairs=0, missing_shortlist=[], selected_identity_conflicts=[],
+                       stale_approvals=[])
+    coordinates.update(overrides.pop("coordinates", {}))
+    return complete_review(report, coordinates, overrides.pop("duplicates", {"pairs": []}),
+                           overrides.pop("children", []), overrides.pop("migrations", []))
+
+
+def require_publication_ready(report):
+    require_complete_review(completed(report))
+
+
 class PublicationReviewTest(unittest.TestCase):
+    def test_partial_review_is_not_a_publication_gate(self):
+        a = row("a", "bridge")
+        with self.assertRaisesRegex(ValueError, "Complete publication review"):
+            require_complete_review(review({"a": a}, {"a": a}, {}, {}, {}, []))
+
+    def test_all_blockers_are_reported_together(self):
+        a = row("a", "", "", source="nomination:editorial")
+        report = review({"a": a}, {"a": a}, {}, {}, {}, [])
+        conflict = dict(left_id="runtime:curated:a", right_id="runtime:unesco:1",
+                        decision="DUPLICATE", scope="runtime", priority="LOW")
+        complete = completed(report, coordinates=dict(missing_shortlist=["a"],
+                            selected_identity_conflicts=["a"], pending_selected_pairs=1,
+                            stale_approvals=[("a", "b")]), duplicates={"pairs": [conflict]},
+                            children=["child"], migrations=["a"])
+        self.assertEqual({
+            "unclassified": 1, "unscored": 1, "editorial_only": 1,
+            "missing_shortlist_coordinates": 1, "selected_identity_conflicts": 1,
+            "pending_selected_pairs": 1, "stale_coordinate_approvals": 1,
+            "duplicate_publication_conflicts": 1, "pending_subattractions": 1,
+            "pending_canonical_migrations": 1,
+        }, complete["publication_blockers"])
+        with self.assertRaisesRegex(ValueError, "pending_canonical_migrations"):
+            require_complete_review(complete)
+
+    def test_pending_migration_ledger_is_validated(self):
+        header = "curated_slug\tunesco_ref\trelation\treason\n"
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "pending-canonical-migrations.tsv"
+            catalogue = {"curated:a": None, "unesco:1": None}
+            path.write_text(header + "a\t1\tRELATED_ONLY\tReviewed hold\n", encoding="utf-8")
+            self.assertEqual(["a"], pending_migrations(root, catalogue))
+            path.write_text(header + "a\t2\tSAME_ENTITY\tUnknown property\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Invalid pending canonical migration"):
+                pending_migrations(root, catalogue)
+
     def test_url_alone_is_not_verified(self):
         a = row("a", "bridge")
         report = review({"a": a}, {"a": a}, {}, {}, {}, [])

@@ -356,9 +356,17 @@ def repository_report(root=ROOT, catalogue_dir=CATALOGUE):
     return report
 
 
+def coordinate_blockers(report):
+    return {key: count for key, count in {
+        "missing_shortlist_coordinates": len(report["missing_shortlist"]),
+        "selected_identity_conflicts": len(report["selected_identity_conflicts"]),
+        "pending_selected_pairs": report["pending_selected_pairs"],
+        "stale_coordinate_approvals": len(report["stale_approvals"]),
+    }.items() if count}
+
+
 def require_ready(report):
-    if (report["missing_shortlist"] or report["selected_identity_conflicts"]
-            or report["pending_selected_pairs"] or report["stale_approvals"]):
+    if coordinate_blockers(report):
         raise ValueError("Coordinate review incomplete; run audit_coordinates.py before publishing")
 
 

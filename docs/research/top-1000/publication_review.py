@@ -5,7 +5,10 @@ from collections import Counter
 import json
 import sys
 
-from audit_coordinates import ROOT, CATALOGUE, load_catalogue, repository_report
+from audit_coordinates import (ROOT, CATALOGUE, load_catalogue, repository_report,
+                               coordinate_blockers, unique_rows)
+from audit_duplicates import repository_audit, publication_conflict
+from validate_subattractions import validate as validate_children, pending_children
 from validate import inspect_shortlist, read_rows, experience_keys, experience_collisions
 
 
@@ -64,19 +67,61 @@ def repository_review(root=ROOT, catalogue_dir=CATALOGUE):
     shortlist = read_rows(root / "shortlist.tsv")
     def load(name):
         return json.loads((root / name).read_text(encoding="utf-8"))
-    return review(pool, shortlist, load_catalogue(catalogue_dir), load("verified-sources.json"),
-                  load("territory-review.json"), load("same-experience-review.json"))
+    catalogue = load_catalogue(catalogue_dir)
+    report = review(pool, shortlist, catalogue, load("verified-sources.json"),
+                    load("territory-review.json"), load("same-experience-review.json"))
+    validate_children(root, catalogue_dir.parent)
+    return complete_review(report, repository_report(root, catalogue_dir),
+                           repository_audit(root, catalogue_dir), pending_children(root),
+                           pending_migrations(root, catalogue))
+
+
+def pending_migrations(root, catalogue):
+    """The reviewed migration ledger is an explicit hold, not an active identity map."""
+    entries = unique_rows(root / "pending-canonical-migrations.tsv", "curated_slug",
+                          ("curated_slug", "unesco_ref", "relation", "reason"))
+    for slug, entry in entries.items():
+        if ("curated:" + slug not in catalogue or "unesco:" + entry["unesco_ref"] not in catalogue
+                or entry["relation"] not in {"SAME_ENTITY", "RELATED_ONLY"} or not entry["reason"]):
+            raise ValueError(f"Invalid pending canonical migration: {slug}")
+    return sorted(entries)
+
+
+def complete_review(report, coordinates, duplicates, children, migrations):
+    """Use the same publication contract for diagnostics and edition generation."""
+    conflicts = [r for r in duplicates["pairs"] if publication_conflict(r)]
+    # Independent source certification is optional. Actual source references,
+    # classification, scores, territory and identity review remain required.
+    counts = {
+        "unclassified": report["shortlist_size"] - report["classified"],
+        "unscored": report["shortlist_size"] - report["scored"],
+        "editorial_only": report["source_counts"].get("editorial_only", 0),
+        "pending_territory_reviews": len(report["pending_territory_reviews"]),
+        "same_experience_collisions": len(report["same_experience_collisions"]),
+        **coordinate_blockers(coordinates),
+        "duplicate_publication_conflicts": len(conflicts),
+        "pending_subattractions": len(children),
+        "pending_canonical_migrations": len(migrations),
+    }
+    return {
+        **report,
+        **{key: coordinates[key] for key in ("shortlist_resolved", "pending_selected_pairs",
+                                             "approved_pairs", "missing_shortlist",
+                                             "selected_identity_conflicts", "stale_approvals")},
+        "duplicate_publication_conflicts": [
+            {"left_id": r["left_id"], "right_id": r["right_id"], "decision": r["decision"],
+             "scope": r["scope"], "priority": r["priority"]} for r in conflicts],
+        "pending_subattractions": children,
+        "pending_canonical_migrations": migrations,
+        "publication_blockers": {key: count for key, count in counts.items() if count},
+    }
 
 
 def require_publication_ready(report):
-    # Owner decision (2026-12-17): independent per-source certification is
-    # optional research metadata, not an edition gate. Source syntax and
-    # catalogue reference existence are still validated; territory and identity
-    # conflicts must be resolved. The edition generator still requires sources.
-    blocked = {field: len(report[field]) for field in (
-        "pending_territory_reviews", "same_experience_collisions") if report[field]}
-    if blocked:
-        raise ValueError(f"Publication territory or identity review incomplete: {blocked}")
+    if "publication_blockers" not in report:
+        raise ValueError("Complete publication review required")
+    if report["publication_blockers"]:
+        raise ValueError(f"Publication review incomplete: {report['publication_blockers']}")
 
 
 def main():
@@ -89,9 +134,6 @@ def main():
         if args.summary:
             output = {key: len(value) if isinstance(value, list) else value
                       for key, value in report.items()}
-            coords = repository_report()
-            output.update({key: coords[key] for key in ("shortlist_resolved", "pending_selected_pairs",
-                                                        "approved_pairs")})
         else:
             output = report
         print(json.dumps(output, indent=2))

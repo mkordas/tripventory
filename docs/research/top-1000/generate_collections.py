@@ -110,7 +110,7 @@ def main():
     if args.edition and not args.output:
         parser.error("--edition requires --output")
     try:
-        errors, _, _, _, _ = inspect_shortlist(ROOT, bool(args.edition))
+        errors, _, _, _, _ = inspect_shortlist(ROOT)
         if errors:
             raise ValueError("; ".join(errors))
         pool = read_rows(ROOT / "candidates.tsv") | read_rows(ROOT / "reserve.tsv")
@@ -118,15 +118,8 @@ def main():
         groups = json.loads((ROOT / "same-experience-review.json").read_text(encoding="utf-8"))
         aliases = experience_keys(pool, groups)
         if args.edition:
-            from audit_coordinates import repository_report, require_ready
             from publication_review import repository_review, require_publication_ready
             require_publication_ready(repository_review())
-            require_ready(repository_report())
-            from audit_duplicates import repository_audit, require_no_high_priority
-            require_no_high_priority(repository_audit())
-            from validate_subattractions import validate as validate_children, require_published_children
-            validate_children()
-            require_published_children()
         definitions = json.loads((ROOT / "collection-definitions.json").read_text(encoding="utf-8"))
         result = build(shortlist.values(), definitions, args.edition, aliases)
         payload = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
