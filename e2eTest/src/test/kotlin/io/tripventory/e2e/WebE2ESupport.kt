@@ -147,6 +147,18 @@ abstract class WebE2ESupport {
             )
             traceStarted = true
         }
+        if ("performance" !in testInfo.tags) {
+            // Weather is incidental to most flows; CI must not depend on Open-Meteo's quota.
+            // Test-specific Page routes take precedence. Performance probes remain unrouted
+            // here because Playwright disables HTTP caching when routing is enabled.
+            context.route("https://api.open-meteo.com/v1/forecast?**") { route ->
+                route.fulfill(Route.FulfillOptions()
+                    .setStatus(200)
+                    .setContentType("application/json")
+                    .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                    .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
+            }
+        }
         page = context.newPage()
         attachBrowserDiagnostics(page, artifacts)
     }

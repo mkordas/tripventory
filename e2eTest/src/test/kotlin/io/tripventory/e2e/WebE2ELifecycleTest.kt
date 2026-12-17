@@ -43,6 +43,13 @@ class WebE2ELifecycleTest {
             val first = openFixture(session, info, "failed")
             try {
                 first.browserPage().evaluate("() => localStorage.setItem('test', 'private')")
+                assertEquals(12.0, requestWeather(first.browserPage()))
+                first.browserPage().route("https://api.open-meteo.com/v1/forecast?**") { route ->
+                    route.fulfill(Route.FulfillOptions().setContentType("application/json")
+                        .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                        .setBody("""{"current":{"temperature_2m":4.0}}"""))
+                }
+                assertEquals(4.0, requestWeather(first.browserPage()))
                 first.bodyFinished(true)
             } finally {
                 first.closeBrowserContext()
@@ -55,6 +62,7 @@ class WebE2ELifecycleTest {
             val second = openFixture(session, info, "passed")
             try {
                 assertEquals(null, second.browserPage().evaluate("() => localStorage.getItem('test')"))
+                assertEquals(12.0, requestWeather(second.browserPage()))
                 second.bodyFinished(false)
             } finally {
                 second.closeBrowserContext()
@@ -86,6 +94,13 @@ class WebE2ELifecycleTest {
             }
         }
     }
+
+    private fun requestWeather(page: Page): Double =
+        (page.evaluate("""async () => {
+            const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=50&longitude=19');
+            if (!response.ok) throw new Error('Weather fixture returned ' + response.status);
+            return (await response.json()).current.temperature_2m;
+        }""") as Number).toDouble()
 
     private fun openFixture(session: BrowserSession, info: TestInfo, name: String): Fixture =
         Fixture(artifacts).also { fixture ->
