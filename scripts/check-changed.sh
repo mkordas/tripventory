@@ -51,6 +51,8 @@ need_wasm=false
 need_e2e_compile=false
 need_digest=false
 need_script_tests=false
+need_local_next_tests=false
+need_ci_failure_tests=false
 need_preflight_tests=false
 need_screenshot_tests=false
 need_web_launcher_tests=false
@@ -69,8 +71,14 @@ while IFS= read -r f; do
     scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh)
       need_digest=true
       ;;
-    scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/ci-workflow-scope.py|scripts/ci-workflow-lint-needed.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/ci-failures.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)
+    scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/ci-workflow-scope.py|scripts/ci-workflow-lint-needed.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)
       need_script_tests=true
+      ;;
+    scripts/ci-failures.sh|scripts/ci-failures.py|scripts/tests/test_ci_failures.py)
+      need_ci_failure_tests=true
+      ;;
+    scripts/next-local.zsh|scripts/tests/test_next_local.py)
+      need_local_next_tests=true
       ;;
     scripts/preflight.sh|scripts/preflight.py|scripts/tests/test_preflight.py)
       need_preflight_tests=true
@@ -182,6 +190,12 @@ if $need_script_tests; then
     steps+=("bash scripts/test-check-changed.sh" "bash scripts/test-wait-ci.sh")
   fi
   steps+=("bash scripts/test-check-pr-body.sh")
+fi
+if ! $digest_already_passed && $need_ci_failure_tests; then
+    steps+=("python3 -m unittest discover -s scripts/tests -p test_ci_failures.py")
+fi
+if ! $digest_already_passed && $need_local_next_tests; then
+    steps+=("python3 -m unittest discover -s scripts/tests -p test_next_local.py")
 fi
 if $need_preflight_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p test_preflight.py")

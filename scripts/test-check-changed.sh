@@ -94,6 +94,13 @@ run_case "screenshot plus backend keeps backend verification" \
   $'python3 -m unittest discover -s scripts/tests -p \'test_pr_screenshot*.py\'\nscripts/check.sh backend' \
   $'scripts/pr-screenshots.py\nbackend/src/main/kotlin/Service.kt'
 
+run_case "local launcher and CI diagnoses use focused script tests" \
+  $'python3 -m unittest discover -s scripts/tests -p test_ci_failures.py\npython3 -m unittest discover -s scripts/tests -p test_next_local.py' \
+  $'scripts/next-local.zsh\nscripts/ci-failures.py'
+
+run_case "local tooling tests are not repeated after digest" \
+  "" $'scripts/tests/test_next_local.py\nscripts/tests/test_ci_failures.py' --digest-already-passed
+
 run_case "preflight tooling runs only its own contract tests" \
   "python3 -m unittest discover -s scripts/tests -p test_preflight.py" \
   $'scripts/preflight.sh\nscripts/preflight.py\nscripts/tests/test_preflight.py'

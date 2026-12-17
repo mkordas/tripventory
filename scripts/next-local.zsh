@@ -1,0 +1,227 @@
+#!/bin/zsh -f
+emulate -L zsh
+unsetopt xtrace
+setopt ERR_EXIT PIPE_FAIL
+umask 077
+launcher="${0:A}"
+export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+repo="$HOME/GitHub/tripventory"
+base="$HOME/Library/Application Support/Tripventory CLI"
+root="$base/worktrees"
+coord="$base/coordination"
+old_root="$HOME/GitHub/tripventory-worktrees"
+jdk="${TRIPVENTORY_JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home}"
+key_file="$HOME/.codex/opencode-go-secret/api-key"
+cli="${TRIPVENTORY_CODEX_BIN:-/opt/homebrew/bin/codex}"
+usage() {
+  print -r -- 'Tripventory: /next med | /next high | /check | /ci <PR> <pełny SHA> | /resume med|high <katalog> | /quit'
+}
+die() { print -ru2 -- "Tripventory: $*"; exit 1; }
+valid_tier() { [[ "$1" == med || "$1" == high ]]; }
+# Shared by the actual Codex invocation and the frozen claim provenance.
+local_effort=medium
+model_for() {
+  case "$1" in
+    med) print -r -- glm-5.3 ;;
+    high) print -r -- gpt-6.2-sol ;;
+    *) return 2 ;;
+  esac
+}
+if (( ! $# )); then
+  usage
+  IFS= read -r 'request?Tripventory> ' || exit 0
+  args=( ${=request} )
+  set -- "${args[@]}"
+fi
+cmd="${1-}"
+tier="${2-}"
+case "$cmd:$#" in
+  /quit:1) exit 0 ;;
+  /check:1) ;;
+  /ci:3)
+    [[ "$2" =~ '^[1-9][0-9]*$' && "$3" =~ '^[a-fA-F0-9]{40}$' ]] || { usage; exit 2; }
+    ;;
+  /next:2|/resume:3) valid_tier "$tier" || { usage; exit 2; } ;;
+  /claim:3)
+    valid_tier "$tier" || exit 2
+    [[ "$3" =~ '^TV-[0-9]+$' ]] || exit 2
+    ;;
+  *) usage; exit 2 ;;
+esac
+repo="${repo:A}"
+base="${base:A}"
+root="${root:A}"
+coord="${coord:A}"
+[[ "$root" == "$HOME/Library/Application Support/Tripventory CLI/worktrees" ]] ||
+  die 'ścieżka worktree nie jest oczekiwanym katalogiem lokalnym.'
+for p in "$repo" "$root" "$coord"; do
+  case "$p" in
+    "$HOME/Library/Mobile Documents/"*|"$HOME/Library/CloudStorage/"*|"$HOME/Desktop/"*|"$HOME/Documents/"*)
+      die 'nie używam katalogu synchronizowanego.' ;;
+  esac
+done
+unset OPEN_PRS_TEXT SKIP_GH BACKLOG_FILE STATUS_DIR
+repo_origin="$(git -C "$repo" remote get-url origin)"
+case "$repo_origin" in
+  https://github.com/mkordas/tripventory.git|https://github.com/mkordas/tripventory|git@github.com:mkordas/tripventory.git) ;;
+  *) die 'origin nie jest repozytorium Tripventory.' ;;
+esac
+# Read the verified scripts from the locally fetched main, never from a dirty checkout.
+if [[ "$cmd" == /ci ]]; then
+  (
+    revision="$(git -C "$repo" rev-parse --verify 'origin/main^{commit}')"
+    scratch="$(mktemp -d "${TMPDIR:-/tmp}/tripventory-ci.XXXXXXXX")"
+    trap 'rm -rf -- "$scratch"' EXIT
+    mkdir "$scratch/scripts"
+    for script in wait-ci.py ci-failures.sh ci-failures.py; do
+      git -C "$repo" show "${revision}:scripts/$script" > "$scratch/scripts/$script"
+    done
+    export GITHUB_REPOSITORY=mkordas/tripventory
+    rc=0
+    python3 -I "$scratch/scripts/wait-ci.py" "$2" --expect-head "${3:l}" --once --summary-only >"$scratch/status" || rc=$?
+    cat "$scratch/status"
+    if (( rc == 1 )); then
+      # The waiter has already established that this PR/head has a red required run.
+      # The reader independently discards changed revisions and leaves the verdict alone.
+      bash "$scratch/scripts/ci-failures.sh" "$2" --expect-head "${3:l}" || true
+    fi
+    exit "$rc"
+  )
+  exit $?
+fi
+[[ "$("$cli" --version 2>/dev/null)" == codex-cli* && -x "$jdk/bin/java" ]] || die 'brak Codex CLI lub JDK 21.'
+export JAVA_HOME="$jdk"
+export PATH="$JAVA_HOME/bin:$PATH"
+if [[ "${GRADLE_OPTS-}" != *org.gradle.workers.max* ]]; then
+  export GRADLE_OPTS="${GRADLE_OPTS:+$GRADLE_OPTS }-Dorg.gradle.workers.max=2"
+fi
+zmodload zsh/system
+mkdir -p -- "$root" "$coord"
+# zsystem flock opens an existing file; append mode creates without truncating.
+: >> "$coord/checkout.lock"
+: >> "$coord/claim.lock"
+if [[ "$cmd" == /claim ]]; then
+  wd="$(pwd -P)"
+  [[ "$wd" == "$root/$tier-"* && "$(git rev-parse --show-toplevel)" == "$wd" ]] ||
+    die 'rezerwacja jest dozwolona tylko we właściwym osobnym katalogu.'
+  [[ -z "$(git status --porcelain)" ]] || die 'katalog ma niezapisane zmiany; nie przełączam gałęzi.'
+  zsystem flock -t 45 -f claim_fd "$coord/claim.lock" || die 'inna sesja jeszcze sprawdza rezerwację; spróbuj ponownie.'
+  selection="$coord/${wd:t}"
+  [[ -f "$selection/ticket" && "$(<"$selection/ticket")" == "$3" ]] ||
+    die 'ticket nie jest przypięty do tego uruchomienia /next.'
+  [[ ! -e "$selection/claim-attempted" ]] || die 'ten przebieg już próbował zarezerwować zadanie.'
+  metadata="$(bash scripts/backlog-item.sh "$3")"
+  printf '%s\n' "$metadata" | grep -Eq '^\*\*[A-Z_]+\*\* · (Med|High) · ' ||
+    die 'ticket nie ma oczekiwanej metryki.'
+  if [[ "$tier" == med ]]; then label='Med'; else label='High'; fi
+  printf '%s\n' "$metadata" | grep -qE "^\*\*[A-Z_]+\*\* · $label · " ||
+    die 'ticket należy do innego poziomu.'
+  runtime="$selection/runtime"
+  [[ -f "$runtime" && -O "$runtime" && ! -L "$runtime" ]] ||
+    die 'brak danych uruchomienia do claimu; zacznij nowe /next.'
+  expected_model="$(model_for "$tier")"
+  [[ "$(<"$runtime")" == "$expected_model $local_effort" ]] ||
+    die 'dane modelu w claimie różnią się od zapisanego uruchomienia.'
+  : > "$selection/claim-attempted"
+  rc=0
+  (
+    unset TRIPVENTORY_CLAIM_SESSION_ID
+    export TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_TIER="$tier"
+    export TRIPVENTORY_CLAIM_MODEL="$expected_model" TRIPVENTORY_CLAIM_REASONING_EFFORT="$local_effort"
+    bash scripts/backlog-item.sh --claim "$3"
+  ) || rc=$?
+  zsystem flock -u "$claim_fd"
+  exit "$rc"
+fi
+file_mode() {
+  if [[ "$OSTYPE" == darwin* ]]; then /usr/bin/stat -f %Lp "$1"
+  else /usr/bin/stat -c %a -- "$1"; fi
+}
+check_go() {
+  [[ -d "${key_file:h}" && -O "${key_file:h}" && ! -L "${key_file:h}" && "$(file_mode "${key_file:h}")" == 700 ]] &&
+  [[ -s "$key_file" && -O "$key_file" && ! -L "$key_file" && "$(file_mode "$key_file")" == 600 ]] ||
+    die 'klucz Go nie jest gotowy. Uruchom codex-go --set-key.'
+  grep -Fqx 'model_provider = "opencode-go"' "$HOME/.codex/go.config.toml" &&
+  grep -Fqx 'base_url = "https://opencode.ai/inference/go/openai/v1"' "$HOME/.codex/config.toml" ||
+    die 'profil Go nie wskazuje na endpoint abonamentu.'
+}
+codex_native() {
+  /usr/bin/env -u OPENAI_API_KEY -u CODEX_API_KEY -u OPENAI_BASE_URL -u OPENCODE_API_KEY "$cli" "$@"
+}
+check_native() {
+  local login
+  login="$(codex_native login status 2>&1)" || die 'brak logowania ChatGPT w Codex CLI.'
+  [[ "$login" == *'Logged in using ChatGPT'* ]] || die 'HIGH wymaga logowania przez ChatGPT, nie klucza API.'
+}
+codex_go_med() {
+  local key
+  IFS= read -r key < "$key_file" || die 'nie można wczytać klucza Go.'
+  [[ "$key" == oc_sk_* && "$key" != *[[:space:]]* ]] || die 'nieprawidłowy format klucza Go.'
+  OPENCODE_API_KEY="$key" "$cli" --profile go --model "$local_model" "$@"
+}
+check_model_access() {
+  if [[ "$cmd" == /check || "$tier" == med ]]; then check_go; fi
+  if [[ "$cmd" == /check || "$tier" == high ]]; then check_native; fi
+}
+if [[ "$cmd" != /resume ]]; then
+  [[ "$(gh api user --jq .login)" == mkordas ]] || die 'GitHub CLI nie działa jako mkordas.'
+  [[ "$(gh api repos/mkordas/tripventory --jq .permissions.push)" == true ]] || die 'brak prawa do publikacji w Tripventory.'
+  zsystem flock -t 45 -f checkout_fd "$coord/checkout.lock" || die 'nie można zająć blokady przygotowania checkoutu.'
+  git -C "$repo" fetch --quiet origin main
+  revision="$(git -C "$repo" rev-parse origin/main)"
+  git -C "$repo" cat-file -e "${revision}:.agents/skills/next/SKILL.md"
+  if [[ "$cmd" == /check ]]; then
+    zsystem flock -u "$checkout_fd"
+    check_model_access
+    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, MED → GLM-5.3 / Go, HIGH → GPT-6.2 Sol / ChatGPT.\n' "$revision"
+    print -r -- "Katalog lokalny: $root"
+    git -C "$repo" status --short --branch
+    exit 0
+  fi
+  worktree="$(mktemp -d "$root/$tier-$(date +%Y%m%d-%H%M%S)-XXXXXXXX")"
+  if ! git -C "$repo" worktree add --quiet --detach "$worktree" "$revision"; then
+    rmdir "$worktree" 2>/dev/null || true
+    die 'nie udało się przygotować worktree.'
+  fi
+  zsystem flock -u "$checkout_fd"
+  selection="$coord/${worktree:t}"
+  mkdir -- "$selection"
+  rc=0
+  (cd "$worktree" && python3 -I scripts/next-packet.py --next "$tier") > "$selection/packet.md" || rc=$?
+  IFS= read -r heading < "$selection/packet.md" || heading=""
+  if (( rc != 0 )) || ! [[ "$heading" =~ '^### (TV-[0-9]+) - ' ]]; then
+    # Nothing has been claimed or modified here. Git still refuses removal if dirty.
+    git -C "$repo" worktree remove -- "$worktree" || true
+    rm -f -- "$selection/packet.md"
+    rmdir -- "$selection"
+    die 'brak rozstrzygniętego zadania; model nie został uruchomiony.'
+  fi
+  ticket="${match[1]}"
+  print -r -- "$ticket" > "$selection/ticket"
+else
+  worktree="${3:A}"
+  [[ "$worktree" == "$root/$tier-"* || ( "$tier" == high && "$worktree" == "$old_root/high-"* ) ]] ||
+    die 'nie jest to katalog tego poziomu utworzony przez launcher.'
+  [[ "$(git -C "$worktree" rev-parse --show-toplevel)" == "$worktree" ]] ||
+    die 'nie ma poprawnego worktree do wznowienia.'
+fi
+cd "$worktree"
+printf '\nTripventory %s | interaktywny Codex | %s\n' "${tier:u}" "$worktree"
+printf 'Wznowienie: tripventory /resume %s %q\n\n' "$tier" "$worktree"
+local_model="$(model_for "$tier")"
+args=(--no-alt-screen --sandbox workspace-write --ask-for-approval on-request --add-dir "$coord" -c "model_reasoning_effort=\"$local_effort\"")
+if [[ "$cmd" == /resume ]]; then
+  args+=(resume --last)
+else
+  prompt="Execute only $ticket ($tier). Read AGENTS.md and .agents/skills/next/SKILL.md. The launcher already selected it: read the bounded packet at ${(q)selection}/packet.md; do not run selection again. After validating scope, claim once with ${(q)launcher} /claim $tier $ticket (the /claim wrapper is mandatory). Stop on any collision or uncertainty. Report selection, claim, tests, review and CI briefly in this interactive session. Do not merge."
+  args+=("$prompt")
+fi
+check_model_access
+if [[ "$cmd" == /next ]]; then
+  print -r -- "$local_model $local_effort" > "$selection/runtime"
+fi
+if [[ "$tier" == med ]]; then
+  codex_go_med "${args[@]}"
+else
+  codex_native --model "$local_model" --disable apps -c 'model_provider="openai"' "${args[@]}"
+fi

@@ -17,4 +17,65 @@ case_ "ui pending"         0 $'## What you can try\nVisual gate: pending (cannot
 case_ "ui explicit"        0 $'## What you can try\nScreenshots: flight-detail mobile\n' "$ui"
 case_ "ui invalid view"    1 $'## What you can try\nScreenshots: unknown-view\n' "$ui"
 case_ "duplicate selector" 1 $'## What you can try\nScreenshots: overview\nScreenshots: flights\n' "$ui"
-rm -rf "$t"; exit $fail
+trap 'rm -rf "$t"' EXIT
+
+# Use real local Git ancestry; no remotes, CI events, or network writes.
+repo="$t/repo"
+mkdir -p "$repo/docs/implementation/status"
+git -C "$repo" init -q -b main || exit 1
+git -C "$repo" config user.name "Body Fixture"
+git -C "$repo" config user.email "fixture@example.invalid"
+git -C "$repo" commit --allow-empty -qm 'base' || exit 1
+fixture_base="$(git -C "$repo" rev-parse HEAD)"
+git -C "$repo" checkout -qb feature || exit 1
+status="$repo/docs/implementation/status/TV-392.md"
+preamble=$'## What you can try\n\nExample change.\n\n'
+claim_block='## Claim metadata
+- agent: `codex`
+- model: `example`
+- tier: `med`
+- reasoning_effort: `medium`
+- session_id: `tv-claim-0123456789abcdef0123456789abcdef`'
+case_history() { # name expected body args...
+  local name="$1" expected="$2" submitted="$3" rc
+  shift 3
+  printf '%s\n' "$submitted" > "$t/b"
+  (cd "$repo" && bash "$root/scripts/check-pr-body.sh" "$t/b" "$@") >"$t/output" 2>&1
+  rc=$?
+  if [ "$rc" = "$expected" ]; then echo "ok   $name"; else
+    echo "FAIL $name: expected $expected got $rc"; cat "$t/output"; fail=1
+  fi
+}
+save_status() {
+  mkdir -p "$(dirname "$status")" || exit 1
+  printf '# TV-392 status\n\n**Status:** %s\n\n%s\n' "$1" "$2" > "$status"
+  git -C "$repo" add "$status"
+}
+save_status "IN_PROGRESS (claimed 2026-12-17)" ""
+git -C "$repo" commit -qm 'chore(workflow): claim TV-392 (TV-392)' || exit 1
+case_history "legacy claim without metadata" 0 "$preamble" "$fixture_base"
+case_history "unattested metadata is not accepted" 1 "$preamble$claim_block" "$fixture_base"
+# Replace the throwaway legacy commit with a real structured claim in this fixture.
+git -C "$repo" reset -q --hard "$fixture_base" || exit 1
+save_status "IN_PROGRESS (claimed 2026-12-17)" "$claim_block"
+git -C "$repo" commit -qm 'chore(workflow): claim TV-392 (TV-392)' -m "$claim_block" || exit 1
+claim_sha="$(git -C "$repo" rev-parse HEAD)"
+case_history "initial structured claim" 0 "$preamble$claim_block" "$fixture_base"
+case_history "missing body metadata" 1 "$preamble" "$fixture_base"
+case_history "changed body metadata" 1 "$preamble${claim_block/example/other}" "$fixture_base"
+case_history "duplicate body metadata" 1 "$preamble$claim_block"$'\n\n'"$claim_block" "$fixture_base"
+case_history "raw session identifier is rejected" 1 "$preamble${claim_block/tv-claim-/raw-session-}" "$fixture_base"
+
+save_status "IMPLEMENTED" "$claim_block"
+git -C "$repo" commit -qm 'implementation' || exit 1
+implementation_sha="$(git -C "$repo" rev-parse HEAD)"
+case_history "implemented claim retains provenance" 0 "$preamble$claim_block" "$fixture_base"
+save_status "IMPLEMENTED" "${claim_block/example/other}"
+git -C "$repo" commit -qm 'accidental provenance edit' || exit 1
+case_history "status metadata no longer matches claim" 1 "$preamble$claim_block" "$fixture_base"
+case_history "explicit event head ignores checkout HEAD" 0 "$preamble$claim_block" "$fixture_base" --head "$implementation_sha"
+
+git -C "$repo" checkout -q --detach "$claim_sha" || exit 1
+git -C "$repo" rm -q "$status" && git -C "$repo" commit -qm 'accidental status removal' || exit 1
+case_history "missing status file on head" 1 "$preamble$claim_block" "$fixture_base"
+exit "$fail"

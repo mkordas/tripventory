@@ -13,8 +13,8 @@
 #                                              (**Status:** IN_PROGRESS), push, open a DRAFT PR. Other sessions then see the
 #                                              ticket as taken (open PR + remote branch). Exits 4 if already claimed.
 #   scripts/backlog-item.sh --claim-metadata TV-xxx   render public claim provenance without claiming.
-# Claim metadata: TRIPVENTORY_CLAIM_{AGENT,MODEL,TIER,REASONING_EFFORT,SESSION_ID}.
-# Only explicitly supplied, non-secret values; unknown is recorded rather than guessed.
+# Claim metadata: TRIPVENTORY_CLAIM_{AGENT,MODEL,TIER,REASONING_EFFORT}.
+# Public labels are allowlisted; the claim generates a separate opaque correlation ID.
 # Optional "· Lanes: lane-a, lane-b" on the status line reserves overlapping write surfaces.
 # Per-ticket docs/implementation/status/TV-xxx.md (**Status:** ...) overrides NEXT_BACKLOG.md so feature PRs
 # never need to edit NEXT_BACKLOG.md. Set SKIP_GH=1 (or OPEN_PRS_TEXT) to skip live `gh pr list`.
@@ -27,11 +27,16 @@ if [ "${1:-}" = "--claim" ]; then
   tid="${2:-}"
   case "$tid" in TV-[0-9]*) ;; *) echo "Usage: backlog-item.sh --claim TV-xxx [branch]" >&2; exit 2 ;; esac
   cd "$root"
+  if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo "Claim requires a clean tracked worktree and index." >&2
+    exit 2
+  fi
   git fetch -q origin main
+  claim_base="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
   # The checkout may still contain the last feature's status. Check the actual claim base.
   base_docs="$(mktemp -d)"
   trap 'rm -rf "$base_docs"' EXIT
-  git archive -o "$base_docs/base.tar" origin/main docs/implementation/NEXT_BACKLOG.md docs/implementation/status
+  git archive -o "$base_docs/base.tar" "$claim_base" docs/implementation/NEXT_BACKLOG.md docs/implementation/status
   tar -xf "$base_docs/base.tar" -C "$base_docs"
   read_base() {
     env -u OPEN_PRS_TEXT SKIP_GH=0 BACKLOG_FILE="$base_docs/docs/implementation/NEXT_BACKLOG.md" \
@@ -55,7 +60,14 @@ if [ "${1:-}" = "--claim" ]; then
     rc=$?
     [ "$rc" = 2 ] || exit "$rc"
   fi
-  if [ "$(git branch --show-current)" != "$branch" ]; then git checkout -q -B "$branch" origin/main; fi
+  if [ "$(git branch --show-current)" = "$branch" ]; then
+    if [ "$(git rev-parse HEAD)" != "$claim_base" ]; then
+      echo "Local claim branch already has a different base; keeping it unchanged." >&2
+      exit 2
+    fi
+  else
+    git switch --quiet -c "$branch" "$claim_base"
+  fi
   mkdir -p "$STATUS_DIR"
   printf '# %s status\n\n**Status:** IN_PROGRESS (claimed %s)\n\n%s\n' "$tid" "$(date -u +%Y-%m-%d)" "$metadata" > "$STATUS_DIR/$tid.md"
   git add "$STATUS_DIR/$tid.md"
@@ -440,14 +452,23 @@ elif cmd == "--claim-metadata":
     if requested and canonical_tier(requested) != tier:
         sys.stderr.write(f"{tid} belongs to {tier}; requested claim tier does not match.\n")
         sys.exit(2)
+    if os.environ.get("TRIPVENTORY_CLAIM_SESSION_ID"):
+        sys.stderr.write("External claim session IDs are not publishable.\n")
+        sys.exit(2)
+    public = {
+        "agent": {"codex", "claude-code", "opencode", "antigravity", "cursor", "pi"},
+        "model": {"glm-5.3", "gpt-6.2-sol", "claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5"},
+        "reasoning_effort": {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"},
+    }
     metadata = {}
-    for key in ("agent", "model", "tier", "reasoning_effort", "session_id"):
+    for key in ("agent", "model", "tier", "reasoning_effort"):
         value = tier if key == "tier" else os.environ.get("TRIPVENTORY_CLAIM_" + key.upper()) or "unknown"
-        # Public, bounded single-line identifiers only. Never echo invalid values.
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/+-]{0,127}", value):
-            sys.stderr.write(f"Invalid public claim metadata field: {key}.\n")
+        if key != "tier" and value != "unknown" and value not in public[key]:
+            sys.stderr.write(f"Unsupported public claim label: {key}.\n")
             sys.exit(2)
         metadata[key] = value
+    from uuid import uuid4
+    metadata["session_id"] = "tv-claim-" + uuid4().hex
     print("## Claim metadata")
     for key, value in metadata.items():
         print(f"- {key}: `{value}`")

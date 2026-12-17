@@ -37,30 +37,30 @@ run_bl() {
     bash "$root/scripts/backlog-item.sh" "${@:2}"
 }
 
-# Claim provenance is rendered from the same authoritative ticket parser, without GitHub writes.
+# Claim provenance is rendered from the authoritative parser, without GitHub writes.
 unset TRIPVENTORY_CLAIM_AGENT TRIPVENTORY_CLAIM_MODEL TRIPVENTORY_CLAIM_TIER \
   TRIPVENTORY_CLAIM_REASONING_EFFORT TRIPVENTORY_CLAIM_SESSION_ID
 metadata="$(run_bl "" --claim-metadata TV-100)"
-[[ "$metadata" == '## Claim metadata
+[[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
 - agent: `unknown`
 - model: `unknown`
 - tier: `low`
-- reasoning_effort: `unknown`
-- session_id: `unknown`' ]]
-metadata="$(TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_MODEL=gpt-example \
-  TRIPVENTORY_CLAIM_TIER=medium TRIPVENTORY_CLAIM_REASONING_EFFORT=high \
-  TRIPVENTORY_CLAIM_SESSION_ID=session-123 run_bl "" --claim-metadata TV-103)"
-[[ "$metadata" == '## Claim metadata
+- reasoning_effort: `unknown`' ]]
+printf '%s\n' "$metadata" | grep -Eq '^- session_id: `tv-claim-[a-f0-9]{32}`$'
+[[ "$metadata" != "$(run_bl "" --claim-metadata TV-100)" ]]
+metadata="$(TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_MODEL=glm-5.3 \
+  TRIPVENTORY_CLAIM_TIER=medium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium run_bl "" --claim-metadata TV-103)"
+[[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
 - agent: `codex`
-- model: `gpt-example`
+- model: `glm-5.3`
 - tier: `med`
-- reasoning_effort: `high`
-- session_id: `session-123`' ]]
-# Reject mismatched tiers, unknown tickets and Markdown/control-character injection.
+- reasoning_effort: `medium`' ]]
 if TRIPVENTORY_CLAIM_TIER=high run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
 if run_bl "" --claim-metadata TV-999; then exit 1; else [ "$?" = 2 ]; fi
 if TRIPVENTORY_CLAIM_AGENT=$'codex\n**Status:** IMPLEMENTED' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
-if TRIPVENTORY_CLAIM_SESSION_ID='https://example.test/?token=secret' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_SESSION_ID='private-opaque-session' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_MODEL='https://private.example/path/opaque' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_MODEL='opaque-credential' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
 
 # 1. Initially only TV-100 is ready.
 r1="$(run_bl "" --ready)"
@@ -236,4 +236,51 @@ cat >>"$tmp/backlog.md" <<'EOF'
 **PLANNED** · Med · S · Depends: TV-111, TV-999
 EOF
 unavailable 2 '' --doctor
+
+# A fetch from another worktree may move origin/main between archive and switch.
+# Run real Git against throwaway repositories and stop before any actual claim writes.
+(
+    real_git="$(command -v git)"
+    claim_repo="$tmp/claim-repo"
+    mkdir -p "$claim_repo/scripts" "$claim_repo/docs/implementation/status" "$tmp/fake-bin"
+    cp "$root/scripts/backlog-item.sh" "$claim_repo/scripts/"
+    printf '### TV-900 - Claim base fixture\n**PLANNED** · Med · S\n' >"$claim_repo/docs/implementation/NEXT_BACKLOG.md"
+    : >"$claim_repo/docs/implementation/status/.keep"
+    "$real_git" init -q --bare "$tmp/claim-origin"
+    "$real_git" init -q -b main "$claim_repo"
+    cd "$claim_repo"
+    "$real_git" remote add origin "$tmp/claim-origin"
+    "$real_git" add .
+    "$real_git" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm base
+    pinned="$("$real_git" rev-parse HEAD)"
+    "$real_git" push -q origin main
+    "$real_git" -c user.name=Fixture -c user.email=fixture@example.invalid commit --allow-empty -qm advance
+    advanced="$("$real_git" rev-parse HEAD)"
+    "$real_git" reset -q --hard "$pinned"
+    cat >"$tmp/fake-bin/git" <<'GIT'
+#!/usr/bin/env bash
+case "$1" in
+archive)
+  "$REAL_GIT" "$@" || exit
+  "$REAL_GIT" update-ref refs/remotes/origin/main "$ADVANCED_SHA"
+  ;;
+switch)
+  # The exact base is at the end of the invocation. No switch, push, or draft.
+  printf '%s\n' "${@: -1}" >"$SWITCH_BASE"
+  exit 79
+  ;;
+*) exec "$REAL_GIT" "$@" ;;
+esac
+GIT
+    printf '#!/usr/bin/env bash\nexit 0\n' >"$tmp/fake-bin/gh"
+    chmod +x "$tmp/fake-bin/"*
+    rc=0
+    env -u OPEN_PRS_TEXT -u SKIP_GH -u BACKLOG_FILE -u STATUS_DIR \
+      REAL_GIT="$real_git" ADVANCED_SHA="$advanced" SWITCH_BASE="$tmp/switch-base" \
+      PATH="$tmp/fake-bin:$PATH" bash scripts/backlog-item.sh --claim TV-900 || rc=$?
+    [[ "$rc" == 79 && "$(<"$tmp/switch-base")" == "$pinned" ]]
+    [[ "$("$real_git" rev-parse origin/main)" == "$advanced" ]]
+    [[ -z "$("$real_git" status --porcelain)" ]]
+)
+
 echo "OK backlog-item self-test passed"
