@@ -227,7 +227,7 @@ Reuse the same local browser run, fixture and setup for tests/captures where pos
 
 ### How to capture screenshots
 
-**Reviewer:** [quick access contract](../architecture/SCREENSHOT_REGISTRY.md#reviewer-quick-path). No vision: mark pending without downloading. CLI: `scripts/screenshots.sh PR`; API/browser: current CI bot comment. V0: skip. One primary attempt + one supported fallback; never poll, build or hunt artifacts to retrieve existing evidence.
+**Reviewer:** [screenshot access contract](../architecture/SCREENSHOT_REGISTRY.md#reviewer-quick-path).
 
 Default: do nothing. The hybrid screenshot workflow maps changed web/shared-Compose UI files to reusable Playwright view groups using [the screenshot registry](../architecture/SCREENSHOT_REGISTRY.md). The review comment is replaced for the current full PR HEAD and frozen selection. Ordinary test diagnostics are never included. No model is used for generation.
 

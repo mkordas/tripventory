@@ -4,13 +4,15 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import struct
 import tempfile
 import unittest
+import zlib
 
 ROOT = Path(__file__).resolve().parents[2]
 HEAD, BASE, REV = "a" * 40, "b" * 40, "c" * 40
 FAKE_GH = r'''#!/usr/bin/env python3
-import base64, json, os, sys
+import base64, json, os, subprocess, sys
 from pathlib import Path
 args = sys.argv[1:]
 state_path = Path(os.environ["FAKE_STATE"])
@@ -38,6 +40,8 @@ if args[:2] == ["run", "download"]:
     else:
         raise SystemExit(2)
     raise SystemExit(0)
+if args == ["auth", "setup-git"]:
+    raise SystemExit(0)
 if args[0] != "api":
     raise SystemExit(2)
 endpoint = next((a for a in args if a.startswith("repos/")), "")
@@ -61,6 +65,10 @@ elif "/contents/scripts/pr-screenshots.py?ref=" in endpoint:
     if state.get("registry_source"):
         source = state["registry_source"].encode()
     print(json.dumps({"encoding": "base64", "type": "file", "size": len(source), "content": base64.b64encode(source).decode()}))
+elif "/contents/PR-" in endpoint:
+    path, ref = endpoint.split("/contents/", 1)[1].split("?ref=", 1)
+    sys.stdout.buffer.write(subprocess.check_output(
+        ["git", "--git-dir", os.environ["FAKE_EVIDENCE_REMOTE"], "show", ref + ":" + path]))
 elif "/contents/scripts/screenshot-views" in endpoint:
     directory = Path(os.environ["FAKE_REGISTRY"]).parent / "screenshot-views"
     manifests = {file.name: file.read_bytes() for file in directory.glob("*.json")}
@@ -99,6 +107,10 @@ elif "/pulls/" in endpoint:
         print(state["pr"]["body"])
     else:
         print(json.dumps(state["pr"]))
+elif "/issues/comments/" in endpoint and "PATCH" not in args:
+    comment_id = int(endpoint.rsplit("/", 1)[-1])
+    comment = next(c for c in state["comments"] if c["id"] == comment_id)
+    print(json.dumps(dict(comment, issue_url="https://api.github.com/repos/owner/repo/issues/42")))
 elif "/issues/" in endpoint and "/comments" in endpoint:
     if "POST" in args or "PATCH" in args:
         body = next(a[5:] for a in args if a.startswith("body="))
@@ -111,7 +123,7 @@ elif "/issues/" in endpoint and "/comments" in endpoint:
         state_path.write_text(json.dumps(state))
         print("{}")
     else:
-        print(json.dumps([state["comments"]]))
+        print(json.dumps([state["comments"]] if "--slurp" in args else state["comments"]))
 else:
     raise SystemExit("unexpected API: " + endpoint)
 '''
@@ -235,6 +247,79 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("trusted request digest", result.stderr)
         self.assertNotIn('"PATCH"', self.log.read_text())
+
+
+    def test_published_png_manifest_locator_and_consumer_round_trip(self):
+        # Actual trusted publisher, real Git objects and PNGs; fake API only.
+        remote = self.root / "evidence.git"
+        subprocess.run(["git", "init", "--bare", "-q", str(remote)], check=True)
+        self.env.update(FAKE_EVIDENCE_REMOTE=str(remote),
+                        GIT_CONFIG_COUNT="1",
+                        GIT_CONFIG_KEY_0=f"url.{remote.as_uri()}.insteadOf",
+                        GIT_CONFIG_VALUE_0="https://github.com/owner/repo.git",
+                        GIT_ALLOW_PROTOCOL="file", XDG_CACHE_HOME=str(self.root / "cache"))
+        self.data["pr"].update(mergeable=False, merge_commit_sha=None)
+        directory = self.command("/screenshots flights mobile")
+        plan = json.loads((directory / "plan.json").read_text())
+        self.assertTrue(plan["views"])
+        pngs = {}
+        def chunk(name, data):
+            return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
+        for index, view in enumerate(plan["views"]):
+            width, height = {"mobile": (390, 844), "desktop": (1440, 1000), "mobile-3x": (1170, 2532)}[plan["viewports"][view]]
+            raw = (b"\x00" + bytes([index % 256, 20, 40]) * width) * height
+            png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+                   + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+            (directory / (view + ".png")).write_bytes(png)
+            pngs[view] = png
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "true"
+        published = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(published.returncode, 0, published.stderr)
+        state = json.loads(self.state.read_text())
+        comment = state["comments"][0]
+        self.assertIn("**Status: Published**", comment["body"])
+        locator = json.loads(subprocess.check_output(
+            ["git", "--git-dir", str(remote), "show", "pr-evidence:PR-42/review.json"]))
+        self.assertEqual(locator, {"schema": 1, "pr": 42, "comment_id": comment["id"]})
+
+        def access(*args):
+            return self.run_script("screenshots.sh", "42", "--repo", "owner/repo",
+                                   "--comment-id", str(locator["comment_id"]), *args)
+        metadata = access("--json")
+        self.assertEqual(metadata.returncode, 0, metadata.stderr + metadata.stdout)
+        manifest = json.loads(metadata.stdout)
+        self.assertEqual(manifest["status"], "ready")
+        self.assertEqual(manifest["metrics"]["metadata_requests"], 2)
+        self.assertEqual(manifest["metrics"]["image_requests"], 0)
+        self.assertEqual(manifest["revision"], HEAD)
+        self.assertEqual({v["id"]: v["sha256"] for v in manifest["views"]},
+                         {view: hashlib.sha256(data).hexdigest() for view, data in pngs.items()})
+        first = access()
+        self.assertEqual(first.returncode, 0, first.stderr + first.stdout)
+        self.assertIn("PUBLICATION=ready ACCESS=ok", first.stdout)
+        self.assertIn("FRESHNESS=current", first.stdout)
+        self.assertIn("metadata_requests=4", first.stdout)
+        self.assertIn(f"image_requests={len(pngs)}", first.stdout)
+        for view, data in pngs.items():
+            cache_path = self.root / "cache/tripventory/screenshots" / hashlib.sha256(data).hexdigest() / "image.png"
+            self.assertEqual(cache_path.read_bytes(), data)
+            self.assertIn(f"{view}\t{cache_path}", first.stdout)
+        second = access()
+        self.assertEqual(second.returncode, 0, second.stderr + second.stdout)
+        self.assertIn(f"cache_hits={len(pngs)}", second.stdout)
+        self.assertIn("metadata_requests=2 image_requests=0 download_bytes=0", second.stdout)
+        self.data = state
+        self.env["GITHUB_RUN_ID"] = "2"
+        self.command()
+        pending = access()
+        self.assertEqual(pending.returncode, 2, pending.stdout)
+        self.assertIn("PUBLICATION=pending ACCESS=none", pending.stdout)
+        previous = access("--previous")
+        self.assertEqual(previous.returncode, 2, previous.stdout)
+        self.assertIn("PREVIOUS=triage-only", previous.stdout)
+        self.assertIn(f"cache_hits={len(pngs)}", previous.stdout)
+        self.assertIn("image_requests=0", previous.stdout)
 
     def test_newer_request_for_same_head_and_selector_supersedes_old_run(self):
         self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]

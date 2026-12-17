@@ -1,9 +1,14 @@
-"""Read-only evidence consumer tests, no network or optional image dependency."""
+"""Read-only evidence consumer tests, no network or mandatory image dependency."""
+import builtins
+from contextlib import redirect_stdout
 import hashlib
 import importlib.util
+import io
 import json
+import os
 from pathlib import Path
 import struct
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -16,6 +21,7 @@ HEAD, REV, COMMIT, KEY, SELECTION = "a" * 40, "b" * 40, "c" * 40, "d" * 16, "e" 
 REPO = "owner/repo"
 PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR" + struct.pack(">II", 390, 844)
 VIEW = {"id": "overview-phone", "viewport": "mobile", "sha256": hashlib.sha256(PNG).hexdigest()}
+COMMENT_ID = 47
 
 
 def fixture():
@@ -27,14 +33,31 @@ def fixture():
     return snapshot, manifest
 
 
-def comment(m, status="Published", login="github-actions[bot]"):
-    return {"user": {"login": login}, "body": "\n".join([
-        "<!-- pr-evidence -->", f"### UI evidence · PR #42 · {HEAD}",
-        f"<!-- pr-screenshot-selection: {SELECTION} -->", f"<!-- pr-screenshot-target: {KEY} -->",
-        f"**Status: {status}**", a.MARKER + json.dumps(m) + " -->"])}
+def comment(m, status="Published", login="github-actions[bot]", previous=False, target=KEY):
+    lines = ["<!-- pr-evidence -->", f"### UI evidence · PR #42 · {HEAD}",
+             f"Selection: {KEY} · [Screenshot run](https://example.invalid)",
+             f"<!-- pr-screenshot-selection: {SELECTION} -->", f"<!-- pr-screenshot-target: {target} -->",
+             "<!-- pr-screenshot-run: 1 -->", a.MARKER + json.dumps(m) + " -->"]
+    if previous:
+        lines.append("**Previous evidence: Published**")
+    lines.append(f"**Status: {status}**")
+    return {"id": COMMENT_ID, "issue_url": f"https://api.github.com/repos/{REPO}/issues/42",
+            "user": {"login": login}, "body": "\n".join(lines)}
+
+
+def current():
+    s, m = fixture()
+    return a.evidence(s, [comment(m)], REPO, 42)
 
 
 class AccessTest(unittest.TestCase):
+    def cli(self, manifest, *args):
+        output = io.StringIO()
+        with patch.object(a, "lookup", return_value=manifest), patch.object(a, "prune_cache"), \
+                patch.object(a.sys, "argv", ["screenshots.sh", "42", "--repo", REPO, *args]), redirect_stdout(output):
+            code = a.main()
+        return code, output.getvalue()
+
     def test_exact_head_selector_and_trusted_comment(self):
         s, m = fixture()
         self.assertEqual(a.evidence(s, [comment(m)], REPO, 42)["status"], "ready")
@@ -53,8 +76,27 @@ class AccessTest(unittest.TestCase):
         m.update(views=[], unmapped=0, commit=None)
         self.assertEqual(a.evidence(s, [comment(m, "No screenshots")], REPO, 42)["status"], "none")
         legacy = comment(m)
-        legacy["body"] = legacy["body"].split(a.MARKER)[0]
+        legacy["body"] = "\n".join(line for line in legacy["body"].splitlines() if not line.startswith(a.MARKER))
         self.assertEqual(a.evidence(s, [legacy], REPO, 42)["status"], "legacy")
+
+    def test_previous_evidence_retains_original_key_and_requires_same_selection(self):
+        s, m = fixture()
+        c = comment(m, "Pending", previous=True, target="f" * 16)
+        p = a.evidence(s, [c], REPO, 42)
+        self.assertEqual(p["status"], "pending")
+        self.assertTrue(p["previous"])
+        self.assertEqual(p["key"], KEY)
+        self.assertEqual(p["revision"], REV)
+        with patch.object(a, "collect") as collect:
+            self.assertEqual(self.cli(p)[0], 2)
+            collect.assert_not_called()
+        with patch.object(a, "collect", return_value=([(VIEW, Path("/tmp/old.png"))], [], 1)):
+            code, out = self.cli(p, "--previous")
+            self.assertEqual(code, 2)
+            self.assertIn("PREVIOUS=triage-only", out)
+            self.assertIn("/tmp/old.png", out)
+        c["body"] = c["body"].replace(f"pr-screenshot-selection: {SELECTION}", "pr-screenshot-selection: " + "f" * 64)
+        self.assertEqual(a.evidence(s, [c], REPO, 42)["status"], "stale")
 
     def test_malformed_and_duplicate_views_rejected(self):
         s, m = fixture()
@@ -65,7 +107,7 @@ class AccessTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             a.evidence(s, [comment(m)], REPO, 42)
 
-    def test_bounded_metadata_calls(self):
+    def test_bounded_metadata_calls_and_direct_comment(self):
         s, m = fixture()
         with patch.object(a, "gh", side_effect=[json.dumps(s), json.dumps([comment(m)])]) as gh:
             self.assertEqual(a.lookup(REPO, 42, 0)["status"], "ready")
@@ -73,6 +115,13 @@ class AccessTest(unittest.TestCase):
         with patch.object(a, "gh", side_effect=[json.dumps(s)] + [json.dumps([{}] * 100)] * 3) as gh:
             self.assertEqual(a.lookup(REPO, 42, 0)["status"], "unavailable")
             self.assertEqual(gh.call_count, 4)
+        with patch.object(a, "gh", side_effect=[json.dumps(s), json.dumps(comment(m))]) as gh:
+            self.assertEqual(a.lookup(REPO, 42, 0, COMMENT_ID)["status"], "ready")
+            self.assertEqual(gh.call_args.args[2], f"issues/comments/{COMMENT_ID}")
+        wrong = dict(comment(m), issue_url=f"https://api.github.com/repos/{REPO}/issues/99")
+        with patch.object(a, "gh", side_effect=[json.dumps(s), json.dumps(wrong)]):
+            with self.assertRaises(ValueError):
+                a.lookup(REPO, 42, 0, COMMENT_ID)
 
     def test_cache_integrity_and_exact_immutable_ref(self):
         _, m = fixture()
@@ -95,6 +144,119 @@ class AccessTest(unittest.TestCase):
                 a.download(REPO, m, VIEW, cache, 0)
             self.assertFalse(path.exists())
             self.assertEqual(list(path.parent.iterdir()), [])
+
+    def test_partial_download_stops_network_and_keeps_later_cache_hits(self):
+        m = current()
+        views = [dict(VIEW, id=name) for name in ("first", "failed", "cached", "cold")]
+        with patch.object(a, "download", side_effect=[(Path("/tmp/first.png"), False),
+                                                       subprocess.TimeoutExpired("gh", 8)]) as download, \
+                patch.object(a, "cached", side_effect=[Path("/tmp/cached.png"), None]):
+            images, missing, hits = a.collect(REPO, m, views, Path("/tmp"), 0)
+        self.assertEqual(download.call_count, 2)
+        self.assertEqual([v["id"] for v, _ in images], ["first", "cached"])
+        self.assertEqual(missing, [("failed", "TimeoutExpired"), ("cold", "not_attempted")])
+        self.assertEqual(hits, 1)
+        with patch.object(a, "collect", return_value=(images, missing, hits)):
+            code, out = self.cli(dict(m, views=views))
+        self.assertEqual(code, 2)
+        self.assertEqual(out.count("PUBLICATION="), 1)
+        self.assertIn("PUBLICATION=ready ACCESS=partial", out)
+        self.assertIn("first\t/tmp/first.png", out)
+        self.assertIn("cached\t/tmp/cached.png", out)
+        self.assertIn("MISSING\tcold\tnot_attempted", out)
+
+    def test_recheck_rejects_changed_head_selector_and_reservation(self):
+        s, m = fixture()
+        original = a.evidence(s, [comment(m)], REPO, 42)
+        for snapshot, c in [(dict(s, body="Screenshots: none"), comment(m)),
+                            (dict(s, head=dict(s["head"], sha="f" * 40)), comment(m)),
+                            (s, comment(m, "Pending")),
+                            (s, dict(comment(m), body=comment(m)["body"].replace("pr-screenshot-run: 1", "pr-screenshot-run: 2")))]:
+            with patch.object(a, "gh", side_effect=[json.dumps(snapshot), json.dumps(c)]):
+                self.assertEqual(a.confirm(REPO, original, 0), "stale")
+        with patch.object(a, "gh", side_effect=subprocess.TimeoutExpired("gh", 8)):
+            self.assertEqual(a.confirm(REPO, original, 0), "unverified")
+        with patch.object(a, "gh", side_effect=[json.dumps(s), json.dumps(comment(m))]):
+            self.assertEqual(a.confirm(REPO, original, 0), "current")
+
+    def test_cli_reports_stale_after_network_and_only_selected_output(self):
+        m = current()
+        def cold(*args):
+            a.METRICS["image_requests"] += 1
+            return [(VIEW, Path("/tmp/original.png"))], [], 0
+        with patch.object(a, "collect", side_effect=cold), patch.object(a, "confirm", return_value="stale"):
+            code, out = self.cli(m)
+            self.assertEqual(code, 2)
+            self.assertIn("ACCESS=triage-only", out)
+            self.assertIn("FRESHNESS=stale", out)
+        with patch.object(a, "collect") as collect:
+            code, out = self.cli(m, "--json")
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(out)["status"], "ready")
+            collect.assert_not_called()
+            self.assertEqual(self.cli(m, "--view", "nonexistent")[0], 2)
+            collect.assert_not_called()
+        real_import = builtins.__import__
+        def without_pillow(name, *args, **kwargs):
+            if name == "PIL":
+                raise ImportError("Pillow unavailable")
+            return real_import(name, *args, **kwargs)
+        with patch("builtins.__import__", side_effect=without_pillow), patch.object(a, "collect") as collect:
+            code, out = self.cli(m, "--preview")
+            self.assertEqual(code, 2)
+            self.assertIn("ImportError", out)
+            collect.assert_not_called()
+
+    def test_cache_ttl_only_removes_expired_known_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            cache = Path(temp)
+            old = cache / ("a" * 64) / "image.png"
+            recent = cache / ("b" * 64) / "image.png"
+            sheet = cache / "previews-v1" / ("c" * 64) / "sheet.png"
+            unrelated = old.parent / "notes.txt"
+            outside = cache / "outside.png"
+            link = old.parent / "other.png"
+            for path in (old, recent, sheet, unrelated, outside):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"data")
+            link.symlink_to(outside)
+            now = 40 * 86400
+            for path in (old, sheet, unrelated, outside):
+                os.utime(path, (0, 0))
+            os.utime(recent, (now, now))
+            a.prune_cache(cache, now)
+            self.assertFalse(old.exists())
+            self.assertFalse(sheet.exists())
+            self.assertTrue(recent.exists())
+            self.assertTrue(unrelated.exists())
+            self.assertTrue(outside.exists())
+            self.assertTrue(link.is_symlink())
+
+    def test_derived_cache_and_selected_variant_if_pillow_present(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Optional Pillow is not installed")
+        with tempfile.TemporaryDirectory() as temp:
+            cache = Path(temp)
+            original = cache / "source.png"
+            Image.new("RGB", (390, 844), "blue").save(original)
+            images = [(VIEW, original)]
+            for sheet in (False, True):
+                paths, hits = a.previews(images, cache, sheet)
+                self.assertEqual(hits, 0)
+                with patch.object(Image.Image, "save", side_effect=AssertionError("unexpected regeneration")):
+                    repeated, hits = a.previews(images, cache, sheet)
+                    self.assertEqual(repeated, paths)
+                    self.assertEqual(hits, 1)
+                with Image.open(paths[0][1]) as image:
+                    self.assertEqual(image.size, (500, 550) if sheet else (390, 844))
+            with patch.object(a, "collect", return_value=(images, [], 1)), \
+                    patch.object(a, "previews", return_value=([("contact-sheet", Path("/tmp/sheet.png"))], 1)):
+                code, out = self.cli(current(), "--contact-sheet")
+                self.assertEqual(code, 0)
+                self.assertIn("/tmp/sheet.png", out)
+                self.assertNotIn(str(original), out)
 
 
 if __name__ == "__main__":

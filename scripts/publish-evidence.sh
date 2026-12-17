@@ -114,6 +114,10 @@ if ((${#views[@]} == 0)); then
   fi
   exit 0
 fi
+# A small mutable locator points API-only reviewers to the existing authoritative
+# comment. It is not evidence; consumers still validate current HEAD/selector/status.
+locator_id="$(comment_id)"
+[[ "$locator_id" =~ ^[1-9][0-9]*$ ]]
 gh auth setup-git
 url="https://github.com/$repo.git"
 git init -q "$work/ev"
@@ -137,6 +141,8 @@ for attempt in 1 2 3 4 5; do
     cp "$dir/$view.png" "$work/ev/$prefix/$view.png"
   done
   cp "$dir/plan.json" "$work/ev/$prefix/plan.json"
+  jq -n --argjson pr "$pr" --argjson comment_id "$locator_id" \
+    '{schema: 1, pr: $pr, comment_id: $comment_id}' > "$work/ev/PR-$pr/review.json"
   jq -n --arg mode "$source_mode" --arg revision "$revision" '{mode: $mode, revision: $revision}' > "$work/ev/$prefix/source.json"
   git -C "$work/ev" add "PR-$pr"
   if ! git -C "$work/ev" diff --cached --quiet; then

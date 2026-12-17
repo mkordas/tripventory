@@ -2,14 +2,13 @@
 
 ## Context
 Read ticket, diff, touched code/tests and relevant sections only:
-- [DOMAIN_RULES](docs/agent/DOMAIN_RULES.md): identity/facets/evidence/propagation/flight/city, history/privacy, rarity/TP, engineering.
-- [PRODUCT_PRINCIPLES](docs/architecture/PRODUCT_PRINCIPLES.md): platform §2, dates §3, consistency §4, premium UI §5.
-- [TEST_STRATEGY](docs/testing/TEST_STRATEGY.md): risk-based tests/review; visual gate.
-- [CONTEXT_DIGEST](docs/agent/CONTEXT_DIGEST.md): optional lookup. /next or $next → [skill](.agents/skills/next/SKILL.md), low/med/high (default med).
-Search symbols/ranges; no bulk backlog, catalogue, docs, repeated logs or unchanged evidence. Never guess owner decisions.
+- [DOMAIN_RULES](docs/agent/DOMAIN_RULES.md): history/overlap/privacy → Independent history; Timeline, deletion, privacy and scope. Geo/flight → Canonical entities and facets through Flight and airport policy; City visibility. Achievements → Rarity and TP. Backend/schema/tests → Engineering and testing.
+- [PRODUCT_PRINCIPLES](docs/architecture/PRODUCT_PRINCIPLES.md): UI §3/§5; platform §2; consistency §4. [TEST_STRATEGY](docs/testing/TEST_STRATEGY.md): risk matrix/review; UI visual gate.
+- [CONTEXT_DIGEST](docs/agent/CONTEXT_DIGEST.md): optional. /next or $next → [skill](.agents/skills/next/SKILL.md), low/med/high (default med).
+Search symbols/ranges; widen when evidence is missing. No bulk backlog/catalogue/docs, repeated logs or unchanged evidence. Never guess owner decisions.
 
 ## Screenshots
-V0: skip. V1–V3: CI auto-selects/publishes; review actual current evidence. No vision: mark pending, don't download. CLI: `scripts/screenshots.sh PR`; API/browser: CI bot comment. Need view IDs? `scripts/screenshots.sh --registry FILTER`. [Access contract](docs/architecture/SCREENSHOT_REGISTRY.md#reviewer-quick-path): one primary attempt + one supported fallback; no polling, Base64 in model text, artifact/branch hunts or builds to retrieve CI evidence. Unavailable → pending with actual blocker; continue other work. Review distinct relevant images once; fix/reinspect affected views. Never claim pass without inspection.
+V0: skip. CI captures automatically. Review current evidence: `scripts/screenshots.sh PR` (targeted: `--view ID`), or CI comment via [API/browser access](docs/architecture/SCREENSHOT_REGISTRY.md#reviewer-quick-path). Views: `scripts/screenshots.sh --registry FILTER`. No vision: pending, no downloads. One attempt + one supported fallback; no polling, base64, artifact hunts or rebuilds for evidence. Inspect relevant images once; fix/reinspect. Missing evidence blocks readiness; report blocker and continue.
 
 ## Invariants
 - Kotlin/Gradle Kotlin DSL, shared Compose Android/iOS/Wasm, thin hosts. No Java/TS/Maven/npm product workflows or toolchain/version changes without owner approval; pinned KMP versions. Qualified free dependencies OD-38/47/49/51 require rights/privacy/compatibility evidence.
