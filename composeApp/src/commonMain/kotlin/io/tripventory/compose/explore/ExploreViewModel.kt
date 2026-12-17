@@ -32,7 +32,7 @@ enum class ExploreSheetStop { PEEK, HALF, FULL }
 
 /** Result of tapping a [MapNode] on the Explore map. */
 internal sealed interface ExploreNodeTapOutcome {
-    data class OpenEntity(val id: String) : ExploreNodeTapOutcome
+    data class ShowPreview(val id: String) : ExploreNodeTapOutcome
     data class ShowOverlap(val cluster: MapNode.Cluster) : ExploreNodeTapOutcome
     data object ZoomedCluster : ExploreNodeTapOutcome
 }
@@ -455,13 +455,14 @@ internal class ExploreViewModel(val accountNamespace: String) {
     fun onMapNodeTapped(node: MapNode): ExploreNodeTapOutcome = when (node) {
         is MapNode.Place -> {
             _uiState.value = _uiState.value.copy(selectedPlaceId = node.id, overlapCluster = null)
-            ExploreNodeTapOutcome.OpenEntity(node.id)
+            ExploreNodeTapOutcome.ShowPreview(node.id)
         }
         is MapNode.Cluster -> {
             if (node.isOverlap || camera.integerZoom >= MapCameraState.MAX_ZOOM.toInt()) {
+                val nextPlaceId = nextOverlapSelection(node, _uiState.value.selectedPlaceId)
                 _uiState.value = _uiState.value.copy(
                     overlapCluster = node,
-                    selectedPlaceId = node.topPlaceId,
+                    selectedPlaceId = nextPlaceId,
                     sheetStop = if (_uiState.value.sheetStop == ExploreSheetStop.PEEK) ExploreSheetStop.HALF else _uiState.value.sheetStop,
                 )
                 ExploreNodeTapOutcome.ShowOverlap(node)
@@ -639,6 +640,13 @@ internal class ExploreViewModel(val accountNamespace: String) {
             overlapCluster = validOverlap,
         )
     }
+}
+
+internal fun nextOverlapSelection(cluster: MapNode.Cluster, currentPlaceId: String?): String {
+    val members = cluster.memberIds
+    if (members.isEmpty()) return cluster.topPlaceId
+    val current = members.indexOfFirst { it == currentPlaceId }
+    return if (current < 0) members.first() else members[(current + 1) % members.size]
 }
 
 /**

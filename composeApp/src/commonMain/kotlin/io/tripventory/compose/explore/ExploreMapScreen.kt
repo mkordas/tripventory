@@ -1,7 +1,9 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -50,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -57,6 +62,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
@@ -67,12 +73,18 @@ import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
 import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+private const val SERIAL_COMPONENT_MIN_ZOOM = 10.0
 
 /**
  * Primary map-first Explore experience (`TV-808`):
@@ -361,6 +373,8 @@ internal fun ExploreMapScreen(
                             ExploreInteractiveMapPane(
                                 viewModel = viewModel,
                                 uiState = uiState,
+                                api = api,
+                                active = active,
                                 onOpenEntity = openEntity,
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -400,6 +414,8 @@ internal fun ExploreMapScreen(
                 PhoneExploreSheetLayout(
                     viewModel = viewModel,
                     uiState = uiState,
+                    api = api,
+                    active = active,
                     onOpenEntity = openEntity,
                     onRetryCatalogue = retryLoad,
                 )
@@ -413,6 +429,8 @@ internal fun ExploreMapScreen(
 private fun PhoneExploreSheetLayout(
     viewModel: ExploreViewModel,
     uiState: ExploreUiState,
+    api: TravelDataApi,
+    active: Boolean,
     onOpenEntity: (String) -> Unit,
     onRetryCatalogue: () -> Unit,
 ) {
@@ -431,12 +449,15 @@ private fun PhoneExploreSheetLayout(
         if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.FULL) {
             val mapHeight = when {
                 uiState.sheetStop == ExploreSheetStop.PEEK -> 340.dp
+                uiState.selectedPlaceId != null -> 340.dp
                 uiState.unescoBarVisible -> 152.dp
                 else -> 192.dp
             }
             ExploreInteractiveMapPane(
                 viewModel = viewModel,
                 uiState = uiState,
+                api = api,
+                active = active,
                 onOpenEntity = onOpenEntity,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -582,6 +603,8 @@ private fun PhoneExploreSheetLayout(
 private fun ExploreInteractiveMapPane(
     viewModel: ExploreViewModel,
     uiState: ExploreUiState,
+    api: TravelDataApi,
+    active: Boolean,
     onOpenEntity: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -603,6 +626,30 @@ private fun ExploreInteractiveMapPane(
                 )
             }
         }
+    }
+
+    val selectedPlace = uiState.selectedPlaceId?.let { placeId -> index?.findById(placeId) }
+    var previewDetail by remember { mutableStateOf<EntityDetailDto?>(null) }
+    var previewFailed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(api, active, uiState.selectedPlaceId) {
+        val requestedId = uiState.selectedPlaceId
+        previewDetail = null
+        previewFailed = false
+        if (!active || requestedId == null) return@LaunchedEffect
+
+        cancellableRunCatching { api.entityDetail(requestedId) }
+            .onSuccess { detail ->
+                if (viewModel.uiState.value.selectedPlaceId == requestedId) {
+                    previewDetail = detail
+                    previewFailed = detail == null
+                }
+            }
+            .onFailure {
+                if (viewModel.uiState.value.selectedPlaceId == requestedId) {
+                    previewFailed = true
+                }
+            }
     }
 
     Surface(
@@ -632,7 +679,7 @@ private fun ExploreInteractiveMapPane(
                 onSettled = viewModel::onMapSettled,
                 onTap = { node ->
                     when (val outcome = viewModel.onMapNodeTapped(node)) {
-                        is ExploreNodeTapOutcome.OpenEntity -> onOpenEntity(outcome.id)
+                        is ExploreNodeTapOutcome.ShowPreview -> Unit
                         is ExploreNodeTapOutcome.ShowOverlap, ExploreNodeTapOutcome.ZoomedCluster -> Unit
                     }
                 },
@@ -640,6 +687,62 @@ private fun ExploreInteractiveMapPane(
             )
 
             val compactControls = maxWidth < 520.dp
+            if (selectedPlace != null && selectedPlace.componentCount > 1 &&
+                viewModel.camera.zoom >= SERIAL_COMPONENT_MIN_ZOOM && previewDetail?.geometry != null
+            ) {
+                val componentColor = when (state.inkStateOf(selectedPlace.id)) {
+                    InkState.WANT -> MaterialTheme.colorScheme.tertiary
+                    InkState.INKED, InkState.GO_AGAIN -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                val components = previewDetail?.geometry?.components.orEmpty()
+                Box(Modifier.fillMaxSize()) {
+                    components.forEachIndexed { componentIndex, component ->
+                        val point = GeoPoint(component.latitude, component.longitude)
+                        if (!point.isValid) return@forEachIndexed
+                        val position = viewModel.camera.project(point)
+                        if (position.x < -24f || position.x > viewModel.camera.viewportSize.width + 24f ||
+                            position.y < -24f || position.y > viewModel.camera.viewportSize.height + 24f
+                        ) {
+                            return@forEachIndexed
+                        }
+                        Box(
+                            modifier = Modifier
+                                .offset { IntOffset((position.x - 14f).roundToInt(), (position.y - 14f).roundToInt()) }
+                                .size(28.dp)
+                                .clickable { viewModel.selectPlace(selectedPlace.id) }
+                                .testTag("explore-component-${selectedPlace.id}-$componentIndex")
+                                .semantics {
+                                    contentDescription = "${selectedPlace.name} · " +
+                                        strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, selectedPlace.componentCount)
+                                },
+                        ) {
+                            Canvas(Modifier.fillMaxSize()) {
+                                drawCircle(componentColor.copy(alpha = 0.28f), 12.dp.toPx(), center)
+                                drawCircle(componentColor, 5.dp.toPx(), center, style = Stroke(width = 2.dp.toPx()))
+                            }
+                        }
+                    }
+                }
+            }
+
+            selectedPlace?.let { place ->
+                val distanceKm = previewDistanceKm(viewModel.camera.center, place, uiState.query.bounds)
+                ExplorePlacePreview(
+                    place = place,
+                    detail = previewDetail,
+                    snapshot = uiState.stateSnapshot,
+                    distanceKm = distanceKm,
+                    detailFailed = previewFailed,
+                    onOpen = { onOpenEntity(place.id) },
+                    onClose = { viewModel.selectPlace(null) },
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(6.dp)
+                        .widthIn(max = if (compactControls) maxWidth - 64.dp else 340.dp),
+                )
+            }
+
             val controlsAlignment = if (compactControls) Alignment.BottomEnd else Alignment.TopEnd
             Box(Modifier.align(controlsAlignment).padding(6.dp)) {
                 val controlFace: @Composable (ImageVector, Boolean) -> Unit = { icon, enabled ->

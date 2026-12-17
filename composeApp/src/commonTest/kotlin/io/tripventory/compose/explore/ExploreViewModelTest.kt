@@ -122,6 +122,17 @@ class ExploreViewModelTest {
     )
 
     @Test
+    fun `place tap opens marker preview without opening entity page`() = runTest {
+        val place = MapNode.Place("p-preview", GeoPoint(48.8584, 2.2945))
+        val vm = ExploreViewModel("acct-preview")
+
+        val outcome = vm.onMapNodeTapped(place)
+
+        assertTrue(outcome is ExploreNodeTapOutcome.ShowPreview)
+        assertEquals("p-preview", vm.uiState.value.selectedPlaceId)
+    }
+
+    @Test
     fun `list counts and map counting nodes agree across zooms and ink states`() = runTest {
         val places = basePlaces()
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
@@ -274,6 +285,11 @@ class ExploreViewModelTest {
         val outcome = vm.onMapNodeTapped(cluster)
         assertTrue(outcome is ExploreNodeTapOutcome.ShowOverlap)
         assertEquals(cluster, vm.uiState.value.overlapCluster)
+        assertEquals("p-col-a", vm.uiState.value.selectedPlaceId)
+
+        vm.onMapNodeTapped(cluster)
+        assertEquals("p-col-b", vm.uiState.value.selectedPlaceId)
+        vm.onMapNodeTapped(cluster)
         assertEquals("p-col-a", vm.uiState.value.selectedPlaceId)
 
         vm.dismissOverlap()
