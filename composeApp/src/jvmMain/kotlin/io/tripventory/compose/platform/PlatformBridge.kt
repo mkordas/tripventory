@@ -14,6 +14,8 @@ actual fun platformSetRouteHash(hash: String) {
 // Native apps copy through the Compose clipboard (see FlightDetailPage), not through a browser call.
 actual fun platformCopyText(text: String): Boolean = false
 
+actual suspend fun platformCopyTextConfirmed(text: String): Boolean? = null
+
 actual fun initializePlatformWebBaseUrl(url: String?) = Unit
 
 @androidx.compose.runtime.Composable

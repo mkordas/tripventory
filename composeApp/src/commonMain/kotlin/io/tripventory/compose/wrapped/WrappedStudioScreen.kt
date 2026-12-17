@@ -4,6 +4,8 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +40,9 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
@@ -52,8 +58,9 @@ import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.UiTextPrivacy
+import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.encodePng
-import io.tripventory.compose.platformCopyText
+import io.tripventory.compose.platformCopyTextConfirmed
 import io.tripventory.compose.platformWebBaseUrl
 import io.tripventory.compose.motion.CollectorPreviewContent
 import io.tripventory.compose.motion.collectorFontFamily
@@ -76,6 +83,7 @@ import kotlinx.coroutines.launch
  * Travel Wrapped studio (TV-270): pick the period and the 9:16 or 4:5 format, switch redactions on, browse the cards (buttons, or the
  * arrow keys) and save or share the current one as a PNG. Slides are rebuilt from [input] on every change and never stored.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WrappedStudioScreen(
     input: WrappedInput, api: TravelDataApi, onBack: () -> Unit, initialRange: WrappedRange? = null, initialKind: WrappedSlideKind? = null
@@ -106,7 +114,9 @@ internal fun WrappedStudioScreen(
     var sharedLinkYear by remember { mutableStateOf<Int?>(null) }
     val saveFile = rememberSaveBinaryFile()
     val saveFiles = rememberSaveBinaryFiles()
-    val webBaseUrl = platformWebBaseUrl()
+    val webBaseUrl = sharedSnapshotOrigin(platformWebBaseUrl())
+    val currentShareSelection by rememberUpdatedState(Triple(year, rangeMode, studioTab))
+    var manualShareLink by remember(year, rangeMode, studioTab) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
@@ -275,57 +285,70 @@ internal fun WrappedStudioScreen(
                 message = if (ok) strings.text(UiTextWrapped.SAVED_ALL, files.size) else strings.text(UiTextWrapped.SAVE_FAILED)
             }
             fun copyLink() {
-                if (linkBusy) return
+                if (linkBusy || webBaseUrl == null || rangeMode) return
+                val requestedYear = year
+                val openSelection = Triple(requestedYear, false, WrappedStudioTab.CARDS)
                 linkBusy = true
                 message = null
+                manualShareLink = null
                 scope.launch {
-                    val settings = runCatching { api.getPrivacySettings() }.getOrElse {
-                        message = strings.text(UiTextPrivacy.LOAD_FAILED)
+                    try {
+                        val settings = cancellableRunCatching { api.getPrivacySettings() }.getOrElse {
+                            if (currentShareSelection == openSelection) message = strings.text(UiTextPrivacy.LOAD_FAILED)
+                            return@launch
+                        }
+                        if (currentShareSelection != openSelection) return@launch
+                        val scopeSetting = settings.scopes.firstOrNull { it.scope == PrivacyScopeDto.WRAPPED_SUMMARY }
+                        if (scopeSetting?.visibility != PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT) {
+                            sharedSnapshot = null
+                            message = strings.text(UiTextPrivacy.LINK_ONLY_ME)
+                            return@launch
+                        }
+                        val reusableSnapshot = sharedSnapshot?.takeIf { snapshot ->
+                            sharedLinkYear == requestedYear && settings.activeSnapshots.any { it.id == snapshot.snapshot.id }
+                        }
+                        val shareToken = reusableSnapshot?.shareToken ?: cancellableRunCatching {
+                            api.createWrappedStudioSnapshot(
+                                CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY, year = requestedYear)
+                            )
+                        }.getOrNull()?.also { created ->
+                            sharedSnapshot = created
+                            sharedLinkYear = requestedYear
+                        }?.shareToken
+                        if (currentShareSelection != openSelection) return@launch
+                        val link = shareToken?.let { sharedSnapshotLink(webBaseUrl, it) }
+                        if (link == null) {
+                            message = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
+                        } else {
+                            val copied = platformCopyTextConfirmed(link) ?:
+                                runCatching { clipboard.setText(AnnotatedString(link)); true }.getOrDefault(false)
+                            if (currentShareSelection == openSelection) {
+                                if (!copied) manualShareLink = link
+                                message = strings.text(if (copied) UiTextPrivacy.LINK_COPIED else UiTextPrivacy.COPY_LINK_FAILED)
+                            }
+                        }
+                    } finally {
                         linkBusy = false
-                        return@launch
                     }
-                    val scopeSetting = settings.scopes.firstOrNull { it.scope == PrivacyScopeDto.WRAPPED_SUMMARY }
-                    if (scopeSetting?.visibility != PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT) {
-                        message = strings.text(UiTextPrivacy.LINK_ONLY_ME)
-                        linkBusy = false
-                        return@launch
-                    }
-                    val reusableSnapshot = sharedSnapshot?.takeIf { snapshot ->
-                        sharedLinkYear == year && settings.activeSnapshots.any { it.id == snapshot.snapshot.id }
-                    }
-                    val shareToken = reusableSnapshot?.shareToken ?: runCatching {
-                        api.createRedactedSnapshot(
-                            CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY, year = year)
-                        )
-                    }.getOrNull()?.also { created ->
-                        sharedSnapshot = created
-                        sharedLinkYear = year
-                    }?.shareToken
-                    val link = shareToken?.let { sharedSnapshotLink(webBaseUrl, it) }
-                    if (link == null) {
-                        message = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
-                    } else {
-                        val copied = platformCopyText(link) ||
-                            runCatching { clipboard.setText(AnnotatedString(link)); true }.getOrDefault(false)
-                        message = strings.text(if (copied) UiTextPrivacy.LINK_COPIED else UiTextPrivacy.COPY_LINK_FAILED)
-                    }
-                    linkBusy = false
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { save(false) }, modifier = Modifier.testTag("wrapped-save")) { Text(strings.text(UiTextWrapped.SAVE)) }
-                    OutlinedButton(onClick = { save(true) }, modifier = Modifier.testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (webBaseUrl != null && !rangeMode) {
-                        OutlinedButton(
-                            onClick = { copyLink() },
-                            enabled = !linkBusy,
-                            modifier = Modifier.testTag("wrapped-copy-link")
-                        ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
-                    }
-                    OutlinedButton(onClick = { saveAll() }, modifier = Modifier.testTag("wrapped-save-all")) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { save(false) }, modifier = Modifier.testTag("wrapped-save")) { Text(strings.text(UiTextWrapped.SAVE)) }
+                OutlinedButton(onClick = { save(true) }, modifier = Modifier.testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
+                OutlinedButton(onClick = { saveAll() }, modifier = Modifier.testTag("wrapped-save-all")) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
+            }
+            if (webBaseUrl != null && !rangeMode) {
+                OutlinedButton(
+                    onClick = { copyLink() },
+                    enabled = !linkBusy,
+                    modifier = Modifier.testTag("wrapped-copy-link")
+                ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
+                manualShareLink?.let { link ->
+                    OutlinedTextField(
+                        value = link, onValueChange = {}, readOnly = true, singleLine = true,
+                        label = { Text(strings.text(UiTextPrivacy.COPY_LINK)) },
+                        modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).testTag("wrapped-share-link-fallback"),
+                    )
                 }
             }
             if (slide.rings.isNotEmpty()) {
@@ -336,7 +359,10 @@ internal fun WrappedStudioScreen(
                     message = if (ok) strings.text(UiTextWrapped.SAVED, name) else strings.text(UiTextWrapped.SAVE_FAILED)
                 }, modifier = Modifier.testTag("wrapped-save-emblem")) { Text(strings.text(UiTextWrapped.WORLDMARK_SAVE_EMBLEM)) }
             }
-            message?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("wrapped-message")) }
+            message?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("wrapped-message").semantics { liveRegion = LiveRegionMode.Polite })
+            }
         }
     }
 }

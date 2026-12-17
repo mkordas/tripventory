@@ -16,7 +16,11 @@ class SharedSnapshotRenderTest {
     fun `shared snapshot link uses a single web origin`() {
         assertEquals("https://tripventory.app/#/s/tvs_snap_token", sharedSnapshotLink("https://tripventory.app", "tvs_snap_token"))
         assertEquals("https://tripventory.app/#/s/tvs_snap_token", sharedSnapshotLink("https://tripventory.app/", "tvs_snap_token"))
-        assertNull(sharedSnapshotLink(null, "tvs_snap_token"))
+        assertEquals("http://127.0.0.1:8080/#/s/tvs_snap_token", sharedSnapshotLink("http://127.0.0.1:8080", "tvs_snap_token"))
+        for (invalid in listOf(null, "https:", "javascript:alert(1)", "https://example.com@attacker.test",
+                "https://tripventory.app/private", "https://tripventory.app/#x", "http://tripventory.app", "https://example.com:99999")) {
+            assertNull(sharedSnapshotLink(invalid, "tvs_snap_token"), "Invalid origin: $invalid")
+        }
     }
 
     @Test

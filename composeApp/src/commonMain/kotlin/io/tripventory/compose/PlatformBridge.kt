@@ -66,3 +66,6 @@ expect fun platformWebBaseUrl(): String?
 
 /** Supplies a native host's build-config web origin; empty and null values keep PNG sharing only. */
 expect fun initializePlatformWebBaseUrl(url: String?)
+
+/** Browser-confirmed clipboard write; null means use the native Compose clipboard. */
+expect suspend fun platformCopyTextConfirmed(text: String): Boolean?

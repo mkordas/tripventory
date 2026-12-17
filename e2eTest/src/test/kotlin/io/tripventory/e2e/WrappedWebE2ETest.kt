@@ -18,54 +18,74 @@ class WrappedWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `wrapped studio copies a share link only after explicit privacy opt in`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        setWrappedPrivacy("ONLY_ME")
         page.navigate("$webBaseUrl/#/achievements")
-        page.getByText("Create Travel Wrapped").clickCompose()
+        page.locator("#wrapped-open").clickCompose()
         page.locator("#wrapped-copy-link").scrollComposeIntoView()
 
         var snapshotRequests = 0
         page.onRequest { request ->
-            if (request.url().endsWith("/api/v1/privacy/snapshots") && request.method() == "POST") snapshotRequests++
+            if (request.url().endsWith("/api/v1/privacy/snapshots/wrapped-studio") && request.method() == "POST") snapshotRequests++
         }
         page.locator("#wrapped-copy-link").clickCompose()
         page.getByText("Wrapped is Only me.", Page.GetByTextOptions().setExact(false)).waitFor()
         assertEquals(0, snapshotRequests, "ONLY_ME must never create a snapshot link")
+        page.locator("#wrapped-message").scrollComposeIntoView()
+        captureEvidence("wrapped-studio-share-only-me-wide")
 
-        val privacyRequest = HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/privacy/scopes/WRAPPED_SUMMARY"))
-            .header("Content-Type", "application/json")
-            .PUT(HttpRequest.BodyPublishers.ofString("""{"visibility":"SHARE_LINK_SNAPSHOT"}"""))
-            .build()
-        val privacyResponse = HttpClient.newHttpClient().send(privacyRequest, HttpResponse.BodyHandlers.ofString())
-        assertEquals(200, privacyResponse.statusCode(), "Explicit Wrapped share opt-in must succeed: ${privacyResponse.body()}")
+        setWrappedPrivacy("SHARE_LINK_SNAPSHOT")
 
-        page.evaluate(
-            """() => {
-                window.__wrappedCopiedLink = '';
-                Object.defineProperty(navigator, 'clipboard', {
-                    configurable: true,
-                    value: {
-                        writeText: text => {
-                            window.__wrappedCopiedLink = text;
-                            return Promise.resolve();
+        try {
+            page.evaluate(
+                """() => {
+                    window.__wrappedCopiedLink = '';
+                    window.__wrappedClipboardAllowed = false;
+                    Object.defineProperty(navigator, 'clipboard', {
+                        configurable: true,
+                        value: {
+                            writeText: text => {
+                                if (!window.__wrappedClipboardAllowed) return Promise.reject(new Error('test denied'));
+                                window.__wrappedCopiedLink = text;
+                                return Promise.resolve();
+                            }
                         }
-                    }
-                });
-            }"""
-        )
-        val created = page.waitForResponse(
-            { response -> response.url().endsWith("/api/v1/privacy/snapshots") && response.request().method() == "POST" },
-            { page.locator("#wrapped-copy-link").clickCompose() }
-        )
-        assertTrue(created.ok(), "Creating a consented Wrapped snapshot must succeed")
-        val tokenMatch = Pattern.compile("\"shareToken\"\\s*:\\s*\"([^\"]+)\"").matcher(created.text())
-        assertTrue(tokenMatch.find(), "Snapshot response must contain a share token: ${created.text()}")
-        val token = tokenMatch.group(1)
+                    });
+                }"""
+            )
+            val created = page.waitForResponse(
+                { response -> response.url().endsWith("/api/v1/privacy/snapshots/wrapped-studio") && response.request().method() == "POST" },
+                { page.locator("#wrapped-copy-link").clickCompose() }
+            )
+            assertTrue(created.ok(), "Creating a consented Wrapped snapshot must succeed")
+            val tokenMatch = Pattern.compile("\"shareToken\"\\s*:\\s*\"([^\"]+)\"").matcher(created.text())
+            assertTrue(tokenMatch.find(), "Snapshot response must contain a share token")
+            val token = tokenMatch.group(1)
 
-        page.getByText("Link copied", Page.GetByTextOptions().setExact(true)).waitFor()
-        val copiedLink = page.evaluate("() => window.__wrappedCopiedLink") as? String
-        assertEquals("$webBaseUrl/#/s/$token", copiedLink, "The studio must copy the public TV-376 page link")
+            page.locator("#wrapped-share-link-fallback").waitFor()
+            page.getByText("Could not copy the link.", Page.GetByTextOptions().setExact(true)).waitFor()
+            assertEquals("", page.evaluate("() => window.__wrappedCopiedLink"))
+            page.evaluate("() => { window.__wrappedClipboardAllowed = true; }")
+            page.locator("#wrapped-copy-link").clickCompose()
+            page.getByText("Link copied", Page.GetByTextOptions().setExact(true)).waitFor()
+            assertEquals(1, snapshotRequests, "Retry after clipboard denial must reuse the active snapshot")
+            val copiedLink = page.evaluate("() => window.__wrappedCopiedLink") as? String
+            assertTrue(copiedLink == "$webBaseUrl/#/s/$token", "The studio must copy the public TV-376 page link")
 
-        page.navigate(requireNotNull(copiedLink))
-        page.locator("#shared-snapshot-card").waitFor()
+            page.navigate(requireNotNull(copiedLink))
+            page.locator("#shared-snapshot-card").waitFor()
+        } finally {
+            setWrappedPrivacy("ONLY_ME")
+        }
+    }
+
+    private fun setWrappedPrivacy(visibility: String) {
+        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/privacy/scopes/WRAPPED_SUMMARY"))
+            .timeout(java.time.Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .PUT(HttpRequest.BodyPublishers.ofString("""{"visibility":"$visibility"}"""))
+            .build()
+        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding())
+        assertEquals(200, response.statusCode(), "Privacy fixture must change Wrapped visibility")
     }
 
     @Test

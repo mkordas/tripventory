@@ -1,5 +1,6 @@
 package io.tripventory.privacy.infrastructure.jdbc
 
+import io.tripventory.common.UserTimelineLock
 import io.tripventory.privacy.domain.PrivacyScopeRecord
 import io.tripventory.privacy.domain.RedactedSnapshotRecord
 import io.tripventory.shared.api.PrivacyScopeDto
@@ -12,6 +13,7 @@ import java.time.Instant
 import java.util.UUID
 
 interface PrivacyRepository {
+    fun lockSnapshotConsent(userId: UUID)
     fun findScopes(userId: UUID): List<PrivacyScopeRecord>
     fun findScope(userId: UUID, scope: PrivacyScopeDto): PrivacyScopeRecord?
     fun upsertScope(userId: UUID, scope: PrivacyScopeDto, visibility: PrivacyVisibilityDto, updatedAt: Instant)
@@ -24,8 +26,10 @@ interface PrivacyRepository {
 
 @Repository
 class JdbcPrivacyRepository(
-    private val jdbc: JdbcTemplate
+    private val jdbc: JdbcTemplate,
+    private val timelineLock: UserTimelineLock
 ) : PrivacyRepository {
+    override fun lockSnapshotConsent(userId: UUID) = timelineLock.lock(userId)
 
     override fun findScopes(userId: UUID): List<PrivacyScopeRecord> =
         jdbc.query(

@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import io.tripventory.android.BuildConfig
 import io.tripventory.compose.App
+import io.tripventory.compose.initializePlatformWebBaseUrl
 import io.tripventory.compose.AndroidVoiceInput
 import io.tripventory.compose.platform.initAndroidOfflineStorage
 import io.tripventory.compose.platformGoogleAuthProvider

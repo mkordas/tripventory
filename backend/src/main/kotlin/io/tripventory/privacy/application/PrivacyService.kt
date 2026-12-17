@@ -1,6 +1,7 @@
 package io.tripventory.privacy.application
 
 import io.tripventory.achievements.application.AchievementService
+import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.dashboard.application.OverviewStatsService
 import io.tripventory.privacy.domain.RedactedSnapshotGuard
@@ -142,6 +143,7 @@ class PrivacyService(
                 "Scope ${scope.name} is strictly locked to ONLY_ME and cannot be shared."
             )
         }
+        repository.lockSnapshotConsent(userId)
         val now = clock.instant()
         repository.upsertScope(userId, scope, visibility, now)
         if (visibility == PrivacyVisibilityDto.ONLY_ME) {
@@ -155,7 +157,8 @@ class PrivacyService(
         userId: UUID,
         request: CreateRedactedSnapshotRequestDto,
         timeZoneId: String? = null,
-        acceptLanguage: String? = null
+        acceptLanguage: String? = null,
+        requireExistingConsent: Boolean = false
     ): CreatedRedactedSnapshotDto {
         val scope = request.scope
         if (!scope.supportsRedactedSnapshotLinks) {
@@ -177,10 +180,13 @@ class PrivacyService(
             }
         }
 
+        // Rechecking under the same lock as updateScope prevents a stale Studio click from re-enabling sharing.
+        repository.lockSnapshotConsent(userId)
         val now = clock.instant()
-        // Scopes default to ONLY_ME; pressing Share explicitly opts this aggregate scope into SHARE_LINK_SNAPSHOT.
+        // Settings' explicit Share retains its existing opt-in behavior.
         // The user can later switch it back to ONLY_ME in Settings to revoke all active links for this scope.
         if (effectiveVisibility(userId, scope) != PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT) {
+            if (requireExistingConsent) throw ConflictException("Turn on sharing for this scope in Privacy settings first.")
             repository.upsertScope(userId, scope, PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT, now)
         }
         val generatedDate = now.atZone(ZoneOffset.UTC).toLocalDate().toString()
