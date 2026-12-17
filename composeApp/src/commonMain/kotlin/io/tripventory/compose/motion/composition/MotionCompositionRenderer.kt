@@ -64,6 +64,7 @@ internal class MotionCompositionRenderer(
     private val canvas = Rect(Offset.Zero, Size(format.width.toFloat(), format.height.toFloat()))
     private val safeArea = MotionSafeArea.REELS_V1.bounds(canvas.size)
     private val textLayouts = mutableMapOf<Pair<String, String>, MotionCompositionText>()
+    private val worldMapHeight = canvas.width / WorldMapProjection.ASPECT_RATIO
     private val mapTexts = mutableMapOf<Triple<String, String, String>, MotionCompositionText>()
     private val shapes = mutableMapOf<Pair<String, String>, MotionCompositionGeometry>()
 
@@ -72,6 +73,7 @@ internal class MotionCompositionRenderer(
             val text = when (val item = content[sceneId to node.id]) {
                 is CompositionContent.Text -> item.transcript
                 is CompositionContent.Progress -> item.transcript
+                is CompositionContent.FlagLabel -> item.spans.joinToString("") { it.text }
                 else -> null
             }
             if (text != null) add(MotionTranscriptLine(sceneId, node.id, text))
@@ -230,7 +232,7 @@ internal class MotionCompositionRenderer(
             value.countries.map { MotionMapCountry(it) },
             fitToCountries = false,
         )
-        drawMapFrame(MotionMapModel.frame(spec, WorldMapData.rings, 1000, canvas.width, canvas.height, 28f), box)
+        drawMapFrame(MotionMapModel.frame(spec, WorldMapData.rings, 1000, canvas.width, worldMapHeight, 28f), box)
     }
 
     private fun DrawScope.drawRouteMap(
@@ -253,7 +255,7 @@ internal class MotionCompositionRenderer(
             routes,
             fitToCountries = false,
         )
-        val base = MotionMapModel.frame(spec, WorldMapData.rings, 1000, canvas.width, canvas.height, 28f)
+        val base = MotionMapModel.frame(spec, WorldMapData.rings, 1000, canvas.width, worldMapHeight, 28f)
         val traces = value.routes.map { route ->
             MotionMapModel.trace(route.toRoute(), routeProgress(route, localFrame, reducedMotion))
         }
@@ -264,8 +266,8 @@ internal class MotionCompositionRenderer(
 
     private fun DrawScope.drawMapFrame(frame: MotionMapFrame, box: Rect, extras: DrawScope.() -> Unit = {}) {
         clipRect(box.left, box.top, box.right, box.bottom) {
-            translate(box.left, box.top) {
-                val mapScale = box.width / canvas.width
+            val mapScale = minOf(box.width / canvas.width, box.height / worldMapHeight)
+            translate(box.center.x - canvas.width * mapScale / 2f, box.center.y - worldMapHeight * mapScale / 2f) {
                 scale(mapScale, mapScale, Offset.Zero) {
                     drawMotionMap(
                         frame,
@@ -276,6 +278,7 @@ internal class MotionCompositionRenderer(
                             MotionColor.ACCENT.resolve(),
                             MotionColor.INK.resolve(),
                         ),
+                        viewportWidth = canvas.width,
                     )
                     frame.labels.forEach { label ->
                         val labelBox = Rect(label.x, label.y, label.x + label.width, label.y + label.height)
@@ -303,19 +306,21 @@ internal class MotionCompositionRenderer(
         localFrame: Int,
         reducedMotion: Boolean,
     ) {
-        val baseHeight = canvas.width / WorldMapProjection.ASPECT_RATIO
         fun screen(x: Float, y: Float) = Offset(
             x * canvas.width * frame.viewport.zoom + frame.viewport.translateX,
-            y * baseHeight * frame.viewport.zoom + frame.viewport.translateY,
+            y * worldMapHeight * frame.viewport.zoom + frame.viewport.translateY,
         )
         for (route in routes) {
             val progress = routeProgress(route, localFrame, reducedMotion)
             if (progress <= 0 || progress >= 1000) continue
-            val points = MotionMapModel.trace(route.toRoute(), progress).strokes.flatten()
-            if (points.size < 2) continue
-            val point = screen(points.last().first, points.last().second)
-            val previous = screen(points[points.size - 2].first, points[points.size - 2].second)
-            val angle = atan2(point.y - previous.y, point.x - previous.x)
+            val points = MotionMapModel.trace(route.toRoute(), progress).strokes.lastOrNull() ?: continue
+            val endpoint = points.lastOrNull() ?: continue
+            val preceding = (points.lastIndex - 1 downTo 0).firstNotNullOfOrNull { index ->
+                points[index].takeIf { it != endpoint }
+            } ?: continue
+            val point = screen(endpoint.first, endpoint.second)
+            val previous = screen(preceding.first, preceding.second)
+            val angle = motionAircraftHeading(previous, point)
             val size = 12f
             withTransform({ rotate(angle, point) }) {
                 drawPath(Path().apply {
@@ -400,8 +405,8 @@ internal class MotionCompositionRenderer(
     ) {
         val resolved = content.getValue(sceneId to nodeId) as CompositionContent.FlagLabel
         drawRoundRect(MotionColor.SURFACE.resolve(), box.topLeft, box.size, CornerRadius(box.minDimension * 0.12f))
-        val flagBox = Rect(box.left, box.top, box.left + box.height, box.bottom)
-        clipRect(flagBox) { resolved.vector.draw(this, flagBox) }
+        val flagBox = Rect(box.left, box.top, box.left + minOf(box.height, box.width * 0.4f), box.bottom)
+        clipRect(flagBox.left, flagBox.top, flagBox.right, flagBox.bottom) { resolved.vector.draw(this, flagBox) }
         val textBox = Rect(flagBox.right, box.top, box.right, box.bottom)
         val layout = textLayouts.getOrPut(sceneId to nodeId) {
             MotionCompositionText(resolved.spans, textBox, env, MotionColor.INK.resolve(), MotionColor.ACCENT.resolve())
@@ -417,6 +422,9 @@ internal class MotionCompositionRenderer(
         layout.draw(this, 1f)
     }
 }
+
+internal fun motionAircraftHeading(previous: Offset, point: Offset): Float =
+    (atan2(point.y - previous.y, point.x - previous.x) * (180.0 / PI)).toFloat()
 
 private fun MotionRankedRoute.toRoute() = MotionMapRoute(
     id,

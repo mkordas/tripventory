@@ -6,6 +6,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
@@ -87,6 +88,14 @@ class MotionCompositionRendererTest {
     }
 
     @Test
+    fun `aircraft tangent uses degrees in screen coordinates`() {
+        assertEquals(0f, motionAircraftHeading(Offset.Zero, Offset(1f, 0f)), 0.001f)
+        assertEquals(90f, motionAircraftHeading(Offset.Zero, Offset(0f, 1f)), 0.001f)
+        assertEquals(-90f, motionAircraftHeading(Offset.Zero, Offset(0f, -1f)), 0.001f)
+        assertEquals(180f, motionAircraftHeading(Offset.Zero, Offset(-1f, 0f)), 0.001f)
+    }
+
+    @Test
     fun `editorial example reflows in every supported locale and output format`() {
         for (format in MotionFormat.entries) {
             for (locale in MotionLimits.locales) {
@@ -130,9 +139,9 @@ class MotionCompositionRendererTest {
         val registry = MotionCompositionRegistry(
             mapOf("flag" to MotionVectorAsset(MotionAssetKind.FLAG) { box -> drawRect(Color.White, box.topLeft, box.size) }),
         )
-        val renderer = assertIs<MotionCompositionPreparation.Ready>(registry.prepare(decode(script), env, snapshot(script))).renderer
+        val renderer = assertIs<MotionCompositionPreparation.Ready>(registry.prepare(decode(script, MotionCompositionBindings(assets = registry.assetBindings)), env, snapshot(script))).renderer
         val start = draw(renderer, 0).pixels()
-        val end = draw(renderer, 600).pixels()
+        val end = draw(renderer, renderer.totalFrames - 1).pixels()
         val reduced = draw(renderer, 0, reduced = true).pixels()
 
         assertTrue(start.any { it != 0 })

@@ -165,12 +165,12 @@ internal class MotionCompositionValidator(
         }
         is MotionNodeContent.MapBackground -> {
             checkCountries(content.countries, "$path.countries")
-            16L
+            16
         }
         is MotionNodeContent.RankedRouteMap -> {
             checkCountries(content.countries, "$path.countries")
             checkRoutes(content.routes, sceneFrames, "$path.routes")
-            64L
+            64
         }
         is MotionNodeContent.RankBadge -> {
             inRange(content.rank, 1..999, "$path.rank")
