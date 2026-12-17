@@ -56,7 +56,7 @@ class WasmCacheKeyTest(unittest.TestCase):
         for path in ("composeApp/src/commonMain/App.kt", "composeApp/src/commonMain/composeResources/files/a.svg",
                      "shared/src/commonMain/Domain.kt", "gradle/libs.versions.toml", "gradle.properties",
                      "settings.gradle.kts", "backend/build.gradle.kts", "e2eTest/build.gradle.kts",
-                     "kotlin-js-store/yarn.lock", "unknown-build-input.txt",
+                     "kotlin-js-store/wasm/yarn.lock", "unknown-build-input.txt",
                      "composeApp/src/wasmJsMain/resources/index.html", "shared/src/wasmJsMain/Wasm.kt",
                      "composeApp/src/newMain/Future.kt", "androidApp/build.gradle.kts",
                      ".github/workflows/ci.yml", ".github/workflows/new.yml",
@@ -88,6 +88,56 @@ class WasmCacheKeyTest(unittest.TestCase):
         before = self.key()
         self.write("composeApp/src/commonMain/App.kt", "uncommitted")
         self.assertEqual(before, self.key())
+
+
+class WasmDistributionTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.dist = self.root / "dist"
+        self.dist.mkdir()
+        self.marker = self.root / "manifest.json"
+        for name in ("index.html", "composeApp.js", "app.wasm", "assets/a.bin"):
+            path = self.dist / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(name.encode())
+        self.marker.write_bytes(self.run_script("--manifest", self.dist).stdout)
+        self.assertEqual(0, self.verify().returncode)
+
+    def run_script(self, *args):
+        return subprocess.run([sys.executable, str(SCRIPT), *map(str, args)], capture_output=True)
+
+    def verify(self):
+        return self.run_script("--verify", self.dist, self.marker)
+
+    def test_exact_content_and_file_set_required(self):
+        asset = self.dist / "assets/a.bin"
+        original = asset.read_bytes()
+        asset.write_bytes(b"corrupt")
+        self.assertNotEqual(0, self.verify().returncode)
+        asset.unlink()
+        self.assertNotEqual(0, self.verify().returncode)
+        asset.write_bytes(original)
+        extra = self.dist / "extra.txt"
+        extra.touch()
+        self.assertNotEqual(0, self.verify().returncode)
+        extra.unlink()
+        self.assertEqual(0, self.verify().returncode)
+
+    def test_missing_manifest_and_incomplete_distribution_fail(self):
+        self.marker.unlink()
+        self.assertNotEqual(0, self.verify().returncode)
+        for name in ("index.html", "composeApp.js", "app.wasm"):
+            path = self.dist / name
+            original = path.read_bytes()
+            path.write_bytes(b"")
+            self.assertNotEqual(0, self.run_script("--manifest", self.dist).returncode)
+            path.write_bytes(original)
+
+    def test_symlink_is_rejected(self):
+        (self.dist / "alias").symlink_to(self.dist / "app.wasm")
+        self.assertNotEqual(0, self.run_script("--manifest", self.dist).returncode)
 
 
 if __name__ == "__main__":

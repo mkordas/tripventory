@@ -478,9 +478,10 @@ jobs:
         shell: bash
         run: |
           python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py
+          python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py
           inputs="$(python3 scripts/ci-wasm-cache-key.py)"
           runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
-          printf 'key=ci-production-wasm-v4-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
+          printf 'key=ci-production-wasm-v5-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
       - name: Restore exact production Wasm distribution
         id: wasm-cache
         uses: actions/cache/restore@v5
@@ -488,6 +489,7 @@ jobs:
           path: |
             composeApp/build/dist/wasmJs/productionExecutable/
             composeApp/build/ci-wasm-cache-key.txt
+            composeApp/build/ci-wasm-manifest.json
           key: ${{ steps.wasm-key.outputs.key }}
       - name: Verify restored Wasm distribution
         id: wasm-reuse
@@ -498,13 +500,17 @@ jobs:
         run: |
           dist=composeApp/build/dist/wasmJs/productionExecutable
           marker=composeApp/build/ci-wasm-cache-key.txt
+          manifest=composeApp/build/ci-wasm-manifest.json
           reuse=false
-          if [[ "$CACHE_HIT" == true && -f "$marker" && -s "$dist/index.html" ]] &&
+          if [[ "$CACHE_HIT" == true && -f "$marker" && -f "$manifest" ]] &&
              [[ "$(cat "$marker")" == "$EXPECTED_KEY" ]] &&
-             [[ -n "$(find "$dist" -type f -name '*.wasm' -size +0c -print -quit)" ]]; then
+             python3 scripts/ci-wasm-cache-key.py --verify "$dist" "$manifest"; then
             reuse=true
           else
-            rm -rf "$dist" "$marker"
+            if [[ "$CACHE_HIT" == true ]]; then
+              echo "::warning::Invalid immutable Wasm cache entry; rebuilding from source."
+            fi
+            rm -rf "$dist" "$marker" "$manifest"
           fi
           printf 'reuse=%s\n' "$reuse" >> "$GITHUB_OUTPUT"
       - name: Build backend JAR and production Compose Wasm distribution
@@ -514,15 +520,14 @@ jobs:
           WASM_REUSE: ${{ steps.wasm-reuse.outputs.reuse }}
           EXPECTED_KEY: ${{ steps.wasm-key.outputs.key }}
         run: |
-          # Test classes are compiled in verify-browser, not consumed from this job.
           tasks=(:backend:bootJar)
           scope=()
           if [[ "$WASM_REUSE" == true ]]; then
             scope+=(-Ptripventory.backendOnly=true)
           else
-            # Keep the canonical full Kotlin target graph. The paired benchmark
-            # found that the experimental web-only graph changed delivered bytes.
-            tasks+=(:composeApp:wasmJsBrowserDistribution)
+            # Preserve the original invocation and full target graph on cache miss.
+            # Omitting E2E classes did not pass the strict paired byte comparison.
+            tasks+=(:e2eTest:testClasses :composeApp:wasmJsBrowserDistribution)
           fi
           SECONDS=0
           # Retain Yarn package downloads across source changes without restoring node_modules.
@@ -530,12 +535,17 @@ jobs:
           ./gradlew --stacktrace "${scope[@]}" "${tasks[@]}"
           printf 'Production Wasm cache reused: %s; Gradle build: %ss\n' "$WASM_REUSE" "$SECONDS" >> "$GITHUB_STEP_SUMMARY"
           dist=composeApp/build/dist/wasmJs/productionExecutable
-          test -s "$dist/index.html"
-          test -n "$(find "$dist" -type f -name '*.wasm' -size +0c -print -quit)"
+          manifest=composeApp/build/ci-wasm-manifest.json
           cacheable=false
-          if [[ "$WASM_REUSE" != true ]] && git diff --quiet HEAD --; then
-            printf '%s\n' "$EXPECTED_KEY" > composeApp/build/ci-wasm-cache-key.txt
-            cacheable=true
+          if [[ "$WASM_REUSE" == true ]]; then
+            # The backend-only build must not modify the exact restored distribution.
+            python3 scripts/ci-wasm-cache-key.py --verify "$dist" "$manifest"
+          else
+            python3 scripts/ci-wasm-cache-key.py --manifest "$dist" > "$manifest"
+            if git diff --quiet HEAD --; then
+              printf '%s\n' "$EXPECTED_KEY" > composeApp/build/ci-wasm-cache-key.txt
+              cacheable=true
+            fi
           fi
           printf 'cacheable=%s\n' "$cacheable" >> "$GITHUB_OUTPUT"
       - name: Save production Wasm distribution from main
@@ -545,6 +555,7 @@ jobs:
           path: |
             composeApp/build/dist/wasmJs/productionExecutable/
             composeApp/build/ci-wasm-cache-key.txt
+            composeApp/build/ci-wasm-manifest.json
           key: ${{ steps.wasm-key.outputs.key }}
       - name: Record exact production bundle revision
         run: |
