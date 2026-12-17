@@ -1,10 +1,4 @@
 {
-  "herodium": {
-    "status": "PENDING",
-    "countries": "ISR",
-    "reason": "Named feature is in the West Bank; reconcile staging attribution with the product territory policy without implying sovereignty or changing runtime visits.",
-    "source": "https://whc.unesco.org/en/tentativelists/6951"
-  },
   "kourion-ancient-theatre": {
     "status": "PENDING",
     "countries": "CYP",
