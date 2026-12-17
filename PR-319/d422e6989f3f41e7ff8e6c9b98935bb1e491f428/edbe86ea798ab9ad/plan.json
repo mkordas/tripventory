@@ -1,0 +1,18 @@
+{
+  "pr": 319,
+  "head": "d422e6989f3f41e7ff8e6c9b98935bb1e491f428",
+  "revision": "d422e6989f3f41e7ff8e6c9b98935bb1e491f428",
+  "spec": "discovery-road",
+  "views": [
+    "flight-open-jaw-prompt-wide",
+    "flight-open-jaw-draft-phone",
+    "road-gpx-preview-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-open-jaw-prompt-wide": "desktop",
+    "flight-open-jaw-draft-phone": "mobile",
+    "road-gpx-preview-phone": "mobile"
+  },
+  "key": "edbe86ea798ab9ad"
+}
