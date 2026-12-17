@@ -183,7 +183,14 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                     Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_NOTE))
                 }
             },
-            confirmButton = { TextButton(onClick = { selected = null }) { Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_CLOSE)) } },
+            confirmButton = {
+                TextButton(
+                    onClick = { selected = null },
+                    modifier = Modifier.testTag("candidate-preview-detail-close"),
+                ) {
+                    Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_CLOSE))
+                }
+            },
             modifier = Modifier.testTag("candidate-preview-detail"),
         )
     }

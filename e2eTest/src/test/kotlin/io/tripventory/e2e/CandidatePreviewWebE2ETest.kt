@@ -45,7 +45,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         assertEquals(0, details.getByText("Log visit").count())
         assertEquals(0, details.getByText("Want").count())
         captureEvidence("candidate-preview-detail-phone")
-        details.getByText("Close").clickCompose()
+        page.locator("#candidate-preview-detail-close").clickCompose()
         details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
     }
 
