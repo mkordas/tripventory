@@ -120,6 +120,8 @@ internal class MotionCompositionValidator(
         }
         if (errors.size == before && before < MotionLimits.MAX_ERRORS) {
             val placed = MotionCompositionLayout.resolve(scene, script.format, path, ::error)
+            val paths = scene.nodes.mapIndexed { index, node -> node.id to "$path.nodes[$index].content" }.toMap()
+            checkAnimationWindows(placed, 0, scene.frames, scene.frames, paths)
             val start = lastEnd - scene.transitionFrames
             lastEnd = start + scene.frames
             placedScenes += MotionPlacedCompositionScene(scene, start, lastEnd, placed, scene.tracks.groupBy { it.nodeId })
@@ -192,6 +194,9 @@ internal class MotionCompositionValidator(
             checkCounter(content.right, sceneFrames, "$path.right")
             content.equalityKey?.let {
                 if (!MotionFactLimits.keyPattern.matches(it)) error("$path.equalityKey", MotionErrorCode.INVALID_HEADLINE_KEY)
+                if (content.left.amount != content.right.amount || content.left.unit != content.right.unit) {
+                    error("$path.equalityKey", MotionErrorCode.OUT_OF_RANGE, "equality requires equal amounts and units")
+                }
             }
             8
         }
@@ -203,6 +208,42 @@ internal class MotionCompositionValidator(
             }
             checkLiteral(content.label, "$path.label")
             10
+        }
+    }
+
+    private fun checkAnimationWindows(
+        placed: List<MotionPlacedNode>,
+        parentStart: Int,
+        parentEnd: Int,
+        sceneFrames: Int,
+        paths: Map<String, String>,
+    ) {
+        for (item in placed) {
+            val node = item.node
+            val start = maxOf(parentStart, node.startFrame)
+            val end = minOf(parentEnd, node.endFrame ?: sceneFrames)
+            val path = paths.getValue(node.id)
+            fun checkWindow(first: Int, duration: Int, field: String) {
+                if (first < start || first.toLong() + duration >= end) {
+                    error(field, MotionErrorCode.INVALID_INTERVAL, "animation must begin and finish while its node is visible")
+                }
+            }
+            when (val value = node.content) {
+                is MotionNodeContent.Counter -> checkWindow(value.value.startFrame, value.value.durationFrames, path)
+                is MotionNodeContent.Comparison -> {
+                    checkWindow(value.left.startFrame, value.left.durationFrames, "$path.left")
+                    checkWindow(value.right.startFrame, value.right.durationFrames, "$path.right")
+                }
+                is MotionNodeContent.RankedRouteMap -> value.routes.forEachIndexed { index, route ->
+                    // A zero-duration route may be complete before the map appears, or deliberately
+                    // absent from this scene (startFrame == sceneFrames).
+                    if (route.durationFrames > 0) {
+                        checkWindow(route.startFrame, route.durationFrames, "$path.routes[$index]")
+                    }
+                }
+                else -> Unit
+            }
+            checkAnimationWindows(item.children, start, end, sceneFrames, paths)
         }
     }
 

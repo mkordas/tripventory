@@ -71,4 +71,39 @@ class MotionAuthoringPackTest {
             }
         }
     }
+
+    @Test
+    fun terminalFrameMustFitAncestorsAndCannotAssertFalseEquality() {
+        val example = packDirectory.resolve("editorial.motion.json").readText()
+        val source = assertIs<MotionDocumentResult.Composition>(MotionScriptDecoder.decodeVersioned(example)).script
+        val group = MotionNode("outer", MotionNodeContent.Group(), placement = MotionPlacement(1000, 1000), endFrame = 100)
+        val counter = MotionNode(
+            "count", MotionNodeContent.Counter(MotionCounterValue(200, 50, 50)),
+            parentId = group.id, placement = MotionPlacement(500, 300),
+        )
+        fun decode(nodes: List<MotionNode>) = MotionScriptDecoder.decodeVersioned(
+            MotionCanonical.toCanonicalJson(source.copy(scenes = listOf(MotionCompositionScene("fixture", 600, nodes = nodes)))),
+        )
+        val terminal = assertIs<MotionDocumentResult.Failure>(decode(listOf(group, counter)))
+        assertTrue(terminal.errors.any { it.code == MotionErrorCode.INVALID_INTERVAL && it.path.endsWith(".content") })
+        assertIs<MotionDocumentResult.Composition>(decode(listOf(group.copy(endFrame = 101), counter)))
+
+        val route = MotionRankedRoute(
+            id = "route", rank = 1, distanceKm = 100, originLabel = "Origin", destinationLabel = "Destination",
+            origin = MotionGeoCoordinate(0, 0), destination = MotionGeoCoordinate(0, 1_000_000),
+            startFrame = 50, durationFrames = 50,
+        )
+        val map = counter.copy(content = MotionNodeContent.RankedRouteMap(listOf("FR"), listOf(route)))
+        val incompleteRoute = assertIs<MotionDocumentResult.Failure>(decode(listOf(group, map)))
+        assertTrue(incompleteRoute.errors.any { it.path.endsWith(".routes[0]") && it.code == MotionErrorCode.INVALID_INTERVAL })
+        assertIs<MotionDocumentResult.Composition>(decode(listOf(group.copy(endFrame = 101), map)))
+
+        val falseEqual = counter.copy(
+            parentId = null, content = MotionNodeContent.Comparison(
+                MotionCounterValue(100, 1, 59, "km"), MotionCounterValue(200, 1, 59, "km"), "motion.compare.tie",
+            ),
+        )
+        val invalidTie = assertIs<MotionDocumentResult.Failure>(decode(listOf(falseEqual)))
+        assertTrue(invalidTie.errors.any { it.path.endsWith(".equalityKey") })
+    }
 }

@@ -130,9 +130,10 @@ internal class MotionCompositionRegistry(
                         listOf(ResolvedMotionSpan("#${value.rank}", MotionTextStyle.EMPHASIS))
                     )
                     is MotionNodeContent.StatCard -> CompositionContent.Text(
-                        listOf(
-                            ResolvedMotionSpan(value.label, MotionTextStyle.BODY),
+                        listOfNotNull(
+                            ResolvedMotionSpan("${value.label} · ", MotionTextStyle.BODY),
                             ResolvedMotionSpan(display(value.value, value.unit), MotionTextStyle.EMPHASIS),
+                            value.method?.let { ResolvedMotionSpan(" · $it", MotionTextStyle.BODY) },
                         )
                     )
                     is MotionNodeContent.Counter -> CompositionContent.Text(
@@ -143,14 +144,7 @@ internal class MotionCompositionRegistry(
                             env.text.resolve(it, script.locale)
                                 ?: return MotionCompositionPreparation.Unsupported(path, "Localization key is unavailable")
                         }
-                        CompositionContent.Text(
-                            listOf(
-                                ResolvedMotionSpan(display(value.left.amount, value.left.unit), MotionTextStyle.EMPHASIS),
-                                ResolvedMotionSpan(" / ", MotionTextStyle.BODY),
-                                ResolvedMotionSpan(display(value.right.amount, value.right.unit), MotionTextStyle.EMPHASIS),
-                                equality?.let { ResolvedMotionSpan(" · $it", MotionTextStyle.BODY) },
-                            ).filterNotNull()
-                        )
+                        CompositionContent.Comparison(equality)
                     }
                     is MotionNodeContent.FlagLabel -> {
                         val asset = assets[value.assetId]?.takeIf { assetBindings[value.assetId] == MotionAssetKind.FLAG }
@@ -183,6 +177,7 @@ internal sealed interface CompositionContent {
     data class Text(val spans: List<ResolvedMotionSpan>) : CompositionContent {
         val transcript: String = spans.joinToString("") { it.text }
     }
+    data class Comparison(val equality: String?) : CompositionContent
     data class Progress(val fraction: Float?, val transcript: String) : CompositionContent
     data class Asset(val vector: MotionVectorAsset) : CompositionContent
     data class FlagLabel(val vector: MotionVectorAsset, val spans: List<ResolvedMotionSpan>) : CompositionContent

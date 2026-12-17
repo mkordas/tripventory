@@ -109,6 +109,16 @@ class MotionCompositionRendererTest {
     }
 
     @Test
+    fun `comparison bars encode the shared numeric scale`() {
+        val value = MotionNodeContent.Comparison(
+            MotionCounterValue(20, 0, 10, "km"), MotionCounterValue(80, 0, 10, "km"),
+        )
+        assertEquals(0.125f to 0.5f, comparisonBarFractions(value, 5, false))
+        assertEquals(0.25f to 1f, comparisonBarFractions(value, 10, false))
+        assertEquals(0.25f to 1f, comparisonBarFractions(value, 0, true))
+    }
+
+    @Test
     fun `editorial example reflows in every supported locale and output format`() {
         for (format in MotionFormat.entries) {
             for (locale in MotionLimits.locales) {
@@ -202,7 +212,7 @@ class MotionCompositionRendererTest {
                 assertContentEquals(live.getValue(frame), raster.render(frame, width = width, height = height).pixels())
             }
             assertFalse(live.getValue(60).contentEquals(live.getValue(150)), "Routes should move")
-            assertEquals("Two routes, one question.", renderer.transcriptAt(0).first().text)
+            assertEquals("Two routes, one question.", renderer.transcriptAt(45).first().text)
             assertEquals("Tripventory · synthetic demonstration", renderer.transcriptAt(2699).last().text)
             assertContentEquals(draw(renderer, 2699).pixels(), draw(renderer, 2699, reduced = true).pixels())
         }
@@ -220,6 +230,9 @@ class MotionCompositionRendererTest {
         for (format in MotionFormat.entries) {
             val renderer = prepare(source.copy(format = format))
             assertEquals(2700, renderer.totalFrames)
+            assertEquals("405 km", renderer.transcriptAt(90).single { it.nodeId == "counter_10" }.text)
+            assertEquals("Quillon to Rivane · 811 km · great-circle", renderer.transcriptAt(90).single { it.nodeId == "stat_10" }.text)
+            assertEquals("5671 km / 1890 km", renderer.transcriptAt(1170).single { it.nodeId == "comparison" }.text)
             assertEquals("9452 km / 9452 km · Tie", renderer.transcriptAt(1290).single { it.nodeId == "comparison" }.text)
             assertEquals("Tripventory · synthetic demonstration", renderer.transcriptAt(2699).last().text)
             val raster = MotionCompositionRasterizer(renderer)

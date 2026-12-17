@@ -73,18 +73,25 @@ internal class MotionCompositionRenderer(
     private val shapes = mutableMapOf<Pair<String, String>, MotionCompositionGeometry>()
 
     fun transcriptAt(frame: Int, reducedMotion: Boolean = false): List<MotionTranscriptLine> = buildList {
-        fun append(sceneId: String, node: MotionFrameNode) {
-            val text = when (val item = content[sceneId to node.id]) {
-                is CompositionContent.Text -> item.transcript
-                is CompositionContent.Progress -> item.transcript
-                is CompositionContent.FlagLabel -> item.spans.joinToString("") { it.text }
-                else -> null
+        fun append(scene: MotionCompositionFrame, node: MotionFrameNode) {
+            if (node.fraction(MotionTrackProperty.OPACITY) <= 0f || node.fraction(MotionTrackProperty.REVEAL) <= 0f) return
+            val key = scene.sceneId to node.id
+            val localFrame = scene.timing.localFrame
+            val text = when (val value = node.content) {
+                is MotionNodeContent.Counter -> formatMotionCount(value.value, localFrame, reducedMotion)
+                is MotionNodeContent.Comparison -> comparisonText(key, value, localFrame, reducedMotion)
+                else -> when (val item = content[key]) {
+                    is CompositionContent.Text -> item.transcript
+                    is CompositionContent.Progress -> item.transcript
+                    is CompositionContent.FlagLabel -> item.spans.joinToString("") { it.text }
+                    else -> null
+                }
             }
-            if (text != null) add(MotionTranscriptLine(sceneId, node.id, text))
-            node.children.forEach { append(sceneId, it) }
+            if (text != null) add(MotionTranscriptLine(scene.sceneId, node.id, text))
+            node.children.forEach { append(scene, it) }
         }
         activeAt(frame, reducedMotion).forEach { scene ->
-            scene.nodes.forEach { append(scene.sceneId, it) }
+            scene.nodes.forEach { append(scene, it) }
         }
     }
 
@@ -385,27 +392,36 @@ internal class MotionCompositionRenderer(
         reducedMotion: Boolean,
     ) {
         drawRoundRect(MotionColor.SURFACE.resolve(), box.topLeft, box.size, CornerRadius(box.minDimension * 0.12f))
-        val barHeight = box.height * 0.16f
-        for ((counter, isLeft) in listOf(value.left to true, value.right to false)) {
-            val progress = counterProgress(counter, localFrame, reducedMotion)
-            val bounds = if (isLeft) Rect(box.left, box.bottom - barHeight, box.center.x, box.bottom)
-            else Rect(box.center.x, box.bottom - barHeight, box.right, box.bottom)
-            drawRoundRect(MotionColor.NEUTRAL.resolve(), bounds.topLeft, bounds.size, CornerRadius(barHeight / 2f))
-            if (progress > 0f) {
-                drawRoundRect(
-                    MotionColor.ACCENT.resolve(), bounds.topLeft,
-                    Size(bounds.width * progress, bounds.height), CornerRadius(barHeight / 2f),
-                )
+        if (value.left.unit == value.right.unit) {
+            val barHeight = box.height * 0.16f
+            val (leftScale, rightScale) = comparisonBarFractions(value, localFrame, reducedMotion)
+            for ((scale, isLeft) in listOf(leftScale to true, rightScale to false)) {
+                val bounds = if (isLeft) Rect(box.left, box.bottom - barHeight, box.center.x, box.bottom)
+                else Rect(box.center.x, box.bottom - barHeight, box.right, box.bottom)
+                drawRoundRect(MotionColor.NEUTRAL.resolve(), bounds.topLeft, bounds.size, CornerRadius(barHeight / 2f))
+                if (scale > 0f) {
+                    drawRoundRect(
+                        MotionColor.ACCENT.resolve(), bounds.topLeft,
+                        Size(bounds.width * scale, bounds.height), CornerRadius(barHeight / 2f),
+                    )
+                }
             }
         }
-        val completed = counterProgress(value.left, localFrame, reducedMotion) == 1f &&
-            counterProgress(value.right, localFrame, reducedMotion) == 1f
-        val suffix = if (completed) {
-            (content.getValue(sceneId to nodeId) as CompositionContent.Text).spans.getOrNull(3)?.text.orEmpty()
-        } else ""
-        val text = formatMotionCount(value.left, localFrame, reducedMotion) + " / " +
-            formatMotionCount(value.right, localFrame, reducedMotion) + suffix
-        drawAnimatedCounterText(sceneId, nodeId, box, text)
+        drawAnimatedCounterText(sceneId, nodeId, box, comparisonText(sceneId to nodeId, value, localFrame, reducedMotion))
+    }
+
+    private fun comparisonText(
+        key: Pair<String, String>,
+        value: MotionNodeContent.Comparison,
+        frame: Int,
+        reduced: Boolean,
+    ): String = buildString {
+        append(formatMotionCount(value.left, frame, reduced))
+        append(" / ")
+        append(formatMotionCount(value.right, frame, reduced))
+        if (counterProgress(value.left, frame, reduced) == 1f && counterProgress(value.right, frame, reduced) == 1f) {
+            (content.getValue(key) as CompositionContent.Comparison).equality?.let { append(" · ").append(it) }
+        }
     }
 
     private fun DrawScope.drawAnimatedCounterText(sceneId: String, nodeId: String, box: Rect, text: String) {
@@ -465,6 +481,12 @@ internal fun formatMotionCount(value: MotionCounterValue, localFrame: Int, reduc
         else (localFrame - value.startFrame).coerceIn(0, value.durationFrames)
     val amount = value.amount.toLong() * progressFrames / value.durationFrames
     return value.unit?.let { "$amount $it" } ?: amount.toString()
+}
+
+internal fun comparisonBarFractions(value: MotionNodeContent.Comparison, frame: Int, reduced: Boolean): Pair<Float, Float> {
+    val maxAmount = maxOf(value.left.amount, value.right.amount, 1)
+    return (value.left.amount.toFloat() / maxAmount * counterProgress(value.left, frame, reduced)) to
+        (value.right.amount.toFloat() / maxAmount * counterProgress(value.right, frame, reduced))
 }
 
 private fun counterProgress(value: MotionCounterValue, localFrame: Int, reducedMotion: Boolean): Float {
