@@ -36,6 +36,7 @@ import io.tripventory.shared.api.CandidatePreviewSnapshotDto
 import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.places.PlaceSearchIndex
 import io.tripventory.shared.offline.store.LocalWriteResult
 
 /** Prefix prevents a research ID from ever being interpreted as an authoritative entity ID. */
@@ -49,19 +50,25 @@ internal fun previewMapPlaces(places: List<CandidatePreviewPlaceDto>): List<Expl
         )
     }
 
-internal fun filterPreviewPlaces(
-    places: List<CandidatePreviewPlaceDto>,
-    query: String,
-    category: String?,
-): List<CandidatePreviewPlaceDto> {
-    val terms = query.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
-    return places.filter { place ->
-        (category == null || place.categoryCode == category) && terms.all { term ->
-            place.name.contains(term, ignoreCase = true) ||
-                place.aliases.any { it.contains(term, ignoreCase = true) } ||
-                place.countries.any { it.equals(term, ignoreCase = true) }
-        }
-    }.sortedWith(compareBy({ it.name.lowercase() }, { it.id }))
+/** Normalize and sort once per catalogue update, not on every keystroke. */
+internal class CandidatePreviewSearch(places: List<CandidatePreviewPlaceDto>) {
+    private data class Row(val place: CandidatePreviewPlaceDto, val fields: List<String>)
+
+    private val rows = places.map { place ->
+        Row(place, (listOf(place.name) + place.aliases).map { PlaceSearchIndex.fold(it) })
+    }.sortedWith(compareBy({ it.fields.first() }, { it.place.id }))
+
+    fun filter(query: String, category: String?): List<CandidatePreviewPlaceDto> {
+        val terms = buildString {
+            PlaceSearchIndex.fold(query).forEach { append(if (it.isLetterOrDigit()) it else ' ') }
+        }.split(' ').filter(String::isNotBlank)
+        return rows.asSequence().filter { row ->
+            (category == null || row.place.categoryCode == category) && terms.all { term ->
+                row.fields.any { term in it } || row.place.countries.any { it.equals(term, ignoreCase = true) }
+            }
+        }.map { it.place }.toList()
+    }
+
 }
 
 private fun previewCategoryLabel(category: String, strings: UiStrings): String = when (category) {
@@ -87,14 +94,19 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
 
     LaunchedEffect(accountNamespace, api, retry) {
         loading = true
-        cancellableRunCatching { api.candidatePreview() }.onSuccess { fresh ->
+        val known = snapshot
+        cancellableRunCatching {
+            api.candidatePreview(known?.revision) ?: requireNotNull(known)
+        }.onSuccess { fresh ->
             snapshot = fresh
             stale = false
-            cacheFailed = readCache.save(cacheKey, serializer, fresh) != LocalWriteResult.Stored
-            if (!cacheFailed) {
-                cacheFailed = !cancellableRunCatching {
-                    readCache.confirmsPersisted(cacheKey, serializer, fresh)
-                }.getOrDefault(false)
+            if (known?.revision != fresh.revision || cacheFailed) {
+                cacheFailed = readCache.save(cacheKey, serializer, fresh) != LocalWriteResult.Stored
+                if (!cacheFailed) {
+                    cacheFailed = !cancellableRunCatching {
+                        readCache.confirmsPersisted(cacheKey, serializer, fresh)
+                    }.getOrDefault(false)
+                }
             }
         }.onFailure { stale = true }
         loading = false
@@ -127,25 +139,30 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                     label = { Text(previewCategoryLabel(code, strings)) })
             }
         }
-        val filtered = remember(current, query, category) { filterPreviewPlaces(current.places, query, category) }
+        val search = remember(current) { CandidatePreviewSearch(current.places) }
+        val filtered = remember(search, query, category) { search.filter(query, category) }
         val mapPlaces = remember(filtered) { previewMapPlaces(filtered) }
         val byMapId = remember(filtered) { filtered.associateBy { "preview:" + it.id } }
         Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_COUNT, filtered.size, current.places.size),
             style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("candidate-preview-count"))
+        // Keep the map state composed through zero matches; the renderer hides the empty map itself.
+        ExplorePlaceMap(
+            places = mapPlaces, snapshot = null, query = query,
+            title = strings.text(UiTextWorld.EXPLORE_PREVIEW_TITLE),
+            onOpen = { id -> focus.clearFocus(); selected = byMapId[id] },
+            focusedCountry = filtered.singleOrNull()?.countries?.joinToString(" · "),
+            fitKey = when {
+                category != null -> "category:${category}|query:${query.trim()}"
+                query.isNotBlank() -> "query:${query.trim()}"
+                else -> ""
+            },
+        )
         if (filtered.isEmpty()) {
-            Text(strings.text(UiText.STATE_EMPTY))
+            Text(strings.text(UiText.STATE_EMPTY), modifier = Modifier.testTag("candidate-preview-empty"))
         } else {
-            // Category changes also fit the filtered geography without introducing a second renderer.
-            val mapQuery = query.ifBlank { category.orEmpty() }
-            ExplorePlaceMap(
-                places = mapPlaces, snapshot = null, query = mapQuery,
-                title = strings.text(UiTextWorld.EXPLORE_PREVIEW_TITLE),
-                onOpen = { id -> focus.clearFocus(); selected = byMapId[id] },
-                focusedCountry = filtered.singleOrNull()?.countries?.joinToString(" · "),
-            )
             LazyColumn(Modifier.fillMaxWidth().height(288.dp).testTag("candidate-preview-list")) {
                 items(filtered, key = { it.id }) { place ->
-                    TextButton(onClick = { focus.clearFocus(); selected = place }, modifier = Modifier.fillMaxWidth()) {
+                    TextButton(onClick = { focus.clearFocus(); selected = place }, modifier = Modifier.fillMaxWidth().testTag("candidate-preview-item-${place.id}")) {
                         Column(Modifier.fillMaxWidth()) {
                             Text(place.name, style = MaterialTheme.typography.bodyMedium)
                             Text(place.countries.joinToString(" · ") + " · " + previewCategoryLabel(place.categoryCode, strings),

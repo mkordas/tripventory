@@ -21,13 +21,25 @@ class CandidatePreviewMapTest {
 
     @Test
     fun `search aliases and country codes while keeping research ID separate`() {
-        assertEquals(listOf(place), filterPreviewPlaces(listOf(place), "góra POL", "PEAK"))
-        assertTrue(filterPreviewPlaces(listOf(place), "góra", "PARK").isEmpty())
+        assertEquals(listOf(place), CandidatePreviewSearch(listOf(place)).filter("gora POL", "PEAK"))
+        assertTrue(CandidatePreviewSearch(listOf(place)).filter("góra", "PARK").isEmpty())
         val mapped = previewMapPlaces(listOf(place)).single()
         assertEquals("preview:candidate", mapped.id)
         assertEquals(AutoVisitMode.OFF, mapped.autoVisit)
         assertNull(mapped.rarity)
         assertTrue(mapped.setCodes.isEmpty())
+    }
+
+    @Test
+    fun `editorial names are searchable without accent or punctuation and order is stable`() {
+        val a = place.copy(id = "a", name = "Sagrada Família")
+        val b = place.copy(id = "b", name = "Kraków Main Market Square")
+        val c = place.copy(id = "c", name = "St. John's")
+        val search = CandidatePreviewSearch(listOf(c, a, b))
+        assertEquals(listOf(a), search.filter("sagrada familia", null))
+        assertEquals(listOf(b), search.filter("krakow", null))
+        assertEquals(listOf(c), search.filter("st john", null))
+        assertEquals(listOf(b, a, c), search.filter("", null))
     }
 
     @Test

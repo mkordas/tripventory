@@ -123,6 +123,7 @@ internal fun ExplorePlaceMap(
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
     focusedCountry: String? = null,
+    fitKey: String = query,
 ) {
     val strings = LocalUiStrings.current
     // Keep the 44 dp illustrated markers and their hit targets separated.
@@ -147,9 +148,9 @@ internal fun ExplorePlaceMap(
     }
     // Fit a search once after its results and viewport are known. Panning only
     // updates the settled viewport, never refits on each frame.
-    LaunchedEffect(query, mappedPoints, camera.viewportSize) {
-        if (camera.viewportSize.width <= 0) return@LaunchedEffect
-        val currentQuery = query.trim()
+    LaunchedEffect(fitKey, mappedPoints, camera.viewportSize) {
+        if (camera.viewportSize.width <= 0 || mappedPoints.isEmpty()) return@LaunchedEffect
+        val currentQuery = fitKey.trim()
         val widthDp = camera.viewportSize.width / camera.density
         if (currentQuery.isNotEmpty()) {
             if (previousQuery.isEmpty()) {
@@ -278,7 +279,7 @@ internal fun ExplorePlaceMap(
                             ) { controlFace("−", camera.zoom > camera.minimumZoom + 0.000001) }
                             IconButton(
                                 onClick = {
-                                    if (query.isNotBlank()) fitSightSearch(camera, mappedPoints)
+                                    if (fitKey.isNotBlank()) fitSightSearch(camera, mappedPoints)
                                     else resetSightOverview(camera)
                                     viewport = camera.visibleBounds to camera.integerZoom
                                     overlapMembers = emptyList()
