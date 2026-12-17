@@ -653,21 +653,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         target.waitFor()
         val viewport = checkNotNull(page.viewportSize())
         if (viewport.width < 840) {
-            page.locator("#main-scroll-list").waitFor()
-            // Explore's capture action is part of the scrolling header. It can leave
-            // the viewport while scrolling, so only the target must remain fully visible.
+            // Compose processes wheel input asynchronously. Re-read both boxes
+            // until the artwork settles inside the current list after a resize/check-in.
+            // Unlike pointer targets, art can legitimately touch a scroll boundary.
+            target.scrollComposeInMainList(verticalInset = -1.0)
             val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
-            // Bring the target into the actual scroll viewport, not merely the browser window.
-            for (attempt in 0 until 8) {
-                val box = target.boundingBox() ?: break
-                val top = list.y + 8.0
-                val bottom = list.y + list.height - 8.0
-                if (box.y >= top && box.y + box.height <= bottom) break
-                val delta = if (box.y < top) box.y - top - 8.0 else box.y + box.height - bottom + 8.0
-                page.mouse().move(list.x + 8.0, list.y + list.height / 2.0)
-                page.mouse().wheel(0.0, delta)
-                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            }
             val box = checkNotNull(target.boundingBox())
             assertTrue(box.y >= list.y - 1.0 && box.y + box.height <= list.y + list.height + 1.0,
                 "Signature artwork must fit inside the scroll viewport")

@@ -281,41 +281,51 @@ abstract class WebE2ESupport {
     }
 
     /** Frame the real canvas viewport, including the bottom navigation clearance. */
-    protected fun Locator.scrollComposeInMainList() {
-        settleInMainList()
+    protected fun Locator.scrollComposeInMainList(verticalInset: Double = 8.0) {
+        settleInMainList(verticalInset = verticalInset)
     }
 
-    private fun Locator.settleInMainList(horizontalFraction: Double = 0.5): com.microsoft.playwright.options.BoundingBox {
+    private fun Locator.settleInMainList(
+        horizontalFraction: Double = 0.5,
+        verticalInset: Double = 8.0,
+    ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
         var previous: com.microsoft.playwright.options.BoundingBox? = null
+        var previousViewport: com.microsoft.playwright.options.BoundingBox? = null
+        fun unchanged(before: com.microsoft.playwright.options.BoundingBox?, after: com.microsoft.playwright.options.BoundingBox) =
+            before != null && kotlin.math.abs(before.x - after.x) < 1.0 &&
+                kotlin.math.abs(before.y - after.y) < 1.0 && kotlin.math.abs(before.width - after.width) < 1.0 &&
+                kotlin.math.abs(before.height - after.height) < 1.0
+
         var stableFrames = 0
         var attempts = 0
         var lastBounds = "unavailable"
         while (System.nanoTime() < deadline) {
-            val viewport = checkNotNull(list.boundingBox())
+            val viewport = list.boundingBox()
             val target = boundingBox()
-            if (target != null) {
-                val top = viewport.y + 8.0
-                val bottom = viewport.y + viewport.height - 8.0
+            if (viewport != null && target != null) {
+                val top = viewport.y + verticalInset
+                val bottom = viewport.y + viewport.height - verticalInset
                 val clickX = target.x + target.width * horizontalFraction
                 lastBounds = "target=$target, list=$viewport"
                 if (target.width > 0 && target.height > 0 &&
                     target.y >= top && target.y + target.height <= bottom &&
                     clickX >= viewport.x && clickX < viewport.x + viewport.width
                 ) {
-                    val last = previous
-                    stableFrames = if (last != null && kotlin.math.abs(last.x - target.x) < 1.0 &&
-                        kotlin.math.abs(last.y - target.y) < 1.0 &&
-                        kotlin.math.abs(last.width - target.width) < 1.0 &&
-                        kotlin.math.abs(last.height - target.height) < 1.0
-                    ) stableFrames + 1 else 0
+                    stableFrames = if (unchanged(previous, target) && unchanged(previousViewport, viewport)) {
+                        stableFrames + 1
+                    } else {
+                        0
+                    }
                     if (stableFrames >= 3) return target
                     previous = target
+                    previousViewport = viewport
                 } else {
                     previous = null
+                    previousViewport = null
                     stableFrames = 0
                     // A wheel event is animated by Compose. Send one bounded step, then wait for
                     // the target to move before issuing another; avoid accumulating stale deltas.
@@ -337,6 +347,7 @@ abstract class WebE2ESupport {
                 }
             } else {
                 previous = null
+                previousViewport = null
                 stableFrames = 0
             }
             page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
