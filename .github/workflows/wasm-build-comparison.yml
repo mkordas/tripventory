@@ -1,0 +1,88 @@
+name: Wasm production build comparison
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/wasm-build-comparison.yml'
+      - 'settings.gradle.kts'
+      - 'composeApp/build.gradle.kts'
+      - 'shared/build.gradle.kts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wasm-build-comparison-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache/restore@v5
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Compare scoped and standard production builds on the same runner
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/wasm-build-comparison"
+          mkdir -p "$report"
+          export YARN_CACHE_FOLDER="$HOME/.gradle/yarn/package-cache"
+          dist=composeApp/build/dist/wasmJs/productionExecutable
+          {
+            echo '## Production Wasm comparison'
+            echo
+            echo "Revision: $(git rev-parse HEAD)"
+            echo
+            echo 'Fresh project outputs and disabled Gradle build/configuration caches for both modes.'
+            echo 'Scoped first; the standard build benefits from warmed dependency downloads. Timings are directional.'
+            echo
+            echo '| Mode | Gradle wall time (s) | Distribution bytes | Wasm bytes |'
+            echo '|---|---:|---:|---:|'
+          } >> "$GITHUB_STEP_SUMMARY"
+          for mode in scoped standard; do
+            # This is an isolated CI checkout. Retain only external tool/dependency caches.
+            rm -rf .gradle .kotlin build backend/build shared/build composeApp/build androidApp/build e2eTest/build
+            args=()
+            if [[ "$mode" == scoped ]]; then args+=(-Ptripventory.ciWebOnly=true); fi
+            SECONDS=0
+            ./gradlew --no-daemon --no-build-cache --no-configuration-cache --profile --stacktrace \
+              "${args[@]}" :backend:bootJar :composeApp:wasmJsBrowserDistribution
+            elapsed=$SECONDS
+            mkdir -p "$report/$mode"
+            cp -a build/reports/profile/. "$report/$mode/"
+            test -s "$dist/index.html"
+            test -n "$(find "$dist" -type f -name '*.wasm' -size +0c -print -quit)"
+            (cd "$dist" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$report/$mode/manifest.sha256"
+            bytes="$(find "$dist" -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')"
+            wasm_bytes="$(find "$dist" -type f -name '*.wasm' -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')"
+            printf '| %s | %s | %s | %s |\n' "$mode" "$elapsed" "$bytes" "$wasm_bytes" >> "$GITHUB_STEP_SUMMARY"
+            # Ensure the second invocation uses the identical tracked inputs.
+            git diff --exit-code HEAD --
+          done
+          if diff -u "$report/standard/manifest.sha256" "$report/scoped/manifest.sha256" > "$report/distribution.diff"; then
+            echo 'All delivered production files are byte-identical.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Production distributions differ; inspect the uploaded manifests before approval.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: wasm-build-comparison
+          path: ${{ runner.temp }}/wasm-build-comparison/
+          if-no-files-found: warn
+          retention-days: 7

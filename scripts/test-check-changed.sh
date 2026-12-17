@@ -90,6 +90,38 @@ run_case "preflight tooling runs only its own contract tests" \
   "python3 -m unittest discover -s scripts/tests -p test_preflight.py" \
   $'scripts/preflight.sh\nscripts/preflight.py\nscripts/tests/test_preflight.py'
 
+run_case "web launcher includes its failure-contract tests" \
+   \
+  $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
+  $'settings.gradle.kts'
+
+[ "$fail" -eq 0 ] && echo "all check-changed cases passed" || { echo "check-changed tests FAILED" >&2; exit 1; }
+python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py\nscripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
+   \
+  $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
+  $'settings.gradle.kts'
+
+[ "$fail" -eq 0 ] && echo "all check-changed cases passed" || { echo "check-changed tests FAILED" >&2; exit 1; }
+scripts/run-web-e2e.sh'
+
+run_case "web launcher test edits run just the launcher tests" \
+  "python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py" \
+   \
+  $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
+  $'settings.gradle.kts'
+
+[ "$fail" -eq 0 ] && echo "all check-changed cases passed" || { echo "check-changed tests FAILED" >&2; exit 1; }
+scripts/tests/test_run_web_e2e.py'
+
+run_case "Wasm cache helper edits run key contract tests" \
+  "python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py" \
+   \
+  $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
+  $'settings.gradle.kts'
+
+[ "$fail" -eq 0 ] && echo "all check-changed cases passed" || { echo "check-changed tests FAILED" >&2; exit 1; }
+scripts/ci-wasm-cache-key.py\nscripts/tests/test_ci_wasm_cache_key.py'
+
 run_case "gradle settings fail-safe fans out" \
   $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
   $'settings.gradle.kts'
