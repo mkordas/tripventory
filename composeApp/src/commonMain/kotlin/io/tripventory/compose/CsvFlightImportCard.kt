@@ -141,20 +141,6 @@ internal fun CsvFlightImportCard(
         importError = null
     }
 
-    LaunchedEffect(api, accountNamespace) {
-        if (preview != null) return@LaunchedEffect
-        val savedBatchId = readCache.load(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer())
-            ?.takeIf(String::isNotBlank) ?: return@LaunchedEffect
-        runCatching { api.getFlightCsvPreview(savedBatchId) }
-            .onSuccess { resumed ->
-                preview = resumed
-                message = strings.text(UiTextAviation.CSV_RESUMED_BATCH)
-            }
-            .onFailure {
-                readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "")
-            }
-    }
-
     fun applyPreviewUpdate(updated: CsvImportPreviewDto, statusMessage: String? = null) {
         preview = updated
         readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), updated.batchId)
@@ -165,7 +151,22 @@ internal fun CsvFlightImportCard(
         if (statusMessage != null) message = statusMessage
     }
 
+    LaunchedEffect(api, accountNamespace) {
+        if (preview != null || pendingImport != null) return@LaunchedEffect
+        val savedBatchId = readCache.load(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer())
+            ?.takeIf(String::isNotBlank) ?: return@LaunchedEffect
+        busy = true
+        try {
+            cancellableRunCatching { api.getFlightCsvPreview(savedBatchId) }
+                .onSuccess { applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESUMED_BATCH)) }
+                .onFailure { readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "") }
+        } finally {
+            busy = false
+        }
+    }
+
     fun submitCsvPreview(text: String = csvText) {
+        if (busy) return
         busy = true
         message = null
         importError = null
@@ -197,7 +198,9 @@ internal fun CsvFlightImportCard(
         }
     }
 
-    LaunchedEffect(pendingImport) {
+    LaunchedEffect(pendingImport, busy) {
+        // Keep a newly picked file queued until the current batch operation has finished.
+        if (busy) return@LaunchedEffect
         val pending = pendingImport ?: return@LaunchedEffect
         csvText = pending.text
         onPendingImportConsumed()

@@ -60,6 +60,42 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `CSV preview waits for the cached batch restore to finish`() = withFailureArtifact {
+        val firstCsv = "flight,origin,destination"
+        val nextCsv = "flight,origin,destination,date"
+        var restore: Route? = null
+        var previews = 0
+        page.route("**/api/v1/imports/flights/csv/preview") { route ->
+            previews++
+            route.preview("review-batch-$previews")
+        }
+        page.route("**/api/v1/imports/flights/csv/review-batch-1") { route -> restore = route }
+
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-import").clickComposeInMainList()
+        page.fillCompose("CSV content", firstCsv)
+        val preview = page.locator("#flight-csv-preview")
+        preview.clickComposeInMainList()
+        page.locator("#flight-csv-new").waitFor()
+        page.locator("#flight-import-back").clickComposeInMainList()
+        page.locator("#open-flight-import").clickComposeInMainList()
+        page.waitForCondition { restore != null }
+
+        page.fillCompose("CSV content", nextCsv)
+        page.locator("#flight-csv-loading").waitFor()
+        assertTrue(preview.isDisabled, "A new upload cannot run concurrently with batch restoration")
+        assertEquals(1, previews)
+        requireNotNull(restore).preview("review-batch-1")
+
+        page.locator("#flight-csv-loading").waitFor(hidden())
+        preview.clickComposeInMainList()
+        page.waitForCondition { previews == 2 }
+        page.locator("#flight-csv-loading").waitFor(hidden())
+        page.locator("#flight-csv-new").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `wide CSV preview retry keeps the original input and support code`() = withFailureArtifact {
         val requests = openFailedImport("csv", "date,flight_number,origin,destination")
         captureEvidence("flight-csv-retry-wide")
@@ -73,6 +109,43 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         val requests = openFailedImport("ics", "BEGIN:VCALENDAR")
         captureEvidence("flight-ics-retry-phone")
         retryImport("ics", requests)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `failed ICS revocation stays blocked after a row review returns old consent`() = withFailureArtifact {
+        allowExpectedConflictConsoleError = true
+        var confirmations = 0
+        page.route("**/api/v1/imports/flights/ics/preview") { route -> route.passengerPreview(false, "REQUIRES_REVIEW") }
+        page.route("**/api/v1/imports/flights/ics/passenger-batch/confirm-passenger") { route ->
+            if (++confirmations == 2) route.problem("Passenger confirmation could not be revoked.")
+            else route.passengerPreview(true, if (confirmations == 1) "REQUIRES_REVIEW" else "SKIPPED")
+        }
+        page.route("**/api/v1/imports/flights/ics/passenger-batch/review") { route ->
+            // The failed revocation left the previous passenger flag in the server's preview.
+            route.passengerPreview(true, "SKIPPED")
+        }
+
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-import").clickComposeInMainList()
+        page.locator("#flight-import-tab-ics").clickComposeInMainList()
+        page.fillCompose("Flight import", "BEGIN:VCALENDAR", testTagOverride = "flight-ics-input")
+        page.locator("#flight-ics-preview").clickComposeInMainList()
+
+        val confirm = page.locator("#flight-ics-passenger-confirm")
+        val commit = page.locator("#flight-ics-commit")
+        confirm.clickComposeInMainList()
+        page.waitForCondition { commit.isEnabled }
+        confirm.clickComposeInMainList()
+        page.locator("#flight-ics-retry").waitFor()
+        assertTrue(commit.isDisabled)
+
+        page.locator("#flight-ics-row-2").getByText("Skip row", Locator.GetByTextOptions().setExact(true)).clickComposeInMainList()
+        page.locator("#flight-ics-retry").waitFor(hidden())
+        assertTrue(commit.isDisabled, "A row-review response cannot grant passenger consent")
+        confirm.clickComposeInMainList()
+        page.waitForCondition { commit.isEnabled }
+        assertEquals(3, confirmations)
     }
 
     @Test
@@ -124,8 +197,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             if (requests.size == 1) {
                 route.problem("The flight import preview could not be loaded.")
             } else {
-                route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
-                    .setBody("""{"batchId":"preview-recovery-test","status":"PREVIEWED","rows":[]}"""))
+                route.preview("preview-recovery-test")
             }
         }
         page.navigate("$webBaseUrl/#/flights")
@@ -146,6 +218,24 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         assertEquals(2, requests.size)
         assertEquals(requests[0], requests[1], "Retry must reuse the exact preview request")
         page.locator("#flight-$kind-retry").waitFor(hidden())
+    }
+
+    private fun Route.preview(batchId: String) {
+        fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+            .setBody("""{"batchId":"$batchId","status":"PREVIEWED","rows":[]}"""))
+    }
+
+    private fun Route.passengerPreview(confirmed: Boolean, reviewState: String) {
+        val name = if (confirmed) "\"Test Passenger\"" else "null"
+        fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+            .setBody("""{
+                "batchId":"passenger-batch", "status":"PREVIEWED", "sourceSchema":"ICS",
+                "requiresPassengerConfirmation":true, "passengerConfirmed":$confirmed, "passengerConfirmedName":$name,
+                "rows":[
+                    {"rowNumber":1,"originalRow":"flight fixture A","state":"READY","passengerHint":"Test Passenger"},
+                    {"rowNumber":2,"originalRow":"flight fixture B","state":"$reviewState","reviewed":${reviewState == "SKIPPED"}}
+                ]
+            }"""))
     }
 
     private fun Route.problem(detail: String) {
