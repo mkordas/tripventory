@@ -69,7 +69,9 @@ internal data class ExploreUiState(
     val territoryOptions: AtlasTerritoryOptions = AtlasTerritoryOptions(),
 ) {
     val isGlobalListScope: Boolean get() = mapHidden
-    val stateKnown: Boolean get() = stateSnapshot.serverRevision != null && !stateSnapshot.editionMismatch
+    val stateKnown: Boolean
+        get() = stateSnapshot.serverRevision != null && !stateSnapshot.editionMismatch &&
+            catalogue?.version?.let { it == stateSnapshot.catalogueEdition } == true
     val statusFilterPending: Boolean get() = query.filter.status != ExploreStatusFilter.ALL && !stateKnown
     val activeUnmappedIds: List<String> get() = viewportResult.unmappedIds
     val hasActiveFilters: Boolean
@@ -105,8 +107,10 @@ internal class ExploreViewModel(val accountNamespace: String) {
     private var hasUserCameraPosition: Boolean = false
     private var lastOverviewWidthDp: Float = 0f
     private var lastViewportSize: IntSize = IntSize.Zero
-    private var preFilterCamera: Pair<GeoPoint, Double>? = null
-    private var preFilterWasOverview: Boolean = false
+    private data class CameraBookmark(val center: GeoPoint, val zoom: Double, val wasOverview: Boolean)
+
+    private var preFilterCamera: CameraBookmark? = null
+    private var preSearchCamera: CameraBookmark? = null
     private var pendingFilterFit: Boolean = false
     private val canonicalAttractionSetCodes = setOf(
         "WORLD_ICONS_250", "WORLD_UNESCO", "TOP_1000_SIGHTS", "WORLD_ISLANDS",
@@ -306,8 +310,10 @@ internal class ExploreViewModel(val accountNamespace: String) {
             hasUserCameraPosition = true
             syncBoundsFromCamera()
             if (_uiState.value.hasActiveFilters && preFilterCamera == null && pendingFilterFit) {
-                preFilterCamera = camera.center to camera.zoom
-                preFilterWasOverview = true
+                preFilterCamera = cameraBookmark()
+            }
+            if (_uiState.value.query.filter.queryText != null && preSearchCamera == null && pendingFilterFit) {
+                preSearchCamera = cameraBookmark()
             }
         } else if (lastOverviewWidthDp > 0f && widthDp != lastOverviewWidthDp &&
             kotlin.math.abs(camera.zoom - camera.minimumZoom) < 1e-6
@@ -339,7 +345,11 @@ internal class ExploreViewModel(val accountNamespace: String) {
     fun setQueryText(rawText: String) {
         val normalized = rawText.trim().ifEmpty { null }
         if (normalized == _uiState.value.query.filter.queryText) return
-        applyFilter(reframeText = normalized != null, filterTransform = { copy(queryText = normalized) })
+        applyFilter(
+            reframeText = normalized != null,
+            restoreSearchCamera = normalized == null,
+            filterTransform = { copy(queryText = normalized) },
+        )
     }
 
     /**
@@ -460,15 +470,20 @@ internal class ExploreViewModel(val accountNamespace: String) {
     private fun applyFilter(
         filterTransform: ExploreFilter.() -> ExploreFilter,
         reframeText: Boolean = false,
+        restoreSearchCamera: Boolean = false,
         stateTransform: ExploreUiState.() -> ExploreUiState = { this },
     ) {
         val previous = _uiState.value
         val nextFilter = previous.query.filter.filterTransform()
         val hasFilters = nextFilter != ExploreFilter()
-        if (!previous.hasActiveFilters && hasFilters && camera.viewportSize.width > 0 && camera.viewportSize.height > 0) {
-            preFilterCamera = camera.center to camera.zoom
-            preFilterWasOverview = kotlin.math.abs(camera.zoom - camera.minimumZoom) < 1e-6
+        if (camera.viewportSize.width > 0 && camera.viewportSize.height > 0) {
+            if (!previous.hasActiveFilters && hasFilters) preFilterCamera = cameraBookmark()
+            if (previous.query.filter.queryText == null && nextFilter.queryText != null) {
+                preSearchCamera = cameraBookmark()
+            }
         }
+        val searchBookmark = preSearchCamera.takeIf { restoreSearchCamera }
+        if (nextFilter.queryText == null) preSearchCamera = null
         updateState {
             val next = stateTransform()
             val scope = next.systemSetScope?.takeIf {
@@ -491,14 +506,13 @@ internal class ExploreViewModel(val accountNamespace: String) {
         }
         if (!hasFilters) {
             pendingFilterFit = false
-            val saved = preFilterCamera
-            val wasOverview = preFilterWasOverview
+            preFilterCamera?.let(::restoreCamera)
             preFilterCamera = null
-            preFilterWasOverview = false
-            if (saved != null) {
-                if (wasOverview) resetSightOverview(camera) else camera.moveTo(saved.first, saved.second)
-                syncBoundsFromCamera()
-            }
+            return
+        }
+        if (searchBookmark != null) {
+            pendingFilterFit = false
+            restoreCamera(searchBookmark)
             return
         }
         val current = _uiState.value
@@ -511,6 +525,17 @@ internal class ExploreViewModel(val accountNamespace: String) {
         if (reframeText || current.viewportResult.mappedIds.isEmpty()) {
             fitCameraToMatchingPlaces(catalogue.index, nextFilter, current.stateSnapshot.state)
         }
+    }
+
+    private fun cameraBookmark() = CameraBookmark(
+        camera.center,
+        camera.zoom,
+        wasOverview = kotlin.math.abs(camera.zoom - camera.minimumZoom) < 1e-6,
+    )
+
+    private fun restoreCamera(bookmark: CameraBookmark) {
+        if (bookmark.wasOverview) resetSightOverview(camera) else camera.moveTo(bookmark.center, bookmark.zoom)
+        syncBoundsFromCamera()
     }
 
     private fun cityPoint(row: PlaceSnapshotEntryDto): ExploreCityPoint? {
@@ -633,9 +658,9 @@ internal class ExploreViewModel(val accountNamespace: String) {
         pendingFilterFit = false
         val index = _uiState.value.catalogue?.index
         val filter = _uiState.value.query.filter
-        if (_uiState.value.hasActiveFilters && index != null) {
+        val fitted = _uiState.value.hasActiveFilters && index != null &&
             fitCameraToMatchingPlaces(index, filter, _uiState.value.stateSnapshot.state)
-        } else {
+        if (!fitted) {
             resetSightOverview(camera)
             syncBoundsFromCamera()
         }
@@ -713,15 +738,16 @@ internal class ExploreViewModel(val accountNamespace: String) {
         pendingFilterFit = false
     }
 
-    private fun fitCameraToMatchingPlaces(index: ExploreIndex, filter: ExploreFilter, state: ExploreState) {
-        if (_uiState.value.statusFilterPending) return
+    private fun fitCameraToMatchingPlaces(index: ExploreIndex, filter: ExploreFilter, state: ExploreState): Boolean {
+        if (_uiState.value.statusFilterPending) return false
         val globalMatches = index.query(ExploreQuery(bounds = null, filter = filter), state)
         val anchors = globalMatches.mappedIds.mapNotNull { id -> index.anchorFor(id, null) }
-        if (anchors.isEmpty()) return
-        if (camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
+        if (anchors.isEmpty()) return false
+        if (camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return false
         hasUserCameraPosition = true
         fitSightSearch(camera, anchors)
         syncBoundsFromCamera()
+        return true
     }
 
     private inline fun updateState(transform: ExploreUiState.() -> ExploreUiState) {
