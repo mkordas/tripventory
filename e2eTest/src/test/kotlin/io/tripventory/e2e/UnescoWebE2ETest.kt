@@ -14,7 +14,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
     fun `curated collection shows bounded read only member rows`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
         val toggle = page.locator("#world-set-toggle-unesco-heritage")
-        toggle.clickCompose()
+        toggle.clickComposeInMainList()
         val unescoRows = page.locator("[id^=world-set-member-unesco-heritage-]")
         val iconRows = page.locator("[id^=world-set-member-unesco-sights-]")
         assertThat(unescoRows).hasCount(30)
@@ -33,13 +33,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("collections-pagination-phone")
         page.locator("#world-set-previous-unesco-heritage").clickCompose()
         assertThat(unescoRows.first()).hasAttribute("id", firstUnesco)
-        toggle.clickCompose()
+        toggle.clickComposeInMainList()
         assertThat(unescoRows).hasCount(0)
 
         // The three published pilot illustrations are all reachable through canonical World Icons.
         page.setViewportSize(1440, 1000)
         val worldIcons = page.locator("#world-set-toggle-unesco-sights")
-        worldIcons.clickCompose()
+        worldIcons.clickComposeInMainList()
         assertThat(iconRows).hasCount(30)
         assertThat(page.locator("[id^=related-unesco-438-world-unesco-sights-]")).containsText("UNESCO")
         assertThat(page.locator("[id^=related-unesco-303-355-world-unesco-sights-]")).containsText("UNESCO · 2")
@@ -97,7 +97,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(iconRows).hasCount(30)
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
         page.setViewportSize(1440, 1000)
-        worldIcons.clickCompose()
+        worldIcons.clickComposeInMainList()
         assertThat(iconRows).hasCount(0)
         page.setViewportSize(390, 844)
         // Start the independent collection-selection flow with settled phone layout.
@@ -188,12 +188,15 @@ class UnescoWebE2ETest : WebE2ESupport() {
     fun `collected world icon retains published art and contributes to progress`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
         val toggle = page.locator("#world-set-toggle-unesco-sights")
-        toggle.clickCompose()
-        val taj = page.locator("[id^=world-set-member-unesco-sights-]")
-            .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
+        val rows = page.locator("[id^=world-set-member-unesco-sights-]")
+        val pager = page.locator("#world-set-more-unesco-sights")
+        toggle.scrollComposeInMainList()
+        assertThat(rows).hasCount(0)
+        toggle.clickComposeInMainList()
+        val taj = rows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         assertThat(taj).hasCount(1, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
-        taj.clickCompose()
+        taj.clickComposeInMainList()
         page.locator("#entity-page").waitFor()
         assertThat(page.locator("#entity-name")).containsText("Taj Mahal")
         page.locator("#entity-mark-visited").clickCompose()
@@ -201,9 +204,17 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         page.navigate("$webBaseUrl/#/explore/collections")
-        toggle.clickCompose()
-        assertThat(page.locator("#world-set-progress-unesco-sights")).containsText("1 / 250")
-        assertThat(page.locator("[id^=world-set-member-unesco-sights-]")).hasCount(30,
+        // The returning hub can restore an already-expanded card, and its refreshed
+        // progress and scroll position settle asynchronously. Wait for the check-in
+        // projection before deciding whether the single toggle click is necessary.
+        assertThat(page.locator("#world-set-progress-unesco-sights")).containsText("1 / 250",
+            com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(15000.0))
+        toggle.scrollComposeInMainList()
+        if (pager.count() == 0) {
+            toggle.clickComposeInMainList()
+        }
+        assertThat(pager).hasCount(1)
+        assertThat(rows).hasCount(30,
             com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         assertThat(taj).hasCount(1)
         assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
