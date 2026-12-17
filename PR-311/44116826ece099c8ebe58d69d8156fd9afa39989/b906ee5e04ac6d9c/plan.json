@@ -1,0 +1,32 @@
+{
+  "pr": 311,
+  "head": "44116826ece099c8ebe58d69d8156fd9afa39989",
+  "revision": "44116826ece099c8ebe58d69d8156fd9afa39989",
+  "spec": "explore, candidate-preview",
+  "views": [
+    "explore-wide",
+    "explore-phone",
+    "explore-want-phone",
+    "explore-bulk-phone",
+    "explore-place-phone",
+    "explore-go-again-phone",
+    "explore-conflict-phone",
+    "candidate-preview-wide",
+    "candidate-preview-phone",
+    "candidate-preview-detail-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "candidate-preview-wide": "desktop",
+    "candidate-preview-phone": "mobile",
+    "candidate-preview-detail-phone": "mobile",
+    "explore-wide": "desktop",
+    "explore-phone": "mobile",
+    "explore-want-phone": "mobile",
+    "explore-bulk-phone": "mobile",
+    "explore-place-phone": "mobile",
+    "explore-go-again-phone": "mobile",
+    "explore-conflict-phone": "mobile"
+  },
+  "key": "b906ee5e04ac6d9c"
+}
