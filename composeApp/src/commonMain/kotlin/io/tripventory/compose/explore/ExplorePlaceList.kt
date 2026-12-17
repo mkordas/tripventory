@@ -199,7 +199,7 @@ internal fun ExplorePlaceList(
                     state = listState,
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     contentPadding = PaddingValues(bottom = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     if (showOverlap) {
                         item(key = "__overlap_header__") {
@@ -341,25 +341,30 @@ private fun ExplorePlaceRow(
     val marked = if (bulkOn) bulkMarked else isSelected
     val containerColor = if (marked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f) else MaterialTheme.colorScheme.surfaceContainer
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = containerColor,
-        border = if (marked) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { selected = marked }
-            .testTag(rowTag),
+        border = if (bulkMarked) {
+            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        } else if (isSelected) {
+            BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            null
+        },
+        modifier = Modifier.fillMaxWidth(),
     ) {
+        Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 64.dp)
+                .heightIn(min = 48.dp)
+                .semantics { selected = marked }
+                .testTag(rowTag)
                 .then(if (bulkOn && session != null) {
                     Modifier.toggleable(value = bulkMarked, enabled = !session.busy, role = Role.Checkbox,
                         onValueChange = { session.toggle(place.id) })
                 } else Modifier.clickable(role = Role.Button, onClick = onRowClick))
-                .padding(start = 12.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
+                .padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -428,24 +433,25 @@ private fun ExplorePlaceRow(
                 )
             }
         }
-    }
-    if (model != null && session != null && !bulkOn) {
-        PlaceActions(
-            model = model,
-            placeId = place.id,
-            placeName = place.name,
-            enabled = !session.busy,
-            detailed = false,
-            onBeen = { session.been(place.id) },
-            onWant = { session.launch { session.want(place.id, model.wantAction) } },
-            onLink = { evidenceId -> session.launch { session.want(place.id, WantAction.LINK, evidenceId = evidenceId) } },
-            onUnlink = { session.launch { session.want(place.id, WantAction.UNLINK) } },
-            onDeleteHistory = { episodeId ->
-                session.launch { session.want(place.id, WantAction.DELETE_HISTORY, episodeId = episodeId) }
-            },
-            onRetryConflict = { conflictId -> session.launch { session.retry(conflictId) } },
-            onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
-        )
-    }
+        if (model != null && session != null && !bulkOn) {
+            PlaceActions(
+                model = model,
+                placeId = place.id,
+                placeName = place.name,
+                enabled = !session.busy,
+                detailed = false,
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
+                onBeen = { session.been(place.id) },
+                onWant = { session.launch { session.want(place.id, model.wantAction) } },
+                onLink = { evidenceId -> session.launch { session.want(place.id, WantAction.LINK, evidenceId = evidenceId) } },
+                onUnlink = { session.launch { session.want(place.id, WantAction.UNLINK) } },
+                onDeleteHistory = { episodeId ->
+                    session.launch { session.want(place.id, WantAction.DELETE_HISTORY, episodeId = episodeId) }
+                },
+                onRetryConflict = { conflictId -> session.launch { session.retry(conflictId) } },
+                onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
+            )
+        }
+        }
     }
 }
