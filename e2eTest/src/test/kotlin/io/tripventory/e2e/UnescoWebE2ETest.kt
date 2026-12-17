@@ -204,15 +204,19 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         page.navigate("$webBaseUrl/#/explore/collections")
-        // The returning hub can restore an already-expanded card, and its refreshed
-        // progress and scroll position settle asynchronously. Wait for the check-in
-        // projection before deciding whether the single toggle click is necessary.
-        assertThat(page.locator("#world-set-progress-unesco-sights")).containsText("1 / 250",
-            com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(15000.0))
+        val progress = page.locator("#world-set-progress-unesco-sights")
+        val progressTimeout = com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(15000.0)
+        assertThat(progress).containsText("1 / 250", progressTimeout)
+        // The same-page return can preserve the previous expansion. A fresh load
+        // starts WorldSetCard in its defined collapsed state and also verifies
+        // that the check-in survives a reload. Never infer toggle state from
+        // a transient absence of member or pagination semantics.
+        page.reload()
+        assertThat(progress).containsText("1 / 250", progressTimeout)
         toggle.scrollComposeInMainList()
-        if (pager.count() == 0) {
-            toggle.clickComposeInMainList()
-        }
+        assertThat(pager).hasCount(0)
+        assertThat(rows).hasCount(0)
+        toggle.clickComposeInMainList()
         assertThat(pager).hasCount(1)
         assertThat(rows).hasCount(30,
             com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
