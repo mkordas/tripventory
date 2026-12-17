@@ -1013,6 +1013,10 @@ data class DiscoveryPromptDto(
     val driveMinutes: Int? = null,
     /** Open-jaw prompts: the arrival and departure airports' geo entity ids, for the airport-trip stop (TV-289). */
     val airportIds: List<String> = emptyList(),
+    /** Open-jaw prompts: the exact airport trip linked by its two stops, when unique (TV-359). */
+    val roadTripId: String? = null,
+    /** Nearby-sight prompts: the exact GPX candidate entity id, when the producer supplies one (TV-359). */
+    val gpxCandidateId: String? = null,
     /** Connection prompts: the stay already counts without an answer (the canonical decision for this gap and the user's transit limit); `null` for other kinds. */
     val countedByDefault: Boolean? = null
 )

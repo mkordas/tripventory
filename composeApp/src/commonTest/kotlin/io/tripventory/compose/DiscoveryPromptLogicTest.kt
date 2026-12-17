@@ -213,6 +213,22 @@ class DiscoveryPromptLogicTest {
     }
 
     @Test
+    fun `road trip and GPX context use only producer supplied source ids`() {
+        fun source(kind: String, key: String, roadTripId: String?, gpxCandidateId: String?) =
+            DiscoveryPromptDto(key, kind, "f1", "f2", roadTripId = roadTripId, gpxCandidateId = gpxCandidateId)
+        val all = listOf(
+            source("OPEN_JAW_GAP", "road-yes", "trip-1", null),
+            source("OPEN_JAW_GAP", "road-no", "trip-2", null),
+            source("NEARBY_WONDER", "gpx-yes", null, "candidate-1"),
+            source("NEARBY_WONDER", "gpx-no", null, "candidate-2")
+        )
+        assertEquals(listOf("road-yes"), DiscoveryPromptLogic.forRoadTrip(all, "trip-1").map { it.key })
+        assertEquals(listOf("gpx-yes"), DiscoveryPromptLogic.forGpxCandidates(all, setOf("candidate-1")).map { it.key })
+        assertTrue(DiscoveryPromptLogic.forRoadTrip(all, "trip-3").isEmpty())
+        assertTrue(DiscoveryPromptLogic.forGpxCandidates(all, emptySet()).isEmpty())
+    }
+
+    @Test
     fun `default notes follow the servers decision for the gap and the users limit`() {
         fun connection(kind: String, counted: Boolean?) = prompt(kind).copy(countedByDefault = counted)
         assertEquals(UiTextDiscovery.CONTEXT_COUNTED, DiscoveryPromptLogic.defaultNote(connection("BORDERLINE_LAYOVER", true)))

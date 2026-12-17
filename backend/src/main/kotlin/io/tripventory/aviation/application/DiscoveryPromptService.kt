@@ -11,6 +11,7 @@ import io.tripventory.shared.domain.intelligence.DiscoveryAirport
 import io.tripventory.shared.domain.intelligence.DiscoveryFlight
 import io.tripventory.shared.domain.intelligence.DiscoveryPrompt
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptDetector
+import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
 import io.tripventory.shared.domain.intelligence.DiscoverySight
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
@@ -55,8 +56,18 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
         val detected = DiscoveryPromptDetector.detect(flights, threshold, radiusKm.toDouble(), { it in dismissed }) { airport ->
             sightCache.getOrPut(airport.id) { sightsNear(userId, airport, language, radiusKm) }
         }
-        val open = detected.filter { it.key !in dismissed }
-        return DiscoveryPromptsView(open, detected.size - open.size, radiusKm, (radiusKm + step).takeIf { it <= maxRadius })
+        val airportTrips = if (detected.any { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }) {
+            roadTripsByAirportPair(userId)
+        } else emptyMap()
+        val sourced = detected.map { prompt ->
+            when (prompt.kind) {
+                DiscoveryPromptKind.OPEN_JAW_GAP -> prompt.copy(roadTripId = airportTrips[prompt.airportIds.sorted()])
+                DiscoveryPromptKind.NEARBY_WONDER -> prompt.copy(gpxCandidateId = prompt.sightId)
+                else -> prompt
+            }
+        }
+        val open = sourced.filter { it.key !in dismissed }
+        return DiscoveryPromptsView(open, sourced.size - open.size, radiusKm, (radiusKm + step).takeIf { it <= maxRadius })
     }
 
     @Transactional
@@ -113,6 +124,41 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
             iata = rs.getString("${prefix}_iata")?.trim()?.takeIf(String::isNotEmpty),
             coordinates = if (lat != null && lon != null) GeoCoordinate(lat, lon) else null
         )
+
+    /**
+     * TV-359: links a prompt only to the unique airport trip with exactly the same two airport stops. Ambiguous pairs stay unlinked.
+     * This is an ownership-bounded read; no place/date matching or route is inferred.
+     */
+    private fun roadTripsByAirportPair(userId: UUID): Map<List<String>, String> {
+        val stops = jdbc.query(
+            """SELECT t.id AS trip_id, s.city_geo_entity_id AS stop_id, ge.entity_type AS stop_type
+                 FROM road_trip_entry t
+                 JOIN activity a ON a.id = t.activity_id AND a.user_id = t.user_id
+                 JOIN road_trip_city_stop s ON s.road_trip_id = t.id AND s.user_id = t.user_id
+                 JOIN geo_entity ge ON ge.id = s.city_geo_entity_id
+                WHERE t.user_id = ?
+                  AND t.capture_mode = 'HISTORICAL_CITIES'
+                  AND a.deleted_at IS NULL
+                  AND a.status <> 'SOFT_DELETED'
+                  AND ge.entity_type = 'AIRPORT'
+                ORDER BY t.created_at, s.ordinal""".trimIndent(),
+            { rs, _ ->
+                Triple(
+                    rs.getObject("trip_id", UUID::class.java).toString(),
+                    rs.getObject("stop_id", UUID::class.java).toString(),
+                    rs.getString("stop_type")
+                )
+            },
+            userId
+        )
+        return stops
+            .groupBy(keySelector = { it.first }, valueTransform = { it.second to it.third })
+            .filterValues { tripStops -> tripStops.size == 2 && tripStops.all { it.second == "AIRPORT" } }
+            .entries
+            .groupBy(keySelector = { entry -> entry.value.map { it.first }.sorted() }, valueTransform = { it.key })
+            .filterValues { it.size == 1 }
+            .mapValues { (_, value) -> value.single() }
+    }
     }
 
     /** Catalogue attractions within the prompt radius of [airport]: an indexed bounding-box scan, never the whole catalogue. */

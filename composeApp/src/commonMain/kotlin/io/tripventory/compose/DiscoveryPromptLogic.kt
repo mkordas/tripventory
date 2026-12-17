@@ -164,7 +164,18 @@ object DiscoveryPromptLogic {
      * ties in stable key order. The server already omits dismissed prompts, so a dismissed one is never listed again after a reload.
      */
     fun forFlight(prompts: List<DiscoveryPromptDto>, flightId: String): List<DiscoveryPromptDto> =
-        prompts.filter { it.flightId == flightId || it.nextFlightId == flightId }
+        sourcePrompts(prompts) { it.flightId == flightId || it.nextFlightId == flightId }
+
+    /** The unresolved prompts linked to this exact road trip by the producer (TV-359). */
+    fun forRoadTrip(prompts: List<DiscoveryPromptDto>, roadTripId: String): List<DiscoveryPromptDto> =
+        sourcePrompts(prompts) { it.roadTripId == roadTripId }
+
+    /** The unresolved prompts linked to exact GPX candidate entity ids supplied by the producer (TV-359). */
+    fun forGpxCandidates(prompts: List<DiscoveryPromptDto>, candidateIds: Set<String>): List<DiscoveryPromptDto> =
+        sourcePrompts(prompts) { it.gpxCandidateId in candidateIds }
+
+    private fun sourcePrompts(prompts: List<DiscoveryPromptDto>, matches: (DiscoveryPromptDto) -> Boolean): List<DiscoveryPromptDto> =
+        prompts.filter(matches)
             .sortedWith(compareBy({ if (canAnswerStay(it)) 0 else 1 }, { it.key }))
 
     /** What a connection prompt means until the user answers, from the server's canonical decision for this gap and the user's transit limit; no claim when it is unknown. */
