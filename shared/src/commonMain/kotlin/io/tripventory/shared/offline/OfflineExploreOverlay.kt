@@ -388,17 +388,25 @@ object OfflineExploreOverlay {
                 }
             }
             WantAction.UNDO -> {
-                // Restore the episode the original operation closed. Never insert a stale
-                // pending: snapshot, which becomes a second open dream after that SET syncs.
+                // A bulk SET over a fulfilled dream stores that dream as undoPrevious and
+                // opens a new episode. Drop the episode the SET created, then reopen the dream.
+                // A CLEAR has no created episode, so only the closed dream is reopened.
+                // Never insert a stale pending: snapshot after that id has synced.
                 val previous = command.undoPrevious
-                if (previous == null) {
-                    val createdPendingId = command.episodeId?.let { "pending:$it" }
-                    val createdIdx = createdPendingId?.let { id -> episodes.indexOfLast { it.episodeId == id } } ?: -1
-                    val dropIdx = if (createdIdx >= 0) createdIdx else currentIdx
-                    if (dropIdx >= 0) episodes.removeAt(dropIdx)
+                val createdPendingId = command.episodeId?.let { "pending:$it" }
+                val createdIdx = if (createdPendingId == null) -1 else episodes.indexOfLast { it.episodeId == createdPendingId }
+                if (createdIdx >= 0) {
+                    episodes.removeAt(createdIdx)
+                } else if (previous == null) {
+                    val openIdx = episodes.indexOfLast { it.isOpen }
+                    if (openIdx >= 0) episodes.removeAt(openIdx)
                 } else {
-                    reopenUndoneEpisode(episodes, previous)
+                    val openIdx = episodes.indexOfLast { it.isOpen }
+                    if (openIdx >= 0 && episodes[openIdx].episodeId != previous.episodeId) {
+                        episodes.removeAt(openIdx)
+                    }
                 }
+                if (previous != null) reopenUndoneEpisode(episodes, previous)
             }
             WantAction.DELETE_HISTORY -> {
                 val episodeId = command.episodeId ?: return

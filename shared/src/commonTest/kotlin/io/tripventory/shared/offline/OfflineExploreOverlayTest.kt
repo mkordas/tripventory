@@ -339,6 +339,54 @@ class OfflineExploreOverlayTest {
     }
 
     @Test
+    fun `undo of a bulk set over a fulfilled dream leaves only that dream open`() {
+        val placeId = "p1"
+        val server = ExploreStateDto(
+            catalogueEdition = "ed",
+            revision = "rev-1",
+            places = listOf(
+                ExplorePlaceStateDto(
+                    geoEntityId = placeId,
+                    status = ExplorePlaceStatus.GO_AGAIN,
+                    intentRevision = "1",
+                    evidenceCount = 1,
+                    evidence = listOf(
+                        ExploreEvidenceDto(placeId, "visit-1", ExploreEvidenceKind.VISIT, "EXACT_DAY", "2026-06-01", "2026-06-01"),
+                    ),
+                    currentIntent = WantEpisodeDto("E1", placeId, "2026-05-01T00:00:00Z"),
+                ),
+            ),
+        )
+        val setId = nextId()
+        val set = wantMutation(placeId, WantAction.SET, expectedRev = "1", clientOccurredAt = "2026-06-02T10:00:00Z", id = setId)
+        val previous = WantEpisode(episodeId = "E1", placeId = placeId, wantedOn = LocalDate(2026, 5, 1))
+        val undo = mutation(
+            "WANT_MUTATE",
+            json.encodeToString(
+                WantMutationEnvelope.serializer(),
+                WantMutationEnvelope(
+                    WantMutationPayload(
+                        placeId,
+                        "pending:$setId",
+                        WantAction.UNDO,
+                        episodeId = setId,
+                        clientOccurredAt = "2026-06-02T10:05:00Z",
+                        dependsOnMutationId = setId,
+                        undoPrevious = previous,
+                    ),
+                ),
+            ),
+            id = nextId(),
+        )
+
+        val episodes = OfflineExploreOverlay.project(server, listOf(set, undo)).state.wantEpisodesByPlace.getValue(placeId)
+        val open = episodes.filter { it.isOpen }
+
+        assertEquals(listOf("E1"), open.map { it.episodeId })
+        assertTrue(episodes.none { it.episodeId == "pending:$setId" })
+    }
+
+    @Test
     fun `edition mismatch marks overlay stale`() {
         val server = ExploreStateDto("edition-server-2", "rev-2", emptyList())
         val result = OfflineExploreOverlay.project(server, emptyList(), expectedCatalogueEdition = "edition-local-1")
