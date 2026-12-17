@@ -1,6 +1,17 @@
 package io.tripventory.compose.wrapped
 
 import io.tripventory.shared.domain.motion.MotionFormat
+import io.tripventory.shared.domain.motion.MotionCamera
+import io.tripventory.shared.domain.motion.MotionFact
+import io.tripventory.shared.domain.motion.MotionFactIds
+import io.tripventory.shared.domain.motion.MotionFactKind
+import io.tripventory.shared.domain.motion.MotionFactLimits
+import io.tripventory.shared.domain.motion.MotionFactValue
+import io.tripventory.shared.domain.motion.MotionFactValidator
+import io.tripventory.shared.domain.motion.MotionScene
+import io.tripventory.shared.domain.motion.MotionTransition
+import io.tripventory.shared.domain.motion.MotionValidator
+import io.tripventory.shared.domain.wrapped.WrappedMotionCountry
 import io.tripventory.shared.domain.motion.MotionLimits
 import io.tripventory.shared.domain.motion.MotionScript
 import io.tripventory.shared.domain.motion.MotionTimeline
@@ -37,6 +48,7 @@ internal data class WrappedMotionStory(
     val preview: WrappedMotionPreview,
     val plan: StoryPlan?,
     val timeline: MotionTimeline?,
+    val flagCountries: Map<String, WrappedMotionCountry> = emptyMap(),
 ) {
     val script: MotionScript? get() = plan?.script
     val fallback: Boolean get() = plan?.fallback == true
@@ -51,8 +63,10 @@ internal object WrappedMotionAssembler {
         duration: StoryDuration,
         format: MotionFormat,
         explorerRankEnabled: Boolean = false,
+        showGeography: Boolean = false,
+        atlasAvailable: Boolean = false,
     ): WrappedMotionStory {
-        val preview = WrappedMotionSnapshot.build(input, year, locale, WrappedMotionCatalogue.VERSION)
+        val preview = WrappedMotionSnapshot.build(input, year, locale, WrappedMotionCatalogue.VERSION, showGeography)
         val context = if (year == null) {
             StoryContext(StoryContextKind.LIFETIME)
         } else {
@@ -70,6 +84,48 @@ internal object WrappedMotionAssembler {
         )
         val plan = (result as? StoryPlanResult.Planned)?.plan
         val timeline = plan?.script?.let { MotionTimelineCompiler.compile(it) }
-        return WrappedMotionStory(preview, plan, timeline)
+        val original = WrappedMotionStory(preview, plan, timeline)
+        if (plan == null || preview.geography.isEmpty()) return original
+        // Enhance the existing country beat only. Never change total duration or invent a dated visit.
+        val countryBeat = plan.beats.firstOrNull { it.metric == "selectedCountryList" || it.metric == "recentCountries" } ?: return original
+        val countryScene = plan.script.scenes.firstOrNull { it.id == countryBeat.sceneId } ?: return original
+        val fact = preview.snapshot.facts.firstOrNull { it.id == countryScene.factRefList.firstOrNull() } ?: return original
+        val available = MotionFactLimits.MAX_FACTS - preview.snapshot.facts.size
+        val flags = preview.geography.take(minOf(MotionLimits.MAX_FLAG_GRID, available)).associateBy {
+            MotionFactIds.derive("wrapped-country-preview", it.mapKey)
+        }
+        val canSplit = atlasAvailable && flags.isNotEmpty() && countryScene.frames >= 120
+        val useFlags = flags.isNotEmpty() && (canSplit || !atlasAvailable)
+        val flagFacts = if (useFlags) flags.keys.map { id ->
+            MotionFact(id, MotionFactKind.ENTITY, fact.scope, fact.precision, MotionFactValue.Present,
+                "motion.method.countryPreview", fact.provenance, labelKey = null)
+        } else emptyList()
+        val replacement = buildList {
+            if (atlasAvailable) add(MotionScene.MapSequence(
+                id = countryScene.id, frames = if (canSplit) countryScene.frames - 60 else countryScene.frames,
+                transition = countryScene.transition, transitionFrames = countryScene.transitionFrames,
+                easing = countryScene.easing, factRefs = listOf(fact.id), camera = MotionCamera.WORLD,
+            ))
+            if (useFlags) add(MotionScene.FlagGrid(
+                id = if (canSplit) "country_flags" else countryScene.id,
+                frames = if (canSplit) 60 else countryScene.frames,
+                transition = if (canSplit) MotionTransition.CUT else countryScene.transition,
+                transitionFrames = if (canSplit) 0 else countryScene.transitionFrames,
+                factRefs = flags.keys.toList(), creditKey = "motion.geo.flagSample",
+            ))
+        }
+        if (replacement.isEmpty()) return original
+        val snapshot = preview.snapshot.copy(facts = preview.snapshot.facts + flagFacts)
+        val script = plan.script.copy(scenes = plan.script.scenes.flatMap { if (it.id == countryScene.id) replacement else listOf(it) })
+        if (MotionFactValidator.validate(snapshot).isNotEmpty() || MotionValidator.validate(script, snapshot.factIds).isNotEmpty()) return original
+        val enhancedTimeline = MotionTimelineCompiler.compile(script)
+        if (enhancedTimeline.totalFrames != duration.totalFrames) return original
+        val enhancedBeats = plan.beats.flatMap { beat ->
+            if (beat.sceneId != countryScene.id) listOf(beat) else replacement.map { scene ->
+                beat.copy(sceneId = scene.id, factIds = scene.factRefList, frames = scene.frames)
+            }
+        }
+        return WrappedMotionStory(preview.copy(snapshot = snapshot), plan.copy(script = script, beats = enhancedBeats),
+            enhancedTimeline, if (useFlags) flags else emptyMap())
     }
 }

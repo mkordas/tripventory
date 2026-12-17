@@ -14,7 +14,11 @@ data class WrappedCountry(
     /** Catalogue estimate of the population. */
     val population: Long? = null,
     /** A dependent territory rather than a country. */
-    val dependent: Boolean = false
+    val dependent: Boolean = false,
+    /** Public catalogue identity, never inferred from a localized name. */
+    val mapKey: String? = null,
+    val flagAssetKey: String? = null,
+    val flagEmoji: String? = null,
 )
 
 /** One recorded visit to a landmark or sight. [year] and [month] are null when the visit has no (or only a coarse) date. */

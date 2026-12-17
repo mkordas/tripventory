@@ -1,6 +1,7 @@
 package io.tripventory.compose.motion.scenes
 
 import androidx.compose.ui.text.TextMeasurer
+import io.tripventory.compose.map.WorldMapRing
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -107,8 +108,9 @@ internal object MotionSceneRegistry {
         flags: MotionFlagMetaSource = MotionFlagMetaSource.None,
         reveal: MotionRevealMetaSource = MotionRevealMetaSource.None,
         maps: MotionMapSpecSource = MotionMapSpecSource.None,
+        rings: () -> List<WorldMapRing> = { emptyList() },
     ) = basicSlots(env).with(
-        mapSequence = MapSequenceScene(env, maps),
+        mapSequence = MapSequenceScene(env, maps, rings),
         collectionReveal = CollectionRevealScene(env, reveal),
         rankedList = RankedListMotionScene(env),
         flagGrid = FlagGridScene(env, flags),
@@ -120,7 +122,8 @@ internal object MotionSceneRegistry {
         flags: MotionFlagMetaSource = MotionFlagMetaSource.None,
         reveal: MotionRevealMetaSource = MotionRevealMetaSource.None,
         maps: MotionMapSpecSource = MotionMapSpecSource.None,
-    ): MotionFrameRegistry = previewSlots(env, flags, reveal, maps).registry()
+        rings: () -> List<WorldMapRing> = { emptyList() },
+    ): MotionFrameRegistry = previewSlots(env, flags, reveal, maps, rings).registry()
 
     /** Pure preflight over a whole script, usable without any canvas. */
     fun preflight(

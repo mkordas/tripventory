@@ -48,6 +48,15 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.map.WorldMapRing
+import io.tripventory.compose.motion.map.MotionMapAudience
+import io.tripventory.compose.motion.map.MotionMapCountry
+import io.tripventory.compose.motion.map.MotionMapSpec
+import io.tripventory.compose.motion.scenes.MotionFlagMeta
+import io.tripventory.compose.motion.scenes.MotionFlagMetaSource
+import io.tripventory.compose.motion.scenes.MotionMapSpecSource
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.motion.CollectorMotion
@@ -78,10 +87,18 @@ internal fun WrappedVideoPanel(
     var duration by remember { mutableStateOf(StoryDuration.SHORT_15S) }
     var reduced by remember { mutableStateOf(false) }
     var safeZone by remember { mutableStateOf(false) }
+    var showGeography by remember(input) { mutableStateOf(false) }
+    var atlas by remember { mutableStateOf<List<WorldMapRing>>(emptyList()) }
+    LaunchedEffect(showGeography) {
+        if (showGeography && atlas.isEmpty()) {
+            atlas = cancellableRunCatching { WorldMapData.ensureLoaded() }.getOrNull().orEmpty()
+        }
+    }
     val locale = strings.language.code
     val motionFormat = format.toMotion()
-    val story = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode) {
-        if (rangeMode) null else WrappedMotionAssembler.story(input, year, locale, duration, motionFormat, explorerRankEnabled)
+    val story = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas) {
+        if (rangeMode) null else WrappedMotionAssembler.story(input, year, locale, duration, motionFormat, explorerRankEnabled,
+            showGeography = showGeography, atlasAvailable = atlas.isNotEmpty())
     }
     val timeline = story?.timeline
     val total = timeline?.totalFrames ?: 0
@@ -89,7 +106,7 @@ internal fun WrappedVideoPanel(
     var frame by remember(story) { mutableIntStateOf(0) }
     var playbackEpoch by remember(story) { mutableIntStateOf(0) }
     val fonts = collectorFontFamily()
-    val registry = rememberPreviewRegistry(fonts)
+    val registry = rememberPreviewRegistry(fonts, story, atlas)
     val motion = if (reduced) CollectorMotion.REDUCED else CollectorMotion.STANDARD
     val unsupported = remember(story, registry, motion) {
         story?.script?.let { script ->
@@ -164,6 +181,7 @@ internal fun WrappedVideoPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_PREVIEW)) {
+                WrappedChip(strings.text("motion.geo.toggle"), StatIcons.Public, showGeography, "motion-geography") { showGeography = !showGeography }
                 WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), StatIcons.Straighten, safeZone, "motion-safe-zone") { safeZone = !safeZone }
                 WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reduced, "motion-reduced") { reduced = !reduced }
             }
@@ -257,7 +275,7 @@ private fun playbackTime(frame: Int, total: Int): String {
 }
 
 @Composable
-private fun rememberPreviewRegistry(fonts: FontFamily): MotionFrameRegistry {
+private fun rememberPreviewRegistry(fonts: FontFamily, story: WrappedMotionStory?, atlas: List<WorldMapRing>): MotionFrameRegistry {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
@@ -268,7 +286,19 @@ private fun rememberPreviewRegistry(fonts: FontFamily): MotionFrameRegistry {
     val env = remember(text, measurer, density, fonts, direction) {
         MotionSceneEnvironment(text, measurer, density, fonts, direction)
     }
-    return remember(env) { MotionSceneRegistry.preview(env) }
+    return remember(env, story, atlas) {
+        val countries = story?.preview?.geography.orEmpty().map { MotionMapCountry(it.mapKey) }
+        val flags = story?.flagCountries.orEmpty()
+        MotionSceneRegistry.preview(
+            env,
+            flags = MotionFlagMetaSource { id -> flags[id]?.let { MotionFlagMeta(it.mapKey, it.flagAssetKey, it.flagEmoji, name = it.name) } },
+            maps = MotionMapSpecSource { input ->
+                if (countries.isEmpty() || story?.script?.privacy?.showNames != true) null
+                else MotionMapSpec(MotionMapAudience.PERSONAL_AGGREGATE, countries, redactNames = true, fitToCountries = false)
+            },
+            rings = { atlas },
+        )
+    }
 }
 
 @Composable
@@ -291,10 +321,14 @@ private fun MotionPreviewCanvas(
             val scene = active.timelineScene.scene
             listOfNotNull(scene.headlineKeyOrNull?.let { strings.text(it) }) +
                 scene.factRefList.mapNotNull { factIndex[it] }.map { fact ->
-                    val label = fact.label ?: fact.labelKey?.let { strings.text(it) }.orEmpty()
-                    "$label: ${io.tripventory.compose.motion.scenes.MotionNumberFormat.display(fact, script.locale, 1000)}"
+                    val country = story.flagCountries[fact.id]
+                    if (country != null) country.name else {
+                        val label = fact.label ?: fact.labelKey?.let { strings.text(it) }.orEmpty()
+                        "$label: ${io.tripventory.compose.motion.scenes.MotionNumberFormat.display(fact, script.locale, 1000)}"
+                    }
                 }
-        }.distinct().joinToString(". ")
+        }.plus(if (activeScenes.any { it.timelineScene.scene is io.tripventory.shared.domain.motion.MotionScene.MapSequence })
+            story.preview.geography.map { it.name } else emptyList()).distinct().joinToString(". ")
     }
     val ratio = format.widthPx.toFloat() / format.heightPx
     Box(Modifier.widthIn(max = 260.dp).fillMaxWidth().aspectRatio(ratio).testTag("motion-preview").semantics {

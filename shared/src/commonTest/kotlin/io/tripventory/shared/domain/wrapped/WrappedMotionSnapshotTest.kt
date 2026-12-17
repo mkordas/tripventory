@@ -84,6 +84,30 @@ class WrappedMotionSnapshotTest {
     }
 
     @Test
+    fun geographyProjectionNeverIncludesRawCoordinatesOrDates() {
+        val data = WrappedInput(
+            countries = listOf(
+                WrappedCountry("Poland", "2025-01-02", 50.123, 19.456, mapKey = "POL", flagEmoji = "🇵🇱"),
+                WrappedCountry("France", "2024-01-02", mapKey = "FRA"),
+                WrappedCountry("Unknown", "2025-01-02")
+            ),
+            countriesTotal = 195,
+            motionCoverage = timedCache.copy(countries = WrappedReadCoverage.CACHED, countryDefinition = definition)
+        )
+        val hidden = build(data)
+        assertTrue(hidden.geography.isEmpty())
+        assertFalse(hidden.snapshot.privacy.showNames)
+        val visible = WrappedMotionSnapshot.build(data, 2025, "en", "catalogue-2026.12", showGeography = true)
+        assertEquals(listOf(WrappedMotionCountry("POL", "Poland", null, "🇵🇱")), visible.geography)
+        assertTrue(visible.snapshot.privacy.showNames)
+        assertTrue(MotionFactValidator.validate(visible.snapshot).isEmpty())
+        val serialized = MotionFactValidator.canonicalJson(visible.snapshot)
+        listOf("Poland", "POL", "2025-01-02", "50.123", "19.456").forEach { assertFalse(it in serialized) }
+        val missing = WrappedMotionSnapshot.build(data.copy(motionCoverage = timedCache), null, "en", "catalogue-2026.12", showGeography = true)
+        assertTrue(missing.geography.isEmpty())
+    }
+
+    @Test
     fun snapshotsAreBoundedAndSortSetFactsByStableIdentity() {
         val sets = (0..510).map { WrappedSetProgress("set-$it", "unused", 0, 10, null, collectedKnown = false) }
         val snapshot = build(WrappedInput(setProgress = sets)).snapshot

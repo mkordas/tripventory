@@ -29,6 +29,7 @@ internal class MotionFlagMeta(
     val flagEmoji: String? = null,
     /** When true the artwork is identifying and must be dropped; the localized name key remains. */
     val redacted: Boolean = false,
+    val name: String? = null,
 )
 
 internal fun interface MotionFlagMetaSource {
@@ -66,7 +67,7 @@ internal object FlagGridPlanner {
             val emoji = meta?.flagEmoji?.takeIf { custom == null }
             FlagTile(
                 fact = fact,
-                name = nameOf(fact),
+                name = if (redacted) nameOf(fact) else meta?.name ?: nameOf(fact),
                 customKey = custom.takeUnless { redacted },
                 emoji = emoji.takeUnless { redacted },
                 showFlag = !redacted && (custom != null || !emoji.isNullOrEmpty()),

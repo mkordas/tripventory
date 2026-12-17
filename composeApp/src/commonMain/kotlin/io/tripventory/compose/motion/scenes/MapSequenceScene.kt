@@ -2,6 +2,7 @@ package io.tripventory.compose.motion.scenes
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import io.tripventory.compose.map.WorldMapRing
@@ -67,13 +68,31 @@ internal class MapSequenceScene(
             else -> input.progressPermille
         }
         val atlas = rings()
-        val frame = MotionMapModel.frame(spec, atlas, progress, scope.size.width, scope.size.height, p.px(14f))
+        val personal = spec.audience == MotionMapAudience.PERSONAL_AGGREGATE && spec.countries.isNotEmpty()
+        if (personal) {
+            val fact = input.facts.firstOrNull()
+            val heading = fact?.labelKey?.let { env.text.resolve(it, input.locale) }.orEmpty()
+            val next = p.text(heading, p.bounds.top, 46f, 24f, FontWeight.Bold, Color.White, 2)
+            p.text(spec.countries.size.toString(), next + p.px(16f), 104f, 48f, FontWeight.ExtraBold, p.accent, 1)
+        }
         val colors = MotionMapColors(
-            land = Color.White.copy(alpha = 0.12f),
-            fill = p.accent.copy(alpha = 0.55f),
+            land = Color.White.copy(alpha = 0.12f * input.opacityPermille / 1000f),
+            fill = p.accent.copy(alpha = 0.85f * input.opacityPermille / 1000f),
             route = p.accent,
             pin = Color.White,
         )
+        if (personal) {
+            with(scope) {
+                val top = p.bounds.top + p.px(290f)
+                val bottom = p.bounds.bottom
+                if (bottom > top) inset(0f, top, 0f, size.height - bottom) {
+                    val mapFrame = MotionMapModel.frame(spec, atlas, progress, size.width, size.height, p.px(14f))
+                    drawMotionMap(mapFrame, atlas, colors)
+                }
+            }
+            return
+        }
+        val frame = MotionMapModel.frame(spec, atlas, progress, scope.size.width, scope.size.height, p.px(14f))
         with(scope) { drawMotionMap(frame, atlas, colors) }
         frame.labels.forEach { label ->
             p.text(

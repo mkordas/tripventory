@@ -4,6 +4,9 @@ import io.tripventory.shared.domain.motion.MotionFormat
 import io.tripventory.shared.domain.motion.MotionScene
 import io.tripventory.compose.motion.scenes.MotionSceneRequirements
 import io.tripventory.shared.domain.wrapped.WrappedFlight
+import io.tripventory.shared.domain.wrapped.WrappedCountry
+import io.tripventory.shared.domain.wrapped.WrappedCountryDefinition
+import io.tripventory.shared.domain.motion.MotionFactValidator
 import io.tripventory.shared.domain.wrapped.WrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedMotionCoverage
 import io.tripventory.shared.domain.wrapped.WrappedReadCoverage
@@ -60,6 +63,37 @@ class WrappedMotionAssemblerTest {
                     assertTrue(MotionSceneRequirements.issues(it).isEmpty(), it.toString())
                 }
             }
+        }
+    }
+
+    @Test
+    fun geographyIsExplicitAndUsesCanonicalCountriesOnly() {
+        val data = WrappedInput(
+            countries = listOf(WrappedCountry("Poland", "2025-03-01", mapKey = "POL", flagEmoji = "🇵🇱"),
+                WrappedCountry("France", "2024-01-01", mapKey = "FRA"), WrappedCountry("Unknown", "2025-01-01")),
+            countriesTotal = 195,
+            motionCoverage = WrappedMotionCoverage(countries = WrappedReadCoverage.CACHED,
+                countryDefinition = WrappedCountryDefinition(setOf("UN"), true, false, 360, false)),
+        )
+        for (duration in StoryDuration.entries) {
+            val hidden = WrappedMotionAssembler.story(data, null, "en", duration, MotionFormat.STORY_9_16)
+            assertTrue(hidden.preview.geography.isEmpty())
+            assertTrue(hidden.script!!.scenes.none { it is MotionScene.MapSequence || it is MotionScene.FlagGrid })
+            val shown = WrappedMotionAssembler.story(data, null, "en", duration, MotionFormat.STORY_9_16,
+                showGeography = true, atlasAvailable = true)
+            assertEquals(listOf("FRA", "POL"), shown.preview.geography.map { it.mapKey })
+            assertTrue(shown.script!!.scenes.any { it is MotionScene.MapSequence })
+            assertTrue(shown.script!!.scenes.any { it is MotionScene.FlagGrid })
+            assertEquals(duration.totalFrames, shown.timeline!!.totalFrames)
+            assertTrue(MotionFactValidator.validate(shown.preview.snapshot).isEmpty())
+            val noAtlas = WrappedMotionAssembler.story(data, null, "en", duration, MotionFormat.STORY_9_16,
+                showGeography = true)
+            assertTrue(noAtlas.script!!.scenes.any { it is MotionScene.FlagGrid })
+            assertTrue(noAtlas.script!!.scenes.none { it is MotionScene.MapSequence })
+            val annual = WrappedMotionAssembler.story(data, 2025, "en", duration, MotionFormat.STORY_9_16,
+                showGeography = true, atlasAvailable = true)
+            assertEquals(listOf("POL"), annual.preview.geography.map { it.mapKey })
+            assertEquals(duration.totalFrames, annual.timeline!!.totalFrames)
         }
     }
 

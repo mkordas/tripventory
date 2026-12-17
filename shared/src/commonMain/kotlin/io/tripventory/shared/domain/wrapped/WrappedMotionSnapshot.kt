@@ -13,6 +13,7 @@ import io.tripventory.shared.domain.motion.MotionFactSource
 import io.tripventory.shared.domain.motion.MotionFactValue
 import io.tripventory.shared.domain.motion.MotionFactValidator
 import io.tripventory.shared.domain.motion.MotionPrivacyPolicy
+import io.tripventory.shared.domain.motion.MotionPrivacyPreset
 import io.tripventory.shared.domain.motion.MotionPurpose
 
 enum class WrappedReadCoverage { UNAVAILABLE, CACHED, SUPPLIED }
@@ -38,19 +39,41 @@ data class WrappedMotionCoverage(
     val countryDefinition: WrappedCountryDefinition? = null
 )
 
-/** The cache notice is for the preview UI. Only [snapshot] is render input. */
-data class WrappedMotionPreview(val snapshot: MotionFactSnapshot, val usesCachedReads: Boolean)
+/** Local-only approved country detail. No visit date, location point, route or source record id. */
+data class WrappedMotionCountry(
+    val mapKey: String, val name: String, val flagAssetKey: String?, val flagEmoji: String?,
+)
+
+/** Country detail is an explicit local preview capability, never part of the serialized fact snapshot or export request. */
+data class WrappedMotionPreview(
+    val snapshot: MotionFactSnapshot,
+    val usesCachedReads: Boolean,
+    val geography: List<WrappedMotionCountry> = emptyList(),
+)
 
 object WrappedMotionSnapshot {
     /**
      * Builds anonymous local-preview facts using the existing departure-local Wrapped period.
      * The selected reporting year is scope metadata. No activity dates or place identity enter the snapshot.
      */
-    fun build(input: WrappedInput, year: Int?, locale: String, catalogueVersion: String): WrappedMotionPreview {
+    fun build(
+        input: WrappedInput, year: Int?, locale: String, catalogueVersion: String,
+        showGeography: Boolean = false,
+    ): WrappedMotionPreview {
         require(catalogueVersion.startsWith("catalogue-") && MotionFactLimits.versionPattern.matches(catalogueVersion))
         val scope = if (year == null) lifetime else MotionFactScope(MotionFactScopeKind.YEAR, year)
         val provenance = MotionFactProvenance(MotionFactSource.DERIVED_READ_TIME, catalogueVersion)
         val coverage = input.motionCoverage
+        val geography = if (showGeography && coverage.countries != WrappedReadCoverage.UNAVAILABLE && coverage.countryDefinition != null) {
+            input.countries.asSequence()
+                .filter { year == null || it.lastVisitedOn?.let { date ->
+                    runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull() == year
+                } == true }
+                .mapNotNull { country ->
+                    val key = country.mapKey?.takeIf { it.matches(Regex("[A-Z0-9_]{2,64}")) } ?: return@mapNotNull null
+                    WrappedMotionCountry(key, country.name, country.flagAssetKey, country.flagEmoji)
+                }.sortedBy { it.mapKey }.distinctBy { it.mapKey }.take(500).toList()
+        } else emptyList()
         val flights = input.flights.filter { year == null || it.year == year }
         val passport = WrappedDeckBuilder.passport(input, flights, emptyMap(), year)?.let(numbersOnly::apply)
 
@@ -93,7 +116,12 @@ object WrappedMotionSnapshot {
             val measure = kilometres?.takeIf { it in 0..MotionFactLimits.MAX_COUNT }
                 ?.let { MotionFactValue.Measure(it, "km") } ?: MotionFactValue.Unknown
             add(fact("timedFlightGreatCircle", MotionFactKind.DISTANCE, scope, measure, approximate = flights.isNotEmpty()))
-            if (year != null) return@buildList
+            if (year != null) {
+                if (geography.isNotEmpty()) {
+                    add(fact("recentCountries", MotionFactKind.COUNT, scope, count(geography.size.toLong())))
+                }
+                return@buildList
+            }
 
             val definition = coverage.countryDefinition
             val countryProgress = if (coverage.countries != WrappedReadCoverage.UNAVAILABLE && definition != null) {
@@ -115,13 +143,16 @@ object WrappedMotionSnapshot {
         }
 
         val snapshot = MotionFactSnapshot(
-            purpose = MotionPurpose.PERSONAL_PRIVATE, locale = locale, privacy = MotionPrivacyPolicy(), facts = values
+            purpose = MotionPurpose.PERSONAL_PRIVATE, locale = locale,
+            privacy = if (showGeography) MotionPrivacyPolicy(MotionPrivacyPreset.PRIVATE_PREVIEW, showNames = true) else MotionPrivacyPolicy(),
+            facts = values
         )
         require(MotionFactValidator.validate(snapshot).isEmpty()) { "Invalid Wrapped motion context" }
         return WrappedMotionPreview(
             snapshot,
             coverage.timedFlights == WrappedReadCoverage.CACHED ||
-                (year == null && coverage.countries == WrappedReadCoverage.CACHED)
+                ((year == null || showGeography) && coverage.countries == WrappedReadCoverage.CACHED),
+            geography,
         )
     }
 

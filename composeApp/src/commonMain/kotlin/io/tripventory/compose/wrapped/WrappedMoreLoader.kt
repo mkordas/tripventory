@@ -52,7 +52,10 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache, wo
     val included = progress?.categoryProgress?.filter { it.included }?.map { it.code }?.toSet().orEmpty()
     val listed = progress?.countries?.filter { it.counts(included) }.orEmpty()
     val countries = listed.filter { it.visited }.map {
-        WrappedCountry(it.name, it.lastVisitedOn, it.mapLatitude, it.mapLongitude, it.annualVisitors, it.population, it.dependentOfIso != null)
+        WrappedCountry(
+            it.name, it.lastVisitedOn, it.mapLatitude, it.mapLongitude, it.annualVisitors, it.population, it.dependentOfIso != null,
+            mapKey = it.mapKey, flagAssetKey = it.flagAssetKey, flagEmoji = it.flagEmoji,
+        )
     }
     val places = if (worldmarkOnly) emptyList() else readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
         .filter { it.eventType == "VISIT" && it.entityType == "ATTRACTION" && it.source != "DERIVED_PROPAGATION" }
