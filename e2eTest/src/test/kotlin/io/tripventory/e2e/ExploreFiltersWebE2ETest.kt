@@ -22,12 +22,17 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         page.locator("#explore-filter-country-FRA").clickComposeInMainList()
         page.locator("#explore-facet-done").clickComposeInMainList()
         assertThat(picker).isHidden()
-        assertThat(page.locator("#explore-facet-country")).containsText("1")
+        assertThat(page.locator("#explore-filter-bar")).isHidden()
+        val summary = page.locator("#explore-compact-filter-summary")
+        assertThat(summary).containsText("France")
+        assertThat(page.locator("#explore-filter-toggle")).containsText("1")
+        assertThat(page.locator("#explore-sight-map")).isVisible()
         captureEvidence("explore-filter-applied-phone")
         val clear = page.locator("#explore-filter-clear")
         assertThat(clear).isVisible()
         clear.clickCompose()
         assertThat(clear).hasCount(0)
+        assertThat(summary).isHidden()
     }
 
     @Test
@@ -40,7 +45,12 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-map-screen")).isVisible()
         page.locator("#explore-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#explore-facet-status")).containsText("Not been")
-        assertThat(page.locator("#explore-facet-set")).containsText("1")
+        val set = page.locator("#explore-facet-set")
+        assertThat(set).containsText("1")
         captureEvidence("explore-set-scope-wide")
+        set.clickComposeInMainList()
+        page.locator("#explore-facet-done").clickComposeInMainList()
+        assertThat(page.locator("#explore-facet-picker-set")).isHidden()
+        assertThat(set).containsText("1")
     }
 }

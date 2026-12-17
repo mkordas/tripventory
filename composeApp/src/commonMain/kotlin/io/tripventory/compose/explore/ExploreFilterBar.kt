@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
@@ -76,6 +77,7 @@ internal fun ExploreFilterBar(
     onToggleCountry: (String) -> Unit,
     onToggleContinent: (String) -> Unit,
     onClear: () -> Unit,
+    onFacetDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
@@ -144,11 +146,15 @@ internal fun ExploreFilterBar(
     }
 
     val activeGroup = group ?: return
+    val finish = {
+        group = null
+        onFacetDone()
+    }
     val options = when (activeGroup) {
         ExploreFacet.STATUS -> ExploreStatusFilter.entries.map { status ->
             ExploreFacetOption(status.name.lowercase(), strings.text(status.label()), filter.status == status) {
                 onStatusChange(status)
-                group = null
+                finish()
             }
         }
         ExploreFacet.CATEGORY -> (categories + filter.categories).distinct().map { code ->
@@ -167,7 +173,41 @@ internal fun ExploreFilterBar(
             ExploreFacetOption(code, strings.text("explore.continent_${code.lowercase()}"), code in filter.continentCodes) { onToggleContinent(code) }
         }
     }
-    ExploreFacetPicker(activeGroup, options, onDismiss = { group = null })
+    ExploreFacetPicker(activeGroup, options, onDismiss = finish)
+}
+
+/** Keeps the actual selected values discoverable without reopening the phone controls. */
+@Composable
+internal fun ExploreCompactFilterSummary(filter: ExploreFilter, onClear: () -> Unit) {
+    val strings = LocalUiStrings.current
+    val status = filter.status.takeUnless { it == ExploreStatusFilter.ALL }?.label()?.let { strings.text(it) }
+    val categories = filter.categories.sorted().map { categoryLabel(it) }
+    val rarities = filter.rarities.sortedByDescending { it.ordinal }.map { strings.text(it.labelKey()) }
+    val sets = filter.setCodes.sorted().map { setDisplayName(it) }
+    val countries = filter.countryIso3.map { TerritoryNames.nameFor(it, strings.language) }.sorted()
+    val continents = filter.continentCodes.sorted().map { strings.text("explore.continent_${it.lowercase()}") }
+    val labels = listOfNotNull(status) + categories + rarities + sets + countries + continents
+    if (labels.isEmpty()) return
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp)
+                .testTag("explore-compact-filter-summary"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                labels.joinToString(" · "),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            TextButton(
+                onClick = onClear,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-filter-clear"),
+            ) { Text(strings.text(UiTextWorld.EXPLORE_FILTER_CLEAR)) }
+        }
+    }
 }
 
 private enum class ExploreFacet(val tag: String, val labelKey: String) {

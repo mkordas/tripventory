@@ -345,21 +345,33 @@ internal fun ExploreMapScreen(
             )
         }
 
-        if (filterBarVisible) {
-            ExploreFilterBar(
-                catalogue = uiState.catalogue,
-                filter = uiState.query.filter,
-                onStatusChange = viewModel::setStatus,
-                onToggleCategory = viewModel::toggleCategory,
-                onToggleRarity = viewModel::toggleRarity,
-                onToggleSet = viewModel::toggleSet,
-                onToggleCountry = viewModel::toggleCountry,
-                onToggleContinent = viewModel::toggleContinent,
-                onClear = {
+        if (filterBarVisible || uiState.hasActiveFilters) {
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val compactFilters = maxWidth < 840.dp
+                val clearFilters = {
+                    focusManager.clearFocus(force = true)
                     searchInput = ""
                     viewModel.clearFilters()
-                },
-            )
+                }
+                if (filterBarVisible) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ExploreFilterBar(
+                            catalogue = uiState.catalogue,
+                            filter = uiState.query.filter,
+                            onStatusChange = viewModel::setStatus,
+                            onToggleCategory = viewModel::toggleCategory,
+                            onToggleRarity = viewModel::toggleRarity,
+                            onToggleSet = viewModel::toggleSet,
+                            onToggleCountry = viewModel::toggleCountry,
+                            onToggleContinent = viewModel::toggleContinent,
+                            onClear = clearFilters,
+                            onFacetDone = { if (compactFilters) filterBarVisible = false },
+                        )
+                    }
+                } else if (compactFilters) {
+                    ExploreCompactFilterSummary(uiState.query.filter, onClear = clearFilters)
+                }
+            }
         }
 
         val retryLoad: () -> Unit = {
