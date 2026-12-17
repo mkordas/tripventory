@@ -35,6 +35,19 @@ abstract class WebE2ESupport {
     protected open val recordBrowserEvidence: Boolean = true
     internal lateinit var sessionBrowser: Browser
     internal lateinit var httpClient: HttpClient
+    internal var fixtureOrigin: String? = null
+    protected val webBaseUrl: String
+        get() = fixtureOrigin ?: System.getProperty("tripventory.web.baseUrl", "http://127.0.0.1:8080")
+
+    protected fun backendRequest(path: String): HttpRequest.Builder =
+        HttpRequest.newBuilder(URI.create("$backendBaseUrl$path")).apply {
+            fixtureOrigin?.let { header("Origin", it) }
+        }
+
+    protected fun fixtureRequestOptions(): com.microsoft.playwright.options.RequestOptions =
+        com.microsoft.playwright.options.RequestOptions.create().apply {
+            fixtureOrigin?.let { setHeader("Origin", it) }
+        }
     private var evidence = BrowserEvidencePlan(false, false, false)
     private var traceStarted = false
     private var closingContext = false
@@ -451,7 +464,7 @@ abstract class WebE2ESupport {
     }
 
     protected fun enableManualCountryMarking() {
-        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/__test/manual-country-marking"))
+        val request = backendRequest("/__test/manual-country-marking")
             .timeout(Duration.ofSeconds(5))
             .POST(HttpRequest.BodyPublishers.noBody())
             .build()
@@ -462,7 +475,7 @@ abstract class WebE2ESupport {
     /** Seeds one flight through the real API so list and detail tests do not depend on provider search. */
     protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String, timePrecision: String = "EXACT_INSTANT", status: String = "COMPLETED") {
         val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"$status","timePrecision":"$timePrecision"}}"""
-        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/flights/manual"))
+        val request = backendRequest("/api/v1/flights/manual")
             .timeout(Duration.ofSeconds(10))
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(body))
@@ -472,7 +485,7 @@ abstract class WebE2ESupport {
     }
 
     protected open fun resetDemoTravelData() {
-        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/__test/reset"))
+        val request = backendRequest("/__test/reset")
             .timeout(Duration.ofSeconds(5))
             .POST(HttpRequest.BodyPublishers.noBody())
             .build()
@@ -576,7 +589,6 @@ abstract class WebE2ESupport {
     ).toAbsolutePath().normalize()
 
     companion object {
-        internal val webBaseUrl = System.getProperty("tripventory.web.baseUrl", "http://127.0.0.1:8080")
         internal val backendBaseUrl = System.getProperty("tripventory.backend.baseUrl", "http://127.0.0.1:8081")
     }
 }

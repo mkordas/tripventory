@@ -8,10 +8,15 @@ import org.junit.jupiter.api.extension.AfterTestExecutionCallback
 import org.junit.jupiter.api.extension.BeforeTestExecutionCallback
 import org.junit.jupiter.api.extension.BeforeEachCallback
 import org.junit.jupiter.api.extension.ExtensionContext
+import java.net.URI
 import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.util.concurrent.ArrayBlockingQueue
 
 /** The serial suite owns one browser/HTTP client, but every test still owns a fresh context. */
 internal class WebE2ERunExtension : BeforeEachCallback, BeforeTestExecutionCallback,
@@ -21,9 +26,23 @@ internal class WebE2ERunExtension : BeforeEachCallback, BeforeTestExecutionCallb
         test.beginLifecycle(context.requiredTestClass.simpleName, context.requiredTestMethod.name)
         // Keep performance probes isolated from other classes' warmed browser processes.
         val performance = "performance" in context.tags
-        val scope = if (performance) context.parent.orElseThrow() else context.root
-        val label = if (performance) "performance" else "standard"
-        val pool = scope.getStore(ExtensionContext.Namespace.create(WebE2ERunExtension::class.java))
+        val parallel = System.getProperty("tripventory.e2e.workers", "1") == "2"
+        val classScope = context.parent.orElseThrow()
+        val namespace = ExtensionContext.Namespace.create(WebE2ERunExtension::class.java)
+        // Each concurrent class owns its account and Playwright process for its entire lifetime.
+        // Methods within the class run on the same thread. Ordinary serial runs retain root reuse.
+        val scope = if (performance || parallel) classScope else context.root
+        if (parallel) {
+            val slots = context.root.getStore(namespace)
+                .computeIfAbsent("fixture-slots", {
+                    E2eFixtureSlots().also { it.verifyBackend() }
+                }, E2eFixtureSlots::class.java)
+            val lease = classScope.getStore(namespace)
+                .computeIfAbsent("fixture-lease", { slots.acquire() }, E2eFixtureSlots.Lease::class.java)
+            test.fixtureOrigin = lease.origin
+        }
+        val label = if (performance) "performance" else if (parallel) "worker-${classScope.requiredTestClass.simpleName}" else "standard"
+        val pool = scope.getStore(namespace)
             .computeIfAbsent(label, { BrowserSessionPool(label, Paths.get(
                 System.getProperty("tripventory.e2e.artifacts", "build/e2e-artifacts")
             )) }, BrowserSessionPool::class.java)
@@ -42,6 +61,49 @@ internal class WebE2ERunExtension : BeforeEachCallback, BeforeTestExecutionCallb
 
     override fun afterEach(context: ExtensionContext) {
         (context.requiredTestInstance as WebE2ESupport).finishLifecycle(context.executionException.isPresent)
+    }
+}
+
+/** Bounded leases, returned by JUnit's class store even after a failing test. */
+internal class E2eFixtureSlots {
+    private val available = ArrayBlockingQueue<String>(2).apply {
+        add("http://127.0.0.1:8080")
+        add("http://localhost:8080")
+    }
+
+    fun verifyBackend() {
+        val backend = System.getProperty("tripventory.backend.baseUrl", "http://127.0.0.1:8081")
+        require(backend == "http://127.0.0.1:8081") { "Parallel E2E requires the standard local backend" }
+        HttpClient.newHttpClient().use { client ->
+            fun identify(origin: String?): HttpResponse<String> {
+                val request = HttpRequest.newBuilder(URI.create("$backend/__test/fixture"))
+                    .timeout(Duration.ofSeconds(10))
+                if (origin != null) request.header("Origin", origin)
+                return client.send(request.GET().build(), HttpResponse.BodyHandlers.ofString())
+            }
+            val first = identify("http://127.0.0.1:8080")
+            val second = identify("http://localhost:8080")
+            check(first.statusCode() == 200 && second.statusCode() == 200 &&
+                first.body().isNotBlank() && second.body().isNotBlank() && first.body() != second.body() &&
+                identify(null).statusCode() == 401) {
+                "Parallel E2E requires two distinct local fixture accounts and rejection of an absent origin"
+            }
+        }
+    }
+
+    fun acquire(): Lease {
+        val origin = checkNotNull(available.poll()) { "No isolated E2E fixture slot available" }
+        return Lease(origin, available)
+    }
+
+    class Lease(val origin: String, private val available: ArrayBlockingQueue<String>) : AutoCloseable {
+        private var closed = false
+        override fun close() {
+            if (!closed) {
+                closed = true
+                check(available.offer(origin)) { "E2E fixture slot returned twice" }
+            }
+        }
     }
 }
 

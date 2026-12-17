@@ -8,11 +8,13 @@ import com.microsoft.playwright.options.BoundingBox
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import java.nio.file.Files
 import java.util.regex.Pattern
 
+@Order(2)
 class FlightsWebE2ETest : WebE2ESupport() {
     /** Lazy Compose rows have no DOM node until they are composed near the viewport. */
     private fun revealBelow(locator: Locator) {
@@ -1042,8 +1044,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(!entityId.isNullOrBlank(), "Visit response must name the saved attraction")
         page.locator("#flight-discovery-visit-saved").waitFor()
         page.waitForCondition { page.locator("#flight-discovery-nearby_wonder").filter(Locator.FilterOptions().setHasText(sightName)).count() == 0 }
-        val persisted = java.net.http.HttpClient.newHttpClient().send(
-            java.net.http.HttpRequest.newBuilder(java.net.URI.create("$backendBaseUrl/api/v1/visits")).GET().build(),
+        val persisted = httpClient.send(
+            backendRequest("/api/v1/visits").GET().build(),
             java.net.http.HttpResponse.BodyHandlers.ofString()
         )
         assertEquals(200, persisted.statusCode())

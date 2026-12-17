@@ -6,14 +6,14 @@ import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
-import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.regex.Pattern
 
+@Order(1)
 class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
@@ -75,16 +75,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         // Seed a real collected country; the suggestions remain read-only until confirmed.
         enableManualCountryMarking()
-        val client = HttpClient.newHttpClient()
+        val client = httpClient
         val countries = client.send(
-            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/countries"))
+            backendRequest("/api/v1/countries")
                 .timeout(Duration.ofSeconds(10)).header("Accept-Language", "pl").GET().build(),
             HttpResponse.BodyHandlers.ofString()
         )
         assertEquals(200, countries.statusCode(), countries.body())
         val italy = page.evaluate("raw => JSON.parse(raw).countries.find(c => c.isoAlpha2 === 'IT').geoEntityId", countries.body()) as String
         val visit = client.send(
-            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/visits"))
+            backendRequest("/api/v1/visits")
                 .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString("""{"geoEntityId":"$italy","precision":"UNKNOWN"}""")).build(),
             HttpResponse.BodyHandlers.ofString()
@@ -117,9 +117,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The minimal local profile seeds all ISO countries, but only KRK/FRA/CDG airports.
         // Resolve canonical IDs from the real country catalogue; do not assume optional demo airport imports.
         enableManualCountryMarking()
-        val client = HttpClient.newHttpClient()
+        val client = httpClient
         val countries = client.send(
-            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/countries"))
+            backendRequest("/api/v1/countries")
                 .timeout(Duration.ofSeconds(10)).header("Accept-Language", "en").GET().build(),
             HttpResponse.BodyHandlers.ofString()
         )
@@ -132,7 +132,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         countryIds.forEach { id ->
             val body = """{"geoEntityId":"$id","precision":"UNKNOWN"}"""
             val visit = client.send(
-                HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/visits"))
+                backendRequest("/api/v1/visits")
                     .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(body)).build(),
                 HttpResponse.BodyHandlers.ofString()
@@ -140,7 +140,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             assertEquals(201, visit.statusCode(), visit.body())
         }
         val shelf = client.send(
-            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/dashboard/rarest-finds"))
+            backendRequest("/api/v1/dashboard/rarest-finds")
                 .timeout(Duration.ofSeconds(10)).GET().build(),
             HttpResponse.BodyHandlers.ofString()
         )

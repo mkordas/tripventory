@@ -155,7 +155,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(1)
         assertThat(rows.first()).containsText("Paris")
-        val response = page.request().get("$backendBaseUrl/api/v1/collections/$collectionId/members?filter=ALL&limit=30")
+        val response = page.request().get("$backendBaseUrl/api/v1/collections/$collectionId/members?filter=ALL&limit=30", fixtureRequestOptions())
         assertTrue(response.ok(), response.text())
         val matches = page.evaluate(
             "raw => JSON.parse(raw).items.length === 1 && JSON.parse(raw).items[0].name === 'Paris' && JSON.parse(raw).items[0].visited === $visited",
@@ -185,7 +185,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.locator("#navigation-overview").clickCompose()
         page.getByText("Top Sights Collection").waitFor()
         page.locator("#home-sights-browse-all").waitFor()
-        val progress = page.request().get("$backendBaseUrl/api/v1/sights/top-1000/progress")
+        val progress = page.request().get("$backendBaseUrl/api/v1/sights/top-1000/progress", fixtureRequestOptions())
         assertTrue(progress.ok(), progress.text())
         val total = page.evaluate("raw => JSON.parse(raw).totalCount", progress.text()) as Number
         assertTrue(total.toInt() > 0)

@@ -4,6 +4,7 @@ import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Isolated
 import org.junit.jupiter.api.TestInfo
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
@@ -16,6 +17,7 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 @Tag("smoke")
+@Isolated
 class WebE2ELifecycleTest {
     @TempDir
     lateinit var artifacts: Path

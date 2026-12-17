@@ -93,7 +93,7 @@ def summary(artifacts):
         totals = [sum(row[i] for row in timings) / 1000 for i in range(2, 7)]
         lines.append(f"Tests measured: {len(timings)}; reset: {totals[0]:.1f}s (included in setup); "
                      f"setup: {totals[1]:.1f}s; body: {totals[2]:.1f}s; "
-                     f"teardown: {totals[3]:.1f}s; total: {totals[4]:.1f}s.")
+                     f"teardown: {totals[3]:.1f}s; summed lifecycles: {totals[4]:.1f}s (may overlap).")
         lines.extend(["", "| Test | Outcome | Reset | Setup | Body | Teardown | Total (ms) |",
                       "|---|---|---:|---:|---:|---:|---:|"])
         for row in sorted(timings, key=lambda row: row[6], reverse=True)[:10]:

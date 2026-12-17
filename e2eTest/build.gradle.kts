@@ -41,8 +41,20 @@ tasks.test {
             includeTags(*includeTagsProp.split(",").map(String::trim).filter(String::isNotEmpty).toTypedArray())
         }
     }
-    maxParallelForks = 1 // E2E tests share one local demo account; database reset is deliberately serial.
-    systemProperty("junit.jupiter.execution.parallel.enabled", "false")
+    val workers = providers.environmentVariable("TRIPVENTORY_E2E_WORKERS").orElse("1").get()
+    require(workers == "1" || workers == "2") { "TRIPVENTORY_E2E_WORKERS must be 1 or 2" }
+    maxParallelForks = 1 // One test JVM; each concurrent class owns an isolated browser and fixture.
+    systemProperty("tripventory.e2e.workers", workers)
+    systemProperty("junit.jupiter.execution.parallel.enabled", (workers == "2").toString())
+    systemProperty("junit.jupiter.execution.parallel.mode.default", "same_thread")
+    systemProperty("junit.jupiter.execution.parallel.mode.classes.default", "concurrent")
+    if (workers == "2") {
+        systemProperty("junit.jupiter.testclass.order.default", "org.junit.jupiter.api.ClassOrderer\$OrderAnnotation")
+    }
+    systemProperty("junit.jupiter.execution.parallel.config.strategy", "fixed")
+    systemProperty("junit.jupiter.execution.parallel.config.fixed.parallelism", workers)
+    systemProperty("junit.jupiter.execution.parallel.config.fixed.max-pool-size", workers)
+    inputs.property("e2eWorkers", workers)
     val browser = providers.environmentVariable("TRIPVENTORY_E2E_BROWSER").orElse("chromium").get()
     inputs.property("e2eBrowser", browser)
     inputs.property("e2eIncludeTags", includeTagsProp)
