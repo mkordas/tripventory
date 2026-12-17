@@ -24,3 +24,40 @@ Advancing main or changing mergeability never invalidates a capture for an uncha
 
 During rollout, older CI jobs skip the protocol-3 publisher (their protocol-2 guard); an old manual workflow cannot invoke the new publisher with merge arguments. Existing branches can request fresh evidence after this workflow reaches main. Previously running protocol-2 publishers already executing old code may finish; refresh if needed. Automatic initial requests often take the HEAD path because CI has not yet finished building; explicit refreshes can exploit retained merge or HEAD artifacts. HEAD bundles expire after three days and use a versioned per-SHA artifact name, never a shared Gradle cache. A failed optional attempt incurs bounded probe/download time and potentially a smoke attempt, but cannot block HEAD fallback.
 
+
+## Reviewer quick path
+
+**V0: skip. V1–V3: CI captures, reviewers consume.** Check vision capability first. No vision: mark pending without downloading; finish other work. One primary attempt + one supported fallback per unchanged evidence set. Never poll, rebuild, hunt branches/logs/Actions ZIPs, or put Base64 in model text to recover CI evidence.
+
+| Need | Action |
+|---|---|
+| Full visual review (CLI + vision) | `scripts/screenshots.sh PR` |
+| Specific changed view | Add `--view ID` (repeatable) |
+| Publication status only | `--status` |
+| Current selection / hashes | `--list` or `--json` (metadata only) |
+| Find checkpoint IDs offline | `scripts/screenshots.sh --registry FILTER` (use PR checkout for new groups) |
+| Revisit known evidence comment | Add `--comment-id ID` (otherwise scan up to 3 pages, then use locator if needed) |
+| Browser + vision | Inspect the single bot UI evidence comment |
+| API + vision | Use the direct comment recipe below |
+
+Python 3 + authenticated gh required for CLI network access. No installs/builds/retries for retrieval. Use originals for final review; optional `--preview` (≤960px edge) or `--contact-sheet` (≤12 labeled thumbnails) require already-installed Pillow and are triage aids, not substitutes for readable evidence. Only requested variant paths are returned; originals stay cached. Motion still requires appropriate motion evidence.
+
+### API-only direct comment recipe
+
+All calls are GETs on GitHub (authenticated if required). Prefer a known comment ID from prior handoff; otherwise use the small locator at `contents/PR-{pr}/review.json?ref=pr-evidence` under `/repos/{owner}/{repo}/` (raw JSON or decode its Contents API envelope **inside the tool**). It contains only `schema: 1, pr, comment_id`. Then fetch `pulls/{pr}` (current head/body) and `issues/comments/{comment_id}` directly. Confirm the comment belongs to that PR (`issue_url`), is from `github-actions[bot]` and starts with `<!-- pr-evidence -->`. Use the latest status + manifest below; the mutable locator itself is never evidence. If unavailable (including legacy/unpublished PRs), one bounded fallback: fetch issue comments (at most three pages of 100), filter to the bot marker **inside the tool**, and return only that comment/manifest. Do not feed the entire discussion to the model. Browser direct-view fallback for legacy comments only if supported. Stop when the available tool cannot perform these operations or display images. No automatic refresh for access problems.
+
+After validating current HEAD/selector/status, fetch only relevant PNGs at the immutable ref using the repository Contents API raw media type (or decode in a tool and pass binary directly to vision). Never return encoded bytes as model text. On cold retrieval recheck current PR/comment identity before treating images as current; recheck before approval as usual. Preserve the comment ID, revision, selection and inspected hashes in the handoff so later reviewers can avoid unnecessary downloads and image ingestion.
+
+### Result and cache contract
+
+CLI separates `PUBLICATION=ready|none|incomplete|pending|failed|stale|legacy|unavailable` from `ACCESS=metadata|ok|partial|triage-only|none|unavailable`. Ready means published, not design approval. Incomplete/partial, stale/unverified, unavailable or missing required review remains pending. With a first download error, no further network requests are attempted; already acquired/cached paths and missing IDs are reported together. Unknown requested IDs do not block known IDs; metadata modes filter identically. Report includes comment ID, selection, key, run, source and hashes when available. Cold successful retrieval confirms HEAD/selector/reservation after downloading; changed or unverified results are triage-only. Cache-only retrieval uses the initial check; confirm current identity before approval.
+
+During refresh, a prior publication for the same HEAD and visual selection can be exposed in metadata, preserving its original key/source/revision. `--previous` explicitly allows these retained images for triage only; the latest pending/failed request remains pending/failed and never exits successfully for visual approval. No automatic refresh/retry on missing evidence.
+
+Eight seconds per network call; 40 seconds total network budget, including a 4–16 second adaptive reserve for the final identity check based on initial metadata latency. Typically two metadata requests (four on successful cold retrieval), plus one raw request per uncached selected view. A large discussion may need up to three pages and a single locator/direct-comment fallback. Exit 0: ready with successful requested access, or explicit none in metadata/no-image mode; 2: incomplete, unavailable, previous, or error. None is not V0 approval; use the actual diff. Metrics: metadata/image requests, downloaded bytes, cache/preview hits, elapsed, zero retries/renders. JSON mode emits a single metadata result.
+
+Images are verified against SHA-256 and expected PNG dimensions; atomic content-addressed cache under `$XDG_CACHE_HOME/tripventory/screenshots` (default `~/.cache/tripventory/screenshots`). Individual previews cache by image hash and scale; contact sheets cache by ordered IDs/hashes. Best-effort daily TTL cleanup removes known files unused for 30 days, not unrelated files; touch on reuse. Identical images need not enter model context again if prior inspection and relevant inputs still match. No cross-HEAD render exemption: a future render fingerprint must cover all transitive UI, backend, fixture, asset, dependency and toolchain inputs before changing capture policy.
+
+### Compact manifest (schema 1)
+
+The trusted publisher appends a hidden one-line JSON marker to the authoritative PR comment: `<!-- pr-screenshot-manifest: {...} -->`. Fields: `schema, pr, head, spec, key, selection, source, revision, commit, unmapped, views`. Each view has `id, viewport, sha256`; mobile 390×844, desktop 1440×1000, mobile-3x 1170×2532. The exact immutable path is `PR-{pr}/{head}/{key}/{id}.png` at ref `commit`. `unmapped` counts unmapped paths; the plan/comment retains coverage details. For explicit no-image publication commit is null, views empty. Existing V0 requests may have no comment/locator. Current HEAD, selector, reservation markers, source revision and latest status must match. Retained previous evidence uses its original published key and same selection; it is not the latest reservation. No new hosting, build, image duplication or model call.

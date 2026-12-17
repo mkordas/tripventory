@@ -47,6 +47,8 @@ need_digest=false
 need_script_tests=false
 need_preflight_tests=false
 need_screenshot_tests=false
+need_web_launcher_tests=false
+need_wasm_cache_tests=false
 need_art_registry=false
 need_approved_art=false
 
@@ -70,13 +72,24 @@ while IFS= read -r f; do
     scripts/place-art.sh)
       need_compose_art=true
       ;;
-    scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py)
+    scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py)
       need_screenshot_tests=true
+      ;;
+    scripts/tests/test_run_web_e2e.py)
+      need_web_launcher_tests=true
+      ;;
+    scripts/ci-wasm-cache-key.py|scripts/tests/test_ci_wasm_cache_key.py)
+      need_wasm_cache_tests=true
       ;;
     scripts/generate-art-registry.py|scripts/tests/*)
       need_art_registry=true
       ;;
-    scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh)
+    scripts/run-web-e2e.sh|scripts/lib/local-postgis.sh)
+      need_web_launcher_tests=true
+      need_backend=true
+      need_wasm=true
+      ;;
+    scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh)
       need_backend=true
       need_wasm=true
       ;;
@@ -168,6 +181,12 @@ if $need_preflight_tests; then
 fi
 if $need_screenshot_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'")
+fi
+if $need_web_launcher_tests; then
+  steps+=("python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py")
+fi
+if $need_wasm_cache_tests; then
+  steps+=("python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py")
 fi
 if $need_art_registry && [ -f "catalogue-art/manifest.json" ]; then
   steps+=("python3 scripts/generate-art-registry.py --check --base-ref $mb")
