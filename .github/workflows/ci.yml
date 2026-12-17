@@ -173,7 +173,19 @@ jobs:
       - name: Validate curated coordinate provenance
         run: python3 scripts/validate-coordinate-provenance.py
       - name: Test static catalogue generators and provenance
-        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+        # Screenshot tests already passed in the required changes job.
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import unittest
+          root = Path("scripts/tests")
+          loader = unittest.TestLoader()
+          suite = unittest.TestSuite()
+          for path in sorted(root.glob("test_*.py")):
+              if not path.name.startswith("test_pr_screenshot"):
+                  suite.addTests(loader.discover(str(root), pattern=path.name))
+          raise SystemExit(not unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
+          PY
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

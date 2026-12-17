@@ -70,7 +70,7 @@ while IFS= read -r f; do
     scripts/place-art.sh)
       need_compose_art=true
       ;;
-    scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py)
+    scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py)
       need_screenshot_tests=true
       ;;
     scripts/generate-art-registry.py|scripts/tests/*)
