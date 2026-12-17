@@ -40,6 +40,7 @@ import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.ExploreQuery
+import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.MapNode
@@ -102,11 +103,31 @@ internal fun ExploreSightMap(
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val strings = LocalUiStrings.current
     val places = remember(sights) { sightMapPlaces(sights) }
+    val focusedCountry = if (query.isNotBlank()) {
+        val id = places.singleOrNull { it.isMappable }?.id
+        sights.firstOrNull { it.geoEntityId == id }?.countryName
+    } else null
+    ExplorePlaceMap(places, snapshot, query, title, onOpen, modifier, focusedCountry)
+}
+
+/** Reuse the same camera, clustering, renderer and controls for authoritative and research maps.
+ * A null snapshot is a read-only research preview, not an empty personal visit history.
+ */
+@Composable
+internal fun ExplorePlaceMap(
+    places: List<ExplorePlace>,
+    snapshot: ExploreStoreSnapshot?,
+    query: String,
+    title: String,
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    focusedCountry: String? = null,
+) {
+    val strings = LocalUiStrings.current
     // Keep the 44 dp illustrated markers and their hit targets separated.
     val index = remember(places) { ExploreIndex(places, minMarkerSpacingDp = 52.0) }
-    val state = snapshot.state
+    val state = snapshot?.state ?: ExploreState.EMPTY
     val camera = remember { MapCameraState(center = GeoPoint(15.0, 0.0), zoom = 1.0, preventRepeatedWorld = true) }
     var viewport by remember { mutableStateOf(GeoBounds.WORLD to 1) }
     var previousQuery by remember { mutableStateOf("") }
@@ -115,9 +136,7 @@ internal fun ExploreSightMap(
     var overviewWidthDp by remember { mutableStateOf(0f) }
     var overlapMembers by remember(places) { mutableStateOf<List<String>>(emptyList()) }
     val mappedPoints = remember(places) { places.mapNotNull { it.primaryPoint } }
-    val focusedSight = if (query.isNotBlank() && mappedPoints.size == 1) {
-        sights.firstOrNull { it.geoEntityId == places.firstOrNull { place -> place.isMappable }?.id }
-    } else null
+    val focused = query.isNotBlank() && mappedPoints.size == 1
     val mappedVisited = remember(places, state) {
         places.count {
             it.isMappable && when (state.inkStateOf(it.id)) {
@@ -171,22 +190,25 @@ internal fun ExploreSightMap(
     }
     if (mappedPoints.isEmpty()) return
     Surface(
-        modifier = modifier.fillMaxWidth().testTag("explore-sight-map-card"),
+        modifier = modifier.fillMaxWidth().testTag(if (snapshot == null) "candidate-preview-map-card" else "explore-sight-map-card"),
         shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(title, style = MaterialTheme.typography.titleMedium)
-                    focusedSight?.countryName?.takeIf { it.isNotBlank() }?.let { country ->
+                    focusedCountry?.takeIf { focused && it.isNotBlank() }?.let { country ->
                         Text(country, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Text(if (snapshot.serverRevision == null) strings.text(UiText.STATE_UNKNOWN)
-                    else "$mappedVisited / ${mappedPoints.size}", style = MaterialTheme.typography.labelMedium,
+                Text(when {
+                    snapshot == null -> mappedPoints.size.toString()
+                    snapshot.serverRevision == null -> strings.text(UiText.STATE_UNKNOWN)
+                    else -> "$mappedVisited / ${mappedPoints.size}"
+                }, style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (snapshot.isStale && snapshot.serverRevision != null) {
+            if (snapshot != null && snapshot.isStale && snapshot.serverRevision != null) {
                 Text(strings.text(if (snapshot.freshness == ExploreFreshness.STALE_OFFLINE) UiText.STATE_OFFLINE else UiText.STATE_UNKNOWN), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -200,10 +222,10 @@ internal fun ExploreSightMap(
                 Box(Modifier.fillMaxWidth().height(mapHeight).clip(RoundedCornerShape(14.dp))) {
                     ExploreMap(
                         camera = camera, nodes = nodes, selectedId = null,
-                        modifier = Modifier.matchParentSize().testTag("explore-sight-map"),
+                        modifier = Modifier.matchParentSize().testTag(if (snapshot == null) "candidate-preview-map" else "explore-sight-map"),
                         nodeMetadata = metadata,
                         wheelZoomRequiresModifier = true,
-                        showSinglePlaceLabel = focusedSight != null,
+                        showSinglePlaceLabel = focused,
                         onSettled = { bounds, zoom -> viewport = bounds to zoom; overlapMembers = emptyList() },
                         onTap = { node ->
                             when (node) {
