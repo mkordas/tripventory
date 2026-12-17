@@ -61,7 +61,7 @@ class Output:
         report("DETAIL", f"{label}: {actionable[:300]}")
 
 
-def verify(output):
+def verify(output, ci_integration=False):
     try:
         if git("status", "--porcelain", "--untracked-files=normal"):
             report("NOT_RUN", "preflight requires a clean committed checkout; commit intended changes first.")
@@ -114,23 +114,19 @@ def verify(output):
             return 1
         report("PASS", "scope " + " ".join(f"{key}={value}" for key, value in flags.items()))
         env = os.environ.copy()
-        for key in ("TASK", "CHECK_GRADLE_SCOPE", "CHECK_INCLUDE_PERF"):
+        for key in ("TASK", "CHECK_GRADLE_SCOPE", "CHECK_INCLUDE_PERF", "CHECK_LOG_DIR"):
             env.pop(key, None)
         env["CHECK_BASE"] = base
         if output.log:
             env["CHECK_NO_RETRY"] = "1"
-        plan = run(["bash", "scripts/check-changed.sh", "--dry-run"], env=env, capture=True)
-        if plan.returncode:
-            output.detail(plan.stdout)
-            output.failure(plan.stdout, "local check plan")
-            report("FAIL", "local check plan")
+            env["CHECK_LOG_DIR"] = str(Path(output.log.name).parent)
+        if not output.checked(["bash", "scripts/check-digest.sh"], env=env):
+            report("FAIL", "repository integrity")
             return 1
-        # The digest is an always-on CI gate. Run it early unless the local selector already plans it.
-        if "would run: scripts/check-digest.sh" not in plan.stdout.splitlines():
-            if not output.checked(["bash", "scripts/check-digest.sh"], env=env):
-                report("FAIL", "repository integrity")
-                return 1
-            report("PASS", "repository integrity")
+        report("PASS", "repository integrity")
+        selected_checks = ["bash", "scripts/check-changed.sh", "--digest-already-passed"]
+        if ci_integration:
+            selected_checks.append("--ci-backend")
         data_prefixes = ("backend/src/main/resources/catalogue/",
                          "composeApp/src/commonMain/composeResources/files/catalogue/",
                          "composeApp/src/commonMain/composeResources/files/i18n/",
@@ -143,13 +139,15 @@ def verify(output):
                     report("FAIL", validator)
                     return 1
                 report("PASS", validator)
-        output.detail("+ bash scripts/check-changed.sh\n")
+        output.detail("+ " + " ".join(selected_checks) + "\n")
         incomplete = False
         first_lines, diagnostic_lines = [], []
-        with subprocess.Popen(["bash", "scripts/check-changed.sh"], cwd=ROOT, env=env,
+        with subprocess.Popen(selected_checks, cwd=ROOT, env=env,
                               text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
             for line in proc.stdout:
                 output.detail(line)
+                if line.startswith("DEFER "):
+                    report("CI_ONLY", line.removeprefix("DEFER ").strip())
                 if output.log and len(first_lines) < 8:
                     first_lines.append(line)
                 if output.log and len(diagnostic_lines) < 8 and re.search(
@@ -168,7 +166,9 @@ def verify(output):
             report("NOT_RUN", "some selected tests were skipped or have no reports; fix local environment.")
         else:
             report("PASS", "selected local checks")
-        if flags["ui"] == "true" and flags["web"] == "true":
+        if flags["ui"] == "true" and flags["web"] == "true" and ci_integration:
+            report("CI_ONLY", "Chromium smoke (Tripventory CI); visual review still required")
+        elif flags["ui"] == "true" and flags["web"] == "true":
             smoke_env = env.copy()
             for key in ("TRIPVENTORY_BACKEND_JAR", "TRIPVENTORY_WEB_DIST_DIR",
                         "TRIPVENTORY_E2E_EXCLUDE_TAGS"):
@@ -202,15 +202,18 @@ def verify(output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary-only", action="store_true", help="print verdicts; retain complete local stdout/stderr")
+    parser.add_argument("--ci-integration", action="store_true",
+                        help="compile backend tests locally; require backend/PostGIS and UI smoke in CI")
     opts = parser.parse_args()
     if not opts.summary_only:
-        return verify(Output())
+        return verify(Output(), opts.ci_integration)
     try:
         # Keep logs out of the committed checkout and readable only by the caller.
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", prefix="tripventory-preflight-",
-                                         suffix=".log", delete=False) as log:
+        logs = Path(tempfile.mkdtemp(prefix="tripventory-preflight-"))
+        with open(logs / "preflight.log", "w", encoding="utf-8",
+                  opener=lambda path, flags: os.open(path, flags, 0o600)) as log:
             report("LOG", log.name)
-            return verify(Output(log))
+            return verify(Output(log), opts.ci_integration)
     except OSError as exc:
         report("NOT_RUN", f"could not create preflight log: {exc}")
         return 2

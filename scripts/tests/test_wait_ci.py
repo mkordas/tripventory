@@ -128,6 +128,20 @@ class WaitCiTest(unittest.TestCase):
                     self.assertIn("event=pull_request", gh.call_args.args[0])
 
 
+    def test_expected_head_rejects_another_push_before_or_during_the_snapshot(self):
+        opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=True, summary_only=True, expect_head=HEAD)
+        other = replace(PR, head="d" * 40)
+        for snapshots in ([other], [PR, other]):
+            with self.subTest(snapshots=snapshots), patch.object(ci, "get_pr", side_effect=snapshots), \
+                 patch.object(ci, "gh", return_value=[pages(*green())]) as gh, \
+                 patch.object(ci, "performance_scope", return_value=False), \
+                 patch.object(ci, "metadata_is_current", return_value=True), patch.object(ci, "show") as show:
+                self.assertEqual(4, ci.wait("mkordas/tripventory", opts))
+                self.assertEqual(4, show.call_args.args[0])
+                self.assertIn("no workflow evidence accepted", show.call_args.args[1][0])
+                self.assertEqual(len(snapshots) - 1, gh.call_count)
+
     def test_title_and_body_proofs_are_current_and_attempt_bound(self):
         opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
                                no_fail_fast=False, once=True, summary_only=True)
@@ -201,11 +215,13 @@ class WaitCiTest(unittest.TestCase):
         def prior(rid, **changes):
             return dict(dict(id=rid, run_attempt=3, conclusion="success", pull_requests=[link]), **changes)
 
-        benchmark = "Compare exact base and proposed merge on one runner"
+        benchmark = f"Complete paired performance comparison [merge={MERGE}]"
         for label, runs, steps, expected in (
             ("exact proof", [prior(10)], {10: "success"}, True),
             ("skip-only proof", [prior(10)], {10: "skipped"}, False),
-            ("old base", [prior(10, pull_requests=[dict(link, base=dict(sha="d"*40))])], {10: "success"}, False),
+            ("legacy false green", [prior(10)], {10: ("Compare exact base and proposed merge on one runner", "success")}, False),
+            ("another synthetic merge", [prior(10)], {10: (benchmark.replace(MERGE, HEAD), "success")}, False),
+            ("stale REST base with exact synthetic merge", [prior(10, pull_requests=[dict(link, base=dict(sha="d"*40))])], {10: "success"}, True),
             ("wrong PR", [prior(10, pull_requests=[dict(link, number=99)])], {10: "success"}, False),
             ("newer failure", [prior(11, conclusion="failure"), prior(10)], {10: "success"}, False),
             ("skip-only newer", [prior(11), prior(10)], {11: "skipped", 10: "success"}, True),
@@ -213,7 +229,8 @@ class WaitCiTest(unittest.TestCase):
             with self.subTest(case=label), tempfile.TemporaryDirectory() as td:
                 folder = Path(td)
                 tool = folder / "gh"
-                results = {str(rid): {"jobs": [{"steps": [{"name": benchmark, "conclusion": outcome}]}]}
+                results = {str(rid): {"jobs": [{"steps": [{"name": outcome[0], "conclusion": outcome[1]} if isinstance(outcome, tuple)
+                                                             else {"name": benchmark, "conclusion": outcome}]}]}
                            for rid, outcome in steps.items()}
                 tool.write_text(
                     "#!/usr/bin/env python3\n"
@@ -228,12 +245,50 @@ class WaitCiTest(unittest.TestCase):
                 output = folder / "output"
                 output.touch()
                 env = dict(os.environ, PATH=f"{td}:{os.environ['PATH']}", GITHUB_OUTPUT=str(output),
-                           GITHUB_REPOSITORY="mkordas/tripventory", PR="27", HEAD_SHA=HEAD, BASE_SHA=BASE)
+                           GITHUB_REPOSITORY="mkordas/tripventory", PR="27", HEAD_SHA=HEAD, BASE_SHA=BASE,
+                           GITHUB_SHA=MERGE)
                 proc = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script],
                                       env=env, text=True, capture_output=True)
                 self.assertEqual(0, proc.returncode, proc.stderr)
                 self.assertEqual(expected, output.read_text() == "passed=true\n", proc.stderr)
 
+
+    def test_workflow_benchmarks_first_parent_even_with_stale_event_base(self):
+        workflow = (ROOT / ".github/workflows/performance.yml").read_text()
+        action = workflow.split("id: tested-base\n", 1)[1]
+        script = dedent(action.split("        run: |\n", 1)[1].split("      - uses:", 1)[0])
+        self.assertIn("ref: ${{ steps.tested-base.outputs.sha }}", workflow)
+        with tempfile.TemporaryDirectory() as td:
+            checkout = Path(td)
+            scripts = checkout / "scripts"
+            scripts.mkdir()
+            shutil.copyfile(ROOT / "scripts" / "pr-screenshots.py", scripts / "pr-screenshots.py")
+            shutil.copytree(ROOT / "scripts" / "screenshot-views", scripts / "screenshot-views")
+
+            def git(*args, **kwargs):
+                return subprocess.check_output(["git", "-C", str(checkout), *args],
+                                               text=True, stderr=subprocess.PIPE, **kwargs).strip()
+            git("init")
+            git("config", "user.name", "Benchmark test")
+            git("config", "user.email", "bench@example.invalid")
+            git("commit", "--allow-empty", "-m", "stale event base")
+            old = git("rev-parse", "HEAD")
+            tree = git("rev-parse", "HEAD^{tree}")
+            head = git("commit-tree", tree, "-p", old, "-m", "PR branch head")
+            base = git("commit-tree", tree, "-p", old, "-m", "updated base")
+            merge = git("commit-tree", tree, "-p", base, "-p", head, "-m", "synthetic merge")
+            git("checkout", "--detach", merge)
+            output = checkout / "output"
+            env = dict(os.environ, HEAD_SHA=head, BASE_SHA=old, GITHUB_SHA=merge, GITHUB_OUTPUT=str(output))
+            result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script], cwd=checkout,
+                                    env=env, text=True, capture_output=True)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertEqual(f"sha={base}\n", output.read_text())
+            output.unlink()
+            result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script], cwd=checkout,
+                                    env=dict(env, HEAD_SHA=old), text=True, capture_output=True)
+            self.assertNotEqual(0, result.returncode)
+            self.assertFalse(output.exists())
 
     def test_wait_reloads_latest_ready_event_after_polling(self):
         opts = SimpleNamespace(pr=27, timeout=5400, interval=1, require_workflow=[],

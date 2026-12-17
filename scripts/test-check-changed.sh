@@ -6,7 +6,8 @@ fail=0
 
 run_case() { # name expected_lines files
   local name="$1" expected="$2" files="$3" out got
-  out="$(cd "$root" && printf '%s' "$files" | CHECK_BASE=origin/main bash "$root/scripts/check-changed.sh" --dry-run --stdin)" || {
+  shift 3
+  out="$(cd "$root" && printf '%s' "$files" | CHECK_BASE=origin/main bash "$root/scripts/check-changed.sh" --dry-run --stdin "$@")" || {
     echo "FAIL $name: script exited non-zero"
     fail=1
     return
@@ -65,6 +66,13 @@ run_case "art fixtures runs registry check and PlaceArt tests" \
 run_case "routing script edit runs script self-tests" \
   $'bash scripts/test-ci-changes.sh\nbash scripts/test-ci-art-shards.sh\nbash scripts/test-check-changed.sh\nbash scripts/test-wait-ci.sh\nbash scripts/test-check-pr-body.sh' \
   $'scripts/ci-changes.sh'
+
+run_case "after digest script routing keeps only checks not already run" \
+  $'bash scripts/test-ci-changes.sh\nbash scripts/test-ci-art-shards.sh\nbash scripts/test-check-pr-body.sh\nTASK=testClasses scripts/check.sh backend' \
+  $'scripts/wait-ci.py\nbackend/src/main/kotlin/Service.kt' --digest-already-passed --ci-backend
+
+run_case "after digest docs-only does not repeat it" \
+  "" $'docs/testing/TEST_STRATEGY.md' --digest-already-passed
 
 run_case "workflow scope helper runs selector and art regressions" \
   $'bash scripts/test-ci-changes.sh\nbash scripts/test-ci-art-shards.sh\nbash scripts/test-check-changed.sh\nbash scripts/test-wait-ci.sh\nbash scripts/test-check-pr-body.sh' \

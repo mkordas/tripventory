@@ -260,7 +260,17 @@ def wait(repo, opts):
     extra = [name for name in opts.require_workflow if name != PERFORMANCE]
     force_performance = PERFORMANCE in opts.require_workflow
     proofs = {}
+    expected = getattr(opts, "expect_head", None)
+
+    def wrong_head(snapshot):
+        print(snapshot.summary())
+        show(4, [f"Expected pushed HEAD {expected[:8]}, but PR is at {snapshot.head[:8]}; "
+                 "no workflow evidence accepted."], [])
+        return 4
+
     while True:
+        if expected and pr.head != expected:
+            return wrong_head(pr)
         if pr.state != "open":
             raise ValueError(f"PR #{opts.pr} is {pr.state}, not open")
         code, lines, failed = 2, [], []
@@ -306,6 +316,8 @@ def wait(repo, opts):
                     lines.append("Awaiting a current mergeable PR revision.")
         if code != 2 or opts.once or time.monotonic() >= deadline:
             current = get_pr(repo, opts.pr)
+            if expected and current.head != expected:
+                return wrong_head(current)
             changed = current.evidence != pr.evidence
             changed_ready = not changed and ready is not None and code != 2 and ready_event(repo, opts.pr) != ready
             if changed or changed_ready:
@@ -334,10 +346,17 @@ def positive(value):
     return number
 
 
+def head_sha(value):
+    if not re.fullmatch(r"[a-fA-F0-9]{40}", value):
+        raise argparse.ArgumentTypeError("expected a full 40-character commit SHA")
+    return value.lower()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr", nargs="?", type=positive)
     parser.add_argument("--evaluate-json", type=Path, help="evaluate an offline workflow-run fixture")
+    parser.add_argument("--expect-head", type=head_sha, help="only accept evidence for this exact pushed HEAD")
     parser.add_argument("--once", action="store_true", help="return 2 immediately when still pending")
     parser.add_argument("--summary-only", action="store_true", help="omit failed job log excerpts")
     parser.add_argument("--timeout", type=positive, default=5400, help="maximum wait in seconds")
@@ -348,6 +367,8 @@ def main():
     opts = parser.parse_args()
     if (opts.pr is None) == (opts.evaluate_json is None):
         parser.error("provide a PR number or --evaluate-json")
+    if opts.evaluate_json and opts.expect_head:
+        parser.error("--expect-head requires a live PR")
     try:
         if opts.evaluate_json:
             pages = json.loads(opts.evaluate_json.read_text(encoding="utf-8"))

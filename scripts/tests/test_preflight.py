@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 SOURCE = Path(__file__).resolve().parents[1]
@@ -62,6 +63,13 @@ class PreflightTest(unittest.TestCase):
         self.assertEqual(status, self.git("status", "--porcelain"))
         return result.stdout
 
+    def private_log(self, output):
+        log = Path(next(line[4:] for line in output.splitlines() if line.startswith("LOG ")))
+        self.addCleanup(shutil.rmtree, log.parent)
+        self.assertEqual(log.parent.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(log.stat().st_mode & 0o777, 0o600)
+        return log
+
     def advance_main(self, name, contents):
         self.git("checkout", "main")
         self.write(name, contents)
@@ -85,9 +93,7 @@ echo 'WARNING: 1 test(s) were skipped'
         output = self.preflight(2, "--summary-only")
         self.assertIn("NOT_RUN some selected tests", output)
         self.assertNotIn("noisy-local-check", output)
-        log = Path(next(line[4:] for line in output.splitlines() if line.startswith("LOG ")))
-        self.addCleanup(log.unlink, missing_ok=True)
-        self.assertEqual(log.stat().st_mode & 0o777, 0o600)
+        log = self.private_log(output)
         self.assertIn("noisy-local-check", log.read_text())
 
     def test_summary_keeps_first_actionable_failure(self):
@@ -100,8 +106,50 @@ exit 1
         output = self.preflight(1, "--summary-only")
         self.assertIn("DETAIL selected local checks: e: broken-contract.kt:42", output)
         self.assertNotIn("noise", output)
-        log = Path(next(line[4:] for line in output.splitlines() if line.startswith("LOG ")))
-        self.addCleanup(log.unlink, missing_ok=True)
+        self.private_log(output)
+
+    def test_backend_without_docker_hands_off_to_ci_and_keeps_raw_gradle_log(self):
+        # Exercise the actual selector/Gradle wrapper path from a backend change.
+        self.git("checkout", "main")
+        for name in ("check-changed.sh", "check.sh"):
+            shutil.copyfile(SOURCE / name, self.repo / "scripts" / name)
+            (self.repo / "scripts" / name).chmod(0o755)
+        (self.repo / "scripts" / "ci-changes.sh").chmod(0o755)
+        self.write("gradlew", """#!/bin/bash
+echo raw-gradle-secret-diagnostic-not-in-summary
+printf '%s\n' "$*"
+if [ "$1" != :backend:testClasses ]; then exit 13; fi
+if [ "${FAIL_GRADLE:-0}" = 1 ]; then echo 'e: could not compile backend tests'; exit 1; fi
+""")
+        (self.repo / "gradlew").chmod(0o755)
+        self.commit("local runner fixture")
+        self.git("push", "origin", "main")
+        self.git("checkout", "-B", "feature", "main")
+        self.write("backend/src/main/kotlin/Fake.kt", "// test only\n")
+        self.commit("backend feature")
+        output = self.preflight(0, "--summary-only", "--ci-integration")
+        self.assertIn("CI_ONLY backend tests / PostGIS", output)
+        self.assertIn("PASS local preflight", output)
+        self.assertNotIn("raw-gradle-secret-diagnostic", output)
+        log = self.private_log(output)
+        self.assertEqual(log.read_text().count("digest-executed"), 1)
+        gradle, = log.parent.glob("gradle.*")
+        self.assertEqual(gradle.stat().st_mode & 0o777, 0o600)
+        self.assertIn("raw-gradle-secret-diagnostic", gradle.read_text())
+        self.assertIn(":backend:testClasses", gradle.read_text())
+        self.assertNotIn(":backend:test ", gradle.read_text())
+        with patch.dict(os.environ, {"FAIL_GRADLE": "1"}):
+            output = self.preflight(1, "--summary-only", "--ci-integration")
+        self.assertIn("e: could not compile backend tests", output)
+        self.assertNotIn("PASS local preflight", output)
+        self.private_log(output)
+
+    def test_ci_integration_explicitly_defers_chromium_smoke(self):
+        self.write("scripts/ci-changes.sh", "printf 'jvm=true\\nweb=true\\nandroid=false\\nios=false\\nui=true\\n'\n")
+        self.write("scripts/run-web-e2e.sh", "exit 48\n")
+        self.commit("UI checks")
+        self.assertIn("CI_ONLY Chromium smoke", self.preflight(0, "--ci-integration"))
+        self.assertIn("FAIL local Chromium smoke", self.preflight(1))
 
     def test_conflict_blocks_expensive_checks(self):
         self.advance_main("file.txt", "conflict\n")

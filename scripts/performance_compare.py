@@ -166,7 +166,8 @@ def compare(base, candidate, output):
     if changed_harness:
         lines += ["Candidate benchmark sources were used on both revisions (harness differs from base). "
                   "Review fixture changes independently; incompatible base results are inconclusive.", ""]
-    hard_failure = bool(failures["pr"])
+    # A missing baseline cannot establish a passing paired comparison.
+    hard_failure = bool(failures["pr"] or failures["base"])
     regressions = []
     if failures["pr"]:
         lines += [f"**ERROR:** candidate benchmark failed or was incomplete in pairs {failures['pr']}.", ""]

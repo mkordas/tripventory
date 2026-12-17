@@ -3,6 +3,8 @@
 #   scripts/check-changed.sh             run the selected checks
 #   scripts/check-changed.sh --dry-run   print the flags and the checks, run nothing
 #   scripts/check-changed.sh --stdin     read changed paths from stdin (combinable with --dry-run)
+#   --ci-backend                       compile backend tests; run the full suite in CI
+#   --digest-already-passed             used by preflight after the digest succeeds
 # Mapping prints the CI job flags from scripts/ci-changes.sh, while local execution selects only the
 # actually impacted modules (:shared, :composeApp, :backend, WasmJs, e2e compile, or script tests).
 # For UI changes also run: TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh
@@ -11,11 +13,15 @@ cd "$(dirname "$0")/.."
 
 dry=false
 use_stdin=false
+digest_already_passed=false
+ci_backend=false
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run) dry=true ;;
     --stdin) use_stdin=true ;;
-    *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    --digest-already-passed) digest_already_passed=true ;;
+    --ci-backend) ci_backend=true ;;
+    *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
   esac
   shift
 done
@@ -158,10 +164,11 @@ if $need_script_tests; then
   steps+=(
     "bash scripts/test-ci-changes.sh"
     "bash scripts/test-ci-art-shards.sh"
-    "bash scripts/test-check-changed.sh"
-    "bash scripts/test-wait-ci.sh"
-    "bash scripts/test-check-pr-body.sh"
   )
+  if ! $digest_already_passed; then
+    steps+=("bash scripts/test-check-changed.sh" "bash scripts/test-wait-ci.sh")
+  fi
+  steps+=("bash scripts/test-check-pr-body.sh")
 fi
 if $need_preflight_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p test_preflight.py")
@@ -181,7 +188,10 @@ elif $need_compose_art; then
   steps+=("scripts/check.sh composeApp '*PlaceArt*'")
 fi
 if $need_backend; then
-  if $need_backend_perf; then
+  if $ci_backend && flag jvm; then
+    steps+=("${scope_prefix}TASK=testClasses scripts/check.sh backend")
+    echo "DEFER backend tests / PostGIS (Tripventory CI)"
+  elif $need_backend_perf; then
     steps+=("${scope_prefix}CHECK_INCLUDE_PERF=1 scripts/check.sh backend")
   else
     steps+=("${scope_prefix}scripts/check.sh backend")
@@ -193,14 +203,14 @@ fi
 if $need_e2e_compile; then
   steps+=("TASK=testClasses scripts/check.sh e2eTest")
 fi
-if [ "${#steps[@]}" -eq 0 ] && { $need_digest || { ! flag android && ! flag ios; }; }; then
+if ! $digest_already_passed && [ "${#steps[@]}" -eq 0 ] && { $need_digest || { ! flag android && ! flag ios; }; }; then
   steps+=("scripts/check-digest.sh")
 fi
 
 if flag android || flag ios; then
   echo "Note: android/ios selected; those targets are verified by CI only."
 fi
-if flag ui; then
+if flag ui && ! $ci_backend; then
   echo "Note: for UI changes also run TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh"
 fi
 

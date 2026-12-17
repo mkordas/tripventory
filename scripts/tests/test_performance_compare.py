@@ -1,7 +1,10 @@
+from contextlib import redirect_stdout
 import importlib.util
+import io
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location(
     "performance_compare", Path(__file__).resolve().parents[1] / "performance_compare.py")
@@ -43,6 +46,27 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual("50 ms misses: base 0/3, PR 1/3",
                          perf.budget_verdict([49] * 3, [51, 49, 48]))
         self.assertEqual("within budget", perf.budget_verdict([49] * 3, [49] * 3))
+
+
+class ComparisonTest(unittest.TestCase):
+    def test_incomplete_baseline_never_reports_a_passing_comparison(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base, pr, output = (root / side for side in ("base", "pr", "output"))
+            for source, *_ in perf.BENCHMARKS.values():
+                path = pr / source
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("test harness")
+            metrics = {name: 10.0 for _, _, _, names in perf.BENCHMARKS.values() for name in names}
+            for missing, expected in ((None, 0), (base, 1), (pr, 1)):
+                with self.subTest(missing=missing), patch.object(perf, "revision", return_value="a" * 40), \
+                     patch.object(perf, "execute", side_effect=lambda side, _: (
+                         ({}, ["missing benchmark"]) if side == missing else (metrics, []))), \
+                     redirect_stdout(io.StringIO()):
+                    self.assertEqual(expected, perf.compare(base, pr, output))
+                report = (output / "summary.md").read_text()
+                if missing == base:
+                    self.assertIn("no relative pass is claimed", report)
 
 
 class ParseTest(unittest.TestCase):
