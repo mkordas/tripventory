@@ -758,6 +758,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-mark-visited").waitFor()
         want.waitFor()
         page.waitForCondition { (want.getAttribute("aria-selected") == "true") == before }
+        // Geographic context must be available even when no single art anchor exists.
+        val countryContext = page.locator("#entity-map-country-context")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(countryContext).containsText("Peru")
         want.scrollComposeIntoView(bottomInset = 90.0)
         captureEvidence("explore-place-phone")
         page.reload()
