@@ -1,0 +1,36 @@
+{
+  "pr": 305,
+  "head": "02a91d3dbdfe8b21407183d289d9b5d7ff2955d3",
+  "revision": "02a91d3dbdfe8b21407183d289d9b5d7ff2955d3",
+  "spec": "explore, collections-explore-header-phone, collections-world-icons-wide",
+  "views": [
+    "explore-wide",
+    "explore-phone",
+    "explore-country-filter-phone",
+    "explore-want-phone",
+    "explore-bulk-phone",
+    "explore-place-phone",
+    "explore-go-again-phone",
+    "explore-conflict-phone",
+    "explore-filter-applied-phone",
+    "explore-set-scope-wide",
+    "collections-explore-header-phone",
+    "collections-world-icons-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "collections-explore-header-phone": "mobile",
+    "collections-world-icons-wide": "desktop",
+    "explore-wide": "desktop",
+    "explore-phone": "mobile",
+    "explore-country-filter-phone": "mobile",
+    "explore-want-phone": "mobile",
+    "explore-bulk-phone": "mobile",
+    "explore-place-phone": "mobile",
+    "explore-go-again-phone": "mobile",
+    "explore-conflict-phone": "mobile",
+    "explore-filter-applied-phone": "mobile",
+    "explore-set-scope-wide": "desktop"
+  },
+  "key": "b4a827699615fd13"
+}
