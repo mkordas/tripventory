@@ -1,0 +1,46 @@
+{
+  "pr": 305,
+  "head": "00b15d2ecfa5779ae492edfefff58f849eeaf119",
+  "revision": "00b15d2ecfa5779ae492edfefff58f849eeaf119",
+  "spec": "auto",
+  "views": [
+    "collections-explore-header-phone",
+    "collections-unesco-wide",
+    "collections-unesco-phone",
+    "collections-world-icons-wide",
+    "collections-members-wide",
+    "collections-members-phone",
+    "collections-pagination-phone",
+    "collections-related-unesco-wide",
+    "collections-related-unesco-phone",
+    "collections-visited-wide",
+    "collections-visited-phone",
+    "collections-personal-edit-wide"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/en.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/es.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/fr.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextWorld.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "collections-related-unesco-wide": "desktop",
+    "collections-related-unesco-phone": "mobile",
+    "collections-explore-header-phone": "mobile",
+    "collections-unesco-wide": "desktop",
+    "collections-unesco-phone": "mobile",
+    "collections-world-icons-wide": "desktop",
+    "collections-members-wide": "desktop",
+    "collections-members-phone": "mobile",
+    "collections-pagination-phone": "mobile",
+    "collections-visited-wide": "desktop",
+    "collections-visited-phone": "mobile",
+    "collections-personal-edit-wide": "desktop"
+  },
+  "key": "58209c1392e2b7ae"
+}
