@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fast repo integrity check run on every PR (`digest` job) and docs-only `check-changed.sh`:
 # 1. docs/agent/CONTEXT_DIGEST.md mentions the highest TV-xxx id in NEXT_BACKLOG.md.
-# 2. No duplicate Flyway migration version prefixes (V<num>__) exist in backend/src/main/resources/db/migration/.
+# 2. No duplicate Flyway migration numeric versions (including segmented versions) exist in backend/src/main/resources/db/migration/.
 # 3. scripts/backlog-item.sh passes its parallel-routing self-test.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,14 +16,13 @@ else
   exit 1
 fi
 
-dups="$(ls "$root/backend/src/main/resources/db/migration"/V*__*.sql 2>/dev/null \
-  | xargs -n1 basename | sed -E 's/^(V[0-9]+)__.*/\1/' | sort | uniq -d)"
-if [ -n "$dups" ]; then
-  echo "FAILED duplicate Flyway migration version(s): $dups" >&2
-  exit 1
-fi
+python3 "$root/scripts/check-flyway-versions.py" "$root/backend/src/main/resources/db/migration"
+python3 -m unittest discover -s "$root/scripts/tests" -p test_flyway_versions.py
 
 bash "$root/scripts/test-backlog-item.sh"
 bash "$root/scripts/test-check-changed.sh"
 bash "$root/scripts/test-wait-ci.sh"
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_packet.py
+python3 -m unittest discover -s "$root/scripts/tests" -p test_ci_failures.py
+python3 -m unittest discover -s "$root/scripts/tests" -p test_next_local.py
+python3 -m unittest discover -s "$root/scripts/tests" -p test_preflight.py

@@ -32,11 +32,13 @@ data class StoryPlanRequest(
     val explorerRankEnabled: Boolean = false,
     val importDeltaFactIds: Set<String> = emptySet(),
     val recentlyShownMetrics: Set<String> = emptySet(),
+    /** Explicit preview choices take precedence, but never bypass eligibility or privacy. */
+    val preferredMetrics: Set<String> = emptySet(),
 )
 
 /** Stable, explainable codes; the preview may show them under "why this beat". */
 enum class StoryReason {
-    BASE_SALIENCE, MAGNITUDE, MILESTONE_ROUND, SET_COMPLETE, SET_HALFWAY, SCOPE_MATCH, APPROXIMATE, RECENTLY_SHOWN,
+    BASE_SALIENCE, MAGNITUDE, MILESTONE_ROUND, SET_COMPLETE, SET_HALFWAY, SCOPE_MATCH, APPROXIMATE, RECENTLY_SHOWN, USER_PREFERENCE,
 }
 
 enum class StorySkipReason {

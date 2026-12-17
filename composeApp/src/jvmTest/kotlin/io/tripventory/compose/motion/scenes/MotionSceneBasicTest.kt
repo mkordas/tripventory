@@ -2,6 +2,7 @@ package io.tripventory.compose.motion.scenes
 
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.platform.clearSkikoComposeImplementation
@@ -119,10 +120,15 @@ class MotionSceneBasicTest {
         val long = MotionScene.Hook("h", 60, headlineKey = "motion.fixture.long")
         val longStat = MotionScene.Stat("s", 90, headlineKey = "motion.fixture.long", factRefs = listOf(a.id))
         MotionFormat.entries.forEach { fmt ->
-            val background = render(MotionScene.Hook("h", 60, headlineKey = "motion.fixture.missing"), 59, fmt)
             val w = 108
             val h = fmt.height / 10
             listOf(long, longStat, compare, end).forEach { scene ->
+                val palette = MotionSceneStyle.paletteFor(MotionSceneKind.of(scene))
+                val bitmap = ImageBitmap(w, h)
+                CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), Size(w.toFloat(), h.toFloat())) {
+                    drawRect(Brush.verticalGradient(listOf(palette.top, palette.bottom)))
+                }
+                val background = IntArray(w * h).also { bitmap.readPixels(it) }
                 val pixels = render(scene, scene.frames - 1, fmt)
                 // Outside the safe area (left 8 %, right 15 %, bottom 22 %) the frame equals the text-free background.
                 for (y in 0 until h) {

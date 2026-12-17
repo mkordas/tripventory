@@ -24,7 +24,8 @@ jobs:
         env:
           BODY: ${{ github.event.pull_request.body }}
           BASE: origin/${{ github.event.pull_request.base.ref }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
           bash scripts/test-check-pr-body.sh
-          bash scripts/check-pr-body.sh "$RUNNER_TEMP/body.md" "$BASE"
+          bash scripts/check-pr-body.sh "$RUNNER_TEMP/body.md" "$BASE" --head "$PR_HEAD"

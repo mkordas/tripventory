@@ -159,7 +159,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
-        page.locator("#collection-select-WORLD_NATIONAL_PARKS").clickCompose()
+        val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
+        parks.clickComposeInMainList()
+        parks.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
         val firstPark = requireNotNull(rows.first().getAttribute("id"))
@@ -178,15 +180,15 @@ class UnescoWebE2ETest : WebE2ESupport() {
                 route.resume()
             }
         }
-        page.locator("#collection-more-members").clickCompose()
+        page.locator("#collection-more-members").clickComposeInMainList()
         page.waitForCondition { restarted }
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         // The rejected request is deliberate; do not hide any other browser errors.
         consoleErrors.removeAll { it.contains("400") && it.contains("Failed to load resource") }
-        page.locator("#collection-more-members").clickCompose()
+        page.locator("#collection-more-members").clickComposeInMainList()
         assertThat(rows).hasCount(2)
-        page.locator("#collection-previous-members").clickCompose()
+        page.locator("#collection-previous-members").clickComposeInMainList()
         assertThat(rows.first()).hasAttribute("id", firstPark)
     }
 
@@ -214,16 +216,20 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val progress = page.locator("#world-set-progress-unesco-sights")
         val progressTimeout = com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(15000.0)
         assertThat(progress).containsText("1 / 250", progressTimeout)
-        // The same-page return can preserve the previous expansion. A fresh load
-        // starts WorldSetCard in its defined collapsed state and also verifies
-        // that the check-in survives a reload. Never infer toggle state from
-        // a transient absence of member or pagination semantics.
+        toggle.scrollComposeInMainList()
+        assertThat(toggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
+        if (toggle.getAttribute("aria-label") == "Show items") toggle.clickComposeInMainList()
+        assertThat(toggle).hasAttribute("aria-label", "Hide items")
+        assertThat(rows).hasCount(30,
+            com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         page.reload()
         assertThat(progress).containsText("1 / 250", progressTimeout)
         toggle.scrollComposeInMainList()
+        assertThat(toggle).hasAttribute("aria-label", "Show items")
         assertThat(pager).hasCount(0)
         assertThat(rows).hasCount(0)
         toggle.clickComposeInMainList()
+        assertThat(toggle).hasAttribute("aria-label", "Hide items")
         assertThat(pager).hasCount(1)
         assertThat(rows).hasCount(30,
             com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))

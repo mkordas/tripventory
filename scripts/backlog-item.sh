@@ -12,6 +12,9 @@
 #                                              CLAIM BEFORE CODING: branch off origin/main, commit status/TV-xxx.md
 #                                              (**Status:** IN_PROGRESS), push, open a DRAFT PR. Other sessions then see the
 #                                              ticket as taken (open PR + remote branch). Exits 4 if already claimed.
+#   scripts/backlog-item.sh --claim-metadata TV-xxx   render public claim provenance without claiming.
+# Claim metadata: TRIPVENTORY_CLAIM_{AGENT,MODEL,TIER,REASONING_EFFORT}.
+# Public labels are allowlisted; the claim generates a separate opaque correlation ID.
 # Optional "· Lanes: lane-a, lane-b" on the status line reserves overlapping write surfaces.
 # Per-ticket docs/implementation/status/TV-xxx.md (**Status:** ...) overrides NEXT_BACKLOG.md so feature PRs
 # never need to edit NEXT_BACKLOG.md. Set SKIP_GH=1 (or OPEN_PRS_TEXT) to skip live `gh pr list`.
@@ -24,17 +27,23 @@ if [ "${1:-}" = "--claim" ]; then
   tid="${2:-}"
   case "$tid" in TV-[0-9]*) ;; *) echo "Usage: backlog-item.sh --claim TV-xxx [branch]" >&2; exit 2 ;; esac
   cd "$root"
+  if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo "Claim requires a clean tracked worktree and index." >&2
+    exit 2
+  fi
   git fetch -q origin main
+  claim_base="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
   # The checkout may still contain the last feature's status. Check the actual claim base.
   base_docs="$(mktemp -d)"
   trap 'rm -rf "$base_docs"' EXIT
-  git archive -o "$base_docs/base.tar" origin/main docs/implementation/NEXT_BACKLOG.md docs/implementation/status
+  git archive -o "$base_docs/base.tar" "$claim_base" docs/implementation/NEXT_BACKLOG.md docs/implementation/status
   tar -xf "$base_docs/base.tar" -C "$base_docs"
   read_base() {
     env -u OPEN_PRS_TEXT SKIP_GH=0 BACKLOG_FILE="$base_docs/docs/implementation/NEXT_BACKLOG.md" \
       STATUS_DIR="$base_docs/docs/implementation/status" bash "$0" "$@"
   }
   read_base --claimable "$tid"
+  metadata="$(read_base --claim-metadata "$tid")"
   lc="$(printf '%s' "$tid" | tr 'A-Z' 'a-z')"
   title="$(read_base "$tid" | sed -n 's/^### TV-[0-9]* *- *//p' | head -1)"
   slug="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-' | sed 's/--*/-/g; s/^-//; s/-$//' | cut -c1-40 | sed 's/-$//')"
@@ -51,15 +60,24 @@ if [ "${1:-}" = "--claim" ]; then
     rc=$?
     [ "$rc" = 2 ] || exit "$rc"
   fi
-  if [ "$(git branch --show-current)" != "$branch" ]; then git checkout -q -B "$branch" origin/main; fi
+  if [ "$(git branch --show-current)" = "$branch" ]; then
+    if [ "$(git rev-parse HEAD)" != "$claim_base" ]; then
+      echo "Local claim branch already has a different base; keeping it unchanged." >&2
+      exit 2
+    fi
+  else
+    git switch --quiet -c "$branch" "$claim_base"
+  fi
   mkdir -p "$STATUS_DIR"
-  printf '# %s status\n\n**Status:** IN_PROGRESS (claimed %s)\n' "$tid" "$(date -u +%Y-%m-%d)" > "$STATUS_DIR/$tid.md"
+  printf '# %s status\n\n**Status:** IN_PROGRESS (claimed %s)\n\n%s\n' "$tid" "$(date -u +%Y-%m-%d)" "$metadata" > "$STATUS_DIR/$tid.md"
   git add "$STATUS_DIR/$tid.md"
-  git commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket."
+  git commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket." -m "$metadata"
   git push -q -u origin "$branch"
   url="$(gh api -X POST 'repos/{owner}/{repo}/pulls' -f title="chore(workflow): $title ($tid)" -f head="$branch" -f base=main \
     -F draft=true -f body="## What you can try
-Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented." --jq .html_url)"
+Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented.
+
+$metadata" --jq .html_url)"
   # Two agents can pass the preflight before either draft exists. The first open PR wins.
   number="${url##*/}"
   if read_base --claimable "$tid" "$number"; then
@@ -421,6 +439,66 @@ elif cmd == "--ready":
     for it in ready_items(tier):
         busy = " (lane-busy)" if not lanes_available(it["lanes"], busy_lanes) else ""
         print(f"{it['id']} - {it['title']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}{busy}]")
+elif cmd == "--claim-metadata":
+    tid = args[1] if len(args) == 2 else ""
+    if tid not in by_id:
+        sys.stderr.write("Expected a known ticket for --claim-metadata.\n")
+        sys.exit(2)
+    tier = by_id[tid]["tier"]
+    if tier not in TIERS:
+        sys.stderr.write(f"{tid} has no valid backlog tier.\n")
+        sys.exit(2)
+    requested = os.environ.get("TRIPVENTORY_CLAIM_TIER", "")
+    if requested and canonical_tier(requested) != tier:
+        sys.stderr.write(f"{tid} belongs to {tier}; requested claim tier does not match.\n")
+        sys.exit(2)
+    if os.environ.get("TRIPVENTORY_CLAIM_SESSION_ID"):
+        sys.stderr.write("External claim session IDs are not publishable.\n")
+        sys.exit(2)
+    public = {
+        "agent": {"codex", "claude-code", "opencode", "antigravity", "cursor", "pi"},
+        "model": {"glm-5.3", "gpt-6.2", "gpt-6.2-sol", "gpt-6", "gpt-5.6",
+                  "claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5"},
+        "reasoning_effort": {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"},
+    }
+    # Recognize only unambiguous client-specific markers. Never publish their values,
+    # and never guess a model or effort from the client or task tier.
+    clients = []
+    if re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}",
+                    os.environ.get("CODEX_THREAD_ID", "")):
+        clients.append("codex")
+    if os.environ.get("CLAUDECODE") == "1":
+        clients.append("claude-code")
+    if os.environ.get("CURSOR_AGENT") == "1":
+        clients.append("cursor")
+    detected = clients[0] if len(clients) == 1 else "unknown"
+    aliases = {
+        "agent": {"codex-cli": "codex", "open-code": "opencode", "cursor-agent": "cursor"},
+        "model": {"claude-sonnet-4.6": "claude-sonnet-4-6",
+                  "claude-opus-4.6": "claude-opus-4-6", "claude-haiku-4.5": "claude-haiku-4-5"},
+        "reasoning_effort": {"med": "medium", "extra-high": "xhigh", "extrahigh": "xhigh"},
+    }
+    metadata = {}
+    for key in ("agent", "model", "tier", "reasoning_effort"):
+        if key == "tier":
+            metadata[key] = tier
+            continue
+        default = detected if key == "agent" else "unknown"
+        raw = os.environ.get("TRIPVENTORY_CLAIM_" + key.upper()) or default
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,127}", raw):
+            sys.stderr.write(f"Unsupported public claim label: {key}.\n")
+            sys.exit(2)
+        value = re.sub(r"[ _]+", "-", raw.strip().lower())
+        value = aliases[key].get(value, value)
+        if value != "unknown" and value not in public[key]:
+            sys.stderr.write(f"Unsupported public claim label: {key}.\n")
+            sys.exit(2)
+        metadata[key] = value
+    from uuid import uuid4
+    metadata["session_id"] = "tv-claim-" + uuid4().hex
+    print("## Claim metadata")
+    for key, value in metadata.items():
+        print(f"- {key}: `{value}`")
 elif cmd == "--claimable":
     tid = args[1] if len(args) > 1 else ""
     if not any(it["id"] == tid and lanes_available(it["lanes"], busy_lanes) for it in ready_items()):
@@ -453,6 +531,6 @@ elif cmd.startswith("TV-"):
     if it:
         print_item(it)
 else:
-    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx]\n")
+    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx | --claim-metadata TV-xxx]\n")
     sys.exit(2)
 PY

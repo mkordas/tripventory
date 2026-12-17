@@ -196,7 +196,7 @@ class QueryBudgetPerformanceTest {
 
     private fun measure(block: () -> Unit): List<Double> {
         // Warm the database plans and JVM for this read shape before recording steady-state latency.
-        repeat(20) { block() }
+        repeat(30) { block() }
         return List(100) { timeMillis(block) }
     }
 
@@ -204,7 +204,7 @@ class QueryBudgetPerformanceTest {
         val start = System.nanoTime(); block(); return (System.nanoTime() - start) / 1_000_000.0
     }
 
-    // The paired runner enforces the same budget over all three measurements;
+    // The paired runner evaluates the same budget over its predeclared paired measurements;
     // correctness, index checks and ordinary CI latency assertions remain strict.
     private fun assertLatencyBudget(withinBudget: Boolean, message: String) {
         if (System.getenv("TRIPVENTORY_PAIRED_BENCHMARK") != "true") {
@@ -216,6 +216,8 @@ class QueryBudgetPerformanceTest {
 
     private fun report(metric: String, samples: List<Double>) {
         println("TRIPVENTORY_BENCHMARK $metric ${p95(samples)}")
+        println("TRIPVENTORY_BENCHMARK ${metric.removeSuffix(".p95")}.p50 ${percentile(samples, 0.50)}")
+        println("TRIPVENTORY_DISTRIBUTION $metric n=${samples.size} p25=${percentile(samples, 0.25)} p75=${percentile(samples, 0.75)} samples=$samples")
     }
 
     private fun p95(samples: List<Double>) = percentile(samples, 0.95)

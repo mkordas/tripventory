@@ -312,11 +312,18 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^=explore-result-]").first().waitFor()
         captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-tab-map"))
 
-        page.locator("#explore-toggle-map").clickCompose()
+        // After the mobile evidence capture, the browser size is restored immediately,
+        // but Compose can still expose coordinates from the old layout for several frames.
+        // Wait for the wide search field and the Explore route before interacting.
+        page.waitForCondition {
+            page.url().endsWith("#/explore") &&
+                (page.locator("#explore-omni-search").boundingBox()?.width ?: 0.0) > 500.0
+        }
+        page.locator("#explore-toggle-map").clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
             .containsText("everywhere")
-        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-toggle-map").clickComposeInMainList()
         page.locator("#explore-sight-map").waitFor()
 
         val firstRow = page.locator("[id^=explore-result-]").first()
@@ -527,8 +534,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
         fun tapColosseum() {
-            // The overview is a lazy scrolling canvas. DOM bounds alone may be outside its
-            // clipped main viewport, especially after closing the detail page or a control click.
             canvas.scrollComposeInMainList()
             val box = checkNotNull(canvas.boundingBox())
             val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
@@ -539,13 +544,18 @@ class OverviewWebE2ETest : WebE2ESupport() {
             // Rome at zoom 1, normalized Robinson projection; the pin hit target is 9 dp.
             page.mouse().click(x, y)
         }
+        val landmarksOn = landmarks.and(page.locator("[aria-selected=true]"))
+        val landmarksOff = landmarks.and(page.locator("[aria-selected=false]"))
+        landmarksOn.waitFor()
         tapColosseum()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")
-        landmarks.clickCompose()
+        landmarks.clickComposeInMainList()
+        landmarksOff.waitFor()
         popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         tapColosseum()
         popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        landmarks.clickCompose()
+        landmarks.clickComposeInMainList()
+        landmarksOn.waitFor()
         tapColosseum()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")
         assertEquals(0, detailRequests, "Collected pins must not request individual entity details")
