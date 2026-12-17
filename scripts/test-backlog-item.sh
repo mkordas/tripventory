@@ -37,6 +37,31 @@ run_bl() {
     bash "$root/scripts/backlog-item.sh" "${@:2}"
 }
 
+# Claim provenance is rendered from the same authoritative ticket parser, without GitHub writes.
+unset TRIPVENTORY_CLAIM_AGENT TRIPVENTORY_CLAIM_MODEL TRIPVENTORY_CLAIM_TIER \
+  TRIPVENTORY_CLAIM_REASONING_EFFORT TRIPVENTORY_CLAIM_SESSION_ID
+metadata="$(run_bl "" --claim-metadata TV-100)"
+[[ "$metadata" == '## Claim metadata
+- agent: `unknown`
+- model: `unknown`
+- tier: `low`
+- reasoning_effort: `unknown`
+- session_id: `unknown`' ]]
+metadata="$(TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_MODEL=gpt-example \
+  TRIPVENTORY_CLAIM_TIER=medium TRIPVENTORY_CLAIM_REASONING_EFFORT=high \
+  TRIPVENTORY_CLAIM_SESSION_ID=session-123 run_bl "" --claim-metadata TV-103)"
+[[ "$metadata" == '## Claim metadata
+- agent: `codex`
+- model: `gpt-example`
+- tier: `med`
+- reasoning_effort: `high`
+- session_id: `session-123`' ]]
+# Reject mismatched tiers, unknown tickets and Markdown/control-character injection.
+if TRIPVENTORY_CLAIM_TIER=high run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
+if run_bl "" --claim-metadata TV-999; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_AGENT=$'codex\n**Status:** IMPLEMENTED' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_SESSION_ID='https://example.test/?token=secret' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
+
 # 1. Initially only TV-100 is ready.
 r1="$(run_bl "" --ready)"
 [ "$(printf '%s\n' "$r1" | wc -l | tr -d ' ')" = "1" ] || { echo "FAIL initial ready: $r1"; exit 1; }
@@ -153,6 +178,7 @@ cat >>"$tmp/backlog.md" <<'EOF'
 **PLANNED** · Advanced · S · Depends: TV-100 · Lanes: test/legacy-high
 EOF
 run_bl '' --ready med | grep -q '^TV-115 '
+[[ "$(run_bl '' --claim-metadata TV-115)" == *'- tier: `med`'* ]]
 run_bl '' --ready high | grep -q '^TV-116 '
 run_bl '' --doctor | grep -q '^warning TV-115: legacy tier standard; use med'
 unavailable 4 '#10 shell (TV-108)' --claimable TV-105

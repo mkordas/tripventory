@@ -12,6 +12,9 @@
 #                                              CLAIM BEFORE CODING: branch off origin/main, commit status/TV-xxx.md
 #                                              (**Status:** IN_PROGRESS), push, open a DRAFT PR. Other sessions then see the
 #                                              ticket as taken (open PR + remote branch). Exits 4 if already claimed.
+#   scripts/backlog-item.sh --claim-metadata TV-xxx   render public claim provenance without claiming.
+# Claim metadata: TRIPVENTORY_CLAIM_{AGENT,MODEL,TIER,REASONING_EFFORT,SESSION_ID}.
+# Only explicitly supplied, non-secret values; unknown is recorded rather than guessed.
 # Optional "· Lanes: lane-a, lane-b" on the status line reserves overlapping write surfaces.
 # Per-ticket docs/implementation/status/TV-xxx.md (**Status:** ...) overrides NEXT_BACKLOG.md so feature PRs
 # never need to edit NEXT_BACKLOG.md. Set SKIP_GH=1 (or OPEN_PRS_TEXT) to skip live `gh pr list`.
@@ -35,6 +38,7 @@ if [ "${1:-}" = "--claim" ]; then
       STATUS_DIR="$base_docs/docs/implementation/status" bash "$0" "$@"
   }
   read_base --claimable "$tid"
+  metadata="$(read_base --claim-metadata "$tid")"
   lc="$(printf '%s' "$tid" | tr 'A-Z' 'a-z')"
   title="$(read_base "$tid" | sed -n 's/^### TV-[0-9]* *- *//p' | head -1)"
   slug="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-' | sed 's/--*/-/g; s/^-//; s/-$//' | cut -c1-40 | sed 's/-$//')"
@@ -53,13 +57,15 @@ if [ "${1:-}" = "--claim" ]; then
   fi
   if [ "$(git branch --show-current)" != "$branch" ]; then git checkout -q -B "$branch" origin/main; fi
   mkdir -p "$STATUS_DIR"
-  printf '# %s status\n\n**Status:** IN_PROGRESS (claimed %s)\n' "$tid" "$(date -u +%Y-%m-%d)" > "$STATUS_DIR/$tid.md"
+  printf '# %s status\n\n**Status:** IN_PROGRESS (claimed %s)\n\n%s\n' "$tid" "$(date -u +%Y-%m-%d)" "$metadata" > "$STATUS_DIR/$tid.md"
   git add "$STATUS_DIR/$tid.md"
-  git commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket."
+  git commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket." -m "$metadata"
   git push -q -u origin "$branch"
   url="$(gh api -X POST 'repos/{owner}/{repo}/pulls' -f title="chore(workflow): $title ($tid)" -f head="$branch" -f base=main \
     -F draft=true -f body="## What you can try
-Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented." --jq .html_url)"
+Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented.
+
+$metadata" --jq .html_url)"
   # Two agents can pass the preflight before either draft exists. The first open PR wins.
   number="${url##*/}"
   if read_base --claimable "$tid" "$number"; then
@@ -421,6 +427,30 @@ elif cmd == "--ready":
     for it in ready_items(tier):
         busy = " (lane-busy)" if not lanes_available(it["lanes"], busy_lanes) else ""
         print(f"{it['id']} - {it['title']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}{busy}]")
+elif cmd == "--claim-metadata":
+    tid = args[1] if len(args) == 2 else ""
+    if tid not in by_id:
+        sys.stderr.write("Expected a known ticket for --claim-metadata.\n")
+        sys.exit(2)
+    tier = by_id[tid]["tier"]
+    if tier not in TIERS:
+        sys.stderr.write(f"{tid} has no valid backlog tier.\n")
+        sys.exit(2)
+    requested = os.environ.get("TRIPVENTORY_CLAIM_TIER", "")
+    if requested and canonical_tier(requested) != tier:
+        sys.stderr.write(f"{tid} belongs to {tier}; requested claim tier does not match.\n")
+        sys.exit(2)
+    metadata = {}
+    for key in ("agent", "model", "tier", "reasoning_effort", "session_id"):
+        value = tier if key == "tier" else os.environ.get("TRIPVENTORY_CLAIM_" + key.upper()) or "unknown"
+        # Public, bounded single-line identifiers only. Never echo invalid values.
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/+-]{0,127}", value):
+            sys.stderr.write(f"Invalid public claim metadata field: {key}.\n")
+            sys.exit(2)
+        metadata[key] = value
+    print("## Claim metadata")
+    for key, value in metadata.items():
+        print(f"- {key}: `{value}`")
 elif cmd == "--claimable":
     tid = args[1] if len(args) > 1 else ""
     if not any(it["id"] == tid and lanes_available(it["lanes"], busy_lanes) for it in ready_items()):
@@ -453,6 +483,6 @@ elif cmd.startswith("TV-"):
     if it:
         print_item(it)
 else:
-    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx]\n")
+    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx | --claim-metadata TV-xxx]\n")
     sys.exit(2)
 PY
