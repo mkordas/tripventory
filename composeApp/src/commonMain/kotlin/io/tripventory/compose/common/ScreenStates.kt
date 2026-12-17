@@ -94,11 +94,20 @@ fun RetryState(
     val retryFocus = remember(error) { FocusRequester() }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(error) { runCatching { retryFocus.requestFocus() } }
-    Column(modifier = modifier.fillMaxWidth().padding(16.dp).testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ErrorBanner(error = error)
+    val retryAction: @Composable () -> Unit = {
         // Release focus before the state changes, so the removed button does not drop focus to the root.
         Button(onClick = { focusManager.clearFocus(force = true); onRetry() }, modifier = Modifier.focusRequester(retryFocus).testTag(actionTag)) {
             Text(strings.text(UiText.STATE_RETRY))
+        }
+    }
+    val grouped = error.supportCode != null
+    val insets = if (grouped) Modifier else Modifier.padding(16.dp)
+    Column(modifier = modifier.fillMaxWidth().then(insets).testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (grouped) {
+            ErrorBanner(error, quiet = false, recoveryAction = retryAction)
+        } else {
+            ErrorBanner(error = error)
+            retryAction()
         }
     }
 }

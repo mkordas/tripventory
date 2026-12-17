@@ -98,6 +98,11 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `wide CSV preview retry keeps the original input and support code`() = withFailureArtifact {
         val requests = openFailedImport("csv", "date,flight_number,origin,destination")
+        val preview = requireNotNull(page.locator("#flight-csv-preview").boundingBox())
+        val recovery = requireNotNull(page.locator("#screen-state-retry").boundingBox())
+        val routeInput = requireNotNull(page.locator("#flight-route-input").boundingBox())
+        assertTrue(preview.y + preview.height <= recovery.y && recovery.y + recovery.height <= routeInput.y,
+            "CSV recovery must follow Preview CSV and precede the unrelated route form")
         captureEvidence("flight-csv-retry-wide")
         retryImport("csv", requests)
     }
@@ -107,6 +112,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `phone ICS preview retry shows the support code and keeps the original input`() = withFailureArtifact {
         val requests = openFailedImport("ics", "BEGIN:VCALENDAR")
+        assertCompactSupportActions("flight-ics-retry")
         captureEvidence("flight-ics-retry-phone")
         retryImport("ics", requests)
     }
@@ -186,11 +192,24 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         }
         page.locator("#screen-state-retry").scrollComposeIntoView(bottomInset = 90.0)
         assertTrue(support.textContent().orEmpty().contains("TEST-RECOVERY"))
+        assertCompactSupportActions("screen-state-retry-action")
         captureEvidence("flight-stay-retry-phone")
 
         unavailable = false
         page.locator("#screen-state-retry-action").clickComposeInMainList()
         page.locator("#flight-detail-stay-counted").waitFor()
+    }
+
+    private fun assertCompactSupportActions(retryId: String) {
+        val code = requireNotNull(page.locator("#error-banner-support-code").boundingBox())
+        val actions = page.locator("#error-banner-actions")
+        val retry = requireNotNull(actions.locator("#$retryId").boundingBox())
+        val copy = requireNotNull(actions.locator("#error-banner-copy").boundingBox())
+        assertTrue(code.height <= 24.0, "A standard support code must fit on one phone line")
+        assertTrue(code.y + code.height <= minOf(retry.y, copy.y), "Recovery actions must not squeeze the support code")
+        assertTrue(retry.x + retry.width <= copy.x, "Retry and Copy must not overlap")
+        assertTrue(kotlin.math.abs((retry.y + retry.height / 2) - (copy.y + copy.height / 2)) <= 12.0,
+            "Standard recovery actions should share a phone row")
     }
 
     private fun openFailedImport(kind: String, input: String): List<String> {

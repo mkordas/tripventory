@@ -65,7 +65,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.serializer
 
 private sealed interface CsvRetryAction {
-    data class Preview(val text: String) : CsvRetryAction
+    data class Preview(val text: String, val fromRoute: Boolean) : CsvRetryAction
     data class Review(val batchId: String, val decisions: List<CsvRowDecisionDto>, val failureKey: String) : CsvRetryAction
     data class ResetReview(val batchId: String) : CsvRetryAction
     data class Commit(val batchId: String) : CsvRetryAction
@@ -165,7 +165,7 @@ internal fun CsvFlightImportCard(
         }
     }
 
-    fun submitCsvPreview(text: String = csvText) {
+    fun submitCsvPreview(text: String = csvText, fromRoute: Boolean = false) {
         if (busy) return
         busy = true
         message = null
@@ -192,7 +192,7 @@ internal fun CsvFlightImportCard(
                 }
                 .onFailure {
                     importError = userFacingError(it, strings.text(UiTextWorld.PREVIEW_FAILED))
-                    retryAction = CsvRetryAction.Preview(text)
+                    retryAction = CsvRetryAction.Preview(text, fromRoute)
                 }
             busy = false
         }
@@ -344,10 +344,21 @@ internal fun CsvFlightImportCard(
                 }
             }
 
+            val csvPreviewRetry = (retryAction as? CsvRetryAction.Preview)?.takeUnless { it.fromRoute }
+            if (csvPreviewRetry != null) {
+                importError?.let { error ->
+                    RetryState(
+                        error = error,
+                        actionTag = "flight-csv-retry",
+                        onRetry = { submitCsvPreview(csvPreviewRetry.text) },
+                    )
+                }
+            }
+
             io.tripventory.compose.imports.RouteChainPasteSection(
                 accountNamespace = accountNamespace,
                 enabled = !busy,
-                onReview = { csv -> submitCsvPreview(csv) }
+                onReview = { csv -> submitCsvPreview(csv, fromRoute = true) }
             )
 
             if (flightApi != null) {
@@ -371,7 +382,7 @@ internal fun CsvFlightImportCard(
             if (busy) {
                 LoadingState(tag = "flight-csv-loading")
             }
-            importError?.let { error ->
+            importError?.takeIf { csvPreviewRetry == null }?.let { error ->
                 val pendingRetry = retryAction
                 if (pendingRetry != null) {
                     RetryState(
@@ -379,7 +390,7 @@ internal fun CsvFlightImportCard(
                         actionTag = "flight-csv-retry",
                         onRetry = {
                             when (pendingRetry) {
-                                is CsvRetryAction.Preview -> submitCsvPreview(pendingRetry.text)
+                                is CsvRetryAction.Preview -> submitCsvPreview(pendingRetry.text, fromRoute = pendingRetry.fromRoute)
                                 is CsvRetryAction.Review -> submitReview(pendingRetry.batchId, pendingRetry.decisions, pendingRetry.failureKey)
                                 is CsvRetryAction.ResetReview -> submitResetReview(pendingRetry.batchId)
                                 is CsvRetryAction.Commit -> submitCommit(pendingRetry.batchId)
