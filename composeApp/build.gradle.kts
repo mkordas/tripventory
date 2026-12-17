@@ -9,26 +9,28 @@ plugins {
 }
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
+val ciWebOnly = providers.gradleProperty("tripventory.ciWebOnly").map(String::toBoolean).getOrElse(false)
+val webBuild = webOnly || ciWebOnly
 val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
 val jvmOnly = providers.gradleProperty("tripventory.jvmOnly").map(String::toBoolean).getOrElse(false)
 val enableCoverage = providers.gradleProperty("tripventory.coverage").map(String::toBoolean).getOrElse(false) ||
     gradle.startParameter.taskNames.any { it.contains("kover", ignoreCase = true) }
-if (!webOnly && !iosSimOnly && !jvmOnly) {
+if (!webBuild && !iosSimOnly && !jvmOnly) {
     apply(plugin = libs.plugins.android.kotlin.multiplatform.library.get().pluginId)
 }
-if (enableCoverage && !webOnly && !iosSimOnly) {
+if (enableCoverage && !webBuild && !iosSimOnly) {
     apply(plugin = libs.plugins.kover.get().pluginId)
 }
 
 kotlin {
     jvmToolchain(21)
 
-    if (!webOnly && !iosSimOnly) {
+    if (!webBuild && !iosSimOnly) {
         // JVM target enables fast client/UI state tests without a device or browser.
         jvm()
     }
 
-    if (!webOnly && !iosSimOnly && !jvmOnly) {
+    if (!webBuild && !iosSimOnly && !jvmOnly) {
         (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryExtension>("android") {
             namespace = "io.tripventory.compose"
             compileSdk {
@@ -86,7 +88,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.multiplatform.settings.no.arg)
         }
-        if (!webOnly && !iosSimOnly && !jvmOnly) {
+        if (!webBuild && !iosSimOnly && !jvmOnly) {
             named("androidMain").dependencies {
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.core)
@@ -102,7 +104,7 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-        if (!webOnly && !iosSimOnly) {
+        if (!webBuild && !iosSimOnly) {
             named("jvmTest").dependencies {
                 implementation(libs.kotlin.test.junit5)
                 implementation(libs.kotlinx.coroutines.test)
@@ -137,7 +139,7 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }
 
-if (!webOnly && !iosSimOnly) {
+if (!webBuild && !iosSimOnly) {
     // Local Motion Studio export host (TV-542): ./gradlew :composeApp:runMotionHost --args="--handoff h.json --script s.json --out out --authorize --fake-encoder"
     val jvmMain = kotlin.targets.getByName("jvm").compilations.getByName("main")
     tasks.register<JavaExec>("runMotionHost") {

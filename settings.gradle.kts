@@ -50,11 +50,13 @@ dependencyResolutionManagement {
 }
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
+// CI builds the same production Wasm as the full project, without configuring native hosts.
+val ciWebOnly = providers.gradleProperty("tripventory.ciWebOnly").map(String::toBoolean).getOrElse(false)
 val backendOnly = providers.gradleProperty("tripventory.backendOnly").map(String::toBoolean).getOrElse(false)
 val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
 val jvmOnly = providers.gradleProperty("tripventory.jvmOnly").map(String::toBoolean).getOrElse(false)
-require(listOf(webOnly, backendOnly, iosSimOnly, jvmOnly).count { it } <= 1) {
-    "Pass at most one of -Ptripventory.webOnly=true, -Ptripventory.backendOnly=true, -Ptripventory.iosSimOnly=true, or -Ptripventory.jvmOnly=true"
+require(listOf(webOnly, ciWebOnly, backendOnly, iosSimOnly, jvmOnly).count { it } <= 1) {
+    "Pass at most one of -Ptripventory.webOnly=true, -Ptripventory.ciWebOnly=true, -Ptripventory.backendOnly=true, -Ptripventory.iosSimOnly=true, or -Ptripventory.jvmOnly=true"
 }
 if (backendOnly) {
     val excluded = listOf(":composeApp", ":androidApp", ":e2eTest", ":iosApp")
@@ -62,11 +64,11 @@ if (backendOnly) {
     require(requested.isEmpty()) {
         "-Ptripventory.backendOnly=true excludes :composeApp, :androidApp and :e2eTest; drop the flag to run $requested"
     }
-} else if (webOnly) {
+} else if (webOnly || ciWebOnly) {
     val excluded = listOf(":androidApp", ":e2eTest", ":iosApp")
     val requested = gradle.startParameter.taskNames.filter { name -> excluded.any { name.startsWith("$it:") } }
     require(requested.isEmpty()) {
-        "-Ptripventory.webOnly=true excludes :androidApp and :e2eTest; drop the flag to run $requested"
+        "Web-only builds exclude :androidApp, :iosApp and :e2eTest; drop the flag to run $requested"
     }
 } else if (iosSimOnly) {
     val excluded = listOf(":backend", ":androidApp", ":e2eTest")
@@ -85,7 +87,7 @@ if (backendOnly) {
 rootProject.name = "tripventory"
 if (backendOnly) {
     include(":backend", ":shared")
-} else if (webOnly) {
+} else if (webOnly || ciWebOnly) {
     include(":backend", ":shared", ":composeApp")
 } else if (iosSimOnly) {
     include(":shared", ":composeApp")

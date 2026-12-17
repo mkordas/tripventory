@@ -472,6 +472,7 @@ jobs:
             notifications
             nodejs
             yarn
+            binaryen
       - name: Fingerprint production Wasm inputs
         id: wasm-key
         shell: bash
@@ -479,7 +480,7 @@ jobs:
           python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py
           inputs="$(python3 scripts/ci-wasm-cache-key.py)"
           runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
-          printf 'key=ci-production-wasm-v1-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
+          printf 'key=ci-production-wasm-v2-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
       - name: Restore exact production Wasm distribution
         id: wasm-cache
         uses: actions/cache/restore@v5
@@ -506,19 +507,22 @@ jobs:
             rm -rf "$dist" "$marker"
           fi
           printf 'reuse=%s\n' "$reuse" >> "$GITHUB_OUTPUT"
-      - name: Build backend JAR, Compose Wasm dist, and E2E test classes
+      - name: Build backend JAR and production Compose Wasm distribution
         id: web-build
         shell: bash
         env:
           WASM_REUSE: ${{ steps.wasm-reuse.outputs.reuse }}
           EXPECTED_KEY: ${{ steps.wasm-key.outputs.key }}
         run: |
-          tasks=(:backend:bootJar :e2eTest:testClasses)
+          # Test classes are compiled in verify-browser, not consumed from this job.
+          tasks=(:backend:bootJar)
           if [[ "$WASM_REUSE" != true ]]; then
             tasks+=(:composeApp:wasmJsBrowserDistribution)
           fi
           SECONDS=0
-          ./gradlew --stacktrace "${tasks[@]}"
+          # Retain Yarn package downloads across source changes without restoring node_modules.
+          export YARN_CACHE_FOLDER="$HOME/.gradle/yarn/package-cache"
+          ./gradlew --stacktrace -Ptripventory.ciWebOnly=true "${tasks[@]}"
           printf 'Production Wasm cache reused: %s; Gradle build: %ss\n' "$WASM_REUSE" "$SECONDS" >> "$GITHUB_STEP_SUMMARY"
           dist=composeApp/build/dist/wasmJs/productionExecutable
           test -s "$dist/index.html"
@@ -635,7 +639,7 @@ jobs:
             {
               echo '## Browser performance smoke (advisory)'
               echo
-              echo 'Development Wasm, local backend, headless Chromium. Frame gaps are rAF proxies, not GPU FPS.'
+              echo 'Production Wasm, local backend, headless Chromium. Frame gaps are rAF proxies, not GPU FPS.'
               echo
               echo '| Metric | Value | Unit | Samples |'
               echo '|---|---:|---|---:|'

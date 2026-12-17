@@ -804,17 +804,25 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#global-quick-capture").clickCompose()
         page.locator("#quick-capture-add-flight").waitFor()
 
-        // A narrower phone and a longer translation still expose the actions without horizontal overflow.
-        page.evaluate("localStorage.setItem('tripventory.ui.language', 'de')")
-        page.setViewportSize(320, 844)
-        page.reload()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("narrow-mobile")
+    fun `German flight filters remain usable on a narrow phone`() = withFailureArtifact {
+        // Start the translated UI at its target viewport, not with a resized desktop canvas.
+        seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
+        page.addInitScript("localStorage.setItem('tripventory.ui.language', 'de')")
+        page.navigate("$webBaseUrl/#/flights")
         page.getByText("Meine Flüge", Page.GetByTextOptions().setExact(true)).waitFor()
         page.locator("#open-flight-editor").waitFor()
         page.locator("#flight-filter-search").waitFor()
-        page.locator("#flight-filter-toggle").clickCompose()
-        page.locator("#flight-filter-year").waitFor()
+        // The filters live in the lazy main list. Settle within that viewport before
+        // clicking once; the browser-window bounds alone do not prove an unoccluded target.
+        page.locator("#flight-filter-toggle").clickComposeInMainList()
+        page.locator("#flight-filter-year").scrollComposeInMainList()
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 320)
-
     }
 
     @Test
