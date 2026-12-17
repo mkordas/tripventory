@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -18,6 +19,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.rememberTextMeasurer
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.compose.map.countryLabelRegions
+import io.tripventory.compose.map.drawCountryLabels
+import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.compose.map.worldCopiesFor
@@ -54,9 +61,9 @@ internal fun atlasPaletteFor(darkTheme: Boolean): AtlasPalette = if (darkTheme) 
         oceanTop = Color(0xFF0E2238),
         oceanBottom = Color(0xFF0A192B),
         graticule = Color(0x2293C5FD),
-        unvisitedLand = Color(0xFF283748),
+        unvisitedLand = Color(0xFF304454),
         visitedLand = Color(0xFF2E9E72),
-        border = Color(0xFF475C73),
+        border = Color(0xFF71889B),
         visitedBorder = Color(0xFF6CD6AA),
     )
 } else {
@@ -146,6 +153,8 @@ fun AtlasBasemap(
     visitedCountryKeys: Set<String> = emptySet(),
     territoryOptions: AtlasTerritoryOptions = AtlasTerritoryOptions(),
     modifier: Modifier = Modifier,
+    labelAvoidPoints: List<GeoPoint> = emptyList(),
+    showCountryLabels: Boolean = false,
 ) {
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val palette = remember(darkTheme) { atlasPaletteFor(darkTheme) }
@@ -178,6 +187,12 @@ fun AtlasBasemap(
     }
 
     val geometry = remember(visibleRings) { buildMercatorAtlasGeometry(visibleRings) }
+    val language = LocalUiStrings.current.language
+    val names = remember(language) { TerritoryNames.allFor(language) }
+    val labelRegions = remember(visibleRings, showCountryLabels) {
+        if (showCountryLabels) countryLabelRegions(visibleRings) else emptyList()
+    }
+    val labelMeasurer = rememberTextMeasurer(cacheSize = 32)
 
     Canvas(modifier = modifier) {
         drawAtlasBasemap(
@@ -186,6 +201,15 @@ fun AtlasBasemap(
             visitedCountryKeys = visitedCountryKeys,
             palette = palette,
         )
+        if (showCountryLabels && camera.zoom in 3.0..8.0) {
+            val controlsWidth = if (size.width < 520.dp.toPx()) 156.dp.toPx() else 60.dp.toPx()
+            val controlsHeight = if (size.width < 520.dp.toPx()) 60.dp.toPx() else 156.dp.toPx()
+            val avoided = labelAvoidPoints.map { point ->
+                val p = camera.project(point)
+                Rect(p.x - 78.dp.toPx(), p.y - 28.dp.toPx(), p.x + 78.dp.toPx(), p.y + 58.dp.toPx())
+            } + Rect(size.width - controlsWidth, 0f, size.width, controlsHeight)
+            drawCountryLabels(labelRegions, names, labelMeasurer, darkTheme, avoided, project = camera::project)
+        }
     }
 }
 
@@ -209,7 +233,7 @@ private fun DrawScope.drawAtlasBasemap(
 
     val gridWidth = 0.55.dp.toPx() * invScale
     val equatorWidth = 0.85.dp.toPx() * invScale
-    val borderStroke = Stroke(width = 0.7.dp.toPx() * invScale)
+    val borderStroke = Stroke(width = 0.95.dp.toPx() * invScale)
     val visitedBorderStroke = Stroke(width = 0.85.dp.toPx() * invScale)
 
     for (copy in copies) {
@@ -243,6 +267,10 @@ private fun DrawScope.drawAtlasBasemap(
                     path = ring.path,
                     color = if (visited) palette.visitedLand else palette.unvisitedLand,
                 )
+            }
+            // Keep shared borders legible even when the neighbouring polygon is drawn later.
+            for (ring in geometry.rings) {
+                val visited = ring.countryKey in visitedCountryKeys
                 drawPath(
                     path = ring.path,
                     color = if (visited) palette.visitedBorder else palette.border,

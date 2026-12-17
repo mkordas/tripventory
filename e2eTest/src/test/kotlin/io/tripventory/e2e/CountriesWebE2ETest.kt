@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -12,25 +14,68 @@ class CountriesWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `requested collections preview uses a seeded collection`() = withFailureArtifact {
         if (!evidenceRequested("collections-wide") && !evidenceRequested("collections-phone")) return@withFailureArtifact
-        page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.selectPlacesTab("Explore")
-        page.fillCompose("New collection", "Places I loved")
+        page.navigate("$webBaseUrl/#/explore/collections")
+        createParisCollection()
+        captureResponsiveEvidence("collections-wide", "collections-phone", page.locator("[id^=collection-member-row-]").first())
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `visits capture keeps year precision and shows a populated history`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/visits")
+        val search = page.locator("#visit-place-search")
+        search.waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
+        page.fillCompose("Where have you been?", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Create")).clickCompose()
-        page.getByText("Places I loved · 0/0 visited").waitFor()
-        page.fillCompose("Add a place", "Paris")
+            Page.GetByRoleOptions().setName("Paris · City")).clickComposeAndDismiss()
+        fun saveVisit(expectedPrecision: String, start: String, end: String) {
+            val save = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+                Page.GetByRoleOptions().setName("Save visit").setExact(true))
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(save).isEnabled()
+            val response = page.waitForResponse(
+                { it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" },
+                { save.clickCompose() }
+            )
+            assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+            val body = response.request().postData().orEmpty()
+            assertTrue(body.contains("\"precision\":\"$expectedPrecision\""), body)
+            assertTrue(body.contains("\"startsOn\":\"$start\""), body)
+            assertTrue(body.contains("\"endsOn\":\"$end\""), body)
+            page.getByText("Visit saved").waitFor()
+            save.waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+                .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        }
+
+        page.locator("#visit-when").clickCompose()
+        page.locator("#visit-when-year-2025").clickComposeAndDismiss()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-when"))
+            .containsText("2025")
+        page.locator("#visit-when-done").clickComposeAndDismiss()
+        saveVisit("YEAR", "2025-01-01", "2025-12-31")
+        val paris = page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Paris"))
+        paris.waitFor()
+        page.getByText("2025", Page.GetByTextOptions().setExact(true)).waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
+        page.fillCompose("Where have you been?", "Colosseum")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("+ Paris · City")).clickComposeAndDismiss()
-        val collection = page.getByText("Places I loved · 0/1 visited")
-        collection.waitFor()
-        captureResponsiveEvidence("collections-wide", "collections-phone", collection)
+            Page.GetByRoleOptions().setName("Colosseum · Attraction")).clickComposeAndDismiss()
+        page.selectDate("visit-when", "2026-06-15")
+        page.locator("#visit-when-done").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        saveVisit("EXACT_DAY", "2026-06-15", "2026-06-15")
+        val sight = page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Colosseum"))
+        sight.waitFor()
+        page.getByText("June 15, 2026", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#visit-feedback").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        captureResponsiveEvidence("visits-filled-wide", "visits-filled-phone", sight)
     }
 
     @Test
     fun `CSV import visit history and dynamic collection progress form one travel data flow`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#navigation-flights").clickCompose()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Import")).clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights/import") }
@@ -48,22 +93,15 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Flight data check", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.selectPlacesTab("Visits")
-        page.fillCompose("Search a city, attraction or place", "Paris")
+        page.locator("#navigation-explore").clickCompose()
+        page.selectPlacesTab("visits")
+        page.fillCompose("Where have you been?", "Paris")
 
-        page.selectPlacesTab("Explore")
-        page.fillCompose("New collection", "Places I loved")
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Create")).clickCompose()
-        page.getByText("Places I loved · 0/0 visited").waitFor()
-        page.fillCompose("Add a place", "Paris")
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("+ Paris · City")).clickComposeAndDismiss()
-        page.getByText("Places I loved · 0/1 visited").waitFor()
-        page.getByLabel("Not visited: Paris").waitFor()
+        page.selectPlacesTab("collections")
+        val collectionId = createParisCollection()
+        assertParisMembership(collectionId, visited = false)
 
-        page.selectPlacesTab("Visits")
+        page.selectPlacesTab("visits")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-place-search")).hasText("Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Paris · City")).clickComposeAndDismiss()
@@ -71,20 +109,68 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save visit")).clickCompose()
         page.getByText("Visit saved").waitFor()
-        page.getByText("Visit · Paris · November 10, 2025 · Exact day", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Paris")).waitFor()
+        page.getByText("November 10, 2025", Page.GetByTextOptions().setExact(true)).waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
 
-        page.selectPlacesTab("Explore")
-        page.getByText("Places I loved · 1/1 visited").waitFor()
-        page.getByLabel("Visited: Paris", Page.GetByLabelOptions().setExact(true)).waitFor()
+        page.selectPlacesTab("collections")
+        assertCollectionProgress("1 / 1")
+        assertParisMembership(collectionId, visited = true)
+    }
+
+    /** The create form is intentionally collapsed until the user opens it. */
+    private fun createParisCollection(): String {
+        page.locator("#world-set-toggle-unesco-heritage").waitFor()
+        page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
+        page.locator("#collection-new-toggle").clickCompose()
+        page.locator("#collection-name").waitFor()
+        page.fillCompose("New collection", "Places I loved")
+        val created = page.waitForResponse(
+            { it.url().endsWith("/api/v1/collections") && it.request().method() == "POST" },
+            { page.locator("#collection-create").clickCompose() }
+        )
+        assertTrue(created.ok(), created.text())
+        val collectionId = page.evaluate("raw => JSON.parse(raw).id", created.text()) as String
+        assertCollectionProgress("0 / 0")
+        page.fillCompose("Add a place", "Paris")
+        val option = page.locator("[id^=collection-add-]")
+            .filter(Locator.FilterOptions().setHasText("+ Paris · City")).first()
+        val added = page.waitForResponse(
+            { it.url().contains("/api/v1/collections/$collectionId/members/") && it.request().method() == "PUT" },
+            { option.clickComposeAndDismiss() }
+        )
+        assertTrue(added.ok(), added.text())
+        assertCollectionProgress("0 / 1")
+        assertParisMembership(collectionId, visited = false)
+        return collectionId
+    }
+
+    private fun assertCollectionProgress(progress: String) {
+        val picker = page.locator("#collection-picker")
+        assertThat(picker).containsText("Places I loved")
+        assertThat(picker).containsText(progress)
+    }
+
+    private fun assertParisMembership(collectionId: String, visited: Boolean) {
+        val rows = page.locator("[id^=collection-member-row-]")
+        assertThat(rows).hasCount(1)
+        assertThat(rows.first()).containsText("Paris")
+        val response = page.request().get("$backendBaseUrl/api/v1/collections/$collectionId/members?filter=ALL&limit=30")
+        assertTrue(response.ok(), response.text())
+        val matches = page.evaluate(
+            "raw => JSON.parse(raw).items.length === 1 && JSON.parse(raw).items[0].name === 'Paris' && JSON.parse(raw).items[0].visited === $visited",
+            response.text()
+        ) as Boolean
+        assertTrue(matches, "Collection membership and visited status must match the backend: ${response.text()}")
     }
 
     @Test
     fun `visiting a curated top sight updates Home World Collections progress cleanly`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.selectPlacesTab("Visits")
+        page.locator("#navigation-explore").clickCompose()
+        page.selectPlacesTab("visits")
 
-        page.fillCompose("Search a city, attraction or place", "Colosseum")
+        page.fillCompose("Where have you been?", "Colosseum")
         page.getByRole(
             com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Colosseum · Attraction")
@@ -96,7 +182,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         ).clickCompose()
         page.getByText("Visit saved").waitFor()
 
-        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#navigation-overview").clickCompose()
         page.getByText("Top Sights Collection").waitFor()
         page.locator("#home-sights-browse-all").waitFor()
         val progress = page.request().get("$backendBaseUrl/api/v1/sights/top-1000/progress")
@@ -116,8 +202,8 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     fun `country visit dates retain partial precision and can be cleared`() = withFailureArtifact {
         enableManualCountryMarking()
         page.navigate(webBaseUrl)
-        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.selectPlacesTab("Explore")
+        page.locator("#navigation-explore").clickCompose()
+        page.selectPlacesTab("collections")
         page.fillCompose("Search country or territory", "France")
         page.getByLabel("France, France flag, Not visited").clickCompose()
         page.getByText("+ date", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -140,7 +226,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         // Year only, then year and month, then nothing picked (the lazy default is "some time in the past"): precision follows the picks.
         ensureOpen()
         page.locator("#country-visit-when-year-2024").clickCompose()
-        assertTrue(saveVisit("Add visit to history").contains("\"precision\":\"YEAR\""))
+        assertTrue(saveVisit("Save visit").contains("\"precision\":\"YEAR\""))
         ensureOpen()
         page.locator("#country-visit-when-year-2025").clickCompose()
         page.locator("#country-visit-when-month-2").clickCompose()
@@ -160,16 +246,15 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     fun `airport only contact shelf explains uncounted countries and toggles a session-only map layer`() = withFailureArtifact {
         // Take-off alone never collects a country: Poland stays a departure-only contact.
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        page.navigate("$webBaseUrl/#/explore")
+        page.navigate("$webBaseUrl/#/explore/countries")
         val shelf = page.locator("#airport-contacts-shelf")
         shelf.waitFor()
-        shelf.scrollIntoViewIfNeeded()
-        val rows = page.locator("[id^='airport-contact-']:not([id^='airport-contact-flight-']):not([id='airport-contact-explain'])")
+        val rows = shelf.locator("[id^='airport-contact-']:not([id^='airport-contact-flight-']):not([id='airport-contact-explain'])")
         rows.first().waitFor()
         assertTrue(rows.count() >= 1, "expected at least one airport-only country")
-        rows.first().clickCompose()
+        rows.first().clickComposeInMainList()
         page.locator("#airport-contact-explain").waitFor()
-        page.locator("#airport-contacts-layer").clickCompose()
+        page.locator("#airport-contacts-layer").clickComposeInMainList()
         captureEvidence("airport-contacts-wide-dark")
 
         // The same session-only layer on the world map: Poland is marked, nothing else changes.

@@ -208,7 +208,7 @@ class PlaceSnapshotIntegrationTest {
     }
 
     @Test
-    fun `withdrawn standalone retains historical geography and copy and can be reactivated`() {
+    fun `withdrawn standalone retains physical lifecycle geography and copy and can be republished`() {
         val loader = io.tripventory.sights.application.CuratedSightCatalogLoader()
         val target = loader.standaloneEntries.single { it.slug == "ometepe-island" }
         fun countries() = jdbc.queryForList(
@@ -228,13 +228,20 @@ class PlaceSnapshotIntegrationTest {
             sightRepository.reconcileCountryRelationships(loader.allEntries.filterNot { it.geoEntityId == target.geoEntityId })
             assertEquals(originalCountries, countries())
             val historical = snapshotEntry()
-            assertEquals("HISTORICAL", historical.path("lifecycleStatus").asString())
+            assertEquals("ACTIVE", historical.path("lifecycleStatus").asString())
+            assertFalse(historical.path("explore").path("cataloguePublished").asBoolean())
             assertEquals(0, historical.path("worldSetCodes").size())
             assertEquals(target.localizedDescriptions.getValue("pl"),
                 historical.path("explore").path("localizedDescriptions").path("pl").asString())
+            val detail = get("/api/v1/entities/${target.geoEntityId}")
+            assertEquals(200, detail.statusCode(), detail.body())
+            assertEquals(target.localizedDescriptions.getValue("en"),
+                mapper.readTree(detail.body()).path("shortDescription").asString())
             sightRepository.syncStandaloneSights(loader.standaloneEntries)
             sightRepository.reconcileCountryRelationships(loader.allEntries)
-            assertEquals("ACTIVE", snapshotEntry().path("lifecycleStatus").asString())
+            val republished = snapshotEntry()
+            assertEquals("ACTIVE", republished.path("lifecycleStatus").asString())
+            assertTrue(republished.path("explore").path("cataloguePublished").asBoolean())
             assertEquals(originalCountries, countries())
         } finally {
             sightRepository.syncStandaloneSights(loader.standaloneEntries)

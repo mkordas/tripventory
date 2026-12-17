@@ -23,6 +23,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -83,28 +85,38 @@ internal fun TravelModeSelector(
     enabled: Boolean,
     tagPrefix: String,
     onSelect: (TravelMode) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    selectionRequired: Boolean = false,
+    onMenuPresenceChanged: (Boolean) -> Unit = {}
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val reportMenuPresence by rememberUpdatedState(onMenuPresenceChanged)
     val current = if (selected == TravelMode.WALKING) TravelMode.HIKING else selected
     ExposedDropdownMenuBox(expanded = expanded && enabled, onExpandedChange = { expanded = it && enabled }, modifier = modifier.widthIn(max = MODE_FIELD_MAX_WIDTH).fillMaxWidth()) {
         OutlinedTextField(
-            value = localizedTravelMode(strings, current),
+            value = if (selectionRequired) "" else localizedTravelMode(strings, current),
+            placeholder = { Text(strings.text(UiTextQuickCapture.CHOOSE_MODE)) },
             onValueChange = {},
             readOnly = true,
             enabled = enabled,
             singleLine = true,
             label = { Text(strings.text(UiTextWorld.TRAVEL_MODE)) },
-            leadingIcon = { TravelModeBadge(current, size = 28) },
+            leadingIcon = { if (!selectionRequired) TravelModeBadge(current, size = 28) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled).fillMaxWidth().testTag(tagPrefix)
         )
         ExposedDropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
+            // The popup remains mounted during its exit transition. Its focus
+            // must be released before a caller moves focus to another field.
+            DisposableEffect(Unit) {
+                reportMenuPresence(true)
+                onDispose { reportMenuPresence(false) }
+            }
             androidx.compose.foundation.text.selection.DisableSelection {
                 selectableTravelModes.forEach { option ->
                     DropdownMenuItem(
-                        text = { Text(localizedTravelMode(strings, option), fontWeight = if (option == current) FontWeight.Bold else FontWeight.Normal) },
+                        text = { Text(localizedTravelMode(strings, option), fontWeight = if (!selectionRequired && option == current) FontWeight.Bold else FontWeight.Normal) },
                         leadingIcon = { TravelModeBadge(option, size = 28) },
                         onClick = { expanded = false; onSelect(option) },
                         contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,

@@ -44,6 +44,14 @@ class AirportRarityV2Test {
     }
 
     @Test
+    fun `reported zero has no tier but is distinct from unknown`() {
+        val zero = AirportRarityV2.assess(inputs(pax = 0, scheduled = null, elevation = 3_000))
+        assertNull(zero.tier)
+        assertEquals(AirportRarityExplanation.ZERO_PASSENGERS, zero.explanationCode)
+        assertEquals(AirportRarityExplanation.NO_PASSENGER_FIGURE, AirportRarityV2.assess(inputs(pax = null)).explanationCode)
+    }
+
+    @Test
     fun `hub cap lifts a tiny airport near a hub to RARE but never lowers a common one`() {
         val tiny = AirportRarityV2.assess(inputs(pax = 5_000, hub = true))
         assertEquals(RarityTier.RARE, tiny.tier)

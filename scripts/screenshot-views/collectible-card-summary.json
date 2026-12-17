@@ -1,0 +1,33 @@
+{
+  "checkpoints": [
+    [
+      "country-card-summary-wide",
+      "desktop"
+    ],
+    [
+      "rarest-airport-summary-phone",
+      "mobile"
+    ],
+    [
+      "unesco-summary-wide",
+      "desktop"
+    ],
+    [
+      "country-card-summary-phone",
+      "mobile"
+    ],
+    [
+      "rarest-airport-expanded-phone",
+      "mobile"
+    ],
+    [
+      "unesco-summary-phone",
+      "mobile"
+    ],
+    [
+      "unesco-expanded-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

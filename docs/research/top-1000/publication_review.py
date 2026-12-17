@@ -69,11 +69,14 @@ def repository_review(root=ROOT, catalogue_dir=CATALOGUE):
 
 
 def require_publication_ready(report):
+    # Owner decision (2026-12-17): independent per-source certification is
+    # optional research metadata, not an edition gate. Source syntax and
+    # catalogue reference existence are still validated; territory and identity
+    # conflicts must be resolved. The edition generator still requires sources.
     blocked = {field: len(report[field]) for field in (
-        "missing_source_reviews", "stale_source_reviews", "pending_territory_reviews",
-        "same_experience_collisions") if report[field]}
+        "pending_territory_reviews", "same_experience_collisions") if report[field]}
     if blocked:
-        raise ValueError(f"Publication evidence review incomplete: {blocked}")
+        raise ValueError(f"Publication territory or identity review incomplete: {blocked}")
 
 
 def main():

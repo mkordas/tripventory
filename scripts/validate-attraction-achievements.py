@@ -72,6 +72,25 @@ def validate(rows, parents, copy):
     return len(seen)
 
 
+def validate_successors(rows, parents, achievements):
+    published = {(parents[r[0]], r[1]) for r in achievements}
+    previous, successors = set(), set()
+    for row in rows:
+        if len(row) != 4 or any(not SLUG.fullmatch(v) for v in row):
+            raise ValueError(f"Invalid achievement successor: {row}")
+        old_parent, old_slug, new_parent, new_slug = row
+        if old_parent not in parents or new_parent not in parents:
+            raise ValueError(f"Unknown achievement successor parent: {row}")
+        old, new = (parents[old_parent], old_slug), (parents[new_parent], new_slug)
+        if old == new or old in previous or new in successors or old in published or new not in published:
+            raise ValueError(f"Invalid achievement succession: {row}")
+        previous.add(old)
+        successors.add(new)
+    if previous & successors:
+        raise ValueError("Chained achievement successors are not supported")
+    return len(previous)
+
+
 def main():
     parents = {}
     manifest = json.loads((CATALOGUE / "sets/manifest.json").read_text(encoding="utf-8"))
@@ -122,7 +141,13 @@ def main():
         raise ValueError("Every achievements.tsv row needs 5 tab-separated columns")
     copy = {lang: parse_properties((CATALOGUE / "attraction-achievements-i18n" / f"{lang}.properties").read_text(encoding="utf-8"))
             for lang in LOCALES}
-    print(f"Validated {validate(rows, parents, copy)} approved achievements in {len(LOCALES)} locales")
+    count = validate(rows, parents, copy)
+    successors = (CATALOGUE / "attraction-achievement-successors.tsv").read_text(encoding="utf-8").splitlines()
+    if successors[0] != "previous_parent_slug\tprevious_slug\tsuccessor_parent_slug\tsuccessor_slug":
+        raise ValueError("Unexpected achievement successors header")
+    replacement_count = validate_successors([line.split("\t") for line in successors[1:] if line.strip()],
+                                            parents, rows)
+    print(f"Validated {count} approved achievements in {len(LOCALES)} locales; {replacement_count} reviewed successors")
 
 
 if __name__ == "__main__":

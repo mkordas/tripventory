@@ -225,13 +225,34 @@ def read_approvals(path, pool):
     return approvals
 
 
-def load_decisions(path, pool):
+def production_ids(directory, catalogue):
+    """Stable audit IDs for every production row, including unpinned milestones."""
+    ids = {"runtime:" + key for key in catalogue}
+    achievement_file = directory.parent / "attraction-achievements.tsv"
+    if achievement_file.exists():
+        ids.update("runtime:achievement:" + r["parent_slug"] + "/" + r["achievement_slug"]
+                   for r in tsv(achievement_file))
+    return ids
+
+
+def load_decisions(path, pool, runtime_ids=(), fingerprints=None):
+    """One ledger for nomination and production pairs. Runtime decisions pin both inputs."""
     decisions = {}
-    for row in tsv(path, ("left_id", "right_id", "decision", "reason")):
+    valid_ids = set(pool) | set(runtime_ids)
+    base_fields = {"left_id", "right_id", "decision", "reason"}
+    fingerprint_fields = {"left_fingerprint", "right_fingerprint"}
+    for row in tsv(path):
         pair = row["left_id"], row["right_id"]
-        if (pair[0] >= pair[1] or pair in decisions or not set(pair) <= pool.keys()
+        if (set(row) not in (base_fields, base_fields | fingerprint_fields)
+                or pair[0] >= pair[1] or pair in decisions or not set(pair) <= valid_ids
                 or row["decision"] not in {"DISTINCT", "DUPLICATE", "SCOPE_OVERLAP"} or not row["reason"]):
             raise ValueError(f"Invalid duplicate decision: {pair}")
+        pinned = [row.get("left_fingerprint", ""), row.get("right_fingerprint", "")]
+        if any(key in runtime_ids for key in pair) or any(pinned):
+            if not all(re.fullmatch(r"[0-9a-f]{64}", digest) for digest in pinned):
+                raise ValueError(f"Missing duplicate decision fingerprint: {pair}")
+            if fingerprints is not None and pinned != [fingerprints[key] for key in pair]:
+                raise ValueError(f"Stale duplicate decision: {pair}")
         decisions[pair] = row["decision"], row["reason"]
     return decisions
 
@@ -291,10 +312,12 @@ def repository_report(root=ROOT, catalogue_dir=CATALOGUE):
                            ("id", "target", "source", "reason"))
     additions = unique_rows(root / "new-coordinates.tsv", "id",
                             ("id", "latitude", "longitude", "source"))
-    resolved = resolve(pool, load_catalogue(catalogue_dir), mappings, additions)
+    catalogue = load_catalogue(catalogue_dir)
+    resolved = resolve(pool, catalogue, mappings, additions)
     decisions_path = root / "duplicate-decisions.tsv"
-    decisions = load_decisions(decisions_path, pool) if decisions_path.exists() else {}
-    distinct = {pair for pair, (decision, _) in decisions.items() if decision == "DISTINCT"}
+    decisions = load_decisions(decisions_path, pool, production_ids(catalogue_dir, catalogue)) if decisions_path.exists() else {}
+    distinct = {pair for pair, (decision, _) in decisions.items()
+                if decision == "DISTINCT" and set(pair) <= pool.keys()}
     report = audit(pool, shortlist, resolved, read_approvals(root / "approved-proximity-pairs.tsv", pool), distinct)
     report["coordinate_mappings"] = len(mappings)
     report["new_coordinates"] = len(additions)

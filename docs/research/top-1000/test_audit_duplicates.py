@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from audit_coordinates import point, proximity_pairs, audit as coordinate_audit, load_decisions
-from audit_duplicates import audit, entity_source, require_no_high_priority
+from audit_duplicates import audit, entity_source, require_no_high_priority, record_fingerprints
 
 
 def row(key, name, country="USA", source="nomination:editorial"):
@@ -43,6 +43,48 @@ class DuplicateAuditTest(unittest.TestCase):
         self.assertEqual("runtime", report["pairs"][0]["scope"])
         self.assertEqual("HIGH", report["pairs"][0]["priority"])
         self.assertIsNone(report["pairs"][0]["distance_m"])
+
+    def test_explicit_runtime_relation_is_not_an_identity_merge(self):
+        a, b = "runtime:curated:feature", "runtime:unesco:1"
+        runtime = {a: row(a, "Feature"), b: row(b, "Feature")}
+        pts = {a: point(0, 0, "USA", "curated:feature", ""),
+               b: point(0, .001, "USA", "unesco:1", "")}
+        relations = {("curated:feature", "unesco:1"): "Reviewed non-identity heritage association"}
+        report = audit({}, {}, {}, {}, {}, {}, {}, (runtime, pts), relations)
+        self.assertEqual("RELATED", report["pairs"][0]["decision"])
+        self.assertNotEqual(pts[a].identity, pts[b].identity)
+        require_no_high_priority(report)
+
+    def test_runtime_high_priority_and_selected_runtime_research_block_publication(self):
+        a, b = "runtime:achievement:a/spot", "runtime:achievement:b/spot"
+        runtime = {a: row(a, "Hidden Temple"), b: row(b, "Hidden Temple")}
+        report = audit({}, {}, {}, {}, {}, {}, {}, (runtime, {}))
+        with self.assertRaisesRegex(ValueError, "high-priority publication"):
+            require_no_high_priority(report)
+        pool = {"a": row("a", "Hidden Temple")}
+        report = audit(pool, pool, {}, {}, {}, {}, {}, ({a: runtime[a]}, {}))
+        with self.assertRaisesRegex(ValueError, "high-priority publication"):
+            require_no_high_priority(report)
+        require_no_high_priority(audit(pool, {}, {}, {}, {}, {}, {}, ({a: runtime[a]}, {})))
+
+    def test_runtime_decisions_require_current_fingerprints(self):
+        a, b = "runtime:achievement:a/spot", "runtime:achievement:b/spot"
+        rows = {a: row(a, "Hidden Temple"), b: row(b, "Hidden Temple")}
+        points = {a: point(0, 0, "USA", "achievement:a/spot", ""),
+                  b: point(1, 0, "USA", "achievement:b/spot", "")}
+        pinned = record_fingerprints(rows, points)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "decisions.tsv"
+            header = "left_id\tright_id\tdecision\treason\tleft_fingerprint\tright_fingerprint\n"
+            path.write_text(header + f"{a}\t{b}\tDISTINCT\tSeparate sites\t{pinned[a]}\t{pinned[b]}\n",
+                            encoding="utf-8")
+            decisions = load_decisions(path, {}, rows, pinned)
+            require_no_high_priority(audit({}, {}, {}, {}, {}, {}, decisions, (rows, points)))
+            changed = dict(points, **{b: point(2, 0, "USA", "achievement:b/spot", "")})
+            with self.assertRaisesRegex(ValueError, "Stale"):
+                load_decisions(path, {}, rows, record_fingerprints(rows, changed))
+            with self.assertRaisesRegex(ValueError, "Invalid"):
+                load_decisions(path, {}, {a}, pinned)
 
     def test_exact_name_without_coordinates(self):
         pool = {"a": row("a", "Barú"), "b": row("b", "Baru")}

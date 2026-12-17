@@ -1,0 +1,7 @@
+# Reviewed non-identity heritage associations, not UNESCO set membership or visit propagation.
+# The curated Great Wall point represents a section of the much larger serial property.
+# Iguazu Falls spans two separate properties; never merge or automatically collect both.
+slug	unesco_ref	source
+great-wall	438	https://whc.unesco.org/en/list/438/
+iguazu-falls	303	https://whc.unesco.org/en/list/303/
+iguazu-falls	355	https://whc.unesco.org/en/list/355/

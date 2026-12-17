@@ -44,6 +44,53 @@ class UnescoCatalogLoader {
     /** The reviewed slug-to-UNESCO-id mapping (`unesco-curated-map.tsv`); never derived from names or distances. */
     val curatedLinks: List<UnescoCuratedLink> by lazy { loadCuratedLinks(sites.mapTo(hashSetOf()) { it.unescoRef }) }
 
+    /** Reviewed geographic associations; intentionally separate from identity links and progress. */
+    val relatedRefsBySlug: Map<String, List<String>> by lazy {
+        val records = rows("catalogue/sets/unesco-curated-related.tsv")
+        require(records.first() == listOf("slug", "unesco_ref", "source"))
+        val links = records.drop(1).map { cols ->
+            require(cols.size == 3 && cols[2] == "https://whc.unesco.org/en/list/${cols[1]}/")
+            require(cols[1] in kindsByRef)
+            UnescoCuratedLink(cols[0], cols[1])
+        }
+        require(links.distinct().size == links.size)
+        val identitySlugs = curatedLinks.mapTo(hashSetOf()) { it.slug }
+        require(links.none { it.slug in identitySlugs })
+        links.groupBy({ it.slug }, { it.unescoRef })
+    }
+
+    fun relatedRefs(slug: String?): List<String> = slug?.let { relatedRefsBySlug[it] }.orEmpty()
+
+    fun relatedKind(slug: String?): UnescoKind? =
+        relatedRefs(slug).map { kindsByRef.getValue(it) }.distinct().singleOrNull()
+
+    private val relatedSitesByRef: Map<String, UnescoSite> by lazy {
+        val refs = relatedRefsBySlug.values.flatten().toSet()
+        sites.filter { it.unescoRef in refs }.associateBy { it.unescoRef }
+    }
+
+    private val relatedCountryNames: Map<String, Map<String, String>> by lazy {
+        val countries = relatedSitesByRef.values.flatMap { it.countryCodes }.toSet()
+        LOCALES.associateWith { lang ->
+            Utf8Properties.parseStrict(resource("catalogue/territories-i18n/$lang.properties"))
+                .filterKeys { it in countries }
+        }
+    }
+
+    /** Localized labels for the explicit associations, retaining each property's own country. */
+    fun relatedLabels(slug: String?, language: String): Map<String, String> {
+        val refs = relatedRefs(slug)
+        if (refs.isEmpty()) return emptyMap()
+        val lang = language.takeIf { it in LOCALES } ?: "en"
+        val countries = relatedCountryNames.getValue(lang)
+        return refs.associateWith { ref ->
+            val site = relatedSitesByRef.getValue(ref)
+            val name = site.localizedNames.getValue(lang)
+            val countryLabel = site.countryCodes.joinToString(", ") { countries[it] ?: it }
+            "$name · $countryLabel"
+        }
+    }
+
     fun loadCuratedLinks(knownRefs: Set<String>): List<UnescoCuratedLink> {
         val rows = rows("catalogue/sets/unesco-curated-map.tsv")
         require(rows.first().take(2) == listOf("slug", "unesco_ref")) { "Unexpected unesco-curated-map.tsv header" }
@@ -69,12 +116,7 @@ class UnescoCatalogLoader {
         )) { "Unexpected unesco-sites.tsv header" }
         val compRows = rows("catalogue/sets/unesco-components.tsv")
         require(compRows.first() == listOf("unesco_ref", "component_ref", "latitude", "longitude")) { "Unexpected unesco-components.tsv header" }
-        val components = compRows.drop(1).groupBy({ it[0] }) { cols ->
-            val lat = requireNotNull(cols[2].toDoubleOrNull()) { "bad latitude for component ${cols[1]}" }
-            val lon = requireNotNull(cols[3].toDoubleOrNull()) { "bad longitude for component ${cols[1]}" }
-            require(lat in -90.0..90.0 && lon in -180.0..180.0) { "component ${cols[1]} out of range" }
-            UnescoComponent(cols[1], lat, lon)
-        }
+        val components = parseComponents(siteRows.drop(1), compRows.drop(1))
         val kindRows = rows("catalogue/sets/unesco-kinds.tsv")
         require(kindRows.first() == listOf("unesco_ref", "unesco_kind")) { "Unexpected unesco-kinds.tsv header" }
         val kinds = mutableMapOf<String, UnescoKind>()
@@ -105,5 +147,41 @@ class UnescoCatalogLoader {
                 kind = kinds.getValue(ref)
             )
         }
+    }
+
+    /** The importer derives geometry UUIDs from component IDs alone; enforce global uniqueness before any writes. */
+    internal fun parseComponents(
+        siteRows: List<List<String>>,
+        componentRows: List<List<String>>
+    ): Map<String, List<UnescoComponent>> {
+        val expected = mutableMapOf<String, Int>()
+        siteRows.forEach { cols ->
+            require(cols.size == 7) { "Malformed UNESCO site row: $cols" }
+            val ref = cols[0]
+            val count = cols[6].toIntOrNull()
+            require(count != null && count >= 0) { "Invalid component count for UNESCO $ref" }
+            require(expected.put(ref, count) == null) { "Duplicate UNESCO site $ref" }
+        }
+        val seen = hashSetOf<String>()
+        val components = componentRows.groupBy({ cols ->
+            require(cols.size == 4) { "Malformed UNESCO component row: $cols" }
+            val ref = cols[0]
+            require(ref in expected) { "Unknown UNESCO component parent $ref" }
+            ref
+        }) { cols ->
+            val component = cols[1]
+            require(component.startsWith("${cols[0]}-") && component.substringAfter('-').let { it.isNotEmpty() && it.all(Char::isDigit) }) {
+                "Invalid UNESCO component identity $component for ${cols[0]}"
+            }
+            require(seen.add(component)) { "Duplicate UNESCO component $component" }
+            val lat = requireNotNull(cols[2].toDoubleOrNull()) { "bad latitude for component $component" }
+            val lon = requireNotNull(cols[3].toDoubleOrNull()) { "bad longitude for component $component" }
+            require(lat in -90.0..90.0 && lon in -180.0..180.0) { "component $component out of range" }
+            UnescoComponent(component, lat, lon)
+        }
+        expected.forEach { (ref, count) ->
+            require(components[ref].orEmpty().size == count) { "UNESCO $ref component count mismatch: expected $count" }
+        }
+        return components
     }
 }

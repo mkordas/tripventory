@@ -21,6 +21,7 @@ class AirportFacetIntegrationTest {
     @Autowired private lateinit var importer: OurAirportsImportService
     @Autowired private lateinit var facets: io.tripventory.geography.infrastructure.jdbc.AirportFacetReconciler
     @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var passengerReconciler: io.tripventory.geography.infrastructure.jdbc.AirportPassengerReconciler
 
     private fun facet(ident: String, column: String): Any? =
         jdbc.queryForList("SELECT $column AS v FROM airport_detail WHERE source_ident = ?", ident).single()["v"]
@@ -87,6 +88,29 @@ class AirportFacetIntegrationTest {
         assertEquals("MYTHIC", facet("VHHX", "vaulted_historic_tier"))
         assertEquals("1998-07-06", facet("VHHX", "operational_to").toString())
         assertNull(facet("EDDT", "vaulted_historic_tier")) // ACTIVE airport re-using a vaulted code is never vaulted
+    }
+
+    @Test
+    fun `Eurostat passenger figure requires matching IATA and physical ICAO identity`() {
+        importer.import(
+            """
+            ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,gps_code
+            TVE-PRM,small_airport,Wrong Portimao Identity,37.1,-8.6,PT,Portimao,PRM,TVEX
+            """.trimIndent()
+        )
+        assertEquals("PRM", facet("TVE-PRM", "current_iata_code"))
+        assertNull(facet("TVE-PRM", "annual_passengers"))
+        jdbc.update("UPDATE airport_detail SET current_iata_code = NULL WHERE source_ident = 'TVE-PRM'")
+        importer.import(
+            """
+            ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,gps_code
+            LPPM,small_airport,Portimao Airport,37.15,-8.58,PT,Portimao,PRM,LPPM
+            """.trimIndent()
+        )
+        assertEquals(6_110L, facet("LPPM", "annual_passengers"))
+        jdbc.update("UPDATE airport_detail SET current_icao_code = 'TVEX' WHERE source_ident = 'LPPM'")
+        passengerReconciler.reconcile()
+        assertNull(facet("LPPM", "annual_passengers"))
     }
 
     companion object {

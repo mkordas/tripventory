@@ -12,7 +12,7 @@ internal const val MAX_OBSERVED_ELEVATION = 9000
 internal data class AchievementProgress(val confirmed: Int, val total: Int)
 
 internal fun achievementProgress(items: List<AttractionAchievementDto>) =
-    AchievementProgress(items.count { it.confirmation != null }, items.size)
+    AchievementProgress(items.count { !it.archived && it.countsTowardProgress }, items.count { !it.archived })
 
 /**
  * Turns the optional detail fields into an observation. Blank fields stay null (Tier E: nothing is guessed);

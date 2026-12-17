@@ -16,19 +16,28 @@ import java.util.UUID
 @Repository
 class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : AttractionAchievementRepository {
     override fun list(userId: UUID, parentId: UUID, language: String): List<AttractionAchievement> = jdbc.query(
-        """SELECT a.slug, d.tier, d.latitude, d.longitude, COALESCE(t.title, en.title) AS title, COALESCE(t.criterion, en.criterion) AS criterion,
-                  c.id, c.confirmed_at, c.observed_on, c.observed_territory_id, c.observed_elevation_meters
-             FROM published_attraction_achievement a
-             JOIN attraction_achievement d ON d.parent_geo_entity_id = a.parent_geo_entity_id AND d.slug = a.slug
-             JOIN attraction_achievement_text en ON en.parent_geo_entity_id = a.parent_geo_entity_id AND en.slug = a.slug
+        """SELECT d.slug, d.tier, d.latitude, d.longitude,
+                  COALESCE(t.title, en.title) AS title, COALESCE(t.criterion, en.criterion) AS criterion,
+                  c.id, c.confirmed_at, c.observed_on, c.observed_territory_id, c.observed_elevation_meters,
+                  a.slug IS NULL AS archived, effective.id IS NOT NULL AS counts_toward_progress
+             FROM attraction_achievement d
+             LEFT JOIN published_attraction_achievement a
+               ON a.parent_geo_entity_id = d.parent_geo_entity_id AND a.slug = d.slug
+             JOIN attraction_achievement_text en
+               ON en.parent_geo_entity_id = d.parent_geo_entity_id AND en.slug = d.slug AND en.language_tag = 'en'
              LEFT JOIN attraction_achievement_text t
-               ON t.parent_geo_entity_id = a.parent_geo_entity_id AND t.slug = a.slug AND t.language_tag = ?
+               ON t.parent_geo_entity_id = d.parent_geo_entity_id AND t.slug = d.slug AND t.language_tag = ?
              LEFT JOIN attraction_achievement_confirmation c
-               ON c.parent_geo_entity_id = a.parent_geo_entity_id AND c.slug = a.slug
+               ON c.parent_geo_entity_id = d.parent_geo_entity_id AND c.slug = d.slug
                   AND c.user_id = ? AND c.revoked_at IS NULL
-            WHERE a.parent_geo_entity_id = ? AND en.language_tag = 'en'
-            ORDER BY a.slug""".trimIndent(),
-        { rs, _ -> AttractionAchievement(rs.getString("slug"), rs.getString("title"), rs.getString("criterion"), rs.getString("tier"), RarityTier.valueOf(rs.getString("tier")).entityTp, rs.nullableDouble("latitude"), rs.nullableDouble("longitude"), rs.confirmation()) },
+             LEFT JOIN effective_attraction_achievement_confirmation effective ON effective.id = c.id
+            WHERE d.parent_geo_entity_id = ? AND (a.slug IS NOT NULL OR c.id IS NOT NULL)
+            ORDER BY (a.slug IS NULL), d.slug""".trimIndent(),
+        { rs, _ -> AttractionAchievement(
+            rs.getString("slug"), rs.getString("title"), rs.getString("criterion"), rs.getString("tier"),
+            RarityTier.valueOf(rs.getString("tier")).entityTp, rs.nullableDouble("latitude"), rs.nullableDouble("longitude"),
+            rs.confirmation(), rs.getBoolean("archived"), rs.getBoolean("counts_toward_progress")
+        ) },
         language, userId, parentId
     )
 

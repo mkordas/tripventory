@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter, defaultdict
 from itertools import combinations
+import hashlib
 import json
 import re
 import sys
@@ -10,7 +11,7 @@ import unicodedata
 from urllib.parse import urlsplit, parse_qs, unquote
 
 from audit_coordinates import (ROOT, CATALOGUE, load_catalogue, resolve, unique_rows,
-                               proximity_pairs, read_approvals, tsv, load_decisions)
+                               proximity_pairs, read_approvals, tsv, load_decisions, production_ids)
 from validate import inspect_shortlist, read_rows, normalized, experience_keys
 
 RADII = (5000, 10000, 20000)
@@ -43,7 +44,7 @@ def entity_source(value):
     return None
 
 
-def runtime_candidates(directory, catalogue):
+def runtime_candidates(directory, catalogue, root=ROOT):
     """Include all production records, even without a research nomination.
 
     Existing identity projections (e.g. a mapped UNESCO property) are not
@@ -66,11 +67,15 @@ def runtime_candidates(directory, catalogue):
     curated_labels.update(labels(base / "standalone-sights-i18n/en.properties"))
     achievement_labels = labels(base / "attraction-achievements-i18n/en.properties")
     unesco_labels = labels(directory / "unesco-i18n/en.properties")
+    names_file = root / "unesco-component-names.tsv"
+    component_labels = (unique_rows(names_file, "component_ref",
+                        ("component_ref", "source_component_ref", "name", "source"))
+                        if names_file.exists() else {})
     rows, points = {}, {}
 
-    def add(key, label, countries, coordinate=None):
+    def add(key, label, countries, coordinate=None, source="", context=""):
         record = "runtime:" + key
-        rows[record] = (record, label, "|".join(sorted(countries)), "", "", "")
+        rows[record] = (record, label, "|".join(sorted(countries)), "", source, "", context)
         if coordinate is not None:
             points[record] = coordinate
 
@@ -84,9 +89,18 @@ def runtime_candidates(directory, catalogue):
         elif kind == "unesco":
             label = unesco_labels.get("unesco." + code + ".name", key)
         else:
-            # Component source supplies identity and geography, not a component name.
-            label = key
-        add(key, label, p.countries, p)
+            # Only reuse a recovered name for the exact pinned component ID.
+            label = component_labels.get(code, {}).get("name") or key
+        source = component_labels.get(code, {}).get("source", "") if kind == "component" else ""
+        if kind == "achievement":
+            context = achievement_labels.get(parent + "." + slug + ".criterion", "")
+        elif kind == "curated":
+            context = curated_labels.get(code + ".description", "")
+        elif kind == "unesco":
+            context = unesco_labels.get("unesco." + code + ".description", "")
+        else:
+            context = component_labels.get(code, {}).get("source_component_ref", "")
+        add(key, label, p.countries, p, source, context)
 
     achievement_file = base / "attraction-achievements.tsv"
     if achievement_file.exists():
@@ -100,11 +114,87 @@ def runtime_candidates(directory, catalogue):
                 p = catalogue.get("unesco:" + parent[7:])
             if p is None:
                 raise ValueError(f"Unknown unpinned achievement parent: {parent}")
-            add(key, achievement_labels.get(parent + "." + slug + ".title", slug.replace("-", " ")), p.countries)
+            add(key, achievement_labels.get(parent + "." + slug + ".title", slug.replace("-", " ")), p.countries,
+                context=achievement_labels.get(parent + "." + slug + ".criterion", ""))
     return rows, points
 
 
-def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, runtime=None):
+def record_identity(key, resolved):
+    if key in resolved:
+        return resolved[key].identity
+    return key.removeprefix("runtime:") if key.startswith("runtime:") else "research:" + key
+
+
+def record_fingerprints(pool, resolved):
+    """Pin the identity-relevant evidence, not mutable ranking scores or tags."""
+    result = {}
+    for key, row in pool.items():
+        p = resolved.get(key)
+        facts = [key, list(row[1:] if key.startswith("runtime:") else row[1:6]), record_identity(key, resolved),
+                 [format(p.latitude + 0.0, ".9f"), format(p.longitude + 0.0, ".9f"),
+                  sorted(p.countries), p.source] if p else None]
+        result[key] = hashlib.sha256(json.dumps(facts, ensure_ascii=False,
+                                               separators=(",", ":")).encode("utf-8")).hexdigest()
+    return result
+
+
+def declared_runtime_relations(directory, catalogue, runtime_rows):
+    """Authoritative parent/component and geographic associations, never identity merges."""
+    relations = {}
+    def relate(left, right, reason):
+        if left != right:
+            relations[tuple(sorted((left, right)))] = reason
+    for key in runtime_rows:
+        identity = key.removeprefix("runtime:")
+        if identity.startswith("achievement:"):
+            parent = identity.removeprefix("achievement:").split("/", 1)[0]
+            p = catalogue.get("curated:" + parent)
+            if p is None and parent.startswith("unesco-"):
+                p = catalogue.get("unesco:" + parent[7:])
+            if p is not None:
+                relate(identity, p.identity, "Published achievement belongs to this parent")
+        elif identity.startswith("component:"):
+            ref = identity.removeprefix("component:").split("-", 1)[0]
+            relate(identity, "unesco:" + ref, "Declared serial-property component")
+    related_file = directory / "unesco-curated-related.tsv"
+    if related_file.exists():
+        for row in tsv(related_file):
+            left = catalogue.get("curated:" + row["slug"])
+            right = catalogue.get("unesco:" + row["unesco_ref"])
+            if left is None or right is None or left.identity == right.identity:
+                raise ValueError(f"Invalid non-identity UNESCO association: {row}")
+            relate(left.identity, right.identity, "Reviewed geographic UNESCO association, not identity")
+    return relations
+
+
+def reviewed_child_runtime_relations(root, runtime, resolved, relations):
+    """Reuse reviewed child links, not a name/proximity inference."""
+    pairs = {}
+    runtime_rows, runtime_points = runtime
+    for row in tsv(root / "subattraction-links.tsv"):
+        mode, child, ref = row["resolution"], row["child_id"], row["existing_ref"]
+        if mode not in {"REUSE_ACHIEVEMENT", "RELATED_ACHIEVEMENT", "REUSE_UNESCO_COMPONENT"}:
+            continue
+        target = "runtime:" + ("component:" if mode == "REUSE_UNESCO_COMPONENT" else "achievement:") + ref
+        if target not in runtime_rows:
+            raise ValueError(f"Unknown reviewed production reference: {target}")
+        pairs[tuple(sorted((child, target)))] = row["reason"]
+        # A reviewed exact achievement may reuse the pin of an official component.
+        # The component is a geometry, not an independently confirmed achievement.
+        child_point, target_point = resolved.get(child), runtime_points.get(target)
+        if (mode == "REUSE_ACHIEVEMENT" and child_point and target_point
+                and child_point.identity.startswith("component:")
+                and (child_point.latitude, child_point.longitude) ==
+                    (target_point.latitude, target_point.longitude)):
+            property_ref = child_point.identity.removeprefix("component:").split("-", 1)[0]
+            parent = "unesco:" + property_ref
+            if tuple(sorted((target_point.identity, parent))) in relations:
+                relations[tuple(sorted((child_point.identity, target_point.identity)))] = row["reason"]
+    return pairs
+
+
+def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, runtime=None, runtime_relations=None,
+          reviewed_runtime_pairs=None):
     selected = set(shortlist)
     pool_size, resolved_pool = len(pool), len(resolved)
     runtime_rows, runtime_points = runtime or ({}, {})
@@ -113,12 +203,27 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, ru
     runtime_ids = set(runtime_rows)
     pool = pool | runtime_rows
     resolved = resolved | runtime_points
+    runtime_relations = runtime_relations or {}
+    reviewed_runtime_pairs = reviewed_runtime_pairs or {}
+    identities = {key: record_identity(key, resolved) for key in pool}
+    fingerprints = record_fingerprints(pool, resolved)
+    # Reuse an explicit production decision for a direct canonical nomination
+    # mirror (not arbitrary nearby names or representative component anchors).
+    mirrored_records = {}
+    for key in pool.keys() - runtime_ids:
+        target = "runtime:curated:" + key
+        if target not in runtime_ids and re.fullmatch(r"unesco-[0-9]+", key):
+            target = "runtime:unesco:" + key[7:]
+        if target in runtime_ids and identities[key] == identities[target]:
+            mirrored_records[key] = target
     signals = defaultdict(set)
     distances = {}
     groups = defaultdict(set)
     name_tokens = defaultdict(set)
     for key, row in pool.items():
         labels = [row[1], *row[5].split("|")]
+        if key.startswith("runtime:component:") and row[1] == key.removeprefix("runtime:"):
+            labels = []
         for label in labels:
             if normalized(label):
                 groups[("exact_name", normalized(label))].add(key)
@@ -194,7 +299,7 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, ru
                           else "runtime:curated:" + parent)
             if parent_key in runtime_ids:
                 signals[tuple(sorted((key, parent_key)))].add("runtime_parent_candidate")
-    for pair in set(approvals) | set(children) | set(decisions):
+    for pair in set(approvals) | set(children) | set(decisions) | set(reviewed_runtime_pairs):
         signals[pair]  # retain prior decisions even outside the radius
     alias_groups = defaultdict(list)
     for key, canonical in aliases.items():
@@ -210,14 +315,21 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, ru
         pair = left, right
         both = left in selected and right in selected
         runtime_count = int(left in runtime_ids) + int(right in runtime_ids)
-        if runtime_count and "same_catalogue_identity" in evidence:
+        if runtime_count and identities[left] == identities[right]:
             # Known research-to-runtime or curated-to-UNESCO identity projection,
-            # not a second canonical record.
+            # not a second canonical record. Contradictory decisions still fail.
+            if pair in decisions:
+                raise ValueError(f"Decision targets a canonical identity mirror: {pair}")
             continue
         scope = ("runtime" if runtime_count == 2 else "runtime_research" if runtime_count else
                  "shortlist" if both else "shortlist_pool" if left in selected or right in selected else "pool")
         same_experience = aliases.get(left, left) == aliases.get(right, right)
+        direct_pair = tuple(sorted((mirrored_records.get(left, left), mirrored_records.get(right, right))))
+        inherited = (decisions.get(direct_pair) if runtime_count == 1 and direct_pair != pair
+                     and set(direct_pair) <= runtime_ids else None)
         explicit = decisions.get(pair, ("", ""))[0]
+        structural = (reviewed_runtime_pairs.get(pair)
+                      or runtime_relations.get(tuple(sorted((identities[left], identities[right]))))) if runtime_count else None
         if explicit == "DISTINCT" and (pair in children or same_experience
                                        or "same_catalogue_identity" in evidence):
             raise ValueError(f"Contradictory distinct and duplicate/child decisions: {pair}")
@@ -232,6 +344,10 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, ru
             decision, reason = "SAME_EXPERIENCE", "Existing provisional identity group"
         elif pair in approvals:
             decision, reason = "DISTINCT", approvals[pair]
+        elif inherited:
+            decision, reason = inherited[0], "Reviewed production pair: " + inherited[1]
+        elif structural:
+            decision, reason = "RELATED", structural
         else:
             decision, reason = "PENDING", ""
         if both and decision in {"SUBATTRACTION", "SAME_EXPERIENCE", "DUPLICATE", "SCOPE_OVERLAP"}:
@@ -256,7 +372,9 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, ru
                         "right_name": pool[right][1], "scope": scope,
                         "distance_m": round(metres, 2) if metres is not None else None,
                         "signals": sorted(evidence), "priority": priority,
-                        "decision": decision, "reason": reason})
+                        "decision": decision, "reason": reason,
+                        "left_fingerprint": fingerprints[left], "right_fingerprint": fingerprints[right],
+                        "touches_shortlist": left in selected or right in selected})
     order = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
     scopes = {"shortlist": 0, "shortlist_pool": 1, "runtime": 2, "runtime_research": 3, "pool": 4}
     results.sort(key=lambda r: (r["decision"] != "PENDING", scopes[r["scope"]],
@@ -286,27 +404,40 @@ def repository_audit(root=ROOT, catalogue_dir=CATALOGUE):
     aliases = experience_keys(pool, json.loads((root / "same-experience-review.json").read_text(encoding="utf-8")))
     children = {tuple(sorted((r["parent_id"], r["child_id"]))): r["reason"]
                 for r in tsv(root / "subattraction-links.tsv")}
+    runtime = runtime_candidates(catalogue_dir, catalogue, root)
+    runtime_ids = production_ids(catalogue_dir, catalogue)
+    if set(runtime[0]) != runtime_ids:
+        raise ValueError("Production audit roster mismatch")
+    fingerprints = record_fingerprints(pool | runtime[0], resolved | runtime[1])
+    decisions = load_decisions(root / "duplicate-decisions.tsv", pool, runtime_ids, fingerprints)
+    relations = declared_runtime_relations(catalogue_dir, catalogue, runtime[0])
+    reviewed_pairs = reviewed_child_runtime_relations(root, runtime, resolved, relations)
     return audit(pool, shortlist, resolved, read_approvals(root / "approved-proximity-pairs.tsv", pool),
-                 aliases, children, load_decisions(root / "duplicate-decisions.tsv", pool),
-                 runtime_candidates(catalogue_dir, catalogue))
+                 aliases, children, decisions, runtime, relations, reviewed_pairs)
 
 
 def require_no_high_priority(report):
-    pending = [r for r in report["pairs"] if r["scope"] == "shortlist"
-               and r["decision"] == "PENDING" and r["priority"] == "HIGH"]
+    pending = [r for r in report["pairs"]
+               if ((r["decision"] == "PENDING" and r["priority"] == "HIGH")
+                   or (r["decision"] == "DUPLICATE" and r["scope"] in {"runtime", "runtime_research"}))
+               and (r["scope"] in {"shortlist", "shortlist_pool", "runtime"} or
+                    r["scope"] == "runtime_research" and r["touches_shortlist"])]
     if pending:
-        raise ValueError(f"{len(pending)} high-priority shortlist duplicate candidates need review")
+        raise ValueError(f"{len(pending)} high-priority publication duplicate candidates need review")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary", action="store_true", help="Omit pair details")
+    parser.add_argument("--require-no-high-priority", action="store_true", help="Reject unresolved publication conflicts")
     parser.add_argument("--pending-only", action="store_true", help="Include only unresolved pairs")
     parser.add_argument("--scope", choices=("shortlist", "shortlist_pool", "pool", "runtime", "runtime_research"))
     parser.add_argument("--min-priority", choices=("HIGH", "MEDIUM", "LOW"), default="LOW")
     args = parser.parse_args()
     try:
         report = repository_audit()
+        if args.require_no_high_priority:
+            require_no_high_priority(report)
         if args.summary:
             del report["pairs"]
         else:

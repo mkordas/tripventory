@@ -13,7 +13,7 @@ import java.util.Locale
 import kotlin.math.ceil
 
 /**
- * Advisory real-browser measurements on the existing local PostGIS + development Wasm stack.
+ * Advisory real-browser measurements on the local PostGIS + Wasm stack.
  * The journey must work; timing is evidence, not an absolute CI threshold.
  */
 @Tag("performance")
@@ -35,20 +35,47 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
                 .reduce((sum, e) => sum + e.transferSize, 0)
         """.trimIndent()) as Number
         rows += metric("startup.wasm.transfer", transfer.toDouble(), "bytes", 1)
+        val stages = page.evaluate("""
+            () => {
+                const nav = performance.getEntriesByType('navigation')[0];
+                const mark = name => performance.getEntriesByName(name)[0]?.startTime ?? -1;
+                return {
+                    'startup.html.ttfb': nav.responseStart,
+                    'startup.html.ready': mark('tv:html-ready'),
+                    'startup.wasm.main': mark('tv:wasm-main'),
+                    'startup.storage.ready': mark('tv:storage-ready'),
+                    'startup.ui_strings.ready': mark('tv:ui-strings-ready'),
+                    'startup.territories.ready': mark('tv:territories-ready'),
+                    'startup.compose.first_frame': mark('tv:first-compose-frame')
+                };
+            }
+        """.trimIndent()) as Map<*, *>
+        stages.forEach { (name, value) -> rows += metric(name as String, (value as Number).toDouble(), "ms", 1) }
+        val warmMs = elapsedMs {
+            page.reload(Page.ReloadOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED))
+            overviewReady()
+        }
+        rows += metric("overview.reload.ready", warmMs, "ms", 1)
+        val warmTransfer = page.evaluate("""
+            () => performance.getEntriesByType('resource')
+                .filter(e => new URL(e.name).origin === location.origin && new URL(e.name).pathname.endsWith('.wasm'))
+                .reduce((sum, e) => sum + e.transferSize, 0)
+        """.trimIndent()) as Number
+        rows += metric("startup.wasm.reload_transfer", warmTransfer.toDouble(), "bytes", 1)
         val toFlights = mutableListOf<Double>()
         val toOverview = mutableListOf<Double>()
         repeat(5) {
             toFlights += elapsedMs {
-                page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
+                page.locator("#navigation-flights").clickCompose()
                 page.waitForCondition { page.url().endsWith("#/flights") }
-                page.getByLabel("Origin airport").waitFor()
+                page.locator("#flight-history-header").waitFor()
                 nextFrame()
             }
-            // The flight list is below the search form and lazily composed. Verify
+            // The flight list is lazily composed. Verify
             // the actual card separately, without charging scrolling to navigation.
             revealFlightCard()
             toOverview += elapsedMs {
-                page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+                page.locator("#navigation-overview").clickCompose()
                 overviewReady()
             }
         }
@@ -59,26 +86,47 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
 
     @Test
     fun `measure map wheel interaction frame gaps`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/explore")
-        val map = page.getByLabel("Tap a country on the map.", Page.GetByLabelOptions().setExact(false)).first()
+        // Explore places the same CountryMapPicker after a long, dynamic collections list.
+        // Measure the primary Overview atlas instead: the rendering and wheel handler are shared,
+        // without charging unrelated Explore scrolling to map interaction.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/overview")
+        overviewReady()
+        val map = page.locator("#country-map-canvas")
         map.waitFor()
-        map.scrollComposeIntoView()
-        val bounds = checkNotNull(map.boundingBox()) { "World map must be laid out" }
+        page.waitForCondition {
+            val box = map.boundingBox() ?: return@waitForCondition false
+            val viewport = checkNotNull(page.viewportSize())
+            val left = maxOf(0.0, box.x)
+            val top = maxOf(0.0, box.y)
+            val right = minOf(viewport.width.toDouble(), box.x + box.width)
+            val bottom = minOf(viewport.height.toDouble(), box.y + box.height)
+            right - left >= 160.0 && bottom - top >= 120.0
+        }
+        nextFrame()
+        val bounds = checkNotNull(map.boundingBox()) { "Overview atlas must be laid out" }
         val viewport = checkNotNull(page.viewportSize())
-        val x = bounds.x + bounds.width / 2.0
-        val y = bounds.y + bounds.height / 2.0
-        assertTrue(x in 0.0..viewport.width.toDouble() && y in 0.0..viewport.height.toDouble())
+        val left = maxOf(0.0, bounds.x)
+        val top = maxOf(0.0, bounds.y)
+        val right = minOf(viewport.width.toDouble(), bounds.x + bounds.width)
+        val bottom = minOf(viewport.height.toDouble(), bounds.y + bounds.height)
+        val x = (left + right) / 2.0
+        val y = (top + bottom) / 2.0
+        val clip = Page.ScreenshotOptions().setClip(left, top, right - left, bottom - top)
         page.mouse().move(x, y)
         nextFrame()
-        val before = page.screenshot()
+        val before = page.screenshot(clip)
         startFrames()
         repeat(8) {
             page.mouse().wheel(0.0, -120.0)
             nextFrame()
         }
         val zoomed = stopFrames()
-        val after = page.screenshot()
-        assertTrue(!before.contentEquals(after), "Zoom interaction must visibly change the rendered page")
+        val afterBounds = checkNotNull(map.boundingBox())
+        assertTrue(kotlin.math.abs(afterBounds.y - bounds.y) <= 2.0 && kotlin.math.abs(afterBounds.x - bounds.x) <= 2.0,
+            "Wheel interaction must zoom the map rather than scroll the page")
+        val after = page.screenshot(clip)
+        assertTrue(!before.contentEquals(after), "Zoom interaction must visibly change the rendered map")
         startFrames()
         repeat(8) {
             page.mouse().wheel(0.0, 120.0)
@@ -95,7 +143,7 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
             seedManualFlight("LH${1300 + index}", "KRK", "FRA", "${day}T08:00", "${day}T09:40")
         }
         page.navigate("$webBaseUrl/#/flights")
-        page.getByLabel("Origin airport").waitFor()
+        page.locator("#flight-history-header").waitFor()
         val cards = page.locator("[id^='flight-item-']")
         val first = revealFlightCard()
         val id = checkNotNull(first.getAttribute("id"))
@@ -152,6 +200,7 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.getByText("Your travel in numbers").waitFor()
         page.getByText("Time in the air").waitFor()
+        page.locator("#tripventory-startup").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED))
         nextFrame()
     }
 

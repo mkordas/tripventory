@@ -100,6 +100,7 @@ class FlightPresentationTest {
         assertEquals(AppRoute.Flights, AppRoutes.parse("#/flights/<script>"))
         assertEquals(AppRoute.Flights, AppRoutes.parse("#/flights/"))
         assertEquals(AppRoute.RoadTrips, AppRoutes.parse("#/trips/<script>"))
+        assertEquals(AppRoute.Explore(), AppRoutes.parse("#/explore/map"))
         assertEquals(AppRoute.Explore(), AppRoutes.parse("#/explore/unknown"))
         // Legacy #/places/... redirects
         assertEquals(AppRoute.Explore(), AppRoutes.parse("#/places"))

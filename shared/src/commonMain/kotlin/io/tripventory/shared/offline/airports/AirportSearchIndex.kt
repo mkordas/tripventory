@@ -26,6 +26,12 @@ class AirportSearchIndex(airports: List<AirportSnapshotEntryDto>) {
     fun search(query: String, limit: Int = 8): List<AirportSnapshotEntryDto> {
         val q = foldForSearch(query).trim()
         if (q.isEmpty() || limit <= 0) return emptyList()
+        AirportIataAliases.target(q)?.let { target ->
+            val airport = rows.map { it.airport }.singleOrNull { target.matches(it.iataCode, it.icaoCode, it.lifecycleStatus) }
+                ?: return emptyList()
+            if (rows.any { it.iata == q && it.airport.geoEntityId != airport.geoEntityId }) return emptyList()
+            return listOf(airport)
+        }
         return rows.mapNotNull { row -> score(row, q).takeIf { it > 0 }?.let { it to row } }
             .sortedWith(
                 compareByDescending<Pair<Int, Row>> { it.first }

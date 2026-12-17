@@ -9,6 +9,11 @@ class UnescoPinCategoryTest {
         val expected = mapOf(
             "Ancient City of Polonnaruwa" to "RUINS",
             "Timgad" to null,
+            "Mathildenhöhe Darmstadt" to "MONUMENT",
+            "ShUM Sites of Speyer, Worms and Mainz" to "SACRED",
+            "Messel Pit Fossil Site" to "LANDSCAPE",
+            "Wieliczka Salt Mine" to "INDUSTRIAL",
+            "Wooden Churches of the Slovak part of the Carpathian Mountain Area" to "SACRED",
             "Bourges Cathedral" to "SACRED",
             "Monasteries of Haghpat and Sanahin" to "SACRED",
             "Wartburg Castle" to "CASTLE",
@@ -26,6 +31,19 @@ class UnescoPinCategoryTest {
             "Frontiers of the Roman Empire – The Lower German Limes" to "RUINS"
         )
         expected.forEach { (name, code) -> assertEquals(code, UnescoPinCategory.classify(name), name) }
+    }
+
+    @Test
+    fun `collection hint refines only generic categories`() {
+        assertEquals("ISLAND", UnescoPinCategory.collectionHint("LANDMARK", "Galápagos Islands"))
+        assertEquals("OLD_TOWN", UnescoPinCategory.collectionHint("LANDMARK", "City of Quito"))
+        assertEquals("SACRED", UnescoPinCategory.collectionHint("LANDMARK", "Aachen Cathedral"))
+        assertEquals("RUINS", UnescoPinCategory.collectionHint(null, "Petra"))
+        assertEquals("CASTLE", UnescoPinCategory.collectionHint("LANDMARK", "Great Wall of China"))
+        assertEquals("MONUMENT", UnescoPinCategory.collectionHint("LANDMARK", "Louvre Museum"))
+        assertEquals("SACRED", UnescoPinCategory.collectionHint("LANDMARK", "Notre-Dame de Paris"))
+        assertEquals(null, UnescoPinCategory.collectionHint("PARK", "Glacier National Park"))
+        assertEquals(null, UnescoPinCategory.collectionHint("LANDMARK", "Timgad"))
     }
 
     @Test

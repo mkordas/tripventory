@@ -525,8 +525,14 @@ data class CollectionDto(
     val description: String? = null,
     val memberCount: Int,
     val visitedCount: Int,
-    val createdAt: String
-)
+    val createdAt: String,
+    val kind: String? = null,
+    val nameKey: String? = null,
+    val systemCode: String? = null
+) {
+    /** Unknown ownership (including old cached responses) is read-only. */
+    val editable: Boolean get() = kind == "USER_COLLECTION"
+}
 
 @Serializable
 data class CreateCollectionRequestDto(val name: String, val description: String? = null)
@@ -537,7 +543,25 @@ data class CollectionMemberDto(
     val entityType: String,
     val name: String,
     val visited: Boolean,
-    val addedAt: String
+    val addedAt: String,
+    val categoryCode: String? = null,
+    val artKey: String? = null,
+    val unescoKind: String? = null,
+    val countryName: String? = null,
+    /** Presentation hint only; never used for classification, progress or rarity. */
+    val thumbnailCategoryCode: String? = null,
+    /** Geographic association only, not UNESCO membership or collected progress. */
+    val relatedUnescoRefs: List<String> = emptyList(),
+    val relatedUnescoKind: String? = null,
+    /** Localized official property name and country, keyed by UNESCO reference. */
+    val relatedUnescoLabels: Map<String, String> = emptyMap()
+)
+
+@Serializable
+data class CollectionMembersPageDto(
+    val items: List<CollectionMemberDto>,
+    val nextCursor: String? = null,
+    val editionToken: Long
 )
 
 @Serializable
@@ -757,7 +781,14 @@ data class SightCatalogItemDto(
     val componentCount: Int = 0,
     val unescoKind: String? = null,
     val worldSetCodes: List<String> = emptyList(),
-    val unescoRef: String? = null
+    val unescoRef: String? = null,
+    /** Optional presentation hint from the canonical name. */
+    val thumbnailCategoryCode: String? = null,
+    /** Geographic association only, not UNESCO membership or collected progress. */
+    val relatedUnescoRefs: List<String> = emptyList(),
+    val relatedUnescoKind: String? = null,
+    /** Localized official property name and country, keyed by UNESCO reference. */
+    val relatedUnescoLabels: Map<String, String> = emptyMap()
 )
 
 @Serializable
@@ -783,7 +814,9 @@ data class FlightLandingDto(
     /** COUNT or TRANSIT when the user overrode the rule for this landing. */
     val overrideMode: String? = null,
     /** The user's transit limit that applied to this decision, in minutes. */
-    val transitThresholdMinutes: Int = 360
+    val transitThresholdMinutes: Int = 360,
+    /** Key of the country in the localized territory names; `null` when unknown. */
+    val countryMapKey: String? = null
 )
 
 /** Why a country counts. No flights means trips or a manual mark count it. */
@@ -979,7 +1012,9 @@ data class DiscoveryPromptDto(
     /** Sight prompts: one-way car minutes from the airport. */
     val driveMinutes: Int? = null,
     /** Open-jaw prompts: the arrival and departure airports' geo entity ids, for the airport-trip stop (TV-289). */
-    val airportIds: List<String> = emptyList()
+    val airportIds: List<String> = emptyList(),
+    /** Connection prompts: the stay already counts without an answer (the canonical decision for this gap and the user's transit limit); `null` for other kinds. */
+    val countedByDefault: Boolean? = null
 )
 
 @Serializable

@@ -43,6 +43,37 @@ class HistoricalAirportResolverTest {
     private fun resolve(code: String, date: String) = resolver.resolve(code, LocalDate.parse(date), "Origin")
 
     @Test
+    fun `Basel aliases resolve to one active physical identity while preserving typed code`() {
+        val basel = airport("LFSB", "BSL", "EuroAirport")
+        val baselCatalog = object : AirportCatalog by catalog {
+            override fun findByIataCode(iataCode: String) = basel.takeIf { iataCode == "BSL" }
+            override fun findByIdentifier(identifier: String, languageTag: String) = basel.takeIf { identifier == "LFSB" }
+        }
+        val service = AirportCatalogService(baselCatalog)
+        val aliasResolver = HistoricalAirportResolver(service, object : AirportCodeLineage by lineage {
+            override fun closure(airportId: UUID) = null
+            override fun iataOn(airportId: UUID, date: LocalDate) = "BSL"
+        })
+        for (alias in listOf("MLH", "EAP")) {
+            assertEquals(basel, service.requireByIataCode(alias))
+            assertEquals(basel, service.requireByIdentifier(alias))
+            assertEquals(listOf(basel), service.searchIataAirports(alias))
+            assertEquals(listOf(basel), service.search(alias))
+            val resolved = aliasResolver.resolve(alias, LocalDate.parse("2025-01-01"), "Origin")
+            assertEquals(basel.geoEntityId, resolved.airport.geoEntityId)
+            assertEquals(alias, resolved.iata)
+        }
+        val conflicting = AirportCatalogService(object : AirportCatalog by baselCatalog {
+            override fun findByIataCode(iataCode: String) = airport("TEST", "MLH", "Conflicting holder").takeIf { iataCode == "MLH" }
+        })
+        assertThrows<NotFoundException> { conflicting.requireByIataCode("MLH") }
+        val wrongIdentity = AirportCatalogService(object : AirportCatalog by baselCatalog {
+            override fun findByIdentifier(identifier: String, languageTag: String) = basel.copy(icaoCode = "TEST")
+        })
+        assertThrows<NotFoundException> { wrongIdentity.requireByIdentifier("EAP") }
+    }
+
+    @Test
     fun `a reused code resolves to the airport that held it on the flight date`() {
         assertEquals(kaiTak.geoEntityId, resolve("hkg", "1990-05-01").airport.geoEntityId)
         assertEquals(chekLapKok.geoEntityId, resolve("HKG", "2012-05-01").airport.geoEntityId)

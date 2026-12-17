@@ -2,7 +2,6 @@ package io.tripventory.compose.rarity
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +31,14 @@ import io.tripventory.shared.domain.RarityTier
 
 /** Tiers in display order, rarest first, the same order as the flag legend. */
 internal val RarityTierOrder: List<RarityTier> = RarityTier.entries.sortedByDescending { it.ordinal }
+
+/** Keep every tier visible; give translated labels adequate space at each breakpoint. */
+internal fun rarityFilterColumns(widthDp: Float): Int = when {
+    widthDp >= 720f -> 6
+    widthDp >= 320f -> 3
+    widthDp >= 200f -> 2
+    else -> 1
+}
 
 /** How many entities of one rarity tier the user has collected out of all that exist in that tier. */
 internal data class RarityTally(val collected: Int, val total: Int) {
@@ -58,37 +63,21 @@ internal fun RarityFilterBar(
     testTagPrefix: String = "rarity-filter"
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val fitAllSix = maxWidth >= 600.dp
-        if (fitAllSix) {
-            Row(
-                modifier = Modifier.fillMaxWidth().testTag(testTagPrefix),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                RarityTierOrder.forEach { tier ->
-                    RarityTierTile(
-                        tier = tier,
-                        tally = tallies[tier] ?: RarityTally(0, 0),
-                        isOn = tier in selected,
-                        onToggle = { onToggle(tier) },
-                        testTagPrefix = testTagPrefix,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag(testTagPrefix),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                RarityTierOrder.forEach { tier ->
-                    RarityTierTile(
-                        tier = tier,
-                        tally = tallies[tier] ?: RarityTally(0, 0),
-                        isOn = tier in selected,
-                        onToggle = { onToggle(tier) },
-                        testTagPrefix = testTagPrefix,
-                        modifier = Modifier.width(116.dp)
-                    )
+        val columns = rarityFilterColumns(maxWidth.value)
+        Column(Modifier.fillMaxWidth().testTag(testTagPrefix), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            RarityTierOrder.chunked(columns).forEach { group ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    group.forEach { tier ->
+                        RarityTierTile(
+                            tier = tier,
+                            tally = tallies[tier] ?: RarityTally(0, 0),
+                            isOn = tier in selected,
+                            onToggle = { onToggle(tier) },
+                            testTagPrefix = testTagPrefix,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    repeat(columns - group.size) { Box(Modifier.weight(1f)) }
                 }
             }
         }
@@ -141,8 +130,9 @@ private fun RarityTierTile(
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = if (isOn) accent else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    softWrap = false
+                    modifier = Modifier.weight(1f, fill = false),
+                    maxLines = 2,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
             }
             Text(

@@ -1,4 +1,5 @@
 """Exercise the real controller and publisher with a fake GitHub API (no network)."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -9,7 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 HEAD, BASE, REV = "a" * 40, "b" * 40, "c" * 40
 FAKE_GH = r'''#!/usr/bin/env python3
-import json, os, sys
+import base64, json, os, sys
 from pathlib import Path
 args = sys.argv[1:]
 state_path = Path(os.environ["FAKE_STATE"])
@@ -24,21 +25,71 @@ if args[:2] == ["run", "download"]:
     if name == "web-e2e-revision":
         (destination / "web-e2e-revision.txt").write_text(state["bundle_revision"])
     elif name == "web-e2e-backend-jar":
-        (destination / "backend-demo.jar").touch()
+        (destination / "backend-demo.jar").write_bytes(b"jar")
     elif name == "web-e2e-wasm-dist":
         (destination / "index.html").touch()
+        (destination / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
+    elif name.startswith("screenshot-head-v1-"):
+        (destination / "revision.txt").write_text(state["bundle_revision"])
+        (destination / "backend.jar").write_bytes(b"jar")
+        (destination / "web").mkdir()
+        (destination / "web" / "index.html").touch()
+        (destination / "web" / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
     else:
         raise SystemExit(2)
     raise SystemExit(0)
 if args[0] != "api":
     raise SystemExit(2)
 endpoint = next((a for a in args if a.startswith("repos/")), "")
-if "/actions/workflows/" in endpoint:
-    print(json.dumps([{"workflow_runs": [{"id": 123, "pull_requests": [{"number": 42}]}]}]))
+if endpoint.endswith("/dispatches") and "POST" in args:
+    state["dispatches"] = state.get("dispatches", []) + [args]
+    state_path.write_text(json.dumps(state))
+elif "/actions/workflows/" in endpoint:
+    print(json.dumps({"workflow_runs": [{"id": 123, "head_sha": state["pr"]["head"]["sha"], "event": "pull_request", "pull_requests": [{"number": 42, "base": {"sha": state["pr"]["base"]["sha"]}}]}]}))
+elif "/actions/artifacts?name=" in endpoint:
+    name = endpoint.split("name=")[1].split("&")[0]
+    print(json.dumps({"artifacts": [{"name": name, "expired": False, "size_in_bytes": 1, "workflow_run": {"id": 123}}]}))
+elif "/actions/runs/" in endpoint and "/artifacts" not in endpoint:
+    print(json.dumps({"repository": {"full_name": "owner/repo"}, "path": ".github/workflows/pr-screenshots.yml", "event": "pull_request_target"}))
+elif "/actions/runs/" in endpoint and "/artifacts" in endpoint:
+    print(json.dumps({"artifacts": [{"name": n, "expired": False, "size_in_bytes": 1} for n in state.get("ready_artifacts", [])]}))
+elif "/contents/.github/workflows/pr-screenshots.yml?ref=" in endpoint:
+    source = state.get("retry_workflow", "on:\n  workflow_dispatch:\n    inputs:\n      previous_base:\n").encode()
+    print(json.dumps({"encoding": "base64", "type": "file", "size": len(source), "content": base64.b64encode(source).decode()}))
+elif "/contents/scripts/pr-screenshots.py?ref=" in endpoint:
+    source = Path(os.environ["FAKE_REGISTRY"]).read_bytes()
+    if state.get("registry_source"):
+        source = state["registry_source"].encode()
+    print(json.dumps({"encoding": "base64", "type": "file", "size": len(source), "content": base64.b64encode(source).decode()}))
+elif "/contents/scripts/screenshot-views" in endpoint:
+    directory = Path(os.environ["FAKE_REGISTRY"]).parent / "screenshot-views"
+    manifests = {file.name: file.read_bytes() for file in directory.glob("*.json")}
+    manifests.update({name: source.encode() for name, source in state.get("manifests", {}).items()})
+    name = endpoint.split("?")[0].rsplit("/", 1)[-1]
+    if name == "screenshot-views":
+        print(json.dumps([{"name": name, "type": "file", "size": len(raw)} for name, raw in manifests.items()]))
+    else:
+        raw = manifests[name]
+        print(json.dumps({"encoding": "base64", "type": "file", "size": len(raw), "content": base64.b64encode(raw).decode()}))
+elif "/git/ref/heads/" in endpoint:
+    ref = endpoint.rsplit("/", 1)[-1]
+    pr = state["pr"]
+    sha = state.get("actual_base", pr["base"]["sha"]) if ref == "main" else state.get("actual_head", pr["head"]["sha"])
+    print(json.dumps({"ref": "refs/heads/" + ref, "object": {"type": "commit", "sha": sha}}))
+elif "/git/commits/" in endpoint:
+    rev = endpoint.rsplit("/", 1)[-1]
+    pr = state["pr"]
+    if state.get("race_base"):
+        # Main moves, but the cached PR response keeps the original base SHA.
+        state["actual_base"] = state.pop("race_base")
+        state_path.write_text(json.dumps(state))
+    print(json.dumps({"sha": rev, "parents": [{"sha": state.get("actual_base", pr["base"]["sha"])}, {"sha": pr["head"]["sha"]}]}))
 elif "/collaborators/" in endpoint:
     print(state["permission"])
+elif "/compare/" in endpoint:
+    print(json.dumps({"files": state.get("files", [])}))
 elif "/pulls/" in endpoint and endpoint.endswith("/files?per_page=100"):
-    print(json.dumps([[]]))
+    print(json.dumps([state.get("files", [])]))
 elif "/pulls/" in endpoint:
     if "PATCH" in args:
         state["pr"]["body"] = next(a[5:] for a in args if a.startswith("body="))
@@ -50,8 +101,13 @@ elif "/pulls/" in endpoint:
         print(json.dumps(state["pr"]))
 elif "/issues/" in endpoint and "/comments" in endpoint:
     if "POST" in args or "PATCH" in args:
-        state["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"},
-                              "body": next(a[5:] for a in args if a.startswith("body="))}]
+        body = next(a[5:] for a in args if a.startswith("body="))
+        if "POST" in args:
+            state["comments"].append({"id": max([41] + [comment["id"] for comment in state["comments"]]) + 1,
+                                      "user": {"login": "github-actions[bot]"}, "body": body})
+        else:
+            comment_id = int(endpoint.rsplit("/", 1)[-1])
+            next(comment for comment in state["comments"] if comment["id"] == comment_id)["body"] = body
         state_path.write_text(json.dumps(state))
         print("{}")
     else:
@@ -74,12 +130,13 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.log = self.root / "log"
         self.outputs = self.root / "outputs"
         self.data = {"permission": "write", "comments": [],
-                     "pr": {"state": "open", "head": {"sha": HEAD, "repo": {"full_name": "owner/repo"}},
-                            "base": {"sha": BASE}, "merge_commit_sha": REV, "mergeable": True,
+                     "pr": {"state": "open", "head": {"sha": HEAD, "ref": "feature", "repo": {"full_name": "owner/repo"}},
+                            "base": {"sha": BASE, "ref": "main"}, "merge_commit_sha": REV, "mergeable": True,
                             "changed_files": 0, "body": "## What you can try\nScreenshots: none"}}
         self.env = dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ["PATH"],
                         FAKE_STATE=str(self.state), FAKE_LOG=str(self.log),
-                        GITHUB_REPOSITORY="owner/repo", REPO="owner/repo", PR="42",
+                        FAKE_REGISTRY=str(ROOT / "scripts/pr-screenshots.py"),
+                        GITHUB_REPOSITORY="owner/repo", REPO="owner/repo", PR="42", DEFAULT_BRANCH="main",
                         GITHUB_EVENT_PATH=str(self.event), GITHUB_OUTPUT=str(self.outputs),
                         GITHUB_RUN_ID="1", GITHUB_EVENT_NAME="issue_comment",
                         RUNNER_TEMP=str(self.root), GITHUB_ENV=str(self.root / "env"),
@@ -104,66 +161,282 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                 self.assertNotIn('"PATCH"', self.log.read_text())
                 self.assertNotIn('"POST"', self.log.read_text())
 
-    def test_command_requests_current_revision_without_rerunning_ci(self):
-        self.prepare({"action": "created", "comment": {"user": {"login": "owner"}, "body": "/screenshots flights mobile"}})
-        result = self.run_script("request-pr-screenshots.sh", "inspect")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.outputs.read_text(), "needed=true\n")
+    def command(self, value="/screenshots"):
+        self.prepare({"action": "created", "comment": {"user": {"login": "owner"}, "body": value}})
         result = self.run_script("request-pr-screenshots.sh")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("revision=" + REV, self.outputs.read_text())
-        self.assertIn("refresh=true", self.outputs.read_text())
-        state = json.loads(self.state.read_text())
-        self.assertIn("Screenshots: flights mobile", state["pr"]["body"])
-        self.assertIn("pending", state["comments"][0]["body"])
-        self.assertNotIn("/rerun", self.log.read_text())
+        return self.root / "pr-head-plan"
 
-    def test_synchronize_does_not_replace_already_current_evidence(self):
-        self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"},
-                                  "body": "<!-- pr-evidence -->\nBase: " + BASE + " · Tested revision: " + REV}]
+    def test_command_works_with_conflicts_and_branch_only_registry(self):
+        self.data["pr"].update(mergeable=False, merge_commit_sha=None)
+        self.data["registry_source"] = 'VIEWS = {"new-group": [("new-phone", "mobile")]}\nraise RuntimeError("must not execute")\n'
+        directory = self.command("/screenshots new-group mobile")
+        plan = json.loads((directory / "plan.json").read_text())
+        self.assertEqual(plan["viewports"], {"new-phone": "mobile"})
+        self.assertEqual(plan["revision"], HEAD)
+        self.assertIn("head=" + HEAD, self.outputs.read_text())
+        self.assertIn("capture=true", self.outputs.read_text())
+        self.assertNotIn("/git/commits/", self.log.read_text())
+        self.assertNotIn("/git/ref/heads/main", self.log.read_text())
+
+    def test_auto_opened_selects_new_manifest_on_head(self):
+        self.data["manifests"] = {"new-screen.json": '{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"]}'}
+        self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"}]
+        self.data["pr"].update(changed_files=1, body="Screenshots: auto", mergeable=False)
         self.env["GITHUB_EVENT_NAME"] = "pull_request_target"
-        self.prepare({"action": "synchronize"})
+        self.prepare({"action": "opened"})
         result = self.run_script("request-pr-screenshots.sh")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertNotIn('"PATCH"', self.log.read_text())
-        self.assertFalse(self.outputs.exists())
+        plan = json.loads((self.root / "pr-head-plan/plan.json").read_text())
+        self.assertIn("new-phone", plan["views"])
 
-    def test_bundle_reuse_requires_exact_revision(self):
-        for revision in ("e" * 40, REV):
-            with self.subTest(revision=revision):
-                self.data["bundle_revision"] = revision
-                self.prepare({"action": "created"})
-                result = self.run_script("reuse-screenshot-bundle.sh")
-                self.assertEqual(result.returncode, 0, result.stderr)
-                if revision != REV:
-                    self.assertFalse((self.root / "env").exists())
-                    self.assertIn("No matching retained bundle", result.stdout)
-                else:
-                    self.assertIn("TRIPVENTORY_BACKEND_JAR=", (self.root / "env").read_text())
-                    self.assertIn("TRIPVENTORY_WEB_DIST_DIR=", (self.root / "env").read_text())
-
-    def test_publisher_does_not_write_on_stale_base_or_selection(self):
-        self.prepare({"action": "created"})
-        directory = self.root / "evidence"
-        directory.mkdir()
-        result = subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "plan",
-                                 "--repo", "owner/repo", "--pr", "42", "--head", HEAD,
-                                 "--base", BASE, "--revision", REV, "--dir", str(directory)],
-                                cwd=ROOT, env=self.env, text=True, capture_output=True)
+    def test_publisher_accepts_base_advance_but_rejects_stale_head_selector_and_tampering(self):
+        self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]
+        directory = self.command("/screenshots none")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "true"
+        state = json.loads(self.state.read_text())
+        state["actual_base"] = "d" * 40
+        state["pr"].update(mergeable=False, merge_commit_sha=None, changed_files=99)
+        self.state.write_text(json.dumps(state))
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
         self.assertEqual(result.returncode, 0, result.stderr)
-        for change in ("base", "selection"):
-            with self.subTest(change=change):
-                data = json.loads(json.dumps(self.data))
-                if change == "base":
-                    data["pr"]["base"]["sha"] = "d" * 40
-                else:
-                    data["pr"]["body"] = "Screenshots: flights mobile"
-                self.state.write_text(json.dumps(data))
-                result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, REV, BASE)
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn("Obsolete", result.stdout)
-                self.assertNotIn('"POST"', self.log.read_text())
-                self.assertNotIn('"PATCH"', self.log.read_text())
+        self.assertIn("Tested branch HEAD: " + HEAD, json.loads(self.state.read_text())["comments"][0]["body"])
+        self.assertNotIn("/dispatches", self.log.read_text())
+        for field, value in [("body", "Screenshots: flights"), ("state", "closed")]:
+            changed = json.loads(json.dumps(state))
+            changed["pr"][field] = value
+            self.state.write_text(json.dumps(changed))
+            self.log.write_text("")
+            result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Obsolete", result.stdout)
+            self.assertNotIn('"PATCH"', self.log.read_text())
+        changed = json.loads(json.dumps(state))
+        changed["actual_head"] = "e" * 40
+        self.state.write_text(json.dumps(changed))
+        self.log.write_text("")
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Obsolete", result.stdout)
+        self.assertNotIn('"PATCH"', self.log.read_text())
+        self.state.write_text(json.dumps(state))
+        self.log.write_text("")
+        with (directory / "plan.json").open("a") as out:
+            out.write(" ")
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("trusted request digest", result.stderr)
+        self.assertNotIn('"PATCH"', self.log.read_text())
+
+    def test_newer_request_for_same_head_and_selector_supersedes_old_run(self):
+        self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]
+        directory = self.command("/screenshots none")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "true"
+        state = json.loads(self.state.read_text())
+        state["comments"][0]["body"] = state["comments"][0]["body"].replace("pr-screenshot-run: 1", "pr-screenshot-run: 2")
+        self.state.write_text(json.dumps(state))
+        self.log.write_text("")
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("newer request superseded", result.stdout)
+        self.assertNotIn('"PATCH"', self.log.read_text())
+
+    def test_terminal_failure_reports_without_partial_evidence(self):
+        directory = self.command("/screenshots flights mobile")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "false"
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        body = json.loads(self.state.read_text())["comments"][0]["body"]
+        self.assertIn("Status: Failed", body)
+        self.assertNotIn("Status: Pending", body)
+        self.assertNotIn("![", body)
+        self.assertIn("not visual approval", body)
+        self.assertIn("count=", self.outputs.read_text())
+
+    def test_terminal_failure_preserves_same_plan_images_and_newer_reservation(self):
+        directory = self.command("/screenshots flights mobile")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        key = json.loads((directory / "plan.json").read_text())["key"]
+        state = json.loads(self.state.read_text())
+        published = (f"<!-- pr-evidence -->\n### UI evidence · PR #42 · {HEAD}\n"
+                     f"Tested branch HEAD: {HEAD}\nSelection: {key}\n"
+                     f"<!-- pr-screenshot-target: {key} -->\n<!-- pr-screenshot-run: 1 -->\n"
+                     "**Status: Published**\n![flight-list-phone](https://example.invalid/old.png)")
+        state["comments"][0]["body"] = published
+        self.data = state
+        self.env["GITHUB_RUN_ID"] = "2"
+        directory = self.command()
+        body = json.loads(self.state.read_text())["comments"][0]["body"]
+        self.assertIn("Status: Pending", body)
+        self.assertIn("old.png", body)
+        self.assertIn("Previous evidence: Published", body)
+        self.assertNotIn("Status: Published", body)
+        self.assertIn("pr-screenshot-run: 2", body)
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "false"
+        self.env["GITHUB_RUN_ID"] = "1"
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(self.state.read_text())["comments"][0]["body"], body)
+        self.env["GITHUB_RUN_ID"] = "2"
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        failed = json.loads(self.state.read_text())["comments"][0]["body"]
+        self.assertIn("Status: Failed", failed)
+        self.assertIn("old.png", failed)
+        self.assertNotIn("Status: Pending", failed)
+        # A different selector must not carry the old images into a new plan.
+        self.data = json.loads(self.state.read_text())
+        self.env["GITHUB_RUN_ID"] = "3"
+        self.command("/screenshots flights")
+        self.assertNotIn("old.png", json.loads(self.state.read_text())["comments"][0]["body"])
+
+    def test_refresh_preserves_images_when_merge_bundle_becomes_ready(self):
+        directory = self.command("/screenshots flights mobile")
+        plan = json.loads((directory / "plan.json").read_text())
+        state = json.loads(self.state.read_text())
+        pending = state["comments"][0]["body"]
+        published = pending.split("\n<!-- pr-screenshot-refresh -->")[0]
+        published += f"\nTested branch HEAD: {HEAD}\n**Status: Published**\n![flight-list-phone](https://example.invalid/old.png)"
+        state["comments"][0]["body"] = published
+        state["ready_artifacts"] = ["web-e2e-revision", "web-e2e-backend-jar", "web-e2e-wasm-dist"]
+        self.data = state
+        self.env["GITHUB_RUN_ID"] = "2"
+        directory = self.command()
+        next_plan = json.loads((directory / "plan.json").read_text())
+        self.assertNotEqual(plan["key"], next_plan["key"])
+        self.assertIn("merge", next_plan)
+        body = json.loads(self.state.read_text())["comments"][0]["body"]
+        self.assertIn("old.png", body)
+        self.assertIn("Tested branch HEAD: " + HEAD, body)
+        self.assertIn("pr-screenshot-target: " + next_plan["key"], body)
+        self.assertNotIn("pr-screenshot-target: " + plan["key"], body)
+        self.assertIn("Previous evidence: Published", body)
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "false"
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        failed = json.loads(self.state.read_text())["comments"][0]["body"]
+        self.assertIn("Status: Failed", failed)
+        self.assertIn("old.png", failed)
+        self.assertNotIn("Status: Published", failed)
+
+    def test_terminal_failure_ignores_changed_selector_and_completed_comment(self):
+        directory = self.command("/screenshots flights mobile")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        state = json.loads(self.state.read_text())
+        pending = state["comments"][0]["body"]
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "false"
+        state["pr"]["body"] = "Screenshots: none"
+        self.state.write_text(json.dumps(state))
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(self.state.read_text())["comments"][0]["body"], pending)
+        state["pr"]["body"] = "Screenshots: flights mobile"
+        completed = pending.split("\n<!-- pr-screenshot-refresh -->")[0] + "\n**Status: Published**"
+        state["comments"][0]["body"] = completed
+        self.state.write_text(json.dumps(state))
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(self.state.read_text())["comments"][0]["body"], completed)
+
+    def test_ready_merge_candidate_and_branch_fallback_remain_bound_to_same_plan(self):
+        self.data["ready_artifacts"] = ["web-e2e-revision", "web-e2e-backend-jar", "web-e2e-wasm-dist"]
+        directory = self.command("/screenshots flights mobile")
+        plan = json.loads((directory / "plan.json").read_text())
+        self.assertEqual(plan["revision"], HEAD)
+        self.assertEqual(plan["merge"], {"revision": REV, "base": BASE, "run": 123})
+        self.assertIn("merge_revision=" + REV, self.outputs.read_text())
+        self.assertIn("bundle_run=123", self.outputs.read_text())
+        state = json.loads(self.state.read_text())
+        state["actual_base"] = "d" * 40
+        state["pr"].update(mergeable=False, merge_commit_sha=None)
+        self.state.write_text(json.dumps(state))
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        # Metadata validation of either authorized source is independent of main.
+        for mode in ("head", "merge"):
+            result = subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "head-check",
+                                     "--metadata-only", "--repo", "owner/repo", "--pr", "42",
+                                     "--head", HEAD, "--digest", digest, "--source", mode, "--dir", str(directory)],
+                                    cwd=ROOT, env=self.env, text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_merge_bundle_missing_or_wrong_revision_fails_without_build(self):
+        self.env.update(BUNDLE_RUN="123", REVISION=REV)
+        for bundle_revision, mode, succeeds in [("e" * 40, "production-v1", False),
+                                               (REV, "development-v1", False), (REV, "production-v1", True)]:
+            with self.subTest(bundle_revision=bundle_revision, mode=mode):
+                self.data.update(bundle_revision=bundle_revision, bundle_mode=mode)
+                self.prepare({"action": "created"})
+                env_file = Path(self.env["GITHUB_ENV"])
+                env_file.unlink(missing_ok=True)
+                result = self.run_script("reuse-screenshot-bundle.sh")
+                self.assertEqual(result.returncode == 0, succeeds, result.stderr)
+                self.assertEqual(env_file.exists(), succeeds)
+                if succeeds:
+                    self.assertIn("TRIPVENTORY_BACKEND_JAR=", env_file.read_text())
+                    self.assertIn("TRIPVENTORY_WEB_DIST_DIR=", env_file.read_text())
+
+    def test_head_bundle_cache_exact_sha_and_production_marker(self):
+        self.env.update(REVISION=HEAD)
+        for revision, mode, succeeds in [(HEAD, "production-v1", True), (REV, "production-v1", False), (HEAD, "development-v1", False)]:
+            with self.subTest(revision=revision, mode=mode):
+                self.data.update(bundle_revision=revision, bundle_mode=mode)
+                self.prepare({"action": "created"})
+                env_file = Path(self.env["GITHUB_ENV"])
+                env_file.unlink(missing_ok=True)
+                result = self.run_script("head-screenshot-bundle.sh", "restore")
+                self.assertEqual(result.returncode == 0, succeeds, result.stderr)
+                self.assertEqual(env_file.exists(), succeeds)
+
+    def test_hybrid_workflow_contract(self):
+        caller = (ROOT / ".github/workflows/pr-screenshots.yml").read_text()
+        renderer = (ROOT / ".github/workflows/render-pr-screenshots.yml").read_text()
+        # The fallback must also cover a failed optional job whose result was
+        # normalized to success by continue-on-error but emitted no evidence.
+        self.assertIn("needs.render-merge.result != 'success'", caller)
+        self.assertIn("needs.render-merge.outputs.rendered != 'true' && needs.render-merge.outputs.obsolete != 'true'", caller)
+        self.assertIn("needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true'", caller)
+        self.assertIn("inputs.mode == 'merge' && 5 || 45", renderer)
+        self.assertIn("inputs.mode == 'merge' && 3 || 30", renderer)
+        self.assertIn('if [[ "$SOURCE_MODE" == merge ]]; then export CI=false; fi', renderer)
+        self.assertIn("steps.build.outputs.obsolete || steps.capture.outputs.obsolete", renderer)
+        self.assertIn("steps.head-cache.outputs.hit != 'true'", renderer)
+        self.assertNotIn("cancel-in-progress: true", renderer)
+        self.assertIn("report-failure:", caller)
+        self.assertIn("Report request artifact upload failure", caller)
+        self.assertIn("failure() && steps.request.outputs.refresh == 'true'", caller)
+        self.assertIn('publish-evidence.sh "$RUNNER_TEMP/pr-head-plan"', caller)
+        self.assertIn("needs.publish.result != 'success'", caller)
+        self.assertIn("Summarize screenshot planning", caller)
+        self.assertIn("Summarize screenshot rendering", renderer)
+
+    def test_obsolete_renderer_does_not_start_child(self):
+        self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]
+        directory = self.command("/screenshots none")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        state = json.loads(self.state.read_text())
+        state["comments"][0]["body"] = state["comments"][0]["body"].replace("pr-screenshot-run: 1", "pr-screenshot-run: 2")
+        self.state.write_text(json.dumps(state))
+        child_output = self.root / "child-started"
+        result = subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "run-current",
+                                 "--repo", "owner/repo", "--pr", "42", "--head", HEAD, "--dir", str(directory),
+                                 "--digest", digest, "--run", "1", "--", "touch", str(child_output)],
+                                cwd=ROOT, env=self.env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 75, result.stderr)
+        self.assertFalse(child_output.exists())
+
+    def test_non_ui_auto_without_previous_evidence_skips_render(self):
+        self.data["pr"]["body"] = "Screenshots: auto"
+        self.command()
+        self.assertEqual(self.outputs.read_text().splitlines(), ["count=0"])
+
+    def test_fork_never_requests(self):
+        self.data["pr"]["head"]["repo"]["full_name"] = "other/fork"
+        self.command()
+        self.assertFalse(self.outputs.exists())
 
 
 if __name__ == "__main__":

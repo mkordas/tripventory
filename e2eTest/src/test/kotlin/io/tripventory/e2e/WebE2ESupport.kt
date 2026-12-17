@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInfo
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -34,6 +35,7 @@ abstract class WebE2ESupport {
     protected lateinit var page: Page
     protected var currentTestName = "unnamed"
     protected open val recordBrowserEvidence: Boolean = true
+    private var captureBrowserEvidence = true
     protected val pageErrors = mutableListOf<String>()
     protected val consoleErrors = mutableListOf<String>()
     protected val failedApiRequests = mutableListOf<String>()
@@ -41,7 +43,7 @@ abstract class WebE2ESupport {
     protected var allowExpectedConflictConsoleError = false
 
     @BeforeEach
-    fun openBrowserContext() {
+    fun openBrowserContext(testInfo: TestInfo) {
         resetDemoTravelData()
         pageErrors.clear()
         consoleErrors.clear()
@@ -51,18 +53,23 @@ abstract class WebE2ESupport {
         currentTestName = "add-flight-${System.nanoTime()}"
         val artifacts = artifactsDirectory().resolve(currentTestName)
         Files.createDirectories(artifacts.resolve("video"))
+        val hiDpi = "hidpi" in testInfo.tags
+        val mobile = hiDpi || "mobile" in testInfo.tags
+        // The large logo sweep has its own compact PNG evidence; avoid huge redundant videos/traces.
+        captureBrowserEvidence = recordBrowserEvidence && "airline-visual" !in testInfo.tags
         val options = Browser.NewContextOptions()
-            .setViewportSize(1440, 1000)
-            .setLocale("en-GB")
+            .setViewportSize(if (mobile) 390 else 1440, if (mobile) 844 else 1000)
+            .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
+            .setLocale(if ("polish" in testInfo.tags) "pl-PL" else "en-GB")
             .setTimezoneId("Europe/Warsaw")
             .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
             .setReducedMotion(
                 if (recordBrowserEvidence) com.microsoft.playwright.options.ReducedMotion.REDUCE
                 else com.microsoft.playwright.options.ReducedMotion.NO_PREFERENCE
             )
-        if (recordBrowserEvidence) options.setRecordVideoDir(artifacts.resolve("video"))
+        if (captureBrowserEvidence) options.setRecordVideoDir(artifacts.resolve("video"))
         context = browser.newContext(options)
-        if (recordBrowserEvidence) {
+        if (captureBrowserEvidence) {
             context.tracing().start(
                 com.microsoft.playwright.Tracing.StartOptions()
                     .setScreenshots(true)
@@ -78,7 +85,7 @@ abstract class WebE2ESupport {
     fun closeBrowserContext() {
         val artifacts = artifactsDirectory().resolve(currentTestName)
         bestEffortCapture { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
-        if (recordBrowserEvidence) {
+        if (captureBrowserEvidence) {
             bestEffortCapture { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
         }
         val capturedPageErrors = pageErrors.toList()
@@ -103,42 +110,149 @@ abstract class WebE2ESupport {
      * forced clicks to miss on slower runners. Wheel-scrolling the canvas instead updates Compose
      * first and flushes the overlay coordinates afterward, keeping canvas and overlay aligned.
      */
-    protected fun Locator.scrollComposeIntoView() {
+    protected fun Locator.scrollComposeIntoView(bottomInset: Double = 10.0) {
+        settleComposeTarget(bottomInset, requireWholeBounds = true)
+    }
+
+    private fun Locator.settleComposeTarget(bottomInset: Double, requireWholeBounds: Boolean): com.microsoft.playwright.options.BoundingBox {
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
-        val viewportWidth = (page().viewportSize()?.width ?: 1440).toDouble()
-        val viewportHeight = (page().viewportSize()?.height ?: 1000).toDouble()
-        for (step in 1..25) {
-            val box = boundingBox() ?: return
-            if (box.y >= 20.0 && box.y + box.height <= viewportHeight - 10.0) {
-                return
+        val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
+        var lastBounds = "unavailable"
+        var attempts = 0
+        fun fits(box: com.microsoft.playwright.options.BoundingBox): Boolean {
+            val viewport = requireNotNull(page().viewportSize())
+            val bottom = viewport.height - bottomInset
+            val centerX = box.x + box.width / 2.0
+            val centerY = box.y + box.height / 2.0
+            if (box.width <= 0 || box.height <= 0 || centerX < 0 || centerX >= viewport.width) return false
+            if (!requireWholeBounds) return centerY >= 0 && centerY < bottom
+            return if (box.height <= bottom) box.y >= 0 && box.y + box.height <= bottom
+            else box.y >= 0 && box.y < bottom / 2.0
+        }
+        while (System.nanoTime() < deadline) {
+            page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            val viewport = requireNotNull(page().viewportSize())
+            val bottom = viewport.height - bottomInset
+            val box = boundingBox() ?: continue
+            lastBounds = "x=${box.x}, y=${box.y}, w=${box.width}, h=${box.height}, viewport=${viewport.width}x${viewport.height}"
+            if (fits(box)) {
+                page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                val settled = boundingBox()
+                if (settled != null && fits(settled) &&
+                    kotlin.math.abs(settled.y - box.y) < 1.0 && kotlin.math.abs(settled.x - box.x) < 1.0 &&
+                    kotlin.math.abs(settled.width - box.width) < 1.0 && kotlin.math.abs(settled.height - box.height) < 1.0) return settled
+                continue
             }
-            val targetDelta = if (box.y + box.height > viewportHeight - 10.0) {
-                ((box.y + box.height) - (viewportHeight - 160.0)).coerceAtLeast(120.0)
-            } else {
-                (box.y - 160.0).coerceAtMost(-120.0)
+            val targetY = box.y + minOf(box.height / 2.0, bottom / 2.0)
+            val delta = (targetY - bottom / 2.0).coerceIn(-viewport.height.toDouble(), viewport.height.toDouble())
+            // The center of a page may be a zoomable map or a nested scroller. Start near the
+            // content's lower edge, then alternate positions if that region consumes the wheel.
+            val left = (box.x + 12.0).coerceIn(12.0, viewport.width - 12.0)
+            val right = (box.x + box.width - 12.0).coerceIn(12.0, viewport.width - 12.0)
+            val (wheelX, wheelY) = when (attempts++ % 4) {
+                0 -> right to (bottom - 40.0)
+                1 -> left to (bottom - 40.0)
+                2 -> right to (bottom / 2.0)
+                else -> viewport.width / 2.0 to (bottom / 2.0)
             }
-            val prevY = box.y
-            page().mouse().move(viewportWidth / 2.0, viewportHeight / 2.0)
-            page().mouse().wheel(0.0, targetDelta)
-            val moved = runCatching {
+            page().mouse().move(wheelX, wheelY)
+            page().mouse().wheel(0.0, if (kotlin.math.abs(delta) < 60.0) {
+                if (box.y < 0.0) -60.0 else 60.0
+            } else delta)
+            runCatching {
                 page().waitForCondition(
                     {
                         val current = boundingBox()
-                        current != null && kotlin.math.abs(current.y - prevY) >= 1.0
+                        current != null && kotlin.math.abs(current.y - box.y) >= 1.0
                     },
-                    Page.WaitForConditionOptions().setTimeout(500.0)
+                    Page.WaitForConditionOptions().setTimeout(650.0)
                 )
-            }.isSuccess
-            if (!moved) {
-                return
             }
         }
+        error("Compose target did not settle inside the viewport: $this, last bounds=$lastBounds")
     }
 
-    protected fun Locator.clickCompose() {
-        scrollComposeIntoView()
-        page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        click(Locator.ClickOptions().setForce(true))
+    /**
+     * A main-list control can be inside the browser window but clipped by the actual
+     * Compose scroll viewport or covered by navigation. Scroll through the padded
+     * list gutter, not the interactive map in the middle of the canvas. Wait for
+     * settled coordinates and deliver one real pointer click; never retry a toggle.
+     */
+    protected fun Locator.clickComposeInMainList() {
+        val target = settleInMainList()
+        check(isEnabled()) { "Compose target is disabled: $this" }
+        page().mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
+    }
+
+    /** Frame the real canvas viewport, including the bottom navigation clearance. */
+    protected fun Locator.scrollComposeInMainList() {
+        settleInMainList()
+    }
+
+    private fun Locator.settleInMainList(): com.microsoft.playwright.options.BoundingBox {
+        val list = page().locator("#main-scroll-list")
+        list.waitFor()
+        waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
+        var previous: com.microsoft.playwright.options.BoundingBox? = null
+        var stableFrames = 0
+        var attempts = 0
+        var lastBounds = "unavailable"
+        while (System.nanoTime() < deadline) {
+            val viewport = checkNotNull(list.boundingBox())
+            val target = boundingBox()
+            if (target != null) {
+                val top = viewport.y + 8.0
+                val bottom = viewport.y + viewport.height - 8.0
+                val centerX = target.x + target.width / 2.0
+                lastBounds = "target=$target, list=$viewport"
+                if (target.width > 0 && target.height > 0 &&
+                    target.y >= top && target.y + target.height <= bottom &&
+                    centerX >= viewport.x && centerX <= viewport.x + viewport.width
+                ) {
+                    val last = previous
+                    stableFrames = if (last != null && kotlin.math.abs(last.x - target.x) < 1.0 &&
+                        kotlin.math.abs(last.y - target.y) < 1.0 &&
+                        kotlin.math.abs(last.width - target.width) < 1.0 &&
+                        kotlin.math.abs(last.height - target.height) < 1.0
+                    ) stableFrames + 1 else 0
+                    if (stableFrames >= 3) return target
+                    previous = target
+                } else {
+                    previous = null
+                    stableFrames = 0
+                    // A wheel event is animated by Compose. Send one bounded step, then wait for
+                    // the target to move before issuing another; avoid accumulating stale deltas.
+                    val delta = (target.y + target.height / 2.0 - (top + bottom) / 2.0)
+                        .coerceIn(-viewport.height * 0.6, viewport.height * 0.6)
+                    val wheelX = when (attempts++ % 3) {
+                        0 -> viewport.x + 12.0
+                        1 -> viewport.x + viewport.width - 12.0
+                        else -> viewport.x + viewport.width / 2.0
+                    }
+                    page().mouse().move(wheelX, (top + bottom) / 2.0)
+                    page().mouse().wheel(0.0, delta)
+                    runCatching {
+                        page().waitForCondition({
+                            val moved = boundingBox()
+                            moved != null && kotlin.math.abs(moved.y - target.y) >= 1.0
+                        }, Page.WaitForConditionOptions().setTimeout(650.0))
+                    }
+                }
+            } else {
+                previous = null
+                stableFrames = 0
+            }
+            page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        }
+        error("Compose control never settled inside the main scroll viewport: $this, last bounds=$lastBounds")
+    }
+
+    protected fun Locator.clickCompose(bottomInset: Double = 10.0) {
+        val box = settleComposeTarget(bottomInset, requireWholeBounds = false)
+        check(isEnabled()) { "Compose target is disabled: $this" }
+        // The semantic DOM mirrors the canvas; send pointer input to the validated canvas location.
+        page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
     /**
@@ -155,9 +269,8 @@ abstract class WebE2ESupport {
             .clickComposeAndDismiss()
     }
 
-    protected fun Page.selectPlacesTab(label: String) {
-        getByRole(com.microsoft.playwright.options.AriaRole.TAB, Page.GetByRoleOptions().setName(label).setExact(true))
-            .clickCompose()
+    protected fun Page.selectPlacesTab(tag: String) {
+        locator("#explore-tab-$tag").clickCompose()
     }
 
     /**
@@ -199,25 +312,27 @@ abstract class WebE2ESupport {
      * accessibility mirror itself. Click the semantic node to focus Compose, then send
      * keyboard events through the page so focus remains on Compose's backing input.
      */
-    protected fun Page.fillCompose(label: String, value: String) {
+    protected fun Page.fillCompose(label: String, value: String, testTagOverride: String? = null) {
         // Stable Compose testTag values render as DOM id attributes inside the shadow tree.
-        val testTag = when (label) {
+        val testTag = testTagOverride ?: when (label) {
             "Origin airport" -> "origin-airport-field"
             "Destination airport" -> "destination-airport-field"
             "Trip name (optional)" -> "road-trip-title"
             "Search a place you visited" -> "road-trip-city-search"
             "Search country or territory" -> "country-search"
             "CSV content" -> "flight-csv-input"
-            "Search a city, attraction or place" -> "visit-place-search"
+            "Search a city, attraction or place", "Where have you been?" -> "visit-place-search"
             "New collection" -> "collection-name"
             "Add a place" -> "collection-place-search"
             "Local departure (YYYY-MM-DDTHH:MM:SS)" -> "flight-actual-departure-local"
             "Actual departure UTC offset" -> "flight-actual-departure-offset"
             "Local arrival (YYYY-MM-DDTHH:MM:SS)" -> "flight-actual-arrival-local"
             "Actual arrival UTC offset" -> "flight-actual-arrival-offset"
+            "Actual destination IATA, only if diverted" -> "flight-actual-destination"
+            "Booking code" -> "flight-detail-booking-field"
             "Search airports" -> "airport-search"
             "Search flights" -> "flight-filter-search"
-            "Search countries, cities, sights or airports" -> "explore-omni-search"
+            "Search countries, cities, sights or airports", "Search sights and UNESCO places" -> "explore-omni-search"
             else -> error("No stable Compose test tag mapped for field '$label'")
         }
         val field = locator("#$testTag")
@@ -263,8 +378,8 @@ abstract class WebE2ESupport {
     }
 
     /** Seeds one flight through the real API so list and detail tests do not depend on provider search. */
-    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String) {
-        val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"COMPLETED"}}"""
+    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String, timePrecision: String = "EXACT_INSTANT", status: String = "COMPLETED") {
+        val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"$status","timePrecision":"$timePrecision"}}"""
         val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/flights/manual"))
             .timeout(Duration.ofSeconds(10))
             .header("Content-Type", "application/json")
@@ -331,7 +446,7 @@ abstract class WebE2ESupport {
     protected fun evidenceRequested(view: String): Boolean =
         System.getenv("TRIPVENTORY_SCREENSHOT_VIEWS").orEmpty().split(",").contains(view)
 
-    protected fun captureEvidence(view: String) {
+    protected fun captureEvidence(view: String, stable: Boolean = false) {
         if (!evidenceRequested(view)) return
         require(view.matches(Regex("[a-z0-9][a-z0-9-]*")))
         val directory = Paths.get(requireNotNull(System.getenv("TRIPVENTORY_SCREENSHOT_DIR")))
@@ -340,7 +455,21 @@ abstract class WebE2ESupport {
         check(!Files.exists(target)) { "Duplicate screenshot checkpoint: $view" }
         // Compose draws asynchronously. Flush the frame queue before taking the requested image.
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        page.screenshot(Page.ScreenshotOptions().setPath(target))
+        if (stable) {
+            // Compose draws animation on the canvas, not through CSS. Wait for identical
+            // rendered frames rather than trusting DOM visibility or disabling CSS animations.
+            var previous: ByteArray? = null
+            var matches = 0
+            page.waitForCondition {
+                val frame = page.screenshot()
+                matches = if (previous?.contentEquals(frame) == true) matches + 1 else 0
+                previous = frame
+                matches >= 2
+            }
+            Files.write(target, checkNotNull(previous))
+        } else {
+            page.screenshot(Page.ScreenshotOptions().setPath(target))
+        }
     }
 
     protected fun captureResponsiveEvidence(wide: String, phone: String, ready: Locator) {

@@ -1,0 +1,5 @@
+# Fixture registry for fixtures/01 (TV-870).
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-eiffel-tower	eiffel-tower	fixtures/01	true	REVIEWED	4232ce0209592674b763abb3b4af032cc095ef9c64732b532738f733a47ae5e1	
+sight-matterhorn	matterhorn	fixtures/01	true	DRAWN	6e94118a43f77727f68ac03ecf458f14fdeff07c88914d45db3b8906e9b98623	
+unesco-0252	0252	fixtures/01	true	DRAWN	d54b2b5a0db8c5f080dc74e32e40c0bf6652debf4df2b5d6f3dcc8acf941919a	

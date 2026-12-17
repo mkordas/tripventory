@@ -1,0 +1,4 @@
+# xcode-27 is a repository runner label not yet known to pinned actionlint.
+self-hosted-runner:
+  labels:
+    - xcode-27

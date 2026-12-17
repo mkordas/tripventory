@@ -43,6 +43,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val constituentId: UUID?,
         val constituentName: String?,
         val constituentIso: String?,
+        val mapKey: String? = null,
     )
 
     fun find(
@@ -129,6 +130,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                 countryId = countryId,
                 countryName = countryName,
                 countryIsoAlpha2 = destination.iso,
+                countryMapKey = destination.mapKey,
                 arrivedOn = arrival.date.toString(),
                 stayMinutes = stay?.let { (it.seconds + 30) / 60 },
                 counted = counted,
@@ -207,7 +209,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
     private fun airports(ids: Array<UUID>): Map<UUID, Airport> = jdbc.query(
         """SELECT airport.geo_entity_id, country.id AS country_id, country.canonical_name,
                   btrim(airport.current_iata_code) AS current_iata, airport.latitude, airport.longitude,
-                  unit.iso_3166_1_alpha2, constituent.constituent_id, constituent_entity.canonical_name AS constituent_name,
+                  unit.iso_3166_1_alpha2, unit.map_key, constituent.constituent_id, constituent_entity.canonical_name AS constituent_name,
                   constituent_unit.iso_3166_1_alpha2 AS constituent_iso
              FROM airport_detail airport
              LEFT JOIN geo_entity country ON country.id = airport.country_geo_entity_id
@@ -224,7 +226,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                 ),
                 rs.getObject("country_id", UUID::class.java), rs.getString("canonical_name"),
                 rs.getString("iso_3166_1_alpha2"), rs.getObject("constituent_id", UUID::class.java), rs.getString("constituent_name"),
-                rs.getString("constituent_iso")
+                rs.getString("constituent_iso"), rs.getString("map_key")
             )
         }, ids
     ).associateBy { it.read.id }

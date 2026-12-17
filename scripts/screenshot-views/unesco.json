@@ -1,0 +1,26 @@
+{
+  "checkpoints": [
+    [
+      "unesco-collection-desktop",
+      "desktop"
+    ],
+    [
+      "unesco-filtered-desktop",
+      "desktop"
+    ],
+    [
+      "unesco-filtered-mobile-dark",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 170,
+      "order": 0,
+      "patterns": [
+        "*unesco*"
+      ]
+    }
+  ]
+}

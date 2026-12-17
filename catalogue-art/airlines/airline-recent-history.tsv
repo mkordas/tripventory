@@ -1,0 +1,18 @@
+iata	icao	name	country	from_year	through	source
+NK	NKS	Spirit Airlines	US	1992	2026-05-01	https://centreforaviation.com/data/profiles/airlines/spirit-airlines-nk
+UK	VTI	Vistara	IN	2015	2024-11-11	https://www.airindia.com/in/en/vistara-air-india-merger.html
+9W	JAI	Jet Airways	IN	1993	2019-04-17	https://centreforaviation.com/data/profiles/airlines/jet-airways-9w
+MT	TCX	Thomas Cook Airlines	GB	2003	2019-09-22	https://centreforaviation.com/data/profiles/airlines/thomas-cook-airlines-mt
+WW	WOW	WOW air	IS	2012	2019-03-27	https://centreforaviation.com/data/profiles/airlines/wow-air-ww
+4O	AIJ	Interjet	MX	2005	2020-12-11	https://centreforaviation.com/data/profiles/airlines/interjet-4o
+OG	FPY	PLAY	IS	2021	2025-09-28	https://centreforaviation.com/data/profiles/airlines/play-og
+OK	CSA	Czech Airlines	CZ	1923	2024-10-26	https://centreforaviation.com/data/profiles/airlines/csa-czech-airlines-ok
+KM	AMC	Air Malta	MT	1974	2024-03-30	https://cdn.centreforaviation.com/data/profiles/airlines/air-malta-km
+AZ	AZA	Alitalia	IT	1947	2021-10-14	https://www.aida-aerofilatelia.org/en/2021/10/20/alitalia-ita-airways/
+ZB	MON	Monarch Airlines	GB	1968	2017-10-01	https://www.planespotters.net/airline/Monarch-Airlines
+G8	GOW	GoAir / Go First	IN	2005	2023-05-02	https://www.planespotters.net/airline/Go-First
+N0	NBT	Norse Atlantic Airways	NO	2022	2026-11-25	https://www.flightradar24.com/blog/aviation-news/airline-news/norse-atlantic-airways-ceases-operations/
+Z0	UBT	Norse Atlantic UK	GB	2023	2026-11-26	https://www.caa.co.uk/newsroom/news/uk-civil-aviation-authority-statement-norse-atlantic-uk-limited-norse/
+SR	SWR	Swissair	CH	1931	2002-03-31	https://www.tsb.gc.ca/sites/default/files/rapports-reports/aviation/A98H0003/eng/a98h0003.pdf#page=167
+BA	BOA	British Overseas Airways Corporation	GB	1940	1974-03-31	https://en.wikipedia.org/wiki/British_Overseas_Airways_Corporation
+D8	IBK	Norwegian Air International	IE	2015	2021-04-30	https://centreforaviation.com/data/profiles/airlines/norwegian-air-international-d8

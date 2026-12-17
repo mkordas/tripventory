@@ -27,6 +27,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -103,6 +105,8 @@ fun ExploreMap(
     anchorLookup: (String) -> GeoPoint? = { null },
     nodeMetadata: (MapNode) -> MapNodeMetadata? = { null },
     osmBasemapContent: (@Composable (MapCameraState, Modifier) -> Unit)? = null,
+    wheelZoomRequiresModifier: Boolean = false,
+    showSinglePlaceLabel: Boolean = false,
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -113,6 +117,7 @@ fun ExploreMap(
     val latestSelectedId by rememberUpdatedState(selectedId)
     val latestAnchorLookup by rememberUpdatedState(anchorLookup)
     val latestNodeMetadata by rememberUpdatedState(nodeMetadata)
+    val latestWheelZoomRequiresModifier by rememberUpdatedState(wheelZoomRequiresModifier)
 
     val activeMotionJob = remember { arrayOfNulls<Job>(1) }
     val wheelSettleJob = remember { arrayOfNulls<Job>(1) }
@@ -146,7 +151,7 @@ fun ExploreMap(
         osmAvailable = osmBasemapContent != null,
     )
 
-    val placeHitRadiusPx = with(density) { 18.dp.toPx() }
+    val placeHitRadiusPx = with(density) { 24.dp.toPx() }
     val clusterHitRadiusPx = with(density) { 24.dp.toPx() }
 
     Box(
@@ -177,6 +182,10 @@ fun ExploreMap(
                     while (true) {
                         val event = awaitPointerEvent()
                         if (event.type != PointerEventType.Scroll) continue
+                        // Embedded maps must not trap ordinary page scrolling.
+                        // Ctrl/Cmd + wheel zooms the map; buttons and pinch also work.
+                        if (latestWheelZoomRequiresModifier &&
+                            !event.keyboardModifiers.isCtrlPressed && !event.keyboardModifiers.isMetaPressed) continue
                         val change = event.changes.firstOrNull() ?: continue
                         val dy = change.scrollDelta.y
                         if (dy == 0f) continue
@@ -328,6 +337,9 @@ fun ExploreMap(
                 visitedCountryKeys = visitedCountryKeys,
                 territoryOptions = territoryOptions,
                 modifier = Modifier.fillMaxSize(),
+                showCountryLabels = showSinglePlaceLabel,
+                labelAvoidPoints = if (showSinglePlaceLabel) nodes.filterIsInstance<MapNode.Place>()
+                    .mapNotNull { it.anchor ?: anchorLookup(it.id) } else emptyList(),
             )
         }
 
@@ -338,6 +350,7 @@ fun ExploreMap(
             onTap = onTap,
             anchorLookup = anchorLookup,
             nodeMetadata = nodeMetadata,
+            showSinglePlaceLabel = showSinglePlaceLabel,
             modifier = Modifier.fillMaxSize(),
         )
     }

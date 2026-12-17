@@ -1,17 +1,18 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -29,11 +30,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -355,7 +362,8 @@ internal fun OmniSearchBar(
     selectedUnescoKinds: Set<UnescoKind> = emptySet(),
     onUnescoKindsSelected: (Set<UnescoKind>) -> Unit = {},
     remainingUnescoResults: Int = 0,
-    onShowMoreUnesco: () -> Unit = {}
+    onShowMoreUnesco: () -> Unit = {},
+    searchFocus: FocusRequester = androidx.compose.runtime.remember { FocusRequester() }
 ) {
     val strings = LocalUiStrings.current
     val searchPlaceholder = strings.text(UiTextWorld.EXPLORE_SEARCH_LABEL)
@@ -415,6 +423,7 @@ internal fun OmniSearchBar(
                         modifier = Modifier
                             .fillMaxWidth()
                             .semantics { contentDescription = searchPlaceholder }
+                            .focusRequester(searchFocus)
                             .testTag("explore-omni-search")
                     )
                 }
@@ -434,10 +443,11 @@ internal fun OmniSearchBar(
             }
         }
 
-        // Sleek pill-style category filter strip.
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        // Wrap category chips rather than hiding Airports beyond the phone viewport.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             OmniSearchCategory.entries.forEach { category ->
                 val isSelected = selectedCategory == category
@@ -468,7 +478,7 @@ internal fun OmniSearchBar(
         }
 
         if (selectedCategory == OmniSearchCategory.UNESCO_NATURE && unescoCounts.isNotEmpty()) {
-            UnescoKindFilterBar(unescoCounts, selectedUnescoKinds, onUnescoKindsSelected)
+            UnescoKindFilterBar(unescoCounts, selectedUnescoKinds, onUnescoKindsSelected, compact = true)
         }
 
         if (searching) {
@@ -494,15 +504,7 @@ internal fun OmniSearchBar(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        results.forEachIndexed { index, item ->
-                            if (index > 0) {
-                                HorizontalDivider(
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                                    modifier = Modifier.padding(horizontal = 14.dp)
-                                )
-                            }
-                            OmniSearchResultRow(item = item, onClick = { onResultClick(item) })
-                        }
+                        OmniSearchResultList(results, onResultClick)
                         if (remainingUnescoResults > 0) androidx.compose.material3.TextButton(onClick = onShowMoreUnesco) {
                             Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, remainingUnescoResults))
                         }
@@ -520,6 +522,38 @@ internal fun OmniSearchBar(
     }
 }
 
+/** Two balanced results per row on a wide canvas; phones retain the familiar list. */
+@Composable
+internal fun OmniSearchResultList(items: List<OmniSearchResult>, onResultClick: (OmniSearchResult) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val wide = maxWidth >= 840.dp
+        if (wide) {
+            Column(Modifier.fillMaxWidth().padding(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                items.chunked(2).forEach { group ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        group.forEach { item ->
+                            OmniSearchResultRow(item, { onResultClick(item) },
+                                Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainer))
+                        }
+                        if (group.size == 1) Box(Modifier.weight(1f))
+                    }
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxWidth()) {
+                items.forEachIndexed { index, item ->
+                    if (index > 0) HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                        modifier = Modifier.padding(horizontal = 14.dp)
+                    )
+                    OmniSearchResultRow(item, { onResultClick(item) })
+                }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun OmniSearchResultRow(
     item: OmniSearchResult,
@@ -528,18 +562,30 @@ internal fun OmniSearchResultRow(
 ) {
     val strings = LocalUiStrings.current
     val tint = item.rarityTier?.accent() ?: MaterialTheme.colorScheme.primary
+    var artReady by remember(item.id, item.artKey) { mutableStateOf(false) }
+    val artState = if (item.visited) InkState.INKED else InkState.GHOST
+    val resultTag = "explore-result-${item.id}" + if (artReady) "-art-ready-${artState.name.lowercase()}" else ""
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp)
-            .testTag("explore-result-${item.id}"),
+            .testTag(resultTag),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (item.unescoKind != null) {
+            CollectionArtwork(item.artKey, item.attractionCategory, item.unescoKind, item.visited,
+                fallbackCategory = item.unescoKind.emblem(), onPublishedArt = { artReady = it })
+        } else if (item.artKey != null) {
             PlaceArt(item.artKey, CollectibleCategory.fromPlaceCode(item.attractionCategory),
-                if (item.visited) InkState.INKED else InkState.GHOST, 48.dp)
+                artState, 48.dp,
+                onArtReady = { artReady = it },
+                missingArt = {
+                    item.emblem?.let { emblem ->
+                        CollectibleEmblem(category = emblem, tint = tint, modifier = Modifier.size(20.dp))
+                    }
+                })
         } else item.emblem?.let { emblem ->
             CollectibleEmblem(category = emblem, tint = tint, modifier = Modifier.size(20.dp))
         }
@@ -548,22 +594,21 @@ internal fun OmniSearchResultRow(
                 text = item.title,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            item.unescoKind?.let {
-                UnescoKindLabel(it)
-                UnescoAttractionMetadata(item.attractionCategory, item.worldSetCodes)
-            }
+            item.unescoKind?.let { UnescoKindLabel(it) }
+            // The official classification already identifies heritage; don't repeat the search filter.
+            // Full taxonomy and cross-listed sets remain available in the entity detail.
             val meta = listOfNotNull(
-                strings.text(item.category.labelKey()),
+                strings.text(item.category.labelKey()).takeIf { item.unescoKind == null },
                 item.subtitle
             ).joinToString(" · ")
-            Text(
+            if (meta.isNotBlank()) Text(
                 text = meta,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }

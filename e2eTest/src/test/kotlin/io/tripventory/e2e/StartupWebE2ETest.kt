@@ -1,0 +1,58 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
+import com.microsoft.playwright.options.WaitForSelectorState
+import com.microsoft.playwright.options.WaitUntilState
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+@Tag("smoke")
+class StartupWebE2ETest : WebE2ESupport() {
+    @Test
+    fun `branded startup remains visible until real app is ready`() = withFailureArtifact {
+        // Hold the real script request while capturing the actual initial HTML.
+        // No artificial sleep, no mocked application, and resume the same request.
+        var pending: Route? = null
+        page.route("**/composeApp.js") { pending = it }
+        page.navigate(webBaseUrl, Page.NavigateOptions().setWaitUntil(WaitUntilState.COMMIT))
+        page.waitForCondition { pending != null }
+        val shell = page.locator("#tripventory-startup")
+        shell.waitFor()
+        captureEvidence("web-startup-wide")
+        if (evidenceRequested("web-startup-phone")) {
+            val viewport = requireNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            captureEvidence("web-startup-phone")
+            page.setViewportSize(viewport.width, viewport.height)
+        }
+        checkNotNull(pending).resume()
+        page.unroute("**/composeApp.js")
+        shell.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        page.getByText("Your travel in numbers").waitFor()
+        page.locator("#navigation-flights").clickCompose()
+        page.locator("#flight-history-header").waitFor()
+        page.locator("#open-flight-editor").clickCompose()
+        page.locator("#origin-airport-field").waitFor()
+    }
+
+    @Test
+    fun `startup failure explains the error and reload recovers`() = withFailureArtifact {
+        // Inject the same failure event used by the real bootstrap; do not
+        // generate an unrelated console or API error in the smoke suite.
+        page.route("**/composeApp.js") { route ->
+            route.fulfill(Route.FulfillOptions()
+                .setContentType("application/javascript")
+                .setBody("window.dispatchEvent(new Event('tripventory-startup-failed'));"))
+        }
+        page.navigate(webBaseUrl)
+        page.getByText("Could not start Tripventory.").waitFor()
+        val retry = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("Reload"))
+        retry.waitFor()
+        captureEvidence("web-startup-error")
+        page.unroute("**/composeApp.js")
+        retry.click()
+        page.locator("#tripventory-startup").waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        page.getByText("Your travel in numbers").waitFor()
+    }
+}

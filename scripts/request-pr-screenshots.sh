@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Trusted metadata controller; no checkout or execution of PR code.
+# Trusted metadata controller; never checks out or executes PR code.
 set -euo pipefail
 repo="$GITHUB_REPOSITORY"
 pr="$PR"
@@ -7,12 +7,14 @@ pr="$PR"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 output() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
 gh api "repos/$repo/pulls/$pr" > "$work/pr.json"
-if ! jq -e --arg repo "$repo" '.state == "open" and .head.repo.full_name == $repo' "$work/pr.json" >/dev/null; then exit 0; fi
+if ! jq -e --arg repo "$repo" --arg branch "$DEFAULT_BRANCH" '.state == "open" and .head.repo.full_name == $repo and .base.ref == $branch' "$work/pr.json" >/dev/null; then exit 0; fi
 head="$(jq -er .head.sha "$work/pr.json")"
-base="$(jq -er .base.sha "$work/pr.json")"
+[[ "$head" =~ ^[0-9a-f]{40}$ ]]
 jq -r '.body // ""' "$work/pr.json" > "$work/body"
 action="$(jq -r .action "$GITHUB_EVENT_PATH")"
-if [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
+if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+  action=manual
+elif [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
   actor="$(jq -er .comment.user.login "$GITHUB_EVENT_PATH")"
   [[ "$actor" =~ ^[A-Za-z0-9-]+$ ]] || exit 0
   permission="$(gh api "repos/$repo/collaborators/$actor/permission" --jq .permission)"
@@ -20,58 +22,69 @@ if [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
   command="$(jq -er .comment.body "$GITHUB_EVENT_PATH")"
   case "$command" in
     /screenshots) ;;
-    "/screenshots "*)
-      spec="${command#/screenshots }"
-      python3 scripts/pr-screenshots.py set-body --body "$work/body" --spec "$spec" > "$work/new-body"
-      ;;
+    "/screenshots "*) spec="${command#/screenshots }" ;;
     *) exit 0 ;;
   esac
 elif [[ "$action" == edited ]]; then
   jq -r '.changes.body.from // ""' "$GITHUB_EVENT_PATH" > "$work/old-body"
   jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$work/event-body"
-  old="$(python3 scripts/pr-screenshots.py field --body "$work/old-body" || true)"
-  new="$(python3 scripts/pr-screenshots.py field --body "$work/body")"
-  event_spec="$(python3 scripts/pr-screenshots.py field --body "$work/event-body")"
+  old="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/old-body" || true)"
+  new="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/body")"
+  event_spec="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/event-body")"
   [[ "$old" != "$new" && "$event_spec" == "$new" ]] || exit 0
-elif [[ "$action" != synchronize ]]; then
+elif [[ "$action" != synchronize && "$action" != opened && "$action" != reopened ]]; then
   exit 0
 fi
-# Non-qualifying edits never contend for the shared comment lock.
 if [[ "${1:-}" == inspect ]]; then output needed true; exit 0; fi
-if [[ -f "$work/new-body" ]]; then
-  # Read the current body again before changing only the selector.
-  gh api "repos/$repo/pulls/$pr" --jq '.body // ""' > "$work/body"
-  python3 scripts/pr-screenshots.py set-body --body "$work/body" --spec "$spec" > "$work/new-body"
+if [[ -v spec ]]; then
+  python3 scripts/pr-screenshots.py set-body --body "$work/body" --spec "$spec" --repo "$repo" --revision "$head" > "$work/new-body"
+  # Avoid overwriting a concurrent PR body edit or requesting an obsolete head.
+  gh api "repos/$repo/pulls/$pr" > "$work/current.json"
+  jq -e --arg h "$head" --slurpfile original "$work/pr.json" '.state == "open" and .head.sha == $h and (.body // "") == ($original[0].body // "")' "$work/current.json" >/dev/null || exit 0
   gh api -X PATCH "repos/$repo/pulls/$pr" -f body="$(cat "$work/new-body")" >/dev/null
 fi
-# Resolve the live merge revision, not the historical workflow event.
-gh api "repos/$repo/pulls/$pr" > "$work/current.json"
-if ! jq -e --arg h "$head" --arg b "$base" --arg repo "$repo" '.state == "open" and .head.sha == $h and .base.sha == $b and .head.repo.full_name == $repo' "$work/current.json" >/dev/null; then exit 0; fi
-revision="$(jq -r '.merge_commit_sha // ""' "$work/current.json")"
-existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0] // empty')"
-if [[ "$action" == synchronize ]]; then
-  # Current CI owns generation. Never hide evidence already published for this exact merge.
-  [[ -n "$existing" ]] || exit 0
-  if [[ -n "$revision" ]] && jq -e --arg rev "$revision" --arg base "$base" '.body | contains("Base: " + $base + " · Tested revision: " + $rev)' <<<"$existing" >/dev/null; then exit 0; fi
+dir="$RUNNER_TEMP/pr-head-plan"
+mkdir -p "$dir"
+rc=0
+views="$(python3 scripts/pr-screenshots.py head-plan --repo "$repo" --pr "$pr" --head "$head" --dir "$dir")" || rc=$?
+[[ "$rc" != 3 ]] || exit 0
+[[ "$rc" == 0 ]] || exit "$rc"
+output count "$(jq -er '.views | length' "$dir/plan.json")"
+existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")) )][0] // empty')"
+if [[ -z "$views" && -z "$existing" ]] && [[ "$(jq '.unmapped | length' "$dir/plan.json")" == 0 ]]; then exit 0; fi
+key="$(jq -er .key "$dir/plan.json")"
+# Selection identity excludes optional execution acceleration, never HEAD or
+# requested views. The full plan key/digest still guard the render reservation.
+selection_key="$(jq -cS 'del(.key, .merge)' "$dir/plan.json" | sha256sum | cut -d' ' -f1)"
+[[ "$selection_key" =~ ^[0-9a-f]{64}$ ]]
+# Preserve only evidence for the same immutable HEAD and visual selection.
+# A changed optional merge candidate must not discard previous images.
+refresh_marker='<!-- pr-screenshot-refresh -->'
+pending="<!-- pr-evidence -->"$'\n'"### UI evidence · PR #$pr · $head"$'\n'"<!-- pr-screenshot-selection: $selection_key -->"$'\n'"<!-- pr-screenshot-target: $key -->"$'\n'"<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"
+if [[ -n "$existing" ]]; then
+  previous="$(jq -er .body <<<"$existing")"
+  previous="${previous%%$'\n'$refresh_marker*}"
+  if [[ "$previous" == *"### UI evidence · PR #$pr · $head"$'\n'* &&
+        ( "$previous" == *"<!-- pr-screenshot-selection: $selection_key -->"* ||
+          ( "$previous" != *"<!-- pr-screenshot-selection: "* && "$previous" == *"<!-- pr-screenshot-target: $key -->"* ) ) &&
+        "$previous" == *$'\n'"!["* ]]; then
+    # Retain original source and image links, but replace reservation markers.
+    pending="$(sed -E '/^<!-- pr-screenshot-(run|target|selection): /d; s/^\*\*Status: Published\*\*$/\*\*Previous evidence: Published\*\*/' <<<"$previous")"
+    pending+=$'\n'"<!-- pr-screenshot-selection: $selection_key -->"$'\n'"<!-- pr-screenshot-target: $key -->"$'\n'"<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"
+  fi
 fi
-pending="<!-- pr-evidence -->"$'\n'"### UI evidence · PR #$pr · $head"$'\n'"Base: $base · Current screenshots pending. Previous captures are not evidence for this request."
+pending+=$'\n'"$refresh_marker"$'\n'"**Status: Pending** · Screenshot refresh pending. [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID). Retained images, if any, are from a previous successful capture of this HEAD and visual selection; its source revision is shown above."
 if [[ -n "$existing" ]]; then
   gh api -X PATCH "repos/$repo/issues/comments/$(jq -er .id <<<"$existing")" -f body="$pending" >/dev/null
-elif [[ "$action" != synchronize ]]; then
+else
   gh api -X POST "repos/$repo/issues/$pr/comments" -f body="$pending" >/dev/null
 fi
-[[ "$action" != synchronize ]] || exit 0
-# GitHub may still be calculating the merge commit. Resolve only the current head/base pair.
-for attempt in $(seq 1 10); do
-  gh api "repos/$repo/pulls/$pr" > "$work/current.json"
-  jq -e --arg h "$head" --arg b "$base" '.state == "open" and .head.sha == $h and .base.sha == $b' "$work/current.json" >/dev/null || exit 0
-  revision="$(jq -r '.merge_commit_sha // ""' "$work/current.json")"
-  if [[ "$revision" =~ ^[0-9a-f]{40}$ ]] && jq -e '.mergeable == true' "$work/current.json" >/dev/null; then break; fi
-  revision=""
-  sleep 2
-done
-[[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo "No mergeable current revision; resolve PR conflicts first." >&2; exit 1; }
 output head "$head"
-output base "$base"
-output revision "$revision"
+output digest "$(sha256sum "$dir/plan.json" | cut -d' ' -f1)"
 output refresh true
+if [[ -n "$views" ]]; then output capture true; fi
+if jq -e '.merge != null' "$dir/plan.json" >/dev/null; then
+  output merge_revision "$(jq -er .merge.revision "$dir/plan.json")"
+  output merge_base "$(jq -er .merge.base "$dir/plan.json")"
+  output bundle_run "$(jq -er .merge.run "$dir/plan.json")"
+fi

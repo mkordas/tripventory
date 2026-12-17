@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "direction": "Concept #3",
+  "approval": {
+    "pullRequest": 249,
+    "relatedPullRequest": 243,
+    "mergeCommit": "f07bd49a4cdba4cad806983b68f3fff9ac5382ba"
+  },
+  "artwork": [
+    {
+      "canonicalKey": "sight-eiffel-tower",
+      "packKey": "sight-eiffel-tower",
+      "aliases": [],
+      "svgGitBlob": "c3463d223d21c3cc9a1ca0b9676b9a5ae018dd57"
+    },
+    {
+      "canonicalKey": "sight-matterhorn",
+      "packKey": "sight-matterhorn",
+      "aliases": [],
+      "svgGitBlob": "93ad051b07c1a7e05ac00c5993cdae576a28ccb0"
+    },
+    {
+      "canonicalKey": "sight-taj-mahal",
+      "packKey": "unesco-0252",
+      "aliases": ["unesco-0252", "unesco-252"],
+      "svgGitBlob": "3514195be735ea69c3ae404ecedfdf3d67106d56"
+    }
+  ],
+  "packGitBlobs": {
+    "places-00.bin": "34dfe683287fd0611510aebbf1d5325ba35825e4",
+    "places-index.bin": "6cf0842b13649e583a6ca4f6c6282bd8c5f6d825"
+  }
+}

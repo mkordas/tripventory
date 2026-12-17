@@ -43,8 +43,9 @@ class CollectionController(private val collections: CollectionService, private v
         @RequestParam filter: String,
         @RequestParam(required = false) cursor: String?,
         @RequestParam(required = false) limit: Int?,
+        @RequestParam(required = false) q: String?,
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
-    ) = collections.pagedMembers(currentUser.requireUserId(), collectionId, filter, cursor, limit, acceptLanguage ?: "en")
+    ) = collections.pagedMembers(currentUser.requireUserId(), collectionId, filter, cursor, limit, acceptLanguage ?: "en", q)
 
     /** Progress for up to 100 system sets; omit `collectionIds` to get every set the user has touched. */
     @PostMapping("/progress")

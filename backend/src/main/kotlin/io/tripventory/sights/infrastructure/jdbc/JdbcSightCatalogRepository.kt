@@ -6,6 +6,7 @@ import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.geography.unesco.UnescoEditionMember
 import io.tripventory.geography.unesco.validateUnescoEdition
 import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.domain.UnescoPinCategory
 import io.tripventory.geography.infrastructure.jdbc.attractionCountryRarity
 import io.tripventory.geography.infrastructure.jdbc.attractionCountryRaritySql
 import io.tripventory.shared.domain.PlaceRarity
@@ -112,7 +113,9 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
         """SELECT entry.id AS catalog_entry_id,
                   entry.geo_entity_id,
                   entry.rank,
+                  entry.slug AS curated_slug,
                   entry.category_code,
+                  ge.canonical_name,
                   ${placeArtKeySql("entry.geo_entity_id", "pd.unesco_ref")} AS illustration_asset_key,
                   ARRAY(SELECT DISTINCT sc.collection_code FROM sight_catalog_entry other
                         JOIN sight_collection sc ON sc.id = other.collection_id
@@ -204,7 +207,11 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
                 componentCount = rs.getInt("component_count"),
                 unescoKind = rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name },
                 worldSetCodes = (rs.getArray("world_set_codes").array as Array<*>).map { it.toString() },
-                unescoRef = rs.getString("unesco_ref")
+                unescoRef = rs.getString("unesco_ref"),
+                thumbnailCategoryCode = UnescoPinCategory.collectionHint(rs.getString("category_code"), rs.getString("canonical_name")),
+                relatedUnescoRefs = unesco.relatedRefs(rs.getString("curated_slug")),
+                relatedUnescoKind = unesco.relatedKind(rs.getString("curated_slug"))?.name,
+                relatedUnescoLabels = unesco.relatedLabels(rs.getString("curated_slug"), language.baseTag)
             )
         },
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,
@@ -221,7 +228,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
              WHERE visit.user_id = ? AND visit.geo_entity_id = entry.geo_entity_id
                AND (visit.activity_id IS NULL OR (a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'))
         ) OR EXISTS (
-            SELECT 1 FROM attraction_achievement_confirmation confirmation
+            SELECT 1 FROM effective_attraction_achievement_confirmation confirmation
              WHERE confirmation.user_id = ? AND confirmation.parent_geo_entity_id = entry.geo_entity_id
                AND confirmation.revoked_at IS NULL
         )
@@ -357,17 +364,8 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
             "UPDATE standalone_sight SET active = FALSE WHERE active AND NOT (geo_entity_id = ANY(?::uuid[]))",
             activeIds
         )
-        // Withdrawal from this catalogue is not physical closure. Keep historical
-        // places searchable and retain their last reviewed geography and copy.
-        // Another active set or UNESCO identity still owns active publication.
-        jdbc.update(
-            """UPDATE geo_entity e SET lifecycle_status = 'HISTORICAL', updated_at = now()
-                 WHERE e.lifecycle_status = 'ACTIVE'
-                   AND EXISTS (SELECT 1 FROM standalone_sight s WHERE s.geo_entity_id = e.id AND NOT s.active)
-                   AND NOT EXISTS (SELECT 1 FROM sight_catalog_entry c WHERE c.geo_entity_id = e.id AND c.active)
-                   AND NOT EXISTS (SELECT 1 FROM place_detail p WHERE p.geo_entity_id = e.id AND p.unesco_ref IS NOT NULL)
-                   AND NOT EXISTS (SELECT 1 FROM geo_entity_external_id x WHERE x.geo_entity_id = e.id AND x.source_code = 'UNESCO_WHC')""".trimIndent()
-        )
+        // Editorial withdrawal is not a physical lifecycle event. Keep the
+        // canonical place and its history; map eligibility uses publication below.
         entries.forEach { entry ->
             // Reject a split external identity rather than transferring existing visit history.
             val holders = jdbc.query(
@@ -375,7 +373,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
                 { rs, _ -> rs.getObject(1, UUID::class.java) }, entry.slug
             )
             require(holders.all { it == entry.geoEntityId }) { "Unexpected canonical owner for ${entry.slug}" }
-            upsertPlace(entry)
+            upsertPlace(entry, preserveLifecycle = true)
             jdbc.update(
                 """INSERT INTO standalone_sight(geo_entity_id, active) VALUES (?, TRUE)
                    ON CONFLICT (geo_entity_id) DO UPDATE SET active = TRUE""".trimIndent(),
@@ -392,7 +390,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
         }
     }
 
-    private fun upsertPlace(entry: CuratedSightDefinition) {
+    private fun upsertPlace(entry: CuratedSightDefinition, preserveLifecycle: Boolean = false) {
         val entityId = entry.geoEntityId
         val canonicalName = entry.localizedNames["en"] ?: entry.slug
 
@@ -401,9 +399,9 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
                VALUES (?, 'ATTRACTION', ?, 'ACTIVE')
                ON CONFLICT (id) DO UPDATE SET
                  canonical_name = EXCLUDED.canonical_name,
-                 lifecycle_status = 'ACTIVE',
+                 lifecycle_status = CASE WHEN ? THEN geo_entity.lifecycle_status ELSE 'ACTIVE' END,
                  updated_at = now()""".trimIndent(),
-            entityId, canonicalName
+            entityId, canonicalName, preserveLifecycle
         )
 
         // Shared-place facts are validated for cross-set consistency by CuratedSightCatalogLoader; unknown elevation stays NULL.

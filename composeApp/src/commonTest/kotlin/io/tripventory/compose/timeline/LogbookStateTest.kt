@@ -31,6 +31,15 @@ class LogbookStateTest {
     }
 
     @Test
+    fun `flight route decoration preserves direction and falls back for unknown titles`() {
+        assertEquals("KRK" to "FRA", logbookFlightCodes("KRK → FRA"))
+        assertEquals("FRA" to "KRK", logbookFlightCodes("FRA → KRK"))
+        assertEquals("N/A" to "KRK", logbookFlightCodes("N/A → KRK"))
+        assertNull(logbookFlightCodes("Unknown route"))
+        assertNull(logbookFlightCodes("KRK → FRA → LHR"))
+    }
+
+    @Test
     fun `rows open their own record and never guess a missing trip id`() {
         val flight = LogbookEntryDto(activityId = "f1", kind = "FLIGHT", title = "WAW → LHR")
         val trip = LogbookEntryDto(activityId = "a1", kind = "TRIP", title = "Alps", targetId = "t1")

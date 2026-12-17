@@ -157,7 +157,7 @@ class SightCatalogIntegrationTest {
         val polishIguazu = (0 until polishItems.size())
             .map { polishItems.get(it) }
             .first { it.path("geoEntityId").asString() == iguazu.geoEntityId.toString() }
-        assertEquals("Wodospady Iguazu", polishIguazu.path("name").asString())
+        assertEquals("Wodospady Iguazú", polishIguazu.path("name").asString())
         assertEquals("Argentyna, Brazylia", polishIguazu.path("countryName").asString())
 
         // Soft-deleting the underlying activity must remove the sight from visited progress.

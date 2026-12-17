@@ -116,7 +116,7 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
             Card(
                 Modifier.fillMaxWidth().testTag("achievement-toast"),
                 shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer)
             ) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(

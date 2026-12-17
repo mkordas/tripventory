@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
-import com.microsoft.playwright.Page
+import com.microsoft.playwright.Locator
+import java.util.regex.Pattern
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -10,26 +11,337 @@ import org.junit.jupiter.api.Assertions.assertTrue
 class UnescoWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `curated collection shows bounded read only member rows`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        val toggle = page.locator("#world-set-toggle-unesco-heritage")
+        toggle.clickCompose()
+        val unescoRows = page.locator("[id^=world-set-member-unesco-heritage-]")
+        val iconRows = page.locator("[id^=world-set-member-unesco-sights-]")
+        assertThat(unescoRows).hasCount(30)
+        unescoRows.nth(2).scrollComposeIntoView()
+        captureEvidence("collections-unesco-wide")
+        page.setViewportSize(390, 844)
+        assertThat(unescoRows).hasCount(30)
+        unescoRows.nth(5).scrollComposeIntoView()
+        captureEvidence("collections-unesco-phone")
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        val firstUnesco = requireNotNull(unescoRows.first().getAttribute("id"))
+        page.locator("#world-set-more-unesco-heritage").clickCompose()
+        assertThat(unescoRows).hasCount(30)
+        assertThat(unescoRows.first()).not().hasAttribute("id", firstUnesco)
+        page.locator("#world-set-more-unesco-heritage").scrollComposeIntoView()
+        captureEvidence("collections-pagination-phone")
+        page.locator("#world-set-previous-unesco-heritage").clickCompose()
+        assertThat(unescoRows.first()).hasAttribute("id", firstUnesco)
+        toggle.clickCompose()
+        assertThat(unescoRows).hasCount(0)
+
+        // The three published pilot illustrations are all reachable through canonical World Icons.
+        page.setViewportSize(1440, 1000)
+        val worldIcons = page.locator("#world-set-toggle-unesco-sights")
+        worldIcons.clickCompose()
+        assertThat(iconRows).hasCount(30)
+        assertThat(page.locator("[id^=related-unesco-438-world-unesco-sights-]")).containsText("UNESCO")
+        assertThat(page.locator("[id^=related-unesco-303-355-world-unesco-sights-]")).containsText("UNESCO · 2")
+        for (name in listOf("Taj Mahal", "Matterhorn", "Eiffel Tower")) {
+            val row = iconRows.filter(Locator.FilterOptions().setHasText(name))
+            assertThat(row).hasCount(1)
+            assertThat(row).hasAttribute("id", Pattern.compile("world-set-member-unesco-sights-.*-published"))
+        }
+        iconRows.filter(Locator.FilterOptions().setHasText("Eiffel Tower")).first().scrollComposeIntoView()
+        captureEvidence("collections-world-icons-wide")
+        val heritageTrigger = page.locator("[id^=related-unesco-303-355-world-unesco-sights-]")
+        val heritageDetails = page.locator("[id^=related-unesco-details-world-unesco-sights-]")
+        val fallsRow = iconRows.filter(Locator.FilterOptions().setHasText("Iguazú Falls"))
+        val rowHeight = requireNotNull(fallsRow.boundingBox()).height
+        val triggerBounds = requireNotNull(heritageTrigger.boundingBox())
+        val memberBounds = requireNotNull(fallsRow.boundingBox())
+        assertTrue(triggerBounds.height >= 48.0 && triggerBounds.width >= 48.0, "UNESCO action must have a 48 dp touch target")
+        assertTrue(memberBounds.x + memberBounds.width <= triggerBounds.x + 1.0,
+            "UNESCO action must be a separate target beside the navigation row")
+        heritageTrigger.clickCompose()
+        assertThat(heritageDetails).containsText("Related UNESCO properties")
+        assertThat(heritageDetails).containsText("UNESCO · Natural")
+        assertThat(heritageDetails).containsText("UNESCO #303")
+        assertThat(heritageDetails).containsText("Iguazu National Park · Argentina")
+        assertThat(heritageDetails).containsText("UNESCO #355")
+        assertThat(heritageDetails).containsText("Iguaçu National Park · Brazil")
+        assertThat(heritageDetails).containsText("does not automatically count")
+        assertTrue(kotlin.math.abs(requireNotNull(fallsRow.boundingBox()).height - rowHeight) <= 1.0,
+            "The disclosure must not stretch the adjacent desktop card")
+        heritageDetails.scrollComposeIntoView()
+        captureEvidence("collections-related-unesco-wide")
+        heritageDetails.locator("[id^=related-unesco-done-]").clickCompose()
+        assertThat(heritageDetails).hasCount(0)
+        assertThat(iconRows).hasCount(30)
+        // The trigger remains mounted and can also collapse the inline disclosure.
+        heritageTrigger.clickCompose()
+        assertThat(heritageDetails).hasCount(1)
+        heritageTrigger.clickCompose()
+        assertThat(heritageDetails).hasCount(0)
+        page.setViewportSize(390, 844)
+        // The phone layout has one member per row, rather than the desktop two-column grid.
+        page.waitForCondition({
+            val first = iconRows.nth(0).boundingBox()
+            val second = iconRows.nth(1).boundingBox()
+            first != null && second != null && kotlin.math.abs(first.x - second.x) < 1.0 && second.y > first.y
+        })
+        heritageTrigger.clickCompose(bottomInset = 112.0)
+        val phoneTrigger = requireNotNull(heritageTrigger.boundingBox())
+        assertTrue(phoneTrigger.height >= 48.0 && phoneTrigger.width >= 48.0)
+        assertThat(heritageDetails).containsText("Iguaçu National Park · Brazil")
+        heritageDetails.scrollComposeIntoView(bottomInset = 112.0)
+        captureEvidence("collections-related-unesco-phone")
+        heritageDetails.locator("[id^=related-unesco-done-]").clickCompose(bottomInset = 112.0)
+        assertThat(heritageDetails).hasCount(0)
+        assertThat(iconRows).hasCount(30)
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        page.setViewportSize(1440, 1000)
+        worldIcons.clickCompose()
+        assertThat(iconRows).hasCount(0)
+        page.setViewportSize(390, 844)
+        // Start the independent collection-selection flow with settled phone layout.
+        // Do not carry the scroll offset from the previously expanded desktop world set.
+        page.reload()
+        page.locator("#world-set-toggle-unesco-heritage").waitFor()
+        val capture = page.locator("#global-quick-capture")
+        assertThat(capture).hasCount(1)
+        assertThat(capture).hasText("Add")
+        val captureBounds = requireNotNull(capture.boundingBox())
+        assertTrue(captureBounds.height >= 48.0 && captureBounds.width <= 128.0,
+            "The phone header should expose a compact, single-line add action")
+        if (evidenceRequested("collections-explore-header-phone")) {
+            capture.scrollComposeIntoView(bottomInset = 112.0)
+            captureEvidence("collections-explore-header-phone")
+        }
+
+        val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
+        parks.waitFor()
+        assertThat(page.locator("#collection-select-WORLD_UNESCO")).hasCount(0)
+        assertThat(page.locator("#collection-select-WORLD_ICONS_250")).hasCount(0)
+        parks.clickCompose(bottomInset = 112.0)
+        assertThat(page.locator("#collection-picker")).containsText("National Parks")
+        val rows = page.locator("[id^=collection-member-row-]")
+        assertThat(rows).hasCount(30)
+        assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest")).first()).containsText("UNESCO · Natural")
+        assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest")).first()).containsText("Poland")
+        assertThat(page.locator("#collection-place-search")).hasCount(0)
+        assertThat(page.locator("#collection-edit-members")).hasCount(0)
+        assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
+        rows.nth(2).scrollComposeIntoView(bottomInset = 112.0)
+        captureEvidence("collections-members-phone")
+        page.setViewportSize(1440, 1000)
+        page.locator("#collection-picker").scrollComposeIntoView()
+        captureEvidence("collections-members-wide")
+        val firstPark = requireNotNull(rows.first().getAttribute("id"))
+        page.locator("#collection-more-members").clickCompose()
+        assertThat(rows).hasCount(2)
+        page.locator("#collection-previous-members").clickCompose()
+        assertThat(rows).hasCount(30)
+        assertThat(rows.first()).hasAttribute("id", firstPark)
+        assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
+        page.fillCompose("Search a city, attraction or place", "Yellowstone", testTagOverride = "collection-filter-members")
+        assertThat(rows).hasCount(1)
+        assertThat(rows.first()).containsText("Yellowstone")
+        rows.first().clickCompose()
+        page.locator("#entity-page").waitFor()
+        assertThat(page.locator("#entity-card")).containsText("Yellowstone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        page.locator("#collection-select-WORLD_NATIONAL_PARKS").clickCompose()
+        val rows = page.locator("[id^=collection-member-row-]")
+        assertThat(rows).hasCount(30)
+        val firstPark = requireNotNull(rows.first().getAttribute("id"))
+        var rejected = false
+        var restarted = false
+        page.route(Pattern.compile(".*/api/v1/collections/[^/]+/members[?].*")) { route ->
+            val url = route.request().url()
+            if (!rejected && url.contains("cursor=")) {
+                rejected = true
+                route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
+                    .setStatus(400).setContentType("application/problem+json")
+                    .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                    .setBody("""{"status":400,"code":"bad_request","detail":"Bad request","reason":"cursor is stale: the collection changed, restart from the first page"}"""))
+            } else {
+                if (rejected && !url.contains("cursor=")) restarted = true
+                route.resume()
+            }
+        }
+        page.locator("#collection-more-members").clickCompose()
+        page.waitForCondition { restarted }
+        assertThat(rows).hasCount(30)
+        assertThat(rows.first()).hasAttribute("id", firstPark)
+        // The rejected request is deliberate; do not hide any other browser errors.
+        consoleErrors.removeAll { it.contains("400") && it.contains("Failed to load resource") }
+        page.locator("#collection-more-members").clickCompose()
+        assertThat(rows).hasCount(2)
+        page.locator("#collection-previous-members").clickCompose()
+        assertThat(rows.first()).hasAttribute("id", firstPark)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `collected world icon retains published art and contributes to progress`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        val toggle = page.locator("#world-set-toggle-unesco-sights")
+        toggle.clickCompose()
+        val taj = page.locator("[id^=world-set-member-unesco-sights-]")
+            .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
+        assertThat(taj).hasCount(1, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
+        assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
+        taj.clickCompose()
+        page.locator("#entity-page").waitFor()
+        assertThat(page.locator("#entity-name")).containsText("Taj Mahal")
+        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+        page.navigate("$webBaseUrl/#/explore/collections")
+        toggle.clickCompose()
+        assertThat(page.locator("#world-set-progress-unesco-sights")).containsText("1 / 250")
+        assertThat(page.locator("[id^=world-set-member-unesco-sights-]")).hasCount(30,
+            com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
+        assertThat(taj).hasCount(1)
+        assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
+        taj.scrollComposeIntoView()
+        captureEvidence("collections-visited-wide")
+        page.setViewportSize(390, 844)
+        // Capture the complete visited tile clear of fixed bottom navigation.
+        taj.scrollComposeIntoView(bottomInset = 112.0)
+        captureEvidence("collections-visited-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `personal collection only exposes removal in edit mode`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        // Wait for the loaded catalogue and featured set before interacting with the canvas.
+        page.locator("#world-set-toggle-unesco-heritage").waitFor()
+        page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
+        page.locator("#collection-new-toggle").clickCompose()
+        page.locator("#collection-name").waitFor()
+        page.fillCompose("New collection", "Collection UI regression")
+        page.locator("#collection-create").clickCompose()
+        assertThat(page.locator("#collection-place-search")).isEnabled()
+        page.fillCompose("Add a place", "Tower of London")
+        val option = page.locator("[id^=collection-add-]")
+            .filter(Locator.FilterOptions().setHasText("Tower of London")).first()
+        option.clickComposeAndDismiss()
+        val rows = page.locator("[id^=collection-member-row-]")
+        assertThat(rows).hasCount(1)
+        val removes = page.locator("[id^=collection-remove-]")
+        assertThat(removes).hasCount(0)
+        page.locator("#collection-edit-members").clickCompose()
+        assertThat(removes).hasCount(1)
+        assertThat(page.locator("#collection-edit-members")).containsText("Done")
+        removes.first().scrollComposeIntoView()
+        captureEvidence("collections-personal-edit-wide")
+        page.setViewportSize(390, 844)
+        // Enter edit mode again from a fresh phone layout. Resizing a deeply scrolled
+        // desktop hub can leave the Compose canvas and semantic overlay on different frames.
+        page.reload()
+        assertThat(page.locator("#collection-picker")).containsText("Collection UI regression")
+        assertThat(rows).hasCount(1)
+        assertThat(removes).hasCount(0)
+        page.locator("#collection-edit-members").clickCompose(bottomInset = 112.0)
+        assertThat(removes).hasCount(1)
+        assertThat(page.locator("#collection-edit-members")).containsText("Done")
+        // Keep both the evidence and pointer target above fixed bottom navigation.
+        removes.first().scrollComposeIntoView(bottomInset = 112.0)
+        captureEvidence("collections-personal-edit-phone")
+        val removed = page.waitForResponse(
+            { it.url().contains("/api/v1/collections/") && it.url().contains("/members/") &&
+                it.request().method() == "DELETE" },
+            { removes.first().clickCompose(bottomInset = 112.0) }
+        )
+        assertTrue(removed.ok(), "Removing the member must succeed on the server")
+        assertThat(rows).hasCount(0)
+        assertTrue(page.url().endsWith("#/explore/collections"), "Removing a member must not navigate away")
+        val membersAfterReload = page.waitForResponse(
+            { it.url().contains("/api/v1/collections/") && it.url().contains("/members?") &&
+                it.url().contains("filter=ALL") && it.request().method() == "GET" },
+            { page.reload() }
+        )
+        assertTrue(membersAfterReload.ok())
+        assertTrue(Regex("\"items\"\\s*:\\s*\\[\\s*]").containsMatchIn(membersAfterReload.text()))
+        page.locator("#collection-place-search").waitFor()
+        assertThat(rows).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `UNESCO category progress opens the matching Explore filter and captures responsive UI`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
         val mixed = page.locator("#unesco-filter-mixed")
+        val toggle = page.locator("#world-set-toggle-unesco-heritage")
+        toggle.waitFor()
+        assertThat(mixed).hasCount(0)
+        val card = page.locator("#world-set-unesco-heritage")
+        if (evidenceRequested("unesco-summary-wide")) {
+            card.scrollComposeIntoView()
+            captureEvidence("unesco-summary-wide")
+        }
+        if (evidenceRequested("unesco-summary-phone") || evidenceRequested("unesco-expanded-phone")) {
+            val wide = checkNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            card.scrollComposeIntoView(bottomInset = 160.0)
+            captureEvidence("unesco-summary-phone")
+            toggle.clickComposeInMainList()
+            mixed.waitFor()
+            mixed.scrollComposeIntoView(bottomInset = 160.0)
+            captureEvidence("unesco-expanded-phone")
+            page.setViewportSize(wide.width, wide.height)
+        } else {
+            toggle.clickComposeInMainList()
+        }
         mixed.waitFor()
         mixed.scrollComposeIntoView()
         captureEvidence("unesco-collection-desktop")
         mixed.clickCompose()
         page.locator("#unesco-browse-explore").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore") }
         val mixedChip = page.locator("#unesco-kind-mixed")
         mixedChip.waitFor()
-        // Compose merges the label and title into one accessible result button.
-        val firstResult = page.locator("[id^=explore-result-]").first()
+        val mapPane = page.locator("#explore-sight-map")
+        val listPane = page.locator("#explore-place-list")
+        mapPane.waitFor()
+        listPane.waitFor()
+        page.waitForCondition {
+            val mapBox = mapPane.boundingBox()
+            val listBox = listPane.boundingBox()
+            mapBox != null && listBox != null && listBox.x > mapBox.x
+        }
+        val resultRows = page.locator("[id^=explore-result-]")
+        page.waitForCondition { resultRows.count() >= 2 }
+        val firstResult = resultRows.first()
         assertThat(firstResult).containsText("UNESCO · Mixed")
         mixedChip.scrollComposeIntoView()
         captureEvidence("unesco-filtered-desktop")
 
         page.setViewportSize(390, 844)
         mixedChip.scrollComposeIntoView()
+        page.waitForCondition {
+            val mapBox = mapPane.boundingBox()
+            val listBox = listPane.boundingBox()
+            mapBox != null && listBox != null && listBox.y > mapBox.y
+        }
         assertThat(firstResult).containsText("UNESCO · Mixed")
+        val listBox = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        val firstBox = checkNotNull(firstResult.boundingBox())
+        assertTrue(
+            firstBox.y >= listBox.y - 1.0 && firstBox.y + firstBox.height <= listBox.y + listBox.height + 1.0,
+            "First UNESCO filtered result must fit unclipped above mobile bottom navigation: first=$firstBox, list=$listBox"
+        )
         captureEvidence("unesco-filtered-mobile-dark")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+
+        page.locator("#unesco-kind-clear").clickCompose()
+        page.locator("#unesco-kind-clear").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
+        )
     }
 }

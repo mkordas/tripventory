@@ -4,20 +4,57 @@ set -euo pipefail
 dir="$(realpath "$1")"
 pr="$2"
 head="$3"
-revision="$4"
-base="$5"
+digest="$4"
+source_mode="${5:-head}"
 repo="$REPO"
-[[ "$pr" =~ ^[0-9]+$ && "$head" =~ ^[0-9a-f]{40}$ && "$revision" =~ ^[0-9a-f]{40}$ ]]
+[[ "$source_mode" == head || "$source_mode" == merge ]]
+[[ "$pr" =~ ^[0-9]+$ && "$head" =~ ^[0-9a-f]{40}$ && "$digest" =~ ^[0-9a-f]{64}$ ]]
+work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 check() {
-  local rc=0
-  python3 scripts/pr-screenshots.py check --repo "$repo" --pr "$pr" --head "$head" --base "$base" --revision "$revision" --dir "$dir" || rc=$?
+  local rc=0 current
+  python3 scripts/pr-screenshots.py head-check --repo "$repo" --pr "$pr" --head "$head" --digest "$digest" --dir "$dir" --source "$source_mode" "$@" || rc=$?
   if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot plan; not publishing."; exit 0; fi
   [[ "$rc" == 0 ]] || exit "$rc"
+  # A newer request for the same HEAD/selector may have a different frozen plan.
+  # Only the run currently reserved by the trusted controller may publish.
+  current="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -r '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0].body // empty')"
+  if [[ "$current" != *"<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"* ]]; then
+    echo "Obsolete screenshot request; a newer request superseded this run."
+    exit 0
+  fi
 }
+
+# A terminal failure receives only the trusted request plan, never partial
+# render artifacts. The same lock and current-plan checks guard status writes.
+if [[ "${SCREENSHOT_RENDER_SUCCEEDED:-false}" != true ]]; then
+  check --metadata-only
+  key="$(jq -er .key "$dir/plan.json")"
+  [[ "$key" =~ ^[0-9a-f]{16}$ ]]
+  existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")))][0] // empty')"
+  [[ -n "$existing" ]] || exit 0
+  previous="$(jq -er .body <<<"$existing")"
+  refresh_marker='<!-- pr-screenshot-refresh -->'
+  [[ "$previous" == *"<!-- pr-screenshot-target: $key -->"* &&
+     "$previous" == *"<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"* &&
+     "$previous" == *$'\n'"$refresh_marker"$'\n'"**Status: Pending**"* ]] || exit 0
+  body="${previous%%$'\n'$refresh_marker*}"
+  body+=$'\n'"$refresh_marker"$'\n'"**Status: Failed** · Screenshot refresh failed. [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID). No new evidence was published; retained images, if any, are from a previous successful capture of this HEAD and visual selection; its source revision is shown above. This is not visual approval."
+  check --metadata-only
+  gh api -X PATCH "repos/$repo/issues/comments/$(jq -er .id <<<"$existing")" -f body="$body" >/dev/null
+  echo "Render or publication failed; no partial evidence published."
+  exit 0
+fi
 check
 key="$(jq -er .key "$dir/plan.json")"
 [[ "$key" =~ ^[0-9a-f]{16}$ ]]
-prefix="PR-$pr/$head/$revision/$key"
+# Selection identity excludes optional execution acceleration, never HEAD or
+# requested views. The full plan key/digest still guard the render reservation.
+selection_key="$(jq -cS 'del(.key, .merge)' "$dir/plan.json" | sha256sum | cut -d' ' -f1)"
+[[ "$selection_key" =~ ^[0-9a-f]{64}$ ]]
+prefix="PR-$pr/$head/$key"
+revision="$head"
+if [[ "$source_mode" == merge ]]; then revision="$(jq -er .merge.revision "$dir/plan.json")"; fi
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
 marker='<!-- pr-evidence -->'
 comment_id() {
   gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -r \
@@ -35,19 +72,33 @@ comment() {
 }
 mapfile -t views < <(jq -r '.views[]' "$dir/plan.json")
 body="$marker"$'\n'"### UI evidence · PR #$pr · $head"$'\n'
-body+="Base: $base · Tested revision: $revision · Selection: $key · [CI run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'
+if [[ "$source_mode" == merge ]]; then
+  base="$(jq -er .merge.base "$dir/plan.json")"
+  bundle_run="$(jq -er .merge.run "$dir/plan.json")"
+  body+="Integrated preview: $revision · PR HEAD: $head · Base at capture: $base · [Reused CI bundle](https://github.com/$repo/actions/runs/$bundle_run)"$'\n'
+else
+  body+="Tested branch HEAD: $head"$'\n'
+fi
+body+="Selection: $key · [Screenshot run](https://github.com/$repo/actions/runs/$GITHUB_RUN_ID)"$'\n'
+body+="<!-- pr-screenshot-selection: $selection_key -->"$'\n'
+body+="<!-- pr-screenshot-target: $key -->"$'\n'
+body+="<!-- pr-screenshot-run: $GITHUB_RUN_ID -->"$'\n'
+if [[ "$source_mode" == merge ]]; then
+  body+="Integrated snapshot only; main may have advanced since capture. Integration CI remains authoritative."$'\n'
+else
+  body+="Branch preview only; integration CI separately tests the proposed merge."$'\n'
+fi
 if (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
   body+=$'\n'"**Visual coverage incomplete:** automatic mapping did not cover every changed UI path. Specify affected views or add a reusable scenario. This is not a design pass."$'\n'
 fi
 if ((${#views[@]} == 0)); then
   if [[ -n "$(comment_id)" ]] || (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
     check
-    comment "$body"$'\n'"No screenshots requested for this revision. This is not visual approval."
+    comment "$body"$'\n'"**Status: No screenshots** · No screenshots requested for this revision. This is not visual approval."
   fi
   exit 0
 fi
 gh auth setup-git
-work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 url="https://github.com/$repo.git"
 git init -q "$work/ev"
 git -C "$work/ev" remote add origin "$url"
@@ -65,12 +116,12 @@ for attempt in 1 2 3 4 5; do
   fi
   mkdir -p "$work/ev/$prefix"
   find "$work/ev/PR-$pr" -mindepth 1 -maxdepth 1 -type d ! -name "$head" -exec rm -rf {} +
-  find "$work/ev/PR-$pr/$head" -mindepth 1 -maxdepth 1 -type d ! -name "$revision" -exec rm -rf {} +
-  find "$work/ev/PR-$pr/$head/$revision" -mindepth 1 -maxdepth 1 -type d ! -name "$key" -exec rm -rf {} +
+  find "$work/ev/PR-$pr/$head" -mindepth 1 -maxdepth 1 -type d ! -name "$key" -exec rm -rf {} +
   for view in "${views[@]}"; do
     cp "$dir/$view.png" "$work/ev/$prefix/$view.png"
   done
   cp "$dir/plan.json" "$work/ev/$prefix/plan.json"
+  jq -n --arg mode "$source_mode" --arg revision "$revision" '{mode: $mode, revision: $revision}' > "$work/ev/$prefix/source.json"
   git -C "$work/ev" add "PR-$pr"
   if ! git -C "$work/ev" diff --cached --quiet; then
     git -C "$work/ev" commit -q -m "evidence(PR-$pr): $head/$key"
@@ -82,6 +133,7 @@ for attempt in 1 2 3 4 5; do
 done
 "$pushed" || { echo "Evidence push failed" >&2; exit 1; }
 image_commit="$(git -C "$work/ev" rev-parse HEAD)"
+body+=$'\n'"**Status: Published**"$'\n'
 for view in "${views[@]}"; do
   body+=$'\n'"**$view**"$'\n'"![$view](https://github.com/$repo/blob/$image_commit/$prefix/$view.png?raw=true)"$'\n'
 done

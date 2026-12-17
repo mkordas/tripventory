@@ -56,9 +56,12 @@ class JdbcPlaceSnapshotRepository(
                         SELECT t.language_tag || ':' || t.short_description
                           FROM standalone_sight_text t
                           JOIN standalone_sight s ON s.geo_entity_id = t.geo_entity_id
-                         WHERE t.geo_entity_id = e.id AND (s.active OR e.lifecycle_status = 'HISTORICAL')
+                         WHERE t.geo_entity_id = e.id
                          ORDER BY t.language_tag
                       ) AS standalone_descriptions,
+                      (EXISTS (SELECT 1 FROM sight_catalog_entry sce WHERE sce.geo_entity_id = e.id AND sce.active)
+                       OR pd.unesco_ref IS NOT NULL
+                       OR EXISTS (SELECT 1 FROM standalone_sight st WHERE st.geo_entity_id = e.id AND st.active)) AS catalogue_published,
                       ARRAY(
                         SELECT ST_Y(c.geom)::text || ':' || ST_X(c.geom)::text
                           FROM geo_entity_geometry c
@@ -129,6 +132,7 @@ class JdbcPlaceSnapshotRepository(
                         localizedNames = (rs.getArray("translations").array as Array<*>).associate {
                             it.toString().substringBefore(':') to it.toString().substringAfter(':')
                         },
+                        cataloguePublished = rs.getBoolean("catalogue_published"),
                         localizedDescriptions = (rs.getArray("standalone_descriptions").array as Array<*>).associate {
                             it.toString().substringBefore(':') to it.toString().substringAfter(':')
                         },

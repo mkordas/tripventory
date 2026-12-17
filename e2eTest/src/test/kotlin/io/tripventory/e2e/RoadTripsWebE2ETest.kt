@@ -12,8 +12,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
     fun `user adds a historical road trip by choosing cities in the order visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#road-trip-city-search").waitFor()
         page.locator("#trip-mode").clickCompose()
         page.locator("#trip-mode-FERRY").clickCompose()
         page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04")
@@ -41,8 +41,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             else route.resume()
         }
         page.navigate(webBaseUrl)
-        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2026-08-01")
         page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
@@ -61,8 +61,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
     fun `hiking is a selectable mode and is retained for a historical trip`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#road-trip-city-search").waitFor()
         page.locator("#trip-mode").clickCompose()
         page.locator("#trip-mode-HIKING").clickCompose()
         // The end date follows the start date, so a one-day trip needs one pick.
@@ -78,8 +78,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
     fun `a trip opens on its own page with a map and a shareable summary`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#road-trip-city-search").waitFor()
         // Dated far before every other E2E trip: the first-time chip is server-side and counts the whole history.
         page.selectDate("road-trip-dates", "2000-07-01")
         for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
@@ -102,8 +102,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
     fun `a trip can be named, and a deleted trip comes back with undo`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#road-trip-city-search").waitFor()
         page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
@@ -124,7 +124,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Tag("cross-browser")
     fun `road trip web surface is retrospective only and does not offer GPS recording`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#navigation-road_trips").clickCompose()
         page.getByText("GPS capture is available in the Android and iOS apps. Use the web app to add trips you have already taken.").first().waitFor()
         val recordButton = page.getByRole(
             com.microsoft.playwright.options.AriaRole.BUTTON,
@@ -132,14 +132,14 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         )
         org.junit.jupiter.api.Assertions.assertTrue(recordButton.isDisabled())
         page.getByText("Add a past trip").waitFor()
-        page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#road-trip-city-search").waitFor()
     }
 
     @Test
     fun `tab adds the first suggested place and keeps typing in the search field`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#road-trip-city-search").waitFor()
         page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("+ Paris · France")).waitFor()
         page.keyboard().press("Tab")

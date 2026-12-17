@@ -125,6 +125,27 @@ class AirportIntelligenceIntegrationTest {
         assertFalse(krkByIcao.body().contains("javascript:"))
     }
 
+    @Test
+    fun `airport profile exposes the actual annual observation and source instead of generic attribution`() {
+        ourAirportsImportService.import(
+            """
+            ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,gps_code
+            TV-SOURCE,small_airport,Source Test Airfield,50.1,19.9,PL,Krakow,,TVSR
+            """.trimIndent()
+        )
+        val url = "https://doi.org/10.25318/2310025301-eng"
+        jdbc.update("UPDATE airport_detail SET annual_passengers = 123, passengers_year = 2025, passengers_source = ? WHERE source_ident = 'TV-SOURCE'", url)
+        val profile = get("/api/v1/airports/TV-SOURCE")
+        assertEquals(200, profile.statusCode())
+        val statistics = objectMapper.readTree(profile.body()).path("passengerStatistics")
+        assertEquals(123, statistics.path("passengers").asInt())
+        assertEquals(2025, statistics.path("year").asInt())
+        assertEquals(url, statistics.path("sourceUrl").asString())
+        jdbc.update("UPDATE airport_detail SET passengers_source = 'wikidata-p3872-2026-12-07' WHERE source_ident = 'TV-SOURCE'")
+        val legacy = objectMapper.readTree(get("/api/v1/airports/TV-SOURCE").body()).path("passengerStatistics")
+        assertFalse(legacy.hasNonNull("sourceUrl"))
+    }
+
     private fun get(path: String): HttpResponse<String> = client.send(
         HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path"))
             .timeout(Duration.ofSeconds(10))

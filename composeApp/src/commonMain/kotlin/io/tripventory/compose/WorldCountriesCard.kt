@@ -3,9 +3,9 @@ package io.tripventory.compose
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -257,9 +257,10 @@ internal fun WorldCountriesCard(
                 // ISO_EXPANDED is only the label of the "all four groups" switch; the four group chips carry the numbers.
                 val categoryStats = progress?.categoryProgress.orEmpty().filter { it.code != "ISO_EXPANDED" }
                 if (categoryStats.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().testTag("country-definition-counters"),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         categoryStats.forEach { category ->
                             Surface(

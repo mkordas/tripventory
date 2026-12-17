@@ -31,6 +31,7 @@ class HistoricalAirportLineageIntegrationTest {
     @Autowired private lateinit var flights: ManualFlightService
     @Autowired private lateinit var repository: FlightActivityRepository
     @Autowired private lateinit var csvImports: io.tripventory.imports.application.FlightCsvImportService
+    @Autowired private lateinit var icsImports: io.tripventory.imports.application.FlightIcsImportService
     @Autowired private lateinit var jdbc: JdbcTemplate
 
     private val userId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666666")
@@ -108,6 +109,102 @@ class HistoricalAirportLineageIntegrationTest {
         val ids = jdbc.queryForList("SELECT o.source_ident AS o, d.source_ident AS d FROM flight_activity f JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id JOIN airport_detail d ON d.geo_entity_id = f.destination_airport_id WHERE f.user_id = ? ORDER BY f.scheduled_departure_at", userId)
         assertEquals("VHHX", ids[0]["o"])
         assertEquals("VHHH", ids[1]["d"])
+    }
+
+    private fun importBasel() {
+        importer.import(
+            """
+            ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,gps_code
+            LFSB,large_airport,EuroAirport Basel-Mulhouse-Freiburg,47.59,7.53,FR,Saint-Louis,BSL,LFSB
+            """.trimIndent()
+        )
+        jdbc.update("UPDATE airport_detail SET timezone_id = 'Europe/Paris' WHERE source_ident = 'LFSB'")
+    }
+
+    @Test
+    fun `manual flight aliases persist one physical EuroAirport and reject a self route`() {
+        importBasel()
+        val flight = fly("KRK", "MLH", "2025-03-01T10:00", "2025-03-01T12:00")
+        assertEquals("LFSB", airportOf(flight.id, "destination_airport_id"))
+        val reverse = fly("EAP", "KRK", "2025-03-02T10:00", "2025-03-02T12:00")
+        assertEquals("LFSB", airportOf(reverse.id, "origin_airport_id"))
+        assertEquals("BSL", repository.findByIdForUser(userId, flight.id)!!.candidate.destinationIata)
+        assertThrows<IllegalArgumentException> { fly("MLH", "EAP", "2025-03-03T10:00", "2025-03-03T12:00") }
+    }
+
+    @Test
+    fun `CSV aliases share a duplicate key and cannot form a self route`() {
+        importBasel()
+        jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
+        val csv = listOf(
+            "flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset",
+            "LX101,KRK,MLH,2025-03-05T10:00,Europe/Warsaw,+01:00,2025-03-05T12:00,Europe/Paris,+01:00",
+            "LX101,KRK,BSL,2025-03-05T10:00,Europe/Warsaw,+01:00,2025-03-05T12:00,Europe/Paris,+01:00",
+            "LX102,EAP,MLH,2025-03-06T10:00,Europe/Paris,+01:00,2025-03-06T12:00,Europe/Paris,+01:00"
+        ).joinToString("\n")
+        val preview = csvImports.preview(userId, csv)
+        val rows = preview.rows.associateBy { it.rowNumber }
+        assertEquals("READY", rows.getValue(2).state)
+        assertEquals("DUPLICATE", rows.getValue(3).state)
+        assertEquals("INVALID", rows.getValue(4).state)
+        assertTrue(rows.getValue(4).issues.any { it.code == "INVALID_DESTINATION" })
+        csvImports.commit(userId, preview.batchId)
+        val ids = jdbc.queryForList("SELECT d.source_ident FROM flight_activity f JOIN airport_detail d ON d.geo_entity_id = f.destination_airport_id WHERE f.user_id = ?", userId)
+        assertEquals(listOf("LFSB"), ids.map { it["source_ident"] })
+        val repeat = csvImports.preview(userId, csv.lineSequence().first() + "\n" +
+            "LX101,KRK,EAP,2025-03-05T10:00,Europe/Warsaw,+01:00,2025-03-05T12:00,Europe/Paris,+01:00")
+        assertEquals("DUPLICATE", repeat.rows.single().state)
+    }
+
+    @Test
+    fun `manual retries compare stored physical endpoints for both time precisions`() {
+        importBasel()
+        val exact = ManualFlightCommand(UUID.randomUUID(), "LX101", "MLH", "KRK",
+            ManualFlightMoment("2025-03-10T10:00"), ManualFlightMoment("2025-03-10T12:00"), FlightStatus.COMPLETED)
+        val day = exact.copy(clientMutationId = UUID.randomUUID(), departure = ManualFlightMoment("2025-03-11"),
+            arrival = ManualFlightMoment("2025-03-11"), timePrecision = io.tripventory.aviation.domain.FlightTimePrecision.DATE_ONLY)
+        for (command in listOf(exact, day)) {
+            val first = flights.create(userId, command)
+            assertTrue(first.created)
+            for (alias in listOf("MLH", "EAP", "BSL")) {
+                val retry = flights.create(userId, command.copy(originIata = alias))
+                assertEquals(false, retry.created)
+                assertEquals(first.id, retry.id)
+            }
+        }
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, userId))
+    }
+
+    @Test
+    fun `calendar preview compares physical airports and rejects self routes`() {
+        importBasel()
+        jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
+        fun event(uid: String, summary: String, day: String, nextDay: String, exact: Boolean = false) = listOf(
+            "BEGIN:VEVENT", "UID:$uid",
+            if (exact) "DTSTART:${day}T090000Z" else "DTSTART;VALUE=DATE:$day",
+            if (exact) "DTEND:${day}T110000Z" else "DTEND;VALUE=DATE:$nextDay",
+            "SUMMARY:$summary", "END:VEVENT"
+        )
+        fun calendar(vararg events: List<String>) =
+            (listOf("BEGIN:VCALENDAR", "VERSION:2.0") + events.flatMap { it } + "END:VCALENDAR").joinToString("\r\n")
+        val preview = icsImports.preview(userId, calendar(
+            event("one", "LX101 KRK -> MLH", "20250312", "20250313"),
+            event("two", "LX101 KRK -> BSL", "20250312", "20250313"),
+            event("three", "LX102 MLH -> EAP", "20250313", "20250314"),
+            event("four", "LX103 KRK -> EAP", "20250314", "20250315", exact = true),
+            event("five", "LX103 KRK -> BSL", "20250314", "20250315", exact = true),
+            event("six", "LX104 EAP -> MLH", "20250315", "20250316", exact = true)
+        ))
+        assertEquals(listOf("READY", "DUPLICATE", "INVALID", "READY", "DUPLICATE", "INVALID"), preview.rows.map { it.state })
+        assertTrue(preview.rows.filter { it.state == "INVALID" }.all { row -> row.issues.any { it.code == "INVALID_DESTINATION" } })
+        icsImports.commit(userId, preview.batchId, passengerConfirmed = true, passengerName = null)
+        val repeat = icsImports.preview(userId, calendar(
+            event("new-one", "LX101 KRK -> EAP", "20250312", "20250313"),
+            event("new-two", "LX103 KRK -> MLH", "20250314", "20250315", exact = true)
+        ))
+        assertEquals(listOf("DUPLICATE", "DUPLICATE"), repeat.rows.map { it.state })
+        assertTrue(repeat.rows.all { row -> row.issues.any { it.code == "ALREADY_IMPORTED" } })
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, userId))
     }
 
     companion object {

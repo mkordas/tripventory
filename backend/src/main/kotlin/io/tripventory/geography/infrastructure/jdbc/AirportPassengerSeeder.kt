@@ -31,7 +31,17 @@ class AirportPassengerReconciler(
         ).groupBy { it.iata }
         figures.forEach { f ->
             val known = lineage[f.iataCode].orEmpty()
-            val id = if (known.isEmpty()) {
+            val physicalIcao = f.physicalIcao
+            val id = (if (physicalIcao != null) {
+                // Match both the pinned physical identity and current codes; never fall back to IATA alone.
+                if (known.isNotEmpty()) return@forEach
+                jdbc.query(
+                    """SELECT a.geo_entity_id FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
+                        WHERE upper(btrim(a.current_iata_code)) = ? AND e.lifecycle_status = 'ACTIVE'
+                          AND upper(a.source_ident) = ? AND upper(a.current_icao_code) = ?""",
+                    { rs, _ -> rs.getObject(1, UUID::class.java) }, f.iataCode, physicalIcao, physicalIcao
+                ).singleOrNull()
+            } else if (known.isEmpty()) {
                 jdbc.query(
                     """SELECT a.geo_entity_id FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
                         WHERE upper(btrim(a.current_iata_code)) = ? AND e.lifecycle_status = 'ACTIVE'""",
@@ -48,8 +58,8 @@ class AirportPassengerReconciler(
                     { rs, _ -> rs.getObject(1, UUID::class.java) },
                     holding.lifecycle, holding.ident, holding.ident, holding.ident, holding.name
                 ).singleOrNull()
-            } ?: return@forEach
-            seeded += id
+            }) ?: return@forEach
+            seeded.add(id)
             jdbc.update(
                 """UPDATE airport_detail SET annual_passengers = ?, passengers_year = ?, passengers_source = ?
                     WHERE geo_entity_id = ?

@@ -97,8 +97,8 @@ class FlightIcsImportService(
             val issues = validated.issues.toMutableList()
             var duplicateOf: Int? = null
 
-            if (validated.dateOnly && state != "INVALID" && validated.origin != null && validated.destination != null) {
-                val key = dateOnlyKey(validated.flightNumber, validated.origin, validated.destination, validated.departureDate)
+            if (validated.dateOnly && state != "INVALID" && validated.route != null) {
+                val key = routeKey(validated.flightNumber, validated.route, validated.departureDate)
                 val earlier = priorDateOnly[key]
                 val existingId = existingDateOnlyByKey[key]
                 val sameDayExact = if (validated.flightNumber != null) existingSameDayByKey[key] else null
@@ -116,9 +116,9 @@ class FlightIcsImportService(
                         issues += CsvImportIssue("AMBIGUOUS_EXISTING_FLIGHT", "Event ${event.eventNumber} matches a flight with the same number and route on this local date", event.eventNumber, relatedActivityId = sameDayExact.toString())
                     }
                 }
-            } else if (validated.departure != null && validated.arrival != null && validated.flightNumber != null && validated.origin != null && validated.destination != null) {
-                val fingerprint = listOf(validated.flightNumber, validated.origin, validated.destination, validated.departure.instant).joinToString("|")
-                val sameDayKey = listOf(validated.flightNumber, validated.origin, validated.destination, validated.departure.localDateTime.toLocalDate()).joinToString("|")
+            } else if (state != "INVALID" && validated.departure != null && validated.arrival != null && validated.flightNumber != null && validated.origin != null && validated.destination != null && validated.route != null) {
+                val fingerprint = routeKey(validated.flightNumber, validated.route, validated.departure.instant)
+                val sameDayKey = routeKey(validated.flightNumber, validated.route, validated.departure.localDateTime.toLocalDate())
                 val sameBatch = priorFingerprints[fingerprint]
                 if (sameBatch != null) {
                     state = "DUPLICATE"
@@ -270,6 +270,7 @@ class FlightIcsImportService(
 
         var departure: FlightTime? = null
         var arrival: FlightTime? = null
+        var route: Pair<UUID, UUID>? = null
 
         if (issues.isEmpty() && origin != null && destination != null && depDate != null && arrDate != null) {
             fun check(iata: String, on: LocalDate, label: String) = airportCheckCache.getOrPut("$iata|$on|$label") {
@@ -284,6 +285,20 @@ class FlightIcsImportService(
                     AirportCheck.Valid -> Unit
                 }
             }
+            fun resolveRoute(onDeparture: LocalDate, onArrival: LocalDate): Pair<UUID, UUID>? {
+                val from = resolveCached(resolveCache, origin, onDeparture, "Origin")?.airport?.geoEntityId
+                val destinationId = resolveCached(resolveCache, destination, onArrival, "Destination")?.airport?.geoEntityId
+                if (from == null || destinationId == null) {
+                    issues += CsvImportIssue("INVALID_DESTINATION", "Airport identity could not be resolved on the local flight date", sourceRowNumber = event.eventNumber)
+                    return null
+                }
+                if (from == destinationId) {
+                    issues += CsvImportIssue("INVALID_DESTINATION", "Origin and destination must be different physical airports", sourceRowNumber = event.eventNumber)
+                    return null
+                }
+                return from to destinationId
+            }
+            if (issues.isEmpty()) route = resolveRoute(depDate, arrDate)
             if (issues.isEmpty() && !event.dateOnly && event.flightNumber != null) {
                 val originResolved = resolveCached(resolveCache, origin, depDate, "Origin")
                 val destResolved = resolveCached(resolveCache, destination, arrDate, "Destination")
@@ -294,6 +309,7 @@ class FlightIcsImportService(
                     } else {
                         departure = pair.first
                         arrival = pair.second
+                        route = resolveRoute(pair.first.localDateTime.toLocalDate(), pair.second.localDateTime.toLocalDate())
                     }
                 }
             }
@@ -313,12 +329,13 @@ class FlightIcsImportService(
                     arrival = null,
                     dateOnly = true,
                     departureDate = depDate,
-                    arrivalDate = arrDate
+                    arrivalDate = arrDate,
+                    route = route
                 )
             }
         }
         val state = if (issues.isEmpty()) "READY" else "INVALID"
-        return ValidatedEvent(state, issues, event.flightNumber, origin, destination, departure, arrival, departure == null, depDate, arrDate)
+        return ValidatedEvent(state, issues, event.flightNumber, origin, destination, departure, arrival, departure == null, depDate, arrDate, route)
     }
 
     private fun resolveExactTimes(event: IcsExtractedFlight, origin: ResolvedAirport?, destination: ResolvedAirport?): Pair<FlightTime, FlightTime>? {
@@ -350,36 +367,30 @@ class FlightIcsImportService(
         existingDateOnlyByKey: MutableMap<String, UUID>
     ) {
         jdbc.query(
-            """SELECT f.activity_id, f.flight_number, airport_iata_on(o.geo_entity_id, f.scheduled_departure_local::date) AS origin_iata,
-                      airport_iata_on(d.geo_entity_id, f.scheduled_arrival_local::date) AS destination_iata, f.scheduled_departure_at,
+            """SELECT f.activity_id, f.flight_number, f.origin_airport_id, f.destination_airport_id, f.scheduled_departure_at,
                       f.scheduled_departure_local::date AS departure_date
                FROM flight_activity f
                JOIN activity a ON a.id = f.activity_id
-               JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id
-               JOIN airport_detail d ON d.geo_entity_id = f.destination_airport_id
                WHERE f.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND f.time_precision = 'EXACT_INSTANT'""".trimIndent(),
             { rs ->
                 val activityId = rs.getObject("activity_id", UUID::class.java)
                 val flightNumber = rs.getString("flight_number")
-                val origin = rs.getString("origin_iata")?.trim()?.uppercase() ?: return@query
-                val destination = rs.getString("destination_iata")?.trim()?.uppercase() ?: return@query
+                val route = rs.getObject("origin_airport_id", UUID::class.java) to rs.getObject("destination_airport_id", UUID::class.java)
                 val depInstant = rs.getTimestamp("scheduled_departure_at").toInstant()
                 val depDate = rs.getObject("departure_date", LocalDate::class.java)
-                existingExactByKey.putIfAbsent("$flightNumber|$origin|$destination|$depInstant", activityId)
-                existingSameDayByKey.putIfAbsent("$flightNumber|$origin|$destination|$depDate", activityId)
+                existingExactByKey.putIfAbsent(routeKey(flightNumber, route, depInstant), activityId)
+                existingSameDayByKey.putIfAbsent(routeKey(flightNumber, route, depDate), activityId)
             },
             userId
         )
         jdbc.query(
             """SELECT f.activity_id, f.flight_number, f.scheduled_departure_date,
-                      airport_iata_on(f.origin_airport_id, f.scheduled_departure_date) AS origin_iata,
-                      airport_iata_on(f.destination_airport_id, f.scheduled_arrival_date) AS destination_iata
+                      f.origin_airport_id, f.destination_airport_id
                FROM flight_activity f JOIN activity a ON a.id = f.activity_id
                WHERE f.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND f.time_precision = 'DATE_ONLY'""".trimIndent(),
             { rs ->
-                val origin = rs.getString("origin_iata")?.trim()?.uppercase() ?: return@query
-                val destination = rs.getString("destination_iata")?.trim()?.uppercase() ?: return@query
-                val key = dateOnlyKey(rs.getString("flight_number"), origin, destination, rs.getObject("scheduled_departure_date", LocalDate::class.java))
+                val route = rs.getObject("origin_airport_id", UUID::class.java) to rs.getObject("destination_airport_id", UUID::class.java)
+                val key = routeKey(rs.getString("flight_number"), route, rs.getObject("scheduled_departure_date", LocalDate::class.java))
                 existingDateOnlyByKey.putIfAbsent(key, rs.getObject("activity_id", UUID::class.java))
                 existingSameDayByKey.putIfAbsent(key, rs.getObject("activity_id", UUID::class.java))
             },
@@ -392,8 +403,8 @@ class FlightIcsImportService(
             if (cache.containsKey(key)) cache[key] else runCatching { airports.resolve(iata, date, label) }.getOrNull().also { cache[key] = it }
         }
 
-    private fun dateOnlyKey(number: String?, origin: String, destination: String, date: LocalDate?) =
-        listOf(number ?: "-", origin, destination, date).joinToString("|")
+    private fun routeKey(number: String?, route: Pair<UUID, UUID>, time: Any?) =
+        listOf(number ?: "-", route.first, route.second, time).joinToString("|")
 
     private data class Quad(val iata: String, val date: LocalDate, val label: String, val prefix: String)
     private sealed interface AirportCheck {
@@ -411,7 +422,8 @@ class FlightIcsImportService(
         val arrival: FlightTime?,
         val dateOnly: Boolean,
         val departureDate: LocalDate?,
-        val arrivalDate: LocalDate?
+        val arrivalDate: LocalDate?,
+        val route: Pair<UUID, UUID>?
     )
     private data class StagedIcsRow(
         val rowNumber: Int,

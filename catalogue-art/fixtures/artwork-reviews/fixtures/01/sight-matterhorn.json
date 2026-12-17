@@ -1,0 +1,74 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-matterhorn",
+    "svgSha256": "d34c74ea17dfb789e3df883b29e5744513c44c93e57403ade91439e78934cd4f",
+    "placeSha256": "5fba6955c0f9d05143d3faf02095dd8593287a3452cc8d49e9694b5b118e4c6c",
+    "briefSha256": "31adb6ce01c83bab850c5c2f2ba1b1533aa817fea02f4033f3038ddc6b4462fb",
+    "directionSha256": "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
+    "factualReviewSha256": "cdb35d7b9603183596a487de88914d21484fa7a27123cf4936eefe2ba263d085",
+    "rendererVersion": "tv-place-art-v2-e026c24cae261b0795c22e057ec423a3242aeb63",
+    "author": "fixture-artist",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7586050724637681,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-15"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5893416927899686,
+        "nearestArtKey": "unesco-0252",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fixture-g3-reviewer",
+        "reviewedOn": "2026-12-15",
+        "verifiedFeatures": [
+            "asymmetric pointed mountain horn with sweeping ridge",
+            "steep dark rock face contrasting with snow"
+        ],
+        "notes": "Verified against contact sheet ICON/PLATE renders.",
+        "inputBinding": [
+            "d34c74ea17dfb789e3df883b29e5744513c44c93e57403ade91439e78934cd4f",
+            "5fba6955c0f9d05143d3faf02095dd8593287a3452cc8d49e9694b5b118e4c6c",
+            "31adb6ce01c83bab850c5c2f2ba1b1533aa817fea02f4033f3038ddc6b4462fb",
+            "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
+            "cdb35d7b9603183596a487de88914d21484fa7a27123cf4936eefe2ba263d085",
+            "tv-place-art-v2-e026c24cae261b0795c22e057ec423a3242aeb63"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "fixture-g4-reviewer",
+        "reviewedOn": "2026-12-15",
+        "testId": "g4-6412f0e3cfe1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Louvre Pyramid",
+                    "Matterhorn",
+                    "Mont Blanc",
+                    "Eiffel Tower",
+                    "Colosseum"
+                ],
+                "selectedCandidate": "Matterhorn",
+                "correct": true,
+                "recordedAt": "2026-12-15",
+                "reviewer": "fixture-g4-reviewer",
+                "testId": "g4-6412f0e3cfe1",
+                "expectedAnswer": "Matterhorn",
+                "inputBinding": [
+                    "d34c74ea17dfb789e3df883b29e5744513c44c93e57403ade91439e78934cd4f",
+                    "5fba6955c0f9d05143d3faf02095dd8593287a3452cc8d49e9694b5b118e4c6c",
+                    "31adb6ce01c83bab850c5c2f2ba1b1533aa817fea02f4033f3038ddc6b4462fb",
+                    "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
+                    "cdb35d7b9603183596a487de88914d21484fa7a27123cf4936eefe2ba263d085",
+                    "tv-place-art-v2-e026c24cae261b0795c22e057ec423a3242aeb63"
+                ]
+            }
+        ]
+    }
+}

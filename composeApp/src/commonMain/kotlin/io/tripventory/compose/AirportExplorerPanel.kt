@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,7 +79,8 @@ fun AirportExplorerPanel(
 
     var collectorView by remember(accountNamespace) { mutableStateOf<Pair<AirportSnapshotEntryDto, AirportCounters?>?>(null) }
     val identifier = selected?.lookupIdentifier
-    LaunchedEffect(identifier, collector) {
+    val catalogueRevision = collector?.catalogue?.revision?.collectAsState()?.value
+    LaunchedEffect(identifier, collector, catalogueRevision) {
         collectorView = null
         val id = selected?.geoEntityId
         if (collector != null && id != null) {
@@ -180,6 +182,8 @@ private fun AirportProfileContent(
     val strings = LocalUiStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         AirportProfileHeader(profile, collectorView, onOpenUrl)
+        // Provenance is not part of the equal-height identity/weather header.
+        AirportPassengerStatisticsCard(profile, onOpenUrl)
 
         val board = profile.flightBoard
         if (board != null) {
@@ -201,7 +205,7 @@ private fun AirportProfileContent(
                             ),
                             color = when (delay.level) {
                                 "LOW" -> MaterialTheme.colorScheme.primary
-                                "MODERATE" -> MaterialTheme.colorScheme.tertiary
+                                "MODERATE" -> TripventorySemanticColors.warning
                                 else -> MaterialTheme.colorScheme.error
                             },
                             fontWeight = FontWeight.Bold
@@ -256,6 +260,33 @@ private fun AirportProfileContent(
     }
 }
 
+@Composable
+private fun AirportPassengerStatisticsCard(profile: AirportProfileDto, onOpenUrl: (String) -> Unit) {
+    val statistics = profile.passengerStatistics ?: return
+    val strings = LocalUiStrings.current
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth().testTag("airport-passenger-statistics")
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text(strings.passengersLine(statistics.passengers, statistics.year), style = MaterialTheme.typography.bodySmall)
+            statistics.sourceUrl?.takeIf { it.startsWith("https://") }?.let { source ->
+                val attribution = when {
+                    source.startsWith("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?") ->
+                        strings.text(UiTextAviation.AIRPORT_EUROSTAT_ATTRIBUTION)
+                    source == "https://doi.org/10.25318/2310025301-eng" ->
+                        strings.text(UiTextAviation.AIRPORT_STATCAN_ATTRIBUTION, statistics.year)
+                    else -> strings.text(UiTextAviation.AIRPORT_PASSENGER_DATA_SOURCE, statistics.year)
+                }
+                TextButton(onClick = { onOpenUrl(source) }, modifier = Modifier.testTag("airport-passenger-source")) {
+                    Text(attribution, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+    }
+}
+
 /** Scale-aware threshold measured against the actual profile content, not the screen. */
 internal fun airportProfileUsesBento(widthDp: Float, fontScale: Float): Boolean =
     widthDp / fontScale.coerceAtLeast(1f) >= 720f
@@ -282,10 +313,24 @@ private fun AirportProfileHeader(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             maxItemsInEachRow = if (wide) 2 else 1
         ) {
-            AirportIdentityCard(profile, collectorView, onOpenUrl,
+            AirportIdentityCard(profile, onOpenUrl,
                 modifier = if (wide) Modifier.width(identityWidth).fillMaxRowHeight() else Modifier.fillMaxWidth())
             AirportWeatherCard(profile.weather, airport.latitude, airport.longitude,
                 modifier = if (wide) Modifier.width(weatherWidth).fillMaxRowHeight() else Modifier.fillMaxWidth(), expandedLayout = wide)
+        }
+    }
+    // Reference data may arrive after the profile. Keep variable-height collection details
+    // out of the equal-height identity/weather pair, regardless of catalogue timing.
+    collectorView?.let { (entry, counters) ->
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier.fillMaxWidth().testTag("airport-profile-collector")
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AirportRarityBadge(entry)
+                AirportCollectorDetails(entry, counters)
+            }
         }
     }
 }
@@ -294,7 +339,6 @@ private fun AirportProfileHeader(
 @Composable
 private fun AirportIdentityCard(
     profile: AirportProfileDto,
-    collectorView: Pair<AirportSnapshotEntryDto, AirportCounters?>?,
     onOpenUrl: (String) -> Unit,
     modifier: Modifier
 ) {
@@ -341,10 +385,6 @@ private fun AirportIdentityCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            collectorView?.let { (entry, counters) ->
-                AirportRarityBadge(entry)
-                AirportCollectorDetails(entry, counters, Modifier.testTag("airport-profile-collector"))
-            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 profile.mapUrl?.let { url ->
                     OutlinedButton(onClick = { onOpenUrl(url) }) { Text(strings.text(UiTextAviation.AIRPORT_MAP)) }

@@ -62,11 +62,11 @@ import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.api.AirportSnapshotEntryDto
-import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.DiscoveryPromptDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -155,14 +155,14 @@ fun DiscoveryPromptsSection(
             Modifier
                 .background(
                     Brush.verticalGradient(
-                        listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), Color.Transparent)
+                        listOf(MaterialTheme.colorScheme.surfaceContainerHigh, Color.Transparent)
                     )
                 )
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconBadge(Icons.Default.Star, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
+                IconBadge(Icons.Default.Star, MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant)
                 Column(Modifier.weight(1f)) {
                     Text(strings.text(UiTextDiscovery.TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
@@ -172,12 +172,12 @@ fun DiscoveryPromptsSection(
                     )
                 }
                 if (prompts.isNotEmpty()) {
-                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
                         Text(
                             prompts.size.toString(),
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -278,17 +278,10 @@ fun DiscoveryPromptsSection(
             prompt = prompt,
             strings = strings,
             onDismissRequest = { visitFor = null },
-            onSave = { date ->
-                val sightId = prompt.sightId
+            onSave = { date -> api.registerDiscoveryVisit(DiscoveryPromptLogic.visitRequest(prompt, date)) },
+            onSaved = {
                 visitFor = null
-                if (sightId != null) {
-                    answer(
-                        prompt,
-                        { runCatching { api.registerDiscoveryVisit(CreateVisitRequestDto(sightId, "EXACT_DAY", date, date)) } },
-                        strings.text(UiTextDiscovery.VISIT_SAVED),
-                        changedFlights = true
-                    )
-                }
+                answer(prompt, { Result.success(Unit) }, strings.text(UiTextDiscovery.VISIT_SAVED), changedFlights = true)
             }
         )
     }
@@ -355,7 +348,7 @@ private fun PromptCard(
     val (icon, container, content) = when (kind) {
         DiscoveryPromptKind.NEARBY_WONDER -> Triple(
             CollectibleEmblems.of(DiscoveryPromptLogic.pinOf(prompt)),
-            MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer
+            MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant
         )
         DiscoveryPromptKind.OPEN_JAW_GAP -> Triple(TripventoryIcons.Route, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
         else -> Triple(TripventoryIcons.Flight, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
@@ -377,13 +370,15 @@ private fun PromptCard(
                 IconBadge(icon, container, content)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     val pin = DiscoveryPromptLogic.pinOf(prompt)
-                    PromptSentence(
-                        segments = DiscoveryPromptLogic.segments(strings, prompt),
+                    DiscoveryPromptContent(
+                        prompt = prompt,
+                        strings = strings,
                         sightCategory = pin,
                         airportTier = airportTier,
                         onAirport = onAirport,
                         onSight = { sight -> onSight(sight, pin) },
-                        modifier = Modifier.testTag("discovery-sentence")
+                        modifier = Modifier.testTag("discovery-sentence"),
+                        showSightIcon = false
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (DiscoveryPromptLogic.canAnswerStay(prompt)) {
@@ -413,11 +408,12 @@ private fun PromptCard(
                                 }
                             }
                             if (DiscoveryPromptLogic.canRegisterVisit(prompt)) {
-                                CompactButton(
+                                DiscoveryVisitButton(
                                     enabled = !busy,
                                     onClick = onVisited,
+                                    label = strings.text(UiTextDiscovery.ACTION_VISITED),
                                     modifier = Modifier.testTag("discovery-visited")
-                                ) { Text(strings.text(UiTextDiscovery.ACTION_VISITED)) }
+                                )
                             }
                             if (onOpenFlight != null) {
                                 CompactOutlinedButton(
@@ -442,38 +438,72 @@ private fun PromptCard(
 
 /** Registers a visit to the sight: the date is prefilled with the earliest realistic arrival and stays editable. */
 @Composable
-private fun VisitSheet(
+internal fun VisitSheet(
     prompt: DiscoveryPromptDto,
     strings: UiStrings,
     onDismissRequest: () -> Unit,
-    onSave: (String) -> Unit
+    onSave: suspend (String) -> Unit,
+    onSaved: () -> Unit
 ) {
     var date by remember(prompt.key) { mutableStateOf(prompt.suggestedDate.orEmpty()) }
+    var saving by remember(prompt.key) { mutableStateOf(false) }
+    var saveError by remember(prompt.key) { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     val valid = parseIsoDate(date) != null
     val focus = LocalFocusManager.current
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        modifier = Modifier.testTag("discovery-visit-sheet"),
-        title = { Text(prompt.args.firstOrNull() ?: strings.text(UiTextDiscovery.VISIT_TITLE), fontWeight = FontWeight.SemiBold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(strings.text(UiTextDiscovery.VISIT_TITLE), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                DiscoveryPromptLogic.visitHint(strings, prompt)?.let {
-                    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-                        Text(it, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+    // Keep the modal layout outside the page's text selection hierarchy.
+    androidx.compose.foundation.text.selection.DisableSelection {
+        AlertDialog(
+            onDismissRequest = { if (!saving) onDismissRequest() },
+            modifier = Modifier.testTag("discovery-visit-sheet"),
+            title = { Text(prompt.args.firstOrNull() ?: strings.text(UiTextDiscovery.VISIT_TITLE), fontWeight = FontWeight.SemiBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(strings.text(UiTextDiscovery.VISIT_TITLE), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    DiscoveryPromptLogic.visitHint(strings, prompt)?.let {
+                        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                            Text(it, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
+                    StepDateField(value = date, onValueChange = { date = it }, label = strings.text(UiTextDiscovery.VISIT_DATE), tag = "discovery-visit-date", optional = false)
+                    if (!valid) {
+                        Text(strings.text(UiTextDiscovery.VISIT_DATE_INVALID), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    }
+                    saveError?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("discovery-visit-error"))
+                    }
+                    if (saving) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
-                StepDateField(value = date, onValueChange = { date = it }, label = strings.text(UiTextDiscovery.VISIT_DATE), tag = "discovery-visit-date", optional = false)
-                if (!valid) {
-                    Text(strings.text(UiTextDiscovery.VISIT_DATE_INVALID), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                }
-            }
-        },
-        confirmButton = {
-            Button(enabled = valid, onClick = { focus.clearFocus(force = true); onSave(date) }, modifier = Modifier.testTag("discovery-visit-save")) {
-                Text(strings.text(UiTextDiscovery.VISIT_SAVE))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismissRequest) { Text(strings.text(UiText.COMMON_CANCEL)) } }
-    )
+            },
+            confirmButton = {
+                Button(
+                    enabled = valid && !saving,
+                    onClick = {
+                        if (!saving) {
+                            val confirmedDate = parseIsoDate(date)?.toString()
+                            if (confirmedDate != null) {
+                                saving = true
+                                saveError = null
+                                focus.clearFocus(force = true)
+                                scope.launch {
+                                    try {
+                                        onSave(confirmedDate)
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (failure: Exception) {
+                                        saveError = userFacingError(failure, strings.text(UiText.GENERIC_ERROR)).message
+                                        saving = false
+                                        return@launch
+                                    }
+                                    onSaved()
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier.testTag("discovery-visit-save")
+                ) { Text(strings.text(UiTextDiscovery.VISIT_SAVE)) }
+            },
+            dismissButton = { TextButton(enabled = !saving, onClick = onDismissRequest) { Text(strings.text(UiText.COMMON_CANCEL)) } }
+        )
+    }
 }

@@ -1,0 +1,85 @@
+kind	code	icao	name	from	through_or_target
+L	3P		World2Fly Portugal		
+L	3Z		Smartwings Poland		
+L	6D		Smartwings Slovakia		
+L	7O		Smartwings Hungary		
+L	AH		Air Algerie		
+L	AM		Aeromexico		
+L	AR		Aerolineas Argentinas		
+L	B6		JetBlue		
+L	D8		Norwegian Air International		
+L	DS		easyJet Switzerland		
+L	DY		Norwegian		
+L	EZ		Sun Air of Scandinavia		
+L	G3		GOL Linhas Aereas		
+L	HEY		ZondaJet.com		
+L	I8		SprintAir		
+L	IX		Air India Express		
+L	KB		Drukair		
+L	KL		KLM Royal Dutch Airlines		
+L	LA		LATAM Airlines		
+L	LM		Loganair		
+L	LX		SWISS		
+L	LY		EL AL		
+L	OK		Czech Airlines		
+L	RJ		Royal Jordanian		
+L	SA		South African Airways		
+L	SAH		Smart Jet		
+L	SAR		SprintAir Cargo		
+L	SEU		SkyUp MT		
+L	SJI		Smart Jet International		
+L	SK		SAS Scandinavian Airlines		
+L	SRN		SprintAir		
+L	TG		Thai Airways		
+L	TO		Transavia France		
+L	TVL		Smartwings Hungary		
+L	TVP		Smartwings Poland		
+L	TVQ		Smartwings Slovakia		
+L	U5		SkyUp MT		
+L	W4		Wizz Air Malta		
+L	WPT		World2Fly Portugal		
+M	U5	SEU	SkyUp MT	2023	extra-sqp
+M	3P	WPT	World2Fly Portugal	2021	extra-wfl
+M	3Z	TVP	Smartwings Poland	2012	extra-tvs
+M	7O	TVL	Smartwings Hungary	2001	extra-tvs
+M	6D	TVQ	Smartwings Slovakia	2010	extra-tvs
+M	I8	SRN	SprintAir	2008	
+M		SAR	SprintAir Cargo	2006	extra-srn
+M		SAH	Smart Jet		
+M		SJI	Smart Jet International		extra-sah
+M		HEY	ZondaJet.com		
+M	7Z	EZR	Z Air		
+M	AG	ARU	Aruba Airlines		
+M	BW	BWA	Caribbean Airlines	2007	
+M	KX	CAY	Cayman Airways	1968	
+M	TJ	GPD	Tradewind Aviation		
+M	Q3	AXL	Anguilla Air Services		
+M	5L	GAO	LIAT Air (LIAT 2020)	2024	
+M	S6	KSZ	Sunrise Airways		
+M	HM	SEY	Air Seychelles	1978	
+M	ON	RON	Nauru Airlines		
+M	IK	AKL	Air Kiribati		
+M	CW	CWM	Air Marshall Islands		
+M	NF	AVN	Air Vanuatu		
+M	PJ	SPM	Air Saint-Pierre	1964	
+M	UU	REU	Air Austral		
+M	LM	LOG	Loganair		
+M	8Y	IOS	Skybus		
+M	8F	STP	STP Airways		
+H	NK	NKS	Spirit Airlines	1992	2026-05-01
+H	UK	VTI	Vistara	2015	2024-11-11
+H	9W	JAI	Jet Airways	1993	2019-04-17
+H	MT	TCX	Thomas Cook Airlines	2003	2019-09-22
+H	WW	WOW	WOW air	2012	2019-03-27
+H	4O	AIJ	Interjet	2005	2020-12-11
+H	OG	FPY	PLAY	2021	2025-09-28
+H	OK	CSA	Czech Airlines	1923	2024-10-26
+H	KM	AMC	Air Malta	1974	2024-03-30
+H	AZ	AZA	Alitalia	1947	2021-10-14
+H	ZB	MON	Monarch Airlines	1968	2017-10-01
+H	G8	GOW	GoAir / Go First	2005	2023-05-02
+H	N0	NBT	Norse Atlantic Airways	2022	2026-11-25
+H	Z0	UBT	Norse Atlantic UK	2023	2026-11-26
+H	SR	SWR	Swissair	1931	2002-03-31
+H	BA	BOA	British Overseas Airways Corporation	1940	1974-03-31
+H	D8	IBK	Norwegian Air International	2015	2021-04-30

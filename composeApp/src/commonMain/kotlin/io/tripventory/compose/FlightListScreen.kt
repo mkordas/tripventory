@@ -1,0 +1,265 @@
+package io.tripventory.compose
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.domain.AddFlightEvent.*
+import io.tripventory.shared.domain.AddFlightState
+import io.tripventory.shared.domain.FlightNumberInput
+import io.tripventory.shared.domain.FlightSearchPhase
+import io.tripventory.shared.domain.SavedFlightFilter
+import io.tripventory.shared.domain.SavedFlightOption
+
+/** Stack text-heavy controls instead of squeezing them at accessibility font scales. */
+internal fun flightHistoryControlsInline(widthDp: Float, fontScale: Float): Boolean =
+    widthDp / fontScale.coerceAtLeast(1f) >= 260f
+
+/** The root Flights screen is a history first; capture and airport tools are explicit actions. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun FlightHistoryHeader(
+    flights: List<SavedFlightOption>,
+    availability: FlightHistoryAvailability,
+    editing: Boolean,
+    toolsOpen: Boolean,
+    strings: UiStrings,
+    onRetry: () -> Unit,
+    onAddOrClose: () -> Unit,
+    onImport: () -> Unit,
+    onTools: () -> Unit
+) {
+    val airports = remember(flights) { SavedFlightFilter.airports(flights).count { it.isNotBlank() } }
+    Column(Modifier.fillMaxWidth().testTag("flight-history-header"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val total: @Composable (Modifier) -> Unit = { modifier ->
+            Text(if (availability.hasKnownTotal) flights.size.toString() else "—", modifier = modifier.testTag("flight-history-total"),
+                style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+        }
+        val capture: @Composable () -> Unit = {
+            Button(onClick = onAddOrClose, modifier = Modifier.testTag(if (editing) "close-flight-editor" else "open-flight-editor")) {
+                Text(strings.text(if (editing) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.FLIGHT_ADD))
+            }
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (flightHistoryControlsInline(maxWidth.value, LocalDensity.current.fontScale)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    total(Modifier.weight(1f))
+                    capture()
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    total(Modifier)
+                    capture()
+                }
+            }
+        }
+        if (availability.hasKnownTotal) {
+            Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (availability != FlightHistoryAvailability.READY) {
+            val label = when (availability) {
+                FlightHistoryAvailability.LOADING -> UiText.STATE_LOADING
+                FlightHistoryAvailability.CACHED -> "flight.list.cached"
+                FlightHistoryAvailability.PARTIAL -> "flight.list.partial"
+                FlightHistoryAvailability.UNAVAILABLE -> "flight.list.unavailable"
+                FlightHistoryAvailability.READY -> error("Ready has no availability notice")
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(label), modifier = Modifier.weight(1f).testTag("flight-history-availability"),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (availability != FlightHistoryAvailability.LOADING) {
+                    TextButton(onClick = onRetry, modifier = Modifier.testTag("flight-history-retry")) { Text(strings.text(UiText.STATE_RETRY)) }
+                }
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
+                Text(strings.text(UiTextAviation.IMPORT_FLIGHTS))
+            }
+            TextButton(onClick = onTools, modifier = Modifier.testTag("flight-airport-tools")) {
+                Text(strings.text(if (toolsOpen) UiTextAviation.FLIGHTD_CLOSE else "flight.list.airport_tools"))
+            }
+        }
+    }
+}
+
+/** Group by actual local departure month, falling back to the recorded scheduled date; never invent a date. */
+internal fun flightHistoryMonth(flight: SavedFlightOption): String? =
+    (flight.actualDepartureLocal ?: flight.scheduledDepartureLocal)?.take(7)?.takeIf {
+        it.length == 7 && it[4] == '-' && (it.take(4).toIntOrNull() ?: 0) in 1..9999 &&
+            (it.takeLast(2).toIntOrNull() ?: 0) in 1..12
+    }
+
+internal fun LazyListScope.flightHistoryItems(
+    flights: List<SavedFlightOption>,
+    availability: FlightHistoryAvailability,
+    airports: Map<String, AirportSnapshotEntryDto>,
+    filter: SavedFlightFilter,
+    strings: UiStrings,
+    onFilter: (SavedFlightFilter) -> Unit,
+    onOpen: (String) -> Unit
+) {
+    val countryOf = { iata: String -> airports[iata]?.countryName }
+    val shown = filter.apply(flights, countryOf)
+    if (flights.isEmpty()) {
+        if (availability == FlightHistoryAvailability.READY) {
+            item("flight-history-empty") { Text(strings.text("flight.timeline.empty"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-history-empty")) }
+        }
+        return
+    }
+    item("flight-history-filters") { FlightListFilterBar(flights, filter, countryOf, strings, onFilter) }
+    if (filter.hasActiveFilters) {
+        item("flight-history-filter-count") {
+            Text(if (shown.isEmpty()) strings.text(UiTextAviation.FLIGHT_TIMELINE_EMPTY_FILTERED)
+            else strings.text(UiTextAviation.FLIGHT_TIMELINE_COUNT_SUMMARY, shown.size, flights.size),
+                style = MaterialTheme.typography.labelMedium)
+        }
+    }
+    val groups = shown.groupBy(::flightHistoryMonth).entries.sortedByDescending { it.key.orEmpty() }
+    groups.forEach { (month, entries) ->
+        item("flight-month-${month ?: "unknown"}") {
+            val label = if (month == null) strings.text(UiText.UNKNOWN_DATE)
+                else "${strings.monthName(month.takeLast(2).toInt())} ${month.take(4)}"
+            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-month-${month ?: "unknown"}"))
+        }
+        items(entries, key = { it.id }) { flight ->
+            FlightListItem(flight, airports, strings) { onOpen(flight.id) }
+        }
+    }
+}
+
+@Composable
+internal fun FlightCaptureForm(
+    state: AddFlightState,
+    controller: AppSessionController,
+    expandedLayout: Boolean,
+    strings: UiStrings,
+    requestFocus: Boolean,
+    onFocusHandled: () -> Unit
+) {
+    val numberMode = FlightNumberInput.isFlightNumber(state.originInput)
+    val showDestination = !numberMode && (state.originInput.isNotBlank() || state.selectedOrigin != null)
+    val onOriginChange = controller::onOriginChanged
+    val onDestinationChange = controller::onDestinationChanged
+    val onDateChange = controller::onDepartureDateChanged
+    val originFocus = remember { FocusRequester() }
+    LaunchedEffect(requestFocus) {
+        if (requestFocus) {
+            withFrameNanos { }
+            originFocus.requestFocus()
+            onFocusHandled()
+        }
+    }
+    Card(
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(strings.text(UiTextAviation.FLIGHT_ADD), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            if (expandedLayout) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = state.originInput,
+                        onValueChange = onOriginChange,
+                        modifier = Modifier.weight(1f).focusRequester(originFocus).testTag("origin-airport-field"),
+                        label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
+                        placeholder = { Text(strings.text(UiTextAviation.FLIGHT_ORIGIN_SEARCH)) },
+                        singleLine = true
+                    )
+                    AnimatedVisibility(
+                        visible = showDestination,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        OutlinedTextField(
+                            value = state.destinationInput,
+                            onValueChange = onDestinationChange,
+                            modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
+                            label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
+                            placeholder = { Text(strings.text(UiTextAviation.AIRPORT_SEARCH)) },
+                            singleLine = true
+                        )
+                    }
+                }
+            } else {
+                OutlinedTextField(
+                    value = state.originInput,
+                    onValueChange = onOriginChange,
+                    modifier = Modifier.fillMaxWidth().focusRequester(originFocus).testTag("origin-airport-field"),
+                    label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
+                    placeholder = { Text(strings.text(UiTextAviation.FLIGHT_ORIGIN_SEARCH)) },
+                    singleLine = true
+                )
+                AnimatedVisibility(visible = showDestination) {
+                    OutlinedTextField(
+                        value = state.destinationInput,
+                        onValueChange = onDestinationChange,
+                        modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
+                        label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
+                        placeholder = { Text(strings.text(UiTextAviation.AIRPORT_SEARCH)) },
+                        singleLine = true
+                    )
+                }
+            }
+            StepDateField(
+                value = state.departureDate, onValueChange = onDateChange, label = strings.text(UiText.DEPARTURE_DATE),
+                tag = "departure-date-field", allowFuture = true, optional = false
+            )
+            if (numberMode) Text(strings.text(UiTextAviation.FLIGHT_NUMBER_MODE_HINT), style = MaterialTheme.typography.bodySmall)
+            if (state.originOptions.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    state.originOptions.forEach { airport ->
+                        AirportSuggestion(airport) { controller.dispatch(OriginSelected(airport)) }
+                    }
+                }
+            }
+            if (state.destinationOptions.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    state.destinationOptions.forEach { airport ->
+                        AirportSuggestion(airport) { controller.dispatch(DestinationSelected(airport)) }
+                    }
+                }
+            }
+            if (state.phase == FlightSearchPhase.SEARCHING) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+        }
+    }
+}

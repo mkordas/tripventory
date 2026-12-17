@@ -10,6 +10,8 @@ object UiTextSightAchievements {
     const val NAVIGATE = "sightach.navigate"
     const val UNDO = "sightach.undo"
     const val CONFIRMED = "sightach.confirmed"
+    const val ARCHIVED = "sightach.archived"
+    const val SUPERSEDED = "sightach.superseded"
     const val DETAILS = "sightach.details"
     const val SAVE = "sightach.save"
     const val CANCEL = "sightach.cancel"

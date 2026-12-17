@@ -24,48 +24,95 @@ jobs:
   changes:
     name: Select jobs for this change
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
+      tested_base: ${{ steps.tested-revision.outputs.base }}
       jvm: ${{ steps.flags.outputs.jvm }}
       web: ${{ steps.flags.outputs.web }}
       android: ${{ steps.flags.outputs.android }}
       ios: ${{ steps.flags.outputs.ios }}
       ui: ${{ steps.flags.outputs.ui }}
+      art_shards: ${{ steps.art.outputs.shards }}
+      fixture_proof_changed: ${{ steps.art.outputs.fixture_proof_changed }}
+      airline_visual: ${{ steps.airline-visual.outputs.enabled }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+      - name: Resolve tested PR revision
+        id: tested-revision
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          base="$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")"
+          printf 'base=%s\n' "$base" >> "$GITHUB_OUTPUT"
+      - name: Select workflows for static validation
+        id: workflow-lint
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          base="$BASE_SHA"
+          if [[ "$EVENT" == push ]]; then base="$BEFORE_SHA"; fi
+          enabled="$(bash scripts/ci-workflow-lint-needed.sh "$EVENT" "$base")"
+          printf 'enabled=%s\n' "$enabled" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@v6
+        if: steps.workflow-lint.outputs.enabled == 'true'
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Validate GitHub Actions workflow syntax and expressions
+        if: steps.workflow-lint.outputs.enabled == 'true'
+        env:
+          GOBIN: ${{ runner.temp }}/workflow-lint
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          # v1.7.12 predates GitHub's concurrency.queue field. The exception
+          # is limited to that diagnostic; runner labels are configured separately.
+          "$GOBIN/actionlint" -shellcheck= -pyflakes= -ignore 'unexpected key "queue" for "concurrency" section'
+      - name: Ensure YAML parser for workflow scope
+        run: |
+          if ! python3 -c 'import yaml'; then
+            python3 -m pip install --disable-pip-version-check --target "$RUNNER_TEMP/ci-python" 'PyYAML==6.0.3'
+            echo "PYTHONPATH=$RUNNER_TEMP/ci-python" >> "$GITHUB_ENV"
+          fi
       - name: Verify path-rule table and screenshot selection tests
         run: |
           bash scripts/test-ci-changes.sh
           python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'
+      - name: Verify art-shard path-rule table test
+        run: bash scripts/test-ci-art-shards.sh
       - name: Protect pinned art ownership against PR base
         if: github.event_name == 'pull_request'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
         run: |
           if test -f catalogue-art/manifest.json || git cat-file -e "$BASE_SHA:catalogue-art/assignments.tsv" 2>/dev/null; then
             python3 scripts/generate-art-registry.py --check --base-ref "$BASE_SHA"
           fi
+      - name: Protect owner-approved signature artwork
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          verifier=scripts/check-approved-place-art.py
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA:$verifier" 2>/dev/null; then
+            git show "$BASE_SHA:$verifier" > "$RUNNER_TEMP/check-approved-place-art.py"
+            python3 "$RUNNER_TEMP/check-approved-place-art.py" --base-ref "$BASE_SHA"
+          else
+            python3 "$verifier"
+          fi
+
       - name: Compute job flags
         id: flags
         env:
           EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
         run: |
           case "$EVENT" in
             pull_request)
               flags="$(bash scripts/ci-changes.sh "$BASE_SHA")"
-              if [[ "$SAME_REPO" == true ]]; then
-                gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/pr-body"
-                spec="$(python3 scripts/pr-screenshots.py field --body "$RUNNER_TEMP/pr-body")"
-                if [[ -n "$spec" && "$spec" != auto && "$spec" != none ]]; then
-                  flags="$(sed 's/^web=false$/web=true/' <<< "$flags")"
-                fi
-              fi
               printf '%s\n' "$flags"
               ;;
             # Owner decision 2026-12-07: pushes to main run JVM + web smoke only; Android device and iOS run nightly.
@@ -73,6 +120,36 @@ jobs:
             # schedule and workflow_dispatch keep the full matrix.
             *) printf 'jvm=true\nweb=true\nandroid=true\nios=true\nui=false\n' ;;
           esac | tee -a "$GITHUB_OUTPUT"
+
+      - name: Compute changed place-art shards
+        id: art
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            shards="$(bash scripts/ci-art-shards.sh "$BASE_SHA")"
+          else
+            shards="$(printf 'catalogue-art/STYLE.md\n' | bash scripts/ci-art-shards.sh --stdin)"
+          fi
+          printf 'shards=%s\n' "$shards" | tee -a "$GITHUB_OUTPUT"
+          proof_changed=false
+          if [ "$EVENT" = "pull_request" ] && ! git diff --quiet "$BASE_SHA"...HEAD -- catalogue-art/fixtures/renderer-equivalence.json; then
+            proof_changed=true
+          fi
+          printf 'fixture_proof_changed=%s\n' "$proof_changed" >> "$GITHUB_OUTPUT"
+
+      - name: Select targeted airline visual sweep
+        id: airline-visual
+        env:
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
+        run: |
+          enabled=false
+          if [ -n "$BASE_SHA" ]; then
+            changed="$(git diff --name-only --no-renames "$BASE_SHA"...HEAD)"
+            if grep -Eq '(^composeApp/src/commonMain/composeResources/files/catalogue/airline-|/FlightAirline(Artwork|Brand|Identities)\.kt$|/FlightsWebE2ETest\.kt$)' <<< "$changed"; then enabled=true; fi
+          fi
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
 
   digest:
     name: Agent context digest
@@ -92,7 +169,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Audit cross-catalogue data integrity
-        run: python3 scripts/data-doctor.py
+        run: python3 scripts/data-doctor.py --baseline scripts/data/quality-baseline.json
       - name: Validate curated coordinate provenance
         run: python3 scripts/validate-coordinate-provenance.py
       - name: Test static catalogue generators and provenance
@@ -119,6 +196,114 @@ jobs:
           path: |
             **/build/reports/tests/**
             **/build/test-results/**
+          if-no-files-found: warn
+          retention-days: 14
+
+  validate-place-art:
+    name: Place-art validator
+    needs: [changes]
+    if: needs.changes.outputs.art_shards != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Cache pinned Gradle distribution
+        uses: actions/cache@v5
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Validate changed place-art shards
+        env:
+          ART_SHARDS: ${{ needs.changes.outputs.art_shards }}
+        run: |
+          for shard in $ART_SHARDS; do
+            echo "::group::Validate shard $shard"
+            bash scripts/place-art.sh validate --shard "$shard"
+            echo "::endgroup::"
+          done
+      - name: Render owner-approved production pack
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: bash scripts/place-art.sh sheet --shard production --out build/place-art/review/production.png
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        with:
+          name: approved-production-place-art
+          path: build/place-art/review/production.png
+          if-no-files-found: error
+          retention-days: 14
+      # A stale review is precisely when reviewers need fresh renders. Keep validation
+      # failing, but publish evidence even after its failure (never after cancellation).
+      - name: Render synthetic protocol fixture contact sheet
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+        run: bash scripts/place-art.sh sheet --shard fixtures/01 --out build/place-art/review/fixtures-01.png
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+        with:
+          name: synthetic-place-art-fixture-sheet
+          path: build/place-art/review/fixtures-01.png
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+      - name: Prepare synthetic fixture recognition diagnostic after validation failure
+        if: ${{ failure() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+        run: bash scripts/place-art.sh recognize prepare --shard fixtures/01 --out build/place-art/recognition/fixtures-01
+      - uses: actions/upload-artifact@v5
+        if: ${{ failure() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+        with:
+          name: synthetic-place-art-blind-packet
+          path: |
+            build/place-art/recognition/fixtures-01/blind-packet.json
+            build/place-art/recognition/fixtures-01/images/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+      - uses: actions/upload-artifact@v5
+        if: ${{ failure() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+        with:
+          name: synthetic-place-art-answer-key
+          path: build/place-art/recognition/fixtures-01/answer-key.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  compare-fixture-art:
+    name: Place-art render equivalence evidence
+    needs: [changes, validate-place-art]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && (needs.validate-place-art.result == 'failure' || needs.changes.outputs.fixture_proof_changed == 'true') && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Cache pinned Gradle distribution
+        uses: actions/cache@v5
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify independent fixture row hash decoder
+        run: python3 -m unittest discover -s scripts/tests -p test_fixture_sheet_rows.py
+      - name: Compare reviewed base and tested merge revision
+        env:
+          TESTED_BASE: ${{ needs.changes.outputs.tested_base }}
+          TESTED_REVISION: ${{ github.sha }}
+          PROOF_CHANGED: ${{ needs.changes.outputs.fixture_proof_changed }}
+        run: bash scripts/compare-fixture-art.sh "$TESTED_BASE" "$TESTED_REVISION" "$RUNNER_TEMP/place-art-equivalence"
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: place-art-render-equivalence
+          path: ${{ runner.temp }}/place-art-equivalence/
           if-no-files-found: warn
           retention-days: 14
 
@@ -269,6 +454,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -285,10 +472,75 @@ jobs:
             notifications
             nodejs
             yarn
+      - name: Fingerprint production Wasm inputs
+        id: wasm-key
+        shell: bash
+        run: |
+          python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py
+          inputs="$(python3 scripts/ci-wasm-cache-key.py)"
+          runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
+          printf 'key=ci-production-wasm-v1-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
+      - name: Restore exact production Wasm distribution
+        id: wasm-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            composeApp/build/dist/wasmJs/productionExecutable/
+            composeApp/build/ci-wasm-cache-key.txt
+          key: ${{ steps.wasm-key.outputs.key }}
+      - name: Verify restored Wasm distribution
+        id: wasm-reuse
+        shell: bash
+        env:
+          CACHE_HIT: ${{ steps.wasm-cache.outputs.cache-hit }}
+          EXPECTED_KEY: ${{ steps.wasm-key.outputs.key }}
+        run: |
+          dist=composeApp/build/dist/wasmJs/productionExecutable
+          marker=composeApp/build/ci-wasm-cache-key.txt
+          reuse=false
+          if [[ "$CACHE_HIT" == true && -f "$marker" && -s "$dist/index.html" ]] &&
+             [[ "$(cat "$marker")" == "$EXPECTED_KEY" ]] &&
+             [[ -n "$(find "$dist" -type f -name '*.wasm' -size +0c -print -quit)" ]]; then
+            reuse=true
+          else
+            rm -rf "$dist" "$marker"
+          fi
+          printf 'reuse=%s\n' "$reuse" >> "$GITHUB_OUTPUT"
       - name: Build backend JAR, Compose Wasm dist, and E2E test classes
-        run: ./gradlew --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution :e2eTest:testClasses
-      - name: Record exact bundle revision
-        run: git rev-parse HEAD > "$RUNNER_TEMP/web-e2e-revision.txt"
+        id: web-build
+        shell: bash
+        env:
+          WASM_REUSE: ${{ steps.wasm-reuse.outputs.reuse }}
+          EXPECTED_KEY: ${{ steps.wasm-key.outputs.key }}
+        run: |
+          tasks=(:backend:bootJar :e2eTest:testClasses)
+          if [[ "$WASM_REUSE" != true ]]; then
+            tasks+=(:composeApp:wasmJsBrowserDistribution)
+          fi
+          SECONDS=0
+          ./gradlew --stacktrace "${tasks[@]}"
+          printf 'Production Wasm cache reused: %s; Gradle build: %ss\n' "$WASM_REUSE" "$SECONDS" >> "$GITHUB_STEP_SUMMARY"
+          dist=composeApp/build/dist/wasmJs/productionExecutable
+          test -s "$dist/index.html"
+          test -n "$(find "$dist" -type f -name '*.wasm' -size +0c -print -quit)"
+          cacheable=false
+          if [[ "$WASM_REUSE" != true ]] && git diff --quiet HEAD --; then
+            printf '%s\n' "$EXPECTED_KEY" > composeApp/build/ci-wasm-cache-key.txt
+            cacheable=true
+          fi
+          printf 'cacheable=%s\n' "$cacheable" >> "$GITHUB_OUTPUT"
+      - name: Save production Wasm distribution from main
+        if: steps.web-build.outputs.cacheable == 'true' && steps.wasm-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            composeApp/build/dist/wasmJs/productionExecutable/
+            composeApp/build/ci-wasm-cache-key.txt
+          key: ${{ steps.wasm-key.outputs.key }}
+      - name: Record exact production bundle revision
+        run: |
+          git rev-parse HEAD > "$RUNNER_TEMP/web-e2e-revision.txt"
+          printf '%s\n' production-v1 > composeApp/build/dist/wasmJs/productionExecutable/preview-web-mode.txt
       - uses: actions/upload-artifact@v5
         with:
           name: web-e2e-revision
@@ -308,15 +560,13 @@ jobs:
         with:
           name: web-e2e-wasm-dist
           overwrite: true
-          path: composeApp/build/dist/wasmJs/developmentExecutable/
+          path: composeApp/build/dist/wasmJs/productionExecutable/
           if-no-files-found: error
           retention-days: 1
 
   verify-browser:
     name: Web E2E (${{ matrix.browser }})
     needs: [changes, build-web-e2e]
-    outputs:
-      screenshot-ready: ${{ steps.screenshot-plan.outputs.ready }}
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -331,9 +581,12 @@ jobs:
       TRIPVENTORY_E2E_BROWSER: ${{ matrix.browser }}
       TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || 'smoke,performance' }}
       TRIPVENTORY_E2E_INSTALL_DEPS: "true"
+      TRIPVENTORY_AIRLINE_VISUAL_AUDIT: ${{ needs.changes.outputs.airline_visual }}
       TRIPVENTORY_WEB_DIST_DIR: ${{ github.workspace }}/build/ci-web-e2e/web
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -349,6 +602,15 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ matrix.browser }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - uses: gradle/actions/setup-gradle@v4
+      - name: Download bundle revision
+        uses: actions/download-artifact@v5
+        with:
+          name: web-e2e-revision
+          path: ${{ runner.temp }}/web-e2e-revision
+      - name: Verify the tested bundle revision
+        run: |
+          actual="$(git rev-parse HEAD)"
+          [[ "$actual" == "$GITHUB_SHA" && "$(cat "$RUNNER_TEMP/web-e2e-revision/web-e2e-revision.txt")" == "$actual" ]] || { echo "Web E2E bundle revision mismatch"; exit 1; }
       - name: Download prebuilt backend JAR
         uses: actions/download-artifact@v5
         with:
@@ -361,24 +623,6 @@ jobs:
           path: build/ci-web-e2e/web
       - name: Install Mesa software WebGL and Xvfb libraries
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
-      - name: Select current PR screenshot views
-        id: screenshot-plan
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && matrix.browser == 'chromium'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          dir="$RUNNER_TEMP/pr-screenshots"
-          mkdir -p "$dir"
-          [[ "$(git cat-file -p HEAD | sed -n 's/^parent //p' | sed -n '1p')" == "$BASE_SHA" && "$(git cat-file -p HEAD | sed -n 's/^parent //p' | sed -n '2p')" == "$HEAD_SHA" ]] || { echo "Unexpected tested merge parents"; exit 1; }
-          rc=0
-          views="$(python3 scripts/pr-screenshots.py plan --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --base "$BASE_SHA" --revision "$GITHUB_SHA" --dir "$dir")" || rc=$?
-          if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot request"; exit 0; fi
-          [[ "$rc" == 0 ]] || exit "$rc"
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-          printf 'TRIPVENTORY_SCREENSHOT_DIR=%s\nTRIPVENTORY_SCREENSHOT_VIEWS=%s\n' "$dir" "$views" >> "$GITHUB_ENV"
       - name: Run PostGIS-backed web E2E
         run: |
           export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/backend -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
@@ -412,40 +656,3 @@ jobs:
             **/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
-
-      - uses: actions/upload-artifact@v5
-        if: success() && steps.screenshot-plan.outputs.ready == 'true'
-        with:
-          name: pr-ui-evidence
-          path: ${{ runner.temp }}/pr-screenshots/
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 14
-
-  publish-evidence:
-    name: Publish UI evidence to the PR
-    needs: [changes, verify-browser]
-    # Same-repository PRs only; render job has read-only permissions. Never publish fork artifacts.
-    if: needs.verify-browser.outputs.screenshot-ready == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    concurrency:
-      group: pr-screenshot-write-${{ github.event.pull_request.number }}
-      queue: max
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
-        with:
-          name: pr-ui-evidence
-          path: evidence-in
-      - name: Push screenshots to pr-evidence and comment on the PR
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$GITHUB_SHA" "$BASE_SHA"

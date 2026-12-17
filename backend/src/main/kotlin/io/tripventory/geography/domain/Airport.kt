@@ -26,7 +26,8 @@ data class Airport(
     val within150kmMajorHub: Boolean? = null,
     val specialApproachCode: String? = null,
     val vaultedHistoricTier: String? = null,
-    val countryFlag: AirportCountryFlag? = null
+    val countryFlag: AirportCountryFlag? = null,
+    val passengersSource: String? = null
 ) {
     init {
         require(iataCode == null || iataCode.matches(Regex("[A-Z0-9]{3}")))

@@ -130,7 +130,7 @@ class PlaceSnapshotService(
             compareBy<PlaceSnapshotRecord>({ it.entityType }, { it.name.lowercase() }, { it.geoEntityId })
         )
         val edition = ExploreEdition(
-            attractions.count { it.lifecycleStatus == "ACTIVE" },
+            attractions.count { it.lifecycleStatus == "ACTIVE" && it.explore?.cataloguePublished != false },
             unesco.kindsByRef.mapValues { it.value.name }.toSortedMap(),
             curatedSights.catalogs.associate { catalog ->
                 catalog.collectionCode to catalog.entries.map { it.geoEntityId.toString() }.sorted()

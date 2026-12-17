@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-eiffel-tower",
+    "svgSha256": "4232ce0209592674b763abb3b4af032cc095ef9c64732b532738f733a47ae5e1",
+    "placeSha256": "914a3ebc6d569786a42c7f6e9a524afe574002dcfbda6e7afab04e5c81592964",
+    "briefSha256": "1d92e1694bedff2d039e7c2126612ed0f53baf3658ff14a0c20967711e9104b0",
+    "directionSha256": "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
+    "factualReviewSha256": "6bb6c03bd5f9647fbe0eabb0e0c0b854054f84d80e7c8fda7882d8f896ab0a95",
+    "rendererVersion": "tv-place-art-v2-e026c24cae261b0795c22e057ec423a3242aeb63",
+    "author": "fixture-artist",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-15"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.4959677419354839,
+        "nearestArtKey": "sight-matterhorn",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fixture-g3-reviewer",
+        "reviewedOn": "2026-12-15",
+        "verifiedFeatures": [
+            "tapering iron lattice silhouette",
+            "wide semicircular base arch",
+            "three stepped observation decks",
+            "needle spire at summit"
+        ],
+        "notes": "Verified against contact sheet ICON/PLATE renders.",
+        "inputBinding": [
+            "4232ce0209592674b763abb3b4af032cc095ef9c64732b532738f733a47ae5e1",
+            "914a3ebc6d569786a42c7f6e9a524afe574002dcfbda6e7afab04e5c81592964",
+            "1d92e1694bedff2d039e7c2126612ed0f53baf3658ff14a0c20967711e9104b0",
+            "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
+            "6bb6c03bd5f9647fbe0eabb0e0c0b854054f84d80e7c8fda7882d8f896ab0a95",
+            "tv-place-art-v2-e026c24cae261b0795c22e057ec423a3242aeb63"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "fixture-g4-reviewer",
+        "reviewedOn": "2026-12-15",
+        "testId": "g4-6412f0e3cfe1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Arc de Triomphe",
+                    "Mont Blanc",
+                    "Louvre Pyramid",
+                    "Eiffel Tower",
+                    "Colosseum"
+                ],
+                "selectedCandidate": "Eiffel Tower",
+                "correct": true,
+                "recordedAt": "2026-12-15",
+                "reviewer": "fixture-g4-reviewer",
+                "testId": "g4-6412f0e3cfe1",
+                "expectedAnswer": "Eiffel Tower",
+                "inputBinding": [
+                    "4232ce0209592674b763abb3b4af032cc095ef9c64732b532738f733a47ae5e1",
+                    "914a3ebc6d569786a42c7f6e9a524afe574002dcfbda6e7afab04e5c81592964",
+                    "1d92e1694bedff2d039e7c2126612ed0f53baf3658ff14a0c20967711e9104b0",
+                    "7066c77aad83116ff7e204e80ed2e2b1566c357090ba17a1dda7da452d3320a3",
+                    "6bb6c03bd5f9647fbe0eabb0e0c0b854054f84d80e7c8fda7882d8f896ab0a95",
+                    "tv-place-art-v2-e026c24cae261b0795c22e057ec423a3242aeb63"
+                ]
+            }
+        ]
+    }
+}

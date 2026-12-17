@@ -58,6 +58,32 @@ class AirportOfflineCatalogueTest {
     }
 
     @Test
+    fun `snapshot revision changes only after successfully replacing the local copy`() = runTest {
+        var next: AirportSnapshotFetch = AirportSnapshotFetch.Updated(snapshot("v1", airport("KRK")))
+        val c = catalogue(MapStorage(), { next }, dispatcher = StandardTestDispatcher(testScheduler))
+        assertEquals(0L, c.revision.value)
+        assertTrue(c.all().isEmpty())
+
+        c.refresh()
+        assertEquals(1L, c.revision.value)
+        assertEquals(listOf("KRK"), c.all().map { it.iataCode })
+
+        next = AirportSnapshotFetch.NotModified
+        c.refresh()
+        assertEquals(1L, c.revision.value)
+
+        next = AirportSnapshotFetch.Updated(snapshot("v2", airport("FRA")))
+        c.refresh()
+        assertEquals(2L, c.revision.value)
+        assertEquals(listOf("FRA"), c.all().map { it.iataCode })
+
+        next = AirportSnapshotFetch.Updated(snapshot("empty"))
+        assertTrue(c.refresh() is AirportRefreshResult.Failed)
+        assertEquals(2L, c.revision.value)
+        assertEquals(listOf("FRA"), c.all().map { it.iataCode })
+    }
+
+    @Test
     fun `loading and searching a nine thousand airport copy is fast`() = runTest {
         val storage = MapStorage().also { AirportLocalStore(it).save(bigSnapshot("all", 9_000)) }
         val c = catalogue(storage, { AirportSnapshotFetch.NotModified }, dispatcher = StandardTestDispatcher(testScheduler))

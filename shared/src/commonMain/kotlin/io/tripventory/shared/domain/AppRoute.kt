@@ -11,7 +11,7 @@ sealed interface AppRoute {
     data class RoadTripDetail(val tripId: String) : AppRoute
     /** Life Logbook: flights, trips and visits in one stream (`#/trips?view=logbook`). */
     data object Logbook : AppRoute
-    /** Explore destination (`#/explore`); [section] is countries, visits or collections; null opens the Explore hub. */
+    /** Explore destination (`#/explore`); [section] is `collections`, `countries`, or `visits`; null (or `#/explore/map`) opens the Explore map by default. */
     data class Explore(val section: String? = null) : AppRoute
     /** Collectible Entity Card of one place (`#/explore/<entity id>`, TV-235). */
     data class EntityCard(val entityId: String, val overviewRoot: String? = null) : AppRoute
