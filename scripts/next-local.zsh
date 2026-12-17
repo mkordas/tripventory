@@ -18,6 +18,15 @@ usage() {
 }
 die() { print -ru2 -- "Tripventory: $*"; exit 1; }
 valid_tier() { [[ "$1" == med || "$1" == high ]]; }
+# Shared by the actual Codex invocation and the frozen claim provenance.
+local_effort=medium
+model_for() {
+  case "$1" in
+    med) print -r -- glm-5.3 ;;
+    high) print -r -- gpt-6.2-sol ;;
+    *) return 2 ;;
+  esac
+}
 if (( ! $# )); then
   usage
   IFS= read -r 'request?Tripventory> ' || exit 0
@@ -107,9 +116,20 @@ if [[ "$cmd" == /claim ]]; then
   if [[ "$tier" == med ]]; then label='Med'; else label='High'; fi
   printf '%s\n' "$metadata" | grep -qE "^\*\*[A-Z_]+\*\* · $label · " ||
     die 'ticket należy do innego poziomu.'
+  runtime="$selection/runtime"
+  [[ -f "$runtime" && -O "$runtime" && ! -L "$runtime" ]] ||
+    die 'brak danych uruchomienia do claimu; zacznij nowe /next.'
+  expected_model="$(model_for "$tier")"
+  [[ "$(<"$runtime")" == "$expected_model $local_effort" ]] ||
+    die 'dane modelu w claimie różnią się od zapisanego uruchomienia.'
   : > "$selection/claim-attempted"
   rc=0
-  bash scripts/backlog-item.sh --claim "$3" || rc=$?
+  (
+    unset TRIPVENTORY_CLAIM_SESSION_ID
+    export TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_TIER="$tier"
+    export TRIPVENTORY_CLAIM_MODEL="$expected_model" TRIPVENTORY_CLAIM_REASONING_EFFORT="$local_effort"
+    bash scripts/backlog-item.sh --claim "$3"
+  ) || rc=$?
   zsystem flock -u "$claim_fd"
   exit "$rc"
 fi
@@ -137,7 +157,7 @@ codex_go_med() {
   local key
   IFS= read -r key < "$key_file" || die 'nie można wczytać klucza Go.'
   [[ "$key" == oc_sk_* && "$key" != *[[:space:]]* ]] || die 'nieprawidłowy format klucza Go.'
-  OPENCODE_API_KEY="$key" "$cli" --profile go --model glm-5.3 "$@"
+  OPENCODE_API_KEY="$key" "$cli" --profile go --model "$local_model" "$@"
 }
 check_model_access() {
   if [[ "$cmd" == /check || "$tier" == med ]]; then check_go; fi
@@ -188,7 +208,8 @@ fi
 cd "$worktree"
 printf '\nTripventory %s | interaktywny Codex | %s\n' "${tier:u}" "$worktree"
 printf 'Wznowienie: tripventory /resume %s %q\n\n' "$tier" "$worktree"
-args=(--no-alt-screen --sandbox workspace-write --ask-for-approval on-request --add-dir "$coord" -c 'model_reasoning_effort="medium"')
+local_model="$(model_for "$tier")"
+args=(--no-alt-screen --sandbox workspace-write --ask-for-approval on-request --add-dir "$coord" -c "model_reasoning_effort=\"$local_effort\"")
 if [[ "$cmd" == /resume ]]; then
   args+=(resume --last)
 else
@@ -196,8 +217,11 @@ else
   args+=("$prompt")
 fi
 check_model_access
+if [[ "$cmd" == /next ]]; then
+  print -r -- "$local_model $local_effort" > "$selection/runtime"
+fi
 if [[ "$tier" == med ]]; then
   codex_go_med "${args[@]}"
 else
-  codex_native --model gpt-6.2-sol --disable apps -c 'model_provider="openai"' "${args[@]}"
+  codex_native --model "$local_model" --disable apps -c 'model_provider="openai"' "${args[@]}"
 fi

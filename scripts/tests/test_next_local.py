@@ -33,6 +33,7 @@ class LocalLauncherTest(unittest.TestCase):
         self.write("scripts/backlog-item.sh", """#!/bin/bash
 if [[ $1 == --claim ]]; then
   printf 'claim %s\n' "$2" >> "$EVENTS"
+  printf 'provenance %s:%s:%s:%s:%s\n' "$TRIPVENTORY_CLAIM_AGENT" "$TRIPVENTORY_CLAIM_MODEL" "$TRIPVENTORY_CLAIM_TIER" "$TRIPVENTORY_CLAIM_REASONING_EFFORT" "${TRIPVENTORY_CLAIM_SESSION_ID:-unset}" >> "$EVENTS"
   exit 4
 fi
 printf '**TODO** · Med · TV-27\n'
@@ -101,9 +102,12 @@ printf 'model %s\n' "$*" >> "$EVENTS"
         worktree, = self.root.iterdir()
         self.assertIn("Acceptance: bounded fixture", (self.coord / worktree.name / "packet.md").read_text())
         self.assertEqual(1, self.launch("/claim", "med", "TV-28", cwd=worktree).returncode)
-        self.assertEqual(4, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
+        self.assertEqual(4, self.launch("/claim", "med", "TV-27", cwd=worktree,
+                                       TRIPVENTORY_CLAIM_MODEL="untrusted",
+                                       TRIPVENTORY_CLAIM_SESSION_ID="not-for-publication").returncode)
         self.assertEqual(1, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
         self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim")])
+        self.assertIn("provenance codex:glm-5.3:med:medium:unset", self.events())
 
     def test_empty_selection_removes_worktree_without_model(self):
         result = self.launch("/next", "med", NO_TICKET="1")

@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# Checks a PR body against .github/PULL_REQUEST_TEMPLATE.md rules.
-#   scripts/check-pr-body.sh <body-file> [<base-ref>]   changed files = git diff <base>...HEAD (default origin/main)
-#   scripts/check-pr-body.sh <body-file> --files <list> list = newline-separated paths in a file (used by the test)
-# Rules: starts with "## What you can try"; optional Screenshots: selector must be valid.
+# Checks PR body formatting and immutable provenance of any new workflow claim.
+#   scripts/check-pr-body.sh <body-file> [<base-ref>] [--head <commit-sha>]
+#   scripts/check-pr-body.sh <body-file> --files <list>   (format-only test fixtures)
 set -eu
-body="${1:?usage: $0 <body-file> [<base-ref> | --files <list>]}"
-if [ "${2:-}" = "--files" ]; then files="$(cat "${3:?list file}")"
-else files="$(git diff --name-only --no-renames "${2:-origin/main}"...HEAD)"; fi
+body="${1:?usage: $0 <body-file> [<base-ref>] [--head <commit-sha>]}"
+shift
 rc=0
 first="$(grep -m1 -v '^[[:space:]]*\(<!--.*-->\)\?[[:space:]]*$' "$body" || true)"
 if [ "$first" != "## What you can try" ]; then
@@ -17,4 +15,103 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 if ! python3 "$root/scripts/pr-screenshots.py" field --body "$body" >/dev/null; then
   rc=1
 fi
-exit $rc
+if [ "${1:-}" = "--files" ]; then
+  # The format-only fixture mode intentionally does not inspect a repository.
+  [ "$#" = 2 ] && [ -r "$2" ] || exit 2
+  exit "$rc"
+fi
+base=origin/main
+head=HEAD
+if [ "$#" != 0 ] && [ "$1" != "--head" ]; then base="$1"; shift; fi
+if [ "$#" != 0 ]; then
+  [ "$#" = 2 ] && [ "$1" = "--head" ] && [[ "$2" =~ ^[0-9a-f]{40}$ ]] || exit 2
+  head="$2"
+fi
+
+if ! python3 -I - "$body" "$base" "$head" <<'PY'
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+BODY, BASE, HEAD = sys.argv[1:]
+HEADING = "## Claim metadata"
+SUBJECT = re.compile(r"chore\(workflow\): claim (TV-[0-9]+) \(\1\)")
+FIELDS = ("agent", "model", "tier", "reasoning_effort", "session_id")
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], stderr=subprocess.DEVNULL).decode("utf-8")
+
+
+def block(text):
+    # The heading must occur exactly once and its five lines must match verbatim;
+    # normal document content may follow after a blank line.
+    lines = text.split("\n")
+    starts = [i for i, line in enumerate(lines) if line.strip() == HEADING]
+    if not starts:
+        return None
+    if len(starts) != 1:
+        raise ValueError("duplicate Claim metadata heading")
+    start = starts[0]
+    result = tuple(lines[start:start + len(FIELDS) + 1])
+    if (len(result) != len(FIELDS) + 1 or result[0] != HEADING
+            or any(not re.fullmatch(rf"- {field}: `[A-Za-z0-9][A-Za-z0-9._:/+-]{{0,127}}`", line)
+                   for field, line in zip(FIELDS, result[1:]))
+            or not re.fullmatch(r"- session_id: `tv-claim-[0-9a-f]{32}`", result[-1])
+            or (start + len(result) < len(lines) and lines[start + len(result)].strip())):
+        raise ValueError("malformed Claim metadata section")
+    return result
+
+
+def require_block(text, expected, location):
+    if block(text) != expected:
+        raise ValueError(f"{location} does not match the original Claim metadata")
+
+
+def validate():
+    base = git("rev-parse", "--verify", "--end-of-options", BASE + "^{commit}").strip()
+    head = git("rev-parse", "--verify", "--end-of-options", HEAD + "^{commit}").strip()
+    git("merge-base", base, head)
+    source = None
+    # Keep feature ancestry when the branch merges main; never inspect a
+    # synthetic checkout merge or provenance brought in from the base branch.
+    for record in git("log", "--first-parent", "--format=%H%x00%s", f"{base}..{head}").splitlines():
+        commit, subject = record.split("\0", 1)
+        match = SUBJECT.fullmatch(subject)
+        if not match:
+            continue
+        path = f"docs/implementation/status/{match[1]}.md"
+        message_block = block(git("show", "-s", "--format=%B", commit))
+        if message_block is None:
+            continue  # historical claim commits predate structured provenance
+        if source is not None:
+            raise ValueError("multiple provenance-bearing claims in the feature ancestry")
+        initial = git("show", f"{commit}:{path}")
+        if not re.search(r"^\*\*Status:\*\* IN_PROGRESS \(claimed \d{4}-\d{2}-\d{2}\)$", initial, re.M):
+            raise ValueError("provenance-bearing commit lacks its initial IN_PROGRESS marker")
+        require_block(initial, message_block, "Initial ticket status")
+        source = path, message_block
+    submitted = Path(BODY).read_text(encoding="utf-8")
+    if source is None:
+        if block(submitted) is not None:
+            raise ValueError("submitted Claim metadata has no provenance-bearing claim commit")
+        return
+    path, expected = source
+    require_block(git("show", f"{head}:{path}"), expected, "Current ticket status")
+    require_block(submitted, expected, "PR body")
+
+
+try:
+    validate()
+except ValueError as exc:
+    print(f"Claim provenance: {exc}.", file=sys.stderr)
+    sys.exit(1)
+except (OSError, UnicodeError, subprocess.SubprocessError):
+    print("Claim provenance: could not read the branch ancestry or ticket status.", file=sys.stderr)
+    sys.exit(1)
+PY
+then
+  rc=1
+fi
+exit "$rc"
