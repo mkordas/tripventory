@@ -127,12 +127,12 @@ class DiscoveryPromptIntegrationTest {
             "SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = 'Paris'", UUID::class.java
         ) ?: error("Missing Paris city")
 
-        val mixed = roadTrips.createHistorical(
+        roadTrips.createHistorical(
             userId, null, null, null,
             listOf(HistoricalCityStopInput(paris), HistoricalCityStopInput(city), HistoricalCityStopInput(frankfurt)), null, TravelMode.CAR
         )
         assertTrue(prompts.prompts(userId, en).prompts.single { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }.roadTripId == null)
-        jdbc.update("DELETE FROM road_trip_entry WHERE id = ?", mixed.id)
+        // Keep the mixed trip: it must neither match alone nor make the exact airport pair ambiguous.
 
         val trip = roadTrips.createHistorical(
             userId, null, null, null,

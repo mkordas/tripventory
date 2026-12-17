@@ -306,7 +306,7 @@ fun App(
     }
     var roadTripToEdit by remember { mutableStateOf<String?>(null) }
     // Airports handed over by a Discovery prompt for a trip between them (TV-289), prefilled once in the road trip editor.
-    var roadTripPrefill by remember { mutableStateOf<List<PlaceDto>?>(null) }
+    var roadTripPrefill by remember(accountNamespace) { mutableStateOf<List<PlaceDto>?>(null) }
     val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
     val overviewRefreshKey = listOf(state.savedFlights.size, pendingMutations.size, pendingMutations.map { it.state }, overviewVisitRevision)
@@ -671,7 +671,9 @@ fun App(
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
-                            onAddAirportTrip = { stops -> roadTripPrefill = stops; navigateTo(AppDestination.ROAD_TRIPS) }
+                            onAddAirportTrip = { stops ->
+                                roadTripPrefill = stops
+                                navigateTo(AppDestination.ROAD_TRIPS)
                             }
                         )
                     }

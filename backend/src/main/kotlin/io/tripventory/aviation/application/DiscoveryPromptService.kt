@@ -124,6 +124,7 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
             iata = rs.getString("${prefix}_iata")?.trim()?.takeIf(String::isNotEmpty),
             coordinates = if (lat != null && lon != null) GeoCoordinate(lat, lon) else null
         )
+    }
 
     /**
      * TV-359: links a prompt only to the unique airport trip with exactly the same two airport stops. Ambiguous pairs stay unlinked.
@@ -140,7 +141,6 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
                   AND t.capture_mode = 'HISTORICAL_CITIES'
                   AND a.deleted_at IS NULL
                   AND a.status <> 'SOFT_DELETED'
-                  AND ge.entity_type = 'AIRPORT'
                 ORDER BY t.created_at, s.ordinal""".trimIndent(),
             { rs, _ ->
                 Triple(
@@ -158,7 +158,6 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
             .groupBy(keySelector = { entry -> entry.value.map { it.first }.sorted() }, valueTransform = { it.key })
             .filterValues { it.size == 1 }
             .mapValues { (_, value) -> value.single() }
-    }
     }
 
     /** Catalogue attractions within the prompt radius of [airport]: an indexed bounding-box scan, never the whole catalogue. */
