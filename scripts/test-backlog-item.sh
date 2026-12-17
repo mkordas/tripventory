@@ -40,6 +40,7 @@ run_bl() {
 # Claim provenance is rendered from the authoritative parser, without GitHub writes.
 unset TRIPVENTORY_CLAIM_AGENT TRIPVENTORY_CLAIM_MODEL TRIPVENTORY_CLAIM_TIER \
   TRIPVENTORY_CLAIM_REASONING_EFFORT TRIPVENTORY_CLAIM_SESSION_ID
+unset CODEX_THREAD_ID CLAUDECODE CURSOR_AGENT
 metadata="$(run_bl "" --claim-metadata TV-100)"
 [[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
 - agent: `unknown`
@@ -61,6 +62,22 @@ if TRIPVENTORY_CLAIM_AGENT=$'codex\n**Status:** IMPLEMENTED' run_bl "" --claim-m
 if TRIPVENTORY_CLAIM_SESSION_ID='private-opaque-session' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
 if TRIPVENTORY_CLAIM_MODEL='https://private.example/path/opaque' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
 if TRIPVENTORY_CLAIM_MODEL='opaque-credential' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
+
+# Normalize only known public labels; client markers never identify a model.
+metadata="$(TRIPVENTORY_CLAIM_AGENT='Claude Code' TRIPVENTORY_CLAIM_MODEL='Claude Sonnet 4.6' \
+  TRIPVENTORY_CLAIM_REASONING_EFFORT='Extra High' run_bl "" --claim-metadata TV-103)"
+[[ "$metadata" == *'- agent: `claude-code`'* && "$metadata" == *'- model: `claude-sonnet-4-6`'* && "$metadata" == *'- reasoning_effort: `xhigh`'* ]]
+session=12345678-1234-1234-1234-123456789abc
+metadata="$(CODEX_THREAD_ID="$session" run_bl "" --claim-metadata TV-103)"
+[[ "$metadata" == *'- agent: `codex`'* && "$metadata" == *'- model: `unknown`'* && "$metadata" != *"$session"* ]]
+metadata="$(CLAUDECODE=1 run_bl "" --claim-metadata TV-103)"
+[[ "$metadata" == *'- agent: `claude-code`'* ]]
+metadata="$(CURSOR_AGENT=1 run_bl "" --claim-metadata TV-103)"
+[[ "$metadata" == *'- agent: `cursor`'* ]]
+metadata="$(CODEX_THREAD_ID="$session" CLAUDECODE=1 run_bl "" --claim-metadata TV-103)"
+[[ "$metadata" == *'- agent: `unknown`'* ]]
+metadata="$(CODEX_THREAD_ID="$session" TRIPVENTORY_CLAIM_AGENT=cursor run_bl "" --claim-metadata TV-103)"
+[[ "$metadata" == *'- agent: `cursor`'* ]]
 
 # 1. Initially only TV-100 is ready.
 r1="$(run_bl "" --ready)"
@@ -283,4 +300,5 @@ GIT
     [[ -z "$("$real_git" status --porcelain)" ]]
 )
 
+bash "$root/scripts/test-claim-integration.sh"
 echo "OK backlog-item self-test passed"

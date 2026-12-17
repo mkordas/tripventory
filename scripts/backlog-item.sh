@@ -457,13 +457,40 @@ elif cmd == "--claim-metadata":
         sys.exit(2)
     public = {
         "agent": {"codex", "claude-code", "opencode", "antigravity", "cursor", "pi"},
-        "model": {"glm-5.3", "gpt-6.2-sol", "claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5"},
+        "model": {"glm-5.3", "gpt-6.2", "gpt-6.2-sol", "gpt-6", "gpt-5.6",
+                  "claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5"},
         "reasoning_effort": {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"},
+    }
+    # Recognize only unambiguous client-specific markers. Never publish their values,
+    # and never guess a model or effort from the client or task tier.
+    clients = []
+    if re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}",
+                    os.environ.get("CODEX_THREAD_ID", "")):
+        clients.append("codex")
+    if os.environ.get("CLAUDECODE") == "1":
+        clients.append("claude-code")
+    if os.environ.get("CURSOR_AGENT") == "1":
+        clients.append("cursor")
+    detected = clients[0] if len(clients) == 1 else "unknown"
+    aliases = {
+        "agent": {"codex-cli": "codex", "open-code": "opencode", "cursor-agent": "cursor"},
+        "model": {"claude-sonnet-4.6": "claude-sonnet-4-6",
+                  "claude-opus-4.6": "claude-opus-4-6", "claude-haiku-4.5": "claude-haiku-4-5"},
+        "reasoning_effort": {"med": "medium", "extra-high": "xhigh", "extrahigh": "xhigh"},
     }
     metadata = {}
     for key in ("agent", "model", "tier", "reasoning_effort"):
-        value = tier if key == "tier" else os.environ.get("TRIPVENTORY_CLAIM_" + key.upper()) or "unknown"
-        if key != "tier" and value != "unknown" and value not in public[key]:
+        if key == "tier":
+            metadata[key] = tier
+            continue
+        default = detected if key == "agent" else "unknown"
+        raw = os.environ.get("TRIPVENTORY_CLAIM_" + key.upper()) or default
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,127}", raw):
+            sys.stderr.write(f"Unsupported public claim label: {key}.\n")
+            sys.exit(2)
+        value = re.sub(r"[ _]+", "-", raw.strip().lower())
+        value = aliases[key].get(value, value)
+        if value != "unknown" and value not in public[key]:
             sys.stderr.write(f"Unsupported public claim label: {key}.\n")
             sys.exit(2)
         metadata[key] = value
