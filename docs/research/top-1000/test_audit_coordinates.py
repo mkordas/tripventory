@@ -145,8 +145,9 @@ class CoordinatesTest(unittest.TestCase):
         self.assertEqual("catalogue:machu-picchu", catalogue["curated:machu-picchu"].source)
         self.assertEqual("unesco:274", catalogue["unesco:274"].source)
         self.assertNotEqual(catalogue["curated:everest"].countries, catalogue["unesco:120"].countries)
-        # Production binding is intentionally pinned until artwork and UUID migration is complete.
-        self.assertEqual(catalogue["curated:everest"].entity_identity, catalogue["unesco:120"].entity_identity)
+        # Everest and Sagarmatha are distinct; UNESCO 120 belongs to the national park.
+        self.assertNotEqual(catalogue["curated:everest"].entity_identity, catalogue["unesco:120"].entity_identity)
+        self.assertEqual(catalogue["curated:sagarmatha"].entity_identity, catalogue["unesco:120"].entity_identity)
         self.assertEqual("catalogue:everest", catalogue["curated:everest"].source)
         self.assertEqual("unesco:120", catalogue["unesco:120"].source)
 
