@@ -210,6 +210,12 @@ Same acceptance criteria at every tier. Review scope follows changed behavior, n
 - Preserve a concise revision-bound handoff: ticket, PR/head, changed contracts/paths, unresolved findings, test command/results and pending checks. On CI wake read only current head/status, new failures and relevant changed context; do not re-ingest completed investigation, images, successful logs or unchanged files. Treat code/fixtures/dependencies/config changes as invalidation of relevant evidence.
 - Use the existing quiet scripts and reuse Gradle incremental outputs; focused red/green when useful, one final changed-code gate plus required UI smoke, CI remains authoritative. Avoid duplicating an unfiltered local module run immediately before check-changed. Re-run affected checks after edits/merges; skipped, stale or unavailable checks are not passes. Do not disable mandatory jobs or reduce regression coverage.
 
+### CI handoff and cost
+
+- Use `scripts/wait-ci.sh <pr> --once --summary-only` for a single status check, or omit `--once` to wait quietly with backoff. Exit 2 means pending in single-check mode. The waiter requires the core PR workflows and applicable performance comparison for the current PR head/base; pass `--require-workflow "Name"` for other ticket-specific gates. Its PASS is not merge approval. After marking ready, check again: iOS may have been intentionally skipped on the draft. Never read old failure logs after the PR revision changes.
+- Branches containing only the reservation/status marker already use the lightweight path selector. Keep required benchmark evidence on code/base changes; moving a passing draft to ready is not itself a reason to run the paired JVM/PostGIS benchmark again.
+- Evaluate cheaper model routing over a small sample of comparable merged PRs: record tier/model, time to first green, repair pushes and substantive review findings. Use existing PR/CI timestamps; no extra per-ticket tracker, benchmark, model retry or weaker quality gate.
+
 ## Visual quality gate
 
 [Principles §5](../architecture/PRODUCT_PRINCIPLES.md#5-premium-coherent-ui-mandatory) apply to all visual changes. Choose the smallest sufficient risk class independently of model tier. All visual classes require actual final-state screenshots in the CI-managed PR comment and inspection against the nearest existing screen. No before images or new capture for nonvisual commits.

@@ -1,7 +1,8 @@
 name: Continuous performance comparison
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    # Drafts already run this comparison; marking ready alone changes no benchmark inputs.
+    types: [opened, synchronize, reopened]
     paths:
       - 'backend/**'
       - 'shared/**'

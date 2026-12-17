@@ -61,7 +61,7 @@ while IFS= read -r f; do
     scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/check-digest.sh)
       need_digest=true
       ;;
-    scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/ci-workflow-scope.py|scripts/ci-workflow-lint-needed.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/ci-failures.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)
+    scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/ci-workflow-scope.py|scripts/ci-workflow-lint-needed.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/ci-failures.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)
       need_script_tests=true
       ;;
     scripts/preflight.sh|scripts/preflight.py|scripts/tests/test_preflight.py)
