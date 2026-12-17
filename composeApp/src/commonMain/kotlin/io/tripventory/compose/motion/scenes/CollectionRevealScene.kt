@@ -119,7 +119,7 @@ internal class CollectionRevealScene(
         if (items.isEmpty()) return
         val rowH = p.bounds.height / items.size
         val unit = rowH / p.px(1f)
-        val radius = minOf(rowH * 0.22f, p.bounds.width * 0.2f)
+        val radius = minOf(rowH * 0.16f, p.bounds.width * 0.2f)
         val stagger = 150
         val alpha = input.opacityPermille / 1000f
         val animate = input.motion != CollectorMotion.REDUCED
@@ -131,14 +131,14 @@ internal class CollectionRevealScene(
             AchievementRevealScene.drawBadge(scope, item, center, radius, reveal, alpha, input.sceneSeed, i, scene.particles, animate)
             var y = top + radius * 2f + rowH * 0.03f
             val name = metaSource.meta(item.fact.id)?.title ?: item.fact.label ?: item.fact.labelKey?.let { env.text.resolve(it, input.locale) }
-            if (name != null) y = p.text(name, y, (unit * 0.09f).coerceIn(24f, 44f), 20f, FontWeight.Medium, p.muted(), 1, reveal, floor = startY + rowH * (i + 1))
+            if (name != null) y = p.text(name, y, (unit * 0.12f).coerceIn(44f, 56f), 36f, FontWeight.Medium, p.muted(), 1, reveal, floor = startY + rowH * (i + 1))
             // A bare "present" membership has no figure; the caption carries it instead of a dash that would read as unknown.
             if (item.fact.value !is MotionFactValue.Present) {
                 val shown = MotionNumberFormat.display(item.fact, input.locale, (reveal * 1000).toInt())
                 y = p.text(shown, y, (unit * 0.15f).coerceIn(34f, 80f), 28f, FontWeight.ExtraBold, Color.White, 1, reveal, floor = startY + rowH * (i + 1))
             }
             captions(item, input.locale).forEach {
-                y = p.text(it, y, (unit * 0.07f).coerceIn(18f, 28f), 14f, FontWeight.Bold, AchievementRevealScene.accentOf(item.tier), 1, reveal, floor = startY + rowH * (i + 1))
+                y = p.text(it, y, (unit * 0.10f).coerceIn(38f, 48f), 34f, FontWeight.Bold, AchievementRevealScene.accentOf(item.tier), 1, reveal, floor = startY + rowH * (i + 1))
             }
         }
     }

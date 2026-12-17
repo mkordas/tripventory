@@ -70,12 +70,12 @@ object WrappedMotionSnapshot {
         val provenance = MotionFactProvenance(MotionFactSource.DERIVED_READ_TIME, catalogueVersion)
         val coverage = input.motionCoverage
         val collections = LinkedHashMap<String, WrappedSetProgress>()
-        val geography = if (showGeography && coverage.countries != WrappedReadCoverage.UNAVAILABLE && coverage.countryDefinition != null) {
-            input.countries.asSequence()
-                .filter { year == null || it.lastVisitedOn?.let { date ->
-                    runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull() == year
-                } == true }
-                .mapNotNull { country ->
+        val countriesKnown = coverage.countries != WrappedReadCoverage.UNAVAILABLE && coverage.countryDefinition != null
+        val periodCountries = if (countriesKnown) input.countries.filter { year == null || it.lastVisitedOn?.let { date ->
+            runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull() == year
+        } == true } else emptyList()
+        val geography = if (showGeography && countriesKnown) {
+            periodCountries.asSequence().mapNotNull { country ->
                     val key = country.mapKey?.takeIf { it.matches(Regex("[A-Z0-9_-]{2,64}")) } ?: return@mapNotNull null
                     WrappedMotionCountry(key, country.name, country.flagAssetKey, country.flagEmoji)
                 }.sortedBy { it.mapKey }.distinctBy { it.mapKey }.take(500).toList()
@@ -131,8 +131,12 @@ object WrappedMotionSnapshot {
             if (coverage.trips != WrappedReadCoverage.UNAVAILABLE) {
                 add(fact("completedTrips", MotionFactKind.COUNT, scope, count(input.trips.count { year == null || it.year == year }.toLong())))
             }
-            if (geography.isNotEmpty()) {
-                add(fact(if (year == null) "mappedCountries" else "recentCountries", MotionFactKind.COUNT, scope, count(geography.size.toLong())))
+            // Last recorded visit is a narrower, explicitly labeled annual measure, not complete yearly visitation.
+            // Count all eligible records, including those without usable geometry, independently of the names opt-in.
+            if (year != null && countriesKnown) {
+                add(fact("recentCountries", MotionFactKind.COUNT, scope, count(periodCountries.size.toLong()), coverage.countryDefinition?.identity().orEmpty()))
+            } else if (geography.isNotEmpty()) {
+                add(fact("mappedCountries", MotionFactKind.COUNT, scope, count(geography.size.toLong()), coverage.countryDefinition?.identity().orEmpty()))
             }
             if (year != null) return@buildList
 
@@ -167,13 +171,17 @@ object WrappedMotionSnapshot {
             snapshot,
             coverage.timedFlights == WrappedReadCoverage.CACHED ||
                 coverage.places == WrappedReadCoverage.CACHED || coverage.trips == WrappedReadCoverage.CACHED ||
-                ((year == null || showGeography) && coverage.countries == WrappedReadCoverage.CACHED),
+                coverage.countries == WrappedReadCoverage.CACHED,
             geography,
             collections,
             incomplete = values.any { it.value == MotionFactValue.Unknown } ||
                 coverage.places == WrappedReadCoverage.UNAVAILABLE || coverage.trips == WrappedReadCoverage.UNAVAILABLE ||
                 (year != null && (input.places.any { it.year == null } || input.trips.any { it.year == null })) ||
-                (year == null && input.worldmarkSetsComplete == false),
+                (year == null && input.worldmarkSetsComplete != true) ||
+                (year != null && countriesKnown && input.countries.any { country ->
+                    country.lastVisitedOn?.let { runCatching { kotlinx.datetime.LocalDate.parse(it) }.getOrNull() } == null
+                }) ||
+                (showGeography && (!countriesKnown || geography.size < periodCountries.size)),
         )
     }
 

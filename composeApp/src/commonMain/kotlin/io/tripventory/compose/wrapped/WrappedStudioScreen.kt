@@ -97,20 +97,23 @@ internal fun WrappedStudioScreen(
             } })
             .filter { it in 1900..2100 }.distinct().sortedDescending()
     }
-    val rawSlides = remember(input, year, range, rangeMode) {
+    val rawSlides = remember(input, year, range, rangeMode, studioTab) {
         // Journey chip without valid dates yet: nothing to show (never the all-time deck under a Journey label).
-        if (rangeMode && range == null) emptyList() else WrappedDeckBuilder.build(input, year, WrappedRedaction(), range)
+        if (studioTab == WrappedStudioTab.VIDEO || (rangeMode && range == null)) emptyList()
+        else WrappedDeckBuilder.build(input, year, WrappedRedaction(), range)
     }
     val indexedSlides = remember(rawSlides, redaction) { redactedEntries(rawSlides, redaction) }
     val slides = indexedSlides.map { it.second }
     LaunchedEffect(slides) {
-        pendingKind?.let { kind -> slides.indexOfFirst { it.kind == kind }.takeIf { it >= 0 }?.let { index = it }; pendingKind = null }
+        if (studioTab == WrappedStudioTab.CARDS) {
+            pendingKind?.let { kind -> slides.indexOfFirst { it.kind == kind }.takeIf { it >= 0 }?.let { index = it }; pendingKind = null }
+        }
     }
     val current = index.coerceIn(0, (slides.size - 1).coerceAtLeast(0))
     val shownName = displayName.takeUnless { redaction.numbersOnly }
     val focus = remember { FocusRequester() }
     // Keep the arrow keys working after a click on a period chip or a card change by taking the focus back.
-    LaunchedEffect(year, rangeMode, current, studioTab) {
+    LaunchedEffect(year, rangeMode, index) {
         if (studioTab == WrappedStudioTab.CARDS) runCatching { focus.requestFocus() }
     }
 
@@ -190,6 +193,7 @@ internal fun WrappedStudioScreen(
                 studioTab = WrappedStudioTab.CARDS
             }
             WrappedChip(strings.text(UiTextMotion.TAB_VIDEO), StatIcons.Public, studioTab == WrappedStudioTab.VIDEO, "wrapped-tab-video") {
+                typing = false
                 studioTab = WrappedStudioTab.VIDEO
             }
         }

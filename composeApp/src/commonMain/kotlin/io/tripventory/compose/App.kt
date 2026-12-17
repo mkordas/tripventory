@@ -245,6 +245,7 @@ fun App(
     }
     val tokenProvider = googleAuthProvider ?: accessTokenProvider
     val accountNamespace = googleAccount?.subject ?: previewAccountNamespace(platformApiBaseUrl()) ?: "local"
+    var wrappedStudioOpen by remember(accountNamespace) { mutableStateOf(false) }
     val overviewPrefsStore = remember { OverviewSectionPrefsStore() }
     var overviewPrefs by remember(accountNamespace) { mutableStateOf(overviewPrefsStore.load(accountNamespace)) }
     var overviewVisitRevision by remember(accountNamespace) { mutableIntStateOf(0) }
@@ -438,7 +439,8 @@ fun App(
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
                 // Detail, logbook and Explore use header capture; other narrow screens use a dedicated dock.
                 val captureInHeader = isLogbook || route == AppRoute.Flights || route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
-                val dockCapture = hasSyncConflicts || (!captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp)
+                val inWrappedStudio = selectedDestination == AppDestination.ACHIEVEMENTS && wrappedStudioOpen
+                val dockCapture = hasSyncConflicts || (!inWrappedStudio && !captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp)
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
@@ -815,7 +817,8 @@ fun App(
                             airportCatalogue = airportCatalogue,
                             aircraftTypeApi = activeAircraftTypeApi,
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
-                            worldmark = route == AppRoute.WrappedWorldmark
+                            worldmark = route == AppRoute.WrappedWorldmark,
+                            onWrappedVisibilityChanged = { wrappedStudioOpen = it }
                         )
                     }
                 }
@@ -855,7 +858,7 @@ fun App(
                     }
                 }
             }}
-                            if (!dockCapture && !captureInHeader) {
+                            if (!dockCapture && !captureInHeader && !inWrappedStudio) {
                                 FloatingActionButton(
                                     onClick = { showQuickCapture = true },
                                     modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("global-quick-capture")
@@ -866,7 +869,7 @@ fun App(
                         }
                         if (dockCapture) {
                             GlobalCaptureDock(
-                                showCapture = !captureInHeader,
+                                showCapture = !captureInHeader && !inWrappedStudio,
                                 syncConflictCount = pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT },
                                 onCapture = { showQuickCapture = true },
                                 onConflicts = { showConflictDrawer = true }

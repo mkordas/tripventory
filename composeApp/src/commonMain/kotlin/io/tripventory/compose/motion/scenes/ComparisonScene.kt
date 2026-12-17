@@ -176,7 +176,7 @@ internal class ComparisonScene(private val env: MotionSceneEnvironment) : Motion
         y += p.px(16f)
         val stacked = p.bounds.width / p.bounds.height < 0.7f
         val gap = p.px(24f)
-        val creditH = p.px(72f)
+        val creditH = p.px(126f)
         val bodyBottom = p.bounds.bottom - creditH
         if (stacked) {
             val h = ((bodyBottom - y) - gap) / 2f
@@ -191,7 +191,7 @@ internal class ComparisonScene(private val env: MotionSceneEnvironment) : Motion
         val tie = env.text.resolve(ComparisonPlanner.TIE_KEY, input.locale).takeIf { plan.showTie(lp, rp) }
         val credit = listOfNotNull(method, tie).joinToString(" · ")
         if (credit.isNotEmpty()) {
-            p.text(credit, p.bounds.bottom - creditH + p.px(8f), 28f, 16f, FontWeight.Medium, p.muted(), 2, p.progress)
+            p.text(credit, p.bounds.bottom - creditH + p.px(8f), 42f, 34f, FontWeight.Medium, p.muted(), 3, if (reduced) 1f else p.progress)
         }
     }
 
@@ -209,9 +209,11 @@ internal class ComparisonScene(private val env: MotionSceneEnvironment) : Motion
         val shown = if (fact == null) MotionSceneStyle.UNKNOWN else MotionNumberFormat.display(fact, input.locale, permille)
         var y = rect.top + pad
         y = p.text(shown, y, 88f, 36f, FontWeight.ExtraBold, Color.White, 1, reveal, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
-        val label = fact?.label ?: fact?.labelKey?.let { env.text.resolve(it, input.locale) }
+        val label = if ((input.scene as MotionScene.Comparison).methodKey == ComparisonPlanner.FLIGHT_YEARS_METHOD)
+            fact?.scope?.year?.toString()
+        else fact?.label ?: fact?.labelKey?.let { env.text.resolve(it, input.locale) }
         if (label != null) {
-            p.text(label, y + p.px(8f), 32f, 18f, FontWeight.Medium, p.accent, 2, reveal, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
+            p.text(label, y + p.px(8f), 52f, 40f, FontWeight.Medium, p.accent, 2, reveal, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
         }
     }
 }

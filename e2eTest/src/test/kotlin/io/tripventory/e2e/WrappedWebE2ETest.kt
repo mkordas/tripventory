@@ -17,6 +17,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickCompose()
         page.getByText("Nothing leaves this device.", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.locator("#global-quick-capture").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.getByText("No dates", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("No flight numbers", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Numbers only", Page.GetByTextOptions().setExact(true)).waitFor()
@@ -45,7 +46,9 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-reduced[aria-selected=true]").waitFor()
         page.locator("#motion-geography").clickCompose()
         page.locator("#motion-geography[aria-selected=true]").waitFor()
+        page.locator("#motion-preview").waitFor()
         page.locator("#motion-geography").clickCompose()
+        page.locator("#motion-geography[aria-selected=true]").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#motion-length-15").clickCompose()
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:00 / 0:15")).waitFor()
         page.locator("#motion-scrub").scrollComposeIntoView()
@@ -57,13 +60,18 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-preview").scrollComposeIntoView(bottomInset = 112.0)
         captureEvidence("wrapped-studio-video-phone")
         page.setViewportSize(1440, 1000)
-        page.locator("#wrapped-tab-cards").clickCompose()
-        page.getByText("Save image", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
+        page.locator("#wrapped-tab-cards").clickComposeInMainList()
+        page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
+        page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#wrapped-save").scrollComposeIntoView()
+        page.locator("#wrapped-save").waitFor()
         page.setViewportSize(390, 844)
         page.locator("#wrapped-preview").scrollComposeIntoView(bottomInset = 112.0)
         captureEvidence("wrapped-studio-cards-phone")
         page.setViewportSize(1440, 1000)
-        page.getByText("Save image", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#wrapped-save").scrollComposeIntoView()
+        page.locator("#wrapped-save").waitFor()
 
         // Arrow keys browse the cards (only when the deck has more than one).
         val counter = page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().textContent().orEmpty()
@@ -105,5 +113,6 @@ class WrappedWebE2ETest : WebE2ESupport() {
 
         page.getByText("Back to achievements", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Trophy Cabinet").waitFor()
+        page.locator("#global-quick-capture").waitFor()
     }
 }

@@ -49,10 +49,10 @@ internal class RankedListMotionScene(private val env: MotionSceneEnvironment) : 
             }
             val top = y + rowH * i
             val shown = MotionNumberFormat.display(fact, input.locale, (reveal * 1000).toInt())
-            val after = p.text(shown, top, 44f, 22f, FontWeight.ExtraBold, Color.White, 1, reveal, floor = (top + rowH).coerceAtMost(p.bounds.bottom))
+            val after = p.text(shown, top, 76f, 48f, FontWeight.ExtraBold, Color.White, 1, reveal, floor = (top + rowH).coerceAtMost(p.bounds.bottom))
             val label = fact.label ?: fact.labelKey?.let { env.text.resolve(it, input.locale) }
             if (label != null) {
-                p.text(label, after, 22f, 12f, FontWeight.Medium, p.accent, 1, reveal, floor = (top + rowH).coerceAtMost(p.bounds.bottom))
+                p.text(label, after, 48f, 38f, FontWeight.Medium, p.accent, 1, reveal, floor = (top + rowH).coerceAtMost(p.bounds.bottom))
             }
         }
     }

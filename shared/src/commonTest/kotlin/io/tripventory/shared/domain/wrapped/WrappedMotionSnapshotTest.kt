@@ -42,10 +42,11 @@ class WrappedMotionSnapshotTest {
             motionCoverage = timedCache.copy(countries = WrappedReadCoverage.CACHED, countryDefinition = definition)
         )
         val annual = build(input, 2025).snapshot.facts
-        assertEquals(2, annual.size)
+        assertEquals(3, annual.size)
         assertTrue(annual.all { it.scope.kind == MotionFactScopeKind.YEAR && it.scope.year == 2025 })
         assertEquals(MotionFactValue.Count(2), annual.first().value)
-        assertEquals(MotionFactValue.Unknown, annual.last().value)
+        assertEquals(MotionFactValue.Unknown, annual[1].value)
+        assertEquals(MotionFactValue.Count(1), annual.last().value)
 
         val lifetime = build(input).snapshot.facts
         assertEquals(MotionFactValue.Count(3), lifetime.first().value)
@@ -99,6 +100,9 @@ class WrappedMotionSnapshotTest {
         assertFalse(hidden.snapshot.privacy.showNames)
         val visible = WrappedMotionSnapshot.build(data, 2025, "en", "catalogue-2026.12", showGeography = true)
         assertEquals(listOf(WrappedMotionCountry("POL", "Poland", null, "🇵🇱")), visible.geography)
+        assertEquals(MotionFactValue.Count(2), visible.snapshot.facts.single { it.labelKey == "motion.fact.recentCountries" }.value)
+        assertEquals(MotionFactValue.Count(2), build(data, 2025).snapshot.facts.single { it.labelKey == "motion.fact.recentCountries" }.value)
+        assertTrue(visible.incomplete)
         assertTrue(visible.snapshot.privacy.showNames)
         assertTrue(MotionFactValidator.validate(visible.snapshot).isEmpty())
         val serialized = MotionFactValidator.canonicalJson(visible.snapshot)

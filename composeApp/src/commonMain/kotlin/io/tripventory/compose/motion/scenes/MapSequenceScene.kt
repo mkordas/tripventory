@@ -77,14 +77,15 @@ internal class MapSequenceScene(
         val atlas = rings()
         val personal = spec.audience == MotionMapAudience.PERSONAL_AGGREGATE && spec.countries.isNotEmpty() && scene.camera == MotionCamera.WORLD
         if (personal) {
-            val heading = env.text.resolve("motion.geo.mapCount", input.locale).orEmpty()
-            val next = p.text(heading, p.bounds.top, 46f, 24f, FontWeight.Bold, Color.White, 2)
-            p.text(MotionNumberFormat.format(spec.countries.size.toLong(), input.locale), next + p.px(16f), 104f, 48f, FontWeight.ExtraBold, p.accent, 1)
-            if (input.facts.firstOrNull()?.scope?.year != null) {
-                env.text.resolve("motion.geo.recentSubtitle", input.locale)?.let { subtitle ->
-                    p.text(subtitle, next + p.px(136f), 27f, 18f, FontWeight.Medium, p.muted(), 3)
-                }
-            }
+            val fact = input.facts.firstOrNull()
+            val heading = fact?.labelKey?.let { env.text.resolve(it, input.locale) }.orEmpty()
+            var y = p.text(heading, p.bounds.top, 54f, 40f, FontWeight.Bold, Color.White, 2)
+            val shown = fact?.let { MotionNumberFormat.display(it, input.locale, 1000) }
+                ?: MotionNumberFormat.format(spec.countries.size.toLong(), input.locale)
+            y = p.text(shown, y + p.px(12f), 104f, 64f, FontWeight.ExtraBold, p.accent, 1)
+            val mapLabel = env.text.resolve("motion.geo.mapCount", input.locale).orEmpty()
+            p.text("$mapLabel: ${MotionNumberFormat.format(spec.countries.size.toLong(), input.locale)}",
+                y + p.px(12f), 44f, 36f, FontWeight.Medium, p.muted(), 2, floor = p.bounds.top + p.px(380f))
         }
         val colors = MotionMapColors(
             land = Color.White.copy(alpha = 0.12f * input.opacityPermille / 1000f),
@@ -94,7 +95,7 @@ internal class MapSequenceScene(
         )
         if (personal) {
             with(scope) {
-                val top = p.bounds.top + p.px(330f)
+                val top = p.bounds.top + p.px(390f)
                 val bottom = p.bounds.bottom
                 if (bottom > top) inset(0f, top, 0f, size.height - bottom) {
                     if (preparedAtlas !== atlas || preparedSize != size || preparedPaths == null) {

@@ -106,7 +106,7 @@ internal class FlagGridScene(
         }
         if (tiles.isEmpty()) return
         val credit = scene.creditKey?.let { env.text.resolve(it, input.locale) }
-        val creditH = if (credit != null) p.px(56f) else 0f
+        val creditH = if (credit != null) p.px(110f) else 0f
         val grid = Rect(p.bounds.left, p.bounds.top, p.bounds.right, p.bounds.bottom - creditH)
         val n = tiles.size
         val cols = FlagGridPlanner.columns(n)
@@ -134,7 +134,7 @@ internal class FlagGridScene(
             drawTile(scope, p, tile, flagRect, cell, reveal, alpha)
         }
         if (credit != null) {
-            p.text(credit, p.bounds.bottom - creditH + p.px(8f), 24f, 14f, FontWeight.Medium, p.muted(), 2, p.progress)
+            p.text(credit, p.bounds.bottom - creditH + p.px(8f), 48f, 38f, FontWeight.Medium, p.muted(), 2, if (animate) p.progress else 1f)
         }
     }
 
@@ -168,7 +168,7 @@ internal class FlagGridScene(
         val name = tile.name
         if (name != null) {
             p.text(
-                name, flagRect.bottom + p.px(4f), 18f, 10f, FontWeight.Medium, p.muted(), 2, reveal,
+                name, flagRect.bottom + p.px(10f), 56f, 44f, FontWeight.Medium, p.muted(), 2, reveal,
                 left = cell.left, width = cell.width, floor = cell.bottom,
             )
         }

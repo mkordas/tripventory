@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -116,9 +117,12 @@ internal fun WrappedVideoPanel(
         snapshotFlow { scale.scaleFactor }.collect { systemReduced = it == 0f }
     }
     var atlas by remember { mutableStateOf<List<WorldMapRing>>(emptyList()) }
+    var atlasResolved by remember { mutableStateOf(false) }
+    val preparingGeography = showGeography && !atlasResolved
     LaunchedEffect(showGeography) {
-        if (showGeography && atlas.isEmpty()) {
+        if (showGeography && !atlasResolved) {
             atlas = cancellableRunCatching { WorldMapData.ensureLoaded() }.getOrNull().orEmpty()
+            atlasResolved = true
         }
     }
     val visibleAtlas = remember(atlas, input.motionCoverage.countryDefinition) {
@@ -130,8 +134,8 @@ internal fun WrappedVideoPanel(
     val atlasKeys = remember(visibleAtlas) { visibleAtlas.mapTo(hashSetOf()) { it.countryKey } }
     val locale = strings.language.code
     val motionFormat = format.toMotion()
-    val story = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas) {
-        if (rangeMode) null else WrappedMotionAssembler.story(input, year, locale, duration, motionFormat, explorerRankEnabled,
+    val story = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas, preparingGeography) {
+        if (rangeMode || preparingGeography) null else WrappedMotionAssembler.story(input, year, locale, duration, motionFormat, explorerRankEnabled,
             showGeography = showGeography, atlasAvailable = visibleAtlas.isNotEmpty(), atlasKeys = atlasKeys)
     }
     val timeline = story?.timeline
@@ -144,7 +148,7 @@ internal fun WrappedVideoPanel(
     val motion = if (reduced || systemReduced) CollectorMotion.REDUCED else CollectorMotion.STANDARD
     val unsupported = remember(story, registry, motion) {
         story?.script?.let { script ->
-            MotionSceneRegistry.preflight(script.scenes, story.preview.snapshot, script.format, motion, registry)
+            MotionSceneRegistry.preflight(script.scenes, story.renderSnapshot, script.format, motion, registry)
         }
     }
     LaunchedEffect(playing, story, playbackEpoch, unsupported) {
@@ -232,6 +236,11 @@ internal fun WrappedVideoPanel(
                     LengthAndPreview()
                     Text(strings.text(UiTextMotion.JOURNEY_ONLY), modifier = Modifier.testTag("motion-journey"))
                 }
+                preparingGeography -> {
+                    Text(strings.text("motion.geo.preparing"), modifier = Modifier.testTag("motion-preparing"))
+                    settings()
+                    LengthAndPreview()
+                }
                 story == null || timeline == null || total <= 0 || unsupported != null -> {
                     settings()
                     LengthAndPreview()
@@ -290,13 +299,16 @@ internal fun WrappedVideoPanel(
                         } else if (showGeography && story.mapCountries.size < story.preview.geography.size) {
                             Text(strings.text("motion.geo.partialAtlas"), style = MaterialTheme.typography.bodySmall)
                         }
+                        if (duration == StoryDuration.STANDARD_30S && (story.plan?.beats?.size ?: 0) <= 1) {
+                            Text(strings.text("motion.shortRecommended"), style = MaterialTheme.typography.bodySmall)
+                        }
                         if (story.fallback) {
                             Text(strings.text(UiTextMotion.FALLBACK), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-fallback"))
                         }
                     }
                     if (sideBySide) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Top) {
-                            MotionPreviewCanvas(story, frame, format, registry, motion, safeZone, 300.dp)
+                            MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone, 300.dp)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Transport()
                                 Scrub()
@@ -307,7 +319,7 @@ internal fun WrappedVideoPanel(
                         }
                     } else {
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            MotionPreviewCanvas(story, frame, format, registry, motion, safeZone, 220.dp)
+                            MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone, 220.dp)
                             Transport()
                         }
                         Scrub()
@@ -329,7 +341,7 @@ private fun playbackTime(frame: Int, total: Int): String {
 @Composable
 private fun rememberPreviewRegistry(fonts: FontFamily, story: WrappedMotionStory?, atlas: List<WorldMapRing>): MotionFrameRegistry {
     val strings = LocalUiStrings.current
-    val measurer = rememberTextMeasurer()
+    val measurer = rememberTextMeasurer(cacheSize = 64)
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     val text = remember(strings) {
@@ -380,7 +392,7 @@ internal fun DrawScope.drawWrappedMotionFrame(
     drawRect(Color(0xFF06222E))
     motionPreviewLayers(timeline.activeAt(frame), motion == CollectorMotion.REDUCED).forEach { (active, opacity) ->
         val resolved = active.copy(opacityPermille = 1000)
-        val input = MotionFrameInput.of(resolved, script.format, script.locale, script.seed, story.preview.snapshot, motion, factIndex)
+        val input = MotionFrameInput.of(resolved, script.format, script.locale, script.seed, story.renderSnapshot, motion, factIndex)
         if (opacity == 1000) registry.draw(this, input)
         else if (opacity > 0) drawIntoCanvas { canvas ->
             canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint().apply { alpha = opacity / 1000f })
@@ -396,7 +408,7 @@ internal fun DrawScope.drawWrappedMotionFrame(
 @Composable
 private fun MotionPreviewCanvas(
     story: WrappedMotionStory,
-    frame: Int,
+    frame: () -> Int,
     format: WrappedFormat,
     registry: MotionFrameRegistry,
     motion: CollectorMotion,
@@ -406,23 +418,31 @@ private fun MotionPreviewCanvas(
     val strings = LocalUiStrings.current
     val timeline = story.timeline ?: return
     val script = story.script ?: return
-    val snapshot = story.preview.snapshot
+    val snapshot = story.renderSnapshot
     val factIndex = remember(snapshot) { snapshot.facts.associateBy { it.id } }
-    val activeScenes = timeline.activeAt(frame)
-    val accessibleText = remember(story, motionPreviewLayers(activeScenes, motion == CollectorMotion.REDUCED).filter { it.second > 0 }.map { it.first.timelineScene.index }, strings) {
-        motionPreviewLayers(activeScenes, motion == CollectorMotion.REDUCED).filter { it.second > 0 }.flatMap { (active, _) ->
-            val scene = active.timelineScene.scene
+    val visibleScenes by remember(story, motion) {
+        derivedStateOf {
+            motionPreviewLayers(timeline.activeAt(frame()), motion == CollectorMotion.REDUCED)
+                .filter { it.second > 0 }.map { it.first.timelineScene.scene }
+        }
+    }
+    val accessibleText = remember(story, visibleScenes, strings) {
+        visibleScenes.flatMap { scene ->
             if (scene is MotionScene.MapSequence) {
                 val heading = strings.text("motion.geo.mapCount")
-                listOf("$heading: ${story.mapCountries.size}") +
-                    listOfNotNull(strings.text("motion.geo.recentSubtitle").takeIf { script.context.year != null }) +
+                val totalFact = scene.factRefList.firstOrNull()?.let { factIndex[it] }
+                listOfNotNull(totalFact?.let { "${strings.text(it.labelKey ?: "motion.fact.selectedCountryList")}: ${MotionNumberFormat.display(it, script.locale, 1000)}" },
+                    "$heading: ${story.mapCountries.size}",
+                    strings.text("motion.geo.recentSubtitle").takeIf { script.context.year != null }) +
                     story.mapCountries.map { it.name }
             } else listOfNotNull(scene.headlineKeyOrNull?.let { strings.text(it) }) +
                 scene.factRefList.mapNotNull { factIndex[it] }.map { fact ->
                     val country = story.flagCountries[fact.id]
                     if (country != null) country.name else {
                         val collection = story.preview.collections[fact.id]?.titleKey?.let { key -> strings.text(key).takeUnless { it == key } }
-                        val label = collection ?: fact.label ?: fact.labelKey?.let { strings.text(it) }.orEmpty()
+                        val label = if (scene is MotionScene.Comparison && scene.methodKey == "motion.compare.flightYears")
+                            fact.scope.year?.toString().orEmpty()
+                        else collection ?: fact.label ?: fact.labelKey?.let { strings.text(it) }.orEmpty()
                         "$label: ${MotionNumberFormat.display(fact, script.locale, 1000)}"
                     }
                 }
@@ -433,7 +453,7 @@ private fun MotionPreviewCanvas(
         contentDescription = accessibleText
     }) {
         Canvas(Modifier.fillMaxSize()) {
-            drawWrappedMotionFrame(story, frame, registry, motion, factIndex)
+            drawWrappedMotionFrame(story, frame(), registry, motion, factIndex)
             if (safeZone) {
                 val safe = MotionSafeArea.REELS_V1.bounds(size)
                 val dim = Color.Black.copy(alpha = 0.45f)

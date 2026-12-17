@@ -11,6 +11,8 @@ import io.tripventory.shared.domain.motion.MotionFactPrecision
 import io.tripventory.shared.domain.motion.MotionFactLimits
 import io.tripventory.shared.domain.motion.MotionFactValue
 import io.tripventory.shared.domain.motion.MotionFactValidator
+import io.tripventory.shared.domain.motion.MotionFactSnapshot
+import io.tripventory.shared.domain.TravelMode
 import io.tripventory.shared.domain.motion.MotionScene
 import io.tripventory.shared.domain.motion.MotionTransition
 import io.tripventory.shared.domain.motion.MotionValidator
@@ -54,6 +56,8 @@ internal data class WrappedMotionStory(
     val timeline: MotionTimeline?,
     val flagCountries: Map<String, WrappedMotionCountry> = emptyMap(),
     val mapCountries: List<WrappedMotionCountry> = emptyList(),
+    // Render-only facts may refer to local catalogue projections. Never use this for export or serialization.
+    val renderSnapshot: MotionFactSnapshot = preview.snapshot,
 ) {
     val script: MotionScript? get() = plan?.script
     val fallback: Boolean get() = plan?.fallback == true
@@ -87,14 +91,20 @@ internal object WrappedMotionAssembler {
                 format = format,
                 explorerRankEnabled = explorerRankEnabled,
                 preferredMetrics = if (preview.geography.isEmpty()) emptySet()
-                    else setOf(if (year == null) "mappedCountries" else "recentCountries"),
+                    else setOf(if (year == null && preview.snapshot.facts.any {
+                        it.labelKey == "motion.fact.selectedCountryList" && it.value is MotionFactValue.Count
+                    }) "selectedCountryList" else if (year == null) "mappedCountries" else "recentCountries"),
             ),
         )
         val plan = (result as? StoryPlanResult.Planned)?.plan
         val timeline = plan?.script?.let { MotionTimelineCompiler.compile(it) }
-        val base = WrappedMotionStory(preview, plan, timeline)
+        // The serialized base retains all eligible and skipped facts. Only facts actually referenced by the
+        // local story occupy render slots, leaving bounded room for presentation-only flags and rankings.
+        val used = plan?.script?.scenes.orEmpty().flatMap { it.factRefList }.toSet()
+        val base = WrappedMotionStory(preview, plan, timeline,
+            renderSnapshot = preview.snapshot.copy(facts = preview.snapshot.facts.filter { it.id in used }))
         val original = if (year != null) withYearComparison(base, input, year) else base
-        return withGeography(original, atlasAvailable, atlasKeys)
+        return withGeography(withTravelModes(original, input, year), input, atlasAvailable, atlasKeys)
     }
 
     private fun withYearComparison(story: WrappedMotionStory, input: WrappedInput, year: Int): WrappedMotionStory {
@@ -103,7 +113,7 @@ internal object WrappedMotionAssembler {
         val scene = plan.script.scenes.filterIsInstance<MotionScene.Stat>().firstOrNull {
             it.headlineKey == "motion.story.year.timedFlightsLocal"
         } ?: return story
-        val snapshot = story.preview.snapshot
+        val snapshot = story.renderSnapshot
         if (snapshot.facts.size >= MotionFactLimits.MAX_FACTS) return story
         val current = snapshot.facts.firstOrNull { it.id == scene.factRefs.singleOrNull() } ?: return story
         val previousCount = input.flights.count { it.year == year - 1 }.toLong()
@@ -125,22 +135,53 @@ internal object WrappedMotionAssembler {
         return replaceBeat(story, scene.id, listOf(comparison), facts)
     }
 
-    private fun withGeography(story: WrappedMotionStory, atlasAvailable: Boolean, atlasKeys: Set<String>?): WrappedMotionStory {
+    /** A bounded ranking of recorded completed trips; no names, routes or inferred dates. */
+    private fun withTravelModes(story: WrappedMotionStory, input: WrappedInput, year: Int?): WrappedMotionStory {
+        if (input.motionCoverage.trips == WrappedReadCoverage.UNAVAILABLE) return story
+        val plan = story.plan ?: return story
+        val beat = plan.beats.firstOrNull { it.metric == "completedTrips" } ?: return story
+        val scene = plan.script.scenes.filterIsInstance<MotionScene.Stat>().firstOrNull { it.id == beat.sceneId } ?: return story
+        val snapshot = story.renderSnapshot
+        val fact = snapshot.facts.firstOrNull { it.id == scene.factRefs.singleOrNull() } ?: return story
+        val modes = input.trips.filter { year == null || it.year == year }
+            .groupingBy { TravelMode.fromApi(it.mode) }.eachCount().entries
+            .sortedWith(compareByDescending<Map.Entry<TravelMode, Int>> { it.value }.thenBy { it.key.ordinal })
+            .take(minOf(3, MotionFactLimits.MAX_FACTS - snapshot.facts.size))
+        if (modes.size < 2) return story
+        val rows = modes.map { (mode, count) ->
+            fact.copy(id = MotionFactIds.derive("wrapped-mode-ranking", "${year ?: "all"}/${mode.name}"),
+                value = MotionFactValue.Count(count.toLong()), labelKey = "motion.mode.${mode.name.lowercase()}")
+        }
+        val rank = MotionScene.RankedList(id = scene.id, frames = scene.frames, transition = scene.transition,
+            transitionFrames = scene.transitionFrames, easing = scene.easing, headlineKey = "motion.story.tripModes",
+            factRefs = rows.map { it.id })
+        return replaceBeat(story, scene.id, listOf(rank), snapshot.facts + rows)
+    }
+
+    private fun withGeography(story: WrappedMotionStory, input: WrappedInput, atlasAvailable: Boolean, atlasKeys: Set<String>?): WrappedMotionStory {
         val plan = story.plan ?: return story
         val preview = story.preview
         if (!preview.snapshot.privacy.showNames || preview.geography.isEmpty()) return story
-        val countryBeat = plan.beats.firstOrNull { it.metric == "mappedCountries" || it.metric == "recentCountries" } ?: return story
+        val countryBeat = plan.beats.firstOrNull { it.metric == "selectedCountryList" || it.metric == "mappedCountries" || it.metric == "recentCountries" } ?: return story
         val countryScene = plan.script.scenes.firstOrNull { it.id == countryBeat.sceneId } ?: return story
-        val fact = preview.snapshot.facts.firstOrNull { it.id == countryScene.factRefList.firstOrNull() } ?: return story
+        val snapshot = story.renderSnapshot
+        val fact = snapshot.facts.firstOrNull { it.id == countryScene.factRefList.firstOrNull() } ?: return story
         val mapped = if (atlasAvailable) preview.geography.filter { atlasKeys == null || it.mapKey in atlasKeys } else emptyList()
-        val available = MotionFactLimits.MAX_FACTS - preview.snapshot.facts.size
+        val available = MotionFactLimits.MAX_FACTS - snapshot.facts.size
         val flagFrames = minOf(90, countryScene.frames - 60)
-        val flagLimit = if (mapped.isNotEmpty() && flagFrames < 90) 6 else MotionLimits.MAX_FLAG_GRID
-        val flags = preview.geography.take(minOf(flagLimit, available)).associateBy {
-            MotionFactIds.derive("wrapped-country-preview", it.mapKey)
+        val visitDates = input.countries.groupBy { it.mapKey }.mapValues { (_, entries) ->
+            entries.mapNotNull { it.lastVisitedOn?.let { date ->
+                runCatching { kotlinx.datetime.LocalDate.parse(date) }.getOrNull()
+            } }.maxOrNull()
         }
+        val sample = preview.geography.sortedWith(compareByDescending<WrappedMotionCountry> { visitDates[it.mapKey] }
+            .thenBy { it.mapKey }).take(minOf(6, available))
+        // Positional render slots, never hashes of a country identity.
+        val flags = sample.mapIndexed { index, country ->
+            MotionFactIds.derive("wrapped-local-flag-slot", index.toString()) to country
+        }.toMap()
         val hasMap = mapped.isNotEmpty()
-        val canSplit = hasMap && flags.isNotEmpty() && countryScene.frames >= 120
+        val canSplit = flags.isNotEmpty() && countryScene.frames >= 120
         val useFlags = flags.isNotEmpty() && (canSplit || !hasMap)
         val flagFacts = if (useFlags) flags.keys.map { id ->
             MotionFact(id, MotionFactKind.ENTITY, fact.scope, fact.precision, MotionFactValue.Present,
@@ -152,6 +193,13 @@ internal object WrappedMotionAssembler {
                 transition = countryScene.transition, transitionFrames = countryScene.transitionFrames,
                 easing = countryScene.easing, factRefs = listOf(fact.id), camera = MotionCamera.WORLD,
             ))
+            if (!hasMap && canSplit) {
+                add(when (countryScene) {
+                    is MotionScene.CollectionReveal -> countryScene.copy(frames = countryScene.frames - flagFrames)
+                    is MotionScene.Stat -> countryScene.copy(frames = countryScene.frames - flagFrames)
+                    else -> countryScene
+                })
+            }
             if (useFlags) add(MotionScene.FlagGrid(
                 id = if (canSplit) "country_flags" else countryScene.id,
                 frames = if (canSplit) flagFrames else countryScene.frames,
@@ -161,7 +209,7 @@ internal object WrappedMotionAssembler {
             ))
         }
         if (replacement.isEmpty()) return story
-        val enhanced = replaceBeat(story, countryScene.id, replacement, preview.snapshot.facts + flagFacts)
+        val enhanced = replaceBeat(story, countryScene.id, replacement, snapshot.facts + flagFacts)
         if (enhanced === story) return story
         return enhanced.copy(flagCountries = if (useFlags) flags else emptyMap(), mapCountries = mapped)
     }
@@ -170,7 +218,7 @@ internal object WrappedMotionAssembler {
         story: WrappedMotionStory, sceneId: String, replacement: List<MotionScene>, facts: List<MotionFact>,
     ): WrappedMotionStory {
         val plan = story.plan ?: return story
-        val snapshot = story.preview.snapshot.copy(facts = facts)
+        val snapshot = story.renderSnapshot.copy(facts = facts)
         val script = plan.script.copy(scenes = plan.script.scenes.flatMap { if (it.id == sceneId) replacement else listOf(it) })
         if (MotionFactValidator.validate(snapshot).isNotEmpty() || MotionValidator.validate(script, snapshot.factIds).isNotEmpty()) return story
         val timeline = MotionTimelineCompiler.compile(script)
@@ -180,6 +228,6 @@ internal object WrappedMotionAssembler {
                 beat.copy(sceneId = scene.id, factIds = scene.factRefList, frames = scene.frames)
             }
         }
-        return story.copy(preview = story.preview.copy(snapshot = snapshot), plan = plan.copy(script = script, beats = beats), timeline = timeline)
+        return story.copy(renderSnapshot = snapshot, plan = plan.copy(script = script, beats = beats), timeline = timeline)
     }
 }
