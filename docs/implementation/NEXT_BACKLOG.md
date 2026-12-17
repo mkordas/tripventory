@@ -19,7 +19,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 
 ## Consolidated ticket IDs
 
-TV-709 → TV-708 (boarding-pass contracts); TV-811 → TV-809 (Explore actions and preview). Only the canonical IDs are dispatchable; use them for claims, status, dependencies and verification. Historical references to the retired IDs refer to the full canonical scope.
+TV-709 → TV-708 (boarding-pass contracts); TV-811 → TV-809 (Been/Want actions) + TV-897 (marker preview and serial components). Only the canonical IDs are dispatchable; use them for claims, status, dependencies and verification. Historical references to the retired IDs refer to that full canonical scope.
 
 ## Recommended first five implementation slices
 1. **Slice 1 (`TV-201, TV-202, TV-206`):** `UiText` headroom, non-destructive soft-delete across all services, and `pg_trgm` million-row search scaling.
@@ -2172,21 +2172,20 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Accept:** List and map counting nodes agree for all mappable IDs; unmapped separately visible in global list, component-only area, maximum zoom collision, antimeridian, offline/stale/empty fallback, selection restore, seven locales, 48dp/200% text and Web smoke.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
-### TV-809 - Unify Explore place actions and map previews
-**PLANNED** · Med · L · P0 · Depends: TV-808 · Lanes: compose-ui/explore/actions, compose-ui/explore/preview, file/entity-card
-- **Execution:** Implement the reusable Been/Want actions and state contract first, then consume them in the marker preview. Pin one visual reference, placement, hierarchy and shared interaction states across map, list, preview and entity page under the AGENTS.md UI quality gate; do not duplicate action or state logic. Preserve both acceptance suites, seven locales, smoke coverage and final compact/wide screenshot review. Check the 500 net LOC maximum and readiness of TV-824/826 before claiming; if consolidation would delay independently ready consumers or exceed the cap, split manually before claim without relaxing acceptance.
-
-**Been/Want actions**
+### TV-809 - Unify Explore place actions
+**PLANNED** · Med · M · P0 · Depends: TV-808 · Lanes: compose-ui/explore/actions, file/entity-card, file/App.kt
+- **Execution:** Actions plus the marker preview exceed the 500 net LOC maximum. TV-824 still depends on TV-822 and TV-826 still depends on TV-810, so neither consumer is independently ready; moving the preview to TV-897 does not delay them. This ticket keeps the full Been/Want acceptance suite. TV-897 keeps the preview acceptance suite.
 - **Contract:** [Been and Want](../product/EXPLORE_LIVING_ATLAS.md#been-and-want)
 - **Touch:** New `composeApp/.../explore/{PlaceActions,ExploreBulkWant}.kt`, `EntityDetailPage.kt`, `ExplorePlaceList.kt`, 7 locales.
-- **Spec:** Reuse HumanCheckInSheet for Been; Want intent set/clear and Go again through TV-807. Derive fulfilment only from actual qualifying evidence, no routine prompt; optional explicit fulfilment link for ambiguous chronology and private history delete/reset. Bulk Want only, exact undo.
+- **Spec:** Reuse HumanCheckInSheet for Been; Want intent set/clear and Go again through TV-807. Derive fulfilment only from actual qualifying evidence, no routine prompt; optional explicit fulfilment link for ambiguous chronology and private history delete/reset. Bulk Want only, exact undo. One shared action model for the list and the entity page.
 - **Accept:** Four accessible states, historical import after Want does not fulfil it, same-day ambiguous remains open, repeat visit and correction/delete, offline conflict, no TP from Want, bulk undo.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
-**Marker preview and serial components**
+### TV-897 - Show Explore marker previews and serial components
+**PLANNED** · Med · M · P0 · Depends: TV-809 · Lanes: compose-ui/explore/preview, file/explore-map-screen, file/explore-view-model
 - **Contract:** [Map, Tap a marker](../product/EXPLORE_LIVING_ATLAS.md#map)
 - **Touch:** New `composeApp/.../explore/ExplorePlacePreview.kt`, `map/EntityGeometryMap.kt` (reuse), `TravelDataApi` (existing entity detail).
-- **Spec:** Compact preview card: canonical art key, name, country, rarity, official UNESCO kind independently of attraction category, up to three set names, distance when a location is known, Been/Want buttons, link to the entity page. For `componentCount > 1` load components from the existing entity detail and draw them from zoom 10; they select the parent property. No visit from proximity, no summit inference.
+- **Spec:** Compact preview card: canonical art key, name, country, rarity, official UNESCO kind independently of attraction category, up to three set names, distance when a location is known, Been/Want buttons from TV-809, link to the entity page. For `componentCount > 1` load components from the existing entity detail and draw them from zoom 10; they select the parent property. No visit from proximity, no summit inference.
 - **Accept:** Serial and transboundary property; overlapping markers cycle on repeated tap; component load failure keeps the preview usable; returning from the entity page restores the preview; one row per canonical property everywhere.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
@@ -2263,7 +2262,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/place-art.sh validate --shard golden`
 
 ### TV-818 - Show the miniatures everywhere a place appears
-**PLANNED** · Med · M · P0 · Depends: TV-809, TV-813 · ReleaseRequires: TV-817 · Lanes: compose-ui/place-art/consumers, compose-ui/explore-map/core, compose-ui/explore/preview, compose-ui/explore/actions, file/collectible-emblems, file/world-set-card, file/entity-card, file/trophy-card, file/discovery-prompts
+**PLANNED** · Med · M · P0 · Depends: TV-809, TV-813, TV-897 · ReleaseRequires: TV-817 · Lanes: compose-ui/place-art/consumers, compose-ui/explore-map/core, compose-ui/explore/preview, compose-ui/explore/actions, file/collectible-emblems, file/world-set-card, file/entity-card, file/trophy-card, file/discovery-prompts
 - **Contract:** [Signature art, Where it appears](../product/EXPLORE_LIVING_ATLAS.md#signature-art) · [Renderer](../architecture/EXPLORE_ARCHITECTURE.md#renderer)
 - **Touch:** `composeApp/.../explore/map/MapNodeLayer.kt`, `ExplorePlaceList.kt`, `ExplorePlacePreview.kt`, `EntityDetailPage.kt`, `WorldSetCard.kt`, `map/CollectedLandmarkLayer.kt`, `achievements/TrophyCard.kt`, `DiscoveryPromptsSection.kt`.
 - **Spec:** Replace category emblems with `PlaceArt` on map pins (GLYPH), cluster rings (top member), list rows and preview (ICON), entity hero (PLATE), set and collection members, trophy member strips and Discovery Inbox suggestions. Emblems stay on filter chips. State, rarity frame and ribbon come from the renderer.
@@ -2385,7 +2384,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-832 - Show what a place would unlock
-**PLANNED** · High · M · P1 · Depends: TV-809 · Lanes: backend-achievements/explore-impact, compose-ui/explore/impact
+**PLANNED** · High · M · P1 · Depends: TV-897 · Lanes: backend-achievements/explore-impact, compose-ui/explore/impact
 - **Contract:** [Finding places, What this unlocks](../product/EXPLORE_LIVING_ATLAS.md#finding-places); [pinned interfaces](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces) (`AchievementInputs`).
 - **Touch:** New `backend/.../achievements/application/PlaceImpactService.kt` + endpoint `POST /api/v1/achievements/place-impact`, `ExplorePlacePreview.kt`.
 - **Spec:** Use existing TV-330 evaluator plus canonical visit/propagation projection, up to 20 selected places; report conditional sides/unknowns and delta, union not sum. No new scorer or writes.
@@ -2489,7 +2488,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/place-art.sh validate --final`
 
 ### TV-836 - Release the Living Atlas after cross-platform qualification
-**PLANNED** · High · M · P0 · Depends: TV-802, TV-803, TV-810, TV-809, TV-817, TV-881 · Lanes: tests/explore-release, ops/explore-release
+**PLANNED** · High · M · P0 · Depends: TV-802, TV-803, TV-810, TV-809, TV-897, TV-817, TV-881 · Lanes: tests/explore-release, ops/explore-release
 - **Contract:** [Release gates](../product/EXPLORE_LIVING_ATLAS.md#release-gates) · [Testing](../architecture/EXPLORE_ARCHITECTURE.md#testing)
 - **Touch:** New `docs/testing/EXPLORE_QUALIFICATION.md`, `e2eTest/.../ExploreWebE2ETest.kt`, release flag.
 - **Spec:** Qualify on reference Android, iOS and the browser matrix: gestures, map/list parity, Been/Want, offline first run and reconnect, tile failure, low memory, seven locales, 200 % text, screen reader, keyboard, dark UI regardless of system preference, attribution. Measure the pinned budgets with the real catalogue and a 20,000-place stress fixture. Automatic visits (TV-889) and P1 lenses stay separately flagged.
