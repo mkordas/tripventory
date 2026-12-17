@@ -454,7 +454,6 @@ private fun PhoneExploreSheetLayout(
         if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.FULL) {
             val mapHeight = when {
                 uiState.sheetStop == ExploreSheetStop.PEEK -> 340.dp
-                uiState.selectedPlaceId != null -> 340.dp
                 uiState.unescoBarVisible -> 152.dp
                 else -> 192.dp
             }
@@ -466,7 +465,8 @@ private fun PhoneExploreSheetLayout(
                 onOpenEntity = onOpenEntity,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(mapHeight),
+                    // The marker preview needs room independently of filter and list height.
+                    .height(if (uiState.selectedPlaceId != null) 340.dp else mapHeight),
             )
         }
 
