@@ -15,6 +15,27 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "bahrain-tree-of-life",
+    "alternate_ids": [
+      "tree-of-life-bahrain"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "bamiyan-buddha-niches",
+    "alternate_ids": [
+      "bamiyan-buddhas"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "baru-volcano",
+    "alternate_ids": [
+      "volcan-baru"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "batalha-monastery",
     "alternate_ids": [
       "unesco-264"
@@ -67,6 +88,13 @@
     "canonical_id": "chiloe-churches",
     "alternate_ids": [
       "unesco-971"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "coiba-national-park",
+    "alternate_ids": [
+      "unesco-1138"
     ],
     "status": "provisional-same-experience-review"
   },
@@ -134,6 +162,13 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "gobustan-mud-volcanoes",
+    "alternate_ids": [
+      "mud-volcanoes-gobustan"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "gobustan-rock-art",
     "alternate_ids": [
       "gobustan-rock-engravings",
@@ -166,6 +201,20 @@
     "canonical_id": "humayun-s-tomb",
     "alternate_ids": [
       "unesco-232"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "jerash",
+    "alternate_ids": [
+      "jerash-ruins"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "kaluts-lut-desert",
+    "alternate_ids": [
+      "lut-desert-kaluts"
     ],
     "status": "provisional-same-experience-review"
   },
@@ -317,6 +366,20 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "sian-kaan-biosphere-reserve",
+    "alternate_ids": [
+      "unesco-410"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "sigiriya",
+    "alternate_ids": [
+      "sigiriya-rock-fortress"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "skazka-canyon",
     "alternate_ids": [
       "skazka-fairy-tale-canyon"
@@ -387,6 +450,20 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "unesco-1174",
+    "alternate_ids": [
+      "chiribiquete-national-park"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "unesco-1532",
+    "alternate_ids": [
+      "sambor-prei-kuk"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "unesco-344",
     "alternate_ids": [
       "pont-du-gard"
@@ -394,9 +471,51 @@
     "status": "provisional-same-experience-review"
   },
   {
+    "canonical_id": "unesco-637",
+    "alternate_ids": [
+      "jiuzhaigou-valley"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "unesco-638",
+    "alternate_ids": [
+      "huanglong-scenic-area"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "unesco-880",
+    "alternate_ids": [
+      "summer-palace-beijing"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "unesco-980",
+    "alternate_ids": [
+      "kazan-kremlin"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
     "canonical_id": "vardzia",
     "alternate_ids": [
       "vardzia-cave-monastery"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "vatnajokull",
+    "alternate_ids": [
+      "unesco-1604"
+    ],
+    "status": "provisional-same-experience-review"
+  },
+  {
+    "canonical_id": "wadi-rum",
+    "alternate_ids": [
+      "wadi-rum-desert"
     ],
     "status": "provisional-same-experience-review"
   },

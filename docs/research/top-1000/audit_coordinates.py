@@ -208,8 +208,19 @@ def read_approvals(path, pool):
     return approvals
 
 
-def audit(pool, shortlist, resolved, approvals):
+def load_decisions(path, pool):
+    decisions = {}
+    for row in tsv(path, ("left_id", "right_id", "decision", "reason")):
+        pair = row["left_id"], row["right_id"]
+        if (pair[0] >= pair[1] or pair in decisions or not set(pair) <= pool.keys()
+                or row["decision"] not in {"DISTINCT", "DUPLICATE"} or not row["reason"]):
+            raise ValueError(f"Invalid duplicate decision: {pair}")
+        decisions[pair] = row["decision"], row["reason"]
+    return decisions
+
+def audit(pool, shortlist, resolved, approvals, additional_distinct=None):
     selected = set(shortlist)
+    distinct = set(approvals) | set(additional_distinct or ())
     nearby = []
     observed = set()
     identities = defaultdict(list)
@@ -217,7 +228,7 @@ def audit(pool, shortlist, resolved, approvals):
         identities[p.identity].append(key)
     identity_conflicts = [sorted(ids) for ids in identities.values()
                           if len(selected.intersection(ids)) > 1]
-    for pair in approvals:
+    for pair in distinct:
         if (pair[0] in resolved and pair[1] in resolved
                 and resolved[pair[0]].identity == resolved[pair[1]].identity):
             raise ValueError(f"Cannot approve identical catalogue identity as distinct: {pair}")
@@ -225,7 +236,7 @@ def audit(pool, shortlist, resolved, approvals):
         pair = left, right
         observed.add(pair)
         same = resolved[left].identity == resolved[right].identity
-        if pair in approvals:
+        if pair in distinct:
             continue
         if left not in selected and right not in selected:
             continue
@@ -247,7 +258,7 @@ def audit(pool, shortlist, resolved, approvals):
             "pending_selected_pairs": sum(r["both_selected"] for r in nearby),
             "pending_selected_by_severity": dict(sorted(Counter(
                 r["severity"] for r in nearby if r["both_selected"]).items())),
-            "review_pairs": nearby, "approved_pairs": len(approvals) - len(stale),
+            "review_pairs": nearby, "approved_pairs": len(distinct & observed),
             "stale_approvals": stale}
 
 
@@ -264,7 +275,10 @@ def repository_report(root=ROOT, catalogue_dir=CATALOGUE):
     additions = unique_rows(root / "new-coordinates.tsv", "id",
                             ("id", "latitude", "longitude", "source"))
     resolved = resolve(pool, load_catalogue(catalogue_dir), mappings, additions)
-    report = audit(pool, shortlist, resolved, read_approvals(root / "approved-proximity-pairs.tsv", pool))
+    decisions_path = root / "duplicate-decisions.tsv"
+    decisions = load_decisions(decisions_path, pool) if decisions_path.exists() else {}
+    distinct = {pair for pair, (decision, _) in decisions.items() if decision == "DISTINCT"}
+    report = audit(pool, shortlist, resolved, read_approvals(root / "approved-proximity-pairs.tsv", pool), distinct)
     report["coordinate_mappings"] = len(mappings)
     report["new_coordinates"] = len(additions)
     return report

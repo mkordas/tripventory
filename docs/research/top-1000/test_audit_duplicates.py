@@ -1,6 +1,6 @@
 import unittest
-from audit_coordinates import point, proximity_pairs
-from audit_duplicates import audit, entity_source
+from audit_coordinates import point, proximity_pairs, audit as coordinate_audit
+from audit_duplicates import audit, entity_source, require_no_high_priority
 
 
 def row(key, name, country="USA", source="nomination:editorial"):
@@ -35,3 +35,22 @@ class DuplicateAuditTest(unittest.TestCase):
         self.assertEqual("wikidata:Q123", entity_source("https://www.wikidata.org/wiki/Q123"))
         self.assertEqual("unesco-property:123", entity_source("https://whc.unesco.org/en/list/123/"))
         self.assertIsNone(entity_source("https://volcano.si.edu/volcanolist_holocene.cfm"))
+
+    def test_expanded_decisions_are_visible_to_coordinate_gate(self):
+        pool = {k: row(k, k) for k in ("a", "b", "c")}
+        resolved = {k: point(0, lon, "USA", k, "") for k, lon in (("a", 0), ("b", .01), ("c", .1))}
+        report = coordinate_audit(pool, pool, resolved, {}, {("a", "b"), ("a", "c")})
+        self.assertEqual(0, report["pending_selected_pairs"])
+        self.assertEqual(1, report["approved_pairs"])
+        self.assertEqual([], report["stale_approvals"])
+
+    def test_conflicting_decision_rejected(self):
+        pool = {"a": row("a", "Temple"), "b": row("b", "Temple")}
+        with self.assertRaisesRegex(ValueError, "Contradictory"):
+            audit(pool, pool, {}, {}, {"a": "a", "b": "a"}, {},
+                  {("a", "b"): ("DISTINCT", "Conflict")})
+
+    def test_high_priority_pending_blocks_publication(self):
+        pool = {"a": row("a", "Temple"), "b": row("b", "Temple")}
+        with self.assertRaisesRegex(ValueError, "high-priority"):
+            require_no_high_priority(audit(pool, pool, {}, {}, {}, {}, {}))

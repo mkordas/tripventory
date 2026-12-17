@@ -122,6 +122,8 @@ def main():
             from publication_review import repository_review, require_publication_ready
             require_publication_ready(repository_review())
             require_ready(repository_report())
+            from audit_duplicates import repository_audit, require_no_high_priority
+            require_no_high_priority(repository_audit())
         definitions = json.loads((ROOT / "collection-definitions.json").read_text(encoding="utf-8"))
         result = build(shortlist.values(), definitions, args.edition, aliases)
         payload = json.dumps(result, indent=2, ensure_ascii=False) + "\n"

@@ -10,7 +10,7 @@ import unicodedata
 from urllib.parse import urlsplit, parse_qs, unquote
 
 from audit_coordinates import (ROOT, CATALOGUE, load_catalogue, resolve, unique_rows,
-                               proximity_pairs, read_approvals, tsv)
+                               proximity_pairs, read_approvals, tsv, load_decisions)
 from validate import inspect_shortlist, read_rows, normalized, experience_keys
 
 RADII = (5000, 10000, 20000)
@@ -103,11 +103,14 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
         pair = left, right
         both = left in selected and right in selected
         scope = "shortlist" if both else "shortlist_pool" if left in selected or right in selected else "pool"
+        same_experience = aliases.get(left, left) == aliases.get(right, right)
+        if pair in decisions and decisions[pair][0] == "DISTINCT" and (pair in children or same_experience):
+            raise ValueError(f"Contradictory distinct and duplicate/child decisions: {pair}")
         if pair in children:
             decision, reason = "SUBATTRACTION", children[pair]
         elif pair in decisions:
             decision, reason = decisions[pair]
-        elif aliases.get(left, left) == aliases.get(right, right):
+        elif same_experience:
             decision, reason = "SAME_EXPERIENCE", "Existing provisional identity group"
         elif pair in approvals:
             decision, reason = "DISTINCT", approvals[pair]
@@ -142,17 +145,6 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
             "pairs": results}
 
 
-def load_decisions(path, pool):
-    decisions = {}
-    for row in tsv(path, ("left_id", "right_id", "decision", "reason")):
-        pair = row["left_id"], row["right_id"]
-        if (pair[0] >= pair[1] or pair in decisions or not set(pair) <= pool.keys()
-                or row["decision"] not in {"DISTINCT", "DUPLICATE"} or not row["reason"]):
-            raise ValueError(f"Invalid duplicate decision: {pair}")
-        decisions[pair] = row["decision"], row["reason"]
-    return decisions
-
-
 def repository_audit(root=ROOT, catalogue_dir=CATALOGUE):
     errors, _, _, _, _ = inspect_shortlist(root)
     if errors:
@@ -167,6 +159,13 @@ def repository_audit(root=ROOT, catalogue_dir=CATALOGUE):
                 for r in tsv(root / "subattraction-links.tsv")}
     return audit(pool, shortlist, resolved, read_approvals(root / "approved-proximity-pairs.tsv", pool),
                  aliases, children, load_decisions(root / "duplicate-decisions.tsv", pool))
+
+
+def require_no_high_priority(report):
+    pending = [r for r in report["pairs"] if r["scope"] == "shortlist"
+               and r["decision"] == "PENDING" and r["priority"] == "HIGH"]
+    if pending:
+        raise ValueError(f"{len(pending)} high-priority shortlist duplicate candidates need review")
 
 
 def main():
