@@ -25,6 +25,7 @@ import io.tripventory.compose.motion.map.MotionMapModel
 import io.tripventory.compose.motion.map.MotionMapPin
 import io.tripventory.compose.motion.map.MotionMapRoute
 import io.tripventory.compose.motion.map.MotionMapSpec
+import io.tripventory.compose.motion.map.MotionMapTrace
 import io.tripventory.compose.motion.map.drawMotionMap
 import io.tripventory.compose.motion.CollectorTextTokens
 import io.tripventory.compose.motion.MotionSafeArea
@@ -67,7 +68,8 @@ internal class MotionCompositionRenderer(
     private val textLayouts = mutableMapOf<Pair<String, String>, MotionCompositionText>()
     private val worldMapHeight = canvas.width / WorldMapProjection.ASPECT_RATIO
     private val dynamicTextLayouts = mutableMapOf<Pair<String, String>, Pair<String, MotionCompositionText>>()
-    private val mapTexts = mutableMapOf<Triple<String, String, String>, MotionCompositionText>()
+    private val mapBackgrounds = mutableMapOf<Pair<String, String>, MotionMapFrame>()
+    private val rankedMaps = mutableMapOf<Pair<String, String>, RankedMapLayout>()
     private val shapes = mutableMapOf<Pair<String, String>, MotionCompositionGeometry>()
 
     fun transcriptAt(frame: Int, reducedMotion: Boolean = false): List<MotionTranscriptLine> = buildList {
@@ -218,8 +220,8 @@ internal class MotionCompositionRenderer(
                     }
                 }
             }
-            is MotionNodeContent.MapBackground -> drawMap(value, box)
-            is MotionNodeContent.RankedRouteMap -> drawRouteMap(value, box, localFrame, reducedMotion)
+            is MotionNodeContent.MapBackground -> drawMap(key, value, box)
+            is MotionNodeContent.RankedRouteMap -> drawRouteMap(key, value, box, localFrame, reducedMotion)
             is MotionNodeContent.RankBadge -> drawBadge(sceneId, node.id, value, box)
             is MotionNodeContent.StatCard -> drawTextCard(sceneId, node.id, box)
             is MotionNodeContent.Counter -> drawCounter(sceneId, node.id, value, box, localFrame, reducedMotion)
@@ -228,43 +230,61 @@ internal class MotionCompositionRenderer(
         }
     }
 
-    private fun DrawScope.drawMap(value: MotionNodeContent.MapBackground, box: Rect) {
-        val spec = MotionMapSpec(
-            MotionMapAudience.PUBLIC_EDITORIAL,
-            value.countries.map { MotionMapCountry(it) },
-            fitToCountries = false,
-        )
-        drawMapFrame(MotionMapModel.frame(spec, WorldMapData.rings, 1000, canvas.width, worldMapHeight, 28f), box)
+    private data class RankedMapLayout(
+        val pinIds: List<String>,
+        val frame: MotionMapFrame,
+        val text: List<MotionCompositionText>,
+    )
+
+    private fun DrawScope.drawMap(key: Pair<String, String>, value: MotionNodeContent.MapBackground, box: Rect) {
+        val frame = mapBackgrounds.getOrPut(key) {
+            mapFrame(MotionMapSpec(MotionMapAudience.PUBLIC_EDITORIAL, value.countries.map { MotionMapCountry(it) }, fitToCountries = false))
+        }
+        drawMapFrame(frame, box)
     }
 
     private fun DrawScope.drawRouteMap(
+        key: Pair<String, String>,
         value: MotionNodeContent.RankedRouteMap,
         box: Rect,
         localFrame: Int,
         reducedMotion: Boolean,
     ) {
-        val routes = value.routes.map(MotionRankedRoute::toRoute)
-        val pins = value.routes.flatMap { route ->
-            listOf(
-                MotionMapPin("${route.id}:origin", route.origin.toCoordinate(), route.originLabel),
-                MotionMapPin("${route.id}:destination", route.destination.toCoordinate(), route.destinationLabel),
-            )
+        // Pin visibility follows the route's own clock. Before the start it must not reveal
+        // either endpoint; during the trace the destination is represented by the aircraft.
+        val progress = value.routes.map { route -> routeProgress(route, localFrame, reducedMotion) }
+        val pins = buildList {
+            value.routes.forEachIndexed { index, route ->
+                if (progress[index] > 0) add(MotionMapPin("${route.id}:origin", route.origin.toCoordinate(), route.originLabel))
+                if (progress[index] == 1000) {
+                    add(MotionMapPin("${route.id}:destination", route.destination.toCoordinate(), route.destinationLabel))
+                }
+            }
         }
-        val spec = MotionMapSpec(
-            MotionMapAudience.PUBLIC_EDITORIAL,
-            value.countries.map { MotionMapCountry(it) },
-            pins,
-            routes,
-            fitToCountries = false,
-        )
-        val base = MotionMapModel.frame(spec, WorldMapData.rings, 1000, canvas.width, worldMapHeight, 28f)
-        val traces = value.routes.map { route ->
-            MotionMapModel.trace(route.toRoute(), routeProgress(route, localFrame, reducedMotion))
+        val pinIds = pins.map { it.id }
+        val layout = rankedMaps[key]?.takeIf { it.pinIds == pinIds } ?: run {
+            val frame = mapFrame(MotionMapSpec(
+                MotionMapAudience.PUBLIC_EDITORIAL, value.countries.map { MotionMapCountry(it) }, pins, fitToCountries = false,
+            ))
+            RankedMapLayout(pinIds, frame, frame.labels.map { label ->
+                val labelBox = Rect(label.x, label.y, label.x + label.width, label.y + label.height)
+                MotionCompositionText(
+                    listOf(ResolvedMotionSpan(label.text, MotionTextStyle.BODY)), labelBox, env,
+                    MotionColor.INK.resolve(), MotionColor.ACCENT.resolve(),
+                )
+            }).also { rankedMaps[key] = it }
         }
-        drawMapFrame(base.copy(traces = traces), box) {
-            drawAircraft(base, value.routes, localFrame, reducedMotion)
+        val traces = value.routes.mapIndexedNotNull { index, route ->
+            progress[index].takeIf { it > 0 }?.let { it to MotionMapModel.trace(route.toRoute(), it) }
+        }
+        drawMapFrame(layout.frame.copy(traces = traces.map { it.second }), box) {
+            layout.text.forEach { it.draw(this, 1f) }
+            drawAircraft(layout.frame, traces.filter { it.first < 1000 }.map { it.second })
         }
     }
+
+    private fun mapFrame(spec: MotionMapSpec): MotionMapFrame =
+        MotionMapModel.frame(spec, WorldMapData.rings, 1000, canvas.width, worldMapHeight, 28f)
 
     private fun DrawScope.drawMapFrame(frame: MotionMapFrame, box: Rect, extras: DrawScope.() -> Unit = {}) {
         clipRect(box.left, box.top, box.right, box.bottom) {
@@ -282,20 +302,6 @@ internal class MotionCompositionRenderer(
                         ),
                         viewportWidth = canvas.width,
                     )
-                    frame.labels.forEach { label ->
-                        val labelBox = Rect(label.x, label.y, label.x + label.width, label.y + label.height)
-                        val cacheId = "${label.id}:${labelBox.width}:${labelBox.height}"
-                        val layout = mapTexts.getOrPut(Triple(cacheId, frame.viewport.toString(), label.text)) {
-                            MotionCompositionText(
-                                listOf(ResolvedMotionSpan(label.text, MotionTextStyle.BODY)),
-                                labelBox,
-                                env,
-                                MotionColor.INK.resolve(),
-                                MotionColor.ACCENT.resolve(),
-                            )
-                        }
-                        layout.draw(this, 1f)
-                    }
                     extras()
                 }
             }
@@ -304,18 +310,14 @@ internal class MotionCompositionRenderer(
 
     private fun DrawScope.drawAircraft(
         frame: MotionMapFrame,
-        routes: List<MotionRankedRoute>,
-        localFrame: Int,
-        reducedMotion: Boolean,
+        traces: List<MotionMapTrace>,
     ) {
         fun screen(x: Float, y: Float) = Offset(
             x * canvas.width * frame.viewport.zoom + frame.viewport.translateX,
             y * worldMapHeight * frame.viewport.zoom + frame.viewport.translateY,
         )
-        for (route in routes) {
-            val progress = routeProgress(route, localFrame, reducedMotion)
-            if (progress <= 0 || progress >= 1000) continue
-            val points = MotionMapModel.trace(route.toRoute(), progress).strokes.lastOrNull() ?: continue
+        for (trace in traces) {
+            val points = trace.strokes.lastOrNull() ?: continue
             val endpoint = points.lastOrNull() ?: continue
             val preceding = (points.lastIndex - 1 downTo 0).firstNotNullOfOrNull { index ->
                 points[index].takeIf { it != endpoint }

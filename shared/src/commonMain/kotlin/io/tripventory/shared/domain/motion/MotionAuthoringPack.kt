@@ -165,14 +165,14 @@ private class CompositionSchema {
                 put("maxLength", Limits.MAX_LITERAL_CHARS_PER_SPAN)
             }
             "MotionRankedRoute.originLabel", "MotionRankedRoute.destinationLabel",
-            "STAT_CARD.label", "STAT_CARD.unit", "STAT_CARD.method", "FLAG_LABEL.label",
+            "STAT_CARD.label", "STAT_CARD.unit", "STAT_CARD.method", "FLAG_LABEL.label", "MotionCounterValue.unit",
             -> {
                 put("minLength", 1)
                 put("maxLength", Limits.MAX_LITERAL_CHARS_PER_SPAN)
             }
             "KEY.key" -> put("pattern", "^" + MotionFactLimits.keyPattern.pattern + "$")
             "FACT.factId", "PROGRESS.factId" -> put("pattern", "^" + MotionFactLimits.idPattern.pattern + "$")
-            "ASSET.assetId" -> put("pattern", "^" + MotionLimits.refPattern.pattern + "$")
+            "ASSET.assetId", "FLAG_LABEL.assetId" -> put("pattern", "^" + MotionLimits.refPattern.pattern + "$")
             "COMPARISON.equalityKey" -> put("pattern", "^" + MotionFactLimits.keyPattern.pattern + "$")
             "MAP_BACKGROUND.countries", "RANKED_ROUTE_MAP.countries" -> {
                 itemCount(1, Limits.MAX_COUNTRIES_PER_MAP)
@@ -183,6 +183,14 @@ private class CompositionSchema {
             }
             "RANKED_ROUTE_MAP.routes" -> itemCount(1, Limits.MAX_ROUTES_PER_MAP)
             "MotionRankedRoute.id", "MotionRankedRoute.tieGroup" -> put("pattern", "^" + MotionLimits.refPattern.pattern + "$")
+            "RANK_BADGE.rank", "MotionRankedRoute.rank" -> {
+                put("minimum", 1)
+                put("maximum", 999)
+            }
+            "STAT_CARD.value", "MotionCounterValue.amount" -> {
+                put("minimum", 0)
+                put("maximum", 1_000_000)
+            }
             "MotionRankedRoute.distanceKm" -> {
                 put("minimum", 1)
                 put("maximum", 1_000_000)

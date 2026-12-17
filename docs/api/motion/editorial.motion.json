@@ -10,12 +10,12 @@
   "privacy": {},
   "scenes": [
     {
-      "id": "countdown-opening",
+      "id": "countdown_opening",
       "frames": 900,
       "background": "SURFACE",
       "nodes": [
         {
-          "id": "opening-map",
+          "id": "opening_map",
           "placement": { "width": 1000, "height": 520, "y": 40 },
           "content": {
             "type": "RANKED_ROUTE_MAP",
@@ -35,40 +35,40 @@
           }
         },
         { "id": "hook", "placement": { "width": 840, "height": 120, "anchor": "CENTER" }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.hook", "style": "EMPHASIS" }] } },
-        { "id": "question", "placement": { "width": 840, "height": 140, "anchor": "CENTER" }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.question" }] }, "startFrame": 60, "endFrame": 300 },
-        { "id": "title", "placement": { "width": 880, "height": 180, "anchor": "CENTER" }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.title", "style": "EMPHASIS" }] }, "startFrame": 600 },
-        { "id": "badge-10", "parentId": "opening-map", "placement": { "width": 100, "height": 100, "x": 70, "y": 70 }, "content": { "type": "RANK_BADGE", "rank": 10 }, "startFrame": 30 },
-        { "id": "badge-9", "parentId": "opening-map", "placement": { "width": 100, "height": 100, "x": 830, "y": 70 }, "content": { "type": "RANK_BADGE", "rank": 9 }, "startFrame": 90 },
-        { "id": "stat-10", "placement": { "width": 430, "height": 130, "x": 40, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Quillon to Rivane", "value": 811, "unit": "km", "method": "great-circle" }, "startFrame": 30, "endFrame": 360 },
-        { "id": "counter-10", "placement": { "width": 430, "height": 90, "x": 40, "y": 730 }, "content": { "type": "COUNTER", "value": { "amount": 811, "startFrame": 30, "durationFrames": 120, "unit": "km" } }, "startFrame": 30, "endFrame": 360 },
-        { "id": "stat-9", "placement": { "width": 430, "height": 130, "x": 530, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Ostara to Pelagos", "value": 2021, "unit": "km", "method": "great-circle" }, "startFrame": 90, "endFrame": 420 },
-        { "id": "counter-9", "placement": { "width": 430, "height": 90, "x": 530, "y": 730 }, "content": { "type": "COUNTER", "value": { "amount": 2021, "startFrame": 90, "durationFrames": 120, "unit": "km" } }, "startFrame": 90, "endFrame": 420 },
-        { "id": "stat-8", "placement": { "width": 430, "height": 130, "x": 40, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Mirelle to Norvia", "value": 3368, "unit": "km", "method": "great-circle" }, "startFrame": 210, "endFrame": 480 },
-        { "id": "stat-7", "placement": { "width": 430, "height": 130, "x": 530, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Kalei to Lumen", "value": 4874, "unit": "km", "method": "great-circle" }, "startFrame": 270, "endFrame": 540 },
-        { "id": "stat-6", "placement": { "width": 430, "height": 130, "x": 40, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Imara to Jorune", "value": 6334, "unit": "km", "method": "great-circle" }, "startFrame": 390, "endFrame": 660 },
-        { "id": "stat-5", "placement": { "width": 430, "height": 130, "x": 530, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Galea to Haven", "value": 7611, "unit": "km", "method": "great-circle" }, "startFrame": 450, "endFrame": 720 }
+        { "id": "question", "placement": { "width": 840, "height": 140, "anchor": "CENTER", "y": 350 }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.question" }] }, "startFrame": 60, "endFrame": 300 },
+        { "id": "title", "placement": { "width": 880, "height": 180, "anchor": "CENTER", "y": 335 }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.title", "style": "EMPHASIS" }] }, "startFrame": 600 },
+        { "id": "badge_10", "placement": { "width": 100, "height": 52, "x": 70, "y": 76 }, "content": { "type": "RANK_BADGE", "rank": 10 }, "startFrame": 30 },
+        { "id": "badge_9", "placement": { "width": 100, "height": 52, "x": 830, "y": 76 }, "content": { "type": "RANK_BADGE", "rank": 9 }, "startFrame": 90 },
+        { "id": "stat_10", "placement": { "width": 430, "height": 130, "x": 40, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Quillon to Rivane", "value": 811, "unit": "km", "method": "great-circle" }, "startFrame": 30, "endFrame": 210 },
+        { "id": "counter_10", "placement": { "width": 430, "height": 90, "x": 40, "y": 730 }, "content": { "type": "COUNTER", "value": { "amount": 811, "startFrame": 30, "durationFrames": 120, "unit": "km" } }, "startFrame": 30, "endFrame": 210 },
+        { "id": "stat_9", "placement": { "width": 430, "height": 130, "x": 530, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Ostara to Pelagos", "value": 2021, "unit": "km", "method": "great-circle" }, "startFrame": 90, "endFrame": 270 },
+        { "id": "counter_9", "placement": { "width": 430, "height": 90, "x": 530, "y": 730 }, "content": { "type": "COUNTER", "value": { "amount": 2021, "startFrame": 90, "durationFrames": 120, "unit": "km" } }, "startFrame": 90, "endFrame": 270 },
+        { "id": "stat_8", "placement": { "width": 430, "height": 130, "x": 40, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Mirelle to Norvia", "value": 3368, "unit": "km", "method": "great-circle" }, "startFrame": 210, "endFrame": 390 },
+        { "id": "stat_7", "placement": { "width": 430, "height": 130, "x": 530, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Kalei to Lumen", "value": 4874, "unit": "km", "method": "great-circle" }, "startFrame": 270, "endFrame": 450 },
+        { "id": "stat_6", "placement": { "width": 430, "height": 130, "x": 40, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Imara to Jorune", "value": 6334, "unit": "km", "method": "great-circle" }, "startFrame": 390, "endFrame": 660 },
+        { "id": "stat_5", "placement": { "width": 430, "height": 130, "x": 530, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Galea to Haven", "value": 7611, "unit": "km", "method": "great-circle" }, "startFrame": 450, "endFrame": 720 }
       ],
       "tracks": [
         { "nodeId": "hook", "property": "OPACITY", "keyframes": [{ "frame": 0, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 30, "value": { "type": "SCALAR", "amount": 1000 } }, { "frame": 180, "value": { "type": "SCALAR", "amount": 0 } }] },
         { "nodeId": "question", "property": "REVEAL", "keyframes": [{ "frame": 60, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 100, "value": { "type": "SCALAR", "amount": 1000 }, "easing": "EASE_IN_OUT_CUBIC" }] },
         { "nodeId": "title", "property": "REVEAL", "keyframes": [{ "frame": 600, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 660, "value": { "type": "SCALAR", "amount": 1000 }, "easing": "EASE_IN_OUT_CUBIC" }] },
-        { "nodeId": "stat-10", "property": "REVEAL", "keyframes": [{ "frame": 30, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 70, "value": { "type": "SCALAR", "amount": 1000 } }] },
-        { "nodeId": "stat-9", "property": "REVEAL", "keyframes": [{ "frame": 90, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 130, "value": { "type": "SCALAR", "amount": 1000 } }] },
-        { "nodeId": "stat-8", "property": "REVEAL", "keyframes": [{ "frame": 210, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 250, "value": { "type": "SCALAR", "amount": 1000 } }] },
-        { "nodeId": "stat-7", "property": "REVEAL", "keyframes": [{ "frame": 270, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 310, "value": { "type": "SCALAR", "amount": 1000 } }] },
-        { "nodeId": "stat-6", "property": "REVEAL", "keyframes": [{ "frame": 390, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 430, "value": { "type": "SCALAR", "amount": 1000 } }] },
-        { "nodeId": "stat-5", "property": "REVEAL", "keyframes": [{ "frame": 450, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 490, "value": { "type": "SCALAR", "amount": 1000 } }] }
+        { "nodeId": "stat_10", "property": "REVEAL", "keyframes": [{ "frame": 30, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 70, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_9", "property": "REVEAL", "keyframes": [{ "frame": 90, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 130, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_8", "property": "REVEAL", "keyframes": [{ "frame": 210, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 250, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_7", "property": "REVEAL", "keyframes": [{ "frame": 270, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 310, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_6", "property": "REVEAL", "keyframes": [{ "frame": 390, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 430, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_5", "property": "REVEAL", "keyframes": [{ "frame": 450, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 490, "value": { "type": "SCALAR", "amount": 1000 } }] }
       ]
     },
     {
-      "id": "countdown-final-pairs",
+      "id": "countdown_final_pairs",
       "frames": 900,
       "transition": "FADE",
       "transitionFrames": 30,
       "background": "SURFACE",
       "nodes": [
         {
-          "id": "final-map",
+          "id": "final_map",
           "placement": { "width": 1000, "height": 520, "y": 40 },
           "content": {
             "type": "RANKED_ROUTE_MAP",
@@ -88,29 +88,29 @@
           }
         },
         { "id": "source", "placement": { "width": 900, "height": 100, "x": 50, "y": 900 }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.source" }] } },
-        { "id": "badge-4", "parentId": "final-map", "placement": { "width": 100, "height": 100, "x": 70, "y": 70 }, "content": { "type": "RANK_BADGE", "rank": 4 }, "startFrame": 30 },
-        { "id": "badge-3", "parentId": "final-map", "placement": { "width": 100, "height": 100, "x": 830, "y": 70 }, "content": { "type": "RANK_BADGE", "rank": 3 }, "startFrame": 90 },
-        { "id": "badge-2", "parentId": "final-map", "placement": { "width": 100, "height": 100, "x": 70, "y": 350 }, "content": { "type": "RANK_BADGE", "rank": 2 }, "startFrame": 210 },
-        { "id": "badge-1", "parentId": "final-map", "placement": { "width": 100, "height": 100, "x": 830, "y": 350 }, "content": { "type": "RANK_BADGE", "rank": 1 }, "startFrame": 270 },
-        { "id": "comparison", "placement": { "width": 900, "height": 220, "x": 50, "y": 620 }, "content": { "type": "COMPARISON", "left": { "amount": 9452, "startFrame": 210, "durationFrames": 150, "unit": "km" }, "right": { "amount": 9452, "startFrame": 270, "durationFrames": 150, "unit": "km" }, "equalityKey": "motion.compare.equality" }, "startFrame": 210 },
-        { "id": "stat-4", "placement": { "width": 430, "height": 130, "x": 40, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Eluna to Faron", "value": 8564, "unit": "km", "method": "great-circle" }, "startFrame": 30, "endFrame": 270 },
-        { "id": "stat-3", "placement": { "width": 430, "height": 130, "x": 530, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Cindra to Dorala", "value": 9275, "unit": "km", "method": "great-circle" }, "startFrame": 90, "endFrame": 330 }
+        { "id": "badge_4", "placement": { "width": 100, "height": 52, "x": 70, "y": 76 }, "content": { "type": "RANK_BADGE", "rank": 4 }, "startFrame": 30 },
+        { "id": "badge_3", "placement": { "width": 100, "height": 52, "x": 830, "y": 76 }, "content": { "type": "RANK_BADGE", "rank": 3 }, "startFrame": 90 },
+        { "id": "badge_2", "placement": { "width": 100, "height": 52, "x": 70, "y": 222 }, "content": { "type": "RANK_BADGE", "rank": 2 }, "startFrame": 210 },
+        { "id": "badge_1", "placement": { "width": 100, "height": 52, "x": 830, "y": 222 }, "content": { "type": "RANK_BADGE", "rank": 1 }, "startFrame": 270 },
+        { "id": "comparison", "placement": { "width": 900, "height": 220, "x": 50, "y": 620 }, "content": { "type": "COMPARISON", "left": { "amount": 9452, "startFrame": 210, "durationFrames": 150, "unit": "km" }, "right": { "amount": 9452, "startFrame": 270, "durationFrames": 150, "unit": "km" }, "equalityKey": "motion.compare.tie" }, "startFrame": 210 },
+        { "id": "stat_4", "placement": { "width": 430, "height": 130, "x": 40, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Eluna to Faron", "value": 8564, "unit": "km", "method": "great-circle" }, "startFrame": 30, "endFrame": 210 },
+        { "id": "stat_3", "placement": { "width": 430, "height": 130, "x": 530, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Cindra to Dorala", "value": 9275, "unit": "km", "method": "great-circle" }, "startFrame": 90, "endFrame": 210 }
       ],
       "tracks": [
-        { "nodeId": "stat-4", "property": "REVEAL", "keyframes": [{ "frame": 30, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 70, "value": { "type": "SCALAR", "amount": 1000 } }] },
-        { "nodeId": "stat-3", "property": "REVEAL", "keyframes": [{ "frame": 90, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 130, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_4", "property": "REVEAL", "keyframes": [{ "frame": 30, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 70, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_3", "property": "REVEAL", "keyframes": [{ "frame": 90, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 130, "value": { "type": "SCALAR", "amount": 1000 } }] },
         { "nodeId": "comparison", "property": "REVEAL", "keyframes": [{ "frame": 210, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 270, "value": { "type": "SCALAR", "amount": 1000 }, "easing": "EASE_IN_OUT_CUBIC" }] }
       ]
     },
     {
-      "id": "end-hold",
-      "frames": 900,
+      "id": "end_hold",
+      "frames": 960,
       "transition": "FADE",
       "transitionFrames": 30,
       "background": "SURFACE",
       "nodes": [
         {
-          "id": "held-map",
+          "id": "held_map",
           "placement": { "width": 1000, "height": 520, "y": 40 },
           "content": {
             "type": "RANKED_ROUTE_MAP",
@@ -129,7 +129,7 @@
             ]
           }
         },
-        { "id": "closing", "placement": { "width": 880, "height": 160, "anchor": "CENTER" }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.end", "style": "EMPHASIS" }] } }
+        { "id": "closing", "placement": { "width": 880, "height": 160, "anchor": "CENTER", "y": 200 }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.end", "style": "EMPHASIS" }] } }
       ],
       "tracks": [
         { "nodeId": "closing", "property": "REVEAL", "keyframes": [{ "frame": 0, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 60, "value": { "type": "SCALAR", "amount": 1000 }, "easing": "EASE_IN_OUT_CUBIC" }] }
