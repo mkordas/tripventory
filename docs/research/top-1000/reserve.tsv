@@ -1346,7 +1346,7 @@ gettysburg-battlefield	Gettysburg Battlefield	USA	LANDMARK	https://www.nps.gov/g
 ghandruk-village	Ghandruk Village	NPL	NATURAL_SITE	nomination:editorial							historic-village
 ghibli-museum	Ghibli Museum	JPN	LANDMARK	https://www.ghibli-museum.jp/en/							museum
 ghoom-monastery	Ghoom Monastery	IND	LANDMARK	nomination:editorial							monastery
-giant-s-causeway	Giant's Causeway	GBR	NATURAL_SITE	https://www.nationaltrust.org.uk/visit/northern-ireland/giants-causeway/giants-causeway-blue-trail		8.50	8.60	8.70	8.80	8.90	rock-formation
+giant-s-causeway	Giant's Causeway	GBR	NATURAL_SITE	https://www.nationaltrust.org.uk/visit/northern-ireland/giants-causeway/giants-causeway-blue-trail							rock-formation
 giant-wild-goose-pagoda	Giant Wild Goose Pagoda	CHN	LANDMARK	nomination:editorial							pagoda
 gilindire-cave	Gilindire Cave	TUR	NATURAL_SITE	nomination:editorial							cave
 ginga-and-ryusei-falls	Ginga and Ryusei Falls	JPN	NATURAL_SITE	nomination:editorial							waterfall
@@ -3253,7 +3253,7 @@ peradeniya-royal-botanic-gardens	Peradeniya Royal Botanic Gardens	LKA	LANDMARK	n
 perce-rock	Percé Rock	CAN	NATURAL_SITE	nomination:editorial							rock-formation
 pergamon-acropolis	Pergamon Acropolis	TUR	LANDMARK	https://whc.unesco.org/en/list/1457							ancient-greece|ancient-settlement
 perge-ruins	Perge Ruins	TUR	LANDMARK	nomination:editorial							archaeology
-perito-moreno-glacier	Perito Moreno Glacier	ARG	NATURAL_SITE	https://www.argentina.gob.ar/parquesnacionales/patagonia-austral/parque-nacional-los-glaciares/actividades		9.70	9.00	8.80	9.30	8.90	glacier
+perito-moreno-glacier	Perito Moreno Glacier	ARG	NATURAL_SITE	https://www.argentina.gob.ar/parquesnacionales/patagonia-austral/parque-nacional-los-glaciares/actividades							glacier
 periyar-tiger-reserve	Periyar Tiger Reserve	IND	NATURAL_SITE	nomination:editorial							protected-area
 petar-caverna-santana	PETAR Caverna Santana	BRA	NATURAL_SITE	nomination:editorial							cave
 peter-iredale-shipwreck	Peter Iredale Shipwreck	USA	LANDMARK	nomination:editorial							land-wreck
@@ -3278,7 +3278,7 @@ pico-da-bandeira	Pico da Bandeira	BRA	NATURAL_SITE	nomination:editorial							mo
 pico-da-neblina	Pico da Neblina	BRA	NATURAL_SITE	nomination:editorial							mountain-peak
 pico-de-orizaba	Pico de Orizaba	MEX	VOLCANO	https://volcano.si.edu/volcano.cfm?vn=341100	Citlaltépetl						mountain-peak
 pico-do-arieiro	Pico do Arieiro	PRT	PEAK	https://visitmadeira.com/en/blog/jackson-groves/a-scenic-hike-from-funchal-to-pico-do-areeiro/							atmospheric-phenomenon|mountain-peak
-pico-mountain	Mount Pico	PRT	PEAK	https://parquesnaturais.azores.gov.pt/en/parques/5/trilho/37	Ponta do Pico|Montanha do Pico	8.10	7.20	7.40	7.80	8.00	mountain-peak
+pico-mountain	Mount Pico	PRT	PEAK	https://parquesnaturais.azores.gov.pt/en/parques/5/trilho/37	Ponta do Pico|Montanha do Pico						mountain-peak
 pico-ruivo	Pico Ruivo	PRT	NATURAL_SITE	nomination:editorial							mountain-peak
 picos-de-europa-naranjo-de-bulnes	Naranjo de Bulnes	ESP	PEAK	https://www.turismoasturias.es/en/descubre/naturaleza/reservas-de-la-biosfera/parque-nacional-de-los-picos-de-europa	Picu Urriellu						mountain-peak
 pictured-rocks-national-lakeshore	Pictured Rocks National Lakeshore	USA	NATURAL_SITE	https://www.nps.gov/piro/index.htm							geology

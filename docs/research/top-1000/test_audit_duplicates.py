@@ -63,6 +63,26 @@ class DuplicateAuditTest(unittest.TestCase):
         report = audit(pool, {"a": pool["a"]}, resolved, {}, {}, {}, decision, (runtime, pts))
         self.assertEqual("SCOPE_OVERLAP", next(r for r in report["pairs"] if r["left_id"] == "a" and r["right_id"] == "b")["decision"])
 
+    def test_reviewed_research_representation_does_not_clear_runtime_duplicate(self):
+        a, b = "runtime:curated:park", "runtime:unesco:1"
+        pool = {"nomination": row("nomination", "Park")}
+        runtime = {a: row(a, "Park"), b: row(b, "Park")}
+        pts = {a: point(0, 0, "USA", "curated:park", ""),
+               b: point(0, .1, "USA", "unesco:1", "")}
+        research = {"nomination": point(0, 0, "USA", "research:nomination", "")}
+        decisions = {("nomination", a): ("SCOPE_OVERLAP", "Reviewed named representation"),
+                     ("nomination", b): ("SCOPE_OVERLAP", "Reviewed named representation")}
+        reviewed = audit(pool, pool, research, {}, {}, {}, decisions, (runtime, pts))
+        with self.assertRaisesRegex(ValueError, "high-priority publication"):
+            require_no_high_priority(reviewed)
+        decisions[a, b] = ("DUPLICATE", "Actual canonical duplicate")
+        reviewed = audit(pool, pool, research, {}, {}, {}, decisions, (runtime, pts))
+        pairs = {(r["left_id"], r["right_id"]): r for r in reviewed["pairs"]}
+        self.assertEqual("SCOPE_OVERLAP", pairs["nomination", a]["decision"])
+        self.assertEqual("DUPLICATE", pairs[a, b]["decision"])
+        with self.assertRaisesRegex(ValueError, "high-priority publication"):
+            require_no_high_priority(reviewed)
+
     def test_explicit_alias_inherits_production_scope(self):
         a, b = "runtime:unesco:1", "runtime:curated:b"
         pool = {"different-slug": row("different-slug", "Park"), "b": row("b", "Mountain")}

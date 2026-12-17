@@ -1,6 +1,6 @@
 # Scoring calibration pilot v0.2 (proposal only)
 
-36 provisional single-editor judgments, spanning cultural landmarks, natural scenery, engineering and archaeological sites. Existing weights unchanged; criterion resolution increased to 0.01 by owner request. All 48 proposals have been reconsidered at the finer scale in a single-editor pass; their last digits are editorial judgments, not empirical measurements. Weighted totals retain four decimal places. No forced uniqueness. These are comparison anchors, not approved scores, publication, rankings or independently reviewed findings. Catalogue references establish existing identity only; individual evidence and scope still need review. The rows below deliberately remain outside the three staging TSVs. Do not copy into production or enable collection editions before owner approval and independent scoring. Compare across categories and continents; no geographic quota or access penalty. Scope concerns (especially broad landscapes and linear routes) must be resolved independently of score. Photography restrictions are visitor constraints, not automatic exclusion if the site itself is concrete and visitable.
+62 provisional single-editor judgments, spanning cultural landmarks, natural scenery, engineering and archaeological sites. Existing weights unchanged; criterion resolution increased to 0.01 by owner request. The original 36 shortlist proposals and 12 reserve comparators were reconsidered at the finer scale; 26 additional shortlist proposals extend the calibration set. Scores are editorial judgments, not empirical measurements. The original proposal remains authoritative for the 16 overlapping IDs from the later pass until explicit calibration; the alternate judgments are preserved in Git history, not treated as an independent review. Weighted totals retain four decimal places. No forced uniqueness. These are comparison anchors, not approved scores, publication, rankings or independently reviewed findings. Catalogue references establish existing identity only; individual evidence and scope still need review. The rows below deliberately remain outside the three staging TSVs. Do not copy into production or enable collection editions before owner approval and independent scoring. Compare across categories and continents; no geographic quota or access penalty. Scope concerns (especially broad landscapes and linear routes) must be resolved independently of score. Photography restrictions are visitor constraints, not automatic exclusion if the site itself is concrete and visitable.
 
 | ID | Wow | Unique | Significance | Appeal | Iconic | Weighted total | Rationale |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -40,6 +40,33 @@
 | stoos-funicular | 8.06 | 8.17 | 7.04 | 7.55 | 6.44 | 7.6450 | Distinct engineering ride; benchmark against other funiculars. |
 | akaka-falls | 8.04 | 6.54 | 6.51 | 8.04 | 6.41 | 7.1960 | Attractive waterfall in lush setting; common experience class. |
 | aare-gorge | 7.91 | 7.12 | 6.09 | 7.96 | 6.12 | 7.1770 | Impressive accessible gorge; many international comparators. |
+
+| abisko-national-park | 8.00 | 7.10 | 7.60 | 8.00 | 7.50 | 7.6450 | Subarctic mountain and lake setting; aurora not a guaranteed visit attribute. |
+| absheron-national-park | 5.50 | 5.70 | 6.50 | 5.80 | 5.20 | 5.7650 | Regional coastal conservation site; limited globally distinctive on-site features. |
+| abu-simbel | 9.30 | 9.40 | 9.70 | 8.90 | 9.10 | 9.3250 | Colossal rock-cut temples and remarkable preservation history. |
+| abuko-nature-reserve | 6.20 | 5.90 | 6.70 | 6.50 | 5.60 | 6.2100 | Compact woodland wildlife experience; valuable locally but comparable globally. |
+| altos-de-chavon | 6.80 | 5.90 | 4.90 | 7.20 | 6.10 | 6.1850 | Picturesque modern historic-style village; distinguish design from ancient heritage. |
+| antelope-canyon | 9.30 | 8.50 | 7.80 | 9.00 | 8.70 | 8.6950 | Exceptional light and sandstone forms; multiple comparable slot canyons. |
+| attabad-lake | 8.50 | 7.30 | 6.80 | 8.20 | 7.20 | 7.6850 | Striking mountain lake formed by a landslide; scenic but not a singular world benchmark. |
+| bagan-temples | 9.40 | 9.40 | 9.60 | 9.10 | 9.20 | 9.3750 | Extensive recognizable Buddhist temple landscape with exceptional historical depth. |
+| bahia-palace | 8.00 | 7.30 | 8.20 | 8.30 | 7.80 | 7.8900 | Rich Moroccan palace decoration and courtyards; strong regional comparison anchor. |
+| batu-caves | 8.60 | 8.10 | 8.20 | 8.70 | 8.70 | 8.4200 | Limestone cave shrine with monumental approach and active cultural significance. |
+| belgrade-fortress | 7.20 | 6.50 | 8.10 | 7.80 | 7.60 | 7.3350 | Historically layered riverside fortification; comparable European fortress experiences. |
+| cappadocia-fairy-chimneys | 9.40 | 9.10 | 8.90 | 9.40 | 9.10 | 9.1950 | Unusual volcanic landforms and rock-cut cultural landscape. |
+| dallol | 9.20 | 9.50 | 8.60 | 6.80 | 7.80 | 8.6550 | Unusual hydrothermal colours and geology; narrower experiential appeal, no access promise. |
+| giant-s-causeway | 8.75 | 7.90 | 8.70 | 8.50 | 8.80 | 8.4950 | Striking coastal basalt geometry and significant volcanic geology. Comparable columnar basalt formations reduce uniqueness; the named Causeway remains a distinctive iconic experience. |
+| great-wall | 9.50 | 9.60 | 9.80 | 9.50 | 10.00 | 9.6350 | Exceptional historic defensive architecture; evaluate a coherent visitor section. |
+| ha-long-bay | 9.30 | 9.20 | 9.10 | 9.40 | 9.40 | 9.2600 | Distinctive marine karst scenery; assess landscape rather than tour quality. |
+| lake-bled | 8.50 | 7.40 | 7.10 | 9.00 | 8.50 | 8.0200 | Coherent lake, island and alpine setting; comparable scenic lakes exist. |
+| meteora | 9.40 | 9.50 | 9.10 | 9.20 | 9.10 | 9.3050 | Monasteries integrated with dramatic rock pillars; singular composition. |
+| perito-moreno-glacier | 9.70 | 9.00 | 8.80 | 9.30 | 8.90 | 9.2050 | Accessible monumental ice front; calving is not guaranteed. |
+| pico-mountain | 8.10 | 7.20 | 7.40 | 7.80 | 8.00 | 7.6800 | Recognizable volcanic island summit; not globally singular as a volcanic form. |
+| plitvice-lakes | 9.20 | 8.40 | 8.60 | 9.20 | 8.80 | 8.8400 | Distinctive travertine lake and cascade system, with broad scenic appeal. |
+| skocjan-caves | 9.00 | 8.70 | 8.90 | 8.30 | 7.80 | 8.6800 | Dramatic underground river canyon; more specialized appeal than global icons. |
+| stonehenge | 7.80 | 8.80 | 9.80 | 8.80 | 9.70 | 8.7900 | Major prehistoric monument whose on-site visual scale is more modest than its significance. |
+| sydney-opera-house | 8.70 | 9.10 | 9.20 | 9.20 | 9.80 | 9.0850 | Distinctive modern harbour architecture, performance venue and national icon. |
+| torres-del-paine | 9.80 | 9.10 | 9.00 | 9.30 | 9.40 | 9.3500 | Coherent Patagonian mountain, lake and glacier experience. |
+| wadi-rum | 9.10 | 8.50 | 8.50 | 9.00 | 8.80 | 8.7850 | Dramatic sandstone desert and cultural landscape, with comparable desert scenery elsewhere. |
 
 ## Review protocol
 

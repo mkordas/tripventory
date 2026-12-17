@@ -933,49 +933,12 @@ Corrected the Sagarmatha/UNESCO 120 production review to DUPLICATE, consistent w
 
 Recovered 1376 missing source references (1346 from previously accepted individually sourced coordinate records, 12 from explicitly reviewed mappings, 18 replacement references located in this pass). The earlier coordinate-batch reviews establish the named point or scope and are reused as reference provenance, not independent source certification, an access guarantee, or proof of ranking merit. No source URL was generated or guessed. Source references are identical in the selected rows and their nomination-pool records. Generic or ambiguous anchor-only sources remain editorial holds; independently verified source ledger unchanged. Remaining editorial-only selected IDs (7): `dark-view-falls`, `el-tatio-geysers`, `indian-river-dominica`, `omo-valley`, `raa-atoll-manta-reef`, `shirley-heights-lookout`, `trogir-cathedral`.
 
-First-pass editorial scoring pilot: 42 selected places assessed separately on the five v0.2 criteria. These are proposed anchors for owner calibration, not measured scores, final ranks, independent second-review results or a released edition. No arbitrary jitter or category-derived scores. Wildlife/seasonal experiences do not imply sightings or access. The remaining 3101 selected rows stay unscored pending calibration and individual comparative review. The pending canonical migrations still require a separately verified history-preserving implementation; no publication guard was waived.
+The later 42 proposed judgments have been consolidated into `scoring-calibration-pilot.md`: preserve the existing 16 overlapping anchors, add 26 new anchors, and correct the Giant’s Causeway proposal. All 42 unapproved staging scores were withdrawn. The pilot is the sole current proposed anchor set; the alternate judgments remain in Git history. All 3,143 selected rows remain unscored pending calibration. Wildlife/seasonal experiences do not imply sightings or access. The pending canonical migrations still require a separately verified history-preserving implementation; no publication guard was waived.
 
-| ID | WOW | Unique | Significance | Appeal | Iconic | Comparative rationale |
-|---|---:|---:|---:|---:|---:|---|
-| `machu-picchu` | 9.90 | 9.70 | 9.80 | 9.70 | 10.00 | Inca mountain citadel with unusually integrated architecture and landscape. |
-| `iguazu-falls` | 10.00 | 9.60 | 9.20 | 9.80 | 9.60 | Immense multi-cascade system; extraordinary physical spectacle and broad appeal. |
-| `grand-canyon` | 9.90 | 9.40 | 9.50 | 9.70 | 9.90 | Benchmark canyon scale, exposed geological history and global recognition. |
-| `petra` | 9.80 | 9.60 | 9.70 | 9.50 | 9.80 | Rock-cut Nabataean city with a distinctive monumental approach. |
-| `taj-mahal` | 9.70 | 9.20 | 9.80 | 9.80 | 10.00 | Exceptional architectural unity and enduring Mughal and global symbolism. |
-| `matterhorn` | 9.50 | 8.90 | 8.50 | 9.10 | 9.80 | Distinctive mountain silhouette, less singular geologically than its visual fame. |
-| `eiffel-tower` | 8.80 | 8.80 | 9.20 | 9.70 | 10.00 | Influential iron engineering and exceptionally recognizable urban symbol. |
-| `angkor-wat` | 9.80 | 9.60 | 9.90 | 9.40 | 9.70 | Monumental Khmer temple, complex reliefs and extraordinary cultural significance. |
-| `great-wall` | 9.50 | 9.60 | 9.80 | 9.50 | 10.00 | Exceptional historic defensive architecture; evaluate a coherent visitor section. |
-| `abu-simbel` | 9.30 | 9.40 | 9.70 | 8.90 | 9.10 | Colossal rock-cut temples and remarkable preservation history. |
-| `alhambra` | 9.40 | 9.10 | 9.70 | 9.20 | 9.30 | Nasrid palatial interiors and gardens; highly distinguished architectural experience. |
-| `colosseum` | 9.00 | 9.00 | 9.90 | 9.70 | 9.90 | Influential Roman arena with extraordinary historic and symbolic value. |
-| `sagrada-familia` | 9.70 | 9.70 | 9.40 | 9.50 | 9.60 | Unusually inventive structural geometry, light and sculptural detail. |
-| `sydney-opera-house` | 8.70 | 9.10 | 9.20 | 9.20 | 9.80 | Distinctive modern harbour architecture, performance venue and national icon. |
-| `uluru` | 9.30 | 9.10 | 9.60 | 9.00 | 9.80 | Monolithic landscape and profound Indigenous significance; no climb implied. |
-| `perito-moreno-glacier` | 9.70 | 9.00 | 8.80 | 9.30 | 8.90 | Accessible monumental ice front; calving is not guaranteed. |
-| `victoria-falls` | 9.80 | 9.40 | 9.20 | 9.50 | 9.50 | Exceptional wide waterfall curtain and gorge; flows vary. |
-| `salar-de-uyuni` | 9.80 | 9.80 | 8.80 | 9.30 | 9.20 | Vast salt-flat landscape with unusual visual geometry; mirror effect seasonal. |
-| `torres-del-paine` | 9.80 | 9.10 | 9.00 | 9.30 | 9.40 | Coherent Patagonian mountain, lake and glacier experience. |
-| `ha-long-bay` | 9.30 | 9.20 | 9.10 | 9.40 | 9.40 | Distinctive marine karst scenery; assess landscape rather than tour quality. |
-| `bagan-temples` | 9.40 | 9.40 | 9.60 | 9.10 | 9.20 | Extensive recognizable Buddhist temple landscape with exceptional historical depth. |
-| `borobudur` | 9.20 | 9.40 | 9.80 | 9.00 | 9.20 | Distinctive monumental Buddhist mandala and relief programme. |
-| `cappadocia-fairy-chimneys` | 9.40 | 9.10 | 8.90 | 9.40 | 9.10 | Unusual volcanic landforms and rock-cut cultural landscape. |
-| `meteora` | 9.40 | 9.50 | 9.10 | 9.20 | 9.10 | Monasteries integrated with dramatic rock pillars; singular composition. |
-| `stonehenge` | 7.80 | 8.80 | 9.80 | 8.80 | 9.70 | Major prehistoric monument whose on-site visual scale is more modest than its significance. |
-| `giant-s-causeway` | 8.50 | 8.60 | 8.70 | 8.80 | 8.90 | Exceptional accessible basalt columns, but comparable formations exist. |
-| `skocjan-caves` | 9.00 | 8.70 | 8.90 | 8.30 | 7.80 | Dramatic underground river canyon; more specialized appeal than global icons. |
-| `plitvice-lakes` | 9.20 | 8.40 | 8.60 | 9.20 | 8.80 | Distinctive travertine lake and cascade system, with broad scenic appeal. |
-| `lake-bled` | 8.50 | 7.40 | 7.10 | 9.00 | 8.50 | Coherent lake, island and alpine setting; comparable scenic lakes exist. |
-| `table-mountain` | 8.90 | 8.20 | 8.30 | 9.10 | 9.30 | Distinctive flat-topped mountain and urban landscape; strong symbolic value. |
-| `wadi-rum` | 9.10 | 8.50 | 8.50 | 9.00 | 8.80 | Dramatic sandstone desert and cultural landscape, with comparable desert scenery elsewhere. |
-| `dallol` | 9.20 | 9.50 | 8.60 | 6.80 | 7.80 | Unusual hydrothermal colours and geology; narrower experiential appeal, no access promise. |
-| `antelope-canyon` | 9.30 | 8.50 | 7.80 | 9.00 | 8.70 | Exceptional light and sandstone forms; multiple comparable slot canyons. |
-| `pico-mountain` | 8.10 | 7.20 | 7.40 | 7.80 | 8.00 | Recognizable volcanic island summit; not globally singular as a volcanic form. |
-| `abisko-national-park` | 8.00 | 7.10 | 7.60 | 8.00 | 7.50 | Subarctic mountain and lake setting; aurora not a guaranteed visit attribute. |
-| `absheron-national-park` | 5.50 | 5.70 | 6.50 | 5.80 | 5.20 | Regional coastal conservation site; limited globally distinctive on-site features. |
-| `abuko-nature-reserve` | 6.20 | 5.90 | 6.70 | 6.50 | 5.60 | Compact woodland wildlife experience; valuable locally but comparable globally. |
-| `altos-de-chavon` | 6.80 | 5.90 | 4.90 | 7.20 | 6.10 | Picturesque modern historic-style village; distinguish design from ancient heritage. |
-| `bahia-palace` | 8.00 | 7.30 | 8.20 | 8.30 | 7.80 | Rich Moroccan palace decoration and courtyards; strong regional comparison anchor. |
-| `batu-caves` | 8.60 | 8.10 | 8.20 | 8.70 | 8.70 | Limestone cave shrine with monumental approach and active cultural significance. |
-| `belgrade-fortress` | 7.20 | 6.50 | 8.10 | 7.80 | 7.60 | Historically layered riverside fortification; comparable European fortress experiences. |
-| `attabad-lake` | 8.50 | 7.30 | 6.80 | 8.20 | 7.20 | Striking mountain lake formed by a landslide; scenic but not a singular world benchmark. |
+### Production representation review and migration preflight (December 17)
+
+Reviewed all 74 PENDING runtime/research pairs reported by CI on `7d5289c`. Each now has an individually named SCOPE_OVERLAP decision with both exact record fingerprints. Most reuse an already reviewed named coordinate anchor. Four exceptions (Batad, Hooker Valley, Samaria Gorge and Wineglass Bay) have an explicitly documented point discrepancy or unpinned achievement; no pin is silently copied. Sanganeb is the named atoll visitor scope, not a legal boundary equivalence. These are research-to-existing-representation decisions, not runtime identity merges, automatic confirmations, or new attractions. The seven actual runtime duplicates and their four inherited shortlist representations remain blocked pending the coordinated production migrations. The current art assignment ledger requires preserving each existing reservation; no published art or historical UUID is changed here.
+
+Corrected Hong Kong UNESCO Global Geopark's identity reference to the official UNESCO geopark page, not the Volcano Discovery Centre. Its representative pin now identifies the named S-shaped hexagonal rock columns near High Island Reservoir East Dam (AFCD country-park attraction dataset, HK1980 easting 856600 / northing 825042 transformed from EPSG:2326 to WGS84 EPSG:4326; 22.3644145, 114.3742792). This is a signature visitor feature, not the legal geopark boundary or a guaranteed access claim. The former centre point is retained in Git history. The specific High Island/hexagonal-columns nominations remain unselected; no additional ranking slot is created.
+
+The actual canonical migrations require a database/reference preflight and coordinated art ownership changes. See `canonical-migration-plan.md` for the pinned current art keys and proposed targets. Existing fail-closed startup and publication checks remain enabled. Do not clear the migration ledger merely because a research representation is reviewed.
