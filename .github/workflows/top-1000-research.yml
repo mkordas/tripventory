@@ -49,7 +49,7 @@ jobs:
       - name: Validate publication review ledgers
         run: python3 docs/research/top-1000/publication_review.py --summary
       - name: Audit duplicates across 5, 10 and 20 km
-        run: python3 docs/research/top-1000/audit_duplicates.py --summary
+        run: python3 docs/research/top-1000/audit_duplicates.py --publication-only
       - name: Validate subattraction references
         run: python3 docs/research/top-1000/validate_subattractions.py
       - name: Discover unresolved coordinate candidates

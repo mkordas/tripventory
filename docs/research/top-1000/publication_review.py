@@ -71,19 +71,29 @@ def repository_review(root=ROOT, catalogue_dir=CATALOGUE):
     report = review(pool, shortlist, catalogue, load("verified-sources.json"),
                     load("territory-review.json"), load("same-experience-review.json"))
     validate_children(root, catalogue_dir.parent)
+    duplicates = repository_audit(root, catalogue_dir)
     return complete_review(report, repository_report(root, catalogue_dir),
-                           repository_audit(root, catalogue_dir), pending_children(root),
-                           pending_migrations(root, catalogue))
+                           duplicates, pending_children(root),
+                           pending_migrations(root, catalogue, duplicates))
 
 
-def pending_migrations(root, catalogue):
+def pending_migrations(root, catalogue, duplicates):
     """The reviewed migration ledger is an explicit hold, not an active identity map."""
     entries = unique_rows(root / "pending-canonical-migrations.tsv", "curated_slug",
                           ("curated_slug", "unesco_ref", "relation", "reason"))
+    decisions = {(r["left_id"], r["right_id"]): r["decision"] for r in duplicates["pairs"]}
     for slug, entry in entries.items():
         if ("curated:" + slug not in catalogue or "unesco:" + entry["unesco_ref"] not in catalogue
                 or entry["relation"] not in {"SAME_ENTITY", "RELATED_ONLY"} or not entry["reason"]):
             raise ValueError(f"Invalid pending canonical migration: {slug}")
+        pair = ("runtime:curated:" + slug, "runtime:unesco:" + entry["unesco_ref"])
+        decision = decisions.get(pair)
+        # A proposed same-entity binding must remain an explicit duplicate
+        # until the active production records have actually been reconciled.
+        if entry["relation"] == "SAME_ENTITY" and decision != "DUPLICATE":
+            raise ValueError(f"Same-entity migration lacks matching DUPLICATE decision: {slug}")
+        if entry["relation"] == "RELATED_ONLY" and decision == "DUPLICATE":
+            raise ValueError(f"Related-only migration contradicts DUPLICATE decision: {slug}")
     return sorted(entries)
 
 

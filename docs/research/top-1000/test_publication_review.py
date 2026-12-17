@@ -58,10 +58,28 @@ class PublicationReviewTest(unittest.TestCase):
             path = root / "pending-canonical-migrations.tsv"
             catalogue = {"curated:a": None, "unesco:1": None}
             path.write_text(header + "a\t1\tRELATED_ONLY\tReviewed hold\n", encoding="utf-8")
-            self.assertEqual(["a"], pending_migrations(root, catalogue))
+            self.assertEqual(["a"], pending_migrations(root, catalogue, {"pairs": []}))
             path.write_text(header + "a\t2\tSAME_ENTITY\tUnknown property\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Invalid pending canonical migration"):
-                pending_migrations(root, catalogue)
+                pending_migrations(root, catalogue, {"pairs": []})
+
+    def test_migration_and_duplicate_ledgers_cannot_disagree(self):
+        header = "curated_slug\tunesco_ref\trelation\treason\n"
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "pending-canonical-migrations.tsv"
+            catalogue = {"curated:a": None, "unesco:1": None}
+            path.write_text(header + "a\t1\tSAME_ENTITY\tReviewed hold\n", encoding="utf-8")
+            pair = dict(left_id="runtime:curated:a", right_id="runtime:unesco:1",
+                        decision="SCOPE_OVERLAP")
+            for pairs in ([], [pair]):
+                with self.assertRaisesRegex(ValueError, "lacks matching DUPLICATE"):
+                    pending_migrations(root, catalogue, {"pairs": pairs})
+            pair["decision"] = "DUPLICATE"
+            self.assertEqual(["a"], pending_migrations(root, catalogue, {"pairs": [pair]}))
+            path.write_text(header + "a\t1\tRELATED_ONLY\tReviewed hold\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "contradicts DUPLICATE"):
+                pending_migrations(root, catalogue, {"pairs": [pair]})
 
     def test_url_alone_is_not_verified(self):
         a = row("a", "bridge")
