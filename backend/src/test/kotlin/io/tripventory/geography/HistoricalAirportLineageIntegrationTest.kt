@@ -31,6 +31,7 @@ class HistoricalAirportLineageIntegrationTest {
     @Autowired private lateinit var flights: ManualFlightService
     @Autowired private lateinit var repository: FlightActivityRepository
     @Autowired private lateinit var csvImports: io.tripventory.imports.application.FlightCsvImportService
+    @Autowired private lateinit var icsImports: io.tripventory.imports.application.FlightIcsImportService
     @Autowired private lateinit var jdbc: JdbcTemplate
 
     private val userId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666666")
@@ -153,6 +154,57 @@ class HistoricalAirportLineageIntegrationTest {
         val repeat = csvImports.preview(userId, csv.lineSequence().first() + "\n" +
             "LX101,KRK,EAP,2025-03-05T10:00,Europe/Warsaw,+01:00,2025-03-05T12:00,Europe/Paris,+01:00")
         assertEquals("DUPLICATE", repeat.rows.single().state)
+    }
+
+    @Test
+    fun `manual retries compare stored physical endpoints for both time precisions`() {
+        importBasel()
+        val exact = ManualFlightCommand(UUID.randomUUID(), "LX101", "MLH", "KRK",
+            ManualFlightMoment("2025-03-10T10:00"), ManualFlightMoment("2025-03-10T12:00"), FlightStatus.COMPLETED)
+        val day = exact.copy(clientMutationId = UUID.randomUUID(), departure = ManualFlightMoment("2025-03-11"),
+            arrival = ManualFlightMoment("2025-03-11"), timePrecision = io.tripventory.aviation.domain.FlightTimePrecision.DATE_ONLY)
+        for (command in listOf(exact, day)) {
+            val first = flights.create(userId, command)
+            assertTrue(first.created)
+            for (alias in listOf("MLH", "EAP", "BSL")) {
+                val retry = flights.create(userId, command.copy(originIata = alias))
+                assertEquals(false, retry.created)
+                assertEquals(first.id, retry.id)
+            }
+        }
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, userId))
+    }
+
+    @Test
+    fun `calendar preview compares physical airports and rejects self routes`() {
+        importBasel()
+        jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
+        fun event(uid: String, summary: String, day: String, nextDay: String, exact: Boolean = false) = listOf(
+            "BEGIN:VEVENT", "UID:$uid",
+            if (exact) "DTSTART:${day}T090000Z" else "DTSTART;VALUE=DATE:$day",
+            if (exact) "DTEND:${day}T110000Z" else "DTEND;VALUE=DATE:$nextDay",
+            "SUMMARY:$summary", "END:VEVENT"
+        )
+        fun calendar(vararg events: List<String>) =
+            (listOf("BEGIN:VCALENDAR", "VERSION:2.0") + events.flatMap { it } + "END:VCALENDAR").joinToString("\r\n")
+        val preview = icsImports.preview(userId, calendar(
+            event("one", "LX101 KRK -> MLH", "20250312", "20250313"),
+            event("two", "LX101 KRK -> BSL", "20250312", "20250313"),
+            event("three", "LX102 MLH -> EAP", "20250313", "20250314"),
+            event("four", "LX103 KRK -> EAP", "20250314", "20250315", exact = true),
+            event("five", "LX103 KRK -> BSL", "20250314", "20250315", exact = true),
+            event("six", "LX104 EAP -> MLH", "20250315", "20250316", exact = true)
+        ))
+        assertEquals(listOf("READY", "DUPLICATE", "INVALID", "READY", "DUPLICATE", "INVALID"), preview.rows.map { it.state })
+        assertTrue(preview.rows.filter { it.state == "INVALID" }.all { row -> row.issues.any { it.code == "INVALID_DESTINATION" } })
+        icsImports.commit(userId, preview.batchId, passengerConfirmed = true, passengerName = null)
+        val repeat = icsImports.preview(userId, calendar(
+            event("new-one", "LX101 KRK -> EAP", "20250312", "20250313"),
+            event("new-two", "LX103 KRK -> MLH", "20250314", "20250315", exact = true)
+        ))
+        assertEquals(listOf("DUPLICATE", "DUPLICATE"), repeat.rows.map { it.state })
+        assertTrue(repeat.rows.all { row -> row.issues.any { it.code == "ALREADY_IMPORTED" } })
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, userId))
     }
 
     companion object {
