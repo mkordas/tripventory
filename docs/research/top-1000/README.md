@@ -852,3 +852,14 @@ record. A listed coordinate does not imply access, guaranteed wildlife sightings
 the extent of the attraction, or visit credit. No country codes or product
 identities are changed by an anchor. A close parent/child reference is a prompt
 for editorial review, not permission to award two visits or merge the records.
+
+
+### Current progress and publication review (December 17)
+
+The 21 representative-anchor ledgers complete map-point assignment for all 3,185 selected IDs. All selected IDs are classified; no scores have been assigned. A point is not a verified visit boundary. For live counts (including sources, explicit verification, proximity and scoring), run:
+
+```sh
+python3 docs/research/top-1000/publication_review.py --summary
+````
+
+`verified-sources.json` is an explicit identity-evidence review ledger, initially empty rather than retroactively certifying URL references. Each approved ID records `status: VERIFIED_IDENTITY`, exact current `name`, `countries`, `category`, `source` and an individualized `reason`. Changing one of these fields invalidates that review. A catalogue ID must resolve to an existing curated attraction or UNESCO property. The ledger records identity review, not access or comparative merit. The separate `territory-review.json` holds Herodium and Kourion Ancient Theatre pending reconciliation with the product territory model; no visit rules or country codes are silently changed. The edition CLI rejects pending evidence, territory holds, and same-experience collisions in addition to the existing coordinate and score gates. The research CI remains intentionally permissive about incomplete editorial work but validates ledger structure. The summary command is the authoritative current counter; historical batches above describe their own snapshots.

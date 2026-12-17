@@ -8,7 +8,8 @@ from pathlib import Path
 import sys
 
 from generate_collections import matches, validate_definitions
-from validate import TAG_ANCESTORS, expand_tags, inspect_shortlist, normalized, read_rows
+from validate import (TAG_ANCESTORS, expand_tags, inspect_shortlist, normalized, read_rows,
+                      experience_keys, experience_collisions)
 
 ROOT = Path(__file__).parent
 CAPACITY_ONLY = {"world-top-5000"}
@@ -25,30 +26,6 @@ def possible_duplicate_names(pool):
             if set(left[2].split("|")) & set(right[2].split("|")):
                 pairs.append([left[0], right[0]])
     return sorted(pairs)
-
-
-def experience_keys(pool, groups):
-    """Conservative grouping for coverage only; never merge or rename a nomination."""
-    if not isinstance(groups, list):
-        raise ValueError("Same-experience review must be a list")
-    result = {}
-    for group in groups:
-        if (not isinstance(group, dict)
-                or set(group) != {"canonical_id", "alternate_ids", "status"}
-                or group["status"] != "provisional-same-experience-review"
-                or not isinstance(group["canonical_id"], str)
-                or not isinstance(group["alternate_ids"], list)
-                or not group["alternate_ids"]
-                or any(not isinstance(key, str) for key in group["alternate_ids"])):
-            raise ValueError("Invalid same-experience review group")
-        canonical = group["canonical_id"]
-        members = [canonical, *group["alternate_ids"]]
-        if len(set(members)) != len(members) or any(
-                key not in pool or key in result for key in members):
-            raise ValueError(f"Unknown, repeated or overlapping experience ID: {canonical}")
-        for key in members:
-            result[key] = canonical
-    return result
 
 
 def audit(shortlist, pool, definitions, include_review_queue=False, groups=None):
@@ -135,9 +112,7 @@ def audit(shortlist, pool, definitions, include_review_queue=False, groups=None)
         "pool_unused_effective_tags": sorted(set(TAG_ANCESTORS) - pool_used),
         "possible_duplicate_name_pairs": duplicate_pairs,
         "provisional_same_experience_groups": len(set(aliases.values())),
-        "shortlist_provisional_experience_collisions": sorted(
-            canonical for canonical in set(aliases.values())
-            if sum(aliases.get(row[0]) == canonical for row in rows) > 1),
+        "shortlist_provisional_experience_collisions": experience_collisions(shortlist, aliases),
         "thematic_distinct_pool_gaps": sum(
             bool(c["distinct_gap_after_pool_matches"]) for c in result if not c["capacity_only"]),
         "thematic_distinct_referenced_pool_gaps": sum(

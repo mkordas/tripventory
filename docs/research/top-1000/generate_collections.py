@@ -6,12 +6,11 @@ from decimal import Decimal
 from pathlib import Path
 import sys
 
-from validate import (TAG_DEFINITIONS, SLUG, SCORE_PATTERN, TOTAL_DECIMAL_PLACES,
-                      expand_tags, inspect_shortlist, read_rows, total)
+from validate import (CATEGORIES, TAG_DEFINITIONS, SLUG, SCORE_PATTERN, TOTAL_DECIMAL_PLACES,
+                      expand_tags, inspect_shortlist, read_rows, total, experience_keys,
+                      experience_collisions)
 
 ROOT = Path(__file__).parent
-CATEGORIES = {"CANYON", "CAVE", "DESERT", "ISLAND", "LANDMARK", "MIXED_SITE",
-              "NATURAL_SITE", "PARK", "PEAK", "VOLCANO", "WATERFALL"}
 
 
 def validate_definitions(definitions):
@@ -61,18 +60,23 @@ def matches(row, f):
     return not checks or (any(checks) if f.get("match") == "any" else all(checks))
 
 
-def build(rows, definitions, edition=None):
+def build(rows, definitions, edition=None, aliases=None):
     validate_definitions(definitions)
     rows = list(rows)
     if any(any(r[6:11]) and not all(SCORE_PATTERN.fullmatch(s) for s in r[6:11])
            for r in rows):
         raise ValueError("All five scores must be 0.00..10.00 in hundredths")
+    collisions = experience_collisions([r[0] for r in rows], aliases or {})
+    if len({r[0] for r in rows}) != len(rows):
+        raise ValueError("Duplicate ranking ID")
     unclassified = sum(not r[-1] for r in rows)
     unscored = sum(not all(r[6:11]) for r in rows)
     unsourced = sum(r[4] == "nomination:editorial" for r in rows)
     if edition is not None:
         if not SLUG.fullmatch(edition):
             raise ValueError("Edition must be a stable lowercase slug")
+        if collisions:
+            raise ValueError("Unresolved same-experience collisions: " + ", ".join(collisions))
         if unclassified or unscored or unsourced:
             raise ValueError("Edition requires classification, all scores and sources for every selected row")
     collections = []
@@ -83,7 +87,7 @@ def build(rows, definitions, edition=None):
              if all(r[6:11]) and r[4] != "nomination:editorial"),
             key=lambda item: (-item[0], item[1]),
         )
-        ready = not (unclassified or unscored or unsourced) and len(ranked) >= d["limit"]
+        ready = not (unclassified or unscored or unsourced or collisions) and len(ranked) >= d["limit"]
         # Never publish an incomplete Top N. Preview may show tentative ranked IDs.
         items = [{"id": key, "score": f"{score:.{TOTAL_DECIMAL_PLACES}f}"} for score, key in ranked[:d["limit"]]]
         collections.append({
@@ -94,7 +98,8 @@ def build(rows, definitions, edition=None):
         })
     return {"edition": edition, "preview": edition is None,
             "unclassified": unclassified, "unscored": unscored,
-            "unsourced": unsourced, "collections": collections}
+            "unsourced": unsourced, "same_experience_collisions": collisions,
+            "collections": collections}
 
 
 def main():
@@ -108,11 +113,17 @@ def main():
         errors, _, _, _, _ = inspect_shortlist(ROOT, bool(args.edition))
         if errors:
             raise ValueError("; ".join(errors))
+        pool = read_rows(ROOT / "candidates.tsv") | read_rows(ROOT / "reserve.tsv")
+        shortlist = read_rows(ROOT / "shortlist.tsv")
+        groups = json.loads((ROOT / "same-experience-review.json").read_text(encoding="utf-8"))
+        aliases = experience_keys(pool, groups)
         if args.edition:
             from audit_coordinates import repository_report, require_ready
+            from publication_review import repository_review, require_publication_ready
+            require_publication_ready(repository_review())
             require_ready(repository_report())
         definitions = json.loads((ROOT / "collection-definitions.json").read_text(encoding="utf-8"))
-        result = build(read_rows(ROOT / "shortlist.tsv").values(), definitions, args.edition)
+        result = build(shortlist.values(), definitions, args.edition, aliases)
         payload = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
         if args.output:
             with args.output.open("x", encoding="utf-8") as stream:

@@ -82,6 +82,15 @@ class CollectionsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_definitions([d])
 
+    def test_provisional_same_experience_blocks_edition(self):
+        rows = [row("a", "bridge"), row("b", "bridge")]
+        aliases = {"a": "a", "b": "a"}
+        preview = build(rows, [definition()], aliases=aliases)
+        self.assertEqual(["a"], preview["same_experience_collisions"])
+        self.assertEqual("incomplete", preview["collections"][0]["status"])
+        with self.assertRaisesRegex(ValueError, "same-experience"):
+            build(rows, [definition()], "edition-1", aliases)
+
     def test_editorial_source_gate(self):
         with self.assertRaises(ValueError):
             build([row("a", "bridge", source="nomination:editorial")], [definition(1)], "edition-1")

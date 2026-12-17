@@ -87,6 +87,11 @@ class ShortlistTest(unittest.TestCase):
         self.assertEqual([], errors)
         self.assertTrue(any("candidates.tsv: possible duplicate" in w for w in warnings))
 
+    def test_unknown_category_is_rejected(self):
+        self.rows[0][3] = "WATERFAL"
+        self.write()
+        self.assertTrue(any("invalid category" in e for e in inspect_shortlist(self.root)[0]))
+
     def test_tag_contract(self):
         for tags in ("unknown", "bridge|bridge", "skyscraper|bridge", "bridge|"):
             with self.subTest(tags=tags):

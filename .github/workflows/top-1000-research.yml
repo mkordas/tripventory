@@ -40,6 +40,8 @@ jobs:
         run: python3 docs/research/top-1000/audit_collections.py > /dev/null
       - name: Validate coordinate resolver and proximity review
         run: python3 docs/research/top-1000/audit_coordinates.py > /dev/null
+      - name: Validate publication review ledgers
+        run: python3 docs/research/top-1000/publication_review.py --summary
       - name: Validate subattraction references
         run: python3 docs/research/top-1000/validate_subattractions.py
       - name: Discover unresolved coordinate candidates

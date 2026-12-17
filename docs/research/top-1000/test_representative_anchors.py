@@ -39,7 +39,12 @@ class RepresentativeAnchorsTest(unittest.TestCase):
                     if row["status"] == "SOURCE_POINT":
                         self.assertIn(key, additions)
                         point(row["latitude"], row["longitude"], shortlist[key][2], key, row["source"])
+                        actual = additions[key]
+                        self.assertEqual(point(row["latitude"], row["longitude"], shortlist[key][2], key, row["source"]),
+                                         point(actual["latitude"], actual["longitude"], shortlist[key][2], key, actual["source"]), key)
                     else:
                         self.assertEqual("CATALOGUE_REUSE", row["status"], key)
                         self.assertIn(key, mappings)
                         self.assertRegex(row["target"], r"^(achievement|component|curated|unesco):\S+$")
+                        self.assertEqual(row["target"], mappings[key]["target"], key)
+                        self.assertEqual(row["source"], mappings[key]["source"], key)

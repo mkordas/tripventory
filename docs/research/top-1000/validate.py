@@ -13,6 +13,8 @@ from urllib.parse import urlsplit
 
 FIELDS = "id name countries category source aliases wow unique significance appeal iconic tags".split()
 MAX_SHORTLIST_SIZE = 5000
+CATEGORIES = frozenset({"CANYON", "CAVE", "DESERT", "ISLAND", "LANDMARK", "MIXED_SITE",
+                        "NATURAL_SITE", "PARK", "PEAK", "VOLCANO", "WATERFALL"})
 WEIGHTS = (30, 25, 20, 15, 10)
 SCORE_PATTERN = re.compile(r"(?:[0-9]\.[0-9]{2}|10\.00)")
 TOTAL_DECIMAL_PLACES = 4
@@ -74,6 +76,37 @@ def total(values):
     return sum(value * weight for value, weight in zip(values, WEIGHTS)) / 100
 
 
+def experience_keys(pool, groups):
+    """Conservative grouping for coverage only; never merge or rename a nomination."""
+    if not isinstance(groups, list):
+        raise ValueError("Same-experience review must be a list")
+    result = {}
+    for group in groups:
+        if (not isinstance(group, dict)
+                or set(group) != {"canonical_id", "alternate_ids", "status"}
+                or group["status"] != "provisional-same-experience-review"
+                or not isinstance(group["canonical_id"], str)
+                or not isinstance(group["alternate_ids"], list)
+                or not group["alternate_ids"]
+                or any(not isinstance(key, str) for key in group["alternate_ids"])):
+            raise ValueError("Invalid same-experience review group")
+        canonical = group["canonical_id"]
+        members = [canonical, *group["alternate_ids"]]
+        if len(set(members)) != len(members) or any(
+                key not in pool or key in result for key in members):
+            raise ValueError(f"Unknown, repeated or overlapping experience ID: {canonical}")
+        for key in members:
+            result[key] = canonical
+    return result
+
+def experience_collisions(selected, aliases):
+    """Return canonical IDs whose provisional experience occupies multiple slots."""
+    counts = defaultdict(int)
+    for key in selected:
+        counts[aliases.get(key, key)] += 1
+    return sorted(key for key, count in counts.items() if count > 1)
+
+
 def inspect(path):
     errors, warnings, ranked = [], [], []
     ids, labels, country_counts = {}, defaultdict(list), defaultdict(int)
@@ -110,7 +143,7 @@ def inspect(path):
                 errors.append(f"line {line}: invalid or unsorted territory codes")
             for country in set(sides):
                 country_counts[country] += 1
-            if not re.fullmatch(r"[A-Z][A-Z0-9_]*", category):
+            if category not in CATEGORIES:
                 errors.append(f"line {line}: invalid category code")
             if source == "nomination:editorial":
                 if any(scores):
