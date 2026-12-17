@@ -1518,6 +1518,12 @@ def write_artifacts(root: pathlib.Path, overwrite_briefs: bool = False) -> None:
             pending.replace(dest)
 
 
+def is_original_golden(row: dict[str, str]) -> bool:
+    """A narrow owner-reviewed path for original TV-890 artwork, never imported assets."""
+    return (row.get("art_key") in GOLDEN_SET and row.get("brief_review_status") == "READY"
+            and not row.get("references", "").strip())
+
+
 def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
     errors: list[str] = []
     art_key = row["art_key"]
@@ -1556,7 +1562,7 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
             errors.append(f"{shard_key}/{art_key}: unknown accent token {a!r}")
 
     refs = [r.strip() for r in row["references"].split("|") if r.strip()]
-    if len(refs) < 2:
+    if len(refs) < 2 and not is_original_golden(row):
         errors.append(f"{shard_key}/{art_key}: expected >=2 references, got {len(refs)}")
     urls = [ref.split(" ", 1)[0] for ref in refs]
     if len(urls) != len(set(urls)):
@@ -1576,8 +1582,10 @@ def validate_brief_row(row: dict[str, str], shard_key: str) -> list[str]:
             errors.append(f"{shard_key}/{art_key}: READY signature must be an approved must_show_feature")
         if row.get("lookalikes", "").startswith("Pending visual research") or row.get("distinguishing_features", "").startswith("Candidate comparison:"):
             errors.append(f"{shard_key}/{art_key}: READY needs verified visual comparisons, not draft suggestions")
-        for field in ("signature_feature", "composition", "visual_story", "avoid", "lookalikes",
-                      "distinguishing_features", "cultural_sensitivity", "reviewer"):
+        fields = ("signature_feature", "composition", "avoid", "lookalikes", "distinguishing_features", "reviewer")
+        if not is_original_golden(row):
+            fields += ("visual_story", "cultural_sensitivity")
+        for field in fields:
             if not row.get(field, "").strip():
                 errors.append(f"{shard_key}/{art_key}: READY brief needs {field}")
         for ref in refs:
@@ -1608,6 +1616,8 @@ def review_template(place: PlaceRecord, row: dict[str, str]) -> dict:
         "schemaVersion": 2, "artKey": place.art_key,
         "placeSha256": fingerprint(asdict(place)), "briefSha256": fingerprint(row),
         "author": "", "reviewer": row.get("reviewer", ""), "reviewedOn": "",
+        **({"method": "ORIGINAL_GOLDEN", "ownerReviewUrl": "", "originalWork": False,
+            "verifiedFeatures": []} if is_original_golden(row) else {}),
         **({"componentSelection": {"scope": "", "componentRef": "", "rationale": ""}}
            if place.component_count > 1 else {}),
         "sources": [
@@ -1674,6 +1684,25 @@ def validate_review(root: pathlib.Path, shard: str, place: PlaceRecord,
                     errors.append(prefix + "componentSelection scope must be COMPONENT or PROPERTY_SYMBOLIC")
         elif selection is not None:
             errors.append(prefix + "non-serial review must not declare componentSelection")
+        if is_original_golden(row):
+            if evidence.get("method") != "ORIGINAL_GOLDEN" or evidence.get("originalWork") is not True:
+                errors.append(prefix + "source-free golden review requires original-work attestation")
+            review_url = evidence.get("ownerReviewUrl")
+            if not isinstance(review_url, str) or not re.fullmatch(
+                r"https://github\.com/mkordas/tripventory/pull/[1-9][0-9]*(?:#(?:pullrequestreview|issuecomment)-[1-9][0-9]*)?",
+                review_url,
+            ):
+                errors.append(prefix + "source-free golden review requires an owner review or merged PR link")
+            verified = evidence.get("verifiedFeatures")
+            if not isinstance(verified, list) or not all(isinstance(f, str) for f in verified) or (
+                len(verified) != len(required) or set(verified) != required
+            ):
+                errors.append(prefix + "owner review must confirm the complete approved feature checklist")
+            if sources:
+                errors.append(prefix + "source-free golden review must not include source evidence")
+            # Serial component pin and rationale above still apply; feature review
+            # replaces the external source cross-reference for an original motif.
+            return errors
         for source in sources:
             url = source.get("url")
             if not isinstance(url, str) or url in seen or url not in expected_refs:
@@ -1745,7 +1774,7 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
     briefs_dir = art_dir / "briefs"
 
     expected = build_expected_artifacts(root, preserve_existing_lifecycle=True)
-    if ready_shard is not None and ready_shard not in {s["shard"] for s in expected["manifest_obj"]["shards"]}:
+    if ready_shard not in (None, "golden") and ready_shard not in {s["shard"] for s in expected["manifest_obj"]["shards"]}:
         return [f"Unknown readiness shard: {ready_shard}"]
 
     manifest_path = art_dir / "manifest.json"
@@ -1848,8 +1877,10 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
             errors.extend(validate_brief_row(b, shard_key))
             key = b["art_key"]
             ready = b.get("brief_review_status") == "READY"
-            if ((require_ready and (ready_shard is None or ready_shard == shard_key))
-                    or lifecycle_by_key.get(key) in {"DRAWN", "REVIEWED"}) and not ready:
+            required_here = require_ready and (
+                ready_shard is None or ready_shard == shard_key or (ready_shard == "golden" and key in GOLDEN_SET)
+            )
+            if (required_here or lifecycle_by_key.get(key) in {"DRAWN", "REVIEWED"}) and not ready:
                 errors.append(f"{key}: factual brief must be READY before drawing")
             place = places_by_key.get(key)
             if ready and place:
@@ -2071,7 +2102,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="Verify existing registry, briefs, aliases, and manifest offline.")
     parser.add_argument("--base-ref", help="With --check, protect existing assignments and pack ownership against a full base commit SHA.")
     parser.add_argument("--require-ready", action="store_true", help="Require every brief to pass the factual readiness gate.")
-    parser.add_argument("--shard", help="Limit the --require-ready gate to one shard, e.g. non-unesco/01.")
+    parser.add_argument("--shard", help="Limit factual readiness to one shard (e.g. non-unesco/01) or the golden 24.")
     parser.add_argument("--strict-briefs", action="store_true", help="With --check, also require byte-exact match with generated briefs.")
     parser.add_argument("--overwrite-briefs", action="store_true", help="Require generated defaults; refuse to overwrite edited briefs.")
     args = parser.parse_args(argv)
