@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
+import java.util.regex.Pattern
 
 class WrappedWebE2ETest : WebE2ESupport() {
     @Test
@@ -29,15 +30,29 @@ class WrappedWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.getByText("Save video", Page.GetByTextOptions().setExact(false)).count())
         page.locator("#motion-play").clickCompose()
         page.locator("#motion-pause").waitFor()
-        page.getByText("0:01 / 0:15", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[1-9] / 0:15"))).waitFor()
         page.locator("#motion-pause").clickCompose()
         page.locator("#motion-play").waitFor()
         page.locator("#motion-replay").clickCompose()
         page.locator("#motion-pause").waitFor()
         page.locator("#motion-pause").clickCompose()
         page.locator("#motion-play").waitFor()
-        page.locator("#wrapped-studio").scrollComposeIntoView()
+        page.locator("#motion-preview").scrollComposeIntoView()
         captureEvidence("wrapped-studio-video-wide")
+        page.locator("#motion-length-30").clickCompose()
+        page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:00 / 0:30")).waitFor()
+        page.locator("#motion-reduced").clickCompose()
+        page.locator("#motion-reduced[aria-selected=true]").waitFor()
+        page.locator("#motion-geography").clickCompose()
+        page.locator("#motion-geography[aria-selected=true]").waitFor()
+        page.locator("#motion-geography").clickCompose()
+        page.locator("#motion-length-15").clickCompose()
+        page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:00 / 0:15")).waitFor()
+        page.locator("#motion-scrub").scrollComposeIntoView()
+        val scrub = requireNotNull(page.locator("#motion-scrub").boundingBox())
+        page.mouse().click(scrub.x + scrub.width * 0.55, scrub.y + scrub.height / 2)
+        page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[5-9] / 0:15"))).waitFor()
+        captureEvidence("wrapped-studio-video-stat-wide")
         page.setViewportSize(390, 844)
         page.locator("#motion-preview").scrollComposeIntoView(bottomInset = 112.0)
         captureEvidence("wrapped-studio-video-phone")

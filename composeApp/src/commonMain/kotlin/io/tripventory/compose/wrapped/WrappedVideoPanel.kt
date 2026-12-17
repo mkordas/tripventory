@@ -25,14 +25,20 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -46,9 +52,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.compose.motion.map.MotionMapAudience
@@ -63,6 +71,13 @@ import io.tripventory.compose.motion.CollectorMotion
 import io.tripventory.compose.motion.MotionFrameInput
 import io.tripventory.compose.motion.MotionFrameRegistry
 import io.tripventory.compose.motion.MotionPreviewClock
+import io.tripventory.compose.motion.motionPreviewLayers
+import io.tripventory.compose.motion.scenes.MotionRevealMeta
+import io.tripventory.compose.motion.scenes.MotionRevealMetaSource
+import io.tripventory.compose.motion.scenes.MotionNumberFormat
+import io.tripventory.shared.domain.motion.MotionScene
+import io.tripventory.shared.domain.motion.MotionFact
+import kotlinx.coroutines.flow.collect
 import io.tripventory.compose.motion.MotionSafeArea
 import io.tripventory.compose.motion.collectorFontFamily
 import io.tripventory.compose.motion.scenes.MotionSceneEnvironment
@@ -75,6 +90,13 @@ import kotlin.math.roundToInt
 
 internal enum class WrappedStudioTab { CARDS, VIDEO }
 
+internal data class WrappedVideoPreferences(
+    val duration: StoryDuration = StoryDuration.SHORT_15S,
+    val reduced: Boolean = false,
+    val safeZone: Boolean = false,
+    val showGeography: Boolean = false,
+)
+
 @Composable
 internal fun WrappedVideoPanel(
     input: WrappedInput,
@@ -82,23 +104,35 @@ internal fun WrappedVideoPanel(
     format: WrappedFormat,
     rangeMode: Boolean,
     explorerRankEnabled: Boolean,
+    preferences: WrappedVideoPreferences,
+    onPreferencesChange: (WrappedVideoPreferences) -> Unit,
+    settings: @Composable () -> Unit,
 ) {
     val strings = LocalUiStrings.current
-    var duration by remember { mutableStateOf(StoryDuration.SHORT_15S) }
-    var reduced by remember { mutableStateOf(false) }
-    var safeZone by remember { mutableStateOf(false) }
-    var showGeography by remember(input) { mutableStateOf(false) }
+    val (duration, reduced, safeZone, showGeography) = preferences
+    var systemReduced by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val scale = coroutineContext[MotionDurationScale] ?: return@LaunchedEffect
+        snapshotFlow { scale.scaleFactor }.collect { systemReduced = it == 0f }
+    }
     var atlas by remember { mutableStateOf<List<WorldMapRing>>(emptyList()) }
     LaunchedEffect(showGeography) {
         if (showGeography && atlas.isEmpty()) {
             atlas = cancellableRunCatching { WorldMapData.ensureLoaded() }.getOrNull().orEmpty()
         }
     }
+    val visibleAtlas = remember(atlas, input.motionCoverage.countryDefinition) {
+        val selection = CountryCategorySelection(input.motionCoverage.countryDefinition?.categories.orEmpty())
+        WorldMapData.visibleRings(includeUkConstituents = selection.includeUkConstituents,
+            sourceRings = atlas, expandedGroups = selection.isoExpandedGroups,
+            includeDisputedOverlays = selection.includeDisputedOverlays)
+    }
+    val atlasKeys = remember(visibleAtlas) { visibleAtlas.mapTo(hashSetOf()) { it.countryKey } }
     val locale = strings.language.code
     val motionFormat = format.toMotion()
     val story = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas) {
         if (rangeMode) null else WrappedMotionAssembler.story(input, year, locale, duration, motionFormat, explorerRankEnabled,
-            showGeography = showGeography, atlasAvailable = atlas.isNotEmpty())
+            showGeography = showGeography, atlasAvailable = visibleAtlas.isNotEmpty(), atlasKeys = atlasKeys)
     }
     val timeline = story?.timeline
     val total = timeline?.totalFrames ?: 0
@@ -106,8 +140,8 @@ internal fun WrappedVideoPanel(
     var frame by remember(story) { mutableIntStateOf(0) }
     var playbackEpoch by remember(story) { mutableIntStateOf(0) }
     val fonts = collectorFontFamily()
-    val registry = rememberPreviewRegistry(fonts, story, atlas)
-    val motion = if (reduced) CollectorMotion.REDUCED else CollectorMotion.STANDARD
+    val registry = rememberPreviewRegistry(fonts, story, visibleAtlas)
+    val motion = if (reduced || systemReduced) CollectorMotion.REDUCED else CollectorMotion.STANDARD
     val unsupported = remember(story, registry, motion) {
         story?.script?.let { script ->
             MotionSceneRegistry.preflight(script.scenes, story.preview.snapshot, script.format, motion, registry)
@@ -118,8 +152,10 @@ internal fun WrappedVideoPanel(
         var last = 0L
         var leftover = 0L
         var at = frame
-        while (true) {
+        val epoch = playbackEpoch
+        while (playing && epoch == playbackEpoch) {
             val now = withFrameNanos { it }
+            if (!playing || epoch != playbackEpoch) break
             if (last == 0L) {
                 last = now
                 continue
@@ -145,8 +181,8 @@ internal fun WrappedVideoPanel(
         if (frame >= last) {
             frame = 0
             playbackEpoch++
-        }
-        playing = !playing
+            playing = true
+        } else playing = !playing
     }
     BoxWithConstraints(
         Modifier.fillMaxWidth().testTag("motion-studio")
@@ -164,15 +200,15 @@ internal fun WrappedVideoPanel(
             }
             .focusRequester(focus).focusable(),
     ) {
-        val sideBySide = maxWidth >= 840.dp
+        val sideBySide = maxWidth >= 760.dp
         @Composable
         fun LengthAndPreview() {
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_LENGTH)) {
                 WrappedChip(strings.text(UiTextMotion.LENGTH_SHORT), StatIcons.Timer, duration == StoryDuration.SHORT_15S, "motion-length-15") {
-                    duration = StoryDuration.SHORT_15S
+                    onPreferencesChange(preferences.copy(duration = StoryDuration.SHORT_15S))
                 }
                 WrappedChip(strings.text(UiTextMotion.LENGTH_STANDARD), StatIcons.Explore, duration == StoryDuration.STANDARD_30S, "motion-length-30") {
-                    duration = StoryDuration.STANDARD_30S
+                    onPreferencesChange(preferences.copy(duration = StoryDuration.STANDARD_30S))
                 }
             }
             Text(
@@ -181,20 +217,26 @@ internal fun WrappedVideoPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_PREVIEW)) {
-                WrappedChip(strings.text("motion.geo.toggle"), StatIcons.Public, showGeography, "motion-geography") { showGeography = !showGeography }
-                WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), StatIcons.Straighten, safeZone, "motion-safe-zone") { safeZone = !safeZone }
-                WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reduced, "motion-reduced") { reduced = !reduced }
+                WrappedChip(strings.text("motion.geo.toggle"), StatIcons.Public, showGeography, "motion-geography") { onPreferencesChange(preferences.copy(showGeography = !showGeography)) }
+                WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), StatIcons.Straighten, safeZone, "motion-safe-zone") { onPreferencesChange(preferences.copy(safeZone = !safeZone)) }
+                WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reduced || systemReduced, "motion-reduced") {
+                    if (!systemReduced) onPreferencesChange(preferences.copy(reduced = !reduced))
+                }
             }
+            if (systemReduced) Text(strings.text("motion.systemReduced"), style = MaterialTheme.typography.labelSmall)
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when {
                 rangeMode -> {
+                    settings()
                     LengthAndPreview()
                     Text(strings.text(UiTextMotion.JOURNEY_ONLY), modifier = Modifier.testTag("motion-journey"))
                 }
                 story == null || timeline == null || total <= 0 || unsupported != null -> {
+                    settings()
                     LengthAndPreview()
-                    Text(strings.text(UiTextMotion.EMPTY), modifier = Modifier.testTag("motion-empty"))
+                    Text(strings.text(if (unsupported == null) UiTextMotion.EMPTY else "motion.unsupported"),
+                        modifier = Modifier.testTag("motion-empty"))
                 }
                 else -> {
                     val last = MotionPreviewClock.lastIndex(total)
@@ -218,7 +260,7 @@ internal fun WrappedVideoPanel(
                             modifier = Modifier.testTag("motion-counter"),
                             style = MaterialTheme.typography.labelMedium,
                         )
-                        key(total) {
+                        key(story) {
                             val sliderState = rememberSliderState(value = frame.toFloat(), trackRange = 0f..last.toFloat())
                             LaunchedEffect(frame) { if (sliderState.value != frame.toFloat()) sliderState.value = frame.toFloat() }
                             Slider(
@@ -229,7 +271,7 @@ internal fun WrappedVideoPanel(
                                 },
                                 modifier = Modifier.fillMaxWidth().testTag("motion-scrub").semantics {
                                     contentDescription = strings.text(UiTextMotion.SCRUB)
-                                     stateDescription = playbackTime(frame, total)
+                                    stateDescription = playbackTime(frame, total)
                                 },
                             )
                         }
@@ -240,26 +282,36 @@ internal fun WrappedVideoPanel(
                         if (story.usesCachedReads) {
                             Text(strings.text(UiTextMotion.NOTICE_CACHED), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-cached"))
                         }
+                        if (story.preview.incomplete) {
+                            Text(strings.text(UiTextMotion.NOTICE_INCOMPLETE), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-incomplete"))
+                        }
+                        if (showGeography && story.preview.geography.isEmpty()) {
+                            Text(strings.text("motion.geo.unavailable"), style = MaterialTheme.typography.bodySmall)
+                        } else if (showGeography && story.mapCountries.size < story.preview.geography.size) {
+                            Text(strings.text("motion.geo.partialAtlas"), style = MaterialTheme.typography.bodySmall)
+                        }
                         if (story.fallback) {
                             Text(strings.text(UiTextMotion.FALLBACK), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-fallback"))
                         }
                     }
                     if (sideBySide) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Top) {
-                            MotionPreviewCanvas(story, frame, format, registry, motion, safeZone)
+                            MotionPreviewCanvas(story, frame, format, registry, motion, safeZone, 300.dp)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                LengthAndPreview()
-                                Notices()
                                 Transport()
                                 Scrub()
+                                settings()
+                                LengthAndPreview()
+                                Notices()
                             }
                         }
                     } else {
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            MotionPreviewCanvas(story, frame, format, registry, motion, safeZone)
+                            MotionPreviewCanvas(story, frame, format, registry, motion, safeZone, 220.dp)
                             Transport()
                         }
                         Scrub()
+                        settings()
                         LengthAndPreview()
                         Notices()
                     }
@@ -286,18 +338,58 @@ private fun rememberPreviewRegistry(fonts: FontFamily, story: WrappedMotionStory
     val env = remember(text, measurer, density, fonts, direction) {
         MotionSceneEnvironment(text, measurer, density, fonts, direction)
     }
-    return remember(env, story, atlas) {
-        val countries = story?.preview?.geography.orEmpty().map { MotionMapCountry(it.mapKey) }
-        val flags = story?.flagCountries.orEmpty()
-        MotionSceneRegistry.preview(
-            env,
-            flags = MotionFlagMetaSource { id -> flags[id]?.let { MotionFlagMeta(it.mapKey, it.flagAssetKey, it.flagEmoji, name = it.name) } },
-            maps = MotionMapSpecSource { input ->
-                if (countries.isEmpty() || story?.script?.privacy?.showNames != true) null
-                else MotionMapSpec(MotionMapAudience.PERSONAL_AGGREGATE, countries, redactNames = true, fitToCountries = false)
-            },
-            rings = { atlas },
-        )
+    return remember(env, story, atlas) { wrappedPreviewRegistry(env, story, atlas) }
+}
+
+/** Production assembly shared with the JVM integration test; no user data is fetched here. */
+internal fun wrappedPreviewRegistry(
+    env: MotionSceneEnvironment, story: WrappedMotionStory?, atlas: List<WorldMapRing>,
+): MotionFrameRegistry {
+    val countries = story?.mapCountries.orEmpty().map { MotionMapCountry(it.mapKey) }
+    val flags = story?.flagCountries.orEmpty()
+    val collections = story?.preview?.collections.orEmpty()
+    val locale = story?.script?.locale ?: "en"
+    return MotionSceneRegistry.preview(
+        env,
+        flags = MotionFlagMetaSource { id ->
+            flags[id]?.takeIf { story?.script?.privacy?.showNames == true }?.let {
+                MotionFlagMeta(it.mapKey, it.flagAssetKey, it.flagEmoji, name = it.name)
+            }
+        },
+        reveal = MotionRevealMetaSource { id ->
+            collections[id]?.let { MotionRevealMeta(tier = it.tier, title = env.text.resolve(it.titleKey, locale)) }
+        },
+        maps = MotionMapSpecSource { _ ->
+            if (countries.isEmpty() || story?.script?.privacy?.showNames != true) null
+            else MotionMapSpec(MotionMapAudience.PERSONAL_AGGREGATE, countries, redactNames = true, fitToCountries = false)
+        },
+        rings = { atlas },
+    )
+}
+
+/** Composites complete leaf frames; the caller must preflight the story before drawing. */
+internal fun DrawScope.drawWrappedMotionFrame(
+    story: WrappedMotionStory,
+    frame: Int,
+    registry: MotionFrameRegistry,
+    motion: CollectorMotion,
+    factIndex: Map<String, MotionFact>,
+) {
+    val script = story.script ?: return
+    val timeline = story.timeline ?: return
+    drawRect(Color(0xFF06222E))
+    motionPreviewLayers(timeline.activeAt(frame), motion == CollectorMotion.REDUCED).forEach { (active, opacity) ->
+        val resolved = active.copy(opacityPermille = 1000)
+        val input = MotionFrameInput.of(resolved, script.format, script.locale, script.seed, story.preview.snapshot, motion, factIndex)
+        if (opacity == 1000) registry.draw(this, input)
+        else if (opacity > 0) drawIntoCanvas { canvas ->
+            canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint().apply { alpha = opacity / 1000f })
+            try {
+                registry.draw(this, input)
+            } finally {
+                canvas.restore()
+            }
+        }
     }
 }
 
@@ -309,6 +401,7 @@ private fun MotionPreviewCanvas(
     registry: MotionFrameRegistry,
     motion: CollectorMotion,
     safeZone: Boolean,
+    maxPreviewWidth: Dp,
 ) {
     val strings = LocalUiStrings.current
     val timeline = story.timeline ?: return
@@ -316,34 +409,31 @@ private fun MotionPreviewCanvas(
     val snapshot = story.preview.snapshot
     val factIndex = remember(snapshot) { snapshot.facts.associateBy { it.id } }
     val activeScenes = timeline.activeAt(frame)
-    val accessibleText = remember(story, activeScenes.map { it.timelineScene.index }, strings) {
-        activeScenes.flatMap { active ->
+    val accessibleText = remember(story, motionPreviewLayers(activeScenes, motion == CollectorMotion.REDUCED).filter { it.second > 0 }.map { it.first.timelineScene.index }, strings) {
+        motionPreviewLayers(activeScenes, motion == CollectorMotion.REDUCED).filter { it.second > 0 }.flatMap { (active, _) ->
             val scene = active.timelineScene.scene
-            listOfNotNull(scene.headlineKeyOrNull?.let { strings.text(it) }) +
+            if (scene is MotionScene.MapSequence) {
+                val heading = strings.text("motion.geo.mapCount")
+                listOf("$heading: ${story.mapCountries.size}") +
+                    listOfNotNull(strings.text("motion.geo.recentSubtitle").takeIf { script.context.year != null }) +
+                    story.mapCountries.map { it.name }
+            } else listOfNotNull(scene.headlineKeyOrNull?.let { strings.text(it) }) +
                 scene.factRefList.mapNotNull { factIndex[it] }.map { fact ->
                     val country = story.flagCountries[fact.id]
                     if (country != null) country.name else {
-                        val label = fact.label ?: fact.labelKey?.let { strings.text(it) }.orEmpty()
-                        "$label: ${io.tripventory.compose.motion.scenes.MotionNumberFormat.display(fact, script.locale, 1000)}"
+                        val collection = story.preview.collections[fact.id]?.titleKey?.let { key -> strings.text(key).takeUnless { it == key } }
+                        val label = collection ?: fact.label ?: fact.labelKey?.let { strings.text(it) }.orEmpty()
+                        "$label: ${MotionNumberFormat.display(fact, script.locale, 1000)}"
                     }
                 }
-        }.plus(if (activeScenes.any { it.timelineScene.scene is io.tripventory.shared.domain.motion.MotionScene.MapSequence })
-            story.preview.geography.map { it.name } else emptyList()).distinct().joinToString(". ")
+        }.distinct().joinToString(". ")
     }
     val ratio = format.widthPx.toFloat() / format.heightPx
-    Box(Modifier.widthIn(max = 260.dp).fillMaxWidth().aspectRatio(ratio).testTag("motion-preview").semantics {
+    Box(Modifier.widthIn(max = maxPreviewWidth).fillMaxWidth().aspectRatio(ratio).testTag("motion-preview").semantics {
         contentDescription = accessibleText
     }) {
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(Color(0xFF06222E))
-            val visible = if (motion == CollectorMotion.REDUCED) {
-                listOfNotNull(activeScenes.maxByOrNull { it.opacityPermille })
-            } else activeScenes
-            visible.forEach { active ->
-                val resolved = if (motion == CollectorMotion.REDUCED) active.copy(opacityPermille = 1000) else active
-                val input = MotionFrameInput.of(resolved, script.format, script.locale, script.seed, snapshot, motion, factIndex)
-                registry.draw(this, input)
-            }
+            drawWrappedMotionFrame(story, frame, registry, motion, factIndex)
             if (safeZone) {
                 val safe = MotionSafeArea.REELS_V1.bounds(size)
                 val dim = Color.Black.copy(alpha = 0.45f)

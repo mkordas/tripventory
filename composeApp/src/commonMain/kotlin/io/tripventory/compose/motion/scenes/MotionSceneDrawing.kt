@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -49,6 +50,7 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
         left: Float = bounds.left, width: Float = bounds.width, align: TextAlign = TextAlign.Center,
         floor: Float = bounds.bottom,
     ): Float {
+        if (floor <= top || width <= 0f) return top
         var px = startPx
         var placed = measurer.place(value, px, color, weight, maxLines, left, top, width, align, spacing)
         fun overflows() = placed.layout.hasVisualOverflow || top + placed.layout.size.height > floor
@@ -56,9 +58,13 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
             px = (px * 0.88f).coerceAtLeast(minPx)
             placed = measurer.place(value, px, color, weight, maxLines, left, top, width, align, spacing)
         }
-        val slide = if (reduced) 0f else (1f - reveal) * 36f * scale
-        with(scope) { drawText(placed.layout, topLeft = Offset(placed.x, placed.y + slide), alpha = alpha * reveal) }
-        return top + placed.layout.size.height
+        val slide = if (reduced) 0f else ((1f - reveal) * 36f * scale).coerceAtMost((floor - top - placed.layout.size.height).coerceAtLeast(0f))
+        with(scope) {
+            clipRect(left, top, left + width, floor) {
+                drawText(placed.layout, topLeft = Offset(placed.x, placed.y + slide), alpha = alpha * reveal)
+            }
+        }
+        return (top + placed.layout.size.height).coerceAtMost(floor)
     }
 
     fun muted() = CollectorTextTokens.Muted

@@ -31,6 +31,8 @@ internal class MotionRevealMeta(
     val earnedEvidence: Boolean = false,
     /** A revoked achievement is skipped entirely. */
     val revoked: Boolean = false,
+    /** Local catalogue family title, not a user-provided identity. */
+    val title: String? = null,
 )
 
 internal fun interface MotionRevealMetaSource {
@@ -128,7 +130,7 @@ internal class CollectionRevealScene(
             val center = Offset(p.bounds.center.x, top + radius)
             AchievementRevealScene.drawBadge(scope, item, center, radius, reveal, alpha, input.sceneSeed, i, scene.particles, animate)
             var y = top + radius * 2f + rowH * 0.03f
-            val name = item.fact.label ?: item.fact.labelKey?.let { env.text.resolve(it, input.locale) }
+            val name = metaSource.meta(item.fact.id)?.title ?: item.fact.label ?: item.fact.labelKey?.let { env.text.resolve(it, input.locale) }
             if (name != null) y = p.text(name, y, (unit * 0.09f).coerceIn(24f, 44f), 20f, FontWeight.Medium, p.muted(), 1, reveal, floor = startY + rowH * (i + 1))
             // A bare "present" membership has no figure; the caption carries it instead of a dash that would read as unknown.
             if (item.fact.value !is MotionFactValue.Present) {

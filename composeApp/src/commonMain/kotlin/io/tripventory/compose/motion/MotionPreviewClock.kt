@@ -1,6 +1,7 @@
 package io.tripventory.compose.motion
 
 import io.tripventory.shared.domain.motion.MotionLimits
+import io.tripventory.shared.domain.motion.ActiveScene
 
 /** Integer 30 fps playback: seeking and pause never invent frames, and the last frame holds. */
 internal object MotionPreviewClock {
@@ -26,4 +27,10 @@ internal object MotionPreviewClock {
     }
 
     fun step(frame: Int, totalFrames: Int, delta: Int): Int = clamp(frame + delta, totalFrames)
+}
+
+/** The outgoing scene stays opaque; the incoming scene is composited as a single layer. */
+internal fun motionPreviewLayers(active: List<ActiveScene>, reduced: Boolean): List<Pair<ActiveScene, Int>> = when {
+    reduced -> listOfNotNull(active.maxByOrNull { it.opacityPermille }?.let { it to 1000 })
+    else -> active.mapIndexed { index, scene -> scene to if (index == 0) 1000 else scene.opacityPermille }
 }

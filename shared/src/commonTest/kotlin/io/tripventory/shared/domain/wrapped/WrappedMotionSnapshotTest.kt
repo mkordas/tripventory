@@ -108,6 +108,23 @@ class WrappedMotionSnapshotTest {
     }
 
     @Test
+    fun datedAttractionsAndTripsAreCountedOnlyFromKnownSources() {
+        val data = WrappedInput(
+            places = listOf(WrappedPlace("a", "Private name", 2025), WrappedPlace("a", "Private name", 2025),
+                WrappedPlace("b", "Other", 2024), WrappedPlace("c", "Undated")),
+            trips = listOf(WrappedTrip("Private trip", "CAR", 2025), WrappedTrip(null, "CAR", 2024)),
+            motionCoverage = timedCache.copy(places = WrappedReadCoverage.CACHED, trips = WrappedReadCoverage.CACHED),
+        )
+        val preview = build(data, 2025)
+        val facts = preview.snapshot.facts.associateBy { it.labelKey }
+        assertEquals(MotionFactValue.Count(1), facts.getValue("motion.fact.recordedAttractions").value)
+        assertEquals(MotionFactValue.Count(1), facts.getValue("motion.fact.completedTrips").value)
+        assertTrue(preview.incomplete) // undated attraction is excluded from the year
+        assertTrue(build(data.copy(motionCoverage = timedCache), 2025).snapshot.facts.none { it.labelKey == "motion.fact.recordedAttractions" })
+        assertFalse("Private name" in MotionFactValidator.canonicalJson(preview.snapshot))
+    }
+
+    @Test
     fun snapshotsAreBoundedAndSortSetFactsByStableIdentity() {
         val sets = (0..510).map { WrappedSetProgress("set-$it", "unused", 0, 10, null, collectedKnown = false) }
         val snapshot = build(WrappedInput(setProgress = sets)).snapshot

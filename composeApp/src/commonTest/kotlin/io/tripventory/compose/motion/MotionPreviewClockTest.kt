@@ -1,5 +1,8 @@
 package io.tripventory.compose.motion
 
+import io.tripventory.shared.domain.motion.ActiveScene
+import io.tripventory.shared.domain.motion.MotionScene
+import io.tripventory.shared.domain.motion.TimelineScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -28,6 +31,16 @@ class MotionPreviewClockTest {
         val (next, zero) = MotionPreviewClock.advance(10, 450, 1, rest)
         assertEquals(11, next)
         assertEquals(0, zero)
+    }
+
+    @Test
+    fun previewFadeKeepsOpaqueOutgoingAndReducedMotionUsesOneScene() {
+        val first = ActiveScene(TimelineScene(MotionScene.Hook("a", 60, headlineKey = "motion.fixture.hook"), 0, 0, 60, 0), 55, 900, 400)
+        val second = ActiveScene(TimelineScene(MotionScene.EndCard("b", 60, headlineKey = "motion.fixture.end"), 1, 50, 110, 10), 5, 100, 600)
+        assertEquals(listOf(first to 1000, second to 600), motionPreviewLayers(listOf(first, second), false))
+        assertEquals(listOf(second to 1000), motionPreviewLayers(listOf(first, second), true))
+        assertEquals(listOf(first to 1000), motionPreviewLayers(listOf(first), false))
+        assertEquals(emptyList(), motionPreviewLayers(emptyList(), true))
     }
 
     @Test

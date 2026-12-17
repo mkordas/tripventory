@@ -3,6 +3,8 @@ package io.tripventory.compose.motion.scenes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.geometry.Size
+import io.tripventory.compose.motion.map.MotionWorldPreviewPaths
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import io.tripventory.compose.map.WorldMapRing
@@ -40,6 +42,11 @@ internal class MapSequenceScene(
     private val maps: MotionMapSpecSource = MotionMapSpecSource.None,
     private val rings: () -> List<WorldMapRing> = { emptyList() },
 ) : MotionSceneContribution {
+    // Cache only public atlas geometry at one viewport size. No animation or user state is retained.
+    private var preparedAtlas: List<WorldMapRing>? = null
+    private var preparedSize: Size? = null
+    private var preparedPaths: MotionWorldPreviewPaths? = null
+
     override val kind = MotionSceneKind.MAP_SEQUENCE
     override val capabilities: Set<MotionCapability> =
         MotionSceneRegistry.basicCapabilities + MotionCapability.WORLD_CAMERA
@@ -68,12 +75,16 @@ internal class MapSequenceScene(
             else -> input.progressPermille
         }
         val atlas = rings()
-        val personal = spec.audience == MotionMapAudience.PERSONAL_AGGREGATE && spec.countries.isNotEmpty()
+        val personal = spec.audience == MotionMapAudience.PERSONAL_AGGREGATE && spec.countries.isNotEmpty() && scene.camera == MotionCamera.WORLD
         if (personal) {
-            val fact = input.facts.firstOrNull()
-            val heading = fact?.labelKey?.let { env.text.resolve(it, input.locale) }.orEmpty()
+            val heading = env.text.resolve("motion.geo.mapCount", input.locale).orEmpty()
             val next = p.text(heading, p.bounds.top, 46f, 24f, FontWeight.Bold, Color.White, 2)
-            p.text(spec.countries.size.toString(), next + p.px(16f), 104f, 48f, FontWeight.ExtraBold, p.accent, 1)
+            p.text(MotionNumberFormat.format(spec.countries.size.toLong(), input.locale), next + p.px(16f), 104f, 48f, FontWeight.ExtraBold, p.accent, 1)
+            if (input.facts.firstOrNull()?.scope?.year != null) {
+                env.text.resolve("motion.geo.recentSubtitle", input.locale)?.let { subtitle ->
+                    p.text(subtitle, next + p.px(136f), 27f, 18f, FontWeight.Medium, p.muted(), 3)
+                }
+            }
         }
         val colors = MotionMapColors(
             land = Color.White.copy(alpha = 0.12f * input.opacityPermille / 1000f),
@@ -83,11 +94,15 @@ internal class MapSequenceScene(
         )
         if (personal) {
             with(scope) {
-                val top = p.bounds.top + p.px(290f)
+                val top = p.bounds.top + p.px(330f)
                 val bottom = p.bounds.bottom
                 if (bottom > top) inset(0f, top, 0f, size.height - bottom) {
-                    val mapFrame = MotionMapModel.frame(spec, atlas, progress, size.width, size.height, p.px(14f))
-                    drawMotionMap(mapFrame, atlas, colors)
+                    if (preparedAtlas !== atlas || preparedSize != size || preparedPaths == null) {
+                        preparedAtlas = atlas
+                        preparedSize = size
+                        preparedPaths = MotionWorldPreviewPaths.build(atlas, size)
+                    }
+                    preparedPaths?.draw(this, spec.countries.map { it.key }, if (reduced) 1000 else p.revealPermille, colors)
                 }
             }
             return

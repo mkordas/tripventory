@@ -14,6 +14,8 @@ import io.tripventory.compose.motion.MotionSceneContribution
 import io.tripventory.compose.motion.MotionSceneKind
 import io.tripventory.shared.domain.motion.MotionFact
 import io.tripventory.shared.domain.motion.MotionFactPrecision
+import io.tripventory.shared.domain.motion.MotionFactScopeKind
+import io.tripventory.shared.domain.motion.MotionFactKind
 import io.tripventory.shared.domain.motion.MotionFactValue
 import io.tripventory.shared.domain.motion.MotionLimits
 import io.tripventory.shared.domain.motion.MotionScene
@@ -44,6 +46,7 @@ internal class ComparisonPlan(
 internal object ComparisonPlanner {
     const val EQUALITY_METHOD = "motion.compare.equality"
     const val TIE_KEY = "motion.compare.tie"
+    const val FLIGHT_YEARS_METHOD = "motion.compare.flightYears"
     const val MIN_FRAMES = MotionLimits.COMPARISON_MIN_FRAMES
     const val MAX_FRAMES = MotionLimits.COMPARISON_MAX_FRAMES
 
@@ -105,9 +108,17 @@ internal object ComparisonPlanner {
         rightDuration: Int,
     ): ComparisonPlan {
         fun missing(f: MotionFact?) = f == null || f.value is MotionFactValue.Unknown || f.value is MotionFactValue.Present
+        val consecutiveFlightYears = methodKey == FLIGHT_YEARS_METHOD && left != null && right != null &&
+            left.kind == MotionFactKind.COUNT && right.kind == MotionFactKind.COUNT &&
+            left.methodKey == "motion.method.timedFlightsLocal" && right.methodKey == left.methodKey &&
+            left.scope.kind == MotionFactScopeKind.YEAR && right.scope.kind == MotionFactScopeKind.YEAR &&
+            left.scope.year != null && right.scope.year != null && left.scope.year == right.scope.year!! + 1 &&
+            left.precision == MotionFactPrecision.EXACT && right.precision == MotionFactPrecision.EXACT &&
+            left.provenance == right.provenance
         val eligibility = when {
             missing(left) || missing(right) -> ComparisonEligibility.MISSING
-            left!!.kind != right!!.kind || left.methodKey != right.methodKey || left.scope != right.scope -> ComparisonEligibility.INCOMPARABLE
+            left!!.kind != right!!.kind || left.methodKey != right.methodKey || (left.scope != right.scope && !consecutiveFlightYears) -> ComparisonEligibility.INCOMPARABLE
+            methodKey == FLIGHT_YEARS_METHOD && !consecutiveFlightYears -> ComparisonEligibility.INCOMPARABLE
             left.value is MotionFactValue.Count && right.value is MotionFactValue.Count ->
                 if ((left.value as MotionFactValue.Count).of == (right.value as MotionFactValue.Count).of) ComparisonEligibility.COMPARABLE
                 else ComparisonEligibility.INCOMPARABLE

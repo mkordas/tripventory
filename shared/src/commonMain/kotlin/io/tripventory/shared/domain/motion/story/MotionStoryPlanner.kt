@@ -36,7 +36,7 @@ object MotionStoryPlanner {
 
     private enum class Topic(val base: Int, val order: Int) {
         FLIGHT(80, 0), DISTANCE(85, 1), COUNTRY(90, 2), AIRPORT(65, 3), FLEET(60, 4), SET(70, 5),
-        RECORD(75, 6), TROPHY(55, 7), RANK(50, 8),
+        LANDMARK(83, 6), TRIP(72, 7), RECORD(75, 8), TROPHY(55, 9), RANK(50, 10),
     }
 
     private class Candidate(
@@ -161,6 +161,8 @@ object MotionStoryPlanner {
             "fleet" in m || "aircraft" in m -> Topic.FLEET
             "flight" in m -> Topic.FLIGHT
             "countr" in m || "passport" in m -> Topic.COUNTRY
+            m == "recordedattractions" -> Topic.LANDMARK
+            m == "completedtrips" -> Topic.TRIP
             fact.kind == MotionFactKind.SET_PROGRESS || fact.kind == MotionFactKind.MEMBERSHIP -> Topic.SET
             else -> null
         }
@@ -202,6 +204,7 @@ object MotionStoryPlanner {
         val reasons = ArrayList<StoryReason>()
         var s = topic.base
         reasons += StoryReason.BASE_SALIENCE
+        if (metric in request.preferredMetrics) { s += 1000; reasons += StoryReason.USER_PREFERENCE }
         val magnitude = magnitudeKey(fact.value)
         val bonus = minOf(20, (64 - magnitude.countLeadingZeroBits()) * 2)
         if (bonus > 0) { s += bonus; reasons += StoryReason.MAGNITUDE }
@@ -271,7 +274,7 @@ object MotionStoryPlanner {
         val common = Triple(id, frames, FADE_FRAMES)
         return when (first.fact.kind) {
             MotionFactKind.SET_PROGRESS, MotionFactKind.MEMBERSHIP, MotionFactKind.ENTITY -> {
-                val complete = first.reasons.contains(StoryReason.SET_COMPLETE)
+                val complete = first.fact.precision == MotionFactPrecision.EXACT && first.reasons.contains(StoryReason.SET_COMPLETE)
                 MotionScene.CollectionReveal(
                     id = common.first, frames = common.second, transition = MotionTransition.FADE,
                     transitionFrames = common.third,

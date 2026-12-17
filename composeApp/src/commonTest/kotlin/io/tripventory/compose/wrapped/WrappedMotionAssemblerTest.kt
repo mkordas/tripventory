@@ -98,6 +98,37 @@ class WrappedMotionAssemblerTest {
     }
 
     @Test
+    fun yearComparisonUsesTwoRecordedYearsAndSameDefinition() {
+        val base = input(3)
+        val data = base.copy(flights = base.flights + base.flights.take(2).map { it.copy(year = 2019) })
+        for (duration in StoryDuration.entries) {
+            val story = WrappedMotionAssembler.story(data, 2020, "en", duration, MotionFormat.STORY_9_16)
+            val comparison = story.script!!.scenes.filterIsInstance<MotionScene.Comparison>().single()
+            val facts = comparison.factRefs.map { id -> story.preview.snapshot.facts.single { it.id == id } }
+            assertEquals(listOf(2020, 2019), facts.map { it.scope.year })
+            assertEquals(listOf(io.tripventory.shared.domain.motion.MotionFactValue.Count(3), io.tripventory.shared.domain.motion.MotionFactValue.Count(2)), facts.map { it.value })
+            assertEquals(duration.totalFrames, story.timeline!!.totalFrames)
+            assertTrue(MotionFactValidator.validate(story.preview.snapshot).isEmpty())
+            assertTrue(WrappedMotionAssembler.story(base, 2020, "en", duration, MotionFormat.STORY_9_16)
+                .script!!.scenes.none { it is MotionScene.Comparison })
+        }
+    }
+
+    @Test
+    fun missingAtlasKeysNeverClaimInvisibleCountries() {
+        val data = WrappedInput(countries = listOf(WrappedCountry("Poland", mapKey = "POL"), WrappedCountry("France", mapKey = "FRA")),
+            countriesTotal = 195, motionCoverage = WrappedMotionCoverage(countries = WrappedReadCoverage.CACHED,
+                countryDefinition = WrappedCountryDefinition(setOf("UN"), true, false, 360, false)))
+        val story = WrappedMotionAssembler.story(data, null, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16,
+            showGeography = true, atlasAvailable = true, atlasKeys = setOf("POL"))
+        assertEquals(listOf("POL"), story.mapCountries.map { it.mapKey })
+        val missing = WrappedMotionAssembler.story(data, null, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16,
+            showGeography = true, atlasAvailable = true, atlasKeys = setOf("GBR"))
+        assertTrue(missing.script!!.scenes.none { it is MotionScene.MapSequence })
+        assertTrue(missing.script!!.scenes.any { it is MotionScene.FlagGrid })
+    }
+
+    @Test
     fun unknownCacheIsNotZeroFlights() {
         val story = WrappedMotionAssembler.story(WrappedInput(), 2020, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16)
         assertTrue(story.fallback)

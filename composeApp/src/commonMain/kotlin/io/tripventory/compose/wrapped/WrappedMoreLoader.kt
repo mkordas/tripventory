@@ -57,7 +57,8 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache, wo
             mapKey = it.mapKey, flagAssetKey = it.flagAssetKey, flagEmoji = it.flagEmoji,
         )
     }
-    val places = if (worldmarkOnly) emptyList() else readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
+    val cachedVisits = if (worldmarkOnly) null else readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()))
+    val places = cachedVisits.orEmpty()
         .filter { it.eventType == "VISIT" && it.entityType == "ATTRACTION" && it.source != "DERIVED_PROPAGATION" }
         .map {
             val dated = it.precision != "UNKNOWN"
@@ -72,7 +73,8 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache, wo
         WrappedSight(it.name, it.countryName, it.rank, it.visited, it.elevationMeters, it.latitude, it.longitude,
             it.rarityTier?.let { tier -> RarityTier.entries.firstOrNull { entry -> entry.name == tier } })
     }
-    val trips = if (worldmarkOnly) emptyList() else readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty()
+    val cachedTrips = if (worldmarkOnly) null else readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()))
+    val trips = cachedTrips.orEmpty()
         .filter { it.status == "COMPLETED" }
         .map {
             val days = runCatching { LocalDate.parse(it.endsOn!!).toEpochDays() - LocalDate.parse(it.startsOn!!).toEpochDays() + 1 }.getOrNull()?.takeIf { d -> d in 1..3650 }?.toInt()
@@ -87,12 +89,14 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache, wo
         worldmarkSetsComplete = dto.families.isNotEmpty() && dto.families.all { it.resolved && it.total != null && it.collected != null },
         trophies = dto.families.filter { it.resolved }.sumOf { f -> f.tiers.count { it.unlocked } }.takeIf { dto.families.any { it.resolved } },
         score = dto.totalTp.takeIf { it.total > 0 }?.let { WrappedScore(it.entityTp, it.trophyTp, it.total) },
-        motionCoverage = if (progress == null) WrappedMotionCoverage() else WrappedMotionCoverage(
-            countries = WrappedReadCoverage.CACHED,
-            countryDefinition = WrappedCountryDefinition(
-                included, progress.countWesternSaharaCityVisits, progress.countIntegralOverseasInSovereign,
-                progress.transitThresholdMinutes, progress.allowManualCountryMarking
-            )
+        motionCoverage = WrappedMotionCoverage(
+            countries = if (progress == null) WrappedReadCoverage.UNAVAILABLE else WrappedReadCoverage.CACHED,
+            countryDefinition = progress?.let {
+                WrappedCountryDefinition(included, it.countWesternSaharaCityVisits, it.countIntegralOverseasInSovereign,
+                    it.transitThresholdMinutes, it.allowManualCountryMarking)
+            },
+            places = if (cachedVisits == null) WrappedReadCoverage.UNAVAILABLE else WrappedReadCoverage.CACHED,
+            trips = if (cachedTrips == null) WrappedReadCoverage.UNAVAILABLE else WrappedReadCoverage.CACHED,
         )
     )
 }
