@@ -110,6 +110,8 @@ actual fun platformRouteHash(): String = browserHash()
 actual fun platformWebBaseUrl(): String? =
     browserPreviewOrigin().ifEmpty { browserOrigin() }.takeIf { it.startsWith("http") }
 
+actual fun initializePlatformWebBaseUrl(url: String?) = Unit
+
 actual fun platformSetRouteHash(hash: String) = setBrowserHash(hash)
 
 actual fun platformCopyText(text: String): Boolean = browserCopy(text)

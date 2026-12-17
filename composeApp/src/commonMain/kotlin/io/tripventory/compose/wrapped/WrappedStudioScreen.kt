@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,9 +33,11 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -44,14 +47,22 @@ import io.tripventory.compose.BinaryFile
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.StepDateRangeField
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.UiTextWrapped
+import io.tripventory.compose.UiTextPrivacy
 import io.tripventory.compose.encodePng
+import io.tripventory.compose.platformCopyText
+import io.tripventory.compose.platformWebBaseUrl
 import io.tripventory.compose.motion.CollectorPreviewContent
 import io.tripventory.compose.motion.collectorFontFamily
 import io.tripventory.compose.rememberSaveBinaryFile
 import io.tripventory.compose.rememberSaveBinaryFiles
+import io.tripventory.shared.api.CreateRedactedSnapshotRequestDto
+import io.tripventory.shared.api.CreatedRedactedSnapshotDto
+import io.tripventory.shared.api.PrivacyScopeDto
+import io.tripventory.shared.api.PrivacyVisibilityDto
 import io.tripventory.shared.domain.wrapped.AtlasRingDomain
 import io.tripventory.shared.domain.wrapped.WrappedDeckBuilder
 import io.tripventory.shared.domain.wrapped.WrappedFormat
@@ -59,6 +70,7 @@ import io.tripventory.shared.domain.wrapped.WrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.domain.wrapped.WrappedRedaction
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
+import kotlinx.coroutines.launch
 
 /**
  * Travel Wrapped studio (TV-270): pick the period and the 9:16 or 4:5 format, switch redactions on, browse the cards (buttons, or the
@@ -66,7 +78,7 @@ import io.tripventory.shared.domain.wrapped.WrappedSlideKind
  */
 @Composable
 internal fun WrappedStudioScreen(
-    input: WrappedInput, onBack: () -> Unit, initialRange: WrappedRange? = null, initialKind: WrappedSlideKind? = null
+    input: WrappedInput, api: TravelDataApi, onBack: () -> Unit, initialRange: WrappedRange? = null, initialKind: WrappedSlideKind? = null
 ) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
@@ -89,8 +101,15 @@ internal fun WrappedStudioScreen(
     var pendingKind by remember { mutableStateOf(initialKind) }
     var studioTab by remember { mutableStateOf(WrappedStudioTab.CARDS) }
     var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
+    var linkBusy by remember { mutableStateOf(false) }
+    var sharedSnapshot by remember { mutableStateOf<CreatedRedactedSnapshotDto?>(null) }
+    var sharedLinkYear by remember { mutableStateOf<Int?>(null) }
     val saveFile = rememberSaveBinaryFile()
     val saveFiles = rememberSaveBinaryFiles()
+    val webBaseUrl = platformWebBaseUrl()
+    val scope = rememberCoroutineScope()
+    @Suppress("DEPRECATION")
+    val clipboard = LocalClipboardManager.current
     val years = remember(input) {
         (input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
             input.countries.mapNotNull { country -> country.lastVisitedOn?.let { date ->
@@ -255,10 +274,59 @@ internal fun WrappedStudioScreen(
                 val ok = files.size == slides.size && saveFiles(files, "image/png", archive)
                 message = if (ok) strings.text(UiTextWrapped.SAVED_ALL, files.size) else strings.text(UiTextWrapped.SAVE_FAILED)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { save(false) }, modifier = Modifier.testTag("wrapped-save")) { Text(strings.text(UiTextWrapped.SAVE)) }
-                OutlinedButton(onClick = { save(true) }, modifier = Modifier.testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
-                OutlinedButton(onClick = { saveAll() }, modifier = Modifier.testTag("wrapped-save-all")) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
+            fun copyLink() {
+                if (linkBusy) return
+                linkBusy = true
+                message = null
+                scope.launch {
+                    val settings = runCatching { api.getPrivacySettings() }.getOrElse {
+                        message = strings.text(UiTextPrivacy.LOAD_FAILED)
+                        linkBusy = false
+                        return@launch
+                    }
+                    val scopeSetting = settings.scopes.firstOrNull { it.scope == PrivacyScopeDto.WRAPPED_SUMMARY }
+                    if (scopeSetting?.visibility != PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT) {
+                        message = strings.text(UiTextPrivacy.LINK_ONLY_ME)
+                        linkBusy = false
+                        return@launch
+                    }
+                    val reusableSnapshot = sharedSnapshot?.takeIf { snapshot ->
+                        sharedLinkYear == year && settings.activeSnapshots.any { it.id == snapshot.snapshot.id }
+                    }
+                    val shareToken = reusableSnapshot?.shareToken ?: runCatching {
+                        api.createRedactedSnapshot(
+                            CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY, year = year)
+                        )
+                    }.getOrNull()?.also { created ->
+                        sharedSnapshot = created
+                        sharedLinkYear = year
+                    }?.shareToken
+                    val link = shareToken?.let { sharedSnapshotLink(webBaseUrl, it) }
+                    if (link == null) {
+                        message = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
+                    } else {
+                        val copied = platformCopyText(link) ||
+                            runCatching { clipboard.setText(AnnotatedString(link)); true }.getOrDefault(false)
+                        message = strings.text(if (copied) UiTextPrivacy.LINK_COPIED else UiTextPrivacy.COPY_LINK_FAILED)
+                    }
+                    linkBusy = false
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { save(false) }, modifier = Modifier.testTag("wrapped-save")) { Text(strings.text(UiTextWrapped.SAVE)) }
+                    OutlinedButton(onClick = { save(true) }, modifier = Modifier.testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (webBaseUrl != null && !rangeMode) {
+                        OutlinedButton(
+                            onClick = { copyLink() },
+                            enabled = !linkBusy,
+                            modifier = Modifier.testTag("wrapped-copy-link")
+                        ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
+                    }
+                    OutlinedButton(onClick = { saveAll() }, modifier = Modifier.testTag("wrapped-save-all")) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
+                }
             }
             if (slide.rings.isNotEmpty()) {
                 OutlinedButton(onClick = {

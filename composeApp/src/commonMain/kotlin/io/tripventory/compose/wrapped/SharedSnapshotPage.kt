@@ -50,6 +50,9 @@ internal sealed interface SharedSnapshotState {
     data class Ready(val model: WrappedRenderModel) : SharedSnapshotState
 }
 
+internal fun sharedSnapshotLink(webBaseUrl: String?, shareToken: String): String? =
+    webBaseUrl?.trim()?.trimEnd('/')?.takeIf(String::isNotEmpty)?.let { "$it/#/s/$shareToken" }
+
 /**
  * TV-376: a shared link opened as the read-only collector card the owner exported. Needs no sign-in, loads no account data and
  * sends no analytics: the only request is the public snapshot, with no credentials.

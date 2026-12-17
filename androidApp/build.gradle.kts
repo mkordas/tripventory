@@ -7,6 +7,10 @@ val googleWebClientId = providers.gradleProperty("googleWebClientId")
     .orElse(providers.environmentVariable("GOOGLE_WEB_CLIENT_ID"))
     .orElse("")
     .get()
+val webBaseUrl = providers.gradleProperty("tripventoryWebBaseUrl")
+    .orElse(providers.environmentVariable("TRIPVENTORY_WEB_BASE_URL"))
+    .orElse("")
+    .get()
 
 android {
     namespace = "io.tripventory.android"
@@ -21,7 +25,9 @@ android {
         versionCode = 12
         versionName = "0.10.2"
         val escapedGoogleClientId = googleWebClientId.replace("\\", "\\\\").replace("\"", "\\\"")
+        val escapedWebBaseUrl = webBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$escapedGoogleClientId\"")
+        buildConfigField("String", "TRIPVENTORY_WEB_BASE_URL", "\"$escapedWebBaseUrl\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

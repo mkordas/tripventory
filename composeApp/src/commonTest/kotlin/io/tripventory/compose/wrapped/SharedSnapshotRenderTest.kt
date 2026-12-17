@@ -8,9 +8,17 @@ import io.tripventory.shared.api.WrappedSnapshotSummaryDto
 import io.tripventory.shared.domain.wrapped.toSharedSlide
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SharedSnapshotRenderTest {
+    @Test
+    fun `shared snapshot link uses a single web origin`() {
+        assertEquals("https://tripventory.app/#/s/tvs_snap_token", sharedSnapshotLink("https://tripventory.app", "tvs_snap_token"))
+        assertEquals("https://tripventory.app/#/s/tvs_snap_token", sharedSnapshotLink("https://tripventory.app/", "tvs_snap_token"))
+        assertNull(sharedSnapshotLink(null, "tvs_snap_token"))
+    }
+
     @Test
     fun `every shared card label resolves in all locales`() {
         val dto = PublicRedactedSnapshotDto(PrivacyScopeDto.WRAPPED_SUMMARY, "t", 2025, "2025-12-01",

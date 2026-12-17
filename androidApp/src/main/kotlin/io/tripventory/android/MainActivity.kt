@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
         AndroidVoiceInput.install(this)
         locationRecorder = AndroidGpsLocationRecorder(this)
         val googleAuthProvider = platformGoogleAuthProvider(this, BuildConfig.GOOGLE_WEB_CLIENT_ID)
+        initializePlatformWebBaseUrl(BuildConfig.TRIPVENTORY_WEB_BASE_URL.takeIf { it.isNotBlank() })
         setContent { App(googleAuthProvider = googleAuthProvider, locationRecorder = locationRecorder) }
     }
 }

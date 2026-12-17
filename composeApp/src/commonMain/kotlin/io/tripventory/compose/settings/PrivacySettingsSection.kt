@@ -215,7 +215,7 @@ fun PrivacySettingsSection(
                             fontWeight = FontWeight.SemiBold
                         )
                         // TV-376: on the web the link opens the read-only card page; elsewhere only the API path exists.
-                        val webLink = platformWebBaseUrl()?.let { "$it/#/s/${created.shareToken}" }
+                        val webLink = sharedSnapshotLink(platformWebBaseUrl(), created.shareToken)
                         Text(
                             text = webLink ?: created.sharePath,
                             style = MaterialTheme.typography.bodySmall,

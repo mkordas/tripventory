@@ -6,10 +6,68 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.util.regex.Pattern
 
 class WrappedWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `wrapped studio copies a share link only after explicit privacy opt in`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/achievements")
+        page.getByText("Create Travel Wrapped").clickCompose()
+        page.locator("#wrapped-copy-link").scrollComposeIntoView()
+
+        var snapshotRequests = 0
+        page.onRequest { request ->
+            if (request.url().endsWith("/api/v1/privacy/snapshots") && request.method() == "POST") snapshotRequests++
+        }
+        page.locator("#wrapped-copy-link").clickCompose()
+        page.getByText("Wrapped is Only me.", Page.GetByTextOptions().setExact(false)).waitFor()
+        assertEquals(0, snapshotRequests, "ONLY_ME must never create a snapshot link")
+
+        val privacyRequest = HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/privacy/scopes/WRAPPED_SUMMARY"))
+            .header("Content-Type", "application/json")
+            .PUT(HttpRequest.BodyPublishers.ofString("""{"visibility":"SHARE_LINK_SNAPSHOT"}"""))
+            .build()
+        val privacyResponse = HttpClient.newHttpClient().send(privacyRequest, HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, privacyResponse.statusCode(), "Explicit Wrapped share opt-in must succeed: ${privacyResponse.body()}")
+
+        page.evaluate(
+            """() => {
+                window.__wrappedCopiedLink = '';
+                Object.defineProperty(navigator, 'clipboard', {
+                    configurable: true,
+                    value: {
+                        writeText: text => {
+                            window.__wrappedCopiedLink = text;
+                            return Promise.resolve();
+                        }
+                    }
+                });
+            }"""
+        )
+        val created = page.waitForResponse(
+            { response -> response.url().endsWith("/api/v1/privacy/snapshots") && response.request().method() == "POST" },
+            { page.locator("#wrapped-copy-link").clickCompose() }
+        )
+        assertTrue(created.ok(), "Creating a consented Wrapped snapshot must succeed")
+        val tokenMatch = Pattern.compile("\"shareToken\"\\s*:\\s*\"([^\"]+)\"").matcher(created.text())
+        assertTrue(tokenMatch.find(), "Snapshot response must contain a share token: ${created.text()}")
+        val token = tokenMatch.group(1)
+
+        page.getByText("Link copied", Page.GetByTextOptions().setExact(true)).waitFor()
+        val copiedLink = page.evaluate("() => window.__wrappedCopiedLink") as? String
+        assertEquals("$webBaseUrl/#/s/$token", copiedLink, "The studio must copy the public TV-376 page link")
+
+        page.navigate(requireNotNull(copiedLink))
+        page.locator("#shared-snapshot-card").waitFor()
+    }
+
     @Test
     @Tag("smoke")
     fun `visited country appears in real map and flag scenes only after consent`() = withFailureArtifact {
