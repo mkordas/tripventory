@@ -1,5 +1,7 @@
+import tempfile
 import unittest
-from audit_coordinates import point, proximity_pairs, audit as coordinate_audit
+from pathlib import Path
+from audit_coordinates import point, proximity_pairs, audit as coordinate_audit, load_decisions
 from audit_duplicates import audit, entity_source, require_no_high_priority
 
 
@@ -54,3 +56,54 @@ class DuplicateAuditTest(unittest.TestCase):
         pool = {"a": row("a", "Temple"), "b": row("b", "Temple")}
         with self.assertRaisesRegex(ValueError, "high-priority"):
             require_no_high_priority(audit(pool, pool, {}, {}, {}, {}, {}))
+
+    def test_scope_overlap_reserves_one_slot_without_asserting_physical_identity(self):
+        pool = {"a": row("a", "Park"), "b": row("b", "Mountain")}
+        pts = {"a": point(0, 0, "USA", "unesco:1", ""),
+               "b": point(0, 1, "USA", "unesco:1", "")}
+        decisions = {("a", "b"): ("SCOPE_OVERLAP", "Flagship versus wider property")}
+        report = audit(pool, {"a": pool["a"]}, pts, {}, {}, {}, decisions)
+        self.assertEqual(1, report["reviewed_scope_overlaps"])
+        pair = report["pairs"][0]
+        self.assertEqual("SCOPE_OVERLAP", pair["decision"])
+        self.assertIsNone(pair["distance_m"])
+        with self.assertRaisesRegex(ValueError, "two shortlist slots"):
+            audit(pool, pool, pts, {}, {}, {}, decisions)
+        with self.assertRaisesRegex(ValueError, "Contradictory"):
+            audit(pool, {"a": pool["a"]}, pts, {}, {}, {},
+                  {("a", "b"): ("DISTINCT", "Invalid shared identity")})
+
+    def test_existing_runtime_parent_is_review_signal_outside_radius(self):
+        pool = {"park": row("park", "Forest"), "hike": row("hike", "Peak")}
+        pts = {"park": point(0, 0, "USA", "curated:park", ""),
+               "hike": point(0, 1, "USA", "achievement:park/peak", "")}
+        pair = audit(pool, pool, pts, {}, {}, {}, {})["pairs"][0]
+        self.assertEqual("MEDIUM", pair["priority"])
+        self.assertEqual("PENDING", pair["decision"])
+        self.assertIn("runtime_parent_candidate", pair["signals"])
+        self.assertIsNone(pair["distance_m"])
+
+    def test_serial_component_is_review_signal_outside_radius(self):
+        pool = {"unesco-123": row("unesco-123", "Heritage"), "fort": row("fort", "Castle")}
+        pts = {"unesco-123": point(0, 0, "USA", "unesco:123", ""),
+               "fort": point(0, 2, "USA", "component:123-001", "")}
+        pair = audit(pool, pool, pts, {}, {}, {}, {})["pairs"][0]
+        self.assertEqual("MEDIUM", pair["priority"])
+        self.assertIn("property_component", pair["signals"])
+
+    def test_legacy_geographic_approval_does_not_override_child_relation(self):
+        pool = {"a": row("a", "Park"), "b": row("b", "Cave")}
+        pair = audit(pool, {"a": pool["a"]}, {}, {("a", "b"): "Separate footprints"},
+                     {}, {("a", "b"): "Published subattraction"}, {})["pairs"][0]
+        self.assertEqual("SUBATTRACTION", pair["decision"])
+
+    def test_scope_decision_ledger_is_strict(self):
+        pool = {"a": row("a", "Park"), "b": row("b", "Cave")}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "decisions.tsv"
+            header = "left_id\tright_id\tdecision\treason\n"
+            path.write_text(header + "a\tb\tSCOPE_OVERLAP\tShared scope\n", encoding="utf-8")
+            self.assertEqual({("a", "b"): ("SCOPE_OVERLAP", "Shared scope")}, load_decisions(path, pool))
+            path.write_text(header + "a\tb\tUNKNOWN\tNot a decision\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_decisions(path, pool)

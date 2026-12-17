@@ -216,7 +216,7 @@ def load_decisions(path, pool):
     for row in tsv(path, ("left_id", "right_id", "decision", "reason")):
         pair = row["left_id"], row["right_id"]
         if (pair[0] >= pair[1] or pair in decisions or not set(pair) <= pool.keys()
-                or row["decision"] not in {"DISTINCT", "DUPLICATE"} or not row["reason"]):
+                or row["decision"] not in {"DISTINCT", "DUPLICATE", "SCOPE_OVERLAP"} or not row["reason"]):
             raise ValueError(f"Invalid duplicate decision: {pair}")
         decisions[pair] = row["decision"], row["reason"]
     return decisions

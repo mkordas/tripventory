@@ -89,6 +89,31 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
         if any(len(a & b) >= 1 and len(a & b) / len(a | b) >= .5
                for a in left_words for b in right_words):
             signals[pair].add("similar_name")
+    # An explicit existing runtime milestone or UNESCO component is a scope-review
+    # signal even outside 20 km. It is not proof of equal physical identity.
+    by_identity = defaultdict(set)
+    for key, p in resolved.items():
+        by_identity[p.identity].add(key)
+    for key, p in resolved.items():
+        parent_ids = set()
+        if p.identity.startswith("achievement:"):
+            parent = p.identity.removeprefix("achievement:").split("/", 1)[0]
+            if parent in pool:
+                parent_ids.add(parent)
+            if parent.startswith("unesco-"):
+                parent_ids.update(by_identity.get("unesco:" + parent[7:], ()))
+            signal = "runtime_parent_candidate"
+        elif p.identity.startswith("component:"):
+            ref = p.identity.removeprefix("component:").split("-", 1)[0]
+            parent = "unesco-" + ref
+            if parent in pool:
+                parent_ids.add(parent)
+            parent_ids.update(by_identity.get("unesco:" + ref, ()))
+            signal = "property_component"
+        else:
+            continue
+        for parent in parent_ids - {key}:
+            signals[tuple(sorted((key, parent)))].add(signal)
     for pair in set(approvals) | set(children) | set(decisions):
         signals[pair]  # retain prior decisions even outside the radius
     alias_groups = defaultdict(list)
@@ -104,8 +129,13 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
         both = left in selected and right in selected
         scope = "shortlist" if both else "shortlist_pool" if left in selected or right in selected else "pool"
         same_experience = aliases.get(left, left) == aliases.get(right, right)
-        if pair in decisions and decisions[pair][0] == "DISTINCT" and (pair in children or same_experience):
+        explicit = decisions.get(pair, ("", ""))[0]
+        if explicit == "DISTINCT" and (pair in children or same_experience
+                                       or "same_catalogue_identity" in evidence):
             raise ValueError(f"Contradictory distinct and duplicate/child decisions: {pair}")
+        # A legacy geographic APPROVED_DISTINCT can coexist with a child link:
+        # separate footprints are not the same as independent ranking slots.
+        # The explicit duplicate-review ledger, however, must not contradict itself.
         if pair in children:
             decision, reason = "SUBATTRACTION", children[pair]
         elif pair in decisions:
@@ -116,7 +146,7 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
             decision, reason = "DISTINCT", approvals[pair]
         else:
             decision, reason = "PENDING", ""
-        if both and decision in {"SUBATTRACTION", "SAME_EXPERIENCE", "DUPLICATE"}:
+        if both and decision in {"SUBATTRACTION", "SAME_EXPERIENCE", "DUPLICATE", "SCOPE_OVERLAP"}:
             raise ValueError(f"Resolved duplicate or child still occupies two shortlist slots: {pair}")
         metres = distances.get(pair)
         if both and metres is not None:
@@ -125,7 +155,8 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
                     radius_counts[str(radius // 1000)]["total"] += 1
                     radius_counts[str(radius // 1000)]["pending" if decision == "PENDING" else "reviewed"] += 1
         strong = {"same_catalogue_identity", "exact_name", "shared_entity_source"} & evidence
-        moderate = {"same_name_tokens", "similar_name", "shared_property_source", "within_100m"} & evidence
+        moderate = {"same_name_tokens", "similar_name", "shared_property_source", "within_100m",
+                    "runtime_parent_candidate", "property_component"} & evidence
         priority = "HIGH" if strong else "MEDIUM" if moderate else "LOW"
         results.append({"left_id": left, "right_id": right, "left_name": pool[left][1],
                         "right_name": pool[right][1], "scope": scope,
@@ -140,6 +171,7 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
     return {"pool_size": len(pool), "shortlist_size": len(selected),
             "resolved_pool": len(resolved), "resolved_shortlist": len(selected & resolved.keys()),
             "shortlist_radius_counts": {r: dict(c) for r, c in radius_counts.items()},
+            "reviewed_scope_overlaps": sum(r["decision"] == "SCOPE_OVERLAP" for r in results),
             "pending_by_scope_priority": dict(sorted(Counter(
                 r["scope"] + ":" + r["priority"] for r in results if r["decision"] == "PENDING").items())),
             "pairs": results}

@@ -124,6 +124,9 @@ def main():
             require_ready(repository_report())
             from audit_duplicates import repository_audit, require_no_high_priority
             require_no_high_priority(repository_audit())
+            from validate_subattractions import validate as validate_children, require_published_children
+            validate_children()
+            require_published_children()
         definitions = json.loads((ROOT / "collection-definitions.json").read_text(encoding="utf-8"))
         result = build(shortlist.values(), definitions, args.edition, aliases)
         payload = json.dumps(result, indent=2, ensure_ascii=False) + "\n"

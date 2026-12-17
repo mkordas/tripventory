@@ -18,7 +18,7 @@ class AttractionAchievementCatalogTest {
 
     @Test
     fun `all approved entries load with copy in all seven locales`() {
-        assertEquals(337, definitions.size)
+        assertEquals(354, definitions.size)
         definitions.forEach { d ->
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.titles.keys, d.slug)
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.criteria.keys, d.slug)
@@ -51,6 +51,17 @@ class AttractionAchievementCatalogTest {
         assertTrue(loaded.any { it.parentSlug == "unesco-640" && it.slug == "bailong-elevator" })
         loaded.filter { it.parentSlug == "unesco-640" }.forEach { assertEquals(actual, it.parentGeoEntityId) }
         assertThrows(IllegalArgumentException::class.java) { loader.load(imported - "640") }
+    }
+
+    @Test
+    fun `canonical heritage parents retain all named subattractions and exact points`() {
+        val sanJuan = definitions.filter { it.parentSlug == "unesco-266" }.associateBy { it.slug }
+        assertEquals(setOf("la-fortaleza", "castillo-san-cristobal", "castillo-san-felipe-del-morro"), sanJuan.keys)
+        assertTrue(sanJuan.values.all { it.latitude != null && it.longitude != null })
+        assertEquals(3, sanJuan.values.map { it.latitude to it.longitude }.toSet().size)
+        val qadisha = definitions.filter { it.parentSlug == "unesco-850" }.associateBy { it.slug }
+        assertEquals(setOf("cedars-of-god", "qadisha-valley"), qadisha.keys)
+        assertEquals(2, qadisha.values.map { it.latitude to it.longitude }.toSet().size)
     }
 
     @Test
